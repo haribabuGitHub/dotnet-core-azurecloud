@@ -1,6 +1,7 @@
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input } from '@angular/core';
-import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
+import { ActivationCode } from 'dxc-claims-lib';
+
 @Component({
   selector: 'app-brs-section',
   templateUrl: './brs-section.component.html',
@@ -16,8 +17,8 @@ export class BrsSectionComponent implements OnInit {
   constructor() { }
 
   ngOnInit() {
-    if((this.parentFormGroup.get('xybionMBREnable').value !== undefined && 
-    this.parentFormGroup.get('xybionMBREnable').value == true) || (this.parentFormGroup.get('isMulticurrency').value !== undefined && 
+    if((this.parentFormGroup.get('xybionMBREnable').value !== undefined &&
+    this.parentFormGroup.get('xybionMBREnable').value == true) || (this.parentFormGroup.get('isMulticurrency').value !== undefined &&
     this.parentFormGroup.get('isMulticurrency').value == -1))
     {
       this.parentFormGroup.get('useBRS').disable();
@@ -43,7 +44,7 @@ export class BrsSectionComponent implements OnInit {
   }
 
   closeClick = (val: { [key: string]: string }) => {
-    const moduleActiveCodeName = this.moduleName + ActiveCode.ActivationCode;
+    const moduleActiveCodeName = this.moduleName + ActivationCode;
     if (val.isValidCode) {
       this.parentFormGroup.get(this.moduleName).setValue(true);
       this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);

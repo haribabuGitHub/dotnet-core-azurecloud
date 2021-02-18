@@ -1,8 +1,9 @@
 import { GeneralsystemparameterService } from './../helper.service';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
-import { IRequest, EMethod, ELookupType, Mode, baseCodesPath, GridMode } from 'dxc-claims-lib';
-import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
+import { IRequest, EMethod, ELookupType, Mode, baseCodesPath, GridMode,
+  ActivationCode }
+ from 'dxc-claims-lib';
 
 const EventTypeRequest: IRequest = {
   url: '',
@@ -74,7 +75,7 @@ export class EventsectionComponent implements OnInit, OnChanges {
   }
 
   closeClick = (val: { [key: string]: string }) => {
-    const moduleActiveCodeName = this.moduleName + ActiveCode.ActivationCode;
+    const moduleActiveCodeName = this.moduleName + ActivationCode;
     if (val.isValidCode) {
       this.parentFormGroup.get(this.moduleName).setValue(true);
       this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);

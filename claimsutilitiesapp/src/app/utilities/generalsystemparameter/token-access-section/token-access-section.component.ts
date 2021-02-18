@@ -2,7 +2,8 @@ import { GeneralsystemparameterService } from './../helper.service';
 import { List } from 'immutable';
 import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
+import {ActivationCode} from 'dxc-claims-lib';
+
 
 @Component({
   selector: 'app-token-access-section',
@@ -49,7 +50,7 @@ export class TokenAccessSectionComponent implements OnInit {
     }
   }
   closeClick = (val: { [key: string]: string }) => {
-    const moduleActiveCodeName = this.moduleName + ActiveCode.ActivationCode;
+    const moduleActiveCodeName = this.moduleName + ActivationCode;
     if (val.isValidCode) {
       this.parentFormGroup.get(this.moduleName).setValue(-2);
       this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);
