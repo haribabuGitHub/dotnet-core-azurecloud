@@ -1750,6 +1750,17 @@ export class FieldsComponent implements OnInit, OnChanges {
 
         }
         this.enableFas();
+			 let fasReportable = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'fasReportable');
+         
+		 if (this.isFasEnabledFlag) {
+		  fasReportable.get(0).visible = true;
+         this.upsertFields = this.upsertFields.push(this.fasReportable);
+         }
+		 else
+		 {
+			 fasReportable.get(0).visible = false;
+		 }
+		
         if (this.crudGridComponent != null && !this.isFasEnabledFlag) {
           this.crudGridComponent.displayedColumns = this.crudGridComponent.displayedColumns.filter(item => item !== 'fasReportable');
         }
