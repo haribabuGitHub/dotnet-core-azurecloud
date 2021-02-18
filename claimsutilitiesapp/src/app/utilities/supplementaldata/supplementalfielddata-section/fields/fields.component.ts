@@ -1620,7 +1620,13 @@ export class FieldsComponent implements OnInit, OnChanges {
     this.enableFasSubscription.unsubscribe();
 
   }
+  
+    disableFields = (fieldsName, shouldDisable) => {
+	let field = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === fieldsName);
+    field.get(0).disabled = shouldDisable;
+	}
 
+  
   formControlUpdater = (obj) => {
     const action = obj.action;
     const editableColumns = obj.columns;
@@ -1784,19 +1790,12 @@ export class FieldsComponent implements OnInit, OnChanges {
           });
         }
 
-		 let deleteFlag = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'delete');
-         deleteFlag.get(0).disabled = false;
-  
-         let systemFieldName = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'sysFieldName');
-         systemFieldName.get(0).disabled = true;
+		 this.disableFields('delete', false);
+		 this.disableFields('sysFieldName', true);
+		 this.disableFields('pattern', true);
+		 this.disableFields('ddInputformat', true);
+		 this.disableFields('size', true);
 		 
-		 let patternType = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'pattern');
-         let inputFormat = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'ddInputformat');
-		 let fieldsize = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'size');
-    
-	     fieldsize.get(0).disabled = true;
-		 patternType.get(0).disabled = true;
-		 inputFormat.get(0).disabled = true;
          this.showhidefields(editableColumns, obj.data.SelectedfieldId);
 
         break;
