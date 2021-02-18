@@ -51,7 +51,7 @@
   .btnIcon {
     background-color: rgba(0, 0, 0, 0.18) !important;
   }
-  
+
   .icon-dxc {
     box-sizing: border-box;
     position: relative;
@@ -83,19 +83,19 @@
     padding: 0;
     flex-shrink: 0;
   }
-  
+
   .icon-dxc.icon-primary {
     outline: 0;
     background-color: #dcdcdc;
     color: #fff;
     box-shadow: 0 3px 5px -1px rgba(0, 0, 0, .2), 0 6px 10px 0 rgba(0, 0, 0, .14), 0 1px 18px 0 rgba(0, 0, 0, .12);
   }
-  
+
   .icon-dxc .icon-dxc-wrapper {
     padding: unset;
     display: inline-block;
   }
-  
+
   .mat-icon {
     background-repeat: no-repeat;
     display: inline-block;
@@ -106,13 +106,13 @@
     text-align: center;
     vertical-align: middle;
   }
-  
+
   .mat-button-wrapper {
     padding: unset !important;
     display: inline-block !important;
     line-height: 0 !important;
   }
-  
+
 
 .mat-tab-body-wrapper {
   height: 100% !important;

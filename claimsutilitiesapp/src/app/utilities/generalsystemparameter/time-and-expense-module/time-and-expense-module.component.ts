@@ -1,7 +1,7 @@
 import { GeneralsystemparameterService } from './../helper.service';
 import { List } from 'immutable';
 import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
-import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
+import { ActivationCode } from 'dxc-claims-lib';
 import { FormGroup } from '@angular/forms';
 
 @Component({
@@ -51,7 +51,7 @@ export class TimeAndExpenseModuleComponent implements OnInit, OnChanges {
   }
 
   closeClick = (val: { [key: string]: string }) => {
-    const moduleActiveCodeName = this.moduleName + ActiveCode.ActivationCode;
+    const moduleActiveCodeName = this.moduleName + ActivationCode;
     if (val.isValidCode) {
       this.parentFormGroup.get(this.moduleName).setValue(true);
       this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);

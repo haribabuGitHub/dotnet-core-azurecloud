@@ -3,8 +3,7 @@ import { List } from 'immutable';
 import { FormGroup, Validators, AbstractControl } from '@angular/forms';
 import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { IRequest, EMethod, baseCodesPath, ELookupType, Mode, GridMode } from 'dxc-claims-lib';
-import { HttpParams } from '@angular/common/http';
-import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
+import { ActivationCode } from 'dxc-claims-lib';
 
 const CodeGridRequest: IRequest = {
   url: '',
@@ -63,7 +62,7 @@ export class DocumentGeneralSectionComponent implements OnInit {
   }
 
   closeClick = (val: { [key: string]: string }) => {
-    const moduleActiveCodeName = this.moduleName + ActiveCode.ActivationCode;
+    const moduleActiveCodeName = this.moduleName + ActivationCode;
     if (val.isValidCode) {
       this.parentFormGroup.get(this.moduleName).setValue(true);
       this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);
