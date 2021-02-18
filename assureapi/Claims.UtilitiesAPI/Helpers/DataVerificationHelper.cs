@@ -191,7 +191,7 @@
                 objSchedule.Oct = 0;
                 objSchedule.Nov = 0;
                 objSchedule.Dec = 0;
-
+                RMConfigurator objRMConfig = new RMConfigurator(configKeys);
                 string config = $"<Task Name=\"ImportTools\" cmdline=\"yes\">" +
                     $"<Path>ImportTools.exe</Path>" +
                     $"<Args>" +
@@ -207,6 +207,7 @@
                     $"<arg>{sysSettings.ImportToolStagingConnectionStr}</arg>" +
                     $"<arg>{sysSettings.ImportToolStagingDatabase}</arg>" +
                     $"<arg>{iOptionsetId}</arg>" +
+                    $"<arg>{objRMConfig.AppFilesPath.Replace(" ", "#^#replacespace#^#") + @"\ImportTool\fieldsmapping.json"}</arg>" +
                     $"</Args>" +
                     $"</Task>";
 
