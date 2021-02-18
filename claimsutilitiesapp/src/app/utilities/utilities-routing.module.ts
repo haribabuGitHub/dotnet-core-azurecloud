@@ -36,11 +36,7 @@ const routes: Routes = [{
     { path: 'admintables/fields', component: FieldsComponent, data: { title: 'admintablesfield', pagetitle: 'admintables', tabletype: '8' } },
     { path: 'systemadmintables', component: SupplementaldataComponent, data: { title: 'sadministrative', tabletype: '8' } },
     { path: 'systemadmintables/indexes', component: IndexesComponent, data: { title: 'systemadmintablesindex', pagetitle: 'systemadmintables', tabletype: '8' } },
-    { path: 'systemadmintables/fields', component: FieldsComponent, data: { title: 'systemadmintablesfield', pagetitle: 'systemadmintables', tabletype: '8' } },
-    {
-      path: 'scripteditor', data: { title: 'scripteditor' },
-      loadChildren: () => import('./script-editor/script-editor.module').then(m => m.ScriptEditorModule)
-    }
+    { path: 'systemadmintables/fields', component: FieldsComponent, data: { title: 'systemadmintablesfield', pagetitle: 'systemadmintables', tabletype: '8' } }
   ]
 }];
 
