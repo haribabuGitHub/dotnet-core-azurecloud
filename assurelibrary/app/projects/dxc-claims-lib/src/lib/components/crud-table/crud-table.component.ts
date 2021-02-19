@@ -729,10 +729,13 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
 
   bindOptions = () => {
     this.displayedColumns = this.columns;
-    //this.editableFields = this.editableColumns;
-
-    this.editableFields = this.fieldOptions.map(obj => ({ ...obj }));
+    if(this.editableFields.viewmode != this.viewMode)
+	{
+		
+	this.editableFields = this.fieldOptions.map(obj => ({ ...obj }));
     this.editableColumns = this.fieldOptions.map(obj => ({ ...obj }));
+    
+	}
     this.claimsForm = this.fb.group({});
 
     if (this.sourceRequest) {
