@@ -112,6 +112,12 @@ namespace Claims.UtilitiesAPI.Helpers
         /// Jurisdiction Func Id.
         /// </summary>
         private const int JURISDICTIONFUNCID = 660000;
+
+        /// <summary>
+        /// Jurisdiction Func Id.
+        /// </summary>
+        private const int GLOBAL360FUNCID = 670000;
+
         /// <summary>
         /// Admintables Func Id.
         /// </summary>
@@ -259,6 +265,9 @@ namespace Claims.UtilitiesAPI.Helpers
                     break;
                 case "generalsystemparametersetup":
                     isAllowed = objHelper.GetSecuritySettings(GSPFUNCID, 1, userLogin.ClientId, userLogin);
+                    break;
+                case "digital360setup":
+                    isAllowed = objHelper.GetSecuritySettings(GLOBAL360FUNCID, 1, userLogin.ClientId, userLogin);
                     break;
                 case "coderelationships":
                     isAllowed = objHelper.GetSecuritySettings(CRFUNCID, 1, userLogin.ClientId, userLogin);
