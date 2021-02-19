@@ -3,8 +3,7 @@ import { GeneralsystemparameterService } from './../helper.service';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
-import { ActivationCode } from 'dxc-claims-lib';
-
+import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
 import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 
 const gridRequest: IRequest = {
@@ -92,7 +91,7 @@ export class XybionSectionComponent implements OnInit, OnChanges {
 
     if (this.parentFormGroup.get('useXybionDocumentSystem').value) {
 
-
+      
       this.parentFormGroup.get('xybionDocumentBaseUrl').enable();
       this.parentFormGroup.get('xybioncommonUser').enable();
       this.parentFormGroup.get('xybionSSORedirect').enable();
@@ -124,9 +123,9 @@ export class XybionSectionComponent implements OnInit, OnChanges {
       this.parentFormGroup.get('xybionThirdPartIdentifier').setValue('');
 
     }
-
+    
     if (this.parentFormGroup.get('xybioncommonUser').value) {
-
+    
     this.parentFormGroup.get('xybionDocumentUserName').enable();
     this.parentFormGroup.get('xybionDocumentPassword').enable();
     }
@@ -139,7 +138,7 @@ export class XybionSectionComponent implements OnInit, OnChanges {
       this.parentFormGroup.get('xybionDocumentUserName').setValue('');
       this.parentFormGroup.get('xybionDocumentPassword').setValue('');
       }
-    }
+    }      
     this.parentFormGroup.get('xybionMBREnable').valueChanges.subscribe((val) => {
       if (val) {
         this.xybionMBREnable.infoShow();
@@ -226,19 +225,19 @@ export class XybionSectionComponent implements OnInit, OnChanges {
       if (val) {
         this.parentFormGroup.get('xybionDocumentUserName').enable();
         this.parentFormGroup.get('xybionDocumentPassword').enable();
-       }
+       } 
        else {
 
         this.parentFormGroup.get('xybionDocumentUserName').disable();
         this.parentFormGroup.get('xybionDocumentPassword').disable();
-
+      
       }
     });
   }
 
 
   closeClick = (val: { [key: string]: string }) => {
-    const moduleActiveCodeName = this.moduleName + ActivationCode;
+    const moduleActiveCodeName = this.moduleName + ActiveCode.ActivationCode;
     if (val.isValidCode) {
       this.parentFormGroup.get(this.moduleName).setValue(true);
       this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);

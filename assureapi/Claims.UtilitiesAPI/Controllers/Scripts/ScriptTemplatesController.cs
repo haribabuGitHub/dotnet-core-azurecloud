@@ -38,10 +38,10 @@
         /// <param name="scriptTempalte">scriptTempalte.</param>
         /// <param name="configuration">configuration.</param>
         /// <param name="connectionStringProvider">connectionStringProvider.</param>
-        public ScriptTemplatesController(IScriptTemplate scriptTempalte, IConfiguration configuration, 
+        public ScriptTemplatesController(IScriptTemplate scriptTempalte, IConfiguration configuration,
             IConnectionStringProvider connectionStringProvider)
         {
-            this.scriptTemplate = scriptTempalte;
+            this.scriptTemplate = scriptTempalte ?? throw new ArgumentNullException(nameof(scriptTempalte));
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
         }

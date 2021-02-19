@@ -120,11 +120,14 @@
         top: 0.3rem;
     }
     .link--btn-next:before {
-      left: 53px;
+      left: 42px !Important;
+      top: 35px !Important;
+      width: 30px !Important;
+      height: 30px !Important;
+
     }
 
     .link--btn-next:after {
-      left: 41px;
-      margin: -1rem 1.3rem -1rem 1.3rem;
-      top: 3.8rem;
+      left: 53px !Important;
+      top: 44px !Important;
   }

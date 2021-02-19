@@ -1,15 +1,15 @@
-import { Injectable, ɵɵdefineInjectable, ɵɵinject, Component, Injector, INJECTOR, NgModule, EventEmitter, Input, Output, ElementRef, Renderer2, ViewChild, ChangeDetectionStrategy, ChangeDetectorRef, forwardRef, HostBinding, ViewEncapsulation, ContentChild, TemplateRef, Inject, HostListener, Pipe } from '@angular/core';
+import { Injectable, ɵɵdefineInjectable, ɵɵinject, Component, Injector, INJECTOR, NgModule, EventEmitter, Input, Output, ElementRef, Renderer2, ViewChild, ChangeDetectionStrategy, ChangeDetectorRef, forwardRef, HostBinding, ViewEncapsulation, ContentChild, TemplateRef, HostListener, Inject, Pipe } from '@angular/core';
 import { LocalStorageService } from 'angular-2-local-storage';
 import { HttpClient, HttpHeaders, HttpResponse, HttpErrorResponse, HttpClientModule, HTTP_INTERCEPTORS, HttpParams } from '@angular/common/http';
 import { trigger, state, style, transition, animate, keyframes } from '@angular/animations';
 import { Toast, ToastrService, ToastPackage, ToastrModule, ToastContainerModule } from 'ngx-toastr';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { CommonModule, DatePipe } from '@angular/common';
-import { FormsModule, ReactiveFormsModule, FormControl, NG_VALUE_ACCESSOR, Validators, FormBuilder } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule, FormControl, NG_VALUE_ACCESSOR, Validators, FormBuilder, ControlContainer } from '@angular/forms';
 import { tap, startWith, map, distinctUntilChanged, delay, debounceTime, switchMap, finalize, take } from 'rxjs/operators';
 import { Subject, BehaviorSubject, Observable, of } from 'rxjs';
 import { CookieService } from 'ngx-cookie-service';
-import { Router } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { CognitoUserPool, CognitoIdToken, CognitoAccessToken, CognitoUserSession, CognitoUser, CognitoRefreshToken } from 'amazon-cognito-identity-js';
 import { MdePopoverModule } from '@material-extended/mde';
 import { MatTooltipModule, MatIconModule, MatInputModule, MatAutocompleteModule, MatChipsModule, MatSelectModule, MatListModule, MatMenuModule, MatCardModule, MatCheckboxModule, MatRadioModule, MatFormFieldModule, MatOptionModule, MatTabsModule, MatSidenavModule, MAT_DATE_LOCALE, DateAdapter, MAT_DATE_FORMATS, MAT_DIALOG_DATA, MatDialogRef, MatDialog, MatTableDataSource, MatPaginator, MatSort, MatTableModule, MatPaginatorModule, MatDialogModule, MatButtonModule, MatGridListModule, MatSortModule, MatDatepickerModule, MatNativeDateModule } from '@angular/material';
@@ -52,6 +52,13 @@ import 'froala-editor/js/plugins/save.min.js';
 import 'froala-editor/js/plugins/table.min.js';
 import 'froala-editor/js/plugins/url.min.js';
 import 'froala-editor/js/plugins/word_paste.min.js';
+import { showHint, defineExtension, copyState, StringStream, innerMode, Pos } from 'codemirror/lib/codemirror';
+import { CodemirrorModule } from '@ctrl/ngx-codemirror';
+import 'codemirror/mode/vb/vb';
+import 'codemirror/mode/clike/clike';
+import 'codemirror/addon/hint/show-hint';
+import 'codemirror/addon/hint/css-hint';
+import { DomSanitizer } from '@angular/platform-browser';
 
 /**
  * @fileoverview added by tsickle
@@ -91,6 +98,15 @@ const RequiredFormat = {
 RequiredFormat[RequiredFormat.UNDERLINE] = 'UNDERLINE';
 RequiredFormat[RequiredFormat.STAR] = 'STAR';
 RequiredFormat[RequiredFormat.BORDER] = 'BORDER';
+/** @enum {number} */
+const ViewMode = {
+    NONE: 0,
+    TAB: 1,
+    ACCORDIAN: 2,
+};
+ViewMode[ViewMode.NONE] = 'NONE';
+ViewMode[ViewMode.TAB] = 'TAB';
+ViewMode[ViewMode.ACCORDIAN] = 'ACCORDIAN';
 /**
  * @record
  */
@@ -210,6 +226,7 @@ const EAction = {
     CLEAR: 14,
     FORMDIRTY: 15,
     DELETEANDSAVE: 16,
+    ONRENDER: 17,
 };
 EAction[EAction.ADD] = 'ADD';
 EAction[EAction.ONLOAD] = 'ONLOAD';
@@ -228,6 +245,7 @@ EAction[EAction.EDIT] = 'EDIT';
 EAction[EAction.CLEAR] = 'CLEAR';
 EAction[EAction.FORMDIRTY] = 'FORMDIRTY';
 EAction[EAction.DELETEANDSAVE] = 'DELETEANDSAVE';
+EAction[EAction.ONRENDER] = 'ONRENDER';
 /**
  * @record
  */
@@ -336,7 +354,9 @@ const EFieldsType = {
     dxcDate: 4,
     checkbox: 5,
     textArea: 6,
+    orghLookup: 7,
     crudLookup: 8,
+    supplementalGrid: 9,
 };
 EFieldsType[EFieldsType.codeLookup] = 'codeLookup';
 EFieldsType[EFieldsType.userLookup] = 'userLookup';
@@ -345,7 +365,9 @@ EFieldsType[EFieldsType.textInput] = 'textInput';
 EFieldsType[EFieldsType.dxcDate] = 'dxcDate';
 EFieldsType[EFieldsType.checkbox] = 'checkbox';
 EFieldsType[EFieldsType.textArea] = 'textArea';
+EFieldsType[EFieldsType.orghLookup] = 'orghLookup';
 EFieldsType[EFieldsType.crudLookup] = 'crudLookup';
+EFieldsType[EFieldsType.supplementalGrid] = 'supplementalGrid';
 /**
  * @record
  */
@@ -361,12 +383,40 @@ if (false) {
     ICodeLookupProperties.prototype.key;
     /** @type {?} */
     ICodeLookupProperties.prototype.codeRequest;
-    /** @type {?} */
+    /** @type {?|undefined} */
     ICodeLookupProperties.prototype.isApplyChangeEvent;
     /** @type {?|undefined} */
     ICodeLookupProperties.prototype.autosearchrequired;
     /** @type {?|undefined} */
     ICodeLookupProperties.prototype.addrequired;
+    /** @type {?|undefined} */
+    ICodeLookupProperties.prototype.supplementalgridstateRequest;
+}
+/**
+ * @record
+ */
+function IOrghLookupProperties() { }
+if (false) {
+    /** @type {?} */
+    IOrghLookupProperties.prototype.lookupType;
+    /** @type {?} */
+    IOrghLookupProperties.prototype.removeiconarialabel;
+    /** @type {?} */
+    IOrghLookupProperties.prototype.mode;
+    /** @type {?} */
+    IOrghLookupProperties.prototype.gridMode;
+    /** @type {?} */
+    IOrghLookupProperties.prototype.key;
+    /** @type {?} */
+    IOrghLookupProperties.prototype.topnode;
+    /** @type {?} */
+    IOrghLookupProperties.prototype.treerequest;
+    /** @type {?} */
+    IOrghLookupProperties.prototype.orghStateRequest;
+    /** @type {?} */
+    IOrghLookupProperties.prototype.orghresourceRequest;
+    /** @type {?|undefined} */
+    IOrghLookupProperties.prototype.isApplyChangeEvent;
 }
 /**
  * @record
@@ -674,6 +724,8 @@ const tpacodemappingdeleteURL = 'generalsystemparameter/tpacodemappings/{tpaId}'
 /** @type {?} */
 const scheduledateURL = 'paymentparameter/scheduledates';
 /** @type {?} */
+const supplementalfieldsURL = 'supplementaltables/grids/{gridId}/fields';
+/** @type {?} */
 const scheduledatedeleteURL = 'paymentparameter/scheduledates/{scheduleId}';
 /** @type {?} */
 const financialkeyURL = 'paymentparameter/financialkeys/{keyId}';
@@ -689,6 +741,22 @@ const financialKeySetingURL = 'paymentparameter/financialkeytypes/{financialkeyt
 const deductibleMappingURL = 'lineofbusinesses/{lobCode}/deductibleReserveMappings';
 /** @type {?} */
 const deductibleMappingDeleteURL = 'lineofbusinesses/{lobCode}/deductibleReserveMappings/{mappingRowId}';
+/** @type {?} */
+const scriptEditorRoute = { base: 'scripts', delete: '{scriptId}', get: '{scriptId}' };
+/** @type {?} */
+const scriptEditorTemplateRoute = { base: 'scripttemplates' };
+/** @type {?} */
+const scriptModelsRoute = { base: 'scriptmodels' };
+/** @type {?} */
+const scriptServiceRoute = { base: 'scriptservice' };
+/** @type {?} */
+const indexListUrl = '{formname}/{tablename}/indexes';
+/** @type {?} */
+const indexCreateUrl = '{formname}/{tablename}/indexes';
+/** @type {?} */
+const fieldListUrl = '{formname}/{tablename}/controls';
+/** @type {?} */
+const fieldCreateUrl = '{formname}/{tablename}/controls/{controlId}';
 /** @enum {string} */
 const ServiceRequest = {
     CLAIMSERVER: "CLAIMSERVER",
@@ -1651,7 +1719,7 @@ class ButtonComponent {
 ButtonComponent.decorators = [
     { type: Component, args: [{
                 selector: 'dxc-claims-button',
-                template: "<button type=\"button\" id=\"{{name}}\" [class.disabled]=\"disabled\" mat-mini-fab class=\"icon-dxc icon-dxc-border icon-primary\"\r\n  [ngStyle]=\"{'border': !border? 'none': ''}\" attr.aria-label=\"{{title}}\" [matTooltip]=\"title\" [matTooltipPosition]=\"position\" (click)=\"onClick()\"\r\n  [disabled]=\"disabled\">\r\n  <span class=\"icon-dxc-wrapper\">\r\n    <mat-icon class=\"mat-icon material-icons\">{{iconname}}</mat-icon>\r\n  </span>\r\n</button>\r\n",
+                template: "<button *ngIf=\"border\" type=\"button\" id=\"{{name}}\" [class.disabled]=\"disabled\" mat-mini-fab\r\nclass=\"icon-dxc icon-dxc-border icon-primary mr-1 ml-1\"\r\n   attr.aria-label=\"{{title}}\" [matTooltip]=\"title\" [matTooltipPosition]=\"position\" (click)=\"onClick()\"\r\n  [disabled]=\"disabled\">\r\n  <span class=\"icon-dxc-wrapper\">\r\n    <mat-icon class=\"mat-icon material-icons\">{{iconname}}</mat-icon>\r\n  </span>\r\n</button>\r\n<button *ngIf=\"!border\" type=\"button\" id=\"{{name}}\"\r\n[class.disabled]=\"disabled\" mat-mini-fab\r\nclass=\"icon-dxc icon-dxc-border icon-primary mr-1 ml-1\"\r\n   attr.aria-label=\"{{title}}\" [matTooltip]=\"title\" [matTooltipPosition]=\"position\" (click)=\"onClick()\"\r\n  [disabled]=\"disabled\" style=\"border: none !important;\">\r\n  <span class=\"icon-dxc-wrapper\">\r\n    <mat-icon class=\"mat-icon material-icons\">{{iconname}}</mat-icon>\r\n  </span>\r\n</button>\r\n",
                 styles: [".btnIcon{background-color:rgba(0,0,0,.18)!important}.icon-dxc{box-sizing:flex;position:relative;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;cursor:pointer;outline:0;border:none;-webkit-tap-highlight-color:transparent;display:inline-block;white-space:nowrap;text-decoration:none;vertical-align:baseline;text-align:center;margin:0;min-width:64px;line-height:36px;padding:0;box-shadow:0 1px 2px 0 rgba(34,36,38,.15);min-height:2.85714286em;background:#fff;font-weight:400;overflow:visible;-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);-webkit-transition:background .4s cubic-bezier(.25,.8,.25,1),box-shadow 280ms cubic-bezier(.4,0,.2,1);transition:background .4s cubic-bezier(.25,.8,.25,1),box-shadow 280ms cubic-bezier(.4,0,.2,1);min-width:0;width:37px;height:37px;flex-shrink:0}.icon-dxc-border{border:1px solid rgba(34,36,38,.15);border-radius:.4rem}.icon-dxc .icon-dxc-wrapper{padding:unset;display:inline-block}.mat-icon{background-repeat:no-repeat;display:inline-block;fill:currentColor;color:#776d6d!important;height:22px;width:24px;text-align:center;vertical-align:middle;font-weight:800}.mat-button-wrapper{padding:unset!important;display:inline-block!important;line-height:0!important}.disabled{cursor:not-allowed;pointer-events:none;opacity:.3;color:rgba(0,0,0,.26)}"]
             }] }
 ];
@@ -6646,8 +6714,8 @@ class DialogComponent {
 DialogComponent.decorators = [
     { type: Component, args: [{
                 selector: 'dxc-claims-dialog',
-                template: "<dxc-dialog [overlay]=\"overlay\" [padding]=\"padding\" [isCloseVisible]=\"false\" (onCloseClick)=\"onCloseHandler($event)\"\r\n  (onBackgroundClick)=\"onBackgroundClickHandler($event)\">\r\n  <div #dialogstart (keydown)=\"startKeyPress($event)\" tabindex=\"0\" role=\"dialog\"\r\n    attr.aria-labelledby=\"{{arialabelledby}}\" attr.aria-describedby=\"{{ariadescribedby}}\" attr.aria-modal='true'\r\n    autofocus=\"true\">\r\n    <dxc-claims-button id=\"close\" *ngIf=\"isCloseVisible\" iconname=\"close\" role=\"link\" [border]=\"false\" [title]=\"closeTitle\" (onclick)=\"onCloseHandler($event)\" class=\"closeIcon\">\r\n    </dxc-claims-button>\r\n    <ng-content></ng-content>\r\n    <span #returntoend tabindex=\"-1\" (onblur)=\"returnFocusOut($event)\"></span>\r\n    <span #dialogend tabindex=\"0\" (focus)=\"endFocus($event)\"></span>\r\n  </div>\r\n</dxc-dialog>\r\n",
-                styles: ["::ng-deep .dialog .backOverlay{top:0;left:0;right:0;bottom:0;position:fixed;opacity:1;background-color:rgba(0,0,0,.37)!important;-webkit-transition:opacity 225ms cubic-bezier(.4,0,.2,1);transition:opacity 225ms cubic-bezier(.4,0,.2,1)}::ng-deep .dialogContainer{max-height:calc(100% - 32px)!important}"]
+                template: "<dxc-dialog mat-dialog-title cdkDrag cdkDragRootElement=\".cdk-overlay-pane\" cdkDragHandle [overlay]=\"overlay\" [padding]=\"padding\" [isCloseVisible]=\"false\" (onCloseClick)=\"onCloseHandler($event)\"\r\n  (onBackgroundClick)=\"onBackgroundClickHandler($event)\">\r\n  <div #dialogstart (keydown)=\"startKeyPress($event)\" tabindex=\"0\" role=\"dialog\"\r\n    attr.aria-labelledby=\"{{arialabelledby}}\" attr.aria-describedby=\"{{ariadescribedby}}\" attr.aria-modal='true'\r\n    autofocus=\"true\">\r\n    <dxc-claims-button id=\"close\" *ngIf=\"isCloseVisible\" iconname=\"close\" role=\"link\" [border]=\"false\" [title]=\"closeTitle\" (onclick)=\"onCloseHandler($event)\" class=\"closeIcon closeStyle\">\r\n    </dxc-claims-button>\r\n    <ng-content></ng-content>\r\n    <span #returntoend tabindex=\"-1\" (onblur)=\"returnFocusOut($event)\"></span>\r\n    <span #dialogend tabindex=\"0\" (focus)=\"endFocus($event)\"></span>\r\n  </div>\r\n</dxc-dialog>\r\n",
+                styles: ["::ng-deep .dialog .backOverlay{top:0;left:0;right:0;bottom:0;position:fixed;opacity:1;background-color:rgba(0,0,0,.37)!important;-webkit-transition:opacity 225ms cubic-bezier(.4,0,.2,1);transition:opacity 225ms cubic-bezier(.4,0,.2,1)}.closeStyle{z-index:999}::ng-deep .dialogContainer{max-height:calc(100% - 32px)!important}"]
             }] }
 ];
 /** @nocollapse */
@@ -8362,8 +8430,10 @@ class BaselookupComponent {
                              */
                             (x) => x.id === val.id));
                             if ((!filteredValue) || (filteredValue && filteredValue.length <= 0)) {
-                                this.resultValue.push(val);
-                                this.lookupDisplayFn(val);
+                                if (val.id != undefined && val.id > 0) {
+                                    this.resultValue.push(val);
+                                    this.lookupDisplayFn(val);
+                                }
                             }
                         }
                         else {
@@ -8401,7 +8471,7 @@ BaselookupComponent.decorators = [
                 selector: 'dxc-claims-baselookup',
                 template: "<!-- <button mat-raised-button color=\"primary\" (click)=\"open()\">Primary</button> -->\r\n<mat-form-field [attr.tabindex]=\"disabled ? -1 : 0\" class=\"example-chip-list\" [attr.aria-label]=\"label\" #lookupformfield\r\n  [class.disabled]=\"disabled\">\r\n  <ng-container *ngIf=\"lookupType === lookupTypeValues.MULTI\">\r\n    <div id=\"multichips\">\r\n      <mat-chip-list disabled=\"{{disabled ? true : false}}\" id=\"multichips\" #chipList [attr.aria-label]=\"label\">\r\n        <mat-chip *ngFor=\"let item of result\" [selectable]=\"selectable\" [removable]=\"removable\" (removed)=\"remove(item)\"\r\n          >\r\n          <span [attr.tabindex]=\"disabled ? -1 : 0\" role=\"\"\r\n            [attr.aria-label]=\"removeiconarialabel + ', ' + lookupDisplayFn(item)\">\r\n            {{lookupDisplayFn(item)}}</span>\r\n          <mat-icon matChipRemove *ngIf=\"removable\">cancel</mat-icon>\r\n        </mat-chip>\r\n      </mat-chip-list>\r\n    </div>\r\n  </ng-container>\r\n  <ng-container *ngIf=\"lookupType === lookupTypeValues.SINGLE\">\r\n    <mat-chip-list disabled=\"{{disabled ? true : false}}\" #chipList [attr.aria-label]=\"label\">\r\n      <mat-chip *ngIf=\"displayValue !==''\" [style.width.px]=\"chipwidth\" [style.display]=\"'block'\"\r\n        [style.background-color]=\"'#fafafa'\" [selectable]=\"selectable\" [removable]=\"removable\"\r\n        (removed)=\"remove(result)\" (mouseenter)=\"chipmouseEnter()\" (focus)=\"chipmouseEnter()\"\r\n        (mouseleave)=\"chipmouseLeave()\">\r\n        <span [attr.tabindex]=\"disabled ? -1 : 0\"\r\n          [attr.aria-label]=\"removeiconarialabel + ', ' + lookupDisplayFn(result)\" class=\"w-75 float-left\">\r\n          <label class=\"text-truncate\">\r\n            {{lookupDisplayFn(result)}}\r\n          </label>\r\n        </span>\r\n        <span *ngIf=\"removable\">\r\n          <mat-icon matChipRemove class=\"close-chip-icon\" [style.float]=\"'right'\">cancel</mat-icon>\r\n        </span>\r\n      </mat-chip>\r\n      <ng-container *ngTemplateOutlet=\"modeSingleTemplate\">\r\n      </ng-container>\r\n    </mat-chip-list>\r\n  </ng-container>\r\n</mat-form-field>\r\n\r\n<ng-container *ngIf=\"lookupType === lookupTypeValues.MULTI\">\r\n  <ng-container *ngTemplateOutlet=\"modeMultiTemplate\">\r\n  </ng-container>\r\n</ng-container>\r\n<ng-container [ngSwitch]=\"mode\">\r\n  <ng-container *ngSwitchCase=\"lookupModeValues.GRID\">\r\n    <ng-container *ngTemplateOutlet=\"gridoverlaytemplate;\">\r\n    </ng-container>\r\n  </ng-container>\r\n</ng-container>\r\n\r\n\r\n<ng-template #modeSingleTemplate>\r\n  <ng-container [ngSwitch]=\"mode\">\r\n    <ng-container *ngSwitchCase=\"lookupModeValues.SELECT\">\r\n      <ng-container *ngTemplateOutlet=\"estimateTemplate;\">\r\n      </ng-container>\r\n    </ng-container>\r\n    <ng-container *ngSwitchCase=\"lookupModeValues.GRID\">\r\n      <input [attr.id]=\"'lookupinput_'+id\" [name]=\"id\" [class.disabled]=\"disabled\" matInput *ngIf=\"displayValue ===''\" focus=\"true\"\r\n        placeholder=\"Search\" [attr.aria-label]=\"label\" #searchInput [formControl]=\"lookupCtrl\" class=\"mat-input-element\"\r\n        #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\" [disabled]=\"disabled\">\r\n      <!-- <span title=\"Search\" value=\"?\" type=\"submit\" class=\"button\" (click)=\"open($event)\" style=\"right: 0;\r\n        float: right;\r\n        position: absolute;\">\r\n        <span class=\"material-icons\" style=\"line-height: 1.5\">\r\n          expand_more\r\n        </span>\r\n      </span> -->\r\n      <div class=\"mat-select-arrow-wrapper\" [attr.tabindex]=\"disabled ? -1 : 0\" [class.disabled]=\"disabled\"\r\n        role=\"button\" aria-haspopup=\"true\" [attr.aria-label]=\"label\" (keyup.enter)=\"open($event)\" (click)=\"open($event)\"\r\n        style=\"width:4%; right: 0;float: right;\r\n      position: absolute;\" [attr.disabled]=\"disabled\">\r\n        <div class=\"mat-select-arrow mat-select-padding\"></div>\r\n      </div>\r\n      <mat-autocomplete #auto=\"matAutocomplete\" (closed)=\"panelClose()\" (opened)=\"panelOpen()\"\r\n        (optionSelected)=\"selected($event)\">\r\n        <mat-option *ngFor=\"let code of filteredOptions | async\" [value]=\"code\">\r\n          {{resultLookupDisplayFn(code)}}\r\n        </mat-option>\r\n      </mat-autocomplete>\r\n    </ng-container>\r\n  </ng-container>\r\n</ng-template>\r\n\r\n<ng-template #estimateTemplate>\r\n  <input [attr.id]=\"'lookupinput_'+id\" [name]=\"id\" matInput [class.disabled]=\"disabled\" *ngIf=\"!hideTemplateBox\" focus=\"true\" placeholder=\"Search\"\r\n    [attr.aria-label]=\"label\" #searchInput [formControl]=\"lookupCtrl\" #input=\"matAutocompleteTrigger\"\r\n    [matAutocomplete]=\"auto\" class=\"mat-input-element\" [disabled]=\"disabled\" />\r\n  <!-- <span title=\"Search\" value=\"?\" type=\"submit\" class=\"button\" (click)=\"openPanelList($event)\" style=\"right: 0;\r\n      float: right;\r\n      position: absolute;\">\r\n    <input type=\"hidden\" #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\">\r\n    <span class=\"material-icons\" style=\"line-height: 1.5\">\r\n      expand_more\r\n    </span>\r\n  </span> -->\r\n  <div class=\"mat-select-arrow-wrapper\" [attr.tabindex]=\"disabled ? -1 : 0\" [class.disabled]=\"disabled\" role=\"button\"\r\n    aria-haspopup=\"true\" [attr.aria-label]=\"label\" (keyup.enter)=\"openPanelList($event)\" (click)=\"openPanelList($event)\"\r\n    style=\"right: 0; float: right;\r\n  position: absolute;\" [attr.disabled]=\"disabled\">\r\n    <input type=\"hidden\" #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\">\r\n    <div class=\"mat-select-arrow mat-select-padding\"></div>\r\n  </div>\r\n  <mat-autocomplete #auto=\"matAutocomplete\" (closed)=\"panelClose()\" (opened)=\"panelOpen()\"\r\n    (optionSelected)=\"selected($event)\">\r\n    <mat-option *ngFor=\"let code of filteredOptions | async\" [value]=\"code\">\r\n      {{code['desc']}}\r\n    </mat-option>\r\n  </mat-autocomplete>\r\n</ng-template>\r\n\r\n\r\n<ng-template #modeMultiTemplate>\r\n  <ng-container [ngSwitch]=\"mode\">\r\n    <ng-container *ngSwitchCase=\"lookupModeValues.SELECT\">\r\n      <ng-container *ngTemplateOutlet=\"estimateMultiTemplate;\">\r\n      </ng-container>\r\n    </ng-container>\r\n    <ng-container *ngSwitchCase=\"lookupModeValues.GRID\">\r\n      <div class=\"lookup-mode-container px-1\">\r\n        <input [attr.id]=\"'lookupinput_'+id\" [name]=\"id\" matInput focus=\"true\" [class.disabled]=\"disabled\" placeholder=\"Search\"\r\n          [attr.aria-label]=\"label\" #searchInput [formControl]=\"lookupCtrl\" #input=\"matAutocompleteTrigger\"\r\n          [matAutocomplete]=\"auto\" class=\"mat-input-element\" [disabled]=\"disabled\">\r\n        <div class=\"addcolumn-icon\" *ngIf=\"addrequired\" [attr.tabindex]=\"disabled ? -1 : 0\" [class.disabled]=\"disabled\"\r\n          role=\"button\" aria-haspopup=\"true\" [attr.aria-label]=\"label\" (keyup.enter)=\"addColumn($event)\"\r\n          (click)=\"addColumn($event)\" [attr.disabled]=\"disabled\">\r\n          <mat-icon>add</mat-icon>\r\n        </div>\r\n        <div class=\"mat-select-arrow-wrapper multi-arrow\" *ngIf=\"autosearchrequired\" [attr.tabindex]=\"disabled ? -1 : 0\"\r\n          [class.disabled]=\"disabled\" role=\"button\" aria-haspopup=\"true\" [attr.aria-label]=\"label\"\r\n          (keyup.enter)=\"open($event)\" (click)=\"open($event)\" [attr.disabled]=\"disabled\">\r\n          <div class=\"mat-select-arrow mat-select-padding\"></div>\r\n        </div>\r\n        <mat-autocomplete #auto=\"matAutocomplete\" (closed)=\"panelClose()\" (opened)=\"panelOpen()\"\r\n          (optionSelected)=\"selected($event)\">\r\n          <mat-option *ngFor=\"let code of filteredOptions | async\" [value]=\"code\">\r\n            {{resultLookupDisplayFn(code)}}\r\n          </mat-option>\r\n        </mat-autocomplete>\r\n      </div>\r\n    </ng-container>\r\n  </ng-container>\r\n</ng-template>\r\n\r\n<ng-template #estimateMultiTemplate>\r\n  <div style=\"display: flex; margin-top: -20px; border-bottom: .001em solid;\">\r\n    <input [attr.id]=\"'lookupinput_'+id\" [name]=\"id\" matInput focus=\"true\" [class.disabled]=\"disabled\" placeholder=\"Search\" [attr.aria-label]=\"label\"\r\n      #searchInput [formControl]=\"lookupCtrl\" #input=\"matAutocompleteTrigger\" [matAutocomplete]=\"auto\"\r\n      class=\"mat-input-element\" [disabled]=\"disabled\">\r\n    <!-- <span title=\"Search\" value=\"?\" type=\"submit\" class=\"button\" (click)=\"openPanelList($event)\" style=\"right: 0;\">\r\n      <span class=\"material-icons\" style=\"line-height: 1.5\">\r\n        expand_more\r\n      </span>\r\n    </span> -->\r\n    <div class=\"mat-select-arrow-wrapper\" [attr.tabindex]=\"disabled ? -1 : 0\" [class.disabled]=\"disabled\"\r\n      (click)=\"openPanelList($event)\" (keyup.enter)=\"openPanelList($event)\" role=\"button\" aria-haspopup=\"true\" style=\"width:4%; right: 0;float: right;\r\n    position: absolute; bottom: 10%;\" [attr.disabled]=\"disabled\">\r\n      <div class=\"mat-select-arrow mat-select-padding\"></div>\r\n    </div>\r\n  </div>\r\n  <mat-autocomplete #auto=\"matAutocomplete\" (closed)=\"panelClose()\" (opened)=\"panelOpen()\"\r\n    (optionSelected)=\"selected($event)\">\r\n    <mat-option *ngFor=\"let code of filteredOptions | async\" [value]=\"code\">\r\n      {{resultLookupDisplayFn(code)}}\r\n    </mat-option>\r\n  </mat-autocomplete>\r\n</ng-template>\r\n\r\n<ng-template #gridoverlaytemplate>\r\n  <div id=\"{{id}}_gridtemplate\" #gridTemplate1 class=\"cdk-overlay-pane-grid\" [style.right]=\"calcRight\"\r\n    [style.bottom]=\"calcBottom\" *ngIf=\"isPanelOpen && gridMode === gridModeValues.SELECT\">\r\n    <div class=\"mat-autocomplete-panel mat-autocomplete-visible\">\r\n      <ng-container *ngTemplateOutlet=\"gridTemplate; context:{width: 800, close: true}\"></ng-container>\r\n    </div>\r\n  </div>\r\n</ng-template>\r\n\r\n<ng-template #gridTemplate let-gridwidth=\"width\" let-gridclose=\"close\">\r\n  <div class=\"base-lookup-grid_height p-1\">\r\n    <div class=\"mb-2 mt-2 btnhieght\" *ngIf=\"defaulttoolbar\">\r\n      <dxc-claims-button id=\"rowdone\" iconname=\"done\" [title]=\"globalResource.tltokButton\" (onclick)=\"rowSelection()\">\r\n      </dxc-claims-button>\r\n    </div>\r\n    <ng-content *ngIf=\"customtoolbar\" select=\"[content='toolbar']\"></ng-content>\r\n    <dxc-claims-grid *ngIf=\"showGrid\" [gridid]=\"'grid'+id\" [paging]=\"true\" [width]=\"gridwidth\"\r\n      [resource]=\"resourceRequest\" (gridEvent)=\"gridEventResponse($event)\"\r\n      [allowrowselection]=\"lookupType === lookupTypeValues.MULTI ? true: false\"\r\n      [rowselection]=\"lookupType === lookupTypeValues.MULTI ? RowSelectionTypeValues.MULTI : RowSelectionTypeValues.SINGLE\"\r\n      [gridrequest]=\"codeRequest\" [gridstaterequest]=\"gridStateRequest\" [node]=\"node\" [serversidefilter]=\"true\"\r\n      [serversidesort]=\"true\">\r\n    </dxc-claims-grid>\r\n  </div>\r\n</ng-template>\r\n<dxc-claims-dialog #activationdialog arialabelledby=\"lblBaseLookupDialogHeader\"\r\n  *ngIf=\"!overrideModal && isPanelOpen && gridMode === gridModeValues.MODAl\" isCloseVisible=\"true\"\r\n  (onCloseClick)=\"isPanelOpen = !isPanelOpen\">\r\n  <div class=\"modal-content\" class=\"p-2\">\r\n    <div class=\"modal-header\">\r\n      <h6 class=\"modal-title ml-2\">\r\n        <dxc-claims-label id=\"lblBaseLookupDialogHeader\" [text]=\"label\"></dxc-claims-label>\r\n      </h6>\r\n    </div>\r\n  </div>\r\n  <div class=\"modal-body baselookup-modal-body\">\r\n    <ng-container *ngTemplateOutlet=\"gridTemplate; context:{width: 800, close: false}\"></ng-container>\r\n  </div>\r\n</dxc-claims-dialog>\r\n",
                 encapsulation: ViewEncapsulation.None,
-                styles: [".example-chip-list{width:100%}.btnhieght{height:38px}.mat-input-element{-webkit-animation:0s 1ms cdk-text-field-autofill-end;animation:0s 1ms cdk-text-field-autofill-end;-webkit-appearance:none;font:inherit;background:0 0;color:currentColor;border:none;outline:0;padding:0;margin:0;height:36px;width:100%;max-width:100%;vertical-align:bottom;text-align:inherit}[hidden]:not([broken]){display:none!important}.button{outline:0;background:rgba(38,50,56,.8);float:left;height:42px;width:42px;text-align:center;border:0;color:#fff;font:16px/1 FontAwesome;text-rendering:auto;text-shadow:0 1px 1px rgba(0,0,0,.2);-webkit-transition:background-color .4s;transition:background-color .4s;border-radius:0 4px 4px 0}.button:hover{background-color:rgba(0,150,136,.8)}mat-form-field::ng-deep .mat-form-field-flex{background-color:rgba(246,246,246,.04);padding:0}mat-form-field::ng-deep .mat-form-field-infix{padding:.15em 0 .3em}::-webkit-scrollbar-track{-webkit-box-shadow:inset 0 0 6px rgba(0,0,0,.3);border-radius:10px}::-webkit-scrollbar-thumb{border-radius:10px;-webkit-box-shadow:inset 0 0 6px rgba(0,0,0,.5)}#multichips .mat-chip-list-wrapper{display:block!important;-webkit-box-orient:horizontal;-webkit-box-direction:normal;flex-direction:row;flex-wrap:wrap;-webkit-box-align:center;align-items:center;margin:0!important;width:100%;height:100px;overflow-y:scroll;background:#fff;border:1px solid #d7d7d7}#multichips .mat-chip-list-wrapper::-webkit-scrollbar{background:#54544136!important;width:10px}#multichips .mat-chip.mat-standard-chip{border:1px solid #d7d7d7;background-color:#fff;color:rgba(0,0,0,.87)}#multichips .mat-chip-list-wrapper:hover::-webkit-scrollbar{background:#ffffe0}.mat-chip-list-wrapper{display:-webkit-box;display:flex;-webkit-box-orient:horizontal;-webkit-box-direction:normal;flex-direction:row;flex-wrap:wrap;-webkit-box-align:center;align-items:center;margin:-4px -10px -10px!important}.matremove:hover{color:rgba(0,0,0,.87)!important}.matremove{color:#ffff!important}.mat-chip{font-size:12px!important;font-weight:400!important}.cdk-overlay-pane-grid{position:fixed;pointer-events:auto;box-sizing:border-box;z-index:1000;display:-webkit-box;display:flex;width:850px;max-height:100%}.search__container{padding-top:64px}.search__input{width:10%;padding:12px 24px;-webkit-transition:250ms ease-in-out;transition:transform 250ms ease-in-out;transition:250ms ease-in-out,_ 250ms ease-in-out;font-size:14px;line-height:18px;color:#575756;background-color:transparent;background-image:url(\"data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-size:18px 18px;background-position:95% center;border:1px solid transparent;border-bottom:1px solid #575756;border-radius:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;-webkit-transform-style:preserve-3d;transform-style:preserve-3d}.search__input:focus,.search__input:hover{width:90%;padding:12px 10px;border-radius:50px;border:1px solid #575756;border-bottom:1px solid #575756;background-position:100% center}dxc-claims-baselookup .mat-form-field-appearance-legacy .mat-form-field-wrapper{padding-bottom:1.05em!important}dxc-claims-baselookup .mat-form-field-type-mat-chip-list .mat-form-field-wrapper .mat-form-field-flex .mat-form-field-infix{border-top:.2rem;padding:0!important}.mat-form-field-appearance-legacy .mat-form-field-infix{padding:0}.mat-select-arrow{width:0;height:0;border-left:7px solid transparent!important;border-right:7px solid transparent!important;border-top:7px solid!important;margin:0 4px}.disabled{cursor:not-allowed;pointer-events:none}.disabled .mat-form-field-suffix{opacity:.3}.disabled .mat-form-field-underline{background-color:var(--lightGrey,#d9d9d9)}.disabled ::ng-deep .mat-form-field-label-wrapper label mat-label,.disabled ::ng-deep .mat-hint,.disabled ::ng-deep input{color:var(--darkGrey,#666)}.disabled ::ng-deep .mat-form-field-ripple,.disabled ::ng-deep .mat-form-field-underline{background-color:var(--lightGrey,#d9d9d9)}.dialog{position:fixed;z-index:3300;right:0;bottom:0;top:54px!important;left:0}.outermodalpadding{padding:15px}.base-lookup-grid_height .ag-height{height:calc(100vh - 370px)!important}.base-lookup-dialog{padding:10px 7px 3px;position:inherit}.base-lookup-dialog .modal-header,.baselookup-modal-body{padding:0!important}.lookup-mode-container{display:-webkit-box;display:flex;border:1px solid #d7d7d7;border-top-right-radius:25px;border-bottom-right-radius:25px}.multi-arrow{width:9%;right:14px;float:right;position:absolute;bottom:7%}dxc-claims-baselookup[ng-reflect-lookup-type=\"1\"] .mat-form-field-type-mat-chip-list .mat-form-field-wrapper{padding-bottom:0!important}dxc-claims-baselookup[ng-reflect-lookup-type=\"1\"] .mat-form-field-type-mat-chip-list .mat-form-field-wrapper .mat-form-field-underline{display:none}.addcolumn-icon{width:9%;right:30px;float:right;position:absolute}"]
+                styles: [".example-chip-list{width:100%}.btnhieght{height:38px}.mat-input-element{-webkit-animation:0s 1ms cdk-text-field-autofill-end;animation:0s 1ms cdk-text-field-autofill-end;-webkit-appearance:none;font:inherit;background:0 0;color:currentColor;border:none;outline:0;padding:0;margin:0;height:36px;width:100%;max-width:100%;vertical-align:bottom;text-align:inherit}[hidden]:not([broken]){display:none!important}.button{outline:0;background:rgba(38,50,56,.8);float:left;height:42px;width:42px;text-align:center;border:0;color:#fff;font:16px/1 FontAwesome;text-rendering:auto;text-shadow:0 1px 1px rgba(0,0,0,.2);-webkit-transition:background-color .4s;transition:background-color .4s;border-radius:0 4px 4px 0}.button:hover{background-color:rgba(0,150,136,.8)}mat-form-field::ng-deep .mat-form-field-flex{background-color:rgba(246,246,246,.04);padding:0}mat-form-field::ng-deep .mat-form-field-infix{padding:.15em 0 .3em}::-webkit-scrollbar-track{-webkit-box-shadow:inset 0 0 6px rgba(0,0,0,.3);border-radius:10px}::-webkit-scrollbar-thumb{border-radius:10px;-webkit-box-shadow:inset 0 0 6px rgba(0,0,0,.5)}#multichips .mat-chip-list-wrapper{display:block!important;-webkit-box-orient:horizontal;-webkit-box-direction:normal;flex-direction:row;flex-wrap:wrap;-webkit-box-align:center;align-items:center;margin:0!important;width:100%;height:100px;overflow-y:scroll;background:#fff;border:1px solid #d7d7d7}#multichips .mat-chip-list-wrapper::-webkit-scrollbar{background:#54544136!important;width:10px}#multichips .mat-chip.mat-standard-chip{border:1px solid #d7d7d7;background-color:#fff;color:rgba(0,0,0,.87)}#multichips .mat-chip-list-wrapper:hover::-webkit-scrollbar{background:#ffffe0}.mat-chip-list-wrapper{display:-webkit-box;display:flex;-webkit-box-orient:horizontal;-webkit-box-direction:normal;flex-direction:row;flex-wrap:wrap;-webkit-box-align:center;align-items:center;margin:-4px -10px -10px!important}.matremove:hover{color:rgba(0,0,0,.87)!important}.matremove{color:#ffff!important}.mat-chip{font-size:12px!important;font-weight:400!important}.cdk-overlay-pane-grid{position:fixed;pointer-events:auto;box-sizing:border-box;z-index:1000;display:-webkit-box;display:flex;width:850px;max-height:100%}.search__container{padding-top:64px}.search__input{width:10%;padding:12px 24px;-webkit-transition:250ms ease-in-out;transition:transform 250ms ease-in-out;transition:250ms ease-in-out,_ 250ms ease-in-out;font-size:14px;line-height:18px;color:#575756;background-color:transparent;background-image:url(\"data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-size:18px 18px;background-position:95% center;border:1px solid transparent;border-bottom:1px solid #575756;border-radius:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;-webkit-transform-style:preserve-3d;transform-style:preserve-3d}.search__input:focus,.search__input:hover{width:90%;padding:12px 10px;border-radius:50px;border:1px solid #575756;border-bottom:1px solid #575756;background-position:100% center}dxc-claims-baselookup .mat-form-field-appearance-legacy .mat-form-field-wrapper{padding-bottom:1.05em!important}dxc-claims-baselookup .mat-form-field-type-mat-chip-list .mat-form-field-wrapper .mat-form-field-flex .mat-form-field-infix{border-top:.2rem;padding:0!important}.mat-form-field-appearance-legacy .mat-form-field-infix{padding:0}.mat-select-arrow{width:0;height:0;border-left:7px solid transparent!important;border-right:7px solid transparent!important;border-top:7px solid!important;margin:0 4px}.disabled{cursor:not-allowed;pointer-events:none}.disabled .mat-form-field-suffix{opacity:.3}.disabled .mat-form-field-underline{background-color:var(--lightGrey,#d9d9d9)}.disabled ::ng-deep .mat-form-field-label-wrapper label mat-label,.disabled ::ng-deep .mat-hint,.disabled ::ng-deep input{color:var(--darkGrey,#666)}.disabled ::ng-deep .mat-form-field-ripple,.disabled ::ng-deep .mat-form-field-underline{background-color:var(--lightGrey,#d9d9d9)}.dialog{position:fixed;z-index:3300;right:0;bottom:0;top:54px!important;left:0}.outermodalpadding{padding:15px}.base-lookup-grid_height .ag-height{height:calc(100vh - 370px)!important}.base-lookup-dialog{padding:10px 7px 3px;position:inherit}.base-lookup-dialog .modal-header,.baselookup-modal-body{padding:0!important}.lookup-mode-container{display:-webkit-box;display:flex;border:1px solid #d7d7d7;border-top-right-radius:25px;border-bottom-right-radius:25px}.multi-arrow{width:9%;right:22px;float:right;position:absolute;bottom:9%}dxc-claims-baselookup[ng-reflect-lookup-type=\"1\"] .mat-form-field-type-mat-chip-list .mat-form-field-wrapper{padding-bottom:0!important}dxc-claims-baselookup[ng-reflect-lookup-type=\"1\"] .mat-form-field-type-mat-chip-list .mat-form-field-wrapper .mat-form-field-underline{display:none}.addcolumn-icon{margin-top:6px;font-weight:900}"]
             }] }
 ];
 /** @nocollapse */
@@ -9653,10 +9723,13 @@ class OrghlookupSearchComponent {
         this.gridStateRequest = GridStateRequest;
         this.stateCodeRequest = stateCodeRequest;
         this.resourceRequest = ResourceRequest;
+        this.defaultParamsConfiguration = new HttpParams();
         this.searchSpecificBranchDisabled = false;
         this.defaultOrghLevelDisabled = false;
         this.orghLevelSearchDisabled = false;
         this.searchClick = new EventEmitter();
+        this.searchMainClick = new EventEmitter();
+        this.escapeClose = new EventEmitter();
         this.searchSpecificBranchChange = new EventEmitter();
         this.sChkFilterChange = new EventEmitter();
         this.orghLevelSearchChange = new EventEmitter();
@@ -9700,6 +9773,39 @@ class OrghlookupSearchComponent {
          * @return {?}
          */
         () => {
+        });
+        this.resetSearch = (/**
+         * @return {?}
+         */
+        () => {
+            this.orghCity = '';
+            this.orghZipCode = '';
+            this.textSearch = '';
+            /** @type {?} */
+            const defaultlevelCode = this.defaultParamsConfiguration.get('defaultlevel') !== null ?
+                this.defaultParamsConfiguration.get('defaultlevel') : '';
+            for (let i = 0; i < this.orghLevel.length; i++) {
+                /** @type {?} */
+                const l = this.orghLevel[i];
+                if (defaultlevelCode.toLowerCase() === l.shortCode.toLowerCase()) {
+                    this.defaultOrghLevel = l.value;
+                    break;
+                }
+            }
+            /** @type {?} */
+            const allowedlevelCode = this.defaultParamsConfiguration.get('allowedlevel') !== null ?
+                this.defaultParamsConfiguration.get('allowedlevel') : 'DT';
+            // tslint:disable-next-line: prefer-for-of
+            for (let i = 0; i < this.orghLevel.length; i++) {
+                /** @type {?} */
+                const l = this.orghLevel[i];
+                if (allowedlevelCode.toLowerCase() === l.shortCode.toLowerCase()) {
+                    //this.allowedlevel = l.value;
+                }
+            }
+            this.stateValue = { id: 0, desc: '', shortCode: '', table: '' };
+            // this.effdatefilter = false;
+            //this.searchSpecificBranch = false;
         });
         /** @type {?} */
         let url = '';
@@ -9836,11 +9942,23 @@ class OrghlookupSearchComponent {
      */
     ngOnInit() {
     }
+    /**
+     * @return {?}
+     */
+    SearchMain() {
+        this.searchMainClick.emit();
+    }
+    /**
+     * @return {?}
+     */
+    onkeyup() {
+        this.escapeClose.emit();
+    }
 }
 OrghlookupSearchComponent.decorators = [
     { type: Component, args: [{
                 selector: 'dxc-claims-orghlookup-search',
-                template: "<div class=\"panel panel-info\" panel-class=\"panel-info\" is-open=\"isAccordianOpen\">\r\n  <div>\r\n    <div class=\"row panel-heading active\" tabindex=\"0\">\r\n      <label>{{resource?.lblorganizationhierarchy.description}}\r\n      </label>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"col-md-12 ng-binding\" style=\"font-size:12px;float:left;font-weight:700;\r\n        color:#1f74ad;background-color:#f0f8ff;\">\r\n        {{resource?.lblfilterOrgHierarchy.description}}</div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label id=\"lbl_lblDefaultExpansion\" [text]=\"resource?.lblDefaultExpansion.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-dropdown arialabelledby=\"lbl_lblDefaultExpansion\" labelPosition=\"after\" [value]=\"defaultOrghLevel\" [options]=\"orghLevel\"\r\n            (onChange)=\"controlEvent('defaultorghlevel', $event)\" [disabled]=\"defaultOrghLevelDisabled\">\r\n          </dxc-claims-dropdown>\r\n        </div>\r\n      </div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"col-md-12 ng-binding\" style=\"font-size:12px;float:left;font-weight:700;\r\n        color:#1f74ad;background-color:#f0f8ff;\">\r\n        {{resource?.lblSearchOrgHierarchy.description}}</div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label id=\"lbl_lblSearchSelectedBranch\" [text]=\"resource?.lblSearchSelectedBranch.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-checkbox arialabelledby=\"lbl_lblSearchSelectedBranch\"  labelPosition=\"after\" [(checked)]=\"searchSpecificBranch\"\r\n            (OnChange)=\"controlEvent('searchSpecificBranch', $event)\" [disabled]=\"searchSpecificBranchDisabled\">\r\n          </dxc-claims-checkbox>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label id=\"lbl_lblFilterEffectiveDate\" [text]=\"resource?.lblFilterEffectiveDate.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-checkbox arialabelledby=\"lbl_lblFilterEffectiveDate\" labelPosition=\"after\" [(checked)]=\"sChkFilter\">\r\n          </dxc-claims-checkbox>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label id=\"lbl_lblSearchSpecific\" [text]=\"resource?.lblSearchSpecific.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-dropdown arialabelledby=\"lbl_lblSearchSpecific\" labelPosition=\"after\" [value]=\"orghLevelSearch\" (onChange)=\"orghLevelSearchFn($event)\"\r\n            [options]=\"orghLevel\" [disabled]=\"orghLevelSearchDisabled\">\r\n          </dxc-claims-dropdown>\r\n        </div>\r\n      </div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label id=\"lbl_lblSearchString\" [text]=\"resource?.lblSearchString.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-textinput arialabelledby=\"lbl_lblSearchString\" size=\"fillParent\" [(value)]=\"textSearch\"></dxc-claims-textinput>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label id=\"lbl_lblCity\" [text]=\"resource?.lblCity.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-textinput arialabelledby=\"lbl_lblCity\" size=\"fillParent\" [(value)]=\"orghCity\"></dxc-claims-textinput>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblState.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-code-lookup [mode]=\"lookupModeType.GRID\" [label]=\"resource?.lblState.description\"\r\n            [gridmode]=\"GridModeValues.MODAl\" [lookuptype]=\"lookupType.SINGLE\" [(result)]=\"state\"\r\n            [gridstaterequest]=\"gridStateRequest\" [sourcerequest]=\"stateCodeRequest\"\r\n            [resourcerequest]=\"resourceRequest\"></dxc-claims-code-lookup>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label id=\"lbl_lblZipCode\" [text]=\"resource?.lblZipCode.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-textinput arialabelledby=\"lbl_lblZipCode\" [(value)]=\"orghZipCode\"></dxc-claims-textinput>\r\n        </div>\r\n      </div>\r\n    </div>\r\n  </div>\r\n</div>\r\n",
+                template: "<div class=\"panel panel-info\" panel-class=\"panel-info\" is-open=\"isAccordianOpen\">\r\n\r\n  <div class=\"mb-2 mt-2 btnhieght\">\r\n    <dxc-claims-button id=\"search\" iconname=\"search\" [title]=\"resource?.ttsearch.description\" (onclick)=\"SearchMain()\">\r\n    </dxc-claims-button>\r\n    <dxc-claims-button id=\"resetsearch\"  [title]=\"resource?.ttreset.description\" iconname=\"restore\"\r\n      (onclick)=\"resetSearch()\"> \r\n    </dxc-claims-button>\r\n  </div>\r\n  <div>\r\n    <div class=\"row panel-heading active\" tabindex=\"0\">\r\n      <label>{{resource?.lblorganizationhierarchy.description}}\r\n      </label>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"col-md-12 ng-binding\" style=\"font-size:12px;float:left;font-weight:700;\r\n        color:#1f74ad;background-color:#f0f8ff;\">\r\n        {{resource?.lblfilterOrgHierarchy.description}}</div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label id=\"lbl_lblDefaultExpansion\" [text]=\"resource?.lblDefaultExpansion.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-dropdown arialabelledby=\"lbl_lblDefaultExpansion\" labelPosition=\"after\" [value]=\"defaultOrghLevel\" [options]=\"orghLevel\"\r\n            (onChange)=\"controlEvent('defaultorghlevel', $event)\" [disabled]=\"defaultOrghLevelDisabled\">\r\n          </dxc-claims-dropdown>\r\n        </div>\r\n      </div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"col-md-12 ng-binding\" style=\"font-size:12px;float:left;font-weight:700;\r\n        color:#1f74ad;background-color:#f0f8ff;\">\r\n        {{resource?.lblSearchOrgHierarchy.description}}</div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label id=\"lbl_lblSearchSelectedBranch\" [text]=\"resource?.lblSearchSelectedBranch.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-checkbox arialabelledby=\"lbl_lblSearchSelectedBranch\"  labelPosition=\"after\" [(checked)]=\"searchSpecificBranch\"\r\n            (OnChange)=\"controlEvent('searchSpecificBranch', $event)\" [disabled]=\"searchSpecificBranchDisabled\">\r\n          </dxc-claims-checkbox>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label id=\"lbl_lblFilterEffectiveDate\" [text]=\"resource?.lblFilterEffectiveDate.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-checkbox arialabelledby=\"lbl_lblFilterEffectiveDate\" labelPosition=\"after\" [(checked)]=\"sChkFilter\">\r\n          </dxc-claims-checkbox>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label id=\"lbl_lblSearchSpecific\" [text]=\"resource?.lblSearchSpecific.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-dropdown arialabelledby=\"lbl_lblSearchSpecific\" labelPosition=\"after\" [value]=\"orghLevelSearch\" (onChange)=\"orghLevelSearchFn($event)\"\r\n            [options]=\"orghLevel\" [disabled]=\"orghLevelSearchDisabled\">\r\n          </dxc-claims-dropdown>\r\n        </div>\r\n      </div>\r\n    </div>\r\n    <div class=\"row\">\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label id=\"lbl_lblSearchString\" [text]=\"resource?.lblSearchString.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-textinput arialabelledby=\"lbl_lblSearchString\" size=\"fillParent\" [(value)]=\"textSearch\"></dxc-claims-textinput>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label id=\"lbl_lblCity\" [text]=\"resource?.lblCity.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-textinput arialabelledby=\"lbl_lblCity\" size=\"fillParent\" [(value)]=\"orghCity\"></dxc-claims-textinput>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label [text]=\"resource?.lblState.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-code-lookup [mode]=\"lookupModeType.GRID\" [label]=\"resource?.lblState.description\"\r\n            [gridmode]=\"GridModeValues.MODAl\" [lookuptype]=\"lookupType.SINGLE\" [(result)]=\"state\"\r\n            [gridstaterequest]=\"gridStateRequest\" [sourcerequest]=\"stateCodeRequest\"\r\n            [resourcerequest]=\"resourceRequest\"></dxc-claims-code-lookup>\r\n        </div>\r\n      </div>\r\n      <div class=\"form-group col-md-3\">\r\n        <dxc-claims-label id=\"lbl_lblZipCode\" [text]=\"resource?.lblZipCode.description\"></dxc-claims-label>\r\n        <div>\r\n          <dxc-claims-textinput arialabelledby=\"lbl_lblZipCode\" [(value)]=\"orghZipCode\"></dxc-claims-textinput>\r\n        </div>\r\n      </div>\r\n    </div>\r\n  </div>\r\n</div>\r\n",
                 styles: [""]
             }] }
 ];
@@ -9855,6 +9973,8 @@ OrghlookupSearchComponent.propDecorators = {
     defaultOrghLevelDisabled: [{ type: Input }],
     orghLevelSearchDisabled: [{ type: Input }],
     searchClick: [{ type: Output }],
+    searchMainClick: [{ type: Output }],
+    escapeClose: [{ type: Output }],
     orghLevel: [{ type: Input }],
     searchSpecificBranchChange: [{ type: Output }],
     searchSpecificBranch: [{ type: Input }],
@@ -9871,7 +9991,8 @@ OrghlookupSearchComponent.propDecorators = {
     orghZipCodeChange: [{ type: Output }],
     orghZipCode: [{ type: Input }],
     defaultOrghLevelChange: [{ type: Output }],
-    defaultOrghLevel: [{ type: Input }]
+    defaultOrghLevel: [{ type: Input }],
+    onkeyup: [{ type: HostListener, args: ["document:keyup.esc",] }]
 };
 if (false) {
     /** @type {?} */
@@ -9909,6 +10030,8 @@ if (false) {
     /** @type {?} */
     OrghlookupSearchComponent.prototype.resourceRequest;
     /** @type {?} */
+    OrghlookupSearchComponent.prototype.defaultParamsConfiguration;
+    /** @type {?} */
     OrghlookupSearchComponent.prototype.apiResource;
     /** @type {?} */
     OrghlookupSearchComponent.prototype.resource;
@@ -9920,6 +10043,10 @@ if (false) {
     OrghlookupSearchComponent.prototype.orghLevelSearchDisabled;
     /** @type {?} */
     OrghlookupSearchComponent.prototype.searchClick;
+    /** @type {?} */
+    OrghlookupSearchComponent.prototype.searchMainClick;
+    /** @type {?} */
+    OrghlookupSearchComponent.prototype.escapeClose;
     /** @type {?} */
     OrghlookupSearchComponent.prototype.orghLevel;
     /** @type {?} */
@@ -9946,6 +10073,8 @@ if (false) {
     OrghlookupSearchComponent.prototype.orghLevelSearchFn;
     /** @type {?} */
     OrghlookupSearchComponent.prototype.cloneThroughLevel;
+    /** @type {?} */
+    OrghlookupSearchComponent.prototype.resetSearch;
     /**
      * @type {?}
      * @private
@@ -10029,6 +10158,7 @@ class OrghlookupComponent extends BaseComponent {
         this.action = new EventEmitter();
         this.resultChange = new EventEmitter();
         this.treeresultChange = new EventEmitter();
+        this.isSearch = false;
         this.searchSpecificBranchDisabled = false;
         this.defaultOrghLevelDisabled = false;
         this.reloadTree = false;
@@ -10167,6 +10297,7 @@ class OrghlookupComponent extends BaseComponent {
          */
         () => {
             if (this.sidenav.opened) {
+                this.isSearch = true;
                 /** @type {?} */
                 let params = new HttpParams();
                 params = params.append('format', this.currentView === View.TREE ? 'ux' : 'list');
@@ -10227,9 +10358,11 @@ class OrghlookupComponent extends BaseComponent {
                     }));
                 }
                 this.sidenav.close();
+                this.isSearch = false;
             }
             else {
                 this.sidenav.open();
+                this.isSearch = true;
             }
         });
         this.actionChange = (/**
@@ -10666,6 +10799,13 @@ class OrghlookupComponent extends BaseComponent {
         this.registerOnTouchFn = fn;
     }
     /**
+     * @return {?}
+     */
+    escapefromChild() {
+        this.sidenav.opened = true;
+        this.search();
+    }
+    /**
      * @param {?} boolV
      * @return {?}
      */
@@ -10676,7 +10816,7 @@ class OrghlookupComponent extends BaseComponent {
 OrghlookupComponent.decorators = [
     { type: Component, args: [{
                 selector: 'dxc-claims-orghlookup',
-                template: "<dxc-claims-baselookup [id]=\"id\" [lookuptype]=\"lookupType\" (lookupEvent)=\"lookupEvent($event)\"\r\n  [customtoolbar]=\"true\" [defaulttoolbar]=\"false\" [custompanel]=\"true\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\"\r\n  [required]=\"required\" [(result)]=\"result\" [gridmode]=\"gridMode\" [sourcerequest]=\"lisRequest\" [overridemodal]=\"true\"\r\n  [resourcerequest]=\"resourceRequest\" [displayfn]=\"displayFn\" [removeiconarialabel]=\"removeiconarialabel\"\r\n  [resultformatfn]=\"resultFormatfn\" node=\"orgHierarchy\" [disabled]=\"disabled\" #appFoo>\r\n</dxc-claims-baselookup>\r\n<dxc-claims-dialog #activationdialog arialabelledby=\"lblOrgDialogHeader\" *ngIf=\"isPanelOpen1\" isCloseVisible=\"true\"\r\n  (onCloseClick)=\"isPanelOpen1 = !isPanelOpen1\">\r\n  <div class=\"modal-content\" style=\"position: inherit;\">\r\n    <div class=\"modal-header\">\r\n      <dxc-claims-label id=\"lblOrgDialogHeader\" [text]=\"label\"></dxc-claims-label>\r\n    </div>\r\n  </div>\r\n  <div class=\"modal-body\">\r\n    <div class=\"mb-2 mt-2 btnhieght\">\r\n      <dxc-claims-button id=\"search\" iconname=\"search\" [title]=\"resource?.ttsearch.description\" (onclick)=\"search()\">\r\n      </dxc-claims-button>\r\n      <dxc-claims-button id=\"resetsearch\" *ngIf=\"sidenav?.opened\" [title]=\"resource?.ttreset.description\" iconname=\"restore\"\r\n        (onclick)=\"resetSearch()\">\r\n      </dxc-claims-button>\r\n      <div class=\"float-md-right\">\r\n        <span class=\"mr-3 mb-2 d-inline-block float-md-left\">\r\n          <dxc-claims-button id=\"treeview\" *ngIf=\"allowTreeView\" iconname=\"account_tree\" [title]=\"resource?.tttreeview.description\"\r\n            (onclick)=\"treeView(true)\">\r\n          </dxc-claims-button>\r\n          <dxc-claims-button id=\"gridview\" *ngIf=\"allowTreeView\" iconname=\"view_module\" [title]=\"resource?.ttgridview.description\"\r\n            (onclick)=\"gridView(true)\">\r\n          </dxc-claims-button>\r\n        </span>\r\n      </div>\r\n    </div>\r\n    <div>\r\n      <mat-drawer-container class=\"example-container\" [hasBackdrop]=\"true\">\r\n        <mat-drawer #drawer class=\"example-sidenav sidenavwidth\" mode=\"over\" (openedChange)=\"openedChange($event)\">\r\n          <div class=\"container-fluid\">\r\n            <div class=\"row mb-4\">\r\n              <div class=\"col-12 mb-4\">\r\n                <div class=\"card\">\r\n                  <div class=\"card-body\">\r\n                    <dxc-claims-orghlookup-search [orghLevel]=\"orghLevel\" [(defaultOrghLevel)]=\"defaultOrghLevel\"\r\n                      [(searchSpecificBranch)]=\"searchSpecificBranch\" [(sChkFilter)]=\"effdatefilter\"\r\n                      [(orghLevelSearch)]=\"orghLevelSearch\" [(textSearch)]=\"textSearch\" [(orghCity)]=\"orghCity\"\r\n                      [(state)]=\"state\" [resource]=\"resource\" [(orghZipCode)]=\"orghZipCode\"\r\n                      (searchClick)=\"searchClickFn($event)\"\r\n                      [searchSpecificBranchDisabled]=\"searchSpecificBranchDisabled\"\r\n                      [defaultOrghLevelDisabled]=\"defaultOrghLevelDisabled\" [orghLevelSearchDisabled]=\"orghLevelSearchDisabled\">\r\n                    </dxc-claims-orghlookup-search>\r\n                  </div>\r\n                </div>\r\n              </div>\r\n            </div>\r\n          </div>\r\n        </mat-drawer>\r\n        <div class=\"example-sidenav-content\">\r\n          <!-- <div class=\"togglePnlColps\">\r\n            <div class=\"toggleSliderBtn\"><span (click)=\"drawer.toggle()\" title=\"Collapse\" class=\"toggleBtnBox ng-binding\"\r\n                role=\"button\" tabindex=\"0\">&lt;</span></div>\r\n          </div> -->\r\n          <div *ngIf=\"currentView === ViewType.TREE\">\r\n            <label class=\"spanNode\">{{currentLevel}}</label>\r\n            <label class=\"spanNode\" style=\"color: red; float:right;\">{{errorText}}</label>\r\n          </div>\r\n          <dxc-claims-org-tree *ngIf=\"currentView != null && currentView === ViewType.TREE\" [treerequest]=\"treeRequest\"\r\n            [allowmultipleselection]=\"allowMultipleSelection\" (action)=\"actionChange($event)\" [topnode]=\"topNode\"\r\n            [(result)]=\"treeresult\" [reload]=\"reloadTree\" [(treeData)]=\"treeData\"></dxc-claims-org-tree>\r\n          <dxc-claims-grid *ngIf=\"currentView != null && currentView === ViewType.GRID\" [gridid]=\"id\" [paging]=\"true\"\r\n            [resource]=\"resourceRequest\" (gridEvent)=\"gridEventResponse($event)\" [allowrowselection]=\"false\"\r\n            rowselection=\"0\" node=\"orgHierarchy\" [gridrequest]=\"treeRequest\" [gridstaterequest]=\"gridStateRequest\"\r\n            serversidefilter=\"false\">\r\n          </dxc-claims-grid>\r\n        </div>\r\n      </mat-drawer-container>\r\n    </div>\r\n  </div>\r\n</dxc-claims-dialog>\r\n",
+                template: "<dxc-claims-baselookup [id]=\"id\" [lookuptype]=\"lookupType\" (lookupEvent)=\"lookupEvent($event)\"\r\n  [customtoolbar]=\"true\" [defaulttoolbar]=\"false\" [custompanel]=\"true\" [mode]=\"mode\" [label]=\"label\" [key]=\"key\"\r\n  [required]=\"required\" [(result)]=\"result\" [gridmode]=\"gridMode\" [sourcerequest]=\"lisRequest\" [overridemodal]=\"true\"\r\n  [resourcerequest]=\"resourceRequest\" [displayfn]=\"displayFn\" [removeiconarialabel]=\"removeiconarialabel\"\r\n  [resultformatfn]=\"resultFormatfn\" node=\"orgHierarchy\" [disabled]=\"disabled\" #appFoo>\r\n</dxc-claims-baselookup>\r\n<dxc-claims-dialog #activationdialog arialabelledby=\"lblOrgDialogHeader\" *ngIf=\"isPanelOpen1\" isCloseVisible=\"true\"\r\n  (onCloseClick)=\"isPanelOpen1 = !isPanelOpen1\">\r\n  <div class=\"modal-content\" style=\"position: inherit;\">\r\n    <div class=\"modal-header\">\r\n      <dxc-claims-label id=\"lblOrgDialogHeader\" [text]=\"label\"></dxc-claims-label>\r\n    </div>\r\n  </div>\r\n  <div class=\"modal-body\">\r\n    <div [ngClass]=\"isSearch === true ? 'mb-2 mt-2 btnhieghthdn':'mb-2 mt-2 btnhieght'\">\r\n      <dxc-claims-button id=\"search\" iconname=\"search\" [title]=\"resource?.ttsearch.description\" (onclick)=\"search()\">\r\n      </dxc-claims-button>\r\n      <div class=\"float-md-right\">\r\n        <span class=\"mr-3 mb-2 d-inline-block float-md-left\">\r\n          <dxc-claims-button id=\"treeview\" *ngIf=\"allowTreeView\" iconname=\"account_tree\" [title]=\"resource?.tttreeview.description\"\r\n            (onclick)=\"treeView(true)\">\r\n          </dxc-claims-button>\r\n          <dxc-claims-button id=\"gridview\" *ngIf=\"allowTreeView\" iconname=\"view_module\" [title]=\"resource?.ttgridview.description\"\r\n            (onclick)=\"gridView(true)\">\r\n          </dxc-claims-button>\r\n        </span>\r\n      </div>\r\n    </div>\r\n    <div>\r\n      <mat-drawer-container class=\"example-container org-search-model\" [hasBackdrop]=\"true\">\r\n        <mat-drawer #drawer class=\"example-sidenav sidenavwidth\" mode=\"over\" (openedChange)=\"openedChange($event)\">\r\n          <div class=\"container-fluid\">\r\n            <div class=\"row mb-4\">\r\n              <div class=\"col-12 mb-4\">\r\n                <div class=\"card\">\r\n                  <div class=\"card-body\">\r\n                    <dxc-claims-orghlookup-search [orghLevel]=\"orghLevel\" [(defaultOrghLevel)]=\"defaultOrghLevel\"\r\n                      [(searchSpecificBranch)]=\"searchSpecificBranch\" [(sChkFilter)]=\"effdatefilter\"\r\n                      [(orghLevelSearch)]=\"orghLevelSearch\" [(textSearch)]=\"textSearch\" [(orghCity)]=\"orghCity\"\r\n                      [(state)]=\"state\" [resource]=\"resource\" [(orghZipCode)]=\"orghZipCode\"\r\n                      (searchClick)=\"searchClickFn($event)\" (searchMainClick) =\"search()\" (escapeClose) =\"escapefromChild()\"\r\n                      [searchSpecificBranchDisabled]=\"searchSpecificBranchDisabled\"\r\n                      [defaultOrghLevelDisabled]=\"defaultOrghLevelDisabled\" [orghLevelSearchDisabled]=\"orghLevelSearchDisabled\">\r\n                    </dxc-claims-orghlookup-search>\r\n                  </div>\r\n                </div>\r\n              </div>\r\n            </div>\r\n          </div>\r\n        </mat-drawer>\r\n        <div class=\"example-sidenav-content\">\r\n          <!-- <div class=\"togglePnlColps\">\r\n            <div class=\"toggleSliderBtn\"><span (click)=\"drawer.toggle()\" title=\"Collapse\" class=\"toggleBtnBox ng-binding\"\r\n                role=\"button\" tabindex=\"0\">&lt;</span></div>\r\n          </div> -->\r\n          <div *ngIf=\"currentView === ViewType.TREE\">\r\n            <label class=\"spanNode\">{{currentLevel}}</label>\r\n            <label class=\"spanNode\" style=\"color: red; float:right;\">{{errorText}}</label>\r\n          </div>\r\n          <dxc-claims-org-tree *ngIf=\"currentView != null && currentView === ViewType.TREE\" [treerequest]=\"treeRequest\"\r\n            [allowmultipleselection]=\"allowMultipleSelection\" (action)=\"actionChange($event)\" [topnode]=\"topNode\"\r\n            [(result)]=\"treeresult\" [reload]=\"reloadTree\" [(treeData)]=\"treeData\"></dxc-claims-org-tree>\r\n          <dxc-claims-grid *ngIf=\"currentView != null && currentView === ViewType.GRID\" [gridid]=\"id\" [paging]=\"true\"\r\n            [resource]=\"resourceRequest\" (gridEvent)=\"gridEventResponse($event)\" [allowrowselection]=\"false\"\r\n            rowselection=\"0\" node=\"orgHierarchy\" [gridrequest]=\"treeRequest\" [gridstaterequest]=\"gridStateRequest\"\r\n            serversidefilter=\"false\">\r\n          </dxc-claims-grid>\r\n        </div>\r\n      </mat-drawer-container>\r\n    </div>\r\n  </div>\r\n</dxc-claims-dialog>\r\n",
                 providers: [{
                         provide: NG_VALUE_ACCESSOR,
                         useExisting: forwardRef((/**
@@ -10761,6 +10901,8 @@ if (false) {
     OrghlookupComponent.prototype.resultChange;
     /** @type {?} */
     OrghlookupComponent.prototype.treeresultChange;
+    /** @type {?} */
+    OrghlookupComponent.prototype.isSearch;
     /** @type {?} */
     OrghlookupComponent.prototype.searchSpecificBranchDisabled;
     /** @type {?} */
@@ -11584,6 +11726,23 @@ class DatepickerComponent extends BaseComponent {
          */
         (val) => {
         });
+        this.formAtDateStrtoObj = (/**
+         * @param {?} dateStr
+         * @param {?} format
+         * @return {?}
+         */
+        (dateStr, format) => {
+            if (dateStr != undefined && dateStr != "undefined" && dateStr != "") {
+                if (dateStr.toString().length == 10) {
+                    return ((/** @type {?} */ (moment$1(dateStr, format.toUpperCase()))))._d;
+                }
+                else {
+                    return new Date(dateStr);
+                }
+            }
+            else
+                return '';
+        });
         /** @type {?} */
         const currentYear = new Date().getFullYear();
         this.min = new Date(1900, 0, 1);
@@ -11613,7 +11772,7 @@ class DatepickerComponent extends BaseComponent {
                     ustDate = this.helper.convertDateToUserFormatString(this.value);
                 }
                 else {
-                    ustDate = this.helper.convertDateToUserFormat(new Date(this.value));
+                    ustDate = this.helper.convertDateToUserFormat(this.formAtDateStrtoObj(this.value, this.userFormat));
                 }
             }
             this.userDate = ustDate; // "plain"
@@ -11821,6 +11980,8 @@ if (false) {
     DatepickerComponent.prototype.onTouched;
     /** @type {?} */
     DatepickerComponent.prototype.onChangeRegister;
+    /** @type {?} */
+    DatepickerComponent.prototype.formAtDateStrtoObj;
     /**
      * @type {?}
      * @private
@@ -12405,6 +12566,22 @@ const UserGridRequest = {
     url: '',
     methodtype: EMethod.GET,
 };
+/** @type {?} */
+const OrghResourceRequest = {
+    url: '',
+    methodtype: EMethod.GET
+};
+/** @type {?} */
+const TreeSourceRequest = {
+    url: '',
+    methodtype: EMethod.GET,
+    params: new HttpParams()
+};
+/** @type {?} */
+const OrghGridStateRequest = {
+    url: '',
+    methodtype: EMethod.GET
+};
 class AssureCrudTableComponent {
     /**
      * @param {?} fb
@@ -12433,6 +12610,7 @@ class AssureCrudTableComponent {
         this.searchable = true;
         this.allowserverSideRequest = false;
         this.isAddRequired = false;
+        this.isPopupVisible = false;
         this.isEditRequired = false;
         this.isDeleteRequired = false;
         this.uniqueIdentifier = '';
@@ -12442,7 +12620,6 @@ class AssureCrudTableComponent {
         this.formControlUpdater = new EventEmitter();
         this.stateChange = new EventEmitter();
         this.displayedColumns = null;
-        this.editableFields = List();
         this.dateFields = [];
         this.paginationOptions = [];
         this.selectedRowIndex = -1;
@@ -12450,6 +12627,7 @@ class AssureCrudTableComponent {
         this.loaded = false;
         this.dataSource = new MatTableDataSource(null);
         this.fieldsType = EFieldsType;
+        this.viewMode = ViewMode[ViewMode.TAB];
         this.isUnSavedData = false;
         this.gridStateRequest = GridStateRequest$1;
         this.userGridStateRequest = UserGridStateRequest;
@@ -12460,8 +12638,27 @@ class AssureCrudTableComponent {
         this.lookupType = ELookupType;
         this.distributionValue = { id: 0, desc: '', shortCode: '', table: '' };
         this.isEditForm = false;
-        this.fieldOptions = List();
+        this.showPopup = false;
+        this.fieldOptions = [];
         this.userGridRequest = UserGridRequest;
+        this.orghgridStateRequest = OrghGridStateRequest;
+        this.treeSourceRequest = TreeSourceRequest;
+        this.orghresourceRequest = OrghResourceRequest;
+        this.columnsarray = [];
+        this.editablefieldsArray = [];
+        this.topNode = [{
+                name: 'Organization Hierarchy',
+                text: 'Organization Hierarchy',
+                lastname: '3102016_PT21',
+                ischild: '1',
+                child_name: 'company',
+                code: 'C',
+                id: -20000,
+                level: '1',
+                children: [],
+                icon: 'material-icons mdi mdi-file-tree icontree',
+                state: { opened: true, disabled: true }
+            }];
         this.reload = (/**
          * @return {?}
          */
@@ -12483,6 +12680,9 @@ class AssureCrudTableComponent {
          * @return {?}
          */
         () => {
+            if (this.isPopupVisible) {
+                this.showPopup = true;
+            }
             if (this.isAddRequired) {
                 if (Object.keys(this.claimsForm.controls).length) {
                     return;
@@ -12493,67 +12693,30 @@ class AssureCrudTableComponent {
                 let crudFormModel = {};
                 crudFormModel[this.uniqueIdentifier] = "";
                 this.claimsForm = this.fb.group({});
-                this.editableFields.forEach((/**
-                 * @param {?} col
-                 * @return {?}
-                 */
-                (col) => {
-                    if (col && col.name.toLowerCase() !== 'action' && col.visible != false) {
-                        if (col && col.name.toLowerCase() === this.uniqueIdentifier.toLowerCase()) {
-                            crudFormModel[col.valueProperty] = 0;
-                            this.claimsForm.addControl(col.name, new FormControl(0, (col.required && col.required == true) ? Validators.required : null));
-                        }
-                        else {
-                            crudFormModel[col.name] = '';
-                            if (col.fieldType == this.fieldsType.dropdown) {
-                                crudFormModel[((/** @type {?} */ (col))).viewValue] = '';
-                                this.claimsForm.addControl(col.name, new FormControl(((/** @type {?} */ (col))).options.length < 1 ? '' : ((/** @type {?} */ (col))).options[0].value, (col.required && col.required == true) ? Validators.required : null));
-                                if (((/** @type {?} */ (col))).isApplyChangeEvent) {
-                                    /** @type {?} */
-                                    const control = (/** @type {?} */ (col));
-                                    /** @type {?} */
-                                    const formControlUpdater = this.formControlUpdater;
-                                    this.claimsForm.get(col.name).valueChanges.subscribe((/**
-                                     * @param {?} data
-                                     * @return {?}
-                                     */
-                                    (data) => {
-                                        this.parentForm.markAsDirty();
-                                        formControlUpdater.emit({ action: EAction.CHANGE, columns: this.editableFields, data: data, control: control, form: this.claimsForm });
-                                    }));
-                                }
-                            }
-                            else if (col.fieldType == this.fieldsType.checkbox) {
-                                this.claimsForm.addControl(col.name, new FormControl(((/** @type {?} */ (col))).checked, (col.required && col.required == true) ? Validators.required : null));
-                            }
-                            else if (col.fieldType == this.fieldsType.crudLookup) {
-                                crudFormModel[col.name] = {};
-                                this.claimsForm.addControl(col.name, new FormControl(crudFormModel[col.name], (col.required && col.required == true) ? Validators.required : null));
-                            }
-                            else if (col.fieldType == this.fieldsType.codeLookup || col.fieldType == this.fieldsType.userLookup) {
-                                crudFormModel[col.name] = {};
-                                this.claimsForm.addControl(col.name, new FormControl(crudFormModel[col.name], (col.required && col.required == true) ? Validators.required : null));
-                                if (((/** @type {?} */ (col))).isApplyChangeEvent) {
-                                    /** @type {?} */
-                                    const control = (/** @type {?} */ (col));
-                                    /** @type {?} */
-                                    const formControlUpdater = this.formControlUpdater;
-                                    this.claimsForm.get(col.name).valueChanges.subscribe((/**
-                                     * @param {?} data
-                                     * @return {?}
-                                     */
-                                    (data) => {
-                                        this.parentForm.markAsDirty();
-                                        formControlUpdater.emit({ action: EAction.CHANGE, columns: this.editableFields, data: data, control: control, form: this.claimsForm });
-                                    }));
-                                }
-                            }
-                            else {
-                                this.claimsForm.addControl(col.name, new FormControl('', (col.required && col.required == true) ? Validators.required : null));
-                            }
-                        }
-                    }
-                }));
+                if (this.editableColumns.viewmode != "TAB") {
+                    this.editableFields.forEach((/**
+                     * @param {?} col
+                     * @return {?}
+                     */
+                    (col) => {
+                        this.addRowFields(col, crudFormModel);
+                    }));
+                }
+                else {
+                    this.editableFields.section.forEach((/**
+                     * @param {?} col1
+                     * @return {?}
+                     */
+                    (col1) => {
+                        col1.fields.forEach((/**
+                         * @param {?} col
+                         * @return {?}
+                         */
+                        (col) => {
+                            this.addRowFields(col, crudFormModel);
+                        }));
+                    }));
+                }
                 this.registerFormValueChange(this.claimsForm);
                 /** @type {?} */
                 const data = [...this.dataSource.data];
@@ -12562,16 +12725,44 @@ class AssureCrudTableComponent {
                 this.dataSource.data = [...data];
                 this.tableHeight = this.crudHelper.calculateFormHeight(true, this.tableHeight);
                 /** @type {?} */
-                const dataToEmit = {
-                    action: EAction.ONLOAD,
-                    columns: this.editableFields,
-                    data: this.dataSource.data,
-                    error: { isError: false, msg: "" },
-                    form: this.claimsForm,
-                    control: this.editableFields.get(0)
-                };
+                let dataToEmit;
+                this.columnsarray = [];
+                if (this.editableColumns.viewmode === "TAB") {
+                    this.editableFields.section.forEach((/**
+                     * @param {?} col1
+                     * @return {?}
+                     */
+                    (col1) => {
+                        col1.fields.forEach((/**
+                         * @param {?} col
+                         * @return {?}
+                         */
+                        (col) => {
+                            this.columnsarray.push(col);
+                        }));
+                    }));
+                    dataToEmit = {
+                        action: EAction.ONLOAD,
+                        columns: this.columnsarray,
+                        data: this.dataSource.data,
+                        error: { isError: false, msg: "" },
+                        form: this.claimsForm,
+                        control: this.columnsarray[0]
+                    };
+                }
+                else {
+                    dataToEmit = {
+                        action: EAction.ONLOAD,
+                        columns: this.editableFields,
+                        data: this.dataSource.data,
+                        error: { isError: false, msg: "" },
+                        form: this.claimsForm,
+                        control: this.editableFields.get(0)
+                    };
+                }
                 this.formControlUpdater.emit(dataToEmit);
             }
+            this.suppgridForm = this.claimsForm;
             this.setFocus();
         });
         this.deleteRow = (/**
@@ -12659,15 +12850,44 @@ class AssureCrudTableComponent {
             // Befor Save Event Emitter
             /** @type {?} */
             let objDataToEmit;
-            objDataToEmit = {
-                action: EAction.BEFORESAVE,
-                columns: this.editableFields,
-                data: this.dataSource.data,
-                error: { isError: false, msg: "" },
-                form: this.claimsForm,
-                control: this.editableFields.get(0)
-            };
+            this.columnsarray = [];
+            if (this.editableColumns.viewmode === "TAB") {
+                this.editableFields.section.forEach((/**
+                 * @param {?} col1
+                 * @return {?}
+                 */
+                (col1) => {
+                    col1.fields.forEach((/**
+                     * @param {?} col
+                     * @return {?}
+                     */
+                    (col) => {
+                        this.columnsarray.push(col);
+                    }));
+                }));
+                objDataToEmit = {
+                    action: EAction.BEFORESAVE,
+                    columns: this.columnsarray,
+                    data: this.claimsForm.getRawValue(),
+                    error: { isError: false, msg: "" },
+                    form: this.claimsForm,
+                    control: this.columnsarray[0]
+                };
+            }
+            else {
+                objDataToEmit = {
+                    action: EAction.BEFORESAVE,
+                    columns: this.editableFields,
+                    data: this.dataSource.data,
+                    error: { isError: false, msg: "" },
+                    form: this.claimsForm,
+                    control: this.editableFields.get(0)
+                };
+            }
             this.formControlUpdater.emit(objDataToEmit);
+            if (this.claimsForm.invalid) {
+                return false;
+            }
             if (!objDataToEmit.error.isError) {
                 if (!this.isEditForm) {
                     /** @type {?} */
@@ -12683,49 +12903,30 @@ class AssureCrudTableComponent {
                         this.expandedElement[this.uniqueIdentifier] = -1;
                     }
                 }
-                this.editableFields.forEach((/**
-                 * @param {?} col
-                 * @return {?}
-                 */
-                (col) => {
-                    if (col && col.name.toLowerCase() !== 'action' && col.name.toLowerCase() != this.uniqueIdentifier.toLowerCase() && col.visible != false) {
-                        /** @type {?} */
-                        let row = this.claimsForm.getRawValue();
-                        if (col.fieldType == EFieldsType.dropdown) {
-                            /** @type {?} */
-                            let dropdownFieldProp = ((/** @type {?} */ (col)));
-                            /** @type {?} */
-                            let filteredRecord = ((/** @type {?} */ (dropdownFieldProp.options))).filter((/**
-                             * @param {?} option
-                             * @return {?}
-                             */
-                            option => { return option.value == row[dropdownFieldProp.name]; }));
-                            this.expandedElement[col.name] = row[col.name];
-                            this.expandedElement[dropdownFieldProp.viewValue] = filteredRecord.length > 0 ? filteredRecord[0].label : '';
-                            this.expandedElement[dropdownFieldProp.valueProperty] = row[dropdownFieldProp.valueProperty];
-                        }
-                        else if (col.fieldType == EFieldsType.codeLookup) {
-                            this.expandedElement[col.name] = row[col.name];
-                            this.expandedElement[col.label] = row[col.name].shortCode + " " + row[col.name].desc;
-                            this.expandedElement[col.valueProperty] = row[col.name].id;
-                        }
-                        else if (col.fieldType == EFieldsType.crudLookup) {
-                            this.expandedElement[col.name] = row[col.name];
-                            this.expandedElement[col.label] = row[col.name].name;
-                        }
-                        else if (col.fieldType == EFieldsType.userLookup) {
-                            this.expandedElement[col.name] = row[col.name];
-                            this.expandedElement[col.label] = row[col.name].name;
-                            this.expandedElement[col.valueProperty] = row[col.name].id;
-                        }
-                        else if (col.fieldType == EFieldsType.dxcDate) {
-                            this.expandedElement[col.name] = this.dateHelper.convertDateToControlFormat(row[col.name], ((/** @type {?} */ (col))).format);
-                        }
-                        else {
-                            this.expandedElement[col.name] = row[col.name];
-                        }
-                    }
-                }));
+                if (this.editableColumns.viewmode != "TAB") {
+                    this.editableFields.forEach((/**
+                     * @param {?} col
+                     * @return {?}
+                     */
+                    (col) => {
+                        this.rowSaveFields(col);
+                    }));
+                }
+                else {
+                    this.editableFields.section.forEach((/**
+                     * @param {?} col1
+                     * @return {?}
+                     */
+                    (col1) => {
+                        col1.fields.forEach((/**
+                         * @param {?} col
+                         * @return {?}
+                         */
+                        (col) => {
+                            this.rowSaveFields(col);
+                        }));
+                    }));
+                }
                 this.customColumnRenderer.emit(this.expandedElement);
                 /** @type {?} */
                 let serverRequest = undefined;
@@ -12738,6 +12939,9 @@ class AssureCrudTableComponent {
                 else {
                     serverRequest = this.createRequest;
                 }
+                if (this.dataNodeName === 'fieldlist') {
+                    this.expandedElement = serverRequest.body;
+                }
                 if (serverRequest != null && this.expandedElement) {
                     /** @type {?} */
                     let selectedRowIndex = this.selectedRowIndex;
@@ -12746,7 +12950,7 @@ class AssureCrudTableComponent {
                      * @return {?}
                      */
                     (response) => {
-                        if (response == true) {
+                        if (response || response == true || response.msgStatus.msgStatusCd === 'Success') {
                             this.claimsForm.markAsPristine();
                             this.claimsForm.markAsUntouched();
                             if (selectedRowIndex > -1)
@@ -12756,6 +12960,7 @@ class AssureCrudTableComponent {
                             selectedRowIndex = -1;
                             // After save Event Emitter
                             this.formControlUpdater.emit({ action: EAction.ADD, columns: this.editableFields, data: this.expandedElement });
+                            this.showPopup = false;
                             this.setFocus('searchInput');
                         }
                         else {
@@ -12823,6 +13028,9 @@ class AssureCrudTableComponent {
          * @return {?}
          */
         (index, row) => {
+            if (this.isPopupVisible) {
+                this.showPopup = true;
+            }
             if (Object.keys(this.claimsForm.controls).length) {
                 /** @type {?} */
                 let dataDef = [...this.dataSource.data];
@@ -12830,58 +13038,83 @@ class AssureCrudTableComponent {
                 this.dataSource.data = [...dataDef];
             }
             this.isEditForm = true;
+            if (this.dataNodeName === 'fieldlist') {
+                row.selectedfieldType = row.fieldType.value;
+                row.required = row.required == 'True' ? true : false;
+                row.delete = row.delete == 'True' ? true : false;
+                row.fasReportable = row.fasReportable == 'True' ? true : false;
+            }
             this.selectedRowIndex = this.dataSource.filteredData.indexOf(row);
             this.expandedElement = this.expandedElement === row ? null : row;
             this.claimsForm = this.fb.group({});
             if (!(this.expandedElement === null)) {
                 this.claimsForm.addControl(this.uniqueIdentifier, new FormControl(row[this.uniqueIdentifier]));
-                this.editableFields.forEach((/**
-                 * @param {?} col
-                 * @return {?}
-                 */
-                (col) => {
-                    if (col && col.name.toLowerCase() !== 'action' && col.visible != false) {
-                        if (col && col.name.toLowerCase() === this.uniqueIdentifier.toLowerCase()) {
-                            this.expandedElement[col.valueProperty] = 0;
-                            this.claimsForm.addControl(col.name, new FormControl(this.expandedElement[col.name], (col.required && col.required == true) ? Validators.required : null));
-                        }
-                        else {
-                            if (col.fieldType == this.fieldsType.codeLookup && !(this.expandedElement[col.name] instanceof Object)) {
-                                this.expandedElement[col.name] = { id: parseInt(this.expandedElement[col.name]), shortCode: "", desc: this.expandedElement[col.label], codeTable: "", relatedShortCode: "" };
-                            }
-                            if (col.fieldType == this.fieldsType.crudLookup && !(this.expandedElement[col.name] instanceof Object)) {
-                                this.expandedElement[col.name] = { name: this.expandedElement[col.label] };
-                            }
-                            else
-                                this.expandedElement[col.name] = this.expandedElement[col.name];
-                            if (col.fieldType == this.fieldsType.dropdown) {
-                                this.expandedElement[((/** @type {?} */ (col))).viewValue] = this.expandedElement[((/** @type {?} */ (col))).viewValue];
-                            }
-                            if (col.fieldType == this.fieldsType.dxcDate) {
-                                /** @type {?} */
-                                let date = this.dateHelper.convertDateToUserFormat(new Date(this.expandedElement[col.name]));
-                                this.claimsForm.addControl(col.name, new FormControl(date, (col.required && col.required == true) ? Validators.required : null));
-                            }
-                            else {
-                                this.claimsForm.addControl(col.name, new FormControl(this.expandedElement[col.name], (col.required && col.required == true) ? Validators.required : null));
-                            }
-                        }
-                    }
-                }));
+                if (this.editableColumns.viewmode != "TAB") {
+                    this.editableFields.forEach((/**
+                     * @param {?} col
+                     * @return {?}
+                     */
+                    (col) => {
+                        this.expandRowFields(col);
+                    }));
+                }
+                else {
+                    this.editableFields.section.forEach((/**
+                     * @param {?} col1
+                     * @return {?}
+                     */
+                    (col1) => {
+                        col1.fields.forEach((/**
+                         * @param {?} col
+                         * @return {?}
+                         */
+                        (col) => {
+                            this.expandRowFields(col);
+                        }));
+                    }));
+                }
                 this.tableHeight = this.crudHelper.calculateFormHeight(true, this.tableHeight);
             }
             this.registerFormValueChange(this.claimsForm);
             // Edit Event dispatcher
             /** @type {?} */
-            let objDataToEmit = {
-                action: EAction.EDIT,
-                columns: this.editableFields,
-                data: this.expandedElement,
-                error: { isError: false, msg: "" },
-                form: this.claimsForm,
-                control: this.editableFields.get(0)
-            };
+            let objDataToEmit;
+            this.columnsarray = [];
+            if (this.editableColumns.viewmode === "TAB") {
+                this.editableFields.section.forEach((/**
+                 * @param {?} col1
+                 * @return {?}
+                 */
+                (col1) => {
+                    col1.fields.forEach((/**
+                     * @param {?} col
+                     * @return {?}
+                     */
+                    (col) => {
+                        this.columnsarray.push(col);
+                    }));
+                }));
+                objDataToEmit = {
+                    action: EAction.EDIT,
+                    columns: this.columnsarray,
+                    data: this.expandedElement,
+                    error: { isError: false, msg: "" },
+                    form: this.claimsForm,
+                    control: this.columnsarray[0]
+                };
+            }
+            else {
+                objDataToEmit = {
+                    action: EAction.EDIT,
+                    columns: this.editableFields,
+                    data: this.expandedElement,
+                    error: { isError: false, msg: "" },
+                    form: this.claimsForm,
+                    control: this.editableFields.get(0)
+                };
+            }
             this.formControlUpdater.emit(objDataToEmit);
+            this.suppgridForm = this.claimsForm;
             this.setFocus();
         });
         this.bindOptions = (/**
@@ -12915,9 +13148,6 @@ class AssureCrudTableComponent {
             if (this.displayedColumns.length === 0) {
                 //// future Implementation
             }
-            if (this.editableFields.count() === 0) {
-                //// future Implementation
-            }
         });
         this.getData = (/**
          * @return {?}
@@ -12928,8 +13158,26 @@ class AssureCrudTableComponent {
              * @return {?}
              */
             (response) => {
-                this.dataSource.data = response._embedded[this.dataNodeName];
+                if (this.dataNodeName === 'fieldlist') {
+                    this.dataSource.data = response.fieldList._embedded.listrow;
+                    this.editablefieldsArray = response.fieldList._embedded.listrow;
+                    this.editablefieldsArray.forEach((/**
+                     * @param {?} field
+                     * @return {?}
+                     */
+                    (field) => {
+                        field.selectedfieldType = field.fieldType.text;
+                        field.SelectedfieldId = field.fieldType.value;
+                    }));
+                }
+                else if (this.dataNodeName === 'indexlist') {
+                    this.dataSource.data = response.indexList._embedded.listrow;
+                }
+                else {
+                    this.dataSource.data = response._embedded[this.dataNodeName];
+                }
                 this.tableHeight = this.crudHelper.calculateTableHeight(this.dataSource.data);
+                this.formControlUpdater.emit({ action: EAction.ONRENDER, data: this.dataSource.data });
             }));
         });
         this.onBlur = (/**
@@ -12979,6 +13227,26 @@ class AssureCrudTableComponent {
         url = server + '/' + baseResourcePath.replace('{pageid}', '9112');
         this.resourceRequest.url = url;
         url = '';
+        server = this.config.getServer(ServiceRequest.RESOURCESERVER, this.config.configservice);
+        url = server + '/' + baseResourcePath.replace('{pageid}', '1018');
+        this.orghresourceRequest.url = url;
+        url = '';
+        server = this.config.getServer(ServiceRequest.RESOURCESERVER, this.config.configservice);
+        url = server + '/' + baseGridStatePath.replace('{gridid}', 'orghierarchyGridNew');
+        this.orghgridStateRequest.url = url;
+        url = '';
+        server = this.config.getServer(ServiceRequest.ENTITYSERVER, this.config.configservice);
+        url = server + '/organisationhierarchy';
+        this.treeSourceRequest.url = url;
+        /** @type {?} */
+        let params = new HttpParams();
+        params = params.append('format', 'ux');
+        params = params.append('defaultlevel', 'DT');
+        params = params.append('isfromlookup', 'true');
+        this.treeSourceRequest.params = new HttpParams();
+        this.treeSourceRequest.params = params;
+        url = '';
+        server = this.config.getServer(ServiceRequest.RESOURCESERVER, this.config.configservice);
         url = server + '/' + baseResourcePath.replace('{pageid}', '559');
         this.lookupResourceRequest.url = url;
         url = '';
@@ -13129,6 +13397,7 @@ class AssureCrudTableComponent {
         this.displayedColumns = this.columns;
         this.editableFields = this.editableColumns;
         this.claimsForm = this.fb.group({});
+        this.suppgridForm = this.fb.group({});
         if (this.sourceRequest) {
             this.getData();
         }
@@ -13139,11 +13408,20 @@ class AssureCrudTableComponent {
             this.loaded = true;
             this.tableHeight = this.crudHelper.calculateTableHeight(this.dataSource.data);
         }
-        this.fieldOptions = this.editableFields.map((/**
-         * @param {?} obj
-         * @return {?}
-         */
-        obj => (Object.assign({}, obj))));
+        if (this.editableColumns.viewmode != "TAB") {
+            this.fieldOptions = this.editableFields.map((/**
+             * @param {?} obj
+             * @return {?}
+             */
+            obj => (Object.assign({}, obj))));
+        }
+        else {
+            this.fieldOptions = this.editableFields.section.map((/**
+             * @param {?} obj
+             * @return {?}
+             */
+            obj => (Object.assign({}, obj))));
+        }
     }
     /**
      * @return {?}
@@ -13205,28 +13483,254 @@ class AssureCrudTableComponent {
      * @return {?}
      */
     registerFormValueChange(formGroup) {
-        formGroup.valueChanges.subscribe((/**
-         * @return {?}
-         */
-        () => {
+        if (this.isPopupVisible && this.editableColumns.viewmode === "TAB") {
+            this.columnsarray = [];
+            this.editableFields.section.forEach((/**
+             * @param {?} col1
+             * @return {?}
+             */
+            (col1) => {
+                col1.fields.forEach((/**
+                 * @param {?} col
+                 * @return {?}
+                 */
+                (col) => {
+                    this.columnsarray.push(col);
+                }));
+            }));
+            formGroup.valueChanges.subscribe((/**
+             * @return {?}
+             */
+            () => {
+                /** @type {?} */
+                let objDataToEmit = {
+                    action: EAction.FORMDIRTY,
+                    columns: this.columnsarray,
+                    data: this.suppgridForm.getRawValue(),
+                    error: { isError: false, msg: "" },
+                    form: this.suppgridForm,
+                    control: this.columnsarray[0]
+                };
+                this.formControlUpdater.emit(objDataToEmit);
+                this.parentForm.markAsDirty();
+            }));
+        }
+        else {
+            formGroup.valueChanges.subscribe((/**
+             * @return {?}
+             */
+            () => {
+                /** @type {?} */
+                let objDataToEmit = {
+                    action: EAction.FORMDIRTY,
+                    columns: this.editableFields,
+                    data: this.claimsForm.getRawValue(),
+                    error: { isError: false, msg: "" },
+                    form: this.claimsForm,
+                    control: this.editableFields.get(0)
+                };
+                this.formControlUpdater.emit(objDataToEmit);
+                this.parentForm.markAsDirty();
+            }));
+        }
+    }
+    /**
+     * @param {?} col
+     * @return {?}
+     */
+    rowSaveFields(col) {
+        if (col && col.name.toLowerCase() !== 'action' && col.name.toLowerCase() != this.uniqueIdentifier.toLowerCase()) {
             /** @type {?} */
-            let objDataToEmit = {
-                action: EAction.FORMDIRTY,
-                columns: this.editableFields,
-                data: this.claimsForm.getRawValue(),
-                error: { isError: false, msg: "" },
-                form: this.claimsForm,
-                control: this.editableFields.get(0)
-            };
-            this.formControlUpdater.emit(objDataToEmit);
-            this.parentForm.markAsDirty();
-        }));
+            let row = this.claimsForm.getRawValue();
+            if (col.fieldType == EFieldsType.dropdown) {
+                /** @type {?} */
+                let dropdownFieldProp = ((/** @type {?} */ (col)));
+                /** @type {?} */
+                let filteredRecord = ((/** @type {?} */ (dropdownFieldProp.options))).filter((/**
+                 * @param {?} option
+                 * @return {?}
+                 */
+                option => { return option.value == row[dropdownFieldProp.name]; }));
+                this.expandedElement[col.name] = row[col.name];
+                this.expandedElement[dropdownFieldProp.viewValue] = filteredRecord.length > 0 ? filteredRecord[0].label : '';
+                this.expandedElement[dropdownFieldProp.valueProperty] = row[dropdownFieldProp.valueProperty];
+            }
+            else if (col.fieldType == EFieldsType.codeLookup || col.fieldType == EFieldsType.supplementalGrid) {
+                if (row && Array.isArray(row[col.name])) {
+                    this.expandedElement[col.name] = row[col.name];
+                    this.expandedElement[col.label] = row[col.name].map((/**
+                     * @param {?} a
+                     * @return {?}
+                     */
+                    function (a) { return a.shortCode + " " + a.desc; })).join(',');
+                    row[col.name].forEach((/**
+                     * @param {?} element
+                     * @return {?}
+                     */
+                    element => {
+                        /** @type {?} */
+                        const filteredValue = this.expandedElement[col.valueProperty].filter((/**
+                         * @param {?} x
+                         * @return {?}
+                         */
+                        (x) => (x.id === element.id)));
+                        if (!filteredValue || filteredValue.length === 0) {
+                            this.expandedElement[col.valueProperty].push(element);
+                        }
+                    }));
+                }
+                else {
+                    this.expandedElement[col.name] = row[col.name];
+                    this.expandedElement[col.label] = row[col.name].shortCode + " " + row[col.name].desc;
+                    this.expandedElement[col.valueProperty] = row[col.name].id;
+                }
+            }
+            else if (col.fieldType == EFieldsType.orghLookup) {
+                this.expandedElement[col.name] = row[col.name];
+                this.expandedElement[col.label] = row[col.name].shortCode + " " + row[col.name].desc;
+                this.expandedElement[col.valueProperty] = row[col.name].id;
+            }
+            else if (col.fieldType == EFieldsType.crudLookup) {
+                this.expandedElement[col.name] = row[col.name];
+                this.expandedElement[col.label] = row[col.name].name;
+            }
+            else if (col.fieldType == EFieldsType.userLookup) {
+                this.expandedElement[col.name] = row[col.name];
+                this.expandedElement[col.label] = row[col.name].name;
+                this.expandedElement[col.valueProperty] = row[col.name].id;
+            }
+            else if (col.fieldType == EFieldsType.dxcDate) {
+                this.expandedElement[col.name] = this.dateHelper.convertDateToControlFormat(row[col.name], ((/** @type {?} */ (col))).format);
+            }
+            else {
+                this.expandedElement[col.name] = row[col.name];
+            }
+        }
+    }
+    /**
+     * @param {?} col
+     * @return {?}
+     */
+    expandRowFields(col) {
+        if (col && col.name.toLowerCase() !== 'action') {
+            if (col && col.name.toLowerCase() === this.uniqueIdentifier.toLowerCase()) {
+                this.expandedElement[col.valueProperty] = 0;
+                this.claimsForm.addControl(col.name, new FormControl(this.expandedElement[col.name], (col.required && col.required == true) ? Validators.required : null));
+            }
+            else {
+                if (col.fieldType == this.fieldsType.codeLookup && !(this.expandedElement[col.name] instanceof Object)) {
+                    this.expandedElement[col.name] = { id: parseInt(this.expandedElement[col.name]), shortCode: "", desc: this.expandedElement[col.label], codeTable: "", relatedShortCode: "" };
+                }
+                if (col.fieldType == this.fieldsType.supplementalGrid && !(this.expandedElement[col.name] instanceof Object)) {
+                    this.expandedElement[col.name] = { id: parseInt(this.expandedElement[col.name]), shortCode: "", desc: this.expandedElement[col.label], codeTable: "", relatedShortCode: "" };
+                }
+                if (col.fieldType == this.fieldsType.orghLookup && !(this.expandedElement[col.name] instanceof Object)) {
+                    this.expandedElement[col.name] = { id: parseInt(this.expandedElement[col.name]), shortCode: "", desc: this.expandedElement[col.label], codeTable: "", relatedShortCode: "" };
+                }
+                if (col.fieldType == this.fieldsType.crudLookup && !(this.expandedElement[col.name] instanceof Object)) {
+                    this.expandedElement[col.name] = { name: this.expandedElement[col.label] };
+                }
+                else
+                    this.expandedElement[col.name] = this.expandedElement[col.name];
+                if (col.fieldType == this.fieldsType.dropdown) {
+                    this.expandedElement[((/** @type {?} */ (col))).viewValue] = this.expandedElement[((/** @type {?} */ (col))).viewValue];
+                }
+                if (col.fieldType == this.fieldsType.dxcDate) {
+                    /** @type {?} */
+                    let date = this.dateHelper.convertDateToUserFormat(new Date(this.expandedElement[col.name]));
+                    this.claimsForm.addControl(col.name, new FormControl(date, (col.required && col.required == true) ? Validators.required : null));
+                }
+                else {
+                    this.claimsForm.addControl(col.name, new FormControl(this.expandedElement[col.name], (col.required && col.required == true) ? Validators.required : null));
+                }
+            }
+        }
+    }
+    /**
+     * @param {?} col
+     * @param {?} crudFormModel
+     * @return {?}
+     */
+    addRowFields(col, crudFormModel) {
+        if (col && col.name.toLowerCase() !== 'action') {
+            if (col && col.name.toLowerCase() === this.uniqueIdentifier.toLowerCase()) {
+                crudFormModel[col.valueProperty] = 0;
+                this.claimsForm.addControl(col.name, new FormControl(0, (col.required && col.required == true) ? Validators.required : null));
+            }
+            else {
+                crudFormModel[col.name] = '';
+                if (col.fieldType == this.fieldsType.dropdown) {
+                    crudFormModel[((/** @type {?} */ (col))).viewValue] = '';
+                    this.claimsForm.addControl(col.name, new FormControl(((/** @type {?} */ (col))).options.length < 1 ? '' : ((/** @type {?} */ (col))).options[0].value, (col.required && col.required == true) ? Validators.required : null));
+                    if (((/** @type {?} */ (col))).isApplyChangeEvent) {
+                        /** @type {?} */
+                        const control = (/** @type {?} */ (col));
+                        /** @type {?} */
+                        const formControlUpdater = this.formControlUpdater;
+                        this.claimsForm.get(col.name).valueChanges.subscribe((/**
+                         * @param {?} data
+                         * @return {?}
+                         */
+                        (data) => {
+                            this.parentForm.markAsDirty();
+                            formControlUpdater.emit({ action: EAction.CHANGE, columns: this.editableFields, data: data, control: control, form: this.claimsForm });
+                        }));
+                    }
+                }
+                else if (col.fieldType == this.fieldsType.checkbox) {
+                    this.claimsForm.addControl(col.name, new FormControl(((/** @type {?} */ (col))).checked, (col.required && col.required == true) ? Validators.required : null));
+                }
+                else if (col.fieldType == this.fieldsType.crudLookup) {
+                    crudFormModel[col.name] = {};
+                    this.claimsForm.addControl(col.name, new FormControl(crudFormModel[col.name], (col.required && col.required == true) ? Validators.required : null));
+                }
+                else if (col.fieldType == this.fieldsType.codeLookup || col.fieldType == this.fieldsType.supplementalGrid || col.fieldType == this.fieldsType.userLookup) {
+                    crudFormModel[col.name] = {};
+                    this.claimsForm.addControl(col.name, new FormControl(crudFormModel[col.name], (col.required && col.required == true) ? Validators.required : null));
+                    if (((/** @type {?} */ (col))).isApplyChangeEvent) {
+                        /** @type {?} */
+                        const control = (/** @type {?} */ (col));
+                        /** @type {?} */
+                        const formControlUpdater = this.formControlUpdater;
+                        this.claimsForm.get(col.name).valueChanges.subscribe((/**
+                         * @param {?} data
+                         * @return {?}
+                         */
+                        (data) => {
+                            this.parentForm.markAsDirty();
+                            formControlUpdater.emit({ action: EAction.CHANGE, columns: this.editableFields, data: data, control: control, form: this.claimsForm });
+                        }));
+                    }
+                }
+                else if (col.fieldType == this.fieldsType.orghLookup) {
+                    crudFormModel[col.name] = {};
+                    this.claimsForm.addControl(col.name, new FormControl(crudFormModel[col.name], (col.required && col.required == true) ? Validators.required : null));
+                    if (((/** @type {?} */ (col))).isApplyChangeEvent) {
+                        /** @type {?} */
+                        const control = (/** @type {?} */ (col));
+                        /** @type {?} */
+                        const formControlUpdater = this.formControlUpdater;
+                        this.claimsForm.get(col.name).valueChanges.subscribe((/**
+                         * @param {?} data
+                         * @return {?}
+                         */
+                        (data) => {
+                            this.parentForm.markAsDirty();
+                            formControlUpdater.emit({ action: EAction.CHANGE, columns: this.editableFields, data: data, control: control, form: this.claimsForm });
+                        }));
+                    }
+                }
+                else {
+                    this.claimsForm.addControl(col.name, new FormControl('', (col.required && col.required == true) ? Validators.required : null));
+                }
+            }
+        }
     }
 }
 AssureCrudTableComponent.decorators = [
     { type: Component, args: [{
                 selector: 'dxc-claims-crud-table',
-                template: "<mat-form-field *ngIf=\"isSearchable\" class=\"col-md-12\">\r\n  <input matInput #search id=\"searchInput\" (keyup)=\"applyFilter($event.target.value)\" placeholder=\"Search here....\">\r\n</mat-form-field>\r\n\r\n<!--  Add row -->\r\n\r\n<!-- Table -->\r\n<div class=\"crud-scroll\" [style.max-height]=\"tableHeight\">\r\n<table mat-table [dataSource]=\"dataSource\"  class=\"mat-elevation-z8\" multiTemplateDataRows>\r\n  <ng-container matColumnDef=\"{{column}}\" *ngFor=\"let column of columns;  let i = index; let last = last;\">\r\n    <th tabindex=\"0\" mat-header-cell *matHeaderCellDef class=\"pr-3 px-2 gridHeaderClr\">\r\n      <p *ngIf=\"(column && column.toLowerCase() !=='action')\">{{resource[column]}}</p>\r\n      <div id=\"addRowDv\" class=\"example-flex-container display-flex-d float-right\" *ngIf=\"isAddRequired && last\">\r\n        <div class=\"example-button-container mr-2\">\r\n          <dxc-claims-button iconname=\"add\" [title]=\"globalResource.add\" (onclick)=\"addRow()\">\r\n          </dxc-claims-button>\r\n        </div>\r\n        <div class=\"example-button-container\">\r\n          <dxc-claims-button iconname=\"restore\" [title]=\"globalResource.tltrefresh\" (onclick)=\"reload()\">\r\n          </dxc-claims-button>\r\n        </div>\r\n      </div>\r\n    </th>\r\n    <td  mat-cell *matCellDef=\"let element; let j = index\" class=\"cell-position cell-focus pr-3 px-2\">\r\n      <p tabindex=\"0\" *ngIf=\"(column && column.toLowerCase() !=='action' && element[column] && element[column].toLowerCase() != 'false' && element[column].toLowerCase() != 'true')\">\r\n        {{element[column]}} {{j}}\r\n      </p>\r\n      <button aria-label=\"true\" class=\"cellIcon\" *ngIf=\"column && column.toLowerCase() !=='action' && element[column].toLowerCase() == 'true'\">\r\n        <mat-icon class=\"green-icon\">check</mat-icon>\r\n      </button>\r\n      <button tabindex=\"0\" aria-label=\"false\" class=\"cellIcon\" *ngIf=\"column && column.toLowerCase() !=='action' && element[column].toLowerCase() == 'false'\">\r\n        <mat-icon class=\"red-icon\">close</mat-icon>\r\n      </button>\r\n      <div class=\"example-button-row float-right cell-position\">\r\n        <div class=\"example-flex-container display-flex-d\" *ngIf=\"last\">\r\n          <div class=\"example-button-container mr-2\" *ngIf=\"isEditRequired && element[uniqueIdentifier] != '' && !isEditForm\">\r\n            <dxc-claims-button iconname=\"create\" [title]=\"globalResource.lookupTooltipEdit\" (onclick)=\"expandRow(j, element)\"></dxc-claims-button>\r\n          </div>\r\n          <div class=\"example-button-container\" *ngIf=\"isDeleteRequired && element[uniqueIdentifier] != '' && !isEditForm\">\r\n            <dxc-claims-button iconname=\"delete\" [title]=\"globalResource.deleteTitle\"\r\n              (onclick)=\"deleteRow(element)\"></dxc-claims-button>\r\n          </div>\r\n        </div>\r\n      </div>\r\n\r\n    </td>\r\n\r\n  </ng-container>\r\n\r\n  <ng-container matColumnDef=\"expandedDetail\" *ngIf=\"editableColumns.count() !== 0\">\r\n    <td mat-cell *matCellDef=\"let element\" [attr.colspan]=\"displayedColumns.length\" class=\"pr-3\">\r\n      <div class=\"example-element-detail\" *ngIf=\"element == expandedElement\"\r\n        [@detailExpand]=\"element == expandedElement ? 'expanded' : 'collapsed'\">\r\n        <form [formGroup]=\"claimsForm\" #crudForm (ngSubmit)=\"rowsave(element)\" class=\"form-width form-height crud-scroll\">\r\n          <div class=\"example-flex-container display-flex-d float-right mt-2\">\r\n            <div class=\"example-button-container mr-2\">\r\n              <dxc-claims-button name=\"saveBtn\" iconname=\"{{saveIconName}}\" [title]=\"saveIconName == 'save' ? globalResource.save : globalResource.okayButtonText\" (onclick)=\"rowsave(element)\" class=\"save-icon-align\">\r\n              </dxc-claims-button>\r\n            </div>\r\n            <div class=\"example-button-container\">\r\n              <dxc-claims-button iconname=\"cancel\" [title]=\"globalResource.closes\" (click)=\"closeExpandRow(element)\">\r\n              </dxc-claims-button>\r\n            </div>\r\n          </div>\r\n          <div class=\"row col-md-12\">\r\n            <ng-container *ngFor=\"let editField of editableFields\">\r\n              <ng-container [ngSwitch]=\"editField.fieldType\" *ngIf=\"editField.visible == true\">\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.textInput\">\r\n                  <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\" [id]=\"editField.name\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-textinput id=\"{{editField.name}}\" arialabelledby=\"cl_{{editField.name}}\" formControlName=\"{{editField.name}}\"  [attr.aria-disabled]=\"editField.disabled\" multiline=\"{{editField.multiline}}\" size=\"fillParent\" [className]=\"claimsForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                    </dxc-claims-textinput>\r\n                    <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.dropdown\">\r\n                  <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\" [id]=\"editField.name\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-dropdown arialabelledby=\"cl_{{editField.name}}\" sizes=\"fitContent\" margin=\"small\" [attr.aria-disabled]=\"editField.disabled\" [options]=\"editField.options\" formControlName=\"{{editField.name}}\" [className]=\"claimsForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                    </dxc-claims-dropdown>\r\n                    <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.dxcDate\">\r\n                  <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\" [id]=\"editField.name\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-datepicker arialabelledby=\"cl_{{editField.name}}\" [label]=\"resource[editField.label]\" [format]=\"editField.format\" id=\"{{editField.name}}\" [required]=\"editField.required\" disableRipple=\"true\" view=\"multi-year\" \r\n                      [iconSrc]=\"editField.iconSrc\" formControlName=\"{{editField.name}}\"></dxc-claims-datepicker>\r\n                    <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.checkbox\">\r\n                  <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\" [id]=\"editField.name\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-checkbox id=\"{{editField.name}}\" arialabelledby=\"cl_{{editField.name}}\" [disabled]=\"editField.disabled\" [checked]=\"editField.checked\" labelPosition=\"after\" formControlName=\"{{editField.name}}\"></dxc-claims-checkbox>\r\n                    <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.codeLookup\">\r\n                  <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\" [id]=\"editField.name\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-code-lookup [mode]=\"lookupMode.GRID\" [removeiconarialabel]=\"resource[editField.label]\" \r\n                      [label]=\"resource[editField.label]\" [gridmode]=\"GridModeValues.MODAl\" [lookuptype]=\"lookupType.SINGLE\" \r\n                      [sourcerequest]=\"editField.codeRequest\" [resourcerequest]=\"resourceRequest\" [gridstaterequest]=\"gridStateRequest\" \r\n                      formControlName=\"{{editField.name}}\"></dxc-claims-code-lookup>\r\n                    <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n\t\t\t\t<div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.crudLookup\">\r\n                    <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\"\r\n                      [id]=\"editField.name\"></dxc-claims-label>\r\n                    <div>\r\n                      <dxc-claims-crud-lookup [mode]=\"lookupMode.GRID\" [removeiconarialabel]=\"resource[editField.label]\"\r\n                        [addrequired]=\"editField.addrequired\" [autosearchrequired]=\"editField.autosearchrequired\"\r\n                        [label]=\"resource[editField.label]\" [gridmode]=\"GridModeValues.MODAl\"\r\n                        [lookuptype]=\"lookupType.MULTI\" formControlName=\"{{editField.name}}\"></dxc-claims-crud-lookup>\r\n                      <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                    </div>\r\n                  </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.userLookup\">\r\n                  <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\" id=\"lbl_{{editField.name}}\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-user-lookup [label]=\"resource[editField.label]\" [userlookupoptions]=\"editField.userLookupOptions\"\r\n                      id=\"{{editField.name}}\" [mode]=\"lookupMode.GRID\" [removeiconarialabel]=\"resource[editField.label]\" \r\n                      [gridmode]=\"GridModeValues.MODAl\" [lookuptype]=\"lookupType.SINGLE\" [usergridrequest]=\"userGridRequest\" \r\n                      [lookupresourcerequest]=\"lookupResourceRequest\" [usergridstaterequest]=\"userGridStateRequest\" \r\n                      [resourcerequest]=\"resourceRequest\" formControlName=\"{{editField.name}}\">\r\n                    </dxc-claims-user-lookup>\r\n                    <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n                <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.textArea\">\r\n                  <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\" [id]=\"editField.name\"></dxc-claims-label>\r\n                  <div>\r\n                    <dxc-claims-textarea  id=\"{{editField.id}}\" formControlName=\"{{editField.name}}\"  \r\n                    [attr.aria-disabled]=\"editField.disabled\" autosizeMaxRows=\"{{editField.autosizeMaxRows}}\" maxLength={{editField.maxLength}}\r\n                    autosizeMinRows=\"{{editField.autosizeMinRows}}\" textareaAutosize=\"{{editField.textareaAutosize}}\">\r\n                    </dxc-claims-textarea>\r\n                    <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                  </div>\r\n                </div>\r\n              </ng-container>\r\n              <!-- <div class=\"col-md-4\">\r\n\t\t\t          <span *ngIf=\"this.requiredField.includes(editField)\" class=\"mandatory-Field\">*</span>\r\n                <dxc-claims-label [text]=\"resource[editField]\"></dxc-claims-label>\r\n                <dxc-claims-textinput formControlName=\"{{editField}}\" aria-disabled=\"true\" size=\"fillParent\"\r\n                  [className]=\"claimsForm.get(editField).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                </dxc-claims-textinput>\r\n                <show-errors [control]=\"claimsForm.controls[editField]\"></show-errors>\r\n              </div> -->\r\n            </ng-container>\r\n          </div>\r\n\r\n\r\n        </form>\r\n      </div>\r\n    </td>\r\n  </ng-container>\r\n\r\n  <!--  Columns -->\r\n  <!-- <ng-container *ngFor=\"let column of columns; let i = index\" matColumnDef=\"{{column}}\">\r\n\r\n    <td mat-cell *matCellDef=\"let data; let j = index\" (click)=\"openEdit(data, j)\">\r\n\r\n      <p *ngIf=\"j!==k\">{{data[column]}}</p>\r\n\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j!==k )\" matTooltip=\"Delete row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"openDialog(data)\">delete</mat-icon>\r\n      <mat-icon id='edit{{j}}' *ngIf=\"(column && column.toLowerCase()==='actions' && j!==k )\" matTooltip=\"Edit row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"openEdit(data, j)\">editors</mat-icon>\r\n\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j===k )\" matTooltip=\"Update row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"doneEdit(data)\">done</mat-icon>\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j===k )\" matTooltip=\"Cancel\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"closeEdit(data)\">clear</mat-icon>\r\n    </td>\r\n\r\n  </ng-container> -->\r\n\r\n\r\n  <tr mat-header-row *matHeaderRowDef=\"displayedColumns;sticky:true\"></tr>\r\n  <tr mat-row *matRowDef=\"let element; columns: displayedColumns; when:isToShowRow\" class=\"container example-element-row\"\r\n    [class.example-expanded-row]=\"expandedElement === element\">\r\n  </tr>\r\n  <tr mat-row *matRowDef=\"let row; columns: ['expandedDetail']\" class=\"example-detail-row\"></tr>\r\n\r\n  <!-- <tr mat-header-row *matHeaderRowDef=\"displayedColumns\"></tr>\r\n  <tr mat-row *matRowDef=\"let row; columns: displayedColumns;\" [ngClass]=\"{'highlight': selectedRowIndex == row.id}\">\r\n\r\n  </tr> -->\r\n\r\n</table>\r\n</div>\r\n<mat-paginator [pageSizeOptions]=\"paginationOptions\" showFirstLastButtons *ngIf=\"allowpagination && loaded\">\r\n</mat-paginator>\r\n<!-- <mat-paginator [pageSizeOptions]=\"[5, 10, 25, 100]\"></mat-paginator> -->\r\n",
+                template: "<mat-form-field *ngIf=\"isSearchable\" class=\"col-md-12\">\r\n  <input matInput #search id=\"searchInput\" (keyup)=\"applyFilter($event.target.value)\" placeholder=\"Search here....\">\r\n</mat-form-field>\r\n\r\n<!--  Add row -->\r\n\r\n<!-- Table -->\r\n<div class=\"crud-scroll\" [style.max-height]=\"tableHeight\">\r\n  <table mat-table [dataSource]=\"dataSource\" class=\"mat-elevation-z8\" multiTemplateDataRows>\r\n    <ng-container matColumnDef=\"{{column}}\" *ngFor=\"let column of columns;  let i = index; let last = last;\">\r\n      <th tabindex=\"0\" mat-header-cell *matHeaderCellDef class=\"pr-3 px-2 gridHeaderClr\">\r\n        <p *ngIf=\"(column && column.toLowerCase() !=='action')\">{{resource[column]}}</p>\r\n        <div id=\"addRowDv\" class=\"example-flex-container display-flex-d float-right\" *ngIf=\"isAddRequired && last\">\r\n          <div class=\"example-button-container mr-2\">\r\n            <dxc-claims-button iconname=\"add\" [title]=\"globalResource.add\" (onclick)=\"addRow()\">\r\n            </dxc-claims-button>\r\n          </div>\r\n          <div class=\"example-button-container\">\r\n            <dxc-claims-button iconname=\"restore\" [title]=\"globalResource.tltrefresh\" (onclick)=\"reload()\">\r\n            </dxc-claims-button>\r\n          </div>\r\n        </div>\r\n      </th>\r\n      <td mat-cell *matCellDef=\"let element; let j = index\" class=\"cell-position cell-focus pr-3 px-2\">\r\n        <p tabindex=\"0\"\r\n          *ngIf=\"(column && column.toLowerCase() !=='action' && element[column] && element[column].toLowerCase() != 'false' && element[column].toLowerCase() != 'true')\">\r\n          {{element[column]}} {{j}}\r\n        </p>\r\n        <button aria-label=\"true\" class=\"cellIcon\"\r\n          *ngIf=\"column && column.toLowerCase() !=='action' && element[column].toLowerCase() == 'true'\">\r\n          <mat-icon class=\"green-icon\">check</mat-icon>\r\n        </button>\r\n        <button tabindex=\"0\" aria-label=\"false\" class=\"cellIcon\"\r\n          *ngIf=\"column && column.toLowerCase() !=='action' && element[column].toLowerCase() == 'false'\">\r\n          <mat-icon class=\"red-icon\">close</mat-icon>\r\n        </button>\r\n        <div class=\"example-button-row float-right cell-position\">\r\n          <div class=\"example-flex-container display-flex-d\" *ngIf=\"last\">\r\n            <div class=\"example-button-container mr-2\"\r\n              *ngIf=\"isEditRequired && element[uniqueIdentifier] != '' && (!isEditForm || !showPopup)\">\r\n              <dxc-claims-button iconname=\"create\" [title]=\"globalResource.lookupTooltipEdit\"\r\n                (onclick)=\"expandRow(j, element)\"></dxc-claims-button>\r\n            </div>\r\n            <div class=\"example-button-container\"\r\n              *ngIf=\"isDeleteRequired && element[uniqueIdentifier] != '' && !isEditForm\">\r\n              <dxc-claims-button iconname=\"delete\" [title]=\"globalResource.deleteTitle\" (onclick)=\"deleteRow(element)\">\r\n              </dxc-claims-button>\r\n            </div>\r\n          </div>\r\n        </div>\r\n\r\n      </td>\r\n\r\n    </ng-container>\r\n\r\n    <ng-container matColumnDef=\"expandedDetail\">\r\n      <td mat-cell *matCellDef=\"let element\" [attr.colspan]=\"displayedColumns.length\" class=\"pr-3\">\r\n        <div class=\"example-element-detail\" *ngIf=\"element == expandedElement && !isPopupVisible\"\r\n          [@detailExpand]=\"element == expandedElement ? 'expanded' : 'collapsed'\">\r\n          <form [formGroup]=\"claimsForm\" #crudForm (ngSubmit)=\"rowsave(element)\"\r\n            class=\"form-width form-height crud-scroll\">\r\n            <div class=\"example-flex-container display-flex-d float-right mt-2\">\r\n              <div class=\"example-button-container mr-2\">\r\n                <dxc-claims-button name=\"saveBtn\" iconname=\"{{saveIconName}}\"\r\n                  [title]=\"saveIconName == 'save' ? globalResource.save : globalResource.okayButtonText\"\r\n                  (onclick)=\"rowsave(element)\" class=\"save-icon-align\">\r\n                </dxc-claims-button>\r\n              </div>\r\n              <div class=\"example-button-container\">\r\n                <dxc-claims-button iconname=\"cancel\" [title]=\"globalResource.closes\" (click)=\"closeExpandRow(element)\">\r\n                </dxc-claims-button>\r\n              </div>\r\n            </div>\r\n            <div *ngIf=\"this.editableFields.viewmode != viewMode\"  class=\"row col-md-12\">\r\n              <ng-container *ngFor=\"let editField of editableFields\">\r\n                <ng-container [ngSwitch]=\"editField.fieldType\" *ngIf=\"editField.visible == true\">\r\n                  <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.textInput\">\r\n                    <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\"\r\n                      [id]=\"editField.name\"></dxc-claims-label>\r\n                    <div>\r\n                      <dxc-claims-textinput id=\"{{editField.name}}\" arialabelledby=\"cl_{{editField.name}}\"\r\n                        formControlName=\"{{editField.name}}\" [attr.aria-disabled]=\"editField.disabled\"\r\n                        multiline=\"{{editField.multiline}}\" size=\"fillParent\"  [disabled]=\"editField.disabled\"\r\n                        [className]=\"claimsForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                      </dxc-claims-textinput>\r\n                      <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                    </div>\r\n                  </div>\r\n                  <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.dropdown\">\r\n                    <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\"\r\n                      [id]=\"editField.name\"></dxc-claims-label>\r\n                    <div>\r\n                      <dxc-claims-dropdown arialabelledby=\"cl_{{editField.name}}\" sizes=\"fitContent\" margin=\"small\"\r\n                        [attr.aria-disabled]=\"editField.disabled\" [options]=\"editField.options\"  [disabled]=\"editField.disabled\"\r\n                        formControlName=\"{{editField.name}}\" [multiple]=\"editField.multiple\"\r\n                        [className]=\"claimsForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                      </dxc-claims-dropdown>\r\n                      <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                    </div>\r\n                  </div>\r\n                  <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.dxcDate\">\r\n                    <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\"\r\n                      [id]=\"editField.name\"></dxc-claims-label>\r\n                    <div>\r\n                      <dxc-claims-datepicker arialabelledby=\"cl_{{editField.name}}\" [label]=\"resource[editField.label]\"\r\n                        [format]=\"editField.format\" id=\"{{editField.name}}\" [required]=\"editField.required\"\r\n                        disableRipple=\"true\" view=\"multi-year\" [iconSrc]=\"editField.iconSrc\"\r\n                        formControlName=\"{{editField.name}}\"></dxc-claims-datepicker>\r\n                      <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                    </div>\r\n                  </div>\r\n                  <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.checkbox\">\r\n                    <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\"\r\n                      [id]=\"editField.name\"></dxc-claims-label>\r\n                    <div>\r\n                      <dxc-claims-checkbox id=\"{{editField.name}}\" arialabelledby=\"cl_{{editField.name}}\"\r\n                        [disabled]=\"editField.disabled\" [checked]=\"editField.checked\" labelPosition=\"after\"\r\n                        formControlName=\"{{editField.name}}\"></dxc-claims-checkbox>\r\n                      <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                    </div>\r\n                  </div>\r\n                  <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.codeLookup\">\r\n                    <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\"\r\n                      [id]=\"editField.name\"></dxc-claims-label>\r\n                    <div>\r\n                      <dxc-claims-code-lookup [mode]=\"lookupMode.GRID\" [removeiconarialabel]=\"resource[editField.label]\"\r\n                        [label]=\"resource[editField.label]\" [gridmode]=\"GridModeValues.MODAl\"\r\n                        [lookuptype]=\"editField.lookupType\" [sourcerequest]=\"editField.codeRequest\"\r\n                        [resourcerequest]=\"resourceRequest\" [gridstaterequest]=\"gridStateRequest\"\r\n                        formControlName=\"{{editField.name}}\"></dxc-claims-code-lookup>\r\n                      <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                    </div>\r\n                  </div>\r\n                 <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.supplementalGrid\">\r\n                    <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\"\r\n                      [id]=\"editField.name\"></dxc-claims-label>\r\n                    <div>\r\n                      <dxc-claims-code-lookup [mode]=\"lookupMode.GRID\" [removeiconarialabel]=\"resource[editField.label]\"\r\n                        [label]=\"resource[editField.label]\" [gridmode]=\"GridModeValues.MODAl\"\r\n                         [lookuptype]=\"editField.lookupType\" [sourcerequest]=\"editField.codeRequest\"\r\n                        [resourcerequest]=\"resourceRequest\" [gridstaterequest]=\"editField.supplementalgridstateRequest\"\r\n                        formControlName=\"{{editField.name}}\"></dxc-claims-code-lookup>\r\n                      <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                    </div>\r\n                  </div>\r\n                  <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.orghLookup\">\r\n                    <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\"\r\n                      [id]=\"editField.name\"></dxc-claims-label>\r\n                    <div>\r\n                      <dxc-claims-orghlookup [removeiconarialabel]=\"resource[editField.label]\"\r\n                        [label]=\"resource[editField.label]\" [lookuptype]=\"editField.lookupType\"\r\n                        [resourcerequest]=\"orghresourceRequest\" [topnode]=\"topNode\" [treerequest]=\"treeSourceRequest\"\r\n                        [gridStateRequest]=\"orghgridStateRequest\" formControlName=\"{{editField.name}}\">\r\n                      </dxc-claims-orghlookup>\r\n                      <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                    </div>\r\n                  </div>\r\n                  <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.crudLookup\">\r\n                    <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\"\r\n                      [id]=\"editField.name\"></dxc-claims-label>\r\n                    <div>\r\n                      <dxc-claims-crud-lookup [mode]=\"lookupMode.GRID\" [removeiconarialabel]=\"resource[editField.label]\"\r\n                        [addrequired]=\"editField.addrequired\" [autosearchrequired]=\"editField.autosearchrequired\"\r\n                        [label]=\"resource[editField.label]\" [gridmode]=\"GridModeValues.MODAl\"\r\n                        [lookuptype]=\"lookupType.MULTI\" formControlName=\"{{editField.name}}\"></dxc-claims-crud-lookup>\r\n                      <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                    </div>\r\n                  </div>\r\n                  <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.userLookup\">\r\n                    <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\"\r\n                      id=\"lbl_{{editField.name}}\"></dxc-claims-label>\r\n                    <div>\r\n                      <dxc-claims-user-lookup [label]=\"resource[editField.label]\"\r\n                        [userlookupoptions]=\"editField.userLookupOptions\" id=\"{{editField.name}}\"\r\n                        [mode]=\"lookupMode.GRID\" [removeiconarialabel]=\"resource[editField.label]\"\r\n                        [gridmode]=\"GridModeValues.MODAl\" [lookuptype]=\"lookupType.SINGLE\"\r\n                        [usergridrequest]=\"userGridRequest\" [lookupresourcerequest]=\"lookupResourceRequest\"\r\n                        [usergridstaterequest]=\"userGridStateRequest\" [resourcerequest]=\"resourceRequest\"\r\n                        formControlName=\"{{editField.name}}\">\r\n                      </dxc-claims-user-lookup>\r\n                      <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                    </div>\r\n                  </div>\r\n                  <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.textArea\">\r\n                    <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\"\r\n                      [id]=\"editField.name\"></dxc-claims-label>\r\n                    <div>\r\n                      <dxc-claims-textarea id=\"{{editField.id}}\" formControlName=\"{{editField.name}}\"\r\n                        [attr.aria-disabled]=\"editField.disabled\" autosizeMaxRows=\"{{editField.autosizeMaxRows}}\"\r\n                        maxLength={{editField.maxLength}} autosizeMinRows=\"{{editField.autosizeMinRows}}\"\r\n                        textareaAutosize=\"{{editField.textareaAutosize}}\">\r\n                      </dxc-claims-textarea>\r\n                      <show-errors [control]=\"claimsForm.controls[editField.name]\"></show-errors>\r\n                    </div>\r\n                  </div>\r\n                </ng-container>\r\n                <!-- <div class=\"col-md-4\">\r\n\t\t\t          <span *ngIf=\"this.requiredField.includes(editField)\" class=\"mandatory-Field\">*</span>\r\n                <dxc-claims-label [text]=\"resource[editField]\"></dxc-claims-label>\r\n                <dxc-claims-textinput formControlName=\"{{editField}}\" aria-disabled=\"true\" size=\"fillParent\"\r\n                  [className]=\"claimsForm.get(editField).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                </dxc-claims-textinput>\r\n                <show-errors [control]=\"claimsForm.controls[editField]\"></show-errors>\r\n              </div> -->\r\n              </ng-container>\r\n            </div>\r\n\t\t\r\n          </form>\r\n        </div>\r\n      </td>\r\n    </ng-container>\r\n\r\n    <!--  Columns -->\r\n    <!-- <ng-container *ngFor=\"let column of columns; let i = index\" matColumnDef=\"{{column}}\">\r\n\r\n    <td mat-cell *matCellDef=\"let data; let j = index\" (click)=\"openEdit(data, j)\">\r\n\r\n      <p *ngIf=\"j!==k\">{{data[column]}}</p>\r\n\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j!==k )\" matTooltip=\"Delete row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"openDialog(data)\">delete</mat-icon>\r\n      <mat-icon id='edit{{j}}' *ngIf=\"(column && column.toLowerCase()==='actions' && j!==k )\" matTooltip=\"Edit row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"openEdit(data, j)\">editors</mat-icon>\r\n\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j===k )\" matTooltip=\"Update row\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"doneEdit(data)\">done</mat-icon>\r\n      <mat-icon *ngIf=\"(column && column.toLowerCase()==='actions' && j===k )\" matTooltip=\"Cancel\"\r\n        class=\"material-icons\" color=\"primary\" (click)=\"closeEdit(data)\">clear</mat-icon>\r\n    </td>\r\n\r\n  </ng-container> -->\r\n\r\n\r\n    <tr mat-header-row *matHeaderRowDef=\"displayedColumns;sticky:true\"></tr>\r\n    <tr mat-row *matRowDef=\"let element; columns: displayedColumns; when:isToShowRow\"\r\n      class=\"container example-element-row\" [class.example-expanded-row]=\"expandedElement === element\">\r\n    </tr>\r\n    <tr mat-row *matRowDef=\"let row; columns: ['expandedDetail']\" class=\"example-detail-row\"></tr>\r\n\r\n    <!-- <tr mat-header-row *matHeaderRowDef=\"displayedColumns\"></tr>\r\n  <tr mat-row *matRowDef=\"let row; columns: displayedColumns;\" [ngClass]=\"{'highlight': selectedRowIndex == row.id}\">\r\n\r\n  </tr> -->\r\n\r\n  </table>\r\n</div>\r\n<mat-paginator [pageSizeOptions]=\"paginationOptions\" showFirstLastButtons *ngIf=\"allowpagination && loaded\">\r\n</mat-paginator>\r\n<dxc-claims-dialog #activationdialog arialabelledby=\"lblActivationCode\" *ngIf=\"showPopup\" isCloseVisible=\"true\"\r\n  (onCloseClick)=\"showPopup = !showPopup\">\r\n  <div class=\"modal-content\" class=\"p-2\">\r\n    <div class=\"modal-header\">\r\n\t<h6 class=\"modal-title ml-2\">\r\n      <dxc-claims-label id=\"lblActivationCode\" [text]=\"label\"></dxc-claims-label>\r\n    </h6>\r\n\t</div>\r\n  </div>\r\n  <form [formGroup]=\"suppgridForm\">\r\n    <div class=\"modal-body supp-grid-scroll\">\r\n      <div>\r\n        <div class=\"mb-2 mt-2 ml-3\">\r\n\r\n\t\t   <dxc-claims-button id=\"rowsave\" iconname=\"save\" [title]=\"globalResource.save\" (onclick)=\"rowsave(suppgridForm)\">\r\n      </dxc-claims-button>\r\n        </div>\r\n      </div>\r\n      <div class=\"\">\r\n        <div  class=\"col-md-12\">\r\n\t\t \r\n      <div *ngIf=\"this.editableFields.viewmode === viewMode\" class=\"row col-md-12\">\r\n        <ng-container *ngFor=\"let editField1 of editableFields.section \">\r\n     \r\n\t\t\t\t\t\r\n\t\t\t\t\t\r\n\t\t\t\t\t <div  class=\"form-group col-sm-12 col-md-12  ml-0 mr-0 subsection-heading\">\r\n                      <div class=\"ml-5 mt-2 mb-2 link--btn-next\">\r\n                          <h6 class=\"mb-0 font-weight-bold mt-0 ml-2\" tabindex=\"0\" role=\"heading\">{{editField1.title}}\r\n                            </h6>\r\n                      </div>\r\n                    </div>\r\n              <ng-container *ngFor=\"let editField of editField1.fields\">\r\n                <ng-container [ngSwitch]=\"editField.fieldType\" *ngIf=\"editField.visible == true\">\r\n                     <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.textInput\">\r\n                      <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\"\r\n                        [id]=\"editField.name\"></dxc-claims-label>\r\n                      <div>\r\n                        <dxc-claims-textinput id=\"{{editField.name}}\" arialabelledby=\"cl_{{editField.name}}\"\r\n                          formControlName=\"{{editField.name}}\" [attr.aria-disabled]=\"editField.disabled\"\r\n                          multiline=\"{{editField.multiline}}\" size=\"fillParent\"  [disabled]=\"editField.disabled\"\r\n                          [className]=\"suppgridForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                        </dxc-claims-textinput>\r\n                        <show-errors [control]=\"suppgridForm.controls[editField.name]\"></show-errors>\r\n                      </div>\r\n                    </div>\r\n                    <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.dropdown\">\r\n                      <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\"\r\n                        [id]=\"editField.name\"></dxc-claims-label>\r\n                      <div>\r\n                        <dxc-claims-dropdown arialabelledby=\"cl_{{editField.name}}\" sizes=\"fitContent\" margin=\"small\"\r\n                          [attr.aria-disabled]=\"editField.disabled\" [options]=\"editField.options\"  [disabled]=\"editField.disabled\"\r\n                          formControlName=\"{{editField.name}}\" [multiple]=\"editField.multiple\"\r\n                          [className]=\"suppgridForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'\">\r\n                        </dxc-claims-dropdown>\r\n                        <show-errors [control]=\"suppgridForm.controls[editField.name]\"></show-errors>\r\n                      </div>\r\n                    </div>\r\n                    <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.dxcDate\">\r\n                      <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\"\r\n                        [id]=\"editField.name\"></dxc-claims-label>\r\n                      <div>\r\n                        <dxc-claims-datepicker arialabelledby=\"cl_{{editField.name}}\" [label]=\"resource[editField.label]\"\r\n                          [format]=\"editField.format\" id=\"{{editField.name}}\" [required]=\"editField.required\"\r\n                          disableRipple=\"true\" view=\"multi-year\" [iconSrc]=\"editField.iconSrc\"\r\n                          formControlName=\"{{editField.name}}\"></dxc-claims-datepicker>\r\n                        <show-errors [control]=\"suppgridForm.controls[editField.name]\"></show-errors>\r\n                      </div>\r\n                    </div>\r\n                    <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.checkbox\">\r\n                      <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\"\r\n                        [id]=\"editField.name\"></dxc-claims-label>\r\n                      <div>\r\n                        <dxc-claims-checkbox id=\"{{editField.name}}\" arialabelledby=\"cl_{{editField.name}}\"\r\n                          [disabled]=\"editField.disabled\" [checked]=\"editField.checked\" labelPosition=\"after\"\r\n                          formControlName=\"{{editField.name}}\"></dxc-claims-checkbox>\r\n                        <show-errors [control]=\"suppgridForm.controls[editField.name]\"></show-errors>\r\n                      </div>\r\n                    </div>\r\n                    <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.codeLookup\">\r\n                      <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\"\r\n                        [id]=\"editField.name\"></dxc-claims-label>\r\n                      <div>\r\n                        <dxc-claims-code-lookup [mode]=\"lookupMode.GRID\" [removeiconarialabel]=\"resource[editField.label]\"\r\n                          [label]=\"resource[editField.label]\" [gridmode]=\"GridModeValues.MODAl\"\r\n                           [lookuptype]=\"editField.lookupType\" [sourcerequest]=\"editField.codeRequest\"\r\n                          [resourcerequest]=\"resourceRequest\" [gridstaterequest]=\"gridStateRequest\"\r\n                          formControlName=\"{{editField.name}}\"></dxc-claims-code-lookup>\r\n                        <show-errors [control]=\"suppgridForm.controls[editField.name]\"></show-errors>\r\n                      </div>\r\n                    </div>\r\n                   <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.supplementalGrid\">\r\n                      <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\"\r\n                        [id]=\"editField.name\"></dxc-claims-label>\r\n                      <div>\r\n                        <dxc-claims-code-lookup [mode]=\"lookupMode.GRID\" [removeiconarialabel]=\"resource[editField.label]\"\r\n                          [label]=\"resource[editField.label]\" [gridmode]=\"GridModeValues.MODAl\"\r\n                           [lookuptype]=\"editField.lookupType\" [sourcerequest]=\"editField.codeRequest\"\r\n                          [resourcerequest]=\"resourceRequest\" [gridstaterequest]=\"editField.supplementalgridstateRequest\"\r\n                          formControlName=\"{{editField.name}}\"></dxc-claims-code-lookup>\r\n                        <show-errors [control]=\"suppgridForm.controls[editField.name]\"></show-errors>\r\n                      </div>\r\n                    </div>\r\n                    <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.orghLookup\">\r\n                      <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\"\r\n                        [id]=\"editField.name\"></dxc-claims-label>\r\n                      <div>\r\n                        <dxc-claims-orghlookup [removeiconarialabel]=\"resource[editField.label]\"\r\n                          [label]=\"resource[editField.label]\" [lookuptype]=\"editField.lookupType\"\r\n                          [resourcerequest]=\"orghresourceRequest\" [topnode]=\"topNode\" [treerequest]=\"treeSourceRequest\"\r\n                          [gridStateRequest]=\"orghgridStateRequest\" formControlName=\"{{editField.name}}\">\r\n                        </dxc-claims-orghlookup>\r\n                        <show-errors [control]=\"suppgridForm.controls[editField.name]\"></show-errors>\r\n                      </div>\r\n                    </div>\r\n                    <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.crudLookup\">\r\n                      <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\"\r\n                        [id]=\"editField.name\"></dxc-claims-label>\r\n                      <div>\r\n                        <dxc-claims-crud-lookup [mode]=\"lookupMode.GRID\" [removeiconarialabel]=\"resource[editField.label]\"\r\n                          [addrequired]=\"editField.addrequired\" [autosearchrequired]=\"editField.autosearchrequired\"\r\n                          [label]=\"resource[editField.label]\" [gridmode]=\"GridModeValues.MODAl\"\r\n                          [lookuptype]=\"lookupType.MULTI\" formControlName=\"{{editField.name}}\"></dxc-claims-crud-lookup>\r\n                        <show-errors [control]=\"suppgridForm.controls[editField.name]\"></show-errors>\r\n                      </div>\r\n                    </div>\r\n                    <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.userLookup\">\r\n                      <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\"\r\n                        id=\"lbl_{{editField.name}}\"></dxc-claims-label>\r\n                      <div>\r\n                        <dxc-claims-user-lookup [label]=\"resource[editField.label]\"\r\n                          [userlookupoptions]=\"editField.userLookupOptions\" id=\"{{editField.name}}\"\r\n                          [mode]=\"lookupMode.GRID\" [removeiconarialabel]=\"resource[editField.label]\"\r\n                          [gridmode]=\"GridModeValues.MODAl\" [lookuptype]=\"lookupType.SINGLE\"\r\n                          [usergridrequest]=\"userGridRequest\" [lookupresourcerequest]=\"lookupResourceRequest\"\r\n                          [usergridstaterequest]=\"userGridStateRequest\" [resourcerequest]=\"resourceRequest\"\r\n                          formControlName=\"{{editField.name}}\">\r\n                        </dxc-claims-user-lookup>\r\n                        <show-errors [control]=\"suppgridForm.controls[editField.name]\"></show-errors>\r\n                      </div>\r\n                    </div>\r\n                    <div class=\"col-md-3 mb-4\" *ngSwitchCase=\"fieldsType.textArea\">\r\n                      <dxc-claims-label [required]=\"editField.required\" [text]=\"resource[editField.label]\"\r\n                        [id]=\"editField.name\"></dxc-claims-label>\r\n                      <div>\r\n                        <dxc-claims-textarea id=\"{{editField.id}}\" formControlName=\"{{editField.name}}\"\r\n                          [attr.aria-disabled]=\"editField.disabled\" autosizeMaxRows=\"{{editField.autosizeMaxRows}}\"\r\n                          maxLength={{editField.maxLength}} autosizeMinRows=\"{{editField.autosizeMinRows}}\"\r\n                          textareaAutosize=\"{{editField.textareaAutosize}}\">\r\n                        </dxc-claims-textarea>\r\n                        <show-errors [control]=\"suppgridForm.controls[editField.name]\"></show-errors>\r\n                      </div>\r\n                    </div>\r\n                </ng-container>\r\n                 \r\n              </ng-container>\r\n        </ng-container>\r\n            </div>\r\n    </div>\r\n      </div>\r\n    </div>\r\n  </form>\r\n</dxc-claims-dialog>\r\n<!-- <mat-paginator [pageSizeOptions]=\"[5, 10, 25, 100]\"></mat-paginator> -->",
                 providers: [CrudTableService, {
                         provide: NG_VALUE_ACCESSOR,
                         useExisting: forwardRef((/**
@@ -13242,7 +13746,7 @@ AssureCrudTableComponent.decorators = [
                         transition('expanded <=> collapsed', animate('225ms cubic-bezier(0.4, 0.0, 0.2, 1)')),
                     ]),
                 ],
-                styles: ["table{height:50%;width:100%}.material-icons{cursor:pointer}.highlight{background:#f5f5f5}tr.example-detail-row{height:0}tr.example-element-row:not(.example-expanded-row):hover{background:#f5f5f5}tr.example-element-row:not(.example-expanded-row):active{background:#efefef}.example-element-row td{border-bottom-width:0}.example-element-detail{overflow:hidden;display:-webkit-box;display:flex}.example-element-diagram{min-width:80px;border:2px solid #000;padding:8px;font-weight:lighter;margin:8px 0;height:104px}.example-element-symbol{font-weight:700;font-size:40px;line-height:normal}.example-element-description{padding:16px}.example-element-description-attribution{opacity:.5}button{margin:2px}.container{position:relative;width:300px}td{position:relative!important}.container>img{border:1px solid red}.container>td>div{display:block;visibility:hidden;top:0;position:absolute;text-align:center;background:#ffffff26}.cell-focus:focus>div,.container:focus-within>td>div,.container:hover>td>div{visibility:visible}.table-icons{margin-top:-8%}.row-create{float:right;right:1%;position:absolute}.expand-row-class{display:-webkit-box;display:flex;position:absolute;right:4%;float:right}.display-flex-d{display:-webkit-box;display:flex}.button-margin{margin-right:20%}.cell-position{position:relative!important}.form-width{width:100%}.form-height{max-height:290px}.group-button{display:-webkit-inline-box;display:inline-flex;float:right;width:10%}.close-icon{position:absolute;right:0;top:0}.mandatory-Field{color:red;float:left}.save-icon-align{margin-right:-1px}.crud-scroll{overflow:auto;box-shadow:0 5px 5px -3px rgba(0,0,0,.2),0 8px 10px 1px rgba(0,0,0,.14),0 3px 14px 2px rgba(0,0,0,.12)}::-webkit-scrollbar{width:8px;height:8px}.crud-scroll .mat-cell:focus,.crud-scroll .mat-header-cell:focus,.crud-scroll .mat-row:focus{outline:solid 2px;outline-color:#499fea!important}td.mat-cell:last-of-type,td.mat-footer-cell:last-of-type,th.mat-header-cell:last-of-type{padding-right:2%}.cellIcon{border:none;background:0 0}.green-icon{color:green}.red-icon{color:red}"]
+                styles: ["table{height:50%;width:100%}.material-icons{cursor:pointer}.highlight{background:#f5f5f5}tr.example-detail-row{height:0}tr.example-element-row:not(.example-expanded-row):hover{background:#f5f5f5}tr.example-element-row:not(.example-expanded-row):active{background:#efefef}.example-element-row td{border-bottom-width:0}.example-element-detail{overflow:hidden;display:-webkit-box;display:flex}.example-element-diagram{min-width:80px;border:2px solid #000;padding:8px;font-weight:lighter;margin:8px 0;height:104px}.example-element-symbol{font-weight:700;font-size:40px;line-height:normal}.example-element-description{padding:16px}.example-element-description-attribution{opacity:.5}button{margin:2px}.container{position:relative;width:300px}td{position:relative!important}.container>img{border:1px solid red}.container>td>div{display:block;visibility:hidden;top:0;position:absolute;text-align:center;background:#ffffff26}.cell-focus:focus>div,.container:focus-within>td>div,.container:hover>td>div{visibility:visible}.table-icons{margin-top:-8%}.row-create{float:right;right:1%;position:absolute}.expand-row-class{display:-webkit-box;display:flex;position:absolute;right:4%;float:right}.display-flex-d{display:-webkit-box;display:flex}.button-margin{margin-right:20%}.cell-position{position:relative!important}.form-width{width:100%}.form-height{max-height:400px}.group-button{display:-webkit-inline-box;display:inline-flex;float:right;width:10%}.close-icon{position:absolute;right:0;top:0}.mandatory-Field{color:red;float:left}.save-icon-align{margin-right:-1px}.crud-scroll{overflow:auto;box-shadow:0 5px 5px -3px rgba(0,0,0,.2),0 8px 10px 1px rgba(0,0,0,.14),0 3px 14px 2px rgba(0,0,0,.12)}::-webkit-scrollbar{width:8px;height:8px}.crud-scroll .mat-cell:focus,.crud-scroll .mat-header-cell:focus,.crud-scroll .mat-row:focus{outline:solid 2px;outline-color:#499fea!important}td.mat-cell:last-of-type,td.mat-footer-cell:last-of-type,th.mat-header-cell:last-of-type{padding-right:2%}.cellIcon{border:none;background:0 0}.green-icon{color:green}.red-icon{color:red}.subsection-heading{background:#d9d9d9;top:7px}.link--btn-next:before{top:5px}.link--btn-next:after{margin:-1rem 1.3rem;top:1.7rem}.supp-grid-scroll{height:calc(100vh - 150px)!important;overflow-y:auto}"]
             }] }
 ];
 /** @nocollapse */
@@ -13268,6 +13772,7 @@ AssureCrudTableComponent.propDecorators = {
     pageSizeOptions: [{ type: Input }],
     notification: [{ type: Input }],
     searchable: [{ type: Input }],
+    multiple: [{ type: Input }],
     maxChar: [{ type: Input }],
     sourceRequest: [{ type: Input }],
     deleteRequest: [{ type: Input }],
@@ -13275,6 +13780,8 @@ AssureCrudTableComponent.propDecorators = {
     createRequest: [{ type: Input }],
     allowserverSideRequest: [{ type: Input }],
     isAddRequired: [{ type: Input }],
+    label: [{ type: Input }],
+    isPopupVisible: [{ type: Input }],
     isEditRequired: [{ type: Input }],
     isDeleteRequired: [{ type: Input }],
     uniqueIdentifier: [{ type: Input }],
@@ -13309,6 +13816,8 @@ if (false) {
     /** @type {?} */
     AssureCrudTableComponent.prototype.searchable;
     /** @type {?} */
+    AssureCrudTableComponent.prototype.multiple;
+    /** @type {?} */
     AssureCrudTableComponent.prototype.maxChar;
     /** @type {?} */
     AssureCrudTableComponent.prototype.sourceRequest;
@@ -13323,6 +13832,10 @@ if (false) {
     /** @type {?} */
     AssureCrudTableComponent.prototype.isAddRequired;
     /** @type {?} */
+    AssureCrudTableComponent.prototype.label;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.isPopupVisible;
+    /** @type {?} */
     AssureCrudTableComponent.prototype.isEditRequired;
     /** @type {?} */
     AssureCrudTableComponent.prototype.isDeleteRequired;
@@ -13334,6 +13847,8 @@ if (false) {
     AssureCrudTableComponent.prototype.dataNodeName;
     /** @type {?} */
     AssureCrudTableComponent.prototype.parentForm;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.suppgridForm;
     /** @type {?} */
     AssureCrudTableComponent.prototype.action;
     /** @type {?} */
@@ -13379,6 +13894,8 @@ if (false) {
     /** @type {?} */
     AssureCrudTableComponent.prototype.fieldsType;
     /** @type {?} */
+    AssureCrudTableComponent.prototype.viewMode;
+    /** @type {?} */
     AssureCrudTableComponent.prototype.globalResource;
     /** @type {?} */
     AssureCrudTableComponent.prototype.isUnSavedData;
@@ -13401,6 +13918,8 @@ if (false) {
     /** @type {?} */
     AssureCrudTableComponent.prototype.isEditForm;
     /** @type {?} */
+    AssureCrudTableComponent.prototype.showPopup;
+    /** @type {?} */
     AssureCrudTableComponent.prototype.objDataToEmit;
     /** @type {?} */
     AssureCrudTableComponent.prototype.fieldOptions;
@@ -13413,7 +13932,19 @@ if (false) {
     /** @type {?} */
     AssureCrudTableComponent.prototype.userGridRequest;
     /** @type {?} */
+    AssureCrudTableComponent.prototype.orghgridStateRequest;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.treeSourceRequest;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.orghresourceRequest;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.columnsarray;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.editablefieldsArray;
+    /** @type {?} */
     AssureCrudTableComponent.prototype.userName;
+    /** @type {?} */
+    AssureCrudTableComponent.prototype.topNode;
     /** @type {?} */
     AssureCrudTableComponent.prototype.reload;
     /** @type {?} */
@@ -13526,7 +14057,9 @@ CrudTableModule.decorators = [
                     TextareaModule,
                     LabelModule,
                     LookupModule,
-                    CheckboxModule
+                    CheckboxModule,
+                    DXCDialogModule,
+                    DialogModule
                 ],
                 exports: [AssureCrudTableComponent]
             },] }
@@ -14034,7 +14567,7 @@ class ToolbarComponent {
 ToolbarComponent.decorators = [
     { type: Component, args: [{
                 selector: 'dxc-claims-toolbar',
-                template: "<div class=\"toolbarcontainer\">\r\n  <div id=\"search-1\" matTooltip=\"\" class=\"searchcontainer mr-1\">\r\n    <input type=\"search\" autocomplete=\"off\" placeholder=\"Search\" (input)=\"onInput($event)\">\r\n  </div>\r\n  <ng-container *ngFor=\"let btn of toolBarList; index as i; first as isFirst; last as isLast;\">\r\n    <dxc-claims-button\r\n      *ngIf=\"\r\n    configService.configservice.ButtonIcon[btn.rel.toLowerCase()] !== undefined && configService.configservice.ButtonIcon[btn.rel] !==''\"\r\n      [style.border-top-left-radius]=\"isFirst? '.40rem': '0rem'\"\r\n      [style.border-bottom-left-radius]=\"isFirst ? '.40rem': '0rem'\"\r\n      [style.border-top-right-radius]=\"isLast ? '.40rem': '0rem'\"\r\n      [style.border-bottom-right-radius]=\"isLast ? '.40rem': '0rem'\" [name]=\"btn.rel\"\r\n      [title]=\"configService.configservice.Resource[btn.rel.toLowerCase()]\"\r\n      [iconname]=\"configService.configservice.ButtonIcon[btn.rel]\" (onclick)=\"onClick(btn)\">\r\n    </dxc-claims-button>\r\n  </ng-container>\r\n</div>\r\n",
+                template: "<div class=\"toolbarcontainer\">\r\n  <div id=\"search-1\" matTooltip=\"\" class=\"searchcontainer mr-1\">\r\n    <input type=\"search\" autocomplete=\"off\" placeholder=\"Search\" (input)=\"onInput($event)\">\r\n  </div>\r\n  <ng-container *ngFor=\"let btn of toolBarList; index as i; first as isFirst; last as isLast;\">\r\n    <dxc-claims-button\r\n      *ngIf=\"\r\n    configService.configservice.ButtonIcon[btn.rel.toLowerCase()] !== undefined &&\r\n    configService.configservice.ButtonIcon[btn.rel] !=='' && !btn.hidden\"\r\n      [style.border-top-left-radius]=\"isFirst? '.40rem': '0rem'\"\r\n      [style.border-bottom-left-radius]=\"isFirst ? '.40rem': '0rem'\"\r\n      [style.border-top-right-radius]=\"isLast ? '.40rem': '0rem'\"\r\n      [style.border-bottom-right-radius]=\"isLast ? '.40rem': '0rem'\" [name]=\"btn.rel\"\r\n      [title]=\"configService.configservice.Resource[btn.rel.toLowerCase()]\"\r\n      [iconname]=\"configService.configservice.ButtonIcon[btn.rel]\" (onclick)=\"onClick(btn)\">\r\n    </dxc-claims-button>\r\n  </ng-container>\r\n</div>\r\n",
                 styles: [".toolbarcontainer{float:right;display:-webkit-box;display:flex;padding:.2em}.searchcontainer{border:1px solid rgba(34,36,38,.15);border-radius:.4rem;background:#fff;line-height:30px;min-width:0;min-width:17px;height:37px;flex-shrink:0}@media only screen and (max-width:600px){#search-1 input[type=search]:focus{width:200px}}"]
             }] }
 ];
@@ -14103,14 +14636,33 @@ class SearchPipe {
      * @param {?} items
      * @param {?} searchelement
      * @param {?} term
+     * @param {?=} searchelementstring
      * @return {?}
      */
-    transform(items, searchelement, term) {
-        return items.filter((/**
-         * @param {?} item
-         * @return {?}
-         */
-        item => item[searchelement].toLowerCase().indexOf(term.toLowerCase()) !== -1));
+    transform(items, searchelement, term, searchelementstring) {
+        /** @type {?} */
+        let valueArray;
+        if (List.isList(items)) {
+            valueArray = items.toJS();
+        }
+        else {
+            valueArray = items;
+        }
+        if (searchelementstring != undefined && searchelementstring != '' && valueArray && valueArray.length > 0) {
+            return valueArray.filter((/**
+             * @param {?} item
+             * @return {?}
+             */
+            item => (item[searchelement].toLowerCase().indexOf(term.toLowerCase()) !== -1) || (item[searchelementstring].toLowerCase().indexOf(term.toLowerCase()) !== -1)));
+        }
+        else {
+            if (valueArray && valueArray.length > 0)
+                return valueArray.filter((/**
+                 * @param {?} item
+                 * @return {?}
+                 */
+                item => (item[searchelement].toLowerCase().indexOf(term.toLowerCase()) !== -1)));
+        }
     }
 }
 SearchPipe.decorators = [
@@ -14157,7 +14709,7 @@ class SortByPipe {
      * @return {?}
      */
     transform(value, order = '', column = '') {
-        if (value === undefined || !value || order === '' || !order) {
+        if (value === undefined || !value || order === '' || order === 'none' || !order) {
             return value;
         } // no array
         // no array
@@ -14226,7 +14778,9 @@ class ResourcePipe {
     transform(value, ...key) {
         if (value !== undefined && value !== null) {
             if (key.length === 1) {
-                return value[key[0]].description;
+                if (value[key[0]]) {
+                    return value[key[0]].description;
+                }
             }
             else {
                 /** @type {?} */
@@ -14487,6 +15041,1276 @@ TextEditorModule.decorators = [
 
 /**
  * @fileoverview added by tsickle
+ * Generated from: lib/services/scroll.service.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class ScrollService {
+    /**
+     * @param {?} router
+     */
+    constructor(router) {
+        this.router = router;
+    }
+    /**
+     * @param {?} path
+     * @return {?}
+     */
+    scrollTo(path) {
+        const { url, elementId } = this.__getUrlAndElementId(path);
+        console.log("url : ", url);
+        console.log("element id : ", elementId);
+        if (url) {
+            this.router.navigate([url]);
+            if (elementId) {
+                this.scrollToElementById(elementId);
+            }
+        }
+    }
+    /**
+     * @private
+     * @param {?} path
+     * @return {?}
+     */
+    __getUrlAndElementId(path) {
+        /** @type {?} */
+        const splits = path.split('#');
+        return {
+            url: splits[0],
+            elementId: splits[1]
+        };
+    }
+    /**
+     * @param {?} id
+     * @return {?}
+     */
+    scrollToElementById(id) {
+        /** @type {?} */
+        const element = this.__getElementById(id);
+        if (element) {
+            this.scrollToElement(element);
+        }
+    }
+    /**
+     * @private
+     * @param {?} id
+     * @return {?}
+     */
+    __getElementById(id) {
+        console.log("element id : ", id);
+        /** @type {?} */
+        const element = (/** @type {?} */ (document.querySelector(`#${id}`)));
+        return element;
+    }
+    /**
+     * @param {?} element
+     * @return {?}
+     */
+    scrollToElement(element) {
+        element.scrollIntoView({ behavior: "smooth" });
+    }
+}
+ScrollService.decorators = [
+    { type: Injectable, args: [{
+                providedIn: "root"
+            },] }
+];
+/** @nocollapse */
+ScrollService.ctorParameters = () => [
+    { type: Router }
+];
+/** @nocollapse */ ScrollService.ngInjectableDef = ɵɵdefineInjectable({ factory: function ScrollService_Factory() { return new ScrollService(ɵɵinject(Router)); }, token: ScrollService, providedIn: "root" });
+if (false) {
+    /**
+     * @type {?}
+     * @private
+     */
+    ScrollService.prototype.router;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/components/list/list.component.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class ListComponent {
+    /**
+     * @param {?} scrollService
+     */
+    constructor(scrollService) {
+        this.scrollService = scrollService;
+        this.sortOrder = 'asc';
+        this.sortField = 'title';
+        this.hrefContent = '';
+        this.modeState = {};
+        this.currentselectionChange = new EventEmitter();
+        this.selectEvent = new EventEmitter();
+        this.selected = (/**
+         * @param {?} item
+         * @return {?}
+         */
+        (item) => {
+            this.currentselection = item;
+            this.currentselectionChange.emit(item);
+            this.selectEvent.emit(item);
+            if (item.name) {
+                this.scrollToId(item.name);
+            }
+        });
+    }
+    /**
+     * @return {?}
+     */
+    ngOnInit() {
+    }
+    /**
+     * @param {?} changes
+     * @return {?}
+     */
+    ngOnChanges(changes) {
+    }
+    /**
+     * @param {?} id
+     * @return {?}
+     */
+    scrollToId(id) {
+        this.scrollService.scrollToElementById('scroll_' + id);
+    }
+    /**
+     * @param {?} element
+     * @return {?}
+     */
+    scrollToElement(element) {
+        this.scrollService.scrollToElement(element);
+    }
+}
+ListComponent.decorators = [
+    { type: Component, args: [{
+                selector: 'dxc-claims-list',
+                template: "<div class=\"card-body list-card p-1\">\r\n  <ul class=\"list-unstyled mb-0\" role=\"tablist\">\r\n    <ng-container *ngFor=\"let item of list  | sortBy: sortOrder: sortField\">\r\n      <li id=\"{{item?.name || item?.id}}\" role=\"tab\" [attr.aria-label]=\"item?.title || item?.label\" class=\"leftMenuItem\"\r\n      [class.highlightsection]=\"currentselection?.name === item?.name\"\r\n      (click)=\"selected(item)\">\r\n      <mat-icon *ngIf=\"item?.iconname !== '' || item?.iconName !== ''\" class=\"material-icons left-material-icons-fdm\">{{item?.iconname || item?.iconName}}</mat-icon>\r\n      <a  href=\"javascript:void(0);\" target=\"_self\" class=\"btn-link-list\"\r\n        [class.highlightext]=\"currentselection?.name === item?.name\">{{item?.title || item?.label}}</a>\r\n    </li>\r\n    </ng-container>\r\n  </ul>\r\n</div>\r\n",
+                styles: [".leftMenuItem{cursor:pointer;padding:5px 0 5px 5px;position:relative;border:1px solid #f3f3f3;margin-bottom:0}.highlightsection{font-size:13px;border-left:3px solid #499fea;padding:4px 6px;margin-bottom:10px}.highlightext{color:#499fea!important}.list-card{padding:.2em;height:84vh}"]
+            }] }
+];
+/** @nocollapse */
+ListComponent.ctorParameters = () => [
+    { type: ScrollService }
+];
+ListComponent.propDecorators = {
+    list: [{ type: Input }],
+    sortOrder: [{ type: Input, args: ['sortorder',] }],
+    sortField: [{ type: Input, args: ['sortfield',] }],
+    hrefContent: [{ type: Input, args: ['hrefcontent',] }],
+    modeState: [{ type: Input }],
+    currentselectionChange: [{ type: Output }],
+    selectEvent: [{ type: Output }],
+    currentselection: [{ type: Input }]
+};
+if (false) {
+    /** @type {?} */
+    ListComponent.prototype.list;
+    /** @type {?} */
+    ListComponent.prototype.sortOrder;
+    /** @type {?} */
+    ListComponent.prototype.sortField;
+    /** @type {?} */
+    ListComponent.prototype.hrefContent;
+    /** @type {?} */
+    ListComponent.prototype.modeState;
+    /** @type {?} */
+    ListComponent.prototype.currentselectionChange;
+    /** @type {?} */
+    ListComponent.prototype.selectEvent;
+    /** @type {?} */
+    ListComponent.prototype.currentselection;
+    /** @type {?} */
+    ListComponent.prototype.selected;
+    /**
+     * @type {?}
+     * @private
+     */
+    ListComponent.prototype.scrollService;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/components/list/list.module.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class ListModule {
+    /**
+     * @return {?}
+     */
+    static forRoot() {
+        return {
+            ngModule: ListModule
+        };
+    }
+}
+ListModule.decorators = [
+    { type: NgModule, args: [{
+                declarations: [ListComponent],
+                imports: [
+                    CommonModule,
+                    RouterModule,
+                    MatIconModule,
+                    SortModule
+                ],
+                providers: [ScrollService],
+                exports: [ListComponent]
+            },] }
+];
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/components/code-editor/code-editor.service.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class CodeEditorService {
+    /**
+     * @param {?} callService
+     */
+    constructor(callService) {
+        this.callService = callService;
+    }
+    /**
+     * @param {?} url
+     * @return {?}
+     */
+    getData(url) {
+        return this.callService.get(url);
+    }
+}
+CodeEditorService.decorators = [
+    { type: Injectable, args: [{
+                providedIn: 'root'
+            },] }
+];
+/** @nocollapse */
+CodeEditorService.ctorParameters = () => [
+    { type: HttpcallService }
+];
+/** @nocollapse */ CodeEditorService.ngInjectableDef = ɵɵdefineInjectable({ factory: function CodeEditorService_Factory() { return new CodeEditorService(ɵɵinject(HttpcallService)); }, token: CodeEditorService, providedIn: "root" });
+if (false) {
+    /**
+     * @type {?}
+     * @private
+     */
+    CodeEditorService.prototype.callService;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/components/code-editor/code-editor.component.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+/**
+ * @record
+ */
+function CodeMirrorOption() { }
+if (false) {
+    /** @type {?} */
+    CodeMirrorOption.prototype.lineNumbers;
+    /** @type {?} */
+    CodeMirrorOption.prototype.lineWrapping;
+    /** @type {?} */
+    CodeMirrorOption.prototype.theme;
+    /** @type {?} */
+    CodeMirrorOption.prototype.mode;
+    /** @type {?} */
+    CodeMirrorOption.prototype.extraKeys;
+    /** @type {?} */
+    CodeMirrorOption.prototype.autoCloseBrackets;
+    /** @type {?} */
+    CodeMirrorOption.prototype.matchBrackets;
+    /** @type {?} */
+    CodeMirrorOption.prototype.lint;
+    /** @type {?} */
+    CodeMirrorOption.prototype.dragDrop;
+}
+class CodeEditorComponent {
+    /**
+     * @param {?} codeEditorService
+     * @param {?} httpClient
+     */
+    constructor(codeEditorService, httpClient) {
+        this.codeEditorService = codeEditorService;
+        this.httpClient = httpClient;
+        this.content = '';
+        this.disabled = false;
+        this.contentChange = new EventEmitter();
+        this.onTouched = (/**
+         * @return {?}
+         */
+        () => { });
+        this.onChangeRegister = (/**
+         * @param {?} val
+         * @return {?}
+         */
+        (val) => { });
+        this.formatCode = (/**
+         * @return {?}
+         */
+        () => {
+            /** @type {?} */
+            var totalLines = this.editor.lineCount();
+            this.editor.autoFormatRange({ line: 0, ch: 0 }, { line: totalLines });
+        });
+        this.snippet = (/**
+         * @param {?} option
+         * @return {?}
+         */
+        function (option) {
+            showHint(option, (/**
+             * @return {?}
+             */
+            function () {
+                /** @type {?} */
+                const cursor = this.editor.getCursor();
+                /** @type {?} */
+                const token = this.editor.getTokenAt(cursor);
+                /** @type {?} */
+                const start = token.start;
+                /** @type {?} */
+                const end = cursor.ch;
+                /** @type {?} */
+                const line = cursor.line;
+                /** @type {?} */
+                const currentWord = token.string;
+            }), { completeSingle: false });
+        });
+    }
+    /**
+     * @return {?}
+     */
+    ngOnInit() {
+        this.options = {
+            lineNumbers: true,
+            lineWrapping: true,
+            theme: 'base16-light',
+            mode: { name: 'text/x-vb' },
+            hintOptions: { hint: this.synonyms.bind(this) },
+            extraKeys: {
+                getCall: this.codeEditorService,
+                modelRequest: this.modelRequest,
+                'Ctrl-Space': 'autocomplete',
+                'Cmd-E': (/**
+                 * @param {?} option
+                 * @return {?}
+                 */
+                function (option) {
+                }),
+                'Ctrl-E': (/**
+                 * @param {?} option
+                 * @return {?}
+                 */
+                function (option) {
+                })
+            },
+            autoCloseBrackets: true,
+            matchBrackets: true,
+            lint: true,
+            dragDrop: true,
+        };
+    }
+    /**
+     * @return {?}
+     */
+    ngAfterViewInit() {
+        setTimeout((/**
+         * @return {?}
+         */
+        () => {
+            defineExtension("autoFormatRange", (/**
+             * @param {?} from
+             * @param {?} to
+             * @return {?}
+             */
+            function (from, to) {
+                /** @type {?} */
+                var cm = this;
+                /** @type {?} */
+                var outer = cm.getMode();
+                /** @type {?} */
+                var text = cm.getRange(from, to).split("\n");
+                /** @type {?} */
+                var state = copyState(outer, cm.getTokenAt(from).state);
+                /** @type {?} */
+                var tabSize = cm.getOption("tabSize");
+                /** @type {?} */
+                var out = "";
+                /** @type {?} */
+                var lines = 0;
+                /** @type {?} */
+                var atSol = from.ch == 0;
+                /**
+                 * @return {?}
+                 */
+                function newline() {
+                    out += "\n";
+                    atSol = true;
+                    ++lines;
+                }
+                for (var i = 0; i < text.length; ++i) {
+                    /** @type {?} */
+                    var stream = new StringStream(text[i], tabSize);
+                    while (!stream.eol()) {
+                        /** @type {?} */
+                        var inner = innerMode(outer, state);
+                        /** @type {?} */
+                        var style = outer.token(stream, state);
+                        /** @type {?} */
+                        var cur = stream.current();
+                        stream.start = stream.pos;
+                        if (!atSol || /\S/.test(cur)) {
+                            out += cur;
+                            atSol = false;
+                        }
+                        if (!atSol && inner.mode.newlineAfterToken &&
+                            inner.mode.newlineAfterToken(style, cur, stream.string.slice(stream.pos) || text[i + 1] || "", inner.state))
+                            newline();
+                    }
+                    if (!stream.pos && outer.blankLine)
+                        outer.blankLine(state);
+                    if (!atSol)
+                        newline();
+                }
+                cm.operation((/**
+                 * @return {?}
+                 */
+                function () {
+                    cm.replaceRange(out, from, to);
+                    for (var cur = from.line + 1, end = from.line + lines; cur <= end; ++cur)
+                        cm.indentLine(cur, "smart");
+                }));
+            }));
+            // Applies automatic mode-aware indentation to the specified range
+            defineExtension("autoIndentRange", (/**
+             * @param {?} from
+             * @param {?} to
+             * @return {?}
+             */
+            function (from, to) {
+                /** @type {?} */
+                var cmInstance = this;
+                this.operation((/**
+                 * @return {?}
+                 */
+                function () {
+                    for (var i = from.line; i <= to.line; i++) {
+                        cmInstance.indentLine(i, "smart");
+                    }
+                }));
+            }));
+            this.editor = this.codeEditor.codeMirror;
+            /** @type {?} */
+            const doc = this.editor.getDoc();
+            this.editor.on('change', (/**
+             * @param {?} editor
+             * @param {?} event
+             * @return {?}
+             */
+            (editor, event) => {
+                this.content = editor.getDoc().getValue();
+                this.contentChange.emit(this.content);
+                this.onChangeRegister(this.content);
+            }));
+            this.editor.on('dragstart', (/**
+             * @param {?} editor
+             * @param {?} event
+             * @return {?}
+             */
+            (editor, event) => {
+                editor.getDoc().getValue();
+            }));
+            this.editor.on('dragover', (/**
+             * @param {?} editor
+             * @param {?} event
+             * @return {?}
+             */
+            (editor, event) => {
+            }));
+            this.editor.on('dragenter', (/**
+             * @param {?} editor
+             * @param {?} event
+             * @return {?}
+             */
+            (editor, event) => {
+            }));
+            this.editor.on('dragleave', (/**
+             * @param {?} editor
+             * @param {?} event
+             * @return {?}
+             */
+            (editor, event) => {
+                editor.getDoc().getValue();
+            }));
+            this.editor.on('drop', (/**
+             * @param {?} editor
+             * @param {?} event
+             * @return {?}
+             */
+            (editor, event) => {
+                editor.getDoc().getValue();
+            }));
+        }));
+    }
+    /**
+     * @param {?} event
+     * @return {?}
+     */
+    setEditorContent(event) {
+        this.contentChange.emit(event);
+    }
+    /**
+     * @param {?} val
+     * @return {?}
+     */
+    writeValue(val) {
+        this.content = val;
+    }
+    /**
+     * @param {?} fn
+     * @return {?}
+     */
+    registerOnChange(fn) {
+        this.onChangeRegister = fn;
+    }
+    /**
+     * @param {?} fn
+     * @return {?}
+     */
+    registerOnTouched(fn) {
+        this.onTouched = fn;
+    }
+    /**
+     * @param {?} boolv
+     * @return {?}
+     */
+    setDisabledState(boolv) {
+        this.disabled = boolv;
+    }
+    /**
+     * @param {?} cm
+     * @param {?} option
+     * @return {?}
+     */
+    synonyms(cm, option) {
+        // var vm = this;
+        return new Promise((/**
+         * @param {?} accept
+         * @return {?}
+         */
+        function (accept) {
+            /** @type {?} */
+            const cursor = cm.getCursor();
+            /** @type {?} */
+            const token = cm.getTokenAt(cursor);
+            /** @type {?} */
+            const start = token.start;
+            /** @type {?} */
+            const end = cursor.ch;
+            /** @type {?} */
+            const line = cursor.line;
+            /** @type {?} */
+            let word = token.string;
+            word = word.replace('.', '');
+            word = word.toLowerCase().replace('obj', '');
+            if (word.length == 0) {
+                return;
+            }
+            /** @type {?} */
+            let url = cm.options.extraKeys.modelRequest.url.replace('{word}', word);
+            cm.options.extraKeys.getCall.getData(url).toPromise().then((/**
+             * @param {?} res
+             * @return {?}
+             */
+            (res) => {
+                /** @type {?} */
+                let autoList = [];
+                if (res && res.length > 0) {
+                    autoList = res;
+                }
+                /** @type {?} */
+                const iStart = start + end;
+                /** @type {?} */
+                const iEnd = iStart + 1;
+                return accept({
+                    list: autoList,
+                    from: Pos(line, iStart),
+                    to: Pos(line, iEnd)
+                });
+                return accept(null);
+            }));
+        }));
+    }
+}
+CodeEditorComponent.decorators = [
+    { type: Component, args: [{
+                selector: 'app-code-editor',
+                template: "<ngx-codemirror #codeeditor [(ngModel)]=\"content\" [options]=\"options\" (ngModelChange)=\"setEditorContent($event)\">\r\n</ngx-codemirror>\r\n",
+                providers: [{
+                        provide: NG_VALUE_ACCESSOR,
+                        useExisting: forwardRef((/**
+                         * @return {?}
+                         */
+                        () => CodeEditorComponent)),
+                        multi: true
+                    }],
+                styles: [""]
+            }] }
+];
+/** @nocollapse */
+CodeEditorComponent.ctorParameters = () => [
+    { type: CodeEditorService },
+    { type: HttpClient }
+];
+CodeEditorComponent.propDecorators = {
+    codeEditor: [{ type: ViewChild, args: ['codeeditor', { static: false },] }],
+    options: [{ type: Input }],
+    content: [{ type: Input }],
+    disabled: [{ type: Input }],
+    modelRequest: [{ type: Input }],
+    contentChange: [{ type: Output }]
+};
+if (false) {
+    /**
+     * @type {?}
+     * @private
+     */
+    CodeEditorComponent.prototype.codeEditor;
+    /** @type {?} */
+    CodeEditorComponent.prototype.editor;
+    /** @type {?} */
+    CodeEditorComponent.prototype.options;
+    /** @type {?} */
+    CodeEditorComponent.prototype.content;
+    /** @type {?} */
+    CodeEditorComponent.prototype.disabled;
+    /** @type {?} */
+    CodeEditorComponent.prototype.modelRequest;
+    /** @type {?} */
+    CodeEditorComponent.prototype.contentChange;
+    /** @type {?} */
+    CodeEditorComponent.prototype.onTouched;
+    /** @type {?} */
+    CodeEditorComponent.prototype.onChangeRegister;
+    /** @type {?} */
+    CodeEditorComponent.prototype.formatCode;
+    /** @type {?} */
+    CodeEditorComponent.prototype.snippet;
+    /**
+     * @type {?}
+     * @private
+     */
+    CodeEditorComponent.prototype.codeEditorService;
+    /**
+     * @type {?}
+     * @private
+     */
+    CodeEditorComponent.prototype.httpClient;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/components/code-editor/code-editor.module.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class CodeEditorModule {
+    /**
+     * @return {?}
+     */
+    static forRoot() {
+        return {
+            ngModule: CodeEditorModule
+        };
+    }
+}
+CodeEditorModule.decorators = [
+    { type: NgModule, args: [{
+                imports: [
+                    CommonModule,
+                    FormsModule,
+                    CodemirrorModule
+                ],
+                declarations: [CodeEditorComponent],
+                exports: [CodeEditorComponent],
+                providers: [CodeEditorService]
+            },] }
+];
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/components/modal-form/modal-form.component.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class ModalFormComponent {
+    constructor() { }
+    /**
+     * @return {?}
+     */
+    ngOnInit() {
+    }
+}
+ModalFormComponent.decorators = [
+    { type: Component, args: [{
+                selector: 'modal-form',
+                template: `
+   <form id="frmData" name="frmData" aria-describedby="header1"
+  [formGroup]="claimsForm" style="height: 100%;"
+    [attr.claimsFormDirty]="claimsForm.dirty">
+    <ng-content></ng-content>
+</form>
+  `
+            }] }
+];
+/** @nocollapse */
+ModalFormComponent.ctorParameters = () => [];
+ModalFormComponent.propDecorators = {
+    claimsForm: [{ type: Input, args: ['formName',] }],
+    formGroup: [{ type: ContentChild, args: [ControlContainer, { static: true },] }]
+};
+if (false) {
+    /** @type {?} */
+    ModalFormComponent.prototype.claimsForm;
+    /** @type {?} */
+    ModalFormComponent.prototype.formGroup;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/components/modal-form/modal-form.module.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class ModalFormModule {
+    /**
+     * @return {?}
+     */
+    static forRoot() {
+        return {
+            ngModule: ModalFormModule
+        };
+    }
+}
+ModalFormModule.decorators = [
+    { type: NgModule, args: [{
+                imports: [
+                    CommonModule,
+                    ReactiveFormsModule
+                ],
+                declarations: [ModalFormComponent],
+                exports: [ModalFormComponent]
+            },] }
+];
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/directives/pipes/safe/safe.pipe.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class SafePipe {
+    /**
+     * @param {?} sanitizer
+     */
+    constructor(sanitizer) {
+        this.sanitizer = sanitizer;
+    }
+    /**
+     * @param {?} value
+     * @param {?} type
+     * @return {?}
+     */
+    transform(value, type) {
+        switch (type) {
+            case 'html': return this.sanitizer.bypassSecurityTrustHtml(value);
+            case 'style': return this.sanitizer.bypassSecurityTrustStyle(value);
+            case 'script': return this.sanitizer.bypassSecurityTrustScript(value);
+            case 'url': return this.sanitizer.bypassSecurityTrustUrl(value);
+            case 'resourceUrl': return this.sanitizer.bypassSecurityTrustResourceUrl(value);
+            default: throw new Error(`Invalid safe type specified: ${type}`);
+        }
+    }
+}
+SafePipe.decorators = [
+    { type: Pipe, args: [{
+                name: 'safe'
+            },] }
+];
+/** @nocollapse */
+SafePipe.ctorParameters = () => [
+    { type: DomSanitizer }
+];
+if (false) {
+    /**
+     * @type {?}
+     * @protected
+     */
+    SafePipe.prototype.sanitizer;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/directives/pipes/safe/safe.module.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class SafeModule {
+    /**
+     * @return {?}
+     */
+    static forRoot() {
+        return {
+            ngModule: SafeModule
+        };
+    }
+}
+SafeModule.decorators = [
+    { type: NgModule, args: [{
+                imports: [
+                    CommonModule
+                ],
+                declarations: [SafePipe],
+                exports: [SafePipe]
+            },] }
+];
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/components/list-search/list-search.component.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class ListSearchComponent {
+    constructor() {
+        this.value = '';
+        this.valueChange = new EventEmitter();
+        this.onSearchChange = new EventEmitter();
+        this.onChange = (/**
+         * @param {?} event
+         * @return {?}
+         */
+        (event) => {
+            this.onSearchChange.emit(this.value);
+            this.valueChange.emit(this.value);
+        });
+    }
+    /**
+     * @return {?}
+     */
+    ngOnInit() {
+    }
+}
+ListSearchComponent.decorators = [
+    { type: Component, args: [{
+                selector: 'dxc-claims-list-search',
+                template: "<div class=\"home-content\">\r\n  <dxc-claims-textinput class=\"dropDownMenuInput\" [(value)]=\"value\" (onChange)=\"onChange($event)\"></dxc-claims-textinput>\r\n</div>\r\n",
+                styles: ["dxc-claims-textinput::ng-deep .mat-form-field-underline{width:0%!important}dxc-claims-textinput::ng-deep .mat-input-element{height:16px!important}.home-content .dropDownMenuListItemFocus{background:#f6f6f6;padding:7.5px 15px}.home-content .dropDownMenuListItem{padding:7.5px 15px}.home-content .dropDownMenuListItemTitle{font-size:14px;color:#333}.home-content .dropDownMenuListItemContent{font-size:12px;color:#666}.home-content .dropDownMenuInput{width:100%;border-radius:5px;font-size:13px;padding:7px 10px;-webkit-transition:.25s;transition:.25s;outline:0;border:1px solid #ccc}.home-content .dropDownMenuInput::-webkit-input-placeholder{color:#ccc}.home-content .dropDownMenuInput:-ms-input-placeholder{color:#ccc}.home-content .dropDownMenuInput::-moz-placeholder{color:#ccc;opacity:1}.home-content .dropDownMenuInput:-moz-placeholder{color:#ccc;opacity:1}.home-content .dropDownMenuInput:focus{border:1px solid #38d;box-shadow:0 0 8px rgba(51,136,221,.5)}"]
+            }] }
+];
+/** @nocollapse */
+ListSearchComponent.ctorParameters = () => [];
+ListSearchComponent.propDecorators = {
+    value: [{ type: Input }],
+    valueChange: [{ type: Output }],
+    onSearchChange: [{ type: Output }]
+};
+if (false) {
+    /** @type {?} */
+    ListSearchComponent.prototype.value;
+    /** @type {?} */
+    ListSearchComponent.prototype.valueChange;
+    /** @type {?} */
+    ListSearchComponent.prototype.onSearchChange;
+    /** @type {?} */
+    ListSearchComponent.prototype.onChange;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/components/list-search/list-search.module.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class ListSearchModule {
+    /**
+     * @return {?}
+     */
+    static forRoot() {
+        return {
+            ngModule: ListSearchModule
+        };
+    }
+}
+ListSearchModule.decorators = [
+    { type: NgModule, args: [{
+                imports: [
+                    CommonModule,
+                    TextinputModule
+                ],
+                declarations: [ListSearchComponent],
+                exports: [ListSearchComponent]
+            },] }
+];
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/components/show-errors/show-errors.component.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class ShowErrorsComponent$1 {
+    constructor() {
+        this.errorMessages = (/**
+         * @param {?} key
+         * @param {?=} params
+         * @return {?}
+         */
+        (key, params) => {
+            /** @type {?} */
+            let msg = '';
+            switch (key) {
+                case 'required':
+                    msg = 'This field is required';
+                    break;
+                case 'minlength':
+                    msg = 'The min number of characters is ' + params.requiredLength;
+                    break;
+                case 'maxlength':
+                    msg = 'The max allowed number of characters is ' + params.requiredLength;
+                    break;
+                case 'pattern':
+                    msg = 'The required pattern is: ' + params.requiredPattern;
+                    break;
+                case 'invalidNumber':
+                    msg = 'Invalid Number';
+                    break;
+                case 'countryCity':
+                    msg = params.message;
+                    break;
+                case 'uniqueName':
+                    msg = params.message;
+                    break;
+                case 'telephoneNumbers':
+                    msg = params.message;
+                default:
+                    break;
+            }
+            return msg;
+        });
+        this.listOfErrors = (/**
+         * @return {?}
+         */
+        () => {
+            return Object.keys(this.control.errors)
+                .map((/**
+             * @param {?} field
+             * @return {?}
+             */
+            field => this.getMessage(field, this.control.errors[field])));
+        });
+    }
+    /**
+     * @return {?}
+     */
+    shouldShowErrors() {
+        return this.control &&
+            this.control.errors &&
+            (this.control.dirty || this.control.touched);
+    }
+    /**
+     * @private
+     * @param {?} type
+     * @param {?} params
+     * @return {?}
+     */
+    getMessage(type, params) {
+        return this.errorMessages(type, params);
+    }
+}
+ShowErrorsComponent$1.decorators = [
+    { type: Component, args: [{
+                selector: 'show-errors',
+                template: `
+   <ul *ngIf="shouldShowErrors()">
+     <li style="color: red" *ngFor="let error of listOfErrors()">{{error}}</li>
+   </ul>
+ `
+            }] }
+];
+ShowErrorsComponent$1.propDecorators = {
+    control: [{ type: Input }]
+};
+if (false) {
+    /**
+     * @type {?}
+     * @private
+     */
+    ShowErrorsComponent$1.prototype.errorMessages;
+    /**
+     * @type {?}
+     * @private
+     */
+    ShowErrorsComponent$1.prototype.control;
+    /** @type {?} */
+    ShowErrorsComponent$1.prototype.listOfErrors;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/components/show-errors/show-errors.module.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class ShowErrorsModule {
+    /**
+     * @return {?}
+     */
+    static forRoot() {
+        return {
+            ngModule: ShowErrorsModule
+        };
+    }
+}
+ShowErrorsModule.decorators = [
+    { type: NgModule, args: [{
+                imports: [
+                    CommonModule
+                ],
+                declarations: [ShowErrorsComponent$1],
+                exports: [ShowErrorsComponent$1]
+            },] }
+];
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/components/activation-code/activationcode.service.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class ActivationcodeService {
+    /**
+     * @param {?} _reqResource
+     */
+    constructor(_reqResource) {
+        this._reqResource = _reqResource;
+    }
+    /**
+     * @param {?} activateCode
+     * @return {?}
+     */
+    activateModuleLicence(activateCode) {
+        /** @type {?} */
+        const reqBody = activateCode;
+        /** @type {?} */
+        const request = {
+            url: 'GeneralSystemParameter/authorization',
+            methodtype: EMethod.POST,
+            body: reqBody
+        };
+        return this._reqResource.utilityResource(request);
+    }
+}
+ActivationcodeService.decorators = [
+    { type: Injectable }
+];
+/** @nocollapse */
+ActivationcodeService.ctorParameters = () => [
+    { type: ResourceRequestService }
+];
+if (false) {
+    /**
+     * @type {?}
+     * @private
+     */
+    ActivationcodeService.prototype._reqResource;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/components/activation-code/activation-code.component.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+/**
+ * @record
+ */
+function IActivateCode() { }
+if (false) {
+    /** @type {?} */
+    IActivateCode.prototype.value;
+    /** @type {?} */
+    IActivateCode.prototype.activationCode;
+    /** @type {?} */
+    IActivateCode.prototype.moduleName;
+}
+class ActivationcodeComponent {
+    /**
+     * @param {?} helper
+     * @param {?} fb
+     */
+    constructor(helper, fb) {
+        this.helper = helper;
+        this.fb = fb;
+        this.noteText = '';
+        this.isInvlaidCode = false;
+        this.suffixIcon = '../assets/images/visibility-black-18dp.svg';
+        this.activationCode = { value: true, activationCode: '', moduleName: '' };
+        this.loadSpinner = false;
+        this.closeActivationDialog = (/**
+         * @return {?}
+         */
+        () => {
+            this.suffixIcon = '../assets/images/visibility-black-18dp.svg';
+            this.activationCode.activationCode = '';
+            this.activationCode.value = false;
+            this.onClose.emit(this.activationCode);
+        });
+        this.activationCodeBlurEvent = (/**
+         * @param {?} value
+         * @return {?}
+         */
+        (value) => {
+            /** @type {?} */
+            let el = this.field.nativeElement.querySelector('.suffixElement');
+            if (this.licenceActivationForm.invalid || !this.licenceActivationForm.controls.activationCodeVal.valid) {
+                return false;
+            }
+            if (this.licenceActivationForm.controls['activationCodeVal'].value !== undefined &&
+                this.licenceActivationForm.controls['activationCodeVal'].value !== '') {
+                this.loadSpinner = true;
+                this.activationCode.activationCode = this.licenceActivationForm.controls['activationCodeVal'].value;
+                this.helper.activateModuleLicence(this.activationCode).subscribe((/**
+                 * @param {?} response
+                 * @return {?}
+                 */
+                (response) => {
+                    this.loadSpinner = false;
+                    response.activationCode = this.activationCode.activationCode;
+                    if (response !== undefined && response.isValidCode) {
+                        this.onClose.emit(response);
+                        this.isInvlaidCode = false;
+                    }
+                    else {
+                        this.isInvlaidCode = true;
+                    }
+                }));
+            }
+            else {
+                this.closeActivationDialog();
+            }
+        });
+        this.onClose = new EventEmitter();
+    }
+    /**
+     * @return {?}
+     */
+    ngOnInit() {
+        this.licenceActivationForm = this.fb.group({
+            activationCodeVal: ['', Validators.required]
+        });
+        this.activationCode.moduleName = this.name;
+        this.activationCode.value = this.value;
+    }
+    /**
+     * @return {?}
+     */
+    get activationCodeCtrl() {
+        return this.licenceActivationForm.get('activationCodeVal');
+    }
+}
+ActivationcodeComponent.decorators = [
+    { type: Component, args: [{
+                selector: 'app-activationcode',
+                template: "<dxc-claims-dialog #activationdialog arialabelledby=\"lblActivationCode\" [isCloseVisible]=\"isCloseVisible\" (onCloseClick)=\"closeActivationDialog()\">\r\n  <div class=\"modal-content\" style=\"position: inherit;\">\r\n    <div class=\"modal-header\">\r\n      <dxc-claims-label id=\"lblActivationCode\" [text]=\"'Activation Code -'+ label\"></dxc-claims-label>\r\n    </div>\r\n    <form [formGroup]=\"licenceActivationForm\">\r\n      <div class=\"modal-body\">\r\n        <div class=\"row\">\r\n          <div class=\"col-md-12\">\r\n            <dxc-claims-button iconname=\"check_circle_outline\" [title]=\"'Validate'\"\r\n              (click)=\"activationCodeBlurEvent($event)\"></dxc-claims-button>\r\n          </div>\r\n        </div>\r\n        <div class=\"row\">\r\n          <div class=\"col-md-12\">\r\n            <dxc-claims-label [text]=\"label\" required=\"true\" id=\"lbl_activationCodeVal\"></dxc-claims-label>\r\n          </div>\r\n        </div>\r\n        <div class=\"row\">\r\n          <div class=\"col-md-11\">\r\n            <div>\r\n              <dxc-claims-textinput id=\"activationCodeVal\" arialabelledby=\"lbl_activationCodeVal\" type=\"password\" formControlName=\"activationCodeVal\"\r\n               class=\"displayrow\" size=\"fillParent\"\r\n                [className]=\"activationCodeCtrl.errors?.required ? 'displayrow classinavlid' : 'displayrow classvalid'\">\r\n              </dxc-claims-textinput>\r\n              <show-errors [attr.tabindex]=\"licenceActivationForm.get('activationCodeVal').value != '' ? -1 : 0\" [control]=\"licenceActivationForm.controls.activationCodeVal\"></show-errors>\r\n            </div>\r\n          </div>\r\n          <div class=\"col-md-1\" style=\"text-align: center;\r\n        top: 14px;\">\r\n            <span class=\"material-icons\" style=\"color: red\" *ngIf=\"isInvlaidCode\">\r\n              error_outline\r\n            </span>\r\n            <!-- <mat-spinner strokeWidth=\"2\" value=\"100\" ProgressSpinnerMode=\"indeterminate\" diameter=\"20\">\r\n            </mat-spinner> -->\r\n          </div>\r\n        </div>\r\n        <div class=\"row alert alert-info\" tabindex=\"0\" *ngIf=\"noteText !== ''\">\r\n          <p>{{noteText}}</p>\r\n        </div>\r\n      </div>\r\n    </form>\r\n  </div>\r\n</dxc-claims-dialog>\r\n",
+                providers: [ActivationcodeService],
+                styles: [".btnValidate{font-size:32px;cursor:pointer}"]
+            }] }
+];
+/** @nocollapse */
+ActivationcodeComponent.ctorParameters = () => [
+    { type: ActivationcodeService },
+    { type: FormBuilder }
+];
+ActivationcodeComponent.propDecorators = {
+    label: [{ type: Input }],
+    name: [{ type: Input }],
+    isCloseVisible: [{ type: Input }],
+    value: [{ type: Input }],
+    noteText: [{ type: Input, args: ['notetext',] }],
+    onClose: [{ type: Output }],
+    field: [{ type: ViewChild, args: ['activationdialog', { read: ElementRef, static: false },] }]
+};
+if (false) {
+    /** @type {?} */
+    ActivationcodeComponent.prototype.label;
+    /** @type {?} */
+    ActivationcodeComponent.prototype.name;
+    /** @type {?} */
+    ActivationcodeComponent.prototype.isCloseVisible;
+    /** @type {?} */
+    ActivationcodeComponent.prototype.value;
+    /** @type {?} */
+    ActivationcodeComponent.prototype.noteText;
+    /** @type {?} */
+    ActivationcodeComponent.prototype.onClose;
+    /** @type {?} */
+    ActivationcodeComponent.prototype.licenceActivationForm;
+    /** @type {?} */
+    ActivationcodeComponent.prototype.isInvlaidCode;
+    /** @type {?} */
+    ActivationcodeComponent.prototype.suffixIcon;
+    /** @type {?} */
+    ActivationcodeComponent.prototype.activationCode;
+    /** @type {?} */
+    ActivationcodeComponent.prototype.loadSpinner;
+    /** @type {?} */
+    ActivationcodeComponent.prototype.field;
+    /** @type {?} */
+    ActivationcodeComponent.prototype.closeActivationDialog;
+    /** @type {?} */
+    ActivationcodeComponent.prototype.activationCodeBlurEvent;
+    /**
+     * @type {?}
+     * @private
+     */
+    ActivationcodeComponent.prototype.helper;
+    /**
+     * @type {?}
+     * @private
+     */
+    ActivationcodeComponent.prototype.fb;
+}
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/components/activation-code/activation-code.module.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+class ActivationCodeModule {
+    /**
+     * @return {?}
+     */
+    static forRoot() {
+        return {
+            ngModule: ActivationCodeModule
+        };
+    }
+}
+ActivationCodeModule.decorators = [
+    { type: NgModule, args: [{
+                imports: [
+                    CommonModule,
+                    ReactiveFormsModule,
+                    TextinputModule,
+                    LabelModule, ButtonModule,
+                    DialogModule, ShowErrorsModule
+                ],
+                declarations: [ActivationcodeComponent],
+                exports: [ActivationcodeComponent]
+            },] }
+];
+
+/**
+ * @fileoverview added by tsickle
+ * Generated from: lib/components/activation-code/activation-code.ts
+ * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
+ */
+/** @type {?} */
+const ActivationCode = 'ActivationCode';
+
+/**
+ * @fileoverview added by tsickle
  * Generated from: public-api.ts
  * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
  */
@@ -14497,5 +16321,5 @@ TextEditorModule.decorators = [
  * @suppress {checkTypes,constantProperty,extraRequire,missingOverride,missingReturn,unusedPrivateMembers,uselessCode} checked by tsc
  */
 
-export { AssureclaimsCommonModule, AssurespinnerModule, ButtonModule, CheckboxModule, ConfigurationsetupService, ConfirmationDialogComponent, ConfirmationDialogModule, ConfirmationDialogService, CrudTableModule, DatepickerModule, DialogModule, DropdownModule, EAction, EFieldsType, ELookupType, EMethod, EPaging, EUserLookupOptions, Environment, EventType, GridMode, GridModule, HttpcallService, InterceptorService, LabelModule, Lookup, LookupModule, MessageService, MessageToast, Mode, NumberModule, PaginatorModule, PasswordModule, RadioModule, RequiredFormat, ResizeService, ResourceModule, ResourcePipe, ResourceRequestService, RowSelectionType, SCREEN_SIZE, SearchModule, SearchPipe, ServiceRequest, SizeDetectorModule, SortByPipe, SortModule, TextEditorModule, TextareaModule, TextinputModule, TimepickerModule, ToolbarModule, TreeModule, baseCodesPath, baseGridStatePath, baseGroupsPath, baseResourcePath, baseUsersPath, deductibleMappingDeleteURL, deductibleMappingURL, financialKeySetingURL, financialkeyControlDataURL, financialkeyURL, financialkeydeleteURL, financiallistURL, scheduledateURL, scheduledatedeleteURL, tpacodemappingURL, tpacodemappingdeleteURL, LoaderService as ɵa, GridComponent as ɵb, DialogComponent as ɵba, DropdownComponent as ɵbb, LabelComponent as ɵbc, TimepickerComponent as ɵbd, AssureCrudTableComponent as ɵbe, CrudTableService as ɵbf, CrudGridHelper as ɵbg, Helper$1 as ɵbh, ShowErrorsComponent as ɵbi, DatepickerComponent as ɵbj, AppDateFormat as ɵbk, TextareaComponent as ɵbl, AssurespinnerComponent as ɵbm, SizeDetectorComponent as ɵbn, ToolbarComponent as ɵbo, TextEditorComponent as ɵbp, BaseComponent as ɵc, GridService as ɵd, Helper as ɵe, CellrenderComponent as ɵf, SearchComponent as ɵg, SimplecellclickComponent as ɵh, PaginatorComponent as ɵi, ButtonComponent as ɵj, CheckboxComponent as ɵk, TextinputComponent as ɵl, PasswordComponent as ɵm, CssUtils as ɵn, NumberComponent as ɵo, RadioComponent as ɵp, CodeLookupComponent as ɵq, CrudLookupComponent as ɵr, BaselookupComponent as ɵs, LookupService as ɵt, OrghlookupComponent as ɵu, OrghlookupService as ɵv, OrghlookupSearchComponent as ɵw, UserLookupComponent as ɵx, TreeComponent as ɵy, OrgTreeService as ɵz };
+export { ActivationCode, ActivationCodeModule, AssureclaimsCommonModule, AssurespinnerModule, ButtonModule, CheckboxModule, CodeEditorModule, ConfigurationsetupService, ConfirmationDialogComponent, ConfirmationDialogModule, ConfirmationDialogService, CrudTableModule, DatepickerModule, DialogModule, DropdownModule, EAction, EFieldsType, ELookupType, EMethod, EPaging, EUserLookupOptions, Environment, EventType, GridMode, GridModule, HttpcallService, InterceptorService, LabelModule, ListComponent, ListModule, ListSearchModule, Lookup, LookupModule, MessageService, MessageToast, ModalFormModule, Mode, NumberModule, PaginatorModule, PasswordModule, RadioModule, RequiredFormat, ResizeService, ResourceModule, ResourcePipe, ResourceRequestService, RowSelectionType, SCREEN_SIZE, SafeModule, SafePipe, SearchModule, SearchPipe, ServiceRequest, ShowErrorsModule, SizeDetectorModule, SortByPipe, SortModule, TextEditorModule, TextareaModule, TextinputModule, TimepickerModule, ToolbarModule, TreeModule, ViewMode, baseCodesPath, baseGridStatePath, baseGroupsPath, baseResourcePath, baseUsersPath, deductibleMappingDeleteURL, deductibleMappingURL, fieldCreateUrl, fieldListUrl, financialKeySetingURL, financialkeyControlDataURL, financialkeyURL, financialkeydeleteURL, financiallistURL, indexCreateUrl, indexListUrl, scheduledateURL, scheduledatedeleteURL, scriptEditorRoute, scriptEditorTemplateRoute, scriptModelsRoute, scriptServiceRoute, supplementalfieldsURL, tpacodemappingURL, tpacodemappingdeleteURL, LoaderService as ɵa, GridComponent as ɵb, DialogComponent as ɵba, DropdownComponent as ɵbb, LabelComponent as ɵbc, TimepickerComponent as ɵbd, AssureCrudTableComponent as ɵbe, CrudTableService as ɵbf, CrudGridHelper as ɵbg, Helper$1 as ɵbh, ShowErrorsComponent as ɵbi, DatepickerComponent as ɵbj, AppDateFormat as ɵbk, TextareaComponent as ɵbl, AssurespinnerComponent as ɵbm, SizeDetectorComponent as ɵbn, ToolbarComponent as ɵbo, TextEditorComponent as ɵbp, ScrollService as ɵbq, CodeEditorComponent as ɵbr, CodeEditorService as ɵbs, ModalFormComponent as ɵbt, ListSearchComponent as ɵbu, ShowErrorsComponent$1 as ɵbv, ActivationcodeComponent as ɵbw, ActivationcodeService as ɵbx, BaseComponent as ɵc, GridService as ɵd, Helper as ɵe, CellrenderComponent as ɵf, SearchComponent as ɵg, SimplecellclickComponent as ɵh, PaginatorComponent as ɵi, ButtonComponent as ɵj, CheckboxComponent as ɵk, TextinputComponent as ɵl, PasswordComponent as ɵm, CssUtils as ɵn, NumberComponent as ɵo, RadioComponent as ɵp, CodeLookupComponent as ɵq, CrudLookupComponent as ɵr, BaselookupComponent as ɵs, LookupService as ɵt, OrghlookupComponent as ɵu, OrghlookupService as ɵv, OrghlookupSearchComponent as ɵw, UserLookupComponent as ɵx, TreeComponent as ɵy, OrgTreeService as ɵz };
 //# sourceMappingURL=dxc-claims-lib.js.map

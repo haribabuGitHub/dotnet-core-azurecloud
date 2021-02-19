@@ -196,12 +196,16 @@ td.mat-cell:last-of-type, td.mat-footer-cell:last-of-type, th.mat-header-cell:la
 }
 
 .link--btn-next:before {
-  top:5px;
+  top: 3px !Important;
+  width: 30px !Important;
+  height: 30px !Important;
+  left: 14px !Important;
 }
 
 .link--btn-next:after {
   margin: -1rem 1.3rem -1rem 1.3rem;
-  top: 1.7rem;
+  top: 27px !Important;
+  left: 5px !Important; 
 }
 
 .supp-grid-scroll

@@ -168,7 +168,7 @@
         public ScriptModelsController(IScriptModel scriptModel, IConfiguration config,
             IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv)
         {
-            this.scriptModel = scriptModel;
+            this.scriptModel = scriptModel ?? throw new ArgumentNullException(nameof(scriptModel));
             this.configKeys = config;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.hostingEnv = hostingEnv;

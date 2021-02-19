@@ -5,11 +5,8 @@
       </dxc-claims-label>
       <div>
         <dxc-claims-dropdown id="useIncidentCollection" arialabelledby="lbl_useIncidentCollection"
-          sizes="fitContent" margin="small" [options]="licenceOptions" formControlName="useIncidentCollection">
+          sizes="fitContent" margin="small" [iconPosition]="imageposition"  [options]="licenceOptions" formControlName="useIncidentCollection">
         </dxc-claims-dropdown>
-      </div>
-      <div *ngIf= "useIncidentCollection === -1" class="font-styling">
-        {{resources | resource: 'lblEnding'}} {{parentFormGroup.get('incidentEvalDate').value}}
       </div>
     </div>
     <div class="col-md-3">

@@ -1,4 +1,12 @@
 <div class="panel panel-info" panel-class="panel-info" is-open="isAccordianOpen">
+
+  <div class="mb-2 mt-2 btnhieght">
+    <dxc-claims-button id="search" iconname="search" [title]="resource?.ttsearch.description" (onclick)="SearchMain()">
+    </dxc-claims-button>
+    <dxc-claims-button id="resetsearch"  [title]="resource?.ttreset.description" iconname="restore"
+      (onclick)="resetSearch()"> 
+    </dxc-claims-button>
+  </div>
   <div>
     <div class="row panel-heading active" tabindex="0">
       <label>{{resource?.lblorganizationhierarchy.description}}

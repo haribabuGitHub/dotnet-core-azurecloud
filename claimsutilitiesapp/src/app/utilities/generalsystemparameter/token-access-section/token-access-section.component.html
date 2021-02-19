@@ -2,17 +2,9 @@
   <div class="row">
     <div class="col-md-3">
       <dxc-claims-label id="lbl_useToken" [text]="resources | resource: 'lblUseToken'"></dxc-claims-label>
-      <div class="mb-1">
-        <span *ngIf="!isInfiniteText" class="label-span-position license-counts">
-          ({{startTokenCount}} {{resources | resource: 'lblOf'}} {{endTokenCount}})
-        </span>
-        <span *ngIf="isInfiniteText" class="label-span-position license-counts">
-          {{resources | resource: 'lstItmInfinite'}}
-        </span>
-      </div>
       <div>
         <dxc-claims-dropdown sizes="fitContent" id="useToken" arialabelledby="lbl_useToken" margin="small"
-          [options]="licenceOptions" formControlName="useToken"></dxc-claims-dropdown>
+          [options]="licenceOptions"  [iconPosition]="imageposition" formControlName="useToken"></dxc-claims-dropdown>
       </div>
     </div>
     <div class="col-md-3">

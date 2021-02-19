@@ -1,5 +1,5 @@
 <button *ngIf="border" type="button" id="{{name}}" [class.disabled]="disabled" mat-mini-fab
-class="icon-dxc icon-dxc-border icon-primary"
+class="icon-dxc icon-dxc-border icon-primary mr-1 ml-1"
    attr.aria-label="{{title}}" [matTooltip]="title" [matTooltipPosition]="position" (click)="onClick()"
   [disabled]="disabled">
   <span class="icon-dxc-wrapper">
@@ -8,7 +8,7 @@ class="icon-dxc icon-dxc-border icon-primary"
 </button>
 <button *ngIf="!border" type="button" id="{{name}}"
 [class.disabled]="disabled" mat-mini-fab
-class="icon-dxc icon-dxc-border icon-primary"
+class="icon-dxc icon-dxc-border icon-primary mr-1 ml-1"
    attr.aria-label="{{title}}" [matTooltip]="title" [matTooltipPosition]="position" (click)="onClick()"
   [disabled]="disabled" style="border: none !important;">
   <span class="icon-dxc-wrapper">

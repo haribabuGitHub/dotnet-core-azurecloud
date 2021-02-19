@@ -63,7 +63,7 @@ export class LobparametersetupComponent implements OnInit {
     private confirmationDialogService: ConfirmationDialogService
     // private globalSearchService: GlobalSearchService
   ) {
-    this.lobCode = this.routes.snapshot.routeConfig.path;
+    this.lobCode = this.routes.snapshot.routeConfig.path.split('/')[1];
     this.initTab();
     this.resizeSvc.onResize$
       .pipe(delay(0))
@@ -106,7 +106,7 @@ export class LobparametersetupComponent implements OnInit {
    this.getResourcesSubscription = this.helper.getResource().subscribe((response) => {
       this.resources = response._embedded.pageResources;
     });
-
+   
     this.lobCodeValue = this.helper.getLobCodeValue(this.lobCode);
 
     this.getsettingsSubscription = this.helper.getSettings(this.lobCode).subscribe((response) => {
@@ -169,7 +169,7 @@ export class LobparametersetupComponent implements OnInit {
         }, 100);
         return false;
       }
-
+      
       const setting = this.claimsForm.getRawValue();
       this.saveSettingSubscription = this.helper.saveSettings(this.lobCode, setting).subscribe((response) => {
         if (response !== undefined && response !== null &&
@@ -239,8 +239,8 @@ export class LobparametersetupComponent implements OnInit {
         case this.tabList.deductiblesOptions:
           this.currentSelectionSection = this.deductiblesOptionsList.get(0);
           break;
-        case this.tabList.thirdPartyModuleList:
-          this.currentSelectionSection = this.thirdPartyModuleList.get(0);
+        case this.tabList.thirdPartyModuleList: 
+          this.currentSelectionSection = this.thirdPartyModuleList.get(0); 
         default:
           break;
       }

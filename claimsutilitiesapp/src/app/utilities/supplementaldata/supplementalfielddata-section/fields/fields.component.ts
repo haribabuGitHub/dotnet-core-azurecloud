@@ -1620,7 +1620,13 @@ export class FieldsComponent implements OnInit, OnChanges {
     this.enableFasSubscription.unsubscribe();
 
   }
+  
+    disableFields = (fieldsName, shouldDisable) => {
+	let field = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === fieldsName);
+    field.get(0).disabled = shouldDisable;
+	}
 
+  
   formControlUpdater = (obj) => {
     const action = obj.action;
     const editableColumns = obj.columns;
@@ -1736,7 +1742,7 @@ export class FieldsComponent implements OnInit, OnChanges {
         if (this.enableFasSubscription != null) {
           this.enableFasSubscription.unsubscribe();
         }
-        let fasColumns = obj.data.filter((x) => (x.fasReportable == "Yes"));
+        let fasColumns = obj.data.filter((x) => (x.fasReportable == "True"));
 
         if (fasColumns.length > 0 && obj.data.length === fasColumns.length) {
 
@@ -1744,6 +1750,17 @@ export class FieldsComponent implements OnInit, OnChanges {
 
         }
         this.enableFas();
+			 let fasReportable = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'fasReportable');
+         
+		 if (this.isFasEnabledFlag) {
+		  fasReportable.get(0).visible = true;
+         this.upsertFields = this.upsertFields.push(this.fasReportable);
+         }
+		 else
+		 {
+			 fasReportable.get(0).visible = false;
+		 }
+		
         if (this.crudGridComponent != null && !this.isFasEnabledFlag) {
           this.crudGridComponent.displayedColumns = this.crudGridComponent.displayedColumns.filter(item => item !== 'fasReportable');
         }
@@ -1784,6 +1801,12 @@ export class FieldsComponent implements OnInit, OnChanges {
           });
         }
 
+		 this.disableFields('delete', false);
+		 this.disableFields('sysFieldName', true);
+		 this.disableFields('pattern', true);
+		 this.disableFields('ddInputformat', true);
+		 this.disableFields('size', true);
+		 
          this.showhidefields(editableColumns, obj.data.SelectedfieldId);
 
         break;

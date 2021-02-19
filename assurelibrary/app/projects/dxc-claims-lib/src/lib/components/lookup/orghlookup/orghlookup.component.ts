@@ -99,7 +99,7 @@ export class OrghlookupComponent extends BaseComponent
 
   @Output()
   treeresultChange: EventEmitter<TreeNode | Array<TreeNode>> = new EventEmitter<TreeNode | Array<TreeNode>>();
-
+  isSearch : boolean = false;
 
   @Input()
   get treeresult() {
@@ -358,9 +358,13 @@ export class OrghlookupComponent extends BaseComponent
     }
     return result;
   }
-
+escapefromChild(){
+  this.sidenav.opened = true;
+  this.search();
+}
   search = () => {
     if (this.sidenav.opened) {
+      this.isSearch = true;
       let params = new HttpParams();
       params = params.append('format', this.currentView === View.TREE ? 'ux' : 'list');
       //Start Not required while search
@@ -413,8 +417,10 @@ export class OrghlookupComponent extends BaseComponent
         });
       }
       this.sidenav.close();
+      this.isSearch = false;
     } else {
       this.sidenav.open();
+      this.isSearch = true;
     }
   }
 

@@ -148,7 +148,7 @@ export class PaymentparameterComponent implements OnInit {
     }
     this.selectedSectionName = this.currentSelectionSection.name;
   }
-
+  
   selectedSection = (item) => {
     if(!(this.sectionWithCrudGrid && this.sectionWithCrudGrid.crudGridComponent && this.sectionWithCrudGrid.crudGridComponent.claimsForm.dirty)){
       this.selectedSectionName = item.name;

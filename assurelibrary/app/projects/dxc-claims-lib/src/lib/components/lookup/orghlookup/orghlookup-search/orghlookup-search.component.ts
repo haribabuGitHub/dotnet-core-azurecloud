@@ -3,8 +3,8 @@ import { HttpParams } from '@angular/common/http';
 import { baseCodesPath, ServiceRequest, baseGridStatePath, baseResourcePath } from './../../../../service-resource.constant';
 import { IRequest, EMethod } from './../../../../models/startup/configuration.model';
 import { ELookupType, Mode, GridMode, Code } from './../../../../models/lookup/lookup';
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-
+import { Component, OnInit, Input, Output, EventEmitter, HostListener } from '@angular/core';
+import { Observable } from 'rxjs';
 
 const ResourceRequest: IRequest = {
   url: '',
@@ -54,13 +54,15 @@ export class OrghlookupSearchComponent implements OnInit {
   gridStateRequest: IRequest = GridStateRequest;
   stateCodeRequest: IRequest = stateCodeRequest;
   resourceRequest: IRequest = ResourceRequest;
-
+  defaultParamsConfiguration = new HttpParams();
   @Input() apiResource;
   @Input() resource: any;
   @Input() searchSpecificBranchDisabled = false;
   @Input() defaultOrghLevelDisabled = false;
   @Input() orghLevelSearchDisabled = false;
   @Output() searchClick = new EventEmitter<any>();
+  @Output() searchMainClick = new EventEmitter<any>();
+  @Output() escapeClose = new EventEmitter<any>();
 
   @Input() orghLevel;
 
@@ -195,7 +197,10 @@ export class OrghlookupSearchComponent implements OnInit {
         break;
     }
   }
-
+  SearchMain() {
+    this.searchMainClick.emit();
+  }
+ 
   orghLevelSearchFn = (value) => {
     this.orghLevelSearch = value;
   }
@@ -204,4 +209,36 @@ export class OrghlookupSearchComponent implements OnInit {
 
   }
 
+  resetSearch = () => {
+    this.orghCity = '';
+    this.orghZipCode = '';
+    this.textSearch = '';
+    const defaultlevelCode = this.defaultParamsConfiguration.get('defaultlevel') !== null ?
+      this.defaultParamsConfiguration.get('defaultlevel') : '';
+
+    for (let i = 0; i < this.orghLevel.length; i++) {
+      const l = this.orghLevel[i];
+      if (defaultlevelCode.toLowerCase() === l.shortCode.toLowerCase()) {
+        this.defaultOrghLevel = l.value;
+        break;
+      }
+    }
+
+    const allowedlevelCode = this.defaultParamsConfiguration.get('allowedlevel') !== null ?
+      this.defaultParamsConfiguration.get('allowedlevel') : 'DT';
+    // tslint:disable-next-line: prefer-for-of
+    for (let i = 0; i < this.orghLevel.length; i++) {
+      const l = this.orghLevel[i];
+      if (allowedlevelCode.toLowerCase() === l.shortCode.toLowerCase()) {
+        //this.allowedlevel = l.value;
+      }
+    }
+    this.stateValue = { id: 0, desc: '', shortCode: '', table: '' };
+    // this.effdatefilter = false;
+    //this.searchSpecificBranch = false;
+  }
+  @HostListener("document:keyup.esc")
+  onkeyup() {
+    this.escapeClose.emit();
+  }
 }

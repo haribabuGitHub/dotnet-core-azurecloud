@@ -2091,11 +2091,11 @@
     <item id="view" funcid="660001" />
     <item id="update" funcid="660002" />
   </juristables>
-  <scripts funcid="680000">
-    <item id="create" funcid="680002" />
-    <item id="view" funcid="680001" />
-    <item id="update" funcid="680002" />
-    <item id="delete" funcid="680002" />
+  <scripts funcid="690000">
+    <item id="create" funcid="690002" />
+    <item id="view" funcid="690001" />
+    <item id="update" funcid="690002" />
+    <item id="delete" funcid="690002" />
   </scripts>
   <supplementals funcid="630000">
     <item id="view" funcid="630001" />
