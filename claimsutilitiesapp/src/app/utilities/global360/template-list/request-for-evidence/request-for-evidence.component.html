@@ -11,15 +11,15 @@
                 <div class="card-body">
                     <div class="nextbtn">
 
-                        <dxc-claims-button *ngIf="!IsComponentOpenFromClaims" iconname="keyboard_arrow_right" [title]="resources | resource: 'lblNextPage'" (onclick)="onFormSubmit()" tabindex="0">
+                        <dxc-claims-button *ngIf="!isComponentOpenFromClaims" iconname="keyboard_arrow_right" [title]="resources | resource: 'lblNextPage'" (onclick)="onFormSubmit()">
                         </dxc-claims-button>
-                        <dxc-claims-button *ngIf="IsComponentOpenFromClaims" iconname="save" [title]="resources | resource: 'savett'" (onclick)="onFormSubmit()" tabindex="0">
+                        <dxc-claims-button *ngIf="isComponentOpenFromClaims" iconname="save" [title]="resources | resource: 'savett'" (onclick)="onFormSubmit()">
                         </dxc-claims-button>
 
                     </div>
 
                     <div class="row">
-                        <div  class="col-md-3" *ngIf="IsBrandListDropdownVisible">
+                        <div  class="col-md-3" *ngIf="isBrandListDropdownVisible">
                             <dxc-claims-label [required]="true" id="lbl_brand"
                                 [text]="resources | resource: 'lblBrandName'">
                             </dxc-claims-label>
@@ -51,7 +51,7 @@
                             <div [formGroupName]="i">
                                 <div *ngFor="let upperRow of row | keyvalue;">
                                     <div [formGroupName]="upperRow.key">
-                                        <div class="row" style="padding-top:0px 0px 1px 1px ;">
+                                        <div class="row">
 
                                             <dxc-claims-label text="{{upperRow.key | uppercase}}"
                                                 id="lbl_{{upperRow.key}}">
@@ -86,7 +86,7 @@
                                                                     id="lbl_{{Prop.name}}" [required]="Prop.required"
                                                                     style="display: block; position: absolute">
                                                                 </dxc-claims-label>
-                                                                <label *ngIf="Prop.oneofRequired" style="color: red;">
+                                                                <label *ngIf="Prop.oneofRequired">
                                                                     **</label>
                                                             </div>
                                                             <div>

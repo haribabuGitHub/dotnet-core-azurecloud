@@ -15,18 +15,16 @@
                 </mat-card-header>
                 <mat-card-actions class="cardaction">
                     <div>
-                        <a name="Button1" id="Button1" class="txt-none"
-                            skipLocationChange="true"
-                            tooltip-placement="bottom-left"
-                            [queryParams]="{'title':list.title , 'href':list.href }">
-
-
-                            <i class="material-icons material-icons-clr material-icons-content-main"
-                                [title]="resources | resource: 'lblEdit'">edit</i>
+                        <a name="edit" id="edit" class="txt-none" [attr.aria-label]="resources | resource: 'lblEdit'"
+                            skipLocationChange="true" [matTooltip]="resources.lblEdit.description" 
+                            tooltip-placement="bottom-left">
+                            <mat-icon class="material-icons material-icons-clr material-icons-content-main"
+                            role="button">edit</mat-icon>
                         </a>
-                        <a name="Button1" id="Button1" class="txt-none" tooltip-placement="bottom-left">
-                            <i class="material-icons material-icons-clr material-icons-content-main"
-                                [title]="resources | resource: 'lblDelete'">delete</i>
+                        <a name="delete" id="delete" class="txt-none" [attr.aria-label]="resources | resource: 'lblDelete'"
+                         tooltip-placement="bottom-left" [matTooltip]="resources.lblDelete.description" >
+                         <mat-icon class="material-icons material-icons-clr material-icons-content-main"
+                            role="button">delete</mat-icon>
                         </a>
                     </div>
                 </mat-card-actions>

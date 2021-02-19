@@ -22,7 +22,6 @@ import { isNullOrUndefined } from 'util';
 })
 export class RequestForEvidenceComponent implements OnInit {
   evidenceForm: FormGroup;
-  confirmationDialogSubscription: Subscription;
   resources: any;
   isDisable = false;
   schemaObj = [];
@@ -37,9 +36,19 @@ export class RequestForEvidenceComponent implements OnInit {
   claimNumber : string;
   eventNumber : string;
   parentFormName: string;
-  IsComponentOpenFromClaims = false;
-  IsBrandListDropdownVisible = false;
+  isComponentOpenFromClaims = false;
+  isBrandListDropdownVisible = false;
   referenceId : string;
+  confirmationDialogSubscription: Subscription;
+  getResourceSubscription: Subscription;
+  getSettingsSubscription: Subscription;
+  getMeetingFrom360Subscription: Subscription;
+  getTemplateListforRecordSubscription: Subscription;
+  getBrandListSubscription: Subscription;
+  get360TemplateListSubscription: Subscription;
+  createMeetingSubscription: Subscription;
+  submitRequestForEvidenceforRecordSubscription: Subscription;
+  routeSubscription: Subscription;
 
   constructor(private formBuilder: FormBuilder,
     private config: ConfigurationsetupService,
@@ -48,7 +57,7 @@ export class RequestForEvidenceComponent implements OnInit {
     private messageService: MessageService,
     private router: Router,
     private route: ActivatedRoute) { 
-      this.route.queryParams.subscribe(
+      this.routeSubscription = this.route.queryParams.subscribe(
         x => {
           this.claimNumber = x['rmAClaimNumber'];
           this.parentFormName = x['parentFormName'];
@@ -56,7 +65,7 @@ export class RequestForEvidenceComponent implements OnInit {
         }
       )
       if(this.parentFormName !== undefined){
-        this.IsComponentOpenFromClaims = true;
+        this.isComponentOpenFromClaims = true;
         if(this.parentFormName.toUpperCase() == 'CLAIM'){
             this.referenceId = this.claimNumber;
         }else if(this.parentFormName.toUpperCase() == 'EVENT'){
@@ -66,18 +75,18 @@ export class RequestForEvidenceComponent implements OnInit {
     }
 
   ngOnInit() {
-    if(this.IsComponentOpenFromClaims){
+    if(this.isComponentOpenFromClaims){
       this.getMeetingFrom360(this.parentFormName,this.referenceId);
     }
     else{
-      this.IsBrandListDropdownVisible = true;
+      this.isBrandListDropdownVisible = true;
       this.isDisable = true;
       this.getBrandList();
     }
-    this.global360DataService.getResource().subscribe((response: any) => {
+    this.getResourceSubscription = this.global360DataService.getResource().subscribe((response: any) => {
       this.resources = response._embedded.pageResources;
     });
-    this.global360DataService.getSettings().subscribe((response: any) => {
+    this.getSettingsSubscription = this.global360DataService.getSettings().subscribe((response: any) => {
       this.config.configservice.Resource = response.commonValidations;
     });
     
@@ -91,16 +100,16 @@ export class RequestForEvidenceComponent implements OnInit {
   }
 
   getMeetingFrom360(FormName,ReferenceId){
-    this.global360DataService.getMeetingFrom360(FormName,ReferenceId).subscribe((response : any) =>
+    this.getMeetingFrom360Subscription = this.global360DataService.getMeetingFrom360(FormName,ReferenceId).subscribe((response : any) =>
     {
       if(isNullOrUndefined(response.externalId)){
-        this.IsBrandListDropdownVisible = true;
+        this.isBrandListDropdownVisible = true;
         this.evidenceForm.get('brand').setValidators([Validators.required]);
         this.evidenceForm.get('brand').updateValueAndValidity();
         this.isDisable = true;
         this.getBrandList();
       }else{
-        this.IsBrandListDropdownVisible = false;
+        this.isBrandListDropdownVisible = false;
         this.evidenceForm.get('brand').setValidators(null);
         this.evidenceForm.get('brand').updateValueAndValidity();
         this.templateListforRecord(this.parentFormName,this.referenceId);
@@ -109,14 +118,14 @@ export class RequestForEvidenceComponent implements OnInit {
   }
 
   templateListforRecord(FormName,ReferenceId){
-    this.global360DataService.getTemplateListforRecord(FormName,ReferenceId).subscribe((response : any) =>
+    this.getTemplateListforRecordSubscription = this.global360DataService.getTemplateListforRecord(FormName,ReferenceId).subscribe((response : any) =>
     {
       this.populateTemplateDropdown(response.links);
     })
   }
 
   getBrandList(){
-    this.global360DataService.getBrandList().subscribe((response : any) =>
+    this.getBrandListSubscription = this.global360DataService.getBrandList().subscribe((response : any) =>
     {
       this.populateBrandListDropdown(response.links);
     })
@@ -128,14 +137,14 @@ export class RequestForEvidenceComponent implements OnInit {
   }
 
   get360TemplateList(brandObj){
-    this.global360DataService.get360TemplateList(brandObj).subscribe((response : any) =>
+    this.get360TemplateListSubscription = this.global360DataService.get360TemplateList(brandObj).subscribe((response : any) =>
     {
       this.populateTemplateDropdown(response.links);
     })
   }
 
   createMeeting(meetingInputObj){
-   this.global360DataService.createMeeting(meetingInputObj,this.parentFormName,this.referenceId).subscribe((response :any) =>
+   this.createMeetingSubscription = this.global360DataService.createMeeting(meetingInputObj,this.parentFormName,this.referenceId).subscribe((response :any) =>
    {
     if (response !== undefined && response !== null) {
       this.templateListforRecord(this.parentFormName,this.referenceId);
@@ -150,7 +159,7 @@ export class RequestForEvidenceComponent implements OnInit {
   }
 
   submitRequestForEvidenceforRecord(evidenceInpObj){
-    this.global360DataService.submitRequestForEvidenceforRecord(this.parentFormName, this.referenceId ,evidenceInpObj).subscribe((response : any) =>
+    this.submitRequestForEvidenceforRecordSubscription = this.global360DataService.submitRequestForEvidenceforRecord(this.parentFormName, this.referenceId ,evidenceInpObj).subscribe((response : any) =>
     {
       if (response !== undefined && response !== null) {
         this.evidenceForm.markAsPristine(); 
@@ -162,7 +171,7 @@ export class RequestForEvidenceComponent implements OnInit {
 
   brandOnChanged(e) {
      this.isDisable = false;
-    if(this.IsComponentOpenFromClaims){
+    if(this.isComponentOpenFromClaims){
         let meetingInputObj = {
           externalId : this.referenceId,
           parentname : this.parentFormName,
@@ -254,7 +263,7 @@ export class RequestForEvidenceComponent implements OnInit {
   }
 
 
-  get f() { return this.evidenceForm.controls; }
+  get formControls() { return this.evidenceForm.controls; }
 
   createProperty(scmObj, SchemaArray, vaidation, OneOf, title) {
     var ArrObj = {};
@@ -297,7 +306,7 @@ export class RequestForEvidenceComponent implements OnInit {
   }
 
   initializeFormArray() {
-      this.f.schemaArray= new FormArray(this.allSchema.map(row => {
+      this.formControls.schemaArray= new FormArray(this.allSchema.map(row => {
         let formGroupParent = new FormGroup({});
         Object.keys(row).forEach(key => {
           var formGroup = new FormGroup({});
@@ -340,7 +349,7 @@ export class RequestForEvidenceComponent implements OnInit {
         Inputobject : Object.assign({}, ...this.evidenceForm.value.schemaArray),
         href : this.evidenceForm.get('template').value.href
       }
-      if(this.IsComponentOpenFromClaims){
+      if(this.isComponentOpenFromClaims){
          this.submitRequestForEvidenceforRecord(this.requestEvidenceObj);
       }else{
         //this.router.navigate(['utilities/global360/global360templatesteps'],{state: {data: this.requestEvidenceObj}});
@@ -388,7 +397,11 @@ export class RequestForEvidenceComponent implements OnInit {
     });
     return isValid;
   }
-
+  ngOnDestroy(){
+    this.getResourceSubscription.unsubscribe();
+    this.getSettingsSubscription.unsubscribe();
+    this.routeSubscription.unsubscribe();
+    }
 
 
 }
