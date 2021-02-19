@@ -1250,7 +1250,11 @@ export class FieldsComponent implements OnInit, OnChanges {
           multiselectvalue.get(0).visible = false;
           usergroup.get(0).visible = false;
           adminName.get(0).visible = false;
-          lobFieldName.get(0).visible = true;
+		  if(this.sysTableName.toUpperCase() === "CLAIM_SUPP")
+		  {
+			  lobFieldName.get(0).visible = true;
+		  }
+          
           displayFieldName.get(0).visible = false;
           requiredFlag.get(0).visible = false;
           supplementalgridfield.get(0).visible = true;
