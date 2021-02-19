@@ -1637,6 +1637,10 @@ export class FieldsComponent implements OnInit, OnChanges {
     const form = obj.form;
 
     switch (action) {
+	  case EAction.ONCLOSEPOPUP:
+	   this.router.navigateByUrl(this.router.url);
+       this.claimsForm.markAsPristine();
+        break;
       case EAction.CHANGE:
         if (obj.control && obj.control.name === this.selectedfieldType.name) {
 
@@ -1814,7 +1818,6 @@ export class FieldsComponent implements OnInit, OnChanges {
          this.showhidefields(editableColumns, obj.data.SelectedfieldId);
 
         break;
-
       case EAction.ADD:
 	   this.router.navigateByUrl(this.router.url);
         this.claimsForm.markAsPristine();

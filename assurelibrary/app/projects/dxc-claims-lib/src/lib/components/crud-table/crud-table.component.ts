@@ -371,6 +371,11 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
 
   onChangeRegister = (val) => { }
 
+  onClosePopup = () => {
+	  this.showPopup = !this.showPopup;
+	  this.formControlUpdater.emit({ action: EAction.ONCLOSEPOPUP});
+  }
+  
   addRow = () => {
 	  if (this.isPopupVisible) {
             this.showPopup = true;
