@@ -1090,7 +1090,16 @@ export class FieldsComponent implements OnInit, OnChanges {
             orghType.get(0).visible = false;
             codelookupType.get(0).visible = true;
           }
-          codeId.get(0).visible = false;
+		  if(this.fieldsdata.useMultiCurrency)
+		  {
+			 codeId.get(0).visible = true;  
+			 this.message.codeFileId = 'Currency Type';
+		  }
+		  else
+		  {
+			   codeId.get(0).visible = false;
+		  }
+         
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
           multiselectvalue.get(0).visible = false;
