@@ -1816,6 +1816,7 @@ export class FieldsComponent implements OnInit, OnChanges {
         break;
 
       case EAction.ADD:
+	   this.router.navigateByUrl(this.router.url);
         this.claimsForm.markAsPristine();
         break;
     }
