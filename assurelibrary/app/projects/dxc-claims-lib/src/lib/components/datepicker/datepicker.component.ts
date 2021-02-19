@@ -44,7 +44,7 @@ export class DatepickerComponent extends BaseComponent implements OnInit, Contro
   }
   set Date(val: string) {
     if (val && val != '') {
-      this.value = this.helper.dateLostFocus(val, this.userFormat); // "MM/DD/YYYY"
+      this.value = this.helper.dateLostFocus(val, this.userFormat);
       if (this.value == '') {
         this.userDate = '';
         this.value = null;
@@ -52,16 +52,9 @@ export class DatepickerComponent extends BaseComponent implements OnInit, Contro
 
       let ustDate = '';
       if (this.value && this.value != null) {
-        if (this.userFormat == 'dd/MM/yyyy' || this.userFormat == "dd-MM-yyyy" || this.userFormat == 'dd.MM.yyyy') {
-          ustDate = this.helper.convertDateToUserFormatString(this.value);
-        }
-        else {
-          ustDate = this.helper.convertDateToUserFormat(this.formAtDateStrtoObj(this.value, this.userFormat));
-        }
+        ustDate = this.helper.convertDateToUserFormat(this.formAtDateStrtoObj(this.value, this.userFormat));
+        this.userDate = this.value;
       }
-      this.userDate = ustDate; // "plain"
-      //this.defaultDateChange.emit(ustDate);
-      //this.dateOnBlur.emit(ustDate);
     }
     else {
       this.value = null;
@@ -101,23 +94,15 @@ export class DatepickerComponent extends BaseComponent implements OnInit, Contro
 
   ngOnInit() {
     this.userFormat = (this._format && this._format != '') ? this._format : 'MM/dd/yyyy';
-    //this.config.configservice.Settings.userlocal['dateFormat'];
     this._format = this.userFormat;
-    //this.userIgnoreSsnChecking = this.config.configservice.Settings.userlocal['ignoreSSNChecking'];
-    //this.userCulture = this.config.configservice.Settings.userlocal['culture'];
-
   }
-  formAtDateStrtoObj = (dateStr, format) => {
-    if (dateStr != undefined && dateStr != "undefined" && dateStr != "") {
+
+  formAtDateStrtoObj = (dateStr: string, format: string) => {
+    if (dateStr) {
       if (dateStr.toString().length == 10) {
         return (moment(dateStr, format.toUpperCase()) as any)._d;
       }
-      else {
-        return new Date(dateStr);
-      }
     }
-    else
-      return '';
   }
   onKeyPress($event) {
     var keyCode = $event.keyCode || $event.charCode;
@@ -157,7 +142,7 @@ export class DatepickerComponent extends BaseComponent implements OnInit, Contro
 
   writeValue(val: any): void {
     if (val && val != '') {
-      this.Date = this.helper.convertDateToControlFormat(val, this.userFormat);
+      this.Date = val; ///this.helper.convertDateToControlFormat(val, this.userFormat);
     }
     else {
       this.Date = null;
