@@ -228,7 +228,10 @@ import { RequestForEvidenceComponent } from './global360/template-list/request-f
     PremonitionSectionComponent,
     ThirdpartyPolicyManagementComponent,
     PolicyTrackingSectionComponent,
-    CodeRelationshipComponent
+    CodeRelationshipComponent,
+	Global360Component,
+	TemplateListComponent,
+	RequestForEvidenceComponent
   ],
   imports: [
     CommonModule,
