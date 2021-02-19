@@ -211,6 +211,16 @@
                     }
                 }
 
+                objTempNode = null;
+                objTempNode = objXmlDocument.SelectSingleNode("//internal[@name='UseIncidentCollection']");
+                if (objTempNode != null)
+                {
+                    if (objSysSettings.UseIncidentCollection < 0)
+                    {
+                        objXmlDocument.SelectSingleNode("//internal[@name='UseIncidentCollection']").InnerText = objSysSettings.UseIncidentCollection.ToString();
+                    }
+                }
+
                 objNode = objXmlDocument.SelectSingleNode("//control[@name='SourceField']");
                 if (objNode != null)
                 {
