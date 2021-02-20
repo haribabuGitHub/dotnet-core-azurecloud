@@ -954,7 +954,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     if (obj.data.selectedfieldType == '5' || obj.data.selectedfieldType == '14') {
       var codefileValue = fieldcontrols.group.displaycolumn[3].control.filter((x) => (x.name === "CodeFileId"))[0];
       codefileValue.text = obj.data.codeFileId;
-      fieldcontrols.codeFileId = obj.data.codeFileId;
+      codefileValue.value = obj.data.codeFileId;
 
       var chksearchValue = fieldcontrols.group.displaycolumn[3].control.filter((x) => (x.name === "chkBoxSearchable"))[0];
       chksearchValue.text = obj.data.chkBoxSearchable ? 'true' : 'false';
