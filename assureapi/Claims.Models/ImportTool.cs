@@ -54,7 +54,7 @@
         /// <summary>
         /// Gets or sets SourceObject.
         /// </summary>
-        public List<MappingConfigField> SourceObject { get; set; }
+        public List<MappingConfigField> sourceobject { get; set; }
     }
 
     /// <summary>
