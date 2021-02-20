@@ -919,10 +919,10 @@ export class FieldsComponent implements OnInit, OnChanges {
       fieldcontrols.chkHtmlTextConfig = obj.data.chkhtmltextconfig;
     }
 
-    if (obj.data.selectedfieldType == '8' || obj.data.selectedfieldType == '6' || obj.data.selectedfieldType == '16' || obj.data.selectedfieldType == '23') {
+    if (obj.data.selectedfieldType == '8' || obj.data.selectedfieldType == '6' || obj.data.selectedfieldType == '16' || obj.data.selectedfieldType == '23' || obj.data.selectedfieldType == '2') {
       var codefileValue = fieldcontrols.group.displaycolumn[3].control.filter((x) => (x.name === "CodeFileId"))[0];
       codefileValue.text = obj.data.codeFileId;
-      fieldcontrols.codeFileId = obj.data.codeFileId;
+	  codefileValue.value = obj.data.codeFileId;
     }
 
     if (obj.data.selectedfieldType == '22') {

@@ -1023,6 +1023,15 @@
                     }
                 }
 
+                if (codeFileId == 0)
+                {
+                    objNode = objXmlDocument.SelectSingleNode("//control[@name='hdnCodeFile']");
+                    if (objNode != null)
+                    {
+                        codeFileId = Conversion.ConvertStrToInteger(((XmlElement)objNode).InnerText);
+                    }
+                }
+
                 objNode = objXmlDocument.SelectSingleNode("//control[@name='AssoField']");
                 if (objNode != null)
                 {
