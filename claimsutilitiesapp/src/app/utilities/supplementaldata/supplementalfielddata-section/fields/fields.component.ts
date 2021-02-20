@@ -707,7 +707,7 @@ export class FieldsComponent implements OnInit, OnChanges {
   codeFileId: IDropdownProperties = {
     theme: 'light',
     multiple: false,
-    valueProperty: 'selectedcodeFileId',
+    valueProperty: 'codeFileId',
     viewValue: 'codeFileId',
     disableRipple: false,
     iconPosition: '',
@@ -1679,7 +1679,7 @@ export class FieldsComponent implements OnInit, OnChanges {
             this.claimsForm.get('adminTrackTableName').setValue(response.adminTables);
             this.adminTrackTableName.options = [...response.adminTables];
 
-            this.claimsForm.get('codeFileId').setValue(response.adminTables);
+            this.claimsForm.get('codeFileId').setValue(response.codeFileId);
             this.codeFileId.options = [...response.codeFileId];
 
             this.claimsForm.get('lobField').setValue(response.adminTables);
@@ -1815,6 +1815,14 @@ export class FieldsComponent implements OnInit, OnChanges {
           this.getSupplementalFieldsSubscription = this.helper.getFieldData(this.sysTableName, obj.data.rowId, this.pagetitle).subscribe((response) => {
 
             this.fieldsdata = response;
+			this.claimsForm.get('adminTrackTableName').setValue(response.adminTables);
+            this.adminTrackTableName.options = [...response.adminTables];
+
+            this.claimsForm.get('codeFileId').setValue(response.codeFileId);
+            this.codeFileId.options = [...response.codeFileId];
+
+            this.claimsForm.get('lobField').setValue(response.adminTables);
+            this.lobField.options = [...response.lineOfBusinessSuppGrid];
           });
         }
 

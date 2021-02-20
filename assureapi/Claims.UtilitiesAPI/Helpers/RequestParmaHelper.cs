@@ -447,9 +447,9 @@ namespace Claims.UtilitiesAPI.Helpers
                 }
 
                 objXmlSourceElement = (XmlElement)xmlNodeDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='CodeFileId']");
-                if (suppmentalsFieldsInput.CodeFileId != null && suppmentalsFieldsInput.CodeFileId.Count != 0 && suppmentalsFieldsInput.CodeFileId[suppmentalsFieldsInput.CodeFileIdValue].Value.Length >= 1)
+                if (suppmentalsFieldsInput.CodeFile != string.Empty)
                 {
-                    objXmlSourceElement.SetAttribute("value", suppmentalsFieldsInput.CodeFileId[suppmentalsFieldsInput.CodeFileIdValue].Value);
+                    objXmlSourceElement.SetAttribute("value", suppmentalsFieldsInput.CodeFile);
                 }
                 else
                 {

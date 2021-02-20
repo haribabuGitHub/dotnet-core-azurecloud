@@ -919,6 +919,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='CodeFileId']");
                 response.CodeFileId = FillCodeFileCombo(xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='CodeFileId']"));
+                response.SelectedCodeFileId = objXmlSourceElement.GetAttribute("value");
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='MultiSelect']");
                 response.MultiSelectValue = objXmlSourceElement.InnerXml;
                 if (response.MultiSelectValue.ToLower() == "-1" || response.MultiSelectValue.ToLower() == "true")

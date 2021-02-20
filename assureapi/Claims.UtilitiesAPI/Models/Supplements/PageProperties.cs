@@ -89,6 +89,8 @@ namespace Claims.UtilitiesAPI.Models.Supplements
         /// </summary>
         public string FieldTypeText { get; set; }
 
+
+        public string SelectedCodeFileId { get; set; }
         /// <summary>
         /// Gets or Sets GrpAssoFlag.
         /// </summary>
