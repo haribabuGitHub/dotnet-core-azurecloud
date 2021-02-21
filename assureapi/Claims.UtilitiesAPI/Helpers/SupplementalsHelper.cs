@@ -1118,7 +1118,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 suppmentalsFieldsInput.ControlChanged = objXmlSourceElement.InnerText;
 
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='CodeFileId']");
-                suppmentalsFieldsInput.CodeFile = objXmlSourceElement.InnerText;
+                suppmentalsFieldsInput.CodeFile = objXmlSourceElement.GetAttribute("value");// need to check
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='MultiSelect']");
 
                 suppmentalsFieldsInput.MultiSelectValue = objXmlSourceElement.InnerText;

@@ -726,7 +726,7 @@ export class FieldsComponent implements OnInit, OnChanges {
 
   chkBoxSearchable: ICheckboxProperties = {
     theme: 'light',
-    valueProperty: 'selectedchkBoxSearchable',
+    valueProperty: 'chkBoxSearchable',
     disableRipple: false,
     margin: '',
     size: '',
@@ -919,7 +919,7 @@ export class FieldsComponent implements OnInit, OnChanges {
       fieldcontrols.chkHtmlTextConfig = obj.data.chkhtmltextconfig;
     }
 
-    if (obj.data.selectedfieldType == '8' || obj.data.selectedfieldType == '6' || obj.data.selectedfieldType == '16' || obj.data.selectedfieldType == '23' || obj.data.selectedfieldType == '2') {
+    if (obj.data.selectedfieldType == '8' || obj.data.selectedfieldType == '16' || obj.data.selectedfieldType == '23' || obj.data.selectedfieldType == '2') {
       var codefileValue = fieldcontrols.group.displaycolumn[3].control.filter((x) => (x.name === "CodeFileId"))[0];
       codefileValue.text = obj.data.codeFileId;
 	  codefileValue.value = obj.data.codeFileId;
@@ -951,11 +951,15 @@ export class FieldsComponent implements OnInit, OnChanges {
       displayValue.text = obj.data.displayField;
     }
 
-    if (obj.data.selectedfieldType == '5' || obj.data.selectedfieldType == '14') {
+    if (obj.data.selectedfieldType == '5' || obj.data.selectedfieldType == '14' || obj.data.selectedfieldType == '6') {
       var codefileValue = fieldcontrols.group.displaycolumn[3].control.filter((x) => (x.name === "CodeFileId"))[0];
       codefileValue.text = obj.data.codeFileId;
       codefileValue.value = obj.data.codeFileId;
 
+	  if(obj.data.chkBoxSearchable === null)
+	  {
+		obj.data.chkBoxSearchable = false;  
+	  }
       var chksearchValue = fieldcontrols.group.displaycolumn[3].control.filter((x) => (x.name === "chkBoxSearchable"))[0];
       chksearchValue.text = obj.data.chkBoxSearchable ? 'true' : 'false';
       fieldcontrols.chkBoxSearchable = obj.data.chkBoxSearchable;
@@ -1823,6 +1827,11 @@ export class FieldsComponent implements OnInit, OnChanges {
 
             this.claimsForm.get('lobField').setValue(response.adminTables);
             this.lobField.options = [...response.lineOfBusinessSuppGrid];
+			
+			if(this.fieldsdata.chkBoxSearchable != null && this.crudGridComponent !=null)
+			{
+				this.crudGridComponent.claimsForm.get('chkBoxSearchable').setValue(this.fieldsdata.chkBoxSearchable);
+			}
           });
         }
 
