@@ -53,19 +53,6 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Claims.Core", "Core\Claims.
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{B455E6E7-A8AA-497E-B514-38AD6E5535D6}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "References", "References", "{A443B7E9-58F0-4A4E-8692-67FD0031722D}"
-EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "PowerviewUpgrade", "PowerviewUpgrade", "{8316A6C1-24DD-40E3-96FD-3C7C0F5417FA}"
-	ProjectSection(SolutionItems) = preProject
-		References\PowerviewUpgrade\controls.dll = References\PowerviewUpgrade\controls.dll
-		References\PowerviewUpgrade\controlsreadonly.dll = References\PowerviewUpgrade\controlsreadonly.dll
-		References\PowerviewUpgrade\form2.dll = References\PowerviewUpgrade\form2.dll
-		References\PowerviewUpgrade\form2readonly.dll = References\PowerviewUpgrade\form2readonly.dll
-		References\PowerviewUpgrade\form2Tab.dll = References\PowerviewUpgrade\form2Tab.dll
-		References\PowerviewUpgrade\form2Tabreadonly.dll = References\PowerviewUpgrade\form2Tabreadonly.dll
-		References\PowerviewUpgrade\xmlTransform.dll = References\PowerviewUpgrade\xmlTransform.dll
-	EndProjectSection
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Claims.Cache", "Core\Claims.Cache\Claims.Cache.csproj", "{EF6E6C89-32BD-4578-8EE4-CD8FE3BC8549}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Claims.Common", "Core\Claims.Common\Claims.Common.csproj", "{9C0374C7-CA27-46E1-91E9-BAECACE40377}"
@@ -257,8 +244,6 @@ Global
 		{5513837E-9E0A-40FF-ACEF-2CD8A5A86AAA} = {0037CF12-87DB-4318-B04B-0F4B02DE238B}
 		{5FCADD0D-742C-451E-9564-88C7CCF87F7E} = {972CF7EA-0433-4E5D-95D7-1619EDD5DB2A}
 		{84ACDA63-7879-4F0C-A685-34B9ECB1DBB8} = {5FCADD0D-742C-451E-9564-88C7CCF87F7E}
-		{A443B7E9-58F0-4A4E-8692-67FD0031722D} = {972CF7EA-0433-4E5D-95D7-1619EDD5DB2A}
-		{8316A6C1-24DD-40E3-96FD-3C7C0F5417FA} = {A443B7E9-58F0-4A4E-8692-67FD0031722D}
 		{EF6E6C89-32BD-4578-8EE4-CD8FE3BC8549} = {5FCADD0D-742C-451E-9564-88C7CCF87F7E}
 		{9C0374C7-CA27-46E1-91E9-BAECACE40377} = {5FCADD0D-742C-451E-9564-88C7CCF87F7E}
 		{930581E5-7BA9-4503-8D4D-C2F87A91D3BB} = {5FCADD0D-742C-451E-9564-88C7CCF87F7E}
