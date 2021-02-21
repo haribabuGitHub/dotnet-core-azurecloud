@@ -966,7 +966,9 @@ export class FieldsComponent implements OnInit, OnChanges {
 
     }
 
-
+	var fasReportableValue = fieldcontrols.group.displaycolumn[4].control.filter((x) => (x.name === "FASReportableflag"))[0];
+    fasReportableValue.text = obj.data.fasReportable ? 'true' : 'false';
+    fieldcontrols.fasReportableflag = obj.data.fasReportable;
 
   }
 
