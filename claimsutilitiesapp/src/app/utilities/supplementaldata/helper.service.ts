@@ -87,6 +87,19 @@ export class SupplementalDataService {
     return this._reqResource.utilityResource(_request);
   }
 
+  
+    validateFieldsForm(formgroup: FormGroup, resources: any, fielddata: any): boolean {
+    let isValidForm = true;
+	
+	
+    if (fielddata.data.selectedfieldType == "23" && (fielddata.data.codeFileId === '' || fielddata.data.codeFileId === '0')) {
+      this.messageService.Error(resources.alertyusertable.description);
+      isValidForm = false;
+    }
+
+    return isValidForm;
+  }
+  
   getUtilityPath(href: string): string {
     return this._reqResource.createUtiltyPath(href);
   }

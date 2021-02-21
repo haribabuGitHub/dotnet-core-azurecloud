@@ -1798,6 +1798,11 @@ export class FieldsComponent implements OnInit, OnChanges {
           this.kCreateRequest.url = this.kSourceRquest.url;
         }
 
+	  
+	   const isValidForm = this.helper.validateFieldsForm(this.claimsForm, this.resources, obj);
+      if (!isValidForm) {
+        return false;
+      }
         this.savefields(this.fieldsdata, obj);
         this.kCreateRequest.body = this.fieldsdata;
         break;
@@ -1833,6 +1838,11 @@ export class FieldsComponent implements OnInit, OnChanges {
 			if(this.fieldsdata.chkBoxSearchable != null && this.crudGridComponent !=null)
 			{
 				this.crudGridComponent.claimsForm.get('chkBoxSearchable').setValue(this.fieldsdata.chkBoxSearchable);
+			}
+			if(obj.data.codeFileId == "0" && this.crudGridComponent !=null)
+			{
+				obj.data.codeFileId = this.fieldsdata.selectedCodeFileId;
+				this.crudGridComponent.claimsForm.get('codeFileId').setValue(obj.data.codeFileId);
 			}
           });
         }
