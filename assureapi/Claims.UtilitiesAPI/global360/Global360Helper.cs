@@ -339,6 +339,7 @@ namespace Claims.UtilitiesAPI.Global360
                 dbWriter.Tables.Add("TEMPLATE_360_CONFIG");
                 dbWriter.Fields.Add("EXTERNAL_ID", template.ExternalId);
                 dbWriter.Fields.Add("TEMPLATE_NAME", template.Title);
+                dbWriter.Fields.Add("PARENT_NAME", template.ParentName);
                 dbWriter.Fields.Add("RFE_HREF", template.RFE);
                 int templateid = Utilities.GetNextUID(userLogin.objRiskmasterDatabase.ConnectionString, "TEMPLATE_360_CONFIG", userLogin.ClientId);
                 dbWriter.Fields.Add("ROW_ID", templateid);
@@ -371,8 +372,15 @@ namespace Claims.UtilitiesAPI.Global360
                     dbWriter.Fields.Add("FIELD_ID", templateMapping.FieldId);
                     dbWriter.Fields.Add("IS_SUPPLEMENTAL", Conversion.ConvertBoolToInt(templateMapping.IsSupplemental, userLogin.ClientId));
                     dbWriter.Fields.Add("TEMPLATE_ID", templateid);
-                    dbWriter.Fields.Add("DEFAULT_VALUE", templateMapping.Value);
-                    dbWriter.Fields.Add("TEMPLATE_STEP", templateMapping.Global360Step);
+                    if (templateMapping.UseDefault)
+                    {
+                        dbWriter.Fields.Add("DEFAULT_VALUE", this.GetConfigurationMappedValue(templateMapping.FieldId, templateMapping.IsSupplemental, templateMapping.SelectedValue, userLogin));
+                    }
+                    else
+                    {
+                        dbWriter.Fields.Add("TEMPLATE_STEP", templateMapping.SelectedValue);
+                    }
+
                     dbWriter.Fields.Add("ROW_ID", Utilities.GetNextUID(userLogin.objRiskmasterDatabase.ConnectionString, "GLOBAL360_MAPPING", userLogin.ClientId));
                     dbWriter.Execute();
                     dbWriter.Reset(false);
@@ -440,13 +448,13 @@ namespace Claims.UtilitiesAPI.Global360
         /// <param name="userLogin">user login object</param>
         /// <param name="templateid">Assure claims template id.</param>
         /// <returns>Template object.</returns>
-        public Template GetTemplate(UserLogin userLogin, int templateid)
+        public Template GetTemplate(UserLogin userLogin, int templateid, IConfiguration configuration, ConnectionStrings connectionStrings)
         {
             Template template = null;
             TemplateMapping templateMapping = null;
             try
             {
-                using (DbReader dbReader = DbFactory.GetDbReader(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT * FROM TEMPLATE_360_CONFIG WHERE TEMPLATE_ID=" + templateid))
+                using (DbReader dbReader = DbFactory.GetDbReader(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT * FROM TEMPLATE_360_CONFIG WHERE ROW_ID=" + templateid))
                 {
                     if (dbReader.Read())
                     {
@@ -455,9 +463,11 @@ namespace Claims.UtilitiesAPI.Global360
                         template.ExternalId = dbReader.GetString("EXTERNAL_ID");
                         template.Title = dbReader.GetString("TEMPLATE_NAME");
                         template.RFE = dbReader.GetString("RFE_HREF");
+                        template.ParentName= dbReader.GetString("PARENT_NAME");
                     }
                 }
-
+                LocalCache localCache = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings);
+                template.Mapping = new List<TemplateMapping>();
                 if (template.TemplateId > 0)
                 {
                     using (DbReader dbReader = DbFactory.GetDbReader(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT * FROM GLOBAL360_MAPPING WHERE TEMPLATE_ID=" + template.TemplateId))
@@ -465,14 +475,27 @@ namespace Claims.UtilitiesAPI.Global360
                         while (dbReader.Read())
                         {
                             templateMapping = new TemplateMapping();
+                            templateMapping.IsSupplemental= dbReader.GetBoolean("IS_SUPPLEMENTAL");
                             templateMapping.FieldId = dbReader.GetInt("FIELD_ID");
                             templateMapping.RowId = dbReader.GetInt("ROW_ID");
-                            templateMapping.Value = dbReader.GetString("DEFAULT_VALUE");
-                            templateMapping.Global360Step = dbReader.GetString("TEMPLATE_STEP");
+                            string value= dbReader.GetString("DEFAULT_VALUE");
+
+                            if (string.IsNullOrEmpty(value))
+                            {
+                                templateMapping.SelectedValue = dbReader.GetString("TEMPLATE_STEP");
+                                templateMapping.UseDefault = false;
+                            }
+                            else
+                            {
+                                templateMapping.UseDefault = true;
+
+                                templateMapping.SelectedValue = this.MapConfigurationMappedValue(templateMapping.FieldId, templateMapping.IsSupplemental, value, userLogin, localCache);
+                            }
+                            template.Mapping.Add(templateMapping);
                         }
                     }
                 }
-
+                localCache.Dispose();
                 return template;
             }
             catch (Exception)
@@ -490,7 +513,7 @@ namespace Claims.UtilitiesAPI.Global360
         {
             try
             {
-                DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, "DELETE  FROM TEMPLATE_360_CONFIG WHERE TEMPLATE_ID=" + templateid);
+                DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, "DELETE  FROM TEMPLATE_360_CONFIG WHERE ROW_ID=" + templateid);
                 DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, "DELETE  FROM GLOBAL360_MAPPING WHERE TEMPLATE_ID=" + templateid);
             }
             catch (Exception)
@@ -660,6 +683,68 @@ namespace Claims.UtilitiesAPI.Global360
             catch (Exception)
             {
                 throw;
+            }
+        }
+
+        private string GetConfigurationMappedValue(int fieldid, bool supplemenal, dynamic value, UserLogin userLogin)
+        {
+            string sfieldtype = string.Empty;
+            if (supplemenal)
+            {
+                int fieldtype = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT FIELD_TYPE FROM SUPP_DICTIONARY WHERE FIELD_ID=" + fieldid), userLogin.ClientId);
+                sfieldtype = this.GetFieldTypeForSupp(fieldtype);
+            }
+            else
+            {
+                sfieldtype = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT CONTROL_TYPE FROM GLOBAL360_DICTIONARY WHERE FIELD_ID=" + fieldid));
+            }
+
+            switch (sfieldtype)
+            {
+                case "DEPARTMENT":
+                case "CODE":
+                    return value.id;
+                    break;
+                default:
+                    return Conversion.ConvertObjToStr(value);
+            }
+        }
+
+        private object MapConfigurationMappedValue(int fieldid, bool supplemenal, string value, UserLogin userLogin, LocalCache localCache)
+        {
+            string sfieldtype = string.Empty;
+            if (supplemenal)
+            {
+                int fieldtype = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT FIELD_TYPE FROM SUPP_DICTIONARY WHERE FIELD_ID=" + fieldid), userLogin.ClientId);
+                sfieldtype = this.GetFieldTypeForSupp(fieldtype);
+            }
+            else
+            {
+                sfieldtype = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT CONTROL_TYPE FROM GLOBAL360_DICTIONARY WHERE FIELD_ID=" + fieldid));
+            }
+
+            switch (sfieldtype)
+            {
+                case "DEPARTMENT":
+                    Codes department = new Codes();
+                    department.Id = Conversion.ConvertStrToInteger(value);
+                    department.ShortCode = localCache.GetEntityAbbreviation(department.Id);
+                    department.Desc = localCache.GetEntityLastName(department.Id);
+                    return department;
+                    break;
+                case "CODE":
+                    Codes codes = new Codes();
+                    codes.Id = Conversion.ConvertStrToInteger(value);
+                    codes.ShortCode = localCache.GetShortCode(codes.Id);
+                    codes.Desc = localCache.GetShortCode(codes.Id);
+                    return codes;
+                    break;
+                case "CHECKBOX":
+                case "DATE":
+                case "TIME":
+                    return Conversion.ConvertStrToBool(value);
+                default:
+                    return value;
             }
         }
 

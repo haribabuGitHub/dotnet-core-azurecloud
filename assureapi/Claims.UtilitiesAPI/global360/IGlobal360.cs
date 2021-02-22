@@ -140,7 +140,7 @@ namespace Claims.UtilitiesAPI.Global360
         /// <param name="userLogin">user login object</param>
         /// <param name="templateid">Assure claims template id.</param>
         /// <returns>Template object.</returns>
-        public Template GetTemplate(UserLogin userLogin, int templateid);
+        public Template GetTemplate(UserLogin userLogin, int templateid, IConfiguration configuration, ConnectionStrings connectionStrings);
 
         /// <summary>
         /// RequestForEvidence.
