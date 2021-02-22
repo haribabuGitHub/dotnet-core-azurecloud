@@ -1,13 +1,13 @@
 ﻿namespace Claims.Application.UtilitiesAdaptor
 {
-    using Claims.Security.Encryption;
     using System;
-    using Microsoft.Extensions.Configuration;
     using System.Net;
     using System.Net.Http;
+    using System.Net.Http.Formatting;
     using System.Net.Http.Headers;
     using System.Text;
     using System.Threading.Tasks;
+    using Claims.Security.Encryption;
 
     /// <summary>
     /// A class can used to send a http request based on verbs 
