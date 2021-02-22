@@ -24,7 +24,7 @@
                                 [text]="resources | resource: 'lblBrandName'">
                             </dxc-claims-label>
                             <div>
-                                <dxc-claims-dropdown id="brand" [attr.aria-label]="resources | resource: 'lblBrandName'"
+                                <dxc-claims-dropdown id="brand" arialabelledby="lblBrandName"
                                     sizes="fitContent" margin="small" [options]="brandList" formControlName="brand"
                                     (onChange)="brandOnChanged($event)">
                                 </dxc-claims-dropdown>
@@ -37,7 +37,7 @@
                             </dxc-claims-label>
                             <div>
                                 <dxc-claims-dropdown id="ddlTempList"
-                                    [attr.aria-label]="resources | resource: 'lbltemplateList'" sizes="" margin="small"
+                                   arialabelledby="lbltemplateList" sizes="" margin="small"
                                     [options]="templateList" formControlName="template"
                                     (onChange)="templateOnChanged($event)" disabled="{{isDisable}}">
                                 </dxc-claims-dropdown>

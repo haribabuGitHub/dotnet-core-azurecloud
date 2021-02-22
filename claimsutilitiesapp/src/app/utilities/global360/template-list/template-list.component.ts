@@ -15,11 +15,12 @@ export class TemplateListComponent implements OnInit {
   searchConfig = { separateWordSearch: false, exclude: ['mat-icon'] };
   tablelist : any;
   @Output() clickEvent = new EventEmitter<any>();
-
+  
   constructor(public fb: FormBuilder, private global360DataService: Global360DataService) { 
+    
   }
 
   ngOnInit() {
-    
+   
   }
 }

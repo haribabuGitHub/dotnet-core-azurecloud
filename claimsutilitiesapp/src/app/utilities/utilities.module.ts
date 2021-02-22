@@ -146,9 +146,6 @@ import { ThirdpartyPolicyManagementComponent } from './lobparametersetup/thirdpa
 import { PolicyTrackingSectionComponent } from './lobparametersetup/policy-tracking-section/policy-tracking-section.component';
 import { CodeRelationshipComponent } from './coderelationship/coderelationship.component';
 import { SupplementaldataComponent } from './supplementaldata/supplementaldata.component';
-import { Global360Component } from './global360/global360.component';
-import { TemplateListComponent } from './global360/template-list/template-list.component';
-import { RequestForEvidenceComponent } from './global360/template-list/request-for-evidence/request-for-evidence.component';
 
 @NgModule({
   declarations: [
@@ -228,10 +225,7 @@ import { RequestForEvidenceComponent } from './global360/template-list/request-f
     PremonitionSectionComponent,
     ThirdpartyPolicyManagementComponent,
     PolicyTrackingSectionComponent,
-    CodeRelationshipComponent,
-	Global360Component,
-	TemplateListComponent,
-	RequestForEvidenceComponent
+    CodeRelationshipComponent
   ],
   imports: [
     CommonModule,

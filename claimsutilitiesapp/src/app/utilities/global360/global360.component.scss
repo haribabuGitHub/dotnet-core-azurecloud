@@ -18,11 +18,6 @@
      height: 100%;
    }
   
-  
-   .card-content-align {
-     height: 100% !important;
-   }
-  
   .global360-card-body
   {
     transform: none;
@@ -31,11 +26,7 @@
   .claims-content-section {
     overflow-x: auto;
   }
-  
-  .mat-tab-body-wrapper {
-    height: 100% !important;
-  }
-  
+
   .sys-content-section {
     height: calc(100% - 80px);
     overflow-x: auto;
@@ -44,10 +35,6 @@
   .sys-content-main {
     height: calc(100vh - 200px);
     overflow: auto;
-  }
-
-  .headerCss {
-    margin-left: 15px;
   }
   
   
