@@ -932,6 +932,8 @@ namespace Claims.UtilitiesAPI.Helpers
                 }
 
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='ddUsersGroups']");
+                response.DdUsersGroupsSelectedValue = objXmlSourceElement.GetAttribute("value");
+
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='chkhtmltextconfig']");
                 response.ChkhtmltextconfigValue = objXmlSourceElement.InnerXml;
                 if (response.ChkhtmltextconfigValue.Equals("-1") || response.ChkhtmltextconfigValue.ToLower() == "true")

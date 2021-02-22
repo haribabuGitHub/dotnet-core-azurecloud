@@ -240,8 +240,8 @@ namespace Claims.UtilitiesAPI.Helpers
                  <control name='MultiSelect' type='checkbox' title='MultiSelect' >" + supplementalsDataFieldsIn.MultiSelect.ToString() + @"</control> 
                   <control name='ddUsersGroups' type='combobox' title='' value='" + suppmentalsFieldsInput.UsersGroups + @"'>
                  <option value='' label='None'>None</option>                  
-                 <option value='Users' label='Users'>Users</option> 
-                 <option value='Groups'  label='Groups'>Groups</option>
+                 <option value='0' label='Users'>Users</option> 
+                 <option value='1'  label='Groups'>Groups</option>
                  </control>
                
                 <control name='chkhtmltextconfig' type='checkbox' title='chkhtmltextconfig' >" + suppmentalsFieldsInput.ChkHtmlTextConfig.ToString() + @"</control> 
