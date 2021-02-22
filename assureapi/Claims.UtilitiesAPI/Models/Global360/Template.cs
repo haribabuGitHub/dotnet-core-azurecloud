@@ -15,6 +15,11 @@ namespace Claims.UtilitiesAPI.Models.Global360
         /// <summary>
         /// Gets or sets Template title.
         /// </summary>
+        public string ParentName { get; set; }
+
+        /// <summary>
+        /// Gets or sets Template title.
+        /// </summary>
         public string Title { get; set; }
 
         /// <summary>
