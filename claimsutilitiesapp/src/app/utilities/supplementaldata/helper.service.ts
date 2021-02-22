@@ -93,7 +93,7 @@ export class SupplementalDataService {
 	
 	
     if (fielddata.data.selectedfieldType == "23" && (fielddata.data.codeFileId === '' || fielddata.data.codeFileId === '0')) {
-      this.messageService.Error(resources.alertyusertable.description);
+      this.messageService.Error(resources.alerthyperlink.description);
       isValidForm = false;
     }
 
