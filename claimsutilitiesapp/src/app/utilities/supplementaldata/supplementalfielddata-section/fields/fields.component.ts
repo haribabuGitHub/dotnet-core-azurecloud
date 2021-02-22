@@ -790,7 +790,7 @@ export class FieldsComponent implements OnInit, OnChanges {
   ddUsersGroups: IDropdownProperties = {
     theme: 'light',
     multiple: false,
-    valueProperty: 'selectedddUsersGroups',
+    valueProperty: 'ddUsersGroups',
     viewValue: 'ddUsersGroups',
     disableRipple: false,
     iconPosition: '',
@@ -932,6 +932,7 @@ export class FieldsComponent implements OnInit, OnChanges {
 
       var userValue = fieldcontrols.group.displaycolumn[3].control.filter((x) => (x.name === "ddUsersGroups"))[0];
       userValue.text = obj.data.ddUsersGroups;
+	  userValue.value = obj.data.ddUsersGroups;
       fieldcontrols.ddUsersGroupsSelectedValue = obj.data.ddUsersGroups;
 
     }
@@ -1844,6 +1845,14 @@ export class FieldsComponent implements OnInit, OnChanges {
 				obj.data.codeFileId = this.fieldsdata.selectedCodeFileId;
 				this.crudGridComponent.claimsForm.get('codeFileId').setValue(obj.data.codeFileId);
 			}
+			
+			if(obj.data.SelectedfieldId == "22" && this.crudGridComponent !=null)
+				
+				{
+				obj.data.ddUsersGroups = this.fieldsdata.ddUsersGroupsSelectedValue;
+				this.crudGridComponent.claimsForm.get('ddUsersGroups').setValue(obj.data.ddUsersGroups);
+					
+				}
           });
         }
 
