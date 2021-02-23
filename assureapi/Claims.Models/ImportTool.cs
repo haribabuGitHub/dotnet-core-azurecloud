@@ -134,6 +134,11 @@
         /// Gets or sets Format.
         /// </summary>
         public string Format { get; set; }
+
+        /// <summary>
+        /// Gets or sets ShowOnUI.
+        /// </summary>
+        public bool ShowOnUI { get; set; }
     }
 
     /// <summary>
