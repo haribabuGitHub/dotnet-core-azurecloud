@@ -97,6 +97,10 @@ export class SupplementalDataService {
       isValidForm = false;
     }
 
+	if (fielddata.data.selectedfieldType == "41" && (fielddata.data.adminTrackTableName === '')) {
+      this.messageService.Error(resources.alertadmintable.description);
+      isValidForm = false;
+    }
     return isValidForm;
   }
   

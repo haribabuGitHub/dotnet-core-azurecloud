@@ -647,7 +647,7 @@ export class FieldsComponent implements OnInit, OnChanges {
   adminTrackTableName: IDropdownProperties = {
     theme: 'light',
     multiple: false,
-    valueProperty: 'selectedadminTrackTableName',
+    valueProperty: 'adminTrackTableName',
     viewValue: 'adminTrackTableName',
     disableRipple: false,
     iconPosition: '',
@@ -1695,6 +1695,18 @@ export class FieldsComponent implements OnInit, OnChanges {
 
           });
           this.showhidefields(editableColumns, obj.data);
+		  
+		  if(obj.data.selectedfieldType == "41")
+		  {
+			  
+			   this.adminTrackTableName.required = true;
+		       
+		  }
+		  else
+		  {
+			   this.adminTrackTableName.required = false;
+		       
+		  }
         }
 
         if (obj.control && obj.control.name === this.adminTrackTableName.name) {
@@ -1802,6 +1814,7 @@ export class FieldsComponent implements OnInit, OnChanges {
 	  
 	   const isValidForm = this.helper.validateFieldsForm(this.claimsForm, this.resources, obj);
       if (!isValidForm) {
+		   obj.form.setErrors({ 'invalid': true });
         return false;
       }
         this.savefields(this.fieldsdata, obj);
