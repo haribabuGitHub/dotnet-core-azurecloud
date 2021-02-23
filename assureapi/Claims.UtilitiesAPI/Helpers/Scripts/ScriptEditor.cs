@@ -69,14 +69,13 @@ End Sub";
                 script.ScriptId = Utilities.GetNextUID(userLogin.objRiskmasterDatabase.ConnectionString, "VBS_SCRIPTS", userLogin.ClientId);
 
                 sqlQuery.Append("INSERT INTO VBS_SCRIPTS(ROW_ID, TYPE, OBJECT_NAME, SCRIPT, DESCRIPTION, UPDATED_BY_USER, DTTM_RCD_LAST_UPD) VALUES" +
-                    "(~rowid~, ~type~, ~name~, ~script~, ~desc~, ~updatedby~, ~dttmupdated~)");
-
+                    "(~row_id~, ~type~, ~name~, ~script~, ~desc~, ~updatedby~, ~dttmupdated~)");
 
                 string createdOn = Conversion.GetUIDate(script.CreatedOn, "1033", userLogin.ClientId, this.configKeys, this.connectionStringKeys);
                 string modifiedOn = Conversion.GetUIDate(script.ModifiedOn, "1033", userLogin.ClientId, this.configKeys, this.connectionStringKeys);
                 string description = string.Format("{0}|{1}|{2}|{3}", script.Author, createdOn, script.ModifiedBy, modifiedOn);
 
-                dictParams.Add("rowid", script.ScriptId);
+                dictParams.Add("row_id", script.ScriptId);
                 dictParams.Add("type", script.Type);
                 dictParams.Add("name", script.Name);
                 dictParams.Add("script", script.ScriptText);
@@ -105,8 +104,8 @@ End Sub";
             Dictionary<string, int> dictParams = new Dictionary<string, int>();
             try
             {
-                deleteSqlQuery = deleteSqlQuery.Append("DELETE FROM VBS_SCRIPTS WHERE ROW_ID = ~rowid~");
-                dictParams.Add("rowid", scriptId);
+                deleteSqlQuery = deleteSqlQuery.Append("DELETE FROM VBS_SCRIPTS WHERE ROW_ID = ~row_id~");
+                dictParams.Add("row_id", scriptId);
                 DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, deleteSqlQuery.ToString(), dictParams);
             }
             catch (Exception ex)
@@ -127,13 +126,13 @@ End Sub";
         {
             Script script = new Script();
             StringBuilder sql = new StringBuilder();
-            Dictionary<string, int> dictParams = new Dictionary<string, int>();
+            Dictionary<string, object> dictParams = new Dictionary<string, object>();
             string createdOnDate = string.Empty;
             string modifiedOnDate = string.Empty;
             try
             {
-                sql.Append("SELECT ROW_ID, TYPE, OBJECT_NAME NAME, SCRIPT, DESCRIPTION FROM VBS_SCRIPTS WHERE ROW_ID = ~rowid~");
-                dictParams.Add("rowid", scriptId);
+                sql.Append("SELECT ROW_ID, TYPE, OBJECT_NAME NAME, SCRIPT, DESCRIPTION FROM VBS_SCRIPTS WHERE ROW_ID = ~row_id~");
+                dictParams.Add("row_id", scriptId);
                 using (DbReader rd = DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams))
                 {
                     if (rd.Read())
@@ -287,13 +286,13 @@ End Sub";
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
 
             sqlQuery.Append("UPDATE VBS_SCRIPTS SET TYPE = ~type~, OBJECT_NAME = ~name~, SCRIPT = ~script~, " +
-                "DESCRIPTION = ~desc~, UPDATED_BY_USER = ~updatedby~, DTTM_RCD_LAST_UPD = ~dttmupdated~ WHERE ROW_ID = ~rowid~");
+                "DESCRIPTION = ~desc~, UPDATED_BY_USER = ~updatedby~, DTTM_RCD_LAST_UPD = ~dttmupdated~ WHERE ROW_ID = ~row_id~");
 
             string createdOn = Conversion.GetUIDate(script.CreatedOn, "1033", userLogin.ClientId, this.configKeys, this.connectionStringKeys);
             string modifiedOn = Conversion.GetUIDate(script.ModifiedOn, "1033", userLogin.ClientId, this.configKeys, this.connectionStringKeys);
             string description = string.Format("{0}|{1}|{2}|{3}", script.Author, createdOn, script.ModifiedBy, modifiedOn);
 
-            dictParams.Add("rowid", script.ScriptId);
+            dictParams.Add("row_id", script.ScriptId);
             dictParams.Add("type", script.Type);
             dictParams.Add("name", script.Name);
             dictParams.Add("script", script.ScriptText);
@@ -320,11 +319,11 @@ End Sub";
                 script.ScriptId = Utilities.GetNextUID(userLogin.objRiskmasterDatabase.ConnectionString, "VBS_SCRIPTS", userLogin.ClientId);
 
                 sqlQuery.Append("INSERT INTO VBS_SCRIPTS(ROW_ID, TYPE, OBJECT_NAME, SCRIPT, DESCRIPTION, UPDATED_BY_USER, DTTM_RCD_LAST_UPD) VALUES" +
-                    "(~rowid~, ~type~, ~name~, ~script~, ~desc~, ~updatedby~, ~dttmupdated~)");
+                    "(~row_id~, ~type~, ~name~, ~script~, ~desc~, ~updatedby~, ~dttmupdated~)");
 
                 string description = string.Format("{0}|{1}|{2}|{3})", script.Author, script.CreatedOn, script.ModifiedBy, script.ModifiedOn);
 
-                dictParams.Add("rowid", script.ScriptId);
+                dictParams.Add("row_id", script.ScriptId);
                 dictParams.Add("type", script.Type);
                 dictParams.Add("name", script.Name);
                 dictParams.Add("script", script.ScriptText);
@@ -354,11 +353,11 @@ End Sub";
             {
 
                 sqlQuery.Append("UPDATE VBS_SCRIPTS SET TYPE = ~type~, OBJECT_NAME = ~name~, SCRIPT = ~script~, " +
-                    "DESCRIPTION = ~desc~, UPDATED_BY_USER = ~updatedby~, DTTM_RCD_LAST_UPD = ~dttmupdated~ WHERE ROW_ID = ~rowid~");
+                    "DESCRIPTION = ~desc~, UPDATED_BY_USER = ~updatedby~, DTTM_RCD_LAST_UPD = ~dttmupdated~ WHERE ROW_ID = ~row_id~");
 
                 string description = string.Format("{0}|{1}|{2}|{3})", script.Author, script.CreatedOn, script.ModifiedBy, script.ModifiedOn);
 
-                dictParams.Add("rowid", script.ScriptId);
+                dictParams.Add("row_id", script.ScriptId);
                 dictParams.Add("type", script.Type);
                 dictParams.Add("name", script.Name);
                 dictParams.Add("script", script.ScriptText);

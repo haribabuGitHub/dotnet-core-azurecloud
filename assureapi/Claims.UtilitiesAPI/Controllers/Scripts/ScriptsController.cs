@@ -141,7 +141,7 @@
         /// <returns>list.</returns>
         [Route("", Name = "scripteditorlist_get")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "view", SMSFunctionName = "scripts_save")]
+        [ModuleAuthorize(permissionType: "view")]
         public ActionResult<ScriptEditorList> GetScripts()
         {
             ScriptEditorList scriptEditorList = new ScriptEditorList();
