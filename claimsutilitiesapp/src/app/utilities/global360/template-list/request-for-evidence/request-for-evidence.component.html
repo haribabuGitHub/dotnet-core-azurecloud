@@ -9,22 +9,22 @@
             <div class="card  claims-content-section card-content-align sys-content-main">
 
                 <div class="card-body">
-                    <div class="nextbtn">
+                    <div class="mb-3">
 
-                        <dxc-claims-button *ngIf="!IsComponentOpenFromClaims" iconname="keyboard_arrow_right" [title]="resources | resource: 'lblNextPage'" (onclick)="onFormSubmit()" tabindex="0">
+                        <dxc-claims-button *ngIf="!isComponentOpenFromClaims" iconname="keyboard_arrow_right" [title]="resources | resource: 'lblNextPage'" (onclick)="onFormSubmit()">
                         </dxc-claims-button>
-                        <dxc-claims-button *ngIf="IsComponentOpenFromClaims" iconname="save" [title]="resources | resource: 'savett'" (onclick)="onFormSubmit()" tabindex="0">
+                        <dxc-claims-button *ngIf="isComponentOpenFromClaims" iconname="save" [title]="resources | resource: 'savett'" (onclick)="onFormSubmit()">
                         </dxc-claims-button>
 
                     </div>
 
                     <div class="row">
-                        <div  class="col-md-3" *ngIf="IsBrandListDropdownVisible">
+                        <div  class="col-md-3" *ngIf="isBrandListDropdownVisible">
                             <dxc-claims-label [required]="true" id="lbl_brand"
                                 [text]="resources | resource: 'lblBrandName'">
                             </dxc-claims-label>
                             <div>
-                                <dxc-claims-dropdown id="brand" [attr.aria-label]="resources | resource: 'lblBrandName'"
+                                <dxc-claims-dropdown id="brand" arialabelledby="lblBrandName"
                                     sizes="fitContent" margin="small" [options]="brandList" formControlName="brand"
                                     (onChange)="brandOnChanged($event)">
                                 </dxc-claims-dropdown>
@@ -37,7 +37,7 @@
                             </dxc-claims-label>
                             <div>
                                 <dxc-claims-dropdown id="ddlTempList"
-                                    [attr.aria-label]="resources | resource: 'lbltemplateList'" sizes="" margin="small"
+                                   arialabelledby="lbltemplateList" sizes="" margin="small"
                                     [options]="templateList" formControlName="template"
                                     (onChange)="templateOnChanged($event)" disabled="{{isDisable}}">
                                 </dxc-claims-dropdown>
@@ -51,7 +51,7 @@
                             <div [formGroupName]="i">
                                 <div *ngFor="let upperRow of row | keyvalue;">
                                     <div [formGroupName]="upperRow.key">
-                                        <div class="row" style="padding-top:0px 0px 1px 1px ;">
+                                        <div class="row">
 
                                             <dxc-claims-label text="{{upperRow.key | uppercase}}"
                                                 id="lbl_{{upperRow.key}}">
@@ -63,7 +63,7 @@
                                                     <div *ngFor="let Prop of Obj.value  ;let k = index">
 
                                                         <div *ngIf="upperRow?.key == 'data' && k==0;">
-                                                            <div class="row" style="padding-top:0px 0px 1px 1px ;">
+                                                            <div class="row pt-1 pl-1 pr-2 pb-2">
 
                                                                 <dxc-claims-label text="{{Prop.title | uppercase}}"
                                                                     id="lbl_{{Prop.title}}">
@@ -82,11 +82,10 @@
                                                         </div>
                                                         <div *ngIf="!Prop?.const && Prop.required;" class="row">
                                                             <div class="col-md-3">
-                                                                <dxc-claims-label text="{{Prop.name | uppercase}}"
-                                                                    id="lbl_{{Prop.name}}" [required]="Prop.required"
-                                                                    style="display: block; position: absolute">
+                                                                <dxc-claims-label class="oneofRequired" text="{{Prop.name | uppercase}}"
+                                                                    id="lbl_{{Prop.name}}" [required]="Prop.required">
                                                                 </dxc-claims-label>
-                                                                <label *ngIf="Prop.oneofRequired" style="color: red;">
+                                                                <label *ngIf="Prop.oneofRequired">
                                                                     **</label>
                                                             </div>
                                                             <div>

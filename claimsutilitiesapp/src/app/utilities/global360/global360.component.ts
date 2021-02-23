@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
 import { Global360DataService } from './helper.service'
 import { IRequest, EMethod } from 'dxc-claims-lib';
+import { Subscription } from 'rxjs';
 
 const ResourceRequest: IRequest = {
   url: '',
@@ -18,13 +19,17 @@ export class Global360Component implements OnInit {
   resources: any;
   searchTerm = '';
   resourceRequest = ResourceRequest;
+  resourceSubscription:Subscription;
 
   constructor(public fb: FormBuilder, private global360DataService: Global360DataService) { }
 
   ngOnInit() {
-    this.global360DataService.getResource().subscribe((response: any) => {
+    this.resourceSubscription = this.global360DataService.getResource().subscribe((response: any) => {
       this.resources = response._embedded.pageResources;
     });
     this.global360Form = this.global360DataService.createFormBuilder();
+  }
+  ngOnDestroy() {
+    this.resourceSubscription.unsubscribe();
   }
 }

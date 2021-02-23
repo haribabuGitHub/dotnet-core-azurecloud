@@ -13,60 +13,20 @@
   .mat-tab-group-height {
     height: calc(100% - 40px);
   }
+   .card-body-right-content {
+     overflow-y: auto;
+     height: 100%;
+   }
   
-  .card-body-main-content {
-    padding: 10px 0px 5px;
-    height: 100% !important;
-  }
-  
-  .card-body-left-content {
-    padding: 0px;
-    margin: 0px !important;
-    max-height: 100%;
-    overflow-y: auto;
-    height: 100%;
-  }
-  
-  .card-body-right-content {
-    padding-left: 15px;
-    padding-right: 0px;
-    overflow-y: auto;
-    margin: 0px !important;
-    height: 100%;
-  }
-  
-  .card-body-padding {
-    padding: 0px !important;
-  }
-  
-  .card-content-align {
-    padding: 0px !important;
-    height: 100% !important;
-  }
-  
-.global360-card-body
-{
-  transform: none;
-}
-
-.mat-button-wrapper {
-    padding: unset !important;
-    display: inline-block !important;
-    line-height: 0 !important;
-  }
-  
-  ::-webkit-scrollbar {
-    width: 5px;
+  .global360-card-body
+  {
+    transform: none;
   }
   
   .claims-content-section {
     overflow-x: auto;
   }
-  
-  .mat-tab-body-wrapper {
-    height: 100% !important;
-  }
-  
+
   .sys-content-section {
     height: calc(100% - 80px);
     overflow-x: auto;
@@ -75,14 +35,6 @@
   .sys-content-main {
     height: calc(100vh - 200px);
     overflow: auto;
-  }
-  
-  .card-body-main-padding {
-    padding: 1.2em;
-  }
-  
-  .headerCss {
-    margin-left: 15px;
   }
   
   
