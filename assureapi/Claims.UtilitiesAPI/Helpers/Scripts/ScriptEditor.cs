@@ -71,7 +71,10 @@ End Sub";
                 sqlQuery.Append("INSERT INTO VBS_SCRIPTS(ROW_ID, TYPE, OBJECT_NAME, SCRIPT, DESCRIPTION, UPDATED_BY_USER, DTTM_RCD_LAST_UPD) VALUES" +
                     "(~rowid~, ~type~, ~name~, ~script~, ~desc~, ~updatedby~, ~dttmupdated~)");
 
-                string description = string.Format("{0}|{1}|{2}|{3}", script.Author, script.CreatedOn, script.ModifiedBy, script.ModifiedOn);
+
+                string createdOn = Conversion.GetUIDate(script.CreatedOn, "1033", userLogin.ClientId, this.configKeys, this.connectionStringKeys);
+                string modifiedOn = Conversion.GetUIDate(script.ModifiedOn, "1033", userLogin.ClientId, this.configKeys, this.connectionStringKeys);
+                string description = string.Format("{0}|{1}|{2}|{3}", script.Author, createdOn, script.ModifiedBy, modifiedOn);
 
                 dictParams.Add("rowid", script.ScriptId);
                 dictParams.Add("type", script.Type);
@@ -255,7 +258,7 @@ End Sub";
                     int count = Conversion.ConvertObjToInt(
                         DbFactory.ExecuteScalar(
                          userLogin.objRiskmasterDatabase.ConnectionString,
-                         "SELECT COUNT(ROWID) FROM VBS_SCRIPTS WHERE TYPE = ~type~ AND OBJECT_NAME = ~name~",
+                         "SELECT COUNT(ROW_ID) FROM VBS_SCRIPTS WHERE TYPE = ~type~ AND OBJECT_NAME = ~name~",
                          dictParams),
                         userLogin.ClientId);
 
