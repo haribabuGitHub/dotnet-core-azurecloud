@@ -898,6 +898,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     fieldTypeVaue.text = obj.data.selectedfieldType;
 
     var userpromptValue = fieldcontrols.group.displaycolumn[1].control.filter((x) => (x.name === "UserPrompt"))[0];
+	obj.data.userPrompt = obj.data.userPrompt.replace(/\,/g, "").replace("_","");
     userpromptValue.text = obj.data.userPrompt;
     fieldcontrols.userPrompt = obj.data.userPrompt;
 
