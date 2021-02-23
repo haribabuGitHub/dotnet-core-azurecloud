@@ -91,6 +91,40 @@ export class SupplementalDataService {
     validateFieldsForm(formgroup: FormGroup, resources: any, fielddata: any): boolean {
     let isValidForm = true;
 	
+	if(fielddata.data.userPrompt != null)
+	{
+		if(fielddata.data.userPrompt.length > 4000)
+		{
+			this.messageService.Error(resources.alertuserpromptlength.description);
+            isValidForm = false;
+		}
+		
+		if(fielddata.data.userPrompt.includes(',') || fielddata.data.userPrompt.includes('_'))
+		{
+			this.messageService.Error(resources.alertuserpromptfield.description);
+            isValidForm = false;
+		}
+		
+	}
+
+	if(fielddata.data.sysFieldName != null)
+	{
+		if(!isNaN(fielddata.data.sysFieldName.charAt(0)))
+		{
+			this.messageService.Error(resources.alertsysfieldnumber.description);
+            isValidForm = false;
+			
+		}
+		
+		if(fielddata.data.sysFieldName.match(/[\W_]/) != null)
+		{
+			this.messageService.Error(resources.alertsystemfield.description);
+            isValidForm = false;
+			
+		}
+		
+	}
+
 	
     if (fielddata.data.selectedfieldType == "23" && (fielddata.data.codeFileId === '' || fielddata.data.codeFileId === '0')) {
       this.messageService.Error(resources.alerthyperlink.description);
@@ -101,6 +135,23 @@ export class SupplementalDataService {
       this.messageService.Error(resources.alertadmintable.description);
       isValidForm = false;
     }
+	
+	if (fielddata.data.selectedfieldType == "0" ) {
+		
+		 if (fielddata.data.size < 1 || fielddata.data.size > 255) {
+	        this.messageService.Error(resources.alertfieldSize.description);
+      
+	        isValidForm = false;
+	    }
+	    if (fielddata.data.size.indexOf(".") != -1) {
+	        this.messageService.Error(resources.alertfielddecimalsize.description);
+      
+	        isValidForm = false;
+	    }
+      
+     
+    }
+	
     return isValidForm;
   }
   
