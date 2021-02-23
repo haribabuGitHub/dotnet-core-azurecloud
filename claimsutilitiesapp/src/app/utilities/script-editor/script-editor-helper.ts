@@ -45,7 +45,7 @@ export enum Category {
   property = 'property'
 }
 
-const toolbarList: List<any> = List<any>([{ rel: 'UNDO', title: 'Back', hidden: true }]);
+const toolbarList: List<any> = List<any>([{ rel: 'back', title: 'Back', hidden: true }]);
 
 @Injectable()
 export class ScriptEditorHelper {
@@ -73,7 +73,7 @@ export class ScriptEditorHelper {
 
   createToolBarOptions = (options, toolBarOptions: List<any>): List<any> => {
     this.allowUpdate = false;
-    toolBarOptions = List([{ rel: 'UNDO', title: 'Back', hidden: true }]);
+    toolBarOptions = List([{ rel: 'back', title: 'Back', hidden: true }]);
     if (options && options.links) {
       options.links.forEach(element => {
         if (element && element.rel && element.rel.toLowerCase() === 'save'

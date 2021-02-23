@@ -226,7 +226,7 @@
             {
                 Embedded = new Properties
                 {
-                    Property = await this.scriptModel.GetModelDiscover(tableName, this.userLogin, this.AuthenticationToken),
+                    Property = await this.scriptModel.GetModelDiscover(tableName, this.UserLogin, this.AuthenticationToken),
                 },
             };
             return new OkObjectResult(scriptModelDiscoverList);
@@ -251,7 +251,7 @@
             {
                 scriptModelDiscoverList.Embedded = new Properties
                 {
-                    Property = await this.scriptModel.GetModelDiscover(model.Value, this.userLogin, this.AuthenticationToken),
+                    Property = await this.scriptModel.GetModelDiscover(model.Value, this.UserLogin, this.AuthenticationToken),
                 };
 
                 propertyDict = scriptModelDiscoverList.Embedded.Property.Select((x) =>
