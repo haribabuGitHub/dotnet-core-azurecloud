@@ -80,7 +80,7 @@ export class ScriptEditorComponent implements OnInit {
           this.hideSection = true;
         }
       });
-      this.helper.getPageResource(19010).subscribe((response: any) => {
+      this.helper.getPageResource(288).subscribe((response: any) => {
         this.resources = response._embedded.pageResources;
         this.helper.setResource(this.resources);
         this.sectionList = this.helper.getSectionList().filter((x) => x.id != -1);

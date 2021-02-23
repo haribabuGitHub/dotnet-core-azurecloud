@@ -83,7 +83,7 @@ export class EditorComponent implements OnInit {
     this.modelRequest.url = this.helper.createDiscoverAutoSearch();
     this.sectionList = this.helper.getSectionList().filter((x) => x.id != -1);
     this.toolbarList = [{ rel: 'SAVE', title: 'Save' }, { rel: 'back', title: 'Back' }];
-    this.helper.getPageResource(19011).subscribe((response) => {
+    this.helper.getPageResource(289).subscribe((response) => {
       this.resources = response._embedded.pageResources;
     });
     this.helper.getScriptTemplates().subscribe((response) => {
