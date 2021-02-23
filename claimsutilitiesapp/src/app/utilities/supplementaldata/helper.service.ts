@@ -87,6 +87,23 @@ export class SupplementalDataService {
     return this._reqResource.utilityResource(_request);
   }
 
+  
+    validateFieldsForm(formgroup: FormGroup, resources: any, fielddata: any): boolean {
+    let isValidForm = true;
+	
+	
+    if (fielddata.data.selectedfieldType == "23" && (fielddata.data.codeFileId === '' || fielddata.data.codeFileId === '0')) {
+      this.messageService.Error(resources.alerthyperlink.description);
+      isValidForm = false;
+    }
+
+	if (fielddata.data.selectedfieldType == "41" && (fielddata.data.adminTrackTableName === '')) {
+      this.messageService.Error(resources.alertadmintable.description);
+      isValidForm = false;
+    }
+    return isValidForm;
+  }
+  
   getUtilityPath(href: string): string {
     return this._reqResource.createUtiltyPath(href);
   }

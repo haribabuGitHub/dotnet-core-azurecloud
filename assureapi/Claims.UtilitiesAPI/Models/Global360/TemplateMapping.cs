@@ -10,19 +10,14 @@ namespace Claims.UtilitiesAPI.Models.Global360
     public class TemplateMapping
     {
         /// <summary>
-        /// Gets or sets Value.
+        /// Gets or sets SelectedValue.
         /// </summary>
-        public string Value { get; set; }
+        public object SelectedValue { get; set; }
 
         /// <summary>
         /// Gets or sets rowId.
         /// </summary>
         public int RowId { get; set; }
-
-        /// <summary>
-        /// Gets or sets global360Step.
-        /// </summary>
-        public string Global360Step { get; set; }
 
         /// <summary>
         /// Gets or sets fieldId.
@@ -33,5 +28,10 @@ namespace Claims.UtilitiesAPI.Models.Global360
         /// Gets or sets if field is supplemental or not.
         /// </summary>
         public bool IsSupplemental { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether field value is default  or not.
+        /// </summary>
+        public bool UseDefault { get; set; }
     }
 }

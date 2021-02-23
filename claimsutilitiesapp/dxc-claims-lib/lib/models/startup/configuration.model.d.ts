@@ -99,7 +99,8 @@ export declare enum EAction {
     CLEAR = 14,
     FORMDIRTY = 15,
     DELETEANDSAVE = 16,
-    ONRENDER = 17
+    ONRENDER = 17,
+    ONCLOSEPOPUP = 18
 }
 export interface IRequest {
     url: string;

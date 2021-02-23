@@ -40,7 +40,7 @@ export declare class DatepickerComponent extends BaseComponent implements OnInit
     onChangeRegister: (val: any) => void;
     constructor(config: ConfigurationsetupService, messageService: MessageService, datePipe: DatePipe, _localStorageService: LocalStorageService, helper: Helper);
     ngOnInit(): void;
-    formAtDateStrtoObj: (dateStr: any, format: any) => any;
+    formAtDateStrtoObj: (dateStr: string, format: string) => any;
     onKeyPress($event: any): void;
     onBlurHandler(event: any): void;
     onChange(event: any): boolean;

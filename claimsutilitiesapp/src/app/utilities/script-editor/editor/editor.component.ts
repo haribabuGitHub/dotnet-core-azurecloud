@@ -1,3 +1,4 @@
+import { LocalStorageService } from 'angular-2-local-storage';
 import { IRequest } from './../../../../../dxc-claims-lib/lib/models/startup/configuration.model.d';
 import { ConfigurationsetupService, EMethod } from 'dxc-claims-lib';
 import { MessageService } from './../../../message.service';
@@ -30,6 +31,7 @@ export class EditorComponent implements OnInit {
   toolbarList: Array<any>;
   sectionList = List<any>();
   searchValue = '';
+  userName = '';
   public modelRequest: IRequest = {
     url: '',
     methodtype: EMethod.GET
@@ -62,9 +64,10 @@ export class EditorComponent implements OnInit {
   constructor(private fb: FormBuilder, private route: ActivatedRoute,
     private config: ConfigurationsetupService,
     private router: Router,
+    private _localStorageService: LocalStorageService,
     private sanitizer: DomSanitizer,
     private messageService: MessageService, private helper: ScriptEditorHelper) {
-
+    this.userName = this._localStorageService.get('userName');
     this.editorForm = this.helper.createFormBuilder();
 
     this.scriptId = this.route.snapshot.params.scriptid;
@@ -79,8 +82,8 @@ export class EditorComponent implements OnInit {
     this.dataFormat = this.config.configservice.Settings.userlocal["dateFormat"]
     this.modelRequest.url = this.helper.createDiscoverAutoSearch();
     this.sectionList = this.helper.getSectionList().filter((x) => x.id != -1);
-    this.toolbarList = [{ rel: 'SAVE', title: 'Save' }, { rel: 'UNDO', title: 'Back' }];
-    this.helper.getPageResource(19011).subscribe((response) => {
+    this.toolbarList = [{ rel: 'SAVE', title: 'Save' }, { rel: 'back', title: 'Back' }];
+    this.helper.getPageResource(289).subscribe((response) => {
       this.resources = response._embedded.pageResources;
     });
     this.helper.getScriptTemplates().subscribe((response) => {
@@ -158,8 +161,8 @@ export class EditorComponent implements OnInit {
       case 'SAVE':
         this.saveScript(action);
         break;
-      case 'UNDO':
-      case 'undo':
+      case 'back':
+      case 'BACK':
         this.backToScript();
         break;
       default:
@@ -171,6 +174,9 @@ export class EditorComponent implements OnInit {
   private loadScript = () => {
     this.helper.getScript(this.scriptId, this.scriptType, this.scriptModel).subscribe((response) => {
       this.scriptEditor = response;
+      if (this.scriptEditor.author === '' || this.scriptEditor.author === null) {
+        this.scriptEditor.author = this.userName;
+      }
       this.editorForm.patchValue(this.scriptEditor);
       setTimeout(() => {
         this.formatCode()

@@ -249,7 +249,7 @@ namespace Claims.UtilitiesAPI.Controllers
         public IActionResult GetTemplate()
         {
             int templateid = Convert.ToInt32(this.Request.RouteValues["templateid"]);
-            return new OkObjectResult(this.global360.GetTemplate(this.UserLogin, templateid));
+            return new OkObjectResult(this.global360.GetTemplate(this.UserLogin, templateid,this.configKeys,this.connectionStringKeys));
         }
 
         /// <summary>

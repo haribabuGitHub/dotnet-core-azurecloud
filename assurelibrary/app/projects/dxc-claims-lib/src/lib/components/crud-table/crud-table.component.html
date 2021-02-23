@@ -247,7 +247,7 @@
 <mat-paginator [pageSizeOptions]="paginationOptions" showFirstLastButtons *ngIf="allowpagination && loaded">
 </mat-paginator>
 <dxc-claims-dialog #activationdialog arialabelledby="lblActivationCode" *ngIf="showPopup" isCloseVisible="true"
-  (onCloseClick)="showPopup = !showPopup">
+  (onCloseClick)="onClosePopup()">
   <div>
     <div class="modal-header pb-2 pt-2">
 	<h6 class="modal-title ml-2">

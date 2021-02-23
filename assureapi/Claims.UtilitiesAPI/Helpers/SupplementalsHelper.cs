@@ -919,6 +919,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='CodeFileId']");
                 response.CodeFileId = FillCodeFileCombo(xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='CodeFileId']"));
+                response.SelectedCodeFileId = objXmlSourceElement.GetAttribute("value");
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='MultiSelect']");
                 response.MultiSelectValue = objXmlSourceElement.InnerXml;
                 if (response.MultiSelectValue.ToLower() == "-1" || response.MultiSelectValue.ToLower() == "true")
@@ -931,6 +932,8 @@ namespace Claims.UtilitiesAPI.Helpers
                 }
 
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='ddUsersGroups']");
+                response.DdUsersGroupsSelectedValue = objXmlSourceElement.GetAttribute("value");
+
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='chkhtmltextconfig']");
                 response.ChkhtmltextconfigValue = objXmlSourceElement.InnerXml;
                 if (response.ChkhtmltextconfigValue.Equals("-1") || response.ChkhtmltextconfigValue.ToLower() == "true")
@@ -1117,7 +1120,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 suppmentalsFieldsInput.ControlChanged = objXmlSourceElement.InnerText;
 
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='CodeFileId']");
-                suppmentalsFieldsInput.CodeFile = Convert.ToString(supplementalsDataFieldsInput.CodeFileId);// need to check
+                suppmentalsFieldsInput.CodeFile = objXmlSourceElement.GetAttribute("value");
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='MultiSelect']");
 
                 suppmentalsFieldsInput.MultiSelectValue = objXmlSourceElement.InnerText;

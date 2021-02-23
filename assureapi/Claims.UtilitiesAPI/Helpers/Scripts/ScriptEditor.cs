@@ -71,7 +71,10 @@ End Sub";
                 sqlQuery.Append("INSERT INTO VBS_SCRIPTS(ROW_ID, TYPE, OBJECT_NAME, SCRIPT, DESCRIPTION, UPDATED_BY_USER, DTTM_RCD_LAST_UPD) VALUES" +
                     "(~rowid~, ~type~, ~name~, ~script~, ~desc~, ~updatedby~, ~dttmupdated~)");
 
-                string description = string.Format("{0}|{1}|{2}|{3})", script.Author, script.CreatedOn, script.ModifiedBy, script.ModifiedOn);
+
+                string createdOn = Conversion.GetUIDate(script.CreatedOn, "1033", userLogin.ClientId, this.configKeys, this.connectionStringKeys);
+                string modifiedOn = Conversion.GetUIDate(script.ModifiedOn, "1033", userLogin.ClientId, this.configKeys, this.connectionStringKeys);
+                string description = string.Format("{0}|{1}|{2}|{3}", script.Author, createdOn, script.ModifiedBy, modifiedOn);
 
                 dictParams.Add("rowid", script.ScriptId);
                 dictParams.Add("type", script.Type);
@@ -125,6 +128,8 @@ End Sub";
             Script script = new Script();
             StringBuilder sql = new StringBuilder();
             Dictionary<string, int> dictParams = new Dictionary<string, int>();
+            string createdOnDate = string.Empty;
+            string modifiedOnDate = string.Empty;
             try
             {
                 sql.Append("SELECT ROW_ID, TYPE, OBJECT_NAME NAME, SCRIPT, DESCRIPTION FROM VBS_SCRIPTS WHERE ROW_ID = ~rowid~");
@@ -133,27 +138,37 @@ End Sub";
                 {
                     if (rd.Read())
                     {
-                        script.ScriptId = rd.GetInt("ROW_ID");
-                        script.Type = rd.GetInt("TYPE");
-                        script.ScriptText = rd.GetString("SCRIPT");
-                        script.Name = rd.GetString("NAME");
-                        string[] description = rd.GetString("DESCRIPTION").Split("|");
+                        script.ScriptId = Conversion.ConvertObjToInt(rd.GetValue("ROW_ID"), userLogin.ClientId);
+                        script.Type = Conversion.ConvertObjToInt(rd.GetValue("TYPE"), userLogin.ClientId);
+                        script.ScriptText = Conversion.ConvertObjToStr(rd.GetValue("SCRIPT"));
+                        script.Name = Conversion.ConvertObjToStr(rd.GetValue("NAME"));
+                        string[] description = Conversion.ConvertObjToStr(rd.GetValue("DESCRIPTION")).Split("|");
                         script.Author = description[0];
-                        string createdOn = Conversion.ToDbDateTime(DateTime.ParseExact(description[1], "MM/dd/yyyy", null));
-                        createdOn = createdOn.Substring(0, 8);
-                        string createdOnDate = Conversion.GetUIDate(createdOn, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, this.configKeys, this.connectionStringKeys);
+                        if (!string.IsNullOrEmpty(description[1]))
+                        {
+                            string createdOn = Conversion.ToDbDateTime(DateTime.ParseExact(description[1], "MM/dd/yyyy", null));
+                            createdOn = createdOn.Substring(0, 8);
+                            createdOnDate = Conversion.GetUIDate(createdOn, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, this.configKeys, this.connectionStringKeys);
+                        }
                         script.CreatedOn = createdOnDate;
+
                         script.ModifiedBy = description[2];
-                        string modifiedOn = Conversion.ToDbDateTime(DateTime.ParseExact(description[1], "MM/dd/yyyy", null));
-                        modifiedOn = modifiedOn.Substring(0, 8);
-                        string modifiedOnDate = Conversion.GetUIDate(modifiedOn, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, this.configKeys, this.connectionStringKeys);
+                        if (!string.IsNullOrEmpty(description[3]))
+                        {
+                            string modifiedOn = Conversion.ToDbDateTime(DateTime.ParseExact(description[3], "MM/dd/yyyy", null));
+                            modifiedOn = modifiedOn.Substring(0, 8);
+                            modifiedOnDate = Conversion.GetUIDate(modifiedOn, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, this.configKeys, this.connectionStringKeys);
+                        }
                         script.ModifiedOn = modifiedOnDate;
                     }
                 }
+
                 if (scriptId <= 0)
                 {
+                    string format = Conversion.GetDateFormatForLanguageCode(userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, this.configKeys, this.connectionStringKeys);
                     script.Type = scriptType;
                     script.Name = scriptModel;
+                    script.CreatedOn = DateTime.Now.ToString(format);
                     script.ScriptText = this.DefaultScript(scriptType, scriptModel);
                 }
             }
@@ -246,7 +261,7 @@ End Sub";
                     int count = Conversion.ConvertObjToInt(
                         DbFactory.ExecuteScalar(
                          userLogin.objRiskmasterDatabase.ConnectionString,
-                         "SELECT COUNT(ROWID) FROM VBS_SCRIPTS WHERE TYPE = ~type~ AND OBJECT_NAME = ~name~",
+                         "SELECT COUNT(ROW_ID) FROM VBS_SCRIPTS WHERE TYPE = ~type~ AND OBJECT_NAME = ~name~",
                          dictParams),
                         userLogin.ClientId);
 
@@ -276,7 +291,7 @@ End Sub";
 
             string createdOn = Conversion.GetUIDate(script.CreatedOn, "1033", userLogin.ClientId, this.configKeys, this.connectionStringKeys);
             string modifiedOn = Conversion.GetUIDate(script.ModifiedOn, "1033", userLogin.ClientId, this.configKeys, this.connectionStringKeys);
-            string description = string.Format("{0}|{1}|{2}|{3})", script.Author, createdOn, script.ModifiedBy, modifiedOn);
+            string description = string.Format("{0}|{1}|{2}|{3}", script.Author, createdOn, script.ModifiedBy, modifiedOn);
 
             dictParams.Add("rowid", script.ScriptId);
             dictParams.Add("type", script.Type);

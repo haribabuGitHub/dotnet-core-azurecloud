@@ -240,8 +240,8 @@ namespace Claims.UtilitiesAPI.Helpers
                  <control name='MultiSelect' type='checkbox' title='MultiSelect' >" + supplementalsDataFieldsIn.MultiSelect.ToString() + @"</control> 
                   <control name='ddUsersGroups' type='combobox' title='' value='" + suppmentalsFieldsInput.UsersGroups + @"'>
                  <option value='' label='None'>None</option>                  
-                 <option value='Users' label='Users'>Users</option> 
-                 <option value='Groups'  label='Groups'>Groups</option>
+                 <option value='0' label='Users'>Users</option> 
+                 <option value='1'  label='Groups'>Groups</option>
                  </control>
                
                 <control name='chkhtmltextconfig' type='checkbox' title='chkhtmltextconfig' >" + suppmentalsFieldsInput.ChkHtmlTextConfig.ToString() + @"</control> 
@@ -447,9 +447,9 @@ namespace Claims.UtilitiesAPI.Helpers
                 }
 
                 objXmlSourceElement = (XmlElement)xmlNodeDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='CodeFileId']");
-                if (suppmentalsFieldsInput.CodeFileId != null && suppmentalsFieldsInput.CodeFileId.Count != 0 && suppmentalsFieldsInput.CodeFileId[suppmentalsFieldsInput.CodeFileIdValue].Value.Length >= 1)
+                if (suppmentalsFieldsInput.CodeFile != string.Empty)
                 {
-                    objXmlSourceElement.SetAttribute("value", suppmentalsFieldsInput.CodeFileId[suppmentalsFieldsInput.CodeFileIdValue].Value);
+                    objXmlSourceElement.SetAttribute("value", suppmentalsFieldsInput.CodeFile);
                 }
                 else
                 {

@@ -211,6 +211,16 @@
                     }
                 }
 
+                objTempNode = null;
+                objTempNode = objXmlDocument.SelectSingleNode("//internal[@name='UseIncidentCollection']");
+                if (objTempNode != null)
+                {
+                    if (objSysSettings.UseIncidentCollection < 0)
+                    {
+                        objXmlDocument.SelectSingleNode("//internal[@name='UseIncidentCollection']").InnerText = objSysSettings.UseIncidentCollection.ToString();
+                    }
+                }
+
                 objNode = objXmlDocument.SelectSingleNode("//control[@name='SourceField']");
                 if (objNode != null)
                 {
@@ -1010,6 +1020,15 @@
                     if (objNode != null)
                     {
                         codeFileId = Conversion.ConvertStrToInteger(((XmlElement)objNode).GetAttribute("value"));
+                    }
+                }
+
+                if (codeFileId == 0)
+                {
+                    objNode = objXmlDocument.SelectSingleNode("//control[@name='hdnCodeFile']");
+                    if (objNode != null)
+                    {
+                        codeFileId = Conversion.ConvertStrToInteger(((XmlElement)objNode).InnerText);
                     }
                 }
 

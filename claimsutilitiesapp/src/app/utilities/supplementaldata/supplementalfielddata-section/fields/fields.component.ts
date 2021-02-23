@@ -647,7 +647,7 @@ export class FieldsComponent implements OnInit, OnChanges {
   adminTrackTableName: IDropdownProperties = {
     theme: 'light',
     multiple: false,
-    valueProperty: 'selectedadminTrackTableName',
+    valueProperty: 'adminTrackTableName',
     viewValue: 'adminTrackTableName',
     disableRipple: false,
     iconPosition: '',
@@ -707,7 +707,7 @@ export class FieldsComponent implements OnInit, OnChanges {
   codeFileId: IDropdownProperties = {
     theme: 'light',
     multiple: false,
-    valueProperty: 'selectedcodeFileId',
+    valueProperty: 'codeFileId',
     viewValue: 'codeFileId',
     disableRipple: false,
     iconPosition: '',
@@ -726,7 +726,7 @@ export class FieldsComponent implements OnInit, OnChanges {
 
   chkBoxSearchable: ICheckboxProperties = {
     theme: 'light',
-    valueProperty: 'selectedchkBoxSearchable',
+    valueProperty: 'chkBoxSearchable',
     disableRipple: false,
     margin: '',
     size: '',
@@ -790,7 +790,7 @@ export class FieldsComponent implements OnInit, OnChanges {
   ddUsersGroups: IDropdownProperties = {
     theme: 'light',
     multiple: false,
-    valueProperty: 'selectedddUsersGroups',
+    valueProperty: 'ddUsersGroups',
     viewValue: 'ddUsersGroups',
     disableRipple: false,
     iconPosition: '',
@@ -919,10 +919,10 @@ export class FieldsComponent implements OnInit, OnChanges {
       fieldcontrols.chkHtmlTextConfig = obj.data.chkhtmltextconfig;
     }
 
-    if (obj.data.selectedfieldType == '8' || obj.data.selectedfieldType == '6' || obj.data.selectedfieldType == '16' || obj.data.selectedfieldType == '23') {
+    if (obj.data.selectedfieldType == '8' || obj.data.selectedfieldType == '16' || obj.data.selectedfieldType == '23' || obj.data.selectedfieldType == '2') {
       var codefileValue = fieldcontrols.group.displaycolumn[3].control.filter((x) => (x.name === "CodeFileId"))[0];
       codefileValue.text = obj.data.codeFileId;
-      fieldcontrols.codeFileId = obj.data.codeFileId;
+	  codefileValue.value = obj.data.codeFileId;
     }
 
     if (obj.data.selectedfieldType == '22') {
@@ -932,6 +932,7 @@ export class FieldsComponent implements OnInit, OnChanges {
 
       var userValue = fieldcontrols.group.displaycolumn[3].control.filter((x) => (x.name === "ddUsersGroups"))[0];
       userValue.text = obj.data.ddUsersGroups;
+	  userValue.value = obj.data.ddUsersGroups;
       fieldcontrols.ddUsersGroupsSelectedValue = obj.data.ddUsersGroups;
 
     }
@@ -951,18 +952,24 @@ export class FieldsComponent implements OnInit, OnChanges {
       displayValue.text = obj.data.displayField;
     }
 
-    if (obj.data.selectedfieldType == '5' || obj.data.selectedfieldType == '14') {
+    if (obj.data.selectedfieldType == '5' || obj.data.selectedfieldType == '14' || obj.data.selectedfieldType == '6') {
       var codefileValue = fieldcontrols.group.displaycolumn[3].control.filter((x) => (x.name === "CodeFileId"))[0];
       codefileValue.text = obj.data.codeFileId;
-      fieldcontrols.codeFileId = obj.data.codeFileId;
+      codefileValue.value = obj.data.codeFileId;
 
+	  if(obj.data.chkBoxSearchable === null)
+	  {
+		obj.data.chkBoxSearchable = false;  
+	  }
       var chksearchValue = fieldcontrols.group.displaycolumn[3].control.filter((x) => (x.name === "chkBoxSearchable"))[0];
       chksearchValue.text = obj.data.chkBoxSearchable ? 'true' : 'false';
       fieldcontrols.chkBoxSearchable = obj.data.chkBoxSearchable;
 
     }
 
-
+	var fasReportableValue = fieldcontrols.group.displaycolumn[4].control.filter((x) => (x.name === "FASReportableflag"))[0];
+    fasReportableValue.text = obj.data.fasReportable ? 'true' : 'false';
+    fieldcontrols.fasReportableflag = obj.data.fasReportable;
 
   }
 
@@ -1090,7 +1097,16 @@ export class FieldsComponent implements OnInit, OnChanges {
             orghType.get(0).visible = false;
             codelookupType.get(0).visible = true;
           }
-          codeId.get(0).visible = false;
+		  if(this.fieldsdata.useMultiCurrency)
+		  {
+			 codeId.get(0).visible = true;  
+			 this.message.codeFileId = 'Currency Type';
+		  }
+		  else
+		  {
+			   codeId.get(0).visible = false;
+		  }
+         
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
           multiselectvalue.get(0).visible = false;
@@ -1250,7 +1266,11 @@ export class FieldsComponent implements OnInit, OnChanges {
           multiselectvalue.get(0).visible = false;
           usergroup.get(0).visible = false;
           adminName.get(0).visible = false;
-          lobFieldName.get(0).visible = true;
+		  if(this.sysTableName.toUpperCase() === "CLAIM_SUPP")
+		  {
+			  lobFieldName.get(0).visible = true;
+		  }
+          
           displayFieldName.get(0).visible = false;
           requiredFlag.get(0).visible = false;
           supplementalgridfield.get(0).visible = true;
@@ -1633,6 +1653,10 @@ export class FieldsComponent implements OnInit, OnChanges {
     const form = obj.form;
 
     switch (action) {
+	  case EAction.ONCLOSEPOPUP:
+	   this.router.navigateByUrl(this.router.url);
+       this.claimsForm.markAsPristine();
+        break;
       case EAction.CHANGE:
         if (obj.control && obj.control.name === this.selectedfieldType.name) {
 
@@ -1662,7 +1686,7 @@ export class FieldsComponent implements OnInit, OnChanges {
             this.claimsForm.get('adminTrackTableName').setValue(response.adminTables);
             this.adminTrackTableName.options = [...response.adminTables];
 
-            this.claimsForm.get('codeFileId').setValue(response.adminTables);
+            this.claimsForm.get('codeFileId').setValue(response.codeFileId);
             this.codeFileId.options = [...response.codeFileId];
 
             this.claimsForm.get('lobField').setValue(response.adminTables);
@@ -1671,6 +1695,18 @@ export class FieldsComponent implements OnInit, OnChanges {
 
           });
           this.showhidefields(editableColumns, obj.data);
+		  
+		  if(obj.data.selectedfieldType == "41")
+		  {
+			  
+			   this.adminTrackTableName.required = true;
+		       
+		  }
+		  else
+		  {
+			   this.adminTrackTableName.required = false;
+		       
+		  }
         }
 
         if (obj.control && obj.control.name === this.adminTrackTableName.name) {
@@ -1775,6 +1811,12 @@ export class FieldsComponent implements OnInit, OnChanges {
           this.kCreateRequest.url = this.kSourceRquest.url;
         }
 
+	  
+	   const isValidForm = this.helper.validateFieldsForm(this.claimsForm, this.resources, obj);
+      if (!isValidForm) {
+		   obj.form.setErrors({ 'invalid': true });
+        return false;
+      }
         this.savefields(this.fieldsdata, obj);
         this.kCreateRequest.body = this.fieldsdata;
         break;
@@ -1798,6 +1840,32 @@ export class FieldsComponent implements OnInit, OnChanges {
           this.getSupplementalFieldsSubscription = this.helper.getFieldData(this.sysTableName, obj.data.rowId, this.pagetitle).subscribe((response) => {
 
             this.fieldsdata = response;
+			this.claimsForm.get('adminTrackTableName').setValue(response.adminTables);
+            this.adminTrackTableName.options = [...response.adminTables];
+
+            this.claimsForm.get('codeFileId').setValue(response.codeFileId);
+            this.codeFileId.options = [...response.codeFileId];
+
+            this.claimsForm.get('lobField').setValue(response.adminTables);
+            this.lobField.options = [...response.lineOfBusinessSuppGrid];
+			
+			if(this.fieldsdata.chkBoxSearchable != null && this.crudGridComponent !=null)
+			{
+				this.crudGridComponent.claimsForm.get('chkBoxSearchable').setValue(this.fieldsdata.chkBoxSearchable);
+			}
+			if(obj.data.codeFileId == "0" && this.crudGridComponent !=null)
+			{
+				obj.data.codeFileId = this.fieldsdata.selectedCodeFileId;
+				this.crudGridComponent.claimsForm.get('codeFileId').setValue(obj.data.codeFileId);
+			}
+			
+			if(obj.data.SelectedfieldId == "22" && this.crudGridComponent !=null)
+				
+				{
+				obj.data.ddUsersGroups = this.fieldsdata.ddUsersGroupsSelectedValue;
+				this.crudGridComponent.claimsForm.get('ddUsersGroups').setValue(obj.data.ddUsersGroups);
+					
+				}
           });
         }
 
@@ -1810,8 +1878,8 @@ export class FieldsComponent implements OnInit, OnChanges {
          this.showhidefields(editableColumns, obj.data.SelectedfieldId);
 
         break;
-
       case EAction.ADD:
+	   this.router.navigateByUrl(this.router.url);
         this.claimsForm.markAsPristine();
         break;
     }

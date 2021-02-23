@@ -58,7 +58,7 @@ export class ScriptEditorComponent implements OnInit {
   preDeleteCount = 0;
   isAllowUpdate = false;
   searchConfig = { separateWordSearch: false, exclude: ['mat-icon'] };
-  toolbarList: List<any> = List<any>([{ rel: 'UNDO', title: 'Back', hidden: true }]);
+  toolbarList: List<any> = List<any>([{ rel: 'BACK', title: 'Back', hidden: true }]);
   hideSection = false;
   sectionList = List<any>();
 
@@ -80,7 +80,7 @@ export class ScriptEditorComponent implements OnInit {
           this.hideSection = true;
         }
       });
-      this.helper.getPageResource(19010).subscribe((response: any) => {
+      this.helper.getPageResource(288).subscribe((response: any) => {
         this.resources = response._embedded.pageResources;
         this.helper.setResource(this.resources);
         this.sectionList = this.helper.getSectionList().filter((x) => x.id != -1);
@@ -97,7 +97,7 @@ export class ScriptEditorComponent implements OnInit {
   }
 
   selectedSection = (item: ScriptType) => {
-    let index = this.toolbarList.findIndex((value) => value.rel.toLowerCase() == 'undo');
+    let index = this.toolbarList.findIndex((value) => value.rel.toLowerCase() == 'back');
     this.toolbarList.get(index).visible = true;
     this.scriptEditor.type = -1;
     this.scriptTypeTab = false;
@@ -133,7 +133,7 @@ export class ScriptEditorComponent implements OnInit {
 
   scriptTypeSelection = (item: ScriptType) => {
     this.currentScriptType = item;
-    let index = this.toolbarList.findIndex((x) => x.rel.toLowerCase() == 'undo');
+    let index = this.toolbarList.findIndex((x) => x.rel.toLowerCase() == 'back');
     this.toolbarList.get(index).hidden = false;
     this.scriptEditor.type = item.id;
     this.scriptTypeTab = false;
@@ -143,8 +143,8 @@ export class ScriptEditorComponent implements OnInit {
 
   submit = (action) => {
     switch (action.rel) {
-      case 'undo':
-      case 'UNDO':
+      case 'back':
+      case 'BACK':
         this.backToScript();
         break;
       case 'create':
@@ -230,7 +230,7 @@ export class ScriptEditorComponent implements OnInit {
 
 
   private backToScript = () => {
-    let index = this.toolbarList.findIndex((x) => x.rel.toLowerCase() == 'undo');
+    let index = this.toolbarList.findIndex((x) => x.rel.toLowerCase() == 'back');
     this.toolbarList.get(index).hidden = true;
     this.currentScriptType = <ScriptType>({});
     this.scriptEditor.type = -1;
