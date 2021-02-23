@@ -2146,7 +2146,5 @@
   <global360 funcid="670000">
     <item id="view" funcid="670001" />
     <item id="update" funcid="410002" />
-    <item id="new" funcid="670003" />
-    <item id="delete" funcid="670004" />
   </global360>
 </rm>
