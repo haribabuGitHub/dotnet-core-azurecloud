@@ -166,7 +166,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>template list.</returns>
         [Route("360templates", Name = "360template_update")]
         [HttpPost]
-        [ModuleAuthorize(permissionType: "new", smsFunctionName: "global360")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "global360")]
         public IActionResult Get360Templates(Digital360Brand brand)
         {
 
@@ -189,7 +189,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// </summary>
         /// <param name="templateStepsRequest">templateStepsRequest.</param>
         /// <returns>Request for evidence Template description.</returns>
-        [ModuleAuthorize(permissionType: "new", smsFunctionName: "global360")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "global360")]
         [Route("RequestForEvidence", Name = "360RequestForEvidence_submit")]
         [HttpPost]
         public IActionResult SubmitRequestForEvidence(RequestForEvidence templateStepsRequest)
@@ -259,7 +259,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>Template object.</returns>
         [Route("templates", Name = "template_create")]
         [HttpPost]
-        [ModuleAuthorize(permissionType: "new", smsFunctionName: "global360")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "global360")]
         public IActionResult SaveTemplate(Template template)
         {
             this.global360.SaveTemplateConfiguration(this.UserLogin, template);
@@ -316,7 +316,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>Template object.</returns>
         [Route("templates/{templateid}", Name = "template_Delete")]
         [HttpDelete]
-        [ModuleAuthorize(permissionType: "delete", smsFunctionName: "global360")]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "global360")]
         public IActionResult DeleteTemplate(int templateid)
         {
             this.global360.DeleteTemplate(this.UserLogin, templateid);
