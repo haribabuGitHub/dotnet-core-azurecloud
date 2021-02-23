@@ -194,7 +194,7 @@ export class FieldsComponent implements OnInit, OnChanges {
         displaySeq: this.resources.displaySeqMsg.description,
         sysFieldName: this.resources.systemFieldNameMsg.description,
         userPrompt: this.resources.userPromptMsg.description,
-
+        saveButton: this.resources.btnSaveSuppDataFeild.description,
         fieldType: this.resources.fieldTypeMsg.description,
         selectedfieldType: this.resources.fieldTypeMsg.description,
         size: this.resources.sizeMsg.description,
@@ -1630,6 +1630,15 @@ export class FieldsComponent implements OnInit, OnChanges {
           break;
       }
 
+	  if(obj == '41')
+	  {
+		   this.adminTrackTableName.required = true;
+		  
+	  }
+	  else
+	  {
+           this.adminTrackTableName.required = false;
+	  }
     }
 
   }
@@ -1669,15 +1678,15 @@ export class FieldsComponent implements OnInit, OnChanges {
           this.fieldsdata.group.displaycolumn[1].control[1].text = form.value.sysFieldName;
 
           if (obj.data === '8' || obj.data === '16') {
-            this.message.codeFileId = 'Entity File';
+            this.message.codeFileId = this.resources.lblentityfile.description; 
 
           }
           else if (obj.data === '23') {
-            this.message.codeFileId = 'Hyperlink';
+            this.message.codeFileId = this.resources.lblhyperlink.description;
           }
 
           else {
-            this.message.codeFileId = 'Code File';
+            this.message.codeFileId = this.resources.lblcodefile.description;
 
           }
 
