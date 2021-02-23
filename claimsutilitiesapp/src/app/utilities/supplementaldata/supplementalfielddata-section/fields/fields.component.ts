@@ -129,7 +129,7 @@ export class FieldsComponent implements OnInit, OnChanges {
 
 
     let url = '';
-    url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'DISTRIBUTION_TYPE'));
+    url = this.helper.getCodesPath(baseCodesPath);
     this.codeRequest.url = url;
 
     let supplementalgridstateurl = '';
@@ -1722,8 +1722,13 @@ export class FieldsComponent implements OnInit, OnChanges {
         if (obj.control && obj.control.name === this.sourceField.name) {
           let orghType = this.editableColumnsArray.section[1].fields.filter(({ name }) => name === 'useorghTypeColumn');
           let codelookupType = this.editableColumnsArray.section[1].fields.filter(({ name }) => name === 'codeLookupField1');
+	      
+		  this.codeRequest.url = this.helper.getCodesPath(baseCodesPath);
+		  let codetablename  = obj.data.split('*')[0];
           if (obj.data != '') {
-            if (obj.data === 'DEPARTMENT*Department') {
+			  
+            if (codetablename === 'DEPARTMENT' || codetablename === 'LOCATION' || codetablename === 'REGION' || codetablename === 'CLIENT' || codetablename === 'COMPANY' || codetablename === 'DIVISION' 
+			|| codetablename === 'OPERATION' || codetablename === 'FACILITY') {
               orghType.get(0).visible = true;
               codelookupType.get(0).visible = false;
             }
@@ -1736,6 +1741,8 @@ export class FieldsComponent implements OnInit, OnChanges {
             orghType.get(0).visible = false;
             codelookupType.get(0).visible = true;
           }
+		  
+		   this.codeRequest.url = this.codeRequest.url.replace('{codetable}', codetablename);
 
         }
 
