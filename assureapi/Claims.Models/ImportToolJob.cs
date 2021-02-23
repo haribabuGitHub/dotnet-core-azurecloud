@@ -25,6 +25,7 @@ namespace Claims.Models
         /// </summary>
         public int JobId { get; set; }
 
+        public string OptionsetName { get; set; }
         /// <summary>
         /// Gets or sets TaskType.
         /// </summary>
