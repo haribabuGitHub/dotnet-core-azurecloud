@@ -1,0 +1,40 @@
+
+.card-list {
+  box-shadow: 0px 1px 3px 0px rgba(0, 0, 0, 0.2), 0px 1px 1px 0px rgba(0, 0, 0, 0.14), 0px 2px 1px -1px rgba(0, 0, 0, 0.12);
+}
+
+.card-material-span {
+  color: black !important;
+  top: 3px;
+  cursor: pointer;
+}
+
+.material-icons-content-main {
+  color: black;
+  font-size: 27px !important;
+  top: 41px;
+  cursor: pointer;
+}
+
+.card-title
+{
+  display: inline-block;
+  width: 300px;
+  white-space: nowrap;
+  overflow: hidden !important;
+  text-overflow: ellipsis;
+  font-size: 15px;
+}
+
+.card-subtitle
+{
+  word-break: break-all;
+}
+
+.card-body {
+  max-height: inherit;
+}
+
+
+
+

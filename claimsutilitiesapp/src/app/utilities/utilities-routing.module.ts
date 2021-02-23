@@ -40,6 +40,10 @@ const routes: Routes = [{
      {
       path: 'scripteditor', data: { title: 'paymentsetupparm' },
       loadChildren: () => import('./script-editor/script-editor.module').then(m => m.ScriptEditorModule)
+    },
+    {
+      path: 'global360', data: { title: 'global360parm' },
+      loadChildren: () => import('./global360/global360.module').then(m => m.Global360Module)
     }
    ]
 }];
