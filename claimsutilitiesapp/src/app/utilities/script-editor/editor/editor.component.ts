@@ -1,6 +1,6 @@
 import { LocalStorageService } from 'angular-2-local-storage';
 import { IRequest } from './../../../../../dxc-claims-lib/lib/models/startup/configuration.model.d';
-import { ConfigurationsetupService, EMethod } from 'dxc-claims-lib';
+import { ConfigurationsetupService, EMethod, ConfirmationDialogService } from 'dxc-claims-lib';
 import { MessageService } from './../../../message.service';
 import { ScriptEditor, ScriptType } from './../script-editor.component';
 import { FormGroup, FormBuilder } from '@angular/forms';
@@ -64,6 +64,7 @@ export class EditorComponent implements OnInit {
   constructor(private fb: FormBuilder, private route: ActivatedRoute,
     private config: ConfigurationsetupService,
     private router: Router,
+    private confirmationDialogService: ConfirmationDialogService,
     private _localStorageService: LocalStorageService,
     private sanitizer: DomSanitizer,
     private messageService: MessageService, private helper: ScriptEditorHelper) {
@@ -107,6 +108,7 @@ export class EditorComponent implements OnInit {
 
   formatCode = () => {
     this.editorRef.formatCode();
+    this.editorForm.markAsPristine();
   }
 
   expandTemplate = (templateSection: ScriptType) => {
@@ -189,11 +191,31 @@ export class EditorComponent implements OnInit {
   }
 
   private backToScript = () => {
-    const url = '../../../scripteditor';
-    this.router.navigate([url], {
-      relativeTo: this.route,
-      skipLocationChange: true
-    });
+    if (this.editorForm.dirty) {
+      const options = {
+        title: this.config.configservice.Resource.confirmation,
+        message: this.config.configservice.Resource.cancelChanges,
+        cancelText: this.config.configservice.Resource.cancelButtonText,
+        confirmText: this.config.configservice.Resource.confirmTitle
+      };
+
+      this.confirmationDialogService.confirm(options);
+      this.confirmationDialogService.confirmed().subscribe(confirmed => {
+        if (confirmed) {
+          const url = '../../../scripteditor';
+          this.router.navigate([url], {
+            relativeTo: this.route,
+            skipLocationChange: true
+          });
+        }
+      });
+    } else {
+      const url = '../../../scripteditor';
+      this.router.navigate([url], {
+        relativeTo: this.route,
+        skipLocationChange: true
+      });
+    }
   }
 
   private saveScript = (action) => {
