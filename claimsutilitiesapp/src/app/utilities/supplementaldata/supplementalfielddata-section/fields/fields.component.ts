@@ -160,7 +160,9 @@ export class FieldsComponent implements OnInit, OnChanges {
       size: '',
       ddInputformat: [[]],
       pattern: [[]],
-      enableFasFlag: false
+      enableFasFlag: false,
+	  codeLookupField1: [[]]
+	 
 
 
     });
@@ -255,7 +257,8 @@ export class FieldsComponent implements OnInit, OnChanges {
       this.claimsForm.get('pattern').setValue(response.group.displaycolumn[5].control[4].controls[1].option);
       this.pattern.options = [...this.claimsForm.value.pattern];
 
-
+      this.claimsForm.get('codeLookupField1').setValue(response.multiCodeLookupValues);
+      
       let enhPolFlag = this.fieldsdata.internal.filter((x) => (x.name === "EnhPolFlag"))[0];
       let trackPolFlag = this.fieldsdata.internal.filter((x) => (x.name === "TrackPolFlag"))[0];
 	  let dataCollectionFlag = this.fieldsdata.internal.filter((x) => (x.name === "UseIncidentCollection"))[0];
@@ -355,7 +358,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     visible: true,
     required: false,
     name: 'codeLookupField1',
-    valueProperty: 'useCodeType',
+    valueProperty: 'codeLookupField1',
     fieldType: EFieldsType.codeLookup,
     isApplyChangeEvent: true
   }
@@ -627,7 +630,7 @@ export class FieldsComponent implements OnInit, OnChanges {
   sourceField: IDropdownProperties = {
     theme: 'light',
     multiple: false,
-    valueProperty: 'selectedsourceField',
+    valueProperty: 'sourceField',
     viewValue: 'sourceField',
     disableRipple: false,
     iconPosition: '',
@@ -897,6 +900,37 @@ export class FieldsComponent implements OnInit, OnChanges {
     var fieldTypeVaue = fieldcontrols.group.displaycolumn[0].control.filter((x) => (x.name === "FieldType"))[0];
     fieldTypeVaue.text = obj.data.selectedfieldType;
 
+	if(obj.data.sourceField != "")
+	{
+		var sourcefieldname  = this.sourceField.options.filter((x) => (x.value === obj.data.sourceField))[0];
+		var sourceFieldValue = fieldcontrols.group.displaycolumn[7].control.filter((x) => (x.name === "SourceField"))[0];
+		var listValue = fieldcontrols.group.displaycolumn[7].control.filter((x) => (x.name === "GAList"))[0];
+		var listtypeValue = fieldcontrols.group.displaycolumn[7].control.filter((x) => (x.name === "ListType"))[0];
+		var galistValue = fieldcontrols.group.displaycolumn[7].control.filter((x) => (x.name === "GAListHidden"))[0];
+		
+		var codeIds = obj.data.codeLookupField1.map(function(a){return a.id}).join(" ");
+		
+		if(obj.data.codeLookupField1 != null)
+		{
+			galistValue.value = codeIds;
+			galistValue.text = codeIds;
+		}
+		listtypeValue.text = obj.data.sourceField;
+		listtypeValue.value = obj.data.sourceField;
+		
+		fieldcontrols.GAListHidden = codeIds;
+    sourceFieldValue.text = obj.data.sourceField + ',' + sourcefieldname.fieldname;
+	 sourceFieldValue.value = obj.data.sourceField + ',' + sourcefieldname.fieldname;
+	fieldcontrols.assoField  = sourcefieldname.fieldname;
+	listValue.codetable =  obj.data.sourceField.split('*')[0];
+	listValue.codeid = galistValue.value;
+	listValue.text = codeIds;
+	listValue.value = codeIds;
+	fieldcontrols.multiCodeLookup = obj.data.codeLookupField1;
+	//GAListHidden
+	
+	
+	}
     var userpromptValue = fieldcontrols.group.displaycolumn[1].control.filter((x) => (x.name === "UserPrompt"))[0];
 	obj.data.userPrompt = obj.data.userPrompt.replace(/\,/g, "").replace("_","");
     userpromptValue.text = obj.data.userPrompt;
@@ -1866,6 +1900,8 @@ export class FieldsComponent implements OnInit, OnChanges {
             this.claimsForm.get('lobField').setValue(response.adminTables);
             this.lobField.options = [...response.lineOfBusinessSuppGrid];
 			
+			this.claimsForm.get('codeLookupField1').setValue(response.multiCodeLookupValues);
+      
 			if(this.fieldsdata.chkBoxSearchable != null && this.crudGridComponent !=null)
 			{
 				this.crudGridComponent.claimsForm.get('chkBoxSearchable').setValue(this.fieldsdata.chkBoxSearchable);
@@ -1882,6 +1918,13 @@ export class FieldsComponent implements OnInit, OnChanges {
 				obj.data.ddUsersGroups = this.fieldsdata.ddUsersGroupsSelectedValue;
 				this.crudGridComponent.claimsForm.get('ddUsersGroups').setValue(obj.data.ddUsersGroups);
 					
+				}
+				let sourceFieldValue = this.fieldsdata.group.displaycolumn[7].control.filter((x) => (x.name === "SourceField"))[0];
+                if((obj.data.assoField != null || obj.data.assoField != "")  && this.crudGridComponent !=null)
+				{
+					this.crudGridComponent.claimsForm.get('sourceField').setValue(sourceFieldValue.value);
+					obj.data.codeLookupField1 = this.fieldsdata.multiCodeLookupValues;
+					this.crudGridComponent.claimsForm.get('codeLookupField1').setValue(obj.data.codeLookupField1);
 				}
           });
         }

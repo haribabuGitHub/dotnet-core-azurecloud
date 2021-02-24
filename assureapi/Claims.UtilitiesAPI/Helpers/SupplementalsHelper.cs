@@ -959,10 +959,17 @@ namespace Claims.UtilitiesAPI.Helpers
                     response.OrgControls = false;
                     response.EntLookup = false;
                     ListItem objListItem = null;
+                    Codes codeListItem = null;
                     foreach (XmlElement objElement in objXmlNode)
                     {
                         objListItem = new ListItem() { Text = objElement.InnerXml, Value = objElement.GetAttribute("value") };
                         response.MultiCodeLookup.Add(objListItem);
+                    }
+
+                    foreach (XmlElement objElement in objXmlNode)
+                    {
+                        codeListItem = new Codes() { Desc = objElement.InnerXml, Id = Conversion.ConvertStrToInteger(objElement.GetAttribute("value")) };
+                        response.MultiCodeLookupValues.Add(codeListItem);
                     }
                 }
                 else if (((XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='GAList']")).GetAttribute("type") == "eidlookup" ||
@@ -1107,6 +1114,9 @@ namespace Claims.UtilitiesAPI.Helpers
 
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='FieldType']");
                 suppmentalsFieldsInput.FieldTypeValue = objXmlSourceElement.GetAttribute("value");
+
+                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='SourceField']");
+                suppmentalsFieldsInput.SourceFieldValue = objXmlSourceElement.GetAttribute("value");
 
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='GrpAssoFlag']");
                 suppmentalsFieldsInput.GrpAssoFlag = Conversion.ConvertStrToBool(objXmlSourceElement.InnerText);

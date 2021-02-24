@@ -853,7 +853,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
           this.expandedElement[col.label] = row[col.name].map(function (a) { return a.shortCode + " " + a.desc }).join(',');
           row[col.name].forEach(element => {
 
-            const filteredValue = this.expandedElement[col.valueProperty].filter((x) => (x.id === element.id));
+            const filteredValue = row[col.name].filter((x) => (x.id === element.id));
             if (!filteredValue || filteredValue.length === 0) {
               this.expandedElement[col.valueProperty].push(element);
 

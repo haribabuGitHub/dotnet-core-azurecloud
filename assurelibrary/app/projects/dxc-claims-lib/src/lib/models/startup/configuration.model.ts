@@ -149,7 +149,7 @@ export interface Button {
 }
 
 export interface IDropdownOption {
-  label?: string; value: any; iconSrc?: string
+  label?: string; value: any; fieldname?: any; iconSrc?: string 
 }
 
 export enum EFieldsType {

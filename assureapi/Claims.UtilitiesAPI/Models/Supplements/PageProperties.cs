@@ -4,6 +4,7 @@
 
 namespace Claims.UtilitiesAPI.Models.Supplements
 {
+    using Claims.Models;
     using System.Collections.Generic;
     using System.Xml.Serialization;
 
@@ -215,5 +216,8 @@ namespace Claims.UtilitiesAPI.Models.Supplements
         /// Gets or Sets MultiCodeLookup.
         /// </summary>
         public List<ListItem> MultiCodeLookup { get; set; }
+
+        public List<Codes> MultiCodeLookupValues { get; set; }
+
     }
 }
