@@ -5,8 +5,12 @@
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
+    using Claims.UtilitiesAPI.Models.Scripts;
     using Claims.UtilitiesAPI.Scripts.Interfaces;
+    using Microsoft.AspNetCore.Hosting;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
 
@@ -15,7 +19,7 @@
     /// </summary>
     [Route("[controller]")]
     [ApiController]
-    public class ScriptTemplatesController : ControllerBase
+    public class ScriptTemplatesController : NonFDMBaseController
     {
         /// <summary>
         /// scriptTemplate.
@@ -34,12 +38,18 @@
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ScriptTemplatesController"/> class.
+        /// ScriptTemplatesController.
         /// </summary>
         /// <param name="scriptTempalte">scriptTempalte.</param>
         /// <param name="configuration">configuration.</param>
         /// <param name="connectionStringProvider">connectionStringProvider.</param>
+        /// <param name="httpContextAccessor">httpContextAccessor.</param>
+        /// <param name="hostingEnv">hostingEnv.</param>
+        /// <param name="actionDescriptorProvider">actionDescriptorProvider.</param>
         public ScriptTemplatesController(IScriptTemplate scriptTempalte, IConfiguration configuration,
-            IConnectionStringProvider connectionStringProvider)
+            IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor, IWebHostEnvironment hostingEnv,
+            IActionDescriptorCollectionProvider actionDescriptorProvider)
+            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor)
         {
             this.scriptTemplate = scriptTempalte ?? throw new ArgumentNullException(nameof(scriptTempalte));
             this.configKeys = configuration;
@@ -149,8 +159,9 @@
         [HttpGet]
         public IActionResult GetScriptTemplates()
         {
-            List<Models.Scripts.ScriptTemplate> list = this.scriptTemplate.GetScriptTemplates(this.UserLogin);
-            return new OkObjectResult(list);
+            ScriptTemplateList scriptTemplateList = new ScriptTemplateList();
+            scriptTemplateList = this.scriptTemplate.GetScriptTemplates(this.UserLogin);
+            return new OkObjectResult(scriptTemplateList);
         }
     }
 }

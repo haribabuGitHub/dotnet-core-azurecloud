@@ -1,9 +1,7 @@
 ﻿namespace Claims.UtilitiesAPI.Models.Scripts
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
+    using Claims.Models;
+    using Newtonsoft.Json;
 
     /// <summary>
     /// Script Template.
