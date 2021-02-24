@@ -49,7 +49,7 @@
             List<Link> links = null;
             SysSettings sysSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStrings);
             MongoDbHelper<ImportTool> mongoDb = new MongoDbHelper<ImportTool>(sysSettings.ImportToolStagingConnectionStr, sysSettings.ImportToolStagingDatabase);
-            records = mongoDb.GetRecords(importType, x => (!x.IsValidObject || x.ImportError) && !x.RecordImported && x.IsValidating && x.ValidationDone && x.JobId == jobid);
+            records = mongoDb.GetRecords(importType, x => (!x.IsValidObject || x.ImportError) && !x.RecordImported && x.IsValidating && x.DataVerification &&  x.ValidationDone && x.JobId == jobid);
 
             foreach (var record in records)
             {
@@ -75,11 +75,11 @@
             SysSettings sysSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStrings);
             MongoDbHelper<ImportToolJob> mongoDb = new MongoDbHelper<ImportToolJob>(sysSettings.ImportToolStagingConnectionStr, sysSettings.ImportToolStagingDatabase);
 
-            var distinctRecords = (List<int>)mongoDb.GetDistinctRecords(importType, x => (!x.IsValidObject || x.ImportError) && !x.RecordImported && x.IsValidating && x.ValidationDone, "JobId", typeof(int));
+            var distinctRecords = (List<int>)mongoDb.GetDistinctRecords(importType, x => (!x.IsValidObject || x.ImportError) && x.DataVerification && !x.RecordImported && x.IsValidating && x.ValidationDone, "JobId", typeof(int));
 
             foreach (var record in distinctRecords)
             {
-                var importToolRecord = mongoDb.GetSingleRecord(importType, x => (!x.IsValidObject || x.ImportError) && !x.RecordImported && x.IsValidating && x.ValidationDone && x.JobId == record);
+                var importToolRecord = mongoDb.GetSingleRecord(importType, x => (!x.IsValidObject || x.ImportError) && !x.RecordImported && x.IsValidating && x.DataVerification && x.ValidationDone && x.JobId == record);
                 if (!object.ReferenceEquals(importToolRecord, null))
                 {
                     links = new List<Link>();
@@ -145,13 +145,13 @@
             string sReportType = string.Empty;
             try
             {
-                objTaskManager = new TaskManager(userLogin.ClientId, configKeys, connectionStrings);
+                objTaskManager = new TaskManager(userLogin,userLogin.ClientId, configKeys, connectionStrings);
                 sysSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStrings);
                 int iTypeId = 0;
                 objSchedule = new ScheduleDetails();
                 objSchedule.ScheduleState = 1;
                 objSchedule.ScheduleTypeId = 1;
-
+                objSchedule.OptionsetId = iOptionsetId;
                 string sSql = "SELECT TASK_TYPE_ID  FROM TM_TASK_TYPE  WHERE LOWER(SYSTEM_MODULE_NAME)  = 'importtools' ";
 
                 using (DbReader objRdr = DbFactory.ExecuteReader(connectionStrings.TaskManagerDataSource, sSql))
