@@ -849,13 +849,13 @@ export class FieldsComponent implements OnInit, OnChanges {
     "section": [
       {
         "fields": this.upsertFields,
-        "title": "Add Field",
+        "title": this.resources.lbladdFieldDetails.description,
         "id": "title1",
         "class": "col-md-3"
       },
       {
         "fields": this.upsertFields2,
-        "title": "Group Association",
+        "title": this.resources.lbladdFieldAssociation.description,
         "id": "title2",
         "class": "col-md-2"
       }
