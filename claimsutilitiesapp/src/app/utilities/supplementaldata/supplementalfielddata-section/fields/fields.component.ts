@@ -1960,7 +1960,7 @@ export class FieldsComponent implements OnInit, OnChanges {
 					
 				}
 				let sourceFieldValue = this.fieldsdata.group.displaycolumn[7].control.filter((x) => (x.name === "SourceField"))[0];
-                if((obj.data.assoField != null || obj.data.assoField != "")  && this.crudGridComponent !=null)
+                if((obj.data.assoField != null && obj.data.assoField != "")  && this.crudGridComponent !=null)
 				{
 					this.crudGridComponent.claimsForm.get('sourceField').setValue(sourceFieldValue.value);
 					obj.data.codeLookupField1 = this.fieldsdata.multiCodeLookupValues;
