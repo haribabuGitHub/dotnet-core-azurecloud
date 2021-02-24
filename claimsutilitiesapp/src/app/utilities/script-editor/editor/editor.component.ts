@@ -88,7 +88,7 @@ export class EditorComponent implements OnInit {
       this.resources = response._embedded.pageResources;
     });
     this.helper.getScriptTemplates().subscribe((response) => {
-      this.scriptTemplates = response;
+      this.scriptTemplates = response._embedded.list;
     });
     this.helper.model$.pipe(take(1)).subscribe((model) => { this.models = model });
 

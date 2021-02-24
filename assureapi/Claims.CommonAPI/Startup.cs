@@ -47,7 +47,8 @@ namespace Claims.CommonAPI
             services.InstallServicesInAssembly(Configuration);
             services.AddScoped<IScript>(x =>
                        new ScriptEditor(x.GetRequiredService<IConfiguration>(), x.GetRequiredService<IConnectionStringProvider>()));
-            services.AddScoped<IScriptTemplate, ScriptTemplate>();
+            services.AddScoped<IScriptTemplate>(x => new ScriptTemplate(x.GetRequiredService<IConfiguration>(),
+                x.GetRequiredService<IWebHostEnvironment>(), x.GetRequiredService<IHttpContextAccessor>()));
             services.AddScoped<IScriptModel>(x => new ScriptModel(x.GetRequiredService<IConfiguration>(),
                 x.GetRequiredService<IWebHostEnvironment>(), x.GetRequiredService<IHttpContextAccessor>()));
             services.AddScoped<IScriptService, ScriptService>();

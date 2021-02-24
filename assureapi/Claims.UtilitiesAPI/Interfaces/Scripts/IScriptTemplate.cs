@@ -5,6 +5,7 @@
     using System.Linq;
     using System.Threading.Tasks;
     using Claims.Security;
+    using Claims.UtilitiesAPI.Models.Scripts;
 
     /// <summary>
     /// Script Template Contract.
@@ -14,8 +15,8 @@
         /// <summary>
         /// Get Script Template Contract.
         /// </summary>
-        /// <param name="userLogin"></param>
-        /// <returns></returns>
-        List<Models.Scripts.ScriptTemplate> GetScriptTemplates(UserLogin userLogin);
+        /// <param name="userLogin">userLogin</param>
+        /// <returns>GetScriptTemplates.</returns>
+        ScriptTemplateList GetScriptTemplates(UserLogin userLogin);
     }
 }

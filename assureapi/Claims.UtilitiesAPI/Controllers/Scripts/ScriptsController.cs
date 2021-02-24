@@ -17,6 +17,9 @@
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
 
+    /// <summary>
+    /// ScriptsController.
+    /// </summary>
     [Route("[controller]")]
     [ApiController]
     public class ScriptsController : NonFDMBaseController
