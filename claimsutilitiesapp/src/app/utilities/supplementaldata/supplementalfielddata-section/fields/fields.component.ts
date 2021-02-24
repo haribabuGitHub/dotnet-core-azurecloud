@@ -900,7 +900,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     var fieldTypeVaue = fieldcontrols.group.displaycolumn[0].control.filter((x) => (x.name === "FieldType"))[0];
     fieldTypeVaue.text = obj.data.selectedfieldType;
 
-	if(obj.data.sourceField != "")
+	if(obj.data.sourceField != "" && obj.data.sourceField!= "0")
 	{
 		var sourcefieldname  = this.sourceField.options.filter((x) => (x.value === obj.data.sourceField))[0];
 		var sourceFieldValue = fieldcontrols.group.displaycolumn[7].control.filter((x) => (x.name === "SourceField"))[0];

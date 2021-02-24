@@ -1146,7 +1146,7 @@ namespace Claims.UtilitiesAPI.Helpers
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='ddUsersGroups']");
                 if (objXmlSourceElement != null && objXmlSourceElement.GetAttribute("value") != string.Empty)
                 {
-                    suppmentalsFieldsInput.UsersGroups = Convert.ToInt32(objXmlSourceElement.Value);
+                    suppmentalsFieldsInput.UsersGroups = Convert.ToInt32(objXmlSourceElement.GetAttribute("value"));
                 }
 
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='chkhtmltextconfig']");
