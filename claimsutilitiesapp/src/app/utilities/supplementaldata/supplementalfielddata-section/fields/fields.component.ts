@@ -973,9 +973,49 @@ export class FieldsComponent implements OnInit, OnChanges {
     }
 
     if (obj.data.selectedfieldType == '0') {
+		var isPatternValue = fieldcontrols.group.displaycolumn[5].control.filter((x) => (x.name === "IsPattern"))[0];
       var fieldsizeValue = fieldcontrols.group.displaycolumn[6].control.filter((x) => (x.name === "FieldSize"))[0];
-      fieldsizeValue.text = obj.data.size;
+		if(obj.data.ddInputformat != "Patterned")
+		{
+		fieldsizeValue.text = obj.data.size;
       fieldcontrols.fieldSize = obj.data.size;
+	  fieldcontrols.isPattern = "0";
+	  isPatternValue.text = "0";
+	  isPatternValue.value = "0";
+		}
+		
+		else
+		{
+			
+			if (obj.data.pattern == "(###) ###-#### Ext. #####") {
+        
+        fieldsizeValue.text = '30';
+    }
+    else if (obj.data.pattern == "(###) ###-####") {
+        fieldsizeValue.text = '14';
+    }
+    else if (obj.data.pattern == "###-##-####") {
+        fieldsizeValue.text = '11';
+    }
+    else if (obj.data.pattern == "#####-####") {
+        fieldsizeValue.text = '10';
+    }
+	        fieldcontrols.fieldSize = fieldsizeValue.text;
+			var Ispattern = fieldcontrols.group.displaycolumn[5].control[4].controls.filter((x) => (x.name === "IsPatternRad"))[0];
+			Ispattern.text = "1";
+			Ispattern.value = "1";
+			var patternValue = fieldcontrols.group.displaycolumn[5].control[4].controls.filter((x) => (x.name === "Pattern"))[0];
+			isPatternValue.text = "1";
+			isPatternValue.value = "1";
+			fieldcontrols.isPattern = "1";
+			patternValue.text = obj.data.pattern;
+			patternValue.value = obj.data.pattern;
+			fieldcontrols.patterned = obj.data.pattern;
+			
+			
+			
+		}
+      
 
     }
 
@@ -1488,9 +1528,9 @@ export class FieldsComponent implements OnInit, OnChanges {
           break;
 
         case '0':
-          fieldsize.get(0).visible = true; //string
+          fieldsize.get(0).visible = false; //string
           gridfield.get(0).visible = false;
-          patternType.get(0).visible = true;
+          patternType.get(0).visible = false;
           inputFormat.get(0).visible = true;
           if (this.pagetitle === 'supplementaltables') {
             sourceFieldValue.get(0).visible = true;
