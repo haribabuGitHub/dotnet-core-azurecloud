@@ -145,13 +145,13 @@
             string sReportType = string.Empty;
             try
             {
-                objTaskManager = new TaskManager(userLogin.ClientId, configKeys, connectionStrings);
+                objTaskManager = new TaskManager(userLogin,userLogin.ClientId, configKeys, connectionStrings);
                 sysSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStrings);
                 int iTypeId = 0;
                 objSchedule = new ScheduleDetails();
                 objSchedule.ScheduleState = 1;
                 objSchedule.ScheduleTypeId = 1;
-
+                objSchedule.OptionsetId = iOptionsetId;
                 string sSql = "SELECT TASK_TYPE_ID  FROM TM_TASK_TYPE  WHERE LOWER(SYSTEM_MODULE_NAME)  = 'importtools' ";
 
                 using (DbReader objRdr = DbFactory.ExecuteReader(connectionStrings.TaskManagerDataSource, sSql))
