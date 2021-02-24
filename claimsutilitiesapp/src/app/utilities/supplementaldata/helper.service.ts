@@ -93,11 +93,6 @@ export class SupplementalDataService {
 	
 	if(fielddata.data.userPrompt != null)
 	{
-		if(fielddata.data.userPrompt.length > 4000)
-		{
-			this.messageService.Error(resources.alertuserpromptlength.description);
-            isValidForm = false;
-		}
 		
 		if(fielddata.data.userPrompt.includes(',') || fielddata.data.userPrompt.includes('_'))
 		{
@@ -138,11 +133,6 @@ export class SupplementalDataService {
 	
 	if (fielddata.data.selectedfieldType == "0" ) {
 		
-		 if (fielddata.data.size < 1 || fielddata.data.size > 255) {
-	        this.messageService.Error(resources.alertfieldSize.description);
-      
-	        isValidForm = false;
-	    }
 	    if (fielddata.data.size.indexOf(".") != -1) {
 	        this.messageService.Error(resources.alertfielddecimalsize.description);
       
