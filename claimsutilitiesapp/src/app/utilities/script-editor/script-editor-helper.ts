@@ -71,7 +71,7 @@ export class ScriptEditorHelper {
     });
   }
 
-  createToolBarOptions = (options, toolBarOptions: List<any>): List<any> => {
+  createToolBarOptions = (options, toolBarOptions: List<any>, resources: { [key: string]: { description: string, type: string } }): List<any> => {
     this.allowUpdate = false;
     toolBarOptions = List([{ rel: 'back', title: 'Back', hidden: true }]);
     if (options && options.links) {
@@ -79,7 +79,11 @@ export class ScriptEditorHelper {
         if (element && element.rel && element.rel.toLowerCase() === 'save'
           && element.method == 'POST') {
           this.allowUpdate = true;
-          element.rel = 'CREATE'
+          element.rel = 'CREATE';
+          if(resources && resources.add){
+            element.title = resources.add.description;
+          }
+
           toolBarOptions = toolBarOptions.push(element);
         }
       });

@@ -3,7 +3,7 @@ import { delay } from 'rxjs/operators';
 import { ResizeService, scriptEditorRoute, ConfirmationDialogService, ConfigurationsetupService, MessageService } from 'dxc-claims-lib';
 import { FormGroup, FormBuilder } from '@angular/forms';
 import { ScriptEditorHelper } from './script-editor-helper';
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { fromJS, List } from 'immutable';
 import { AsyncSubject } from 'rxjs';
 export interface ScriptEditor {
@@ -46,6 +46,7 @@ export class ScriptEditorComponent implements OnInit {
   currentScriptType: ScriptType;
   private modelList: AsyncSubject<[]>;
   size;
+  selectedIndex = 0;
   resources: { [key: string]: { description: string, type: string } } = {};
   scriptTypeTab = false;
   modelsTab = false;
@@ -61,6 +62,7 @@ export class ScriptEditorComponent implements OnInit {
   toolbarList: List<any> = List<any>([{ rel: 'BACK', title: 'Back', hidden: true }]);
   hideSection = false;
   sectionList = List<any>();
+  @ViewChild('scriptmodeltab', { read: ElementRef, static: false }) scriptModelTab: ElementRef;
 
   constructor(private fb: FormBuilder, private router: Router,
     private route: ActivatedRoute,
@@ -80,11 +82,11 @@ export class ScriptEditorComponent implements OnInit {
           this.hideSection = true;
         }
       });
-      this.helper.getPageResource(288).subscribe((response: any) => {
-        this.resources = response._embedded.pageResources;
-        this.helper.setResource(this.resources);
-        this.sectionList = this.helper.getSectionList().filter((x) => x.id != -1);
-      });
+    this.helper.getPageResource(288).subscribe((response: any) => {
+      this.resources = response._embedded.pageResources;
+      this.helper.setResource(this.resources);
+      this.sectionList = this.helper.getSectionList().filter((x) => x.id != -1);
+    });
 
   }
 
@@ -139,6 +141,9 @@ export class ScriptEditorComponent implements OnInit {
     this.scriptTypeTab = false;
     this.modelsTab = true;
     this.scriptsTab = false;
+    setTimeout(() => {
+      // this.scriptModelTab.nativeElement.focus();
+    });
   }
 
   submit = (action) => {
@@ -155,6 +160,8 @@ export class ScriptEditorComponent implements OnInit {
         this.scriptTypeTab = true;
         this.scriptsTab = false;
         this.modelsTab = false;
+        let index = this.toolbarList.findIndex((x) => x.rel.toLowerCase() == 'back');
+        this.toolbarList.get(index).hidden = true;
         break;
       default:
         break;
@@ -196,7 +203,7 @@ export class ScriptEditorComponent implements OnInit {
   private loadScriptList() {
     this.helper.getScriptList().subscribe((response) => {
       this.scripts = response._embedded.list;
-      this.toolbarList = this.helper.createToolBarOptions(response._options, this.toolbarList);
+      this.toolbarList = this.helper.createToolBarOptions(response._options, this.toolbarList, this.resources);
       this.isAllowUpdate = this.helper.isUpdateAllowed();
       this.validationCount = this.scriptCount(1, response._embedded.list);
       this.calcCount = this.scriptCount(2, response._embedded.list);

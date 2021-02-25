@@ -21,7 +21,8 @@
         <div class="row" *ngIf="currentScriptType?.id> 0">
           <span class="font-styling">{{resources | resource: 'currentscript'}}</span>: {{currentScriptType.label}}
         </div>
-        <mat-tab-group [hidden]="false" animationDuration="900ms" class="mat-tab-group-height ">
+        <mat-tab-group [hidden]="false" animationDuration="900ms" class="mat-tab-group-height"
+          [(selectedIndex)]=selectedIndex>
           <mat-tab name="scriptype" [attr.aria-label]="resources | resource: 'scripttype'" *ngIf="scriptTypeTab">
             <ng-template mat-tab-label>
               <mat-icon class="mr-10">
@@ -34,39 +35,47 @@
             <div class="card claims-content-section card-content-align">
               <div class="card-body row">
                 <ng-container *ngFor="let section of sectionList | searchBy: 'label': searchTerm">
-                  <mat-card (mouseenter)="section.hover = true" (mouseleave)="section.hover = false"
-                    class="script-card col-md-3" *ngIf="section.id != -1" (click)="scriptTypeSelection(section)">
-                    <mat-card-header>
-                      <div mat-card-avatar class="example-header-image">
-                        <mat-icon class="material-icons left-material-icons-fdm">table_view
-                        </mat-icon>
-                      </div>
-                      <dxc-claims-label id="lbl_searchCodeDescription" [text]="section.label">
-                      </dxc-claims-label>
-                    </mat-card-header>
-                  </mat-card>
+                  <a href="javascript:void(0);" target="_self" (click)="scriptTypeSelection(section)"
+                    [attr.label]="section.label" class="mat-card-header-position">
+                    <mat-card class="script-card col-md-3" *ngIf="section.id != -1">
+                      <mat-card-header>
+                        <div mat-card-avatar class="example-header-image">
+                          <mat-icon class="material-icons left-material-icons-fdm">table_view
+                          </mat-icon>
+                        </div>
+                        <dxc-claims-label id="lbl_searchCodeDescription" [text]="section.label">
+                        </dxc-claims-label>
+                      </mat-card-header>
+                    </mat-card>
+                  </a>
                 </ng-container>
               </div>
             </div>
           </mat-tab>
-          <mat-tab name="scriptmodel" [attr.aria-label]="resources | resource: 'models'" *ngIf="modelsTab">
+          <mat-tab name="scriptmodel" [attr.aria-label]="resources | resource: 'models'" *ngIf="modelsTab" tabindex="0">
             <ng-template mat-tab-label>
-              <mat-icon class="mr-10">
-                settings_system_daydream</mat-icon> {{resources | resource: 'models'}}
+              <div autofocus="true">
+                <mat-icon class="mr-10">
+                  settings_system_daydream</mat-icon> aa{{resources | resource: 'models'}}
+              </div>
             </ng-template>
             <div class="card claims-content-section card-content-align">
               <div class="card-body row">
-                <mat-card class="script-card col-md-3" *ngFor="let model of models | searchBy: 'label': searchTerm"
-                  (click)="modelTypeSelection(model)">
-                  <mat-card-header>
-                    <div mat-card-avatar class="example-header-image">
-                      <mat-icon class="material-icons left-material-icons-fdm">table_view
-                      </mat-icon>
-                    </div>
-                    <dxc-claims-label id="lbl_searchCodeDescription" [text]="model.label">
-                    </dxc-claims-label>
-                  </mat-card-header>
-                </mat-card>
+                <ng-container *ngFor="let model of models | searchBy: 'label': searchTerm">
+                  <a href="javascript:void(0);" target="_self" (click)="modelTypeSelection(model)"
+                    [attr.label]="model.label" class="mat-card-header-position">
+                    <mat-card class="script-card col-md-3">
+                      <mat-card-header>
+                        <div mat-card-avatar class="example-header-image">
+                          <mat-icon class="material-icons left-material-icons-fdm">table_view
+                          </mat-icon>
+                        </div>
+                        <dxc-claims-label id="lbl_searchCodeDescription" [text]="model.label">
+                        </dxc-claims-label>
+                      </mat-card-header>
+                    </mat-card>
+                  </a>
+                </ng-container>
               </div>
             </div>
           </mat-tab>
@@ -106,7 +115,7 @@
     </h6>
     <div class="row">
       <ng-container *ngFor="let script of scripts | searchBy: 'name': searchTerm">
-        <mat-card class="col-md-3" *ngIf="script.type === scriptId">
+        <mat-card class="col-md-3" *ngIf="script.type === scriptId" tabindex="0" [attr.label]="script.name">
           <mat-card-header class="script-card">
             <div mat-card-avatar class="example-header-image">
               <mat-icon class="material-icons left-material-icons-fdm">engineering
@@ -117,30 +126,43 @@
             </mat-card-title>
           </mat-card-header>
           <mat-card-actions>
-            <dxc-claims-button *ngIf="isAllowUpdate" iconname="create" [border]="false" [title]="resources | resource: 'edit'"
-              (onclick)="scriptSelection(script)">
+            <dxc-claims-button *ngIf="isAllowUpdate" iconname="create" [border]="false"
+              [title]="resources | resource: 'edit'" (onclick)="scriptSelection(script)">
             </dxc-claims-button>
-            <dxc-claims-button *ngIf="isAllowUpdate" iconname="delete" [border]="false" [title]="resources | resource: 'delete'"
-              (onclick)="deleteScript(script)">
+            <dxc-claims-button *ngIf="isAllowUpdate" iconname="delete" [border]="false"
+              [title]="resources | resource: 'delete'" (onclick)="deleteScript(script)">
             </dxc-claims-button>
           </mat-card-actions>
         </mat-card>
 
       </ng-container>
     </div>
-    <mat-card-subtitle *ngIf="scriptId ===1 && validationCount ===0">
-      {{resources | resource: 'novalscript'}}</mat-card-subtitle>
-    <mat-card-subtitle *ngIf="scriptId ===2 && calcCount ===0">
-      {{resources | resource: 'nocalcscript'}}</mat-card-subtitle>
-    <mat-card-subtitle *ngIf="scriptId ===3 && initializationCount ===0">
-      {{resources | resource: 'noinitialscript'}}</mat-card-subtitle>
-    <mat-card-subtitle *ngIf="scriptId ===4 && preSaveCount ===0">
-      {{resources | resource: 'novalscript'}}</mat-card-subtitle>
-    <mat-card-subtitle *ngIf="scriptId ===5 && postSaveCount ===0">
-      {{resources | resource: 'nobeforesavescript'}}</mat-card-subtitle>
-    <mat-card-subtitle *ngIf="scriptId ===6 && preDeleteCount ===0">
-      {{resources | resource: 'nobeforedelscript'}}</mat-card-subtitle>
-      <hr>
+    <a target="_self" [attr.aria-label]="resources | resource: 'novalscript'">
+      <mat-card-subtitle *ngIf="scriptId ===1 && validationCount ===0">
+        {{resources | resource: 'novalscript'}}</mat-card-subtitle>
+    </a>
+    <a target="_self" [attr.aria-label]="resources | resource: 'nocalcscript'">
+      <mat-card-subtitle *ngIf="scriptId ===2 && calcCount ===0">
+        {{resources | resource: 'nocalcscript'}}</mat-card-subtitle>
+    </a>
+    <a target="_self" [attr.aria-label]="resources | resource: 'noinitialscript'">
+      <mat-card-subtitle *ngIf="scriptId ===3 && initializationCount ===0">
+        {{resources | resource: 'noinitialscript'}}</mat-card-subtitle>
+    </a>
+
+    <a target="_self" [attr.aria-label]="resources | resource: 'novalscript'">
+      <mat-card-subtitle *ngIf="scriptId ===4 && preSaveCount ===0">
+        {{resources | resource: 'novalscript'}}</mat-card-subtitle>
+    </a>
+    <a target="_self" [attr.aria-label]="resources | resource: 'postSaveCount'">
+      <mat-card-subtitle *ngIf="scriptId ===5 && postSaveCount ===0">
+        {{resources | resource: 'nobeforesavescript'}}</mat-card-subtitle>
+    </a>
+    <a target="_self" [attr.aria-label]="resources | resource: 'preDeleteCount'">
+      <mat-card-subtitle *ngIf="scriptId ===6 && preDeleteCount ===0">
+        {{resources | resource: 'nobeforedelscript'}}</mat-card-subtitle>
+    </a>
+    <hr>
   </div>
 
 </ng-template>

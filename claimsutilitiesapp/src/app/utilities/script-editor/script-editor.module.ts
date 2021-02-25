@@ -7,6 +7,7 @@ import { ScriptEditorRoutes } from './script-editor.routing';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ScriptEditorComponent } from './script-editor.component';
+import { AutofocusModule } from 'angular-autofocus-fix';
 import {
   ButtonModule, CodeEditorModule, DatepickerModule, DialogModule, TextinputModule,
   LabelModule, ListModule, ModalFormModule, SearchModule,
@@ -24,6 +25,7 @@ import { EditorComponent } from './editor/editor.component';
     MatCardModule,
     MatIconModule,
     MatSidenavModule,
+    AutofocusModule,
     MatListModule,
     MatButtonModule,
     MatTooltipModule,
