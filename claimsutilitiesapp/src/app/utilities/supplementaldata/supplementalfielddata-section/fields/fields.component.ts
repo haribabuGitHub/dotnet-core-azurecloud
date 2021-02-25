@@ -1985,6 +1985,8 @@ export class FieldsComponent implements OnInit, OnChanges {
 		 this.disableFields('pattern', true);
 		 this.disableFields('ddInputformat', true);
 		 this.disableFields('size', true);
+		 this.disableFields('multiSelect', true);
+		 this.disableFields('ddUsersGroups', true);
 		 
          this.showhidefields(editableColumns, obj.data.SelectedfieldId);
 
