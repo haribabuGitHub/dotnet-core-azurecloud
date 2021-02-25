@@ -91,6 +91,12 @@ export class SupplementalDataService {
     validateFieldsForm(formgroup: FormGroup, resources: any, fielddata: any): boolean {
     let isValidForm = true;
 	
+	if(fielddata.data.selectedfieldType == "17" && !Array.isArray(fielddata.data.gridLookupField1))
+	{
+		this.messageService.Error(resources.alertgridfields.description);
+        isValidForm = false;
+	}
+	
 	if(fielddata.data.userPrompt != null)
 	{
 		

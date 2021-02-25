@@ -377,7 +377,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     autosearchrequired: false,
     codeRequest: null,
     name: 'gridLookupField1',
-    valueProperty: 'usegridType',
+    valueProperty: 'gridLookupField1',
     fieldType: EFieldsType.crudLookup,
     isApplyChangeEvent: true
   }
@@ -849,13 +849,13 @@ export class FieldsComponent implements OnInit, OnChanges {
     "section": [
       {
         "fields": this.upsertFields,
-        "title": this.resources.lbladdFieldDetails.description,
+        "title": this.resources !=null ? this.resources.lbladdFieldDetails.description : 'Field Details',
         "id": "title1",
         "class": "col-md-3"
       },
       {
         "fields": this.upsertFields2,
-        "title": this.resources.lbladdFieldAssociation.description,
+        "title": this.resources !=null ? this.resources.lbladdFieldAssociation.description : 'Group Association',
         "id": "title2",
         "class": "col-md-2"
       }
