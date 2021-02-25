@@ -29,13 +29,13 @@
           </mat-nav-list>
         </mat-sidenav>
         <mat-sidenav-content>
-          <div class="row ml-0">
+          <div class="row ml-0 mr-0">
             <div class="card h-100 card-body-padding col-md-11">
-              <a href="javascript:void(0);" target="_self" (click)="formatCode()" class="format-icon">
+              <a href="javascript:void(0);" target="_self" (click)="formatCode()" [matTooltip]="resources | resource: 'lblcodeformatting'" class="format-icon">
                 <mat-icon class="material-icons left-material-icons-fdm">format_align_left
                 </mat-icon>
               </a>
-              <app-code-editor #editor formControlName="scriptText" [modelRequest]="modelRequest"></app-code-editor>
+              <app-code-editor tabindex="-1" #editor formControlName="scriptText" [modelRequest]="modelRequest"></app-code-editor>
               <div class="row">
                 <div class="col-md-3">
                   <dxc-claims-label id="lbl_author" [text]="resources | resource: 'lblAuthor'">

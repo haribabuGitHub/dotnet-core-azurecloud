@@ -72,6 +72,9 @@ export class EditorComponent implements OnInit {
     this.editorForm = this.helper.createFormBuilder();
 
     this.scriptId = this.route.snapshot.params.scriptid;
+    this.helper.getPageResource(289).subscribe((response) => {
+      this.resources = response._embedded.pageResources;
+    });
     this.route.queryParams.subscribe(params => {
       this.scriptModel = params.model;
       this.scriptType = parseInt(params.type);
@@ -84,9 +87,7 @@ export class EditorComponent implements OnInit {
     this.modelRequest.url = this.helper.createDiscoverAutoSearch();
     this.sectionList = this.helper.getSectionList().filter((x) => x.id != -1);
     this.toolbarList = [{ rel: 'SAVE', title: 'Save' }, { rel: 'back', title: 'Back' }];
-    this.helper.getPageResource(289).subscribe((response) => {
-      this.resources = response._embedded.pageResources;
-    });
+
     this.helper.getScriptTemplates().subscribe((response) => {
       this.scriptTemplates = response._embedded.list;
     });
@@ -186,6 +187,35 @@ export class EditorComponent implements OnInit {
     });
 
     this.helper.getScriptHelpList().subscribe((response: any) => {
+      if (response._embedded.helps) {
+        response._embedded.helps.forEach(element => {
+          switch (element.name) {
+            case 'lookup':
+              element.label = this.resources.lookup ? this.resources.lookup.description : element.label;
+              break;
+            case 'db':
+              element.label = this.resources.db ? this.resources.db.description : element.label;
+              break;
+            case 'general':
+              element.label = this.resources.general ? this.resources.general.description : element.label;
+              break;
+            case 'globalstroage':
+              element.label = this.resources.globalstroage ? this.resources.globalstroage.description : element.label;
+              break;
+            case 'debug':
+              element.label = this.resources.debug ? this.resources.debug.description : element.label;
+              break;
+            case 'property':
+              element.label = this.resources.property ? this.resources.property.description : element.label;
+              break;
+            case 'supplemental':
+              element.label = this.resources.supplemental ? this.resources.supplemental.description : element.label;
+              break;
+            default:
+              break;
+          }
+        });
+      }
       this.categoryItems = response._embedded.helps;
     });
   }

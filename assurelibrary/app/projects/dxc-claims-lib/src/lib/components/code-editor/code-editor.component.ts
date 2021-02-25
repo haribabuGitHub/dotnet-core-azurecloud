@@ -53,10 +53,18 @@ export class CodeEditorComponent implements OnInit, ControlValueAccessor {
       extraKeys: {
         getCall: this.codeEditorService,
         modelRequest: this.modelRequest,
+        'Tab':  function (option) {
+          option.display.input.blur();
+        },
+        'Shift-Tab':  function (option) {
+          option.display.input.blur();
+        },
         'Ctrl-Space': 'autocomplete',
         'Cmd-E': function (option) {
+          // option.display.input.blur();
         },
         'Ctrl-E': function (option) {
+          // option.display.input.blur();
         }
       },
       autoCloseBrackets: true,
