@@ -76,9 +76,14 @@
     public class MappingConfigField
     {
         /// <summary>
-        /// Gets or sets SupplementalField.
+        /// Gets or sets FieldName.
         /// </summary>
-        public SupplementalField SupplementalField { get; set; }
+        public string SuppFieldName { get; set; }
+
+        /// <summary>
+        /// Gets or sets FieldType.
+        /// </summary>
+        public string SuppFieldType { get; set; }
 
         /// <summary>
         /// Gets or sets SourceFieldName.
@@ -139,26 +144,5 @@
         /// Gets or sets ShowOnUI.
         /// </summary>
         public bool ShowOnUI { get; set; }
-    }
-
-    /// <summary>
-    /// SupplementalField.
-    /// </summary>
-    public class SupplementalField
-    {
-        /// <summary>
-        /// Gets or sets FieldName.
-        /// </summary>
-        public string FieldName { get; set; }
-
-        /// <summary>
-        /// Gets or sets FieldType.
-        /// </summary>
-        public string FieldType { get; set; }
-
-        /// <summary>
-        /// Gets or sets Value.
-        /// </summary>
-        public ExpandoObject Value { get; set; }
     }
 }
