@@ -11,7 +11,7 @@
           <span>{{currentModel.label}}</span>
         </h5>
       </div>
-      <div class="iconPostionRght">
+      <div class="iconPostionRght" autofocus="true" tabindex="0">
         <dxc-claims-toolbar [allowSearch]="false" [toolBarList]="toolbarList" (onclick)="submit($event)">
         </dxc-claims-toolbar>
       </div>
@@ -31,7 +31,9 @@
         <mat-sidenav-content>
           <div class="row ml-0 mr-0">
             <div class="card h-100 card-body-padding col-md-11">
-              <a href="javascript:void(0);" target="_self" (click)="formatCode()" [matTooltip]="resources | resource: 'lblcodeformatting'" class="format-icon">
+              <a href="javascript:void(0);" target="_self" (click)="formatCode()"
+              [matTooltip]="resources | resource: 'lblcodeformatting'"
+              class="format-icon" [attr.aria-label]="resources | resource: 'lblcodeformatting'">
                 <mat-icon class="material-icons left-material-icons-fdm">format_align_left
                 </mat-icon>
               </a>

@@ -137,29 +137,33 @@
 
       </ng-container>
     </div>
-    <a target="_self" [attr.aria-label]="resources | resource: 'novalscript'">
-      <mat-card-subtitle *ngIf="scriptId ===1 && validationCount ===0">
+    <a *ngIf="scriptId ===1 && validationCount ===0" tabindex="0" target="_self" [attr.aria-label]="resources | resource: 'novalscript'">
+      <mat-card-subtitle>
         {{resources | resource: 'novalscript'}}</mat-card-subtitle>
     </a>
-    <a target="_self" [attr.aria-label]="resources | resource: 'nocalcscript'">
-      <mat-card-subtitle *ngIf="scriptId ===2 && calcCount ===0">
+    <a *ngIf="scriptId ===2 && calcCount ===0" tabindex="0" target="_self"
+      [attr.aria-label]="resources | resource: 'nocalcscript'">
+      <mat-card-subtitle>
         {{resources | resource: 'nocalcscript'}}</mat-card-subtitle>
     </a>
-    <a target="_self" [attr.aria-label]="resources | resource: 'noinitialscript'">
-      <mat-card-subtitle *ngIf="scriptId ===3 && initializationCount ===0">
+    <a *ngIf="scriptId ===3 && initializationCount ===0" tabindex="0" target="_self"
+      [attr.aria-label]="resources | resource: 'noinitialscript'">
+      <mat-card-subtitle>
         {{resources | resource: 'noinitialscript'}}</mat-card-subtitle>
     </a>
 
-    <a target="_self" [attr.aria-label]="resources | resource: 'novalscript'">
-      <mat-card-subtitle *ngIf="scriptId ===4 && preSaveCount ===0">
-        {{resources | resource: 'novalscript'}}</mat-card-subtitle>
-    </a>
-    <a target="_self" [attr.aria-label]="resources | resource: 'postSaveCount'">
-      <mat-card-subtitle *ngIf="scriptId ===5 && postSaveCount ===0">
+    <a *ngIf="scriptId ===4 && preSaveCount ===0" tabindex="0" target="_self"
+      [attr.aria-label]="resources | resource: 'nobeforesavescript'">
+      <mat-card-subtitle>
         {{resources | resource: 'nobeforesavescript'}}</mat-card-subtitle>
     </a>
-    <a target="_self" [attr.aria-label]="resources | resource: 'preDeleteCount'">
-      <mat-card-subtitle *ngIf="scriptId ===6 && preDeleteCount ===0">
+    <a *ngIf="scriptId ===5 && postSaveCount ===0" tabindex="0" target="_self"
+      [attr.aria-label]="resources | resource: 'noaftersavescript'">
+      <mat-card-subtitle>
+        {{resources | resource: 'noaftersavescript'}}</mat-card-subtitle>
+    </a>
+    <a *ngIf="scriptId ===6 && preDeleteCount ===0" tabindex="0" target="_self" [attr.aria-label]="resources | resource: 'preDeleteCount'">
+      <mat-card-subtitle>
         {{resources | resource: 'nobeforedelscript'}}</mat-card-subtitle>
     </a>
     <hr>
