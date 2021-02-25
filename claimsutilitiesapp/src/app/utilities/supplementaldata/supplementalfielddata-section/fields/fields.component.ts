@@ -750,7 +750,7 @@ export class FieldsComponent implements OnInit, OnChanges {
 
   chkhtmltextconfig: ICheckboxProperties = {
     theme: 'light',
-    valueProperty: 'selectedchkhtmltextconfig',
+    valueProperty: 'chkhtmltextconfig',
     disableRipple: false,
     margin: '',
     size: '',
@@ -771,7 +771,7 @@ export class FieldsComponent implements OnInit, OnChanges {
 
   multiSelect: ICheckboxProperties = {
     theme: 'light',
-    valueProperty: 'selectedmultiSelect',
+    valueProperty: 'multiSelect',
     disableRipple: false,
     margin: '',
     size: '',
@@ -949,6 +949,11 @@ export class FieldsComponent implements OnInit, OnChanges {
     fieldcontrols.requiredFlag = obj.data.required;
 
     if (obj.data.selectedfieldType == '25') {
+		
+	  if(obj.data.chkhtmltextconfig === null)
+	  {
+		obj.data.chkhtmltextconfig = false;  
+	  }
       var htmltextValue = fieldcontrols.group.displaycolumn[3].control.filter((x) => (x.name === "chkhtmltextconfig"))[0];
       htmltextValue.text = obj.data.chkhtmltextconfig ? 'true' : 'false';
       fieldcontrols.chkHtmlTextConfig = obj.data.chkhtmltextconfig;
@@ -972,6 +977,10 @@ export class FieldsComponent implements OnInit, OnChanges {
     }
 
     if (obj.data.selectedfieldType == '22') {
+		 if(obj.data.multiSelect === null)
+	  {
+		obj.data.multiSelect = false;  
+	  }
       var multiselectValue = fieldcontrols.group.displaycolumn[3].control.filter((x) => (x.name === "MultiSelect"))[0];
       multiselectValue.text = obj.data.multiSelect ? 'true' : 'false';
       fieldcontrols.multiSelect = obj.data.multiSelect;
@@ -1033,9 +1042,11 @@ export class FieldsComponent implements OnInit, OnChanges {
     if (obj.data.selectedfieldType == '41') {
       var admintableValue = fieldcontrols.group.displaycolumn[3].control.filter((x) => (x.name === "AdminTrackTableName"))[0];
       admintableValue.text = obj.data.adminTrackTableName;
-
+      admintableValue.value = obj.data.adminTrackTableName;
+	  
       var displayValue = fieldcontrols.group.displaycolumn[3].control.filter((x) => (x.name === "AdminTrackDisplayFld"))[0];
       displayValue.text = obj.data.displayField;
+	  displayValue.value = obj.data.displayField;
     }
 
     if (obj.data.selectedfieldType == '5' || obj.data.selectedfieldType == '14' || obj.data.selectedfieldType == '6') {
@@ -1942,8 +1953,8 @@ export class FieldsComponent implements OnInit, OnChanges {
           this.getSupplementalFieldsSubscription = this.helper.getFieldData(this.sysTableName, obj.data.rowId, this.pagetitle).subscribe((response) => {
 
             this.fieldsdata = response;
-			this.claimsForm.get('adminTrackTableName').setValue(response.adminTables);
-            this.adminTrackTableName.options = [...response.adminTables];
+			this.claimsForm.get('adminTrackTableName').setValue(response.codeFileId);
+            this.adminTrackTableName.options = [...response.codeFileId];
 
             this.claimsForm.get('codeFileId').setValue(response.codeFileId);
             this.codeFileId.options = [...response.codeFileId];
@@ -1957,6 +1968,18 @@ export class FieldsComponent implements OnInit, OnChanges {
 			{
 				this.crudGridComponent.claimsForm.get('chkBoxSearchable').setValue(this.fieldsdata.chkBoxSearchable);
 			}
+			if(this.fieldsdata.multiSelect != null && this.crudGridComponent !=null)
+			{
+				this.crudGridComponent.claimsForm.get('multiSelect').setValue(this.fieldsdata.multiSelect);
+			}
+			
+			
+			if(this.fieldsdata.chkHtmlTextConfig != null && this.crudGridComponent !=null)
+			{
+				this.crudGridComponent.claimsForm.get('chkhtmltextconfig').setValue(this.fieldsdata.chkHtmlTextConfig);
+			}
+			
+			
 			if(obj.data.codeFileId == "0" && this.crudGridComponent !=null)
 			{
 				obj.data.codeFileId = this.fieldsdata.selectedCodeFileId;
@@ -1977,6 +2000,34 @@ export class FieldsComponent implements OnInit, OnChanges {
 					obj.data.codeLookupField1 = this.fieldsdata.multiCodeLookupValues;
 					this.crudGridComponent.claimsForm.get('codeLookupField1').setValue(obj.data.codeLookupField1);
 				}
+				
+				if(obj.data.SelectedfieldId == "41" && this.crudGridComponent !=null)
+				{
+					var admintableValue = this.fieldsdata.group.displaycolumn[3].control.filter((x) => (x.name === "AdminTrackTableName"))[0];
+                    var displayValue = this.fieldsdata.group.displaycolumn[3].control.filter((x) => (x.name === "AdminTrackDisplayFld"))[0];
+					
+					this.crudGridComponent.claimsForm.get('adminTrackTableName').setValue(admintableValue.value);
+					this.crudGridComponent.claimsForm.get('displayField').setValue(displayValue.value); 
+                    
+				}
+				
+				if(obj.data.SelectedfieldId == "0" && this.crudGridComponent !=null)
+				{
+					this.size.visible = true;
+					this.ddInputformat.visible = true;
+					this.pattern.visible = true;
+					
+					if(obj.data.pattern != "")
+					{
+						this.crudGridComponent.claimsForm.get('ddInputformat').setValue("Patterned");
+					}
+					
+					else
+					{
+						this.crudGridComponent.claimsForm.get('ddInputformat').setValue("FreeForm");
+					}
+			
+				}
           });
         }
 
@@ -1987,6 +2038,7 @@ export class FieldsComponent implements OnInit, OnChanges {
 		 this.disableFields('size', true);
 		 this.disableFields('multiSelect', true);
 		 this.disableFields('ddUsersGroups', true);
+		 this.disableFields('adminTrackTableName', true);
 		 
          this.showhidefields(editableColumns, obj.data.SelectedfieldId);
 

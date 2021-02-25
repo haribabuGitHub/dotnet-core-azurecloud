@@ -190,6 +190,10 @@ namespace Claims.UtilitiesAPI.Models.Supplements
         /// Gets or sets AdminTablesValue.
         /// </summary>
         public string AdminTablesValue { get; set; }
+        /// <summary>
+        /// Gets or sets AdminTablesValue.
+        /// </summary>
+        public string AdminTablesDisplayValue { get; set; }
 
         /// <summary>
         /// Gets or sets LineOfBusinessSuppGridValue.

@@ -1118,6 +1118,12 @@ namespace Claims.UtilitiesAPI.Helpers
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='SourceField']");
                 suppmentalsFieldsInput.SourceFieldValue = objXmlSourceElement.GetAttribute("value");
 
+                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='AdminTrackTableName']");
+                suppmentalsFieldsInput.AdminTablesValue = objXmlSourceElement.GetAttribute("value");
+
+                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='AdminTrackDisplayFld']");
+                suppmentalsFieldsInput.AdminTablesDisplayValue = objXmlSourceElement.GetAttribute("value");
+
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='GrpAssoFlag']");
                 suppmentalsFieldsInput.GrpAssoFlag = Conversion.ConvertStrToBool(objXmlSourceElement.InnerText);
 

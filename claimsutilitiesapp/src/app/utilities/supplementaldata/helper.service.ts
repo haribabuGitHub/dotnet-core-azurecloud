@@ -108,7 +108,7 @@ export class SupplementalDataService {
 		
 	}
 
-	if(fielddata.data.sysFieldName != null && (fielddata.data.rowId == '' || fielddata.data.rowId == 0))
+	if(fielddata.data.sysFieldName != null && (fielddata.data.rowId == null || fielddata.data.rowId == 0))
 	{
 		if(!isNaN(fielddata.data.sysFieldName.charAt(0)))
 		{

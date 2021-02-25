@@ -522,9 +522,9 @@ namespace Claims.UtilitiesAPI.Helpers
                 objectXmlNode = xmlNodeDoc.SelectSingleNode("//control[@name='AdminTrackDisplayFld']");
                 if (objectXmlNode != null)
                 {
-                    if (!string.IsNullOrEmpty(suppmentalsFieldsInput.AdminTablesValue))
+                    if (!string.IsNullOrEmpty(suppmentalsFieldsInput.AdminTablesDisplayValue))
                     {
-                        objectXmlNode.InnerText = suppmentalsFieldsInput.AdminTablesValue;
+                        objectXmlNode.InnerText = suppmentalsFieldsInput.AdminTablesDisplayValue;
                     }
                     else
                     {
