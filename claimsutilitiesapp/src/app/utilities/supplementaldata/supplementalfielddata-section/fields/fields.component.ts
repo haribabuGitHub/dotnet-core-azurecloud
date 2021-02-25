@@ -953,6 +953,17 @@ export class FieldsComponent implements OnInit, OnChanges {
       htmltextValue.text = obj.data.chkhtmltextconfig ? 'true' : 'false';
       fieldcontrols.chkHtmlTextConfig = obj.data.chkhtmltextconfig;
     }
+	
+	if (obj.data.selectedfieldType == '17' && Array.isArray(obj.data.gridLookupField1)) {
+		var columns = obj.data.gridLookupField1.map(function(a){return a}).join(",");
+		
+      var gridColumns = fieldcontrols.group.displaycolumn[8].control.filter((x) => (x.name === "Columns"))[0];
+      gridColumns.text = columns;
+	  gridColumns.value = columns;
+      fieldcontrols.columns = columns;
+	  fieldcontrols.hdnColName = columns;
+	  fieldcontrols.hdnColCnt = obj.data.gridLookupField1.length;
+    }
 
     if (obj.data.selectedfieldType == '8' || obj.data.selectedfieldType == '16' || obj.data.selectedfieldType == '23' || obj.data.selectedfieldType == '2') {
       var codefileValue = fieldcontrols.group.displaycolumn[3].control.filter((x) => (x.name === "CodeFileId"))[0];
