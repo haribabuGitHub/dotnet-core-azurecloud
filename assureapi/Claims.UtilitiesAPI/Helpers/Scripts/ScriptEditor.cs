@@ -69,19 +69,19 @@ End Sub";
                 script.ScriptId = Utilities.GetNextUID(userLogin.objRiskmasterDatabase.ConnectionString, "VBS_SCRIPTS", userLogin.ClientId);
 
                 sqlQuery.Append("INSERT INTO VBS_SCRIPTS(ROW_ID, TYPE, OBJECT_NAME, SCRIPT, DESCRIPTION, UPDATED_BY_USER, DTTM_RCD_LAST_UPD) VALUES" +
-                    "(~row_id~, ~type~, ~name~, ~script~, ~desc~, ~updatedby~, ~dttmupdated~)");
+                    "(~row_idvar~, ~typevar~, ~namevar~, ~scriptvar~, ~descvar~, ~updatedbyvar~, ~dttmupdatedvar~)");
 
                 string createdOn = Conversion.GetUIDate(script.CreatedOn, "1033", userLogin.ClientId, this.configKeys, this.connectionStringKeys);
                 string modifiedOn = Conversion.GetUIDate(script.ModifiedOn, "1033", userLogin.ClientId, this.configKeys, this.connectionStringKeys);
                 string description = string.Format("{0}|{1}|{2}|{3}", script.Author, createdOn, script.ModifiedBy, modifiedOn);
 
-                dictParams.Add("row_id", script.ScriptId);
-                dictParams.Add("type", script.Type);
-                dictParams.Add("name", script.Name);
-                dictParams.Add("script", script.ScriptText);
-                dictParams.Add("desc", description);
-                dictParams.Add("updatedby", userLogin.LoginName);
-                dictParams.Add("dttmupdated", Conversion.ToDbDateTime(DateTime.Now));
+                dictParams.Add("row_idvar", script.ScriptId);
+                dictParams.Add("typevar", script.Type);
+                dictParams.Add("namevar", script.Name);
+                dictParams.Add("scriptvar", script.ScriptText);
+                dictParams.Add("descvar", description);
+                dictParams.Add("updatedbyvar", userLogin.LoginName);
+                dictParams.Add("dttmupdatedvar", Conversion.ToDbDateTime(DateTime.Now));
 
                 DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sqlQuery.ToString(), dictParams);
 
@@ -285,20 +285,20 @@ End Sub";
             StringBuilder sqlQuery = new StringBuilder();
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
 
-            sqlQuery.Append("UPDATE VBS_SCRIPTS SET TYPE = ~type~, OBJECT_NAME = ~name~, SCRIPT = ~script~, " +
-                "DESCRIPTION = ~desc~, UPDATED_BY_USER = ~updatedby~, DTTM_RCD_LAST_UPD = ~dttmupdated~ WHERE ROW_ID = ~row_id~");
+            sqlQuery.Append("UPDATE VBS_SCRIPTS SET TYPE = ~typevar~, OBJECT_NAME = ~namevar~, SCRIPT = ~scriptvar~, " +
+                "DESCRIPTION = ~descvar~, UPDATED_BY_USER = ~updatedbyvar~, DTTM_RCD_LAST_UPD = ~dttmupdatedvar~ WHERE ROW_ID = ~row_idvar~");
 
             string createdOn = Conversion.GetUIDate(script.CreatedOn, "1033", userLogin.ClientId, this.configKeys, this.connectionStringKeys);
             string modifiedOn = Conversion.GetUIDate(script.ModifiedOn, "1033", userLogin.ClientId, this.configKeys, this.connectionStringKeys);
             string description = string.Format("{0}|{1}|{2}|{3}", script.Author, createdOn, script.ModifiedBy, modifiedOn);
 
-            dictParams.Add("row_id", script.ScriptId);
-            dictParams.Add("type", script.Type);
-            dictParams.Add("name", script.Name);
-            dictParams.Add("script", script.ScriptText);
-            dictParams.Add("desc", description);
-            dictParams.Add("updatedby", userLogin.LoginName);
-            dictParams.Add("dttmupdated", Conversion.ToDbDateTime(DateTime.Now));
+            dictParams.Add("typevar", script.Type);
+            dictParams.Add("namevar", script.Name);
+            dictParams.Add("scriptvar", script.ScriptText);
+            dictParams.Add("descvar", description);
+            dictParams.Add("updatedbyvar", userLogin.LoginName);
+            dictParams.Add("dttmupdatedvar", Conversion.ToDbDateTime(DateTime.Now));
+            dictParams.Add("row_idvar", script.ScriptId);
 
             DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sqlQuery.ToString(), dictParams);
 
