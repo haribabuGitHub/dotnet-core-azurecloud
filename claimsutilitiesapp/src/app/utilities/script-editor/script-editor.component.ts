@@ -142,7 +142,7 @@ export class ScriptEditorComponent implements OnInit {
     this.modelsTab = true;
     this.scriptsTab = false;
     setTimeout(() => {
-      // this.scriptModelTab.nativeElement.focus();
+      document.getElementById('mat-tab-label-0-0').focus();
     });
   }
 
@@ -162,6 +162,9 @@ export class ScriptEditorComponent implements OnInit {
         this.modelsTab = false;
         let index = this.toolbarList.findIndex((x) => x.rel.toLowerCase() == 'back');
         this.toolbarList.get(index).hidden = true;
+        setTimeout(() => {
+          document.getElementById('mat-tab-label-0-0').focus();
+        });
         break;
       default:
         break;
