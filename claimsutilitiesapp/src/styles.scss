@@ -1113,7 +1113,7 @@ input::-webkit-input-placeholder {
   border-radius: 50%;
   position: absolute;
   left: 31px;
-  top: 268px;
+  top: 265px;
 }
 
 .link--btn-next:after {
@@ -1125,7 +1125,7 @@ input::-webkit-input-placeholder {
   border-color: transparent transparent transparent #fff;
   position: absolute;
   left: 42px;
-  top: 277px;
+  top: 274px;
 }
 
 .area-description .mat-form-field-infix {
@@ -1239,7 +1239,7 @@ td.mat-cell {
 font-size: 9px;
 margin: -7px;
 padding: 0px 0px 0px 7px;
-color: #499fea; 
+color: #499fea;
 }
 .codrelhdrbg {
     background: #d9d9d9;
@@ -1275,7 +1275,7 @@ color: #499fea;
 
 .dialog {
  z-index: 999 !Important;
-  
+
 }
 
 .line-border {
@@ -1296,13 +1296,17 @@ position: fixed;
 
 @media (max-width: 767px) {
 
- 
+
 
 .dialogContainer {
 max-width: 100% !important;
-margin: 0px !important; 
+margin: 0px !important;
 }
 
- 
 
+
+}
+
+dxc-claims-datepicker .mat-form-field-appearance-standard .mat-form-field-wrapper {
+  padding-bottom: 0em !important;
 }

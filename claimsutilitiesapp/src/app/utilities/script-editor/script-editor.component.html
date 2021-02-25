@@ -137,7 +137,8 @@
 
       </ng-container>
     </div>
-    <a *ngIf="scriptId ===1 && validationCount ===0" tabindex="0" target="_self" [attr.aria-label]="resources | resource: 'novalscript'">
+    <a *ngIf="scriptId ===1 && validationCount ===0" tabindex="0" target="_self"
+      [attr.aria-label]="resources | resource: 'novalscript'">
       <mat-card-subtitle>
         {{resources | resource: 'novalscript'}}</mat-card-subtitle>
     </a>
@@ -162,7 +163,8 @@
       <mat-card-subtitle>
         {{resources | resource: 'noaftersavescript'}}</mat-card-subtitle>
     </a>
-    <a *ngIf="scriptId ===6 && preDeleteCount ===0" tabindex="0" target="_self" [attr.aria-label]="resources | resource: 'preDeleteCount'">
+    <a *ngIf="scriptId ===6 && preDeleteCount ===0" tabindex="0" target="_self"
+      [attr.aria-label]="resources | resource: 'preDeleteCount'">
       <mat-card-subtitle>
         {{resources | resource: 'nobeforedelscript'}}</mat-card-subtitle>
     </a>
