@@ -186,6 +186,27 @@
                     rowId = objNode.InnerText;
                 }
 
+                string existingColumns = string.Empty;
+                string sqlcolumnQuery = string.Empty;
+                if (!string.IsNullOrEmpty(rowId) && rowId.Trim() != "0")
+                {
+                    sqlcolumnQuery = "SELECT * FROM SUPP_GRID_DICT WHERE FIELD_ID = '" + rowId + "' AND DELETED_FLAG <> -1 ORDER BY COL_NO";
+                    using (objReader = DbFactory.GetDbReader(this.ConnectString, sqlcolumnQuery))
+                    {
+                        while (objReader.Read())
+                        {
+                            existingColumns = existingColumns + objReader["COL_HEADER"].ToString() + ",";
+                        }
+                    }
+
+                    if (existingColumns != string.Empty)
+                    {
+                        existingColumns = existingColumns.Remove(existingColumns.Length - 1);
+                    }
+
+                    objXmlDocument.SelectSingleNode("//control[@name='Columns']").InnerText = existingColumns;
+                }
+
                 if (!string.IsNullOrEmpty(rowId) && rowId.Trim() != "0")
                 {
                     sqlQuery = "SELECT DTTM_RCD_LAST_UPD FROM SUPP_DICTIONARY WHERE FIELD_ID =" + rowId;
