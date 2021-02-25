@@ -144,6 +144,7 @@ export interface Button {
 export interface IDropdownOption {
     label?: string;
     value: any;
+    fieldname?: any;
     iconSrc?: string;
 }
 export declare enum EFieldsType {
