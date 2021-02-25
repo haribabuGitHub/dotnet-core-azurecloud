@@ -7,6 +7,7 @@ namespace Claims.Application.UtilitiesAdaptor
     using System.Text;
     using System.Text.RegularExpressions;
     using System.Xml;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
@@ -15,6 +16,8 @@ namespace Claims.Application.UtilitiesAdaptor
     using Claims.Security.Encryption;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
+    using Conversion = Common.Conversion;
+    using Utilities = Common.Utilities;
 
     /// <summary>
     /// Purpose : This class Creates, Edits, Fetches Line of business information.

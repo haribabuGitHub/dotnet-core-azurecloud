@@ -1,18 +1,21 @@
 ﻿
-using System;
-using Microsoft.Extensions.Configuration;
-using System.Xml;
-using Claims.Common; 
-using Claims.Db;
-using Claims.ExceptionTypes;
-using Claims.Models;
-
 namespace Claims.Application.UtilitiesAdaptor
 {
-	/// <summary>
-	///Purpose	:   This class is use Add / Modify the Expense Constant data
-	/// </summary>
-	public class ExpConParms
+    using System;
+    using System.Xml;
+    using Claims.Cache;
+    using Claims.Common;
+    using Claims.Db;
+    using Claims.ExceptionTypes;
+    using Claims.Models;
+    using Microsoft.Extensions.Configuration;
+    using Conversion = Claims.Common.Conversion;
+    using Utilities = Common.Utilities;
+
+    /// <summary>
+    ///Purpose	:   This class is use Add / Modify the Expense Constant data
+    /// </summary>
+    public class ExpConParms
 	{
 		/// <summary>
 		/// Private variable to store Connection String

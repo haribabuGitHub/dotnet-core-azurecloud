@@ -5,6 +5,7 @@ using Claims.Common;
 using Claims.ExceptionTypes;
 using Claims.Models;
 using Claims.Security;
+using Claims.Cache;
 
 namespace Claims.Application.UtilitiesAdaptor
 {

@@ -3,9 +3,12 @@ using Microsoft.Extensions.Configuration;
 using System.Xml;
 using Claims.Db;
 using Claims.ExceptionTypes;
-using Claims.Common; 
+using Claims.Common;
+using Conversion = Claims.Common.Conversion;
 using Claims.Security;
 using Claims.Models;
+using Claims.Cache;
+using RMConfigurationManager = Claims.Common.RMConfigurationManager;
 
 namespace Claims.Application.UtilitiesAdaptor
 {

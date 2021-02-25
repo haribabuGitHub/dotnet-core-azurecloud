@@ -28,6 +28,10 @@
 
   <ItemGroup>
     <PackageReference Include="AWSSDK.S3" Version="3.3.110.63" />
+    <PackageReference Include="Claims.Cache" Version="21.2.0" />
+    <PackageReference Include="Claims.Common" Version="21.2.0" />
+    <PackageReference Include="Claims.Core" Version="21.2.0" />
+    <PackageReference Include="Claims.Security" Version="21.2.0" />
     <PackageReference Include="DocumentFormat.OpenXml" Version="2.10.1" />
     <PackageReference Include="EnterpriseLibrary.Data.NetCore" Version="6.0.1313" />
     <PackageReference Include="Google.Apis.Gmail.v1" Version="1.45.0.1950" />
@@ -57,21 +61,5 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="System.Drawing.Common" Version="4.7.0" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\..\Core\Claims.Common.Cache\Claims.Common.Cache.csproj" />
-    <ProjectReference Include="..\..\Core\Claims.Common.Financials\Claims.Common.Financials.csproj" />
-    <ProjectReference Include="..\..\Core\Claims.Common.Globalization\Claims.Common.Globalization.csproj" />
-    <ProjectReference Include="..\..\Core\Claims.Common.RMConfigurator\Claims.Common.RMConfigurator.csproj" />
-    <ProjectReference Include="..\..\Core\Claims.Common\Claims.Common.csproj" />
-    <ProjectReference Include="..\..\Core\Claims.Core\Claims.Core.csproj" />
-    <ProjectReference Include="..\..\Core\Claims.Db\Claims.Db.csproj" />
-    <ProjectReference Include="..\..\Core\Claims.ExceptionTypes\Claims.ExceptionTypes.csproj" />
-    <ProjectReference Include="..\..\Core\Claims.JwtAuthenticator\Claims.JwtAuthenticator.csproj" />
-    <ProjectReference Include="..\..\Core\Claims.Models\Claims.Models.csproj" />
-    <ProjectReference Include="..\..\Core\Claims.Security.Encryption\Claims.Security.Encryption.csproj" />
-    <ProjectReference Include="..\..\Core\Claims.Security\Claims.Security.csproj" />
-    <ProjectReference Include="..\..\Core\Claims.Settings\Claims.Settings.csproj" />
   </ItemGroup>
 </Project>

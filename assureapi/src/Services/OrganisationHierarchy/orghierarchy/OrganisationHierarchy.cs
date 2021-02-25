@@ -10,6 +10,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
     using System.Text;
     using System.Threading.Tasks;
     using System.Xml;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.Models;
@@ -21,6 +22,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
+    using Conversion = Common.Conversion;
 
     /// <summary>
     /// OrganisationHierarchy helper class.

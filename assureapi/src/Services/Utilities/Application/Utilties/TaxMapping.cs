@@ -1,4 +1,5 @@
 ﻿using Claims.Common;
+using Conversion = Claims.Common.Conversion;
 using Claims.Db;
 using Claims.ExceptionTypes;
 using Claims.Settings;
@@ -9,6 +10,7 @@ using System.Data;
 using System.Text;
 using System.Xml;
 using Claims.Models;
+using Claims.Cache;
 
 namespace Claims.Application.UtilitiesAdaptor
 {

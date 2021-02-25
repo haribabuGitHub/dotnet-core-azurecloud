@@ -6,6 +6,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
 {
     using System.Collections.Generic;
     using System.Threading.Tasks;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.Models;
     using Claims.OrganisationHierarchyAPI.Models;

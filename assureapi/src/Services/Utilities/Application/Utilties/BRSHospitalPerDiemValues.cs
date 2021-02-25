@@ -6,13 +6,16 @@ namespace Claims.Application.UtilitiesAdaptor
     using System.IO;
     using System.Linq;
     using System.Xml;
+    using Claims.Cache;
     using Claims.Common;
+    using Conversion = Claims.Common.Conversion;
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using DocumentFormat.OpenXml.Packaging;
     using DocumentFormat.OpenXml.Spreadsheet;
     using Microsoft.Extensions.Configuration;
+    using RMConfigurator = Common.RMConfigurator;
 
     /// <summary>
     ///Purpose :   Shows the Per Diem's Value form

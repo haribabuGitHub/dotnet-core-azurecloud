@@ -5,6 +5,8 @@ using Claims.ExceptionTypes;
 using System.Xml;
 using Claims.Models;
 using Claims.Security;
+using Claims.Cache;
+using Conversion = Claims.Common.Conversion;
 
 namespace Claims.Application.UtilitiesAdaptor
 {

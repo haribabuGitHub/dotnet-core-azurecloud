@@ -11,6 +11,7 @@
     using System.Xml;
     using System.Xml.Linq;
     using Claims.Application.PolicySystem;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
@@ -23,6 +24,10 @@
     using GrapeCity.Documents.Pdf;
     using GrapeCity.Documents.Text;
     using Microsoft.Extensions.Configuration;
+    using Conversion = Common.Conversion;
+    using RMConfigurationManager = Common.RMConfigurationManager;
+    using RMConfigurator = Common.RMConfigurator;
+    using Utilities = Common.Utilities;
 
     public class LossCodeMapping
     {

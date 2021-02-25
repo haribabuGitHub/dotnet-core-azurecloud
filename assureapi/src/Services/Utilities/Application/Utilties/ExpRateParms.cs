@@ -1,20 +1,23 @@
-using System;
-using Microsoft.Extensions.Configuration;
-using System.Collections;
-using System.Xml;
-using System.Text;
-using Claims.Common; 
-using Claims.Db;
-using Claims.Security;
-using Claims.ExceptionTypes;
-using Claims.Models;
-
 namespace Claims.Application.UtilitiesAdaptor
 {
-	/// <summary>
-	///Purpose	:   This class is use Add / Modify the Exposure Rates data
-	/// </summary>
-	public class ExpRateParms
+    using System;
+    using System.Collections;
+    using System.Text;
+    using System.Xml;
+    using Claims.Cache;
+    using Claims.Common;
+    using Claims.Db;
+    using Claims.ExceptionTypes;
+    using Claims.Models;
+    using Claims.Security;
+    using Microsoft.Extensions.Configuration;
+    using Conversion = Claims.Common.Conversion;
+    using Utilities = Common.Utilities;
+
+    /// <summary>
+    ///Purpose	:   This class is use Add / Modify the Exposure Rates data
+    /// </summary>
+    public class ExpRateParms
 	{
 		/// <summary>
 		/// Private variable to store Connection String

@@ -12,6 +12,7 @@ namespace Claims.CodesAPI.Helpers.UserGroupList
     using System.Linq.Expressions;
     using System.Text;
     using Claims.Application.CodeList.Helpers;
+    using Claims.Cache;
     using Claims.CodesAPI.Helpers;
     using Claims.CodesAPI.Models;
     using Claims.Common;
@@ -20,6 +21,8 @@ namespace Claims.CodesAPI.Helpers.UserGroupList
     using Claims.Security;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
+    using Conversion = Common.Conversion;
+    using Utilities = Common.Utilities;
 
     /// <summary>
     /// UsersGroups Implements IUsersGroups.

@@ -7,6 +7,8 @@ using Microsoft.Extensions.Configuration;
 using System.Data;
 using System.Xml;
 using Claims.Models;
+using Claims.Cache;
+using Conversion = Claims.Common.Conversion;
 
 namespace Claims.Application.UtilitiesAdaptor
 {

@@ -9,12 +9,15 @@ namespace Claims.Application.UtilitiesAdaptor
     using System.Data;
     using System.Text;
     using System.Xml;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
+    using Conversion = Common.Conversion;
+    using Utilities = Common.Utilities;
 
     /// <summary>
     /// Purpose :   Contains the methods for Code Relationships.

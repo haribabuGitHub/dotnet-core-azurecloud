@@ -1,16 +1,19 @@
-﻿using Claims.Common;
-using Claims.Db;
-using Claims.ExceptionTypes;
-using System;
-using Microsoft.Extensions.Configuration;
-using System.IO;
-using System.Text;
-using System.Xml;
-using Claims.Models;
-using Claims.Application.PolicySystem;
-
-namespace Claims.Application.UtilitiesAdaptor
+﻿namespace Claims.Application.UtilitiesAdaptor
 {
+    using System;
+    using System.IO;
+    using System.Text;
+    using System.Xml;
+    using Claims.Application.PolicySystem;
+    using Claims.Cache;
+    using Claims.Common;
+    using Claims.Db;
+    using Claims.ExceptionTypes;
+    using Claims.Models;
+    using Microsoft.Extensions.Configuration;
+    using Conversion = Claims.Common.Conversion;
+    using RMConfigurator = Claims.Common.RMConfigurator;
+
     public class PolicyBatchFile 
     {
         private string m_sUserName = string.Empty;

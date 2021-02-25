@@ -7,6 +7,8 @@ using Claims.Common;
 using Claims.Db;
 using Claims.ExceptionTypes;
 using Claims.Models;
+using Claims.Cache;
+using Conversion = Claims.Common.Conversion;
 
 namespace Claims.Application.UtilitiesAdaptor
 {

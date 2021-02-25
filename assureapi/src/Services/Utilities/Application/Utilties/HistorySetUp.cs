@@ -8,6 +8,8 @@ using Claims.Common;
 using Claims.Settings;
 using System.Collections;
 using Claims.Models;
+using Claims.Cache;
+using Utilities = Claims.Common.Utilities;
 
 namespace Claims.Application.UtilitiesAdaptor
 {

@@ -6,12 +6,15 @@
     using System.Linq;
     using System.Reflection;
     using System.Text;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
+    using Conversion = Common.Conversion;
+    using RMConfigurationManager = Common.RMConfigurationManager;
 
     internal class CodesHelper
     {
