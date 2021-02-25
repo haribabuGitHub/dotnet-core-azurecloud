@@ -204,7 +204,7 @@
                     $"<arg>{sysSettings.ImportToolSharedLocation}</arg>" +
                     $"<arg>{this.GetImportToolFileLocation(sysSettings)}</arg>" +
                     $"<arg type=\"AutoMerge\">-j jobid</arg>" +
-                    $"<arg>{sysSettings.ImportToolStagingConnectionStr}</arg>" +
+                    $"<arg>{sysSettings.ImportToolStagingConnectionStr.Replace("&", "&amp;")}</arg>" +
                     $"<arg>{sysSettings.ImportToolStagingDatabase}</arg>" +
                     $"<arg>{iOptionsetId}</arg>" +
                     $"<arg>{objRMConfig.AppFilesPath.Replace(" ", "#^#replacespace#^#") + @"\ImportTool\fieldsmapping.json"}</arg>" +
