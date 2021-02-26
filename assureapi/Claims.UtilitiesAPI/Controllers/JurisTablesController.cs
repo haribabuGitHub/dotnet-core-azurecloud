@@ -143,8 +143,7 @@ namespace Claims.UtilitiesAPI.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetJurisTables()
         {
-            SupplementalListResponse jurisListResponse = new SupplementalListResponse();
-            jurisListResponse = SupplementalsHelper.GetjurisdictiontableList(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.jurisdictionalDataAdaptor);
+            SupplementalListResponse jurisListResponse = SupplementalsHelper.GetjurisdictiontableList(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.jurisdictionalDataAdaptor);
             jurisListResponse.Options = this.CreateAccessLinks(string.Empty);
             return this.Ok(jurisListResponse);
         }
@@ -152,16 +151,15 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <summary>
         /// JurisIndexes.
         /// </summary>
+        /// <param name="tablename">Juris table name.</param>
         /// <returns>Juris Indexes.</returns>
-        [Route("{tablename}/indexes")]
-        [HttpGet]
+        [HttpGet("{tablename}/indexes")]
         [ModuleAuthorize(permissionType: "view")]
-        public IActionResult GetJurisIndexes() // p_objRequest.QueryString = Catastrophe%20Supplemental|CATASTROPHE_SUPP
+        public IActionResult GetJurisIndexes(string tablename)
         {
-            SupplementalsFieldsResponse jurisFieldsResponse = new SupplementalsFieldsResponse();
-            string tablename = (string)this.Request.RouteValues["tablename"];
+            tablename = tablename.ToUpper();
             string tableType = "9";
-            jurisFieldsResponse = SupplementalsHelper.GetSupplementalIndexes(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableType);
+            SupplementalsFieldsResponse jurisFieldsResponse = SupplementalsHelper.GetSupplementalIndexes(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableType);
 
             return this.Ok(jurisFieldsResponse);
         }
@@ -169,16 +167,15 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <summary>
         /// JurisControls.
         /// </summary>
+        /// <param name="tablename">Juris table name.</param>
         /// <returns>Juris Indexes.</returns>
-        [Route("{tablename}/controls")]
-        [HttpGet]
+        [HttpGet("{tablename}/controls")]
         [ModuleAuthorize(permissionType: "view")]
-        public IActionResult GetJurisControls() // p_objRequest.QueryString = Catastrophe%20Supplemental|CATASTROPHE_SUPP
+        public IActionResult GetJurisControls(string tablename)
         {
-            SupplementalsFieldsResponse jurisFieldsResponse = new SupplementalsFieldsResponse();
-            string tablename = (string)this.Request.RouteValues["tablename"];
+            tablename = tablename.ToUpper();
             string tableType = "9";
-            jurisFieldsResponse = SupplementalsHelper.GetSupplementalControls(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableType);
+            SupplementalsFieldsResponse jurisFieldsResponse = SupplementalsHelper.GetSupplementalControls(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableType);
 
             return this.Ok(jurisFieldsResponse);
         }
@@ -186,17 +183,17 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <summary>
         /// JurisFieldsData.
         /// </summary>
-        /// <param name="jurisFieldsInput">Juris Fields Input.</param>
+        /// <param name="tablename">Juris table name.</param>
+        /// <param name="controlId">Juris table control identifier.</param>
         /// <returns>Juris Field Data.</returns>
-        [Route("{tablename}/controls/{controlId}")]
-        [HttpGet]
+        [HttpGet("{tablename}/controls/{controlId}")]
         [ModuleAuthorize(permissionType: "view")]
-        public IActionResult GetJurisFieldData()
+        public IActionResult GetJurisFieldData(string tablename, int controlId)
         {
             bool editMode = false;
-            string tablename = (string)this.Request.RouteValues["tablename"];
+            tablename = tablename.ToUpper();
             string tableId = "9";
-            int rowId = Conversion.ConvertStrToInteger((string)this.Request.RouteValues["controlId"]);
+            int rowId = controlId;
             if (rowId > 0)
             {
                 editMode = true;

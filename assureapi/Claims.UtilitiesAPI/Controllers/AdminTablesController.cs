@@ -38,7 +38,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <param name="connectionStringProvider">The connectionStringProvider.</param>
         /// <param name="hostingEnv">The hostingEnv.</param>
         /// <param name="actionDescriptorProvider">The actionDescriptorProvider.</param>
-        public AdminTablesController(ITableManagerAdaptor tableManagerAdaptor,  IAdministrativeTrackingAdaptor administrativeTrackingAdaptor, IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider)
+        public AdminTablesController(ITableManagerAdaptor tableManagerAdaptor, IAdministrativeTrackingAdaptor administrativeTrackingAdaptor, IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider)
             : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor)
         {
             this.tableManagerAdaptor = tableManagerAdaptor ?? throw new ArgumentNullException(nameof(tableManagerAdaptor));
@@ -142,42 +142,39 @@ namespace Claims.UtilitiesAPI.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetAdmintrackingTables()
         {
-            SupplementalListResponse adminTablesListResponse = new SupplementalListResponse();
-            adminTablesListResponse = SupplementalsHelper.GetAdmintableList(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.administrativeTrackingAdaptor, "false");
+            SupplementalListResponse adminTablesListResponse = SupplementalsHelper.GetAdmintableList(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.administrativeTrackingAdaptor, "false");
             adminTablesListResponse.Options = this.CreateAccessLinks(string.Empty);
             return this.Ok(adminTablesListResponse);
         }
 
         /// <summary>
-        /// AdmintrackingIndexes.
+        /// Admin tracking indexes.
         /// </summary>
-        /// <returns>Admintracking Indexes.</returns>
-        [Route("{tablename}/indexes")]
-        [HttpGet]
+        /// <param name="tablename">Admin tracking table name.</param>
+        /// <returns>The admin tracking indexes.</returns>
+        [HttpGet("{tablename}/indexes")]
         [ModuleAuthorize(permissionType: "view")]
-        public IActionResult GetAdmintrackingIndexes() // p_objRequest.QueryString = Catastrophe%20Supplemental|CATASTROPHE_SUPP
+        public IActionResult GetAdmintrackingIndexes(string tablename)
         {
-            SupplementalsFieldsResponse admintrackingFieldsResponse = new SupplementalsFieldsResponse();
-            string tablename = (string)this.Request.RouteValues["tablename"];
+            tablename = tablename.ToUpper();
             string tableType = "8";
-            admintrackingFieldsResponse = SupplementalsHelper.GetSupplementalIndexes(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableType);
+            SupplementalsFieldsResponse admintrackingFieldsResponse = SupplementalsHelper.GetSupplementalIndexes(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableType);
 
             return this.Ok(admintrackingFieldsResponse);
         }
 
         /// <summary>
-        /// AdmintrackingControls.
+        /// Admin tracking controls.
         /// </summary>
-        /// <returns>Admintracking Indexes.</returns>
-        [Route("{tablename}/controls")]
-        [HttpGet]
+        /// <param name="tablename">Admin tracking table name.</param>
+        /// <returns>the admin tracking controls.</returns>
+        [HttpGet("{tablename}/controls")]
         [ModuleAuthorize(permissionType: "view")]
-        public IActionResult GetAdmintrackingControls() // p_objRequest.QueryString = Catastrophe%20Supplemental|CATASTROPHE_SUPP
+        public IActionResult GetAdmintrackingControls(string tablename)
         {
-            SupplementalsFieldsResponse admintrackingFieldsResponse = new SupplementalsFieldsResponse();
-            string tablename = (string)this.Request.RouteValues["tablename"];
+            tablename = tablename.ToUpper();
             string tableType = "8";
-            admintrackingFieldsResponse = SupplementalsHelper.GetSupplementalControls(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableType);
+            SupplementalsFieldsResponse admintrackingFieldsResponse = SupplementalsHelper.GetSupplementalControls(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableType);
 
             return this.Ok(admintrackingFieldsResponse);
         }
