@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Claims.Core" Version="21.2.0" />
     <PackageReference Include="EnterpriseLibrary.Data.NetCore" Version="6.0.1313" />
     <PackageReference Include="HtmlSanitizer" Version="5.0.331" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="3.1.6" />
@@ -21,13 +22,6 @@
     <PackageReference Include="Serilog.AspNetCore" Version="3.2.0" />
     <PackageReference Include="Steeltoe.Management.EndpointCore" Version="3.0.0" />
     <PackageReference Include="Steeltoe.Management.TracingCore" Version="3.0.0" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\..\Core\Claims.Core\Claims.Core.csproj" />
-    <ProjectReference Include="..\..\Core\Claims.Models\Claims.Models.csproj" />
-    <ProjectReference Include="..\..\Core\Claims.Security.Encryption\Claims.Security.Encryption.csproj" />
-    <ProjectReference Include="..\..\Core\Claims.Security\Claims.Security.csproj" />
   </ItemGroup>
 
   <ItemGroup>

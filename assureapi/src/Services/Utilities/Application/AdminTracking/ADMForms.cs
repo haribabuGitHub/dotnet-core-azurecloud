@@ -1,4 +1,5 @@
-﻿using Claims.Common;
+﻿using Claims.Cache;
+using Claims.Common;
 using Claims.Db;
 using Claims.ExceptionTypes;
 using Claims.Models;
@@ -7,6 +8,7 @@ using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections;
 using System.Xml;
+using Conversion = Claims.Common.Conversion;
 
 namespace Claims.Application.AdminTracking
 {

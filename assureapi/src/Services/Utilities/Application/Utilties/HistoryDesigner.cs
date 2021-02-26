@@ -10,6 +10,7 @@ using System.Text;
 using System.Xml;
 using System.Xml.Linq;
 using Claims.Models;
+using Claims.Cache;
 
 namespace Claims.Application.UtilitiesAdaptor
 {

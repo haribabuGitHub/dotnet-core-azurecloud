@@ -10,6 +10,8 @@ using System.Collections.Generic;
 using System.Text;
 using System.Xml;
 using Claims.Models;
+using Claims.Cache;
+using Conversion = Claims.Common.Conversion;
 
 namespace Claims.Application.UtilitiesAdaptor
 {

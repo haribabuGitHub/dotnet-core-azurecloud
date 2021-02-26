@@ -4,12 +4,14 @@
     using System.Data;
     using System.Text;
     using System.Xml;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
+    using Utilities = Claims.Common.Utilities;
 
     /// <summary>
     /// Purpose :   Adjuster Screen List Form.

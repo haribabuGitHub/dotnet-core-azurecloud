@@ -7,6 +7,7 @@ namespace Claims.ResourceAPI.Helpers
     using System.Collections.Generic;
     using System.Dynamic;
     using System.Linq;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.Models;
     using Claims.ResourceAPI.Models;

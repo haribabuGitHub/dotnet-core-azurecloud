@@ -11,13 +11,17 @@ namespace Claims.Application.UtilitiesAdaptor
     using System.Xml.Linq;
     using System.Xml.XPath;
     using System.Xml.Xsl;
+    using Claims.Cache;
     using Claims.Common;
+    using Conversion = Claims.Common.Conversion;
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
+    using Utilities = Common.Utilities;
+    using RMConfigurator = Common.RMConfigurator;
 
     /// <summary>
     ///Purpose :   This is the main class that implements the functionality

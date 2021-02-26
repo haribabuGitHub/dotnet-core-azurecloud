@@ -7,6 +7,7 @@ namespace Claims.UtilitiesAPI.Controllers
     using System;
     using System.Collections.Generic;
     using System.Xml.Linq;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Models;

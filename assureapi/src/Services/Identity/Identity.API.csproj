@@ -8,22 +8,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Claims.Common" Version="21.2.0" />
+    <PackageReference Include="Claims.Security" Version="21.2.0" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="3.1.7" />
     <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="3.1.0" />
     <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.10.9" />
     <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="3.1.0" />
     <PackageReference Include="System.Drawing.Common" Version="4.7.0" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\..\Core\Claims.Common\Claims.Common.csproj" />
-    <ProjectReference Include="..\..\Core\Claims.Db\Claims.Db.csproj" />
-    <ProjectReference Include="..\..\Core\Claims.JwtAuthenticator\Claims.JwtAuthenticator.csproj" />
-    <ProjectReference Include="..\..\Core\Claims.Security.Authentication\Claims.Security.Authentication.csproj" />
-    <ProjectReference Include="..\..\Core\Claims.Security.Encryption\Claims.Security.Encryption.csproj" />
-    <ProjectReference Include="..\..\Core\Claims.Security.RMApp\Claims.Security.RMApp.csproj" />
-    <ProjectReference Include="..\..\Core\Claims.Security\Claims.Security.csproj" />
-    <ProjectReference Include="..\..\Core\Claims.Models\Claims.Models.csproj" />
   </ItemGroup>
 
 </Project>

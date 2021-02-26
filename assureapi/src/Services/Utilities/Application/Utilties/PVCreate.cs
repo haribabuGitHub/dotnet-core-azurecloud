@@ -15,6 +15,11 @@ using System.Xml;
 using System.Xml.Linq;
 using System.Xml.Xsl;
 using Claims.Models;
+using Constants = Claims.Security.Constants;
+using Claims.Cache;
+using Conversion = Claims.Common.Conversion;
+using RMConfigurator = Claims.Common.RMConfigurator;
+using Utilities = Claims.Common.Utilities;
 
 namespace Claims.Application.UtilitiesAdaptor
 {
@@ -916,7 +921,7 @@ namespace Claims.Application.UtilitiesAdaptor
             string formName = string.Empty;
             XsltArgumentList xslArg = new XsltArgumentList();
             StringWriter sw = default(StringWriter);
-            Common.Constants constants = new Constants();
+            Constants constants = new Constants();
             try
             {
                 objDs = DbFactory.GetDataSet(m_netViewFormsConnString

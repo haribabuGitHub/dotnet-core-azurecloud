@@ -12,6 +12,7 @@ namespace Claims.UtilitiesAPI.Helpers
     using System.Net.Http.Headers;
     using System.Text;
     using System.Xml.Linq;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.Models;
@@ -23,6 +24,7 @@ namespace Claims.UtilitiesAPI.Helpers
     using Microsoft.AspNetCore.Routing;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json.Linq;
+    using Conversion = Common.Conversion;
 
     /// <summary>
     /// Constant Id.

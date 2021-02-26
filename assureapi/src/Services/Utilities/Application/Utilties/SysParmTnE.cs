@@ -8,6 +8,9 @@ using Claims.ExceptionTypes;
 using Claims.Models;
 using Claims.Security.Encryption;
 using System.IO;
+using Claims.Cache;
+using Utilities = Claims.Common.Utilities;
+using Conversion = Claims.Common.Conversion;
 
 namespace Claims.Application.UtilitiesAdaptor
 {

@@ -1,16 +1,18 @@
-﻿using System;
-using Microsoft.Extensions.Configuration;
-using System.Data;
-using System.Collections;
-using System.Xml;
-using System.Text;
-using Claims.Common; 
-using Claims.Db;
-using Claims.ExceptionTypes;
-using Claims.Models;
-
-namespace Claims.Application.UtilitiesAdaptor
+﻿namespace Claims.Application.UtilitiesAdaptor
 {
+    using System;
+    using System.Collections;
+    using System.Data;
+    using System.Text;
+    using System.Xml;
+    using Claims.Cache;
+    using Claims.Common;
+    using Claims.Db;
+    using Claims.ExceptionTypes;
+    using Claims.Models;
+    using Microsoft.Extensions.Configuration;
+    using Conversion = Claims.Common.Conversion;
+
 	/// <summary>
 	///Purpose :   Tax Mapping implementation form
 	/// </summary>	

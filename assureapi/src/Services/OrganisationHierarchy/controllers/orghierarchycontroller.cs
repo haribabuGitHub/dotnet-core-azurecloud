@@ -9,6 +9,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
     using System.IO;
     using System.Net.Http;
     using System.Threading.Tasks;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.Models;
@@ -25,6 +26,7 @@ namespace Claims.OrganisationHierarchyAPI.Controllers
     using Microsoft.Extensions.FileProviders;
     using Microsoft.Extensions.Primitives;
     using Newtonsoft.Json.Schema;
+    using RMConfigurationManager = Common.RMConfigurationManager;
 
     /// <summary>
     /// OrgHierarchy Controller.

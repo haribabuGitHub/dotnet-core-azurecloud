@@ -15,6 +15,8 @@ namespace Claims.Application.UtilitiesAdaptor
     using Claims.Security;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
+    using Conversion = Common.Conversion;
+    using Utilities = Common.Utilities;
 
     /// <summary>
     ///Purpose :   Implements the Search Wizard Form

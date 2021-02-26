@@ -12,6 +12,7 @@ namespace Claims.UtilitiesAPI.Helpers
     using System.Net.Http;
     using System.Net.Http.Headers;
     using System.Xml;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.Models;

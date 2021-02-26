@@ -5,6 +5,7 @@
 namespace Claims.UtilitiesAPI.Controllers
 {
     using System.Xml.Linq;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Models;

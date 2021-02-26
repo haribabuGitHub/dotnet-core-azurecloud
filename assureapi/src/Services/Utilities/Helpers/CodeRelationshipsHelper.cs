@@ -7,14 +7,16 @@ namespace Claims.UtilitiesAPI.Helpers
     using System.Collections.Generic;
     using System.Linq;
     using System.Xml;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.Models;
     using Claims.UtilitiesAPI.Models;
     using Claims.UtilitiesAPI.Models.CodeRelationship;
+    using Conversion = Common.Conversion;
 
-    /// <summary>
-    /// Helper class for CodeRelationships.
-    /// </summary>
+    /// <summary>
+        /// Helper class for CodeRelationships.
+        /// </summary>
     public class CodeRelationshipsHelper
     {
         /// <summary>

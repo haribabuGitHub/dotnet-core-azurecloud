@@ -10,6 +10,8 @@ using Claims.Security;
 using Claims.ExceptionTypes;
 using Microsoft.Extensions.Configuration;
 using Claims.Models;
+using Claims.Cache;
+using Conversion = Claims.Common.Conversion;
 
 namespace Claims.Application.UtilitiesAdaptor
 {

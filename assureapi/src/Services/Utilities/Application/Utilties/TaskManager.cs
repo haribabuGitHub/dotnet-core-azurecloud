@@ -6,6 +6,7 @@ using Claims.Security.Encryption;
 using Claims.Settings;
 using System;
 using Microsoft.Extensions.Configuration;
+using Claims.Cache;
 using System.Collections;
 using System.Collections.Generic;
 using System.Configuration;
@@ -16,6 +17,9 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;
 using Claims.Models;
+using Conversion = Claims.Common.Conversion;
+using RMConfigurationManager = Claims.Common.RMConfigurationManager;
+using RMConfigurator = Claims.Common.RMConfigurator;
 
 namespace Claims.Application.UtilitiesAdaptor
 {

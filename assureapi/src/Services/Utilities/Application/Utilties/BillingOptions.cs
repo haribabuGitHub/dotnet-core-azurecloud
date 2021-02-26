@@ -3,9 +3,11 @@ using Microsoft.Extensions.Configuration;
 using Claims.Db;
 using System.Xml;
 using System.Text;
+using Conversion = Claims.Common.Conversion;
 using Claims.Common;
 using Claims.ExceptionTypes;
 using Claims.Models;
+using Claims.Cache;
 
 namespace Claims.Application.UtilitiesAdaptor
 {

@@ -8,6 +8,7 @@ namespace Claims.UtilitiesAPI.Helpers
     using System.Collections;
     using System.Collections.Generic;
     using System.Dynamic;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
@@ -16,6 +17,8 @@ namespace Claims.UtilitiesAPI.Helpers
     using Claims.Settings;
     using Claims.UtilitiesAPI.Models;
     using Microsoft.Extensions.Configuration;
+    using Conversion = Common.Conversion;
+    using Utilities = Common.Utilities;
 
     /// <summary>
     /// TPA Code Mapping Helper Class.

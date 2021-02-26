@@ -16,6 +16,11 @@ using Claims.Models;
 using System.Threading.Tasks;
 using System.Net.Http;
 using Claims.Security;
+using Claims.Cache;
+using Conversion = Claims.Common.Conversion;
+using RMConfigurator = Claims.Common.RMConfigurator;
+using RMConfigurationManager = Claims.Common.RMConfigurationManager;
+using Utilities = Claims.Common.Utilities;
 
 namespace Claims.Application.UtilitiesAdaptor
 {

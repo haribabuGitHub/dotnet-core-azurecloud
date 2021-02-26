@@ -1,12 +1,14 @@
 using System;
 using Microsoft.Extensions.Configuration;
 using System.Xml;
-using Claims.Common; 
+using Claims.Common;
+using Conversion = Claims.Common.Conversion;
 using Claims.Db;
 using Claims.Security;
 using Claims.ExceptionTypes;
 using System.Collections.Generic;
 using Claims.Models;
+using Claims.Cache;
 
 namespace Claims.Application.UtilitiesAdaptor
 {

@@ -7,12 +7,14 @@
     using System.Xml;
     using Claims.Adaptor.Common;
     using Claims.Application.UtilitiesAdaptor;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Settings;
+    using Conversion = Claims.Common.Conversion;
 
-  public  class LossCodeMappingAdaptor : BusinessAdaptorBase 
+    public  class LossCodeMappingAdaptor : BusinessAdaptorBase 
     {
         public bool GetCodeType(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {

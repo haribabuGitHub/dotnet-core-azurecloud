@@ -13,6 +13,8 @@ using System.Collections;
 using System.Collections.Generic;
 using Claims.Models;
 using Claims.Security;
+using Claims.Cache;
+using RMConfigurator = Claims.Common.RMConfigurator;
 
 namespace Claims.Application.UtilitiesAdaptor
 {

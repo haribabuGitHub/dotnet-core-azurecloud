@@ -13,6 +13,7 @@ namespace Claims.UtilitiesAPI.Helpers
     using System.Net.Http.Headers;
     using System.Text;
     using System.Xml.Linq;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
@@ -24,6 +25,7 @@ namespace Claims.UtilitiesAPI.Helpers
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
+    using Conversion = Common.Conversion;
 
     /// <summary>
     /// Helper class for Payment Parameter Setup.

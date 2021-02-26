@@ -6,6 +6,8 @@ using System.Data;
 using System.Collections;
 using Claims.Common;
 using Claims.Models;
+using Claims.Cache;
+using Conversion = Claims.Common.Conversion;
 
 namespace Claims.Application.UtilitiesAdaptor
 {

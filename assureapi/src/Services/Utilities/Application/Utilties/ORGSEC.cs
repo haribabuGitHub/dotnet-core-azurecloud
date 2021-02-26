@@ -1,22 +1,29 @@
-using Claims.Common;
-using Claims.Db;
-using Claims.ExceptionTypes;
-using Claims.Security;
-using Claims.Security.Encryption;
-using System;
-using Microsoft.Extensions.Configuration;
-using System.Collections;
-using System.Collections.Generic;
-using System.Collections.Specialized;
-using System.Data;
-using System.IO;
-using System.Text;
-using System.Xml;
-using System.Linq;
-using Claims.Models;
-
 namespace Claims.Application.UtilitiesAdaptor
 {
+    using System;
+    using System.Collections;
+    using System.Collections.Generic;
+    using System.Collections.Specialized;
+    using System.Data;
+    using System.IO;
+    using System.Linq;
+    using System.Text;
+    using System.Xml;
+    using Claims.Cache;
+    using Claims.Common;
+    using Claims.Db;
+    using Claims.ExceptionTypes;
+    using Claims.Models;
+    using Claims.Security;
+    using Claims.Security.Encryption;
+    using Microsoft.Extensions.Configuration;
+    using Conversion = Claims.Common.Conversion;
+    using RMConfigurationManager = Claims.Common.RMConfigurationManager;
+    using RMConfigurationSettings = Claims.Common.RMConfigurationSettings;
+    using RMConfigurator = Common.RMConfigurator;
+    using RMSessionManager = Claims.Common.RMSessionManager;
+    using Utilities = Claims.Common.Utilities;
+
     /// <summary>
     ///Purpose :   This class is responsible for Business Entity Security Setup module
     /// </summary>

@@ -3,6 +3,7 @@ namespace Claims.Adaptor.Utilities
     using System;
     using System.Xml;
     using Claims.Adaptor.Common;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.ExceptionTypes;
 

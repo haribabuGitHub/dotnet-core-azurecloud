@@ -9,6 +9,10 @@ using System.IO;
 using System.Text;
 using System.Xml;
 using Claims.Models;
+using Claims.Cache;
+using RMConfigurationSettings = Claims.Common.RMConfigurationSettings;
+using Conversion = Claims.Common.Conversion;
+using RMConfigurator = Claims.Common.RMConfigurator;
 
 namespace Claims.Application.UtilitiesAdaptor
 {

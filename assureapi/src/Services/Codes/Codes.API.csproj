@@ -21,6 +21,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Claims.Common" Version="21.2.0" />
+    <PackageReference Include="Claims.Core" Version="21.2.0" />
+    <PackageReference Include="Claims.Security" Version="21.2.0" />
     <PackageReference Include="EnterpriseLibrary.Data.NetCore" Version="6.0.1313" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="3.1.6" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="3.1.7" />
@@ -46,17 +49,6 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\..\Core\Claims.Common.Cache\Claims.Common.Cache.csproj" />
-    <ProjectReference Include="..\..\Core\Claims.Common.Financials\Claims.Common.Financials.csproj" />
-    <ProjectReference Include="..\..\Core\Claims.Common.Globalization\Claims.Common.Globalization.csproj" />
-    <ProjectReference Include="..\..\Core\Claims.Common.RMConfigurator\Claims.Common.RMConfigurator.csproj" />
-    <ProjectReference Include="..\..\Core\Claims.Common\Claims.Common.csproj" />
-    <ProjectReference Include="..\..\Core\Claims.Core\Claims.Core.csproj" />
-    <ProjectReference Include="..\..\Core\Claims.Db\Claims.Db.csproj" />
-    <ProjectReference Include="..\..\Core\Claims.Security\Claims.Security.csproj" />
   </ItemGroup>
 
   <ProjectExtensions><VisualStudio><UserProperties appsettings_1json__JsonSchema="" /></VisualStudio></ProjectExtensions>

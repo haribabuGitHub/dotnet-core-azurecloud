@@ -7,6 +7,7 @@ using Claims.Security;
 using Claims.ExceptionTypes;
 using System.Text;
 using Claims.Models;
+using Claims.Cache;
 
 namespace Claims.Application.UtilitiesAdaptor
 {

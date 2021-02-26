@@ -1,16 +1,18 @@
-using Claims.Common;
-using Claims.Db;
-using Claims.ExceptionTypes;
-using System;
-using Microsoft.Extensions.Configuration;
-using System.Collections;
-using System.Data;
-using System.Text;
-using System.Xml;
-using Claims.Models;
-
 namespace Claims.Application.UtilitiesAdaptor
 {
+    using System;
+    using System.Collections;
+    using System.Data;
+    using System.Text;
+    using System.Xml;
+    using Claims.Cache;
+    using Claims.Common;
+    using Claims.Db;
+    using Claims.ExceptionTypes;
+    using Claims.Models;
+    using Microsoft.Extensions.Configuration;
+    using Conversion = Claims.Common.Conversion;
+
     /// <summary>
     ///Purpose :   This class Creates, Edits, Fetches Claim type and Acord form mapping.
     /// </summary>

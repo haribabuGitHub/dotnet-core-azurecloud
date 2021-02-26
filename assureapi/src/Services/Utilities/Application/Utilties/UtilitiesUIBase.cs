@@ -8,6 +8,8 @@ using System.Data;
 using System.Text;
 using Claims.Security;
 using Claims.Models;
+using Claims.Cache;
+using Conversion = Claims.Common.Conversion;
 
 namespace Claims.Application.UtilitiesAdaptor
 {

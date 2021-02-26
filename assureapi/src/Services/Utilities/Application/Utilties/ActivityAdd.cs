@@ -3,6 +3,7 @@ using System.Xml;
 using Claims.Common;
 using Claims.Models;
 using System;
+using Claims.Cache;
 
 namespace Claims.Application.UtilitiesAdaptor
 {

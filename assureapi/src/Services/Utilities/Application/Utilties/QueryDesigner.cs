@@ -9,6 +9,8 @@ using System.Collections.Generic;
 using Claims.Cache;
 using System.Text.RegularExpressions;
 using Claims.Models;
+using Conversion = Claims.Common.Conversion;
+using RMConfigurationManager = Claims.Common.RMConfigurationManager;
 
 namespace Claims.Application.UtilitiesAdaptor
 {

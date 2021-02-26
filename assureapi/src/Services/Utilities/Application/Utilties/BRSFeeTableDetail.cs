@@ -1,16 +1,19 @@
-using System;
-using Microsoft.Extensions.Configuration;
-using System.Xml;
-using System.Collections.Generic; 
-using System.Data; 
-using Claims.Db; 
-using Claims.Common;
-using Claims.ExceptionTypes;
-using System.Text;
-using Claims.Models;
-
 namespace Claims.Application.UtilitiesAdaptor
 {
+    using System;
+    using System.Collections.Generic; 
+    using System.Data;
+    using System.Text;
+    using System.Xml;
+    using Claims.Cache;
+    using Claims.Common;
+    using Claims.Db;
+    using Claims.ExceptionTypes;
+    using Claims.Models;
+    using Microsoft.Extensions.Configuration;
+    using Conversion = Claims.Common.Conversion;
+    using Utilities = Claims.Common.Utilities;
+
 	/// <summary>
 	///Purpose :   Shows the BRS Fee Table Detail form
 	/// </summary>

@@ -12,6 +12,10 @@ using System.Xml;
 using Claims.Models;
 using System.Collections.Generic;
 using System.Linq;
+using Claims.Cache;
+using Conversion = Claims.Common.Conversion;
+using Utilities = Claims.Common.Utilities;
+using RMConfigurationManager = Claims.Common.RMConfigurationManager;
 
 namespace Claims.Application.UtilitiesAdaptor
 {

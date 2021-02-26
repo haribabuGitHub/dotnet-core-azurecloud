@@ -4,6 +4,7 @@
     using System.Collections.Generic;
     using System.Text;
     using System.Xml;
+    using Claims.Cache;
     using Claims.CodesAPI.CodeList;
     using Claims.Common;
     using Claims.Common.Financials;
@@ -13,6 +14,9 @@
     using Claims.Security;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
+    using Conversion = Common.Conversion;
+    using RMConfigurationManager = Common.RMConfigurationManager;
+    using RMSessionManager = Common.RMSessionManager;
 
     public class CodesListManager : ICodesListManager
     {
