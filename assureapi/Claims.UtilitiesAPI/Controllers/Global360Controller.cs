@@ -267,20 +267,6 @@ namespace Claims.UtilitiesAPI.Controllers
         }
 
         /// <summary>
-        /// templateconfigurations.
-        /// </summary>
-        /// <param name="templateid">template id.</param>
-        /// <returns>Template configuration.</returns>
-        [Route("templateconfigurations/{templateid}", Name = "templateconf_get")]
-        [HttpGet]
-        [ModuleAuthorize(permissionType: "view", smsFunctionName: "global360")]
-        public IActionResult GetTemplateconfigurationFrom360()
-        {
-            int templateid = Convert.ToInt32(this.Request.RouteValues["templateid"]);
-            return new OkObjectResult(this.global360.GetTemplateconfigurationFrom360(templateid, this.UserLogin, this.configKeys, this.connectionStringKeys));
-        }
-
-        /// <summary>
         /// GetAssureClaimFieldList.
         /// </summary>
         /// <param name="parentname">parent name.</param>

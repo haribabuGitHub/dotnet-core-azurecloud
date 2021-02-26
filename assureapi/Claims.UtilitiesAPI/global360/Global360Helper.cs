@@ -21,6 +21,9 @@ namespace Claims.UtilitiesAPI.Global360
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
+    using System.Data;
+    using Claims.Security.Encryption;
+    using Microsoft.AspNetCore.Http;
 
     /// <summary>
     /// Global360Helper.
@@ -57,42 +60,7 @@ namespace Claims.UtilitiesAPI.Global360
                 throw;
             }
         }
-
-
-        /// <summary>
-        /// Get template configuratin from global 360.
-        /// </summary>
-        /// <param name="templateid">Assure claims template id.</param>
-        /// <param name="userLogin">user login object.</param>
-        /// <param name="configuration">configuration object.</param>
-        /// <param name="connectionStrings">connection strings object.</param>
-        /// <returns>Template object.</returns>
-        public string GetTemplateconfigurationFrom360(int templateid, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings)
-        {
-            string href = string.Empty;
-            try
-            {
-                using (DbReader dbReader = DbFactory.GetDbReader(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT * FROM TEMPLATE_360_CONFIG WHERE TEMPLATE_ID=" + templateid))
-                {
-                    if (dbReader.Read())
-                    {
-                        href = dbReader.GetString("RFE_HREF");
-                    }
-                }
-
-                if (!string.IsNullOrEmpty(href))
-                {
-                    string response = this.Call360API(userLogin, href, string.Empty, "GET", configuration, connectionStrings);
-                }
-
-                return string.Empty;
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-        }
-
+   
 
         /// <summary>
         /// Create Meeting.
@@ -115,6 +83,32 @@ namespace Claims.UtilitiesAPI.Global360
                 MeetingResponse meetingResponse = JsonConvert.DeserializeObject<MeetingResponse>(response);
                 this.MaprmA360Record(userLogin, meetingResponse.Links.Self.Href.Replace(APIsuffix, string.Empty), externalid, new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings).GetTableId(tablename));
                 return meetingResponse;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// UpdateRecordinMeeting.
+        /// </summary>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <param name="meeting">meeting.</param>
+        /// <param name="meetingid">meetingid.</param>
+        /// <returns>meeting update response.</returns>
+        public dynamic UpdateRecordinMeeting(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, Meeting meeting, string meetingid)
+        {
+            try
+            {
+
+                dynamic digital360Meeting = new ExpandoObject();
+                digital360Meeting.externalId = meeting.ExternalId;
+                string jsonstring = JsonConvert.SerializeObject(digital360Meeting);
+                return JsonConvert.DeserializeObject<dynamic>(this.Call360API(userLogin, APIsuffix + meetingid, jsonstring, "PATCH", configuration, connectionStrings));
+
             }
             catch (Exception)
             {
@@ -340,7 +334,7 @@ namespace Claims.UtilitiesAPI.Global360
                 dbWriter.Fields.Add("EXTERNAL_ID", template.ExternalId);
                 dbWriter.Fields.Add("TEMPLATE_NAME", template.Title);
                 dbWriter.Fields.Add("PARENT_NAME", template.ParentName);
-                dbWriter.Fields.Add("RFE_HREF", template.RFE);
+                //dbWriter.Fields.Add("RFE_HREF", template.RFE);
                 int templateid = Utilities.GetNextUID(userLogin.objRiskmasterDatabase.ConnectionString, "TEMPLATE_360_CONFIG", userLogin.ClientId);
                 dbWriter.Fields.Add("ROW_ID", templateid);
                 dbWriter.Execute();
@@ -462,7 +456,7 @@ namespace Claims.UtilitiesAPI.Global360
                         template.TemplateId = dbReader.GetInt("ROW_ID");
                         template.ExternalId = dbReader.GetString("EXTERNAL_ID");
                         template.Title = dbReader.GetString("TEMPLATE_NAME");
-                        template.RFE = dbReader.GetString("RFE_HREF");
+                        //template.RFE = dbReader.GetString("RFE_HREF");
                         template.ParentName= dbReader.GetString("PARENT_NAME");
                     }
                 }
@@ -626,6 +620,9 @@ namespace Claims.UtilitiesAPI.Global360
                         break;
                     case "POST":
                         response = client.PostAsync(urlParameters, new StringContent(sJsonString, Encoding.UTF8, "application/json")).Result;
+                        break;
+                    case "PATCH":
+                        response = client.PatchAsync(urlParameters, new StringContent(sJsonString, Encoding.UTF8, "application/json")).Result;
                         break;
                     case "OPTIONS":
                         var patchmethod = new HttpMethod("OPTIONS");
