@@ -39,11 +39,6 @@ namespace Claims.UtilitiesAPI.Models.Global360
         public string ExternalId { get; set; }
 
         /// <summary>
-        /// Gets or Sets Request of Evidence link.
-        /// </summary>
-        public string RFE { get; set; }
-
-        /// <summary>
         /// Gets or sets mapping.
         /// </summary>
         public List<TemplateMapping> Mapping { get; set; }

@@ -9,6 +9,7 @@ namespace Claims.UtilitiesAPI.Global360
     using Claims.Models;
     using Claims.Security;
     using Claims.UtilitiesAPI.Models.Global360;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
 
@@ -71,14 +72,15 @@ namespace Claims.UtilitiesAPI.Global360
         public void SaveTemplateMapping(UserLogin userLogin, List<TemplateMapping> mappinglist, int templateid);
 
         /// <summary>
-        /// Get template configuratin from global 360.
+        /// UpdateRecordinMeeting.
         /// </summary>
-        /// <param name="templateid">Assure claims template id.</param>
-        /// <param name="userLogin">user login object.</param>
-        /// <param name="configuration">configuration object.</param>
-        /// <param name="connectionStrings">connection strings object.</param>
-        /// <returns>Template object.</returns>
-        public string GetTemplateconfigurationFrom360(int templateid, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings);
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <param name="meeting">meeting.</param>
+        /// <param name="meetingid">meetingid.</param>
+        /// <returns>meeting update response.</returns>
+        public dynamic UpdateRecordinMeeting(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, Meeting meeting, string meetingid);
 
         /// <summary>
         /// TemplatelistForRecord.
