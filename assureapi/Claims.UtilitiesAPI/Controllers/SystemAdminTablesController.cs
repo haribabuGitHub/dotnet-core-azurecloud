@@ -151,16 +151,15 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <summary>
         /// SystemAdmintrackingIndexes.
         /// </summary>
-        /// <returns>SystemAdmintracking Indexes.</returns>
-        [Route("{tablename}/indexes")]
-        [HttpGet]
+        /// <param name="tablename">System admin tracking table name.</param>
+        /// <returns>The system admin tracking indexes.</returns>
+        [HttpGet("{tablename}/indexes")]
         [ModuleAuthorize(permissionType: "view")]
-        public IActionResult GetSystemAdmintrackingIndexes() // p_objRequest.QueryString = Catastrophe%20Supplemental|CATASTROPHE_SUPP
+        public IActionResult GetSystemAdmintrackingIndexes(string tablename)
         {
-            SupplementalsFieldsResponse systemadmintrackingFieldsResponse = new SupplementalsFieldsResponse();
-            string tablename = (string)this.Request.RouteValues["tablename"];
+            tablename = tablename.ToUpper();
             string tableType = "8";
-            systemadmintrackingFieldsResponse = SupplementalsHelper.GetSupplementalIndexes(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableType);
+            SupplementalsFieldsResponse systemadmintrackingFieldsResponse = SupplementalsHelper.GetSupplementalIndexes(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableType);
 
             return this.Ok(systemadmintrackingFieldsResponse);
         }
@@ -168,16 +167,15 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <summary>
         /// SystemAdmintrackingControls.
         /// </summary>
+        /// <param name="tablename">System admin tracking table name.</param>
         /// <returns>SystemAdmintracking Indexes.</returns>
-        [Route("{tablename}/controls")]
-        [HttpGet]
+        [HttpGet("{tablename}/controls")]
         [ModuleAuthorize(permissionType: "view")]
-        public IActionResult GetSystemAdmintrackingControls() // p_objRequest.QueryString = Catastrophe%20Supplemental|CATASTROPHE_SUPP
+        public IActionResult GetSystemAdmintrackingControls(string tablename)
         {
-            SupplementalsFieldsResponse systemadmintrackingFieldsResponse = new SupplementalsFieldsResponse();
-            string tablename = (string)this.Request.RouteValues["tablename"];
+            tablename = tablename.ToUpper();
             string tableType = "8";
-            systemadmintrackingFieldsResponse = SupplementalsHelper.GetSupplementalControls(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableType);
+            SupplementalsFieldsResponse systemadmintrackingFieldsResponse = SupplementalsHelper.GetSupplementalControls(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableType);
 
             return this.Ok(systemadmintrackingFieldsResponse);
         }
@@ -185,17 +183,17 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <summary>
         /// SystemAdmintrackingFieldsData.
         /// </summary>
-        /// <param name="systemadmintrackingFieldsInput">SystemAdmintracking Fields Input.</param>
+        /// <param name="tablename">System admin tracking table name.</param>
+        /// <param name="controlId">System admin tracking control identifier.</param>
         /// <returns>SystemAdmintracking Field Data.</returns>
-        [Route("{tablename}/controls/{controlId}")]
-        [HttpGet]
+        [HttpGet("{tablename}/controls/{controlId}")]
         [ModuleAuthorize(permissionType: "view")]
-        public IActionResult GetSystemAdmintrackingFieldData()
+        public IActionResult GetSystemAdmintrackingFieldData(string tablename, int controlId)
         {
             bool editMode = false;
-            string tablename = (string)this.Request.RouteValues["tablename"];
+            tablename = tablename.ToUpper();
             string tableId = "8";
-            int rowId = Conversion.ConvertStrToInteger((string)this.Request.RouteValues["controlId"]);
+            int rowId = controlId;
             if (rowId > 0)
             {
                 editMode = true;
@@ -206,8 +204,7 @@ namespace Claims.UtilitiesAPI.Controllers
                 return this.Ok(new SuccessResponse() { MsgStatus = new MsgStatus() { MsgStatusCd = "Invalid Request" } });
             }
 
-            SupplementalsDataFieldsResponse response = new SupplementalsDataFieldsResponse();
-            response = SupplementalsHelper.GetSupplementalFieldData(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, rowId, tablename, tableId, editMode);
+            SupplementalsDataFieldsResponse response = SupplementalsHelper.GetSupplementalFieldData(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, rowId, tablename, tableId, editMode);
             return this.Ok(response);
         }
 

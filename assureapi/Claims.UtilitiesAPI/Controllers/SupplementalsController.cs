@@ -6,19 +6,11 @@ namespace Claims.UtilitiesAPI.Controllers
 {
     using System;
     using System.Collections.Generic;
-    using System.IO;
-    using System.Linq;
-    using System.Xml;
-    using Claims.Application.RMUtilities;
-    using Claims.BusinessAdaptor.Common;
-    using Claims.BusinessAdaptor.RMUtilities;
     using Claims.BusinessAdaptor.RMUtilities.Intefaces;
     using Claims.Common;
-    using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
-    using Claims.Settings;
     using Claims.UtilitiesAPI.Handlers.AccessHandler;
     using Claims.UtilitiesAPI.Helpers;
     using Claims.UtilitiesAPI.Models.Supplements;
@@ -26,7 +18,6 @@ namespace Claims.UtilitiesAPI.Controllers
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Infrastructure;
-    using Microsoft.CodeAnalysis.Differencing;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
 
@@ -174,33 +165,31 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <summary>
         /// SupplementalIndexes.
         /// </summary>
+        /// <param name="tablename">Suppmental table name.</param>
         /// <returns>Supplemental Indexes.</returns>
-        [Route("{tablename}/indexes")]
-        [HttpGet]
+        [HttpGet("{tablename}/indexes")]
         [ModuleAuthorize(permissionType: "view")]
-        public IActionResult GetSupplementalIndexes() // p_objRequest.QueryString = Catastrophe%20Supplemental|CATASTROPHE_SUPP
+        public IActionResult GetSupplementalIndexes(string tablename)
         {
-            SupplementalsFieldsResponse supplementalsFieldsResponse = new SupplementalsFieldsResponse();
-            string tablename = (string)this.Request.RouteValues["tablename"];
+            tablename = tablename.ToUpper();
             string tableType = "6";
-            supplementalsFieldsResponse = SupplementalsHelper.GetSupplementalIndexes(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableType);
+            SupplementalsFieldsResponse supplementalsFieldsResponse = SupplementalsHelper.GetSupplementalIndexes(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableType);
 
             return this.Ok(supplementalsFieldsResponse);
         }
 
         /// <summary>
-        /// SupplementalIndexes.
+        /// Supplemental table controls.
         /// </summary>
-        /// <returns>Supplemental Indexes.</returns>
-        [Route("{tablename}/controls")]
-        [HttpGet]
+        /// <param name="tablename">Suppmental table name.</param>
+        /// <returns>Supplemental controls for a table.</returns>
+        [HttpGet("{tablename}/controls")]
         [ModuleAuthorize(permissionType: "view")]
-        public IActionResult GetSupplementalControls() // p_objRequest.QueryString = Catastrophe%20Supplemental|CATASTROPHE_SUPP
+        public IActionResult GetSupplementalControls(string tablename)
         {
-            SupplementalsFieldsResponse supplementalsFieldsResponse = new SupplementalsFieldsResponse();
-            string tablename = (string)this.Request.RouteValues["tablename"];
+            tablename = tablename.ToUpper();
             string tableType = "6";
-            supplementalsFieldsResponse = SupplementalsHelper.GetSupplementalControls(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableType);
+            SupplementalsFieldsResponse supplementalsFieldsResponse = SupplementalsHelper.GetSupplementalControls(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableType);
 
             return this.Ok(supplementalsFieldsResponse);
         }
