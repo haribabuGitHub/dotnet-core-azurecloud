@@ -282,9 +282,10 @@ export class EditorComponent implements OnInit {
             }
           });
           if (!isErrorFound) {
+            this.editorForm.patchValue(response);
             this.editorForm.markAsPristine();
             this.editorForm.markAsUntouched();
-            this.messageService.Success('Saved Successfully.');
+            this.messageService.Success(this.resources.saveSuccessMsg.description);
           }
         }
       });

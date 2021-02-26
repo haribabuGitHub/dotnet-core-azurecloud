@@ -11,108 +11,105 @@
         </dxc-claims-toolbar>
       </div>
     </div>
-    <div class="row">
-      <div class="card h-100 card-body-padding col-md-2">
-        <dxc-claims-list [currentselection]="currentSelectionSection" [list]="sectionList"
-          [currentselection]="systemSectionList[0]" sortorder="none" (selectEvent)="selectedSection($event)">
-        </dxc-claims-list>
-      </div>
-      <div class="col-md-10">
-        <div class="row" *ngIf="currentScriptType?.id> 0">
-          <span class="font-styling">{{resources | resource: 'currentscript'}}</span>: {{currentScriptType.label}}
-        </div>
-        <mat-tab-group [hidden]="false" animationDuration="900ms" class="mat-tab-group-height"
-          [(selectedIndex)]=selectedIndex>
-          <mat-tab name="scriptype" [attr.aria-label]="resources | resource: 'scripttype'" *ngIf="scriptTypeTab">
-            <ng-template mat-tab-label>
-              <mat-icon class="mr-10">
-                settings_system_daydream</mat-icon> {{resources | resource: 'scripttype'}}
-              <a target="_self" (click)="changedisplay()">
-                <mat-icon class="d-xs-block d-sm-block d-md-none mr-10">keyboard_arrow_down
-                </mat-icon>
-              </a>
-            </ng-template>
-            <div class="card claims-content-section card-content-align">
-              <div class="card-body row">
-                <ng-container *ngFor="let section of sectionList | searchBy: 'label': searchTerm">
-                  <a href="javascript:void(0);" target="_self" (click)="scriptTypeSelection(section)"
-                    [attr.label]="section.label" class="mat-card-header-position">
-                    <mat-card class="script-card col-md-3" *ngIf="section.id != -1">
-                      <mat-card-header>
-                        <div mat-card-avatar class="example-header-image">
-                          <mat-icon class="material-icons left-material-icons-fdm">table_view
-                          </mat-icon>
-                        </div>
-                        <dxc-claims-label id="lbl_searchCodeDescription" [text]="section.label">
-                        </dxc-claims-label>
-                      </mat-card-header>
-                    </mat-card>
-                  </a>
-                </ng-container>
-              </div>
-            </div>
-          </mat-tab>
-          <mat-tab name="scriptmodel" [attr.aria-label]="resources | resource: 'models'" *ngIf="modelsTab" tabindex="0">
-            <ng-template mat-tab-label>
-              <div autofocus="true">
-                <mat-icon class="mr-10">
-                  settings_system_daydream</mat-icon> {{resources | resource: 'models'}}
-              </div>
-            </ng-template>
-            <div class="card claims-content-section card-content-align">
-              <div class="card-body row">
-                <ng-container *ngFor="let model of models | searchBy: 'label': searchTerm">
-                  <a href="javascript:void(0);" target="_self" (click)="modelTypeSelection(model)"
-                    [attr.label]="model.label" class="mat-card-header-position">
-                    <mat-card class="script-card col-md-3">
-                      <mat-card-header>
-                        <div mat-card-avatar class="example-header-image">
-                          <mat-icon class="material-icons left-material-icons-fdm">table_view
-                          </mat-icon>
-                        </div>
-                        <dxc-claims-label id="lbl_searchCodeDescription" [text]="model.label">
-                        </dxc-claims-label>
-                      </mat-card-header>
-                    </mat-card>
-                  </a>
-                </ng-container>
-              </div>
-            </div>
-          </mat-tab>
-          <mat-tab name="scripts" [attr.aria-label]="resources | resource: 'scripts'" *ngIf="scriptsTab">
-            <ng-template mat-tab-label>
-              <mat-icon class="mr-10">
-                settings_system_daydream</mat-icon> {{resources | resource: 'scripts'}}
-              <a target="_self" (click)="changedisplay()">
-                <mat-icon class="d-xs-block d-sm-block d-md-none mr-2">keyboard_arrow_down
-                </mat-icon>
-              </a>
-            </ng-template>
-            <div class="card claims-content-section card-content-align">
-              <div class="card-body">
-                <ng-container *ngFor="let type of sectionList">
+    <mat-tab-group #tabs animationDuration="900ms" class="mat-tab-group-height mat-tab-group-scroll" *ngIf="scriptsTab">
+      <ng-container *ngFor="let type of sectionList">
+        <mat-tab [attr.name]="type.name" [attr.aria-label]="type.label">
+          <ng-template mat-tab-label>
+            <mat-icon style="margin-right: 10px;">
+              {{type.iconName}}</mat-icon> {{type.label}}
+          </ng-template>
+          <div class="card-body card-body-display card-body-main-content">
+            <div class="col-md-12 mb-4 card-body-right-content">
+              <div class="card sys-content-section card-content-align">
+                <div class="card-body">
                   <ng-container class="row"
                     *ngTemplateOutlet="scriptTemplate; context:{scriptId: type.id, scriptSection: type}">
                   </ng-container>
-                </ng-container>
+                </div>
               </div>
             </div>
-          </mat-tab>
-        </mat-tab-group>
-      </div>
-    </div>
+          </div>
+        </mat-tab>
+      </ng-container>
+    </mat-tab-group>
+
+    <mat-tab-group #tabs animationDuration="900ms" class="mat-tab-group-height mat-tab-group-scroll"
+      *ngIf="scriptTypeTab">
+      <mat-tab name="scriptype" [attr.aria-label]="resources | resource: 'createscript'">
+        <ng-template mat-tab-label>
+          <mat-icon class="mr-10">
+            settings_system_daydream</mat-icon> {{resources | resource: 'createscript'}}
+          <a target="_self" (click)="changedisplay()">
+            <mat-icon class="d-xs-block d-sm-block d-md-none mr-10">keyboard_arrow_down
+            </mat-icon>
+          </a>
+        </ng-template>
+        <div class="card claims-content-section card-content-align">
+          <div class="card-body">
+            <div class="row  ml-0 mr-0 codrelhdrbg">
+              <div class="ml-5 mt-2 mb-2 link--btn-next-type">
+                <h6 class="mb-0 font-weight-bold mt-1 ml-2" role="heading" tabindex="0">
+                  {{resources | resource: 'scripttype'}}</h6>
+              </div>
+            </div>
+            <div class="row">
+              <ng-container *ngFor="let section of sectionList | searchBy: 'label': searchTerm">
+                <a href="javascript:void(0);" target="_self" (click)="scriptTypeSelection(section)"
+                  [attr.label]="section.label" class="mat-card-header-position">
+                  <mat-card class="script-card col-md-3" *ngIf="section.id != -1"
+                    [class.card-selection]="section?.id === currentScriptType?.id">
+                    <mat-card-header>
+                      <div mat-card-avatar class="example-header-image">
+                        <mat-icon class="material-icons left-material-icons-fdm">table_view
+                        </mat-icon>
+                      </div>
+                      <dxc-claims-label id="lbl_searchCodeDescription" [text]="section.label">
+                      </dxc-claims-label>
+                    </mat-card-header>
+                  </mat-card>
+                </a>
+              </ng-container>
+            </div>
+
+            <hr />
+
+            <div class="row  ml-0 mr-0 codrelhdrbg">
+              <div class="ml-5 mt-2 mb-2 link--btn-next-model">
+                <h6 id="lbl_scriptModel" class="mb-0 font-weight-bold mt-1 ml-2" role="heading" tabindex="0">
+                  {{resources | resource: 'models'}}</h6>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6">
+                <div>
+                  <dxc-claims-dropdown id="drpscriptModel" arialabelledby="lbl_scriptModel" sizes="fitContent"
+                    margin="small" [options]="models" (onChange)="modelTypeSelection($event)" value="0">
+                  </dxc-claims-dropdown>
+                </div>
+              </div>
+            </div>
+            <div class="row float-next">
+              <dxc-claims-button [title]="resources | resource: 'next'" iconname="arrow_forward_ios"
+                (click)="createEditor()">
+              </dxc-claims-button>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+
+
   </div>
 </modal-form>
+
+
+
+
 
 
 <ng-template #scriptTemplate let-scriptId="scriptId" let-scriptSection="scriptSection">
   <a [attr.name]="scriptSection.name"></a>
   <div [attr.id]="'scroll_'+scriptSection.name" class="pb-2">
-    <h6>
-      <mat-icon class="material-icons left-material-icons-fdm">
-        {{scriptSection.iconName}}</mat-icon>
-      {{scriptSection.label}}
-    </h6>
     <div class="row">
       <ng-container *ngFor="let script of scripts | searchBy: 'name': searchTerm">
         <mat-card class="col-md-3" *ngIf="script.type === scriptId" tabindex="0" [attr.label]="script.name">
@@ -168,7 +165,6 @@
       <mat-card-subtitle>
         {{resources | resource: 'nobeforedelscript'}}</mat-card-subtitle>
     </a>
-    <hr>
   </div>
 
 </ng-template>
