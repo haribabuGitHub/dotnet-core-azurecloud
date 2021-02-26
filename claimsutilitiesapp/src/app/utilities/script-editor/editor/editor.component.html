@@ -3,13 +3,18 @@
     <div class="header">
       <div id="header1" tabindex="" class="row iconPostionLft" role="heading">
         <h5>
-          <mat-icon class="material-icons left-material-icons-fdm">settings_system_daydream</mat-icon>
+          {{resources | resource: 'lblEditor'}}
+        </h5>
+      </div>
+      <div id="header2" tabindex="" class="iconPostionLft ml-2" role="heading">
+        <h6>
+          [ <mat-icon class="material-icons left-material-icons-fdm">settings_system_daydream</mat-icon>
           <span>
-            {{scriptModel}}
+            {{scriptModel}} ***
           </span>
           <mat-icon class="material-icons left-material-icons-fdm">class</mat-icon>
-          <span>{{currentModel.label}}</span>
-        </h5>
+          <span>{{currentModel.label}}</span> ]
+        </h6>
       </div>
       <div class="iconPostionRght" autofocus="true" tabindex="0">
         <dxc-claims-toolbar [allowSearch]="false" [toolBarList]="toolbarList" (onclick)="submit($event)">
@@ -32,12 +37,13 @@
           <div class="row ml-0 mr-0">
             <div class="card h-100 card-body-padding col-md-11">
               <a href="javascript:void(0);" target="_self" (click)="formatCode()"
-              [matTooltip]="resources | resource: 'lblcodeformatting'"
-              class="format-icon" [attr.aria-label]="resources | resource: 'lblcodeformatting'">
+                [matTooltip]="resources | resource: 'lblcodeformatting'" class="format-icon"
+                [attr.aria-label]="resources | resource: 'lblcodeformatting'">
                 <mat-icon class="material-icons left-material-icons-fdm">format_align_left
                 </mat-icon>
               </a>
-              <app-code-editor tabindex="-1" #editor formControlName="scriptText" [modelRequest]="modelRequest"></app-code-editor>
+              <app-code-editor tabindex="-1" #editor formControlName="scriptText" [modelRequest]="modelRequest">
+              </app-code-editor>
               <div class="row">
                 <div class="col-md-3">
                   <dxc-claims-label id="lbl_author" [text]="resources | resource: 'lblAuthor'">
@@ -107,7 +113,8 @@
       <div class="modal-body">
         <ng-container *ngFor="let template of scriptTypeTemplates">
           <div class="d-flex">
-            <a href="javascript:void(0);" target="_self" (click)="copyText(template.get('template'))" class="icon-line-height">
+            <a href="javascript:void(0);" target="_self" (click)="copyText(template.get('template'))"
+              class="icon-line-height">
               <mat-icon class="mat-icon material-icons">content_copy
               </mat-icon>
             </a>
@@ -150,7 +157,8 @@
 <ng-template #helpTemplatesConatiner>
   <ng-container *ngFor="let helpTemplate of helpTemplates">
     <div class="d-flex">
-      <a href="javascript:void(0);" target="_self" (click)="copyText(helpTemplate.get('syntax'))" class="icon-line-height">
+      <a href="javascript:void(0);" target="_self" (click)="copyText(helpTemplate.get('syntax'))"
+        class="icon-line-height">
         <mat-icon class="mat-icon material-icons">content_copy
         </mat-icon>
       </a>
@@ -185,7 +193,8 @@
   <div class="row">
     <ng-container *ngFor="let helpModelTemplate of helpModelTemplates | searchBy: 'name': searchValue">
       <div class="d-flex col-md-4">
-        <a href="javascript:void(0);" target="_self" (click)="copyText(helpModelTemplate.name)" class="icon-line-height">
+        <a href="javascript:void(0);" target="_self" (click)="copyText(helpModelTemplate.name)"
+          class="icon-line-height">
           <mat-icon class="mat-icon material-icons">content_copy
           </mat-icon>
         </a>

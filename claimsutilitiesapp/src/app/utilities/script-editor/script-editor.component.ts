@@ -44,12 +44,12 @@ export class ScriptEditorComponent implements OnInit {
   scriptEditorForm: FormGroup;
   searchTerm = '';
   currentScriptType: ScriptType;
+  currentModelType: any;
   private modelList: AsyncSubject<[]>;
   size;
   selectedIndex = 0;
   resources: { [key: string]: { description: string, type: string } } = {};
   scriptTypeTab = false;
-  modelsTab = false;
   scriptsTab = true;
   validationCount = 0;
   calcCount = 0;
@@ -92,65 +92,43 @@ export class ScriptEditorComponent implements OnInit {
 
   ngOnInit() {
     this.helper.getScriptModels().subscribe((response: any) => {
+      response._embedded.models.unshift({ iconName: null, label: this.resources.rdbNone.description, name: null, type: 0, value: 0, })
       this.models = response._embedded.models;
       this.helper.setModel$(<[]>response._embedded.models);
     });
     this.loadScriptList();
   }
 
-  selectedSection = (item: ScriptType) => {
-    let index = this.toolbarList.findIndex((value) => value.rel.toLowerCase() == 'back');
-    this.toolbarList.get(index).visible = true;
-    this.scriptEditor.type = -1;
-    this.scriptTypeTab = false;
-    this.scriptsTab = true;
-    this.modelsTab = false;
-  }
+  // selectedSection = (item: ScriptType) => {
+  //   let index = this.toolbarList.findIndex((value) => value.rel.toLowerCase() == 'back');
+  //   this.toolbarList.get(index).visible = true;
+  //   this.scriptEditor.type = -1;
+  //   this.scriptTypeTab = false;
+  //   this.scriptsTab = true;
+  //   this.modelsTab = false;
+  // }
 
   modelTypeSelection = (item) => {
-    let script = this.scripts.filter((x: any) => x.type === this.currentScriptType.id
-      && x.name === item.value);
-    let scriptJS = fromJS(script);
-    if (scriptJS && scriptJS.count() > 0) {
-      const options = {
-        title: 'Confirmation',
-        message: `There is an already script exist for ` + item.label + ` And ` +
-          this.currentScriptType.label +
-          `. Do you want to open existing script.`,
-        cancelText: this.config.configservice.Resource.cancelButtonText,
-        confirmText: this.config.configservice.Resource.okayButtonText,
-        dialogwidth: '60vw'
-      };
-      this.confirmationDialogService.confirm(options);
-      this.confirmationDialogService.confirmed().subscribe((response) => {
-        if (response) {
-          this.navigateToUpdate(script[0]);
-        }
-      })
-    } else {
-      this.navigateToCreate(item);
-    }
-
+    let selectedModel = this.models.filter((x) => x.value == item);
+    this.currentModelType = selectedModel[0];
   }
 
   scriptTypeSelection = (item: ScriptType) => {
-    this.currentScriptType = item;
-    let index = this.toolbarList.findIndex((x) => x.rel.toLowerCase() == 'back');
-    this.toolbarList.get(index).hidden = false;
-    this.scriptEditor.type = item.id;
-    this.scriptTypeTab = false;
-    this.modelsTab = true;
-    this.scriptsTab = false;
-    setTimeout(() => {
-      document.getElementById('mat-tab-label-0-0').focus();
-    });
+    if (this.currentScriptType && item.id === this.currentScriptType.id) {
+      this.currentScriptType = <ScriptType>({});
+      this.scriptEditor.type = -1;
+    } else {
+      this.currentScriptType = item;
+      this.scriptEditor.type = item.id;
+    }
+
   }
 
   submit = (action) => {
     switch (action.rel) {
       case 'back':
       case 'BACK':
-        this.backToScript();
+        this.backToScriptList();
         break;
       case 'create':
       case 'CREATE':
@@ -159,12 +137,10 @@ export class ScriptEditorComponent implements OnInit {
         this.scriptEditor.type = -1;
         this.scriptTypeTab = true;
         this.scriptsTab = false;
-        this.modelsTab = false;
         let index = this.toolbarList.findIndex((x) => x.rel.toLowerCase() == 'back');
+        this.toolbarList.get(index).hidden = false;
+        index = this.toolbarList.findIndex((x) => (x.rel.toLowerCase() == 'create' || x.rel.toLowerCase() == 'save'));
         this.toolbarList.get(index).hidden = true;
-        setTimeout(() => {
-          document.getElementById('mat-tab-label-0-0').focus();
-        });
         break;
       default:
         break;
@@ -202,7 +178,38 @@ export class ScriptEditorComponent implements OnInit {
       }
     })
   }
+  createEditor = () => {
+    if (this.scriptEditor.type <= 0) {
+      this.messageService.Error(this.resources.selecttype.description);
+      return;
+    } else if (!this.currentModelType || (this.currentModelType && this.currentModelType.value === 0)) {
+      this.messageService.Error(this.resources.selectmodel.description);
+      return;
+    }
 
+    let script = this.scripts.filter((x: any) => x.type === this.currentScriptType.id
+      && x.name === this.currentModelType.value);
+    let scriptJS = fromJS(script);
+    if (scriptJS && scriptJS.count() > 0) {
+      const options = {
+        title: 'Confirmation',
+        message: `There is an already script exist for ` + this.currentModelType.label + ` And ` +
+          this.currentScriptType.label +
+          `. Do you want to open existing script.`,
+        cancelText: this.config.configservice.Resource.cancelButtonText,
+        confirmText: this.config.configservice.Resource.okayButtonText,
+        dialogwidth: '60vw'
+      };
+      this.confirmationDialogService.confirm(options);
+      this.confirmationDialogService.confirmed().subscribe((response) => {
+        if (response) {
+          this.navigateToUpdate(script[0]);
+        }
+      })
+    } else {
+      this.navigateToCreate(this.currentModelType);
+    }
+  }
   private loadScriptList() {
     this.helper.getScriptList().subscribe((response) => {
       this.scripts = response._embedded.list;
@@ -239,14 +246,15 @@ export class ScriptEditorComponent implements OnInit {
   }
 
 
-  private backToScript = () => {
+  private backToScriptList = () => {
     let index = this.toolbarList.findIndex((x) => x.rel.toLowerCase() == 'back');
     this.toolbarList.get(index).hidden = true;
+    index = this.toolbarList.findIndex((x) => (x.rel.toLowerCase() == 'create' || x.rel.toLowerCase() == 'save'));
+    this.toolbarList.get(index).hidden = false;
     this.currentScriptType = <ScriptType>({});
     this.scriptEditor.type = -1;
-    this.scriptTypeTab = true;
-    this.modelsTab = false;
-    this.scriptsTab = false;
+    this.scriptTypeTab = false;
+    this.scriptsTab = true;
   }
 
   private scriptCount = (type, list) => {
