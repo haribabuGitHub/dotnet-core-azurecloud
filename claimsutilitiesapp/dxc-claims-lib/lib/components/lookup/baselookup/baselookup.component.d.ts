@@ -39,6 +39,7 @@ export declare class BaselookupComponent<T> implements OnInit, OnChanges, OnDest
     customtoolbar: boolean;
     customPanel: boolean;
     overrideModal: boolean;
+    allowServerFilter: true;
     disabled: boolean;
     displayFn: (input: any) => '';
     resultFormatfn: (input: any) => T;
