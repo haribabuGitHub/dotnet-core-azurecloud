@@ -41,6 +41,11 @@ namespace Claims.UtilitiesAPI.Models
         /// Gets or sets List of SubMenu.
         /// </summary>
         public List<MenuItem> SubMenu { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether hide In Small Device.
+        /// </summary>
+        public bool IsHideSM { get; set; }
     }
 
 }

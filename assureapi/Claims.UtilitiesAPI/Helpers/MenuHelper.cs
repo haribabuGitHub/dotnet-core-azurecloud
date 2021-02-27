@@ -189,6 +189,7 @@ namespace Claims.UtilitiesAPI.Helpers
                         item.SystemName = xItem.Attribute("sysName").Value;
                         item.SystemModuleName = xItem.Attribute("sysModuleName")?.Value;
                         item.Href = xItem.Attribute("href").Value;
+                        item.IsHideSM = Conversion.ConvertStrToBool(xItem.Attribute("isHideSmall")?.Value);
                         if (string.IsNullOrEmpty(item.Href))
                         {
                             item.SubMenu = new List<MenuItem>();
