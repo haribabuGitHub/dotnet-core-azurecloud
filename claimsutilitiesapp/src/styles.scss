@@ -1318,6 +1318,11 @@ dxc-claims-datepicker .mat-form-field-appearance-standard .mat-form-field-wrappe
   font-weight: 600;
 }
 
+.headertitle {
+  color: #6F2C91;
+  font-weight: 600;
+}
+
 .hint-text {
   font-weight: 600;
   font-style: italic;
@@ -1326,4 +1331,8 @@ dxc-claims-datepicker .mat-form-field-appearance-standard .mat-form-field-wrappe
 .modal-scroll {
   height: calc(100vh - 150px) !important;
   overflow-y: auto;
+}
+
+.mat-card {
+  border: 2px solid #ddd5d5 !important;
 }

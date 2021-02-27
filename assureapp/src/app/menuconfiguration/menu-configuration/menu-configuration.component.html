@@ -15,7 +15,8 @@
             <ul class="rma-service-list" *ngIf="utMenuResources.length > 0">
               <li class="rma-service-list-item" id="all-services-itemec2">
                 <a href="javascript:void(0);" target="_self" class="menuitem" (click)="open(utMenuResources[0].subMenu[0]?.title,
-                utMenuResources[0].subMenu[0]?.systemName, utMenuResources[0].subMenu[0]?.href)" title="{{utMenuResources[0].subMenu[0]?.title}}">
+                utMenuResources[0].subMenu[0]?.systemName, utMenuResources[0].subMenu[0]?.href)"
+                  title="{{utMenuResources[0].subMenu[0]?.title}}">
                   <span class="service-name">{{utMenuResources[0].subMenu[0]?.title}}</span>
                 </a>
               </li>
@@ -29,8 +30,9 @@
         <span>
           <mat-icon class="alignIcon ml-2">search</mat-icon>
         </span>
-        <input [(ngModel)]="txtSearch" placeholder="Find a configuration screens by name or feature.." id="search-box-input"
-          role="combobox" aria-autocomplete="list" autocomplete="off" class="dropDownMenuInput txtInputControl"></div>
+        <input [(ngModel)]="txtSearch" placeholder="Find a configuration screens by name or feature.."
+          id="search-box-input" role="combobox" aria-autocomplete="list" autocomplete="off"
+          class="dropDownMenuInput txtInputControl"></div>
       <section class="collapsible-section menu-section" id="style-7">
         <div class="collapsible-section-items">
           <div id="all-services" class="three-column-section">
@@ -38,7 +40,7 @@
               <div class="c-xs-12 c-s-4 all-services-column row px-3">
                 <article class="rma-service-group-container col-md-3 pl-2 pr-2" *ngFor="let utlink of utMenuResources">
                   <div class="rma-service-group">
-                    <h3 class="rma-service-group-heading">
+                    <h3 class="rma-service-group-heading" *ngIf="!(sizeIndicate <= 2 && utlink.isHideSM)">
                       <span style="vertical-align: middle;">
                         <mat-icon>{{utlink.iconName}}</mat-icon>
                       </span>
@@ -47,13 +49,18 @@
                       </span>
                     </h3>
                     <ul class="rma-service-list">
-                      <li *ngFor="let subLink of utlink.subMenu | sortBy: 'asc': 'title' | searchBy :'title' : txtSearch"
-                        class="rma-service-list-item" id="all-services-itemec2">
-                        <a href="javascript:void(0);" target="_self" class="menuitem"
-                          (click)="open(subLink?.title,subLink?.systemName, subLink?.href)" title="{{subLink?.title}}">
-                          <span class="service-name">{{subLink?.title}}</span>
-                        </a>
-                      </li>
+                      <ng-container
+                        *ngFor="let subLink of utlink.subMenu | sortBy: 'asc': 'title' | searchBy :'title' : txtSearch">
+                        <li class="rma-service-list-item" id="all-services-itemec2"
+                          *ngIf="!(sizeIndicate <= 2 && utlink.isHideSM)">
+                          <a href="javascript:void(0);" target="_self" class="menuitem"
+                            (click)="open(subLink?.title,subLink?.systemName, subLink?.href)"
+                            title="{{subLink?.title}}">
+                            <span class="service-name">{{subLink?.title}}</span>
+                          </a>
+                        </li>
+                      </ng-container>
+
                     </ul>
                   </div>
                 </article>
