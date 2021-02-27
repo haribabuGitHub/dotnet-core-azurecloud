@@ -903,7 +903,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     var fieldTypeVaue = fieldcontrols.group.displaycolumn[0].control.filter((x) => (x.name === "FieldType"))[0];
     fieldTypeVaue.text = obj.data.selectedfieldType;
 
-	if(obj.data.sourceField != "" && obj.data.sourceField!= "0")
+	if(obj.data.sourceField != null && obj.data.sourceField != "" && obj.data.sourceField!= "0")
 	{
 		var sourcefieldname  = this.sourceField.options.filter((x) => (x.value === obj.data.sourceField))[0];
 		var sourceFieldValue = fieldcontrols.group.displaycolumn[7].control.filter((x) => (x.name === "SourceField"))[0];
@@ -2040,6 +2040,16 @@ export class FieldsComponent implements OnInit, OnChanges {
 					
 					this.crudGridComponent.claimsForm.get('adminTrackTableName').setValue(admintableValue.value);
 					this.crudGridComponent.claimsForm.get('displayField').setValue(displayValue.value); 
+					
+					let tablename = this.adminTrackTableName.options.filter(({ value }) => value === admintableValue.value)[0].label;
+                                        let usertable =  tablename.split('~')[1]
+					let systemtable = admintableValue.value + '~' + tablename.split('~')[0];
+
+					this.helper.getAdminTablesData(usertable, systemtable).subscribe((response) => {
+                                        this.displayField.options = response;
+					this.displayField.visible = true;
+
+                                        });
                     
 				}
 				
