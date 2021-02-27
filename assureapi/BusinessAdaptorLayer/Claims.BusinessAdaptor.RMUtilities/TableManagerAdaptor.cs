@@ -258,7 +258,7 @@ namespace Claims.BusinessAdaptor.RMUtilities
         /// <param name="objXmlOut"></param>
         /// <param name="objErrOut"></param>
         /// <returns></returns>
-        public bool SaveFieldPowerview(XmlDocument objXmlIn, ref XmlDocument objXmlOut, ref BusinessAdaptorErrors objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public bool SaveFieldPowerview(XmlDocument objXmlIn, ref XmlDocument objXmlOut, ref BusinessAdaptorErrors objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys, string authToken)
         {
             TableField objTableField = null; 
             string[] xmlFormName;
@@ -283,7 +283,7 @@ namespace Claims.BusinessAdaptor.RMUtilities
                         objPowerviewableNode = objXmlIn.SelectSingleNode("//control[@name='Powerviewable']");
                         if (objPowerviewableNode != null && !string.IsNullOrWhiteSpace(objPowerviewableNode.InnerText))
                             isPowerviewable = Conversion.CastToType<bool>(objPowerviewableNode.InnerText, out isSuccess);
-                        objTableField.UpgradeXmlToAspx(xmlFormName[i], isPowerviewable);
+                        objTableField.UpgradeXmlToAspx(xmlFormName[i], isPowerviewable, authToken);
                         //objTableField.UpgradeXmlToAspx(xmlFormName[i]);
                         //RMA-4691 - end
                     }
@@ -297,7 +297,7 @@ namespace Claims.BusinessAdaptor.RMUtilities
 
                     if (objNod != null && objNod.InnerText != null)
                     {
-                        objTableField.UpgradeXmlToAspxJuris(objNod.InnerText);
+                        objTableField.UpgradeXmlToAspxJuris(objNod.InnerText, authToken);
                     }
                 }
 

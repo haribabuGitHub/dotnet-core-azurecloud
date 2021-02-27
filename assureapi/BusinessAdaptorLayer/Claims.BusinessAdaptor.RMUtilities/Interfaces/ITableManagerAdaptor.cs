@@ -81,7 +81,7 @@ namespace Claims.BusinessAdaptor.RMUtilities.Intefaces
 		/// <param name="objXmlOut">Null</param>
 		/// <param name="objErrOut">Collection of Errors/Messages</param>		
 		/// <returns>True/False for success or failure of the function</returns>
-		public bool SaveFieldPowerview(XmlDocument objXmlIn, ref XmlDocument objXmlOut, ref BusinessAdaptorErrors objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys);
+		public bool SaveFieldPowerview(XmlDocument objXmlIn, ref XmlDocument objXmlOut, ref BusinessAdaptorErrors objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys, string authToken);
         
 		/// <summary>
 		///		This method is a wrapper to Riskmaster.Application.RMUtilities.FieldList.GetAddIndex() method.

@@ -185,7 +185,8 @@
       [resource]="resourceRequest" (gridEvent)="gridEventResponse($event)"
       [allowrowselection]="lookupType === lookupTypeValues.MULTI ? true: false"
       [rowselection]="lookupType === lookupTypeValues.MULTI ? RowSelectionTypeValues.MULTI : RowSelectionTypeValues.SINGLE"
-      [gridrequest]="codeRequest" [gridstaterequest]="gridStateRequest" [node]="node" [serversidefilter]="true"
+      [gridrequest]="codeRequest" [gridstaterequest]="gridStateRequest" [node]="node" [serversidefilter]="allowServerFilter"
+	  [clientsidefilter] = "!allowServerFilter"
       [serversidesort]="true">
     </dxc-claims-grid>
   </div>

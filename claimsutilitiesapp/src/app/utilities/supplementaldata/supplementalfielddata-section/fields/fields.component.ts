@@ -105,6 +105,7 @@ export class FieldsComponent implements OnInit, OnChanges {
   isUpdatePermission: boolean;
   isFasEnabled: boolean;
   isFasEnabledFlag: boolean;
+  isSuppDateUpdated: boolean;
   @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: AssureCrudTableComponent;
 
 
@@ -117,6 +118,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     this.isFasEnabled = false;
     this.dataloaded = false;
     this.addRequired = false;
+	this.isSuppDateUpdated = false;
     this.claimsForm = this.createFormBuilder();
 
     this.route.queryParamMap.subscribe((params) => {
@@ -396,6 +398,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     visible: false,
     required: false,
     name: 'supplementalgrid',
+    allowServerFilter: false,
     valueProperty: 'supplementalgrid',
     fieldType: EFieldsType.supplementalGrid,
     isApplyChangeEvent: true
@@ -970,6 +973,17 @@ export class FieldsComponent implements OnInit, OnChanges {
 	  fieldcontrols.hdnColCnt = obj.data.gridLookupField1.length;
     }
 
+	if (obj.data.selectedfieldType == '26' && Array.isArray(obj.data.supplementalgrid)) {
+		var columns = obj.data.supplementalgrid.map(function(a){return a.desc}).join(",");
+		 
+		 
+      var gridColumns = fieldcontrols.group.displaycolumn[8].control.filter((x) => (x.name === "Columns"))[0];
+      gridColumns.text = columns;
+	  gridColumns.value = columns;
+      fieldcontrols.columns = columns;
+	  fieldcontrols.hdnColName = columns;
+	  fieldcontrols.hdnColCnt = obj.data.supplementalgrid.length;
+    }
     if (obj.data.selectedfieldType == '8' || obj.data.selectedfieldType == '16' || obj.data.selectedfieldType == '23' || obj.data.selectedfieldType == '2') {
       var codefileValue = fieldcontrols.group.displaycolumn[3].control.filter((x) => (x.name === "CodeFileId"))[0];
       codefileValue.text = obj.data.codeFileId;
@@ -1102,9 +1116,9 @@ export class FieldsComponent implements OnInit, OnChanges {
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).visible = false;
-            orghType.get(0).visible = false;
-            codelookupType.get(0).visible = false;
+             sourceFieldValue.get(0).disabled = true;
+            orghType.get(0).disabled = true;
+            codelookupType.get(0).disabled = true;
           }
           codeId.get(0).visible = false;
           chksearchable.get(0).visible = false;
@@ -1353,9 +1367,9 @@ export class FieldsComponent implements OnInit, OnChanges {
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).visible = false;
-            orghType.get(0).visible = false;
-            codelookupType.get(0).visible = false;
+             sourceFieldValue.get(0).disabled = true;
+            orghType.get(0).disabled = true;
+            codelookupType.get(0).disabled = true;
           }
           codeId.get(0).visible = false;
           chksearchable.get(0).visible = false;
@@ -1643,9 +1657,9 @@ export class FieldsComponent implements OnInit, OnChanges {
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).visible = false;
-            orghType.get(0).visible = false;
-            codelookupType.get(0).visible = false;
+            sourceFieldValue.get(0).disabled = true;
+            orghType.get(0).disabled = true;
+            codelookupType.get(0).disabled = true;
           }
           codeId.get(0).visible = false;
           chksearchable.get(0).visible = false;
@@ -1665,9 +1679,9 @@ export class FieldsComponent implements OnInit, OnChanges {
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).visible = false;
-            orghType.get(0).visible = false;
-            codelookupType.get(0).visible = false;
+             sourceFieldValue.get(0).disabled = true;
+            orghType.get(0).disabled = true;
+            codelookupType.get(0).disabled = true;
           }
           codeId.get(0).visible = false;
           chksearchable.get(0).visible = false;
@@ -1687,9 +1701,9 @@ export class FieldsComponent implements OnInit, OnChanges {
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
           if (this.pagetitle === 'supplementaltables') {
-            sourceFieldValue.get(0).visible = false;
-            orghType.get(0).visible = false;
-            codelookupType.get(0).visible = false;
+            sourceFieldValue.get(0).disabled = true;
+            orghType.get(0).disabled = true;
+            codelookupType.get(0).disabled = true;
           }
           codeId.get(0).visible = true;
           chksearchable.get(0).visible = false;
@@ -1764,6 +1778,24 @@ export class FieldsComponent implements OnInit, OnChanges {
        this.claimsForm.markAsPristine();
         break;
       case EAction.CHANGE:
+	  var updatedDate = this.resources.lblupdatedDate.description;
+	  var updatedUser = this.resources.lblupdatedUser.description;
+	 if (obj.control && obj.control.name === this.supplementalGridLookupField.name) {
+          if(obj.data.length > 0)
+		  {
+			var filterValue = obj.data.filter(function(node) {
+       
+        return node.desc== updatedDate && node.desc== updatedUser;
+          });
+
+        if(filterValue.length == 0 && !this.isSuppDateUpdated)
+       {
+         obj.data.push({shortCode: "", desc: updatedDate},{shortCode: "", desc: updatedUser});
+	     this.isSuppDateUpdated = true;
+	  
+        }
+		}
+	  }
         if (obj.control && obj.control.name === this.selectedfieldType.name) {
 
           this.fieldsdata.group.displaycolumn[0].control[0].text = '0';

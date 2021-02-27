@@ -344,6 +344,7 @@
                         <dxc-claims-code-lookup [mode]="lookupMode.GRID" [removeiconarialabel]="resource[editField.label]"
                           [label]="resource[editField.label]" [gridmode]="GridModeValues.MODAl"
                            [lookuptype]="editField.lookupType" [sourcerequest]="editField.codeRequest"
+						    [allowServerFilter]="editField.allowServerFilter"
                           [resourcerequest]="resourceRequest" [gridstaterequest]="editField.supplementalgridstateRequest"
                           formControlName="{{editField.name}}"></dxc-claims-code-lookup>
                         <show-errors [control]="suppgridForm.controls[editField.name]"></show-errors>

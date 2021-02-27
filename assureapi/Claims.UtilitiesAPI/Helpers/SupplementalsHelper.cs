@@ -20,6 +20,7 @@ namespace Claims.UtilitiesAPI.Helpers
     using Claims.Security;
     using Claims.Settings;
     using Claims.UtilitiesAPI.Models.Supplements;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
 
     /// <summary>
@@ -438,7 +439,7 @@ namespace Claims.UtilitiesAPI.Helpers
             return response;
         }
 
-        internal static SuccessResponse SaveSupplementalPowerviews(UserLogin objUserLogin, int ClientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ITableManagerAdaptor tableManagerAdaptor, string tablename, string tableId, string supplementalXml)
+        internal static SuccessResponse SaveSupplementalPowerviews(UserLogin objUserLogin, int ClientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ITableManagerAdaptor tableManagerAdaptor, string tablename, string tableId, string supplementalXml, string authToken)
         {
             SuccessResponse response = new SuccessResponse();
             XmlDocument xmlDocumentOut = new XmlDocument();
@@ -447,7 +448,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             var filePath = Path.Combine(Directory.GetCurrentDirectory(), supplementalXml, "SupplementalUpgradeList.xml");
             XmlDocument xmlTemplate = RequestParmaHelper.InputForPVUpgradeSupplementals(tablename, tableId, filePath);
-            bool isSuccess = tableManagerAdaptor.SaveFieldPowerview(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, ClientId, configKeys, connectionStringKeys);
+            bool isSuccess = tableManagerAdaptor.SaveFieldPowerview(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, ClientId, configKeys, connectionStringKeys,  authToken);
             if (businessAdaptorErrors.Count > 0)
             {
                 throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
@@ -545,7 +546,7 @@ namespace Claims.UtilitiesAPI.Helpers
             return response;
         }
 
-        internal static SupplementalGrid GetGridfields(UserLogin objUserLogin, int ClientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ITableManagerAdaptor tableManagerAdaptor, SupplementalGridInput objRequest, int rowId)
+        internal static SupplementalGrid GetGridfields(UserLogin objUserLogin, int ClientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ITableManagerAdaptor tableManagerAdaptor, SupplementalGridInput objRequest, int rowId, IHttpContextAccessor httpcontextaccessor)
         {
             SupplementalGrid response = new SupplementalGrid();
             XmlDocument xmlDocumentOut = new XmlDocument();
@@ -560,17 +561,47 @@ namespace Claims.UtilitiesAPI.Helpers
                 objRequest.Codes = FillGridData((XmlElement)supplementalDoc.SelectSingleNode("XMLCol/SupplementalFieldList"));
             }
 
+            int start = 0;
+            int pagesize = objRequest.Codes.Count;
+
             response.Embedded = new CodesList();
             CodesList allCodes = new CodesList();
             allCodes.Codes = objRequest.Codes;
             response.Embedded = allCodes;
-
+            Dictionary<string, string> requestParams = new Dictionary<string, string>();
+            response.Links = GetNavigationLinks(requestParams, start, pagesize, httpcontextaccessor, pagesize, configKeys);
             if (businessAdaptorErrors.Count > 0)
             {
                 throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
             }
 
             return response;
+        }
+
+        /// <summary>
+        /// Gets the navigation links.
+        /// </summary>
+        /// <param name="requestParams">The request parameters.</param>
+        /// <param name="start">The start.</param>
+        /// <param name="pageSize">Size of the page.</param>
+        /// <param name="httpcontextaccessor">The httpcontextaccessor.</param>
+        /// <param name="total">The total.</param>
+        /// <param name="configuration">The configuration.</param>
+        /// <param name="hrefs">The hrefs.</param>
+        /// <returns>the object of PageNavigationLinks class.</returns>
+        internal static NavigationItems GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize,
+                                                            IHttpContextAccessor httpcontextaccessor, int total, IConfiguration configuration, List<HrefLink> hrefs = null)
+        {
+            var linkBuilder = new PageLinkBuilder(requestParams, start, pageSize, httpcontextaccessor, total, configuration);
+
+            NavigationItems navigationLinks = new NavigationItems();
+            navigationLinks.First = new First() { Href = linkBuilder.FirstPage };
+            navigationLinks.Last = new Last() { Href = linkBuilder.LastPage };
+            navigationLinks.Next = new Next() { Href = linkBuilder.NextPage };
+            navigationLinks.Prev = new Prev() { Href = linkBuilder.PreviousPage };
+            navigationLinks.Self = new Self() { Href = linkBuilder.Self };
+            navigationLinks.Item = hrefs;
+            return navigationLinks;
         }
 
         internal static SupplementalsDataFieldsResponse UpdateFieldData(UserLogin objUserLogin, int ClientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ITableManagerAdaptor tableManagerAdaptor, int controlId, string tablename, string tableId, string supplementalXml, SupplementalsDataFieldsResponse supplementalsDataFieldsIn)

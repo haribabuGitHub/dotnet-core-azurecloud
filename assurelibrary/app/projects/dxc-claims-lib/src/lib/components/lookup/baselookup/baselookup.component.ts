@@ -53,6 +53,7 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
   @Input('customtoolbar') customtoolbar: boolean = false;
   @Input('custompanel') customPanel = false;
   @Input('overridemodal') overrideModal = false;
+  @Input('allowServerFilter') allowServerFilter: true;
   @Input() disabled = false;
   @Input('displayfn') displayFn: (input: any) => '';
   @Input('resultformatfn') resultFormatfn: (input: any) => T;

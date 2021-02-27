@@ -35,6 +35,13 @@ namespace Claims.UtilitiesAPI.Models.Supplements
 
         public string FieldType { get; set; }
 
+        /// <summary>
+        /// Gets or sets Links.
+        /// </summary>
+        [JsonProperty("_links")]
+        public NavigationLinks Links { get; set; }
+
+
         private List<CodeType> objCodes = new List<CodeType>();
 
         public List<CodeType> Codes
