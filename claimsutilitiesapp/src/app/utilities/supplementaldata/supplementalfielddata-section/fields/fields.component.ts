@@ -1778,24 +1778,23 @@ export class FieldsComponent implements OnInit, OnChanges {
        this.claimsForm.markAsPristine();
         break;
       case EAction.CHANGE:
-	  var ab = this.resources.lblcodefile.description;
-	  var cd = this.resources.lblhtmltext.description;
-	 // var isdateupdated = false;
-	  if (obj.control && obj.control.name === this.supplementalGridLookupField.name) {
+	  var updatedDate = this.resources.lblupdatedDate.description;
+	  var updatedUser = this.resources.lblupdatedUser.description;
+	 if (obj.control && obj.control.name === this.supplementalGridLookupField.name) {
           if(obj.data.length > 0)
 		  {
-			        var filterValue = obj.data.filter(function(node) {
+			var filterValue = obj.data.filter(function(node) {
        
-        return node.desc== ab && node.desc== cd;
-    });
+        return node.desc== updatedDate && node.desc== updatedUser;
+          });
 
-    if(filterValue.length == 0 && !this.isSuppDateUpdated)
-    {
-      obj.data.push({shortCode: "", desc: ab},{shortCode: "", desc: cd});
-	  this.isSuppDateUpdated = true;
+        if(filterValue.length == 0 && !this.isSuppDateUpdated)
+       {
+         obj.data.push({shortCode: "", desc: updatedDate},{shortCode: "", desc: updatedUser});
+	     this.isSuppDateUpdated = true;
 	  
-    }
-		  }
+        }
+		}
 	  }
         if (obj.control && obj.control.name === this.selectedfieldType.name) {
 
