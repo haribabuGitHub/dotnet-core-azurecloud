@@ -45,6 +45,18 @@
   border-radius: 0.40rem 0.40rem 0.40rem 0.40rem;
 }
 
+.btn-dxc {
+  background-color: #6F2C91;
+  border-color: #00558d !important;
+  color: #fff !important;
+  width: 58px;
+  height: 37px;
+  box-shadow: 3px 3px 3px rgb(0 0 0 / 50%);
+  display: inline-block;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
 .icon-dxc .icon-dxc-wrapper {
   padding: unset;
   display: inline-block;
@@ -75,5 +87,5 @@
   cursor: not-allowed;
   pointer-events: none;
   opacity: 0.3;
-  color: rgba(0,0,0,.26)
+  color: rgba(0, 0, 0, .26)
 }

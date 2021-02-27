@@ -1,10 +1,14 @@
 <button *ngIf="border" type="button" id="{{name}}" [class.disabled]="disabled" mat-mini-fab
-class="icon-dxc icon-dxc-border icon-primary mr-1 ml-1"
+[class.icon-dxc]="!isBtnText" [class.btn-dxc]="isBtnText"
+class="icon-dxc-border icon-primary mr-1 ml-1"
    attr.aria-label="{{title}}" [matTooltip]="title" [matTooltipPosition]="position" (click)="onClick()"
   [disabled]="disabled">
-  <span class="icon-dxc-wrapper">
+  <span class="icon-dxc-wrapper" *ngIf="iconname">
     <mat-icon class="mat-icon material-icons">{{iconname}}</mat-icon>
   </span>
+  <ng-container *ngIf="isBtnText">
+    {{title}}
+  </ng-container>
 </button>
 <button *ngIf="!border" type="button" id="{{name}}"
 [class.disabled]="disabled" mat-mini-fab
@@ -14,4 +18,7 @@ class="icon-dxc icon-dxc-border icon-primary mr-1 ml-1"
   <span class="icon-dxc-wrapper">
     <mat-icon class="mat-icon material-icons">{{iconname}}</mat-icon>
   </span>
+  <ng-container *ngIf="isBtnText">
+    {{title}}
+  </ng-container>
 </button>

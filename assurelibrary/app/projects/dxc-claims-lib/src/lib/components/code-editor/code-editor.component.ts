@@ -37,6 +37,7 @@ export class CodeEditorComponent implements OnInit, ControlValueAccessor {
   @Input() content = '';
   @Input() public disabled = false;
   @Input() modelRequest: IRequest;
+  @Input() isReadonly = false;
   @Output() contentChange = new EventEmitter<string>();
 
   public onTouched: () => void = () => { };
@@ -47,6 +48,7 @@ export class CodeEditorComponent implements OnInit, ControlValueAccessor {
     this.options = {
       lineNumbers: true,
       lineWrapping: true,
+      readOnly: this.isReadonly,
       theme: 'base16-light',
       mode: { name: 'text/x-vb' },
       hintOptions: { hint: this.synonyms.bind(this) },

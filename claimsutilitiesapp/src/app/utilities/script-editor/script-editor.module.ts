@@ -13,7 +13,7 @@ import {
   LabelModule, ListModule, ModalFormModule, SearchModule,
   ToolbarModule, ResourceModule, DropdownModule, ListSearchModule
 } from 'dxc-claims-lib';
-import { MatCardModule, MatIconModule, MatTabsModule, MatSidenav, MatSidenavModule, MatNavList, MatGridListModule, MatListModule, MatTooltipModule, MatButtonModule } from '@angular/material';
+import { MatCardModule, MatIconModule, MatTabsModule, MatSidenav, MatSidenavModule, MatNavList, MatGridListModule, MatListModule, MatTooltipModule, MatButtonModule, MatFormFieldModule } from '@angular/material';
 import { EditorComponent } from './editor/editor.component';
 
 
@@ -30,6 +30,7 @@ import { EditorComponent } from './editor/editor.component';
     MatButtonModule,
     MatTooltipModule,
     MatTabsModule,
+    MatFormFieldModule,
     NgxMarkjsModule,
     ToolbarModule,
     ListModule,

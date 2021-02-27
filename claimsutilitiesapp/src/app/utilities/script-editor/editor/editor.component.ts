@@ -32,6 +32,7 @@ export class EditorComponent implements OnInit {
   sectionList = List<any>();
   searchValue = '';
   userName = '';
+  // allowSearch = false;
   public modelRequest: IRequest = {
     url: '',
     methodtype: EMethod.GET
@@ -55,6 +56,7 @@ export class EditorComponent implements OnInit {
   helpTemplates: List<ScriptEditorModelDetail>;
   helpModelTemplates: List<ScriptModelDetail>;
   isTemplateExpanded = false;
+  isUpdateAllowed = false;
   isHelpExpanded = false;
   modelsV = [{ label: 'ee', value: 2 }];
   editorForm: FormGroup;
@@ -74,6 +76,8 @@ export class EditorComponent implements OnInit {
     this.scriptId = this.route.snapshot.params.scriptid;
     this.helper.getPageResource(289).subscribe((response) => {
       this.resources = response._embedded.pageResources;
+      this.toolbarList = [{ rel: 'SAVE', title: this.resources.tltsave.description, hidden: !this.isUpdateAllowed },
+      { rel: 'back', title: this.resources.tltback.description }];
     });
     this.route.queryParams.subscribe(params => {
       this.scriptModel = params.model;
@@ -86,8 +90,9 @@ export class EditorComponent implements OnInit {
     this.dataFormat = this.config.configservice.Settings.userlocal["dateFormat"]
     this.modelRequest.url = this.helper.createDiscoverAutoSearch();
     this.sectionList = this.helper.getSectionList().filter((x) => x.id != -1);
-    this.toolbarList = [{ rel: 'SAVE', title: 'Save' }, { rel: 'back', title: 'Back' }];
-
+    this.toolbarList = [{ rel: 'SAVE', title: 'Save', hidden: !this.isUpdateAllowed },
+    { rel: 'back', title: 'Back' }];
+    this.isUpdateAllowed = this.helper.isUpdateAllowed();
     this.helper.getScriptTemplates().subscribe((response) => {
       this.scriptTemplates = response._embedded.list;
     });
@@ -113,6 +118,7 @@ export class EditorComponent implements OnInit {
   }
 
   expandTemplate = (templateSection: ScriptType) => {
+    let isDirty = this.editorForm.dirty;
     this.editorRef.formatCode();
     this.scriptTypeTemplates = fromJS(this.scriptTemplates.filter((x) => parseInt(x.scriptType) == templateSection.id));
     if (this.scriptTypeTemplates && this.scriptTypeTemplates.count() > 0) {
@@ -120,6 +126,10 @@ export class EditorComponent implements OnInit {
     } else {
       this.messageService.Error('No template exist.');
       this.isTemplateExpanded = false;
+    }
+    if (!isDirty) {
+      this.editorForm.markAsPristine();
+      this.editorForm.markAsUntouched();
     }
   }
 
@@ -152,8 +162,12 @@ export class EditorComponent implements OnInit {
     copyStrFunction(event);
   }
 
-  modelChange = (event: string) => {
-    this.helper.getModelProperty(event).subscribe((response: any) => {
+  modelChange = (event: string | number) => {
+    if (event === 0) {
+      this.helpModelTemplates = List<ScriptModelDetail>();
+      return;
+    }
+    this.helper.getModelProperty(event.toString()).subscribe((response: any) => {
       this.helpModelTemplates = fromJS(response._embedded.property);
     })
   }

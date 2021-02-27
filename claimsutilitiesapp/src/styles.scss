@@ -650,7 +650,7 @@ div[data-tree-model] li {
 }
 
 .iconPostionLft {
-  padding-left: 1rem;
+  padding-left: .5rem;
   display: inline-block !important;
 }
 
@@ -1093,7 +1093,7 @@ input::-webkit-input-placeholder {
 //   top: -10px !important;
 // }
 .mat-form-field-disabled .mat-form-field-wrapper .mat-form-field-underline {
-  background-image: linear-gradient(to right,rgba(0,0,0,.42) 0,rgba(0,0,0,.42) 33%,transparent 0);
+  background-image: linear-gradient(to right, rgba(0, 0, 0, .42) 0, rgba(0, 0, 0, .42) 33%, transparent 0);
   background-size: 4px 100%;
   background-repeat: repeat-x;
   height: 1px;
@@ -1234,15 +1234,16 @@ td.mat-cell {
 #relationshipSubType .dxc-light {
   width: 100% !important;
 }
-.license-counts
-{
-font-size: 9px;
-margin: -7px;
-padding: 0px 0px 0px 7px;
-color: #499fea;
+
+.license-counts {
+  font-size: 9px;
+  margin: -7px;
+  padding: 0px 0px 0px 7px;
+  color: #499fea;
 }
+
 .codrelhdrbg {
-    background: #d9d9d9;
+  background: #d9d9d9;
 }
 
 .virtual-hidden-msg {
@@ -1268,19 +1269,19 @@ color: #499fea;
   float: left;
 }
 
-.header-iconCss
-{
-  float:right;
+.header-iconCss {
+  float: right;
 }
 
 .dialog {
- z-index: 999 !Important;
+  z-index: 999 !Important;
 
 }
 
 .line-border {
   border-bottom: 1px solid #dee2e6;
 }
+
 .mat-tab-body-content {
   max-height: inherit;
   overflow: hidden !important;
@@ -1288,20 +1289,21 @@ color: #499fea;
 }
 
 .mat-form-field-appearance-standard .mat-form-field-infix {
-    margin-top: 1rem !Important;
+  margin-top: 1rem !Important;
 }
-.btnhieghthdn{
-position: fixed;
+
+.btnhieghthdn {
+  position: fixed;
 }
 
 @media (max-width: 767px) {
 
 
 
-.dialogContainer {
-max-width: 100% !important;
-margin: 0px !important;
-}
+  .dialogContainer {
+    max-width: 100% !important;
+    margin: 0px !important;
+  }
 
 
 
@@ -1309,4 +1311,19 @@ margin: 0px !important;
 
 dxc-claims-datepicker .mat-form-field-appearance-standard .mat-form-field-wrapper {
   padding-bottom: 0em !important;
+}
+
+.hint-key {
+  color: #6F2C91;
+  font-weight: 600;
+}
+
+.hint-text {
+  font-weight: 600;
+  font-style: italic;
+}
+
+.modal-scroll {
+  height: calc(100vh - 150px) !important;
+  overflow-y: auto;
 }

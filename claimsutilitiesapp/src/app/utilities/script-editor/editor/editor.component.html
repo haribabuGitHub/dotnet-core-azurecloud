@@ -1,7 +1,7 @@
 <modal-form [formName]="editorForm">
   <div class="form-group" [formGroup]="editorForm">
     <div class="header">
-      <div id="header1" tabindex="" class="row iconPostionLft" role="heading">
+      <div id="header1" tabindex="" class="iconPostionLft" role="heading">
         <h5>
           {{resources | resource: 'lblEditor'}}
         </h5>
@@ -44,6 +44,16 @@
               </a>
               <app-code-editor tabindex="-1" #editor formControlName="scriptText" [modelRequest]="modelRequest">
               </app-code-editor>
+              <div class="row">
+                <div class="col-md-12">
+                  <mat-hint class="hint-key">{{resources | resource: 'hintkey'}}
+                  </mat-hint>
+                  <mat-hint class="hint-text">
+                    {{resources | resource: 'hinttext'}}
+                  </mat-hint>
+
+                </div>
+              </div>
               <div class="row">
                 <div class="col-md-3">
                   <dxc-claims-label id="lbl_author" [text]="resources | resource: 'lblAuthor'">
@@ -110,7 +120,7 @@
         <dxc-claims-label id="lblActivationCode" [text]="$any(scriptTypeTemplates.get(0)).get('scriptTitle')">
         </dxc-claims-label>
       </div>
-      <div class="modal-body">
+      <div class="modal-body modal-scroll">
         <ng-container *ngFor="let template of scriptTypeTemplates">
           <div class="d-flex">
             <a href="javascript:void(0);" target="_self" (click)="copyText(template.get('template'))"
@@ -145,7 +155,7 @@
       <div class="modal-header">
         <dxc-claims-label id="header" [text]="currentHelpSection.label"></dxc-claims-label>
       </div>
-      <div class="modal-body">
+      <div class="modal-body modal-scroll">
         <ng-container *ngIf="currentHelpSection.type ==7; else helpTemplatesConatiner">
           <ng-container *ngTemplateOutlet="helpModelConatiner"></ng-container>
         </ng-container>
@@ -178,7 +188,8 @@
 <ng-template #helpModelConatiner>
   <div class="row">
     <div class="col-md-10">
-      <dxc-claims-list-search [(value)]="searchValue"></dxc-claims-list-search>
+      <input type="text" class="form-control" placeholder="{{resources.searchPlaceHolder.description}}"
+        [(ngModel)]="searchValue" id="listSearch">
     </div>
   </div>
   <div class="row">
@@ -186,21 +197,23 @@
       <dxc-claims-label id="lbl_modifiedon" [text]="'Model'">
       </dxc-claims-label>
       <div>
-        <dxc-claims-dropdown [options]="models" (onChange)="modelChange($event)"></dxc-claims-dropdown>
+        <dxc-claims-dropdown [options]="models" [value]="scriptModel" (onChange)="modelChange($event)">
+        </dxc-claims-dropdown>
       </div>
     </div>
   </div>
   <div class="row">
     <ng-container *ngFor="let helpModelTemplate of helpModelTemplates | searchBy: 'name': searchValue">
-      <div class="d-flex col-md-4">
-        <a href="javascript:void(0);" target="_self" (click)="copyText(helpModelTemplate.name)"
-          class="icon-line-height">
-          <mat-icon class="mat-icon material-icons">content_copy
-          </mat-icon>
-        </a>
-        <div class="d-flex mt-2">
-          <b>
-            <pre id="templateBody">{{helpModelTemplate.name}}</pre></b>
+      <div class="col-md-4">
+        <div class="d-flex">
+          <a href="javascript:void(0);" target="_self" (click)="copyText(helpModelTemplate.name)">
+            <mat-icon class="mat-icon material-icons">content_copy
+            </mat-icon>
+          </a>
+          <b id="templateBody">
+            {{helpModelTemplate.name}}</b>
+        </div>
+        <div class="d-flex ml-3">
           <mat-card-subtitle class="ml-2" [innerHtml]="helpModelTemplate.type">
           </mat-card-subtitle>
         </div>

@@ -13,6 +13,7 @@ export class ButtonComponent implements OnInit {
   @Input() disabled = false;
   @Input() border = true;
   @Output() onclick = new EventEmitter();
+  @Input() isBtnText = false;
   constructor() { }
 
   ngOnInit() {

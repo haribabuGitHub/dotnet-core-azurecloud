@@ -191,11 +191,12 @@ export class ScriptEditorComponent implements OnInit {
       && x.name === this.currentModelType.value);
     let scriptJS = fromJS(script);
     if (scriptJS && scriptJS.count() > 0) {
+      let message = this.resources.selectselectionconf
+        .description.replace("#scriptmodel#", this.currentModelType.label)
+        .replace('#scripttype#', this.currentScriptType.label);
       const options = {
-        title: 'Confirmation',
-        message: `There is an already script exist for ` + this.currentModelType.label + ` And ` +
-          this.currentScriptType.label +
-          `. Do you want to open existing script.`,
+        title: this.config.configservice.Resource.confirmation,
+        message: message,
         cancelText: this.config.configservice.Resource.cancelButtonText,
         confirmText: this.config.configservice.Resource.okayButtonText,
         dialogwidth: '60vw'

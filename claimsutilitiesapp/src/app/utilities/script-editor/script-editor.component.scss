@@ -40,7 +40,7 @@
 }
 
 .card-body-right-content {
-  padding-left: 15px;
+  padding-left: 0px;
   padding-right: 0px;
   overflow-y: auto;
   margin: 0px !important;
@@ -62,13 +62,13 @@
 
 .link--btn-next-model:before {
   content: "";
-  width: 21px;
+  width: 24px;
   height: 28px;
   background: #6F2C91;
   position: relative;
   border-radius: 50%;
   position: absolute;
-  left: 31px;
+  left: 10px;
   top: 182px;
 }
 
@@ -80,19 +80,19 @@
   border-width: 6.5px 0 6.5px 11px;
   border-color: transparent transparent transparent #fff;
   position: absolute;
-  left: 38px;
+  left: 18px;
   top: 190px;
 }
 
 .link--btn-next-type:before {
   content: "";
-  width: 21px;
+  width: 24px;
   height: 28px;
   background: #6F2C91;
   position: relative;
   border-radius: 50%;
   position: absolute;
-  left: 31px;
+  left: 10px;
   top: 26px;
 }
 
@@ -104,7 +104,7 @@
   border-width: 6.5px 0 6.5px 11px;
   border-color: transparent transparent transparent #fff;
   position: absolute;
-  left: 38px;
+  left: 18px;
   top: 34px;
 }
 
