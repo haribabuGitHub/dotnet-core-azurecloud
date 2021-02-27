@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { IRequest, EMethod, ResourceRequestService, baseResourcePath, IDropdownOption, IDropdownProperties, EFieldsType, ITextInputProperties, ICodeLookupProperties, ELookupType, Mode, GridMode, baseCodesPath, ICheckboxProperties, IOrghLookupProperties } from './../../../../dxc-claims-lib';
+import { IRequest, EMethod, ResourceRequestService, baseResourcePath } from './../../../../dxc-claims-lib';
 import { Observable } from 'rxjs';
 import { FormBuilder, FormGroup, FormControl, Validators } from '@angular/forms';
 
@@ -69,12 +69,12 @@ export class Global360DataService {
     return this._reqResource.utilityResource(_request);
   }
 
-  getRmaFieldList(rmaField){
+  getRmaFieldList(rmaField): Observable<any> {
     const _request: IRequest = {
       url: 'Global360/fields/'+ rmaField,
       methodtype: EMethod.GET
     };
-    return this._reqResource.utilityResource(_request).toPromise();
+    return this._reqResource.utilityResource(_request);
   }
   
   getUtilityPath(href: string): string {
@@ -121,158 +121,6 @@ export class Global360DataService {
       body: meetingInputObj
     };
     return this._reqResource.utilityResource(_request);
-  }
-
-  saveTemplate(templateObj): Observable<any> {
-    const _request: IRequest = {
-      url: 'Global360/templates',
-      methodtype: EMethod.POST,
-      body: templateObj
-    };
-    return this._reqResource.utilityResource(_request);
-  }
-
-  
-  getCodesPath(href: string): string {
-    return this._reqResource.createCodePath(href);
-  }
-
-  createDropdownField(property: string, options: IDropdownOption[], required: boolean, label: string = ''): IDropdownProperties {
-    let field: IDropdownProperties = {
-      theme: 'light',
-      multiple: false,
-      valueProperty: property,
-      viewValue: property + "Column",
-      disableRipple: false,
-      iconPosition: '',
-      margin: '',
-      disabled: false,
-      readonly: false,
-      label: property + "Column",
-      style: '',
-      visible: true,
-      required: required,
-      name: property,
-      options: options,
-      fieldType: EFieldsType.dropdown,
-      isApplyChangeEvent: true,
-    }
-
-    return field;
-  }
-
-  createOrgHierarchyLookupField(property: string, required: boolean): IOrghLookupProperties {
-    let field: IOrghLookupProperties = {
-      lookupType: ELookupType.SINGLE,
-      mode: Mode.GRID,
-      gridMode: GridMode.MODAl,
-      key: property,
-      topnode: [],
-      disabled: true,
-      readonly: false,
-      treerequest: this.createOrgHierRequest(),
-      orghresourceRequest: this.createOrgHierRequest(),
-      orghStateRequest: this.createOrgHierRequest(),
-      label: property + "Column",
-      style: '',
-      visible: true,
-      required: required,
-      name: property,
-      valueProperty: property,
-      removeiconarialabel: '',
-      fieldType: EFieldsType.orghLookup
-    }
-
-    return field;
-  }
-
-  createTextInputField(property: string, required: boolean): ITextInputProperties {
-    let nameField: ITextInputProperties = {
-      theme: 'light',
-      valueProperty: property,
-      margin: '',
-      disabled: false,
-      readonly: false,
-      label: property + "Column",
-      style: '',
-      visible: true,
-      required: required,
-      name: property,
-      fieldType: EFieldsType.textInput,
-      invalid: false,
-      multiline: false
-    };
-
-    return nameField;
-  }
-
-  createCodeLookupField(property: string, codestable: string, required: boolean, label: string = '') {
-    let field: ICodeLookupProperties = {
-      lookupType: ELookupType.SINGLE,
-      mode: Mode.GRID,
-      gridMode: GridMode.MODAl,
-      key: property,//"deductibleReserveTypeId",
-      codeRequest: this.createCodesRequest(codestable),
-      disabled: false,
-      readonly: false,
-      label: property + "Column",
-      style: '',
-      visible: true,
-      required: required,
-      name: property,
-      valueProperty: property,
-      fieldType: EFieldsType.codeLookup,
-      isApplyChangeEvent: true
-    }
-
-    return field;
-  }
-
-  createCheckboxField(property: string, required: boolean = false, checked: boolean = false): ICheckboxProperties {
-    let field: ICheckboxProperties = {
-      theme: 'light',
-      valueProperty: property,
-      disableRipple: false,
-      margin: '',
-      size: '',
-      id: '',
-      disabled: false,
-      readonly: false,
-      label: property + "Column",
-      style: '',
-      visible: true,
-      required: required,
-      name: property,
-      fieldType: EFieldsType.checkbox,
-      value: property,
-      checked: checked,
-      arialabelledby: '',
-      labelPosition: ''
-    }
-
-    return field;
-  }
-
-  createCodesRequest(codestable: string): IRequest {
-    let request: IRequest = {
-      methodtype: EMethod.GET,
-      url: this.getCodesPath(baseCodesPath.replace('{codetable}', codestable))
-    }
-
-    return request;
-  }
-
-  createOrgHierRequest(): IRequest {
-    let request: IRequest = {
-      methodtype: EMethod.GET,
-      url: ''
-    }
-
-    return request;
-  }
-
-  claimResource(request: IRequest) {
-    return this._reqResource.claimResource(request);
   }
 
 }

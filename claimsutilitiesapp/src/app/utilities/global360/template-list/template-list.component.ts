@@ -21,14 +21,6 @@ export class TemplateListComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.getTemplateList();
-  }
-
-  getTemplateList(){
-    this.global360DataService.getTemplateList().subscribe((response : any) =>
-    {
-      this.tablelist = response._embedded;
-    }
-    )
+   
   }
 }

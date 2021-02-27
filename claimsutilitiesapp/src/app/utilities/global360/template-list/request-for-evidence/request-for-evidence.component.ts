@@ -29,15 +29,9 @@ export class RequestForEvidenceComponent implements OnInit {
   templateList = [];
   brandList = [];
   allOneOfSchema = [];
-  isNavigateToMappingScreen : boolean = false;
   requestEvidenceObj = {
     href: '',
     Inputobject : {}
-  }
-  requestMappingObj ={
-    stepsResponse : {},
-    title : '',
-    externalId : ''
   }
   claimNumber : string;
   eventNumber : string;
@@ -341,20 +335,6 @@ export class RequestForEvidenceComponent implements OnInit {
       }))
   }
 
-  get360TemplateSteps(templateStepsInputObj){
-    this.global360DataService.get360TemplateSteps(templateStepsInputObj).subscribe((response : any) =>
-    {
-      if (response !== undefined && response !== null) {
-        this.requestMappingObj = {
-          stepsResponse : response.steps,
-          title : this.evidenceForm.get('template').value.title,
-          externalId : this.evidenceForm.get('template').value.externalId
-        }
-        this.isNavigateToMappingScreen = true;
-      }
-    })
-  }
-
   onFormSubmit() {
     this.evidenceForm.updateValueAndValidity();
     if (this.evidenceForm.valid) {
@@ -372,8 +352,7 @@ export class RequestForEvidenceComponent implements OnInit {
       if(this.isComponentOpenFromClaims){
          this.submitRequestForEvidenceforRecord(this.requestEvidenceObj);
       }else{
-         this.get360TemplateSteps(this.requestEvidenceObj);
-        
+        //this.router.navigate(['utilities/global360/global360templatesteps'],{state: {data: this.requestEvidenceObj}});
       }
     }
     else {
