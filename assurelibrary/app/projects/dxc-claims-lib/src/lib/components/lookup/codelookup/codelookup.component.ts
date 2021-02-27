@@ -35,6 +35,7 @@ export class CodeLookupComponent extends BaseComponent implements
   @Input('removeiconarialabel') removeiconarialabel: string;
   @Input('key') key: string;
   @Input('isrequired') required: boolean;
+  @Input('allowServerFilter') allowServerFilter: true;
   @Input('sourcerequest') codeRequest: IRequest;
   @Input('gridstaterequest') gridStateRequest: IRequest;
   @Input('resourcerequest') resourceRequest: IRequest;

@@ -223,7 +223,8 @@ namespace Claims.UtilitiesAPI.Helpers
                 <group name='TableField' selected='1' title='Add Field'>
                 <displaycolumn>
                  <control name='RowId' type='id' /> 
-                 <control name='FieldType' required='yes' value='' type='combobox'></control>
+                 <control name='FieldType' required='yes' value='' type='combobox'>
+                 <option value='' label='Please Select'>Please Select</option>    </control>
                  <control name='DeleteFlag' title='Deleted' >" + suppmentalsFieldsInput.DeleteFlag.ToString() + @"</control>
                  </displaycolumn>
                  <displaycolumn>
@@ -231,23 +232,27 @@ namespace Claims.UtilitiesAPI.Helpers
                  <control name='SysFieldName' required='yes' title='System Field Name' type='text' >" + suppmentalsFieldsInput.SysFieldName + @"</control> 
                  </displaycolumn>
                  <displaycolumn>
-                 <control name='LineOfBusinessSuppGrid' value='' type='combobox'></control>
+                 <control name='LineOfBusinessSuppGrid' value='' type='combobox'>
+                 <option value='' label='Please Select'>Please Select</option>    </control>
                  <control name='DisplayLOB' value=''></control>
                  </displaycolumn>
                  <displaycolumn>
-                 <control name='CodeFileId' type='combobox' title='Code File' value='' ></control> 
+                 <control name='CodeFileId' type='combobox' title='Code File' value='' >
+                  <option value='' label='Please Select'>Please Select</option>    </control> 
                  <control name='chkBoxSearchable' type='checkbox' title='Is Searchable' >" + suppmentalsFieldsInput.ChkBoxSearchable.ToString() + @"</control> 
                  <control name='MultiSelect' type='checkbox' title='MultiSelect' >" + supplementalsDataFieldsIn.MultiSelect.ToString() + @"</control> 
                   <control name='ddUsersGroups' type='combobox' title='' value='" + suppmentalsFieldsInput.UsersGroups + @"'>
-                 <option value='' label='None'>None</option>                  
+                 <option value='' label='Please Select'>Please Select</option>                  
                  <option value='0' label='Users'>Users</option> 
                  <option value='1'  label='Groups'>Groups</option>
                  </control>
                
                 <control name='chkhtmltextconfig' type='checkbox' title='chkhtmltextconfig' >" + suppmentalsFieldsInput.ChkHtmlTextConfig.ToString() + @"</control> 
                  <control name='ModifyGrid' type='button'  title='Modify Grid' /> 
-				 <control name='AdminTrackTableName' type='combobox' title='Admin Table' value='' ></control> 
-                 <control name='AdminTrackDisplayFld' type='combobox' title='Display Field' value='' ></control> 
+				 <control name='AdminTrackTableName' type='combobox' title='Admin Table' value='' >
+                 <option value='' label='Please Select'>Please Select</option>    </control> 
+                 <control name='AdminTrackDisplayFld' type='combobox' title='Display Field' value='' >
+                  <option value='' label='Please Select'>Please Select</option>    </control> 
                  </displaycolumn>
                  <displaycolumn>
                  <control name='RequiredFlag' type='checkbox' title='Required Field' >" + suppmentalsFieldsInput.Required.ToString() + @"</control> 
@@ -256,8 +261,8 @@ namespace Claims.UtilitiesAPI.Helpers
                  </displaycolumn>
                  <displaycolumn>
                  <control name='ddInputformat' type='combobox' title='Input Format' value=''>
-                 <option value='None' label='None' >None</option>                  
-                 <option value='FreeForm'  label='free-form'>free-form</option> 
+                 <option value='' label='Please Select'>Please Select</option>               
+                 <option value='FreeForm'  label='Free-Form'>Free-Form</option> 
                  <option  label='Patterned' value='Patterned'>Patterned</option>
                  </control>
                  <control name='lblInput' title='Input Format'  /> 
@@ -266,7 +271,7 @@ namespace Claims.UtilitiesAPI.Helpers
                  <control type='controlgroup'>
                  <control id='patterned' type='radio' label=' Patterned' name='IsPatternRad'  value='" + suppmentalsFieldsInput.PatternedValue + @"' /> 
                  <control name='Pattern' type='combobox' title='' value='" + suppmentalsFieldsInput.PatternValue + @"'>
-                 <option value='None' label='None' >None</option>         
+                 <option value='' label='Please Select'>Please Select</option>         
                  <option label='(###) ###-#### Ext. #####' value='(###) ###-#### Ext. #####'>(###) ###-#### Ext. #####</option> 
                  <option label='(###) ###-####' value='(###) ###-####'>(###) ###-####</option> 
                  <option label='###-##-####' value='###-##-####'>###-##-####</option> 
@@ -280,7 +285,7 @@ namespace Claims.UtilitiesAPI.Helpers
                  <displaycolumn>
                  <control id='GrpAssocia' name='lblGroup' sectiontitle='Group Association' /> 
                  <control name='SourceField' type='combobox' title='Source Field' value=''>
-                 <option value=''>None</option> 
+                 <option value='' label='Please Select'>Please Select</option> 
                  </control>
                  <control codeid='' type='codelist' codetable='' name='GAList' title='Codes/Entities' value='' /> 
                  <control name='GAListHidden' title='' value='" + supplementalsDataFieldsIn.GAListHidden + "'>" + supplementalsDataFieldsIn.GAListHidden + @"</control> 

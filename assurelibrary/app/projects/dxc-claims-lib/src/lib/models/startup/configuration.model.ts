@@ -174,7 +174,9 @@ export interface ICodeLookupProperties extends IFieldsBaseProperties {
   isApplyChangeEvent?: boolean,
   autosearchrequired?: boolean,
   addrequired?: boolean,
-  supplementalgridstateRequest?: IRequest
+  supplementalgridstateRequest?: IRequest,
+  allowServerFilter?: boolean
+  
 }
 
 export interface IOrghLookupProperties extends IFieldsBaseProperties {

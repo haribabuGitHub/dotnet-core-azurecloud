@@ -5,6 +5,7 @@
 namespace Claims.UtilitiesAPI.Models.Supplements
 {
     using Claims.CodesAPI.Models;
+    using Claims.Models;
     using Newtonsoft.Json;
     using System.Collections.Generic;
     using System.Xml.Serialization;
@@ -14,7 +15,13 @@ namespace Claims.UtilitiesAPI.Models.Supplements
     /// </summary>
     public class SupplementalGrid
     {
-                /// <summary>
+
+        /// <summary>
+        /// Gets or sets Links.
+        /// </summary>
+        [JsonProperty("_links")]
+        public NavigationLinks Links { get; set; }
+        /// <summary>
         /// Gets or sets Embedded.
         /// </summary>
         [JsonProperty("_embedded")]

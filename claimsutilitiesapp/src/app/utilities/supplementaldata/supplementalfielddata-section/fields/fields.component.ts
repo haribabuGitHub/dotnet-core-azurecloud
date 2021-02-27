@@ -396,6 +396,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     visible: false,
     required: false,
     name: 'supplementalgrid',
+    allowServerFilter: false,
     valueProperty: 'supplementalgrid',
     fieldType: EFieldsType.supplementalGrid,
     isApplyChangeEvent: true

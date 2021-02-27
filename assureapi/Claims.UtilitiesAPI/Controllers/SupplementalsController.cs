@@ -275,7 +275,7 @@ namespace Claims.UtilitiesAPI.Controllers
         {
             SupplementalGrid response = new SupplementalGrid();
             int rowId = Conversion.ConvertStrToInteger((string)this.Request.RouteValues["gridId"]);
-            response = SupplementalsHelper.GetGridfields(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, supplementalGridInput, rowId);
+            response = SupplementalsHelper.GetGridfields(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, supplementalGridInput, rowId , this.httpContextAccessor);
 
             return this.Ok(response);
         }
