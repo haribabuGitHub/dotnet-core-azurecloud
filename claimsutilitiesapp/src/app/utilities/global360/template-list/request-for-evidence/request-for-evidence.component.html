@@ -1,7 +1,7 @@
 <div class="form-group" [formGroup]="evidenceForm">
 
     <div class="row">
-        <div id="hdrRequestForEvidence" class="col-md-11" role="heading" *ngIf="!isNavigateToMappingScreen" [attr.aria-label]="resources | resource: 'lblRequestForEvidence'" tabindex="0">
+        <div id="header1" class="col-md-11" role="heading" [attr.aria-label]="resources | resource: 'lblRequestForEvidence'" tabindex="0">
             <h5>{{resources | resource: 'lblRequestForEvidence'}}</h5>
         </div>
 
@@ -9,92 +9,90 @@
             <div class="card  claims-content-section card-content-align sys-content-main">
 
                 <div class="card-body">
-                    <ng-container *ngIf="!isNavigateToMappingScreen">
-                        <div class="mb-3">
+                    <div class="mb-3">
 
-                            <dxc-claims-button *ngIf="!isComponentOpenFromClaims" iconname="keyboard_arrow_right" [title]="resources | resource: 'lblNextPage'" (onclick)="onFormSubmit()">
-                            </dxc-claims-button>
-                            <dxc-claims-button *ngIf="isComponentOpenFromClaims" iconname="save" [title]="resources | resource: 'savett'" (onclick)="onFormSubmit()">
-                            </dxc-claims-button>
-    
-                        </div>
-    
-                        <div class="row">
-                            <div  class="col-md-3" *ngIf="isBrandListDropdownVisible">
-                                <dxc-claims-label [required]="true" id="lbl_brand"
-                                    [text]="resources | resource: 'lblBrandName'">
-                                </dxc-claims-label>
-                                <div>
-                                    <dxc-claims-dropdown id="brand" arialabelledby="lblBrandName"
-                                        sizes="fitContent" margin="small" [options]="brandList" formControlName="brand"
-                                        (onChange)="brandOnChanged($event)">
-                                    </dxc-claims-dropdown>
-    
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <dxc-claims-label id="lbl_TempList" [text]="resources | resource: 'lbltemplateList'"
-                                    [required]="true">
-                                </dxc-claims-label>
-                                <div>
-                                    <dxc-claims-dropdown id="ddlTempList"
-                                       arialabelledby="lbltemplateList" sizes="" margin="small"
-                                        [options]="templateList" formControlName="template"
-                                        (onChange)="templateOnChanged($event)" disabled="{{isDisable}}">
-                                    </dxc-claims-dropdown>
-    
-                                </div>
+                        <dxc-claims-button *ngIf="!isComponentOpenFromClaims" iconname="keyboard_arrow_right" [title]="resources | resource: 'lblNextPage'" (onclick)="onFormSubmit()">
+                        </dxc-claims-button>
+                        <dxc-claims-button *ngIf="isComponentOpenFromClaims" iconname="save" [title]="resources | resource: 'savett'" (onclick)="onFormSubmit()">
+                        </dxc-claims-button>
+
+                    </div>
+
+                    <div class="row">
+                        <div  class="col-md-3" *ngIf="isBrandListDropdownVisible">
+                            <dxc-claims-label [required]="true" id="lbl_brand"
+                                [text]="resources | resource: 'lblBrandName'">
+                            </dxc-claims-label>
+                            <div>
+                                <dxc-claims-dropdown id="brand" arialabelledby="lblBrandName"
+                                    sizes="fitContent" margin="small" [options]="brandList" formControlName="brand"
+                                    (onChange)="brandOnChanged($event)">
+                                </dxc-claims-dropdown>
+
                             </div>
                         </div>
-    
-                        <div formArrayName="schemaArray">
-                            <div *ngFor="let row of allSchema;let i = index">
-                                <div [formGroupName]="i">
-                                    <div *ngFor="let upperRow of row | keyvalue;">
-                                        <div [formGroupName]="upperRow.key">
-                                            <div class="row">
-    
-                                                <dxc-claims-label text="{{upperRow.key | uppercase}}"
-                                                    id="lbl_{{upperRow.key}}">
-                                                </dxc-claims-label>
-                                            </div>
-                                            <div *ngFor="let ListObj of upperRow.value  | keyvalue;let j = index">
-                                                <div *ngFor="let Obj of ListObj.value | keyvalue">
-                                                    <div [formGroupName]="Obj.key">
-                                                        <div *ngFor="let Prop of Obj.value  ;let k = index">
-    
-                                                            <div *ngIf="upperRow?.key == 'data' && k==0;">
-                                                                <div class="row pt-1 pl-1 pr-2 pb-2">
-    
-                                                                    <dxc-claims-label text="{{Prop.title | uppercase}}"
-                                                                        id="lbl_{{Prop.title}}">
-                                                                    </dxc-claims-label>
-                                                                </div>
-    
+                        <div class="col-md-3">
+                            <dxc-claims-label id="lbl_TempList" [text]="resources | resource: 'lbltemplateList'"
+                                [required]="true">
+                            </dxc-claims-label>
+                            <div>
+                                <dxc-claims-dropdown id="ddlTempList"
+                                   arialabelledby="lbltemplateList" sizes="" margin="small"
+                                    [options]="templateList" formControlName="template"
+                                    (onChange)="templateOnChanged($event)" disabled="{{isDisable}}">
+                                </dxc-claims-dropdown>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div formArrayName="schemaArray">
+                        <div *ngFor="let row of allSchema;let i = index">
+                            <div [formGroupName]="i">
+                                <div *ngFor="let upperRow of row | keyvalue;">
+                                    <div [formGroupName]="upperRow.key">
+                                        <div class="row">
+
+                                            <dxc-claims-label text="{{upperRow.key | uppercase}}"
+                                                id="lbl_{{upperRow.key}}">
+                                            </dxc-claims-label>
+                                        </div>
+                                        <div *ngFor="let ListObj of upperRow.value  | keyvalue;let j = index">
+                                            <div *ngFor="let Obj of ListObj.value | keyvalue">
+                                                <div [formGroupName]="Obj.key">
+                                                    <div *ngFor="let Prop of Obj.value  ;let k = index">
+
+                                                        <div *ngIf="upperRow?.key == 'data' && k==0;">
+                                                            <div class="row pt-1 pl-1 pr-2 pb-2">
+
+                                                                <dxc-claims-label text="{{Prop.title | uppercase}}"
+                                                                    id="lbl_{{Prop.title}}">
+                                                                </dxc-claims-label>
                                                             </div>
-    
-                                                            <div *ngIf="Prop?.const;" class="row">
-                                                                <div class="col-md-3"
-                                                                    *ngIf="!(Prop.name=='id' && upperRow.key=='data');">
-                                                                    <dxc-claims-label text="{{Prop.const | uppercase}}"
-                                                                        id="lbl_{{Prop.const}}" [required]="Prop.required">
-                                                                    </dxc-claims-label>
-                                                                </div>
+
+                                                        </div>
+
+                                                        <div *ngIf="Prop?.const;" class="row">
+                                                            <div class="col-md-3"
+                                                                *ngIf="!(Prop.name=='id' && upperRow.key=='data');">
+                                                                <dxc-claims-label text="{{Prop.const | uppercase}}"
+                                                                    id="lbl_{{Prop.const}}" [required]="Prop.required">
+                                                                </dxc-claims-label>
                                                             </div>
-                                                            <div *ngIf="!Prop?.const && Prop.required;" class="row">
-                                                                <div class="col-md-3">
-                                                                    <dxc-claims-label class="oneofRequired" text="{{Prop.name | uppercase}}"
-                                                                        id="lbl_{{Prop.name}}" [required]="Prop.required">
-                                                                    </dxc-claims-label>
-                                                                    <label *ngIf="Prop.oneofRequired">
-                                                                        **</label>
-                                                                </div>
-                                                                <div>
-                                                                    <dxc-claims-textinput type="text"
-                                                                        arialabelledby="lbl_{{Prop.name}}" id="name"
-                                                                        formControlName="{{Prop.name}}">
-                                                                    </dxc-claims-textinput>
-                                                                </div>
+                                                        </div>
+                                                        <div *ngIf="!Prop?.const && Prop.required;" class="row">
+                                                            <div class="col-md-3">
+                                                                <dxc-claims-label class="oneofRequired" text="{{Prop.name | uppercase}}"
+                                                                    id="lbl_{{Prop.name}}" [required]="Prop.required">
+                                                                </dxc-claims-label>
+                                                                <label *ngIf="Prop.oneofRequired">
+                                                                    **</label>
+                                                            </div>
+                                                            <div>
+                                                                <dxc-claims-textinput type="text"
+                                                                    arialabelledby="lbl_{{Prop.name}}" id="name"
+                                                                    formControlName="{{Prop.name}}">
+                                                                </dxc-claims-textinput>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -105,11 +103,7 @@
                                 </div>
                             </div>
                         </div>
-                    </ng-container>
-                    <ng-container *ngIf="isNavigateToMappingScreen">
-                        <app-global360-template-mapping-steps [data] = "requestMappingObj"></app-global360-template-mapping-steps>
-                    </ng-container>
-                  
+                    </div>
                 </div>
             </div>
         </div>
