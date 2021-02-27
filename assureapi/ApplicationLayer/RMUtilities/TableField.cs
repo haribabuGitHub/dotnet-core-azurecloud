@@ -1207,7 +1207,7 @@
         /// </summary>
         /// <param name="xmlToUpgrade">Form Name to be upgraded</param>
         /// <returns></returns>
-        public bool UpgradeXmlToAspx(string xmlName, bool isPowerviewable, int admintrackingTableType = 0)
+        public bool UpgradeXmlToAspx(string xmlName, bool isPowerviewable, string authToken, int admintrackingTableType = 0)
         {
             XmlDocument xmlDocument = new XmlDocument();
             XmlDocument xmlUxDocument = new XmlDocument();
@@ -1284,11 +1284,11 @@
                                         {
                                             if (row["FORM_NAME"].ToString().IndexOf("admintracking") < 0)
                                             {
-                                                UTILITY.AddSuppDefinitionPowerViewUpgrade(this.userId, this.password, this.netViewFormsConnString, this.dsnName, xmlDocument, false, ref arrayAdminTables, null, currentMode, string.Empty, currentSection, this.clientId, this.configKeys, this.connectionStrings, admintrackingTableType);
+                                                UTILITY.AddSuppDefinitionPowerViewUpgrade(this.userId, this.password, this.netViewFormsConnString, this.dsnName, xmlDocument, false, ref arrayAdminTables, null, currentMode, string.Empty, currentSection, this.clientId, this.configKeys, this.connectionStrings, authToken, admintrackingTableType);
                                             }
                                             else if (formName.IndexOf("admintracking.xml") > -1)
                                             {
-                                                UTILITY.AddSuppDefinitionPowerViewUpgrade(this.userId, this.password, this.netViewFormsConnString, this.dsnName, xmlDocument, true, ref arrayAdminTables, null, currentMode, string.Empty, currentSection, this.clientId, this.configKeys, this.connectionStrings, admintrackingTableType);
+                                                UTILITY.AddSuppDefinitionPowerViewUpgrade(this.userId, this.password, this.netViewFormsConnString, this.dsnName, xmlDocument, true, ref arrayAdminTables, null, currentMode, string.Empty, currentSection, this.clientId, this.configKeys, this.connectionStrings, authToken, admintrackingTableType);
                                                 XslCompiledTransform xslModify = new XslCompiledTransform();
                                                 RMConfigurator objRMConfig = new RMConfigurator(this.configKeys);
                                                 XsltSettings sets = new XsltSettings(true, true);
@@ -1304,12 +1304,12 @@
                                                     adminTablesCount.Remove(0, adminTablesCount.Length);
                                                     ((XmlElement)xmlAdminDocument.GetElementsByTagName("form")[0]).SetAttribute("supp", arrayItem[0].ToString());
                                                     ((XmlNode)xmlAdminDocument.SelectSingleNode("//internal[@name='SysFormName']")).Attributes["value"].Value = "admintracking|" + arrayItem[0].ToString();
-                                                    UTILITY.AddSuppDefinitionPowerViewUpgrade(this.userId, this.password, this.netViewFormsConnString, this.dsnName, xmlAdminDocument, false, ref arrayAdminTables, null, currentMode, string.Empty, currentSection, this.clientId, this.configKeys, this.connectionStrings, admintrackingTableType);
+                                                    UTILITY.AddSuppDefinitionPowerViewUpgrade(this.userId, this.password, this.netViewFormsConnString, this.dsnName, xmlAdminDocument, false, ref arrayAdminTables, null, currentMode, string.Empty, currentSection, this.clientId, this.configKeys, this.connectionStrings, authToken, admintrackingTableType);
                                                     this.SetTopDownAndReadOnly(xmlDocument, out isTopDown, out isReadOnly);
                                                     this.SetTopDownAndReadOnly(xmlUxDocument, out isTopDown, out isReadOnly);
                                                     ((XmlElement)xmlUxDocument.GetElementsByTagName("form")[0]).SetAttribute("supp", arrayItem[0].ToString());
                                                     ((XmlNode)xmlUxDocument.SelectSingleNode("//internal[@name='SysFormName']")).Attributes["value"].Value = String.Format("admintracking|{0}", arrayItem[0].ToString());
-                                                    UTILITY.AddSuppDefinitionPowerViewUpgrade(this.userId, this.password, this.netViewFormsConnString, this.dsnName, xmlUxDocument, false, ref arrayAdminTables, null, currentMode, string.Empty, currentSection, this.clientId, this.configKeys, this.connectionStrings, admintrackingTableType);
+                                                    UTILITY.AddSuppDefinitionPowerViewUpgrade(this.userId, this.password, this.netViewFormsConnString, this.dsnName, xmlUxDocument, false, ref arrayAdminTables, null, currentMode, string.Empty, currentSection, this.clientId, this.configKeys, this.connectionStrings, authToken, admintrackingTableType);
                                                     XsltArgumentList xslArg = new XsltArgumentList();
                                                     StringWriter sw = new StringWriter();
 
@@ -1518,7 +1518,7 @@
         /// </summary>
         /// <param name="stateSuppName">The state name for which the upgrade needs to be run</param>
         /// <returns>It returns whether the conversion was successful</returns>
-        public bool UpgradeXmlToAspxJuris(string stateSuppName)
+        public bool UpgradeXmlToAspxJuris(string stateSuppName, string authToken)
         {
             XmlDocument xmlDocument = new XmlDocument();
             XmlDocument xmlAdminDocument = new XmlDocument();
@@ -1551,7 +1551,7 @@
                     PowerViewUpgrade pvUpgrade = new PowerViewUpgrade(this.clientId, this.configKeys, this.connectionStrings);
                     objConnection.Open();
                     objJuris = new XmlDocument();
-                    UTILITY.AddSuppDefinitionPowerViewUpgrade(this.userId, this.password, this.netViewFormsConnString, this.dsnName, xmlDocument, false, ref arrayAdminTables, objJuris, currentMode, stateSuppName, currentSection, this.clientId, this.configKeys, this.connectionStrings);
+                    UTILITY.AddSuppDefinitionPowerViewUpgrade(this.userId, this.password, this.netViewFormsConnString, this.dsnName, xmlDocument, false, ref arrayAdminTables, objJuris, currentMode, stateSuppName, currentSection, this.clientId, this.configKeys, this.connectionStrings, authToken);
                     objJurisData = objJuris.SelectNodes("/JurisData/*");
 
                     foreach (XmlNode objJurisNode in objJurisData)

@@ -291,7 +291,7 @@ namespace Claims.UtilitiesAPI.Controllers
             string tableId = "8";
             string supplementalXml = this.configKeys.GetValue<string>("FileDirectory:SupplementalXml");
 
-            SuccessResponse response = SupplementalsHelper.SaveSupplementalPowerviews(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableId, supplementalXml);
+            SuccessResponse response = SupplementalsHelper.SaveSupplementalPowerviews(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableId, supplementalXml, this.AuthenticationToken);
 
             return this.Ok(response);
         }

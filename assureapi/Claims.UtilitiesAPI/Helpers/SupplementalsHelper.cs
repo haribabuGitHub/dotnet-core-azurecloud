@@ -439,7 +439,7 @@ namespace Claims.UtilitiesAPI.Helpers
             return response;
         }
 
-        internal static SuccessResponse SaveSupplementalPowerviews(UserLogin objUserLogin, int ClientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ITableManagerAdaptor tableManagerAdaptor, string tablename, string tableId, string supplementalXml)
+        internal static SuccessResponse SaveSupplementalPowerviews(UserLogin objUserLogin, int ClientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ITableManagerAdaptor tableManagerAdaptor, string tablename, string tableId, string supplementalXml, string authToken)
         {
             SuccessResponse response = new SuccessResponse();
             XmlDocument xmlDocumentOut = new XmlDocument();
@@ -448,7 +448,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             var filePath = Path.Combine(Directory.GetCurrentDirectory(), supplementalXml, "SupplementalUpgradeList.xml");
             XmlDocument xmlTemplate = RequestParmaHelper.InputForPVUpgradeSupplementals(tablename, tableId, filePath);
-            bool isSuccess = tableManagerAdaptor.SaveFieldPowerview(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, ClientId, configKeys, connectionStringKeys);
+            bool isSuccess = tableManagerAdaptor.SaveFieldPowerview(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, ClientId, configKeys, connectionStringKeys,  authToken);
             if (businessAdaptorErrors.Count > 0)
             {
                 throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);

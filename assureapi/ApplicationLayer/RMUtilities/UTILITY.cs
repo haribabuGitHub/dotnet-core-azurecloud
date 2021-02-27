@@ -16,6 +16,8 @@ using Claims.Models;
 using System.Threading.Tasks;
 using System.Net.Http;
 using Claims.Security;
+using System.Net.Http.Headers;
+using Claims.Security.Encryption;
 
 namespace Claims.Application.RMUtilities
 {
@@ -1138,7 +1140,7 @@ namespace Claims.Application.RMUtilities
         /// <returns>XmlDocument containing form detials</returns>
         public static void AddSuppDefinitionPowerViewUpgrade(string p_sUserId, string p_sPassword, string p_sConnString, string p_sDSNName, XmlDocument p_objXMLDocument, bool bAdminTableList, 
                                                                       ref ArrayList retAdminTables, XmlDocument p_objXMLJuris, PowerViewMode CurrentMode, string sJurisTableName, UpgradeSection CurrentUpgrade, 
-                                                                     int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys, int iAdminTrackingTableType = 0)
+                                                                     int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys, string authToken, int iAdminTrackingTableType = 0)
         {
             string suppObject = string.Empty;
             string adminObject = string.Empty;
@@ -1191,7 +1193,7 @@ namespace Claims.Application.RMUtilities
 
                                     queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId + "&lob=" + sLOBForPowerView + "&tableName=" + sTableName;
                                     url = "riskmasterapi/extensionfields/supplementals?" + queryString;
-                                    var suppXml = GetDatamodel(configJson.GetValue<string>("BaseUrl") + url);
+                                    var suppXml = GetFormDatamodel(configJson.GetValue<string>("BaseUrl") + url , configJson, authToken, p_iClientId);
                                     suppObject = suppXml.ToString();
                                 }
 
@@ -1203,7 +1205,7 @@ namespace Claims.Application.RMUtilities
 
                                     queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId + "&tableName=" + "&jurisXml=" + p_objXMLJuris.OuterXml;
                                     url = "riskmasterapi/extensionfields/jurisfields?" + queryString;
-                                    var suppXml = GetDatamodel(configJson.GetValue<string>("BaseUrl") + url);
+                                    var suppXml = GetFormDatamodel(configJson.GetValue<string>("BaseUrl") + url, configJson, authToken, p_iClientId);
                                     suppObject = suppXml.ToString();
                                 }
                                 break;
@@ -1211,14 +1213,14 @@ namespace Claims.Application.RMUtilities
 
                                 queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId;
                                 url = "riskmasterapi/extensionfields/accord?" + queryString;
-                                var accordXml =  GetDatamodel(configJson.GetValue<string>("BaseUrl") + url);
+                                var accordXml = GetFormDatamodel(configJson.GetValue<string>("BaseUrl") + url, configJson, authToken, p_iClientId);
                                 suppObject = accordXml.ToString();
                                 break;
                             case "admdata":
 
                                 queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId + "&tableName=" + sTableName;
                                 url = "riskmasterapi/extensionfields/admdata?" + queryString;
-                                var admXml =  GetDatamodel(configJson.GetValue<string>("BaseUrl") + url);
+                                var admXml = GetFormDatamodel(configJson.GetValue<string>("BaseUrl") + url, configJson, authToken, p_iClientId);
                                 adminObject = admXml.ToString();
                                 adminObject = adminObject.Replace(@"\", string.Empty);
                                 break;
@@ -1312,6 +1314,46 @@ namespace Claims.Application.RMUtilities
                 throw new RMAppException("Error while fetching Supplemental Datamodel", p_objEx);
             }
         }
+
+        internal static string GetFormDatamodel(string baseUrl, IConfiguration configKeys, string authToken, int  clientId)
+        {
+            try
+            {
+                string outputXML = string.Empty;
+                
+                using (var httpClient = new HttpClient())
+                {
+                    httpClient.BaseAddress = new Uri(configKeys.GetValue<string>("BaseUrl"));
+                    httpClient.DefaultRequestHeaders.Accept.Clear();
+                    httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                    httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty));
+                    if (configKeys.GetValue<bool>("CloudDeployed"))
+                    {
+                        httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(clientId.ToString()));
+                    }
+
+                    using (HttpResponseMessage res = httpClient.GetAsync(baseUrl).Result)
+                    using (HttpContent content = res.Content)
+                    {
+                        outputXML = content.ReadAsStringAsync().Result;
+                    }
+                }
+
+                if (!string.IsNullOrEmpty(outputXML))
+                {
+                    int firstOcc = outputXML.IndexOf('<');
+                    int lastOcc = outputXML.LastIndexOf('>');
+                    outputXML = outputXML.Substring(firstOcc, lastOcc - firstOcc + 1);
+                    outputXML = outputXML.Replace(@"\", string.Empty);
+                }
+                return outputXML;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException("Error while fetching Supplemental Datamodel", p_objEx);
+            }
+        }
+
 
         public static ArrayList TableUserNames(string conStr, UserLogin objUserLogin, LocalCache objLocalCache) // Extracted from AdminTracking Datamodel for .NET Core implementation
         {
