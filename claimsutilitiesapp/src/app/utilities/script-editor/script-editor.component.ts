@@ -92,7 +92,9 @@ export class ScriptEditorComponent implements OnInit {
 
   ngOnInit() {
     this.helper.getScriptModels().subscribe((response: any) => {
-      response._embedded.models.unshift({ iconName: null, label: this.resources.rdbNone.description, name: null, type: 0, value: 0, })
+      let label = (this.resources && this.resources.rdbNone) ? this.resources.rdbNone.description : 'None';
+      response._embedded.models.unshift({
+        iconName: null, label: label, name: null, type: 0, value: 0, })
       this.models = response._embedded.models;
       this.helper.setModel$(<[]>response._embedded.models);
     });
