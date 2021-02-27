@@ -1,22 +1,25 @@
 <modal-form [formName]="editorForm">
   <div class="form-group" [formGroup]="editorForm">
     <div class="header">
-      <div id="header1" tabindex="" class="iconPostionLft" role="heading">
+      <div id="header1" tabindex="" class="iconPostionLft" role="heading"
+        attr.aria-label="{{resources.lblEditor.description + scriptModel  + ' and ' + currentModel.label}}"
+        autofocus="true" tabindex="0">
         <h5>
           {{resources | resource: 'lblEditor'}}
         </h5>
       </div>
       <div id="header2" tabindex="" class="iconPostionLft ml-2" role="heading">
-        <h6>
-          [ <mat-icon class="material-icons left-material-icons-fdm">settings_system_daydream</mat-icon>
+        <h6 class="headertitle">
+          [
           <span>
+            <!-- <mat-icon class="material-icons left-material-icons-fdm">settings_system_daydream</mat-icon> -->
             {{scriptModel}} ***
           </span>
-          <mat-icon class="material-icons left-material-icons-fdm">class</mat-icon>
+          <!-- <mat-icon class="material-icons left-material-icons-fdm">class</mat-icon> -->
           <span>{{currentModel.label}}</span> ]
         </h6>
       </div>
-      <div class="iconPostionRght" autofocus="true" tabindex="0">
+      <div class="iconPostionRght">
         <dxc-claims-toolbar [allowSearch]="false" [toolBarList]="toolbarList" (onclick)="submit($event)">
         </dxc-claims-toolbar>
       </div>
@@ -46,9 +49,9 @@
               </app-code-editor>
               <div class="row">
                 <div class="col-md-12">
-                  <mat-hint class="hint-key">{{resources | resource: 'hintkey'}}
+                  <mat-hint class="hint-key" tabindex="0" [attr.aria-label]="resources | resource: 'hintkey'">{{resources | resource: 'hintkey'}}
                   </mat-hint>
-                  <mat-hint class="hint-text">
+                  <mat-hint class="hint-text" [attr.aria-label]="resources | resource: 'hinttext'"  tabindex="0">
                     {{resources | resource: 'hinttext'}}
                   </mat-hint>
 
@@ -115,23 +118,26 @@
 <ng-container *ngIf="isTemplateExpanded">
   <dxc-claims-dialog #activationdialog arialabelledby="lblActivationCode" [isCloseVisible]="true"
     (onCloseClick)="closeTemplateDialog()">
-    <div class="modal-content">
-      <div class="modal-header">
-        <dxc-claims-label id="lblActivationCode" [text]="$any(scriptTypeTemplates.get(0)).get('scriptTitle')">
-        </dxc-claims-label>
+    <div>
+      <div class="modal-header pb-2 pt-2">
+        <h6 class="modal-title ml-2">
+          <dxc-claims-label id="lblActivationCode" [text]="$any(scriptTypeTemplates.get(0)).get('scriptTitle')">
+          </dxc-claims-label>
+        </h6>
       </div>
       <div class="modal-body modal-scroll">
         <ng-container *ngFor="let template of scriptTypeTemplates">
           <div class="d-flex">
             <a href="javascript:void(0);" target="_self" (click)="copyText(template.get('template'))"
-              class="icon-line-height">
+              class="icon-line-height"
+              attr.aria-label="{{resources.copy.description +' ' +template.get('templateName')}}">
               <mat-icon class="mat-icon material-icons">content_copy
               </mat-icon>
             </a>
-            <dxc-claims-label [text]="template.get('templateName')"></dxc-claims-label>
+            <dxc-claims-label [attr.id]="template.templateId" [text]="template.get('templateName')"></dxc-claims-label>
           </div>
           <div class="row">
-            <mat-card-subtitle>
+            <mat-card-subtitle class="col-md-12">
               {{template.get('templateDescription')}}
             </mat-card-subtitle>
           </div>
@@ -151,7 +157,7 @@
 <ng-container *ngIf="isHelpExpanded">
   <dxc-claims-dialog #activationdialog arialabelledby="lblActivationCode" [isCloseVisible]="true"
     (onCloseClick)="closeHelpTemplateDialog()">
-    <div class="modal-content">
+    <div>
       <div class="modal-header">
         <dxc-claims-label id="header" [text]="currentHelpSection.label"></dxc-claims-label>
       </div>
@@ -197,7 +203,7 @@
       <dxc-claims-label id="lbl_modifiedon" [text]="'Model'">
       </dxc-claims-label>
       <div>
-        <dxc-claims-dropdown [options]="models" [value]="scriptModel" (onChange)="modelChange($event)">
+        <dxc-claims-dropdown [options]="models" [value]="scriptModel" (onChange)="modelChange($event)" arialabelledby="lbl_modifiedon">
         </dxc-claims-dropdown>
       </div>
     </div>

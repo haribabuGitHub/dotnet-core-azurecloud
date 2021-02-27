@@ -291,7 +291,6 @@ export class EditorComponent implements OnInit {
         if (response.errors) {
           response.errors.forEach(error => {
             if (error.type == 2) {
-              this.messageService.Error(error.message);
               isErrorFound = true;
             }
           });
