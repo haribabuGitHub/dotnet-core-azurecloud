@@ -169,6 +169,7 @@ export interface ICodeLookupProperties extends IFieldsBaseProperties {
     autosearchrequired?: boolean;
     addrequired?: boolean;
     supplementalgridstateRequest?: IRequest;
+    allowServerFilter?: boolean;
 }
 export interface IOrghLookupProperties extends IFieldsBaseProperties {
     lookupType: ELookupType;

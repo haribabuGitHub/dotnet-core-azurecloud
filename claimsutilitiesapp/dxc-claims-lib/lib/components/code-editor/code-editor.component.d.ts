@@ -12,6 +12,7 @@ export declare class CodeEditorComponent implements OnInit, ControlValueAccessor
     content: string;
     disabled: boolean;
     modelRequest: IRequest;
+    isReadonly: boolean;
     contentChange: EventEmitter<string>;
     onTouched: () => void;
     onChangeRegister: (val: any) => void;
