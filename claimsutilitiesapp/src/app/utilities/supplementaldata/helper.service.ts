@@ -99,6 +99,11 @@ export class SupplementalDataService {
 	
 	if(fielddata.data.userPrompt != null)
 	{
+		if(fielddata.data.userPrompt.length > 4000)
+		{
+			this.messageService.Error(resources.alertuserpromptlength.description);
+            isValidForm = false;
+		}
 		
 		if(fielddata.data.userPrompt.includes(',') || fielddata.data.userPrompt.includes('_'))
 		{
