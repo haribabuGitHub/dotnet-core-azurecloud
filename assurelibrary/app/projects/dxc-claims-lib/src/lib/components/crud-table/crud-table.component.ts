@@ -372,6 +372,12 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
 
   onClosePopup = () => {
 	  this.showPopup = !this.showPopup;
+	  this.expandedElement = null;
+      this.claimsForm = this.fb.group({});
+	  this.isEditForm = false;
+	  this.suppgridForm = this.fb.group({});
+	
+	  this.tableHeight = this.crudHelper.calculateFormHeight(false, this.tableHeight);
 	  this.formControlUpdater.emit({ action: EAction.ONCLOSEPOPUP});
   }
   
