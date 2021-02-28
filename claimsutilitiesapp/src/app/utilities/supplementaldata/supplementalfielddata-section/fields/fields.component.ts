@@ -1953,6 +1953,7 @@ export class FieldsComponent implements OnInit, OnChanges {
 
         }
         else {
+          this.kCreateRequest.methodtype = EMethod.POST;
           this.kCreateRequest.url = this.kSourceRquest.url;
         }
 
