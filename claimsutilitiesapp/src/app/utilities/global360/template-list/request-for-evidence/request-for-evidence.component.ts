@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, HostListener } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { FormBuilder, FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Global360DataService } from './../../helper.service';
@@ -13,6 +13,7 @@ import {
   ConfigurationsetupService, ConfirmationDialogService
 } from 'dxc-claims-lib';
 import { isNullOrUndefined } from 'util';
+import { DomSanitizer,SafeUrl } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-request-for-evidence',
@@ -22,6 +23,14 @@ import { isNullOrUndefined } from 'util';
 })
 export class RequestForEvidenceComponent implements OnInit {
   evidenceForm: FormGroup;
+  @HostListener("window:message", ['$event'])
+    OnMessage(event: any) {
+        this.entityViewModelObj = event.data;
+        if(this.entityViewModelObj){
+           this.onSerachEntity(this.entityType);
+           this.searchButtonClicked = false;
+        }
+   }
   resources: any;
   isDisable = false;
   schemaObj = [];
@@ -29,13 +38,23 @@ export class RequestForEvidenceComponent implements OnInit {
   templateList = [];
   brandList = [];
   allOneOfSchema = [];
+  frameurl: SafeUrl;
+  searchButtonClicked: boolean = false;
+  isNavigateToMappingScreen : boolean = false;
+  entityType : string;
   requestEvidenceObj = {
     href: '',
     Inputobject : {}
   }
+  requestMappingObj ={
+    stepsResponse : {},
+    title : '',
+    externalId : ''
+  }
   claimNumber : string;
   eventNumber : string;
   parentFormName: string;
+  entityViewModelObj:any;
   isComponentOpenFromClaims = false;
   isBrandListDropdownVisible = false;
   referenceId : string;
@@ -56,7 +75,8 @@ export class RequestForEvidenceComponent implements OnInit {
     private confirmationDialogService: ConfirmationDialogService,
     private messageService: MessageService,
     private router: Router,
-    private route: ActivatedRoute) { 
+    private route: ActivatedRoute,
+    private sanitize : DomSanitizer) { 
       this.routeSubscription = this.route.queryParams.subscribe(
         x => {
           this.claimNumber = x['rmAClaimNumber'];
@@ -234,19 +254,39 @@ export class RequestForEvidenceComponent implements OnInit {
 
           SchemaArray = [e.schema.properties[scmObj].items[itmIndx].properties]
           vaidation = [e.schema.properties[scmObj].items[itmIndx].required];
-          OneOfArr = [e.schema.properties[scmObj].items[itmIndx].oneOf]
           title = e.schema.properties[scmObj].items[itmIndx].title;
 
-          for (let o in OneOfArr[0]) {
-            OneOf.push(OneOfArr[0][o].required);
-
+          let oneOfCollectObj = {};
+          if (e.schema.properties[scmObj].items[itmIndx].hasOwnProperty('allOf')) {
+            OneOfArr = e.schema.properties[scmObj].items[itmIndx].allOf;
+            for (let o in OneOfArr) {
+              let arrg = [];
+              for (let p in OneOfArr[o]) {
+                for (let q in OneOfArr[o][p]) {
+                  OneOf.push(OneOfArr[o][p][q].required);
+                  arrg.push(OneOfArr[o][p][q].required);
+                }
+              }
+              oneOfCollectObj[o] = arrg;
+            }
           }
+          else {
+            OneOfArr = e.schema.properties[scmObj].items[itmIndx].oneOf
+            for (let o in OneOfArr) {
+              for (let p in OneOfArr[o]) {
+                OneOf.push(OneOfArr[o][p]);
+              }
+            }
+            oneOfCollectObj[0] = OneOf;
+          }
+
+          
           this.createProperty(scmObj, SchemaArray, vaidation, OneOf, title)
           scmObjArr.push(this.schemaObj);
           this.schemaObj = [];
           if (OneOf.length > 0)
-            oneOfCollection.push(OneOf);
-          OneOf = [];
+             oneOfCollection.push(oneOfCollectObj);
+             OneOf = [];
         }
         this.allSchema.push({ [scmObj]: [scmObjArr] });
         this.schemaObj = [];
@@ -320,6 +360,10 @@ export class RequestForEvidenceComponent implements OnInit {
                 else {
                   if (innerObject.required)
                     formGroupC.addControl(innerObject.name, new FormControl('', Validators.required));
+                    else if (innerObject.oneofRequired)
+                    formGroupC.addControl(innerObject.name, new FormControl(''));
+                    //else
+                    //formGroupC.addControl(innerObject.name, new FormControl(''));
                 }
               }
               ListArray.push(formGroupC);
@@ -333,6 +377,20 @@ export class RequestForEvidenceComponent implements OnInit {
         );
         return formGroupParent;
       }))
+  }
+
+  get360TemplateSteps(templateStepsInputObj){
+    this.global360DataService.get360TemplateSteps(templateStepsInputObj).subscribe((response : any) =>
+    {
+      if (response !== undefined && response !== null) {
+        this.requestMappingObj = {
+          stepsResponse : response.steps,
+          title : this.evidenceForm.get('template').value.title,
+          externalId : this.evidenceForm.get('template').value.externalId
+        }
+        this.isNavigateToMappingScreen = true;
+      }
+    })
   }
 
   onFormSubmit() {
@@ -352,7 +410,8 @@ export class RequestForEvidenceComponent implements OnInit {
       if(this.isComponentOpenFromClaims){
          this.submitRequestForEvidenceforRecord(this.requestEvidenceObj);
       }else{
-        //this.router.navigate(['utilities/global360/global360templatesteps'],{state: {data: this.requestEvidenceObj}});
+         this.get360TemplateSteps(this.requestEvidenceObj);
+        
       }
     }
     else {
@@ -366,26 +425,38 @@ export class RequestForEvidenceComponent implements OnInit {
   IsValidOneOfList() {
     var isValid = false;
     var OnefObject = Object.assign({}, ...this.allOneOfSchema);
-    this.evidenceForm.value.schemaArray.map(row => {
+    for (let row of this.evidenceForm.value.schemaArray) {
       for (let Name in row) {
         Object.keys(OnefObject).every(key => {
           if (key == Name) {
-            var inDx = 0;
+            let inDx = 0;
             for (let arr of row[key]) {
-              var OneOfCollect = [];
+              var OneOfCollectObj = [];
               isValid = false;
-              for (let i in arr) {
-                if (OnefObject[key][0][inDx].some(x => x == i)) {
-                  OneOfCollect.push({ [i]: arr[i] });
+
+              for (let i in OnefObject[key][0][inDx]) {
+                let propObj = {};
+                for (let propName in arr) {
+
+                  if (OnefObject[key][0][inDx][i].some(x => x == propName)) {
+                    propObj[propName] = arr[propName];
+                  }
                 }
+                OneOfCollectObj.push(propObj);
               }
-              var oneOfObj = Object.assign({}, ...OneOfCollect);
-              for (var j in oneOfObj) {
-                if (oneOfObj[j].length > 0)
+              for (let j in OneOfCollectObj) {
+                isValid = false;
+                if (OneOfCollectObj[j].hasOwnProperty('fieldName'))
                   isValid = true;
-              }
-              if (!isValid) {
-                return isValid;
+                else {
+                  for (let k in OneOfCollectObj[j]) {
+                    if (OneOfCollectObj[j][k].length > 0)
+                      isValid = true;
+                  }
+                }
+                if (!isValid) {
+                  return isValid;
+                }
               }
               inDx = inDx + 1;
             }
@@ -394,9 +465,75 @@ export class RequestForEvidenceComponent implements OnInit {
         })
       }
 
-    });
+    };
     return isValid;
   }
+  onSearch(entityType) {
+    let url = this.config.configservice.SERVER.UXRMASERVER +'/riskmasterux/search/#/searchcriteria?forType=clmntlastname&ref=claimantEntity&sysFormName=requestforevidence&isfromlookup=true&ViewID=-1&formname=-4&screenflag=2&hideglobalsearch=false&lookupType=1';
+    this.frameurl = this.sanitize.bypassSecurityTrustResourceUrl(url);
+    this.searchButtonClicked = true;
+    this.entityType = entityType;
+  }
+
+  onSerachEntity(EntityType)
+  {
+    const formArray = this.evidenceForm.get('schemaArray') as FormArray;
+  
+     for(let j of formArray.controls)
+     {
+      let formGrpArr=j as FormArray;
+       for(let formGrpupPropName in formGrpArr.controls)
+       {
+           let FmGroup=(formGrpArr.get(formGrpupPropName) as FormGroup).controls;
+           for (let idx in FmGroup)
+           {
+           let arrGroup=(FmGroup[idx] as FormGroup).controls;
+           if(arrGroup.hasOwnProperty('label') && arrGroup.label.value.toLowerCase()==EntityType.toLowerCase())
+           {
+           for(let prop in  arrGroup )
+           {
+             let output=this.getMatchJsonEnttiy(prop);
+             if(output!='')
+             arrGroup[prop].setValue(output);
+           }
+          }
+          }
+       }
+     };
+  }
+  
+  getMatchJsonEnttiy(prop)
+  {
+     let returnValue='';
+     switch(prop.toLowerCase()) {
+     case 'name':
+      returnValue=this.entityViewModelObj["firstName"]==''?this.entityViewModelObj["lastName"]:this.entityViewModelObj["firstName"]+' '+this.entityViewModelObj["lastName"];
+      break;
+     case 'email':
+      returnValue=this.entityViewModelObj["contactEmail"];
+      break;
+     case 'addressline1':
+      returnValue=this.entityViewModelObj["addr1"];
+      break;
+     case 'addressline2':
+      returnValue=this.entityViewModelObj["addr2"];
+      break;
+      case 'city':
+        returnValue=this.entityViewModelObj["city"];
+      break;
+      case 'postcode':
+        returnValue=this.entityViewModelObj["zipCode"];
+      break;
+      case 'country':
+        returnValue=this.entityViewModelObj["countryCode"].desc;
+      break;
+      case 'state':
+        returnValue=this.entityViewModelObj["stateId"].desc;
+      break;
+    }
+   return returnValue;
+  }
+  
   ngOnDestroy(){
     this.getResourceSubscription.unsubscribe();
     this.getSettingsSubscription.unsubscribe();

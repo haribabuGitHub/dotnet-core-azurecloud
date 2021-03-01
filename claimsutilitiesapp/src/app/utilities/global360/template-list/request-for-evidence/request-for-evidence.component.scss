@@ -2,3 +2,29 @@
     display: block; 
     position: absolute
 }
+.multioneRequired{
+    color: red;
+}
+.nextBtnRight{
+text-align: right;
+}
+.lblConst
+{
+    background-color: #fafafa;
+    line-height: 1.2;
+}
+.parentAcord{
+    background-color: #fafafa;
+    font-size: 15px;
+}
+::ng-deep {
+    .dialogContainer {
+      padding: 0 !important;
+      padding-top: 45px !important;
+    }
+  }
+  
+  
+  .search-modal {
+    position: inherit;
+  }
