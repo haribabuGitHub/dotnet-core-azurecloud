@@ -1464,7 +1464,7 @@ namespace Claims.Application.RMUtilities
         /// <param name="UXXMLDocument"></param>
         /// <param name="currentMode"></param>
         /// <param name="p_iClientId"></param>
-        public static void UpdateSuppDefinition(string p_sUserId, string p_sPassword, string p_sConnString, string p_sDSNName, XmlDocument viewXMLDocument, XmlDocument UXXMLDocument, PowerViewMode currentMode, int p_iClientId, IConfiguration configJson)
+        public static void UpdateSuppDefinition(string p_sUserId, string p_sPassword, string p_sConnString, string p_sDSNName, XmlDocument viewXMLDocument, XmlDocument UXXMLDocument, PowerViewMode currentMode, int p_iClientId, IConfiguration configJson, string authToken = "")
         {
             XDocument objSuppDoc = null;
             string sTableName = string.Empty, sLOBForPowerView = string.Empty;
@@ -1481,7 +1481,7 @@ namespace Claims.Application.RMUtilities
 
                 string queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId + "&lob=" + sLOBForPowerView + "&tableName=" + sTableName;
                 string url = "riskmasterapi/extensionfields/supplementals?" + queryString;
-                var suppXml = GetDatamodel(configJson.GetValue<string>("BaseUrl") + url);
+                var suppXml = GetFormDatamodel(configJson.GetValue<string>("BaseUrl") + url, configJson, authToken, p_iClientId);
                 objSuppDoc = XDocument.Parse(suppXml.ToString());
 
                 if (!ReferenceEquals(objSuppDoc, null))
