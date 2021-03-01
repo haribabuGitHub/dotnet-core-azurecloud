@@ -147,6 +147,19 @@ namespace Claims.UtilitiesAPI.Controllers
         }
 
         /// <summary>
+        /// Create Claim from Global360.
+        /// </summary>
+        /// <param name="meetingref">Input object.</param>
+        /// <returns>Meeting object.</returns>
+        [Route("Meetings", Name = "360meeting_claimcreate")]
+        [HttpPost]
+        public IActionResult CreateRecordFrmGlobal360(Global360Record global360Record)
+        {
+            return new OkObjectResult(this.global360.CreateRecordFrmGlobal360(this.UserLogin, this.configKeys, this.connectionStringKeys, global360Record.Claim_Ref_360SS, this.Request));
+            
+        }
+
+        /// <summary>
         /// GetMeetingFrom360.
         /// </summary>
         /// <param name="parentname">parentname can be claim or event.</param>

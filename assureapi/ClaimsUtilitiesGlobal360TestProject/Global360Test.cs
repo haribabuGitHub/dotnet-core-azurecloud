@@ -197,6 +197,16 @@ namespace ClaimsUtilitiesGlobal360TestProject
 
 
         [Test]
+        public void Test_CreateRecordFrmGlobal360()
+        {
+            Global360Record Global360Record = new Global360Record();
+
+            OkObjectResult result = controller.CreateRecordFrmGlobal360(Global360Record) as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNull(result.Value, "the response is null.");
+        }
+       
+        [Test]
         public void Test_UpdateTemplate()
         {
             this.mockIHttpContextAccessor.Object.HttpContext.Request.RouteValues.Add("templateid", "1");
