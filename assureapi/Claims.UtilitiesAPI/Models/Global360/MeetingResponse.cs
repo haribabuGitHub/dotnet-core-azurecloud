@@ -75,6 +75,12 @@ namespace Claims.UtilitiesAPI.Models.Global360
         public List<Global360DataResponse> Data { get; set; }
 
         /// <summary>
+        /// Gets or Sets the requestForEvidence.
+        /// </summary>
+        [JsonProperty("requestForEvidence")]
+        public List<Global360RequestForEvidenceResponse> RequestForEvidence { get; set; }
+
+        /// <summary>
         /// don't serialize the Data property is null .
         /// </summary>
         /// <returns>if Data is null. </returns>

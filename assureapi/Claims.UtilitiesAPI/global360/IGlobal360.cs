@@ -19,6 +19,15 @@ namespace Claims.UtilitiesAPI.Global360
     public interface IGlobal360
     {
         /// <summary>
+        /// CreateRecordFrmGlobal360.
+        /// </summary>
+        /// <param name="userLogin">user login object.</param>
+        /// <param name="configuration">configuration object.</param>
+        /// <param name="connectionStrings">connection strings object.</param>
+        /// <param name="meetinghref">Template object to be saved.</param>
+        public ClaimsRecord CreateRecordFrmGlobal360(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string meetinghref, HttpRequest request);
+
+        /// <summary>
         /// GetMeetingFrom360.
         /// </summary>
         /// <param name="userLogin">user login object.</param>
@@ -70,17 +79,6 @@ namespace Claims.UtilitiesAPI.Global360
         /// <param name="mappinglist">mappinglist.</param>
         /// <param name="templateid">templateid.</param>
         public void SaveTemplateMapping(UserLogin userLogin, List<TemplateMapping> mappinglist, int templateid);
-
-        /// <summary>
-        /// UpdateRecordinMeeting.
-        /// </summary>
-        /// <param name="userLogin">userLogin.</param>
-        /// <param name="configuration">configuration.</param>
-        /// <param name="connectionStrings">connectionStrings.</param>
-        /// <param name="meeting">meeting.</param>
-        /// <param name="meetingid">meetingid.</param>
-        /// <returns>meeting update response.</returns>
-        public dynamic UpdateRecordinMeeting(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, Meeting meeting, string meetingid);
 
         /// <summary>
         /// TemplatelistForRecord.

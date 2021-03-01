@@ -1,0 +1,30 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace Claims.UtilitiesAPI.Models.Global360
+{
+    public class ClaimsRecord
+    {
+        /// <summary>
+        /// Gets or sets assure claims refernce id.
+        /// </summary>
+        public string ClaimsIdentifier { get; set; }
+
+        /// <summary>
+        /// Gets or sets assure claims parent.
+        /// </summary>
+        public string Parentname { get; set; }
+
+        /// <summary>
+        /// Gets or sets Global 360 Meeting Link.
+        /// </summary>
+        public string ErrorMessage { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether record is saved or not.
+        /// </summary>
+        public bool RecordSaved { get; set; }
+    }
+}
