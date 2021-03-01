@@ -94,7 +94,8 @@ export class ScriptEditorComponent implements OnInit {
     this.helper.getScriptModels().subscribe((response: any) => {
       let label = (this.resources && this.resources.rdbNone) ? this.resources.rdbNone.description : 'None';
       response._embedded.models.unshift({
-        iconName: null, label: label, name: null, type: 0, value: 0, })
+        iconName: null, label: label, name: null, type: 0, value: 0,
+      })
       this.models = response._embedded.models;
       this.helper.setModel$(<[]>response._embedded.models);
     });
@@ -184,7 +185,9 @@ export class ScriptEditorComponent implements OnInit {
     if (this.scriptEditor.type <= 0) {
       this.messageService.Error(this.resources.selecttype.description);
       return;
-    } else if (!this.currentModelType || (this.currentModelType && this.currentModelType.value === 0)) {
+    } else if ((!this.currentModelType) ||
+      (this.currentModelType
+        && this.currentModelType.value === 0)) {
       this.messageService.Error(this.resources.selectmodel.description);
       return;
     }
@@ -255,6 +258,7 @@ export class ScriptEditorComponent implements OnInit {
     index = this.toolbarList.findIndex((x) => (x.rel.toLowerCase() == 'create' || x.rel.toLowerCase() == 'save'));
     this.toolbarList.get(index).hidden = false;
     this.currentScriptType = <ScriptType>({});
+    this.currentModelType = undefined;
     this.scriptEditor.type = -1;
     this.scriptTypeTab = false;
     this.scriptsTab = true;
