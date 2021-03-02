@@ -13,7 +13,7 @@ const jurisTableResourcePageId = 202;
 
 export class SupplementalDataService {
   supplementalDataForm: FormGroup;
-  pageId : any;
+  pageId : number;
   constructor(private _reqResource: ResourceRequestService, private messageService: MessageService,
     private fb: FormBuilder) {
 
