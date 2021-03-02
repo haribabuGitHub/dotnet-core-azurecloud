@@ -25,6 +25,7 @@ export class SupplementaldataComponent implements OnInit {
   hideSection = false;
   searchTerm = '';
   searchConfig = { separateWordSearch: false };
+  pageId: number;
   
   public claimsForm: FormGroup;
 
@@ -48,8 +49,8 @@ export class SupplementaldataComponent implements OnInit {
   ngOnInit() {
 
     this.claimsForm = this.helper.createFormBuilder();
-
-    this.helper.getResource().subscribe((response) => {
+    this.pageId = this.helper.getPageId(this.title);
+    this.helper.getResource(this.pageId).subscribe((response) => {
       this.resources = response._embedded.pageResources;
       this.bindControlOptions(this.resources);
     });

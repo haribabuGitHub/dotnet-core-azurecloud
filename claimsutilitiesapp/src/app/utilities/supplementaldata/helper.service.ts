@@ -4,12 +4,16 @@ import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { ResourceRequestService, MessageService, IRequest, EMethod, baseCodesPath, baseResourcePath, baseGridStatePath } from 'dxc-claims-lib';
 
-const utilitiesResourcePageId = 126;
+const suppResourcePageId = 126;
+const adminTableResourcePageId = 192;
+const systemTableResourcePageId = 201;
+const jurisTableResourcePageId = 202;
 
 @Injectable()
 
 export class SupplementalDataService {
   supplementalDataForm: FormGroup;
+  pageId : number;
   constructor(private _reqResource: ResourceRequestService, private messageService: MessageService,
     private fb: FormBuilder) {
 
@@ -46,14 +50,39 @@ export class SupplementalDataService {
     return isValidForm;
   }
 
-  getResource(): Observable<any> {
+  getResource(pageId): Observable<any> {
     const _request: IRequest = {
-      url: baseResourcePath.replace('{pageid}', utilitiesResourcePageId.toString()),
+      url: baseResourcePath.replace('{pageid}', pageId.toString()),
       methodtype: EMethod.GET
     };
     return this._reqResource.multiLingualResource(_request);
   }
 
+    getPageId(title: string) {
+    switch (title) {
+      case "supplementaldata":
+	  case "supplementaltables":
+        this.pageId = suppResourcePageId;
+        break;
+      case "jurisdictional":
+	  case "juristables":
+        this.pageId = jurisTableResourcePageId;
+        break;
+      case "administrative":
+	  case "admintables":
+        this.pageId = adminTableResourcePageId;
+        break;
+      case "sadministrative":
+	  case "systemadmintables":
+        this.pageId = systemTableResourcePageId;
+        break;
+      default:
+	  this.pageId = suppResourcePageId;
+        break;
+    }
+    return this.pageId;
+  }
+  
   getSettings(title): Observable<any> {
     const _request: IRequest = {
 

@@ -26,6 +26,7 @@ export class AdmintablesComponent implements OnInit, OnChanges {
   allowsoftdelete: boolean;
   isformValid = true;
   resourceSubscription:Subscription;
+  pageId: number;
   
   constructor(private cdr: ChangeDetectorRef, private helper: SupplementalDataService, private messageService: MessageService, private route: ActivatedRoute, private router: Router,
     private fb: FormBuilder) {
@@ -55,8 +56,9 @@ export class AdmintablesComponent implements OnInit, OnChanges {
   ngOnInit() {
     this.tabletype = this.route.snapshot.routeConfig.data.tabletype;
     this.pagetitle = this.route.snapshot.routeConfig.data.pagetitle;
-
-    this.resourceSubscription = this.helper.getResource().subscribe((data: any) => {
+    this.pageId = this.helper.getPageId(this.pagetitle);
+	
+    this.resourceSubscription = this.helper.getResource(this.pageId).subscribe((data: any) => {
       this.resources = data._embedded.pageResources;
       this.dataloaded = true;
     });

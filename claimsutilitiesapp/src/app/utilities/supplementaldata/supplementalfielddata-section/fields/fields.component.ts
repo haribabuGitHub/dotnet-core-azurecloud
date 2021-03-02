@@ -106,6 +106,7 @@ export class FieldsComponent implements OnInit, OnChanges {
   isFasEnabled: boolean;
   isFasEnabledFlag: boolean;
   isSuppDateUpdated: boolean;
+  pageId: number;
   @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: AssureCrudTableComponent;
 
 
@@ -188,8 +189,9 @@ export class FieldsComponent implements OnInit, OnChanges {
     if (this.isFasEnabled && (this.helper.getFasReportableList.toString().includes(this.sysTableName))) {
       this.isFasEnabledFlag = true;
     }
-
-    this.resourceSubscription = this.helper.getResource().subscribe((data: any) => {
+    this.pageId = this.helper.getPageId(this.pagetitle);
+	
+    this.resourceSubscription = this.helper.getResource(this.pageId).subscribe((data: any) => {
       this.resources = data._embedded.pageResources;
       this.dataloaded = true;
       this.message = {
@@ -1088,11 +1090,19 @@ export class FieldsComponent implements OnInit, OnChanges {
 
     let fieldsize = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'size');
     let gridfield = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'gridLookupField1');
-    let orghType = this.editableColumnsArray.section[1].fields.filter(({ name }) => name === 'useorghTypeColumn');
-    let codelookupType = this.editableColumnsArray.section[1].fields.filter(({ name }) => name === 'codeLookupField1');
+	let orghType: any;
+	let codelookupType:any;
+	let sourceFieldValue:any;
+	if(this.editableColumnsArray.section[1] != undefined && this.editableColumnsArray.section[1] != null)
+	{
+	let orghType = this.editableColumnsArray.section[1].fields.filter(({ name }) => name === 'useorghTypeColumn');
+        let codelookupType = this.editableColumnsArray.section[1].fields.filter(({ name }) => name === 'codeLookupField1');
+	let sourceFieldValue = this.editableColumnsArray.section[1].fields.filter(({ name }) => name === 'sourceField');
+    
+	}
+    
     let patternType = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'pattern');
     let inputFormat = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'ddInputformat');
-    let sourceFieldValue = this.editableColumnsArray.section[1].fields.filter(({ name }) => name === 'sourceField');
     let adminName = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'adminTrackTableName');
     let displayFieldName = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'displayField');
     let lobFieldName = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'lobField');

@@ -56,6 +56,7 @@ export class IndexesComponent implements OnInit, OnChanges {
   resourceSubscription:Subscription;
   getIndexesSubscription:Subscription;
   addRequired: boolean;
+  pageId: number;
 
   constructor(private cdr: ChangeDetectorRef, private helper: SupplementalDataService, private messageService: MessageService, private route: ActivatedRoute, private router: Router,
     private fb: FormBuilder) {
@@ -99,8 +100,9 @@ export class IndexesComponent implements OnInit, OnChanges {
 	 if(this.isUpdatePermission){
 		this.addRequired = true;
 	}
+	 this.pageId = this.helper.getPageId(this.pagetitle);
 	
-   this.resourceSubscription = this.helper.getResource().subscribe((data: any) => {
+   this.resourceSubscription = this.helper.getResource(this.pageId).subscribe((data: any) => {
       this.resources = data._embedded.pageResources;
       this.dataloaded = true;
 	   this.message = {
