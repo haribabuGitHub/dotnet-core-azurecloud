@@ -120,6 +120,39 @@ namespace Claims.UtilitiesAPI.Global360
         }
 
         /// <summary>
+        /// GetErrorMettings.
+        /// </summary>
+        /// <param name="userLogin">user login object.</param>
+        /// <returns>Error Meetings.</returns>
+        public List<MeetingId> GetErrorMettings(UserLogin userLogin)
+        {
+            string meetingref = string.Empty;
+            List<MeetingId> lstmeetings = null;
+
+            MeetingId meeting = null;
+            try
+            {
+                lstmeetings = new List<MeetingId>();
+                using (DbReader dbReader = DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT MEETING_ID FROM CLAIMS_360_MAPPING WHERE (IS_IMPORTED=0 OR IS_IMPORTED IS NULL)"))
+                {
+                    while (dbReader.Read())
+                    {
+                        meeting = new MeetingId();
+                        meeting.Meeting = dbReader.GetString("MEETING_ID");
+                        lstmeetings.Add(meeting);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return lstmeetings;
+        }
+
+
+        /// <summary>
         /// CreateRecordFrmGlobal360.
         /// </summary>
         /// <param name="userLogin">user login object.</param>

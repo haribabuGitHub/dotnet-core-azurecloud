@@ -19,6 +19,13 @@ namespace Claims.UtilitiesAPI.Global360
     public interface IGlobal360
     {
         /// <summary>
+        /// GetErrorMettings.
+        /// </summary>
+        /// <param name="userLogin">user login object.</param>
+        /// <returns>Error Meetings.</returns>
+        public List<MeetingId> GetErrorMettings(UserLogin userLogin);
+
+        /// <summary>
         /// CreateRecordFrmGlobal360.
         /// </summary>
         /// <param name="userLogin">user login object.</param>
