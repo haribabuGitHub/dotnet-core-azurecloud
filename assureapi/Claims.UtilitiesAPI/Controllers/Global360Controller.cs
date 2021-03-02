@@ -156,7 +156,18 @@ namespace Claims.UtilitiesAPI.Controllers
         public IActionResult CreateRecordFrmGlobal360(Global360Record global360Record)
         {
             return new OkObjectResult(this.global360.CreateRecordFrmGlobal360(this.UserLogin, this.configKeys, this.connectionStringKeys, global360Record.MeetingId, this.Request));
-            
+        }
+
+        /// <summary>
+        /// Create Claim from Global360.
+        /// </summary>
+        /// <param name="meetingref">Input object.</param>
+        /// <returns>Meeting object.</returns>
+        [Route("ErrorMeetings", Name = "360meeting_errormeetings")]
+        [HttpGet]
+        public IActionResult GetErrorMettings()
+        {
+            return new OkObjectResult(this.global360.GetErrorMettings(this.UserLogin));
         }
 
         /// <summary>
