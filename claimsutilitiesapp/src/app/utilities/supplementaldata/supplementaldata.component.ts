@@ -25,7 +25,7 @@ export class SupplementaldataComponent implements OnInit {
   hideSection = false;
   searchTerm = '';
   searchConfig = { separateWordSearch: false };
-  pageId: any;
+  pageId: number;
   
   public claimsForm: FormGroup;
 

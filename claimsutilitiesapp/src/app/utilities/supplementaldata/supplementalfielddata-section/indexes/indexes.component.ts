@@ -56,7 +56,7 @@ export class IndexesComponent implements OnInit, OnChanges {
   resourceSubscription:Subscription;
   getIndexesSubscription:Subscription;
   addRequired: boolean;
-  pageId: any;
+  pageId: number;
 
   constructor(private cdr: ChangeDetectorRef, private helper: SupplementalDataService, private messageService: MessageService, private route: ActivatedRoute, private router: Router,
     private fb: FormBuilder) {

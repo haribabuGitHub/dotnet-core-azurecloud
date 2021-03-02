@@ -106,7 +106,7 @@ export class FieldsComponent implements OnInit, OnChanges {
   isFasEnabled: boolean;
   isFasEnabledFlag: boolean;
   isSuppDateUpdated: boolean;
-  pageId: any;
+  pageId: number;
   @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: AssureCrudTableComponent;
 
 

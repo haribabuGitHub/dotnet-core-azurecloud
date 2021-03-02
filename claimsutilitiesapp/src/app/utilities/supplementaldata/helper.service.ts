@@ -4,7 +4,10 @@ import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { ResourceRequestService, MessageService, IRequest, EMethod, baseCodesPath, baseResourcePath, baseGridStatePath } from 'dxc-claims-lib';
 
-const utilitiesResourcePageId = 126;
+const suppResourcePageId = 126;
+const adminTableResourcePageId = 192;
+const systemTableResourcePageId = 201;
+const jurisTableResourcePageId = 202;
 
 @Injectable()
 
@@ -59,22 +62,22 @@ export class SupplementalDataService {
     switch (title) {
       case "supplementaldata":
 	  case "supplementaltables":
-        this.pageId = 126;
+        this.pageId = suppResourcePageId;
         break;
       case "jurisdictional":
 	  case "juristables":
-        this.pageId = 202;
+        this.pageId = jurisTableResourcePageId;
         break;
       case "administrative":
 	  case "admintables":
-        this.pageId = 192;
+        this.pageId = adminTableResourcePageId;
         break;
       case "sadministrative":
 	  case "systemadmintables":
-        this.pageId = 201;
+        this.pageId = systemTableResourcePageId;
         break;
       default:
-	  this.pageId = 126;
+	  this.pageId = suppResourcePageId;
         break;
     }
     return this.pageId;
