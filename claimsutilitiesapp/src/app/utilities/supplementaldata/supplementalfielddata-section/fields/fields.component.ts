@@ -1088,11 +1088,19 @@ export class FieldsComponent implements OnInit, OnChanges {
 
     let fieldsize = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'size');
     let gridfield = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'gridLookupField1');
-    let orghType = this.editableColumnsArray.section[1].fields.filter(({ name }) => name === 'useorghTypeColumn');
-    let codelookupType = this.editableColumnsArray.section[1].fields.filter(({ name }) => name === 'codeLookupField1');
+	let orghType = {};
+	let codelookupType = {};
+	let sourceFieldValue = {};
+	if(this.editableColumnsArray.section[1] != undefined && this.editableColumnsArray.section[1] != null)
+	{
+	let orghType = this.editableColumnsArray.section[1].fields.filter(({ name }) => name === 'useorghTypeColumn');
+        let codelookupType = this.editableColumnsArray.section[1].fields.filter(({ name }) => name === 'codeLookupField1');
+	let sourceFieldValue = this.editableColumnsArray.section[1].fields.filter(({ name }) => name === 'sourceField');
+    
+	}
+    
     let patternType = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'pattern');
     let inputFormat = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'ddInputformat');
-    let sourceFieldValue = this.editableColumnsArray.section[1].fields.filter(({ name }) => name === 'sourceField');
     let adminName = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'adminTrackTableName');
     let displayFieldName = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'displayField');
     let lobFieldName = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'lobField');
