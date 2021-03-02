@@ -609,7 +609,7 @@ namespace Claims.UtilitiesAPI.Global360
         {
             try
             {
-                string dummymeeting = configuration["Digital360dummymeeting"] + Claims.Common.Conversion.ToDbDateTime(Claims.Common.Conversion.GetOverRideDate(userLogin.ClientId, configuration, connectionStrings));
+                string dummymeeting = RMConfigurationManager.GetAppSetting(configuration, "Digital360dummymeeting",userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId )+ Claims.Common.Conversion.ToDbDateTime(Claims.Common.Conversion.GetOverRideDate(userLogin.ClientId, configuration, connectionStrings));
 
                 dynamic digital360Meeting = new ExpandoObject();
                 digital360Meeting.externalId = dummymeeting;
