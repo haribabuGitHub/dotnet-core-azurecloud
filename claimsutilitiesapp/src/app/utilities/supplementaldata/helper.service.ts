@@ -10,6 +10,7 @@ const utilitiesResourcePageId = 126;
 
 export class SupplementalDataService {
   supplementalDataForm: FormGroup;
+  pageId : any;
   constructor(private _reqResource: ResourceRequestService, private messageService: MessageService,
     private fb: FormBuilder) {
 
@@ -46,14 +47,39 @@ export class SupplementalDataService {
     return isValidForm;
   }
 
-  getResource(): Observable<any> {
+  getResource(pageId): Observable<any> {
     const _request: IRequest = {
-      url: baseResourcePath.replace('{pageid}', utilitiesResourcePageId.toString()),
+      url: baseResourcePath.replace('{pageid}', pageId.toString()),
       methodtype: EMethod.GET
     };
     return this._reqResource.multiLingualResource(_request);
   }
 
+    getPageId(title: string) {
+    switch (title) {
+      case "supplementaldata":
+	  case "supplementaltables":
+        this.pageId = 126;
+        break;
+      case "jurisdictional":
+	  case "juristables":
+        this.pageId = 202;
+        break;
+      case "administrative":
+	  case "admintables":
+        this.pageId = 192;
+        break;
+      case "sadministrative":
+	  case "systemadmintables":
+        this.pageId = 201;
+        break;
+      default:
+	  this.pageId = 126;
+        break;
+    }
+    return this.pageId;
+  }
+  
   getSettings(title): Observable<any> {
     const _request: IRequest = {
 

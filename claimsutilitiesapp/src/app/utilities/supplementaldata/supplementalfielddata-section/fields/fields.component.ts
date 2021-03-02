@@ -106,6 +106,7 @@ export class FieldsComponent implements OnInit, OnChanges {
   isFasEnabled: boolean;
   isFasEnabledFlag: boolean;
   isSuppDateUpdated: boolean;
+  pageId: any;
   @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: AssureCrudTableComponent;
 
 
@@ -188,8 +189,9 @@ export class FieldsComponent implements OnInit, OnChanges {
     if (this.isFasEnabled && (this.helper.getFasReportableList.toString().includes(this.sysTableName))) {
       this.isFasEnabledFlag = true;
     }
-
-    this.resourceSubscription = this.helper.getResource().subscribe((data: any) => {
+    this.pageId = this.helper.getPageId(this.pagetitle);
+	
+    this.resourceSubscription = this.helper.getResource(this.pageId).subscribe((data: any) => {
       this.resources = data._embedded.pageResources;
       this.dataloaded = true;
       this.message = {
@@ -1088,9 +1090,9 @@ export class FieldsComponent implements OnInit, OnChanges {
 
     let fieldsize = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'size');
     let gridfield = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'gridLookupField1');
-	let orghType = {};
-	let codelookupType = {};
-	let sourceFieldValue = {};
+	let orghType: any;
+	let codelookupType:any;
+	let sourceFieldValue:any;
 	if(this.editableColumnsArray.section[1] != undefined && this.editableColumnsArray.section[1] != null)
 	{
 	let orghType = this.editableColumnsArray.section[1].fields.filter(({ name }) => name === 'useorghTypeColumn');
