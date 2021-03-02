@@ -110,7 +110,7 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
 
   initGrid(gridData: GridMapping[]) {
     let editableColumnsArray: IFieldsBaseProperties[] = [];
-    editableColumnsArray.push(this.global360DataService.createDropdownField('dxcfields', this.dxcFieldsOptions, true));
+    editableColumnsArray.push(this.global360DataService.createDropdownField('dxcfields', this.dxcFieldsOptions, false));
     editableColumnsArray.push(this.global360DataService.createCheckboxField('useDefault', false, this.useDefaultValue));
     this.gridEditableColumns = this.gridEditableColumns.push(...editableColumnsArray);
 
@@ -181,6 +181,11 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
         break;
       }
 
+      case EAction.BEFORESAVE: {
+        this.validate(event.columns, event.form, event.error);
+        break;
+      }
+
       case EAction.DELETE: {
         this.gridMappingData.splice(this.gridMappingData.findIndex(x => x.rowId == event.data.rowId), 1);
         break;
@@ -188,11 +193,11 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
     }
   }
 
-  addControl(event, addData: boolean = false) {
+  addControl(event: any, addData: boolean = false) {
     if (event.data['dxcfields']) {
       let controlsToRemove = Object.keys(event.form.controls).filter(x => !this.fixedControls.includes(x));
-      controlsToRemove.forEach(x => this.removeGridControl(x, event.form));
-      if (!event.data['useDefault']) {
+      controlsToRemove.forEach(x => this.removeGridControl(x, event.form, event.data));
+      if (event.data['useDefault']) {
         if (addData) {
           this.addOptionalControl(event.data['dxcfields'], event.form, event.data);
         }
@@ -201,46 +206,83 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
         }
       }
       else {
-        let stepsControl = this.global360DataService.createDropdownField('steps', this.stepsOptions, true);
+        let stepsControl = this.global360DataService.createDropdownField('steps', this.stepsOptions, false);
         this.addGridControl(stepsControl);
         if (addData) {
-          let selectedStep = this.stepsOptions.find(x => x.label == event.data.selectedValue);
+          let selectedStep = this.stepsOptions.find(x => x.label == event.data.selectedValueColumn);
           (event.form as FormGroup).get('steps').setValue(selectedStep.value);
         }
       }
     }
   }
 
-  registerGridValue(data) {
-    let optionalColumn: IFieldsBaseProperties = (data.columns as List<IFieldsBaseProperties>).find(x => !this.fixedControls.includes(x.name));
+  validate(fields: IFieldsBaseProperties[], form: FormGroup, error: { isError: boolean, msg: string }) {
+    fields.forEach(field => {
+      let fieldValue = form.get(field.name).value;
+      switch (field.fieldType) {
+        case EFieldsType.orghLookup:
+        case EFieldsType.codeLookup: {
+          if (!Object.keys(fieldValue).includes('id')) {
+            error.isError = true;
+            error.msg = this.resources.selectMappingValue.description + ' ' + this.resources.gridFieldsColumn.description;
+          }
+          break;
+        }
+
+        case EFieldsType.dropdown: {
+          if (!fieldValue) {
+            error.isError = true;
+            if (field.name == 'dxcfields') {
+              error.msg = this.resources.pleaseSelectOption.description.replace('Select', 'select') + ' ' + this.resources.gridFieldsColumn.description;
+            }
+            else {
+              error.msg = this.resources.selectMappingValue.description + ' ' + this.resources.gridFieldsColumn.description;
+            }
+          }
+          break;
+        }
+
+        case EFieldsType.textInput: {
+          if (!fieldValue) {
+            error.isError = true;
+            error.msg = this.resources.enterMappingValue.description + ' ' + this.resources.gridFieldsColumn.description;
+          }
+          break;
+        }
+      }
+    })
+  }
+
+  registerGridValue(event) {
+    let optionalColumn: IFieldsBaseProperties = (event.columns as List<IFieldsBaseProperties>).find(x => !this.fixedControls.includes(x.name));
     let selectedValue: any = '';
     switch (optionalColumn.fieldType) {
       case EFieldsType.orghLookup:
       case EFieldsType.codeLookup: {
         let codes: ICodes = {
-          id: data.data[optionalColumn.name],
-          shortCode: '',
-          desc: ''
+          id: event.data[optionalColumn.name],
+          shortCode: event.data['selectedValueColumn'].split(' ')[0],
+          desc: event.data['selectedValueColumn'].replace(event.data['selectedValueColumn'].split(' ')[0] + ' ', '')
         }
         selectedValue = codes;
         break;
       }
 
       case EFieldsType.dropdown: {
-        selectedValue = optionalColumn.name == 'steps' ? data.data[optionalColumn.name].fieldName : '';
+        selectedValue = optionalColumn.name == 'steps' ? event.data[optionalColumn.name].fieldName : '';
         break;
       }
 
       default:
-        selectedValue = data.data[optionalColumn.name];
+        selectedValue = event.data[optionalColumn.name];
         break;
     }
 
     let gridMapping: GridMapping = {
-      fieldId: data.data.dxcfields.fieldId,
-      useDefault: data.data.useDefault,
-      rowId: data.data.rowId,
-      isSupplemental: data.data.dxcfields.isSupplemental,
+      fieldId: event.data.dxcfields.fieldId,
+      useDefault: event.data.useDefault,
+      rowId: event.data.rowId,
+      isSupplemental: event.data.dxcfields.isSupplemental,
       selectedValue: selectedValue
     }
 
@@ -251,6 +293,8 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
     else {
       this.gridMappingData.push(gridMapping);
     }
+
+    this.removeGridControl(optionalColumn.name, this.crudGridComponent.claimsForm, event.data);
   }
 
   customColumnRenderer(data) {
@@ -276,11 +320,17 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
     }
   }
 
-  removeGridControl(name: string, form: FormGroup) {
+  removeGridControl(name: string, form: FormGroup, data: any) {
     if (this.gridEditableColumns.findIndex(x => x.name == name) >= 0) {
       this.gridEditableColumns = this.gridEditableColumns.remove(this.gridEditableColumns.findIndex(x => x.name == name));
       this.crudGridComponent.editableFields = this.gridEditableColumns;
       form.removeControl(name);
+      if (Object.keys(data).includes(name)) {
+        delete data[name];
+      }
+      if (Object.keys(data).includes(name + 'Column')) {
+        delete data[name + 'Column'];
+      }
       this.cdr.detectChanges();
     }
   }
@@ -293,32 +343,32 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
       let basefield: IFieldsBaseProperties;
       switch ((field.controlType as string).toLowerCase()) {
         case 'code': {
-          basefield = this.global360DataService.createCodeLookupField(resourcekey, field.codeTable, field.required);
+          basefield = this.global360DataService.createCodeLookupField(resourcekey, field.codeTable, false);
           break;
         }
 
         case 'orghierarchy': {
-          basefield = this.global360DataService.createOrgHierarchyLookupField(resourcekey, field.required);
+          basefield = this.global360DataService.createOrgHierarchyLookupField(resourcekey, false);
           break;
         }
 
         case 'checkbox': {
-          basefield = this.global360DataService.createCheckboxField(resourcekey, field.required);
+          basefield = this.global360DataService.createCheckboxField(resourcekey, false);
           break;
         }
 
         case 'text': {
-          basefield = this.global360DataService.createTextInputField(resourcekey, field.required);
+          basefield = this.global360DataService.createTextInputField(resourcekey, false);
           break;
         }
       }
       this.addGridControl(basefield, gridResource);
       if (data) {
-        if (data[resourcekey]) {
-          form.get(resourcekey).setValue(data[resourcekey]);
-        }
-        else {
-          form.get(resourcekey).setValue(data.selectedValue);
+        if (data.rowId) {
+          let existingData = this.gridMappingData.find(x => x.rowId == data.rowId);
+          if (existingData) {
+            form.get(resourcekey).setValue(existingData.selectedValue);
+          }
         }
       }
     }
