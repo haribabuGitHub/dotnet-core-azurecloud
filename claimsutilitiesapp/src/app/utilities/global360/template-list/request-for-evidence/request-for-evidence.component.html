@@ -85,10 +85,10 @@
                                                                     </dxc-claims-label>
                                                                 </div>
                                                             <div *ngIf="!(Prop.name=='id' && upperRow.key=='data')" >
-                                                                <!-- <dxc-claims-button   *ngIf="upperRow.key=='contacts'" iconname='search'  title="search" (onclick)="onSerachEntity(Prop.title,Prop.const)" >
-                                                                </dxc-claims-button> -->
-                                                                <dxc-claims-button   *ngIf="upperRow.key=='contacts'" iconname='search'  title="search" (onclick)="onSearch(Prop.const)" >
-                                                                </dxc-claims-button>
+                                                              <dxc-claims-button *ngIf="upperRow.key=='contacts'"
+                                                                        iconname='search' [title]="resources | resource: 'lblEntSearch'"
+                                                                        (onclick)="onSearch(Prop.const)">
+                                                                    </dxc-claims-button>
                                                             </div>
                                                         </div>
                                                             <div *ngIf="!Prop?.const && Prop?.name!='fieldName' && (Prop?.required || Prop?.oneofRequired);" class="row ml-1">
@@ -115,10 +115,16 @@
                                 </div>
                             </div>
                         </div>
-                        <dxc-claims-dialog [padding]="'small'" *ngIf="searchButtonClicked" #activationdialog arialabelledby="lblEntitySearch"
-                            [isCloseVisible]="true" (onCloseClick)="searchButtonClicked = !searchButtonClicked">
-                            <div class="modal-body p-2">
-                                <iframe width="100%" height="100%" #searchIframe name="searchIframe" [src]="frameurl"></iframe>
+                        <dxc-claims-dialog [padding]="'small'" *ngIf="searchButtonClicked" #activationdialog
+                            arialabelledby="lblEntitySearch" [isCloseVisible]="true"
+                            (onCloseClick)="searchButtonClicked = !searchButtonClicked">
+
+                            <div class="modal-body modal-scroll">
+                                <div class="row md">
+                                    <iframe width="100%" height="100%" #searchIframe name="searchIframe"
+                                        [src]="frameurl"></iframe>
+                                </div>
+
                             </div>
                         </dxc-claims-dialog>
                     </ng-container>
