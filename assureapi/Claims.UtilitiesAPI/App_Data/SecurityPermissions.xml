@@ -2145,6 +2145,6 @@
 
   <global360 funcid="670000">
     <item id="view" funcid="670001" />
-    <item id="update" funcid="410002" />
+    <item id="update" funcid="670002" />
   </global360>
 </rm>
