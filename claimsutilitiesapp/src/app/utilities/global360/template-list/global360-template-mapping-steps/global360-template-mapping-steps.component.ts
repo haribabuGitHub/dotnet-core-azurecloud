@@ -356,7 +356,7 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
       if (response !== undefined && response !== null) {
         this.templateMappingForm.markAsPristine(); 
         this.templateMappingForm.markAsUntouched();
-        this.messageService.Success(this.resources.saveSuccessMsg.description);
+        this.router.navigate(['utilities/global360']);
       }
     });
   }

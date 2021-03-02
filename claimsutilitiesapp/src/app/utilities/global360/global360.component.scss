@@ -9,6 +9,10 @@
   .card-body {
     max-height: inherit;
   }
+
+  .mat-tab-body-wrapper {
+    height: 100% !important;
+  }
   
   .mat-tab-group-height {
     height: calc(100% - 40px);
@@ -22,6 +26,12 @@
   {
     transform: none;
   }
+
+  
+.card-content-align {
+  padding: 0px !important;
+  height: 100% !important;
+}
   
   .claims-content-section {
     overflow-x: auto;
