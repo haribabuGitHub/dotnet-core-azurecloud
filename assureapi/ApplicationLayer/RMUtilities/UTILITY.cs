@@ -1191,9 +1191,9 @@ namespace Claims.Application.RMUtilities
                                 if ((CurrentMode == PowerViewMode.ALL || CurrentMode == PowerViewMode.SUPP) && (CurrentUpgrade == UpgradeSection.ALL || CurrentUpgrade == UpgradeSection.ONLYSUPP))
                                 {
 
-                                    queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId + "&lob=" + sLOBForPowerView + "&tableName=" + sTableName;
+                                    queryString = "lob=" + sLOBForPowerView + "&tableName=" + sTableName;
                                     url = "riskmasterapi/extensionfields/supplementals?" + queryString;
-                                    var suppXml = GetFormDatamodel(configJson.GetValue<string>("BaseUrl") + url , configJson, authToken, p_iClientId);
+                                    var suppXml = GetFormDatamodel(url , configJson, authToken, p_iClientId);
                                     suppObject = suppXml.ToString();
                                 }
 
@@ -1203,24 +1203,23 @@ namespace Claims.Application.RMUtilities
                                 if (CurrentMode == PowerViewMode.ALL && (CurrentUpgrade == UpgradeSection.ALL || CurrentUpgrade == UpgradeSection.ONLYJURIS))
                                 {
 
-                                    queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId + "&tableName=" + "&jurisXml=" + p_objXMLJuris.OuterXml;
+                                    queryString = "tableName=" + "&jurisXml=" + p_objXMLJuris.OuterXml;
                                     url = "riskmasterapi/extensionfields/jurisfields?" + queryString;
-                                    var suppXml = GetFormDatamodel(configJson.GetValue<string>("BaseUrl") + url, configJson, authToken, p_iClientId);
+                                    var suppXml = GetFormDatamodel(url, configJson, authToken, p_iClientId);
                                     suppObject = suppXml.ToString();
                                 }
                                 break;
                             case "acorddata":
 
-                                queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId;
-                                url = "riskmasterapi/extensionfields/accord?" + queryString;
-                                var accordXml = GetFormDatamodel(configJson.GetValue<string>("BaseUrl") + url, configJson, authToken, p_iClientId);
+                                url = "riskmasterapi/extensionfields/accord";
+                                var accordXml = GetFormDatamodel(url, configJson, authToken, p_iClientId);
                                 suppObject = accordXml.ToString();
                                 break;
                             case "admdata":
 
-                                queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId + "&tableName=" + sTableName;
+                                queryString = "tableName=" + sTableName;
                                 url = "riskmasterapi/extensionfields/admdata?" + queryString;
-                                var admXml = GetFormDatamodel(configJson.GetValue<string>("BaseUrl") + url, configJson, authToken, p_iClientId);
+                                var admXml = GetFormDatamodel(url, configJson, authToken, p_iClientId);
                                 adminObject = admXml.ToString();
                                 adminObject = adminObject.Replace(@"\", string.Empty);
                                 break;
@@ -1479,9 +1478,10 @@ namespace Claims.Application.RMUtilities
                     return;
                 }
 
-                string queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId + "&lob=" + sLOBForPowerView + "&tableName=" + sTableName;
+                string queryString =  "lob=" + sLOBForPowerView + "&tableName=" + sTableName;
                 string url = "riskmasterapi/extensionfields/supplementals?" + queryString;
-                var suppXml = GetFormDatamodel(configJson.GetValue<string>("BaseUrl") + url, configJson, authToken, p_iClientId);
+                var suppXml = GetFormDatamodel(url, configJson, authToken, p_iClientId);
+
                 objSuppDoc = XDocument.Parse(suppXml.ToString());
 
                 if (!ReferenceEquals(objSuppDoc, null))

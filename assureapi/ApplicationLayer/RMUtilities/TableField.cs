@@ -1477,6 +1477,11 @@
 
                 return isSuccess;
             }
+            catch (RMAppException)
+            {
+                throw;
+            }
+
             catch (Exception ex)
             {
                 throw new RMAppException(Globalization.GetString("TableManager.UpgradeXmlToAspx.Error", this.clientId), ex);
