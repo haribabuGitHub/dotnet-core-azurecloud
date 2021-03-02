@@ -155,7 +155,7 @@ namespace Claims.UtilitiesAPI.Controllers
         [HttpPost]
         public IActionResult CreateRecordFrmGlobal360(Global360Record global360Record)
         {
-            return new OkObjectResult(this.global360.CreateRecordFrmGlobal360(this.UserLogin, this.configKeys, this.connectionStringKeys, global360Record.Claim_Ref_360SS, this.Request));
+            return new OkObjectResult(this.global360.CreateRecordFrmGlobal360(this.UserLogin, this.configKeys, this.connectionStringKeys, global360Record.MeetingId, this.Request));
             
         }
 

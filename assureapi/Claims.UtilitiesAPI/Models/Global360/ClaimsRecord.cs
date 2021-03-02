@@ -26,5 +26,10 @@ namespace Claims.UtilitiesAPI.Models.Global360
         /// Gets or sets a value indicating whether record is saved or not.
         /// </summary>
         public bool RecordSaved { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether record is saved or not.
+        /// </summary>
+        public bool RecordAlreadyExists { get; set; }
     }
 }

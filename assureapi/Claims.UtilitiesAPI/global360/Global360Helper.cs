@@ -137,21 +137,28 @@ namespace Claims.UtilitiesAPI.Global360
             bool importedrecorted = false;
             string recordname = string.Empty;
             ClaimsRecord claimsRecord = null;
+            int importedtableid = 0;
             try
             {
-                using (DbReader dbReader = DbFactory.GetDbReader(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT RMA_REF_ID,IS_IMPORTED,ROW_ID FROM CLAIMS_360_MAPPING WHERE MEETING_ID='" + meetinghref + "'"))
+                using (DbReader dbReader = DbFactory.GetDbReader(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT RMA_REF_ID,IS_IMPORTED,ROW_ID,RMA_TABLE_ID FROM CLAIMS_360_MAPPING WHERE MEETING_ID='" + meetinghref + "'"))
                 {
                     if (dbReader.Read())
                     {
                         mappingrowid = dbReader.GetInt("ROW_ID");
                         importedrecorted = dbReader.GetBoolean("IS_IMPORTED");
                         recordname = dbReader.GetString("RMA_REF_ID");
+                        importedtableid = dbReader.GetInt("RMA_TABLE_ID");
                     }
                 }
-
+                localCach = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings);
                 if (importedrecorted && mappingrowid > 0)
                 {
-                    throw new Exception("Record Exists in Assure Claims: " + recordname);
+                    claimsRecord = new ClaimsRecord();
+
+                    claimsRecord.ClaimsIdentifier = recordname;
+                    claimsRecord.Parentname = localCach.GetTableName(importedtableid);
+                    claimsRecord.RecordAlreadyExists = true;
+                    return claimsRecord;
                 }
 
                 string smeetingresponse = this.Call360API(userLogin, APIsuffix + meetinghref, string.Empty, "GET", configuration, connectionStrings);
@@ -160,7 +167,7 @@ namespace Claims.UtilitiesAPI.Global360
                 if (meetingResponse.Data.RequestForEvidence != null)
                 {
                     rowObj = new ExpandoObject();
-                    localCach = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings);
+
                     foreach (Global360RequestForEvidenceResponse requestforevidence in meetingResponse.Data.RequestForEvidence)
                     {
                         templateextID = requestforevidence.TemplateId;
