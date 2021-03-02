@@ -1405,7 +1405,7 @@
                                         {
                                             xmlUxDocument = new XmlDocument();
                                             xmlUxDocument.LoadXml(row["UX_VIEW_XML"].ToString());
-                                            UTILITY.UpdateSuppDefinition(this.userId, this.password, this.netViewFormsConnString, this.dsnName, xmlDocument, xmlUxDocument, currentMode, this.clientId, this.configKeys);
+                                            UTILITY.UpdateSuppDefinition(this.userId, this.password, this.netViewFormsConnString, this.dsnName, xmlDocument, xmlUxDocument, currentMode, this.clientId, this.configKeys, authToken);
                                             pvViewXml = xmlDocument.OuterXml;
                                             pvUXXml = xmlUxDocument.OuterXml;
                                             isPowerview = true;
@@ -1477,6 +1477,11 @@
 
                 return isSuccess;
             }
+            catch (RMAppException)
+            {
+                throw;
+            }
+
             catch (Exception ex)
             {
                 throw new RMAppException(Globalization.GetString("TableManager.UpgradeXmlToAspx.Error", this.clientId), ex);
