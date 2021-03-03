@@ -5,10 +5,6 @@ import {
   ModalFormModule,
   ActivationCodeModule
 } from 'dxc-claims-lib';
-import { SupplementalfielddataSectionComponent } from './supplementaldata/supplementalfielddata-section/supplementalfielddata-section.component';
-import { IndexesComponent } from './supplementaldata/supplementalfielddata-section/indexes/indexes.component';
-import { AdmintablesComponent } from './supplementaldata/supplementalfielddata-section/admintables/admintables.component';
-import { FieldsComponent } from './supplementaldata/supplementalfielddata-section/fields/fields.component';
 
 import { HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
@@ -32,14 +28,10 @@ import { UtilitiesRoutingModule } from './utilities-routing.module';
 import { UtilitiesComponent } from './utilities.component';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { NgxMarkjsModule } from 'ngx-markjs';
-import { CodeRelationshipComponent } from './coderelationship/coderelationship.component';
-import { SupplementaldataComponent } from './supplementaldata/supplementaldata.component';
 
 @NgModule({
   declarations: [
-    UtilitiesComponent,
-    SupplementaldataComponent, SupplementalfielddataSectionComponent, IndexesComponent, FieldsComponent, AdmintablesComponent,
-    CodeRelationshipComponent
+    UtilitiesComponent
   ],
   imports: [
     CommonModule,

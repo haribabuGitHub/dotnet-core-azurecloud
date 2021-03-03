@@ -22,25 +22,37 @@ const routes: Routes = [{
       path: 'lineofbusiness', data: { title: 'lobparameter' },
       loadChildren: () => import('./lobparametersetup/lobparametersetup.module').then(m => m.LobparametersetupModule)
     },
+    {
+      path: 'coderelationship', data: { title: 'coderelationshipparm' },
+      loadChildren: () => import('./coderelationship/coderelationship.module').then(m => m.CoderelationshipModule)
+    },
 
-    { path: 'coderelationship', component: CodeRelationshipComponent, data: { title: 'coderelationshipparm' } },
-    { path: 'supplementaldata', component: SupplementaldataComponent, data: { title: 'supplementaldata', tabletype: '6' } },
-    { path: 'supplementaldata/indexes', component: IndexesComponent, data: { title: 'supplementalindex', pagetitle: 'supplementaltables', tabletype: '6' } },
-    { path: 'supplementaldata/fields', component: FieldsComponent, data: { title: 'supplementalfield', pagetitle: 'supplementaltables', tabletype: '6' } },
-    { path: 'juristables', component: SupplementaldataComponent, data: { title: 'jurisdictional', tabletype: '9' } },
-    { path: 'juristables/indexes', component: IndexesComponent, data: { title: 'juristablesindex', pagetitle: 'juristables', tabletype: '9' } },
-    { path: 'juristables/fields', component: FieldsComponent, data: { title: 'juristablesfield', pagetitle: 'juristables', tabletype: '9' } },
-    { path: 'admintables', component: SupplementaldataComponent, data: { title: 'administrative', tabletype: '8' } },
-    { path: 'admintables/indexes', component: IndexesComponent, data: { title: 'admintablesindex', pagetitle: 'admintables', tabletype: '8' } },
-    { path: 'admintables/addtable', component: AdmintablesComponent, data: { title: 'addadmintables', pagetitle: 'admintables', tabletype: '8' } },
-    { path: 'admintables/fields', component: FieldsComponent, data: { title: 'admintablesfield', pagetitle: 'admintables', tabletype: '8' } },
-    { path: 'systemadmintables', component: SupplementaldataComponent, data: { title: 'sadministrative', tabletype: '8' } },
-    { path: 'systemadmintables/indexes', component: IndexesComponent, data: { title: 'systemadmintablesindex', pagetitle: 'systemadmintables', tabletype: '8' } },
-    { path: 'systemadmintables/fields', component: FieldsComponent, data: { title: 'systemadmintablesfield', pagetitle: 'systemadmintables', tabletype: '8' } }
+    {
+      path: 'supplementaldata', data: { title: 'supplementaldata', tabletype: '6' },
+      loadChildren: () => import('./supplementaldata/supplemental.module').then(m => m.SupplementalModule)
+    },
+    {
+      path: 'juristables', data: { title: 'supplementaldata', tabletype: '6' },
+      loadChildren: () => import('./supplementaldata/juristables.module').then(m => m.JuristablesModule)
+    },
+
+
+    {
+      path: 'systemadmintables', component: SupplementaldataComponent,
+      data: { title: 'sadministrative', tabletype: '8' }
+    },
+    {
+      path: 'systemadmintables/indexes', component: IndexesComponent,
+      data: { title: 'systemadmintablesindex', pagetitle: 'systemadmintables', tabletype: '8' }
+    },
+    {
+      path: 'systemadmintables/fields', component: FieldsComponent,
+      data: { title: 'systemadmintablesfield', pagetitle: 'systemadmintables', tabletype: '8' }
     },
     {
       path: 'global360', data: { title: 'global360parm' },
       loadChildren: () => import('./global360/global360.module').then(m => m.Global360Module)
+    }
   ]
 }];
 
