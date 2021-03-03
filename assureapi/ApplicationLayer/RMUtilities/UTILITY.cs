@@ -1325,11 +1325,9 @@ namespace Claims.Application.RMUtilities
                     httpClient.BaseAddress = new Uri(configKeys.GetValue<string>("BaseUrl"));
                     httpClient.DefaultRequestHeaders.Accept.Clear();
                     httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                    httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty));
-                    if (configKeys.GetValue<bool>("CloudDeployed"))
-                    {
-                        httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(clientId.ToString()));
-                    }
+                    httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty).Trim());
+                    httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(clientId.ToString()));
+                    
 
                     using (HttpResponseMessage res = httpClient.GetAsync(baseUrl).Result)
                     using (HttpContent content = res.Content)
