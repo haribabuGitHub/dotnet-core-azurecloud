@@ -780,63 +780,48 @@ namespace Claims.UtilitiesAPI.Global360
         /// <param name="template">Template object to be saved.</param>
         public void SaveTemplateConfiguration(UserLogin userLogin, Template template)
         {
+            DbTransaction dbTransaction = null;
             DbWriter dbWriter = null;
+            DbConnection objCon = null;
             try
             {
-                dbWriter = DbFactory.GetDbWriter(userLogin.objRiskmasterDatabase.ConnectionString);
+
+                objCon = DbFactory.GetDbConnection(userLogin.objRiskmasterDatabase.ConnectionString);
+                objCon.Open();
+                dbTransaction = objCon.BeginTransaction();
+                dbWriter = DbFactory.GetDbWriter(objCon);
                 dbWriter.Tables.Add("TEMPLATE_360_CONFIG");
                 dbWriter.Fields.Add("EXTERNAL_ID", template.ExternalId);
                 dbWriter.Fields.Add("TEMPLATE_NAME", template.Title);
                 dbWriter.Fields.Add("PARENT_NAME", template.ParentName);
                 //dbWriter.Fields.Add("RFE_HREF", template.RFE);
-                int templateid = Utilities.GetNextUID(userLogin.objRiskmasterDatabase.ConnectionString, "TEMPLATE_360_CONFIG", userLogin.ClientId);
+                int templateid = Utilities.GetNextUID(objCon, "TEMPLATE_360_CONFIG", dbTransaction, userLogin.ClientId);
                 dbWriter.Fields.Add("ROW_ID", templateid);
-                dbWriter.Execute();
-                this.SaveTemplateMapping(userLogin, template.Mapping, templateid);
+                dbWriter.Execute(dbTransaction);
+                dbWriter.Reset(true);
+                this.SaveTemplateMapping(objCon, template.Mapping, templateid, userLogin, dbTransaction);
                 template.TemplateId = templateid;
+                dbTransaction.Commit();
             }
             catch (Exception)
             {
-                throw;
-            }
-        }
-
-        /// <summary>
-        /// SaveTemplateMapping.
-        /// </summary>
-        /// <param name="userLogin">user login object.</param>
-        /// <param name="mappinglist">mappinglist.</param>
-        /// <param name="templateid">templateid.</param>
-        public void SaveTemplateMapping(UserLogin userLogin, List<TemplateMapping> mappinglist, int templateid)
-        {
-            try
-            {
-                DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, "DELETE  FROM GLOBAL360_MAPPING WHERE TEMPLATE_ID=" + templateid);
-                DbWriter dbWriter = null;
-                foreach (TemplateMapping templateMapping in mappinglist)
+                if (dbTransaction != null)
                 {
-                    dbWriter = DbFactory.GetDbWriter(userLogin.objRiskmasterDatabase.ConnectionString);
-                    dbWriter.Tables.Add("GLOBAL360_MAPPING");
-                    dbWriter.Fields.Add("FIELD_ID", templateMapping.FieldId);
-                    dbWriter.Fields.Add("IS_SUPPLEMENTAL", Conversion.ConvertBoolToInt(templateMapping.IsSupplemental, userLogin.ClientId));
-                    dbWriter.Fields.Add("TEMPLATE_ID", templateid);
-                    if (templateMapping.UseDefault)
-                    {
-                        dbWriter.Fields.Add("DEFAULT_VALUE", this.GetConfigurationMappedValue(templateMapping.FieldId, templateMapping.IsSupplemental, templateMapping.SelectedValue, userLogin));
-                    }
-                    else
-                    {
-                        dbWriter.Fields.Add("TEMPLATE_STEP", templateMapping.SelectedValue);
-                    }
-
-                    dbWriter.Fields.Add("ROW_ID", Utilities.GetNextUID(userLogin.objRiskmasterDatabase.ConnectionString, "GLOBAL360_MAPPING", userLogin.ClientId));
-                    dbWriter.Execute();
-                    dbWriter.Reset(false);
+                    dbTransaction.Rollback();
                 }
-            }
-            catch (Exception)
-            {
                 throw;
+            }
+            finally
+            {
+                if (dbTransaction != null)
+                {
+                    dbTransaction.Dispose();
+                }
+                if (objCon != null)
+                {
+                    objCon.Close();
+                    objCon.Dispose();
+                }
             }
         }
 
@@ -1298,6 +1283,37 @@ namespace Claims.UtilitiesAPI.Global360
             }
         }
 
+        private void SaveTemplateMapping(DbConnection objCon, List<TemplateMapping> mappinglist, int templateid, UserLogin userLogin, DbTransaction dbtrans)
+        {
+            try
+            {
+                DbWriter dbWriter = null;
+                foreach (TemplateMapping templateMapping in mappinglist)
+                {
+                    dbWriter = DbFactory.GetDbWriter(objCon);
+                    dbWriter.Tables.Add("GLOBAL360_MAPPING");
+                    dbWriter.Fields.Add("FIELD_ID", templateMapping.FieldId);
+                    dbWriter.Fields.Add("IS_SUPPLEMENTAL", Conversion.ConvertBoolToInt(templateMapping.IsSupplemental, userLogin.ClientId));
+                    dbWriter.Fields.Add("TEMPLATE_ID", templateid);
+                    if (templateMapping.UseDefault)
+                    {
+                        dbWriter.Fields.Add("DEFAULT_VALUE", this.GetConfigurationMappedValue(templateMapping.FieldId, templateMapping.IsSupplemental, templateMapping.SelectedValue, userLogin));
+                    }
+                    else
+                    {
+                        dbWriter.Fields.Add("TEMPLATE_STEP", templateMapping.SelectedValue);
+                    }
+
+                    dbWriter.Fields.Add("ROW_ID", Utilities.GetNextUID(objCon, "GLOBAL360_MAPPING", dbtrans, userLogin.ClientId));
+                    dbWriter.Execute(dbtrans);
+                    dbWriter.Reset(true);
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
         private Link GetTemplateLink(IUrlHelper Url, int templateid, IConfiguration configuration, bool https)
         {
             Link olink = new Link();

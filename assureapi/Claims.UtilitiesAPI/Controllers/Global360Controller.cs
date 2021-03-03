@@ -330,21 +330,6 @@ namespace Claims.UtilitiesAPI.Controllers
         }
 
         /// <summary>
-        /// save template information.
-        /// </summary>
-        /// <param name="template">Assure claims template object.</param>
-        /// <returns>Template object.</returns>
-        [Route("templates/{templateid}", Name = "template_update")]
-        [HttpPut]
-        [ModuleAuthorize(permissionType: "update", smsFunctionName: "global360")]
-        public IActionResult UpdateTemplate(Template template)
-        {
-            int templateid = Convert.ToInt32(this.Request.RouteValues["templateid"]);
-            this.global360.SaveTemplateMapping(this.UserLogin, template.Mapping, templateid);
-            return new OkObjectResult(true);
-        }
-
-        /// <summary>
         /// Get template information for specific template id.
         /// </summary>
         /// <param name="templateid">Assure claims template id.</param>
