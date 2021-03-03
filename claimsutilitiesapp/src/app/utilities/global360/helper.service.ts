@@ -35,6 +35,14 @@ export class Global360DataService {
     return this._reqResource.utilityResource(_request);
   }
 
+  deleteTemplate(templateId: number): Observable<any> {
+    const _request: IRequest = {
+      url: 'Global360/templates/' + templateId,
+      methodtype: EMethod.DELETE
+    };
+    return this._reqResource.utilityResource(_request);
+  }
+
   getBrandList(): Observable<any> {
     const _request: IRequest = {
       url: 'Global360/360brands',
