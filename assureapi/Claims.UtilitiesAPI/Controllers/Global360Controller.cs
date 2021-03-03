@@ -305,6 +305,31 @@ namespace Claims.UtilitiesAPI.Controllers
         }
 
         /// <summary>
+        /// GetAssureClaimFieldList.
+        /// </summary>
+        /// <param name="parentname">parent name.</param>
+        /// <returns>Assure Claims Field List.</returns>
+        [Route("ContinuationID", Name = "ContinuationID_get")]
+        [HttpGet]
+
+        public IActionResult GetContinuationID()
+        {
+            return new OkObjectResult(this.global360.GetContinuationID(this.UserLogin));
+        }
+
+        [Route("continuationid/{continuationid}", Name = "continuationid_update")]
+        [HttpPut]
+        /// <summary>
+        /// UpdateContinuationID.
+        /// </summary>
+        /// <param name="continuationid">continuationid.param>
+        /// <returns></returns>
+        public IActionResult UpdateContinuationID(string continuationid)
+        {
+            return new OkObjectResult(this.global360.UpdateContinuationID(this.UserLogin, continuationid));
+        }
+
+        /// <summary>
         /// save template information.
         /// </summary>
         /// <param name="template">Assure claims template object.</param>
