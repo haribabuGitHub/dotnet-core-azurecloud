@@ -207,6 +207,23 @@ namespace ClaimsUtilitiesGlobal360TestProject
         }
        
         [Test]
+        public void Test_GetContinuationID()
+        {
+            OkObjectResult result = controller.GetContinuationID() as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNull(result.Value, "the response is null.");
+        }
+
+        [Test]
+        public void Test_UpdateContinuationID()
+        {
+            Global360Record Global360Record = new Global360Record();
+            OkObjectResult result = controller.UpdateContinuationID("testcontinuationid") as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+        }
+
+
+        [Test]
         public void Test_UpdateTemplate()
         {
             this.mockIHttpContextAccessor.Object.HttpContext.Request.RouteValues.Add("templateid", "1");

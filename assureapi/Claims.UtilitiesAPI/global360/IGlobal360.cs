@@ -160,5 +160,19 @@ namespace Claims.UtilitiesAPI.Global360
         /// <param name="refernceid">refernceid.</param>
         /// <returns>Template schema.</returns>
         public dynamic RequestForEvidence(UserLogin userLogin, RequestForEvidence templateStepsRequest, IConfiguration configuration, ConnectionStrings connectionStrings, string parenttable, string refernceid);
+
+        /// <summary>
+        /// GetContinuationID.
+        /// </summary>
+        /// <param name="userLogin">userLogin.</param>
+        /// <returns>ContinuationID.</returns>
+        public string GetContinuationID(UserLogin userLogin);
+
+        /// <summary>
+        /// UpdateContinuationID.
+        /// </summary>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="parmValue">parmValue.</param>
+        public bool UpdateContinuationID(UserLogin userLogin, string parmValue);
     }
 }

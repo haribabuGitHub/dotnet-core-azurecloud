@@ -1031,6 +1031,56 @@ namespace Claims.UtilitiesAPI.Global360
             }
         }
 
+        /// <summary>
+        /// GetContinuationID.
+        /// </summary>
+        /// <param name="userLogin">userLogin.</param>
+        /// <returns>continuationID.</returns>
+        public string GetContinuationID(UserLogin userLogin)
+        {
+            string continuationID = string.Empty;
+            try
+            {
+                string sSql = "SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME= 'DIGITAL_360_CONT_ID'";
+                continuationID = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, sSql));
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return continuationID;
+        }
+
+        /// <summary>
+        /// UpdateContinuationID.
+        /// </summary>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="parmValue">parmValue.</param>
+        public bool UpdateContinuationID(UserLogin userLogin, string parmValue)
+        {
+            string continuationID = string.Empty;
+            DbWriter dbWriter = null;
+            try
+            {
+                dbWriter = DbFactory.GetDbWriter(userLogin.objRiskmasterDatabase.ConnectionString);
+                dbWriter.Tables.Add("PARMS_NAME_VALUE");
+                dbWriter.Fields.Add("STR_PARM_VALUE", parmValue);
+                dbWriter.Where.Add("PARM_NAME='DIGITAL_360_CONT_ID'");
+                int ireturn = dbWriter.Execute();
+                if (ireturn > 0)
+                {
+                    return true;
+                }
+                return false;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+
         private string GetFieldTypeForSupp(int fieldtype)
         {
             switch (fieldtype)
