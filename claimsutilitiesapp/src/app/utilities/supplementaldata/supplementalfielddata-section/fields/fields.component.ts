@@ -223,7 +223,7 @@ export class FieldsComponent implements OnInit, OnChanges {
         codeFileId: this.resources.lblcodefile.description,
         chkhtmltextconfig: this.resources.lblhtmltext.description,
         multiSelect: this.resources.lblmultiselect.description,
-        fasReportable: this.resources.lblfasfield.description,
+        fasReportable: "hjh",
         supplementalGridName: "Supplemental History Grid"
 
 
@@ -1095,9 +1095,9 @@ export class FieldsComponent implements OnInit, OnChanges {
 	let sourceFieldValue:any;
 	if(this.editableColumnsArray.section[1] != undefined && this.editableColumnsArray.section[1] != null)
 	{
-	let orghType = this.editableColumnsArray.section[1].fields.filter(({ name }) => name === 'useorghTypeColumn');
-        let codelookupType = this.editableColumnsArray.section[1].fields.filter(({ name }) => name === 'codeLookupField1');
-	let sourceFieldValue = this.editableColumnsArray.section[1].fields.filter(({ name }) => name === 'sourceField');
+	orghType = this.editableColumnsArray.section[1].fields.filter(({ name }) => name === 'useorghTypeColumn');
+        codelookupType = this.editableColumnsArray.section[1].fields.filter(({ name }) => name === 'codeLookupField1');
+	sourceFieldValue = this.editableColumnsArray.section[1].fields.filter(({ name }) => name === 'sourceField');
     
 	}
     

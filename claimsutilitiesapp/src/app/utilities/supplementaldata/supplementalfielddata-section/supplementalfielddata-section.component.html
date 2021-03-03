@@ -1,6 +1,6 @@
 <div class="form-group" [formGroup]="parentFormGroup" *ngIf="dataLoaded">
 
-  <div *ngIf="title==='administrative'" class="admin-table-add header-iconCss">
+  <div *ngIf="title==='administrative' && isUpdatePermission" class="admin-table-add header-iconCss">
 
 
     <dxc-claims-button iconname="add" [title]="resources | resource: 'btnaddtable'" [routerLink]="['addtable']" tooltip-placement="bottom-left"
@@ -46,7 +46,7 @@
           </a>
           <a name="admintable" id="admintable" class="txt-none" [matTooltip]="resources.btndeletetable.description"  
 		  attr.aria-label="{{list.userTableName + resources.btndeletetable.description}}" attr.aria-describedby="id_{{list.sysTableName}}"
-            (click)="deleteTable(list.userTableName , list.sysTableName)" *ngIf="title==='administrative'">
+            (click)="deleteTable(list.userTableName , list.sysTableName)" *ngIf="title==='administrative' && isUpdatePermission">
             <mat-icon class="material-icons material-icons-clr material-icons-content-main" 
              role="button">delete</mat-icon>
           </a>
