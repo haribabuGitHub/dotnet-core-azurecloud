@@ -170,6 +170,7 @@ namespace Claims.UtilitiesAPI.Global360
             bool importedrecorted = false;
             string recordname = string.Empty;
             ClaimsRecord claimsRecord = null;
+            bool btemplatefound = false;
             int importedtableid = 0;
             try
             {
@@ -215,12 +216,8 @@ namespace Claims.UtilitiesAPI.Global360
                                 {
                                     templateid = dbReader.GetInt("ROW_ID");
                                     parentname = dbReader.GetString("PARENT_NAME");
+                                    btemplatefound = true;
                                 }
-                            }
-
-                            if (templateid == 0)
-                            {
-                                throw new Exception(Globalization.GetString("Digital360.NoTemplate", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()));
                             }
 
                             Dictionary<string, string> global360value = new Dictionary<string, string>();
@@ -236,6 +233,12 @@ namespace Claims.UtilitiesAPI.Global360
 
                             this.CreatermAInputObject(userLogin, templateid, global360value, localCach, configuration, connectionStrings, rowObj);
                         }
+                    }
+
+                    if (!btemplatefound)
+                    {
+                        this.MaprmA360Record(userLogin, meetinghref, string.Empty, 0, true);
+                        throw new Exception(Globalization.GetString("Digital360.NoTemplate", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()));
                     }
 
                     if (rowObj != null)
@@ -609,7 +612,7 @@ namespace Claims.UtilitiesAPI.Global360
         {
             try
             {
-                string dummymeeting = RMConfigurationManager.GetAppSetting(configuration, "Digital360dummymeeting",userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId )+ Claims.Common.Conversion.ToDbDateTime(Claims.Common.Conversion.GetOverRideDate(userLogin.ClientId, configuration, connectionStrings));
+                string dummymeeting = RMConfigurationManager.GetAppSetting(configuration, "Digital360dummymeeting", userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId) + Claims.Common.Conversion.ToDbDateTime(Claims.Common.Conversion.GetOverRideDate(userLogin.ClientId, configuration, connectionStrings));
 
                 dynamic digital360Meeting = new ExpandoObject();
                 digital360Meeting.externalId = dummymeeting;
