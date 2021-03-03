@@ -16,18 +16,14 @@ const routes: Routes = [{
     {
       path: 'lineofbusiness', data: { title: 'lobparameter' },
       loadChildren: () => import('./lobparametersetup/lobparametersetup.module')
-      .then(m => m.LobparametersetupModule)
+        .then(m => m.LobparametersetupModule)
     },
     {
       path: 'coderelationship', data: { title: 'coderelationshipparm' },
       loadChildren: () => import('./coderelationship/coderelationship.module')
-      .then(m => m.CoderelationshipModule)
+        .then(m => m.CoderelationshipModule)
     },
     {
-      path: 'supplementaldata', data: { title: 'supplementaldata', tabletype: '6' },
-      loadChildren: () => import('./supplementaldata/supplemental.module').then(m => m.SupplementalModule)
-    },
-        {
       path: 'supplementaldata', data: { title: 'supplementaldata', tabletype: '6' },
       loadChildren: () => import('./supplementaldata/supplemental.module').then(m => m.SupplementalModule)
     },
