@@ -11,13 +11,13 @@ const routes: Routes = [
     data: { title: 'jurisdictional', tabletype: '9' }
   },
   {
-    path: 'juristables/indexes', component: IndexesComponent,
+    path: 'indexes', component: IndexesComponent,
     data: { title: 'juristablesindex', pagetitle: 'juristables', tabletype: '9' }
   },
   {
-    path: 'juristables/fields', component: FieldsComponent,
+    path: 'fields', component: FieldsComponent,
     data: { title: 'juristablesfield', pagetitle: 'juristables', tabletype: '9' }
   },
 ];
 
-export const ScriptEditorRoutes = RouterModule.forChild(routes);
+export const jurisTablesRoutes = RouterModule.forChild(routes);

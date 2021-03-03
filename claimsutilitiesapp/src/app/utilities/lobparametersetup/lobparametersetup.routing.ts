@@ -1,5 +1,5 @@
 import { LobparametersetupComponent } from './../lobparametersetup/lobparametersetup.component';
-import { Routes, RouterModule, ExtraOptions } from '@angular/router';
+import { Routes, RouterModule } from '@angular/router';
 
 const routes: Routes = [
   { path: 'gc', component: LobparametersetupComponent, data: { title: 'lobparametergc' } },

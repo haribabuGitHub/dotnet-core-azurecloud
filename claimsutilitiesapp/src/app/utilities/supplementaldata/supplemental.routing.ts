@@ -1,3 +1,6 @@
+import { FieldsComponent } from './supplementalfielddata-section/fields/fields.component';
+import { IndexesComponent } from './supplementalfielddata-section/indexes/indexes.component';
+import { SupplementaldataComponent } from './supplementaldata.component';
 import { Routes, RouterModule, ExtraOptions } from '@angular/router';
 
 const routes: Routes = [
@@ -6,14 +9,14 @@ const routes: Routes = [
     data: { title: 'supplementaldata', tabletype: '6' }
   },
   {
-    path: 'supplementaldata/indexes', component: IndexesComponent,
+    path: 'indexes', component: IndexesComponent,
     data: { title: 'supplementalindex', pagetitle: 'supplementaltables', tabletype: '6' }
   },
   {
-    path: 'supplementaldata/fields', component: FieldsComponent,
+    path: 'fields', component: FieldsComponent,
     data: { title: 'supplementalfield', pagetitle: 'supplementaltables', tabletype: '6' }
   },
 
 ];
 
-export const ScriptEditorRoutes = RouterModule.forChild(routes);
+export const supplementalRoutes = RouterModule.forChild(routes);

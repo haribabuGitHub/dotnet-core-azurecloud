@@ -11,11 +11,11 @@ const routes: Routes = [
     data: { title: 'sadministrative', tabletype: '8' }
   },
   {
-    path: 'systemadmintables/indexes', component: IndexesComponent,
+    path: 'indexes', component: IndexesComponent,
     data: { title: 'systemadmintablesindex', pagetitle: 'systemadmintables', tabletype: '8' }
   },
   {
-    path: 'systemadmintables/fields', component: FieldsComponent,
+    path: 'fields', component: FieldsComponent,
     data: { title: 'systemadmintablesfield', pagetitle: 'systemadmintables', tabletype: '8' }
   }
 ];

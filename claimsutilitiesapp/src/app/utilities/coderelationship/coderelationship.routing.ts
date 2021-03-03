@@ -1,4 +1,4 @@
-import { Routes, RouterModule, ExtraOptions } from '@angular/router';
+import { Routes, RouterModule } from '@angular/router';
 import { CodeRelationshipComponent } from './coderelationship.component';
 
 const routes: Routes = [

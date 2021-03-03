@@ -1,6 +1,7 @@
+import { SupplementalDataModule } from './supplementaldata.module';
+import { SystemAdminRoutes } from './systemadmintables.routing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgxMarkjsModule } from 'ngx-markjs';
-import { ScriptEditorRoutes } from './supplemental.routing';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
@@ -37,8 +38,8 @@ import { FieldsComponent } from './supplementalfielddata-section/fields/fields.c
     SearchModule,
     ResourceModule,
     ModalFormModule,
-    CodeEditorModule,
-    ScriptEditorRoutes,
+    SupplementalDataModule,
+    SystemAdminRoutes,
     DialogModule,
     ListSearchModule,
     LabelModule,
@@ -47,7 +48,7 @@ import { FieldsComponent } from './supplementalfielddata-section/fields/fields.c
     DatepickerModule,
     ButtonModule
   ],
-  declarations: [SupplementaldataComponent, SupplementalfielddataSectionComponent,
-    IndexesComponent, FieldsComponent, AdmintablesComponent]
+  // declarations: [ SupplementalfielddataSectionComponent,
+  //   IndexesComponent, FieldsComponent, AdmintablesComponent]
 })
-export class Admintables { }
+export class SystemAdmintables { }

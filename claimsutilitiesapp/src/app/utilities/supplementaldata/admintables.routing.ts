@@ -10,15 +10,15 @@ const routes: Routes = [
     data: { title: 'administrative', tabletype: '8' }
   },
   {
-    path: 'admintables/indexes', component: IndexesComponent,
+    path: 'indexes', component: IndexesComponent,
     data: { title: 'admintablesindex', pagetitle: 'admintables', tabletype: '8' }
   },
   {
-    path: 'admintables/addtable', component: AdmintablesComponent,
+    path: 'addtable', component: AdmintablesComponent,
     data: { title: 'addadmintables', pagetitle: 'admintables', tabletype: '8' }
   },
   {
-    path: 'admintables/fields', component: FieldsComponent,
+    path: 'fields', component: FieldsComponent,
     data: { title: 'admintablesfield', pagetitle: 'admintables', tabletype: '8' }
   },
 ];
