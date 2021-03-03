@@ -296,7 +296,7 @@
                         return objXmlDocument;
                     }
 
-                    if (tableType == "6")
+                    if (tableType == "6" || tableType == "8")
                     {
                         if (objXmlDocument.SelectSingleNode("//control[@name='ControlChanged']").InnerText != "FIELDTYPE")
                         {
