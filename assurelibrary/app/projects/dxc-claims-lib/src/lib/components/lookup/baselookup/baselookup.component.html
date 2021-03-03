@@ -176,7 +176,7 @@
 
 <ng-template #gridTemplate let-gridwidth="width" let-gridclose="close">
   <div class="base-lookup-grid_height p-1">
-    <div class="mb-2 mt-2 btnhieght float-right mr-3" *ngIf="defaulttoolbar">
+    <div class="mb-2 mt-2 btnhieght text-right mr-3" *ngIf="defaulttoolbar">
       <dxc-claims-button id="rowdone" iconname="done" [title]="globalResource.tltokButton" (onclick)="rowSelection()">
       </dxc-claims-button>
     </div>
@@ -194,7 +194,7 @@
 <dxc-claims-dialog #activationdialog arialabelledby="lblBaseLookupDialogHeader"
   *ngIf="!overrideModal && isPanelOpen && gridMode === gridModeValues.MODAl" isCloseVisible="true"
   (onCloseClick)="isPanelOpen = !isPanelOpen">
-  <div>
+  <div class="p-0">
     <div class="modal-header pb-2 pt-2">
       <h6 class="modal-title ml-2">
         <dxc-claims-label id="lblBaseLookupDialogHeader" [text]="label"></dxc-claims-label>
