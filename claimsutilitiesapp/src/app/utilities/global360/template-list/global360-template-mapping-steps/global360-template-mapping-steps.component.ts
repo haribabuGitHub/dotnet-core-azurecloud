@@ -243,7 +243,7 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
         }
 
         case EFieldsType.textInput: {
-          if (!fieldValue) {
+          if (field.visible && !fieldValue) {
             error.isError = true;
             error.msg = this.resources.enterMappingValue.description + ' ' + this.resources.gridFieldsColumn.description;
           }
@@ -256,26 +256,28 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
   registerGridValue(event) {
     let optionalColumn: IFieldsBaseProperties = (event.columns as List<IFieldsBaseProperties>).find(x => !this.fixedControls.includes(x.name));
     let selectedValue: any = '';
-    switch (optionalColumn.fieldType) {
-      case EFieldsType.orghLookup:
-      case EFieldsType.codeLookup: {
-        let codes: ICodes = {
-          id: event.data[optionalColumn.name],
-          shortCode: event.data['selectedValueColumn'].split(' ')[0],
-          desc: event.data['selectedValueColumn'].replace(event.data['selectedValueColumn'].split(' ')[0] + ' ', '')
+    if (optionalColumn) {
+      switch (optionalColumn.fieldType) {
+        case EFieldsType.orghLookup:
+        case EFieldsType.codeLookup: {
+          let codes: ICodes = {
+            id: event.data[optionalColumn.name],
+            shortCode: event.data['selectedValueColumn'].split(' ')[0],
+            desc: event.data['selectedValueColumn'].replace(event.data['selectedValueColumn'].split(' ')[0] + ' ', '')
+          }
+          selectedValue = codes;
+          break;
         }
-        selectedValue = codes;
-        break;
-      }
 
-      case EFieldsType.dropdown: {
-        selectedValue = optionalColumn.name == 'steps' ? event.data[optionalColumn.name].fieldName : '';
-        break;
-      }
+        case EFieldsType.dropdown: {
+          selectedValue = optionalColumn.name == 'steps' ? event.data[optionalColumn.name].fieldName : '';
+          break;
+        }
 
-      default:
-        selectedValue = event.data[optionalColumn.name];
-        break;
+        default:
+          selectedValue = event.data[optionalColumn.name];
+          break;
+      }
     }
 
     let gridMapping: GridMapping = {
@@ -294,7 +296,9 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
       this.gridMappingData.push(gridMapping);
     }
 
-    this.removeGridControl(optionalColumn.name, this.crudGridComponent.claimsForm, event.data);
+    if (optionalColumn) {
+      this.removeGridControl(optionalColumn.name, this.crudGridComponent.claimsForm, event.data);
+    }
   }
 
   customColumnRenderer(data) {
@@ -361,13 +365,22 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
           basefield = this.global360DataService.createTextInputField(resourcekey, false);
           break;
         }
+
+        case 'date':
+        case 'time': {
+          basefield = this.global360DataService.createTextInputField(resourcekey, false, false);
+          break;
+        }
       }
-      this.addGridControl(basefield, gridResource);
-      if (data) {
-        if (data.rowId) {
-          let existingData = this.gridMappingData.find(x => x.rowId == data.rowId);
-          if (existingData) {
-            form.get(resourcekey).setValue(existingData.selectedValue);
+
+      if (basefield) {
+        this.addGridControl(basefield, gridResource);
+        if (data) {
+          if (data.rowId) {
+            let existingData = this.gridMappingData.find(x => x.rowId == data.rowId);
+            if (existingData) {
+              form.get(resourcekey).setValue(existingData.selectedValue);
+            }
           }
         }
       }
