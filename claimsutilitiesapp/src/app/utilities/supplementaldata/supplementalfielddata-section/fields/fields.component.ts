@@ -291,7 +291,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     this.kCreateRequest.body = this.fieldsdata;
     this.kSourceRquest.url = this.helper.getUtilityPath(fieldListUrl.replace('{formname}', this.pagetitle).replace('{tablename}', this.sysTableName));
 
-    if (this.pagetitle != 'supplementaltables') {
+    if (this.pagetitle != 'supplementaltables' &&  this.pagetitle != 'admintables') {
       this.editableColumnsArray.section.splice(1, 1);
     }
 
@@ -1125,7 +1125,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          if (this.pagetitle === 'supplementaltables') {
+          if (this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables') {
              sourceFieldValue.get(0).disabled = true;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = true;
@@ -1147,7 +1147,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          if (this.pagetitle === 'supplementaltables') {
+          if (this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables') {
             sourceFieldValue.get(0).visible = true;
             orghType.get(0).visible = false;
             codelookupType.get(0).visible = true;
@@ -1160,7 +1160,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           adminName.get(0).visible = false;
           lobFieldName.get(0).visible = false;
           displayFieldName.get(0).visible = false;
-          requiredFlag.get(0).visible = true;
+          requiredFlag.get(0).visible = false;
           supplementalgridfield.get(0).visible = false;
           break;
 
@@ -1169,7 +1169,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          if (this.pagetitle === 'supplementaltables') {
+          if (this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables') {
             sourceFieldValue.get(0).visible = true;
             orghType.get(0).visible = false;
             codelookupType.get(0).visible = true;
@@ -1191,7 +1191,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          if (this.pagetitle === 'supplementaltables') {
+          if (this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables') {
             sourceFieldValue.get(0).visible = true;
             orghType.get(0).visible = false;
             codelookupType.get(0).visible = true;
@@ -1213,7 +1213,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          if (this.pagetitle === 'supplementaltables') {
+          if (this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables') {
             sourceFieldValue.get(0).visible = true;
             orghType.get(0).visible = false;
             codelookupType.get(0).visible = true;
@@ -1244,7 +1244,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          if (this.pagetitle === 'supplementaltables') {
+          if (this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables') {
             sourceFieldValue.get(0).visible = true;
             orghType.get(0).visible = false;
             codelookupType.get(0).visible = true;
@@ -1266,7 +1266,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          if (this.pagetitle === 'supplementaltables') {
+          if (this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables') {
             sourceFieldValue.get(0).visible = true;
             orghType.get(0).visible = false;
             codelookupType.get(0).visible = true;
@@ -1288,7 +1288,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          if (this.pagetitle === 'supplementaltables') {
+          if (this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables') {
             sourceFieldValue.get(0).visible = true;
             orghType.get(0).visible = false;
             codelookupType.get(0).visible = true;
@@ -1310,7 +1310,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          if (this.pagetitle === 'supplementaltables') {
+          if (this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables') {
             sourceFieldValue.get(0).visible = true;
             orghType.get(0).visible = false;
             codelookupType.get(0).visible = true;
@@ -1332,7 +1332,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          if (this.pagetitle === 'supplementaltables') {
+          if (this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables') {
             sourceFieldValue.get(0).visible = true;
             orghType.get(0).visible = false;
             codelookupType.get(0).visible = true;
@@ -1354,7 +1354,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = true;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          if (this.pagetitle === 'supplementaltables') {
+          if (this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables') {
             sourceFieldValue.get(0).visible = true;
             orghType.get(0).visible = false;
             codelookupType.get(0).visible = true;
@@ -1376,7 +1376,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          if (this.pagetitle === 'supplementaltables') {
+          if (this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables') {
              sourceFieldValue.get(0).disabled = true;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = true;
@@ -1402,7 +1402,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          if (this.pagetitle === 'supplementaltables') {
+          if (this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables') {
             sourceFieldValue.get(0).visible = true;
             orghType.get(0).visible = false;
             codelookupType.get(0).visible = true;
@@ -1424,7 +1424,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          if (this.pagetitle === 'supplementaltables') {
+          if (this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables') {
             sourceFieldValue.get(0).visible = true;
             orghType.get(0).visible = false;
             codelookupType.get(0).visible = true;
@@ -1446,7 +1446,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          if (this.pagetitle === 'supplementaltables') {
+          if (this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables') {
             sourceFieldValue.get(0).visible = true;
             orghType.get(0).visible = false;
             codelookupType.get(0).visible = true;
@@ -1468,7 +1468,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          if (this.pagetitle === 'supplementaltables') {
+          if (this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables') {
             sourceFieldValue.get(0).visible = true;
             orghType.get(0).visible = false;
             codelookupType.get(0).visible = true;
@@ -1490,7 +1490,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          if (this.pagetitle === 'supplementaltables') {
+          if (this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables') {
             sourceFieldValue.get(0).visible = true;
             orghType.get(0).visible = false;
             codelookupType.get(0).visible = true;
@@ -1512,7 +1512,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          if (this.pagetitle === 'supplementaltables') {
+          if (this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables') {
             sourceFieldValue.get(0).visible = true;
             orghType.get(0).visible = false;
             codelookupType.get(0).visible = true;
@@ -1534,7 +1534,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          if (this.pagetitle === 'supplementaltables') {
+          if (this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables') {
             sourceFieldValue.get(0).visible = true;
             orghType.get(0).visible = false;
             codelookupType.get(0).visible = true;
@@ -1556,7 +1556,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          if (this.pagetitle === 'supplementaltables') {
+          if (this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables') {
             sourceFieldValue.get(0).visible = true;
             orghType.get(0).visible = false;
             codelookupType.get(0).visible = true;
@@ -1578,7 +1578,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = true;
-          if (this.pagetitle === 'supplementaltables') {
+          if (this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables') {
             sourceFieldValue.get(0).visible = true;
             orghType.get(0).visible = false;
             codelookupType.get(0).visible = true;
@@ -1600,7 +1600,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          if (this.pagetitle === 'supplementaltables') {
+          if (this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables') {
             sourceFieldValue.get(0).visible = true;
             orghType.get(0).visible = false;
             codelookupType.get(0).visible = true;
@@ -1622,7 +1622,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          if (this.pagetitle === 'supplementaltables') {
+          if (this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables') {
             sourceFieldValue.get(0).visible = true;
             orghType.get(0).visible = false;
             codelookupType.get(0).visible = true;
@@ -1644,7 +1644,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          if (this.pagetitle === 'supplementaltables') {
+          if (this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables') {
             sourceFieldValue.get(0).visible = true;
             orghType.get(0).visible = false;
             codelookupType.get(0).visible = true;
@@ -1666,7 +1666,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          if (this.pagetitle === 'supplementaltables') {
+          if (this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables') {
             sourceFieldValue.get(0).disabled = true;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = true;
@@ -1688,7 +1688,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          if (this.pagetitle === 'supplementaltables') {
+          if (this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables') {
              sourceFieldValue.get(0).disabled = true;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = true;
@@ -1710,7 +1710,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          if (this.pagetitle === 'supplementaltables') {
+          if (this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables') {
             sourceFieldValue.get(0).disabled = true;
             orghType.get(0).disabled = true;
             codelookupType.get(0).disabled = true;
@@ -1733,7 +1733,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          if (this.pagetitle === 'supplementaltables') {
+          if (this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables') {
             sourceFieldValue.get(0).visible = true;
             orghType.get(0).visible = false;
             codelookupType.get(0).visible = true;
@@ -1986,7 +1986,7 @@ export class FieldsComponent implements OnInit, OnChanges {
         obj.data.required = obj.data.required ? 'True' : 'False';
         obj.data.delete = obj.data.delete ? 'True' : 'False';
         obj.data.fasReportable = obj.data.fasReportable ? 'True' : 'False';
-        if (this.pagetitle != 'supplementaltables') {
+        if (this.pagetitle != 'supplementaltables' && this.pagetitle != 'admintables') {
           this.editableColumnsArray.section.splice(1, 1);
         }
 
