@@ -194,7 +194,7 @@ export class Global360DataService {
     return field;
   }
 
-  createTextInputField(property: string, required: boolean): ITextInputProperties {
+  createTextInputField(property: string, required: boolean, visible: boolean = true): ITextInputProperties {
     let nameField: ITextInputProperties = {
       theme: 'light',
       valueProperty: property,
@@ -203,7 +203,7 @@ export class Global360DataService {
       readonly: false,
       label: property + "Column",
       style: '',
-      visible: true,
+      visible: visible,
       required: required,
       name: property,
       fieldType: EFieldsType.textInput,
