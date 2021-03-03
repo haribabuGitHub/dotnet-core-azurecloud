@@ -80,14 +80,6 @@ namespace Claims.UtilitiesAPI.Global360
         public List<AssureClaimFields> GetrmAFieldList(UserLogin userLogin, string tablename, IConfiguration configuration, ConnectionStrings connectionStrings);
 
         /// <summary>
-        /// SaveTemplateMapping.
-        /// </summary>
-        /// <param name="userLogin">user login object.</param>
-        /// <param name="mappinglist">mappinglist.</param>
-        /// <param name="templateid">templateid.</param>
-        public void SaveTemplateMapping(UserLogin userLogin, List<TemplateMapping> mappinglist, int templateid);
-
-        /// <summary>
         /// TemplatelistForRecord.
         /// </summary>
         /// <param name="userLogin">user login object</param>
