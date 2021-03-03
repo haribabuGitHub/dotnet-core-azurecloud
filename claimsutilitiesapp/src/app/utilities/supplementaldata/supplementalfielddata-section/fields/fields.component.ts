@@ -223,7 +223,7 @@ export class FieldsComponent implements OnInit, OnChanges {
         codeFileId: this.resources.lblcodefile.description,
         chkhtmltextconfig: this.resources.lblhtmltext.description,
         multiSelect: this.resources.lblmultiselect.description,
-        fasReportable: "hjh",
+        fasReportable: this.resources.lblfasfield.description,
         supplementalGridName: "Supplemental History Grid"
 
 
