@@ -94,11 +94,14 @@
                                                         </div>
                                                             <div *ngIf="!Prop?.const && Prop?.name!='fieldName' && (Prop?.required || Prop?.oneofRequired);" class="row">
                                                                 <div class="col-md-3 mt-3">
-                                                                    <dxc-claims-label class="oneofRequired" text="{{Prop.name | uppercase}}"
-                                                                        id="lbl_{{Prop.name}}" [required]="Prop.required">
-                                                                    </dxc-claims-label>
-                                                                    <label *ngIf="Prop.oneofRequired" class="multioneRequired">
-                                                                        **</label>
+                                                                    <dxc-claims-label class="oneofRequired"
+                                                                            text="{{Prop.name | uppercase}}"
+                                                                            id="lbl_{{Prop.name}}"
+                                                                            [required]="Prop.required"
+                                                                            [infotooltip]="Prop.oneofRequired"
+                                                                            [infotooltiptext]="resources | resource: 'msgOneOff'">
+                                                                        </dxc-claims-label>
+
                                                                 </div>
                                                                 <div class="col-md-3 mt-0">
                                                                     <dxc-claims-textinput type="text"
