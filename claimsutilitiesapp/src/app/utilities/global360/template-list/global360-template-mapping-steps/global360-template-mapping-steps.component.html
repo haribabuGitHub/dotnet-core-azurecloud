@@ -13,28 +13,31 @@
                     <div class="row">
                         <div class="col-md-12">
                             <div class="iconPostionRght">
-                                <dxc-claims-button iconname="save" [title]="resources | resource: 'savett'"
+                                    <dxc-claims-button iconname="save" [disabled] = "isViewMode" [title]="resources | resource: 'savett'"
                                     (onclick)="onSaveButtonClick()">
                                 </dxc-claims-button>
+                                    <dxc-claims-button iconname="keyboard_backspace" [disabled] = "!isViewMode"  [title]="resources | resource: 'lblPreviousPage'"
+                                    (onclick)="backScreen()">
+	                                </dxc-claims-button>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-12">
-                            <dxc-claims-crud-table #crudgridcomponent formControlName="crudGridList"
-                                [columns]="gridColumns" [editableColumns]="gridEditableColumns" isAddRequired="true"
-                                [searchable]="true" [data]="gridData" [notification]="" [maxChar]="55"
-                                uniqueIdentifier="rowId" (formControlUpdater)="formControlUpdater($event)"
-                                (customColumnRenderer)="customColumnRenderer($event)" [resource]="gridResource"
-                                [parentForm]="templateMappingForm" [isDeleteRequired]="true" [isEditRequired]="true">
-                            </dxc-claims-crud-table>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <dxc-claims-crud-table #crudgridcomponent formControlName="crudGridList"
+                                    [columns]="gridColumns" [editableColumns]="gridEditableColumns" [isAddRequired]="!isViewMode"
+                                    [searchable]="true" [data]="gridData" [notification]="" [maxChar]="55"
+                                    uniqueIdentifier="rowId" (formControlUpdater)="formControlUpdater($event)"
+                                    (customColumnRenderer)="customColumnRenderer($event)" [resource]="gridResource"
+                                    [parentForm]="templateMappingForm" [isDeleteRequired]="!isViewMode" [isEditRequired]="!isViewMode">
+                                </dxc-claims-crud-table>
+                            </div>
+    
                         </div>
-
                     </div>
                 </div>
             </div>
+    
         </div>
-
     </div>
-</div>
-</modal-form>
+    </modal-form>

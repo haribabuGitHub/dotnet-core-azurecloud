@@ -30,6 +30,8 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
   @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: AssureCrudTableComponent;
 
   templatesStepsResponse : any;
+  templateId : number;
+  isViewMode : boolean = false;
   resources : any
   gridData: any[] = [];
   gridColumns: string[] = ['dxcfieldsColumn', 'useDefaultColumn', 'selectedValueColumn', 'action'];
@@ -52,6 +54,7 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
   dxcFields: DxcField[] = [];
   steps: MappingStep[] = [];
   getResourceSubscription: Subscription;
+  routeSubscription: Subscription;
 
   constructor(private cdr: ChangeDetectorRef,
     private fb: FormBuilder,
@@ -60,7 +63,14 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
     private http: HttpClient,
     private router: Router,
     private route: ActivatedRoute) { 
-     
+      this.routeSubscription = this.route.queryParams.subscribe(
+        x => {
+          this.templateId = x['templateId'];
+        })
+
+        if(this.templateId){
+          this.isViewMode = true;
+        }
     }
 
 
@@ -80,10 +90,18 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
     this.getInitFields();
   }
 
+  backScreen(){
+    this.router.navigate(["/utilities/global360"]);
+  }
+
   getInitFields() {
     let promises: Promise<any>[] = [
       this.global360DataService.getRmaFieldList('CLAIM')
     ]
+
+    if(this.isViewMode) {
+       promises.push(this.global360DataService.getExistingTemplateMapping(this.templateId));
+      }
 
     Promise.all(promises).then(response => {
       this.processResponse(response);
@@ -92,19 +110,22 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
 
   processResponse(response: any) {
     let gridData: GridMapping[] = [];
-    let stepsFilter: string[] = ['message', 'image', 'document', 'video'];
     this.dxcFields = response[0] as DxcField[];
-    this.steps = (this.data.stepsResponse as MappingStep[]).filter(x => !stepsFilter.includes(x.type));
-  
-
-    this.steps.forEach(x => {
-      this.stepsOptions.push({ value: x, label: x.title })
-    });
-
     this.dxcFields.forEach(x => {
       this.dxcFieldsOptions.push({ value: x, label: x.displayName })
     });
-
+    if (!this.isViewMode) {
+      let stepsFilter: string[] = ['message', 'image', 'document', 'video'];
+      this.steps = (this.data.stepsResponse as MappingStep[]).filter(x => !stepsFilter.includes(x.type));
+      this.steps.forEach(x => {
+        this.stepsOptions.push({ value: x, label: x.title })
+      });
+    }
+    if (this.isViewMode) {
+      if (response[1] && response[1].mapping) {
+        gridData = response[1].mapping as GridMapping[];
+      }
+    }
     this.initGrid(gridData);
   }
 
@@ -406,7 +427,10 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
   }
 
   onSaveButtonClick() {
-    
+    if(this.gridMappingData.length == 0){
+      this.messageService.Error(this.resources.msgRequiredMapping.description);
+      return;
+    }
     let requestObj: TemplateMapping = {
       mapping: this.gridMappingData,
       parentname: "CLAIM",
@@ -414,7 +438,6 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
       templateId:  0,
       title: this.data.title
     }
-    console.log(requestObj);
     this.global360DataService.saveTemplate(requestObj).subscribe((response: any) => {
       if (response !== undefined && response !== null) {
         this.templateMappingForm.markAsPristine(); 
@@ -426,5 +449,6 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
 
   ngOnDestroy(){
       this.getResourceSubscription.unsubscribe();
+      this.routeSubscription.unsubscribe();
     }
 }

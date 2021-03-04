@@ -2,6 +2,7 @@ import { Component, OnInit ,Output ,EventEmitter, Input} from '@angular/core';
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
 import { ConfigurationsetupService, ConfirmationDialogService, MessageService } from 'dxc-claims-lib';
 import { Global360DataService } from './../helper.service';
+import {​​​​​​​​ Router,ActivatedRoute}​​​​​​​​ from'@angular/router';
 
 @Component({
   selector: 'app-template-list',
@@ -21,7 +22,9 @@ export class TemplateListComponent implements OnInit {
     private global360DataService: Global360DataService,
     private config: ConfigurationsetupService,
     private confirmationDialogService: ConfirmationDialogService,
-    private messageService: MessageService,) {
+    private messageService: MessageService,
+    private router: Router,
+    private route: ActivatedRoute) {
 
   }
 
@@ -36,6 +39,18 @@ export class TemplateListComponent implements OnInit {
     }
     )
   }
+
+  navigateToMappingScreen(selectedTemplate){
+    const url = 'mappingTemplateSteps';
+    this.router.navigate([url], {
+      relativeTo: this.route, queryParams:
+      {
+        templateId: selectedTemplate.templateId
+      }
+    });
+
+  }
+  
 
   onDeleteButtonClick(template) {
     const options = {
