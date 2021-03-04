@@ -92,7 +92,7 @@
                                                                     </dxc-claims-button>
                                                             </div>
                                                         </div>
-                                                            <div *ngIf="!Prop?.const && Prop?.name!='fieldName' && (Prop?.required || Prop?.oneofRequired);" class="row ml-1">
+                                                            <div *ngIf="!Prop?.const && Prop?.name!='fieldName' && (Prop?.required || Prop?.oneofRequired);" class="row">
                                                                 <div class="col-md-3 mt-3">
                                                                     <dxc-claims-label class="oneofRequired" text="{{Prop.name | uppercase}}"
                                                                         id="lbl_{{Prop.name}}" [required]="Prop.required">
