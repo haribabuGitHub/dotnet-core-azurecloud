@@ -35,6 +35,14 @@ export class Global360DataService {
     return this._reqResource.utilityResource(_request);
   }
 
+  getExistingTemplateMapping(templateId){
+    const _request: IRequest = {
+      url: 'Global360/templates/'+ templateId,
+      methodtype: EMethod.GET
+    };
+    return this._reqResource.utilityResource(_request).toPromise();
+  }
+
   deleteTemplate(templateId: number): Observable<any> {
     const _request: IRequest = {
       url: 'Global360/templates/' + templateId,
