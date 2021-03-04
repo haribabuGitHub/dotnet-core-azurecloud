@@ -65,6 +65,13 @@
         private string connString = string.Empty;
 
         /// <summary>
+        /// count occurence of Cyclic Dependency
+        /// </summary>
+        private int counter = 1;
+        private string fieldName = string.Empty;
+        private bool isIteraion = false;
+
+        /// <summary>
 		/// IConfiguration Service
 		/// </summary>
         private IConfiguration configKeys;
@@ -144,6 +151,7 @@
         /// <returns>xml data and structure</returns>
         public XmlDocument Get(XmlDocument objXmlDocument, UserLogin userLogin)
         {
+            bool isCyclicCase = default(bool);
             XmlNode objNode = null;
             XmlElement objNewElement = null;
             XmlNode objNodeCodeList = null;
@@ -290,6 +298,38 @@
                                 ((XmlElement)objTemp).Attributes["title"].Value = "Modify Field";
                                 objTemp = objXmlDocument.SelectSingleNode("//group");
                                 ((XmlElement)objTemp).Attributes["title"].Value = "Add/Edit Field";
+                            }
+
+                            if (((XmlElement)objNode).GetAttribute("value") == "6" && tableType.Equals("8"))
+                            {
+                                string message = string.Empty;
+                                XmlNode objTmp = objXmlDocument.SelectSingleNode("//control[@name='AssoField']");
+                                string sAssoField = objTmp.InnerText;
+                                if (!string.IsNullOrEmpty(sAssoField))
+                                {
+                                    if (sAssoField.IndexOf("'") >= 0)
+                                    {
+                                        sAssoField = sAssoField.Replace("'", "`");
+                                    }
+
+                                    objNode = objXmlDocument.SelectSingleNode("//control[@name='SysFieldName']");
+                                    if (objNode != null)
+                                    {
+                                        sysFieldName = objNode.InnerText;
+                                    }
+
+                                    objNode = objXmlDocument.SelectSingleNode("//control[@name='SysTableName']");
+                                    if (objNode != null)
+                                    {
+                                        systemTableName = objNode.InnerText;
+                                    }
+
+                                    isCyclicCase = this.CheckCyclicDependency(systemTableName, sysFieldName, sAssoField, out message);
+                                    if (isCyclicCase)
+                                    {
+                                        throw new System.InvalidOperationException(message);
+                                    }
+                                }
                             }
                         }
 
@@ -472,7 +512,7 @@
                     }
                 }
                 objLocalCache = null;
-                if (tableType == "6" && rowId != string.Empty)
+                if ((tableType == "6" || tableType.Equals("8")) && rowId != string.Empty)
                 {
                     if (objXmlDocument.SelectSingleNode("//control[@name='SourceField']/option") != null)
                     {
@@ -610,6 +650,103 @@
             {
                 throw new RMAppException(Globalization.GetString("TableField.Get.Err", this.clientId), objException);
             }
+        }
+
+        /// <summary>
+        /// Method will be used to check cyclic case.
+        /// </summary>
+        /// <param name="sysTableName"></param>
+        /// <param name="sysFieldName"></param>
+        /// <param name="assoField"></param>
+        /// <param name="message"></param>
+        /// <returns></returns>
+
+        private int row = 0;
+        private string[] copy_Sys_Field_List;
+
+        private bool CheckCyclicDependency(string sysTableName, string sysFieldName, string assoField, out string message)
+        {
+            string sql = string.Empty;
+            string[] sys_Field_List;
+            string sys_Field_Name = string.Empty;
+            message = string.Empty;
+            try
+            {
+                if (this.counter.Equals(1))
+                {
+                    this.fieldName = sysFieldName;
+                }
+
+                sql = string.Format("SELECT SYS_FIELD_NAME FROM SUPP_DICTIONARY WHERE SUPP_TABLE_NAME = '{0}' AND DELETE_FLAG = 0 AND FIELD_TYPE = 6 AND ASSOC_FIELD = '{1}'", sysTableName, sysFieldName);
+                using (DbReader reader = DbFactory.GetDbReader(this.ConnectString, sql))
+                {
+                    while (reader.Read())
+                    {
+                        sys_Field_Name = sys_Field_Name + reader.GetString("SYS_FIELD_NAME") + ',';
+                    }
+                }
+
+                if (!string.IsNullOrEmpty(sys_Field_Name) || this.isIteraion)
+                {
+                    sys_Field_List = sys_Field_Name.Split(',');
+                    if (sys_Field_List.Count() <= 2 && !this.isIteraion)
+                    {
+                        sys_Field_Name = sys_Field_List[0];
+                        message = string.Format(Globalization.GetString("TableField.CyclicCase.Err", this.clientId), this.GetUserPromptName(sysTableName, assoField), this.GetUserPromptName(sysTableName, this.fieldName));
+                        this.counter++;
+                        return sys_Field_Name.Equals(assoField, StringComparison.InvariantCultureIgnoreCase) ? true : this.CheckCyclicDependency(sysTableName, sys_Field_Name, assoField, out message);
+                    }
+                    else
+                    {
+                        if (!string.IsNullOrEmpty(sys_Field_Name) && sys_Field_Name.Contains(assoField))
+                        {
+                            message = string.Format(Globalization.GetString("TableField.CyclicCase.Err", this.clientId), this.GetUserPromptName(sysTableName, assoField), this.GetUserPromptName(sysTableName, this.fieldName));
+                            return true;
+                        }
+                        else
+                        {
+                            if (!this.isIteraion)
+                            {
+                                this.copy_Sys_Field_List = sys_Field_Name.Split(',');
+                            }
+
+                            this.isIteraion = true;
+                            sys_Field_Name = this.copy_Sys_Field_List[this.row];
+                            this.row++;
+                            return sys_Field_Name.Equals(assoField, StringComparison.InvariantCultureIgnoreCase) ? true : this.CheckCyclicDependency(sysTableName, sys_Field_Name, assoField, out message);
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                throw;
+            }
+
+            return default(bool);
+        }
+
+        private string GetUserPromptName(string sysTableName, string sysFieldName)
+        {
+            string sql = string.Empty;
+            string userPrompt = string.Empty;
+            try
+            {
+                sql = string.Format("SELECT USER_PROMPT FROM SUPP_DICTIONARY WHERE SUPP_TABLE_NAME = '{0}' AND DELETE_FLAG = 0 AND FIELD_TYPE = 6 AND SYS_FIELD_NAME = '{1}'", sysTableName, sysFieldName);
+                using (DbReader reader = DbFactory.GetDbReader(this.ConnectString, sql))
+                {
+                    if (reader.Read())
+                    {
+                        userPrompt = reader.GetString("USER_PROMPT");
+                    }
+                }
+            }
+            catch
+            {
+                throw;
+            }
+
+            return userPrompt;
         }
 
         private string CallTableName(string passed, char delimiter)
@@ -836,6 +973,7 @@
         /// <returns>Saved data alogn with its xml structure</returns>
         public XmlDocument Save(XmlDocument objXmlDocument)
         {
+            bool isCyclicCase = default(bool);
             string tableType = string.Empty;
             XmlNode objNode = null;
             int rowId = 0;
@@ -1164,6 +1302,20 @@
                     adminTrackDisplayFld = objNode.InnerText;
                 }
 
+                if (fieldTypeId.Equals(6) && isAdmin && !string.IsNullOrEmpty(groupAssoField))
+                {
+                    string message = string.Empty;
+                    if (groupAssoField.IndexOf("'") >= 0)
+                    {
+                        groupAssoField = groupAssoField.Replace("'", "`");
+                    }
+
+                    isCyclicCase = this.CheckCyclicDependency(systemTableName, sysFieldName, groupAssoField, out message);
+                    if (isCyclicCase)
+                    {
+                        throw new System.InvalidOperationException(message);
+                    }
+                }
                 objflag = this.CreateField(rowId, systemTableName, sysFieldName, userFieldName, fieldTypeId, textFieldSize, requiredId,
                   patternId, lookupId, codeFileId, groupAssocId, groupAssociation, netVisibleId, deleteId, groupAssoField, patternText, helpId, columns, columnNum,
                  lob, hideLobWC, hideLobGC, hideLobVA, hideLobNOC, hideLobPC, isAdmin, fasReportableId, multiSelectId, userGroupId, htmlTextId, hideLobHC, dttmLastUpd, searchId, currencyTypeId, adminTrackTableName, adminTrackDisplayFld);
@@ -1174,6 +1326,11 @@
                 }
 
                 return XMLDoc;
+            }
+
+            catch (InvalidOperationException objEx)
+            {
+                throw new RMAppException(objEx.Message, objEx);
             }
             catch (RMAppException objException)
             {
@@ -1318,7 +1475,7 @@
                                                     xslModify.Transform(xmlUxDocument, xslArg, sw);
                                                     XmlDocument objUpdXml = new XmlDocument();
                                                     objUpdXml.LoadXml(sw.ToString());
-                                                    pvUpgrade.UpgradeXmlToAspx(isReadOnly, isTopDown, xmlAdminDocument, formName.Insert(formName.IndexOf('.'), arrayItem[0].ToString()), out convertedAspx);
+                                                    pvUpgrade.UpgradeXmlToAspx(isReadOnly, isTopDown, xmlAdminDocument, formName.Insert(formName.IndexOf('.'), arrayItem[0].ToString()), out convertedAspx, ConnectString);
                                                     cmd = objConnection.CreateCommand();
                                                     adminTablesCount.AppendFormat("SELECT COUNT(*) FROM NET_VIEW_FORMS WHERE VIEW_ID = 0 AND FORM_NAME = '{0}' AND DATA_SOURCE_ID = '{1}'", string.Format("admintracking|{0}.xml", arrayItem[0]), dsnId);
                                                     cmd.CommandText = adminTablesCount.ToString();
@@ -1413,7 +1570,7 @@
 
                                         this.SetTopDownAndReadOnly(xmlDocument, out isTopDown, out isReadOnly);
 
-                                        pvUpgrade.UpgradeXmlToAspx(isReadOnly, isTopDown, xmlDocument, row["FORM_NAME"].ToString(), out convertedAspx);
+                                        pvUpgrade.UpgradeXmlToAspx(isReadOnly, isTopDown, xmlDocument, row["FORM_NAME"].ToString(), out convertedAspx, ConnectString);
                                         if (isPowerview)
                                         {
                                             cmd = objConnection.CreateCommand();
@@ -2360,17 +2517,23 @@
             string sourceFileName = string.Empty;
             string systemTableName = string.Empty;
             string tableName = string.Empty;
+            string tableType = string.Empty;
             string fieldName = string.Empty;
             string description = string.Empty;
             XmlNode objNode = null;
+            string rowId = string.Empty;
             XmlNode objSourceNode = null;
             XmlElement objNewElement = null;
             LocalCache objCache = null;
+            string sql = string.Empty;
 
             try
             {
                 objNode = objXmlDoc.SelectSingleNode("//control[@name='SysTableName']");
                 systemTableName = objNode.InnerText;
+
+                objNode = objXmlDoc.SelectSingleNode("//control[@name='TableType']");
+                tableType = objNode.InnerText;
 
                 objSourceNode = objXmlDoc.SelectSingleNode("//control[@name='SourceField']");
                 objSourceNode.InnerText = string.Empty;
@@ -2382,6 +2545,36 @@
                 objNewElement.SetAttribute("fieldname", string.Empty);
                 objNewElement.InnerText = "None";
                 objSourceNode.AppendChild(objNewElement);
+
+                if (!string.IsNullOrEmpty(tableType) && tableType.Equals("8"))
+                {
+                    objNode = objXmlDoc.SelectSingleNode("//control[@name='RowId']");
+                    {
+                        rowId = objNode.InnerText;
+                    }
+
+                    sql = "SELECT CODE_FILE_ID,SUPP_TABLE_NAME,SYS_FIELD_NAME,USER_PROMPT FROM SUPP_DICTIONARY WHERE SUPP_TABLE_NAME ='" + systemTableName + "' and FIELD_TYPE = 6 and DELETE_FLAG = 0";
+                    if (!string.IsNullOrEmpty(rowId) && rowId.Trim() != "0")
+                    {
+                        sql = sql + " AND FIELD_ID <> " + rowId;
+                    }
+
+                    objCache = new LocalCache(this.ConnectString, this.clientId, this.configKeys, this.connectionStrings);
+                    using (DbReader objRdr = DbFactory.GetDbReader(this.ConnectString, sql))
+                    {
+                        while (objRdr.Read())
+                        {
+                            objNewElement = objXmlDoc.CreateElement("option");
+                            fieldName = objRdr.GetString("SYS_FIELD_NAME");
+                            description = objRdr.GetString("USER_PROMPT");
+                            objNewElement.SetAttribute("value", objCache.GetTableName(objRdr.GetInt32("CODE_FILE_ID")) + "*" + description);
+                            objNewElement.SetAttribute("fieldname", fieldName);
+                            objNewElement.InnerText = description;
+                            objSourceNode.AppendChild(objNewElement);
+                        }
+                    }
+                }
+
 
                 if (File.Exists(sourceFileName))
                 {
