@@ -2569,6 +2569,7 @@
                             description = objRdr.GetString("USER_PROMPT");
                             objNewElement.SetAttribute("value", objCache.GetTableName(objRdr.GetInt32("CODE_FILE_ID")) + "*" + description);
                             objNewElement.SetAttribute("fieldname", fieldName);
+                            objNewElement.SetAttribute("label", description);
                             objNewElement.InnerText = description;
                             objSourceNode.AppendChild(objNewElement);
                         }
