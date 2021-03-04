@@ -1,4 +1,4 @@
-<div class="card-body list-card p-1">
+<div class="card-body list-card h-100 p-1">
   <ul class="list-unstyled mb-0" role="tablist">
     <ng-container *ngFor="let item of list  | sortBy: sortOrder: sortField">
       <li id="{{item?.name || item?.id}}" role="tab" [attr.aria-label]="item?.title || item?.label" class="leftMenuItem"
