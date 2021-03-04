@@ -52,3 +52,4 @@ export * from './lib/components/list-search/list-search.module';
 export * from './lib/components/activation-code/activation-code.module';
 export * from './lib/components/activation-code/activation-code';
 export * from './lib/components/show-errors/show-errors.module';
+export * from './lib/components/sub-heading/sub-heading.module';
