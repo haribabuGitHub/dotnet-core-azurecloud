@@ -72,13 +72,8 @@
             </div>
 
             <hr />
-
-            <div class="row codrelhdrbg">
-              <div class="ml-5 mt-2 mb-2 link--btn-next-model">
-                <h6 id="lbl_scriptModel1" class="mb-0 font-weight-bold mt-1" role="heading" tabindex="0">
-                  {{resources | resource: 'models'}}</h6>
-              </div>
-            </div>
+            <dxc-claims-sub-heading [heading]="resources | resource: 'models'">
+            </dxc-claims-sub-heading>
             <div class="row">
               <div class="col-md-4">
                 <dxc-claims-label id="lbl_scriptModel" [text]="resources | resource: 'models'">

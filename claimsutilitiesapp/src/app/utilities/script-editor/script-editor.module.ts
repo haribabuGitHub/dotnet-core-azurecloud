@@ -11,7 +11,7 @@ import { AutofocusModule } from 'angular-autofocus-fix';
 import {
   ButtonModule, CodeEditorModule, DatepickerModule, DialogModule, TextinputModule,
   LabelModule, ListModule, ModalFormModule, SearchModule,
-  ToolbarModule, ResourceModule, DropdownModule, ListSearchModule
+  ToolbarModule, ResourceModule, DropdownModule, ListSearchModule, SubHeadingModule
 } from 'dxc-claims-lib';
 import { MatCardModule, MatIconModule, MatTabsModule, MatSidenav, MatSidenavModule, MatNavList, MatGridListModule, MatListModule, MatTooltipModule, MatButtonModule, MatFormFieldModule } from '@angular/material';
 import { EditorComponent } from './editor/editor.component';
@@ -40,6 +40,7 @@ import { EditorComponent } from './editor/editor.component';
     CodeEditorModule,
     ScriptEditorRoutes,
     DialogModule,
+    SubHeadingModule,
     ListSearchModule,
     LabelModule,
     DropdownModule,

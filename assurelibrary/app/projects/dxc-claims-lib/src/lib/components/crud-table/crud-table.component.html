@@ -269,15 +269,10 @@
 		 
       <div *ngIf="this.editableFields.viewmode === viewMode" class="row">
         <ng-container *ngFor="let editField1 of editableFields.section ">
-     
-					
-					
-					 <div  class="row col-md-12 ml-0 mr-0 mb-2 codrelhdrbg">
-                      <div class="ml-4 mt-2 mb-2 link--btn-next">
-                          <h6 class="mb-0 font-weight-bold mt-0 ml-3" tabindex="0" role="heading">{{editField1.title}}
-                            </h6>
-                      </div>
-                    </div>
+      
+					  
+                    <dxc-claims-sub-heading [heading]="editField1.title">
+                    </dxc-claims-sub-heading>
               <ng-container *ngFor="let editField of editField1.fields">
                 <ng-container [ngSwitch]="editField.fieldType" *ngIf="editField.visible == true">
                      <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.textInput">

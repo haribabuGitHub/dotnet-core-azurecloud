@@ -41,18 +41,9 @@
               <div class="col-md-9 col-xl-9 mb-4">
                 <div class="card card-content-align">
                   <div class="card-body">
-                    <div  class="row  ml-0 mr-0 codrelhdrbg">
-                      <div class="ml-5 mt-2 mb-2 link--btn-next">
-                          <h6 class="mb-0 font-weight-bold mt-0 ml-2" tabindex="0" role="heading">{{mappingTo}}
-                            {{selectedClaimType}}
-                            <span class="codeRelMaparrow">
-                              <mat-icon _ngcontent-pug-c10=""
-                                class="mat-icon material-icons notranslate mat-icon-no-color" role="img"
-                                aria-hidden="true">compare_arrows</mat-icon>
-                            </span>
-                            {{mappingWith}}</h6>
-                      </div>
-                    </div>
+                    <dxc-claims-sub-heading [heading]="mappingTo" [relation]='selectedClaimType'
+                      [relationicon]='headicon' [subheading]='mappingWith'>
+                    </dxc-claims-sub-heading>
                     <div _ngcontent-deo-c60="" class="row">
                       <div _ngcontent-deo-c60="" class="col-md-6">
                         <dxc-claims-label text="{{lblavailable}}:" id="lbl_Available"></dxc-claims-label>
@@ -61,8 +52,9 @@
                             class="btn moveall btn-outline-secondary btn-movetorel" title="{{ttmoveall}}"
                             (click)="moveAllToRelated()">&#62;&#62;</button> </div>
                         <select attr.aria-labelledby="lbl_Available" formControlName="selectedAvilableCodes"
-                          multiple="multiple" (keydown.enter)="MoveIntoRelated()" (keydown.arrowright)="MoveIntoRelated()"
-                          id="bootstrap-duallistbox-nonselected-list_1" name="_helper1" class="coderel-avilitm">
+                          multiple="multiple" (keydown.enter)="MoveIntoRelated()"
+                          (keydown.arrowright)="MoveIntoRelated()" id="bootstrap-duallistbox-nonselected-list_1"
+                          name="_helper1" class="coderel-avilitm">
                           <option class="pl-2 pt-2" *ngFor="let avl of availableLossComponentsList"
                             (click)="movetoRelated(avl)" [value]="avl.id">
                             {{avl.desc}}</option>

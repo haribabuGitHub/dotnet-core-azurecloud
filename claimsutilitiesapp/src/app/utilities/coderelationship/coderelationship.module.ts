@@ -11,7 +11,7 @@ import {
   LabelModule, ListModule, ListSearchModule, LookupModule,
   ModalFormModule, NumberModule, ResourceModule, SearchModule,
   TextEditorModule, TextinputModule,
-  TimepickerModule, ToolbarModule
+  TimepickerModule, ToolbarModule, SubHeadingModule
 } from 'dxc-claims-lib';
 import { CodeRelationshipRoutes } from './coderelationship.routing';
 @NgModule({
@@ -29,6 +29,7 @@ import { CodeRelationshipRoutes } from './coderelationship.routing';
     NgxMarkjsModule,
     ToolbarModule,
     ListModule,
+    SubHeadingModule,
     SearchModule,
     ResourceModule,
     CodeRelationshipRoutes,

@@ -14,7 +14,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CrudGridHelper } from './../../helpers/crud-grid/crud-grid-helper';
 import { DialogModule } from './../dialog/dialog.module';
 import { DXCDialogModule } from 'dxc-ngx-cdk';
-
+import { SubHeadingModule} from  './../sub-heading/sub-heading.module'
 
 import {
   MatTableModule, MatPaginatorModule, MatFormFieldModule, MatInputModule, MatDialogModule,
@@ -39,7 +39,8 @@ import {
     LookupModule,
     CheckboxModule,
     DXCDialogModule,
-    DialogModule
+    DialogModule,
+    SubHeadingModule
   ],
 
   exports: [AssureCrudTableComponent]

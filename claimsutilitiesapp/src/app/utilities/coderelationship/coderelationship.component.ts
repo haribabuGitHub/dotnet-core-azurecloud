@@ -50,6 +50,7 @@ export class CodeRelationshipComponent implements OnInit {
   mlResources: any;
   pageData: any;
   private options: any;
+  headicon : string ='compare_arrows';
   @ViewChild('activationdialog', { read: ElementRef, static: false }) field: ElementRef;
   @ViewChild(MatTabGroup, { static: false }) tabGroup: MatTabGroup;
   @ViewChild('sectionwithcrudgrid', { static: false }) sectionWithCrudGrid: any;

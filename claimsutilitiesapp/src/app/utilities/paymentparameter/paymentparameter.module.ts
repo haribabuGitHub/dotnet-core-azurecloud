@@ -13,7 +13,7 @@ import {
   LabelModule, ListModule, ListSearchModule, LookupModule,
   ModalFormModule, NumberModule, ResourceModule, SearchModule,
   TextEditorModule, TextinputModule,
-  TimepickerModule, ToolbarModule
+  TimepickerModule, ToolbarModule, SubHeadingModule
 } from 'dxc-claims-lib';
 
 import { CheckSetupSectionComponent } from '../paymentparameter/check-setup-section/check-setup-section.component';
@@ -63,6 +63,7 @@ import { OptionsReserveSectionComponent } from '../paymentparameter/options-rese
     NgxMarkjsModule,
     ToolbarModule,
     ListModule,
+    SubHeadingModule,
     SearchModule,
     ResourceModule,
     ModalFormModule,

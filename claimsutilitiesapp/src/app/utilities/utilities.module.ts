@@ -3,6 +3,7 @@ import {
   SizeDetectorModule, ResizeService, ConfirmationDialogModule, AssurespinnerModule, TextEditorModule,
   ListModule,
   ModalFormModule,
+  SubHeadingModule,
   ActivationCodeModule
 } from 'dxc-claims-lib';
 
@@ -60,6 +61,7 @@ import { NgxMarkjsModule } from 'ngx-markjs';
     GridModule,
     CrudTableModule,
     ListModule,
+    SubHeadingModule,
     ModalFormModule,
     ToolbarModule,
     DialogModule,
