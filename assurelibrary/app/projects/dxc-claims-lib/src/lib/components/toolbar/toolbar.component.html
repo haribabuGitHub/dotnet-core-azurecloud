@@ -1,5 +1,5 @@
 <div class="toolbarcontainer">
-  <div id="search-1" matTooltip="" class="searchcontainer mr-1" *ngIf="allowSearch">
+  <div id="search-1" matTooltip="Search" class="searchcontainer mr-1" *ngIf="allowSearch">
     <input type="search" autocomplete="off" placeholder="Search" (input)="onInput($event)">
   </div>
   <ng-container *ngFor="let btn of toolBarList; index as i; first as isFirst; last as isLast;">
