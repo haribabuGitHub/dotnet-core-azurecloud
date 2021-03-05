@@ -1288,10 +1288,11 @@ td.mat-cell {
   overflow-y: hidden !important;
 }
 
-// .mat-form-field-appearance-standard .mat-form-field-infix {
-//   margin-top: 1rem !Important;
-// }
-
+.mat-form-field-appearance-fill .mat-form-field-infix {
+  /* padding: .25em 0 .75em 0; */
+  padding: 0rem !important;
+  border-top: .54375em solid transparent !important;
+}
 .btnhieghthdn {
   position: fixed;
 }
