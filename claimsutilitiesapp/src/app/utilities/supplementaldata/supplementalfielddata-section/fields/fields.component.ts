@@ -2070,15 +2070,16 @@ export class FieldsComponent implements OnInit, OnChanges {
 				{
 					this.size.visible = true;
 					this.ddInputformat.visible = true;
-					this.pattern.visible = true;
 					
 					if(obj.data.pattern != "")
 					{
+						this.pattern.visible = true;
 						this.crudGridComponent.claimsForm.get('ddInputformat').setValue("Patterned");
 					}
 					
 					else
 					{
+						this.pattern.visible = false;
 						this.crudGridComponent.claimsForm.get('ddInputformat').setValue("FreeForm");
 					}
 			
