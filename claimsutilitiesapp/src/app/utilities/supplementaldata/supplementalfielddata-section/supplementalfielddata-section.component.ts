@@ -94,7 +94,10 @@ export class SupplementalfielddataSectionComponent implements OnInit, OnChanges 
 
   ngOnDestroy() {
     this.getTablesSubscription.unsubscribe();
-    this.confirmDialogSubscription.unsubscribe();
+	if(this.confirmDialogSubscription != undefined)
+	{
+	   this.confirmDialogSubscription.unsubscribe();
+	}
   } 
 
   ngOnChanges(changes: SimpleChanges) {
