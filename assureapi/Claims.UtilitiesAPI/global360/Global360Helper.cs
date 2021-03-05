@@ -460,8 +460,9 @@ namespace Claims.UtilitiesAPI.Global360
                         string ctltype = string.Empty;
                         string jsonref = string.Empty;
                         string templatestep = dataRow["TEMPLATE_STEP"].ToString();
+
                         object propertyvalue;
-                        string codetable = string.Empty;
+                        int codetable = 0;
                         string parentname = string.Empty;
                         if (Conversion.ConvertObjToBool(dataRow["IS_SUPPLEMENTAL"], userLogin.ClientId))
                         {
@@ -471,7 +472,7 @@ namespace Claims.UtilitiesAPI.Global360
                                 {
                                     ctltype = this.GetFieldTypeForSupp(dbreader.GetInt("FIELD_TYPE"));
                                     jsonref = dbreader.GetString("SYS_FIELD_NAME");
-                                    codetable = localCache.GetTableName(dbreader.GetInt("CODE_FILE_ID"));
+                                    codetable = dbreader.GetInt("CODE_FILE_ID");
                                 }
 
                             }
@@ -485,7 +486,7 @@ namespace Claims.UtilitiesAPI.Global360
                                 {
                                     ctltype = dbreader.GetString("CONTROL_TYPE");
                                     jsonref = dbreader.GetString("JSON_REF");
-                                    codetable = localCache.GetTableName(dbreader.GetInt("CODE_TABLE_ID"));
+                                    codetable =dbreader.GetInt("CODE_TABLE_ID");
                                 }
 
                             }
@@ -499,8 +500,15 @@ namespace Claims.UtilitiesAPI.Global360
 
                         if (string.IsNullOrEmpty(value))
                         {
-                            templatestep = objtemplatesteps[templatestep];
-                            propertyvalue = this.GetPropertyValue(templatestep, ctltype, false, userLogin, configuration, connectionStrings, localCache, codetable);
+                            if (!string.IsNullOrEmpty(templatestep))
+                            {
+                                templatestep = objtemplatesteps[templatestep];
+                                propertyvalue = this.GetPropertyValue(templatestep, ctltype, false, userLogin, configuration, connectionStrings, localCache, codetable);
+                            }
+                            else
+                            {
+                                propertyvalue = string.Empty;
+                            }
                         }
                         else
                         {
@@ -513,7 +521,7 @@ namespace Claims.UtilitiesAPI.Global360
             }
         }
 
-        private object GetPropertyValue(string spropertyvalue, string type, bool defaultvalue, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, LocalCache localcache, string tablename)
+        private object GetPropertyValue(string spropertyvalue, string type, bool defaultvalue, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, LocalCache localcache, int tableid)
         {
             switch (type.ToUpper())
             {
@@ -576,7 +584,7 @@ namespace Claims.UtilitiesAPI.Global360
                     else
                     {
                         dynamic codes = new ExpandoObject();
-                        codes.id = localcache.GetRMXTPMappedID(tablename, spropertyvalue);
+                        codes.id = GetCodeIdfromDesc(spropertyvalue, tableid, userLogin);
                         codes.desc = string.Empty;
                         codes.ShortCode = localcache.GetShortCode(codes.id);
                         return codes;
@@ -605,6 +613,7 @@ namespace Claims.UtilitiesAPI.Global360
             }
             return null;
         }
+
         /// <summary>
         /// Get 360 template list.
         /// </summary>
@@ -1243,7 +1252,11 @@ namespace Claims.UtilitiesAPI.Global360
 
             switch (sfieldtype)
             {
-                case "DEPARTMENT":
+                case "DATE":
+                case "TIME":
+                    return "true";
+                    break;
+                case "ORGHIERARCHY":
                 case "CODE":
                     return value.id;
                     break;
@@ -1267,7 +1280,7 @@ namespace Claims.UtilitiesAPI.Global360
 
             switch (sfieldtype)
             {
-                case "DEPARTMENT":
+                case "ORGHIERARCHY":
                     Codes department = new Codes();
                     department.Id = Conversion.ConvertStrToInteger(value);
                     department.ShortCode = localCache.GetEntityAbbreviation(department.Id);
@@ -1321,6 +1334,23 @@ namespace Claims.UtilitiesAPI.Global360
                 throw;
             }
         }
+
+        private int GetCodeIdfromDesc(string codedesc, int tableid, UserLogin userLogin)
+        {
+
+            try
+            {
+                int CodeId = 0;
+                string SQL = String.Format(@"SELECT CODE_ID  FROM CODES_TEXT INNER JOIN CODES ON CODES.CODE_ID=CODES_TEXT.CODE_ID WHERE CODES.TABLE_ID={0} upper(CODES_TEXT.CODE_DESC) = '{1}'", tableid, codedesc.ToUpper().TrimEnd().TrimStart());
+                CodeId = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, SQL), userLogin.ClientId);
+                return CodeId;
+            }
+            catch (Exception e)
+            {
+                throw;
+            }
+        }
+
         private Link GetTemplateLink(IUrlHelper Url, int templateid, IConfiguration configuration, bool https)
         {
             Link olink = new Link();
