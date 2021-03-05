@@ -46,8 +46,8 @@
             <mat-icon class="material-icons material-icons-clr material-icons-content-main" role="button">post_add
             </mat-icon>
           </a>
-          <a name="admintable" id="admintable" class="txt-none" [matTooltip]="resources.btndeletetable.description"
-            attr.aria-label="{{list.userTableName + resources.btndeletetable.description}}"
+          <a name="admintable" id="admintable" class="txt-none" [matTooltip]="resources.btndeletetable.description"  tabindex="0" 
+		  attr.aria-label="{{list.userTableName + resources.btndeletetable.description}}" attr.aria-describedby="id_{{list.sysTableName}}"
             (click)="deleteTable(list.userTableName , list.sysTableName)" *ngIf="title==='administrative' && isUpdatePermission">
             <mat-icon class="material-icons material-icons-clr material-icons-content-main" 
              role="button">delete</mat-icon>
