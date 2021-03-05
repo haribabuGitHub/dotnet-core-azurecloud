@@ -1314,7 +1314,7 @@ namespace Claims.Application.RMUtilities
             }
         }
 
-        internal static string GetFormDatamodel(string baseUrl, IConfiguration configKeys, string authToken, int  clientId)
+        internal static string GetFormDatamodel(string baseUrl, IConfiguration configKeys, string authToken, int clientId)
         {
             try
             {

@@ -445,7 +445,7 @@ namespace Claims.UtilitiesAPI.Helpers
             XmlDocument xmlDocumentOut = new XmlDocument();
             string successMessage = string.Empty;
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(ClientId);
-
+            new UtilitiesHelper().ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "riskmasterapi/menuconfiguration/configurations/supplementaldefinition");
             var filePath = Path.Combine(Directory.GetCurrentDirectory(), supplementalXml, "SupplementalUpgradeList.xml");
             XmlDocument xmlTemplate = RequestParmaHelper.InputForPVUpgradeSupplementals(tablename, tableId, filePath);
             bool isSuccess = tableManagerAdaptor.SaveFieldPowerview(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, ClientId, configKeys, connectionStringKeys,  authToken);
@@ -658,6 +658,7 @@ namespace Claims.UtilitiesAPI.Helpers
             {
                 throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
             }
+
 
             return response;
         }
