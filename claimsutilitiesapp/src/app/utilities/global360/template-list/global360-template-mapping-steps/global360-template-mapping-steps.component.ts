@@ -137,8 +137,6 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
 
     gridData.forEach((data, index) => {
       let selectedDxcField = this.dxcFields.find(x => data.isSupplemental == x.isSupplemental && data.fieldId == x.fieldId);
-      this.previousDxcFieldValue = selectedDxcField;
-      this.previousUseDefaultValue = data.useDefault;
       let gdata: {} = {
         'rowId': data.rowId,
         'dxcfields': selectedDxcField,
@@ -157,7 +155,7 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
   }
 
   getSelectedValueColumn(dxcField: DxcField, data: GridMapping): string {
-    if (data.useDefault) {
+    if (!data.useDefault) {
       return data.selectedValue;
     }
     else {
@@ -251,12 +249,21 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
         }
 
         case EFieldsType.dropdown: {
-          if (!fieldValue) {
-            error.isError = true;
-            if (field.name == 'dxcfields') {
+          if (field.name == 'dxcfields') {
+            if (!fieldValue) {
+              error.isError = true;
               error.msg = this.resources.pleaseSelectOption.description.replace('Select', 'select') + ' ' + this.resources.gridFieldsColumn.description;
             }
             else {
+              if (this.gridMappingData.findIndex(x => x.isSupplemental == (fieldValue as GridMapping).isSupplemental && x.fieldId == (fieldValue as GridMapping).fieldId) > -1) {
+                error.isError = true;
+                error.msg = this.resources.mappingExists.description + ' ' + this.resources.gridFieldsColumn.description;
+              }
+            }
+          }
+          else {
+            if (!fieldValue) {
+              error.isError = true;
               error.msg = this.resources.selectMappingValue.description + ' ' + this.resources.gridFieldsColumn.description;
             }
           }
@@ -320,6 +327,9 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
     if (optionalColumn) {
       this.removeGridControl(optionalColumn.name, this.crudGridComponent.claimsForm, event.data);
     }
+
+    this.previousDxcFieldValue = null;
+    this.previousUseDefaultValue = null;
   }
 
   customColumnRenderer(data) {
