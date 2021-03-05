@@ -187,7 +187,7 @@
                         }
                     }
 
-                    if (tableType == "6" || tableType == "9")
+                    if (tableType == "6" || tableType == "9" || tableType == "8")
                     {
                         objNodeList = objXmlDocument.SelectNodes("//listrow//GrpAssoFlag");
                         foreach (XmlNode objNodes in objNodeList)
@@ -281,6 +281,10 @@
                                 if (tableType == "6")
                                 {
                                     assocField = sourceField + "=" + assocField;
+                                }
+                                else if (tableType.Equals("8"))
+                                {
+                                    assocField = string.Format("{0}.{1}={2}", sysTableName, sourceField, assocField);
                                 }
 
                                 objNodes.NextSibling.NextSibling.InnerText = assocField;
