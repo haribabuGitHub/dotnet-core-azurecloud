@@ -47,6 +47,14 @@ export class SupplementalDataService {
       this.messageService.Error(resources.alertsystemtable.description);
       isValidForm = false;
     }
+	
+    if(!isNaN(formgroup.controls.sysTableName.value.charAt(0)) ||  !isNaN(formgroup.controls.sysTableName.value.charAt(formgroup.controls.sysTableName.value.length-1)))
+    {
+            this.messageService.Error(resources.alertsystablenumber.description);
+            isValidForm = false;
+			
+    }
+	
     return isValidForm;
   }
 
