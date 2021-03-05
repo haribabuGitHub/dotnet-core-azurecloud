@@ -13,6 +13,11 @@ namespace Claims.UtilitiesAPI.Models.Global360
         public string ClaimsIdentifier { get; set; }
 
         /// <summary>
+        ///  Gets or sets a value indicating whether meeting is DummyMeeting or not.
+        /// </summary>
+        public bool DummyMeeting { get; set; }
+
+        /// <summary>
         /// Gets or sets assure claims parent.
         /// </summary>
         public string Parentname { get; set; }

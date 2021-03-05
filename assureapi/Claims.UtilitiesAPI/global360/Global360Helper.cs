@@ -171,6 +171,7 @@ namespace Claims.UtilitiesAPI.Global360
             string recordname = string.Empty;
             ClaimsRecord claimsRecord = null;
             bool btemplatefound = false;
+            bool dummymeeting = false;
             int importedtableid = 0;
             try
             {
@@ -180,15 +181,17 @@ namespace Claims.UtilitiesAPI.Global360
                     {
                         mappingrowid = dbReader.GetInt("ROW_ID");
                         importedrecorted = dbReader.GetBoolean("IS_IMPORTED");
+                        dummymeeting = dbReader.GetBoolean("DUMMY_MEETING");
                         recordname = dbReader.GetString("RMA_REF_ID");
                         importedtableid = dbReader.GetInt("RMA_TABLE_ID");
                     }
                 }
+
                 localCach = new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings);
                 if (importedrecorted && mappingrowid > 0)
                 {
                     claimsRecord = new ClaimsRecord();
-
+                    claimsRecord.DummyMeeting = dummymeeting;
                     claimsRecord.ClaimsIdentifier = recordname;
                     claimsRecord.Parentname = localCach.GetTableName(importedtableid);
                     claimsRecord.RecordAlreadyExists = true;
@@ -618,7 +621,7 @@ namespace Claims.UtilitiesAPI.Global360
                 digital360Meeting.externalId = dummymeeting;
                 string jsonstring = JsonConvert.SerializeObject(digital360Meeting);
                 MeetingResponse meetingResponse = JsonConvert.DeserializeObject<MeetingResponse>(this.Call360API(userLogin, meetinghref, jsonstring, "POST", configuration, connectionStrings));
-                this.MaprmA360Record(userLogin, meetingResponse.Links.Self.Href.Replace(APIsuffix, string.Empty), dummymeeting, new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings).GetTableId(tablename), true);
+                this.MaprmA360Record(userLogin, meetingResponse.Links.Self.Href.Replace(APIsuffix, string.Empty), dummymeeting, new LocalCache(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings).GetTableId(tablename), true, 0, true);
                 Digital360Templates templates = JsonConvert.DeserializeObject<Digital360Templates>(this.Call360API(userLogin, meetingResponse.Links.RequestForEvidence.Href, jsonstring, "OPTIONS", configuration, connectionStrings));
 
                 templates.Templates.ForEach(
@@ -1194,7 +1197,7 @@ namespace Claims.UtilitiesAPI.Global360
                 }
             }
         }
-        private void MaprmA360Record(UserLogin userLogin, string meetingid, string rmaref, int tableid, bool importedsuccessfully, int RowId = 0)
+        private void MaprmA360Record(UserLogin userLogin, string meetingid, string rmaref, int tableid, bool importedsuccessfully, int RowId = 0, bool bDummyMeeting = false)
         {
             DbWriter dbWriter = null;
             try
@@ -1204,6 +1207,7 @@ namespace Claims.UtilitiesAPI.Global360
                 dbWriter.Fields.Add("RMA_REF_ID", rmaref);
                 dbWriter.Fields.Add("MEETING_ID", meetingid);
                 dbWriter.Fields.Add("RMA_TABLE_ID", tableid);
+                dbWriter.Fields.Add("DUMMY_MEETING", Conversion.ConvertBoolToInt(bDummyMeeting, userLogin.ClientId));
                 dbWriter.Fields.Add("IS_IMPORTED", Conversion.ConvertBoolToInt(importedsuccessfully, userLogin.ClientId));
                 if (RowId > 0)
                 {
@@ -1271,7 +1275,7 @@ namespace Claims.UtilitiesAPI.Global360
                     Codes codes = new Codes();
                     codes.Id = Conversion.ConvertStrToInteger(value);
                     codes.ShortCode = localCache.GetShortCode(codes.Id);
-                    codes.Desc = localCache.GetShortCode(codes.Id);
+                    codes.Desc = localCache.GetCodeDesc(codes.Id, userLogin.objUser.NlsCode);
                     return codes;
                     break;
                 case "CHECKBOX":
