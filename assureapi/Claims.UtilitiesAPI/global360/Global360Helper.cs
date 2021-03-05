@@ -228,9 +228,12 @@ namespace Claims.UtilitiesAPI.Global360
                             requestforevidence.Steps.ForEach(
                                x =>
                                {
-                                   if (!string.IsNullOrEmpty(x.Title) && !global360value.ContainsKey(x.Title))
+                                   if (!string.IsNullOrEmpty(x.FieldName) && !global360value.ContainsKey(x.FieldName))
                                    {
-                                       global360value.Add(x.Title, x.StepEmbedded.Evidence[0].Value);
+                                       if (x.StepEmbedded.Evidence.Count > 1)
+                                       {
+                                           global360value.Add(x.FieldName, x.StepEmbedded.Evidence[0].Value);
+                                       }
                                    }
                                });
 
