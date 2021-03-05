@@ -1,5 +1,5 @@
 import { Router, ActivatedRoute } from '@angular/router';
-import { MessageService } from 'dxc-claims-lib';
+import { MessageService, ConfirmationDialogService, ConfigurationsetupService } from 'dxc-claims-lib';
 import { SupplementalDataService } from './../helper.service';
 import { FormGroup, FormControl } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
@@ -24,7 +24,9 @@ export class SupplementalfielddataSectionComponent implements OnInit, OnChanges 
   getTablesSubscription:Subscription;
   
   constructor(private helper: SupplementalDataService, private route: ActivatedRoute,
-    private router: Router, private messageService: MessageService) {
+    private router: Router, private confirmationDialogService: ConfirmationDialogService,
+	private config: ConfigurationsetupService,
+	private messageService: MessageService) {
       this.dataLoaded = false;
       this.isUpdatePermission = false;
 	  this.isFasEnabled = false;
@@ -67,6 +69,16 @@ export class SupplementalfielddataSectionComponent implements OnInit, OnChanges 
   }
 
   deleteTable = (usertable, systable) => {
+    const options = {
+      title: this.config.configservice.Resource.confirmation,
+      message: this.config.configservice.Resource.confirmDeleteMsg,
+      cancelText: this.config.configservice.Resource.cancelButtonText,
+      confirmText: this.config.configservice.Resource.okayButtonText,
+      dialogwidth: '60vw'
+    };
+    this.confirmationDialogService.confirm(options);
+    this.confirmationDialogService.confirmed().subscribe((response) => {
+      if (response) {
    this.helper.deleterAdminTable(usertable, systable).subscribe((response) => {
        if (response.msgStatus.msgStatusCd != undefined && response.msgStatus.msgStatusCd === 'Success') {
  
@@ -75,7 +87,8 @@ export class SupplementalfielddataSectionComponent implements OnInit, OnChanges 
        }
  
      });
- 
+      }
+    })
    }
 
   ngOnDestroy() {
