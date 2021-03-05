@@ -432,7 +432,7 @@ namespace Claims.UtilitiesAPI.Helpers
             tableManagerAdaptor.CreateTable(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, ClientId, configKeys, connectionStringKeys);
             if (businessAdaptorErrors.Count > 0)
             {
-                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
+                throw new RMAppException(businessAdaptorErrors[0].oException.Message);
             }
 
             response = new SuccessResponse() { MsgStatus = new MsgStatus() { MsgStatusCd = "Success" }, Document = string.Empty };
