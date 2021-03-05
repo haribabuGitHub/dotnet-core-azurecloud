@@ -949,10 +949,12 @@ export class FieldsComponent implements OnInit, OnChanges {
     deleteflagValue.text = obj.data.delete ? '-1' : '0';
     fieldcontrols.deleteFlag = obj.data.delete;
 
+	if(obj.data.selectedfieldType != '0')
+	{
     var requiredflagValue = fieldcontrols.group.displaycolumn[4].control.filter((x) => (x.name === "RequiredFlag"))[0];
     requiredflagValue.text = obj.data.required ? 'true' : 'false';
     fieldcontrols.requiredFlag = obj.data.required;
-
+	}
     if (obj.data.selectedfieldType == '25') {
 		
 	  if(obj.data.chkhtmltextconfig === null)
