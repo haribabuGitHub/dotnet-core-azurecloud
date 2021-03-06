@@ -72,3 +72,14 @@
 {
   height: 154px;
 }
+
+
+.matcard-heading
+{
+    display: -webkit-box;
+    max-width: 100%;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

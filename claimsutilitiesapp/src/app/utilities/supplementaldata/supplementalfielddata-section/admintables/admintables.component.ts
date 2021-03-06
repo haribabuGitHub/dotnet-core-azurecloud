@@ -126,6 +126,10 @@ export class AdmintablesComponent implements OnInit, OnChanges {
       }
     })	
 	}
+	else
+	{
+	this.router.navigate(['utilities/' + this.pagetitle]);
+	}
    
   }
 
