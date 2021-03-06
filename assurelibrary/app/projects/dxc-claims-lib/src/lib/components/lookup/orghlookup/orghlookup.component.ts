@@ -122,6 +122,7 @@ export class OrghlookupComponent extends BaseComponent
       }
       switch (this.lookupType) {
         case ELookupType.SINGLE:
+          case ELookupType.MULTI:
           const targetValue: Code = { shortCode: '', desc: '', id: -1, table: '' };
           if (val !== undefined && val.id >= 0) {
             targetValue.id = val.id;
@@ -137,6 +138,7 @@ export class OrghlookupComponent extends BaseComponent
     } else {
       switch (this.lookupType) {
         case ELookupType.SINGLE:
+          case ELookupType.MULTI:
           const targetValue: Code = { shortCode: '', desc: '', id: -1, table: '' };
           this.currentLevel = '';
           this.treeResultValue = targetValue;
@@ -306,6 +308,14 @@ export class OrghlookupComponent extends BaseComponent
       case EAction.REMOVE:
         if (this.lookupType === ELookupType.SINGLE) {
           this.result = { shortCode: '', id: 0, desc: '' } as Code;
+          this.registerOnChangeFn(this.result);
+        }
+	if (this.lookupType  === ELookupType.MULTI) {
+          //this.result = { shortCode: '', id: 0, desc: '' } as Code;
+	  const index = this.result.indexOf(value);
+        if (index >= 0) {
+          this.result.splice(index, 1);
+        }
           this.registerOnChangeFn(this.result);
         }
         break;
@@ -596,6 +606,7 @@ escapefromChild(){
         if (this.defaultOrghLevel === this.allowedlevel || (getNodeLevelName(this.orghLevel, this.orghLevelSearch, 'level').value === this.allowedlevel && this.currentView === View.GRID)) {
           switch (this.lookupType) {
             case ELookupType.SINGLE:
+	    case ELookupType.MULTI:
               const targetValue: Code = { shortCode: '', desc: '', id: -1, table: '' };
               if (ev.data !== undefined && ev.data.entityid >= 0) {
                 targetValue.id = ev.data.entityid as number;

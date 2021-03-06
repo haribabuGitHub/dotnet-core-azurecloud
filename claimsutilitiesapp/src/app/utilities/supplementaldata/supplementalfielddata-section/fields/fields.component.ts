@@ -164,7 +164,8 @@ export class FieldsComponent implements OnInit, OnChanges {
       ddInputformat: [[]],
       pattern: [[]],
       enableFasFlag: false,
-	  codeLookupField1: [[]]
+      codeLookupField1: [[]],
+      useorghTypeColumn: [[]] 
 	 
 
 
@@ -263,6 +264,8 @@ export class FieldsComponent implements OnInit, OnChanges {
 
       this.claimsForm.get('codeLookupField1').setValue(response.multiCodeLookupValues);
       
+      this.claimsForm.get('useorghTypeColumn').setValue(response.multiCodeLookupValues);
+	  
       let enhPolFlag = this.fieldsdata.internal.filter((x) => (x.name === "EnhPolFlag"))[0];
       let trackPolFlag = this.fieldsdata.internal.filter((x) => (x.name === "TrackPolFlag"))[0];
 	  let dataCollectionFlag = this.fieldsdata.internal.filter((x) => (x.name === "UseIncidentCollection"))[0];
@@ -329,7 +332,7 @@ export class FieldsComponent implements OnInit, OnChanges {
 
 
   useorghTypeColumn: IOrghLookupProperties = {
-    lookupType: ELookupType.SINGLE,
+    lookupType: ELookupType.MULTI,
     mode: Mode.GRID,
     gridMode: GridMode.MODAl,
     key: "test",
@@ -344,7 +347,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     visible: false,
     required: false,
     name: 'useorghTypeColumn',
-    valueProperty: 'useorghType',
+    valueProperty: 'useorghTypeColumn',
     removeiconarialabel: '',
     fieldType: EFieldsType.orghLookup
   }
