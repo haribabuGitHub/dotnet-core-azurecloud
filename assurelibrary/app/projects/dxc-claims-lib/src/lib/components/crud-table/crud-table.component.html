@@ -271,7 +271,7 @@
         <ng-container *ngFor="let editField1 of editableFields.section ">
       
 					  
-                    <dxc-claims-sub-heading [heading]="editField1.title">
+                    <dxc-claims-sub-heading class="col-md-12 px-0" [heading]="editField1.title">
                     </dxc-claims-sub-heading>
               <ng-container *ngFor="let editField of editField1.fields">
                 <ng-container [ngSwitch]="editField.fieldType" *ngIf="editField.visible == true">

@@ -10,7 +10,8 @@ import { ToolbarComponent } from './toolbar.component';
   declarations: [ToolbarComponent],
   imports: [
     CommonModule,
-    ButtonModule
+    ButtonModule,
+    MatTooltipModule
   ],
   exports: [ToolbarComponent]
 })

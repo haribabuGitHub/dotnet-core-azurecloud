@@ -39,18 +39,18 @@ export class SupplementalDataService {
   validateForm(formgroup: FormGroup, resources: any): boolean {
     let isValidForm = true;
     if (formgroup.controls.userTableName.value === '') {
-      this.messageService.Error(resources.alertyusertable.description);
+      this.messageService.Error(resources.alertyusertable.description, '', 'userTableName');
       isValidForm = false;
     }
 
     if (formgroup.controls.sysTableName.value === '') {
-      this.messageService.Error(resources.alertsystemtable.description);
+      this.messageService.Error(resources.alertsystemtable.description, '', 'sysTableName');
       isValidForm = false;
     }
 	
-    if(!isNaN(formgroup.controls.sysTableName.value.charAt(0)) ||  !isNaN(formgroup.controls.sysTableName.value.charAt(formgroup.controls.sysTableName.value.length-1)))
+    if(formgroup.controls.sysTableName.value != '' && (!isNaN(formgroup.controls.sysTableName.value.charAt(0)) ||  !isNaN(formgroup.controls.sysTableName.value.charAt(formgroup.controls.sysTableName.value.length-1))))
     {
-            this.messageService.Error(resources.alertsystablenumber.description);
+            this.messageService.Error(resources.alertsystablenumber.description, '', 'sysTableName');
             isValidForm = false;
 			
     }

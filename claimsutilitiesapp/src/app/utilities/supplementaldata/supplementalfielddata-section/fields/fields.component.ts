@@ -164,7 +164,8 @@ export class FieldsComponent implements OnInit, OnChanges {
       ddInputformat: [[]],
       pattern: [[]],
       enableFasFlag: false,
-	  codeLookupField1: [[]]
+      codeLookupField1: [[]],
+      useorghTypeColumn: [[]] 
 	 
 
 
@@ -263,6 +264,8 @@ export class FieldsComponent implements OnInit, OnChanges {
 
       this.claimsForm.get('codeLookupField1').setValue(response.multiCodeLookupValues);
       
+      this.claimsForm.get('useorghTypeColumn').setValue(response.multiCodeLookupValues);
+	  
       let enhPolFlag = this.fieldsdata.internal.filter((x) => (x.name === "EnhPolFlag"))[0];
       let trackPolFlag = this.fieldsdata.internal.filter((x) => (x.name === "TrackPolFlag"))[0];
 	  let dataCollectionFlag = this.fieldsdata.internal.filter((x) => (x.name === "UseIncidentCollection"))[0];
@@ -329,7 +332,7 @@ export class FieldsComponent implements OnInit, OnChanges {
 
 
   useorghTypeColumn: IOrghLookupProperties = {
-    lookupType: ELookupType.SINGLE,
+    lookupType: ELookupType.MULTI,
     mode: Mode.GRID,
     gridMode: GridMode.MODAl,
     key: "test",
@@ -344,7 +347,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     visible: false,
     required: false,
     name: 'useorghTypeColumn',
-    valueProperty: 'useorghType',
+    valueProperty: 'useorghTypeColumn',
     removeiconarialabel: '',
     fieldType: EFieldsType.orghLookup
   }
@@ -949,10 +952,12 @@ export class FieldsComponent implements OnInit, OnChanges {
     deleteflagValue.text = obj.data.delete ? '-1' : '0';
     fieldcontrols.deleteFlag = obj.data.delete;
 
+	if(obj.data.selectedfieldType != '31')
+	{
     var requiredflagValue = fieldcontrols.group.displaycolumn[4].control.filter((x) => (x.name === "RequiredFlag"))[0];
     requiredflagValue.text = obj.data.required ? 'true' : 'false';
     fieldcontrols.requiredFlag = obj.data.required;
-
+	}
     if (obj.data.selectedfieldType == '25') {
 		
 	  if(obj.data.chkhtmltextconfig === null)
@@ -2068,15 +2073,16 @@ export class FieldsComponent implements OnInit, OnChanges {
 				{
 					this.size.visible = true;
 					this.ddInputformat.visible = true;
-					this.pattern.visible = true;
 					
 					if(obj.data.pattern != "")
 					{
+						this.pattern.visible = true;
 						this.crudGridComponent.claimsForm.get('ddInputformat').setValue("Patterned");
 					}
 					
 					else
 					{
+						this.pattern.visible = false;
 						this.crudGridComponent.claimsForm.get('ddInputformat').setValue("FreeForm");
 					}
 			

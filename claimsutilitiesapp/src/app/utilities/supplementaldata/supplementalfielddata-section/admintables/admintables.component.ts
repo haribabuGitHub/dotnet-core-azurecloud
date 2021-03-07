@@ -1,5 +1,5 @@
 import { Router, ActivatedRoute } from '@angular/router';
-import { MessageService } from 'dxc-claims-lib';
+import { MessageService, ConfirmationDialogService, ConfigurationsetupService } from 'dxc-claims-lib';
 import { SupplementalDataService } from './../../helper.service';
 import { FormGroup, FormBuilder } from '@angular/forms';
 
@@ -27,8 +27,12 @@ export class AdmintablesComponent implements OnInit, OnChanges {
   isformValid = true;
   resourceSubscription:Subscription;
   pageId: number;
+  confirmDialogSubscription:Subscription;
   
-  constructor(private cdr: ChangeDetectorRef, private helper: SupplementalDataService, private messageService: MessageService, private route: ActivatedRoute, private router: Router,
+  constructor(private cdr: ChangeDetectorRef, private helper: SupplementalDataService, private messageService: MessageService, 
+  private confirmationDialogService: ConfirmationDialogService,
+  private config: ConfigurationsetupService,
+	 private route: ActivatedRoute, private router: Router,
     private fb: FormBuilder) {
     this.router.routeReuseStrategy.shouldReuseRoute = function () {
       return false;
@@ -98,12 +102,36 @@ export class AdmintablesComponent implements OnInit, OnChanges {
   
   ngOnDestroy() {
     this.resourceSubscription.unsubscribe();
+	if(this.confirmDialogSubscription != undefined)
+	{
+	   this.confirmDialogSubscription.unsubscribe(); 
+	}
 
   }
 
   backScreen = () => {
 
-    this.router.navigate(['utilities/' + this.pagetitle])
+    if(this.claimsForm.dirty)
+	{
+	    const options = {
+       title: this.config.configservice.Resource.confirmation,
+       message: this.config.configservice.Resource.cancelChanges,
+       cancelText: this.config.configservice.Resource.cancelButtonText,
+       confirmText: this.config.configservice.Resource.confirmTitle,
+      dialogwidth: '60vw'
+    };
+    this.confirmationDialogService.confirm(options);
+    this.confirmDialogSubscription = this.confirmationDialogService.confirmed().subscribe((response) => {
+      if (response) {
+        this.router.navigate(['utilities/' + this.pagetitle]);
+      }
+    })	
+	}
+	else
+	{
+	this.router.navigate(['utilities/' + this.pagetitle]);
+	}
+   
   }
 
 }

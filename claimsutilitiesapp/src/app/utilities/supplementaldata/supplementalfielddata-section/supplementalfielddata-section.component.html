@@ -18,8 +18,8 @@
     <mat-card class="example-card matcard-list"
       *ngFor="let list of this.tableList | searchBy : 'userTableName' : this.parentFormGroup.get('query').value : 'sysTableName'">
       <mat-card-header>
-        <mat-card-title id="id_{{list.userTableName}}" class="card-title">{{list.userTableName}}</mat-card-title>
-        <mat-card-subtitle id="id_{{list.sysTableName}}" class="card-subtitle">{{list.sysTableName}}</mat-card-subtitle>
+        <mat-card-title id="id_{{list.userTableName}}" class="card-title matcard-heading" matTooltip="{{list.userTableName}}">{{list.userTableName}}</mat-card-title> 
+        <mat-card-subtitle id="id_{{list.sysTableName}}" class="card-subtitle matcard-heading" matTooltip="{{list.sysTableName}}">{{list.sysTableName}}</mat-card-subtitle>
       </mat-card-header>
 
       <mat-card-actions class="cardaction">
