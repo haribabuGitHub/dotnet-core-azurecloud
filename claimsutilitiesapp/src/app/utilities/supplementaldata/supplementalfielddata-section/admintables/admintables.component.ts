@@ -1,5 +1,5 @@
 import { Router, ActivatedRoute } from '@angular/router';
-import { MessageService, ConfirmationDialogService } from 'dxc-claims-lib';
+import { MessageService, ConfirmationDialogService, ConfigurationsetupService } from 'dxc-claims-lib';
 import { SupplementalDataService } from './../../helper.service';
 import { FormGroup, FormBuilder } from '@angular/forms';
 
@@ -31,6 +31,7 @@ export class AdmintablesComponent implements OnInit, OnChanges {
   
   constructor(private cdr: ChangeDetectorRef, private helper: SupplementalDataService, private messageService: MessageService, 
   private confirmationDialogService: ConfirmationDialogService,
+  private config: ConfigurationsetupService,
 	 private route: ActivatedRoute, private router: Router,
     private fb: FormBuilder) {
     this.router.routeReuseStrategy.shouldReuseRoute = function () {
@@ -113,10 +114,10 @@ export class AdmintablesComponent implements OnInit, OnChanges {
     if(this.claimsForm.dirty)
 	{
 	    const options = {
-      title: this.resources.hdrconfirm.description,
-      message: this.resources.confirmtxt.description,
-      cancelText: this.resources.btncancel.description,
-      confirmText: this.resources.btnok.description, 
+       title: this.config.configservice.Resource.confirmation,
+       message: this.config.configservice.Resource.cancelChanges,
+       cancelText: this.config.configservice.Resource.cancelButtonText,
+       confirmText: this.config.configservice.Resource.confirmTitle,
       dialogwidth: '60vw'
     };
     this.confirmationDialogService.confirm(options);
