@@ -28,29 +28,29 @@
           <a name="indexes" id="indexes" class="txt-none" [routerLink]="['indexes']"
             [matTooltip]="resources.lblIndexes.description"
             attr.aria-label="{{list.userTableName + resources.lblIndexes.description}}"
-            attr.aria-describedby="id_{{list.sysTableName}}" skipLocationChange="true"
+            attr.aria-describedby="id_{{list.sysTableName}}" skipLocationChange="true" role="button"
             [queryParams]="{'usertablename':list.userTableName , 'sysTableName':list.sysTableName, 'isUpdatePermission': isUpdatePermission  }">
 
-            <mat-icon class="material-icons material-icons-clr material-icons-content-main" role="button">playlist_add
+            <mat-icon class="material-icons material-icons-clr material-icons-content-main" >playlist_add
             </mat-icon>
           </a>
 
 
           <a name="fields" id="fields" class="txt-none" [routerLink]="['fields']"
-            [matTooltip]="resources.lblFields.description"
+            [matTooltip]="resources.lblFields.description" role="button"
             attr.aria-label="{{list.userTableName + resources.lblFields.description}}"
             attr.aria-describedby="id_{{list.sysTableName}}" skipLocationChange="true"
             [queryParams]="{'usertablename':list.userTableName , 'sysTableName':list.sysTableName , 'isUpdatePermission': isUpdatePermission , 'isFasEnabled': isFasEnabled }">
 
 
-            <mat-icon class="material-icons material-icons-clr material-icons-content-main" role="button">post_add
+            <mat-icon class="material-icons material-icons-clr material-icons-content-main">post_add
             </mat-icon>
           </a>
           <a name="admintable" id="admintable" class="txt-none" [matTooltip]="resources.btndeletetable.description"  tabindex="0" 
 		  attr.aria-label="{{list.userTableName + resources.btndeletetable.description}}" attr.aria-describedby="id_{{list.sysTableName}}"
-            (click)="deleteTable(list.userTableName , list.sysTableName)" *ngIf="title==='administrative' && isUpdatePermission">
+           role="button" (click)="deleteTable(list.userTableName , list.sysTableName)" *ngIf="title==='administrative' && isUpdatePermission">
             <mat-icon class="material-icons material-icons-clr material-icons-content-main" 
-             role="button">delete</mat-icon>
+             >delete</mat-icon>
           </a>
 
         </div>
