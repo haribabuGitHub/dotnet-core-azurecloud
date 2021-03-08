@@ -245,27 +245,30 @@ namespace Claims.UtilitiesAPI.Global360
                                 }
                             }
 
-                            Dictionary<string, string> global360value = new Dictionary<string, string>();
+                            if (templateid > 0)
+                            {
+                                Dictionary<string, string> global360value = new Dictionary<string, string>();
 
-                            requestforevidence.Steps.ForEach(
-                               x =>
-                               {
-                                   if (!string.IsNullOrEmpty(x.FieldName) && !global360value.ContainsKey(x.FieldName))
+                                requestforevidence.Steps.ForEach(
+                                   x =>
                                    {
-                                       if (x.StepEmbedded.Evidence.Count > 1)
+                                       if (!string.IsNullOrEmpty(x.FieldName) && !global360value.ContainsKey(x.FieldName))
                                        {
-                                           global360value.Add(x.FieldName, x.StepEmbedded.Evidence[0].Value);
+                                           if (x.StepEmbedded.Evidence.Count > 1)
+                                           {
+                                               global360value.Add(x.FieldName, x.StepEmbedded.Evidence[0].Value);
+                                           }
                                        }
-                                   }
-                               });
+                                   });
 
-                            this.CreatermAInputObject(userLogin, templateid, global360value, localCach, configuration, connectionStrings, rowObj);
+                                this.CreatermAInputObject(userLogin, templateid, global360value, localCach, configuration, connectionStrings, rowObj);
+                            }
                         }
                     }
 
                     if (!btemplatefound)
                     {
-                        this.MaprmA360Record(userLogin, meetinghref, string.Empty, 0, true);
+                        //this.MaprmA360Record(userLogin, meetinghref, string.Empty, 0, true);
                         throw new Exception(Globalization.GetString("Digital360.NoTemplate", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()));
                     }
 
@@ -278,75 +281,80 @@ namespace Claims.UtilitiesAPI.Global360
                         string sresponse = this.CallrmAAPI(userLogin, "Digital360", JsonConvert.SerializeObject(digital360Model), request, configuration);
 
                         Digital360Model rmAobject = JsonConvert.DeserializeObject<Digital360Model>(sresponse);
-                        switch (parentname.ToUpper())
+                        if (rmAobject.InputObject != null)
                         {
-                            case "CLAIM":
-                                string lineofbuscode = string.Empty;
-                                if (((IDictionary<string, object>)rmAobject.InputObject).ContainsKey("lineOfBusCode"))
-                                {
-                                    if (((IDictionary<string, object>)((IDictionary<string, object>)rmAobject.InputObject)["lineOfBusCode"]).ContainsKey("id"))
-                                    {
-                                        lineofbuscode = localCach.GetShortCode(Conversion.ConvertObjToInt(((IDictionary<string, object>)((IDictionary<string, object>)rmAobject.InputObject)["lineOfBusCode"])["id"], userLogin.ClientId));
-                                    }
-                                }
-
-                                uri = "events/0/claim" + lineofbuscode;
-                                break;
-                            case "EVENT":
-                                uri = "events/";
-                                break;
-                        }
-                        string recordidentifier = string.Empty;
-                        string recordtype = string.Empty;
-                        int tableid = 0;
-                        string serror = string.Empty;
-                        bool haserror = false;
-                        string recordsaved = this.CallrmAAPI(userLogin, uri, JsonConvert.SerializeObject(rmAobject.InputObject), request, configuration);
-                        try
-                        {
-                            ExpandoObject objDynamic = JsonConvert.DeserializeObject<ExpandoObject>(recordsaved);
                             switch (parentname.ToUpper())
                             {
                                 case "CLAIM":
-                                    recordtype = "claimNumber";
-                                    tableid = localCach.GetTableId("CLAIM");
+                                    string lineofbuscode = string.Empty;
+                                    if (((IDictionary<string, object>)rmAobject.InputObject).ContainsKey("lineOfBusCode"))
+                                    {
+                                        if (((IDictionary<string, object>)((IDictionary<string, object>)rmAobject.InputObject)["lineOfBusCode"]).ContainsKey("id"))
+                                        {
+                                            lineofbuscode = localCach.GetShortCode(Conversion.ConvertObjToInt(((IDictionary<string, object>)((IDictionary<string, object>)rmAobject.InputObject)["lineOfBusCode"])["id"], userLogin.ClientId));
+                                        }
+                                    }
+
+                                    uri = "events/0/claim" + lineofbuscode;
                                     break;
                                 case "EVENT":
-                                    tableid = localCach.GetTableId("EVENT");
-                                    recordtype = "eventNumber";
+                                    uri = "events/";
                                     break;
                             }
-                            if (((IDictionary<string, object>)objDynamic).ContainsKey(recordtype))
+                            string recordidentifier = string.Empty;
+                            string recordtype = string.Empty;
+                            int tableid = 0;
+                            string serror = string.Empty;
+                            bool haserror = false;
+                            string recordsaved = this.CallrmAAPI(userLogin, uri, JsonConvert.SerializeObject(rmAobject.InputObject), request, configuration);
+                            try
                             {
-                                haserror = false;
-                                recordidentifier = Conversion.ConvertObjToStr(((IDictionary<string, object>)objDynamic)[recordtype]);
+                                ExpandoObject objDynamic = JsonConvert.DeserializeObject<ExpandoObject>(recordsaved);
+                                switch (parentname.ToUpper())
+                                {
+                                    case "CLAIM":
+                                        recordtype = "claimNumber";
+                                        tableid = localCach.GetTableId("CLAIM");
+                                        break;
+                                    case "EVENT":
+                                        tableid = localCach.GetTableId("EVENT");
+                                        recordtype = "eventNumber";
+                                        break;
+                                }
+                                if (((IDictionary<string, object>)objDynamic).ContainsKey(recordtype))
+                                {
+                                    haserror = false;
+                                    recordidentifier = Conversion.ConvertObjToStr(((IDictionary<string, object>)objDynamic)[recordtype]);
+                                }
+
+                            }
+                            catch (Exception)
+                            {
+                                List<ProdAPIMessage> messagesfunds = JsonConvert.DeserializeObject<List<ProdAPIMessage>>(recordsaved);
+                                serror = string.Join(",", messagesfunds.Select(x => x.Message).ToArray());
+                                recordidentifier = Conversion.ToDbDateTime(DateTime.Now);
+                                haserror = true;
                             }
 
-                        }
-                        catch (Exception)
-                        {
-                            List<ProdAPIMessage> messagesfunds = JsonConvert.DeserializeObject<List<ProdAPIMessage>>(recordsaved);
-                            serror = string.Join(",", messagesfunds.Select(x => x.Message).ToArray());
-                            recordidentifier = Conversion.ToDbDateTime(DateTime.Now);
-                            haserror = true;
-                        }
 
-                        this.UpdateRecordinMeeting(userLogin, configuration, connectionStrings, recordidentifier, meetinghref);
-                        if (mappingrowid > 0 && !importedrecorted)
-                        {
-                            this.MaprmA360Record(userLogin, meetinghref, recordidentifier, tableid, haserror, mappingrowid);
-                        }
-                        else
-                        {
-                            this.MaprmA360Record(userLogin, meetinghref, recordidentifier, tableid, haserror);
-                        }
-                        claimsRecord = new ClaimsRecord();
 
-                        claimsRecord.ClaimsIdentifier = recordidentifier;
-                        claimsRecord.Parentname = parentname;
-                        claimsRecord.RecordSaved = !haserror;
-                        claimsRecord.ErrorMessage = serror;
+                            this.UpdateRecordinMeeting(userLogin, configuration, connectionStrings, recordidentifier, meetinghref);
+                            if (mappingrowid > 0 && !importedrecorted)
+                            {
+                                this.MaprmA360Record(userLogin, meetinghref, recordidentifier, tableid, haserror, mappingrowid);
+                            }
+                            else
+                            {
+                                this.MaprmA360Record(userLogin, meetinghref, recordidentifier, tableid, haserror);
+                            }
+                            claimsRecord = new ClaimsRecord();
 
+                            claimsRecord.ClaimsIdentifier = recordidentifier;
+                            claimsRecord.Parentname = parentname;
+                            claimsRecord.RecordSaved = !haserror;
+                            claimsRecord.ErrorMessage = serror;
+
+                        }
                     }
                 }
             }
@@ -524,8 +532,15 @@ namespace Claims.UtilitiesAPI.Global360
                         {
                             if (!string.IsNullOrEmpty(templatestep))
                             {
-                                templatestep = objtemplatesteps[templatestep];
-                                propertyvalue = this.GetPropertyValue(templatestep, ctltype, false, userLogin, configuration, connectionStrings, localCache, codetable);
+                                if (objtemplatesteps.ContainsKey(templatestep))
+                                {
+                                    templatestep = objtemplatesteps[templatestep];
+                                    propertyvalue = this.GetPropertyValue(templatestep, ctltype, false, userLogin, configuration, connectionStrings, localCache, codetable);
+                                }
+                                else
+                                {
+                                    propertyvalue = string.Empty;
+                                }
                             }
                             else
                             {
