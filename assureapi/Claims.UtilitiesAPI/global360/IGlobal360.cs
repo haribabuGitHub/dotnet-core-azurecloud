@@ -166,5 +166,15 @@ namespace Claims.UtilitiesAPI.Global360
         /// <param name="userLogin">userLogin.</param>
         /// <param name="parmValue">parmValue.</param>
         public bool UpdateContinuationID(UserLogin userLogin, string parmValue);
+
+        /// <summary>
+        /// GetErrorMettings.
+        /// </summary>
+        /// <param name="userLogin">user login object.</param>
+        /// <param name="meetingid">meetingid.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <returns>Error Meetings.</returns>
+        public OpenMeeting OpenMeeting(UserLogin userLogin, string meetingid, IConfiguration configuration, ConnectionStrings connectionStrings);
     }
 }
