@@ -171,6 +171,18 @@ namespace Claims.UtilitiesAPI.Controllers
         }
 
         /// <summary>
+        /// Open meeting URL.
+        /// </summary>
+        /// <param name="meetingid">meetingid.</param>
+        /// <returns>Meeting object.</returns>
+        [Route("MeetingUrl/{meetingid}", Name = "360meeting_url")]
+        [HttpGet]
+        public IActionResult GetMeetingUrl(string meetingid)
+        {
+            return new OkObjectResult(this.global360.OpenMeeting(this.UserLogin, meetingid, this.configKeys, this.connectionStringKeys));
+        }
+
+        /// <summary>
         /// GetMeetingFrom360.
         /// </summary>
         /// <param name="parentname">parentname can be claim or event.</param>
@@ -273,7 +285,7 @@ namespace Claims.UtilitiesAPI.Controllers
         public IActionResult GetTemplate()
         {
             int templateid = Convert.ToInt32(this.Request.RouteValues["templateid"]);
-            return new OkObjectResult(this.global360.GetTemplate(this.UserLogin, templateid,this.configKeys,this.connectionStringKeys));
+            return new OkObjectResult(this.global360.GetTemplate(this.UserLogin, templateid, this.configKeys, this.connectionStringKeys));
         }
 
         /// <summary>

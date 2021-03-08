@@ -123,6 +123,28 @@ namespace Claims.UtilitiesAPI.Global360
         /// GetErrorMettings.
         /// </summary>
         /// <param name="userLogin">user login object.</param>
+        /// <param name="meetingid">meetingid.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <returns>Error Meetings.</returns>
+        public OpenMeeting OpenMeeting(UserLogin userLogin, string meetingid, IConfiguration configuration, ConnectionStrings connectionStrings)
+        {
+            OpenMeeting openMeeting = null;
+            try
+            {
+                openMeeting = JsonConvert.DeserializeObject<OpenMeeting>(Call360API(userLogin, "/services/integration/v2/share/?type=MEETING&resourceId="+ meetingid, string.Empty, "POST", configuration, connectionStrings));
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+            return openMeeting;
+        }
+
+        /// <summary>
+        /// GetErrorMettings.
+        /// </summary>
+        /// <param name="userLogin">user login object.</param>
         /// <returns>Error Meetings.</returns>
         public List<MeetingId> GetErrorMettings(UserLogin userLogin)
         {
@@ -175,7 +197,7 @@ namespace Claims.UtilitiesAPI.Global360
             int importedtableid = 0;
             try
             {
-                using (DbReader dbReader = DbFactory.GetDbReader(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT RMA_REF_ID,IS_IMPORTED,ROW_ID,RMA_TABLE_ID FROM CLAIMS_360_MAPPING WHERE MEETING_ID='" + meetinghref + "'"))
+                using (DbReader dbReader = DbFactory.GetDbReader(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT RMA_REF_ID,IS_IMPORTED,ROW_ID,RMA_TABLE_ID,DUMMY_MEETING FROM CLAIMS_360_MAPPING WHERE MEETING_ID='" + meetinghref + "'"))
                 {
                     if (dbReader.Read())
                     {
@@ -486,7 +508,7 @@ namespace Claims.UtilitiesAPI.Global360
                                 {
                                     ctltype = dbreader.GetString("CONTROL_TYPE");
                                     jsonref = dbreader.GetString("JSON_REF");
-                                    codetable =dbreader.GetInt("CODE_TABLE_ID");
+                                    codetable = dbreader.GetInt("CODE_TABLE_ID");
                                 }
 
                             }
@@ -627,7 +649,7 @@ namespace Claims.UtilitiesAPI.Global360
         {
             try
             {
-                string dummymeeting = RMConfigurationManager.GetAppSetting(configuration, "Digital360dummymeeting", userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId) + Claims.Common.Conversion.ToDbDateTime(Claims.Common.Conversion.GetOverRideDate(userLogin.ClientId, configuration, connectionStrings));
+                string dummymeeting = RMConfigurationManager.GetAppSetting(configuration, "360GlobalNetDummyMeeting", userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId) + Claims.Common.Conversion.ToDbDateTime(Claims.Common.Conversion.GetOverRideDate(userLogin.ClientId, configuration, connectionStrings));
 
                 dynamic digital360Meeting = new ExpandoObject();
                 digital360Meeting.externalId = dummymeeting;
@@ -1250,7 +1272,7 @@ namespace Claims.UtilitiesAPI.Global360
                 sfieldtype = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT CONTROL_TYPE FROM GLOBAL360_DICTIONARY WHERE FIELD_ID=" + fieldid));
             }
 
-            switch (sfieldtype)
+            switch (sfieldtype.ToUpper())
             {
                 case "DATE":
                 case "TIME":
@@ -1278,7 +1300,7 @@ namespace Claims.UtilitiesAPI.Global360
                 sfieldtype = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, "SELECT CONTROL_TYPE FROM GLOBAL360_DICTIONARY WHERE FIELD_ID=" + fieldid));
             }
 
-            switch (sfieldtype)
+            switch (sfieldtype.ToUpper())
             {
                 case "ORGHIERARCHY":
                     Codes department = new Codes();
