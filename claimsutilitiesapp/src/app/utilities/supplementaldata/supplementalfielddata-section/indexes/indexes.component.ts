@@ -267,6 +267,8 @@ export class IndexesComponent implements OnInit, OnChanges {
 
       case EAction.ADD:
         this.claimsForm.markAsPristine();
+        this.claimsForm.markAsUntouched();
+        this.messageService.Success(this.resources.saveSuccessMsg.description);
         break;
     }
 

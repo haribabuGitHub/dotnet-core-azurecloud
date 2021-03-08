@@ -2103,8 +2103,11 @@ export class FieldsComponent implements OnInit, OnChanges {
 
         break;
       case EAction.ADD:
+           this.claimsForm.markAsPristine();
+           this.claimsForm.markAsUntouched();
+           this.messageService.Success(this.resources.saveSuccessMsg.description);
 	   this.router.navigateByUrl(this.router.url);
-        this.claimsForm.markAsPristine();
+        
         break;
     }
 
