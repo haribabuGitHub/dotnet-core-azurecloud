@@ -1897,6 +1897,14 @@ export class FieldsComponent implements OnInit, OnChanges {
 		  
 		   this.codeRequest.url = this.codeRequest.url.replace('{codetable}', codetablename);
 
+		            if(obj.data != '')
+						
+			{
+							
+			                
+		             this.crudGridComponent.claimsForm.get('codeLookupField1').setValue([]);
+		         }
+					
         }
 
         if (obj.control && obj.control.name === this.ddInputformat.name) {
