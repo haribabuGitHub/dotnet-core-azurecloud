@@ -15,7 +15,6 @@ using System.Linq;
 using System.Text;
 using System.Xml;
 using Microsoft.Extensions.FileProviders;
-using Constants = Claims.Security.Constants;
 
 namespace Claims.Application.UtilitiesAdaptor
 {

@@ -27,7 +27,7 @@ namespace Claims.CodesAPI.Controllers
     /// <summary>
     /// The Codes Controller.
     /// </summary>
-    [Authorize]
+    //[Authorize]
     [Route("codestable/{codetablename}/codes")]
     [ApiController]
     public class CodesController : ControllerBase

@@ -9,7 +9,6 @@ using System.Data;
 using System.Text;
 using System.Xml;
 using Claims.Models;
-using Constants = Claims.Security.Constants;
 using Claims.Cache;
 using Conversion = Claims.Common.Conversion;
 

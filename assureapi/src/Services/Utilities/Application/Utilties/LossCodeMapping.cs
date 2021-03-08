@@ -168,7 +168,7 @@
                 objCache = new LocalCache(m_sConnString, m_iClientId, localConfig, connectionStrings);
 
                 objEleRmaCarrierPolicySystemType = objDOM.CreateElement("InternalCarrierPolicyType");
-                objEleRmaCarrierPolicySystemType.InnerText = objCache.GetCodeId(CommonFunctions.GetPolicySystemTypeIndicatorText(Claims.Common.Constants.POLICY_SYSTEM_TYPE.RMA), "POLICY_SYSTEM_TYPE").ToString();
+                objEleRmaCarrierPolicySystemType.InnerText = objCache.GetCodeId(CommonFunctions.GetPolicySystemTypeIndicatorText(Constants.POLICY_SYSTEM_TYPE.RMA), "POLICY_SYSTEM_TYPE").ToString();
                 objElemParent.AppendChild(objEleRmaCarrierPolicySystemType);
                
                 objReader.Close();
@@ -244,7 +244,7 @@
                     }
                 objCache = new LocalCache(m_sConnString, m_iClientId, localConfig, connectionStrings);
 
-                iInternalPolicyType = objCache.GetCodeId(CommonFunctions.GetPolicySystemTypeIndicatorText(Claims.Common.Constants.POLICY_SYSTEM_TYPE.RMA), "POLICY_SYSTEM_TYPE");
+                iInternalPolicyType = objCache.GetCodeId(CommonFunctions.GetPolicySystemTypeIndicatorText(Constants.POLICY_SYSTEM_TYPE.RMA), "POLICY_SYSTEM_TYPE");
                 if (objLossSysXMLEle.GetElementsByTagName("PolicyLOB") != null)
                 {
                     

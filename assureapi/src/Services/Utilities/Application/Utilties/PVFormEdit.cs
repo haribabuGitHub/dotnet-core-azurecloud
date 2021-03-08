@@ -4533,7 +4533,7 @@ namespace Claims.Application.UtilitiesAdaptor
 			XmlElement objXMLControlEle = null;
 			XmlElement objXMLFormEle = null;
 			XmlElement objXMLParentEle = null;
-             Claims.Common.Constants objConst= new Claims.Common.Constants();
+            Constants objConst= new Constants();
 			XmlDocument objXMLForm = null;
 			XmlElement objXMLEle = null;
 			XmlDocument objXMLlstFields = null;
@@ -5477,7 +5477,7 @@ namespace Claims.Application.UtilitiesAdaptor
             XmlElement objXMLControlEle = null;
             XmlElement objXMLFormEle = null;
             XmlElement objXMLParentEle = null;
-            Claims.Common.Constants objConst = new Claims.Common.Constants();
+            Constants objConst = new Constants();
             XmlDocument objXMLForm = null;
             XmlElement objXMLEle = null;
             XmlDocument objXMLlstFields = null;

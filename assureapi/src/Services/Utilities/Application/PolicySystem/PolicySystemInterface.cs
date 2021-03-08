@@ -110,7 +110,7 @@
                     sSQL = "SELECT POLICY_X_WEB.POLICY_SYSTEM_ID,POLICY_X_WEB.POLICY_SYSTEM_NAME,POLICY_X_WEB.DEFAULT_POL_FLAG,POLICY_X_WEB.POLICY_SYSTEM_CODE,POLICY_X_WEB.CLIENTFILE_FLAG, POLICY_X_WEB.LOC_COMPNY,MASTER_COMPANY, CODES.SHORT_CODE FROM POLICY_X_WEB LEFT JOIN CODES ON POLICY_X_WEB.POLICY_SYSTEM_CODE = CODES.CODE_ID ";
                     if (!bincludeinternalpolicysystem)
                     {
-                        sSQL = sSQL + "  WHERE POLICY_SYSTEM_CODE != " + objCache.GetCodeId(CommonFunctions.GetPolicySystemTypeIndicatorText(Claims.Common.Constants.POLICY_SYSTEM_TYPE.RMA), "POLICY_SYSTEM_TYPE");
+                        sSQL = sSQL + "  WHERE POLICY_SYSTEM_CODE != " + objCache.GetCodeId(CommonFunctions.GetPolicySystemTypeIndicatorText(Constants.POLICY_SYSTEM_TYPE.RMA), "POLICY_SYSTEM_TYPE");
                     }
 
                     sSQL = sSQL + "    ORDER BY DEFAULT_POL_FLAG,POLICY_SYSTEM_NAME ";

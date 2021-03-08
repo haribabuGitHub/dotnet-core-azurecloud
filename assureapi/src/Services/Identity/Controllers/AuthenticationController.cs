@@ -13,6 +13,7 @@ using Claims.Security.Encryption;
 using System.Net.Http;
 using System.Net;
 using Claims.Models;
+using Claims.Db;
 
 namespace ClaimsAPI.Controllers
 {
