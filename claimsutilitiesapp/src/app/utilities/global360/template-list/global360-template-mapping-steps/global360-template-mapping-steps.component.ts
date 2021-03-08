@@ -183,6 +183,12 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
   formControlUpdater(event) {
     switch (event.action) {
 
+      case EAction.ONLOAD: {
+        this.previousDxcFieldValue = null;
+        this.previousUseDefaultValue = false;
+        break;
+      }
+
       case EAction.EDIT: {
         this.addControl(event, true);
         break;
@@ -214,8 +220,7 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
 
   addControl(event: any, addData: boolean = false) {
     if (event.data['dxcfields']) {
-      let controlsToRemove = Object.keys(event.form.controls).filter(x => !this.fixedControls.includes(x));
-      controlsToRemove.forEach(x => this.removeGridControl(x, event.form, event.data));
+      this.removeOptionalControls(event.form, event.data);
       if (event.data['useDefault']) {
         if (addData) {
           this.addOptionalControl(event.data['dxcfields'], event.form, event.data);
@@ -327,9 +332,6 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
     if (optionalColumn) {
       this.removeGridControl(optionalColumn.name, this.crudGridComponent.claimsForm, event.data);
     }
-
-    this.previousDxcFieldValue = null;
-    this.previousUseDefaultValue = null;
   }
 
   customColumnRenderer(data) {
@@ -359,7 +361,9 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
     if (this.gridEditableColumns.findIndex(x => x.name == name) >= 0) {
       this.gridEditableColumns = this.gridEditableColumns.remove(this.gridEditableColumns.findIndex(x => x.name == name));
       this.crudGridComponent.editableFields = this.gridEditableColumns;
-      form.removeControl(name);
+      if(form.get(name)) {
+        form.removeControl(name);
+      }
       if (Object.keys(data).includes(name)) {
         delete data[name];
       }
@@ -368,6 +372,14 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
       }
       this.cdr.detectChanges();
     }
+  }
+
+  removeOptionalControls(fg: FormGroup, data: any) {
+    this.gridEditableColumns.forEach(col => {
+      if(!this.fixedControls.includes(col.name)) {
+        this.removeGridControl(col.name, fg, data);
+      }
+    })
   }
 
   addOptionalControl(field: any, form: FormGroup, data: any = null) {
