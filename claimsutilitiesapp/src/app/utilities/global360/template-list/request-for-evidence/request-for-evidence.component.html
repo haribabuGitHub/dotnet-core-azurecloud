@@ -2,7 +2,7 @@
 <div class="form-group mx-lg-5 my-3" [formGroup]="evidenceForm">
 
     <div class="row">
-        <div id="hdrRequestForEvidence" class="col-md-11 ml-1" role="heading" *ngIf="!isNavigateToMappingScreen" [attr.aria-label]="resources | resource: 'lblRequestForEvidence'" tabindex="0">
+        <div id="hdrRequestForEvidence" class="col-md-11 ml-1" role="heading" *ngIf="!isNavigateToMappingScreen" [attr.aria-label]="resources | resource: 'lblRequestForEvidence'">
             <h5>{{resources | resource: 'lblRequestForEvidence'}}</h5>
         </div>
 
@@ -26,7 +26,7 @@
                                     [text]="resources | resource: 'lblBrandName'">
                                 </dxc-claims-label>
                                 <div>
-                                    <dxc-claims-dropdown id="brand" arialabelledby="lblBrandName"
+                                    <dxc-claims-dropdown id="brand" arialabelledby="lbl_brand"
                                         sizes="fitContent" margin="small" [options]="brandList" formControlName="brand"
                                         (onChange)="brandOnChanged($event)">
                                     </dxc-claims-dropdown>
@@ -39,7 +39,7 @@
                                 </dxc-claims-label>
                                 <div>
                                     <dxc-claims-dropdown id="ddlTempList"
-                                       arialabelledby="lbltemplateList" sizes="" margin="small"
+                                       arialabelledby="lbl_TempList" sizes="" margin="small"
                                         [options]="templateList" formControlName="template"
                                         (onChange)="templateOnChanged($event)" disabled="{{isDisable}}">
                                     </dxc-claims-dropdown>
@@ -93,7 +93,7 @@
                                                             </div>
                                                         </div>
                                                             <div *ngIf="!Prop?.const && Prop?.name!='fieldName' && (Prop?.required || Prop?.oneofRequired);" class="row">
-                                                                <div class="col-md-3 mt-3">
+                                                                <div class="col-md-3 mt-0">
                                                                     <dxc-claims-label class="oneofRequired"
                                                                             text="{{Prop.name | uppercase}}"
                                                                             id="lbl_{{Prop.name}}"
@@ -105,7 +105,7 @@
                                                                 </div>
                                                                 <div class="col-md-3 mt-0">
                                                                     <dxc-claims-textinput type="text"
-                                                                        arialabelledby="lbl_{{Prop.name}}" id="name"
+                                                                        arialabelledby="cl_lbl_{{Prop.name}}" id={{Prop.name}}
                                                                         formControlName="{{Prop.name}}">
                                                                     </dxc-claims-textinput>
                                                                 </div>

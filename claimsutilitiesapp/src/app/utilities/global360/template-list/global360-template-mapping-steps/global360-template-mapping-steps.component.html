@@ -12,11 +12,11 @@
                 <div class="card-body">
                     <div class="row">
                         <div class="col-md-12">
-                            <div class="iconPostionRght">
-                                    <dxc-claims-button iconname="save" [disabled] = "isViewMode" [title]="resources | resource: 'savett'"
+                            <div class="header-iconCss">
+                                    <dxc-claims-button iconname="save" *ngIf="!isViewMode" [title]="resources | resource: 'savett'"
                                     (onclick)="onSaveButtonClick()">
                                 </dxc-claims-button>
-                                    <dxc-claims-button iconname="keyboard_backspace" [disabled] = "!isViewMode"  [title]="resources | resource: 'lblPreviousPage'"
+                                    <dxc-claims-button iconname="keyboard_backspace" *ngIf="isViewMode"  [title]="resources | resource: 'lblPreviousPage'"
                                     (onclick)="backScreen()">
 	                                </dxc-claims-button>
                                 </div>
