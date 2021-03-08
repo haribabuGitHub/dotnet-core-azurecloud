@@ -4,7 +4,7 @@
 
 
     <dxc-claims-button iconname="add" [title]="resources | resource: 'btnaddtable'" [routerLink]="['addtable']"
-      tooltip-placement="bottom-left" skipLocationChange="true">
+      tooltip-placement="bottom-left" skipLocationChange="true" tabindex="-1">
     </dxc-claims-button>
   </div>
 
@@ -46,7 +46,7 @@
             <mat-icon class="material-icons material-icons-clr material-icons-content-main">post_add
             </mat-icon>
           </a>
-          <a name="admintable" id="admintable" class="txt-none" [matTooltip]="resources.btndeletetable.description"  tabindex="0" 
+          <a name="admintable" id="admintable" href="javascript:void(0);" target="_self" class="txt-none" [matTooltip]="resources.btndeletetable.description"  tabindex="0" 
 		  attr.aria-label="{{list.userTableName + resources.btndeletetable.description}}" attr.aria-describedby="id_{{list.sysTableName}}"
            role="button" (click)="deleteTable(list.userTableName , list.sysTableName)" *ngIf="title==='administrative' && isUpdatePermission">
             <mat-icon class="material-icons material-icons-clr material-icons-content-main" 
