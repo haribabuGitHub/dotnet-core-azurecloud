@@ -53,6 +53,13 @@ export class SupplementalfielddataSectionComponent implements OnInit, OnChanges 
       
 
     });
+	
+	this.parentFormGroup.get('query').valueChanges.subscribe((val) => {
+	
+	this.parentFormGroup.markAsPristine();
+        this.parentFormGroup.markAsUntouched();
+     
+    });
 
   }
 

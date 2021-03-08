@@ -337,7 +337,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     gridMode: GridMode.MODAl,
     key: "test",
     topnode: [],
-    disabled: false,
+    disabled: true, 
     readonly: false,
     treerequest: this.treeRequest,
     orghresourceRequest: this.orghresourceRequest,
@@ -358,7 +358,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     gridMode: GridMode.MODAl,
     key: "test",
     codeRequest: this.codeRequest,
-    disabled: false,
+    disabled: true,
     readonly: false,
     label: 'codeLookupField1',
     style: '',
@@ -1897,6 +1897,18 @@ export class FieldsComponent implements OnInit, OnChanges {
 		  
 		   this.codeRequest.url = this.codeRequest.url.replace('{codetable}', codetablename);
 
+	  if(obj.data != '')
+	  {
+		    this.crudGridComponent.claimsForm.get('codeLookupField1').setValue([]);
+		    this.codeLookupField1.disabled = false;
+		    this.useorghTypeColumn.disabled = false;
+          }
+	  else
+	  {
+	             this.codeLookupField1.disabled = true;
+		     this.useorghTypeColumn.disabled = true;
+	  }
+		   
         }
 
         if (obj.control && obj.control.name === this.ddInputformat.name) {
@@ -2103,8 +2115,11 @@ export class FieldsComponent implements OnInit, OnChanges {
 
         break;
       case EAction.ADD:
+           this.claimsForm.markAsPristine();
+           this.claimsForm.markAsUntouched();
+           this.messageService.Success(this.resources.saveSuccessMsg.description);
 	   this.router.navigateByUrl(this.router.url);
-        this.claimsForm.markAsPristine();
+        
         break;
     }
 

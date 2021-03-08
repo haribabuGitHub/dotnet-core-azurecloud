@@ -325,7 +325,7 @@
                         [id]="editField.name"></dxc-claims-label>
                       <div>
                         <dxc-claims-code-lookup [mode]="lookupMode.GRID" [removeiconarialabel]="resource[editField.label]"
-                          [label]="resource[editField.label]" [gridmode]="GridModeValues.MODAl"
+                          [label]="resource[editField.label]" [gridmode]="GridModeValues.MODAl" [disabled]="editField.disabled" 
                            [lookuptype]="editField.lookupType" [sourcerequest]="editField.codeRequest"
                           [resourcerequest]="resourceRequest" [gridstaterequest]="gridStateRequest"
                           formControlName="{{editField.name}}"></dxc-claims-code-lookup>
@@ -350,7 +350,7 @@
                         [id]="editField.name"></dxc-claims-label>
                       <div>
                         <dxc-claims-orghlookup [removeiconarialabel]="resource[editField.label]"
-                          [label]="resource[editField.label]" [lookuptype]="editField.lookupType"
+                          [label]="resource[editField.label]" [lookuptype]="editField.lookupType" [disabled]="editField.disabled"
                           [resourcerequest]="orghresourceRequest" [topnode]="topNode" [treerequest]="treeSourceRequest"
                           [gridStateRequest]="orghgridStateRequest" formControlName="{{editField.name}}">
                         </dxc-claims-orghlookup>
