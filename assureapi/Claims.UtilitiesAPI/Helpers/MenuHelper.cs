@@ -268,7 +268,7 @@ namespace Claims.UtilitiesAPI.Helpers
                     isAllowed = objHelper.GetSecuritySettings(GSPFUNCID, 1, userLogin.ClientId, userLogin);
                     break;
                 case "digital360setup":
-                    isAllowed = objHelper.GetSecuritySettings(GLOBAL360FUNCID, 1, userLogin.ClientId, userLogin);
+                    isAllowed =objSettings.UseDigital360 && objHelper.GetSecuritySettings(GLOBAL360FUNCID, 1, userLogin.ClientId, userLogin);
                     break;
                 case "coderelationships":
                     isAllowed = objHelper.GetSecuritySettings(CRFUNCID, 1, userLogin.ClientId, userLogin);
