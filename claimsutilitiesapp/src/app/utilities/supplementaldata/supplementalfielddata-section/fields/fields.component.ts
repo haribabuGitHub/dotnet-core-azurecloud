@@ -234,7 +234,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     if (this.pagetitle === 'juristables') {
       this.addRequired = false;
     }
-    this.columns = ['displaySeq', 'sysFieldName', 'userPrompt', 'selectedfieldType', 'size', 'required', 'delete', 'pattern', 'groupAssocs', 'fasReportable', 'action'];
+    this.columns = ['action', 'displaySeq', 'sysFieldName', 'userPrompt', 'selectedfieldType', 'size', 'required', 'delete', 'pattern', 'groupAssocs', 'fasReportable'];
 
     this.getSupplementalFieldsSubscription = this.helper.getFieldData(this.sysTableName, 0, this.pagetitle).subscribe((response) => {
 
@@ -262,6 +262,8 @@ export class FieldsComponent implements OnInit, OnChanges {
       this.claimsForm.get('pattern').setValue(response.group.displaycolumn[5].control[4].controls[1].option);
       this.pattern.options = [...this.claimsForm.value.pattern];
 
+      this.claimsForm.get('lobField').setValue(response.group.displaycolumn[2].control[0].option);
+      this.lobField.options = [...this.claimsForm.value.lobField];
       this.claimsForm.get('codeLookupField1').setValue(response.multiCodeLookupValues);
       
       this.claimsForm.get('useorghTypeColumn').setValue(response.multiCodeLookupValues);
@@ -2019,8 +2021,8 @@ export class FieldsComponent implements OnInit, OnChanges {
             this.claimsForm.get('codeFileId').setValue(response.codeFileId);
             this.codeFileId.options = [...response.codeFileId];
 
-            this.claimsForm.get('lobField').setValue(response.adminTables);
-            this.lobField.options = [...response.lineOfBusinessSuppGrid];
+            this.claimsForm.get('lobField').setValue(response.group.displaycolumn[2].control[0].option);
+            this.lobField.options = [...this.claimsForm.value.lobField];
 			
 			this.claimsForm.get('codeLookupField1').setValue(response.multiCodeLookupValues);
       

@@ -923,7 +923,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
 
         if (col.fieldType == this.fieldsType.dropdown) {
           this.expandedElement[(col as IDropdownProperties).viewValue] = this.expandedElement[(col as IDropdownProperties).viewValue];
-		        this.claimsForm.addControl(col.name, new FormControl((col as IDropdownProperties).options.length < 1 ? '' : (col as IDropdownProperties).options[0].value,
+		        this.claimsForm.addControl(col.name, new FormControl( this.expandedElement[col.name],
             (col.required && col.required == true) ? Validators.required : null));
 		  	
 					if ((col as IDropdownProperties).isApplyChangeEvent) {

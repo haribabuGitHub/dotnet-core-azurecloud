@@ -7,10 +7,10 @@
 <!-- Table -->
 <div class="crud-scroll" [style.max-height]="tableHeight">
   <table mat-table [dataSource]="dataSource" class="mat-elevation-z8" multiTemplateDataRows>
-    <ng-container matColumnDef="{{column}}" *ngFor="let column of columns;  let i = index; let last = last;">
+    <ng-container matColumnDef="{{column}}" *ngFor="let column of columns;  let i = index; let last = last; let first = first;">
       <th tabindex="0" mat-header-cell *matHeaderCellDef class="pr-3 px-2 gridHeaderClr">
         <p *ngIf="(column && column.toLowerCase() !=='action')">{{resource[column]}}</p>
-        <div id="addRowDv" class="example-flex-container display-flex-d float-right" *ngIf="isAddRequired && last">
+        <div id="addRowDv" class="example-flex-container display-flex-d float-right" *ngIf="isAddRequired && first">
           <div class="example-button-container mr-2">
             <dxc-claims-button iconname="add" [title]="globalResource.add" (onclick)="addRow()">
             </dxc-claims-button>
@@ -35,7 +35,7 @@
           <mat-icon class="red-icon">close</mat-icon>
         </button>
         <div class="example-button-row float-right cell-position">
-          <div class="example-flex-container display-flex-d" *ngIf="last">
+          <div class="example-flex-container display-flex-d" *ngIf="first">
             <div class="example-button-container mr-2"
               *ngIf="isEditRequired && element[uniqueIdentifier] != '' && (!isEditForm || !showPopup)">
               <dxc-claims-button iconname="create" [title]="globalResource.lookupTooltipEdit"

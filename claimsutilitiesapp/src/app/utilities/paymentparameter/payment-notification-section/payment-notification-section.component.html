@@ -2,7 +2,7 @@
     <div class="row">
         <div class="col-md-12">
             <div>
-                <dxc-claims-crud-table #crudgridcomponent formControlName="paymentNotificationList"  [columns]="['userName','lineOfBusiness', 'notifyPeriod', 'criteriaDate', 'action']" 
+                <dxc-claims-crud-table #crudgridcomponent formControlName="paymentNotificationList"  [columns]="['action', 'userName','lineOfBusiness', 'notifyPeriod', 'criteriaDate']" 
                     [editableColumns]="upsertFields" [dateColumns]="[]" isAddRequired="true" 
                     [searchable]="true" [notification]="" [maxChar]="23" uniqueIdentifier="paymentRowId" [resource]="message"
                     [isDeleteRequired]="true" [parentForm]="parentFormGroup" (formControlUpdater) = "formControlUpdater($event)" [requiredField]="['userName','lineOfBusiness', 'notifyPeriod', 'criteriaDate']">
