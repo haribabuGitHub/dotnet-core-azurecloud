@@ -105,7 +105,7 @@
                 Name = "debug",
                 Value = ModelHelpType.Debug.ToString(),
                 Label = this.GetModelLabel(ModelHelpType.Debug),
-                IconName = "dns",
+                IconName = "adb",
                 Type = (int)ModelHelpType.Debug,
             };
 
