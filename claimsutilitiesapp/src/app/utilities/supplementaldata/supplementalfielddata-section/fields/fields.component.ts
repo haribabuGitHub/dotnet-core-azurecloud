@@ -1844,9 +1844,6 @@ export class FieldsComponent implements OnInit, OnChanges {
             this.claimsForm.get('codeFileId').setValue(response.codeFileId);
             this.codeFileId.options = [...response.codeFileId];
 
-            this.claimsForm.get('lobField').setValue(response.adminTables);
-            this.lobField.options = [...response.lineOfBusinessSuppGrid];
-
 
           });
           this.showhidefields(editableColumns, obj.data);
@@ -2020,6 +2017,35 @@ export class FieldsComponent implements OnInit, OnChanges {
 
             this.claimsForm.get('codeFileId').setValue(response.codeFileId);
             this.codeFileId.options = [...response.codeFileId];
+			
+			if(obj.data.SelectedfieldId == "17" && this.crudGridComponent !=null)
+			{
+			var gridValues = [];
+			
+			obj.data.gridLookupField1 = [];
+			gridValues = response.columns.split(','); 
+			for (let value of gridValues) {
+            obj.data.gridLookupField1.push({name: value} );
+			
+           }
+	
+	        this.crudGridComponent.claimsForm.get('gridLookupField1').setValue(obj.data.gridLookupField1);  
+			}
+			
+			if(obj.data.SelectedfieldId == "26" && this.crudGridComponent !=null)
+			{
+				
+			var supplementalValues = [];
+			var indexId = 0;
+			obj.data.supplementalgrid = [];
+			supplementalValues = response.columns.split(',');
+			for (let value of supplementalValues) {
+            obj.data.supplementalgrid.push({ id:indexId, shortCode: '',  desc: value });
+		    indexId ++;
+           }
+	
+	        this.crudGridComponent.claimsForm.get('supplementalgrid').setValue(obj.data.supplementalgrid); 
+			}
 
             this.claimsForm.get('lobField').setValue(response.group.displaycolumn[2].control[0].option);
             this.lobField.options = [...this.claimsForm.value.lobField];
