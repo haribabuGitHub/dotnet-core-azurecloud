@@ -222,7 +222,7 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
         }
         break;
       default:
-        resultValues = val != null && val.id > 0 ? val : resultValues;
+        resultValues = val != null && val.id > 0 ? val : { id: 0, groupId:0, name:''};
         break;
     }
     return resultValues;
