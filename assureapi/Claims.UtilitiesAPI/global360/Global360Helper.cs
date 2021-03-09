@@ -1332,9 +1332,10 @@ namespace Claims.UtilitiesAPI.Global360
                     return codes;
                     break;
                 case "CHECKBOX":
+                    return Conversion.ConvertStrToBool(value);
                 case "DATE":
                 case "TIME":
-                    return Conversion.ConvertStrToBool(value);
+                    return string.Empty;
                 default:
                     return value;
             }
