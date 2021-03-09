@@ -332,7 +332,7 @@ namespace Claims.UtilitiesAPI.Global360
                             {
                                 List<ProdAPIMessage> messagesfunds = JsonConvert.DeserializeObject<List<ProdAPIMessage>>(recordsaved);
                                 serror = string.Join(",", messagesfunds.Select(x => x.Message).ToArray());
-                                recordidentifier = Conversion.ToDbDateTime(DateTime.Now);
+                                recordidentifier ="Error_"+ Conversion.ToDbDateTime(DateTime.Now);
                                 haserror = true;
                             }
 
