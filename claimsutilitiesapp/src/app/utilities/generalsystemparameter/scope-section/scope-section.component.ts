@@ -263,7 +263,9 @@ export class ScopeSectionComponent implements OnInit {
         this.createClaim.infoShow();
         //this.parentFormGroup.get('enableSingleuser').enable();
         this.parentFormGroup.get('claimLob').enable();
+      if(this.parentFormGroup.get('claimLob').value){
         this.parentFormGroup.get('policyLobCode').enable();
+      }
         this.parentFormGroup.get('claimTypeCode').enable();
         this.parentFormGroup.get('claimStatusCode').enable();
       }
@@ -286,8 +288,16 @@ export class ScopeSectionComponent implements OnInit {
     }
     else {
       this.claimLobListOption = this.helper.claimLobListOption;
-
-
+    }
+  }
+  onsclaimLobChange = (id) =>{
+    if(id  > 0){
+      this.parentFormGroup.get('policyLobCode').enable();
+      this.policyLobCodeRequest.url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'POLICY_CLAIM_LOB'))+'?LOB='+id;
+    }
+    else{
+      this.parentFormGroup.get('policyLobCode').disable();
+      this.policyLobCodeRequest.url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'POLICY_CLAIM_LOB'));
     }
   }
 
