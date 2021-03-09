@@ -458,6 +458,7 @@ namespace Claims.Application.RMUtilities
                     objChld = p_objXmlDoc.CreateElement("option");
                     objChld.SetAttribute("value", objRdr.GetInt32(0).ToString());
                     objChld.InnerText = objRdr.GetString(1) + " - " + objRdr.GetString(2);
+                    objChld.SetAttribute("label", objChld.InnerText);
                     objElm.AppendChild(objChld);
                 }
             }
