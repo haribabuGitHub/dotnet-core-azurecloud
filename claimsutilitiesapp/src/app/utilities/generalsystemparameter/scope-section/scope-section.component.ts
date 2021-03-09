@@ -290,7 +290,7 @@ export class ScopeSectionComponent implements OnInit {
       this.claimLobListOption = this.helper.claimLobListOption;
     }
   }
-  onsclaimLobChange = (id) =>{
+  onClaimsLobChange = (id) =>{
     if(id  > 0){
       this.parentFormGroup.get('policyLobCode').enable();
       this.policyLobCodeRequest.url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'POLICY_CLAIM_LOB'))+'?LOB='+id;
