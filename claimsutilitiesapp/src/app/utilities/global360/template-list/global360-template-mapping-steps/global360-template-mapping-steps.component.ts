@@ -70,6 +70,7 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
 
         if(this.templateId){
           this.isViewMode = true;
+          this.gridColumns.pop();
         }
     }
 
@@ -241,6 +242,9 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
   }
 
   validate(fields: IFieldsBaseProperties[], form: FormGroup, error: { isError: boolean, msg: string }) {
+    if(this.templateMappingForm.value.crudGridList.length == 0) {
+      this.gridMappingData = [];
+    }
     fields.forEach(field => {
       let fieldValue = form.get(field.name).value;
       switch (field.fieldType) {
@@ -449,6 +453,10 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
   }
 
   onSaveButtonClick() {
+    if(this.templateMappingForm.value.crudGridList.length == 0) {
+      this.gridMappingData = [];
+    }
+
     if(this.gridMappingData.length == 0){
       this.messageService.Error(this.resources.msgRequiredMapping.description);
       return;
