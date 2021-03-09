@@ -1862,13 +1862,19 @@ export class FieldsComponent implements OnInit, OnChanges {
         }
 
         if (obj.control && obj.control.name === this.adminTrackTableName.name) {
-          let usertable = this.adminTrackTableName.options.filter(({ value }) => value === obj.data)[0].label;
-          let systemtable = obj.data;
-
-          this.helper.getAdminTablesData(usertable, systemtable).subscribe((response) => {
+	if(obj.form.value.rowId == undefined && this.crudGridComponent != null && !this.crudGridComponent.isEditForm) 
+	{
+	    let usertable = this.adminTrackTableName.options.filter(({ value }) => value === obj.data)[0].label;
+            let systemtable = obj.data;
+ 
+ 
+            this.helper.getAdminTablesData(usertable, systemtable).subscribe((response) => {
             this.displayField.options = response;
 
-          });
+            });
+         }
+			
+          
         }
 
         if (obj.control && obj.control.name === this.sourceField.name) {
