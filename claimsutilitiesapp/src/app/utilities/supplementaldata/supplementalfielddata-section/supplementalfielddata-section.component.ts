@@ -37,22 +37,8 @@ export class SupplementalfielddataSectionComponent implements OnInit, OnChanges 
 
     this.tableType = this.route.snapshot.routeConfig.data.tabletype;
     this.title = this.route.snapshot.routeConfig.data.title;
-   
-    this.getTablesSubscription = this.helper.getSettings(this.title).subscribe((response) => {
-      this.isFasEnabled = response.enableFas;
-      this.tableList = response._embedded.listrow;
-      this.dataLoaded = true;
-      if (response._options && response._options.links) {
-        
-        const filteredValue =  response._options.links.filter((x) => (x.rel.toLowerCase() === "save"));
-        if (filteredValue.length > 0)
-        {
-          this.isUpdatePermission = true;
-        }
-      }
-      
+    this.loadTableList();
 
-    });
 	
 	this.parentFormGroup.get('query').valueChanges.subscribe((val) => {
 	
@@ -75,6 +61,27 @@ export class SupplementalfielddataSectionComponent implements OnInit, OnChanges 
   applyFilter(filterValue: string) {
     this.tableList.filter = filterValue.trim().toLowerCase();
   }
+   private loadTableList() {
+	  this.getTablesSubscription = this.helper.getSettings(this.title).subscribe((response) => {
+      this.isFasEnabled = response.enableFas;
+      this.tableList = response._embedded.listrow;
+      this.dataLoaded = true;
+      if (response._options && response._options.links) {
+        
+        const filteredValue =  response._options.links.filter((x) => (x.rel.toLowerCase() === "save"));
+        if (filteredValue.length > 0)
+        {
+          this.isUpdatePermission = true;
+        }
+      }
+      
+
+    });
+   }
+  
+   
+
+  
 
   deleteTable = (usertable, systable) => {
     const options = {
@@ -89,9 +96,11 @@ export class SupplementalfielddataSectionComponent implements OnInit, OnChanges 
       if (response) {
    this.helper.deleterAdminTable(usertable, systable).subscribe((response) => {
        if (response.msgStatus.msgStatusCd != undefined && response.msgStatus.msgStatusCd === 'Success') {
- 
-         this.messageService.Success('Table Deleted Successfully.');
-         window.location.reload();
+          this.parentFormGroup.markAsPristine();
+          this.parentFormGroup.markAsUntouched();
+          this.messageService.Success(this.resources.deleteSuccessMsg.description);
+	  this.loadTableList();
+		 
        }
  
      });
@@ -100,7 +109,11 @@ export class SupplementalfielddataSectionComponent implements OnInit, OnChanges 
    }
 
   ngOnDestroy() {
-    this.getTablesSubscription.unsubscribe();
+	  if(this.getTablesSubscription != undefined)
+	  {
+		 this.getTablesSubscription.unsubscribe(); 
+	  }
+    
 	if(this.confirmDialogSubscription != undefined)
 	{
 	   this.confirmDialogSubscription.unsubscribe();
