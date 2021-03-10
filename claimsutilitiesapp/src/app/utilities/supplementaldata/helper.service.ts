@@ -159,7 +159,7 @@ export class SupplementalDataService {
 			
 		}
 		
-		if(fielddata.data.sysFieldName.match(/[\W_]/) != null)
+		if(fielddata.data.sysFieldName.match(/[\W]/) != null)
 		{
 			this.messageService.Error(resources.alertsystemfield.description);
             isValidForm = false;
