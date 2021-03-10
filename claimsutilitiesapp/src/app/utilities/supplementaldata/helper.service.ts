@@ -264,6 +264,16 @@ export class SupplementalDataService {
     };
     return this._reqResource.utilityResource(_request);
   }
+  
+  gridDetails(gridDetails): Observable<any> {
+    const _request: IRequest = {
+      url: 'supplementaltables/grids/0/fields',
+      methodtype: EMethod.POST,
+      body: gridDetails
+    };
+    return this._reqResource.utilityResource(_request);
+  }
+  
 
   fieldsDataChanged(fielddetails): Observable<any> {
     const _request: IRequest = {

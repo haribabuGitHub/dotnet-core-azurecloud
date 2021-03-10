@@ -206,8 +206,7 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
   addColumn = (event) => {
 
     if (!this.result.includes(this.lookupCtrl.value) && this.lookupCtrl.value != '' && this.lookupCtrl.value != null) {
-      //this.result.push(this.lookupCtrl.value);
-	  if(this.result.length <= this.maximumColumns)
+      if(this.result.length < this.maximumColumns)
 		{
 		  this.result.push(this.lookupCtrl.value);
 		}

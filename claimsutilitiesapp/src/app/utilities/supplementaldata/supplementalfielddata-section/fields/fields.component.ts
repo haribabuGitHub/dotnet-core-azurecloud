@@ -388,6 +388,8 @@ export class FieldsComponent implements OnInit, OnChanges {
     name: 'gridLookupField1',
     valueProperty: 'gridLookupField1',
     fieldType: EFieldsType.crudLookup,
+    minimumColumns: 1,
+    maximumColumns: 1,
     isApplyChangeEvent: true
   }
 
@@ -972,6 +974,13 @@ export class FieldsComponent implements OnInit, OnChanges {
     }
 	
 	if (obj.data.selectedfieldType == '17' && Array.isArray(obj.data.gridLookupField1)) {
+		if(obj.data.gridLookupField1.length < this.gridLookupField1.minimumColumns)
+		{
+			this.messageService.Error(this.resources.alertminimumColumn);
+			obj.form.setErrors({ 'invalid': true });
+            return false;
+            
+		}
 		var columns = obj.data.gridLookupField1.map(function(a){return a}).join(",");
 		
       var gridColumns = fieldcontrols.group.displaycolumn[8].control.filter((x) => (x.name === "Columns"))[0];
@@ -1858,6 +1867,14 @@ export class FieldsComponent implements OnInit, OnChanges {
 		  {
 			   this.adminTrackTableName.required = false;
 		       
+		  }
+		  
+		  if(obj.data === "17")
+		  {
+			this.helper.gridDetails(this.supplementalGridRequest.body).subscribe((response) => {
+            this.gridLookupField1.minimumColumns = response.minimumColumns;
+			this.gridLookupField1.maximumColumns = response.maximumColumns;
+            });
 		  }
         }
 
