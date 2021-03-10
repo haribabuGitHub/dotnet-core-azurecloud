@@ -37,7 +37,7 @@ namespace Claims.UtilitiesAPI.Helpers
         {
             ListItem listItem = new ListItem();
             List<ListItem> adminTables = new List<ListItem>();
-            adminTables.Add(new ListItem() { Text = string.Empty, Value = "-1" });
+            adminTables.Add(new ListItem() { Text = string.Empty, Value = string.Empty, Label = "Please Select" });
             string tableValue = string.Empty;
             string tableText = string.Empty;
             string tableLabel = string.Empty;
@@ -70,6 +70,8 @@ namespace Claims.UtilitiesAPI.Helpers
         {
             ListItem objListItem = null;
             List<ListItem> codeFileList = new List<ListItem>();
+            codeFileList.Add(new ListItem() { Text = string.Empty, Value = string.Empty, Label = "Please Select" });
+
             if (xmlNode.InnerXml != "0")
             {
                 foreach (XmlElement objElement in xmlNode)
@@ -314,6 +316,7 @@ namespace Claims.UtilitiesAPI.Helpers
         internal static List<ListItem> GetAdministrativeTableDisplayFields(UserLogin objUserLogin, int ClientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ITableManagerAdaptor tableManagerAdaptor, string userTableName, string sysTableName)
         {
             List<ListItem> displayField = new List<ListItem>();
+            displayField.Add(new ListItem() { Text = string.Empty, Value = string.Empty, Label = "Please Select" });
 
             string tableFieldType = string.Empty;
             string[] validFieldTypes = new string[] { "0", "1", "2", "3", "4", "5", "6", "8", "9", "11" };
@@ -801,6 +804,8 @@ namespace Claims.UtilitiesAPI.Helpers
         internal static List<ListItem> FillSourceFieldCombo(XmlNode objSourceFieldList)
         {
             List<ListItem> sourceField = new List<ListItem>();
+            sourceField.Add(new ListItem() { Text = string.Empty, Value = string.Empty, Label = "None" });
+
             ListItem objListItem = null;
             foreach (XmlElement objElement in objSourceFieldList)
             {

@@ -1102,6 +1102,51 @@ export class FieldsComponent implements OnInit, OnChanges {
 
   }
 
+   markRequiredFields = (fieldType, form) => {
+	    if (fieldType != '') {
+
+      switch (fieldType) {
+        case '41':
+		this.adminTrackTableName.required = true;
+		break;
+		case '17':
+		this.gridLookupField1.required = true;
+		break;
+		case '26':
+		this.supplementalGridLookupField.required = true;
+		break;
+		case '22':
+		this.ddUsersGroups.required = true;
+		break;
+		case '0':
+		this.ddInputformat.required = true;
+		this.pattern.required = true;
+		this.size.required = true;
+		break;
+		 case '6':
+		 case '8':
+		 case '5':
+		 case '14':
+		 case '23':
+		 case '16':
+		 case '36':
+		this.codeFileId.required = true;
+		
+		break;
+		default:
+		this.adminTrackTableName.required = false;
+		this.codeFileId.required = false;
+		this.ddUsersGroups.required = false;
+		this.ddInputformat.required = false;
+		this.pattern.required = false;
+		this.size.required = false;
+		this.gridLookupField1.required = false;
+		this.supplementalGridLookupField.required = false;
+		break;
+	  }
+		}
+   }
+  
   showhidefields = (editableColumns, obj) => {
 
     let fieldsize = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === 'size');
@@ -1857,17 +1902,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           });
           this.showhidefields(editableColumns, obj.data);
 		  
-		  if(obj.data.selectedfieldType == "41")
-		  {
-			  
-			   this.adminTrackTableName.required = true;
-		       
-		  }
-		  else
-		  {
-			   this.adminTrackTableName.required = false;
-		       
-		  }
+		  this.markRequiredFields(obj.data, obj.form);
 		  
 		  if(obj.data === "17")
 		  {
@@ -2166,6 +2201,7 @@ export class FieldsComponent implements OnInit, OnChanges {
 		 this.disableFields('adminTrackTableName', true);
 		 
          this.showhidefields(editableColumns, obj.data.SelectedfieldId);
+		 this.markRequiredFields(obj.data.SelectedfieldId, obj.form);
 
         break;
       case EAction.ADD:

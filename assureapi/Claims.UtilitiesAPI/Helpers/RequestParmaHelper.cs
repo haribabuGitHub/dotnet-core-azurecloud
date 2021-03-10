@@ -175,7 +175,7 @@ namespace Claims.UtilitiesAPI.Helpers
         internal static XmlDocument InputForAddEditSupplemental(int controlId, string tablename, string tableId, SuppmentalsFieldsInput suppmentalsFieldsInput, string filePath, SupplementalsDataFieldsResponse supplementalsDataFieldsIn)
         {
             suppmentalsFieldsInput.TableName = tablename;
-            suppmentalsFieldsInput.TableType = tablename;
+            suppmentalsFieldsInput.TableType = tableId;
             suppmentalsFieldsInput.TableId = tableId;
             bool isEditMode = false;
             switch (tableId)
