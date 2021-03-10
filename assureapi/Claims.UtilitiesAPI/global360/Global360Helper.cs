@@ -254,9 +254,17 @@ namespace Claims.UtilitiesAPI.Global360
                                    {
                                        if (!string.IsNullOrEmpty(x.FieldName) && !global360value.ContainsKey(x.FieldName))
                                        {
-                                           if (x.StepEmbedded.Evidence.Count > 1)
+                                           if (x.StepEmbedded.Evidence.Count > 0)
                                            {
-                                               global360value.Add(x.FieldName, x.StepEmbedded.Evidence[0].Value);
+                                               if ((x.StepEmbedded.Evidence[0].Values != null) && (x.StepEmbedded.Evidence[0].Values.Count > 0))
+                                               {
+
+                                                   global360value.Add(x.FieldName, x.StepEmbedded.Evidence[0].Values[0]);
+                                               }
+                                               else
+                                               {
+                                                   global360value.Add(x.FieldName, x.StepEmbedded.Evidence[0].Value);
+                                               }
                                            }
                                        }
                                    });
@@ -295,6 +303,26 @@ namespace Claims.UtilitiesAPI.Global360
                                         }
                                     }
 
+                                    if (string.IsNullOrEmpty(lineofbuscode))
+                                    {
+                                        string errormeetingid = "Error_" + Conversion.ToDbDateTime(DateTime.Now);
+                                        this.UpdateRecordinMeeting(userLogin, configuration, connectionStrings, errormeetingid, meetinghref);
+                                        if (mappingrowid > 0 && !importedrecorted)
+                                        {
+                                            this.MaprmA360Record(userLogin, meetinghref, errormeetingid, localCach.GetTableId("CLAIM"), true, mappingrowid);
+                                        }
+                                        else
+                                        {
+                                            this.MaprmA360Record(userLogin, meetinghref, errormeetingid, localCach.GetTableId("CLAIM"), true);
+                                        }
+                                        claimsRecord = new ClaimsRecord();
+
+                                        claimsRecord.ClaimsIdentifier = errormeetingid;
+                                        claimsRecord.Parentname = parentname;
+                                        claimsRecord.RecordSaved = true;
+                                        claimsRecord.ErrorMessage = Globalization.GetString("Digital360.NoClaimLob", userLogin.ClientId, userLogin.objUser.NlsCode.ToString());
+                                        return claimsRecord;
+                                    }
                                     uri = "events/0/claim" + lineofbuscode;
                                     break;
                                 case "EVENT":

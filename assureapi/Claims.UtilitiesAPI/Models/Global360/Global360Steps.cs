@@ -42,5 +42,11 @@
         /// </summary>
         [JsonProperty("value")]
         public string Value { get; set; }
+
+        /// <summary>
+        /// Gets or Sets the Values.
+        /// </summary>
+        [JsonProperty("values")]
+        public List<string> Values { get; set; }
     }
 }
