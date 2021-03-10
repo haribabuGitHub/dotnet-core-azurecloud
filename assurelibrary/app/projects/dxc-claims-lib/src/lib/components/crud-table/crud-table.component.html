@@ -161,6 +161,7 @@
                     <div>
                       <dxc-claims-crud-lookup [mode]="lookupMode.GRID" [removeiconarialabel]="resource[editField.label]"
                         [addrequired]="editField.addrequired" [autosearchrequired]="editField.autosearchrequired"
+                        [minimumColumns]="editField.minimumColumns" [maximumColumns]="editField.maximumColumns"
                         [label]="resource[editField.label]" [gridmode]="GridModeValues.MODAl"
                         [lookuptype]="lookupType.MULTI" formControlName="{{editField.name}}"></dxc-claims-crud-lookup>
                       <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
@@ -363,6 +364,7 @@
                       <div>
                         <dxc-claims-crud-lookup [mode]="lookupMode.GRID" [removeiconarialabel]="resource[editField.label]"
                           [addrequired]="editField.addrequired" [autosearchrequired]="editField.autosearchrequired"
+	                        [minimumColumns]="editField.minimumColumns" [maximumColumns]="editField.maximumColumns"	
                           [label]="resource[editField.label]" [gridmode]="GridModeValues.MODAl"
                           [lookuptype]="lookupType.MULTI" formControlName="{{editField.name}}"></dxc-claims-crud-lookup>
                         <show-errors [control]="suppgridForm.controls[editField.name]"></show-errors>

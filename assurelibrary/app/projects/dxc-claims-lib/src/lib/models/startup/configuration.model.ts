@@ -175,7 +175,9 @@ export interface ICodeLookupProperties extends IFieldsBaseProperties {
   autosearchrequired?: boolean,
   addrequired?: boolean,
   supplementalgridstateRequest?: IRequest,
-  allowServerFilter?: boolean
+  allowServerFilter?: boolean,
+  minimumColumns?: number,
+  maximumColumns?: number
   
 }
 

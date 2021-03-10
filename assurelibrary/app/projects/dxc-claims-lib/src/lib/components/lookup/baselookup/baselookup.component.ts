@@ -19,6 +19,8 @@ import { GridService } from '../../../services/grid/grid.service';
 import { EAction as Action, EAction } from '../../../models/startup/configuration.model';
 import { HttpParams } from '@angular/common/http';
 import { GridComponent } from '../../grid/grid.component';
+import { MessageService } from './../../../services/toaster/message.service';
+
 import { Action as GridAction } from '../../grid/gridaction';
 
 @Component({
@@ -43,6 +45,8 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
   @Input('label') label: string;
   @Input('removeiconarialabel') removeiconarialabel: string;
   @Input('addrequired') addrequired: boolean = false;
+  @Input('minimumColumns') minimumColumns: number;
+  @Input('maximumColumns') maximumColumns: number;
   @Input('autosearchrequired') autosearchrequired: boolean = true;
   @Input('key') key: string;
   @Input('required') required: boolean;
@@ -105,7 +109,7 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
   calcBottom = undefined;
   showGrid = true;
 
-  constructor(private config: ConfigurationsetupService, private lookupService: LookupService, private commonServiceEvent: Helper, private gridService: GridService) {
+  constructor(private config: ConfigurationsetupService, private lookupService: LookupService, private commonServiceEvent: Helper, private messageService: MessageService, private gridService: GridService) {
     console.log('this.type', this.lookupType);
   }
 
@@ -202,7 +206,17 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
   addColumn = (event) => {
 
     if (!this.result.includes(this.lookupCtrl.value) && this.lookupCtrl.value != '' && this.lookupCtrl.value != null) {
-      this.result.push(this.lookupCtrl.value);
+      //this.result.push(this.lookupCtrl.value);
+	  if(this.result.length <= this.maximumColumns)
+		{
+		  this.result.push(this.lookupCtrl.value);
+		}
+		
+		else
+		{
+			this.messageService.Error('You have reached the maximum allowable columns limit. No more columns can be added to the Grid');
+			
+		}
 
     }
 	this.lookupCtrl.setValue(null);
