@@ -26,7 +26,7 @@
           <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section"
             [class.device-section]="hideSection" [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
             [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
-            <div class="card h-100 card-body-padding">
+            <div class="card claims-content-section card-body-padding">
               <dxc-claims-list [(currentselection)]="currentSelectionSection" [list]="systemSectionList"
                 [(currentselection)]="systemSectionList[0]" (selectEvent)="selectedSection($event)"></dxc-claims-list>
             </div>
@@ -100,7 +100,7 @@
           <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section"
             [class.device-section]="hideSection" [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
             [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
-            <div class="card h-100 card-body-padding">
+            <div class="card claims-content-section card-body-padding">
               <dxc-claims-list [(currentselection)]="currentSelectionSection" [list]="employeeSectionList"
                 (selectEvent)="selectedSection($event)"></dxc-claims-list>
             </div>
@@ -139,7 +139,7 @@
           <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section"
             [class.device-section]="hideSection" [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
             [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
-            <div class="card h-100 card-body-padding">
+            <div class="card claims-content-section card-body-padding">
               <dxc-claims-list [(currentselection)]="currentSelectionSection" [list]="diaryTextSectionList"
                 (selectEvent)="selectedSection($event)"></dxc-claims-list>
             </div>
@@ -315,7 +315,7 @@
           <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section"
             [class.device-section]="hideSection" [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
             [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
-            <div class="card h-100 card-body-padding">
+            <div class="card claims-content-section card-body-padding">
               <dxc-claims-list [(currentselection)]="currentSelectionSection" [list]="thirdPartySectionList"
                 (selectEvent)="selectedSection($event)"></dxc-claims-list>
             </div>

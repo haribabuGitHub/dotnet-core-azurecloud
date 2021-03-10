@@ -24,7 +24,7 @@
           <div class="col-md-3 col-sm-12 col-xs-12 mb-4  card-body-left-content sys-content-section" [class.device-section]="hideSection"
             [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
             [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
-            <div class="card h-100 card-body-padding">
+            <div class="card claims-content-section card-body-padding">
               <dxc-claims-list [currentselection]="currentSelectionSection" [list]="checkList"
                 (selectEvent)="selectedSection($event)"></dxc-claims-list>
             </div>
@@ -73,7 +73,7 @@
           <div class="col-md-3 col-sm-12 col-xs-12 mb-4  card-body-left-content sys-content-section" [class.device-section]="hideSection"
             [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
             [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
-            <div class="card h-100 card-body-padding">
+            <div class="card claims-content-section card-body-padding">
               <dxc-claims-list [currentselection]="currentSelectionSection" [list]="reservesList"
                 (selectEvent)="selectedSection($event)"></dxc-claims-list>
             </div>
@@ -171,7 +171,7 @@
           <div class="col-md-3 col-sm-12 col-xs-12 mb-4  card-body-left-content sys-content-section" [class.device-section]="hideSection"
             [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
             [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
-            <div class="card h-100 card-body-padding">
+            <div class="card claims-content-section card-body-padding">
               <dxc-claims-list [currentselection]="currentSelectionSection" [list]="fundsList"
                 (selectEvent)="selectedSection($event)"></dxc-claims-list>
             </div>
