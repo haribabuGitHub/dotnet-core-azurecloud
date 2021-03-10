@@ -46,6 +46,7 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
   previousDxcFieldValue: any;
   previousUseDefaultValue: boolean = false;
   gridMappingData: GridMapping[] = [];
+  isEdit: boolean;
 
   templateMappingForm: FormGroup = new FormGroup({
     crudGridList: new FormControl('')
@@ -70,7 +71,7 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
 
         if(this.templateId){
           this.isViewMode = true;
-          this.gridColumns.pop();
+          // this.gridColumns.pop();
         }
     }
 
@@ -191,6 +192,7 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
       }
 
       case EAction.EDIT: {
+        this.isEdit = true;
         this.addControl(event, true);
         break;
       }
@@ -264,7 +266,7 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
               error.msg = this.resources.pleaseSelectOption.description.replace('Select', 'select') + ' ' + this.resources.gridFieldsColumn.description;
             }
             else {
-              if (this.gridMappingData.findIndex(x => x.isSupplemental == (fieldValue as GridMapping).isSupplemental && x.fieldId == (fieldValue as GridMapping).fieldId) > -1) {
+              if (this.gridMappingData.findIndex(x => x.isSupplemental == (fieldValue as GridMapping).isSupplemental && x.fieldId == (fieldValue as GridMapping).fieldId) > -1 && !this.isEdit) {
                 error.isError = true;
                 error.msg = this.resources.mappingExists.description + ' ' + this.resources.gridFieldsColumn.description;
               }
@@ -332,6 +334,8 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
     else {
       this.gridMappingData.push(gridMapping);
     }
+
+    this.isEdit = false;
 
     if (optionalColumn) {
       this.removeGridControl(optionalColumn.name, this.crudGridComponent.claimsForm, event.data);
