@@ -338,6 +338,13 @@ export class RequestForEvidenceComponent implements OnInit {
         else
           propObj["oneofRequired"] = false;
 
+        if(vaidation[0] && vaidation.length == 1 && vaidation[0] == 'label') {
+          propObj["visible"] = false;
+        }
+        else {
+          propObj["visible"] = true;
+        }
+
         this.schemaObj.push(propObj);
         }
       }

@@ -78,7 +78,7 @@
     
                                                             </div>
     
-                                                            <div *ngIf="Prop?.const && Prop?.name!='fieldName';" class="row lblConst mt-1">
+                                                            <div *ngIf="Prop?.const && Prop?.name!='fieldName' && Prop?.visible" class="row lblConst mt-1">
                                                                 <div class="col-md-3"
                                                                     *ngIf="!(Prop.name=='id' && upperRow.key=='data');">
                                                                     <dxc-claims-label text="{{Prop.const | uppercase}}"
