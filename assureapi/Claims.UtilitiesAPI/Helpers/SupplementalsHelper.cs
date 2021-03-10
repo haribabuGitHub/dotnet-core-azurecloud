@@ -552,14 +552,19 @@ namespace Claims.UtilitiesAPI.Helpers
             XmlDocument xmlDocumentOut = new XmlDocument();
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(ClientId);
             XmlDocument xmlTemplate = RequestParmaHelper.InputXmlforGrid(objRequest.TableType, rowId, objRequest.SysFieldName, objRequest.SysTableName, objRequest.UserPrompt, objRequest.Lob, objRequest.FieldType);
-
+            XmlDocument supplementalDoc = new XmlDocument();
             tableManagerAdaptor.GetGridInformation(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, ClientId, configKeys, connectionStringKeys);
             if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
             {
-                XmlDocument supplementalDoc = new XmlDocument();
+               
                 supplementalDoc.LoadXml(xmlDocumentOut.OuterXml);
                 objRequest.Codes = FillGridData((XmlElement)supplementalDoc.SelectSingleNode("XMLCol/SupplementalFieldList"));
             }
+
+           
+
+            response.minimumColumns = Conversion.ConvertStrToInteger(supplementalDoc.SelectSingleNode("XMLCol/MinCols").InnerText);
+            response.maximumColumns = Conversion.ConvertStrToInteger(supplementalDoc.SelectSingleNode("XMLCol/MaxCols").InnerText);
 
             int start = 0;
             int pagesize = objRequest.Codes.Count;
