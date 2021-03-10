@@ -134,6 +134,12 @@ export class SupplementalDataService {
         isValidForm = false;
 	}
 	
+	if(fielddata.data.selectedfieldType == "26" && !Array.isArray(fielddata.data.supplementalgrid))
+	{
+		this.messageService.Error(resources.alertsuppfields.description);
+        isValidForm = false;
+	}
+	
 	if(fielddata.data.userPrompt != null)
 	{
 		if(fielddata.data.userPrompt.length > 4000)
@@ -168,35 +174,72 @@ export class SupplementalDataService {
 		
 	}
 
-	
-    if (fielddata.data.selectedfieldType == "23" && (fielddata.data.codeFileId === '' || fielddata.data.codeFileId === '0')) {
-      this.messageService.Error(resources.alerthyperlink.description);
-      isValidForm = false;
-    }
+	if(fielddata.data.codeFileId === '' || fielddata.data.codeFileId === '0')
+	{
+		if (fielddata.data.selectedfieldType == "23")
+		{
+			this.messageService.Error(resources.alerthyperlink.description);
+            isValidForm = false;
+		}
+		
+		if (fielddata.data.selectedfieldType == "6" || fielddata.data.selectedfieldType == "5" || fielddata.data.selectedfieldType == "14")
+		{
+			this.messageService.Error(resources.alertcodefields.description);
+            isValidForm = false;
+		}
+		
+		if (fielddata.data.selectedfieldType == "8" || fielddata.data.selectedfieldType == "16" || fielddata.data.selectedfieldType == "36")
+		{
+			this.messageService.Error(resources.alertentityfields.description);
+            isValidForm = false;
+		}
+	}
 
 	if (fielddata.data.selectedfieldType == "41" && (fielddata.data.adminTrackTableName === '')) {
-      this.messageService.Error(resources.alertadmintable.description);
-      isValidForm = false;
+        this.messageService.Error(resources.alertadmintable.description);
+        isValidForm = false;
+    }
+	
+	if (fielddata.data.selectedfieldType == "22" && (fielddata.data.ddUsersGroups === '')) {
+        this.messageService.Error(resources.alertuserfields.description);
+        isValidForm = false;
     }
 	
 	if (fielddata.data.selectedfieldType == "0" ) {
 		
-		if(fielddata.data.ddInputformat!= '' && fielddata.data.ddInputformat === 'FreeForm')
+		if(fielddata.data.ddInputformat === '')
 		{
-			if (fielddata.data.size === '' || isNaN(fielddata.data.size) || fielddata.data.size < 1 || fielddata.data.size > 255) {
-	                this.messageService.Error(resources.alertfieldSize.description);
+			this.messageService.Error(resources.alertinputformat.description);
 			isValidForm = false; 
-	                }
-		
-	                if (fielddata.data.size.indexOf(".") != -1) {
-	                this.messageService.Error(resources.alertfielddecimalsize.description);
-      
-	                isValidForm = false;
-	                }
-      
 		}
 		
-     
+		if(fielddata.data.ddInputformat != '')
+		{
+		if(fielddata.data.ddInputformat === 'FreeForm')
+		{
+			if (fielddata.data.size === '' || isNaN(fielddata.data.size) || fielddata.data.size < 1 || fielddata.data.size > 255) {
+	        this.messageService.Error(resources.alertfieldSize.description);
+			isValidForm = false; 
+	    }
+		
+	        if (fielddata.data.size.indexOf(".") != -1) {
+	        this.messageService.Error(resources.alertfielddecimalsize.description);
+      
+	        isValidForm = false;
+	    }
+      
+		}
+		else
+		{
+		if(fielddata.data.pattern === '')
+		{
+			this.messageService.Error(resources.alertpattern.description);
+			isValidForm = false; 
+		}
+		}
+		
+		}
+	
     }
 	
     return isValidForm;
