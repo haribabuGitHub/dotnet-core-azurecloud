@@ -27,6 +27,15 @@ namespace Claims.UtilitiesAPI.Models.Supplements
         [JsonProperty("_embedded")]
         public CodesList Embedded { get; set; }
 
+        /// <summary>
+        /// Gets or sets minimumColumns.
+        /// </summary>
+        public int minimumColumns { get; set; }
+		
+		/// <summary>
+        /// Gets or sets maximumColumns.
+        /// </summary>
+        public int maximumColumns { get; set; }
     }
 
 }
