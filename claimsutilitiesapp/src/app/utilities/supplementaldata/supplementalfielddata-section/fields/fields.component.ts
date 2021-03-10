@@ -2112,6 +2112,9 @@ export class FieldsComponent implements OnInit, OnChanges {
 					this.crudGridComponent.claimsForm.get('codeLookupField1').setValue(obj.data.codeLookupField1);
 				}
 				
+				this.claimsForm.get('sourceField').setValue(sourceFieldValue.option);
+                                this.sourceField.options = [...this.claimsForm.value.sourceField];
+				
 				if(obj.data.SelectedfieldId == "41" && this.crudGridComponent !=null)
 				{
 					var admintableValue = this.fieldsdata.group.displaycolumn[3].control.filter((x) => (x.name === "AdminTrackTableName"))[0];
