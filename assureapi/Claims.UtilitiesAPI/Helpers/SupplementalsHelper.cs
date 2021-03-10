@@ -563,8 +563,8 @@ namespace Claims.UtilitiesAPI.Helpers
 
            
 
-            response.minimumColumns = Conversion.ConvertStrToInteger(supplementalDoc.SelectSingleNode("XMLCol/MinCols").InnerText);
-            response.maximumColumns = Conversion.ConvertStrToInteger(supplementalDoc.SelectSingleNode("XMLCol/MaxCols").InnerText);
+            response.MinimumColumns = Conversion.ConvertStrToInteger(supplementalDoc.SelectSingleNode("XMLCol/MinCols").InnerText);
+            response.MaximumColumns = Conversion.ConvertStrToInteger(supplementalDoc.SelectSingleNode("XMLCol/MaxCols").InnerText);
 
             int start = 0;
             int pagesize = objRequest.Codes.Count;

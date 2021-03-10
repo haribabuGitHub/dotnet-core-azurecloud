@@ -28,14 +28,14 @@ namespace Claims.UtilitiesAPI.Models.Supplements
         public CodesList Embedded { get; set; }
 
         /// <summary>
-        /// Gets or sets minimumColumns.
+        /// Gets or sets MinimumColumns.
         /// </summary>
-        public int minimumColumns { get; set; }
+        public int MinimumColumns { get; set; }
 		
 		/// <summary>
-        /// Gets or sets maximumColumns.
+        /// Gets or sets MaximumColumns.
         /// </summary>
-        public int maximumColumns { get; set; }
+        public int MaximumColumns { get; set; }
     }
 
 }
