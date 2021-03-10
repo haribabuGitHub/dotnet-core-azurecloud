@@ -2541,9 +2541,10 @@
                 sourceFileName = string.Format("{0}\\RMSUPPGA.XML", UTILITY.GetAppFilesDirectory("TableMaintenance", this.configKeys));
 
                 objNewElement = objXmlDoc.CreateElement("option");
-                objNewElement.SetAttribute("value", "0");
+                objNewElement.SetAttribute("value", string.Empty);
                 objNewElement.SetAttribute("fieldname", string.Empty);
                 objNewElement.InnerText = "None";
+                objNewElement.SetAttribute("label", objNewElement.InnerText);
                 objSourceNode.AppendChild(objNewElement);
 
                 if (!string.IsNullOrEmpty(tableType) && tableType.Equals("8"))
