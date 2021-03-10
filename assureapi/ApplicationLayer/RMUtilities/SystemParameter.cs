@@ -387,6 +387,14 @@ namespace Claims.Application.RMUtilities
             //arrSystemFields.Add("ImportToolStagingConnectionStr", "IT_STAG_CONN");
             //arrSystemFields.Add("ImportToolFolder", "IT_SFTP_FOLDER");
             //arrSystemFields.Add("ImportToolStagingDatabase", "IT_STAG_DB");
+            
+			arrSystemFields.Add("UseCopart", "USE_COPART");
+            arrSystemFields.Add("CopartThirdPartyInterface", "COPART_TP_IND");
+            arrSystemFields.Add("CopartSellerCodeSold", "CPRT_VSOLD_SEL_CODE");
+            arrSystemFields.Add("CopartSellerCodeAppraised", "CPRT_VAPPR_SEL_CODE");
+            arrSystemFields.Add("CopartCompanyCode", "CPRT_CMP_CODE");
+            arrSystemFields.Add("CopartVendorCode", "CPRT_VDR_CODE");
+            
         }
 
         /// <summary>
@@ -4745,6 +4753,51 @@ namespace Claims.Application.RMUtilities
             }
         }
 
+        /// Use Copart Using Licensing
+        /// </summary>
+        /// <param name="p_objXmlDoc"></param>
+        /// <param name="clientDsn"></param>
+        /// <returns></returns> 
+        public XmlDocument UseCopart(XmlDocument p_objXmlDoc, string clientDsn)
+        {
+            string sPwd = "", sPwdKey = "";
+            XmlNode objNode = null;
+            try
+            {
+                objNode = p_objXmlDoc.SelectSingleNode("//control[@name='Password']");
+
+                if (objNode != null)
+                {
+                    sPwd = RMCryptography.EncryptString(objNode.InnerText);
+                    sPwdKey = objNode.InnerText;
+                }
+                if (File.Exists(umFilepath))
+                {
+                    if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
+                        IsUseMaster = true;
+                }
+                if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSCOPART", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                {
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
+                else
+                {
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Copart license";
+                }
+
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                return p_objXmlDoc;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("SystemParameter.UseCopart.Err", m_iClientId), p_objEx);
+            }
+            finally
+            {
+                objNode = null;
+            }
+        }
     }
 }
 

@@ -363,7 +363,16 @@ namespace Claims.UtilitiesAPI.Helpers
                 objGeneralSystemParameter.UseProgressNotesUsingOutlookActivationCode = string.Empty;
                 lstLicenseModule.Add(objActivationCodeParams);
             }
-
+			
+            if (objGeneralSystemParameter.UseCopart && Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_COPART")) != objGeneralSystemParameter.UseCopart && this.CheckActivationCode("USECOPART", objGeneralSystemParameter.UseCopartActivationCode, userLogin))
+            {
+                objActivationCodeParams = new ActivationCodeParams();
+                objActivationCodeParams.ModuleName = "USECOPART";
+                objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseCopartActivationCode;
+                objGeneralSystemParameter.UseCopartActivationCode = string.Empty;
+                lstLicenseModule.Add(objActivationCodeParams);
+            }
+			
             return lstLicenseModule;
         }
 
@@ -488,6 +497,9 @@ namespace Claims.UtilitiesAPI.Helpers
                     break;
                 case "USETNE":
                     methodName = "SysParmTnEAdaptor.SavePermission";
+                    break;
+                case "USECOPART":
+                    methodName = "SystemParameterAdaptor.UseCopart";
                     break;
                 default:
                     break;

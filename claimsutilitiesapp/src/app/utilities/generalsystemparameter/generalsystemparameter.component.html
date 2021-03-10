@@ -357,6 +357,12 @@
                 <ng-container *ngIf="selectedSectionName === 'premonitionsettingmodule'">
                   <app-premonition-section [onLoad]="isFormDataLoaded" [resources]="resources"
                     [parentFormGroup]="claimsForm"></app-premonition-section>
+                    
+                </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'copartsettingmodule'">
+                  <app-copart-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                    [parentFormGroup]="claimsForm"></app-copart-section>
+                    
                 </ng-container>
               </div>
             </div>
