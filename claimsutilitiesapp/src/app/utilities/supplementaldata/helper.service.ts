@@ -181,12 +181,21 @@ export class SupplementalDataService {
 	
 	if (fielddata.data.selectedfieldType == "0" ) {
 		
-	    if (fielddata.data.size.indexOf(".") != -1) {
-	        this.messageService.Error(resources.alertfielddecimalsize.description);
+		if(fielddata.data.ddInputformat!= '' && fielddata.data.ddInputformat === 'FreeForm')
+		{
+			if (fielddata.data.size === '' || isNaN(fielddata.data.size) || fielddata.data.size < 1 || fielddata.data.size > 255) {
+	                this.messageService.Error(resources.alertfieldSize.description);
+			isValidForm = false; 
+	                }
+		
+	                if (fielddata.data.size.indexOf(".") != -1) {
+	                this.messageService.Error(resources.alertfielddecimalsize.description);
       
-	        isValidForm = false;
-	    }
+	                isValidForm = false;
+	                }
       
+		}
+		
      
     }
 	
