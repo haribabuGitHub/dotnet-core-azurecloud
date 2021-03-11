@@ -246,4 +246,14 @@
 		End Function
     </syntax>
   </item>
+  <item>
+    <name>getdbdateformat</name>
+	<type>6</type>
+	<description langcode="1033">
+       Log.Write method is use to write error logs.
+	</description>
+    <syntax>
+		Log.Write("Write your log here.")
+    </syntax>
+  </item>
 </Helper>
