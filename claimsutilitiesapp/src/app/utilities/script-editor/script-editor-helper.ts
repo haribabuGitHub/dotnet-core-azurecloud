@@ -103,7 +103,7 @@ export class ScriptEditorHelper {
     return List([
       { id: -1, name: 'create', label: this.scriptListResources.createscript.description, iconName: 'add' },
       { id: 1, name: 'validation', label: this.scriptListResources.validation.description, iconName: 'integration_instructions' },
-      { id: 2, name: 'calculation', label: this.scriptListResources.calculation.description, iconName: 'calculate' },
+      /*{ id: 2, name: 'calculation', label: this.scriptListResources.calculation.description, iconName: 'calculate' },*/
       { id: 3, name: 'initialization', label: this.scriptListResources.initialization.description, iconName: 'settings_input_svideo' },
       { id: 4, name: 'beforesave', label: this.scriptListResources.beforesave.description, iconName: 'turned_in' },
       { id: 5, name: 'aftersave', label: this.scriptListResources.aftersave.description, iconName: 'turned_in_not' },
