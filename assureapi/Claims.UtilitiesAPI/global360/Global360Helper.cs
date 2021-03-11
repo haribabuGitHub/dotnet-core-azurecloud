@@ -256,10 +256,22 @@ namespace Claims.UtilitiesAPI.Global360
                                        {
                                            if (x.StepEmbedded.Evidence.Count > 0)
                                            {
-                                               if ((x.StepEmbedded.Evidence[0].Values != null) && (x.StepEmbedded.Evidence[0].Values.Count > 0))
+                                               if ((x.StepEmbedded.Evidence[0].Values != null))
                                                {
+                                                   List<string> lst = x.StepEmbedded.Evidence[0].Values as List<string>;
+                                                   if ((lst != null) && lst.Count > 0)
+                                                   {
+                                                       global360value.Add(x.FieldName, lst[0]);
+                                                   }
+                                                   else
+                                                   {
+                                                       Newtonsoft.Json.Linq.JArray objarray = x.StepEmbedded.Evidence[0].Values as Newtonsoft.Json.Linq.JArray;
+                                                       if (objarray != null && objarray.Count > 0)
+                                                       {
+                                                           global360value.Add(x.FieldName, objarray[0].ToString());
+                                                       }
 
-                                                   global360value.Add(x.FieldName, x.StepEmbedded.Evidence[0].Values[0]);
+                                                   }
                                                }
                                                else
                                                {
