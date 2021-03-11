@@ -331,7 +331,7 @@ namespace Claims.UtilitiesAPI.Global360
 
                                         claimsRecord.ClaimsIdentifier = errormeetingid;
                                         claimsRecord.Parentname = parentname;
-                                        claimsRecord.RecordSaved = true;
+                                        claimsRecord.RecordSaved = false;
                                         claimsRecord.ErrorMessage = Globalization.GetString("Digital360.NoClaimLob", userLogin.ClientId, userLogin.objUser.NlsCode.ToString());
                                         return claimsRecord;
                                     }
