@@ -309,11 +309,11 @@ namespace Claims.UtilitiesAPI.Global360
                                         this.UpdateRecordinMeeting(userLogin, configuration, connectionStrings, errormeetingid, meetinghref);
                                         if (mappingrowid > 0 && !importedrecorted)
                                         {
-                                            this.MaprmA360Record(userLogin, meetinghref, errormeetingid, localCach.GetTableId("CLAIM"), true, mappingrowid);
+                                            this.MaprmA360Record(userLogin, meetinghref, errormeetingid, localCach.GetTableId("CLAIM"), false, mappingrowid);
                                         }
                                         else
                                         {
-                                            this.MaprmA360Record(userLogin, meetinghref, errormeetingid, localCach.GetTableId("CLAIM"), true);
+                                            this.MaprmA360Record(userLogin, meetinghref, errormeetingid, localCach.GetTableId("CLAIM"), false);
                                         }
                                         claimsRecord = new ClaimsRecord();
 
@@ -369,11 +369,11 @@ namespace Claims.UtilitiesAPI.Global360
                             this.UpdateRecordinMeeting(userLogin, configuration, connectionStrings, recordidentifier, meetinghref);
                             if (mappingrowid > 0 && !importedrecorted)
                             {
-                                this.MaprmA360Record(userLogin, meetinghref, recordidentifier, tableid, haserror, mappingrowid);
+                                this.MaprmA360Record(userLogin, meetinghref, recordidentifier, tableid, !haserror, mappingrowid);
                             }
                             else
                             {
-                                this.MaprmA360Record(userLogin, meetinghref, recordidentifier, tableid, haserror);
+                                this.MaprmA360Record(userLogin, meetinghref, recordidentifier, tableid, !haserror);
                             }
                             claimsRecord = new ClaimsRecord();
 
@@ -1407,7 +1407,7 @@ namespace Claims.UtilitiesAPI.Global360
             try
             {
                 int CodeId = 0;
-                string SQL = String.Format(@"SELECT CODE_ID  FROM CODES_TEXT INNER JOIN CODES ON CODES.CODE_ID=CODES_TEXT.CODE_ID WHERE CODES.TABLE_ID={0} AND UPPER(CODES_TEXT.CODE_DESC) = '{1}'", tableid, codedesc.ToUpper().TrimEnd().TrimStart());
+                string SQL = String.Format(@"SELECT CODES.CODE_ID  FROM CODES_TEXT INNER JOIN CODES ON CODES.CODE_ID=CODES_TEXT.CODE_ID WHERE CODES.TABLE_ID={0} AND UPPER(CODES_TEXT.CODE_DESC) = '{1}'", tableid, codedesc.ToUpper().TrimEnd().TrimStart());
                 CodeId = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, SQL), userLogin.ClientId);
                 return CodeId;
             }
