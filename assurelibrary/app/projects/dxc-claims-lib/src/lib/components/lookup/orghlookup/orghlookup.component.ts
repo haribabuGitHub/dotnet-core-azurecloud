@@ -80,7 +80,7 @@ export class OrghlookupComponent extends BaseComponent
   @Input() label = 'Orgh Lookup';
   @ViewChild('drawer', { static: false }) sidenav: MatSidenav;
   @Input('id') id: string;
-  @Input('lookuptype') lookupType: ELookupType = ELookupType.SINGLE;
+  @Input('lookuptype') lookupType: ELookupType = ELookupType.MULTI;
   @Input('allowmultipleselection') allowMultipleSelection = this.lookupType === ELookupType.SINGLE ? false : true;
   @Input('removeiconarialabel') removeiconarialabel: string;
   @Input('mode') mode: Mode = Mode.GRID;
@@ -108,7 +108,20 @@ export class OrghlookupComponent extends BaseComponent
 
   set treeresult(val: TreeNode) {
     if (val !== undefined) {
-      this.treeResultValue = val;
+		if(this.lookupType === ELookupType.MULTI)
+		{
+			if(this.treeResultValue == undefined)
+					{
+						this.treeResultValue =[];
+					}
+					
+					
+		
+		}
+	else
+	{
+		this.treeResultValue = val;
+	}
       if (val !== undefined) {
 
         if (val.name !== 'Organization Hierarchy') {
@@ -122,8 +135,7 @@ export class OrghlookupComponent extends BaseComponent
       }
       switch (this.lookupType) {
         case ELookupType.SINGLE:
-          case ELookupType.MULTI:
-          const targetValue: Code = { shortCode: '', desc: '', id: -1, table: '' };
+		 const targetValue: Code = { shortCode: '', desc: '', id: -1, table: '' };
           if (val !== undefined && val.id >= 0) {
             targetValue.id = val.id;
             targetValue.desc = val.lastName;
@@ -132,13 +144,36 @@ export class OrghlookupComponent extends BaseComponent
           this.currentSelectedNode = val.id <= 0 ? undefined : val;
           this.showSelected(targetValue, true);
           break;
+          case ELookupType.MULTI:
+          
+          const filteredValue = this.treeResultValue.filter((x) => (x.id === val.id));
+          if (!filteredValue && val.id > 0) {
+            this.treeResultValue.push(val);
+          }
+        
+		
+		const targetValues: Code = { shortCode: '', desc: '', id: -1, table: '' };
+          if (val !== undefined && val.id >= 0) {
+          targetValues.id = val.id;
+           targetValues.desc = val.lastName;
+           targetValues.shortCode = val.abbreviation;
+       }
+          this.currentSelectedNode = val.id <= 0 ? undefined : val;
+		  if(targetValues.id > 0)
+		  {
+			 this.showSelected(targetValues, true); 
+		  }
+         
+		  
+		
+          break;
         default:
           break;
       }
     } else {
       switch (this.lookupType) {
         case ELookupType.SINGLE:
-          case ELookupType.MULTI:
+         
           const targetValue: Code = { shortCode: '', desc: '', id: -1, table: '' };
           this.currentLevel = '';
           this.treeResultValue = targetValue;
@@ -445,6 +480,10 @@ escapefromChild(){
           if (this.result && this.result.id > 0) {
             this.registerOnChangeFn(this.result);
           }
+		  else if(this.allowMultipleSelection && this.result.length > 0)
+			{
+			this.registerOnChangeFn(this.result);
+			}
         }
         break;
       case EAction.REMOVE:
