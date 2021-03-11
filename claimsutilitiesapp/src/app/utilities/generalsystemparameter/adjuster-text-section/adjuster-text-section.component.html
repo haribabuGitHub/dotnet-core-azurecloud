@@ -58,4 +58,15 @@
     </div>
 
   </div>
+ <div class="row">
+    <div class="col-md-3">
+      <dxc-claims-label #lbl_useAdjusterStatusTracking id="lbl_useAdjusterStatusTracking" [text]="resources | resource: 'lblUseAdjusterStatusTracking'" infotooltip="true" [infotooltiptext]="resources | resource: 'ttAdjusterStatusTracking'" >
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-checkbox id="useAdjusterStatusTracking" arialabelledby="lbl_useAdjusterStatusTracking"
+          labelPosition="after" formControlName="useAdjusterStatusTracking">
+        </dxc-claims-checkbox>
+      </div>
+    </div>
+  </div>
 </div>

@@ -226,6 +226,7 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("UseTempAccess", "USE_TEMP_ACCESS_LINK");
             arrSystemFields.Add("MulBodyInjIllMapping", "USE_MUL_BODY_INJ_ILL");
             arrSystemFields.Add("UsePaperVisionInterface", "USE_PAPERVISION");
+			arrSystemFields.Add("UseAdjusterStatusTracking", "USE_ADJ_STATUS_TRACK");
             arrSystemFields.Add("ResultQuickLkpUp", "QCKLKPUP_USER_LIMIT");
             arrSystemFields.Add("TypeaheadLengthOthers", "TYPEAHEAD_OTHERS");
             arrSystemFields.Add("TypeaheadLengthEnitity", "TYPEAHEAD_ENTITY");
@@ -703,6 +704,21 @@ namespace Claims.Application.RMUtilities
                     {
                         if (!string.IsNullOrEmpty(draftvalue))
                             objElm.InnerText = draftvalue;
+                        else
+                            objElm.InnerText = "0";
+                    }
+					
+					
+					objElm = null;                    
+                    string dataAdjStatusTrack = string.Empty;
+                    dataAdjStatusTrack = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_ADJ_STATUS_TRACK'");
+                    string adjstatusdecryptedstring = RMCryptography.DecryptString(dataAdjStatusTrack);
+                    string adjstatusvalue = adjstatusdecryptedstring.Split(':')[0];
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseAdjusterStatusTracking']");
+                    if (objElm != null)
+                    {
+                        if (!string.IsNullOrEmpty(adjstatusvalue))
+                            objElm.InnerText = adjstatusvalue;
                         else
                             objElm.InnerText = "0";
                     }
@@ -1836,7 +1852,26 @@ namespace Claims.Application.RMUtilities
                             else
                                 objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_CLUE_FIELDS'");
                         }
-                       
+						
+						sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseAdjusterStatusTracking']");
+                        int adjstatuslength = 8;
+                        string adjstatusrandomNumber = RMUTIL.GenerateRandomKey(adjstatuslength);
+                        string adjstatusencryptedRandomNumber = string.Empty;
+                        if (objElm != null)
+                        {
+                            if (Conversion.ConvertStrToBool(objElm.InnerText))
+                            {
+                                adjstatusencryptedRandomNumber = RMCryptography.EncryptString("-1:" + adjstatusrandomNumber);
+                                objCon.ExecuteNonQuery(sSQL + adjstatusencryptedRandomNumber + "' WHERE PARM_NAME = 'USE_ADJ_STATUS_TRACK'");
+                            }
+                            else
+                            {
+                                adjstatusencryptedRandomNumber = RMCryptography.EncryptString("0:");
+                                objCon.ExecuteNonQuery(sSQL + adjstatusencryptedRandomNumber + "' WHERE PARM_NAME = 'USE_ADJ_STATUS_TRACK'");
+                            }
+                        }
+						                       
                         sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '";
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseClientProgram']");
                         if (objElm != null)

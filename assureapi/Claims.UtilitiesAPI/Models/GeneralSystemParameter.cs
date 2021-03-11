@@ -2583,6 +2583,15 @@ namespace Claims.UtilitiesAPI.Models
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='AllowEditDateAdjuster']")]
         public bool AllowEditDateAdjuster { get; set; }
+		
+		/// <summary>
+        /// Gets or sets a value indicating whether [UseAdjusterStatusTracking].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [UseAdjusterStatusTracking]; otherwise, <c>false</c>.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseAdjusterStatusTracking']")]
+        public bool UseAdjusterStatusTracking { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [FreezeExistingNotes].

@@ -1,5 +1,5 @@
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { GeneralsystemparameterService } from '../helper.service';
 import { List } from 'immutable';
 import {
@@ -9,6 +9,7 @@ import {
 import { HttpParams } from '@angular/common/http';
 import { LocalStorageService } from 'angular-2-local-storage';
 import { Subscription } from 'rxjs';
+import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 
 
 const resourceRequest: IRequest = {
@@ -58,6 +59,7 @@ const UserGridStateRequest: IRequest = {
   styleUrls: ['./adjuster-text-section.component.scss']
 })
 export class AdjusterTextSectionComponent implements OnInit {
+  @ViewChild('lbl_useAdjusterStatusTracking', {static: true}) useAdjusterStatusTracking: LabelComponent;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   docAttachNotificationOptionList: List<any>;
@@ -152,6 +154,14 @@ export class AdjusterTextSectionComponent implements OnInit {
         this.parentFormGroup.get('docAttachNotficationDefaultUserName').enable();
         this.parentFormGroup.get('docAttachEmailSubjectFormat').enable();
         this.disabled = false;     
+      }
+    });
+	
+	this.parentFormGroup.get('useAdjusterStatusTracking').valueChanges.subscribe((val) => {
+      if (val) {
+        this.useAdjusterStatusTracking.infoShow();        
+      } else {
+        this.useAdjusterStatusTracking.infoHide();      
       }
     });
   }
