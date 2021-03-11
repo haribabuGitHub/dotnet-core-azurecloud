@@ -920,6 +920,30 @@ export class FieldsComponent implements OnInit, OnChanges {
 		var listtypeValue = fieldcontrols.group.displaycolumn[7].control.filter((x) => (x.name === "ListType"))[0];
 		var galistValue = fieldcontrols.group.displaycolumn[7].control.filter((x) => (x.name === "GAListHidden"))[0];
 		
+		if(obj.data.useorghTypeColumn.length > 0)
+		{
+			var codeIds = obj.data.useorghTypeColumn.map(function(a){return a.id}).join(" ");
+		
+		if(obj.data.useorghTypeColumn != null)
+		{
+			galistValue.value = codeIds;
+			galistValue.text = codeIds;
+		}
+		listtypeValue.text = obj.data.sourceField;
+		listtypeValue.value = obj.data.sourceField;
+		
+		fieldcontrols.GAListHidden = codeIds;
+    sourceFieldValue.text = obj.data.sourceField + ',' + sourcefieldname.fieldname;
+	 sourceFieldValue.value = obj.data.sourceField + ',' + sourcefieldname.fieldname;
+	fieldcontrols.assoField  = sourcefieldname.fieldname;
+	listValue.codetable =  obj.data.sourceField.split('*')[0];
+	listValue.codeid = galistValue.value;
+	listValue.text = codeIds;
+	listValue.value = codeIds;
+	fieldcontrols.multiCodeLookup = obj.data.useorghTypeColumn;
+		}
+	else
+	{
 		var codeIds = obj.data.codeLookupField1.map(function(a){return a.id}).join(" ");
 		
 		if(obj.data.codeLookupField1 != null)
@@ -939,6 +963,8 @@ export class FieldsComponent implements OnInit, OnChanges {
 	listValue.text = codeIds;
 	listValue.value = codeIds;
 	fieldcontrols.multiCodeLookup = obj.data.codeLookupField1;
+	}
+		
 	//GAListHidden
 	
 	
@@ -2072,6 +2098,7 @@ export class FieldsComponent implements OnInit, OnChanges {
             this.fieldsdata = response;
 			this.claimsForm.get('adminTrackTableName').setValue(response.codeFileId);
             this.adminTrackTableName.options = [...response.codeFileId];
+			this.claimsForm.get('useorghTypeColumn').setValue(response.multiCodeLookupValues);
 
             this.claimsForm.get('codeFileId').setValue(response.codeFileId);
             this.codeFileId.options = [...response.codeFileId];
@@ -2145,6 +2172,8 @@ export class FieldsComponent implements OnInit, OnChanges {
 					this.crudGridComponent.claimsForm.get('sourceField').setValue(sourceFieldValue.value);
 					obj.data.codeLookupField1 = this.fieldsdata.multiCodeLookupValues;
 					this.crudGridComponent.claimsForm.get('codeLookupField1').setValue(obj.data.codeLookupField1);
+					obj.data.useorghTypeColumn = this.fieldsdata.multiCodeLookupValues;
+					this.crudGridComponent.claimsForm.get('useorghTypeColumn').setValue(obj.data.useorghTypeColumn);
 				}
 				
 				this.claimsForm.get('sourceField').setValue(sourceFieldValue.option);

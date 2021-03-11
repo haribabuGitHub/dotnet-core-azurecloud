@@ -1040,6 +1040,15 @@ namespace Claims.UtilitiesAPI.Helpers
                         response.GAList.Add(objListItem);
                         response.GAListHidden = response.GAListHidden + objElement.GetAttribute("value") + " ";
                     }
+
+                    Codes codeListItem = null;
+
+
+                    foreach (XmlElement objElement in objXmlNode)
+                    {
+                        codeListItem = new Codes() { Desc = objElement.InnerXml, Id = Conversion.ConvertStrToInteger(objElement.GetAttribute("value")) };
+                        response.MultiCodeLookupValues.Add(codeListItem);
+                    }
                 }
 
                 response.GAListHidden = response.GAListHidden.Trim();
