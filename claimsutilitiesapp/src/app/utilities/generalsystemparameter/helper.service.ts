@@ -158,6 +158,7 @@ export class GeneralsystemparameterService {
       dateStampHTMLText: [false],
       memoHeight: [0],
       allowEditDateAdjuster: [false],
+	    useAdjusterStatusTracking: [false],
       // hdAction: [''],//doubt
       freezeExistingNotes: [false],
       // includeCollectioninCoverage: [false],

@@ -5361,6 +5361,32 @@ namespace Claims.Settings
                 {
                     throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
                 }
+               return false;
+            }
+        }       
+
+        /// <summary>
+        /// Property to access  m_bUseAdjusterTrackingHistory.
+        /// </summary>
+
+        public bool UseAdjusterStatusTracking
+        {
+            get
+            {
+                string decryptedvalue = RMCryptography.DecryptString(RetrieveSystemSettings("USE_ADJ_STATUS_TRACK"));
+                string adjstatusvalue = decryptedvalue.Split(':')[0];
+
+                try
+                {
+                    if (!string.IsNullOrEmpty(adjstatusvalue))
+                    {
+                        return Conversion.ConvertObjToBool(adjstatusvalue, m_iClientId);
+                    }
+                }
+                catch
+                {
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
+                }
 
                 return false;
             }
