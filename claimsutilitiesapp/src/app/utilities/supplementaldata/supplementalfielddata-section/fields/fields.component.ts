@@ -1002,6 +1002,7 @@ export class FieldsComponent implements OnInit, OnChanges {
 	if (obj.data.selectedfieldType == '17' && Array.isArray(obj.data.gridLookupField1)) {
 		if(obj.data.gridLookupField1.length < this.gridLookupField1.minimumColumns)
 		{
+			this.resources.alertminimumColumn.description = this.resources.alertminimumColumn.description.replaceAll("1", this.gridLookupField1.minimumColumns);
 			this.messageService.Error(this.resources.alertminimumColumn.description);
 			obj.form.setErrors({ 'invalid': true });
             return false;
