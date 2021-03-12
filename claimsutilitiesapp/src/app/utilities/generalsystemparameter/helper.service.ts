@@ -436,7 +436,14 @@ export class GeneralsystemparameterService {
       rbAttachNotesToClaimAndEmail: [0],
       tpaCodeList: [[]],
       docAttachNotificationListOption: [],
-      notifyAdjusterListOption: []
+      notifyAdjusterListOption: [],    
+      useCopart: [false],  
+      useCopartActivationCode: [''],
+      copartThirdPartyInterface: [{ value: '', disabled: true }, Validators.required],
+      copartCompanyCode: [{ value: '', disabled: true }, Validators.required],
+      copartSellerCodeAppraised: [{ value: '', disabled: true }, Validators.required],
+      copartVendorCode: [{ value: '', disabled: true }, Validators.required],
+      copartSellerCodeSold: [{ value: '', disabled: true }, Validators.required],
     });
 
     return this.claimsForm;
@@ -624,6 +631,7 @@ export class GeneralsystemparameterService {
       { name: 'viewpostmodule', title: resource.viewpostmodule.description },
       { name: 'xybionsettingmodule', title: resource.xybionsettingmodule.description },
       { name: 'premonitionsettingmodule', title: resource.premonitionsettingmodule.description },
+      { name: 'copartsettingmodule', title: resource.copartsettingmodule.description },
     ]);
     return thirdPartySectionList;
   }

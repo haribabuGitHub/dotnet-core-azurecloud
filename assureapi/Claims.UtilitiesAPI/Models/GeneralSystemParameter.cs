@@ -3017,5 +3017,63 @@ namespace Claims.UtilitiesAPI.Models
         /// The Notify Adjuster Option List.
         /// </value>
         public List<IDictionary<string, object>> NotifyAdjusterOptionList { get; set; }
-    }
+        
+		 /// <summary>
+        /// Gets or sets the Activation code to enable Copart .
+        /// </summary>
+		 public string UseCopartActivationCode { get; set; } 
+		/// <summary>
+        /// <c>true</c> if [UseCopart]; otherwise, <c>false</c>.
+        /// </summary>
+        /// <value>
+        /// The UseCopart.
+        /// </value>
+        
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseCopart']")]
+        public bool UseCopart { get; set; }
+
+        /// <summary>
+        /// Gets or sets the CopartThirdPartyInterface.
+        /// </summary>
+        /// <value>
+        /// The CopartThirdPartyInterface.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CopartThirdPartyInterface']")]
+        public string CopartThirdPartyInterface { get; set; }
+
+         /// <summary>
+        /// Gets or sets the CopartCompanyCode.
+        /// </summary>
+        /// <value>
+        /// The CopartCompanyCode.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CopartCompanyCode']")]
+        public string CopartCompanyCode { get; set; }
+        
+		  /// <summary>
+        /// Gets or sets the CopartSellerCodeAppraised.
+        /// </summary>
+        /// <value>
+        /// The CopartSellerCodeAppraised.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CopartSellerCodeAppraised']")]
+        public string CopartSellerCodeAppraised { get; set; }
+          /// <summary>
+        /// Gets or sets the CopartVendorCode.
+        /// </summary>
+        /// <value>
+        /// The CopartVendorCode.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CopartVendorCode']")]
+        public string CopartVendorCode { get; set; }
+          /// <summary>
+        /// Gets or sets the CopartSellerCodeSold.
+        /// </summary>
+        /// <value>
+        /// The CopartSellerCodeSold.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CopartSellerCodeSold']")]
+        public string CopartSellerCodeSold { get; set; }
+	
+	}
 }

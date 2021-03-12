@@ -1932,7 +1932,7 @@ namespace Claims.Settings
         private string importToolStagingConnectionStr;
         private string importToolStagingDatabase;
         private bool enableImportTool;
-
+        private bool useCopart;
         /// <summary>
         ///Gets whether or not BRS has been activated/installed. Make this one to be static function
         ///because it does not need access to the database.
@@ -7564,7 +7564,8 @@ namespace Claims.Settings
                     throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
             }
         }
-
+       
+        
         ///<summary>
         ///Add a new property for Scope URL.
         /// </summary>
@@ -8504,7 +8505,21 @@ namespace Claims.Settings
                     throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
             }
         }
-
+         ///<summary>
+        ///Accesing Copart properrty.
+        /// </summary>
+        public bool UseCopart
+        {
+            get
+            {
+                useCopart = (Conversion.CastToType<Int32>(RetrieveSystemSettings("USE_COPART"), out blnSuccess)) == 0 ? false : true;
+                if (blnSuccess)
+                    return useCopart;
+                else
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
+            }
+        }
+		
         public string TokenAPIHit
         {
             get
