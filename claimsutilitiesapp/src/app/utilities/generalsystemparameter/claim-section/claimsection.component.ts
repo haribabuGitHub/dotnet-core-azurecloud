@@ -5,6 +5,7 @@ import { Component, OnInit, Input, OnChanges, SimpleChanges, ViewChild } from '@
 import { IRequest, EMethod, ELookupType, Mode, GridMode } from 'dxc-claims-lib';
 import { HttpParams } from '@angular/common/http';
 import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
+import { Subscription } from 'rxjs';
 
 const TreeSourceRequest: IRequest = {
   url: '',
@@ -41,6 +42,7 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
   @ViewChild('lbl_claimantProcFlag', { static: true }) claimantProcFlag: LabelComponent;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: { [key: string]: { description: string, type: string } };
+  rbAutoAssignAdjSubscription: Subscription;
   @Input() onLoad: boolean;
 
   allowMultipleSelection = true;
@@ -109,6 +111,21 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
   }
 
   ngOnInit() {
+    if (this.parentFormGroup.get('rbAutoAssignAdj').value == 0) {
+      this.parentFormGroup.get('prioritizeAdj').disable();
+
+    } else {
+      this.parentFormGroup.get('prioritizeAdj').enable();
+    }
+
+    this.rbAutoAssignAdjSubscription = this.parentFormGroup.get('rbAutoAssignAdj').valueChanges.subscribe((val) => {
+      if (val == 0) {
+        this.parentFormGroup.get('prioritizeAdj').disable();
+      } else {
+        this.parentFormGroup.get('prioritizeAdj').enable();
+      }
+    });
+
     this.parentFormGroup.get('claimantProcFlag').valueChanges.subscribe((val) => {
       if (val) {
         this.parentFormGroup.get('cpUrl').enable();
@@ -128,6 +145,10 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
         this.parentFormGroup.get('autoFillDpteid').disable();
       }
     });
+  }
+
+  ngOnDestroy() {
+    this.rbAutoAssignAdjSubscription.unsubscribe();
   }
 
   onChange = (controlValue: boolean, control: string) => {
