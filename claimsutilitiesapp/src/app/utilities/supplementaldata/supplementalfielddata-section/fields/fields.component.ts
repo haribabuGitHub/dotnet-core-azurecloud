@@ -942,7 +942,7 @@ export class FieldsComponent implements OnInit, OnChanges {
 		var listValue = fieldcontrols.group.displaycolumn[7].control.filter((x) => (x.name === "GAList"))[0];
 		var listtypeValue = fieldcontrols.group.displaycolumn[7].control.filter((x) => (x.name === "ListType"))[0];
 		var galistValue = fieldcontrols.group.displaycolumn[7].control.filter((x) => (x.name === "GAListHidden"))[0];
-		fieldcontrols.gaListbtn = false;
+		
 		if(obj.data.useorghTypeColumn.length > 0)
 		{
 			var codeIds = obj.data.useorghTypeColumn.map(function(a){return a.id}).join(" ");
@@ -987,10 +987,7 @@ export class FieldsComponent implements OnInit, OnChanges {
 	listValue.value = codeIds;
 	fieldcontrols.multiCodeLookup = obj.data.codeLookupField1;
 	}
-		
-	//GAListHidden
-	
-	
+	fieldcontrols.gaListbtn = false;
 	}
     var userpromptValue = fieldcontrols.group.displaycolumn[1].control.filter((x) => (x.name === "UserPrompt"))[0];
 	obj.data.userPrompt = obj.data.userPrompt.replace(/\,/g, "").replace("_","");
