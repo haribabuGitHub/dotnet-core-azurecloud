@@ -207,6 +207,7 @@ export class FieldsComponent implements OnInit, OnChanges {
         size: this.resources.sizeMsg.description,
         required: this.resources.requiredMsg.description,
         chkBoxSearchable: this.resources.lblisSearchable.description,
+		lookupFlag: this.resources.lookupField.description,
         delete: this.resources.deleteMsg.description,
         pattern: this.resources.patternMsg.description,
         groupAssocs: this.resources.groupAssocsMsg.description,
@@ -759,6 +760,27 @@ export class FieldsComponent implements OnInit, OnChanges {
     arialabelledby: '',
     labelPosition: ''
   };
+  
+  lookupFlag: ICheckboxProperties = {
+    theme: 'light',
+    valueProperty: 'lookupFlag',
+    disableRipple: false,
+    margin: '',
+    size: '',
+    id: '',
+    disabled: false,
+    readonly: false,
+    label: 'lookupFlag',
+    style: '',
+    visible: false,
+    required: false,
+    name: 'lookupFlag',
+    fieldType: EFieldsType.checkbox,
+    value: 'lookupFlag',
+    checked: false,
+    arialabelledby: '',
+    labelPosition: ''
+  };
 
   chkhtmltextconfig: ICheckboxProperties = {
     theme: 'light',
@@ -839,6 +861,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     this.multiSelect,
     this.ddUsersGroups,
     this.required,
+	this.lookupFlag,
     this.fasReportable,
     this.ddInputformat,
     this.pattern,
@@ -1002,6 +1025,7 @@ export class FieldsComponent implements OnInit, OnChanges {
 	if (obj.data.selectedfieldType == '17' && Array.isArray(obj.data.gridLookupField1)) {
 		if(obj.data.gridLookupField1.length < this.gridLookupField1.minimumColumns)
 		{
+			this.resources.alertminimumColumn.description = this.resources.alertminimumColumn.description.replaceAll("1", this.gridLookupField1.minimumColumns);
 			this.messageService.Error(this.resources.alertminimumColumn.description);
 			obj.form.setErrors({ 'invalid': true });
             return false;
@@ -1121,6 +1145,18 @@ export class FieldsComponent implements OnInit, OnChanges {
       fieldcontrols.chkBoxSearchable = obj.data.chkBoxSearchable;
 
     }
+	
+	if ((this.pagetitle === 'systemadmintables' ||  this.pagetitle === 'admintables') && obj.data.selectedfieldType != "41") {
+	if(obj.data.lookupFlag === null)
+	  {
+		obj.data.lookupFlag = false;  
+	  }
+      var lookupValue = fieldcontrols.group.displaycolumn[4].control.filter((x) => (x.name === "LookupFlag"))[0];
+      lookupValue.text = obj.data.lookupFlag ? 'true' : 'false';
+      fieldcontrols.lookupFlag = obj.data.lookupFlag;
+
+	}
+	
 
 	var fasReportableValue = fieldcontrols.group.displaycolumn[4].control.filter((x) => (x.name === "FASReportableflag"))[0];
     fasReportableValue.text = obj.data.fasReportable ? 'true' : 'false';
@@ -1927,7 +1963,15 @@ export class FieldsComponent implements OnInit, OnChanges {
 
           });
           this.showhidefields(editableColumns, obj.data);
+		    if ((this.pagetitle === 'systemadmintables' ||  this.pagetitle === 'admintables') && obj.data != "41") {
+            this.lookupFlag.visible = true;
+            
+          }
 		  
+		  else
+		  {
+			  this.lookupFlag.visible = false;
+		  }
 		  this.markRequiredFields(obj.data, obj.form);
 		  
 		  if(obj.data === "17")
@@ -2159,6 +2203,8 @@ export class FieldsComponent implements OnInit, OnChanges {
 				this.crudGridComponent.claimsForm.get('codeFileId').setValue(obj.data.codeFileId);
 			}
 			
+			 this.crudGridComponent.claimsForm.get('lookupFlag').setValue(this.fieldsdata.lookupFlag);
+		 
 			if(obj.data.SelectedfieldId == "22" && this.crudGridComponent !=null)
 				
 				{
@@ -2230,6 +2276,15 @@ export class FieldsComponent implements OnInit, OnChanges {
 		 this.disableFields('adminTrackTableName', true);
 		 
          this.showhidefields(editableColumns, obj.data.SelectedfieldId);
+		   if ((this.pagetitle === 'systemadmintables' ||  this.pagetitle === 'admintables') && obj.data.SelectedfieldId != "41") {
+            this.lookupFlag.visible = true;
+            
+          }
+		  
+		  else
+		  {
+			  this.lookupFlag.visible = false;
+		  }
 		 this.markRequiredFields(obj.data.SelectedfieldId, obj.form);
 
         break;
