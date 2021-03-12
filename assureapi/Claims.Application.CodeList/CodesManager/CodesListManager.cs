@@ -1067,7 +1067,9 @@ namespace Claims.Application.CodeList.CodesManager
                         }
                         if (Conversion.ConvertStrToLong(p_objRequest.LOB) > 0)
                         {
-                            querySQL.Append(" AND (CODES.LINE_OF_BUS_CODE = "+ p_objRequest.LOB + " OR CODES.LINE_OF_BUS_CODE IS NULL OR CODES.LINE_OF_BUS_CODE = 0) ");
+                            querySQL.Append(" AND (CODES.LINE_OF_BUS_CODE = ~p_sLOB_ER~ OR CODES.LINE_OF_BUS_CODE IS NULL OR CODES.LINE_OF_BUS_CODE = 0) ");
+                            sqlParameters.Add("p_sLOB_ER", p_objRequest.LOB);
+
                         }
                         if (p_lDeptEId > 0)
                         {
