@@ -891,7 +891,7 @@ namespace Claims.UtilitiesAPI.Helpers
                     response.ChkBoxSearchable = false;
                 }
 
-                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='LookupFlagLookupFlag']");
+                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='LookupFlag']");
 
                 if (objXmlSourceElement != null && objXmlSourceElement.InnerXml.ToLower() == "true")
                 {
@@ -1128,7 +1128,7 @@ namespace Claims.UtilitiesAPI.Helpers
                     suppmentalsFieldsInput.ChkBoxSearchable = false;
                 }
 
-                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='LookupFlagLookupFlag']");
+                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='LookupFlag']");
 
                 if (objXmlSourceElement != null && objXmlSourceElement.InnerText.ToLower() == "true")
                 {
