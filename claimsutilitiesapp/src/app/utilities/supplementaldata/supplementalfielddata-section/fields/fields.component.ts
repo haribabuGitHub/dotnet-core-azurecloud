@@ -2213,13 +2213,18 @@ export class FieldsComponent implements OnInit, OnChanges {
 					
 				}
 				let sourceFieldValue = this.fieldsdata.group.displaycolumn[7].control.filter((x) => (x.name === "SourceField"))[0];
-                if((obj.data.assoField != null && obj.data.assoField != "")  && this.crudGridComponent !=null)
+                                if(this.crudGridComponent !=null)
 				{
+					this.crudGridComponent.claimsForm.get('sourceField').setValue("");
+					if(obj.data.assoField != null && obj.data.assoField != "")
+					{
 					this.crudGridComponent.claimsForm.get('sourceField').setValue(sourceFieldValue.value);
 					obj.data.codeLookupField1 = this.fieldsdata.multiCodeLookupValues;
 					this.crudGridComponent.claimsForm.get('codeLookupField1').setValue(obj.data.codeLookupField1);
 					obj.data.useorghTypeColumn = this.fieldsdata.multiCodeLookupValues;
 					this.crudGridComponent.claimsForm.get('useorghTypeColumn').setValue(obj.data.useorghTypeColumn);
+					}
+					
 				}
 				
 				this.claimsForm.get('sourceField').setValue(sourceFieldValue.option);
