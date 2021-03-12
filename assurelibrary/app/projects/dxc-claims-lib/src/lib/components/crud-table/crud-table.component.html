@@ -276,7 +276,7 @@
                     </dxc-claims-sub-heading>
               <ng-container *ngFor="let editField of editField1.fields">
                 <ng-container [ngSwitch]="editField.fieldType" *ngIf="editField.visible == true">
-                     <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.textInput">
+                     <div class="col-md-4 mb-4" *ngSwitchCase="fieldsType.textInput">
                       <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]"
                         [id]="editField.name"></dxc-claims-label>
                       <div>
@@ -288,7 +288,7 @@
                         <show-errors [control]="suppgridForm.controls[editField.name]"></show-errors>
                       </div>
                     </div>
-                    <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.dropdown">
+                    <div class="col-md-2 mb-4" *ngSwitchCase="fieldsType.dropdown">
                       <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]"
                         [id]="editField.name"></dxc-claims-label>
                       <div>
@@ -311,7 +311,7 @@
                         <show-errors [control]="suppgridForm.controls[editField.name]"></show-errors>
                       </div>
                     </div>
-                    <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.checkbox">
+                    <div class="col-md-2 mb-4" *ngSwitchCase="fieldsType.checkbox">
                       <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]"
                         [id]="editField.name"></dxc-claims-label>
                       <div>
@@ -385,7 +385,7 @@
                         <show-errors [control]="suppgridForm.controls[editField.name]"></show-errors>
                       </div>
                     </div>
-                    <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.textArea">
+                    <div class="col-md-4 mb-4" *ngSwitchCase="fieldsType.textArea">
                       <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]"
                         [id]="editField.name"></dxc-claims-label>
                       <div>

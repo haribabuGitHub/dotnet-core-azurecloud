@@ -845,6 +845,7 @@ a {
 
 .mat-form-field-infix {
   padding-top: 0px !important;
+  height: 32px !important;
 }
 
 .jstree-anchor {
@@ -1001,6 +1002,7 @@ input::-webkit-input-placeholder {
 .mat-form-field-appearance-fill .mat-form-field-flex {
   background-color: transparent !important;
   padding: 0px !important;
+  height:32px !important;
 }
 
 // .css-1l0rf7v .mat-form-field input {
@@ -1027,6 +1029,7 @@ input::-webkit-input-placeholder {
 
 .mat-form-field {
   line-height: 1.125 !important;
+  width:100% !important;
 }
 
 .mat-form-field-underline {
@@ -1336,4 +1339,23 @@ dxc-claims-datepicker .mat-form-field-appearance-standard .mat-form-field-wrappe
 
 .mat-card {
   border: 2px solid #ddd5d5 !important;
+}
+.mat-select {
+  height: 26.8px;
+  padding-top: 10px;
+}
+.mat-form-field-wrapper {
+  padding-bottom: 1.34375em !important;
+}
+.example-chip-list .mat-form-field-infix {
+height: auto !important;
+}
+.example-chip-list .mat-form-field-flex {
+  height: auto !important;
+}
+dxc-input-text .mat-form-field-wrapper {
+  padding-bottom: 1.34375em !important;
+  }
+.userPrompt .mat-form-field {
+  width: 100%;
 }
