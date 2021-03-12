@@ -1,7 +1,5 @@
-import { IRequest, EMethod } from 'dxc-claims-lib';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input } from '@angular/core';
-import { GeneralsystemparameterService } from './../helper.service';
 import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
 import { Subscription } from 'rxjs';
 

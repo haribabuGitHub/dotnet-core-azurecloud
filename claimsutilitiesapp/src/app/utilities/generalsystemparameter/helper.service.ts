@@ -438,9 +438,9 @@ export class GeneralsystemparameterService {
       notifyAdjusterListOption: [],    
       useCopart: [false],  
       useCopartActivationCode: [''],
-      copartThirdPartyInterface: [{ value: '', disabled: true }, Validators.required],//doubt
+      copartThirdPartyInterface: [{ value: '', disabled: true }, Validators.required],
       copartCompanyCode: [{ value: '', disabled: true }, Validators.required],
-      copartSellerCodeAppraised: [{ value: '', disabled: true }, Validators.required],//doubt
+      copartSellerCodeAppraised: [{ value: '', disabled: true }, Validators.required],
       copartVendorCode: [{ value: '', disabled: true }, Validators.required],
       copartSellerCodeSold: [{ value: '', disabled: true }, Validators.required],
     });
