@@ -942,7 +942,7 @@ export class FieldsComponent implements OnInit, OnChanges {
 		var listValue = fieldcontrols.group.displaycolumn[7].control.filter((x) => (x.name === "GAList"))[0];
 		var listtypeValue = fieldcontrols.group.displaycolumn[7].control.filter((x) => (x.name === "ListType"))[0];
 		var galistValue = fieldcontrols.group.displaycolumn[7].control.filter((x) => (x.name === "GAListHidden"))[0];
-		
+		fieldcontrols.gaListbtn = false;
 		if(obj.data.useorghTypeColumn.length > 0)
 		{
 			var codeIds = obj.data.useorghTypeColumn.map(function(a){return a.id}).join(" ");
@@ -2256,7 +2256,7 @@ export class FieldsComponent implements OnInit, OnChanges {
 					this.crudGridComponent.claimsForm.get('sourceField').setValue(sourceFieldValue.value);
 					obj.data.codeLookupField1 = this.fieldsdata.multiCodeLookupValues;
 					this.crudGridComponent.claimsForm.get('codeLookupField1').setValue(obj.data.codeLookupField1);
-					if(this.pagetitle === 'supplementaltables')
+					if(this.pagetitle === 'supplementaltables' && this.fieldsdata.orgControls)
 					{
 					obj.data.useorghTypeColumn = this.fieldsdata.multiCodeLookupValues;
 					this.crudGridComponent.claimsForm.get('useorghTypeColumn').setValue(obj.data.useorghTypeColumn);
