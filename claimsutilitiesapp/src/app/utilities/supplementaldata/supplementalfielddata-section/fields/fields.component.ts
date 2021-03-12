@@ -2256,8 +2256,12 @@ export class FieldsComponent implements OnInit, OnChanges {
 					this.crudGridComponent.claimsForm.get('sourceField').setValue(sourceFieldValue.value);
 					obj.data.codeLookupField1 = this.fieldsdata.multiCodeLookupValues;
 					this.crudGridComponent.claimsForm.get('codeLookupField1').setValue(obj.data.codeLookupField1);
+					if(this.pagetitle === 'supplementaltables')
+					{
 					obj.data.useorghTypeColumn = this.fieldsdata.multiCodeLookupValues;
 					this.crudGridComponent.claimsForm.get('useorghTypeColumn').setValue(obj.data.useorghTypeColumn);
+					}
+					
 					}
 					
 				}
