@@ -6,10 +6,6 @@ import * as ActiveCode from '../../activationcode/activationcode/activation.inte
 import { Subscription } from 'rxjs';
 
 
-const resourceRequest: IRequest = {
-  url: '/RiskmasterAPI/resources/pages/9122',
-  methodtype: EMethod.GET
-};
 
 @Component({
   selector: 'app-copart-section',
@@ -26,8 +22,8 @@ export class CopartSectionComponent implements OnInit {
   activateValue = false;
   moduleName = '';
  
+  constructor() { }
 
- constructor(private helper: GeneralsystemparameterService) { }
 
   ngOnInit() {
     if (this.parentFormGroup.get('useCopart').value) {
@@ -64,7 +60,7 @@ export class CopartSectionComponent implements OnInit {
     this.checkCopartCriteriaSubscription = this.parentFormGroup.get('useCopart').valueChanges.subscribe((val) => {
       if (val !== undefined && val) 
       { 
-        this.isVisible = true;
+        
         this.isVisible = true;
         this.activateValue = true;
         this.moduleName = 'useCopart';

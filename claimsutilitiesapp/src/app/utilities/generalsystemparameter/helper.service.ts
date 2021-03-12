@@ -436,7 +436,7 @@ export class GeneralsystemparameterService {
       tpaCodeList: [[]],
       docAttachNotificationListOption: [],
       notifyAdjusterListOption: [],    
-      useCopart: [false],  //doubt
+      useCopart: [false],  
       useCopartActivationCode: [''],
       copartThirdPartyInterface: [{ value: '', disabled: true }, Validators.required],//doubt
       copartCompanyCode: [{ value: '', disabled: true }, Validators.required],

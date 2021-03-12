@@ -4760,7 +4760,8 @@ namespace Claims.Application.RMUtilities
         /// <returns></returns> 
         public XmlDocument UseCopart(XmlDocument p_objXmlDoc, string clientDsn)
         {
-            string sPwd = "", sPwdKey = "";
+            string sPwd = string.Empty;
+            string sPwdKey = string.Empty;
             XmlNode objNode = null;
             try
             {

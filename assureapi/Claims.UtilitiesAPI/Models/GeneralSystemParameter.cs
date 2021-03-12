@@ -3012,7 +3012,7 @@ namespace Claims.UtilitiesAPI.Models
 		 /// <summary>
         /// Gets or sets the Activation code to enable Copart .
         /// </summary>
-		 public string UseCopartActivationCode { get; set; } //pmadan2
+		 public string UseCopartActivationCode { get; set; } 
 		/// <summary>
         /// <c>true</c> if [UseCopart]; otherwise, <c>false</c>.
         /// </summary>
