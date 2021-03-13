@@ -257,6 +257,13 @@ export class IndexesComponent implements OnInit, OnChanges {
           obj.form.setErrors({ 'invalid': true });
           return false;
         }
+		
+		if (obj.form.value.selectindexField != null && obj.form.value.selectindexField != ""  && !Array.isArray(obj.form.value.selectindexField)) {
+          this.messageService.Error(this.resources.alertIndexFields.description);
+          obj.form.setErrors({ 'invalid': true });
+          return false;
+        }
+		
         this.fkCreateRequest.body.IndexName = obj.form.value.indexName;
         this.fkCreateRequest.body.SysTableName = this.sysTableName;
         break;
