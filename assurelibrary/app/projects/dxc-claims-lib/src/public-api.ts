@@ -27,6 +27,7 @@ export * from './lib/services/httpconfiguration/resourcerequest.service';
 export * from './lib/services/httpconfiguration/httpcall.service';
 export * from './lib/services/httpconfiguration/interceptor.service';
 export * from './lib/services/toaster/message.service';
+export * from './lib/helpers/grid/helper';
 export * from './lib/components/confirmation-dialog/confirmation-dialog.service';
 export * from './lib/components/size-detector/size-detector.module';
 export * from './lib/components/toolbar/toolbar.module';

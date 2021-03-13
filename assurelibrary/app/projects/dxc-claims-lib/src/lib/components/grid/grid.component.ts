@@ -18,7 +18,7 @@ import {
 import { IRequest, EMethod, IResponse, IAdditionalParams } from '../../models/startup/configuration.model';
 import { CellrenderComponent } from './cellrender/cellrender.component';
 import { SimplecellclickComponent } from './simplecellclickrenderer/simplecellclick.component';
-import { Helper } from '../../helpers/grid/helper';
+import { GridHelper } from '../../helpers/grid/helper';
 import { GridOptions, ColDef, Module } from 'ag-grid-community';
 import { HttpParams } from '@angular/common/http';
 import { EAction } from '../../models/startup/configuration.model';
@@ -96,7 +96,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
 
   constructor(
     private gridService: GridService,
-    private commonServiceEvent: Helper,
+    private commonServiceEvent: GridHelper,
     private resizeService: ResizeService,
     private config: ConfigurationsetupService,
     private changeDetecorRef: ChangeDetectorRef) {

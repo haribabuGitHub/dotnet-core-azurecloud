@@ -14,7 +14,7 @@ import { LookupService } from '../../../services/lookup/lookup.service';
 import { EventType, RowSelectionType, IEventResponse } from '../../../models/grid/grid.model';
 import { IRequest, EMethod } from '../../../models/startup/configuration.model';
 import { ELookupType, Mode, GridMode } from '../../../models/lookup/lookup';
-import { Helper } from '../../../helpers/grid/helper';
+import { GridHelper } from '../../../helpers/grid/helper';
 import { GridService } from '../../../services/grid/grid.service';
 import { EAction as Action, EAction } from '../../../models/startup/configuration.model';
 import { HttpParams } from '@angular/common/http';
@@ -109,7 +109,7 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
   calcBottom = undefined;
   showGrid = true;
 
-  constructor(private config: ConfigurationsetupService, private lookupService: LookupService, private commonServiceEvent: Helper, private messageService: MessageService, private gridService: GridService) {
+  constructor(private config: ConfigurationsetupService, private lookupService: LookupService, private commonServiceEvent: GridHelper, private messageService: MessageService, private gridService: GridService) {
     console.log('this.type', this.lookupType);
   }
 
