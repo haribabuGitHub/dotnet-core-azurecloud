@@ -139,7 +139,7 @@ export class IndexesComponent implements OnInit, OnChanges {
   indexField: IDropdownProperties = {
     theme: 'light1',
     multiple: true,
-    valueProperty: 'selectindexField',
+    valueProperty: 'selectIndexField',
     viewValue: 'indexField',
     disableRipple: false,
     iconPosition: '',
@@ -150,7 +150,7 @@ export class IndexesComponent implements OnInit, OnChanges {
     style: '',
     visible: true,
     required: true,
-    name: 'selectindexField',
+    name: 'selectIndexField',
     options: [],
     fieldType: EFieldsType.dropdown,
     isApplyChangeEvent: true,
@@ -216,7 +216,7 @@ export class IndexesComponent implements OnInit, OnChanges {
   customColumnRenderer = (data, scope) => {
     data.indexName = scope.fkCreateRequest.body.IndexName;
     data.indexField = data.indexName;
-    data.SelectedFieldList = data.selectindexField.map(function (a) { return a.text }).join(',');
+    data.SelectedFieldList = data.selectIndexField.map(function (a) { return a.text }).join(',');
     
 
   }
@@ -237,7 +237,7 @@ export class IndexesComponent implements OnInit, OnChanges {
        
         break;
       case EAction.ONLOAD:
-        let indexfields = editableColumns.filter(({ name }) => name === 'selectindexField').toArray()[0];
+        let indexfields = editableColumns.filter(({ name }) => name === 'selectIndexField').toArray()[0];
 		if(indexfields.options.length == 0)
 		{
 			indexfields.options = this.indexField.options;
@@ -258,7 +258,7 @@ export class IndexesComponent implements OnInit, OnChanges {
           return false;
         }
 		
-		if (obj.form.value.selectindexField != null && obj.form.value.selectindexField != ""  && !Array.isArray(obj.form.value.selectindexField)) {
+		if (obj.form.value.selectIndexField != null && obj.form.value.selectIndexField != ""  && !Array.isArray(obj.form.value.selectIndexField)) {
           this.messageService.Error(this.resources.alertIndexFields.description);
           obj.form.setErrors({ 'invalid': true });
           return false;
