@@ -637,10 +637,13 @@ namespace Claims.UtilitiesAPI.Helpers
             else
             {
                 objectXmlNode = xmlTemplate.SelectSingleNode("form/group/displaycolumn/control[@name ='GAList']");
-                objectXmlNode.InnerXml = supplementalsDataFieldsIn.GAListHidden.Trim();
-                objectXmlNode.Attributes["codeid"].Value = supplementalsDataFieldsIn.GAListHidden.Trim();
-                objectXmlNode = xmlTemplate.SelectSingleNode("form/group/displaycolumn/control[@name ='GAListHidden']");
-                objectXmlNode.InnerXml = supplementalsDataFieldsIn.GAListHidden;
+                if (supplementalsDataFieldsIn.GAListHidden != null)
+                {
+                    objectXmlNode.InnerXml = supplementalsDataFieldsIn.GAListHidden.Trim();
+                    objectXmlNode.Attributes["codeid"].Value = supplementalsDataFieldsIn.GAListHidden.Trim();
+                    objectXmlNode = xmlTemplate.SelectSingleNode("form/group/displaycolumn/control[@name ='GAListHidden']");
+                    objectXmlNode.InnerXml = supplementalsDataFieldsIn.GAListHidden;
+                }
             }
 
             tableManagerAdaptor.SaveField(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, ClientId, configKeys, connectionStringKeys);
