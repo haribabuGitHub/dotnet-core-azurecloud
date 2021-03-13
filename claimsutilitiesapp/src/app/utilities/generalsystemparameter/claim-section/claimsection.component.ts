@@ -121,6 +121,7 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
     this.rbAutoAssignAdjSubscription = this.parentFormGroup.get('rbAutoAssignAdj').valueChanges.subscribe((val) => {
       if (val == 0) {
         this.parentFormGroup.get('prioritizeAdj').disable();
+        this.parentFormGroup.get('prioritizeAdj').setValue('');
       } else {
         this.parentFormGroup.get('prioritizeAdj').enable();
       }
