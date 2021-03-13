@@ -272,7 +272,7 @@ namespace Claims.UtilitiesAPI.Helpers
                  <control id='patterned' type='radio' label=' Patterned' name='IsPatternRad'  value='" + suppmentalsFieldsInput.PatternedValue + @"' /> 
                  <control name='Pattern' type='combobox' title='' value='" + suppmentalsFieldsInput.PatternValue + @"'>
                  <option value='' label='Please Select'>Please Select</option>         
-                 <option label='(###) ###-#### Ext. #####' value='(###) ###-#### Ext. #####'>(###) ###-#### Ext. #####</option> 
+                 <option value='(###) ###-####   Ext. #####' label='(###) ###-####   Ext. #####'>(###) ###-####   Ext. #####</option>
                  <option label='(###) ###-####' value='(###) ###-####'>(###) ###-####</option> 
                  <option label='###-##-####' value='###-##-####'>###-##-####</option> 
                  <option label='#####-####' value='#####-####'>#####-####</option>
