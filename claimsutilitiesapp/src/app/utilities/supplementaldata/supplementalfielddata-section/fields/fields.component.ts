@@ -1086,7 +1086,7 @@ export class FieldsComponent implements OnInit, OnChanges {
 		else
 		{
 			
-			if (obj.data.pattern == "(###) ###-#### Ext. #####") {
+			if (obj.data.pattern == "(###) ###-####   Ext. #####") {
         
         fieldsizeValue.text = '30';
     }
