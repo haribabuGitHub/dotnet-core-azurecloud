@@ -1,7 +1,7 @@
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input } from '@angular/core';
-import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
 import { Subscription } from 'rxjs';
+import { ActivationCode } from 'dxc-claims-lib';
 
 
 
@@ -92,7 +92,7 @@ export class CopartSectionComponent implements OnInit {
     });
   }
    closeClick = (val: { [key: string]: string }) => {
-    const moduleActiveCodeName = this.moduleName + ActiveCode.ActivationCode;
+    const moduleActiveCodeName = this.moduleName + ActivationCode;
     if (val.isValidCode) {
       this.parentFormGroup.get(this.moduleName).setValue(true);
       this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);
