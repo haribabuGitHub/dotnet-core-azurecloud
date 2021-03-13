@@ -987,10 +987,7 @@ export class FieldsComponent implements OnInit, OnChanges {
 	listValue.value = codeIds;
 	fieldcontrols.multiCodeLookup = obj.data.codeLookupField1;
 	}
-		
-	//GAListHidden
-	
-	
+	fieldcontrols.gaListbtn = false;
 	}
     var userpromptValue = fieldcontrols.group.displaycolumn[1].control.filter((x) => (x.name === "UserPrompt"))[0];
 	obj.data.userPrompt = obj.data.userPrompt.replace(/\,/g, "").replace("_","");
@@ -1162,6 +1159,34 @@ export class FieldsComponent implements OnInit, OnChanges {
     fasReportableValue.text = obj.data.fasReportable ? 'true' : 'false';
     fieldcontrols.fasReportableflag = obj.data.fasReportable;
 
+  }
+  disableGroupAssociationFields = (fieldType, form) =>
+  {
+		  
+		   if (fieldType != '') {
+
+           switch (fieldType) {
+			   case '41':
+			   case '26':
+			   case '35':
+			   case '40':
+			   if (this.pagetitle === 'supplementaltables') {
+				   this.sourceField.disabled = true;
+			   }
+			   else
+			   {
+				   this.sourceField.disabled = false;
+			   }
+			  
+			   
+		
+		break;
+		
+		default:
+		this.sourceField.disabled = false;
+		break;
+		   }
+		   }
   }
 
    markRequiredFields = (fieldType, form) => {
@@ -1974,6 +1999,12 @@ export class FieldsComponent implements OnInit, OnChanges {
 		  }
 		  this.markRequiredFields(obj.data, obj.form);
 		  
+		  if(this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables')
+		  {
+			  this.disableGroupAssociationFields(obj.data, obj.form); 
+
+		  }
+		  
 		  if(obj.data === "17")
 		  {
 			this.helper.gridDetails(this.supplementalGridRequest.body).subscribe((response) => {
@@ -1981,6 +2012,7 @@ export class FieldsComponent implements OnInit, OnChanges {
 			this.gridLookupField1.maximumColumns = response.maximumColumns;
             });
 		  }
+		  
         }
 
         if (obj.control && obj.control.name === this.adminTrackTableName.name) {
@@ -2213,13 +2245,22 @@ export class FieldsComponent implements OnInit, OnChanges {
 					
 				}
 				let sourceFieldValue = this.fieldsdata.group.displaycolumn[7].control.filter((x) => (x.name === "SourceField"))[0];
-                if((obj.data.assoField != null && obj.data.assoField != "")  && this.crudGridComponent !=null)
+                                if(this.crudGridComponent !=null)
 				{
+					this.crudGridComponent.claimsForm.get('sourceField').setValue("");
+					if(obj.data.assoField != null && obj.data.assoField != "")
+					{
 					this.crudGridComponent.claimsForm.get('sourceField').setValue(sourceFieldValue.value);
 					obj.data.codeLookupField1 = this.fieldsdata.multiCodeLookupValues;
 					this.crudGridComponent.claimsForm.get('codeLookupField1').setValue(obj.data.codeLookupField1);
+					if(this.pagetitle === 'supplementaltables' && this.fieldsdata.orgControls)
+					{
 					obj.data.useorghTypeColumn = this.fieldsdata.multiCodeLookupValues;
 					this.crudGridComponent.claimsForm.get('useorghTypeColumn').setValue(obj.data.useorghTypeColumn);
+					}
+					
+					}
+					
 				}
 				
 				this.claimsForm.get('sourceField').setValue(sourceFieldValue.option);
@@ -2286,7 +2327,11 @@ export class FieldsComponent implements OnInit, OnChanges {
 			  this.lookupFlag.visible = false;
 		  }
 		 this.markRequiredFields(obj.data.SelectedfieldId, obj.form);
-
+		 
+		  if(this.pagetitle === 'supplementaltables' ||  this.pagetitle === 'admintables')
+		  {
+         this.disableGroupAssociationFields(obj.data.SelectedfieldId, obj.form);
+		  }
         break;
       case EAction.ADD:
            this.claimsForm.markAsPristine();
