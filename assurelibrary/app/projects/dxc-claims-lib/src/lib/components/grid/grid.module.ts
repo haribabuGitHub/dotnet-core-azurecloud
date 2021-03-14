@@ -17,7 +17,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { SearchComponent } from '../search/search.component';
 import { PaginatorModule } from '../paginator/paginator.module';
-import { GridHelper  } from '../../helpers/grid/helper';
+import { GridHelper } from '../../helpers/grid/helper';
 import { InfiniteScrollModule } from 'ngx-infinite-scroll';
 import { SimplecellclickComponent } from './simplecellclickrenderer/simplecellclick.component';
 
@@ -47,7 +47,11 @@ import { SimplecellclickComponent } from './simplecellclickrenderer/simplecellcl
     ButtonModule,
     AgGridModule.withComponents([]),
   ],
-  exports: [GridComponent]
+  exports: [GridComponent],  
+  entryComponents: [
+    CellrenderComponent,
+    SimplecellclickComponent
+  ]
 })
 export class GridModule {
   static forRoot(): ModuleWithProviders {
