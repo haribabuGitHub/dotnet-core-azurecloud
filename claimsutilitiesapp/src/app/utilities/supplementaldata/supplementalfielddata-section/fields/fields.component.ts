@@ -935,7 +935,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     var fieldTypeVaue = fieldcontrols.group.displaycolumn[0].control.filter((x) => (x.name === "FieldType"))[0];
     fieldTypeVaue.text = obj.data.selectedfieldType;
 
-	if(obj.data.sourceField != null && obj.data.sourceField!= "0")
+	if(obj.data.sourceField != null && obj.data.sourceField != "" && obj.data.sourceField!= "0")
 	{
 		var sourcefieldname  = this.sourceField.options.filter((x) => (x.value === obj.data.sourceField))[0];
 		var sourceFieldValue = fieldcontrols.group.displaycolumn[7].control.filter((x) => (x.name === "SourceField"))[0];
@@ -967,7 +967,8 @@ export class FieldsComponent implements OnInit, OnChanges {
 		}
 	else
 	{
-		var codeIds = obj.data.codeLookupField1.map(function(a){return a.id}).join(" ");
+		if(obj.data.codeLookupField1.length > 0) {
+			var codeIds = obj.data.codeLookupField1.map(function(a){return a.id}).join(" ");
 		
 		if(obj.data.codeLookupField1 != null)
 		{
@@ -986,8 +987,36 @@ export class FieldsComponent implements OnInit, OnChanges {
 	listValue.text = codeIds;
 	listValue.value = codeIds;
 	fieldcontrols.multiCodeLookup = obj.data.codeLookupField1;
+		}
+		
 	}
 	fieldcontrols.gaListbtn = false;
+	}
+	else{
+		var sourcefieldname  = this.sourceField.options.filter((x) => (x.value === obj.data.sourceField))[0];
+		var sourceFieldValue = fieldcontrols.group.displaycolumn[7].control.filter((x) => (x.name === "SourceField"))[0];
+		var listValue = fieldcontrols.group.displaycolumn[7].control.filter((x) => (x.name === "GAList"))[0];
+		var listtypeValue = fieldcontrols.group.displaycolumn[7].control.filter((x) => (x.name === "ListType"))[0];
+		var galistValue = fieldcontrols.group.displaycolumn[7].control.filter((x) => (x.name === "GAListHidden"))[0];
+		
+		var codeIds = "";
+		
+		galistValue.value = codeIds;
+		galistValue.text = codeIds;
+		
+		listtypeValue.text = obj.data.sourceField;
+		listtypeValue.value = obj.data.sourceField;
+		
+		fieldcontrols.GAListHidden = codeIds;
+    sourceFieldValue.text = "";
+	 sourceFieldValue.value = "";
+	fieldcontrols.assoField  = "";
+	listValue.codetable =  "";
+	listValue.codeid = galistValue.value;
+	listValue.text = codeIds;
+	listValue.value = codeIds;
+	fieldcontrols.multiCodeLookup = [];
+
 	}
 
     var userpromptValue = fieldcontrols.group.displaycolumn[1].control.filter((x) => (x.name === "UserPrompt"))[0];
