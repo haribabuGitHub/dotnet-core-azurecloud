@@ -207,7 +207,7 @@ export class FieldsComponent implements OnInit, OnChanges {
         size: this.resources.sizeMsg.description,
         required: this.resources.requiredMsg.description,
         chkBoxSearchable: this.resources.lblisSearchable.description,
-		lookupFlag: 'jhhj',
+		lookupFlag: this.resources.lookupField.description,
         delete: this.resources.deleteMsg.description,
         pattern: this.resources.patternMsg.description,
         groupAssocs: this.resources.groupAssocsMsg.description,
@@ -225,7 +225,7 @@ export class FieldsComponent implements OnInit, OnChanges {
         codeFileId: this.resources.lblcodefile.description,
         chkhtmltextconfig: this.resources.lblhtmltext.description,
         multiSelect: this.resources.lblmultiselect.description,
-        fasReportable: 'jhjk',
+        fasReportable: this.resources.lblfasfield.description,
         supplementalGridName: "Supplemental History Grid"
 
 
