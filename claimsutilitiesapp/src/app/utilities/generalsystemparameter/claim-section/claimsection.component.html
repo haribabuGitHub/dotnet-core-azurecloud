@@ -133,6 +133,17 @@
       </div>
     </div>
     <div class="col-md-3">
+      <dxc-claims-label id="lbl_prioritizeAdj"
+                        [text]="resources | resource: 'lblprioritizeAdj'" infotooltip="true"
+                        [infotooltiptext]="resources | resource: 'ttlprioritizeAdj'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-checkbox id="prioritizeAdj" arialabelledby="lbl_prioritizeAdj" labelPosition="after"
+                             formControlName="prioritizeAdj">
+        </dxc-claims-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
       <dxc-claims-label #lbl_claimantProcFlag id="lbl_claimantProcFlag"
         [text]="resources | resource: 'lblUseClmtProcessg'" infotooltip="true"
         [infotooltiptext]="resources | resource: 'ttlUseClmtProcessg'">

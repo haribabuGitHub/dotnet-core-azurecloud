@@ -2907,6 +2907,15 @@ namespace Claims.UtilitiesAPI.Models
         public bool IsFinancialkeyPolicyType { get; set; }
 
         /// <summary>
+        /// Gets or sets the PrioritizeAdj.
+        /// </summary>
+        /// <value>
+        /// The PrioritizeAdj.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='PrioritizeAdj']")]
+        public bool PrioritizeAdj { get; set; }
+
+        /// <summary>
         /// Gets or sets the LanguageFormatList.
         /// </summary>
         /// <value>

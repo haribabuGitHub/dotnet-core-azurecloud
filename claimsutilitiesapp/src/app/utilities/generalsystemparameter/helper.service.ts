@@ -311,6 +311,7 @@ export class GeneralsystemparameterService {
       useDCIReportingFields: [false], //doubt
       // usePrgrmType: [false], // doubt
       claimantProcFlag: [false], // doubt
+      prioritizeAdj: [false],
       oracleCaseIns: [false], //doubt
       claimLetterFlag: [false],
       // useEntityApproval: [false],

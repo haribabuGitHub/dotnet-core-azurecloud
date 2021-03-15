@@ -1933,6 +1933,7 @@ namespace Claims.Settings
         private string importToolStagingDatabase;
         private bool enableImportTool;
         private bool useCopart;
+		private bool prioritizeAdj;
         /// <summary>
         ///Gets whether or not BRS has been activated/installed. Make this one to be static function
         ///because it does not need access to the database.
@@ -6662,6 +6663,19 @@ namespace Claims.Settings
 
         }
 
+        public bool PrioritizeAdj
+        {
+            get
+            {
+                prioritizeAdj = (Conversion.CastToType<Int32>(RetrieveSystemSettings("PRIORITIZE_ADJUSTERS"), out blnSuccess)) == 0 ? false : true;
+                if (blnSuccess)
+                    return prioritizeAdj;
+                else
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
+            }
+
+
+        }
 
         public string PremonitionAppURL
         {
