@@ -1048,6 +1048,17 @@ export class FieldsComponent implements OnInit, OnChanges {
       fieldcontrols.columns = columns;
 	  fieldcontrols.hdnColName = columns;
 	  fieldcontrols.hdnColCnt = obj.data.supplementalgrid.length;
+	   if(this.sysTableName.toUpperCase() === "CLAIM_SUPP")
+		  {
+			  var lobFieldValues = fieldcontrols.group.displaycolumn[2].control.filter((x) => (x.name === "LineOfBusinessSuppGrid"))[0];
+			  
+			  lobFieldValues.text = obj.data.lobField;
+			  lobFieldValues.value = obj.data.lobField;
+			  
+			  
+              
+		  }
+
     }
     if (obj.data.selectedfieldType == '8' || obj.data.selectedfieldType == '16' || obj.data.selectedfieldType == '23' || obj.data.selectedfieldType == '2') {
       var codefileValue = fieldcontrols.group.displaycolumn[3].control.filter((x) => (x.name === "CodeFileId"))[0];
@@ -2206,6 +2217,13 @@ export class FieldsComponent implements OnInit, OnChanges {
            }
 	
 	        this.crudGridComponent.claimsForm.get('supplementalgrid').setValue(obj.data.supplementalgrid); 
+			
+			if(this.sysTableName.toUpperCase() === "CLAIM_SUPP" && response.multiCodeLookup.length > 0)
+			{
+				this.crudGridComponent.claimsForm.get('lobField').setValue(response.multiCodeLookup[0].value); 
+				
+				
+			}
 			}
 
             this.claimsForm.get('lobField').setValue(response.group.displaycolumn[2].control[0].option);
