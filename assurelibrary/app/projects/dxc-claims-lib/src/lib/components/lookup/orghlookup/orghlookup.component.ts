@@ -474,7 +474,22 @@ escapefromChild(){
       case EAction.SELECT:
 
         if (getNodeLevelName(this.orghLevel, this.currentSelectedNode.code, 'code').value === this.allowedlevel) {
-          this.result = this.selectednodes;
+          
+		  if (this.allowMultipleSelection && this.result.length > 0) {
+        let list: any = [];
+        list = this.selectednodes;
+			let selectedValue = list[list.length -1];			 
+          const filteredValue = this.result.filter((x) => (x.id === selectedValue.id));
+          if (filteredValue.length === 0) {
+            
+			this.result.push(selectedValue); 
+          }
+		 
+    }
+    else
+    {
+      this.result = this.selectednodes;
+    }
           if (this.isfromlookup) { this.isPanelOpen1 = false; }
 
           if (this.result && this.result.id > 0) {
