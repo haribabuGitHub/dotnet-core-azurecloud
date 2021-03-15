@@ -935,7 +935,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     var fieldTypeVaue = fieldcontrols.group.displaycolumn[0].control.filter((x) => (x.name === "FieldType"))[0];
     fieldTypeVaue.text = obj.data.selectedfieldType;
 
-	if(obj.data.sourceField != null && obj.data.sourceField != "" && obj.data.sourceField!= "0")
+	if(obj.data.sourceField != null && obj.data.sourceField!= "0")
 	{
 		var sourcefieldname  = this.sourceField.options.filter((x) => (x.value === obj.data.sourceField))[0];
 		var sourceFieldValue = fieldcontrols.group.displaycolumn[7].control.filter((x) => (x.name === "SourceField"))[0];
@@ -989,6 +989,7 @@ export class FieldsComponent implements OnInit, OnChanges {
 	}
 	fieldcontrols.gaListbtn = false;
 	}
+
     var userpromptValue = fieldcontrols.group.displaycolumn[1].control.filter((x) => (x.name === "UserPrompt"))[0];
 	obj.data.userPrompt = obj.data.userPrompt.replace(/\,/g, "").replace("_","");
     userpromptValue.text = obj.data.userPrompt;
@@ -1935,6 +1936,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     field.get(0).disabled = shouldDisable;
 	}
 	
+
   formControlUpdater = (obj) => {
     const action = obj.action;
     const editableColumns = obj.columns;
@@ -2068,15 +2070,18 @@ export class FieldsComponent implements OnInit, OnChanges {
 
 	  if(obj.data != '')
 	  {
-		    this.crudGridComponent.claimsForm.get('codeLookupField1').setValue([]);
 		    this.codeLookupField1.disabled = false;
 		    this.useorghTypeColumn.disabled = false;
           }
 	  else
 	  {
+		  
 	             this.codeLookupField1.disabled = true;
+				 
 		     this.useorghTypeColumn.disabled = true;
 	  }
+	      this.crudGridComponent.claimsForm.get('codeLookupField1').setValue([]);
+		  this.crudGridComponent.claimsForm.get('useorghTypeColumn').setValue([]);
 		   
         }
 
