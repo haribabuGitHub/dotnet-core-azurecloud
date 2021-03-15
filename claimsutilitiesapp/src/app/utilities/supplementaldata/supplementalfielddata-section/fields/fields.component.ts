@@ -1935,14 +1935,6 @@ export class FieldsComponent implements OnInit, OnChanges {
     field.get(0).disabled = shouldDisable;
 	}
 	
-	 lookupResultChange = (eAction: EAction) => {
-		 debugger;
-    if (eAction == EAction.REMOVE) {
-		debugger;
-	}
-	 }
-
-  
   formControlUpdater = (obj) => {
     const action = obj.action;
     const editableColumns = obj.columns;
