@@ -916,7 +916,8 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
           this.expandedElement[col.name] = { id: parseInt(this.expandedElement[col.name]), shortCode: "", desc: this.expandedElement[col.label], codeTable: "", relatedShortCode: "" };
         }
         if (col.fieldType == this.fieldsType.crudLookup && !(this.expandedElement[col.name] instanceof Object)) {
-          this.expandedElement[col.name] = { name: this.expandedElement[col.label] };
+          this.expandedElement[col.name] = { id: parseInt(this.expandedElement[col.name]), shortCode: "", desc: this.expandedElement[col.label], codeTable: "", relatedShortCode: "" };
+        
         }
         else
           this.expandedElement[col.name] = this.expandedElement[col.name];

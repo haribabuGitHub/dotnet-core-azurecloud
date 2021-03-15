@@ -205,10 +205,12 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
 
   addColumn = (event) => {
 
-    if (!this.result.includes(this.lookupCtrl.value) && this.lookupCtrl.value != '' && this.lookupCtrl.value != null) {
+   const filteredValue = this.result.filter((x) => x.desc === this.lookupCtrl.value);
+            
+    if ((!filteredValue || filteredValue.length === 0) && this.lookupCtrl.value != '' && this.lookupCtrl.value != null) {
       if(this.result.length < this.maximumColumns)
 		{
-		  this.result.push(this.lookupCtrl.value);
+		  this.result.push({ shortCode:'', desc: this.lookupCtrl.value });
 		}
 		
 		else
@@ -414,26 +416,14 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
           if (val && val.constructor === Array) {
             val.forEach(element => {
 
-              if (this.addrequired != undefined && !this.addrequired) {
-
-                const filteredValue = this.resultValue.filter((x) => (x.id === element.id));
+              const filteredValue = this.resultValue.filter((x) => (x.id === element.id));
                 if (!filteredValue || filteredValue.length === 0) {
                   this.resultValue.push(element);
                   this.lookupDisplayFn(element);
                 }
-              }
+              
 
-              else {
-                if (val.name != '' && val.name != undefined) {
-                  if (!this.resultValue.includes(val.name)) {
-                    this.resultValue.push(val.name);
-
-                  }
-
-
-                }
-
-              }
+             
 
             });
 	    if (val.length === 0) {
@@ -441,8 +431,7 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
             }
 
           } else {
-            if (this.addrequired != undefined && !this.addrequired) {
-              const filteredValue = this.resultValue.filter((x) => x.id === val.id);
+            const filteredValue = this.resultValue.filter((x) => x.id === val.id);
               if ((!filteredValue) || (filteredValue && filteredValue.length <= 0)) {
 				  
 	       if (val.id != undefined && val.id > 0) 
@@ -451,18 +440,9 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
                 this.lookupDisplayFn(val);
 	       }
               }
-            }
+           
 
-            else {
-              if (val.name != '' && val.name != undefined) {
-                if (!this.resultValue.includes(val.name)) {
-                  this.resultValue.push(val.name);
-
-                }
-
-
-              }
-            }
+            
           }
           break;
         default:

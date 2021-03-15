@@ -999,22 +999,22 @@ export class FieldsComponent implements OnInit, OnChanges {
 		var listtypeValue = fieldcontrols.group.displaycolumn[7].control.filter((x) => (x.name === "ListType"))[0];
 		var galistValue = fieldcontrols.group.displaycolumn[7].control.filter((x) => (x.name === "GAListHidden"))[0];
 		
-		var codeIds = "";
+		var codeId = "";
 		
-		galistValue.value = codeIds;
-		galistValue.text = codeIds;
+		galistValue.value = codeId;
+		galistValue.text = codeId;
 		
 		listtypeValue.text = obj.data.sourceField;
 		listtypeValue.value = obj.data.sourceField;
 		
-		fieldcontrols.GAListHidden = codeIds;
+		fieldcontrols.GAListHidden = codeId;
     sourceFieldValue.text = "";
 	 sourceFieldValue.value = "";
 	fieldcontrols.assoField  = "";
 	listValue.codetable =  "";
 	listValue.codeid = galistValue.value;
-	listValue.text = codeIds;
-	listValue.value = codeIds;
+	listValue.text = codeId;
+	listValue.value = codeId;
 	fieldcontrols.multiCodeLookup = [];
 
 	}
@@ -1058,7 +1058,7 @@ export class FieldsComponent implements OnInit, OnChanges {
             return false;
             
 		}
-		var columns = obj.data.gridLookupField1.map(function(a){return a}).join(",");
+		var columns = obj.data.gridLookupField1.map(function(a){return a.desc}).join(",");
 		
       var gridColumns = fieldcontrols.group.displaycolumn[8].control.filter((x) => (x.name === "Columns"))[0];
       gridColumns.text = columns;
@@ -2226,12 +2226,12 @@ export class FieldsComponent implements OnInit, OnChanges {
 			if(obj.data.SelectedfieldId == "17" && this.crudGridComponent !=null)
 			{
 			var gridValues = [];
-			
+			var Id = 0;
 			obj.data.gridLookupField1 = [];
 			gridValues = response.columns.split(','); 
 			for (let value of gridValues) {
-            obj.data.gridLookupField1.push({name: value} );
-			
+            obj.data.gridLookupField1.push({id:Id, shortCode: '',  desc: value} );
+		    Id ++;
            }
 	
 	        this.crudGridComponent.claimsForm.get('gridLookupField1').setValue(obj.data.gridLookupField1);  
