@@ -207,7 +207,7 @@ export class FieldsComponent implements OnInit, OnChanges {
         size: this.resources.sizeMsg.description,
         required: this.resources.requiredMsg.description,
         chkBoxSearchable: this.resources.lblisSearchable.description,
-		lookupFlag: this.resources.lookupField.description,
+		lookupFlag: 'jhhj',
         delete: this.resources.deleteMsg.description,
         pattern: this.resources.patternMsg.description,
         groupAssocs: this.resources.groupAssocsMsg.description,
@@ -225,7 +225,7 @@ export class FieldsComponent implements OnInit, OnChanges {
         codeFileId: this.resources.lblcodefile.description,
         chkhtmltextconfig: this.resources.lblhtmltext.description,
         multiSelect: this.resources.lblmultiselect.description,
-        fasReportable: this.resources.lblfasfield.description,
+        fasReportable: 'jhjk',
         supplementalGridName: "Supplemental History Grid"
 
 
@@ -1959,7 +1959,8 @@ export class FieldsComponent implements OnInit, OnChanges {
 
         if(filterValue.length == 0 && !this.isSuppDateUpdated)
        {
-         obj.data.push({shortCode: "", desc: updatedDate},{shortCode: "", desc: updatedUser});
+         //obj.data.push({shortCode: "", desc: updatedDate},{shortCode: "", desc: updatedUser});
+		 obj.data.splice(0, 0, {shortCode: "", desc: updatedDate},{shortCode: "", desc: updatedUser} );
 	     this.isSuppDateUpdated = true;
 	  
         }
