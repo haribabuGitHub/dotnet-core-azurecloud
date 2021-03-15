@@ -1934,6 +1934,13 @@ export class FieldsComponent implements OnInit, OnChanges {
 	let field = this.editableColumnsArray.section[0].fields.filter(({ name }) => name === fieldsName);
     field.get(0).disabled = shouldDisable;
 	}
+	
+	 lookupResultChange = (eAction: EAction) => {
+		 debugger;
+    if (eAction == EAction.REMOVE) {
+		debugger;
+	}
+	 }
 
   
   formControlUpdater = (obj) => {
@@ -1959,8 +1966,7 @@ export class FieldsComponent implements OnInit, OnChanges {
 
         if(filterValue.length == 0 && !this.isSuppDateUpdated)
        {
-         //obj.data.push({shortCode: "", desc: updatedDate},{shortCode: "", desc: updatedUser});
-		 obj.data.splice(0, 0, {shortCode: "", desc: updatedDate},{shortCode: "", desc: updatedUser} );
+         obj.data.splice(0, 0, {shortCode: "", desc: updatedUser},{shortCode: "", desc: updatedDate} );
 	     this.isSuppDateUpdated = true;
 	  
         }
