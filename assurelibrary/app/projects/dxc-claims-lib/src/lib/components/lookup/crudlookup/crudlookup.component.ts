@@ -75,9 +75,8 @@ export class CrudLookupComponent extends BaseComponent implements
   }
 
   displayFn = (code: any) => {
-
-    if (code) {
-      return code;
+  if (code && (code.shortCode || code.desc)) {
+      return code.shortCode + ' ' + code.desc;
     } else {
       return '';
     }
