@@ -800,6 +800,26 @@ namespace Claims.UtilitiesAPI.Global360
                               if (!string.IsNullOrEmpty(id))
                               {
                                   x.Id = id;
+                                  if (string.IsNullOrEmpty(x.PhoneWork))
+                                  {
+                                      x.PhoneWork = contact.PhoneWork;
+                                  }
+                                  if (string.IsNullOrEmpty(x.Email))
+                                  {
+                                      x.Email = contact.Email;
+                                  }
+                                  if (string.IsNullOrEmpty(x.PhoneMobile))
+                                  {
+                                      x.PhoneMobile = contact.PhoneMobile;
+                                  }
+                                  if (string.IsNullOrEmpty(x.PhoneHome))
+                                  {
+                                      x.PhoneHome = contact.PhoneHome;
+                                  }
+                                  if (string.IsNullOrEmpty(x.Name))
+                                  {
+                                      x.Name = contact.Name;
+                                  }
                               }
                           }
                       }
@@ -820,6 +840,33 @@ namespace Claims.UtilitiesAPI.Global360
                                  if (!string.IsNullOrEmpty(id))
                                  {
                                      x.Id = id;
+                                 }
+                                 if (string.IsNullOrEmpty(x.AddressLine1))
+                                 {
+                                     x.AddressLine1 = address.AddressLine1;
+                                 }
+                                 if (string.IsNullOrEmpty(x.City))
+                                 {
+                                     x.City = address.City;
+                                 }
+                                 if (string.IsNullOrEmpty(x.AddressLine2))
+                                 {
+                                     x.AddressLine2 = address.AddressLine2;
+                                 }
+
+                                 if (string.IsNullOrEmpty(x.Region))
+                                 {
+                                     x.Region = address.Region;
+                                 }
+
+                                 if (string.IsNullOrEmpty(x.Postcode))
+                                 {
+                                     x.Postcode = address.Postcode;
+                                 }
+
+                                 if (string.IsNullOrEmpty(x.Country))
+                                 {
+                                     x.Country = address.Country;
                                  }
                              }
                          }
