@@ -233,7 +233,7 @@ namespace Claims.UtilitiesAPI.Helpers
                     SysTableName = response.SysTableName,
                     TableType = response.TableType,
                     UserTableName = response.UserTableName,
-                    IndexList = new IndexListResponse() { ListRow = FormatSupplementalsResponse.SupplementFieldListResponse(response.IndexList.Listrow), Listhead = response.IndexList.Listhead },
+                    IndexList = new IndexListResponse() { ListRow = FormatSupplementalsResponse.SupplementIndexListResponse(response.IndexList.Listrow), Listhead = response.IndexList.Listhead },
                 };
             }
 

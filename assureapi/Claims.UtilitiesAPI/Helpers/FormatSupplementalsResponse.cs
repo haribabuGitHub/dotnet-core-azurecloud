@@ -37,6 +37,13 @@ namespace Claims.UtilitiesAPI.Helpers
             return listSuppRow;
         }
 
+        public static ListRowField SupplementIndexListResponse(List<ListRow> listrow)
+        {
+            ListRowField listSuppRow = new ListRowField();
+            listSuppRow.Listrow = listrow.OrderBy(x => x.IndexName).ToList();
+            return listSuppRow;
+        }
+
         /// <summary>
         /// SupplementIndexResponse.
         /// </summary>
