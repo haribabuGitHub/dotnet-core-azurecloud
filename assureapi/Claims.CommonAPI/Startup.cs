@@ -1,5 +1,6 @@
 namespace Claims.CommonAPI
 {
+    using System;
     using Claims.Application.CodeList.CodesManager;
     using Claims.CodesAPI.UserGroupList;
     using Claims.CommonAPI.Handlers;
@@ -16,7 +17,9 @@ namespace Claims.CommonAPI
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
+    using Microsoft.Extensions.Logging;
     using Serilog;
+    using Serilog.Extensions.Logging;
 
     /// <summary>
     /// 
@@ -55,8 +58,24 @@ namespace Claims.CommonAPI
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+        public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILoggerFactory loggerFactory, IServiceProvider serviceProvider)
         {
+            if (!Configuration.GetValue<bool>("CloudDeployed") || (Configuration.GetValue<bool>("CloudDeployed") && !Configuration.GetValue<string>("loggerName").Equals("filelog", StringComparison.InvariantCultureIgnoreCase)))
+            {
+                var serilogLogger = new LoggerConfiguration()
+                .ReadFrom.Configuration(Configuration)
+                .CreateLogger();
+
+                SerilogLoggerProvider serilogLoggerProvider = new SerilogLoggerProvider(serilogLogger);
+                loggerFactory.AddProvider(serilogLoggerProvider);
+            }
+            else
+            {
+                IHttpContextAccessor contextAccessor = serviceProvider.GetRequiredService<IHttpContextAccessor>();
+                CustomLoggerProvider customLoggerProvider = new CustomLoggerProvider(Configuration, contextAccessor);
+                loggerFactory.AddProvider(customLoggerProvider);
+            }
+
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
@@ -64,9 +83,7 @@ namespace Claims.CommonAPI
 
             app.UseMiddleware<ExceptionHandler>();
             app.UseCors();
-
             app.UseHttpsRedirection();
-            app.UseSerilogRequestLogging();
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();

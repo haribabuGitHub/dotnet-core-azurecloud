@@ -3,10 +3,9 @@ namespace Claims.CommonAPI
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Hosting;
-    using Serilog;
     using System;
     using Steeltoe.Management.Endpoint;
-    using Microsoft.AspNetCore;
+    using Microsoft.Extensions.Logging;
 
     public class Program
     {
@@ -15,37 +14,21 @@ namespace Claims.CommonAPI
             var configuration = new ConfigurationBuilder()
                 .AddJsonFile("loggingsettings.json")
                 .Build();
-
-            Log.Logger = new LoggerConfiguration()
-                .ReadFrom.Configuration(configuration)
-                .CreateLogger();
-
             try
             {
-                Log.Information("The Claims CommonAPI starting up.");
-                CreateHostBuilder(args).Build().Run();
-                
-                // CreateWebHostBuilder(args).Build().Run();
+                CreateHostBuilder(args, configuration).Build().Run();
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                Log.Fatal(ex, "The Claims CommonAPI failed to start.");
-            }
-            finally
-            {
-                Log.CloseAndFlush();
             }
         }
-        public static IWebHostBuilder CreateWebHostBuilder(string[] args) =>
-            WebHost.CreateDefaultBuilder(args)
-                .UseStartup<Startup>()
-                .UseSerilog().AddHealthActuator().AddInfoActuator().AddLoggersActuator().AddMetricsActuator();
-        public static IHostBuilder CreateHostBuilder(string[] args) =>
+
+        public static IHostBuilder CreateHostBuilder(string[] args, IConfiguration configuration) =>
             Host.CreateDefaultBuilder(args)
-            .UseSerilog()
                 .ConfigureWebHostDefaults(webBuilder =>
                 {
-                    webBuilder.UseStartup<Startup>();
-                }).AddHealthActuator().AddInfoActuator().AddLoggersActuator().AddMetricsActuator();
+                    webBuilder.UseStartup<Startup>().UseConfiguration(configuration);
+                }).ConfigureLogging((hostBuilderContext, logging) => { logging.ClearProviders(); })
+            .AddHealthActuator().AddInfoActuator().AddLoggersActuator().AddMetricsActuator();
     }
 }
