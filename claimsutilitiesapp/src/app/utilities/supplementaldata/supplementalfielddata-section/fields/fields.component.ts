@@ -2235,6 +2235,11 @@ export class FieldsComponent implements OnInit, OnChanges {
            }
 	
 	        this.crudGridComponent.claimsForm.get('gridLookupField1').setValue(obj.data.gridLookupField1);  
+            this.helper.gridDetails(this.supplementalGridRequest.body).subscribe((response) => {
+            this.gridLookupField1.minimumColumns = response.minimumColumns;
+			this.gridLookupField1.maximumColumns = response.maximumColumns;
+            });
+		 		
 			}
 			
 			if(obj.data.SelectedfieldId == "26" && this.crudGridComponent !=null)
