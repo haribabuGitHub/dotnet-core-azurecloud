@@ -390,6 +390,10 @@ export class OrghlookupComponent extends BaseComponent
 
   resultFormatfn = (code: any) => {
     let result: ICodes = { id: 0, shortCode: '', desc: '' };
+	   switch (this.lookupType) {
+        case ELookupType.SINGLE:
+	  
+    
     if (code && (code.shortCode || code.desc)) {
       result.id = code.id;
       result.shortCode = code.shortCode;
@@ -401,6 +405,22 @@ export class OrghlookupComponent extends BaseComponent
     } else {
       result = code;
     }
+	break;
+	case ELookupType.MULTI:
+	  code = code[0];
+   if (code && (code.shortCode || code.desc)) {
+      result.id = code.id;
+      result.shortCode = code.shortCode;
+      result.desc = code.desc;
+    } else if (code && code.lastName) {
+      result.id = parseInt(code.entityid);
+      result.shortCode = code.abbreviation;
+      result.desc = code.lastName;
+    } else {
+      result = code;
+    }
+	break;
+	   }
     return result;
   }
 escapefromChild(){
