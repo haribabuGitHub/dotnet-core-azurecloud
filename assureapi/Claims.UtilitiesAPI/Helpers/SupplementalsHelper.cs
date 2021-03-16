@@ -812,7 +812,7 @@ namespace Claims.UtilitiesAPI.Helpers
             ListItem objListItem = null;
             foreach (XmlElement objElement in objSourceFieldList)
             {
-                objListItem = new ListItem() { Text = objElement.InnerText, Value = objElement.GetAttribute("value") + "," + objElement.GetAttribute("fieldname") };
+                objListItem = new ListItem() { Text = objElement.InnerText, Label = objElement.InnerText, Value = objElement.GetAttribute("value") + "," + objElement.GetAttribute("fieldname") };
                 sourceField.Add(objListItem);
             }
 
