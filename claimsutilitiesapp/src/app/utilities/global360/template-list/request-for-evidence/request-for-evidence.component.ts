@@ -182,8 +182,8 @@ export class RequestForEvidenceComponent implements OnInit {
     this.submitRequestForEvidenceforRecordSubscription = this.global360DataService.submitRequestForEvidenceforRecord(this.parentFormName, this.referenceId ,evidenceInpObj).subscribe((response : any) =>
     {
       if (response !== undefined && response !== null) {
-        this.evidenceForm.markAsPristine(); 
-        this.evidenceForm.markAsUntouched();
+        this.evidenceForm.reset();
+        this.allSchema = [];
         this.messageService.Success(this.resources.lblSavedSuccessfully.description);
       }
     })
