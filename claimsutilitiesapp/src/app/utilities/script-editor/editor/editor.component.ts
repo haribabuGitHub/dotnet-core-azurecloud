@@ -30,6 +30,7 @@ export class EditorComponent implements OnInit {
   @ViewChild('editor', { static: false }) editorRef;
   toolbarList: Array<any>;
   sectionList = List<any>();
+  sectionHelpList = List<any>();
   searchValue = '';
   userName = '';
   // allowSearch = false;
@@ -90,6 +91,8 @@ export class EditorComponent implements OnInit {
     this.dataFormat = this.config.configservice.Settings.userlocal["dateFormat"]
     this.modelRequest.url = this.helper.createDiscoverAutoSearch();
     this.sectionList = this.helper.getSectionList().filter((x) => x.id != -1);
+    this.sectionHelpList = this.helper.getSectionListHelp().filter((x) => x.id != -1);
+    
     this.toolbarList = [{ rel: 'SAVE', title: 'Save', hidden: !this.isUpdateAllowed },
     { rel: 'back', title: 'Back' }];
     this.isUpdateAllowed = this.helper.isUpdateAllowed();
