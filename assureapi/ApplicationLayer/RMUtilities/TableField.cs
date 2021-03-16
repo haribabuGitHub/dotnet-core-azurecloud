@@ -267,7 +267,7 @@
                                 {
                                     objListType.InnerText = objListType.InnerText.Replace("'", "`");
                                     ((XmlElement)objNod).SetAttribute("value", objListType.InnerText);
-                                    ((XmlElement)objNod).SetAttribute("value", objListType.InnerText);
+                                    ((XmlElement)objNod).SetAttribute("label", objListType.InnerText);
                                 }
 
                                 break;
@@ -2666,6 +2666,7 @@
                         objNewElement.SetAttribute("value", tableName + "*" + sysUserPrompt[i]);
                         objNewElement.SetAttribute("fieldname", systemTableName + "." + sysFieldName[i]);
                         objNewElement.InnerText = sysUserPrompt[i];
+                        objNewElement.SetAttribute("label", objNewElement.InnerText);
                         objSourceNode.AppendChild(objNewElement);
                     }
                 }
