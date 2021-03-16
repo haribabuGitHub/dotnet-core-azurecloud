@@ -113,7 +113,6 @@ export class ScriptEditorHelper {
 
   getSectionListHelp = (): List<ScriptType> => {
     return List([
-      { id: -1, name: 'create', label: this.scriptListResources.createscript.description, iconName: 'add' },
       { id: 1, name: 'validation', label: this.scriptListResources.validation.description, iconName: 'integration_instructions' },
       { id: 3, name: 'initialization', label: this.scriptListResources.initialization.description, iconName: 'settings_input_svideo' },
       { id: 4, name: 'beforesave', label: this.scriptListResources.beforesave.description, iconName: 'turned_in' },

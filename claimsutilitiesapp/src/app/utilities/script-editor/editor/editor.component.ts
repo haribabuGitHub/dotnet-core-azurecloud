@@ -91,7 +91,7 @@ export class EditorComponent implements OnInit {
     this.dataFormat = this.config.configservice.Settings.userlocal["dateFormat"]
     this.modelRequest.url = this.helper.createDiscoverAutoSearch();
     this.sectionList = this.helper.getSectionList().filter((x) => x.id != -1);
-    this.sectionHelpList = this.helper.getSectionListHelp().filter((x) => x.id != -1);
+    this.sectionHelpList = this.helper.getSectionListHelp();
     
     this.toolbarList = [{ rel: 'SAVE', title: 'Save', hidden: !this.isUpdateAllowed },
     { rel: 'back', title: 'Back' }];
