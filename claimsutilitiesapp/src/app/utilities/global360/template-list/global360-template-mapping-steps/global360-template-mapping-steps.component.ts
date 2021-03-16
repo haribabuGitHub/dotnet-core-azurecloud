@@ -71,7 +71,7 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
 
         if(this.templateId){
           this.isViewMode = true;
-          // this.gridColumns.pop();
+          this.gridColumns.splice(0, 1);
         }
     }
 
