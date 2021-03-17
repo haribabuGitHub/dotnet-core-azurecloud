@@ -853,8 +853,6 @@ namespace Claims.Application.CodeList.CodesManager
                             querySQL.Append(" AND (CODES.RELATED_CODE_ID IN(" + p_objRequest.RelatedCodeId + "))");
                         }
                          querySQL.Append(" ORDER BY CODES.SHORT_CODE");
-                        sqlParameters.Add("p_sLOB", p_objRequest.LOB);
-                        sqlParameters.Add("p_sJurisdiction", p_objRequest.Jurisdiction);
                         break;
                     #endregion trans_type
 
