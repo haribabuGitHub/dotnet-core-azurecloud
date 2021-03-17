@@ -159,10 +159,12 @@ export class OrghlookupComponent extends BaseComponent
            targetValues.shortCode = val.abbreviation;
        }
           this.currentSelectedNode = val.id <= 0 ? undefined : val;
+           if (getNodeLevelName(this.orghLevel, this.currentSelectedNode.code, 'code').value === this.allowedlevel) {
 		  if(targetValues.id > 0)
 		  {
 			 this.showSelected(targetValues, true); 
 		  }
+    }
          
 		  
 		
@@ -691,7 +693,7 @@ escapefromChild(){
     switch (ev.eventtype) {
       case EventType.CLICK:
 
-        if (this.defaultOrghLevel === this.allowedlevel || (getNodeLevelName(this.orghLevel, this.orghLevelSearch, 'level').value === this.allowedlevel && this.currentView === View.GRID)) {
+        if (this.defaultOrghLevel === this.allowedlevel && (getNodeLevelName(this.orghLevel, this.orghLevelSearch, 'level').value === this.allowedlevel && this.currentView === View.GRID)) {
           switch (this.lookupType) {
             case ELookupType.SINGLE:
 	    case ELookupType.MULTI:
