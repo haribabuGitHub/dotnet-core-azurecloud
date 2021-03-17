@@ -269,6 +269,11 @@ export class OrghlookupComponent extends BaseComponent
   ngOnChanges(changes: SimpleChanges) {
   }
 
+  closePopup(){
+    this.isPanelOpen1 = !this.isPanelOpen1;
+    this.isSearch = false;
+  }
+
   initializeParams() {
     if (this.allowTreeView) {
       this.currentView = View.TREE;
