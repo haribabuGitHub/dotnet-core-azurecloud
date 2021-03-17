@@ -2,9 +2,12 @@ using Claims.Models;
 using Claims.Security;
 using Claims.UtilitiesAPI.Controllers.Scripts;
 using Claims.UtilitiesAPI.Scripts.Interfaces;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Moq;
 using NUnit.Framework;
 using System.Collections.Generic;
@@ -18,15 +21,26 @@ namespace ScriptsEditorTestProject
         private Mock<IScriptTemplate> scriptTemplate;
         private Mock<IConfiguration> configKeys;
         private Mock<IConnectionStringProvider> connectionStringKeys;
+        private Mock<IHttpContextAccessor> mockIHttpContextAccessor;
+        private Mock<IWebHostEnvironment> hostingEnv;
+        private Mock<ILogger<ScriptsController>> logger;
+        private Mock<IActionDescriptorCollectionProvider> actionDescriptorProvider;
+
 
         [SetUp]
         public void Setup()
         {
+            mockIHttpContextAccessor = new Mock<IHttpContextAccessor>();
             var context = new DefaultHttpContext();
-            context.Request.Headers["userName"] = "ankitaarora";
-            context.Request.Headers["dsnName"] = "Main";
+            context.Request.Headers["userName"] = "hgupta31";
+            context.Request.Headers["dsnName"] = "DB";
             context.Request.Headers["clientId"] = "0";
 
+            mockIHttpContextAccessor.Setup(_ => _.HttpContext).Returns(context);
+
+            hostingEnv = new Mock<IWebHostEnvironment>();
+            actionDescriptorProvider = new Mock<IActionDescriptorCollectionProvider>();
+            logger = new Mock<ILogger<ScriptsController>>();
             scriptTemplate = new Mock<IScriptTemplate>();
             configKeys = new Mock<IConfiguration>();
             connectionStringKeys = new Mock<IConnectionStringProvider>();
@@ -34,7 +48,7 @@ namespace ScriptsEditorTestProject
             UserLogin userLoginMock = new UserLogin(0, configKeys.Object, connectionStringKeys.Object.GetConnectionStrings());
             context.Items.Add("UserLogin", userLoginMock);
 
-            controller = new ScriptTemplatesController(scriptTemplate.Object, configKeys.Object, connectionStringKeys.Object) 
+            controller = new ScriptTemplatesController(scriptTemplate.Object, configKeys.Object, connectionStringKeys.Object,mockIHttpContextAccessor.Object, hostingEnv.Object, actionDescriptorProvider.Object)
             {
                 ControllerContext = new ControllerContext()
                 {
