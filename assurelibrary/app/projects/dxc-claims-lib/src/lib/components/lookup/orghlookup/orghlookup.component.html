@@ -5,7 +5,7 @@
   [resultformatfn]="resultFormatfn" node="orgHierarchy" [disabled]="disabled" #appFoo>
 </dxc-claims-baselookup>
 <dxc-claims-dialog #activationdialog arialabelledby="lblOrgDialogHeader" *ngIf="isPanelOpen1" isCloseVisible="true"
-  (onCloseClick)="isPanelOpen1 = !isPanelOpen1">
+  (onCloseClick)="closePopup()">
   
    <div>
     <div class="modal-header pb-2 pt-2">
