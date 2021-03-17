@@ -10,7 +10,6 @@
     {
         private readonly IConfiguration configuration;
         private readonly IHttpContextAccessor httpContextAccessor;
-        private readonly IConnectionStringProvider stringProvider;
         private readonly ConcurrentDictionary<string, Framework.ILogger> loggers = new ConcurrentDictionary<string, Framework.ILogger>();
         
         public CustomLoggerProvider(IConfiguration configuration, IHttpContextAccessor httpContextAccessor)
