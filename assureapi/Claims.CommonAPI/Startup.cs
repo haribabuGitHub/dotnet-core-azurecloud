@@ -56,7 +56,13 @@ namespace Claims.CommonAPI
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILoggerFactory loggerFactory, IServiceProvider serviceProvider)
         {
-            if (!Configuration.GetValue<bool>("CloudDeployed") || (Configuration.GetValue<bool>("CloudDeployed") && !Configuration.GetValue<string>("loggerName").Equals("filelog", StringComparison.InvariantCultureIgnoreCase)))
+            if (Configuration.GetValue<bool>("CloudDeployed") && !(Configuration.GetValue<string>("loggerName") is null) && Configuration.GetValue<string>("loggerName").Equals("filelog", StringComparison.InvariantCultureIgnoreCase))
+            {
+                IHttpContextAccessor contextAccessor = serviceProvider.GetRequiredService<IHttpContextAccessor>();
+                CustomLoggerProvider customLoggerProvider = new CustomLoggerProvider(Configuration, contextAccessor);
+                loggerFactory.AddProvider(customLoggerProvider);
+            }
+            else
             {
                 var serilogLogger = new LoggerConfiguration()
                 .ReadFrom.Configuration(Configuration)
@@ -64,12 +70,6 @@ namespace Claims.CommonAPI
 
                 SerilogLoggerProvider serilogLoggerProvider = new SerilogLoggerProvider(serilogLogger);
                 loggerFactory.AddProvider(serilogLoggerProvider);
-            }
-            else
-            {
-                IHttpContextAccessor contextAccessor = serviceProvider.GetRequiredService<IHttpContextAccessor>();
-                CustomLoggerProvider customLoggerProvider = new CustomLoggerProvider(Configuration, contextAccessor);
-                loggerFactory.AddProvider(customLoggerProvider);
             }
 
             if (env.IsDevelopment())
