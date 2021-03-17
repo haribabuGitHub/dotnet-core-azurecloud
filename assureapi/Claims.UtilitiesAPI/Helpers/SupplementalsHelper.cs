@@ -504,7 +504,7 @@ namespace Claims.UtilitiesAPI.Helpers
 
             if (businessAdaptorErrors.Count > 0)
             {
-                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
+                throw new RMAppException(businessAdaptorErrors[0].oException.Message);
             }
 
             successResponse = new SuccessResponse() { MsgStatus = new MsgStatus() { MsgStatusCd = "Success" }, Document = string.Empty };
