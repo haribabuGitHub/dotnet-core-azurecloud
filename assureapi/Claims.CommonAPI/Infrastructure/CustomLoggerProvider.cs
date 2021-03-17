@@ -1,4 +1,4 @@
-﻿namespace Claims.Core.Infrastructure
+﻿namespace Claims.CommonAPI.Infrastructure
 {
     using System.Collections.Concurrent;
     using Claims.Models;

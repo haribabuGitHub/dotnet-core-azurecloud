@@ -1,14 +1,10 @@
 namespace Claims.CommonAPI
 {
     using System;
-    using Claims.Application.CodeList.CodesManager;
-    using Claims.CodesAPI.UserGroupList;
     using Claims.CommonAPI.Handlers;
+    using Claims.CommonAPI.Infrastructure;
     using Claims.CommonAPI.Installers;
     using Claims.Models;
-    using Claims.OrganisationHierarchyAPI.OrgHierarchy;
-    using Claims.ResourceAPI.Helpers;
-    using Claims.ResourceAPI.Resources;
     using Claims.UtilitiesAPI.Helpers.Scripts;
     using Claims.UtilitiesAPI.Scripts.Interfaces;
     using Microsoft.AspNetCore.Builder;
