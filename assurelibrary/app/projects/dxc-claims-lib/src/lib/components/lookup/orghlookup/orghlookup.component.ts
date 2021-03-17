@@ -80,7 +80,7 @@ export class OrghlookupComponent extends BaseComponent
   @Input() label = 'Orgh Lookup';
   @ViewChild('drawer', { static: false }) sidenav: MatSidenav;
   @Input('id') id: string;
-  @Input('lookuptype') lookupType: ELookupType = ELookupType.MULTI;
+  @Input('lookuptype') lookupType: ELookupType = ELookupType.SINGLE;
   @Input('allowmultipleselection') allowMultipleSelection = this.lookupType === ELookupType.SINGLE ? false : true;
   @Input('removeiconarialabel') removeiconarialabel: string;
   @Input('mode') mode: Mode = Mode.GRID;
@@ -255,6 +255,15 @@ export class OrghlookupComponent extends BaseComponent
       this.defaultParamsConfiguration = this.defaultParamsConfiguration.set(keys[i], this.treeRequest.params.get(keys[i]));
     }
     this.initializeParams();
+	
+	if (this.lookupType === ELookupType.SINGLE) {
+      this.allowMultipleSelection = false;
+    }
+	else
+	{
+		this.allowMultipleSelection = true;
+	}
+
   }
 
   ngOnChanges(changes: SimpleChanges) {
