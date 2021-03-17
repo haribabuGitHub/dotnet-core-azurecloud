@@ -195,7 +195,7 @@
 
 .btn {
 
-  border-radius: 50px;
+  border-radius: 0px;
   outline: initial !important;
   box-shadow: none !important;
   box-shadow: initial !important;
@@ -381,4 +381,16 @@
   position: absolute;
   right: 9px;
   bottom: -9%;
+}
+.header-icon:focus {
+  box-shadow: 0 0px 0 2px #4c9aff !important;
+  border-radius: 2px !important;
+}
+.cursorText:focus {
+  box-shadow: 0 0px 0 2px #4c9aff !important;
+  border-radius: 2px !important;
+}
+.icon-dxc:focus {
+  box-shadow: 0 0px 0 2px #4c9aff !important;
+  border-radius: 2px !important;
 }
