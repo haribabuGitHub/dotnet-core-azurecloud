@@ -102,7 +102,7 @@ namespace ClaimsUtilitiesSuppTestProject
             this.SetupMokeAdapor();
             this.mockIHttpContextAccessor.Object.HttpContext.Request.RouteValues.Add("type", "6");
             this.mockIHttpContextAccessor.Object.HttpContext.Request.QueryString = new QueryString("?QueryString=Claim(DI/GC/PC/VA/WC/HC/LC)%20Supplemental|CLAIM_SUPP");
-            OkObjectResult result = controller.GetSupplementalIndexes() as OkObjectResult;
+            OkObjectResult result = controller.GetSupplementalIndexes("CLAIM_SUPP") as OkObjectResult;
             SupplementalsFieldsResponse listResponse = result.Value as SupplementalsFieldsResponse;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not null.");
