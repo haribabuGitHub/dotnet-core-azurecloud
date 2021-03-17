@@ -1,4 +1,4 @@
-﻿namespace Claims.Core.Infrastructure
+﻿namespace Claims.CommonAPI.Infrastructure
 {
     using System;
     using System.IO;
