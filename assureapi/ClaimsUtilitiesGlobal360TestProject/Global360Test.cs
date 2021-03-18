@@ -222,15 +222,5 @@ namespace ClaimsUtilitiesGlobal360TestProject
             Assert.AreEqual(200, result.StatusCode);
         }
 
-
-        [Test]
-        public void Test_UpdateTemplate()
-        {
-            this.mockIHttpContextAccessor.Object.HttpContext.Request.RouteValues.Add("templateid", "1");
-            Template template = new Template();
-            OkObjectResult result = controller.UpdateTemplate(template) as OkObjectResult;
-            Assert.AreEqual(200, result.StatusCode);
-            Assert.IsNotNull(result.Value, "the response is not null.");
-        }
     }
 }
