@@ -8,7 +8,7 @@
               <span style="vertical-align: middle;">
                 <mat-icon class="menuFavIcon">grade</mat-icon>
               </span>
-              <span tabindex="0">
+              <span #dialogstart tabindex="0" (keydown)="startKeyPress($event)">
                 Favorites
               </span>
             </h3>
@@ -68,6 +68,8 @@
             </div>
           </div>
         </div>
+        <span #returntoend tabindex="-1" (onblur)="returnFocusOut($event)"></span>
+        <span #dialogend tabindex="0" (focus)="endFocus($event)"></span>
       </section>
     </div>
   </div>
