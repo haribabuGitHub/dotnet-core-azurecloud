@@ -196,7 +196,7 @@
                     switch (objConn.DatabaseType)
                     {
                         case eDatabaseType.DBMS_IS_SQLSRVR:
-                            sqlCommand = $"SP_HELPINDEX ~{tableName}~";
+                            sqlCommand = "SP_HELPINDEX ~tableName~";
                             dictParams.Add("tableName", tableName);
                             return DbFactory.ExecuteDataSet(this.connString, sqlCommand, dictParams, this.clientId);
 
