@@ -356,7 +356,9 @@ export class OrghlookupComponent extends BaseComponent
 			let levelParams = new HttpParams();
         levelParams = this.treeRequest.params;
         if (levelParams.has('allowedlevel'))
+		{
           levelParams = levelParams.delete('allowedlevel');
+		}
 	  this.treeRequest.params = levelParams.append('allowedlevel', this.level);
 		}
 		let keys = this.treeRequest.params.keys();
