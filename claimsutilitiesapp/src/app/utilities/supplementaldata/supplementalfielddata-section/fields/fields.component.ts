@@ -45,7 +45,7 @@ const kCreateReq: IRequest = {
 const TreeReq: IRequest = {
   url: '',
   methodtype: EMethod.GET,
-
+  params: new HttpParams()
 };
 
 const OrghresourceReq: IRequest = {
@@ -107,6 +107,7 @@ export class FieldsComponent implements OnInit, OnChanges {
   isFasEnabledFlag: boolean;
   isSuppDateUpdated: boolean;
   pageId: number;
+  allowedLevel : string;
   @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: AssureCrudTableComponent;
 
 
@@ -120,6 +121,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     this.dataloaded = false;
     this.addRequired = false;
 	this.isSuppDateUpdated = false;
+	this.allowedLevel = "DT";
     this.claimsForm = this.createFormBuilder();
 
     this.route.queryParamMap.subscribe((params) => {
@@ -346,13 +348,15 @@ export class FieldsComponent implements OnInit, OnChanges {
     orghresourceRequest: this.orghresourceRequest,
     orghStateRequest: this.orghStateRequest,
     label: 'useorghTypeColumn',
+	level: this.allowedLevel,
     style: '',
     visible: false,
     required: false,
     name: 'useorghTypeColumn',
     valueProperty: 'useorghTypeColumn',
     removeiconarialabel: '',
-    fieldType: EFieldsType.orghLookup
+    fieldType: EFieldsType.orghLookup,
+	isApplyChangeEvent: true
   }
 
   codeLookupField1: ICodeLookupProperties = {
@@ -2084,6 +2088,11 @@ export class FieldsComponent implements OnInit, OnChanges {
 			|| codetablename === 'OPERATION' || codetablename === 'FACILITY') {
               orghType.get(0).visible = true;
               codelookupType.get(0).visible = false;
+              this.allowedLevel =  this.helper.getAllowedLevel(codetablename);
+			 
+		  
+		  this.useorghTypeColumn.level = this.allowedLevel;
+	
             }
             else {
               orghType.get(0).visible = false;

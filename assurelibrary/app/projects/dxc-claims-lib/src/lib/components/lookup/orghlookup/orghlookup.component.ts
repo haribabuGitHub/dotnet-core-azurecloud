@@ -92,6 +92,7 @@ export class OrghlookupComponent extends BaseComponent
   @Input() allowTreeView = true;
   @Input() gridStateRequest: IRequest;
   @Input('resourcerequest') resourceRequest: IRequest;
+    @Input('level') level: string;
   @Output() action = new EventEmitter<EAction>();
   @Input('disabled') disabled: false;
   @Output()
@@ -350,6 +351,20 @@ export class OrghlookupComponent extends BaseComponent
           this.gridView();
         }
 
+		if(this.level != undefined)
+		{
+			let levelParams = new HttpParams();
+        levelParams = this.treeRequest.params;
+        if (levelParams.has('allowedlevel'))
+          levelParams = levelParams.delete('allowedlevel');
+	  this.treeRequest.params = levelParams.append('allowedlevel', this.level);
+		}
+		let keys = this.treeRequest.params.keys();
+    let parmasConfig = new HttpParams();
+    for (let i = 0; i < keys.length; i++) {
+      this.defaultParamsConfiguration = this.defaultParamsConfiguration.set(keys[i], this.treeRequest.params.get(keys[i]));
+    }
+		
         this.resetSearch();
         this.helper.multiLingualResource(this.resourceRequest).subscribe((response) => {
           this.resource = response._embedded.pageResources;

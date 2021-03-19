@@ -148,7 +148,7 @@
                       [id]="editField.name"></dxc-claims-label>
                     <div>
                       <dxc-claims-orghlookup [removeiconarialabel]="resource[editField.label]"
-                        [label]="resource[editField.label]" [lookuptype]="editField.lookupType"
+                        [label]="resource[editField.label]" [lookuptype]="editField.lookupType" [level]="editField.level"
                         [resourcerequest]="orghresourceRequest" [topnode]="topNode" [treerequest]="treeSourceRequest"
                         [gridStateRequest]="orghgridStateRequest" formControlName="{{editField.name}}">
                       </dxc-claims-orghlookup>
@@ -352,7 +352,7 @@
                       <div>
                         <dxc-claims-orghlookup [removeiconarialabel]="resource[editField.label]"
                           [label]="resource[editField.label]" [lookuptype]="editField.lookupType" [disabled]="editField.disabled"
-                          [resourcerequest]="orghresourceRequest" [topnode]="topNode" [treerequest]="treeSourceRequest"
+                          [resourcerequest]="orghresourceRequest" [topnode]="topNode" [level]="editField.level" [treerequest]="treeSourceRequest"
                           [gridStateRequest]="orghgridStateRequest" formControlName="{{editField.name}}">
                         </dxc-claims-orghlookup>
                         <show-errors [control]="suppgridForm.controls[editField.name]"></show-errors>

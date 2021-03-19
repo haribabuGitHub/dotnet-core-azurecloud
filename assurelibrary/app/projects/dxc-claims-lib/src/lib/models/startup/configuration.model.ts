@@ -191,6 +191,7 @@ export interface IOrghLookupProperties extends IFieldsBaseProperties {
   treerequest: IRequest,
   orghStateRequest: IRequest,
   orghresourceRequest: IRequest,
+  level?: string,
   isApplyChangeEvent?: boolean
 }
 

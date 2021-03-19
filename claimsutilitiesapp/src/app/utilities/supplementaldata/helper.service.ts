@@ -14,6 +14,7 @@ const jurisTableResourcePageId = 202;
 export class SupplementalDataService {
   supplementalDataForm: FormGroup;
   pageId : number;
+  allowedLevel : string;
   constructor(private _reqResource: ResourceRequestService, private messageService: MessageService,
     private fb: FormBuilder) {
 
@@ -89,6 +90,40 @@ export class SupplementalDataService {
         break;
     }
     return this.pageId;
+  }
+  
+  
+      getAllowedLevel(tablename: string) {
+    switch (tablename.toLowerCase()) {
+      case "client":
+        this.allowedLevel = 'C';
+        break;
+      case "company":
+        this.allowedLevel = 'CO';
+        break;
+      case "operation":
+        this.allowedLevel = 'O';
+        break;
+      case "region":
+        this.allowedLevel = 'R';
+        break;
+		 case "division":
+        this.allowedLevel = 'D';
+        break;
+		 case "location":
+        this.allowedLevel = 'L';
+        break;
+		 case "facility":
+        this.allowedLevel = 'F';
+        break;
+		 case "department":
+        this.allowedLevel = 'DT';
+        break;
+      default:
+	  this.allowedLevel = 'DT';
+        break;
+    }
+    return this.allowedLevel;
   }
   
   getSettings(title): Observable<any> {
