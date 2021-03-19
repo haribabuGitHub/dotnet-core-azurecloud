@@ -62,7 +62,7 @@ import { CasemanagementSectionComponent } from '../generalsystemparameter/casema
 import { PapervisionSectionComponent } from '../generalsystemparameter/papervision-section/papervision-section.component';
 import { MediainterfaceSectionComponent } from '../generalsystemparameter/mediainterface-section/mediainterface-section.component';
 import { PremonitionSectionComponent } from '../generalsystemparameter/premonition-section/premonition-section.component';
-//import { CopartSectionComponent } from '../generalsystemparameter/copart-section/copart-section.component';
+import { CopartSectionComponent } from '../generalsystemparameter/copart-section/copart-section.component';
 import {
   ActivationCodeModule, ShowErrorsModule,
   ButtonModule, CheckboxModule, CrudTableModule,
@@ -124,7 +124,7 @@ import {
     OdgSectionComponent, StratawareSectionComponent, Digital360SectionComponent, ScopeSectionComponent,
     XybionSectionComponent, DocumentSectionComponent, EmployeeWorkDaysSectionComponent, 
     ClaimDeletionSectionComponent, PremonitionSectionComponent, 
-	//CopartSectionComponent,
+	CopartSectionComponent,
     ClaimdesktopSectionComponent,
     MedicalManagementSectionComponent,
     TempAccessComponent, EvaluationDurationComponent, EntityCleanupUtilityComponent,
