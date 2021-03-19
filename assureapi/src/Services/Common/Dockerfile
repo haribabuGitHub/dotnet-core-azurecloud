@@ -6,22 +6,24 @@ EXPOSE 80
 EXPOSE 443
 
 FROM mcr.microsoft.com/dotnet/core/sdk:3.1-buster AS build
+ARG ACUserName
+ARG ACPassword
 WORKDIR /src
-COPY ["Claims.CommonAPI/Claims.CommonAPI.csproj", "Claims.CommonAPI/"]
-COPY ["Claims.ResourceAPI/Claims.ResourceAPI.csproj", "Claims.ResourceAPI/"]
-COPY ["Claims.SettingsAPI/Claims.SettingsAPI.csproj", "Claims.SettingsAPI/"]
-COPY ["Claims.UtilitiesAPI/Claims.UtilitiesAPI.csproj", "Claims.UtilitiesAPI/"]
-COPY ["Claims.CodesAPI/Claims.CodesAPI.csproj", "Claims.CodesAPI/"]
-COPY ["Claims.OrganisationHierarchyAPI/Claims.OrganisationHierarchyAPI.csproj", "Claims.OrganisationHierarchyAPI/"]
-RUN dotnet restore "Claims.CommonAPI/Claims.CommonAPI.csproj"
+COPY ["Services/Common/Common.API.csproj", "Services/Common/"]
+COPY ["Services/Codes/Codes.API.csproj", "Services/Codes/"]
+COPY ["Services/Utilities/Utilities.API.csproj", "Services/Utilities/"]
+COPY ["Services/Resource/Resource.API.csproj", "Services/Resource/"]
+COPY ["Services/OrganisationHierarchy/OrganisationHierarchy.API.csproj", "Services/OrganisationHierarchy/"]
+COPY nuget.config .
+RUN dotnet restore "Services/Common/Common.API.csproj"
 COPY . .
-WORKDIR "/src/Claims.CommonAPI"
-RUN dotnet build "Claims.CommonAPI.csproj" -c Debug -o /app/build
+WORKDIR "/src/Services/Common"
+RUN dotnet build "Common.API.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish "Claims.CommonAPI.csproj" -c Debug -o /app/publish
+RUN dotnet publish "Common.API.csproj" -c Release -o /app/publish
 
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
-ENTRYPOINT ["dotnet", "Claims.CommonAPI.dll"]
+ENTRYPOINT ["dotnet", "Common.API.dll"]

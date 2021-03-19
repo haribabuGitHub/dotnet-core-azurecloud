@@ -58,6 +58,7 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{D0E46733-A14D-4877-8425-7286DB77C545}"
 	ProjectSection(SolutionItems) = preProject
 		.env = .env
+		nuget.config = nuget.config
 	EndProjectSection
 EndProject
 Project("{E53339B2-1760-4266-BCC7-CA923CBCF16C}") = "docker-compose", "docker-compose.dcproj", "{F0A5098D-9AD9-4B80-AF11-7B8D92277562}"
