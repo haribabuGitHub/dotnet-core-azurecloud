@@ -36,6 +36,10 @@ export class HttpcallService {
     return this.http.patch<T>(url, body);
   }
 
+  getWithHeaders<T>(url: string, optionsData?: object): Observable<T> {
+    return this.http.get<T>(url, optionsData);
+  }
+
   postWithHeaders<T>(url: string, body: any, optionsData?: object): Observable<T> {
     return this.http.post<T>(url, body, optionsData);
   }
