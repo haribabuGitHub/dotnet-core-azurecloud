@@ -73,7 +73,15 @@
 
                         // Add Unique
                         objColumn = objXmlDocument.CreateElement("Unique");
-                        objColumn.InnerText = (objRow["INDEX_DESCRIPTION"].ToString().ToUpper().IndexOf("UNIQUE") > 0) ? "True" : "False";
+                        if (objRow["INDEX_DESCRIPTION"].ToString().ToUpper().IndexOf("UNIQUE") >= 0)
+                        {
+                            objColumn.InnerText = "True";
+                        }
+                        else
+                        {
+                            objColumn.InnerText = "False";
+                        }
+
                         objListRow.AppendChild(objColumn);
 
                     }
@@ -241,7 +249,7 @@
                                     }
 
                                     objNewRow["INDEX_NAME"] = objRow["INDEX_NAME"].ToString();
-                                    if (objRow["UNIQUENESS"].ToString().IndexOf("NONUNIQUE") > 0)
+                                    if (objRow["UNIQUENESS"].ToString().IndexOf("NONUNIQUE") >= 0 || string.IsNullOrEmpty(keysName))
                                     {
                                         objNewRow["INDEX_DESCRIPTION"] = string.Empty;
                                     }
