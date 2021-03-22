@@ -41,6 +41,5 @@
     <ProjectReference Include="..\Codes\Codes.API.csproj" />
     <ProjectReference Include="..\OrganisationHierarchy\OrganisationHierarchy.API.csproj" />
     <ProjectReference Include="..\Resource\Resource.API.csproj" />
-    <ProjectReference Include="..\Utilities\Utilities.API.csproj" />
   </ItemGroup>
 </Project>
