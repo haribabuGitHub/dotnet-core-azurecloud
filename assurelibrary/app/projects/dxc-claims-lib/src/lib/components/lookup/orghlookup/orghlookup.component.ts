@@ -496,7 +496,7 @@ escapefromChild(){
       //End Not required while search
       params = params.append('isfromlookup', this.isfromlookup.toString());
       params = params.append('effdatefilter', this.effdatefilter.toString());
-      if (this.currentSelectedNode) {
+      if (this.currentSelectedNode && this.currentSelectedNode.id > 0) {
         params = params.append('treenode', this.currentSelectedNode.code);
         params = params.append('nodeid', this.currentSelectedNode.id.toString());
       }
