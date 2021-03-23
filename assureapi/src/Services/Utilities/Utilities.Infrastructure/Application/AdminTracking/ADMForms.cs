@@ -10,7 +10,7 @@ using System.Collections;
 using System.Xml;
 using Conversion = Claims.Common.Conversion;
 
-namespace Claims.Application.AdminTracking
+namespace Utilities.Infrastructure.AdminTracking
 {
     public class ADMForms
     {        

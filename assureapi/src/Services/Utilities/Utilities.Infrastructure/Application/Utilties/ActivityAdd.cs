@@ -5,7 +5,7 @@ using Claims.Models;
 using System;
 using Claims.Cache;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   This class Fetches Activities List.

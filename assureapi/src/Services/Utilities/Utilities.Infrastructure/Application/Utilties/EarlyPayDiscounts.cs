@@ -9,7 +9,7 @@ using Claims.ExceptionTypes;
 using System.Collections.Generic;
 using Claims.Models;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   This class Creates, Edits, Fetches Early Pay Discount information.

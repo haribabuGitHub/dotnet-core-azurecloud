@@ -1,5 +1,5 @@
 ﻿
-namespace Claims.UtilitiesAPI.Models
+namespace Utilities.Application.Models
 {
     using Newtonsoft.Json;
     public class ActivationCodeParams : ViewModel

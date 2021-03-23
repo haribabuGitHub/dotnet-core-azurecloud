@@ -5,7 +5,7 @@ using Claims.Common;
 using Claims.Db;
 using Claims.ExceptionTypes;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     /// <summary>
     ///Purpose :   This class is responsible for Getting and Setting the Grid Parameters

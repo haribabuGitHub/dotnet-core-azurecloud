@@ -1,4 +1,4 @@
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     using System;
     using System.Collections;
@@ -12,7 +12,7 @@ namespace Claims.Application.UtilitiesAdaptor
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
     using Conversion = Claims.Common.Conversion;
-    using Utilities = Common.Utilities;
+    using Utilities = Claims.Common.Utilities;
 
     /// <summary>
     ///Purpose	:   This class is use Add / Modify the Exposure Rates data
@@ -153,8 +153,8 @@ namespace Claims.Application.UtilitiesAdaptor
                         if (objDbReader.Read())
                         {
                             objExpRatesXMLEle.GetElementsByTagName("amount").Item(0).InnerText = objDbReader["AMOUNT"].ToString();
-                            objExpRatesXMLEle.GetElementsByTagName("effectivedate").Item(0).InnerText = Common.Conversion.GetUIDate(objDbReader["EFFECTIVE_DATE"].ToString(),m_UserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
-                            objExpRatesXMLEle.GetElementsByTagName("expirationdate").Item(0).InnerText = Common.Conversion.GetUIDate(objDbReader["EXPIRATION_DATE"].ToString(), m_UserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
+                            objExpRatesXMLEle.GetElementsByTagName("effectivedate").Item(0).InnerText = Claims.Common.Conversion.GetUIDate(objDbReader["EFFECTIVE_DATE"].ToString(),m_UserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
+                            objExpRatesXMLEle.GetElementsByTagName("expirationdate").Item(0).InnerText = Claims.Common.Conversion.GetUIDate(objDbReader["EXPIRATION_DATE"].ToString(), m_UserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
 
                             objLocalCache = new LocalCache(m_sConnectString,m_iClientId, localConfig, connectionStrings);
 
@@ -346,7 +346,7 @@ namespace Claims.Application.UtilitiesAdaptor
 					if( string.IsNullOrEmpty (  sExpRateRowId))
 					{
 						bIsNew = true;
-                        objExposureRate.ExpRateRowId = Utilities.GetNextUID(m_sConnectString, TABLENAME, m_iClientId);
+                        objExposureRate.ExpRateRowId = Claims.Common.Utilities.GetNextUID(m_sConnectString, TABLENAME, m_iClientId);
 						objExposureRate.AddedByUser = m_sUserName;
                         objExposureRate.DttmRcdAdded = Conversion.GetDateTime(DateTime.Now.ToString("yyyyMMddHHmmss"));  
 					}
@@ -446,7 +446,7 @@ namespace Claims.Application.UtilitiesAdaptor
                         if (string.IsNullOrEmpty(    sRateRangeRowId ))
                         {
                             bIsNew = true;
-                            objRateRange.RangeRowId = Utilities.GetNextUID(m_sConnectString, RANGE_TABLENAME, m_iClientId);
+                            objRateRange.RangeRowId = Claims.Common.Utilities.GetNextUID(m_sConnectString, RANGE_TABLENAME, m_iClientId);
                             objRateRange.AddedByUser = m_sUserName;
                             objRateRange.DttmRcdAdded = Conversion.GetDateTime(DateTime.Now.ToString("yyyyMMddHHmmss"));  
                         }

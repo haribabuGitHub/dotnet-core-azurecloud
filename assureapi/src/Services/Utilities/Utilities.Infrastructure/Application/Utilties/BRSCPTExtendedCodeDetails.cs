@@ -6,7 +6,7 @@ using Claims.ExceptionTypes;
 using Claims.Common;
 using Claims.Models;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   BRS CPT Extended Code Details Form 

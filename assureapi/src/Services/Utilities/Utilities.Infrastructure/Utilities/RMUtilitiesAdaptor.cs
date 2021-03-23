@@ -1,8 +1,8 @@
-namespace Claims.Adaptor.Utilities
+namespace Utilities.Infrastructure
 {
     using System;
     using System.Xml;
-    using Claims.Adaptor.Common;
+    using Utilities.Infrastructure.Common;
     using Claims.Cache;
     using Claims.Common;
     using Claims.ExceptionTypes;

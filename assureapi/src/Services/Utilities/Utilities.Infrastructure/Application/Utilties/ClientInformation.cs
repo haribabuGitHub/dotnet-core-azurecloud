@@ -10,7 +10,7 @@ using Claims.Models;
 using Claims.Cache;
 using Conversion = Claims.Common.Conversion;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     /// <summary>
     ///Purpose :   Client Information Details form
@@ -329,8 +329,8 @@ namespace Claims.Application.UtilitiesAdaptor
                     sNode.AppendFormat("<City>{0}</City>", Conversion.ConvertObjToStr(drEntXMMSEA["RECOVERY_AGENT_CITY"]));
                     sNode.AppendFormat("<State>{0}</State>", sState);
                     sNode.AppendFormat("<Zip>{0}</Zip>", Conversion.ConvertObjToStr(drEntXMMSEA["RECOVERY_AGENT_ZIP_CODE"]));
-                    sNode.AppendFormat("<DttmRcdLastUpd>{0}</DttmRcdLastUpd>",Common.Conversion.GetUIDate(drEntXMMSEA["DTTM_RCD_LAST_UPD"].ToString(),m_UserLogin.objUser.NlsCode.ToString(),m_iClientId, localConfig, connectionStrings));
-                    sNode.AppendFormat("<DttmRcdAdded>{0}</DttmRcdAdded>", Common.Conversion.GetUIDate(drEntXMMSEA["DTTM_RCD_ADDED"].ToString(),m_UserLogin.objUser.NlsCode.ToString(),m_iClientId, localConfig, connectionStrings));
+                    sNode.AppendFormat("<DttmRcdLastUpd>{0}</DttmRcdLastUpd>",Claims.Common.Conversion.GetUIDate(drEntXMMSEA["DTTM_RCD_LAST_UPD"].ToString(),m_UserLogin.objUser.NlsCode.ToString(),m_iClientId, localConfig, connectionStrings));
+                    sNode.AppendFormat("<DttmRcdAdded>{0}</DttmRcdAdded>", Claims.Common.Conversion.GetUIDate(drEntXMMSEA["DTTM_RCD_ADDED"].ToString(),m_UserLogin.objUser.NlsCode.ToString(),m_iClientId, localConfig, connectionStrings));
                     sNode.AppendFormat("<UpdatedByUser>{0}</UpdatedByUser>", Conversion.ConvertObjToStr(drEntXMMSEA["UPDATED_BY_USER"]));
 
                     objListOption.InnerXml = sNode.ToString();

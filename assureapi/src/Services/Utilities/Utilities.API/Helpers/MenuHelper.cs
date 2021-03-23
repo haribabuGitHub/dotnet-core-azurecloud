@@ -13,7 +13,7 @@ namespace Claims.UtilitiesAPI.Helpers
     using Claims.Models;
     using Claims.Security;
     using Claims.Settings;
-    using Claims.UtilitiesAPI.Models;
+    using Utilities.Application.Models;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Routing;
     using Microsoft.Extensions.Configuration;

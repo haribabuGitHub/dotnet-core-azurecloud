@@ -6,13 +6,15 @@
     using System.Linq;
     using System.Reflection;
     using System.Xml;
-    using Claims.Adaptor.Common;
+    using Utilities.Infrastructure;
     using Claims.Common;
     using Claims.Models;
     using Claims.Security;
-    using Claims.UtilitiesAPI.Models;
+    using Utilities.Application.Models;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.FileProviders;
+    using Utilities.Infrastructure.Common;
+    using Utilities.Application.Interfaces;
 
     public class CommonService
     {

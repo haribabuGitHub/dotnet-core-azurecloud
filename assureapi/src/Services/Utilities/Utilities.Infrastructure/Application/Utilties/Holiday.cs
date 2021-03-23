@@ -7,7 +7,7 @@ using Claims.Db;
 using Claims.Security;
 using Claims.Models;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   Holiday form

@@ -2,7 +2,7 @@ using System.Collections ;
 using Claims.Common; 
 using Claims.Db;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   Discount Range List implementation form
@@ -113,7 +113,7 @@ namespace Claims.Application.UtilitiesAdaptor
 		{ 
 			if(p_objDiscountRange.DiscountRangeRowId == 0)
 			{
-                p_objDiscountRange.DiscountRangeRowId = Common.Utilities.GetNextUID(m_sConnectString, TABLE_NAME, m_iClientId);
+                p_objDiscountRange.DiscountRangeRowId = Claims.Common.Utilities.GetNextUID(m_sConnectString, TABLE_NAME, m_iClientId);
 				p_objDiscountRange.NewRecord = true;
 			}
 

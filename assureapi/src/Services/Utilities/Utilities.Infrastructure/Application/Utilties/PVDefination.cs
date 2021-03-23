@@ -12,7 +12,7 @@ using Claims.Models;
 using Claims.Cache;
 using Conversion = Claims.Common.Conversion;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     /// <summary>
     ///Purpose :   This class is responsible for Creating, saving the View Definations
@@ -95,7 +95,7 @@ namespace Claims.Application.UtilitiesAdaptor
 			Hashtable objHashForms = null;
 			Hashtable objHashUsers = null;
             Claims.Settings.SysSettings objSysSettings = null; 
-            objSysSettings = new Settings.SysSettings(m_sConnString, m_iClientId, configKeys, connectionStrings);
+            objSysSettings = new Claims.Settings.SysSettings(m_sConnString, m_iClientId, configKeys, connectionStrings);
 			try
 			{
 				sbSql = new StringBuilder();

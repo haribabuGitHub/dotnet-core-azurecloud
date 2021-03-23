@@ -11,7 +11,7 @@ using Claims.Cache;
 using Conversion = Claims.Common.Conversion;
 using Utilities = Claims.Common.Utilities;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     /// <summary>
     ///Purpose :   This class Creates, Edits, Fetches Workers Compensation Transactions Mapping.
@@ -512,7 +512,7 @@ namespace Claims.Application.UtilitiesAdaptor
 					{
 						objRead.Close();
 					}
-                    iNextId = Utilities.GetNextUID(base.ConnectString, "WCP_TRANS_TYPES", m_iClientId);
+                    iNextId = Claims.Common.Utilities.GetNextUID(base.ConnectString, "WCP_TRANS_TYPES", m_iClientId);
 					sDate="'"+Conversion.ToDbDateTime(DateTime.Now)+"'";
 					sInsertQuery="INSERT INTO WCP_TRANS_TYPES (ROW_ID,STATE_ROW_ID,BENEFIT_LKUP_ID,UTIL32_CBO_ID,SCREEN_ID,CODE_ID,DTTM_RCD_ADDED,ADDED_BY_USER,DTTM_RCD_LAST_UPD,UPDATED_BY_USER) VALUES ("+iNextId.ToString()
 						+",'"+sStateRowid+"','"+sBenefitLinkId+"','"+sUtilId+"','"+sScreenid+"','"+sCodeid+"',"+sDate+",'"+sUser+"',"+sDate+",'"+sUser+"')";

@@ -1,7 +1,7 @@
 ﻿using System;
 using System.IO;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     /// <summary>
     ///Purpose :   This class is used to  generalize the Email Format for different modules 

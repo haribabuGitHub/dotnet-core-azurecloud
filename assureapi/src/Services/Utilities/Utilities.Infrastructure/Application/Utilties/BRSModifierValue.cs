@@ -8,7 +8,7 @@ using System.Text;
 using System.Collections.Generic;
 using Claims.Models;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   Shows the Modifier Value form
@@ -169,7 +169,7 @@ namespace Claims.Application.UtilitiesAdaptor
                     strSQL.Append(string.Format("{0}, {1}, {2}, {3}, {4}, {5} )", "~FEETABLE_ID~", "~MODIFIER_CODE~", "~START_CPT~", "~END_CPT~", "~MODIFIER_VALUE~", "~MAX_RLV~"));
 
                     dictParams.Clear();
-                    dictParams.Add("MODIFIER_ROW_ID", Utilities.GetNextUID(ConnectString, "BRS_MOD_VALUES", m_iClientId));
+                    dictParams.Add("MODIFIER_ROW_ID", Claims.Common.Utilities.GetNextUID(ConnectString, "BRS_MOD_VALUES", m_iClientId));
                     dictParams.Add("FEETABLE_ID", iTableId);
                     dictParams.Add("MODIFIER_CODE", iModCod);
                     dictParams.Add("START_CPT", sStrtCpt);

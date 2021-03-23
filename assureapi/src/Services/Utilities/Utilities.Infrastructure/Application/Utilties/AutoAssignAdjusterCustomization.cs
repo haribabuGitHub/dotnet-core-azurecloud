@@ -5,7 +5,7 @@ using Claims.ExceptionTypes;
 using System.Collections;
 using System.Xml.Linq;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
     /// Purpose : Implements the Customization features for Auto Assign Adjuster Setup Screen

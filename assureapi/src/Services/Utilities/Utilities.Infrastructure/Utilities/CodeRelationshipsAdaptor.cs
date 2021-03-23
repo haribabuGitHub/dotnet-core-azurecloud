@@ -1,11 +1,11 @@
-﻿namespace Claims.Adaptor.Utilities
+﻿namespace Utilities.Infrastructure
 {
     using System;
     using System.Xml;
-    using Claims.Application.UtilitiesAdaptor;
+    using Utilities.Infrastructure.UtilitiesAdaptor;
     using Claims.ExceptionTypes;
     using Claims.Common;
-    using Claims.Adaptor.Common;
+    using Utilities.Infrastructure.Common;
 
     /// <summary>
     ///Purpose :   Contains the methods for Code Relationships.

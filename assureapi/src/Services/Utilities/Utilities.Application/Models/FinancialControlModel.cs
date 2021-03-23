@@ -1,7 +1,7 @@
 // <copyright file="FinancialControlModel.cs" company="DXC">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
-namespace Claims.UtilitiesAPI.Models
+namespace Utilities.Application.Models
 {
     using System.Collections.Generic;
 

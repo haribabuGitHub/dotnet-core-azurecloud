@@ -15,7 +15,7 @@ namespace Claims.UtilitiesAPI.Helpers
     using Claims.Models;
     using Claims.Security;
     using Claims.Settings;
-    using Claims.UtilitiesAPI.Models;
+    using Utilities.Application.Models;
     using Microsoft.Extensions.Configuration;
     using Conversion = Common.Conversion;
     using Utilities = Common.Utilities;

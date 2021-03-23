@@ -12,7 +12,7 @@ using System.Text;
 using System.Xml;
 using Claims.Models;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     /// <summary>
     ///Purpose :   WPA Auto Diary Setup Wizard Form 
@@ -748,7 +748,7 @@ namespace Claims.Application.UtilitiesAdaptor
 
 				if(iRowId==0)
 				{
-                    iRowId = Utilities.GetNextUID(m_sConnStr, "WPA_AUTO_SET", m_iClientId);
+                    iRowId = Claims.Common.Utilities.GetNextUID(m_sConnStr, "WPA_AUTO_SET", m_iClientId);
 				}
 
 				objConn = DbFactory.GetDbConnection(m_sConnStr);

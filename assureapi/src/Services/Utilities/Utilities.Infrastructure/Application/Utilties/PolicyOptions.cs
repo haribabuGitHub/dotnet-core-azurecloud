@@ -14,7 +14,7 @@ using Claims.Cache;
 using Utilities = Claims.Common.Utilities;
 using Conversion = Claims.Common.Conversion;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   This class Fetches PolicyOptions Data.
@@ -1841,7 +1841,7 @@ namespace Claims.Application.UtilitiesAdaptor
 				if(sPolOptRowId == "0")
 				{
 					bIsNew = true;
-                    objPolOptions.PolOptRowId = Utilities.GetNextUID(m_sConnectString, TABLENAME, m_iClientId);
+                    objPolOptions.PolOptRowId = Claims.Common.Utilities.GetNextUID(m_sConnectString, TABLENAME, m_iClientId);
 					objPolOptions.AddedByUser = m_sUserName;
                     objPolOptions.DttmRcdAdded = Conversion.GetDateTime(DateTime.Now.ToString("yyyyMMddHHmmss"));  
 				}

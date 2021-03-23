@@ -21,7 +21,7 @@ using Conversion = Claims.Common.Conversion;
 using RMConfigurationManager = Claims.Common.RMConfigurationManager;
 using RMConfigurator = Claims.Common.RMConfigurator;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     public class TaskManager
     {
@@ -20146,7 +20146,7 @@ namespace Claims.Application.UtilitiesAdaptor
                 {
                     if (objReader.Read())
                     {
-                        iOrgHierarchyLevel = Common.Conversion.ConvertObjToInt(objReader.GetValue("PRE_CHK_ORG_LEVEL"), m_iClientId);
+                        iOrgHierarchyLevel = Claims.Common.Conversion.ConvertObjToInt(objReader.GetValue("PRE_CHK_ORG_LEVEL"), m_iClientId);
                     }
                 }
                 objReader.Close();

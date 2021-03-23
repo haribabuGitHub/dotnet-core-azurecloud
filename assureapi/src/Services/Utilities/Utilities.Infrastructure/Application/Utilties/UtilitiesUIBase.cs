@@ -11,7 +11,7 @@ using Claims.Models;
 using Claims.Cache;
 using Conversion = Claims.Common.Conversion;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   Base Class form

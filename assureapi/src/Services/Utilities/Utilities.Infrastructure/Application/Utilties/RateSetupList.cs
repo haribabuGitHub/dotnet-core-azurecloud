@@ -7,7 +7,7 @@ using Claims.Security;
 using Claims.Models;
 using Claims.Cache;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   Rate List implementation form

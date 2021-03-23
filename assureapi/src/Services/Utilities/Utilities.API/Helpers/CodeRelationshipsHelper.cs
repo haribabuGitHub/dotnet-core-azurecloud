@@ -10,8 +10,8 @@ namespace Claims.UtilitiesAPI.Helpers
     using Claims.Cache;
     using Claims.Common;
     using Claims.Models;
-    using Claims.UtilitiesAPI.Models;
-    using Claims.UtilitiesAPI.Models.CodeRelationship;
+    using Utilities.Application.Models;
+    using Utilities.Application.Models.CodeRelationship;
     using Conversion = Common.Conversion;
 
     /// <summary>

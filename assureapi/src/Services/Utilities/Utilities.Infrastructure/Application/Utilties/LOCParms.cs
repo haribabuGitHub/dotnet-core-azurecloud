@@ -1,4 +1,4 @@
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     using System;
     using System.Collections;
@@ -16,8 +16,8 @@ namespace Claims.Application.UtilitiesAdaptor
     using Claims.Security.Encryption;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
-    using Conversion = Common.Conversion;
-    using Utilities = Common.Utilities;
+    using Conversion = Claims.Common.Conversion;
+    using Utilities = Claims.Common.Utilities;
 
     /// <summary>
     /// Purpose : This class Creates, Edits, Fetches Line of business information.
@@ -2589,7 +2589,7 @@ namespace Claims.Application.UtilitiesAdaptor
                     else
                     {
                         sSQL = "INSERT INTO DED_RESERVE_MAPPING(ROW_ID,RESERVE_TYPE_CODE,DED_RESERVE_TYPE_CODE, RESERVE_SUB_TYPE_CODE, DED_TRANS_TYPE_CODE,LOB_CODE)" +
-                                    "VALUES(" + Utilities.GetNextUID(m_sDSN, "DED_RESERVE_MAPPING", m_iClientId) + ",'" + sRCodeId + "','" + sDRCodeId + "','" + sRSTCodeId + "','" + sTCodeId + "'," + iLOBcode + ")";
+                                    "VALUES(" + Claims.Common.Utilities.GetNextUID(m_sDSN, "DED_RESERVE_MAPPING", m_iClientId) + ",'" + sRCodeId + "','" + sDRCodeId + "','" + sRSTCodeId + "','" + sTCodeId + "'," + iLOBcode + ")";
                     }
 
                     using (objCon = DbFactory.GetDbConnection(m_sDSN))

@@ -9,7 +9,7 @@ using Claims.ExceptionTypes;
 using Claims.Models;
 using Claims.Cache;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   This class Creates, Edits, Fetches Billing options information.

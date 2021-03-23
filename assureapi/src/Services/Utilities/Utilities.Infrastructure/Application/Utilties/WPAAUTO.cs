@@ -4,7 +4,7 @@ using System.IO;
 using Claims.Common; 
 using Claims.ExceptionTypes; 
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 
 	/// <summary>

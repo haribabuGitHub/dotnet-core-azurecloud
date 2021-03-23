@@ -10,7 +10,7 @@ using Claims.Models;
 using Claims.Cache;
 using Conversion = Claims.Common.Conversion;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     /// <summary>
     ///Purpose :   This class Create the configurable header details for diary, enhanced notes and payment history page.
@@ -284,7 +284,7 @@ namespace Claims.Application.UtilitiesAdaptor
                 objReader = DbFactory.GetDbReader(m_sConnectionString, sSQL);
 
                 if (objReader.Read())
-                    sUserPrefsXML = Common.Conversion.ConvertObjToStr(objReader.GetValue("PREF_XML"));
+                    sUserPrefsXML = Claims.Common.Conversion.ConvertObjToStr(objReader.GetValue("PREF_XML"));
                 objReader.Close();
                 sUserPrefsXML = sUserPrefsXML.Trim();
                 objUserPrefXML = new XmlDocument();
@@ -1177,7 +1177,7 @@ namespace Claims.Application.UtilitiesAdaptor
                 objReader = DbFactory.GetDbReader(m_sConnectionString, sSQL);
 
                 if (objReader.Read())
-                    sUserPrefsXML = Common.Conversion.ConvertObjToStr(objReader.GetValue("PREF_XML"));
+                    sUserPrefsXML = Claims.Common.Conversion.ConvertObjToStr(objReader.GetValue("PREF_XML"));
                 objReader.Close();
                 sUserPrefsXML = sUserPrefsXML.Trim();
                 objUserPrefXML = new XmlDocument();
@@ -1190,19 +1190,19 @@ namespace Claims.Application.UtilitiesAdaptor
                 //For Diary Configuration
                 if (p_objInputDoc.SelectSingleNode("//DiaryConfig/@selected").Value == "1")
                 {
-                    m_Headerconfig.Priority = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "DiaryConfig/Priority"));
-                    m_Headerconfig.Text = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "DiaryConfig/Text"));
-                    m_Headerconfig.AttachedRecord = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "DiaryConfig/AttachedRecord"));
+                    m_Headerconfig.Priority = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "DiaryConfig/Priority"));
+                    m_Headerconfig.Text = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "DiaryConfig/Text"));
+                    m_Headerconfig.AttachedRecord = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "DiaryConfig/AttachedRecord"));
                     
-                    m_Headerconfig.ParentRecord = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "DiaryConfig/ParentRecord"));
-                    m_Headerconfig.Claimant = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "DiaryConfig/Claimant"));
-                    m_Headerconfig.ClaimStatus = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "DiaryConfig/ClaimStatus"));
-                    m_Headerconfig.Department = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "DiaryConfig/Department"));
-                    m_Headerconfig.Due = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "DiaryConfig/Due"));
-                    m_Headerconfig.WorkActivity = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "DiaryConfig/WorkActivity"));
+                    m_Headerconfig.ParentRecord = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "DiaryConfig/ParentRecord"));
+                    m_Headerconfig.Claimant = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "DiaryConfig/Claimant"));
+                    m_Headerconfig.ClaimStatus = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "DiaryConfig/ClaimStatus"));
+                    m_Headerconfig.Department = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "DiaryConfig/Department"));
+                    m_Headerconfig.Due = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "DiaryConfig/Due"));
+                    m_Headerconfig.WorkActivity = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "DiaryConfig/WorkActivity"));
                     
-                    m_Headerconfig.NotRoutable = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "DiaryConfig/NotRoutable"));
-                    m_Headerconfig.NotRollable = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "DiaryConfig/NotRollable"));
+                    m_Headerconfig.NotRoutable = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "DiaryConfig/NotRoutable"));
+                    m_Headerconfig.NotRollable = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "DiaryConfig/NotRollable"));
 
                     m_Headerconfig.PriorityHeader = this.GetValue(p_objInputDoc, "DiaryConfig/PriorityHeader").ToString();
                     m_Headerconfig.TextHeader = this.GetValue(p_objInputDoc, "DiaryConfig/TextHeader").ToString();
@@ -1217,55 +1217,55 @@ namespace Claims.Application.UtilitiesAdaptor
                     
                     m_Headerconfig.NotRoutableHeader = this.GetValue(p_objInputDoc, "DiaryConfig/NotRoutableHeader").ToString();
                     m_Headerconfig.NotRollableHeader = this.GetValue(p_objInputDoc, "DiaryConfig/NotRollableHeader").ToString();
-                    m_Headerconfig.AssignedUser = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "DiaryConfig/AssignedUser"));
-                    m_Headerconfig.AssigningUser = Common.Conversion.ConvertStrToBool((this.GetValue(p_objInputDoc, "DiaryConfig/AssigningUser").ToString()));
+                    m_Headerconfig.AssignedUser = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "DiaryConfig/AssignedUser"));
+                    m_Headerconfig.AssigningUser = Claims.Common.Conversion.ConvertStrToBool((this.GetValue(p_objInputDoc, "DiaryConfig/AssigningUser").ToString()));
                     m_Headerconfig.AssigningUserHeader = this.GetValue(p_objInputDoc, "DiaryConfig/AssigningUserHeader").ToString();
                     m_Headerconfig.AssignedUserHeader = this.GetValue(p_objInputDoc, "DiaryConfig/AssignedUserHeader").ToString();
                 }
 
                 if (p_objInputDoc.SelectSingleNode("//PayHisConfig/@selected").Value == "1")
                 {
-                    m_Headerconfig.Control = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/Control"));
-                    m_Headerconfig.Check = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/Check"));
-                    m_Headerconfig.TransDate = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/TransDate"));
-                    m_Headerconfig.Type = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/Type"));
-                    m_Headerconfig.Cleared = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/Cleared"));
-                    m_Headerconfig.Void = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/Void"));
+                    m_Headerconfig.Control = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/Control"));
+                    m_Headerconfig.Check = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/Check"));
+                    m_Headerconfig.TransDate = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/TransDate"));
+                    m_Headerconfig.Type = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/Type"));
+                    m_Headerconfig.Cleared = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/Cleared"));
+                    m_Headerconfig.Void = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/Void"));
                     
-                    m_Headerconfig.StopPay = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/StopPay"));
+                    m_Headerconfig.StopPay = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/StopPay"));
 
-                    m_Headerconfig.Status = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/Status"));
-                    m_Headerconfig.StopPayStatus = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/StopPayStatus"));
-                    m_Headerconfig.Payee = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/Payee"));
-                    m_Headerconfig.CheckAmount = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/CheckAmount"));
-                    m_Headerconfig.FromDate = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/FromDate"));
-                    m_Headerconfig.ToDate = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/ToDate"));
-                    m_Headerconfig.Invoice = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/Invoice"));
-                    m_Headerconfig.TransactionType = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/TransactionType"));
-                    m_Headerconfig.SplitAmount = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/SplitAmount"));
-                    m_Headerconfig.User = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/User"));
-                    m_Headerconfig.UserName = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/UserName"));
-                    m_Headerconfig.CheckDate = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/CheckDate"));
-                    m_Headerconfig.CombinedPay = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/CombinedPay"));
-                    m_Headerconfig.DistributionType = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/DistributionType"));
+                    m_Headerconfig.Status = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/Status"));
+                    m_Headerconfig.StopPayStatus = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/StopPayStatus"));
+                    m_Headerconfig.Payee = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/Payee"));
+                    m_Headerconfig.CheckAmount = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/CheckAmount"));
+                    m_Headerconfig.FromDate = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/FromDate"));
+                    m_Headerconfig.ToDate = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/ToDate"));
+                    m_Headerconfig.Invoice = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/Invoice"));
+                    m_Headerconfig.TransactionType = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/TransactionType"));
+                    m_Headerconfig.SplitAmount = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/SplitAmount"));
+                    m_Headerconfig.User = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/User"));
+                    m_Headerconfig.UserName = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/UserName"));
+                    m_Headerconfig.CheckDate = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/CheckDate"));
+                    m_Headerconfig.CombinedPay = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/CombinedPay"));
+                    m_Headerconfig.DistributionType = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/DistributionType"));
               
-                    m_Headerconfig.IsFirstFinal = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/IsFirstFinal"));
-                    m_Headerconfig.PolicyName = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/PolicyName"));
-                    m_Headerconfig.CoverageType = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/CoverageType"));
-                    m_Headerconfig.Unit = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/Unit"));
-                    m_Headerconfig.LossType = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/LossType"));
-                    m_Headerconfig.Offset = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/Offset")); 
-                    m_Headerconfig.CheckMemo = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/CheckMemo")); 
-                    m_Headerconfig.HoldReason = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/HoldReason")); 
-                    m_Headerconfig.InvoiceAmount = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/InvoiceAmount"));
-                    m_Headerconfig.CheckTotal = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/CheckTotal")); 
-                    m_Headerconfig.ReserveType = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/ReserveType"));
-                    m_Headerconfig.CurrencyConversionDate = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/CurrencyConversionDate"));
-					m_Headerconfig.PayToTheOrderOf = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/PayToTheOrderOf"));
-                    m_Headerconfig.ReserveSubType = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/ReserveSubType"));
+                    m_Headerconfig.IsFirstFinal = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/IsFirstFinal"));
+                    m_Headerconfig.PolicyName = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/PolicyName"));
+                    m_Headerconfig.CoverageType = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/CoverageType"));
+                    m_Headerconfig.Unit = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/Unit"));
+                    m_Headerconfig.LossType = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/LossType"));
+                    m_Headerconfig.Offset = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/Offset")); 
+                    m_Headerconfig.CheckMemo = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/CheckMemo")); 
+                    m_Headerconfig.HoldReason = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/HoldReason")); 
+                    m_Headerconfig.InvoiceAmount = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/InvoiceAmount"));
+                    m_Headerconfig.CheckTotal = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/CheckTotal")); 
+                    m_Headerconfig.ReserveType = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/ReserveType"));
+                    m_Headerconfig.CurrencyConversionDate = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/CurrencyConversionDate"));
+					m_Headerconfig.PayToTheOrderOf = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/PayToTheOrderOf"));
+                    m_Headerconfig.ReserveSubType = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/ReserveSubType"));
 
-                    m_Headerconfig.TransHistClaimant = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/TransHistClaimant")); 
-                    m_Headerconfig.VoidReason = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/VoidReason")); 
+                    m_Headerconfig.TransHistClaimant = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/TransHistClaimant")); 
+                    m_Headerconfig.VoidReason = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/VoidReason")); 
                     m_Headerconfig.ControlHeader = this.GetValue(p_objInputDoc, "PayHisConfig/ControlHeader").ToString();
                     m_Headerconfig.CheckHeader = this.GetValue(p_objInputDoc, "PayHisConfig/CheckHeader").ToString();
                     m_Headerconfig.TransDateHeader = this.GetValue(p_objInputDoc, "PayHisConfig/TransDateHeader").ToString();
@@ -1304,7 +1304,7 @@ namespace Claims.Application.UtilitiesAdaptor
                     m_Headerconfig.CurrencyConversionDateHeader = this.GetValue(p_objInputDoc, "PayHisConfig/CurrencyConversionDateHeader").ToString();
                     m_Headerconfig.TransHistClaimantHeader = this.GetValue(p_objInputDoc, "PayHisConfig/TransHistClaimantHeader").ToString();
                     m_Headerconfig.VoidReasonHeader = this.GetValue(p_objInputDoc, "PayHisConfig/VoidReasonHeader").ToString(); 
-					m_Headerconfig.OriginalPayeeName = Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/OriginalPayeeName"));
+					m_Headerconfig.OriginalPayeeName = Claims.Common.Conversion.ConvertStrToBool(this.GetValue(p_objInputDoc, "PayHisConfig/OriginalPayeeName"));
                     m_Headerconfig.OriginalPayeeNameHeader = this.GetValue(p_objInputDoc, "PayHisConfig/OriginalPayeeNameHeader").ToString();
                }
                 CreateUserPreferXML(objUserPrefXML);
@@ -2678,7 +2678,7 @@ namespace Claims.Application.UtilitiesAdaptor
                 objReader = DbFactory.GetDbReader(m_sConnectionString, sbSql.ToString());
 
                 if (objReader.Read())
-                    sUserPrefsXML = Common.Conversion.ConvertObjToStr(objReader.GetValue("PREF_XML"));
+                    sUserPrefsXML = Claims.Common.Conversion.ConvertObjToStr(objReader.GetValue("PREF_XML"));
                 objReader.Close();
                 sUserPrefsXML = sUserPrefsXML.Trim();
                 objUserPrefXML = new XmlDocument();
@@ -2751,7 +2751,7 @@ namespace Claims.Application.UtilitiesAdaptor
                 objReader = DbFactory.GetDbReader(m_sConnectionString, sbSql.ToString());
 
                 if (objReader.Read())
-                    sUserPrefsXML = Common.Conversion.ConvertObjToStr(objReader.GetValue("PREF_XML"));
+                    sUserPrefsXML = Claims.Common.Conversion.ConvertObjToStr(objReader.GetValue("PREF_XML"));
                 objReader.Close();
                 sUserPrefsXML = sUserPrefsXML.Trim();
                 objUserPrefXML = new XmlDocument();

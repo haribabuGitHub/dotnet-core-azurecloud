@@ -9,10 +9,11 @@ using Claims.Settings;
 using System.Collections;
 using Claims.Models;
 using Claims.Cache;
-using Utilities = Claims.Common.Utilities;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
+    using Utilities = Claims.Common.Utilities;
+
     public class HistorySetUp
     {
         const bool ENABLE_HISTORY = true;
@@ -160,14 +161,14 @@ namespace Claims.Application.UtilitiesAdaptor
                                 {
                                     sbColumns.Append(",");
                                 }
-                                sbColumns.Append(Utilities.FormatSqlFieldValue(objColumn.Attributes["name"].Value));
+                                sbColumns.Append(Claims.Common.Utilities.FormatSqlFieldValue(objColumn.Attributes["name"].Value));
                             }
 
                             sSql=string.Format(@"SELECT HT.TABLE_ID,HD.COLUMN_ID FROM HIST_TRACK_TABLES HT 
                                                  INNER JOIN HIST_TRACK_DICTIONARY HD 
                                                  ON HT.TABLE_ID = HD.TABLE_ID 
                                                  WHERE HT.TABLE_NAME ={0} AND HD.COLUMN_NAME IN ({1}) ", 
-                                                 Utilities.FormatSqlFieldValue(objTable.Attributes["name"].Value), sbColumns.ToString());
+                                                 Claims.Common.Utilities.FormatSqlFieldValue(objTable.Attributes["name"].Value), sbColumns.ToString());
                             sbColumns.Length = 0;
                             using (DbReader objReader = DbFactory.ExecuteReader(m_sConnectionString, sSql))
                             {

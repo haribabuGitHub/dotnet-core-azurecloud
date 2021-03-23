@@ -11,8 +11,8 @@ namespace Claims.UtilitiesAPI.Helpers
     using System.Xml;
     using System.Xml.Linq;
     using Claims.Common;
-    using Claims.UtilitiesAPI.Models;
-    using Claims.UtilitiesAPI.Models.Supplements;
+    using Utilities.Application.Models;
+    using Utilities.Application.Models.Supplements;
     using Ganss.XSS;
     using Microsoft.AspNetCore.Http;
 

@@ -12,7 +12,7 @@ using Claims.Cache;
 using Conversion = Claims.Common.Conversion;
 using RMConfigurationManager = Claims.Common.RMConfigurationManager;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   Implements the Admin Customization for Riskmaster
@@ -418,7 +418,7 @@ namespace Claims.Application.UtilitiesAdaptor
 
 			try
 			{
-				objCn = Db.DbFactory.GetDbConnection(p_sConString);
+				objCn = Claims.Db.DbFactory.GetDbConnection(p_sConString);
 				objCn.Open(); 
 				
 				objDbReader = objCn.ExecuteReader("SELECT MAX(ID) ID FROM CUSTOMIZE");

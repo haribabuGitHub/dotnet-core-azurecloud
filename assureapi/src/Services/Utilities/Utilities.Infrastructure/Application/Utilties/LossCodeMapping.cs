@@ -1,4 +1,4 @@
-﻿namespace Claims.Application.UtilitiesAdaptor
+﻿namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     using System;
     using System.Collections;
@@ -10,7 +10,7 @@
     using System.Text.RegularExpressions;
     using System.Xml;
     using System.Xml.Linq;
-    using Claims.Application.PolicySystem;
+    using Utilities.Infrastructure.PolicySystem;
     using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
@@ -24,10 +24,10 @@
     using GrapeCity.Documents.Pdf;
     using GrapeCity.Documents.Text;
     using Microsoft.Extensions.Configuration;
-    using Conversion = Common.Conversion;
-    using RMConfigurationManager = Common.RMConfigurationManager;
-    using RMConfigurator = Common.RMConfigurator;
-    using Utilities = Common.Utilities;
+    using Conversion = Claims.Common.Conversion;
+    using RMConfigurationManager = Claims.Common.RMConfigurationManager;
+    using RMConfigurator = Claims.Common.RMConfigurator;
+    using Utilities = Claims.Common.Utilities;
 
     public class LossCodeMapping
     {
@@ -732,7 +732,7 @@
                 {
                     dbWriter = DbFactory.GetDbWriter(m_sConnString);
                     dbWriter.Tables.Add("CVG_LOSS_LOB_MAPPING");
-                    dbWriter.Fields.Add("ROW_ID", Utilities.GetNextUID(m_sConnString, "CVG_LOSS_LOB_MAPPING", m_iClientId));
+                    dbWriter.Fields.Add("ROW_ID", Claims.Common.Utilities.GetNextUID(m_sConnString, "CVG_LOSS_LOB_MAPPING", m_iClientId));
                     dbWriter.Fields.Add("POLICY_LOB", iPolicyLob);
                     dbWriter.Fields.Add("CVG_TYPE_CODE", iCvgTypeCode);
                     dbWriter.Fields.Add("LOSS_CODE", iLossCode);
@@ -940,7 +940,7 @@
                             {
                                 objStr.AppendLine(" Duplicate mapping exits for Policy LOB :" + dr[0].ToString() + " Coverage type :" + dr[1].ToString() + " Loss code:" + dr[2].ToString() + " for Policy System " + GetPolicySystemName(Conversion.ConvertStrToInteger(sPolicySystemId)));
                             }
-                            else if (iReturnValue == Claims.Application.UtilitiesAdaptor.LossCodeMapping.ImportMaping.ErrorOccured)
+                            else if (iReturnValue == UtilitiesAdaptor.LossCodeMapping.ImportMaping.ErrorOccured)
                             {
                                 objStr.AppendLine(" Error occured while saving  mapping  for Policy LOB :" + dr[0].ToString() + " Coverage type :" + dr[1].ToString() + " Loss code:" + dr[2].ToString() + " for Policy System " + GetPolicySystemName(Conversion.ConvertStrToInteger(sPolicySystemId)));
                                 objStr.AppendLine(" Error message :-");
@@ -953,7 +953,7 @@
                             {
                                 objStr.AppendLine(" Duplicate mapping exits for Policy LOB :" + objCache.GetShortCode(Conversion.ConvertObjToInt(dr[0], m_iClientId)) + ", m_iClientId Coverage type :" + objCache.GetShortCode(Conversion.ConvertObjToInt(dr[1], m_iClientId)) + " Loss code:" + objCache.GetShortCode(Conversion.ConvertObjToInt(dr[2], m_iClientId)) + " for Policy System " + GetPolicySystemName(Conversion.ConvertStrToInteger(sPolicySystemId)));
                             }
-                            else if (iReturnValue == Claims.Application.UtilitiesAdaptor.LossCodeMapping.ImportMaping.ErrorOccured)
+                            else if (iReturnValue == UtilitiesAdaptor.LossCodeMapping.ImportMaping.ErrorOccured)
                             {
                                 objStr.AppendLine(" Error occured while saving  mapping  for Policy LOB :" + objCache.GetShortCode(Conversion.ConvertObjToInt(dr[0], m_iClientId)) + ", m_iClientId Coverage type :" + objCache.GetShortCode(Conversion.ConvertObjToInt(dr[1], m_iClientId)) + " Loss code:" + objCache.GetShortCode(Conversion.ConvertObjToInt(dr[2], m_iClientId)) + " for Policy System " + GetPolicySystemName(Conversion.ConvertStrToInteger(sPolicySystemId)));
                                 objStr.AppendLine(" Error message :-");
@@ -1229,7 +1229,7 @@
                         {   
                             //Insertion Logic
                             sSQL = "INSERT INTO CVG_LOSS_LOB_MAPPING(ROW_ID,POLICY_LOB,CVG_TYPE_CODE,LOSS_CODE,POLICY_SYSTEM_ID)" +       
-                                        "VALUES(" + Utilities.GetNextUID(m_sConnString, "CVG_LOSS_LOB_MAPPING", m_iClientId) + "," + sPolLob + "," + sCvgTypeCode + "," + sLossCode + "," + item + ")"; 
+                                        "VALUES(" + Claims.Common.Utilities.GetNextUID(m_sConnString, "CVG_LOSS_LOB_MAPPING", m_iClientId) + "," + sPolLob + "," + sCvgTypeCode + "," + sLossCode + "," + item + ")"; 
                             objCon = DbFactory.GetDbConnection(m_sConnString);
                             objCon.Open();
                             objCon.ExecuteNonQuery(sSQL);
@@ -1244,7 +1244,7 @@
                     if (!CheckDuplicate(sPolLob, sCvgTypeCode, sLossCode, sPolicySystemID)) 
                     {   
                         sSQL = "INSERT INTO CVG_LOSS_LOB_MAPPING(ROW_ID,POLICY_LOB,CVG_TYPE_CODE,LOSS_CODE,POLICY_SYSTEM_ID)" +       
-                                    "VALUES(" + Utilities.GetNextUID(m_sConnString, "CVG_LOSS_LOB_MAPPING", m_iClientId) + "," + sPolLob + "," + sCvgTypeCode + "," + sLossCode + "," + sPolicySystemID + ")";    
+                                    "VALUES(" + Claims.Common.Utilities.GetNextUID(m_sConnString, "CVG_LOSS_LOB_MAPPING", m_iClientId) + "," + sPolLob + "," + sCvgTypeCode + "," + sLossCode + "," + sPolicySystemID + ")";    
                         objCon = DbFactory.GetDbConnection(m_sConnString);
                         objCon.Open();
                         objCon.ExecuteNonQuery(sSQL);
@@ -1544,7 +1544,7 @@
                 if (iReserveCount == 0)
                 {
                     sSQL = "INSERT INTO LOSS_RESERVE_MAPPING(LOSS_RSV_ROW_ID,CVG_LOS_LOB_ROWID,RESERVE_TYPE,RESERVE_AMOUNT)" +
-                            "VALUES(" + Utilities.GetNextUID(m_sConnString, "LOSS_RESERVE_MAPPING", m_iClientId) + "," + sCoverageLossLOBID + "," + sReserveType + "," + sReserveAmount + ")";
+                            "VALUES(" + Claims.Common.Utilities.GetNextUID(m_sConnString, "LOSS_RESERVE_MAPPING", m_iClientId) + "," + sCoverageLossLOBID + "," + sReserveType + "," + sReserveAmount + ")";
                     objCon = DbFactory.GetDbConnection(m_sConnString);
                     objCon.Open();
                     objCon.ExecuteNonQuery(sSQL);

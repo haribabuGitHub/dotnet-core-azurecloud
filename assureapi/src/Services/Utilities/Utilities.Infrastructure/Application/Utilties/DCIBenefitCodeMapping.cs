@@ -10,10 +10,11 @@ using Claims.ExceptionTypes;
 using Claims.Models;
 using Claims.Cache;
 using Conversion = Claims.Common.Conversion;
-using Utilities = Claims.Common.Utilities;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
+    using Utilities = Claims.Common.Utilities;
+
     /// <summary>
     ///Purpose :   This class Creates, Edits, Fetches Funds Transactions Mapping.
     /// </summary>
@@ -468,7 +469,7 @@ namespace Claims.Application.UtilitiesAdaptor
                     {
                         objRead.Close();
                     }
-                    iNextId = Utilities.GetNextUID(base.ConnectString, "DCI_BEN_TRANS_MAP", m_iClientId);
+                    iNextId = Claims.Common.Utilities.GetNextUID(base.ConnectString, "DCI_BEN_TRANS_MAP", m_iClientId);
                     sDate = "'" + Conversion.ToDbDateTime(DateTime.Now) + "'";
                     sInsertQuery = "INSERT INTO DCI_BEN_TRANS_MAP (DCI_BEN_ROW_ID,BEN_CODE_ID,TRANS_CODE_ID,BEN_WEEK_AMT,DTTM_RCD_ADDED,ADDED_BY_USER,DTTM_RCD_LAST_UPD,UPDATED_BY_USER) VALUES (" + iNextId.ToString()
                         + "," + sValue1 + "," + sValue2 + "," + sValue3.ToString() + "," + sDate + ",'" + sUser + "'," + sDate + ",'" + sUser + "')";

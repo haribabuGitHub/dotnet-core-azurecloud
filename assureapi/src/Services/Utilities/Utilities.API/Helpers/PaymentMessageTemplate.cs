@@ -4,7 +4,7 @@
 
 namespace Claims.UtilitiesAPI.Helpers
 {
-    using Claims.UtilitiesAPI.Models;
+    using Utilities.Application.Models;
     using System.Linq;
     using System.Text;
     using System.Xml.Linq;

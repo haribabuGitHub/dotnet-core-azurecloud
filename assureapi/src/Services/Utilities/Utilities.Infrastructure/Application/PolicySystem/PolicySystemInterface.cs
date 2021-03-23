@@ -1,4 +1,4 @@
-﻿namespace Claims.Application.PolicySystem
+﻿namespace Utilities.Infrastructure.PolicySystem
 {
     using System;
     using System.Xml;

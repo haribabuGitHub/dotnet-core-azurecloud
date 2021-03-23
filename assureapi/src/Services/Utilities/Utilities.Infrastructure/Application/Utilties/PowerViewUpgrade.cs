@@ -16,7 +16,7 @@ using Claims.Security;
 using Claims.Cache;
 using RMConfigurator = Claims.Common.RMConfigurator;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     #region PowerViewUpgrade XSL transformations
     public partial class PowerViewUpgrade

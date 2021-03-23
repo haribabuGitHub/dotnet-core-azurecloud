@@ -9,7 +9,7 @@ using Claims.Cache;
 using Conversion = Claims.Common.Conversion;
 using Utilities = Claims.Common.Utilities;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     public class TPACodeMapping
     {
@@ -594,7 +594,7 @@ namespace Claims.Application.UtilitiesAdaptor
                 {
                     sSQL = string.Empty;
                     sSQL = "INSERT INTO TPI_CODE_MAPPING(ROW_ID,RMX_CODE_ID,TPI_CODE_ID,RMX_TABLE_ID,TPI_SYSTEM_ID,INTERFACE_ROW_ID)" +
-                                "VALUES(" + Utilities.GetNextUID(m_sConnString, "TPI_CODE_MAPPING", m_iClientId) + "," + sRMCodeId + "," + sTPASysCodeId + "," +
+                                "VALUES(" + Claims.Common.Utilities.GetNextUID(m_sConnString, "TPI_CODE_MAPPING", m_iClientId) + "," + sRMCodeId + "," + sTPASysCodeId + "," +
                                 sCodeType + "," + sTPASystemId + "," + sProcessId + ")";
 
 
@@ -699,7 +699,7 @@ namespace Claims.Application.UtilitiesAdaptor
                 objConn = DbFactory.GetDbConnection(m_sConnString);
                 objConn.Open();
                 iTPACount = Conversion.ConvertObjToInt(objConn.ExecuteScalar(sSQLTPA), m_iClientId);
-                iTPAId = Utilities.GetNextUID(m_sConnString, "TPA_SYSTEM_NAME", m_iClientId);
+                iTPAId = Claims.Common.Utilities.GetNextUID(m_sConnString, "TPA_SYSTEM_NAME", m_iClientId);
 
                 if (iTPACount != 0)
                 {
@@ -1041,7 +1041,7 @@ namespace Claims.Application.UtilitiesAdaptor
                         else
                         {
                             sSql = string.Empty;
-                            iNextUID = Utilities.GetNextUID(m_sConnString, "TPI_INTERFACE_NAME", m_iClientId);
+                            iNextUID = Claims.Common.Utilities.GetNextUID(m_sConnString, "TPI_INTERFACE_NAME", m_iClientId);
                             sProcessId = Conversion.ConvertObjToStr(iNextUID);
                             sProcessName = "DCI";
                             sSql = "INSERT INTO TPI_INTERFACE_NAME VALUES (" + iNextUID + ", 'DCI')";
@@ -1080,7 +1080,7 @@ namespace Claims.Application.UtilitiesAdaptor
                         else
                         {
                             sSql = string.Empty;
-                            iNextUID = Utilities.GetNextUID(m_sConnString, "TPI_INTERFACE_NAME", m_iClientId);
+                            iNextUID = Claims.Common.Utilities.GetNextUID(m_sConnString, "TPI_INTERFACE_NAME", m_iClientId);
                             sProcessId = Conversion.ConvertObjToStr(iNextUID);
                             sProcessName = "CLUE";
                             sSql = "INSERT INTO TPI_INTERFACE_NAME VALUES (" + iNextUID + ", 'CLUE')";
@@ -1239,7 +1239,7 @@ namespace Claims.Application.UtilitiesAdaptor
                 sSQLProcess = "SELECT COUNT(*) FROM TPI_INTERFACE_NAME WHERE INTERFACE_SYSTEM = '" + sProcessName + "'";
 
                 iProcessCount = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(m_sConnString, sSQLProcess), m_iClientId);
-                iProcessId = Utilities.GetNextUID(m_sConnString, "TPI_INTERFACE_NAME", m_iClientId);
+                iProcessId = Claims.Common.Utilities.GetNextUID(m_sConnString, "TPI_INTERFACE_NAME", m_iClientId);
 
                 if (iProcessCount != 0)
                 {

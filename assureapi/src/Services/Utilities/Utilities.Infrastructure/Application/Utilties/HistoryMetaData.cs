@@ -3,8 +3,9 @@ using Claims.ExceptionTypes;
 using System.Xml;
 using Claims.Db;
 using Claims.Common;
+//using Utilities = Claims.Common.Utilities;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     public class HistoryMetaData
     {
@@ -42,7 +43,7 @@ namespace Claims.Application.UtilitiesAdaptor
                      sSql=string.Format(@"SELECT HD.COLUMN_NAME, HD.COLUMN_ID,HD.USER_PROMPT,HD.RMDATA_TYPE,HD.SYSTEM_TABLE_NAME 
                                        FROM HIST_TRACK_DICTIONARY HD INNER JOIN HIST_TRACK_TABLES HT 
                                        ON HT.TABLE_ID=HD.TABLE_ID WHERE HT.TABLE_NAME = {0} 
-                                       ORDER BY HD.USER_PROMPT", Utilities.FormatSqlFieldValue(sSelectedTableId));
+                                       ORDER BY HD.USER_PROMPT", Claims.Common.Utilities.FormatSqlFieldValue(sSelectedTableId));
 
                      using (DbReader objDBReader = DbFactory.ExecuteReader(m_sConnectionString, sSql))
                      {
@@ -167,9 +168,9 @@ namespace Claims.Application.UtilitiesAdaptor
                      {
                          sSql = string.Format(@"UPDATE HIST_TRACK_DICTIONARY SET USER_PROMPT={0},RMDATA_TYPE={1},
                                               SYSTEM_TABLE_NAME={2} WHERE COLUMN_ID={3}", 
-                                              Utilities.FormatSqlFieldValue(objColumn.Attributes["UserPrompt"].Value), 
+                                              Claims.Common.Utilities.FormatSqlFieldValue(objColumn.Attributes["UserPrompt"].Value), 
                                               objColumn.Attributes["RMDataType"].Value, 
-                                              Utilities.FormatSqlFieldValue(objColumn.Attributes["SystemTableName"].Value), 
+                                              Claims.Common.Utilities.FormatSqlFieldValue(objColumn.Attributes["SystemTableName"].Value), 
                                               objColumn.Attributes["Id"].Value);
                          objDb.ExecuteNonQuery(sSql);                         
                      }

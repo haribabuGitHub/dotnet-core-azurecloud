@@ -1,7 +1,7 @@
 ﻿using Claims.Models;
 using System.Collections.Generic;
 
-namespace Claims.UtilitiesAPI.Models
+namespace Utilities.Application.Models
 {
     public class ClaimDeletion
     {

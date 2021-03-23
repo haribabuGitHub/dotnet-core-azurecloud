@@ -10,7 +10,7 @@ using System.Collections.Generic;
 using Claims.Models;
 using Claims.Cache;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   This class Creates, Edits, Fetches Billing Rule information.

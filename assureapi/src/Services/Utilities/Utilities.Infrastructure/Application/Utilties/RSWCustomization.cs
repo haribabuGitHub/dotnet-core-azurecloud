@@ -12,7 +12,7 @@ using Claims.Cache;
 using Conversion = Claims.Common.Conversion;
 using Utilities = Claims.Common.Utilities;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 { /// <summary>
     
     
@@ -589,7 +589,7 @@ namespace Claims.Application.UtilitiesAdaptor
                     foreach (XmlNode node in nodes)
                     {
 
-                        iRSWCustomId = Utilities.GetNextUID(m_sDSN, "RSW_RES_CUSTOMIZATION", m_iClientId);
+                        iRSWCustomId = Claims.Common.Utilities.GetNextUID(m_sDSN, "RSW_RES_CUSTOMIZATION", m_iClientId);
                         sbSQL.Append(" INSERT INTO RSW_RES_CUSTOMIZATION (RSW_CUTOM_ID,SYS_CLAIM_SET, RESERVE_CLAIM_TYPE,CLAIM_TYPE_CODE,LOB_CODE,RESERVE_TYPE_CODE,LAST_UPDATED_ON )");
                         sbSQL.Append(" VALUES(" + iRSWCustomId + "," + sSysSetCustom + "," + objNode1.InnerText + "," + sClaimCode + "," + sLOBCode + "," + node.Attributes["value"].Value + "," + Claims.Common.Conversion.GetDateTime(DateTime.Now.ToString()) + ")");
                         
@@ -603,7 +603,7 @@ namespace Claims.Application.UtilitiesAdaptor
                         {
                             if (XMLele.LocalName == "TransCustomTypes")
                             {
-                                iRSWTransId = Utilities.GetNextUID(m_sDSN, "RSW_CUSTOM_TRANSTYPE", m_iClientId);
+                                iRSWTransId = Claims.Common.Utilities.GetNextUID(m_sDSN, "RSW_CUSTOM_TRANSTYPE", m_iClientId);
                                 sbSQL.Append(" INSERT INTO RSW_CUSTOM_TRANSTYPE (RSW_CUTOM_ID, RES_TRANS_ID,TRANS_TYPE_CODE,LAST_UPDATED_ON) ");
                                 sbSQL.Append(" VALUES(" + iRSWCustomId + "," + iRSWTransId + "," + Conversion.ConvertObjToInt(XMLele.Attributes["value"].Value.ToString(), m_iClientId) + "," + Claims.Common.Conversion.GetDateTime(DateTime.Now.ToString()) + ")");
 
@@ -621,7 +621,7 @@ namespace Claims.Application.UtilitiesAdaptor
                 else
                 {
 
-                    iRSWCustomId = Utilities.GetNextUID(m_sDSN, "RSW_RES_CUSTOMIZATION", m_iClientId);
+                    iRSWCustomId = Claims.Common.Utilities.GetNextUID(m_sDSN, "RSW_RES_CUSTOMIZATION", m_iClientId);
                     sbSQL.Append(" INSERT INTO RSW_RES_CUSTOMIZATION (RSW_CUTOM_ID,SYS_CLAIM_SET, RESERVE_CLAIM_TYPE,CLAIM_TYPE_CODE,LOB_CODE,RESERVE_TYPE_CODE,LAST_UPDATED_ON )");
                     sbSQL.Append(" VALUES(" + iRSWCustomId + "," + sSysSetCustom + "," + objNode1.InnerText + "," + sClaimCode + "," + sLOBCode + ","+ 0 +"," + Claims.Common.Conversion.GetDateTime(DateTime.Now.ToString()) + ")");
                     

@@ -1,4 +1,4 @@
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     using System;
     using System.Collections;
@@ -219,7 +219,7 @@ namespace Claims.Application.UtilitiesAdaptor
                                 objBestDef.FilterSet[iCtr].Data = sData + ",";
                             }
                         }
-                        iRowId = Utilities.GetNextUID(m_sConnStr, "WPA_AUTO_SET", m_iClientId);
+                        iRowId = Claims.Common.Utilities.GetNextUID(m_sConnStr, "WPA_AUTO_SET", m_iClientId);
                         objConn = DbFactory.GetDbConnection(m_sConnStr);
                         objConn.Open();
                         objCommand = objConn.CreateCommand();

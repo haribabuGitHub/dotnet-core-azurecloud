@@ -3,7 +3,7 @@ using System.Xml;
 using Claims.Common;
 using Claims.ExceptionTypes;
  
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   This class Fetches OrgEntity Security Setup form data

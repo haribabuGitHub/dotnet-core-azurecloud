@@ -8,7 +8,7 @@ using System.Text;
 using Claims.Cache;
 using Conversion = Claims.Common.Conversion;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   Rate Range List implementation form
@@ -134,7 +134,7 @@ namespace Claims.Application.UtilitiesAdaptor
 		{
             if (p_objRateRange.RangeRowId   == 0)
 			{
-                p_objRateRange.RangeRowId = Common.Utilities.GetNextUID(m_sConnectString, TABLE_NAME, m_iClientId);
+                p_objRateRange.RangeRowId = Claims.Common.Utilities.GetNextUID(m_sConnectString, TABLE_NAME, m_iClientId);
                 p_objRateRange.NewRecord = true;
 			}
 

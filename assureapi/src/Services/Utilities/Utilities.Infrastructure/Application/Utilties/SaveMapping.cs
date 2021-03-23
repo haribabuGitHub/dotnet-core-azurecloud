@@ -1,4 +1,4 @@
-﻿namespace Claims.Application.UtilitiesAdaptor
+﻿namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     using System;
     using System.Collections;

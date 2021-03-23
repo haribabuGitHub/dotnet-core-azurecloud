@@ -12,7 +12,7 @@ using Claims.Cache;
 using Conversion = Claims.Common.Conversion;
 using Utilities = Claims.Common.Utilities;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	public class DCIFinancialFieldsMapping:UtilityFormBase
 	{
@@ -508,7 +508,7 @@ namespace Claims.Application.UtilitiesAdaptor
 
                     if (!IsUpdate)
                     {
-                        iNextId = Utilities.GetNextUID(base.ConnectString, "DCI_FINFLDS_TRANS_MAP", m_iClientId);
+                        iNextId = Claims.Common.Utilities.GetNextUID(base.ConnectString, "DCI_FINFLDS_TRANS_MAP", m_iClientId);
                         sInsertQuery = "INSERT INTO DCI_FINFLDS_TRANS_MAP (DCIFIN_ROW_ID,DCI_FIELD_ID,RES_CODE_ID,TRANS_CODE_ID,DTTM_RCD_ADDED,ADDED_BY_USER,DTTM_RCD_LAST_UPD,UPDATED_BY_USER) VALUES (" + iNextId.ToString()
                             + "," + Convert.ToInt32(sValue1) + "," + Convert.ToInt32(sValue2) + "," + Convert.ToInt32(sValue3) + "," + sDate + ",'" + sUser + "'," + sDate + ",'" + sUser + "')";
                         objQuery.Add(sInsertQuery);

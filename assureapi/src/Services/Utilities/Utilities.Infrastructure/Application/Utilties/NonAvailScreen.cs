@@ -8,7 +8,7 @@ using System.Collections.Generic;
 using System.Text;
 using Claims.Models;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     /// <summary>
     ///Purpose :   NonAvailScreen form
@@ -271,7 +271,7 @@ namespace Claims.Application.UtilitiesAdaptor
                     objCmd.Parameters.Clear();
                 }
 
-                long lngRowID = Utilities.GetNextUID(ConnectString, "ENTITY_NON_AVL", m_iClientId);
+                long lngRowID = Claims.Common.Utilities.GetNextUID(ConnectString, "ENTITY_NON_AVL", m_iClientId);
 
                 
                 strSQL = new StringBuilder();

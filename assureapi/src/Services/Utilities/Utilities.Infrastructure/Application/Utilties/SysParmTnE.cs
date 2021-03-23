@@ -12,7 +12,7 @@ using Claims.Cache;
 using Utilities = Claims.Common.Utilities;
 using Conversion = Claims.Common.Conversion;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   Time and Expense Module Form Implementation. This opens from System Parameter Setup
@@ -140,7 +140,7 @@ namespace Claims.Application.UtilitiesAdaptor
                         {
                             if (!objRdr.Read())
                             {
-                                iID = Utilities.GetNextUID(m_sConnStr, "SUPP_DICTIONARY", m_iClientId);
+                                iID = Claims.Common.Utilities.GetNextUID(m_sConnStr, "SUPP_DICTIONARY", m_iClientId);
                                 objCon.ExecuteNonQuery("INSERT INTO SUPP_DICTIONARY ( " +
                                     "FIELD_ID,SEQ_NUM,SUPP_TABLE_NAME,USER_PROMPT,SYS_FIELD_NAME,FIELD_TYPE," +
                                     "FIELD_SIZE,REQUIRED_FLAG,DELETE_FLAG,LOOKUP_FLAG,IS_PATTERNED,CODE_FILE_ID," +

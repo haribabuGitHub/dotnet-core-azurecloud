@@ -14,11 +14,12 @@ using System.Collections.Generic;
 using System.Linq;
 using Claims.Cache;
 using Conversion = Claims.Common.Conversion;
-using Utilities = Claims.Common.Utilities;
 using RMConfigurationManager = Claims.Common.RMConfigurationManager;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
+    using Utilities = Claims.Common.Utilities;
+
     /// <summary>
     ///Purpose :   This class Creates, Edits, Fetches checks options.
     /// </summary>
@@ -2288,7 +2289,7 @@ namespace Claims.Application.UtilitiesAdaptor
                 }
                 else
                 {
-                    this.KeyFieldValue = Utilities.GetNextUID(this.ConnectString, tableName, this.m_clientId);
+                    this.KeyFieldValue = Claims.Common.Utilities.GetNextUID(this.ConnectString, tableName, this.m_clientId);
                     foreach (XmlElement objXmlElement in objXmlNodeList)
                     {
                         if (Enumerable.Range(0, this.fundFields.GetLength(0)).Any(i => this.fundFields[i, 0] == objXmlElement.GetAttribute("name")))
@@ -2765,7 +2766,7 @@ namespace Claims.Application.UtilitiesAdaptor
             XmlNodeList userNodeList = this.XMLDoc.SelectNodes("//NotifyUsers/PaymentNotification/User");
             foreach (XmlElement objXmlElement in userNodeList)
             {
-                int recordId = Utilities.GetNextUID(this.ConnectString, "PAY_NOTIFY_USERS", this.m_clientId);
+                int recordId = Claims.Common.Utilities.GetNextUID(this.ConnectString, "PAY_NOTIFY_USERS", this.m_clientId);
                 string insertQuery = string.Format("INSERT INTO PAY_NOTIFY_USERS(RECORD_ID,USER_ID,LINE_OF_BUS_CODE,NOTIFY_TYPE) VALUES({0},{1},{2},{3})", "~RECORD_ID~", "~USER_ID~", "~LINE_OF_BUS_CODE~", "~NOTIFY_TYPE~");
                 dictParams.Add("RECORD_ID", recordId);
                 dictParams.Add("USER_ID", Conversion.ConvertObjToInt(objXmlElement.SelectSingleNode("userId").InnerText, this.m_clientId));

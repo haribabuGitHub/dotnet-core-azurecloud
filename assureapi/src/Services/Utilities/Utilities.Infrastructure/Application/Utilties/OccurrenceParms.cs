@@ -8,7 +8,7 @@ using Claims.Db;
 using Claims.Settings;
 using Claims.Models;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   This class Fetches Occurrence Parms data.

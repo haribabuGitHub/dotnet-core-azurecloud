@@ -13,7 +13,7 @@ namespace Claims.UtilitiesAPI.Helpers
     using Claims.Security.Encryption;
     using Claims.Settings;
     using Claims.UtilitiesAPI.Controllers;
-    using Claims.UtilitiesAPI.Models;
+    using Utilities.Application.Models;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
 

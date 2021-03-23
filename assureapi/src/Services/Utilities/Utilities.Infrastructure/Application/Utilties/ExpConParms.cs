@@ -1,5 +1,5 @@
 ﻿
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     using System;
     using System.Xml;
@@ -10,7 +10,7 @@ namespace Claims.Application.UtilitiesAdaptor
     using Claims.Models;
     using Microsoft.Extensions.Configuration;
     using Conversion = Claims.Common.Conversion;
-    using Utilities = Common.Utilities;
+    using Utilities = Claims.Common.Utilities;
 
     /// <summary>
     ///Purpose	:   This class is use Add / Modify the Expense Constant data
@@ -216,7 +216,7 @@ namespace Claims.Application.UtilitiesAdaptor
 					if(sExpConRowId == "")
 					{
 						bIsNew = true;
-                        objExpenseConstant.ExpConRowId = Utilities.GetNextUID(m_sConnectString, TABLENAME, m_iClientId);
+                        objExpenseConstant.ExpConRowId = Claims.Common.Utilities.GetNextUID(m_sConnectString, TABLENAME, m_iClientId);
 						objExpenseConstant.AddedByUser = m_sUserName;
                         objExpenseConstant.DttmRcdAdded = Conversion.GetDateTime(DateTime.Now.ToString("yyyyMMddHHmmss"));  
 					}

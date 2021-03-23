@@ -9,7 +9,7 @@ using System.Text;
 using Claims.Models;
 using Claims.Cache;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     /// <summary>
     ///Purpose :  Functions for Restrcited claim sysytem wide users

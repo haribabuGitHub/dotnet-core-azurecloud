@@ -2,7 +2,7 @@ using System;
 using Microsoft.Extensions.Configuration;
 using System.Xml;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   This class Fetches & saves the CPCredentials data.

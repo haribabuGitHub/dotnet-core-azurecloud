@@ -8,9 +8,8 @@ using System.Xml;
 using Claims.Models;
 using Claims.Cache;
 using Conversion = Claims.Common.Conversion;
-using Utilities = Claims.Common.Utilities;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     public class AutoDiscTransReserveMapping
     {
@@ -358,7 +357,7 @@ namespace Claims.Application.UtilitiesAdaptor
                     iReseverCode = Conversion.ConvertStrToInteger(objXnode.InnerText);
 
 
-                    iNextId = Utilities.GetNextUID(m_sConnectionString, "DISCOUNT_TRANS_RESERVE_MAPPI", m_iClientId);
+                    iNextId = Claims.Common.Utilities.GetNextUID(m_sConnectionString, "DISCOUNT_TRANS_RESERVE_MAPPI", m_iClientId);
 					
 
                     sDate = "'" + Conversion.ToDbDateTime(DateTime.Now) + "'";

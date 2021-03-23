@@ -5,7 +5,7 @@
 namespace Claims.UtilitiesAPI.Helpers
 {
     using System.Collections.Generic;
-    using Claims.UtilitiesAPI.Models.Supplements;
+    using Utilities.Application.Models.Supplements;
 
     /// <summary>
     /// FormatSupplementalsResponse.

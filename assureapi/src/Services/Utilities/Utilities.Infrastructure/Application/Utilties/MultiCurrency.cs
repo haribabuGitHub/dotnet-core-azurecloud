@@ -13,7 +13,7 @@ using Claims.Cache;
 using Conversion = Claims.Common.Conversion;
 using Utilities = Claims.Common.Utilities;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
   ///<summary>
   ///Purpose :   This class Creates, Edits Multi Currency information.
@@ -267,11 +267,11 @@ namespace Claims.Application.UtilitiesAdaptor
         {
           string sLastUpdatedDttm = Conversion.GetDateTime(DateTime.Now.ToString("yyyyMMddHHmmss"));
           string sLastUpdated = Conversion.GetDate(DateTime.Now.ToString("yyyyMMdd"));
-                        iNextUIDHist = Utilities.GetNextUID(m_sConnectString, "CURRENCY_RATE_HIST", m_iClientId);
+                        iNextUIDHist = Claims.Common.Utilities.GetNextUID(m_sConnectString, "CURRENCY_RATE_HIST", m_iClientId);
 					   
                         if (!string.IsNullOrEmpty(sInverseRowId))
                         {
-                            iNextUID = Utilities.GetNextUID(m_sConnectString, "CURRENCY_RATE_HIST", m_iClientId);
+                            iNextUID = Claims.Common.Utilities.GetNextUID(m_sConnectString, "CURRENCY_RATE_HIST", m_iClientId);
                          
                             sISQL = string.Format("INSERT INTO CURRENCY_RATE_HIST(ROW_ID,CR_CURR_ROW_ID,CR_DESTINATION_CURRENCY_CODE,CR_SOURCE_CURRENCY_CODE,CR_EXCHANGE_RATE,CR_EXCHANGE_RATE_DATE,CR_EFFECTIVE_DATE,CR_DTTM_RCD_ADDED,CR_ADDED_BY_USER,CR_UPDATED_BY_USER,DTTM_RCD_ADDED,ADDED_BY_USER) SELECT {0},CURR_ROW_ID,DESTINATION_CURRENCY_CODE,SOURCE_CURRENCY_CODE,{4},EXCHANGE_RATE_DATE,EFFECTIVE_DATE,DTTM_RCD_ADDED,'{2}','{2}',{1},'{2}' FROM CURRENCY_RATE where CURR_ROW_ID={3}", iNextUID, sLastUpdatedDttm, m_sUserName, sInverseRowId, sInverseExchangeRate);
                             objConn.ExecuteNonQuery(sISQL);
@@ -311,7 +311,7 @@ namespace Claims.Application.UtilitiesAdaptor
                     }
                     else
                     {
-            iNextUID = Utilities.GetNextUID(m_sConnectString, "CURRENCY_RATE", m_iClientId);
+            iNextUID = Claims.Common.Utilities.GetNextUID(m_sConnectString, "CURRENCY_RATE", m_iClientId);
           sbSql = sbSql.Append("INSERT INTO CURRENCY_RATE");
                         
                         sbSql = sbSql.Append("(CURR_ROW_ID,SOURCE_CURRENCY_CODE,DESTINATION_CURRENCY_CODE, EXCHANGE_RATE,EXCHANGE_RATE_DATE, EFFECTIVE_DATE, DTTM_RCD_ADDED , ADDED_BY_USER, UPDATED_BY_USER)");
@@ -342,7 +342,7 @@ namespace Claims.Application.UtilitiesAdaptor
           sSQL = sbSql.ToString();
 		  
 		     
-                  iNextUIDHist = Utilities.GetNextUID(m_sConnectString, "CURRENCY_RATE_HIST", m_iClientId);
+                  iNextUIDHist = Claims.Common.Utilities.GetNextUID(m_sConnectString, "CURRENCY_RATE_HIST", m_iClientId);
                   sbSqlHist = sbSqlHist.Append("INSERT INTO CURRENCY_RATE_HIST");
                   sbSqlHist = sbSqlHist.Append("(ROW_ID,CR_CURR_ROW_ID,CR_SOURCE_CURRENCY_CODE,CR_DESTINATION_CURRENCY_CODE, CR_EXCHANGE_RATE,CR_EXCHANGE_RATE_DATE, CR_EFFECTIVE_DATE, CR_DTTM_RCD_ADDED , CR_ADDED_BY_USER, CR_UPDATED_BY_USER,DTTM_RCD_ADDED,ADDED_BY_USER)");
                   sbSqlHist = sbSqlHist.Append(" VALUES(");
@@ -379,7 +379,7 @@ namespace Claims.Application.UtilitiesAdaptor
         DbFactory.ExecuteNonQuery(m_sConnectString, sSQL, strDictParams);
         if (string.IsNullOrEmpty(sInverseRowId) && sSourceCurrencyId != sDestinationCurrencyId)
         {
-            iNextUID = Utilities.GetNextUID(m_sConnectString, "CURRENCY_RATE", m_iClientId);
+            iNextUID = Claims.Common.Utilities.GetNextUID(m_sConnectString, "CURRENCY_RATE", m_iClientId);
             sISql = sISql.Append("INSERT INTO CURRENCY_RATE");
             sISql = sISql.Append("(CURR_ROW_ID,SOURCE_CURRENCY_CODE,DESTINATION_CURRENCY_CODE, EXCHANGE_RATE,EXCHANGE_RATE_DATE, EFFECTIVE_DATE, DTTM_RCD_ADDED , ADDED_BY_USER, UPDATED_BY_USER)");
             sISql = sISql.Append(" VALUES(");
@@ -406,7 +406,7 @@ namespace Claims.Application.UtilitiesAdaptor
             sSQLHist = string.Empty;
             sbSqlHist = null;
             sbSqlHist=  new StringBuilder();
-            iNextUIDHist = Utilities.GetNextUID(m_sConnectString, "CURRENCY_RATE_HIST", m_iClientId);
+            iNextUIDHist = Claims.Common.Utilities.GetNextUID(m_sConnectString, "CURRENCY_RATE_HIST", m_iClientId);
             sbSqlHist = sbSqlHist.Append("INSERT INTO CURRENCY_RATE_HIST");
             sbSqlHist = sbSqlHist.Append("(ROW_ID,CR_CURR_ROW_ID,CR_SOURCE_CURRENCY_CODE,CR_DESTINATION_CURRENCY_CODE, CR_EXCHANGE_RATE,CR_EXCHANGE_RATE_DATE, CR_EFFECTIVE_DATE, CR_DTTM_RCD_ADDED , CR_ADDED_BY_USER, CR_UPDATED_BY_USER,DTTM_RCD_ADDED,ADDED_BY_USER)");
             sbSqlHist = sbSqlHist.Append(" VALUES(");
@@ -613,7 +613,7 @@ namespace Claims.Application.UtilitiesAdaptor
                     objConn.Open();
 
                     sLastUpdatedDttm = Conversion.GetDateTime(DateTime.Now.ToString("yyyyMMddHHmmss"));
-                    iNextUID = Utilities.GetNextUID(m_sConnectString, "CURRENCY_RATE_HIST", m_iClientId);
+                    iNextUID = Claims.Common.Utilities.GetNextUID(m_sConnectString, "CURRENCY_RATE_HIST", m_iClientId);
                     sSQL = string.Format("INSERT INTO CURRENCY_RATE_HIST(ROW_ID,CR_CURR_ROW_ID,CR_DESTINATION_CURRENCY_CODE,CR_SOURCE_CURRENCY_CODE,CR_EXCHANGE_RATE,CR_EXCHANGE_RATE_DATE,CR_EFFECTIVE_DATE,CR_DTTM_RCD_ADDED,CR_ADDED_BY_USER,CR_UPDATED_BY_USER,DTTM_RCD_ADDED,ADDED_BY_USER,DELETED_BY_USER) SELECT {0},CURR_ROW_ID,DESTINATION_CURRENCY_CODE,SOURCE_CURRENCY_CODE,EXCHANGE_RATE,EXCHANGE_RATE_DATE,EFFECTIVE_DATE,DTTM_RCD_ADDED,'{2}','{2}',{1},'{2}','{2}' FROM CURRENCY_RATE where CURR_ROW_ID={3}", iNextUID, sLastUpdatedDttm, m_sUserName, sRowId);
                     objConn.ExecuteNonQuery(sSQL);
                     sIRowId = GetExistingInverseRateRowId(sRowId);
@@ -622,7 +622,7 @@ namespace Claims.Application.UtilitiesAdaptor
                     {
                         sRowId = sRowId + "," + sIRowId;
 
-                        iNextUID = Utilities.GetNextUID(m_sConnectString, "CURRENCY_RATE_HIST", m_iClientId);
+                        iNextUID = Claims.Common.Utilities.GetNextUID(m_sConnectString, "CURRENCY_RATE_HIST", m_iClientId);
                         sSQL = string.Format("INSERT INTO CURRENCY_RATE_HIST(ROW_ID,CR_CURR_ROW_ID,CR_DESTINATION_CURRENCY_CODE,CR_SOURCE_CURRENCY_CODE,CR_EXCHANGE_RATE,CR_EXCHANGE_RATE_DATE,CR_EFFECTIVE_DATE,CR_DTTM_RCD_ADDED,CR_ADDED_BY_USER,CR_UPDATED_BY_USER,DTTM_RCD_ADDED,ADDED_BY_USER,DELETED_BY_USER) SELECT {0},CURR_ROW_ID,DESTINATION_CURRENCY_CODE,SOURCE_CURRENCY_CODE,EXCHANGE_RATE,EXCHANGE_RATE_DATE,EFFECTIVE_DATE,DTTM_RCD_ADDED,'{2}','{2}',{1},'{2}','{2}' FROM CURRENCY_RATE where CURR_ROW_ID={3}", iNextUID, sLastUpdatedDttm, m_sUserName, sIRowId);
                         objConn.ExecuteNonQuery(sSQL);
                     }

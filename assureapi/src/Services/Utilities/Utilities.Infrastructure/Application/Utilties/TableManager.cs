@@ -1,4 +1,4 @@
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     using System;
     using System.Collections;
@@ -20,8 +20,8 @@ namespace Claims.Application.UtilitiesAdaptor
     using Claims.Security;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
-    using Utilities = Common.Utilities;
-    using RMConfigurator = Common.RMConfigurator;
+    using Utilities = Claims.Common.Utilities;
+    using RMConfigurator = Claims.Common.RMConfigurator;
 
     /// <summary>
     ///Purpose :   This is the main class that implements the functionality
@@ -185,7 +185,7 @@ namespace Claims.Application.UtilitiesAdaptor
 
                     CreatePrimaryKey(objCmd, p_sSysTableName, p_sFieldName);
                     objCache = new LocalCache(m_sConnStr, m_iClientId, configKeys, connectionStrings);
-                    iTableId = Utilities.GetNextUID(m_sConnStr, "GLOSSARY", m_iClientId);
+                    iTableId = Claims.Common.Utilities.GetNextUID(m_sConnStr, "GLOSSARY", m_iClientId);
                     DbWriter writer = DbFactory.GetDbWriter(objCon);
                     writer.Tables.Add("GLOSSARY");
                     writer.Fields.Add("TABLE_ID", iTableId);
@@ -208,7 +208,7 @@ namespace Claims.Application.UtilitiesAdaptor
                     writer.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
                     writer.Execute(objTrans);
                     writer.Reset(true);
-                    iFieldId = Utilities.GetNextUID(m_sConnStr, "SUPP_DICTIONARY", m_iClientId);
+                    iFieldId = Claims.Common.Utilities.GetNextUID(m_sConnStr, "SUPP_DICTIONARY", m_iClientId);
                     writer.Tables.Add("SUPP_DICTIONARY");
                     writer.Fields.Add("FIELD_ID", iFieldId);
                     writer.Fields.Add("SUPP_TABLE_NAME", p_sSysTableName );
@@ -230,7 +230,7 @@ namespace Claims.Application.UtilitiesAdaptor
 
                     if (p_sAllowSoftDelete)
                     {
-                        iFieldId = Utilities.GetNextUID(m_sConnStr, "SUPP_DICTIONARY", m_iClientId);
+                        iFieldId = Claims.Common.Utilities.GetNextUID(m_sConnStr, "SUPP_DICTIONARY", m_iClientId);
 
                         writer.Tables.Add("SUPP_DICTIONARY");
 
@@ -1725,7 +1725,7 @@ namespace Claims.Application.UtilitiesAdaptor
                     objNod.AppendChild(objNewElm);
                 }
 
-                bIsPolTrackAllowed = p_userLogin.IsAllowed(Claims.Application.Security.UserPermissions.RMB_POLMGT);
+                bIsPolTrackAllowed = p_userLogin.IsAllowed(Security.UserPermissions.RMB_POLMGT);
                 objTrackNode = p_objXmlDocument.SelectSingleNode("//internal[@name='TrackPolFlag']");
                 m_objLocalCache = new LocalCache(base.ConnectString, m_iClientId, configKeys, connectionStrings);
                 oLobSettings = new ColLobSettings(base.ConnectString,m_iClientId);
@@ -1742,10 +1742,10 @@ namespace Claims.Application.UtilitiesAdaptor
                         }
                     }
                 }
-                bIsPolEnhALAllowed = p_userLogin.IsAllowed(Claims.Application.Security.UserPermissions.RMB_POLMGTAL_ENH);
-                bIsPolEnhPCAllowed = p_userLogin.IsAllowed(Claims.Application.Security.UserPermissions.RMB_POLMGTPC_ENH);
-                bIsPolEnhGLAllowed = p_userLogin.IsAllowed(Claims.Application.Security.UserPermissions.RMB_POLMGTGL_ENH);
-                bIsPolEnhWCAllowed = p_userLogin.IsAllowed(Claims.Application.Security.UserPermissions.RMB_POLMGTWC_ENH);
+                bIsPolEnhALAllowed = p_userLogin.IsAllowed(Security.UserPermissions.RMB_POLMGTAL_ENH);
+                bIsPolEnhPCAllowed = p_userLogin.IsAllowed(Security.UserPermissions.RMB_POLMGTPC_ENH);
+                bIsPolEnhGLAllowed = p_userLogin.IsAllowed(Security.UserPermissions.RMB_POLMGTGL_ENH);
+                bIsPolEnhWCAllowed = p_userLogin.IsAllowed(Security.UserPermissions.RMB_POLMGTWC_ENH);
 
                 objEnhNode = p_objXmlDocument.SelectSingleNode("//internal[@name='EnhPolFlag']");
                 if (objEnhNode !=  null)
@@ -3083,9 +3083,9 @@ namespace Claims.Application.UtilitiesAdaptor
                     }
 
 
-                    iFieldId = Utilities.GetNextUID(ConnectString, "SUPP_DICTIONARY", m_iClientId);
+                    iFieldId = Claims.Common.Utilities.GetNextUID(ConnectString, "SUPP_DICTIONARY", m_iClientId);
 
-                    iHelpId = Utilities.GetNextUID(ConnectString, "HELP_DEF", m_iClientId);
+                    iHelpId = Claims.Common.Utilities.GetNextUID(ConnectString, "HELP_DEF", m_iClientId);
 
                     sSQL = "INSERT INTO SUPP_DICTIONARY(FIELD_ID,SEQ_NUM,SUPP_TABLE_NAME,USER_PROMPT,SYS_FIELD_NAME," +
                    "DELETE_FLAG,FIELD_TYPE,FIELD_SIZE,REQUIRED_FLAG,IS_PATTERNED,LOOKUP_FLAG," +
@@ -3392,7 +3392,7 @@ namespace Claims.Application.UtilitiesAdaptor
                objConn.Open();
 
                //Getting Table Id FROM HIST_TRACK_TABLES
-               sSql =string.Format("SELECT TABLE_ID FROM HIST_TRACK_TABLES WHERE TABLE_NAME = {0}", Utilities.FormatSqlFieldValue(p_sSysTableName));
+               sSql =string.Format("SELECT TABLE_ID FROM HIST_TRACK_TABLES WHERE TABLE_NAME = {0}", Claims.Common.Utilities.FormatSqlFieldValue(p_sSysTableName));
                iTableId = Convert.ToInt32(objConn.ExecuteScalar(sSql));              
 
                //Getting related Table name in case of code/entity/state fields
@@ -3423,18 +3423,18 @@ namespace Claims.Application.UtilitiesAdaptor
                        sSql = string.Format(@"INSERT INTO HIST_TRACK_DICTIONARY(COLUMN_ID,COLUMN_NAME,USER_PROMPT,TABLE_ID,DATATYPE,
                                               COLUMN_SIZE,NUMERIC_PRECISION,NUMERIC_SCALE,RMDATA_TYPE,SYSTEM_TABLE_NAME) VALUES
                                               (HIST_TRACK_DICTIONARY_SEQ.NEXTVAL,{0},{1},{2},{3},{4},{5},{6},{7},{8})", 
-                                              Utilities.FormatSqlFieldValue(p_sFieldName), Utilities.FormatSqlFieldValue(p_sUserFieldName), 
-                                              iTableId, Utilities.FormatSqlFieldValue(sDBDataType), iColumnSize, iNumericPrecision,
-                                              iNumericScale, p_iFieldType, Utilities.FormatSqlFieldValue(sRelatedTableName));
+                                              Claims.Common.Utilities.FormatSqlFieldValue(p_sFieldName), Claims.Common.Utilities.FormatSqlFieldValue(p_sUserFieldName), 
+                                              iTableId, Claims.Common.Utilities.FormatSqlFieldValue(sDBDataType), iColumnSize, iNumericPrecision,
+                                              iNumericScale, p_iFieldType, Claims.Common.Utilities.FormatSqlFieldValue(sRelatedTableName));
                    }
                    else
                    {
                        sSql = string.Format(@"INSERT INTO HIST_TRACK_DICTIONARY(COLUMN_NAME,USER_PROMPT,TABLE_ID,DATATYPE,COLUMN_SIZE,
                                                NUMERIC_PRECISION,NUMERIC_SCALE,RMDATA_TYPE,SYSTEM_TABLE_NAME) VALUES
-                                               ({0},{1},{2},{3},{4},{5},{6},{7},{8})", Utilities.FormatSqlFieldValue(p_sFieldName),
-                                               Utilities.FormatSqlFieldValue(p_sUserFieldName), iTableId, 
-                                               Utilities.FormatSqlFieldValue(sDBDataType), iColumnSize, iNumericPrecision, 
-                                               iNumericScale, p_iFieldType, Utilities.FormatSqlFieldValue(sRelatedTableName)); 
+                                               ({0},{1},{2},{3},{4},{5},{6},{7},{8})", Claims.Common.Utilities.FormatSqlFieldValue(p_sFieldName),
+                                               Claims.Common.Utilities.FormatSqlFieldValue(p_sUserFieldName), iTableId, 
+                                               Claims.Common.Utilities.FormatSqlFieldValue(sDBDataType), iColumnSize, iNumericPrecision, 
+                                               iNumericScale, p_iFieldType, Claims.Common.Utilities.FormatSqlFieldValue(sRelatedTableName)); 
                    }                 
                   
                    objConn.ExecuteNonQuery(sSql);                  
@@ -3457,9 +3457,9 @@ namespace Claims.Application.UtilitiesAdaptor
                        {
                            //In case User is simply updating the user friendly name/Code Table Name
                            sSql = string.Format(@"UPDATE HIST_TRACK_DICTIONARY SET USER_PROMPT = {0},SYSTEM_TABLE_NAME={1}
-                                                WHERE COLUMN_NAME ={2} AND TABLE_ID = {3}", Utilities.FormatSqlFieldValue(p_sUserFieldName),
-                                                Utilities.FormatSqlFieldValue(sRelatedTableName),
-                                                Utilities.FormatSqlFieldValue(p_sFieldName), iTableId);
+                                                WHERE COLUMN_NAME ={2} AND TABLE_ID = {3}", Claims.Common.Utilities.FormatSqlFieldValue(p_sUserFieldName),
+                                                Claims.Common.Utilities.FormatSqlFieldValue(sRelatedTableName),
+                                                Claims.Common.Utilities.FormatSqlFieldValue(p_sFieldName), iTableId);
                            objConn.ExecuteNonQuery(sSql);                          
                        }
                        else
@@ -3471,18 +3471,18 @@ namespace Claims.Application.UtilitiesAdaptor
                                sSql = string.Format(@"INSERT INTO HIST_TRACK_DICTIONARY(COLUMN_ID,COLUMN_NAME,USER_PROMPT,TABLE_ID,
                                                     DATATYPE,COLUMN_SIZE,NUMERIC_PRECISION,NUMERIC_SCALE,RMDATA_TYPE,SYSTEM_TABLE_NAME)
                                                     VALUES(HIST_TRACK_DICTIONARY_SEQ.NEXTVAL,{0},{1},{2},{3},{4},{5},{6},{7},{8})",
-                                                    Utilities.FormatSqlFieldValue(p_sFieldName), Utilities.FormatSqlFieldValue(p_sUserFieldName),
-                                                    iTableId, Utilities.FormatSqlFieldValue(sDBDataType), iColumnSize, iNumericPrecision,
-                                                    iNumericScale, p_iFieldType, Utilities.FormatSqlFieldValue(sRelatedTableName));
+                                                    Claims.Common.Utilities.FormatSqlFieldValue(p_sFieldName), Claims.Common.Utilities.FormatSqlFieldValue(p_sUserFieldName),
+                                                    iTableId, Claims.Common.Utilities.FormatSqlFieldValue(sDBDataType), iColumnSize, iNumericPrecision,
+                                                    iNumericScale, p_iFieldType, Claims.Common.Utilities.FormatSqlFieldValue(sRelatedTableName));
                            }
                            else
                            {
                                sSql = string.Format(@"INSERT INTO HIST_TRACK_DICTIONARY(COLUMN_NAME,USER_PROMPT,TABLE_ID,DATATYPE,
                                                     COLUMN_SIZE,NUMERIC_PRECISION,NUMERIC_SCALE,RMDATA_TYPE,SYSTEM_TABLE_NAME) VALUES
-                                                    ({0},{1},{2},{3},{4},{5},{6},{7},{8})", Utilities.FormatSqlFieldValue(p_sFieldName), 
-                                                    Utilities.FormatSqlFieldValue(p_sUserFieldName), iTableId, 
-                                                    Utilities.FormatSqlFieldValue(sDBDataType), iColumnSize, iNumericPrecision, 
-                                                    iNumericScale, p_iFieldType, Utilities.FormatSqlFieldValue(sRelatedTableName));
+                                                    ({0},{1},{2},{3},{4},{5},{6},{7},{8})", Claims.Common.Utilities.FormatSqlFieldValue(p_sFieldName), 
+                                                    Claims.Common.Utilities.FormatSqlFieldValue(p_sUserFieldName), iTableId, 
+                                                    Claims.Common.Utilities.FormatSqlFieldValue(sDBDataType), iColumnSize, iNumericPrecision, 
+                                                    iNumericScale, p_iFieldType, Claims.Common.Utilities.FormatSqlFieldValue(sRelatedTableName));
                            } 
                            objConn.ExecuteNonQuery(sSql);
                            
@@ -3499,7 +3499,7 @@ namespace Claims.Application.UtilitiesAdaptor
 
                        //Getting Column Id from HIST_TRACK_DICTIONARY
                        sSql = string.Format(@"SELECT COLUMN_ID FROM HIST_TRACK_DICTIONARY WHERE COLUMN_NAME ={0} AND TABLE_ID = {1}",
-                                              Utilities.FormatSqlFieldValue(p_sFieldName), iTableId);
+                                              Claims.Common.Utilities.FormatSqlFieldValue(p_sFieldName), iTableId);
                        iColumnId = Convert.ToInt32(objConn.ExecuteScalar(sSql));                      
 
                        //Deleting from HIST_TRACK_DICTIONARY and HIST_TRACK_COLUMNS                      
@@ -3889,7 +3889,7 @@ namespace Claims.Application.UtilitiesAdaptor
                         lColNum = GetNextColNum(lField);
                     else
                         lColNum = GetNextColNum(iFieldId);
-                    lColId = Utilities.GetNextUID(ConnectString, "SUPP_GRID_DICT", m_iClientId);
+                    lColId = Claims.Common.Utilities.GetNextUID(ConnectString, "SUPP_GRID_DICT", m_iClientId);
                     if (iFieldId == 0)
                         sSQL = "INSERT INTO SUPP_GRID_DICT (GRID_DICT_ROW_ID,FIELD_ID,COL_HEADER,COL_NO,DELETED_FLAG) VALUES (" + lColId + "," + lField + ",'" + sColCaption[i] + "'," + lColNum + ",0)";
                     else

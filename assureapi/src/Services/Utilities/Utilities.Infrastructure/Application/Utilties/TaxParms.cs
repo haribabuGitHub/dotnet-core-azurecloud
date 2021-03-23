@@ -10,7 +10,7 @@ using Claims.Cache;
 using Claims.Common;
 using Utilities = Claims.Common.Utilities;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     /// <summary>
 	///Purpose	:   This class is use Add / Modify the Tax data
@@ -216,7 +216,7 @@ namespace Claims.Application.UtilitiesAdaptor
 					if(sTaxRowId == "")
 					{
 						bIsNew = true;
-                        objTaxes.TaxRowId = Utilities.GetNextUID(m_sConnectString, TABLENAME, m_iClientId);
+                        objTaxes.TaxRowId = Claims.Common.Utilities.GetNextUID(m_sConnectString, TABLENAME, m_iClientId);
 						objTaxes.AddedByUser = m_sUserName;
                         objTaxes.DttmRcdAdded = Conversion.GetDateTime(DateTime.Now.ToString("yyyyMMddHHmmss"));
 					}

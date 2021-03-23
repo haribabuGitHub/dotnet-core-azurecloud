@@ -6,7 +6,7 @@ using Claims.ExceptionTypes;
 using Claims.Db;
 using Claims.Models;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   This class Creates, Edits, Fetches Claim Type information.

@@ -12,7 +12,7 @@ using System.Xml.Linq;
 using Claims.Models;
 using Claims.Cache;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     /// <summary>
     /// 

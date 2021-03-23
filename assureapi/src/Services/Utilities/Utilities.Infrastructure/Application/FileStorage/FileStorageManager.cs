@@ -21,7 +21,7 @@ using System.Threading.Tasks;
 using System.Threading;
 using System.Linq;
 
-namespace Claims.Application.FileStorage
+namespace Utilities.Infrastructure.FileStorage
 {
     /// <summary>	
     ///	This class contains methods to handle the files that are being kept at the Document Storage.

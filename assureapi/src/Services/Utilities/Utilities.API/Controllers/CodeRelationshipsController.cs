@@ -10,7 +10,7 @@ namespace Claims.UtilitiesAPI.Controllers
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.UtilitiesAPI.Helpers;
-    using Claims.UtilitiesAPI.Models;
+    using Utilities.Application.Models;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;

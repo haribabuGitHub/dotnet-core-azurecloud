@@ -6,8 +6,8 @@ namespace Claims.BusinessAdaptor
 	using System.IO;
 	using Claims.Common;
 	using Claims.ExceptionTypes;
-	using Claims.Application.UtilitiesAdaptor;
-    using Claims.Adaptor.Common;
+	using Utilities.Infrastructure.UtilitiesAdaptor;
+    using Utilities.Infrastructure.Common;
 
     /// <summary>	
     ///	This class is used to call the application layer component for AssignLayouts class

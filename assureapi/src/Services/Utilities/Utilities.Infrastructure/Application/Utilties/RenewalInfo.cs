@@ -7,7 +7,7 @@ using Claims.Common;
 using Claims.Models;
 using System.Collections.Generic;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   RenewalInfo implementation form

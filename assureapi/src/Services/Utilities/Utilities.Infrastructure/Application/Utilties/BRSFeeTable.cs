@@ -8,7 +8,7 @@ using System.IO;
 using Claims.Security;
 using Claims.Models;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   BRS Fee Table List Form 

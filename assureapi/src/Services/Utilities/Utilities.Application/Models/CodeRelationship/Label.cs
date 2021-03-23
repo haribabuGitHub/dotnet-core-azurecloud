@@ -2,7 +2,7 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-namespace Claims.UtilitiesAPI.Models.CodeRelationship
+namespace Utilities.Application.Models.CodeRelationship
 {
     using System.Xml.Serialization;
 

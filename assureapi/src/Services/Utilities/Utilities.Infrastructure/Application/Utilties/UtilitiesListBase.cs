@@ -3,7 +3,7 @@ using System.Xml;
 using Claims.Db; 
 using System.Data;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   Base Class for List Type Forms

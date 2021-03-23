@@ -8,16 +8,14 @@ namespace Claims.UtilitiesAPI.Controllers
     using System.Collections.Generic;
     using System.IO;
     using System.Xml;
-    using Claims.Adaptor.Common;
-    using Claims.Adaptor.Utilities;
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
     using Claims.UtilitiesAPI.Helpers;
-    using Claims.UtilitiesAPI.Models;
-    using Claims.UtilitiesAPI.Models.Supplements;
+    using Utilities.Application.Models;
+    using Utilities.Application.Models.Supplements;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
@@ -25,6 +23,8 @@ namespace Claims.UtilitiesAPI.Controllers
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.FileProviders;
     using Microsoft.Extensions.Primitives;
+    using Utilities.Infrastructure.Common;
+    using Utilities.Infrastructure;
 
     /// <summary>
     /// Supplementals Controller.

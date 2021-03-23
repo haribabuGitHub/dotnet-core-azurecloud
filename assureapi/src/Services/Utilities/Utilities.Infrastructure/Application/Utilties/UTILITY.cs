@@ -22,7 +22,7 @@ using RMConfigurator = Claims.Common.RMConfigurator;
 using RMConfigurationManager = Claims.Common.RMConfigurationManager;
 using Utilities = Claims.Common.Utilities;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 
     /// <summary>
@@ -526,7 +526,7 @@ namespace Claims.Application.UtilitiesAdaptor
                     objRdr.Dispose();
 
                     //get a unique id for the state
-                    iCodeId = Utilities.GetNextUID(p_sConnStr, "STATES", p_iClientId);
+                    iCodeId = Claims.Common.Utilities.GetNextUID(p_sConnStr, "STATES", p_iClientId);
                     if (iCodeId == 0)
                         throw new RMAppException(Globalization.GetString("UTILITY.AddCode.InvalidState", p_iClientId));
 
@@ -559,7 +559,7 @@ namespace Claims.Application.UtilitiesAdaptor
                 }
                 if (!bJustAddDesc)
                 {
-                    iCodeId = Utilities.GetNextUID(p_sConnStr, "CODES", p_iClientId);
+                    iCodeId = Claims.Common.Utilities.GetNextUID(p_sConnStr, "CODES", p_iClientId);
                     if (iCodeId == 0)
                         throw new RMAppException(Globalization.GetString("UTILITY.AddCode.CodeAssign", p_iClientId));
 

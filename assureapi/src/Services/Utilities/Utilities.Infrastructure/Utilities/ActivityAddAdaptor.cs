@@ -1,6 +1,6 @@
-﻿namespace Claims.Adaptor.Utilities
+﻿namespace Utilities.Infrastructure
 {
-    using Claims.Adaptor.Common;
+    using Utilities.Infrastructure.Common;
 
     /// <summary>
     /// Activity add Adaptor class.

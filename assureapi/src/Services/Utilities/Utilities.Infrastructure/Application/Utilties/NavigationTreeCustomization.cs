@@ -8,7 +8,7 @@ using System.Xml.Linq;
 using Claims.Settings;
 using Claims.Models;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>	
 	///	Implements the functionality of Navigation Tree Customization.

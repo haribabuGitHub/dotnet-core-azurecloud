@@ -5,7 +5,7 @@ using Claims.Db;
 using Claims.ExceptionTypes;
 using Claims.Common;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	/// Summary description for FROIPreparerInfo.

@@ -1,4 +1,4 @@
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     using System;
     using System.Collections.Generic;
@@ -15,7 +15,7 @@ namespace Claims.Application.UtilitiesAdaptor
     using DocumentFormat.OpenXml.Packaging;
     using DocumentFormat.OpenXml.Spreadsheet;
     using Microsoft.Extensions.Configuration;
-    using RMConfigurator = Common.RMConfigurator;
+    using RMConfigurator = Claims.Common.RMConfigurator;
 
     /// <summary>
     ///Purpose :   Shows the Per Diem's Value form

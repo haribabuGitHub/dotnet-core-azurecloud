@@ -1,4 +1,4 @@
-﻿namespace Claims.Adaptor.Utilities
+﻿namespace Utilities.Infrastructure
 {
     using System;
     using System.Collections;
@@ -8,7 +8,7 @@
     using System.Xml;
     using System.Xml.Linq;
     using System.Xml.XPath;
-    using Claims.Adaptor.Common;
+    using Utilities.Infrastructure.Common;
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Settings;

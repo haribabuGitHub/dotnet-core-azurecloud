@@ -5,7 +5,7 @@ using Claims.Common;
 using Claims.ExceptionTypes;
 using Claims.Models;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     /// <summary>
     ///Purpose :   R6 Create Work Loss/Restrictions Mapping Storage

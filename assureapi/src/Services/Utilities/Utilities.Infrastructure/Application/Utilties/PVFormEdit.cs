@@ -14,7 +14,7 @@ using System.Xml.Linq;
 using System.Xml.Xsl;
 using Claims.Models;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     /// <summary>
     ///Purpose :   This class is responsible for Creating, saving the View Definations

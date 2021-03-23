@@ -7,7 +7,7 @@ using Claims.Settings;
 using System.Text;
 using Claims.Models;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   This class Fetches TopLevelApproval Data.

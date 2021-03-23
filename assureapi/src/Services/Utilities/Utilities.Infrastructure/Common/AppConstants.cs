@@ -1,4 +1,4 @@
-﻿namespace Claims.Adaptor.Common
+﻿namespace Utilities.Infrastructure.Common
 {
     public class AppConstants
     {

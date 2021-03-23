@@ -3,7 +3,7 @@ using Claims.Models;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 
-namespace Claims.UtilitiesAPI.Models
+namespace Utilities.Application.Models
 {
     public class LOBParameter : ViewModel
     {

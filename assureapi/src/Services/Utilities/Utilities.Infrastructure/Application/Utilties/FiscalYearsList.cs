@@ -14,7 +14,7 @@ using RMConfigurationSettings = Claims.Common.RMConfigurationSettings;
 using Conversion = Claims.Common.Conversion;
 using RMConfigurator = Claims.Common.RMConfigurator;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     /// <summary>
     ///Purpose :   This class Creates, Edits, Fetches Fiscal Years List information.

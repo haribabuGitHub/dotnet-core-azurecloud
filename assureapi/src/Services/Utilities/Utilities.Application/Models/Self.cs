@@ -1,7 +1,7 @@
 ﻿// <copyright file="Self.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
-namespace Claims.UtilitiesAPI.Models
+namespace Utilities.Application.Models
 {
     /// <summary>
     /// Get set Self Page URL.

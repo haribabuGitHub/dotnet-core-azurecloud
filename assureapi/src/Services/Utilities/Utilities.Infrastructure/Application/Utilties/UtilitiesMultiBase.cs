@@ -7,7 +7,7 @@ using Claims.Common;
 using System.Data;
 using Claims.Models;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   Base Class for multiple List Type Forms

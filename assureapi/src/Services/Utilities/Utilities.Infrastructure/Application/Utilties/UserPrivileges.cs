@@ -12,7 +12,7 @@ using Claims.Models;
 using Claims.Cache;
 using Claims.Common;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     /// <summary>
     ///Purpose :   Implements the User Privileges Setup Form

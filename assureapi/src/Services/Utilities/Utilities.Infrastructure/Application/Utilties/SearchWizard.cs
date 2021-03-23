@@ -1,4 +1,4 @@
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     using System;
     using System.Collections;
@@ -15,8 +15,8 @@ namespace Claims.Application.UtilitiesAdaptor
     using Claims.Security;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
-    using Conversion = Common.Conversion;
-    using Utilities = Common.Utilities;
+    using Conversion = Claims.Common.Conversion;
+    using Utilities = Claims.Common.Utilities;
 
     /// <summary>
     ///Purpose :   Implements the Search Wizard Form
@@ -2180,7 +2180,7 @@ GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID AND GLOSSARY_TEXT.LANGUAGE_CODE=1033   
                     objCache.Dispose();
                 }
                 if (iViewId == 0)
-                    iViewId = Utilities.GetNextUID(m_sConnStr, "SEARCH_VIEW", m_iClientId);
+                    iViewId = Claims.Common.Utilities.GetNextUID(m_sConnStr, "SEARCH_VIEW", m_iClientId);
 
                 objCommand.CommandText = "DELETE FROM SEARCH_VIEW WHERE VIEW_ID = " + iViewId;
                 objCommand.ExecuteNonQuery();
@@ -2432,7 +2432,7 @@ GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID AND GLOSSARY_TEXT.LANGUAGE_CODE=1033   
 
                 if (iViewId == 0)
                 {
-                    iViewId = Utilities.GetNextUID(m_sConnStr, "SEARCH_VIEW", m_iClientId);
+                    iViewId = Claims.Common.Utilities.GetNextUID(m_sConnStr, "SEARCH_VIEW", m_iClientId);
                 }
 
                 // Commit SEARCH_VIEW record

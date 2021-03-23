@@ -1,10 +1,10 @@
-﻿namespace Claims.Adaptor.Utilities
+﻿namespace Utilities.Infrastructure
 {
     using System;
     using System.Xml;
     using System.Xml.Linq;
-    using Claims.Adaptor.Common;
-    using Claims.Application.UtilitiesAdaptor;
+    using Utilities.Infrastructure.Common;
+    using Utilities.Infrastructure.UtilitiesAdaptor;
     using Claims.Common;
     using Claims.ExceptionTypes;
 

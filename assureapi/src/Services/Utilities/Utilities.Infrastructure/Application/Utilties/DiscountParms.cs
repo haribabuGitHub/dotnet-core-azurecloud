@@ -11,9 +11,9 @@ using System.Xml;
 using Claims.Models;
 using Claims.Cache;
 using Conversion = Claims.Common.Conversion;
-using Utilities = Claims.Common.Utilities;
+//using Utilities = Claims.Common.Utilities;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 
     /// <summary>
@@ -141,7 +141,7 @@ namespace Claims.Application.UtilitiesAdaptor
             XmlElement oElement = null;
 			try
 			{
-                objSysSettings = new Settings.SysSettings(m_sConnectString,m_iClientId, localConfig, connectionStrings);
+                objSysSettings = new Claims.Settings.SysSettings(m_sConnectString,m_iClientId, localConfig, connectionStrings);
 				objDiscountXMLEle = (XmlElement)p_objInputXMLDoc.SelectSingleNode("//Document/discount");
 
 				sDiscountRowId = objDiscountXMLEle.GetElementsByTagName("discountrowid").Item(0).InnerText;
@@ -176,8 +176,8 @@ namespace Claims.Application.UtilitiesAdaptor
 						{
                             objDiscountXMLEle.GetElementsByTagName("UseVolDisc").Item(0).InnerText = Conversion.ConvertObjToInt(objDbReader["USE_VOLUME_DISCOUNT"], m_iClientId)==-1?"True":"False";
 							objDiscountXMLEle.GetElementsByTagName("amount").Item(0).InnerText = objDbReader["AMOUNT"].ToString();
-							objDiscountXMLEle.GetElementsByTagName("effectivedate").Item(0).InnerText = Common.Conversion.GetUIDate(objDbReader["EFFECTIVE_DATE"].ToString(),m_UserLogin.objUser.NlsCode.ToString(),m_iClientId, localConfig, connectionStrings);
-							objDiscountXMLEle.GetElementsByTagName("expirationdate").Item(0).InnerText = Common.Conversion.GetUIDate(objDbReader["EXPIRATION_DATE"].ToString(),m_UserLogin.objUser.NlsCode.ToString(),m_iClientId, localConfig, connectionStrings);
+							objDiscountXMLEle.GetElementsByTagName("effectivedate").Item(0).InnerText = Claims.Common.Conversion.GetUIDate(objDbReader["EFFECTIVE_DATE"].ToString(),m_UserLogin.objUser.NlsCode.ToString(),m_iClientId, localConfig, connectionStrings);
+							objDiscountXMLEle.GetElementsByTagName("expirationdate").Item(0).InnerText = Claims.Common.Conversion.GetUIDate(objDbReader["EXPIRATION_DATE"].ToString(),m_UserLogin.objUser.NlsCode.ToString(),m_iClientId, localConfig, connectionStrings);
 							objDiscountXMLEle.GetElementsByTagName("discountname").Item(0).InnerText = objDbReader["DISCOUNT_NAME"].ToString();
 
                             objLocalCache = new LocalCache(m_sConnectString, m_iClientId, localConfig, connectionStrings);
@@ -443,7 +443,7 @@ namespace Claims.Application.UtilitiesAdaptor
 					if(sDiscountRowId == "")
 					{
 						bIsNew = true;
-                        objDiscount.DiscountRowId = Utilities.GetNextUID(m_sConnectString, TABLENAME, m_iClientId);
+                        objDiscount.DiscountRowId = Claims.Common.Utilities.GetNextUID(m_sConnectString, TABLENAME, m_iClientId);
 						objDiscount.AddedByUser = m_sUserName;
                         objDiscount.DttmRcdAdded = Conversion.GetDateTime(DateTime.Now.ToString("yyyyMMddHHmmss"));  
 					}
@@ -522,7 +522,7 @@ namespace Claims.Application.UtilitiesAdaptor
 						{
 							bIsNew = true;
 							if(objDiscountRange.DiscountRangeRowId == 0)
-                                objDiscountRange.DiscountRangeRowId = Utilities.GetNextUID(m_sConnectString, RANGE_TABLENAME, m_iClientId);
+                                objDiscountRange.DiscountRangeRowId = Claims.Common.Utilities.GetNextUID(m_sConnectString, RANGE_TABLENAME, m_iClientId);
 							
 							objDiscountRange.AddedByUser = m_sUserName;
                             objDiscountRange.DttmRcdAdded = Conversion.GetDateTime(DateTime.Now.ToString("yyyyMMddHHmmss"));  

@@ -11,7 +11,7 @@ using Claims.Security;
 using Claims.ExceptionTypes;
 using Claims.Models;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   This class Creates, Edits, Fetches adjuster transfer information.
@@ -371,7 +371,7 @@ namespace Claims.Application.UtilitiesAdaptor
 			string sInsertQuery="";
 			try
 			{
-                iNextId = Utilities.GetNextUID(m_sDSN, "CLAIM_ADJUSTER", m_iClientId);
+                iNextId = Claims.Common.Utilities.GetNextUID(m_sDSN, "CLAIM_ADJUSTER", m_iClientId);
 				sInsertQuery="INSERT INTO CLAIM_ADJUSTER (ADJ_ROW_ID,ADJUSTER_EID,CLAIM_ID,CURRENT_ADJ_FLAG) VALUES ("+iNextId.ToString()
 					+ ","+p_sFutureAdjId+","+p_sClaimId+",-1)";
 			}

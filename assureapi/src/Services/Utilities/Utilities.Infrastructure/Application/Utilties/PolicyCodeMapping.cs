@@ -9,7 +9,7 @@ using Claims.Cache;
 using Conversion = Claims.Common.Conversion;
 using Utilities = Claims.Common.Utilities;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     public class PolicyCodeMapping
     {
@@ -386,7 +386,7 @@ namespace Claims.Application.UtilitiesAdaptor
                 sPolicySystemId = objPolicySysXMLEle.GetElementsByTagName("PolicySystemId").Item(0).InnerText;
                 sClaimType = objPolicySysXMLEle.GetElementsByTagName("ClaimTypeCd").Item(0).InnerText;
                 sSQL = "INSERT INTO POLICY_CODE_MAPPING(ROW_ID,RMX_CODE_ID,PS_CODE_ID,POLICY_SYSTEM_ID,RMX_TABLE_ID, CLAIM_TYPE_CODE)" +
-                            "VALUES(" + Utilities.GetNextUID(m_sConnString, "POLICY_CODE_MAPPING", m_iClientId) + "," + sRMCodeId + "," + sPolSysCodeId + "," + sPolicySystemId + "," +
+                            "VALUES(" + Claims.Common.Utilities.GetNextUID(m_sConnString, "POLICY_CODE_MAPPING", m_iClientId) + "," + sRMCodeId + "," + sPolSysCodeId + "," + sPolicySystemId + "," +
                             sCodeType + ","+sClaimType+")";
 
 

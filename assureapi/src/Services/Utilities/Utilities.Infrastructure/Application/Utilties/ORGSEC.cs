@@ -1,4 +1,4 @@
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     using System;
     using System.Collections;
@@ -20,7 +20,7 @@ namespace Claims.Application.UtilitiesAdaptor
     using Conversion = Claims.Common.Conversion;
     using RMConfigurationManager = Claims.Common.RMConfigurationManager;
     using RMConfigurationSettings = Claims.Common.RMConfigurationSettings;
-    using RMConfigurator = Common.RMConfigurator;
+    using RMConfigurator = Claims.Common.RMConfigurator;
     using RMSessionManager = Claims.Common.RMSessionManager;
     using Utilities = Claims.Common.Utilities;
 
@@ -559,7 +559,7 @@ namespace Claims.Application.UtilitiesAdaptor
 				if(!bIsGroupNameExist)  
 				{
 					sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_DEPT,GROUP_ENTITIES,DELETED_FLAG) VALUES(" + iGroupId + "," + 
-						Utilities.FormatSqlFieldValue(sGroupName) + ",0,'" + "<ALL>" + "',0)";
+						Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ",0,'" + "<ALL>" + "',0)";
 					RunSql(sSQL, m_objDbConnection);
                     sSQL = "INSERT INTO GROUP_MAP (SUPER_GROUP_ID,GROUP_ID,DELETED_FLAG) VALUES(" + iGroupId + "," + iGroupId + ",0)";
                     RunSql(sSQL, m_objDbConnection);
@@ -596,7 +596,7 @@ namespace Claims.Application.UtilitiesAdaptor
 				objDbConn = DbFactory.GetDbConnection(m_sSecurityDSN);
 				objDbConn.Open();
                 sSQL = "INSERT INTO USER_ORGSEC (DSN_ID, USER_ID, DB_UID, DB_PWD, GROUP_ID, UPDATED_BY_USER, DTTM_RCD_LAST_UPD) VALUES (" + m_sDSNId + "," + m_iUserId + 
-                    ",'" + sEncript2 + "'," + Utilities.FormatSqlFieldValue(sEncript1) + "," + iGroupId + ",'" + m_sUserLogin + "'," + Conversion.ToDbDateTime(DateTime.Now) + ")";
+                    ",'" + sEncript2 + "'," + Claims.Common.Utilities.FormatSqlFieldValue(sEncript1) + "," + iGroupId + ",'" + m_sUserLogin + "'," + Conversion.ToDbDateTime(DateTime.Now) + ")";
 				RunSql(sSQL,objDbConn);
                 lstGroupIds.Add(iGroupId); 
 				if(objDbConn != null)
@@ -1573,16 +1573,16 @@ namespace Claims.Application.UtilitiesAdaptor
                            
                             sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_DEPT,GROUP_BROKERS,GROUP_INSURERS," +
                                 "GROUP_ADJ_TEXT_TYPES,GROUP_ENTITIES,DELETED_FLAG,GROUP_ENH_NOTES_TYPES,GROUP_CLAIM_TYPES,RESTRICTDIARIES_FLAG) VALUES(" + iGroupId + "," +
-                                Utilities.FormatSqlFieldValue(sGroupName) + ",0,'" + sBrokers + "','" +
-                                sInsurers + "'," + Utilities.FormatSqlFieldValue(sAdjTypes) + ",'" + sTemp + "',0" + "," + Utilities.FormatSqlFieldValue(sNoteTypes) + "," + Utilities.FormatSqlFieldValue(sClaimType) + "," + m_sRestrictDiariesFlag + ")";
+                                Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ",0,'" + sBrokers + "','" +
+                                sInsurers + "'," + Claims.Common.Utilities.FormatSqlFieldValue(sAdjTypes) + ",'" + sTemp + "',0" + "," + Claims.Common.Utilities.FormatSqlFieldValue(sNoteTypes) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sClaimType) + "," + m_sRestrictDiariesFlag + ")";
                         }
                         else
                         {
                             
                             sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_DEPT,GROUP_BROKERS,GROUP_INSURERS," +
                                 "GROUP_ENTITIES,DELETED_FLAG,GROUP_ENH_NOTES_TYPES,GROUP_CLAIM_TYPES,RESTRICTDIARIES_FLAG) VALUES(" + iGroupId + "," +
-                                Utilities.FormatSqlFieldValue(sGroupName) + ",0,'" + sBrokers + "','" +
-                                sInsurers + "','" + sTemp + "',0" + "," + Utilities.FormatSqlFieldValue(sNoteTypes) + "," + Utilities.FormatSqlFieldValue(sClaimType) + "," + m_sRestrictDiariesFlag + ")";
+                                Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ",0,'" + sBrokers + "','" +
+                                sInsurers + "','" + sTemp + "',0" + "," + Claims.Common.Utilities.FormatSqlFieldValue(sNoteTypes) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sClaimType) + "," + m_sRestrictDiariesFlag + ")";
                         }
                     }
                     else
@@ -1591,14 +1591,14 @@ namespace Claims.Application.UtilitiesAdaptor
                         {
                             
                             sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_DEPT,GROUP_ADJ_TEXT_TYPES," +
-                                "GROUP_ENTITIES,DELETED_FLAG,GROUP_ENH_NOTES_TYPES,GROUP_CLAIM_TYPES,RESTRICTDIARIES_FLAG) VALUES(" + iGroupId + "," + Utilities.FormatSqlFieldValue(sGroupName) +
-                                ",0," + Utilities.FormatSqlFieldValue(sAdjTypes) + ",'" + sTemp + "',0" + "," + Utilities.FormatSqlFieldValue(sNoteTypes) + "," + Utilities.FormatSqlFieldValue(sClaimType) + "," + m_sRestrictDiariesFlag + ")";
+                                "GROUP_ENTITIES,DELETED_FLAG,GROUP_ENH_NOTES_TYPES,GROUP_CLAIM_TYPES,RESTRICTDIARIES_FLAG) VALUES(" + iGroupId + "," + Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) +
+                                ",0," + Claims.Common.Utilities.FormatSqlFieldValue(sAdjTypes) + ",'" + sTemp + "',0" + "," + Claims.Common.Utilities.FormatSqlFieldValue(sNoteTypes) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sClaimType) + "," + m_sRestrictDiariesFlag + ")";
                         }
                         else
                         {
                             
                             sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_DEPT,GROUP_ENTITIES,DELETED_FLAG,GROUP_ENH_NOTES_TYPES,GROUP_CLAIM_TYPES,RESTRICTDIARIES_FLAG) VALUES("
-                                + iGroupId + "," + Utilities.FormatSqlFieldValue(sGroupName) + ",0,'" + sTemp + "',0" + "," + Utilities.FormatSqlFieldValue(sNoteTypes) + "," + Utilities.FormatSqlFieldValue(sClaimType) + "," + m_sRestrictDiariesFlag + ")";
+                                + iGroupId + "," + Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ",0,'" + sTemp + "',0" + "," + Claims.Common.Utilities.FormatSqlFieldValue(sNoteTypes) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sClaimType) + "," + m_sRestrictDiariesFlag + ")";
                         }
                     }
 
@@ -1612,16 +1612,16 @@ namespace Claims.Application.UtilitiesAdaptor
                             
                             sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_DEPT,GROUP_BROKERS," +
                                 "GROUP_ADJ_TEXT_TYPES,GROUP_ENTITIES,GROUP_INSURERS,DELETED_FLAG,GROUP_ENH_NOTES_TYPES,GROUP_CLAIM_TYPES,RESTRICTDIARIES_FLAG) VALUES(" + iGroupId + "," +
-                                Utilities.FormatSqlFieldValue(sGroupName) + ",0,'" + sBrokers + "'" +
-                                 "," + Utilities.FormatSqlFieldValue(sAdjTypes) + ",'" + sTemp + "','" + sInsurers + "',0" + "," + Utilities.FormatSqlFieldValue(sNoteTypes) + "," + m_sRestrictDiariesFlag + ")";
+                                Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ",0,'" + sBrokers + "'" +
+                                 "," + Claims.Common.Utilities.FormatSqlFieldValue(sAdjTypes) + ",'" + sTemp + "','" + sInsurers + "',0" + "," + Claims.Common.Utilities.FormatSqlFieldValue(sNoteTypes) + "," + m_sRestrictDiariesFlag + ")";
                         }
                         else
                         {
                             
                             sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_DEPT,GROUP_BROKERS," +
                                 "GROUP_ENTITIES,GROUP_INSURERS,DELETED_FLAG,GROUP_ENH_NOTES_TYPES,GROUP_CLAIM_TYPES,RESTRICTDIARIES_FLAG) VALUES(" + iGroupId + "," +
-                                Utilities.FormatSqlFieldValue(sGroupName) + ",0,'" + sBrokers + "',"
-                                 + "'" + sTemp + "','" + sInsurers + "',0" + "," + Utilities.FormatSqlFieldValue(sNoteTypes) + "," + Utilities.FormatSqlFieldValue(sClaimType) + "," + m_sRestrictDiariesFlag + ")";
+                                Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ",0,'" + sBrokers + "',"
+                                 + "'" + sTemp + "','" + sInsurers + "',0" + "," + Claims.Common.Utilities.FormatSqlFieldValue(sNoteTypes) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sClaimType) + "," + m_sRestrictDiariesFlag + ")";
                         }
                     }
                     else
@@ -1630,14 +1630,14 @@ namespace Claims.Application.UtilitiesAdaptor
                         {
                             
                             sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_DEPT,GROUP_ADJ_TEXT_TYPES," +
-                                "GROUP_ENTITIES,GROUP_INSURERS,DELETED_FLAG,GROUP_ENH_NOTES_TYPES,GROUP_CLAIM_TYPES,RESTRICTDIARIES_FLAG) VALUES(" + iGroupId + "," + Utilities.FormatSqlFieldValue(sGroupName) +
-                                ",0," + Utilities.FormatSqlFieldValue(sAdjTypes) + ",'" + sTemp + "','" + sInsurers + "',0" + "," + Utilities.FormatSqlFieldValue(sNoteTypes) + "," + Utilities.FormatSqlFieldValue(sClaimType) + "," + m_sRestrictDiariesFlag + ")";
+                                "GROUP_ENTITIES,GROUP_INSURERS,DELETED_FLAG,GROUP_ENH_NOTES_TYPES,GROUP_CLAIM_TYPES,RESTRICTDIARIES_FLAG) VALUES(" + iGroupId + "," + Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) +
+                                ",0," + Claims.Common.Utilities.FormatSqlFieldValue(sAdjTypes) + ",'" + sTemp + "','" + sInsurers + "',0" + "," + Claims.Common.Utilities.FormatSqlFieldValue(sNoteTypes) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sClaimType) + "," + m_sRestrictDiariesFlag + ")";
                         }
                         else
                         {
                             
                             sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_DEPT,GROUP_ENTITIES,GROUP_INSURERS,DELETED_FLAG,GROUP_ENH_NOTES_TYPES,GROUP_CLAIM_TYPES,RESTRICTDIARIES_FLAG) VALUES("
-                                + iGroupId + "," + Utilities.FormatSqlFieldValue(sGroupName) + ",0,'" + sTemp + "','" + sInsurers + "',0" + "," + Utilities.FormatSqlFieldValue(sNoteTypes) + "," + Utilities.FormatSqlFieldValue(sClaimType) + "," + m_sRestrictDiariesFlag + ")";
+                                + iGroupId + "," + Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ",0,'" + sTemp + "','" + sInsurers + "',0" + "," + Claims.Common.Utilities.FormatSqlFieldValue(sNoteTypes) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sClaimType) + "," + m_sRestrictDiariesFlag + ")";
                         }
                     }
                     
@@ -1689,13 +1689,13 @@ namespace Claims.Application.UtilitiesAdaptor
                                 }
                                 if (m_sOverideFlag == "0" || m_sOverideFlag == "")
                                 {
-                                    sSQL = "INSERT INTO USER_ORGSEC (DSN_ID, USER_ID, DB_UID, DB_PWD, GROUP_ID, UPDATED_BY_USER, DTTM_RCD_LAST_UPD,PWD_CHANGED_FLAG) VALUES (" + m_sDSNId + "," + iNum + "," + Utilities.FormatSqlFieldValue(sEncript2) + "," + Utilities.FormatSqlFieldValue(sEncript1) + "," + iGroupId + ",'" + m_sUserLogin + "'," + Conversion.ToDbDateTime(DateTime.Now) + ",0)";
+                                    sSQL = "INSERT INTO USER_ORGSEC (DSN_ID, USER_ID, DB_UID, DB_PWD, GROUP_ID, UPDATED_BY_USER, DTTM_RCD_LAST_UPD,PWD_CHANGED_FLAG) VALUES (" + m_sDSNId + "," + iNum + "," + Claims.Common.Utilities.FormatSqlFieldValue(sEncript2) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sEncript1) + "," + iGroupId + ",'" + m_sUserLogin + "'," + Conversion.ToDbDateTime(DateTime.Now) + ",0)";
                                 }
                                 else
                                 {
                                     sEncript1 = RMCryptography.EncryptString(m_sOveridingPassWord);
                                     
-                                    sSQL = "INSERT INTO USER_ORGSEC (DSN_ID, USER_ID, DB_UID, DB_PWD, GROUP_ID, UPDATED_BY_USER, DTTM_RCD_LAST_UPD,PWD_CHANGED_FLAG) VALUES (" + m_sDSNId + "," + iNum + "," + Utilities.FormatSqlFieldValue(sEncript2) + "," + Utilities.FormatSqlFieldValue(sEncript1) + "," + iGroupId + ",'" + m_sUserLogin + "'," + Conversion.ToDbDateTime(DateTime.Now) + ",-1)";
+                                    sSQL = "INSERT INTO USER_ORGSEC (DSN_ID, USER_ID, DB_UID, DB_PWD, GROUP_ID, UPDATED_BY_USER, DTTM_RCD_LAST_UPD,PWD_CHANGED_FLAG) VALUES (" + m_sDSNId + "," + iNum + "," + Claims.Common.Utilities.FormatSqlFieldValue(sEncript2) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sEncript1) + "," + iGroupId + ",'" + m_sUserLogin + "'," + Conversion.ToDbDateTime(DateTime.Now) + ",-1)";
                                 }
                                 
                                 RunSql(sSQL, objDbConn);
@@ -2426,8 +2426,8 @@ namespace Claims.Application.UtilitiesAdaptor
                             sSQL += ",GROUP_BROKERS";
                         if (sInsurers != "")
                             sSQL += ",GROUP_INSURERS";
-                        sSQL += ") VALUES (" + iGroupId + "," + Utilities.FormatSqlFieldValue(sGroupName) + ",'" + sTemp + "'," +
-                                " 0," + Utilities.FormatSqlFieldValue(sAdjTypes) + ",0," + Utilities.FormatSqlFieldValue(sNoteTypes) + "," + Utilities.FormatSqlFieldValue(sClaimType) + "," + Utilities.FormatSqlFieldValue(m_sRestrictDiariesFlag);
+                        sSQL += ") VALUES (" + iGroupId + "," + Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ",'" + sTemp + "'," +
+                                " 0," + Claims.Common.Utilities.FormatSqlFieldValue(sAdjTypes) + ",0," + Claims.Common.Utilities.FormatSqlFieldValue(sNoteTypes) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sClaimType) + "," + Claims.Common.Utilities.FormatSqlFieldValue(m_sRestrictDiariesFlag);
                         if (sBrokers != "")
                             sSQL += ",'" + sBrokers + "'";
                         if (sInsurers != "")
@@ -2437,15 +2437,15 @@ namespace Claims.Application.UtilitiesAdaptor
                     else
                     {
                     
-                        sSQL = "UPDATE ORG_SECURITY SET GROUP_NAME = " + Utilities.FormatSqlFieldValue(sGroupName) + ", GROUP_DEPT = 0, GROUP_ENTITIES = '" + sTemp + "'";
+                        sSQL = "UPDATE ORG_SECURITY SET GROUP_NAME = " + Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ", GROUP_DEPT = 0, GROUP_ENTITIES = '" + sTemp + "'";
                         if (sBrokers != "")
                             sSQL += ", GROUP_BROKERS = '" + sBrokers + "'";
                         if (sInsurers != "")
                             sSQL += ", GROUP_INSURERS = '" + sInsurers + "'";
-                        sSQL += ", GROUP_ADJ_TEXT_TYPES = " + Utilities.FormatSqlFieldValue(sAdjTypes);
-                        sSQL += ", GROUP_ENH_NOTES_TYPES = " + Utilities.FormatSqlFieldValue(sNoteTypes);
-                        sSQL += ", GROUP_CLAIM_TYPES = " + Utilities.FormatSqlFieldValue(sClaimType);
-                        sSQL += ", RESTRICTDIARIES_FLAG = " + Utilities.FormatSqlFieldValue(m_sRestrictDiariesFlag);
+                        sSQL += ", GROUP_ADJ_TEXT_TYPES = " + Claims.Common.Utilities.FormatSqlFieldValue(sAdjTypes);
+                        sSQL += ", GROUP_ENH_NOTES_TYPES = " + Claims.Common.Utilities.FormatSqlFieldValue(sNoteTypes);
+                        sSQL += ", GROUP_CLAIM_TYPES = " + Claims.Common.Utilities.FormatSqlFieldValue(sClaimType);
+                        sSQL += ", RESTRICTDIARIES_FLAG = " + Claims.Common.Utilities.FormatSqlFieldValue(m_sRestrictDiariesFlag);
                         sSQL += " WHERE GROUP_ID = " + iGroupId;
                     }
                 }
@@ -2459,8 +2459,8 @@ namespace Claims.Application.UtilitiesAdaptor
                                 " DELETED_FLAG,GROUP_ENH_NOTES_TYPES ,GROUP_CLAIM_TYPES, RESTRICTDIARIES_FLAG";
                         if (m_bIsInsurerSupport && m_bIsBrokerSupport)
                             sSQL += ",GROUP_BROKERS,GROUP_INSURERS";
-                        sSQL += ") VALUES (" + iGroupId + "," + Utilities.FormatSqlFieldValue(sGroupName) + ",'" + sTemp + "'," +
-                                " 0," + Utilities.FormatSqlFieldValue(sAdjTypes) + ",0," + Utilities.FormatSqlFieldValue(sNoteTypes) + "," + Utilities.FormatSqlFieldValue(sClaimType) + "," + Utilities.FormatSqlFieldValue(m_sRestrictDiariesFlag);
+                        sSQL += ") VALUES (" + iGroupId + "," + Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ",'" + sTemp + "'," +
+                                " 0," + Claims.Common.Utilities.FormatSqlFieldValue(sAdjTypes) + ",0," + Claims.Common.Utilities.FormatSqlFieldValue(sNoteTypes) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sClaimType) + "," + Claims.Common.Utilities.FormatSqlFieldValue(m_sRestrictDiariesFlag);
                         if (m_bIsInsurerSupport && m_bIsBrokerSupport)
                             sSQL += ",'" + sBrokers + "','" + sInsurers + "'";
                         sSQL += ")";
@@ -2468,7 +2468,7 @@ namespace Claims.Application.UtilitiesAdaptor
                     else
                     {
                         
-                        sSQL = "UPDATE ORG_SECURITY SET GROUP_NAME = " + Utilities.FormatSqlFieldValue(sGroupName) + ", GROUP_DEPT = 0, GROUP_ENTITIES = '" + sTemp + "'";
+                        sSQL = "UPDATE ORG_SECURITY SET GROUP_NAME = " + Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ", GROUP_DEPT = 0, GROUP_ENTITIES = '" + sTemp + "'";
                         
                         if (m_bIsInsurerSupport && m_bIsBrokerSupport)
                         {
@@ -2477,10 +2477,10 @@ namespace Claims.Application.UtilitiesAdaptor
                             sSQL += ", GROUP_INSURERS = '" + sInsurers + "'";
                         }
                         
-                        sSQL += ", GROUP_ADJ_TEXT_TYPES = " + Utilities.FormatSqlFieldValue(sAdjTypes);
-                        sSQL += ", GROUP_ENH_NOTES_TYPES = " + Utilities.FormatSqlFieldValue(sNoteTypes);
-                        sSQL += ", GROUP_CLAIM_TYPES = " + Utilities.FormatSqlFieldValue(sClaimType);
-                        sSQL += ", RESTRICTDIARIES_FLAG = " + Utilities.FormatSqlFieldValue(m_sRestrictDiariesFlag);
+                        sSQL += ", GROUP_ADJ_TEXT_TYPES = " + Claims.Common.Utilities.FormatSqlFieldValue(sAdjTypes);
+                        sSQL += ", GROUP_ENH_NOTES_TYPES = " + Claims.Common.Utilities.FormatSqlFieldValue(sNoteTypes);
+                        sSQL += ", GROUP_CLAIM_TYPES = " + Claims.Common.Utilities.FormatSqlFieldValue(sClaimType);
+                        sSQL += ", RESTRICTDIARIES_FLAG = " + Claims.Common.Utilities.FormatSqlFieldValue(m_sRestrictDiariesFlag);
                         sSQL += " WHERE GROUP_ID = " + iGroupId;
                     }
                 }
@@ -2530,13 +2530,13 @@ namespace Claims.Application.UtilitiesAdaptor
                                 if (m_sOverideFlag == "0" || m_sOverideFlag == "")
                                 {
                                     
-                                    sSQL = "INSERT INTO USER_ORGSEC (DSN_ID, USER_ID, DB_UID, DB_PWD, GROUP_ID, UPDATED_BY_USER, DTTM_RCD_LAST_UPD,PWD_CHANGED_FLAG) VALUES (" + m_sDSNId + "," + iNum + "," + Utilities.FormatSqlFieldValue(sEncript2) + "," + Utilities.FormatSqlFieldValue(sEncript1) + "," + iGroupId + ",'" + m_sUserLogin + "'," + Conversion.ToDbDateTime(DateTime.Now) + ",0)";
+                                    sSQL = "INSERT INTO USER_ORGSEC (DSN_ID, USER_ID, DB_UID, DB_PWD, GROUP_ID, UPDATED_BY_USER, DTTM_RCD_LAST_UPD,PWD_CHANGED_FLAG) VALUES (" + m_sDSNId + "," + iNum + "," + Claims.Common.Utilities.FormatSqlFieldValue(sEncript2) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sEncript1) + "," + iGroupId + ",'" + m_sUserLogin + "'," + Conversion.ToDbDateTime(DateTime.Now) + ",0)";
                                 }
                                 else
                                 {
                                     sEncript1 = RMCryptography.EncryptString(m_sOveridingPassWord);
                                     
-                                    sSQL = "INSERT INTO USER_ORGSEC (DSN_ID, USER_ID, DB_UID, DB_PWD, GROUP_ID, UPDATED_BY_USER, DTTM_RCD_LAST_UPD,PWD_CHANGED_FLAG) VALUES (" + m_sDSNId + "," + iNum + "," + Utilities.FormatSqlFieldValue(sEncript2) + "," + Utilities.FormatSqlFieldValue(sEncript1) + "," + iGroupId + ",'" + m_sUserLogin + "'," + Conversion.ToDbDateTime(DateTime.Now) + ",-1)";
+                                    sSQL = "INSERT INTO USER_ORGSEC (DSN_ID, USER_ID, DB_UID, DB_PWD, GROUP_ID, UPDATED_BY_USER, DTTM_RCD_LAST_UPD,PWD_CHANGED_FLAG) VALUES (" + m_sDSNId + "," + iNum + "," + Claims.Common.Utilities.FormatSqlFieldValue(sEncript2) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sEncript1) + "," + iGroupId + ",'" + m_sUserLogin + "'," + Conversion.ToDbDateTime(DateTime.Now) + ",-1)";
                                 }
                                 objCommand.CommandText = sSQL;
                                 objCommand.ExecuteNonQuery();

@@ -1,4 +1,5 @@
-﻿namespace Claims.Adaptor.Common
+﻿using Utilities.Application.Interfaces;
+namespace Utilities.Infrastructure.Common
 {
     using System.Xml;
     using Claims.Models;

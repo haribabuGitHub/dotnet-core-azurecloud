@@ -10,7 +10,7 @@ using Claims.Common;
 using Claims.Db;
 using Claims.ExceptionTypes;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     /// <summary>
     ///Purpose :   This class deals with adding users via the Customized User list

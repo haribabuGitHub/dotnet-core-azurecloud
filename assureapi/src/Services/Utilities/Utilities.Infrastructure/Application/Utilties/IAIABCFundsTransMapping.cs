@@ -9,11 +9,12 @@ using Claims.Security;
 using Claims.ExceptionTypes;
 using Claims.Models;
 using Claims.Cache;
-using Utilities = Claims.Common.Utilities;
 using Conversion = Claims.Common.Conversion;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
+	using Utilities = Claims.Common.Utilities;
+
 	/// <summary>
 	///Purpose :   This class Creates, Edits, Fetches Funds Transactions Mapping.
 	/// </summary>
@@ -646,7 +647,7 @@ namespace Claims.Application.UtilitiesAdaptor
 					{
 						objRead.Close();
 					}
-                    iNextId = Utilities.GetNextUID(base.ConnectString, "IAIABC_FUNDS_MAPPI", m_iClientId);
+                    iNextId = Claims.Common.Utilities.GetNextUID(base.ConnectString, "IAIABC_FUNDS_MAPPI", m_iClientId);
 					sDate="'"+Conversion.ToDbDateTime(DateTime.Now)+"'";
 					sInsertQuery="INSERT INTO IAIABC_FUNDS_MAPPI (IA_ROW_ID,DN_NUMBER,TRANS_CODE_ID,DN_CODE_ID,DTTM_RCD_ADDED,ADDED_BY_USER,DTTM_RCD_LAST_UPD,UPDATED_BY_USER) VALUES ("+iNextId.ToString()
 						+",85,"+sValue2+","+sValue1+","+sDate+",'"+sUser+"',"+sDate+",'"+sUser+"')";
@@ -712,7 +713,7 @@ namespace Claims.Application.UtilitiesAdaptor
 					{
 						objRead.Close();
 					}
-                    iNextId = Utilities.GetNextUID(base.ConnectString, "IAIABC_FUNDS_MAPPI", m_iClientId);
+                    iNextId = Claims.Common.Utilities.GetNextUID(base.ConnectString, "IAIABC_FUNDS_MAPPI", m_iClientId);
 					sDate="'"+Conversion.ToDbDateTime(DateTime.Now)+"'";
 					sInsertQuery="INSERT INTO IAIABC_FUNDS_MAPPI (IA_ROW_ID,DN_NUMBER,TRANS_CODE_ID,DN_CODE_ID,DTTM_RCD_ADDED,ADDED_BY_USER,DTTM_RCD_LAST_UPD,UPDATED_BY_USER) VALUES ("+iNextId.ToString()
 						+",95,"+sValue2+","+sValue1+","+sDate+",'"+sUser+"',"+sDate+",'"+sUser+"')";

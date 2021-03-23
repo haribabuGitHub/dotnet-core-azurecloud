@@ -1,4 +1,4 @@
-﻿namespace Claims.Application.Security
+﻿namespace Utilities.Infrastructure.Security
 {
     /// <summary>
     /// The user permissions class.

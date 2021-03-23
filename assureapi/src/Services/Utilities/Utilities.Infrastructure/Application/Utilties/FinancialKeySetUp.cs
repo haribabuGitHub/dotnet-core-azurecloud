@@ -1,4 +1,4 @@
-﻿namespace Claims.Application.UtilitiesAdaptor
+﻿namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     using System;
     using System.Data;
@@ -11,9 +11,9 @@
     using Claims.Models;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
-    using Conversion = Common.Conversion;
-    using RMConfigurationManager = Common.RMConfigurationManager;
-    using Utilities = Common.Utilities;
+    using Conversion = Claims.Common.Conversion;
+    using RMConfigurationManager = Claims.Common.RMConfigurationManager;
+    using Utilities = Claims.Common.Utilities;
 
     public class FinancialKeySetUp
     {
@@ -413,7 +413,7 @@
                 }
                 else
                 {
-                    dbWriter.Fields.Add("ROW_ID", Utilities.GetNextUID(m_sConnStr, "FINANCIAL_KEY", m_iClientID));
+                    dbWriter.Fields.Add("ROW_ID", Claims.Common.Utilities.GetNextUID(m_sConnStr, "FINANCIAL_KEY", m_iClientID));
                 }
                 dbWriter.Fields.Add("ADDED_BY_USER", m_sUserName);
                 dbWriter.Fields.Add("DTTM_RCD_ADDED", Claims.Common.Conversion.GetDateTime(DateTime.Now.ToString()));

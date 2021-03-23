@@ -7,7 +7,7 @@ using Claims.Security;
 using Claims.ExceptionTypes;
 using Claims.Models;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     /// <summary>
     /// Purpose :   Implements the Diary Jobs

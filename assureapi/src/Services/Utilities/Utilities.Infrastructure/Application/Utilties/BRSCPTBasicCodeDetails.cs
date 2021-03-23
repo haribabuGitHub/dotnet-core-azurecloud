@@ -10,7 +10,7 @@ using Claims.Models;
 using Claims.Cache;
 using RMConfigurationManager = Claims.Common.RMConfigurationManager;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   BRS CPT Basic Code Details Form 

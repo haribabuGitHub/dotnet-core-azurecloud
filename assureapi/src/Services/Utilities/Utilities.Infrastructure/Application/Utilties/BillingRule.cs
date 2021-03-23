@@ -8,7 +8,7 @@ using Claims.Common;
 using System.Collections.Generic;
 using Claims.Models;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	///<summary>
 	///Purpose :   This class Creates, Edits Billing rule information.

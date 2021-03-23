@@ -10,7 +10,7 @@ using Claims.Security.Encryption;
 using Claims.Models;
 using System.Security.Cryptography;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     /// <summary>
     /// Encapsulates standard functions used by the library
@@ -43,7 +43,7 @@ namespace Claims.Application.UtilitiesAdaptor
                 objDs = DbFactory.GetDataSet(p_sConnString, "SELECT ENTITY_ID, LAST_NAME, LAST_NAME_SOUNDEX FROM ENTITY", m_iClientId);
 				foreach(DataRow objRow in objDs.Tables[0].Rows)
 				{
-					string sSoundex = Utilities.FindSoundexValue(DbRow.GetStringField(objRow,"LAST_NAME"));  
+					string sSoundex = Claims.Common.Utilities.FindSoundexValue(DbRow.GetStringField(objRow,"LAST_NAME"));  
 					if(DbRow.GetStringField(objRow , "LAST_NAME_SOUNDEX")!=sSoundex)
 					{
 						objConn.ExecuteNonQuery("UPDATE ENTITY SET LAST_NAME_SOUNDEX = " + UTILITY.QuoteString(sSoundex) + " WHERE ENTITY_ID = " + DbRow.GetIntField(objRow, "ENTITY_ID"));						

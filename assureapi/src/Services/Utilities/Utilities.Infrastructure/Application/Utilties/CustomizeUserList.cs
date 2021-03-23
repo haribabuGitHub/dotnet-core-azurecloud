@@ -11,11 +11,11 @@ using System.Text;
 using System.Xml;
 using Claims.Models;
 using Claims.Cache;
-using Utilities = Claims.Common.Utilities;
 using Conversion = Claims.Common.Conversion;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
+    using Utilities = Claims.Common.Utilities;
 
     public class CustomizeUserList : UtilityFormBase
     {
@@ -508,7 +508,7 @@ namespace Claims.Application.UtilitiesAdaptor
             try
             {   
                 objCustomUserIdNode = p_objXmlDocument.SelectSingleNode("//CustomUserId");
-                iRecordId = Utilities.GetNextUID(m_sDSN, "CUSTOM_USER_LIST", m_iClientId);
+                iRecordId = Claims.Common.Utilities.GetNextUID(m_sDSN, "CUSTOM_USER_LIST", m_iClientId);
                 sSql = string.Format("INSERT INTO CUSTOM_USER_LIST(CUST_USR_ROWID,USER_ID,CUSTOM_USER_ID) VALUES({0},{1},{2})", "~CUST_USR_ROWID~", "~USER_ID~", "~CUSTOM_USER_ID~");
                 dictParams.Add("CUST_USR_ROWID", iRecordId.ToString());
                 dictParams.Add("USER_ID", UserID);

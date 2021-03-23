@@ -6,7 +6,7 @@ using Claims.Common;
 using Claims.ExceptionTypes;
 using Claims.Models;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   This class is used to get Users DBA loginname & password

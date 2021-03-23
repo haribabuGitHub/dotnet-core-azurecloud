@@ -1,7 +1,7 @@
 ﻿// <copyright file="BusinessAdaptorError.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
-namespace Claims.Adaptor.Common
+namespace Utilities.Infrastructure.Common
 {
     using System;
     using System.Collections;

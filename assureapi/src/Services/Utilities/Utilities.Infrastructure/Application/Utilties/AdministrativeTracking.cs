@@ -8,7 +8,7 @@ using Claims.Models;
 using Claims.Security;
 using Claims.Cache;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   Implements Admin Tracking List form

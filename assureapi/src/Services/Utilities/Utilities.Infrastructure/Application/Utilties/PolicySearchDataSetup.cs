@@ -6,7 +6,7 @@ using Claims.ExceptionTypes;
 using Claims.Db;
 using Claims.Models;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     /// <summary>
     ///Purpose :   Policy Search Data Setup List Form 
@@ -205,7 +205,7 @@ namespace Claims.Application.UtilitiesAdaptor
                         throw new Exception();
                     }
 
-                    sRowId = Convert.ToString(Utilities.GetNextUID(ConnectString, "TPA_POLICY_PARMS", m_iClientId));
+                    sRowId = Convert.ToString(Claims.Common.Utilities.GetNextUID(ConnectString, "TPA_POLICY_PARMS", m_iClientId));
                     if (sRowId == "")
                     {
                         throw new Exception();

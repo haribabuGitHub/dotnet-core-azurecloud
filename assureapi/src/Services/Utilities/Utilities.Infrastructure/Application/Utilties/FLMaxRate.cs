@@ -6,7 +6,7 @@ using Microsoft.Extensions.Configuration;
 using System.Xml;
 using Claims.Models;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     ///<summary>
     ///Purpose :   This class Creates, Edits Max Rate information.

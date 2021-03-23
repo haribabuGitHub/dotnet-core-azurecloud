@@ -5,7 +5,7 @@ using System.Data;
 using System.Collections;
 using Claims.Common; 
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   Base Class

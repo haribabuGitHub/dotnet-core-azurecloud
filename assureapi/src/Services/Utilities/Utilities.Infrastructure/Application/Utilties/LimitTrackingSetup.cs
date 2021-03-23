@@ -11,7 +11,7 @@ using Claims.Cache;
 using Utilities = Claims.Common.Utilities;
 using Conversion = Claims.Common.Conversion;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     public   class LimitTrackingSetup
     {
@@ -373,7 +373,7 @@ namespace Claims.Application.UtilitiesAdaptor
 
                           objWriter.Fields.Add("GROUP_ID", sGroupId.Substring(1));
                           objWriter.Fields.Add("USER_ID", "0");
-                          objWriter.Fields.Add("ROW_ID", Utilities.GetNextUID(m_sConnstr, "LIMIT_TRACKING_SETUP", m_iClientId));
+                          objWriter.Fields.Add("ROW_ID", Claims.Common.Utilities.GetNextUID(m_sConnstr, "LIMIT_TRACKING_SETUP", m_iClientId));
 
                       objWriter.Execute();
                       objWriter = null;
@@ -410,7 +410,7 @@ namespace Claims.Application.UtilitiesAdaptor
 
                           objWriter.Fields.Add("GROUP_ID", "0");
                           objWriter.Fields.Add("USER_ID", sUserid.Substring(1));
-                          objWriter.Fields.Add("ROW_ID", Utilities.GetNextUID(m_sConnstr, "LIMIT_TRACKING_SETUP",m_iClientId));
+                          objWriter.Fields.Add("ROW_ID", Claims.Common.Utilities.GetNextUID(m_sConnstr, "LIMIT_TRACKING_SETUP",m_iClientId));
                       objWriter.Execute();
                       objWriter = null;
                   }

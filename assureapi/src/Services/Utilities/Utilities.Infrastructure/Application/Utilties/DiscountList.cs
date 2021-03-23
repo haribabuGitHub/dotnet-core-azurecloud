@@ -6,7 +6,7 @@ using Claims.ExceptionTypes;
 using Claims.Security;
 using Claims.Models;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   Discount List implementation form

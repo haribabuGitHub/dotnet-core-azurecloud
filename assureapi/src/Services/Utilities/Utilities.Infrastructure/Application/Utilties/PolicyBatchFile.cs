@@ -1,10 +1,10 @@
-﻿namespace Claims.Application.UtilitiesAdaptor
+﻿namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     using System;
     using System.IO;
     using System.Text;
     using System.Xml;
-    using Claims.Application.PolicySystem;
+    using Utilities.Infrastructure.PolicySystem;
     using Claims.Cache;
     using Claims.Common;
     using Claims.Db;

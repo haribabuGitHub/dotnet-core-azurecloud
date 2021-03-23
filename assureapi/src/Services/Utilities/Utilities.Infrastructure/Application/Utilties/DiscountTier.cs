@@ -9,7 +9,7 @@ using Claims.Settings;
 using System.Collections.Generic;
 using Claims.Models;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose	:   This class is use Add / Modify the Discounts Tier data

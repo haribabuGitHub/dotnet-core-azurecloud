@@ -1,4 +1,4 @@
-using Claims.Application.AdminTracking;
+using Utilities.Infrastructure.AdminTracking;
 using Claims.Common;
 using Claims.Db;
 using Claims.ExceptionTypes;
@@ -18,9 +18,9 @@ using Claims.Models;
 using Claims.Cache;
 using Conversion = Claims.Common.Conversion;
 using RMConfigurator = Claims.Common.RMConfigurator;
-using Utilities = Claims.Common.Utilities;
+//using Utilities = Claims.Common.Utilities;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     /// <summary>
     ///Purpose :   This class is responsible for Creating, Deleting & saving the Views
@@ -133,7 +133,7 @@ namespace Claims.Application.UtilitiesAdaptor
             XmlElement objNewElm = null;
             string sLangSelected = "1033";
             Claims.Settings.SysSettings objSysSettings = null;
-            objSysSettings = new Settings.SysSettings(m_sConnString, m_iClientId, configKeys, connectionStrings);
+            objSysSettings = new Claims.Settings.SysSettings(m_sConnString, m_iClientId, configKeys, connectionStrings);
             try
             {
                 if (objSysSettings.UseEntityRole)
@@ -269,11 +269,11 @@ namespace Claims.Application.UtilitiesAdaptor
                 sHomePage = p_objXMLDocument.SelectSingleNode("//PVCreate/HomePage").InnerText;
                 sHomePageURL = p_objXMLDocument.SelectSingleNode("//PVCreate/HomePageURL").InnerText;
                 sPageMenu = p_objXMLDocument.SelectSingleNode("//PVCreate/PageMenu").InnerText;
-                bCloneBaseView = Common.Conversion.ConvertStrToBool(p_objXMLDocument.SelectSingleNode("//PVCreate/CloneBaseView").InnerText);
+                bCloneBaseView = Claims.Common.Conversion.ConvertStrToBool(p_objXMLDocument.SelectSingleNode("//PVCreate/CloneBaseView").InnerText);
                 sLangSelected = p_objXMLDocument.SelectSingleNode("//control[@name='HomePage']").Attributes["value"].Value; 
                 if (iViewId == 0)
                 {
-                    string sQuery = "SELECT VIEW_NAME FROM NET_VIEWS WHERE VIEW_NAME = " + Utilities.FormatSqlFieldValue(sViewName) + " AND DATA_SOURCE_ID='" + s_DataSourceId + "'";
+                    string sQuery = "SELECT VIEW_NAME FROM NET_VIEWS WHERE VIEW_NAME = " + Claims.Common.Utilities.FormatSqlFieldValue(sViewName) + " AND DATA_SOURCE_ID='" + s_DataSourceId + "'";
 
                     objDbConnection = DbFactory.GetDbConnection(m_netViewFormsConnString);
                     if (objDbConnection != null)
@@ -283,10 +283,10 @@ namespace Claims.Application.UtilitiesAdaptor
 
                     if (objDuplicate == null)
                     {
-                        iViewId = Utilities.GetNextUID(m_sConnString, "NET_VIEWS", m_iClientId);
+                        iViewId = Claims.Common.Utilities.GetNextUID(m_sConnString, "NET_VIEWS", m_iClientId);
                         sbSql.Append("INSERT INTO NET_VIEWS(VIEW_ID,VIEW_NAME,VIEW_DESC,HOME_PAGE,DATA_SOURCE_ID,LANGUAGE_CODE) ");
-                        sbSql.Append("VALUES(" + iViewId + "," + Utilities.FormatSqlFieldValue(sViewName) + ",");
-                        sbSql.Append(Utilities.FormatSqlFieldValue(sViewDesc) + "," + Utilities.FormatSqlFieldValue(sHomePageURL) + ",'" + s_DataSourceId + "'," + sLangSelected + ")");
+                        sbSql.Append("VALUES(" + iViewId + "," + Claims.Common.Utilities.FormatSqlFieldValue(sViewName) + ",");
+                        sbSql.Append(Claims.Common.Utilities.FormatSqlFieldValue(sViewDesc) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sHomePageURL) + ",'" + s_DataSourceId + "'," + sLangSelected + ")");
                         InsertDefaultViews(iViewId);
                     }
                     else
@@ -298,7 +298,7 @@ namespace Claims.Application.UtilitiesAdaptor
                 else
                 {
                     
-                    string sQuery = "SELECT * FROM NET_VIEWS WHERE VIEW_ID != '" + iViewId + "' AND VIEW_NAME = " + Utilities.FormatSqlFieldValue(sViewName) + " AND DATA_SOURCE_ID='" + s_DataSourceId + "'";
+                    string sQuery = "SELECT * FROM NET_VIEWS WHERE VIEW_ID != '" + iViewId + "' AND VIEW_NAME = " + Claims.Common.Utilities.FormatSqlFieldValue(sViewName) + " AND DATA_SOURCE_ID='" + s_DataSourceId + "'";
                     objDbConnection = DbFactory.GetDbConnection(m_netViewFormsConnString);
                     if (objDbConnection != null)
                         objDbConnection.Open();
@@ -306,9 +306,9 @@ namespace Claims.Application.UtilitiesAdaptor
 
                     if (objDuplicate == null)
                     {
-                        sbSql.Append("UPDATE NET_VIEWS SET VIEW_NAME=" + Utilities.FormatSqlFieldValue(sViewName) + ", VIEW_DESC=");
-                        sbSql.Append(Utilities.FormatSqlFieldValue(sViewDesc) + ", HOME_PAGE=" + Utilities.FormatSqlFieldValue(sHomePageURL));
-                        sbSql.Append(", PAGE_MENU=" + Utilities.FormatSqlFieldValue(sPageMenu) + ", LANGUAGE_CODE=" + sLangSelected + " WHERE VIEW_ID=" + iViewId + " AND DATA_SOURCE_ID = '" + s_DataSourceId + "'");
+                        sbSql.Append("UPDATE NET_VIEWS SET VIEW_NAME=" + Claims.Common.Utilities.FormatSqlFieldValue(sViewName) + ", VIEW_DESC=");
+                        sbSql.Append(Claims.Common.Utilities.FormatSqlFieldValue(sViewDesc) + ", HOME_PAGE=" + Claims.Common.Utilities.FormatSqlFieldValue(sHomePageURL));
+                        sbSql.Append(", PAGE_MENU=" + Claims.Common.Utilities.FormatSqlFieldValue(sPageMenu) + ", LANGUAGE_CODE=" + sLangSelected + " WHERE VIEW_ID=" + iViewId + " AND DATA_SOURCE_ID = '" + s_DataSourceId + "'");
                         objDbConnection = DbFactory.GetDbConnection(m_netViewFormsConnString);
                         if (objDbConnection != null)
                             objDbConnection.Open();
@@ -771,14 +771,14 @@ namespace Claims.Application.UtilitiesAdaptor
 
                 if (iViewId != 0)
                 {
-                    iNewViewId = Utilities.GetNextUID(m_sConnString, "NET_VIEWS", m_iClientId);
+                    iNewViewId = Claims.Common.Utilities.GetNextUID(m_sConnString, "NET_VIEWS", m_iClientId);
 
                     objDbConnection = DbFactory.GetDbConnection(m_netViewFormsConnString);
                     if (objDbConnection != null)
                         objDbConnection.Open();
 
                     sbSql.Append("INSERT INTO NET_VIEWS(VIEW_ID,VIEW_NAME,VIEW_DESC,HOME_PAGE, DATA_SOURCE_ID) SELECT ");
-                    sbSql.Append(iNewViewId + "," + Utilities.FormatSqlFieldValue(sViewName) + ",VIEW_DESC,HOME_PAGE, DATA_SOURCE_ID FROM NET_VIEWS ");
+                    sbSql.Append(iNewViewId + "," + Claims.Common.Utilities.FormatSqlFieldValue(sViewName) + ",VIEW_DESC,HOME_PAGE, DATA_SOURCE_ID FROM NET_VIEWS ");
                     sbSql.Append("WHERE NET_VIEWS.VIEW_ID=" + iViewId + " AND DATA_SOURCE_ID = ' " + s_DataSourceId + "'");
                     objDbConnection.ExecuteNonQuery(sbSql.ToString());
 

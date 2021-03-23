@@ -12,7 +12,7 @@ using System.Xml;
 using Claims.Models;
 using Claims.Cache;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     /// <summary>
     ///Purpose :   This class Creates, Edits, Fetches tax mapping information.
@@ -392,7 +392,7 @@ namespace Claims.Application.UtilitiesAdaptor
             
 			try
 			{
-                objSysSettings = new Settings.SysSettings(m_sDSN, m_iClientId, configKeys, connectionStrings);
+                objSysSettings = new Claims.Settings.SysSettings(m_sDSN, m_iClientId, configKeys, connectionStrings);
                 objCache = new LocalCache(m_sDSN, m_iClientId, configKeys, connectionStrings);
 				arrlstSql=new ArrayList();
 				objDOM=p_objDOC;
@@ -489,7 +489,7 @@ namespace Claims.Application.UtilitiesAdaptor
             ArrayList taxarray = null;
             try
 			{
-                objSysSettings = new Settings.SysSettings(m_sDSN, m_iClientId, configKeys, connectionStrings); 
+                objSysSettings = new Claims.Settings.SysSettings(m_sDSN, m_iClientId, configKeys, connectionStrings); 
                 objCache = new LocalCache(m_sDSN, m_iClientId, configKeys, connectionStrings);     
 				arrlstSql=new ArrayList();
                 objDOM = p_objDOC;

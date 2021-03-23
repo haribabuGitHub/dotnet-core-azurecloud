@@ -1,4 +1,4 @@
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     using System;
     using System.Collections.Generic; 
@@ -428,7 +428,7 @@ namespace Claims.Application.UtilitiesAdaptor
 					sEndDt = "00000000" ;
 				}
 				if(iFeeTableId==0)
-                    iFeeTableId = Utilities.GetNextUID(objCon, "FEE_TABLES", m_iClientId);
+                    iFeeTableId = Claims.Common.Utilities.GetNextUID(objCon, "FEE_TABLES", m_iClientId);
 
 				objCommand=objCon.CreateCommand();
 				objTran=objCon.BeginTransaction();

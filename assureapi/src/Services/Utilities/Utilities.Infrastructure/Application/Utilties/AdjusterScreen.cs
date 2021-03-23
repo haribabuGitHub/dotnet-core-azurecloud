@@ -12,7 +12,7 @@ using Claims.Cache;
 using Conversion = Claims.Common.Conversion;
 using Utilities = Claims.Common.Utilities;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     /// <summary>
     ///Purpose :   AdjusterScreen form
@@ -256,19 +256,19 @@ namespace Claims.Application.UtilitiesAdaptor
 
                 if (!string.IsNullOrEmpty(sDeptEIds))
                 {
-                    strSQL.Append(String.Format(" AND (DEPT_EIDS IS NULL OR {0})", Utilities.GetMultiCodeFieldWhereClauseSearchForAnyItem("DEPT_EIDS", sDeptEIds, bIsOracle)));
+                    strSQL.Append(String.Format(" AND (DEPT_EIDS IS NULL OR {0})", Claims.Common.Utilities.GetMultiCodeFieldWhereClauseSearchForAnyItem("DEPT_EIDS", sDeptEIds, bIsOracle)));
                 }
                 if (!string.IsNullOrEmpty(sLOBCodes))
                 {
-                    strSQL.Append(String.Format(" AND (LOB_CODES IS NULL OR {0})", Utilities.GetMultiCodeFieldWhereClauseSearchForAnyItem("LOB_CODES", sLOBCodes, bIsOracle)));
+                    strSQL.Append(String.Format(" AND (LOB_CODES IS NULL OR {0})", Claims.Common.Utilities.GetMultiCodeFieldWhereClauseSearchForAnyItem("LOB_CODES", sLOBCodes, bIsOracle)));
                 }
                 if (!string.IsNullOrEmpty(sClaimTypeCodes))
                 {
-                    strSQL.Append(String.Format(" AND (CLAIM_TYPE_CODES IS NULL OR {0})", Utilities.GetMultiCodeFieldWhereClauseSearchForAnyItem("CLAIM_TYPE_CODES", sClaimTypeCodes, bIsOracle)));
+                    strSQL.Append(String.Format(" AND (CLAIM_TYPE_CODES IS NULL OR {0})", Claims.Common.Utilities.GetMultiCodeFieldWhereClauseSearchForAnyItem("CLAIM_TYPE_CODES", sClaimTypeCodes, bIsOracle)));
                 }
                 if (!string.IsNullOrEmpty(sJurisdictionCodes))
                 {
-                    strSQL.Append(String.Format(" AND (JURISDICTION_CODES IS NULL OR {0})", Utilities.GetMultiCodeFieldWhereClauseSearchForAnyItem("JURISDICTION_CODES", sJurisdictionCodes, bIsOracle)));
+                    strSQL.Append(String.Format(" AND (JURISDICTION_CODES IS NULL OR {0})", Claims.Common.Utilities.GetMultiCodeFieldWhereClauseSearchForAnyItem("JURISDICTION_CODES", sJurisdictionCodes, bIsOracle)));
                 }
 
             bool throwException = false;
@@ -302,7 +302,7 @@ namespace Claims.Application.UtilitiesAdaptor
             }
             else
             {
-                long lngAutoAssignID = Utilities.GetNextUID(ConnectString, "AUTO_ASSIGN_ADJ", m_iClientId);
+                long lngAutoAssignID = Claims.Common.Utilities.GetNextUID(ConnectString, "AUTO_ASSIGN_ADJ", m_iClientId);
 
                 DbWriter writer = DbFactory.GetDbWriter(ConnectString);
                 writer.Tables.Add("AUTO_ASSIGN_ADJ");

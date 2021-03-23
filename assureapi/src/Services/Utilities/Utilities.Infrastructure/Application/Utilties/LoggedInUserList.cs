@@ -5,7 +5,7 @@ using Claims.Common;
 using Claims.ExceptionTypes;
 using System.Collections.Generic;
 using Claims.Security;
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Author  :   Parag Sarin
@@ -200,7 +200,7 @@ namespace Claims.Application.UtilitiesAdaptor
 
 				foreach (UserSession objSession in arrUserSessions)
 				{
-					objLogin = (UserLogin)Utilities.BinaryDeserialize(objSession.BinaryItems["OBJ_USER"].BinaryValue);
+					objLogin = (UserLogin)Claims.Common.Utilities.BinaryDeserialize(objSession.BinaryItems["OBJ_USER"].BinaryValue);
 
 					if (bSearch)
 					{

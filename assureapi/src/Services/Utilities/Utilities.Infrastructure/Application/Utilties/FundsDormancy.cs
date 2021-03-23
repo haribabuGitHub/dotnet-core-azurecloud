@@ -5,7 +5,8 @@ using System.Text;
 using Claims.ExceptionTypes;
 using Claims.Common;
 
-namespace Claims.Application.UtilitiesAdaptor
+
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     public class FundsDormancy
     {
@@ -195,14 +196,14 @@ namespace Claims.Application.UtilitiesAdaptor
                     objRead = DbFactory.GetDbReader(m_sConnectString, sQL);
                     while (objRead.Read())
                     {
-                        int stateId= Common.Conversion.ConvertObjToInt(objRead.GetValue(0), m_iClientId);
+                        int stateId= Claims.Common.Conversion.ConvertObjToInt(objRead.GetValue(0), m_iClientId);
                         if (stateId.ToString() == sJurisdictionId)
                         {
                             IsRecordExists = true;
                             throw new Exception();
                         }
                     }
-                        iNextUID = Utilities.GetNextUID(m_sConnectString, "FUNDS_DORMANCY", m_iClientId);
+                        iNextUID = Claims.Common.Utilities.GetNextUID(m_sConnectString, "FUNDS_DORMANCY", m_iClientId);
                     sbSql = sbSql.Append("INSERT INTO FUNDS_DORMANCY");
                     sbSql = sbSql.Append("(DORMANCY_ROW_ID,STATE_ID, UNCLAIMED_DAYS, ESCHEAT_DAYS, DTTM_RCD_ADDED , ADDED_BY_USER,DTTM_RCD_LAST_UPD,UPDATED_BY_USER)");
                     sbSql = sbSql.Append(" VALUES(");

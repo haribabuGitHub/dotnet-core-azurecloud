@@ -5,7 +5,7 @@ using Claims.Db;
 using System.Data; 
 using Claims.Common; 
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   WPA Auto Filter Setup form

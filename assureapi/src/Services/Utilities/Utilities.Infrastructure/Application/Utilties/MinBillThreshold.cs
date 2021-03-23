@@ -7,7 +7,7 @@ using Claims.Common;
 using Claims.Security;
 using Claims.Models;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   This class Creates, Edits, Fetches Minimum threshold List.

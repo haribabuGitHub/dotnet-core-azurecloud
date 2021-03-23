@@ -7,7 +7,7 @@ using Claims.Common;
 using Claims.Models;
 using Claims.Security;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	///Purpose :   CPT Codes Listing Form 

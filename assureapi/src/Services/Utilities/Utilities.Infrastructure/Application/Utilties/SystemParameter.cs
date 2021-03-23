@@ -16,7 +16,7 @@ using System.Text;
 using System.Xml;
 using Microsoft.Extensions.FileProviders;
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     /// <summary>
     ///Purpose :   Implements the System Parameter form

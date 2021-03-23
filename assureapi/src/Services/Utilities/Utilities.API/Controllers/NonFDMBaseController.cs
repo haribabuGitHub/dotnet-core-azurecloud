@@ -13,15 +13,12 @@ namespace Claims.UtilitiesAPI.Controllers
     using System.Xml;
     using System.Xml.Linq;
     using System.Xml.XPath;
-    using Claims.Adaptor.Common;
-    // 
     using Claims.Common;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
     using Claims.Settings;
     using Claims.UtilitiesAPI.Helpers;
-    using Claims.UtilitiesAPI.Models;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
@@ -32,6 +29,10 @@ namespace Claims.UtilitiesAPI.Controllers
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.FileProviders;
     using Microsoft.Extensions.Primitives;
+    using Utilities.Application.Models;
+    using UA = Utilities.Application.Models;
+    using Utilities.Infrastructure.Common;
+
 
     /// <summary>
     /// NonFDMBaseController Class.
@@ -1324,9 +1325,9 @@ namespace Claims.UtilitiesAPI.Controllers
             return doc.OuterXml;
         }
 
-        private Claims.UtilitiesAPI.Models.Options CreateAccessLinks(string smsFunctionName)
+        private UA.Options CreateAccessLinks(string smsFunctionName)
         {
-            Claims.UtilitiesAPI.Models.Options options = new Claims.UtilitiesAPI.Models.Options();
+            UA.Options options = new UA.Options();
             Link link = null;
             List<Link> links = new List<Link>();
             UtilitiesHelper utilityHelper = new UtilitiesHelper();

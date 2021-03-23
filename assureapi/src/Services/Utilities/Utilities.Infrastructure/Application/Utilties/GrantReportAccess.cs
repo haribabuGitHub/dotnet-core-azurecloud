@@ -5,7 +5,7 @@ using System;
 using System.Collections;
 using System.Text;
 using System.Xml;
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     /// <summary>
     ///Purpose :   This class Creates, Edits, Fetches Users Report Access Permissions information.

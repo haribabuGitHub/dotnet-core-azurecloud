@@ -2,7 +2,7 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-namespace Claims.UtilitiesAPI.Models
+namespace Utilities.Application.Models
 {
     /// <summary>
     /// Schedule Date Model Class

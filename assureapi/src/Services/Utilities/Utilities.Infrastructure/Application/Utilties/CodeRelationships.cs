@@ -2,7 +2,7 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-namespace Claims.Application.UtilitiesAdaptor
+namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     using System;
     using System.Collections;
@@ -16,8 +16,8 @@ namespace Claims.Application.UtilitiesAdaptor
     using Claims.Models;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
-    using Conversion = Common.Conversion;
-    using Utilities = Common.Utilities;
+    using Conversion = Claims.Common.Conversion;
+    using Utilities = Claims.Common.Utilities;
 
     /// <summary>
     /// Purpose :   Contains the methods for Code Relationships.
@@ -1185,7 +1185,7 @@ namespace Claims.Application.UtilitiesAdaptor
                                     if (sCodeEid != string.Empty)
                                     {
                                         sbSql = new StringBuilder();
-                                        rowID = Utilities.GetNextUID(this.ConnectString, "CODE_X_CODE", this.clientId);
+                                        rowID = Claims.Common.Utilities.GetNextUID(this.ConnectString, "CODE_X_CODE", this.clientId);
                                         sbSql.Append(" INSERT INTO CODE_X_CODE(ROW_ID,CODE1,CODE2,REL_TYPE_CODE,DELETED_FLAG,ADDED_BY_USER,UPDATED_BY_USER,DTTM_RCD_ADDED,DTTM_RCD_LAST_UPD) VALUES ");
                                         sbSql.Append("(" + rowID + "," + code1 + "," + sCodeEid + "," + relationshipCode + ",0,'" + this.dboUserId + "',NULL," + Claims.Common.Conversion.GetDateTime(DateTime.Now.ToString()) + ",NULL)");
                                         objCon.ExecuteNonQuery(sbSql.ToString());
@@ -1257,7 +1257,7 @@ namespace Claims.Application.UtilitiesAdaptor
                                     if (sCodeEid != string.Empty)
                                     {
                                         sbSql = new StringBuilder();
-                                        rowID = Utilities.GetNextUID(this.ConnectString, "CODE_X_CODE", this.clientId);
+                                        rowID = Claims.Common.Utilities.GetNextUID(this.ConnectString, "CODE_X_CODE", this.clientId);
                                         sbSql.Append(" INSERT INTO CODE_X_CODE(ROW_ID,CODE1,CODE2,REL_TYPE_CODE,DELETED_FLAG,ADDED_BY_USER,UPDATED_BY_USER,DTTM_RCD_ADDED,DTTM_RCD_LAST_UPD) VALUES ");
                                         sbSql.Append("(" + rowID + "," + sCodeEid + "," + code2 + "," + relationshipCode + ",0,'" + this.dboUserId + "',NULL," + Claims.Common.Conversion.GetDateTime(DateTime.Now.ToString()) + ",NULL)");
                                         objCon.ExecuteNonQuery(sbSql.ToString());

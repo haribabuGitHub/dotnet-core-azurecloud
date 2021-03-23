@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace Claims.UtilitiesAPI.Models
+namespace Utilities.Application.Models
 {
     /// <summary>
     /// Menu Items.
