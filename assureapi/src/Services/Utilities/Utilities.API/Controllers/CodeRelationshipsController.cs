@@ -9,14 +9,14 @@ namespace Utilities.API.Controllers
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Models;
-    using Utilities.API.Helpers;
-    using Utilities.Application.Models;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.FileProviders;
+    using Utilities.API.Helpers;
+    using Utilities.Application.Models;
 
     /// <summary>
         /// CodeRelationships Controller.

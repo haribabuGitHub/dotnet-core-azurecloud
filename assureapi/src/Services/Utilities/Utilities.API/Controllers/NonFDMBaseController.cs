@@ -18,7 +18,6 @@ namespace Utilities.API.Controllers
     using Claims.Security;
     using Claims.Security.Encryption;
     using Claims.Settings;
-    using Utilities.API.Helpers;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
@@ -29,10 +28,10 @@ namespace Utilities.API.Controllers
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.FileProviders;
     using Microsoft.Extensions.Primitives;
+    using Utilities.API.Helpers;
     using Utilities.Application.Models;
-    using UA = Utilities.Application.Models;
     using Utilities.Infrastructure.Common;
-
+    using UA = Utilities.Application.Models;
 
     /// <summary>
     /// NonFDMBaseController Class.
