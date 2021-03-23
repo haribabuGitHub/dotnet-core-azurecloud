@@ -7,7 +7,7 @@ namespace Claims.CommonAPI
     using Claims.OrganisationHierarchyAPI.OrgHierarchy;
     using Claims.ResourceAPI.Helpers;
     using Claims.ResourceAPI.Resources;
-    using Claims.UtilitiesAPI.Handlers.AccessHandler;
+    using Utilities.API.Handlers.AccessHandler;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;

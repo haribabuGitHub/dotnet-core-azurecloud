@@ -39,7 +39,10 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Codes\Codes.API.csproj" />
+    <ProjectReference Include="..\Identity\Identity.API.csproj" />
     <ProjectReference Include="..\OrganisationHierarchy\OrganisationHierarchy.API.csproj" />
     <ProjectReference Include="..\Resource\Resource.API.csproj" />
+    <ProjectReference Include="..\Settings\Settings.API.csproj" />
+    <ProjectReference Include="..\Utilities\Utilities.API\Utilities.API.csproj" />
   </ItemGroup>
 </Project>
