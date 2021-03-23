@@ -237,7 +237,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     if (this.pagetitle === 'juristables') {
       this.addRequired = false;
     }
-    this.columns = ['action', 'displaySeq', 'sysFieldName', 'userPrompt', 'selectedfieldType', 'size', 'required', 'delete', 'pattern', 'groupAssocs', 'fasReportable'];
+    this.columns = ['displaySeq', 'sysFieldName', 'userPrompt', 'selectedfieldType', 'size', 'required', 'delete', 'pattern', 'groupAssocs', 'fasReportable'];
 
     this.getSupplementalFieldsSubscription = this.helper.getFieldData(this.sysTableName, 0, this.pagetitle).subscribe((response) => {
 

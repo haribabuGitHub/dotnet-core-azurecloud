@@ -34,7 +34,7 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
   isViewMode : boolean = false;
   resources : any
   gridData: any[] = [];
-  gridColumns: string[] = ['action', 'dxcfieldsColumn', 'useDefaultColumn', 'selectedValueColumn'];
+  gridColumns: string[] = ['dxcfieldsColumn', 'useDefaultColumn', 'selectedValueColumn'];
   fixedControls: string[] = ['dxcfields', 'useDefault', 'rowId']
   gridResource: { [key: string]: string } = {};
   gridEditableColumns: List<IFieldsBaseProperties> = List([]);

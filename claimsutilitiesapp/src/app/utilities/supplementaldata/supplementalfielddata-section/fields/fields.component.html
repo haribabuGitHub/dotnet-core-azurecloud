@@ -3,15 +3,24 @@
 	
 
 	   <div class="content_wrapper card-body-main-padding">
-		<div id="header1" class="col-md-11" role="heading"
+		<div class="header">
+		<div id="header1" class="d-inline-block pl-2" role="heading"
 		[attr.aria-label]="resources | resource: 'headingSupplementalFieldData'" tabindex="0">
 
 		<h5 *ngIf="pagetitle==='supplementaltables'">{{resources | resource: 'headingSupplementalFieldData'}} [ {{usertablename}} ]</h5>
 		<h5 *ngIf="pagetitle==='juristables'">{{resources | resource: 'headingJurisdictionalData'}} [ {{usertablename}} ]</h5>
 		<h5 *ngIf="pagetitle==='admintables'">{{resources | resource: 'headingAdministrativeData'}} [ {{usertablename}} ]</h5>
 		<h5 *ngIf="pagetitle==='systemadmintables'">{{resources | resource: 'headingSystemAdministrativeData'}} [ {{usertablename}} ]</h5>
-
 	  </div>
+	  <div class="pr-4 text-right float-right mb-2">
+		<dxc-claims-button iconname="surround_sound"  *ngIf="isUpdatePermission" [title]="resources | resource: 'btnupdateSuppData'"
+		(onclick)="saveSupp()">
+	  </dxc-claims-button>	  
+	  <dxc-claims-button iconname="keyboard_backspace" class="back-screen" [title]="resources | resource: 'btnBackScreenSupp'"
+		(onclick)="backScreen()">
+	  </dxc-claims-button>
+	  </div>
+		</div>
       <div class="form-group" [formGroup]="claimsForm" *ngIf="dataloaded">
 	   <div class="mat-tab-body-wrapper">
 	            <div class="mat-tab-body ng-tns-c66-0 mat-tab-body-active ng-star-inserted" role="tabpanel"
@@ -20,25 +29,12 @@
 	     <div class="col-12  mb-4 card-body-right-content">
 	       <div class="card  claims-content-section card-content-align sys-content-main">
 
-	         <div class="card-body">
-	           <div class="header-iconCss">
-
-
-	             <dxc-claims-button iconname="surround_sound"  *ngIf="isUpdatePermission" [title]="resources | resource: 'btnupdateSuppData'"
-	               (onclick)="saveSupp()">
-				 </dxc-claims-button>
-				 
-				 <dxc-claims-button iconname="keyboard_backspace" class="back-screen" [title]="resources | resource: 'btnBackScreenSupp'"
-	               (onclick)="backScreen()">
-	             </dxc-claims-button>
-
-	           </div>
+	         <div class="card-body">	         
 
 	           <div class="row" *ngIf="isFasEnabledFlag">
 	             <div class="col-md-3 fas-button">
 	               <dxc-claims-label id="lbl_enableFas" [text]="resources | resource: 'lblenablefasFields'">
 	               </dxc-claims-label>
-
 	             </div>
 	             <div class="col-md-3">
 

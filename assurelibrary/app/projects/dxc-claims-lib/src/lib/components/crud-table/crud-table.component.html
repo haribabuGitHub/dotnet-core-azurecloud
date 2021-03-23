@@ -1,5 +1,17 @@
 <mat-form-field *ngIf="isSearchable" class="col-md-12">
-  <input matInput #search id="searchInput" (keyup)="applyFilter($event.target.value)" placeholder="Search here....">
+  <input *ngIf="isSearchable" class="col-md-8" matInput #search id="searchInput" (keyup)="applyFilter($event.target.value)" placeholder="Search here....">
+  <div class="col-md-1 float-right"> 
+    <div id="addRowDv" class="example-flex-container display-flex-d float-right" *ngIf="isAddRequired">
+      <div class="example-button-container mr-2">
+        <dxc-claims-button iconname="add" [title]="globalResource.add" (onclick)="addRow()">
+        </dxc-claims-button>
+      </div>
+      <div class="example-button-container">
+        <dxc-claims-button iconname="restore" [title]="globalResource.tltrefresh" (onclick)="reload()">
+        </dxc-claims-button>
+      </div>
+    </div>
+  </div>
 </mat-form-field>
 
 <!--  Add row -->
@@ -9,17 +21,7 @@
   <table mat-table [dataSource]="dataSource" class="mat-elevation-z8" multiTemplateDataRows>
     <ng-container matColumnDef="{{column}}" *ngFor="let column of columns;  let i = index; let last = last; let first = first;">
       <th tabindex="0" mat-header-cell *matHeaderCellDef class="pr-3 px-2 gridHeaderClr">
-        <p *ngIf="(column && column.toLowerCase() !=='action')">{{resource[column]}}</p>
-        <div id="addRowDv" class="example-flex-container display-flex-d float-right" *ngIf="isAddRequired && first">
-          <div class="example-button-container mr-2">
-            <dxc-claims-button iconname="add" [title]="globalResource.add" (onclick)="addRow()">
-            </dxc-claims-button>
-          </div>
-          <div class="example-button-container">
-            <dxc-claims-button iconname="restore" [title]="globalResource.tltrefresh" (onclick)="reload()">
-            </dxc-claims-button>
-          </div>
-        </div>
+        <p [ngClass]="{'cellContentPostion': first}" *ngIf="(column && column.toLowerCase() !=='action')">{{resource[column]}}</p>      
       </th>
       <td mat-cell *matCellDef="let element; let j = index" class="cell-position cell-focus pr-3 px-2">
         <p tabindex="0"
@@ -34,21 +36,17 @@
           *ngIf="column && column.toLowerCase() !=='action' && element[column].toLowerCase() == 'false'">
           <mat-icon class="red-icon">close</mat-icon>
         </button>
-        <div class="example-button-row float-right cell-position">
-          <div class="example-flex-container display-flex-d" *ngIf="first">
-            <div class="example-button-container mr-2"
-              *ngIf="isEditRequired && element[uniqueIdentifier] != '' && (!isEditForm || !showPopup)">
-              <dxc-claims-button iconname="create" [title]="globalResource.lookupTooltipEdit"
-                (onclick)="expandRow(j, element)"></dxc-claims-button>
-            </div>
-            <div class="example-button-container"
-              *ngIf="isDeleteRequired && element[uniqueIdentifier] != '' && !isEditForm">
-              <dxc-claims-button iconname="delete" [title]="globalResource.deleteTitle" (onclick)="deleteRow(element)">
-              </dxc-claims-button>
-            </div>
+        <div class="row gridBtnPostion" *ngIf="first" >
+            <span  class="iconPostion">
+              <span class="material-icons iconProp" *ngIf="isEditRequired && element[uniqueIdentifier] != '' && (!isEditForm || !showPopup)" (click)="expandRow(j, element)" >mode_edit</span>
+              <span class="material-icons iconProp" *ngIf="isDeleteRequired && element[uniqueIdentifier] != '' && !isEditForm"
+                 (click)="deleteRow(element)"
+                >delete</span>
+            </span>
           </div>
-        </div>
-
+          <p tabindex="0" [ngClass]="{'cellContentPostion': first}" *ngIf="(column && column.toLowerCase() !=='action' && element[column] && element[column].toLowerCase() != 'false' && element[column].toLowerCase() != 'true')">
+          {{element[column]}} {{j}}
+        </p>
       </td>
 
     </ng-container>

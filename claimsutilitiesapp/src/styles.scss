@@ -1033,9 +1033,9 @@ input::-webkit-input-placeholder {
 }
 
 .mat-form-field-underline {
-  bottom: 1.25em !important;
+  bottom: 1.20em !important;
+  width:90% !important;
 }
-
 // .mat-form-field-wrapper {
 //   padding-bottom: 0px !important;
 // }
@@ -1148,7 +1148,7 @@ input::-webkit-input-placeholder {
   padding: 0;
   margin: 0;
   height: 36px;
-  width: 100%;
+  width: 90% !important;
   max-width: 100%;
   vertical-align: bottom;
   text-align: inherit
@@ -1346,6 +1346,7 @@ dxc-claims-datepicker .mat-form-field-appearance-standard .mat-form-field-wrappe
 .mat-select {
   height: 26.8px;
   padding-top: 10px;
+  width: 91% !important;
 }
 .mat-form-field-wrapper {
   padding-bottom: 1.34375em !important;
