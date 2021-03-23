@@ -2,7 +2,7 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-namespace Claims.UtilitiesAPI.Helpers
+namespace Utilities.API.Helpers
 {
     using System.Collections.Generic;
     using System.Linq;
@@ -12,7 +12,7 @@ namespace Claims.UtilitiesAPI.Helpers
     using Claims.Models;
     using Utilities.Application.Models;
     using Utilities.Application.Models.CodeRelationship;
-    using Conversion = Common.Conversion;
+    using Conversion = Claims.Common.Conversion;
 
     /// <summary>
         /// Helper class for CodeRelationships.

@@ -2,7 +2,7 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-namespace Claims.UtilitiesAPI.Helpers
+namespace Utilities.API.Helpers
 {
     using Utilities.Application.Models;
     using System.Linq;

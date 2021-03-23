@@ -2,14 +2,14 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-namespace Claims.UtilitiesAPI.Controllers
+namespace Utilities.API.Controllers
 {
     using System.Xml.Linq;
     using Claims.Cache;
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Models;
-    using Claims.UtilitiesAPI.Helpers;
+    using Utilities.API.Helpers;
     using Utilities.Application.Models;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;

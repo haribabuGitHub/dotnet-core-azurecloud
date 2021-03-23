@@ -2,7 +2,7 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-namespace Claims.UtilitiesAPI.Helpers
+namespace Utilities.API.Helpers
 {
     using System;
     using System.Collections.Generic;
@@ -24,7 +24,7 @@ namespace Claims.UtilitiesAPI.Helpers
     using Microsoft.AspNetCore.Routing;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json.Linq;
-    using Conversion = Common.Conversion;
+    using Conversion = Claims.Common.Conversion;
 
     /// <summary>
     /// Constant Id.

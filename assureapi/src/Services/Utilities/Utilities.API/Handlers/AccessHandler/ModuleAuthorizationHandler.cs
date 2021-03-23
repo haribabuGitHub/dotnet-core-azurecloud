@@ -2,7 +2,7 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-namespace Claims.UtilitiesAPI.Handlers.AccessHandler
+namespace Utilities.API.Handlers.AccessHandler
 {
     using System;
     using System.Collections.Generic;
@@ -18,7 +18,7 @@ namespace Claims.UtilitiesAPI.Handlers.AccessHandler
     using Claims.Security;
     using Claims.Security.Encryption;
     using Claims.Settings;
-    using Claims.UtilitiesAPI.Helpers;
+    using Utilities.API.Helpers;
     using Ganss.XSS;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Hosting;

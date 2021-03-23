@@ -2,7 +2,7 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-namespace Claims.UtilitiesAPI.Helpers
+namespace Utilities.API.Helpers
 {
     using System;
     using System.Collections;
@@ -17,8 +17,8 @@ namespace Claims.UtilitiesAPI.Helpers
     using Claims.Settings;
     using Utilities.Application.Models;
     using Microsoft.Extensions.Configuration;
-    using Conversion = Common.Conversion;
-    using Utilities = Common.Utilities;
+    using Conversion = Claims.Common.Conversion;
+    using Utilities = Claims.Common.Utilities;
 
     /// <summary>
     /// TPA Code Mapping Helper Class.

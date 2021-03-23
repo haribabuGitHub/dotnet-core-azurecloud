@@ -2,7 +2,7 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-namespace Claims.UtilitiesAPI.Helpers
+namespace Utilities.API.Helpers
 {
     using System;
     using System.Collections.Generic;
@@ -18,7 +18,7 @@ namespace Claims.UtilitiesAPI.Helpers
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
-    using Claims.UtilitiesAPI.Controllers;
+    using Utilities.API.Controllers;
     using Utilities.Application.Models;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;

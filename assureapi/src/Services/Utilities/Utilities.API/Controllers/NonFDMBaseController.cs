@@ -2,7 +2,7 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-namespace Claims.UtilitiesAPI.Controllers
+namespace Utilities.API.Controllers
 {
     using System;
     using System.Collections.Generic;
@@ -18,7 +18,7 @@ namespace Claims.UtilitiesAPI.Controllers
     using Claims.Security;
     using Claims.Security.Encryption;
     using Claims.Settings;
-    using Claims.UtilitiesAPI.Helpers;
+    using Utilities.API.Helpers;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;

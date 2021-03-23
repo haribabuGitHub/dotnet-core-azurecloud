@@ -1,4 +1,4 @@
-namespace Claims.UtilitiesAPI
+namespace Utilities.API
 {
     using System;
     using Microsoft.AspNetCore.Hosting;

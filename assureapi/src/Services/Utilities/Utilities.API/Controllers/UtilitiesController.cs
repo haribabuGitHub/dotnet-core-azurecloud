@@ -1,4 +1,4 @@
-﻿namespace Claims.UtilitiesAPI.Controllers
+﻿namespace Utilities.API.Controllers
 {
     using System;
     using System.Collections.Generic;
@@ -7,7 +7,7 @@
     using System.Net.Http;
     using System.Threading.Tasks;
     using Claims.Models;
-    using Claims.UtilitiesAPI.Helpers;
+    using Utilities.API.Helpers;
     using Utilities.Application.Models;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;

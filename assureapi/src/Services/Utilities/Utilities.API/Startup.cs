@@ -1,9 +1,9 @@
-namespace Claims.UtilitiesAPI
+namespace Utilities.API
 {
     using Claims.Core.Handlers;
     using Claims.Core.Installers;
-    using Claims.UtilitiesAPI.Handlers;
-    using Claims.UtilitiesAPI.Handlers.AccessHandler;
+    using Utilities.API.Handlers;
+    using Utilities.API.Handlers.AccessHandler;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;

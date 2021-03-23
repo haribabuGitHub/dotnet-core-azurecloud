@@ -2,7 +2,7 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-namespace Claims.UtilitiesAPI.Handlers.AccessHandler
+namespace Utilities.API.Handlers.AccessHandler
 {
     using System;
     using System.Threading.Tasks;

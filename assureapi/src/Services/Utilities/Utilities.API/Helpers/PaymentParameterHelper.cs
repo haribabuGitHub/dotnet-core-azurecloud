@@ -2,7 +2,7 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-namespace Claims.UtilitiesAPI.Helpers
+namespace Utilities.API.Helpers
 {
     using System;
     using System.Collections.Generic;
@@ -25,7 +25,7 @@ namespace Claims.UtilitiesAPI.Helpers
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
-    using Conversion = Common.Conversion;
+    using Conversion = Claims.Common.Conversion;
 
     /// <summary>
     /// Helper class for Payment Parameter Setup.

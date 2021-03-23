@@ -1,4 +1,4 @@
-﻿namespace Claims.UtilitiesAPI.Helpers
+﻿namespace Utilities.API.Helpers
 {
     using System;
     using System.Collections;
@@ -168,7 +168,7 @@
             {
                 adaptor = new ClaimsAdaptor();
                 adaptor.Name = functionName;
-                adaptor.Assembly = "Claims.UtilitiesAPI.dll";
+                adaptor.Assembly = "Utilities.API.dll";
                 adaptor.Class = $"Claims.Adaptor.Utilities.{functionName.Split('.').First()}";
                 adaptor.Method = functionName.Split('.').Last();
                 adaptor.BypassSecurity = false;
