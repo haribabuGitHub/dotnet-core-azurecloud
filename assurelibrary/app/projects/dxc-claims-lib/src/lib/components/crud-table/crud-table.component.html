@@ -24,10 +24,6 @@
         <p [ngClass]="{'cellContentPostion': first}" *ngIf="(column && column.toLowerCase() !=='action')">{{resource[column]}}</p>      
       </th>
       <td mat-cell *matCellDef="let element; let j = index" class="cell-position cell-focus pr-3 px-2">
-        <p tabindex="0"
-          *ngIf="(column && column.toLowerCase() !=='action' && element[column] && element[column].toLowerCase() != 'false' && element[column].toLowerCase() != 'true')">
-          {{element[column]}} {{j}}
-        </p>
         <button aria-label="true" class="cellIcon"
           *ngIf="column && column.toLowerCase() !=='action' && element[column].toLowerCase() == 'true'">
           <mat-icon class="green-icon">check</mat-icon>
