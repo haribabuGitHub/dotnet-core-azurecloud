@@ -1204,7 +1204,7 @@ namespace Claims.Application.RMUtilities
                                 if (CurrentMode == PowerViewMode.ALL && (CurrentUpgrade == UpgradeSection.ALL || CurrentUpgrade == UpgradeSection.ONLYJURIS))
                                 {
 
-                                    queryString = "tableName=" + sJurisTableName + "&jurisXml=" + p_objXMLJuris.OuterXml;
+                                    queryString = "tableName=" + "&jurisXml=" + p_objXMLJuris.OuterXml;
                                     url = "riskmasterapi/extensionfields/jurisfields?" + queryString;
                                     var suppXml = GetFormDatamodel(url, configJson, authToken, p_iClientId);
                                     suppObject = suppXml.ToString();
