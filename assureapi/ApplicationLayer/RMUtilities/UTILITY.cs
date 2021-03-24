@@ -1274,9 +1274,10 @@ namespace Claims.Application.RMUtilities
                 else
                 {
 
-                    queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId + "&tableName=" + sJurisTableName + "&jurisXml=" + p_objXMLJuris.OuterXml;
-                    url = "riskmasterapi/extensionfields/jurisdata?" + queryString;
-                    var suppXml =  GetDatamodel(configJson.GetValue<string>("BaseUrl") + url);
+                   
+                    queryString = "tableName=" + sJurisTableName + "&jurisXml=" + p_objXMLJuris.OuterXml;
+                    url = "riskmasterapi/extensionfields/jurisfields?" + queryString;
+                    var suppXml = GetFormDatamodel(url, configJson, authToken, p_iClientId);
                     suppObject = suppXml.ToString();
                 }
             }
