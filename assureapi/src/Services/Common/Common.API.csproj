@@ -25,6 +25,24 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Remove="App_Data\SecurityPermissions.xml" />
+    <None Remove="App_Data\SupplementalUpgradeList.xml" />
+    <None Remove="App_Data\UXMDIMenu.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="App_Data\SecurityPermissions.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="App_Data\SupplementalUpgradeList.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="App_Data\UXMDIMenu.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="HtmlSanitizer" Version="5.0.331" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="3.1.6" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="3.1.7" />

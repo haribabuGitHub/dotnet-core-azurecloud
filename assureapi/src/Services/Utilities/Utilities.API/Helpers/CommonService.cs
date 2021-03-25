@@ -168,8 +168,10 @@
             {
                 adaptor = new ClaimsAdaptor();
                 adaptor.Name = functionName;
-                adaptor.Assembly = "Utilities.API.dll";
-                adaptor.Class = $"Claims.Adaptor.Utilities.{functionName.Split('.').First()}";
+                //adaptor.Assembly = "Utilities.API.dll";
+                //adaptor.Class = $"Claims.Adaptor.Utilities.{functionName.Split('.').First()}";
+                adaptor.Assembly = "Utilities.Infrastructure.dll";
+                adaptor.Class = $"Utilities.Infrastructure.{functionName.Split('.').First()}";
                 adaptor.Method = functionName.Split('.').Last();
                 adaptor.BypassSecurity = false;
             }
