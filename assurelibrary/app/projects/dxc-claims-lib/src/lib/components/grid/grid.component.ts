@@ -184,7 +184,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
   onGridReady(params) {
     this.gridApi = params.api;
     this.gridColumnApi = params.columnApi;
-    this.gridService.getData(this.gridRequest, this.gridRequest.params).subscribe((response) => {
+    this.gridService.getData(this.gridRequest, this.gridRequest.params, this.gridRequest.headers).subscribe((response) => {
       this.commonServiceEvent.gridSelectedRows = Immutable.List([]);
       this.gridOptions.api.setColumnDefs(this.gridOptions.columnDefs);
       this.gridOptions.rowData = response._embedded[this.node];
