@@ -542,7 +542,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
     fin.forEach((col, i) => {
       // hide column header in export
       let showColHeader = true;
-      if (col.exportToCol && col.exportToCol !== null
+      if (col.exportToCol != null
         && col.exportToCol !== '' && col.exportToCol === false) {
         showColHeader = false;
       }
@@ -574,8 +574,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
 
           // hide column from export to excel
           let showCol = true;
-          if (col.exportToCol
-            && col.exportToCol !== null &&
+          if (col.exportToCol != null &&
             col.exportToCol !== ''
             && col.exportToCol === false) {
             showCol = false;
@@ -586,8 +585,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
               c: ci
             });
 
-            if (col.exportToCol &&
-              col.exportToCol !== null &&
+            if (col.exportToCol != null &&
               col.exportToCol !== '' &&
               col.exportToCol.length > 0) {
 
