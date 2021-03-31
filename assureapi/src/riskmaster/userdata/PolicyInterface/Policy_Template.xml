@@ -1,0 +1,35 @@
+﻿<Instance>
+  <Policy>
+    <PolicyId>0</PolicyId>
+    <PolicyName></PolicyName>
+    <IssueDate />
+    <PolicyNumber />
+    <ReviewDate />
+    <PolicyStatusCode codeid="0"></PolicyStatusCode>
+    <RenewalDate />
+    <Premium></Premium>
+    <EffectiveDate></EffectiveDate>
+    <BankAccId>0</BankAccId>
+    <ExpirationDate></ExpirationDate>
+    <PrimaryPolicyFlg></PrimaryPolicyFlg>
+    <CancelDate />
+    <TriggerClaimFlag></TriggerClaimFlag>
+      
+    <AllStatesFlag></AllStatesFlag>
+    <PolicyXState codeid="0" />
+    <InsurerEid codeid="0" />
+    <BrokerEid codeid="0" />
+    <Comments />
+    <HTMLComments />
+    <PolicySymbol></PolicySymbol>
+    <CurrencyCode></CurrencyCode>
+    <PolicySystemId></PolicySystemId>
+    <PolicyLOB></PolicyLOB>
+    <Module></Module>
+    <PolicyXInsured codeid="0" />
+    <MasterCompany />
+    <LocationCompany />
+    <BranchCode />
+    <MasterCompanyDesc />
+  </Policy>
+</Instance>

@@ -1,0 +1,60 @@
+﻿<Instance>
+  <Entity>
+    <EntityId>0</EntityId>
+    <LastName></LastName>
+    <FirstName></FirstName>
+	<MiddleName></MiddleName>
+    <TaxId></TaxId>
+    <Contact />
+    <AlsoKnownAs />
+    <Abbreviation></Abbreviation>
+    <FaxNumber />
+    <Addr1 />
+    <EmailTypeCode codeid="0" />
+    <BirthDate/>
+	<SexCode codeid="0" />
+    <Addr2 />
+    <EmailAddress />
+    <City />
+     <StateId codeid="0" />
+    <ZipCode />
+    <County />
+    <CountryCode codeid="0" />
+    <Title />
+     <EntityTableId></EntityTableId>
+    <ReferenceNumber></ReferenceNumber>
+    <!--mits 35925 start-->
+    <ClientSequenceNumber></ClientSequenceNumber>
+    <AddressSequenceNumber></AddressSequenceNumber>
+    <EntityXAddressesList count="0" committedcount="0">
+      <!--RMA 8753 start-->
+    <EntityXAddresses remove="false">
+      <RowId>-1</RowId>
+      <AddressId>-1</AddressId>
+      <EntityId>-1</EntityId>
+      <Email></Email>
+      <Fax></Fax>
+      <PrimaryAddress>-1</PrimaryAddress>
+      <EffectiveDate></EffectiveDate>
+      <ExpirationDate></ExpirationDate>
+      <Parent></Parent>
+      <AddressType></AddressType>
+      <Address remove="false">
+        <AddressId>-1</AddressId>
+        <Addr1></Addr1>
+        <Addr2></Addr2>
+        <City></City>
+        <County></County>
+        <Country tablename="COUNTRY" codeid="0"></Country>
+        <State tablename="STATES" codeid="0"></State>
+        <ZipCode></ZipCode>
+        <AddressSeqNum></AddressSeqNum>
+        <SearchString></SearchString>
+        </Address>
+      </EntityXAddresses>
+      <!--RMA 8753 END-->
+    </EntityXAddressesList>
+    <!--mits 35925 end-->
+    <NameType codeid="0" />
+  </Entity>
+</Instance>

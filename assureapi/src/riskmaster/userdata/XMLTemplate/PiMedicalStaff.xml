@@ -1,0 +1,56 @@
+	<PiMedicalStaff>
+		<EventId></EventId>
+		<PiRowId>0</PiRowId>
+		 <MedicalStaff>
+		   <StaffEntity>
+				<EntityId>0</EntityId>
+				<TaxId />
+				<LastName></LastName>
+				<FreezePayments></FreezePayments>
+				<FirstName />
+				<MiddleName />
+				<Addr1 />
+				<Phone1 />
+				<Addr2 />
+				<Phone2 />
+				<City />
+				<StateId codeid="" />
+				<ZipCode />
+				<FaxNumber />
+				<County />
+				<CountryCode codeid="" />
+				<Abbreviation></Abbreviation>
+				<AlsoKnownAs />
+				<SexCode codeid="" />
+				<BirthDate />
+			</StaffEntity>
+			<StaffEid>0</StaffEid>
+			<MedicalStaffNumber />
+			<BeeperNumber />
+			<CellularNumber />
+			<EmergencyContact />
+			<PrimaryPolicyId defaultdetail=""></PrimaryPolicyId>
+			<HireDate />
+			<MaritalStatCode codeid="" />
+			<LicNum />
+			<HomeAddr1 />
+			<LicState codeid="" />
+			<HomeAddr2 />
+			<LicIssueDate />
+			<HomeCity />
+			<LicExpiryDate />
+			<HomeStateId codeid="" />
+			<LicDeaNum />
+			<HomeZipCode />
+			<LicDeaExpDate />
+			<StaffStatusCode codeid="" />
+			<StaffPosCode codeid="" />
+			<StaffCatCode codeid="" />
+			<DeptAssignedEid codeid="" />
+			<PrivilegeList committedcount="" />
+			<CertificationList committedcount="" />
+		</MedicalStaff>
+		<PiEid codeid="0" />
+		
+	</PiMedicalStaff>
+

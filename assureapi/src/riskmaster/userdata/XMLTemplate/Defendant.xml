@@ -1,0 +1,47 @@
+<Defendant>
+              <ClaimId></ClaimId>
+              <DefendantRowId></DefendantRowId>
+              <DefendantEid codeid="0" />
+              <DefendantEntity>
+                <EntityId></EntityId>
+                <LastName></LastName>
+                <FirstName />
+                <Title />
+                <MiddleName />
+                <Addr1 />
+                <Addr2 />
+                <City />
+                <StateId codeid="0" />
+                <CountryCode codeid="0" />
+                <ZipCode />
+                <Phone1 />
+                <Phone2 />
+                <FaxNumber />
+                  </DefendantEntity>
+              <DfndntTypeCode codeid="0" />
+              <PolicyNumber />
+              <PolicyTypeCode codeid="0" />
+              <PolicyLimit></PolicyLimit>
+              <PolExpireDate />
+              <InsurerEid codeid="0" />
+              <AttorneyEntity>
+                <LastName />
+                <ParentEid codeid="0" />
+                <FirstName />
+                <Title />
+                <MiddleName />
+                <Phone1 />
+                <Addr1 />
+                <Phone2 />
+                <Addr2 />
+                <FaxNumber />
+                <City />
+                <ZipCode />
+                <StateId codeid="0" />
+                <EntityId>0</EntityId>
+                <EmailTypeCode codeid="0" />
+                <CountryCode codeid="0" />
+                <EmailAddress />
+                </AttorneyEntity>
+              <AttorneyEid codeid="0" />
+            </Defendant>

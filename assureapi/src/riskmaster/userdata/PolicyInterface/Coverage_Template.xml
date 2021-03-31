@@ -1,0 +1,53 @@
+﻿<Instance>
+  <PolicyXCvgType>
+    <PolicyUnitRowId></PolicyUnitRowId>
+    <PolicyId>0</PolicyId>
+    <PolcvgRowId>0</PolcvgRowId>
+    <CoverageTypeCode codeid=""></CoverageTypeCode>
+    <BrokerName />
+    <PolicyLimit></PolicyLimit>
+    <SectionNumCode codeid="" />
+    <OccurrenceLimit></OccurrenceLimit>
+    <ClaimLimit></ClaimLimit>
+    <PerPersonLimit></PerPersonLimit>
+    <TotalPayments></TotalPayments>
+    <SelfInsureDeduct></SelfInsureDeduct>
+    <NextPolicyId defaultdetail=""></NextPolicyId>
+    <CancelNoticeDays></CancelNoticeDays>
+    <NotificationUid codeid="" />
+    <Exceptions />
+    <Remarks />
+    <EffectiveDate></EffectiveDate>
+    <ExpirationDate></ExpirationDate>
+    <Limit></Limit>
+    <OrginialPremium></OrginialPremium>
+    <WrittenPremium></WrittenPremium>
+    <FullTermPremium></FullTermPremium>
+    <TotalWrittenPremium></TotalWrittenPremium>
+    <Exposure></Exposure>
+    <ChangeDate></ChangeDate>
+    <CvgSequenceNo></CvgSequenceNo>
+    <TransSequenceNo></TransSequenceNo>
+    <CoverageText></CoverageText>
+	<CoverageKey></CoverageKey>
+    <Reinsurance></Reinsurance>
+    <CvgClassCode></CvgClassCode>
+    <LimitCovA></LimitCovA>
+    <LimitCovB></LimitCovB>
+    <LimitCovC></LimitCovC>
+    <LimitCovD></LimitCovD>
+    <LimitCovE></LimitCovE>
+    <LimitCovF></LimitCovF>
+    <WcDedAmt></WcDedAmt>
+    <WcDedAggr></WcDedAggr>
+    <ProductLine></ProductLine>
+    <Asline></Asline>
+    <SubLine></SubLine>
+	<!--MITS:33573 starts-->
+    <RetroDate></RetroDate>
+    <TailDate></TailDate>
+    <!--MITS:33573 ends-->
+	<!--//Ashish Ahuja: Claims Made Jira 1342-->
+	<ClaimsMadeInd></ClaimsMadeInd>
+   </PolicyXCvgType>
+</Instance>

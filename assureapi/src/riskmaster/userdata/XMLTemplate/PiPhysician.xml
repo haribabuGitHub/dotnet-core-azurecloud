@@ -1,0 +1,79 @@
+﻿ <PiPhysician>
+		<EventId></EventId>
+		<PiRowId>0</PiRowId>
+		 <Physician>
+			<PhysEid>0</PhysEid>
+			 <PhysEntity>
+				<EntityId>0</EntityId>
+				<EntityTableId>1086</EntityTableId>
+				<LastName></LastName>
+				<TaxId />
+				<FirstName />
+				<Title />
+				<MiddleName />
+				<Phone1 />
+				<Addr1 />
+				<Phone2 />
+				<Addr2 />
+				<City />
+				<StateId codeid="" />
+				<FaxNumber />
+				<ZipCode />
+				<County />
+				<Entity1099Reportable></Entity1099Reportable>
+				<CountryCode codeid="" />
+				<Parent1099EID codeid="" />
+				<FreezePayments></FreezePayments>
+				<Abbreviation></Abbreviation>
+				<AlsoKnownAs />
+				<SexCode codeid="" />
+				<BirthDate />
+				<EmailTypeCode codeid="" />
+				<EmailAddress />
+			</PhysEntity>
+			<PhysicianNumber>gfhfgh</PhysicianNumber>
+			<MedStaffNumber />
+			<BeeperNumber />
+			<CellularNumber />
+			<EmergencyContact />
+			<MedicareNumber />
+			<PrimarySpecialty codeid="" />
+			<SubSpecialtyList codeid="" />
+			<MaritalStatCode codeid="" />
+			<MailingAddr1 />
+			<HomeAddr1 />
+			<MailingAddr2 />
+			<HomeAddr2 />
+			<MailingCity />
+			<HomeCity />
+			<MailingStateId codeid="" />
+			<HomeStateId codeid="" />
+			<MailingZipCode />
+			<HomeZipCode />
+			<PrimaryPolicyId defaultdetail=""></PrimaryPolicyId>
+			<StaffStatusCode codeid="" />
+			<AppointDate />
+			<StaffTypeCode codeid="" />
+			<ReappointDate />
+			<StaffCatCode codeid="" />
+			<InternalNumber />
+			<DeptAssignedEid codeid="" />
+			<LicNum />
+			<LicState codeid="" />
+			<LicIssueDate />
+			<LicExpiryDate />
+			<LicDeaNum />
+			<LicDeaExpDate />
+			<ContEducation />
+			<Membership />
+			<TeachingExp />
+			<PrivilegeList committedcount="" />
+			<CertificationList committedcount="" />
+			<EducationList committedcount="" />
+			<PrevHospitalList committedcount="" />
+		</Physician>
+		<PiEid codeid="0" />
+		<PiTypeCode codeid="3285" />
+	
+	</PiPhysician>
+

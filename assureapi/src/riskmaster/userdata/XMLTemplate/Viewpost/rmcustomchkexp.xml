@@ -1,0 +1,39 @@
+<?xml version="1.0" ?>
+<fields>
+<field tablename="FUNDS" column="VOID_FLAG" lookuptable="" headertext="Command" special="" format="" concatenatefield="" concatenatecharacter=""/>
+<field tablename="FUNDS" column="TRANS_ID" lookuptable="" headertext="Payment Command ID" special="" format="" concatenatefield="" concatenatecharacter=""/>
+<field tablename="FUNDS" column="PAYEE_EID" lookuptable="" headertext="Vendor ID" special="" format="" concatenatefield="" concatenatecharacter=""/>
+<field tablename="FUNDS" column="MAIL_TO_EID" lookuptable="" headertext="Vendor ID" special="" format="" concatenatefield="" concatenatecharacter=""/>
+<field tablename="ENTITY" column="LAST_NAME" lookuptable="" headertext="Vendor Company Name" special="" format="" concatenatefield="FIRST_NAME" concatenatecharacter=""/>
+<field tablename="FUNDS" column="PAY_TO_THE_ORDER_OF" lookuptable="" headertext="Pay To The Order Of" special="" format="" concatenatefield="" concatenatecharacter=""/>
+<field tablename="FUNDS" column="PAY_TO_THE_ORDER_OF" lookuptable="" headertext="Pay To The Order Of Line 2" special="" format="" concatenatefield="" concatenatecharacter=""/>
+<field tablename="FUNDS" column="DATE_OF_CHECK" lookuptable="" headertext="Check Date" special="" format="" concatenatefield="" concatenatecharacter=""/>
+<field tablename="FUNDS" column="AMOUNT" lookuptable="" headertext="Payment Amount" special="" format="" concatenatefield="" concatenatecharacter=""/>
+<field tablename="FUNDS" column="PMT_CURRENCY_CODE" lookuptable="" headertext="Currency Code" special="" format="" concatenatefield="" concatenatecharacter=""/>
+<field tablename="FUNDS" column="TRANS_NUMBER" lookuptable="" headertext="Check Number" special="" format="" concatenatefield="" concatenatecharacter=""/>
+<field tablename="CLAIM" column="CLAIM_NUMBER" lookuptable="" headertext="Internal" special="" format="" concatenatefield="" concatenatecharacter=""/>
+<field tablename="FUNDS" column="CHECK_MEMO" lookuptable="" headertext="Check Memo Line 1" special="" format="" concatenatefield="" concatenatecharacter=""/>
+<field tablename="FUNDS" column="CHECK_MEMO" lookuptable="" headertext="Check Memo Line 2" special="" format="" concatenatefield="" concatenatecharacter=""/>
+<field tablename="ACCOUNT" column="ROUTING_NUMBER" lookuptable="" headertext="Routing Number" special="" format="" concatenatefield="" concatenatecharacter=""/>
+<field tablename="ACCOUNT" column="ACCOUNT_NUMBER" lookuptable="" headertext="Account Number" special="" format="" concatenatefield="" concatenatecharacter=""/>
+<!-- <field tablename="ADDRESS" column="ADDR1" lookuptable="" headertext="Payee Address Line 1" special="" format="" concatenatefield="" concatenatecharacter=""/> -->
+<!-- <field tablename="ADDRESS" column="ADDR2" lookuptable="" headertext="Payee Address Line 2" special="" format="" concatenatefield="" concatenatecharacter=""/> -->
+<!-- <field tablename="ADDRESS" column="CITY" lookuptable="" headertext="Payee Address City" special="" format="" concatenatefield="" concatenatecharacter=""/> -->
+<!-- <field tablename="ADDRESS" column="STATE_ID" lookuptable="" headertext="Payee Address State" special="" format="" concatenatefield="" concatenatecharacter=""/> -->
+<!-- <field tablename="ADDRESS" column="ZIP_CODE" lookuptable="" headertext="Payee Address Postal Code" special="" format="" concatenatefield="" concatenatecharacter=""/> -->
+<!-- <field tablename="ADDRESS" column="COUNTRY_CODE" lookuptable="" headertext="Payee Address Country" special="" format="" concatenatefield="" concatenatecharacter=""/> -->
+<field tablename="FUNDS" column="ADDR1" lookuptable="" headertext="Payee Address Line 1" special="" format="" concatenatefield="" concatenatecharacter=""/>
+<field tablename="FUNDS" column="ADDR2" lookuptable="" headertext="Payee Address Line 2" special="" format="" concatenatefield="" concatenatecharacter=""/>
+<field tablename="FUNDS" column="CITY" lookuptable="" headertext="Payee Address City" special="" format="" concatenatefield="" concatenatecharacter=""/>
+<field tablename="FUNDS" column="STATE_ID" lookuptable="" headertext="Payee Address State" special="" format="" concatenatefield="" concatenatecharacter=""/>
+<field tablename="FUNDS" column="ZIP_CODE" lookuptable="" headertext="Payee Address Postal Code" special="" format="" concatenatefield="" concatenatecharacter=""/>
+<field tablename="FUNDS" column="COUNTRY_CODE" lookuptable="" headertext="Payee Address Country" special="" format="" concatenatefield="" concatenatecharacter=""/>
+<field tablename="ENTITY" column="EMAIL_ADDRESS" lookuptable="" headertext="Payee Email Address" special="" format="" concatenatefield="" concatenatecharacter=""/>
+<field tablename="FUNDS_TRANS_SPLIT" column="SPLIT_ROW_ID" lookuptable="" headertext="Payable Invoice ID" special="" format="" concatenatefield="" concatenatecharacter=""/>
+<field tablename="FUNDS_TRANS_SPLIT" column="INVOICE_NUMBER" lookuptable="" headertext="Payable Invoice Number" special="" format="" concatenatefield="" concatenatecharacter=""/>
+<field tablename="FUNDS_TRANS_SPLIT" column="INVOICE_DATE" lookuptable="" headertext="Payable Invoice Date" special="" format="" concatenatefield="" concatenatecharacter=""/>
+<field tablename="FUNDS_TRANS_SPLIT" column="INVOICE_AMOUNT" lookuptable="" headertext="Payable Invoice Paid Amount" special="" format="" concatenatefield="" concatenatecharacter=""/>
+<field tablename="FUNDS_TRANS_SPLIT" column="AUTO_DISCOUNT" lookuptable="" headertext="Payable Invoice Discount Amount" special="" format="" concatenatefield="" concatenatecharacter=""/>
+</fields>
+
+

@@ -1,0 +1,15 @@
+<ClaimXArbitration>
+  <ClaimId/>
+  <ArbitrationRowId/>
+  <ArbTypeCode codeid="" /> 
+  <ArbStatusCode codeid="" /> 
+  <ArbAdversePartyEid codeid=""/>
+  <ArbPartyCode codeid="" /> 
+  <ArbAdverseCoEid codeid="" /> 
+  <DateFiled /> 
+  <ArbAdvAdjusterEid codeid="" /> 
+  <DateHearing /> 
+  <ArbAdversClaimNum /> 
+  <ArbAwardAmount/>
+ <DemandOfferList committedcount="" /> 
+</ClaimXArbitration>

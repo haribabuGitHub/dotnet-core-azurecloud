@@ -1,0 +1,29 @@
+﻿     <Claim>
+	<EventId/>
+        <ClaimId/>
+        <ClaimNumber/>
+        <LineOfBusCode/>
+        <ClaimTypeCode codeid=""/>
+        <DateOfClaim/>
+        <TimeOfClaim/>
+        <ClaimStatusCode codeid=""/>
+        <DttmClosed/>
+        <MethodClosedCode codeid="">
+        </MethodClosedCode>
+        <DateRptdToRm>
+        </DateRptdToRm>        
+        <PrimaryPolicyId/>        
+        <PaymntFrozenFlag/>
+        <CauseOfDeath codeid=""/>
+        <InformationReqDate value=""/>
+        <ProofofLossDate value=""/> 
+        <ServiceCode codeid=""/>        
+        <EmailAddresses/>
+        <PoliceAgencyEid codeid=""/>              
+        <ClaimantList committedcount="" />
+        <DefendantList committedcount="" />
+        <AdjusterList committedcount="" />
+        <LitigationList committedcount="" />
+        <SubrogationList committedcount="" />        
+        <UnitList committedcount="" />    
+      </Claim>

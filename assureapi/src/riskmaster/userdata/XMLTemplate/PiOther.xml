@@ -1,0 +1,31 @@
+<PiOther>
+		<EventId></EventId>
+		<PiEntity>
+			<EntityTableId>1409</EntityTableId>
+			<LastName></LastName>
+			<EntityId>0</EntityId>
+			<TaxId />
+			<FirstName />
+			<BirthDate />
+			<MiddleName />
+			<Phone1 />
+			<Abbreviation />
+			<Phone2 />
+			<AlsoKnownAs />
+			<FaxNumber />
+			<Addr1 />
+			<Title />
+			<Addr2 />
+			<SexCode codeid="0" />
+			<City />
+			<StateId codeid="0" />
+			<ZipCode />
+			<County />
+			<CountryCode codeid="0" />
+		</PiEntity>
+		<PiRowId>0</PiRowId>
+		<PiEid codeid="0" />
+		<PiTypeCode codeid="240" />
+		<MaritalStatCode codeid="" />
+	
+	</PiOther>

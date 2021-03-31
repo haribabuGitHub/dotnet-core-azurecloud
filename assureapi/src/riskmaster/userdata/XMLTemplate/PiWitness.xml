@@ -1,0 +1,32 @@
+﻿ <PiWitness>
+		<EventId></EventId>
+		<PiRowId>0</PiRowId>
+		<PiEid codeid="0" />
+		<PiTypeCode codeid="239" />
+	 <PiEntity>
+			<LastName></LastName>
+			<EntityId>0</EntityId>
+			<TaxId />
+			<FirstName />
+			<BirthDate />
+			<MiddleName />
+			<Title />
+			<Abbreviation></Abbreviation>
+			<Phone1 />
+			<AlsoKnownAs />
+			<Phone2 />
+			<Addr1 />
+			<FaxNumber />
+			<Addr2 />
+			<SexCode codeid="" />
+			<City />
+			<StateId codeid="" />
+			<ZipCode />
+			<County />
+			<CountryCode codeid="" />
+		</PiEntity>
+		<MaritalStatCode codeid="" />
+		<DescByWitness />
+	
+	</PiWitness>
+

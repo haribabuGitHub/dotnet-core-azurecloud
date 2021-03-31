@@ -1,0 +1,41 @@
+﻿<Instance>
+  <PropertyUnit>
+    <PropertyId>0</PropertyId>
+    <Pin></Pin>
+    <TerritoryCode codeid="0" />
+    <Description />
+    <CategoryCode codeid="0" />
+    <Addr1></Addr1>
+    <AppraisedValue>0</AppraisedValue>
+    <Addr2 />
+    <AppraisedDate />
+    <City></City>
+    <AppraisalSourceCode codeid="0" />
+    <StateId codeid="0"></StateId>
+    <LandValue>0</LandValue>
+    <ZipCode></ZipCode>
+    <ReplacementValue>0</ReplacementValue>
+    <CountryCode codeid="0" />
+    <ClassOfConstruction codeid="0" />
+    <HeatingSysCode codeid="0" />
+    <YearOfConstruction></YearOfConstruction>
+    <CoolingSysCode codeid="0" />
+    <SquareFootage></SquareFootage>
+    <FireAlarmCode codeid="0" />
+    <NoOfStories></NoOfStories>
+    <SprinklersCode codeid="0" />
+    <AvgStoryHeight></AvgStoryHeight>
+    <EntryAlarmCode codeid="0" />
+    <WallConstructionCode codeid="0" />
+    <RoofAnchoringCode codeid="0" />
+    <RoofConstructionCode codeid="0" />
+    <GlassStrengthCode codeid="0" />
+    <PlotPlansCode codeid="0" />
+    <GPSAltitude></GPSAltitude>
+    <FloodZoneCertCode codeid="0" />
+    <GPSLatitude></GPSLatitude>
+    <EarthquakeZoneCode codeid="0" />
+    <GPSLongitude></GPSLongitude>
+    <RiskClause></RiskClause>
+  </PropertyUnit>
+</Instance>

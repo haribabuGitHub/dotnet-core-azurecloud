@@ -1,0 +1,37 @@
+<ClaimXLiabilityLoss>
+  <ClaimId/>
+  <RowId/>
+  <LiabilityType codeid=""/>
+  <PartyAffected codeid="" /> 
+  <DamageType codeid="" /> 
+  <PracticeArea codeid="" /> 
+  <InjuryType codeid="" /> 
+  <PremiseType codeid="" /> 
+  <OtherPremises /> 
+  <ProductType codeid="" /> 
+  <ProductIndicator codeid="" /> 
+  <DateofIncidence /> 
+  <Manufacturer /> 
+  <BrandName /> 
+  <GenericName /> 
+  <AllegedHarm /> 
+  <ProductSeenAt /> 
+  <OtherProduct /> 
+  <DateOfEmployement /> 
+  <PlainTiffClaimantType codeid="" /> 
+  <YearsinPosition/>
+  <CvgFormType codeid="" /> 
+  <EmpTitle codeid="" /> 
+  <BackgroundCheck codeid="" /> 
+  <DateOfTermination /> 
+  <ScopeOfBusiness codeid="" /> 
+  <GeneralDamage /> 
+  <SpecialDamage /> 
+  <OtherInsurance/>
+  <PolholderIsPropertyOwner/>
+  <PolicyHolder codeid="" /> 
+  <Company codeid="" /> 
+  <PolicyNumber /> 
+  <Coverages /> 
+  <Limits /> 
+</ClaimXLiabilityLoss>
