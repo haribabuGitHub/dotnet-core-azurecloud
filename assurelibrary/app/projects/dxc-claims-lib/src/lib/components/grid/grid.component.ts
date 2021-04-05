@@ -970,7 +970,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
   }
 
   private gridRequestCall = (gridRequest: IRequest, filterQuery: HttpParams) => {
-    this.watcherSubscription = this.gridService.getData(gridRequest, filterQuery).subscribe((response) => {
+    this.watcherSubscription = this.gridService.getData(gridRequest, filterQuery, this.gridRequest.headers).subscribe((response) => {
       this.gridOptions.rowData = response._embedded[this.node];
       ///this.gridId = response.additionalParams['gridId'];
 
