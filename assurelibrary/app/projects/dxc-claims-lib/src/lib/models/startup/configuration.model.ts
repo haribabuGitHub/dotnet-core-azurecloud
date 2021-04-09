@@ -101,6 +101,8 @@ export enum EAction {
   DELETEANDSAVE,
   ONRENDER,
   ONCLOSEPOPUP
+  CHECKED,
+  UNCHECKED
 }
 
 export interface IRequest {
