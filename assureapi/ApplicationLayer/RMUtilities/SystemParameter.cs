@@ -396,6 +396,7 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("CopartCompanyCode", "CPRT_CMP_CODE");
             arrSystemFields.Add("CopartVendorCode", "CPRT_VDR_CODE");
             arrSystemFields.Add("PrioritizeAdj", "PRIORITIZE_ADJUSTERS");
+            arrSystemFields.Add("UseEventPIAtClaimLevel", "EVENT_PIAT_CLAIM");
         }
 
         /// <summary>

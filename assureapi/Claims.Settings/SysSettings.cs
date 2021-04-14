@@ -1934,6 +1934,8 @@ namespace Claims.Settings
         private bool enableImportTool;
         private bool useCopart;
 		private bool prioritizeAdj;
+        private bool useEventPIAtClaim;
+
         /// <summary>
         ///Gets whether or not BRS has been activated/installed. Make this one to be static function
         ///because it does not need access to the database.
@@ -8547,6 +8549,21 @@ namespace Claims.Settings
                     throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId), ee);
                 }
                 return m_sTokenAPIHit;
+            }
+        }
+
+        ///<summary>
+        /// Property to access UseEventPIAtClaimLevel.
+        /// </summary>
+        public bool UseEventPIAtClaimLevel
+        {
+            get
+            {
+                useEventPIAtClaim = (Conversion.CastToType<Int32>(RetrieveSystemSettings("EVENT_PIAT_CLAIM"), out blnSuccess)) == 0 ? false : true;
+                if (blnSuccess)
+                    return useEventPIAtClaim;
+                else
+                    throw new RMAppException(Globalization.GetString("SysSettings.CastFailure", m_iClientId));
             }
         }
 
