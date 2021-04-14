@@ -23,15 +23,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{"SysTableName","SYSTEM_TABLE_NAME"}
 									  };
 
-		/// <summary>
-		/// IConfiguration Service
-		/// </summary>
-		private IConfiguration configKeys;
+        /// <summary>
+        /// IConfiguration Service.
+        /// </summary>
+        private IConfiguration configKeys;
 
-		/// <summary>
-		/// Connection String List property
-		/// </summary>
-		private ConnectionStrings connectionStrings;
+        /// <summary>
+        /// Connection String List property.
+        /// </summary>
+        private ConnectionStrings connectionStrings;
 
 		/// <summary>
 		/// Default Constructor
@@ -46,51 +46,47 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			this.Initialize(); 
 		}
 
-		/// Initialized private variables and properties
-		/// </summary>
-		new private void Initialize()
-		{
-			base.TableName = "GLOSSARY, GLOSSARY_TEXT ";
-			base.KeyField = "GLOSSARY.TABLE_ID";
-			base.RadioName = "SupplementalList";
-			LocalCache objCache = new LocalCache(ConnectString,m_iClientId, configKeys, connectionStrings);
-			base.WhereClause = "GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID AND  GLOSSARY.GLOSSARY_TYPE_CODE = " +
-				objCache.GetCodeId("6", "GLOSSARY_TYPES")  + 
-				"AND GLOSSARY_TEXT.LANGUAGE_CODE = 1033";
-			base.OrderByClause ="GLOSSARY_TEXT.TABLE_NAME";
-			objCache.Dispose();
-			base.InitFields(arrFields);
-			base.Initialize();
-		}
+        // Initialized private variables and properties
+        /// </summary>
+        new private void Initialize()
+        {
+            base.TableName = "GLOSSARY, GLOSSARY_TEXT ";
+            base.KeyField = "GLOSSARY.TABLE_ID";
+            base.RadioName = "SupplementalList";
+            LocalCache objCache = new LocalCache(this.ConnectString, this.clientId, this.configKeys, this.connectionStrings);
+            base.WhereClause = "GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID AND  GLOSSARY.GLOSSARY_TYPE_CODE = " +
+                objCache.GetCodeId("6", "GLOSSARY_TYPES") +
+                "AND GLOSSARY_TEXT.LANGUAGE_CODE = 1033";
+            base.OrderByClause = "GLOSSARY_TEXT.TABLE_NAME";
+            objCache.Dispose();
+            base.InitFields(this.arrayFields);
+            base.Initialize();
+        }
 
-		/// <summary>
-		/// Gets the xml document structure and data
-		/// </summary>
-		/// <param name="p_objXmlDocument">Input xmldocument structure</param>
-		/// <returns>Output xml document with data</returns>
-		public XmlDocument Get(XmlDocument p_objXmlDocument)
-		{
-			XmlNodeList objNodLst=null;
-			try
-			{
-				XMLDoc = p_objXmlDocument;
-				base.Get();
-				objNodLst = p_objXmlDocument.SelectNodes("//listrow//RowId");
-				foreach(XmlNode objNod in objNodLst)
-				{
-					objNod.InnerText = objNod.PreviousSibling.PreviousSibling.InnerText + "|" + objNod.PreviousSibling.InnerText;
-				
+        /// <summary>
+        /// Gets the xml document structure and data
+        /// </summary>
+        /// <param name="objXmlDocument">Input xmldocument structure</param>
+        /// <returns>Output xml document with data</returns>
+        public XmlDocument Get(XmlDocument objXmlDocument)
+        {
+            XmlNodeList objNodeList = null;
+            try
+            {
+                XMLDoc = objXmlDocument;
+                base.Get();
+                objNodeList = objXmlDocument.SelectNodes("//listrow//RowId");
+                foreach (XmlNode objNode in objNodeList)
+                {
+                    objNode.InnerText = objNode.PreviousSibling.PreviousSibling.InnerText + "|" + objNode.PreviousSibling.InnerText;
                 }
-				return XMLDoc; 
-			}
-			catch(Exception p_objEx)
-			{
-				throw new RMAppException(Globalization.GetString("SupplementalData.Get.Err", m_iClientId),p_objEx);
-			}
-			finally
-			{
-				objNodLst=null;
-			}
-		}
-	}
+
+                return XMLDoc;
+            }
+            catch (Exception objException)
+            {
+                throw new RMAppException(Globalization.GetString("SupplementalData.Get.Err", this.clientId), objException);
+            }
+        }
+    }
 }

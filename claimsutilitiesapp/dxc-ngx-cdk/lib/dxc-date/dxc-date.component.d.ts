@@ -19,6 +19,7 @@ export declare class DxcDateComponent implements OnChanges, OnInit {
     disableRipple: boolean;
     margin: any;
     size: string;
+    arialabelledby: string;
     onInputChange: EventEmitter<any>;
     onBlur: EventEmitter<any>;
     className: any;

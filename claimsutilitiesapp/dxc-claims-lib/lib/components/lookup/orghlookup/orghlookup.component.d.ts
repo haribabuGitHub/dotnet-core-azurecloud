@@ -37,6 +37,7 @@ export declare class OrghlookupComponent extends BaseComponent implements Contro
     disabled: false;
     resultChange: EventEmitter<Code | Array<Code>>;
     treeresultChange: EventEmitter<TreeNode | Array<TreeNode>>;
+    isSearch: boolean;
     treeresult: TreeNode;
     result: any;
     searchSpecificBranchDisabled: boolean;
@@ -83,6 +84,7 @@ export declare class OrghlookupComponent extends BaseComponent implements Contro
     registerOnTouched(fn: any): void;
     displayFn: (code: any) => any;
     resultFormatfn: (code: any) => ICodes;
+    escapefromChild(): void;
     search: () => void;
     actionChange: (event: EAction) => void;
     resetSearch: () => void;

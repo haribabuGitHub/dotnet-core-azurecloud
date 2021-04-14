@@ -32,9 +32,15 @@ namespace Utilities.Application.Models.CodeRelationship
         public string Type { get; set; }
 
         /// <summary>
-        /// Gets or sets .
+        /// Gets or sets Text.
         /// </summary>
         [XmlText]
         public string Text { get; set; }
+
+        /// <summary>
+        /// Gets or sets Label.
+        /// </summary>
+        [XmlElement(ElementName = "label")]
+        public List<Label> Label { get; set; }
     }
 }

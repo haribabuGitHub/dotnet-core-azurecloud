@@ -2,7 +2,8 @@ import { GeneralsystemparameterService } from './../helper.service';
 import { List } from 'immutable';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild } from '@angular/core';
-import * as ActiveCode from '../../activationcode/activationcode/activation.interface';
+import { ActivationCode } from 'dxc-claims-lib';
+
 import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 
 @Component({
@@ -22,12 +23,23 @@ export class DataColectionSectionComponent implements OnInit, OnChanges {
   activateValue = false;
   moduleName = '';
   useIncidentCollection = 0;
-
+  iconsrc = 'assets/insights-black-18dp.svg';
+  imageposition: string = 'after';
   constructor(private helper: GeneralsystemparameterService) { }
 
   ngOnInit() {
     this.useIncidentCollection = this.parentFormGroup.get('useIncidentCollection').value;
-
+    this.helper.licenceOptions.forEach(hlo => {
+      hlo.label = hlo.label.split(' ')[0];
+      hlo.iconSrc = this.iconsrc;
+    });
+    this.licenceOptions = this.helper.licenceOptions;
+    if(this.parentFormGroup.get('useIncidentCollection').value == -1){
+      this.licenceOptions.forEach(hlo => {
+        hlo.label = hlo.label + ' [ ' + this.resources.lblEnding.description +' ' +this.parentFormGroup.get('incidentEvalDate').value+' ]';
+      });
+    }
+    
     if (this.parentFormGroup.get('useIncidentCollection').value &&
       (this.parentFormGroup.get('useIncidentCollection').value == -1 || this.parentFormGroup.get('useIncidentCollection').value == -2)) {
       this.parentFormGroup.get('useDataCollectionTemplates').enable();
@@ -75,12 +87,12 @@ export class DataColectionSectionComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
-      this.licenceOptions = this.helper.licenceOptions;
+      //this.licenceOptions = this.helper.licenceOptions;
     }
   }
 
   closeClick = (val: { [key: string]: string }) => {
-    const moduleActiveCodeName = this.moduleName + ActiveCode.ActivationCode;
+    const moduleActiveCodeName = this.moduleName + ActivationCode;
     if(this.moduleName == 'useIncidentCollection'){
       if (val.isValidCode) {
         this.parentFormGroup.get(this.moduleName).setValue(-2);
@@ -107,7 +119,7 @@ export class DataColectionSectionComponent implements OnInit, OnChanges {
       this.activateValue = false;
       this.isVisible = false;
     }
-   
+
   }
 
   onChange = () => {

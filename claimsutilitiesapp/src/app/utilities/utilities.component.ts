@@ -26,8 +26,11 @@ export class UtilitiesComponent implements OnInit {
   constructor(private router: Router, route: ActivatedRoute
     ) {
     route.url.subscribe(() => {
-      const data = route.snapshot.firstChild.data;
-      data.title = this.titleResource;
+      if(route.snapshot.firstChild !== null){
+        const data = route.snapshot.firstChild.data;
+        data.title = this.titleResource;
+      }
+
       // this.routeNavigationService.sendRouteData(data);
     });
 

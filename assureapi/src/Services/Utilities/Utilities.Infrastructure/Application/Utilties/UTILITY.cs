@@ -461,6 +461,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objChld = p_objXmlDoc.CreateElement("option");
                     objChld.SetAttribute("value", objRdr.GetInt32(0).ToString());
                     objChld.InnerText = objRdr.GetString(1) + " - " + objRdr.GetString(2);
+                    objChld.SetAttribute("label", objChld.InnerText);
                     objElm.AppendChild(objChld);
                 }
             }
@@ -1143,7 +1144,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>XmlDocument containing form detials</returns>
         public static void AddSuppDefinitionPowerViewUpgrade(string p_sUserId, string p_sPassword, string p_sConnString, string p_sDSNName, XmlDocument p_objXMLDocument, bool bAdminTableList, 
                                                                       ref ArrayList retAdminTables, XmlDocument p_objXMLJuris, PowerViewMode CurrentMode, string sJurisTableName, UpgradeSection CurrentUpgrade, 
-                                                                     int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys, int iAdminTrackingTableType = 0)
+                                                                     int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys, string authToken, int iAdminTrackingTableType = 0)
         {
             string suppObject = string.Empty;
             string adminObject = string.Empty;
@@ -1194,9 +1195,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                 if ((CurrentMode == PowerViewMode.ALL || CurrentMode == PowerViewMode.SUPP) && (CurrentUpgrade == UpgradeSection.ALL || CurrentUpgrade == UpgradeSection.ONLYSUPP))
                                 {
 
-                                    queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId + "&lob=" + sLOBForPowerView + "&tableName=" + sTableName;
+                                    queryString = "lob=" + sLOBForPowerView + "&tableName=" + sTableName;
                                     url = "riskmasterapi/extensionfields/supplementals?" + queryString;
-                                    var suppXml = GetDatamodel(configJson.GetValue<string>("BaseUrl") + url);
+                                    var suppXml = GetFormDatamodel(url , configJson, authToken, p_iClientId);
                                     suppObject = suppXml.ToString();
                                 }
 
@@ -1206,24 +1207,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                 if (CurrentMode == PowerViewMode.ALL && (CurrentUpgrade == UpgradeSection.ALL || CurrentUpgrade == UpgradeSection.ONLYJURIS))
                                 {
 
-                                    queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId + "&tableName=" + "&jurisXml=" + p_objXMLJuris.OuterXml;
+                                    queryString = "tableName=" + "&jurisXml=" + p_objXMLJuris.OuterXml;
                                     url = "riskmasterapi/extensionfields/jurisfields?" + queryString;
-                                    var suppXml = GetDatamodel(configJson.GetValue<string>("BaseUrl") + url);
+                                    var suppXml = GetFormDatamodel(url, configJson, authToken, p_iClientId);
                                     suppObject = suppXml.ToString();
                                 }
                                 break;
                             case "acorddata":
 
-                                queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId;
-                                url = "riskmasterapi/extensionfields/accord?" + queryString;
-                                var accordXml =  GetDatamodel(configJson.GetValue<string>("BaseUrl") + url);
+                                url = "riskmasterapi/extensionfields/accord";
+                                var accordXml = GetFormDatamodel(url, configJson, authToken, p_iClientId);
                                 suppObject = accordXml.ToString();
                                 break;
                             case "admdata":
 
-                                queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId + "&tableName=" + sTableName;
+                                queryString = "tableName=" + sTableName;
                                 url = "riskmasterapi/extensionfields/admdata?" + queryString;
-                                var admXml =  GetDatamodel(configJson.GetValue<string>("BaseUrl") + url);
+                                var admXml = GetFormDatamodel(url, configJson, authToken, p_iClientId);
                                 adminObject = admXml.ToString();
                                 adminObject = adminObject.Replace(@"\", string.Empty);
                                 break;
@@ -1277,9 +1277,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 else
                 {
 
-                    queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId + "&tableName=" + sJurisTableName + "&jurisXml=" + p_objXMLJuris.OuterXml;
-                    url = "riskmasterapi/extensionfields/jurisdata?" + queryString;
-                    var suppXml =  GetDatamodel(configJson.GetValue<string>("BaseUrl") + url);
+                   
+                    queryString = "tableName=" + sJurisTableName + "&jurisXml=" + p_objXMLJuris.OuterXml;
+                    url = "riskmasterapi/extensionfields/jurisfields?" + queryString;
+                    var suppXml = GetFormDatamodel(url, configJson, authToken, p_iClientId);
                     suppObject = suppXml.ToString();
                 }
             }
@@ -1317,6 +1318,44 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 throw new RMAppException("Error while fetching Supplemental Datamodel", p_objEx);
             }
         }
+
+        internal static string GetFormDatamodel(string baseUrl, IConfiguration configKeys, string authToken, int clientId)
+        {
+            try
+            {
+                string outputXML = string.Empty;
+                
+                using (var httpClient = new HttpClient())
+                {
+                    httpClient.BaseAddress = new Uri(configKeys.GetValue<string>("BaseUrl"));
+                    httpClient.DefaultRequestHeaders.Accept.Clear();
+                    httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                    httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty).Trim());
+                    httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(clientId.ToString()));
+                    
+
+                    using (HttpResponseMessage res = httpClient.GetAsync(baseUrl).Result)
+                    using (HttpContent content = res.Content)
+                    {
+                        outputXML = content.ReadAsStringAsync().Result;
+                    }
+                }
+
+                if (!string.IsNullOrEmpty(outputXML))
+                {
+                    int firstOcc = outputXML.IndexOf('<');
+                    int lastOcc = outputXML.LastIndexOf('>');
+                    outputXML = outputXML.Substring(firstOcc, lastOcc - firstOcc + 1);
+                    outputXML = outputXML.Replace(@"\", string.Empty);
+                }
+                return outputXML;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException("Error while fetching Supplemental Datamodel", p_objEx);
+            }
+        }
+
 
         public static ArrayList TableUserNames(string conStr, UserLogin objUserLogin, LocalCache objLocalCache) // Extracted from AdminTracking Datamodel for .NET Core implementation
         {
@@ -1427,7 +1466,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="UXXMLDocument"></param>
         /// <param name="currentMode"></param>
         /// <param name="p_iClientId"></param>
-        public static void UpdateSuppDefinition(string p_sUserId, string p_sPassword, string p_sConnString, string p_sDSNName, XmlDocument viewXMLDocument, XmlDocument UXXMLDocument, PowerViewMode currentMode, int p_iClientId, IConfiguration configJson)
+        public static void UpdateSuppDefinition(string p_sUserId, string p_sPassword, string p_sConnString, string p_sDSNName, XmlDocument viewXMLDocument, XmlDocument UXXMLDocument, PowerViewMode currentMode, int p_iClientId, IConfiguration configJson, string authToken = "")
         {
             XDocument objSuppDoc = null;
             string sTableName = string.Empty, sLOBForPowerView = string.Empty;
@@ -1442,9 +1481,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     return;
                 }
 
-                string queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId + "&lob=" + sLOBForPowerView + "&tableName=" + sTableName;
+                string queryString =  "lob=" + sLOBForPowerView + "&tableName=" + sTableName;
                 string url = "riskmasterapi/extensionfields/supplementals?" + queryString;
-                var suppXml = GetDatamodel(configJson.GetValue<string>("BaseUrl") + url);
+                var suppXml = GetFormDatamodel(url, configJson, authToken, p_iClientId);
+
                 objSuppDoc = XDocument.Parse(suppXml.ToString());
 
                 if (!ReferenceEquals(objSuppDoc, null))

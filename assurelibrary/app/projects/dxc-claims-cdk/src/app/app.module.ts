@@ -31,9 +31,9 @@ import { EditorComponent } from './editor/editor.component';
 import { AppInitializer } from './app-initializer.service';
 export function startupServiceFactory(startupService: AppInitializer) {
    return (): Promise<any> => {
-      return startupService.loadConfig();
+     return startupService.loadConfig();
    };
-}
+ }
 @NgModule({
    declarations: [
       AppComponent,
@@ -81,7 +81,7 @@ export function startupServiceFactory(startupService: AppInitializer) {
          deps: [AppInitializer],
          multi: true
 
-      }
+       }
    ],
    bootstrap: [
       AppComponent

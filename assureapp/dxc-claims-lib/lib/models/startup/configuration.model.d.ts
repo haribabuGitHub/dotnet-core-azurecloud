@@ -1,6 +1,5 @@
 import { ICodes } from '../lookup/lookup.model';
 import { HttpParams } from '@angular/common/http';
-import { List } from 'immutable';
 import { ELookupType, Mode, GridMode } from '../lookup/lookup';
 import { FormGroup } from '@angular/forms';
 import { EUserLookupOptions } from '../lookup/lookup';
@@ -21,11 +20,22 @@ export interface IConfig {
     Resource: {
         [key: string]: string;
     };
+    GlobalResource?: {
+        [key: string]: {
+            description: string;
+            type: string;
+        };
+    };
 }
 export declare enum RequiredFormat {
     UNDERLINE = 0,
     STAR = 1,
     BORDER = 2
+}
+export declare enum ViewMode {
+    NONE = 0,
+    TAB = 1,
+    ACCORDIAN = 2
 }
 export interface IFormat {
     addressConfig: IAddressAutocomplete;
@@ -87,7 +97,10 @@ export declare enum EAction {
     BEFORESAVE = 12,
     EDIT = 13,
     CLEAR = 14,
-    FORMDIRTY = 15
+    FORMDIRTY = 15,
+    DELETEANDSAVE = 16,
+    ONRENDER = 17,
+    ONCLOSEPOPUP = 18
 }
 export interface IRequest {
     url: string;
@@ -131,6 +144,7 @@ export interface Button {
 export interface IDropdownOption {
     label?: string;
     value: any;
+    fieldname?: any;
     iconSrc?: string;
 }
 export declare enum EFieldsType {
@@ -140,7 +154,10 @@ export declare enum EFieldsType {
     textInput = 3,
     dxcDate = 4,
     checkbox = 5,
-    textArea = 6
+    textArea = 6,
+    orghLookup = 7,
+    crudLookup = 8,
+    supplementalGrid = 9
 }
 export interface ICodeLookupProperties extends IFieldsBaseProperties {
     lookupType: ELookupType;
@@ -148,7 +165,23 @@ export interface ICodeLookupProperties extends IFieldsBaseProperties {
     gridMode: GridMode;
     key: string;
     codeRequest: IRequest;
-    isApplyChangeEvent: boolean;
+    isApplyChangeEvent?: boolean;
+    autosearchrequired?: boolean;
+    addrequired?: boolean;
+    supplementalgridstateRequest?: IRequest;
+    allowServerFilter?: boolean;
+}
+export interface IOrghLookupProperties extends IFieldsBaseProperties {
+    lookupType: ELookupType;
+    removeiconarialabel: string;
+    mode: Mode;
+    gridMode: GridMode;
+    key: string;
+    topnode: any;
+    treerequest: IRequest;
+    orghStateRequest: IRequest;
+    orghresourceRequest: IRequest;
+    isApplyChangeEvent?: boolean;
 }
 export interface IUserLookupProperties extends IFieldsBaseProperties {
     lookupType: ELookupType;
@@ -223,7 +256,7 @@ export interface IFieldsBaseProperties {
 }
 export interface IFormUpdateEventFormat {
     action: EAction;
-    columns: List<IFieldsBaseProperties>;
+    columns: any;
     data: any;
     control: any;
     form: FormGroup;

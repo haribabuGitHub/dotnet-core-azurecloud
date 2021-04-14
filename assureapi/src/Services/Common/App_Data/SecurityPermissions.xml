@@ -19,6 +19,11 @@
       <item id="view" funcid="2251"></item>
     </reserve>
 
+    <global360 funcid="670150">
+      <item id="createmeeting" funcid="670151"></item>
+      <item id="requestforevidence" funcid="670152"></item>
+    </global360>
+
     <notes funcid="1220400070">
       <item id="create" funcid="1220400071"/>
       <item id="delete" funcid="1220400074"/>
@@ -857,6 +862,11 @@
       <item id="view" funcid="8551"></item>
     </reserve>
 
+    <global360 funcid="676000">
+      <item id="createmeeting" funcid="676001"></item>
+      <item id="requestforevidence" funcid="676002"></item>
+    </global360>
+    
     <adjusters funcid="6900">
       <datedtext funcid="7050">
         <attachment           funcid="7056">
@@ -1496,6 +1506,12 @@
     <item id="edit"     funcid="11002" />
     <item id="email"    funcid="1100604" />
     <item id="view" funcid="11001" />
+    
+    <global360 funcid="6711000">
+      <item id="createmeeting" funcid="6711001"></item>
+      <item id="requestforevidence" funcid="6711002"></item>
+    </global360>
+
 
     <attachment           funcid="11006"  >
       <item id="add"      funcid="1100601"/>
@@ -2063,6 +2079,28 @@
     <item id="view" funcid="410001" />
     <item id="update" funcid="410002" />
   </generalsystemparameter>
+  <systemadmintables funcid="650000">
+    <item id="view" funcid="650001" />
+    <item id="update" funcid="650002" />
+  </systemadmintables>
+  <admintables funcid="640000">
+    <item id="view" funcid="640001" />
+    <item id="update" funcid="640002" />
+  </admintables>
+  <juristables funcid="660000">
+    <item id="view" funcid="660001" />
+    <item id="update" funcid="660002" />
+  </juristables>
+  <scripts funcid="690000">
+    <item id="create" funcid="690002" />
+    <item id="view" funcid="690001" />
+    <item id="update" funcid="690002" />
+    <item id="delete" funcid="690002" />
+  </scripts>
+  <supplementals funcid="630000">
+    <item id="view" funcid="630001" />
+    <item id="update" funcid="630002" />
+  </supplementals>
   <paymentparameter funcid="420000">
     <item id="view" funcid="420001" />
     <item id="update" funcid="420002" />
@@ -2095,4 +2133,18 @@
     <item id="view" funcid="490001" />
     <item id="update" funcid="490002" />
   </workercompparameter>
+  <coderelationships funcid="59150">
+    <item id="view" funcid="59151" />
+    <item id="update" funcid="59152" />
+  </coderelationships>
+  <dataverification funcid="1600000210">
+    <item id="update" funcid="1600000212" />
+    <item id="delete" funcid="1600000211" />
+    <item id="view" funcid="1600000213" />
+  </dataverification>
+
+  <global360 funcid="670000">
+    <item id="view" funcid="670001" />
+    <item id="update" funcid="670002" />
+  </global360>
 </rm>

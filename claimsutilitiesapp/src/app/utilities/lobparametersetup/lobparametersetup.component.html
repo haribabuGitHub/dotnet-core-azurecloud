@@ -32,9 +32,9 @@
             <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section" [class.device-section]="hideSection"
               [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
               [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
-              <div class="card h-100 card-body-padding">
-                <app-list [(currentselection)]="currentSelectionSection" [list]="reserveOptionsList"
-                  [(currentselection)]="reserveOptionsList[0]" (selectEvent)="selectedSection($event)"></app-list>
+              <div class="card claims-content-section card-body-padding">
+                <dxc-claims-list [(currentselection)]="currentSelectionSection" [list]="reserveOptionsList"
+                  [(currentselection)]="reserveOptionsList[0]" (selectEvent)="selectedSection($event)"></dxc-claims-list>
               </div>
             </div>
             <div class="col-md-9 col-xl-9 mb-4 card-body-right-content">
@@ -74,9 +74,9 @@
             <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section" [class.device-section]="hideSection"
               [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
               [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
-              <div class="card h-100 card-body-padding">
-                <app-list [(currentselection)]="currentSelectionSection" [list]="claimOptionsList"
-                  (selectEvent)="selectedSection($event)"></app-list>
+              <div class="card claims-content-section card-body-padding">
+                <dxc-claims-list [(currentselection)]="currentSelectionSection" [list]="claimOptionsList"
+                  (selectEvent)="selectedSection($event)"></dxc-claims-list>
               </div>
             </div>
             <div class="col-md-9 col-xl-9 mb-4 card-body-right-content">
@@ -123,9 +123,9 @@
             <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section" [class.device-section]="hideSection"
               [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
               [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
-              <div class="card h-100 card-body-padding">
-                <app-list [(currentselection)]="currentSelectionSection" [list]="autoCloseOptionsList"
-                  (selectEvent)="selectedSection($event)"></app-list>
+              <div class="card claims-content-section card-body-padding">
+                <dxc-claims-list [(currentselection)]="currentSelectionSection" [list]="autoCloseOptionsList"
+                  (selectEvent)="selectedSection($event)"></dxc-claims-list>
               </div>
             </div>
             <div class="col-md-9 col-xl-9 mb-4 card-body-right-content">
@@ -153,8 +153,8 @@
               [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
               [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
               <div class="card claims-content-section card-body-padding">
-                <app-list [(currentselection)]="currentSelectionSection" [list]="policyOptionsList"
-                  (selectEvent)="selectedSection($event)"></app-list>
+                <dxc-claims-list [(currentselection)]="currentSelectionSection" [list]="policyOptionsList"
+                  (selectEvent)="selectedSection($event)"></dxc-claims-list>
               </div>
             </div>
             <div class="col-md-9 col-xl-9 mb-4 card-body-right-content">
@@ -181,9 +181,9 @@
             <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section" [class.device-section]="hideSection"
               [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
               [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
-              <div class="card h-100 card-body-padding">
-                <app-list [currentselection]="currentSelectionSection" [list]="deductiblesOptionsList"
-                   (selectEvent)="selectedSection($event)"></app-list>
+              <div class="card claims-content-section card-body-padding">
+                <dxc-claims-list [currentselection]="currentSelectionSection" [list]="deductiblesOptionsList"
+                   (selectEvent)="selectedSection($event)"></dxc-claims-list>
               </div>
             </div>
             <div class="col-md-9 col-xl-9 mb-4 card-body-right-content">
@@ -215,9 +215,9 @@
             <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section" [class.device-section]="hideSection"
               [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
               [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
-              <div class="card h-100 card-body-padding">
-                <app-list [(currentselection)]="currentSelectionSection" [list]="thirdPartyModuleList"
-                  (selectEvent)="selectedSection($event)"></app-list>
+              <div class="card claims-content-section card-body-padding">
+                <dxc-claims-list [(currentselection)]="currentSelectionSection" [list]="thirdPartyModuleList"
+                  (selectEvent)="selectedSection($event)"></dxc-claims-list>
               </div>
             </div>
             <div class="col-md-9 col-xl-9 mb-4 card-body-right-content">

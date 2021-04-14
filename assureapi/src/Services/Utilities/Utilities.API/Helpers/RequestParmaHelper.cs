@@ -10,12 +10,12 @@ namespace Utilities.API.Helpers
     using System.Web;
     using System.Xml;
     using System.Xml.Linq;
+    using System.Xml.Serialization;
     using Claims.Common;
     using Utilities.Application.Models;
     using Utilities.Application.Models.Supplements;
     using Ganss.XSS;
     using Microsoft.AspNetCore.Http;
-
 
     /// <summary>
     /// RequestParmaHelper.
@@ -40,7 +40,7 @@ namespace Utilities.API.Helpers
         /// <returns></returns>
         internal static XmlDocument InputDocForSupplementalField()
         {
-            XElement oTemplate = XElement.Parse(@"
+            XElement templateObject = XElement.Parse(@"
       <SupplementalList>
          <listhead>
             <UserTableName>Table Name</UserTableName>
@@ -50,7 +50,7 @@ namespace Utilities.API.Helpers
       </SupplementalList>
             ");
             var xmlDocument = new XmlDocument();
-            using (var xmlReader = oTemplate.CreateReader())
+            using (var xmlReader = templateObject.CreateReader())
             {
                 xmlDocument.Load(xmlReader);
             }
@@ -65,7 +65,7 @@ namespace Utilities.API.Helpers
         /// <returns>XmlDocument.</returns>
         internal static XmlDocument InputAdminTraking(string isSystemTable)
         {
-            XElement oTemplate = XElement.Parse(string.Format(
+            XElement templateObject = XElement.Parse(string.Format(
                 @"
                    <AdminTrackingList>
                    <listhead>
@@ -77,7 +77,7 @@ namespace Utilities.API.Helpers
                    </AdminTrackingList> 
             ", isSystemTable));
             var xmlDocument = new XmlDocument();
-            using (var xmlReader = oTemplate.CreateReader())
+            using (var xmlReader = templateObject.CreateReader())
             {
                 xmlDocument.Load(xmlReader);
             }
@@ -91,7 +91,7 @@ namespace Utilities.API.Helpers
         /// <returns>XmlDocument.</returns>
         internal static XmlDocument InputForJurisdictional()
         {
-            XElement oTemplate = XElement.Parse(@"
+            XElement templateObject = XElement.Parse(@"
                    <JurisdictionalList>
                    <listhead>
                    <UserTableName>Table Name</UserTableName> 
@@ -101,7 +101,7 @@ namespace Utilities.API.Helpers
                    </JurisdictionalList> 
             ");
             var xmlDocument = new XmlDocument();
-            using (var xmlReader = oTemplate.CreateReader())
+            using (var xmlReader = templateObject.CreateReader())
             {
                 xmlDocument.Load(xmlReader);
             }
@@ -112,34 +112,15 @@ namespace Utilities.API.Helpers
         /// <summary>
         /// InputDocForAccommodationSupplemental.
         /// </summary>
-        /// <param name="requestParams">requestParams.</param>
+        /// <param name="tablename">tablename.</param>
         /// <param name="tableType">tableType.</param>
         /// <returns>XmlDocument.</returns>
-        internal static XmlDocument InputDocForAccommodationSupplemental(SuppDataFieldsParams requestParams, string tableType)
+        internal static XmlDocument InputDocForAccommodationSupplemental(string tablename, string tableType)
         {
-            string sysTableName = string.Empty;
-            string userTableName = string.Empty;
-            if (!string.IsNullOrEmpty(requestParams.QueryString))
-            {
-                string[] strSplit = requestParams.QueryString.Split(new char[] { '|' });
-                if (strSplit.Length > 1)
-                {
-                    userTableName = strSplit[0];
-                    sysTableName = strSplit[1];
-                }
-            }
 
-            if (!string.IsNullOrEmpty(tableType))
-            {
-                if (tableType == "9")
-                {
-                }
-            }
-
-            XElement oTemplate = XElement.Parse(@"
+            XElement templateObject = XElement.Parse(@"
               <PassToWebService>
-                  <SysTableName>" + sysTableName + @"</SysTableName> 
-                  <UserTableName>" + userTableName + @"</UserTableName> 
+                  <SysTableName>" + tablename + @"</SysTableName> 
                   <TableType>" + tableType + @"</TableType> 
                   <FieldList>
                    <listhead>
@@ -174,7 +155,7 @@ namespace Utilities.API.Helpers
 
             ");
             var xmlDocument = new XmlDocument();
-            using (var xmlReader = oTemplate.CreateReader())
+            using (var xmlReader = templateObject.CreateReader())
             {
                 xmlDocument.Load(xmlReader);
             }
@@ -191,17 +172,18 @@ namespace Utilities.API.Helpers
         /// <param name="suppmentalsFieldsInput">suppmentalsFieldsInput.</param>
         /// <param name="filePath">filePath.</param>
         /// <returns>XmlDocument.</returns>
-        internal static XmlDocument InputForAddEditSupplemental(SuppDataFieldsParams requestParams, string tablename, string tableId, SuppmentalsFieldsInput suppmentalsFieldsInput, string filePath)
+        internal static XmlDocument InputForAddEditSupplemental(int controlId, string tablename, string tableId, SuppmentalsFieldsInput suppmentalsFieldsInput, string filePath, SupplementalsDataFieldsResponse supplementalsDataFieldsIn)
         {
             suppmentalsFieldsInput.TableName = tablename;
-            suppmentalsFieldsInput.TableType = tablename;
+            suppmentalsFieldsInput.TableType = tableId;
+            suppmentalsFieldsInput.TableId = tableId;
             bool isEditMode = false;
             switch (tableId)
             {
                 case "6":
                     XmlDocument xmlNodeDoc = new XmlDocument();
                     xmlNodeDoc.Load(filePath);
-                    XmlElement objXmlSourceElement = (XmlElement)xmlNodeDoc.SelectSingleNode("SystemTableNameMapping/SystemTable[@name ='" + tablename + "']");
+                    XmlElement objXmlSourceElement = (XmlElement)xmlNodeDoc.SelectSingleNode("SystemTableNameMapping/SystemTable[@name ='" + tablename.ToUpper() + "']");
                     suppmentalsFieldsInput.FormName = objXmlSourceElement.InnerXml;
                     break;
                 case "8":
@@ -212,13 +194,13 @@ namespace Utilities.API.Helpers
                     break;
             }
 
-            if (!string.IsNullOrEmpty(requestParams.Selectedid))
+            if (controlId > 0)
             {
-                suppmentalsFieldsInput.RowId = Conversion.ConvertStrToInteger(requestParams.Selectedid);
+                suppmentalsFieldsInput.RowId = controlId;
                 isEditMode = true;
             }
 
-            XmlDocument xmlDocument = InputDocForTableField(suppmentalsFieldsInput, isEditMode);
+            XmlDocument xmlDocument = InputDocForTableField(suppmentalsFieldsInput, isEditMode, supplementalsDataFieldsIn);
 
             return xmlDocument;
         }
@@ -228,19 +210,21 @@ namespace Utilities.API.Helpers
         /// </summary>
         /// <param name="suppmentalsFieldsInput">suppmentalsFieldsInput.</param>
         /// <param name="isEditMode">isEditMode.</param>
+        /// <param name="supplementalsDataFieldsIn">supplementalsDataFieldsIn.</param>
         /// <returns>XmlDocument.</returns>
-        private static XmlDocument InputDocForTableField(SuppmentalsFieldsInput suppmentalsFieldsInput, bool isEditMode)
+        internal static XmlDocument InputDocForTableField(SuppmentalsFieldsInput suppmentalsFieldsInput, bool isEditMode, SupplementalsDataFieldsResponse supplementalsDataFieldsIn)
         {
             XmlDocument xmlNodeDoc = new XmlDocument();
-            XmlElement objNewElm = null;
+            XmlElement objNewElement = null;
             XmlNode objectXmlNode = null;
-            string strAssocField = string.Empty;
-            XElement oTemplate = XElement.Parse(@"             
+            string associationField = string.Empty;
+            XElement templateObject = XElement.Parse(@"             
                 <form name='TableField' supp='' title=''>
                 <group name='TableField' selected='1' title='Add Field'>
                 <displaycolumn>
                  <control name='RowId' type='id' /> 
-                 <control name='FieldType' required='yes' value='' type='combobox'></control>
+                 <control name='FieldType' required='yes' value='' type='combobox'>
+                 <option value='' label='Please Select'>Please Select</option>    </control>
                  <control name='DeleteFlag' title='Deleted' >" + suppmentalsFieldsInput.DeleteFlag.ToString() + @"</control>
                  </displaycolumn>
                  <displaycolumn>
@@ -248,70 +232,79 @@ namespace Utilities.API.Helpers
                  <control name='SysFieldName' required='yes' title='System Field Name' type='text' >" + suppmentalsFieldsInput.SysFieldName + @"</control> 
                  </displaycolumn>
                  <displaycolumn>
-                 <control name='LineOfBusinessSuppGrid' value='' type='combobox'></control>
+                 <control name='LineOfBusinessSuppGrid' value='' type='combobox'>
+                 <option value='' label='Please Select'>Please Select</option>    </control>
                  <control name='DisplayLOB' value=''></control>
                  </displaycolumn>
                  <displaycolumn>
-                 <control name='CodeFileId' type='combobox' title='Code File' value='' ></control> 
-                 <control name='chkBoxSearchable' type='checkbox' title='Is Searchable' >" + suppmentalsFieldsInput.Searchable.ToString() + @"</control> 
-                 <control name='MultiSelect' type='checkbox' title='MultiSelect' >" + suppmentalsFieldsInput.MultiSelect.ToString() + @"</control> 
+                 <control name='CodeFileId' type='combobox' title='Code File' value='' >
+                  <option value='' label='Please Select'>Please Select</option>    </control> 
+                 <control name='chkBoxSearchable' type='checkbox' title='Is Searchable' >" + suppmentalsFieldsInput.ChkBoxSearchable.ToString() + @"</control> 
+                 <control name='MultiSelect' type='checkbox' title='MultiSelect' >" + supplementalsDataFieldsIn.MultiSelect.ToString() + @"</control> 
                   <control name='ddUsersGroups' type='combobox' title='' value='" + suppmentalsFieldsInput.UsersGroups + @"'>
-                 <option value='Users'>Users</option> 
-                 <option value='Groups'>Groups</option>
+                 <option value='' label='Please Select'>Please Select</option>                  
+                 <option value='0' label='Users'>Users</option> 
+                 <option value='1'  label='Groups'>Groups</option>
                  </control>
-                <control name='chkhtmltextconfig' type='checkbox' title='chkhtmltextconfig' >" + suppmentalsFieldsInput.HtmlTextConfig.ToString() + @"</control> 
+               
+                <control name='chkhtmltextconfig' type='checkbox' title='chkhtmltextconfig' >" + suppmentalsFieldsInput.ChkHtmlTextConfig.ToString() + @"</control> 
                  <control name='ModifyGrid' type='button'  title='Modify Grid' /> 
-                 //psetia2 JIRA-19729 for admin tracking start
-				 <control name='AdminTrackTableName' type='combobox' title='Admin Table' value='' ></control> 
-                 <control name='AdminTrackDisplayFld' type='combobox' title='Display Field' value='' ></control> 
-				 ////psetia2 JIRA-19729 for admin tracking end
+				 <control name='AdminTrackTableName' type='combobox' title='Admin Table' value='' >
+                 <option value='' label='Please Select'>Please Select</option>    </control> 
+                 <control name='AdminTrackDisplayFld' type='combobox' title='Display Field' value='' >
+                  <option value='' label='Please Select'>Please Select</option>    </control> 
                  </displaycolumn>
                  <displaycolumn>
                  <control name='RequiredFlag' type='checkbox' title='Required Field' >" + suppmentalsFieldsInput.Required.ToString() + @"</control> 
-                 <control name='FASReportableflag' type='checkbox' title='FAS Reportable Field' >" + suppmentalsFieldsInput.FASReporTable.ToString() + @"</control> 
-                 <control name='LookupFlag' type='checkbox' title='Lookup Field' >" + suppmentalsFieldsInput.LookupFlag.ToString() + @"</control>  
+                 <control name='FASReportableflag' type='checkbox' title='FAS Reportable Field' >" + suppmentalsFieldsInput.FASReportableflag.ToString() + @"</control> 
+                 <control name='LookupFlag' type='checkbox' title='Lookup Field' >" + supplementalsDataFieldsIn.LookupFlag.ToString() + @"</control>  
                  </displaycolumn>
                  <displaycolumn>
+                 <control name='ddInputformat' type='combobox' title='Input Format' value=''>
+                 <option value='' label='Please Select'>Please Select</option>               
+                 <option value='FreeForm'  label='Free-Form'>Free-Form</option> 
+                 <option  label='Patterned' value='Patterned'>Patterned</option>
+                 </control>
                  <control name='lblInput' title='Input Format'  /> 
                  <control id='free-form' type='radio' label='Free-Form' name='IsPatternRad' value='" + suppmentalsFieldsInput.FreeForm + @"' /> 
                  <control name='IsPattern' >0</control> 
                  <control type='controlgroup'>
-                 <control id='patterned' type='radio' label=' Patterned' name='IsPatternRad'  value='" + suppmentalsFieldsInput.Patterned + @"' /> 
-                 <control name='Pattern' type='combobox' title='' value='" + suppmentalsFieldsInput.Pattern + @"'>
-                 <option value='' /> 
-                 <option value='(###) ###-#### Ext. #####'>(###) ###-#### Ext. #####</option> 
-                 <option value='(###) ###-####'>(###) ###-####</option> 
-                 <option value='###-##-####'>###-##-####</option> 
-                 <option value='#####-####'>#####-####</option>
+                 <control id='patterned' type='radio' label=' Patterned' name='IsPatternRad'  value='" + suppmentalsFieldsInput.PatternedValue + @"' /> 
+                 <control name='Pattern' type='combobox' title='' value='" + suppmentalsFieldsInput.PatternValue + @"'>
+                 <option value='' label='Please Select'>Please Select</option>         
+                 <option value='(###) ###-####   Ext. #####' label='(###) ###-####   Ext. #####'>(###) ###-####   Ext. #####</option>
+                 <option label='(###) ###-####' value='(###) ###-####'>(###) ###-####</option> 
+                 <option label='###-##-####' value='###-##-####'>###-##-####</option> 
+                 <option label='#####-####' value='#####-####'>#####-####</option>
                  </control>
                  </control>
                  </displaycolumn>
                  <displaycolumn>
-                 <control name='FieldSize' type='numeric' title='Field Size'>" + suppmentalsFieldsInput.FieldSize + @"</control> 
+                 <control name='FieldSize' type='numeric' title='Field Size'>" + suppmentalsFieldsInput.FieldSize.ToString() + @"</control> 
                  </displaycolumn>
                  <displaycolumn>
                  <control id='GrpAssocia' name='lblGroup' sectiontitle='Group Association' /> 
                  <control name='SourceField' type='combobox' title='Source Field' value=''>
-                 <option value=''>None</option> 
+                 <option value='' label='Please Select'>Please Select</option> 
                  </control>
                  <control codeid='' type='codelist' codetable='' name='GAList' title='Codes/Entities' value='' /> 
-                 <control name='GAListHidden' title='' value='" + suppmentalsFieldsInput.GAListHidden + "'>" + suppmentalsFieldsInput.GAListHidden + @"</control> 
+                 <control name='GAListHidden' title='' value='" + supplementalsDataFieldsIn.GAListHidden + "'>" + supplementalsDataFieldsIn.GAListHidden + @"</control> 
                  <control name='ListType' title=''  /> 
                  <control name='JuridictionHidden' title='' value='' /> 
-                 <control name='bPatterned' title='' value='' >" + suppmentalsFieldsInput.Patterned + @"</control> 
+                 <control name='Patternedtext' title='' value='' >" + suppmentalsFieldsInput.PatternedText + @"</control> 
                  </displaycolumn>
                  <displaycolumn>
                  <control name='AssoField' title='' /> 
-                 <control name='GrpAssoFlag' title='' value='" + suppmentalsFieldsInput.GrpAssoFlag + @"'>" + suppmentalsFieldsInput.GrpAssoFlag + @"</control> 
+                 <control name='GrpAssoFlag' title='' value='" + supplementalsDataFieldsIn.GrpAssoFlag + @"'>" + supplementalsDataFieldsIn.GrpAssoFlag + @"</control> 
                  <control name='SeqNo' title=''/> 
                  <control name='SuppTblName' title='' /> 
                  <control name='HelpContext' title='' >" + suppmentalsFieldsInput.HelpContext + @"</control> 
                  <control name='hdnCodeFile' title='' >" + suppmentalsFieldsInput.CodeFile + @"</control> 
                  <control name='GroupAssoList' title=''/> 
                  <control name='ControlChanged' title='' >" + suppmentalsFieldsInput.ControlChanged + @"</control> 
-                 <control name='Columns' title='' >" + suppmentalsFieldsInput.Columns + @"</control> 
-                 <control name='ColCount' title='' >" + suppmentalsFieldsInput.ColCount + @"</control> 
-                 <control name='GridXML' title='' >" + suppmentalsFieldsInput.GridXml + @"</control> 
+                 <control name='Columns' title='' >" + supplementalsDataFieldsIn.HdnColName + @"</control> 
+                 <control name='ColCount' title='' >" + supplementalsDataFieldsIn.HdnColCnt + @"</control> 
+                 <control name='GridXML' title='' >" + supplementalsDataFieldsIn.HdnGridXml + @"</control> 
                  <control name='GridProperty' title='' /> 
                  </displaycolumn>
                  <displaycolumn>
@@ -319,16 +312,16 @@ namespace Utilities.API.Helpers
                  <control name='hdnFieldType' title=''>" + suppmentalsFieldsInput.FieldTypeValue + @"</control>
                  </displaycolumn>
                  </group>
-                 <control name='TableType' >" + suppmentalsFieldsInput.TableType + @"</control> 
+                 <control name='TableType' >" + suppmentalsFieldsInput.TableId + @"</control> 
                  <control name='SysTableName' >" + suppmentalsFieldsInput.TableName + @"</control> 
                  <control name='XmlFormToUpgrade' >" + suppmentalsFieldsInput.FormName + @"</control>
-                 <control name='hdnHistoryTracking' >" + suppmentalsFieldsInput.HistTrack + @"</control>
+                 <control name='hdnHistoryTracking' >" + supplementalsDataFieldsIn.HdnHistTrack + @"</control>
                  <internal name='sys_formidname' value='RowId' /> 
                  <internal name='sys_formpidname' value='RowId' /> 
                  <internal name='sys_formpform' value='TableField' /> 
                  <internal name='hdnAction' title='' /> 
                  <internal name='EnhPolFlag'>" + 0 + @"</internal> 
-                     <internal name='UseMultiCurrency'>" + false + @"</internal> 
+                 <internal name='UseMultiCurrency'>" + false + @"</internal> 
                  <internal name='UseIncidentCollection'>" + 0 + @"</internal> 
                  <internal name='TrackPolFlag'>" + 0 + @"</internal> 
                  <internal name='Duplicate_Flag'>No</internal>
@@ -338,55 +331,62 @@ namespace Utilities.API.Helpers
 
             try
             {
-                using (XmlReader reader = oTemplate.CreateReader())
+                using (XmlReader reader = templateObject.CreateReader())
                 {
                     xmlNodeDoc.Load(reader);
                 }
 
-                string strListType = "";
-                for (int count = 0; count < suppmentalsFieldsInput.SourceField.Count; count++)
+                string listType = string.Empty;
+                if (suppmentalsFieldsInput.SourceField != null)
                 {
-                    XmlNode objXmlNode = xmlNodeDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='SourceField']");
+                    for (int count = 0; count < suppmentalsFieldsInput.SourceField.Count; count++)
+                    {
+                        XmlNode objXmlNode = xmlNodeDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='SourceField']");
 
-                    objNewElm = xmlNodeDoc.CreateElement("option");
-                    string[] strSplit = suppmentalsFieldsInput.SourceField[count].Value.Split(new char[] { ',' });
-                    objNewElm.SetAttribute("value", strSplit[0].Trim());
-                    objNewElm.SetAttribute("fieldname", strSplit[1].Trim());
-                    objNewElm.InnerText = suppmentalsFieldsInput.SourceField[count].Text;
-                    objXmlNode.AppendChild(objNewElm);
+                        objNewElement = xmlNodeDoc.CreateElement("option");
+                        string[] splitString = suppmentalsFieldsInput.SourceField[count].Value.Split(new char[] { ',' });
+                        objNewElement.SetAttribute("value", splitString[0].Trim());
+                        objNewElement.SetAttribute("label", suppmentalsFieldsInput.SourceField[count].Text);
+                        objNewElement.SetAttribute("fieldname", splitString[1].Trim());
+                        objNewElement.InnerText = suppmentalsFieldsInput.SourceField[count].Text;
+                        objXmlNode.AppendChild(objNewElement);
+                    }
                 }
 
                 XmlElement objXmlSourceElement = (XmlElement)xmlNodeDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='SourceField']");
                 if (!string.IsNullOrEmpty(suppmentalsFieldsInput.SourceFieldValue) && suppmentalsFieldsInput.SourceFieldValue.Length > 1)
                 {
-                    string[] strSplit = suppmentalsFieldsInput.SourceFieldValue.Split(new char[] { ',' });
-                    objXmlSourceElement.SetAttribute("value", strSplit[0].Trim());
-                    if (strSplit[0].Trim() != "0")
+                    string[] splitString = suppmentalsFieldsInput.SourceFieldValue.Split(new char[] { ',' });
+                    objXmlSourceElement.SetAttribute("value", splitString[0].Trim());
+                    if (splitString[0].Trim() != "0")
                     {
-                        strListType = strSplit[0].Trim();
+                        listType = splitString[0].Trim();
                     }
                     else
                     {
-                        strListType = "";
+                        listType = string.Empty;
                     }
 
-                    strAssocField = strSplit[1].Trim();
+                    associationField = splitString[1].Trim();
                 }
                 else
                 {
-                    objXmlSourceElement.SetAttribute("value", "");
-                    strAssocField = "";
+                    objXmlSourceElement.SetAttribute("value", string.Empty);
+                    associationField = string.Empty;
                 }
 
                 objectXmlNode = xmlNodeDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='ListType']");
-                objectXmlNode.InnerXml = strListType;
+                objectXmlNode.InnerXml = listType;
 
                 if (string.Equals(suppmentalsFieldsInput.TableName, "EVENT_SUPP") || string.Equals(suppmentalsFieldsInput.TableName, "CLAIM_SUPP")
-                    || string.Equals(suppmentalsFieldsInput.TableName, "PROPERTY_UNIT_SUPP") || string.Equals(suppmentalsFieldsInput.TableName, "VEHICLE_SUPP") || string.Equals(suppmentalsFieldsInput.TableType, "8"))
+                    || string.Equals(suppmentalsFieldsInput.TableName, "PROPERTY_UNIT_SUPP") || string.Equals(suppmentalsFieldsInput.TableName, "VEHICLE_SUPP")
+                    || string.Equals(suppmentalsFieldsInput.TableType, "8"))
                 {
-                    ListItem item = new ListItem();
-                    item.Text = "Attachment (for Data Collection)";
-                    item.Value = "35";
+                    ListItem item = new ListItem
+                    {
+                        Text = "Attachment (for Data Collection)",
+                        Value = "35",
+                    };
                     if (!suppmentalsFieldsInput.FieldType.Any(x => x.Value == "35"))
                     {
                         suppmentalsFieldsInput.FieldType.Add(item);
@@ -394,17 +394,21 @@ namespace Utilities.API.Helpers
 
                     if (string.Equals(suppmentalsFieldsInput.TableName, "EVENT_SUPP") || string.Equals(suppmentalsFieldsInput.TableName, "CLAIM_SUPP"))
                     {
-                        item = new ListItem();
-                        item.Text = "Mulit-Entity (for Data Collection)";
-                        item.Value = "36";
+                        item = new ListItem
+                        {
+                            Text = "Mulit-Entity (for Data Collection)",
+                            Value = "36",
+                        };
                         if (!suppmentalsFieldsInput.FieldType.Any(x => x.Value == "36"))
                         {
                             suppmentalsFieldsInput.FieldType.Add(item);
                         }
 
-                        item = new ListItem();
-                        item.Text = "Enhance Note (for Data Collection)";
-                        item.Value = "40";
+                        item = new ListItem
+                        {
+                            Text = "Enhance Note (for Data Collection)",
+                            Value = "40",
+                        };
                         if (!suppmentalsFieldsInput.FieldType.Any(x => x.Value == "40"))
                         {
                             suppmentalsFieldsInput.FieldType.Add(item);
@@ -416,40 +420,45 @@ namespace Utilities.API.Helpers
                 {
                     XmlNode objXmlNode = xmlNodeDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='FieldType']");
 
-                    objNewElm = xmlNodeDoc.CreateElement("option");
-                    objNewElm.SetAttribute("value", suppmentalsFieldsInput.FieldType[count].Value);
-                    objNewElm.InnerText = suppmentalsFieldsInput.FieldType[count].Text;
-                    objXmlNode.AppendChild(objNewElm);
+                    objNewElement = xmlNodeDoc.CreateElement("option");
+                    objNewElement.SetAttribute("value", suppmentalsFieldsInput.FieldType[count].Value);
+                    objNewElement.SetAttribute("label", suppmentalsFieldsInput.FieldType[count].Text);
+                    objNewElement.InnerText = suppmentalsFieldsInput.FieldType[count].Text;
+                    objXmlNode.AppendChild(objNewElement);
                 }
 
                 objXmlSourceElement = (XmlElement)xmlNodeDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='FieldType']");
-                if (suppmentalsFieldsInput.FieldTypeValue != "")
+                if (suppmentalsFieldsInput.FieldTypeValue != string.Empty)
                 {
                     objXmlSourceElement.SetAttribute("value", suppmentalsFieldsInput.FieldTypeValue);
                 }
                 else
                 {
-                    objXmlSourceElement.SetAttribute("value", "");
+                    objXmlSourceElement.SetAttribute("value", string.Empty);
                 }
 
-                for (int count = 0; count < suppmentalsFieldsInput.CodeFileId.Count; count++)
+                if (suppmentalsFieldsInput.CodeFileId != null)
                 {
-                    XmlNode objXmlNode = xmlNodeDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='CodeFileId']");
+                    for (int count = 0; count < suppmentalsFieldsInput.CodeFileId.Count; count++)
+                    {
+                        XmlNode objXmlNode = xmlNodeDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='CodeFileId']");
 
-                    objNewElm = xmlNodeDoc.CreateElement("option");
-                    objNewElm.SetAttribute("value", suppmentalsFieldsInput.CodeFileId[count].Value);
-                    objNewElm.InnerText = suppmentalsFieldsInput.CodeFileId[count].Text;
-                    objXmlNode.AppendChild(objNewElm);
+                        objNewElement = xmlNodeDoc.CreateElement("option");
+                        objNewElement.SetAttribute("value", suppmentalsFieldsInput.CodeFileId[count].Value);
+                        objNewElement.SetAttribute("label", suppmentalsFieldsInput.CodeFileId[count].Text);
+                        objNewElement.InnerText = suppmentalsFieldsInput.CodeFileId[count].Text;
+                        objXmlNode.AppendChild(objNewElement);
+                    }
                 }
 
                 objXmlSourceElement = (XmlElement)xmlNodeDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='CodeFileId']");
-                if (suppmentalsFieldsInput.CodeFileId.Count != 0 && suppmentalsFieldsInput.CodeFileId[suppmentalsFieldsInput.CodeFileIdValue].Value.Length >= 1)
+                if (suppmentalsFieldsInput.CodeFile != string.Empty)
                 {
-                    objXmlSourceElement.SetAttribute("value", suppmentalsFieldsInput.CodeFileId[suppmentalsFieldsInput.CodeFileIdValue].Value);
+                    objXmlSourceElement.SetAttribute("value", suppmentalsFieldsInput.CodeFile);
                 }
                 else
                 {
-                    objXmlSourceElement.SetAttribute("value", "");
+                    objXmlSourceElement.SetAttribute("value", string.Empty);
                 }
 
                 if (suppmentalsFieldsInput.RowId > 0)
@@ -458,54 +467,74 @@ namespace Utilities.API.Helpers
                     objXmlSourceElement.InnerXml = suppmentalsFieldsInput.RowId.ToString();
                 }
 
-                for (int count = 0; count < suppmentalsFieldsInput.LineOfBusinessSuppGrid.Count; count++)
+                if (suppmentalsFieldsInput.LineOfBusinessSuppGrid != null)
                 {
-                    XmlNode objXmlNode = xmlNodeDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='LineOfBusinessSuppGrid']");
+                    for (int count = 0; count < suppmentalsFieldsInput.LineOfBusinessSuppGrid.Count; count++)
+                    {
+                        XmlNode objXmlNode = xmlNodeDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='LineOfBusinessSuppGrid']");
 
-                    objNewElm = xmlNodeDoc.CreateElement("option");
-                    objNewElm.SetAttribute("value", suppmentalsFieldsInput.LineOfBusinessSuppGrid[count].Value);
-                    objNewElm.InnerText = suppmentalsFieldsInput.LineOfBusinessSuppGrid[count].Text;
-                    objXmlNode.AppendChild(objNewElm);
+                        objNewElement = xmlNodeDoc.CreateElement("option");
+                        objNewElement.SetAttribute("value", suppmentalsFieldsInput.LineOfBusinessSuppGrid[count].Value);
+                        objNewElement.SetAttribute("label", suppmentalsFieldsInput.LineOfBusinessSuppGrid[count].Text);
+                        objNewElement.InnerText = suppmentalsFieldsInput.LineOfBusinessSuppGrid[count].Text;
+
+                        objXmlNode.AppendChild(objNewElement);
+                    }
                 }
 
                 objXmlSourceElement = (XmlElement)xmlNodeDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='LineOfBusinessSuppGrid']");
-                if (suppmentalsFieldsInput.LineOfBusinessSuppGridValue != "")
+                if (suppmentalsFieldsInput.LineOfBusinessSuppGridValue != string.Empty)
                 {
                     objXmlSourceElement.SetAttribute("value", suppmentalsFieldsInput.LineOfBusinessSuppGridValue);
                 }
                 else
                 {
-                    objXmlSourceElement.SetAttribute("value", "");
+                    objXmlSourceElement.SetAttribute("value", string.Empty);
                 }
 
                 objXmlSourceElement = (XmlElement)xmlNodeDoc.SelectSingleNode("form/group/displaycolumn//control[@name ='IsPattern']");
-                if (suppmentalsFieldsInput.FreeForm)
+                if (suppmentalsFieldsInput.FreeForm == -1)
                 {
                     objXmlSourceElement.InnerXml = "0";
                 }
                 else
                 {
-                    if (suppmentalsFieldsInput.Patterned)
+                    if (!string.IsNullOrEmpty(suppmentalsFieldsInput.Patterned) && suppmentalsFieldsInput.Patterned == "-1")
                     {
                         objXmlSourceElement.InnerXml = "-1";
                     }
                     else
                     {
-                        objXmlSourceElement.InnerXml = "";
+                        objXmlSourceElement.InnerXml = string.Empty;
                     }
                 }
 
                 objectXmlNode = xmlNodeDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='AssoField']");
-                objectXmlNode.InnerXml = strAssocField;
+                objectXmlNode.InnerXml = associationField;
                 objectXmlNode = xmlNodeDoc.SelectSingleNode("//control[@name='AdminTrackTableName']");
                 if (objectXmlNode != null)
                 {
-                    objectXmlNode.InnerText = suppmentalsFieldsInput.AdminTablesValue.Split('~')[0];
+                    if (!string.IsNullOrEmpty(suppmentalsFieldsInput.AdminTablesValue))
+                    {
+                        objectXmlNode.InnerText = suppmentalsFieldsInput.AdminTablesValue.Split('~')[0];
+                    }
+                    else
+                    {
+                        objectXmlNode.InnerText = string.Empty;
+                    }
                 }
+
                 objectXmlNode = xmlNodeDoc.SelectSingleNode("//control[@name='AdminTrackDisplayFld']");
                 if (objectXmlNode != null)
                 {
-                    objectXmlNode.InnerText = suppmentalsFieldsInput.AdminTablesValue;
+                    if (!string.IsNullOrEmpty(suppmentalsFieldsInput.AdminTablesDisplayValue))
+                    {
+                        objectXmlNode.InnerText = suppmentalsFieldsInput.AdminTablesDisplayValue;
+                    }
+                    else
+                    {
+                        objectXmlNode.InnerText = string.Empty;
+                    }
                 }
 
                 if (isEditMode)
@@ -523,13 +552,46 @@ namespace Utilities.API.Helpers
         }
 
         /// <summary>
+        /// ChangeTypetoSuppFieldInput.
+        /// </summary>
+        /// <param name="supplementalsDataFieldsIn">supplementalsDataFieldsIn.</param>
+        /// <param name="isEditMode">isEditMode.</param>
+        /// <returns>SuppmentalsFieldsInput.</returns>
+        internal static SuppmentalsFieldsInput ChangeTypetoSuppFieldInput(SupplementalsDataFieldsResponse supplementalsDataFieldsIn, bool isEditMode = false)
+        {
+            SuppmentalsFieldsInput suppmentalsFieldsInput = new SuppmentalsFieldsInput();
+            if (supplementalsDataFieldsIn.Group == null || isEditMode)
+            {
+                SuppmentalsFieldsInput suppmentalsFieldsInputInitial = new SuppmentalsFieldsInput()
+                {
+                    FieldType = GetFieldTypes(),
+                    LineOfBusinessSuppGrid = supplementalsDataFieldsIn.LineOfBusinessSuppGrid,
+                    CodeFileId = supplementalsDataFieldsIn.CodeFileId,
+                    FreeForm = 0,
+                    PatternedValue = string.Empty,
+                };
+
+                return suppmentalsFieldsInputInitial;
+            }
+            else
+            {
+                suppmentalsFieldsInput = SupplementalsHelper.FillDataToAdaptorModel(supplementalsDataFieldsIn);
+            }
+
+            suppmentalsFieldsInput.FieldType = GetFieldTypes();
+            suppmentalsFieldsInput.LineOfBusinessSuppGrid = supplementalsDataFieldsIn.LineOfBusinessSuppGrid;
+            suppmentalsFieldsInput.CodeFileId = supplementalsDataFieldsIn.CodeFileId;
+            return suppmentalsFieldsInput;
+        }
+
+        /// <summary>
         /// InputForSupplementalIndex.
         /// </summary>
         /// <param name="supplementalsIndexParams">supplementalsIndexParams.</param>
         /// <returns>XmlDocument.</returns>
         internal static XmlDocument InputForSupplementalIndex(SupplementalsIndexParams supplementalsIndexParams)
         {
-            XElement oTemplate = XElement.Parse(@"<form>
+            XElement templateObject = XElement.Parse(@"<form>
       <group>
         <displaycolumn>
           <control name='IndexName' type='text'>" + supplementalsIndexParams.IndexName + @"</control>
@@ -543,10 +605,11 @@ namespace Utilities.API.Helpers
     </form>");
 
             var xmlDocument = new XmlDocument();
-            using (var xmlReader = oTemplate.CreateReader())
+            using (var xmlReader = templateObject.CreateReader())
             {
                 xmlDocument.Load(xmlReader);
             }
+
             return xmlDocument;
         }
 
@@ -557,16 +620,16 @@ namespace Utilities.API.Helpers
         /// <returns>XmlDocument.</returns>
         internal static XmlDocument InputForSwapSupplementalIndex(SupplementalsSwap supplementalsSwap)
         {
-            string strForm = "<form name='FieldList'><group name='FieldList'>";
+            string formString = "<form name='FieldList'><group name='FieldList'>";
             string field1 = "<control name='Field1'>" + supplementalsSwap.Field1.ToString() + "</control>";
             string field2 = "<control name='Field2'>" + supplementalsSwap.Field2.ToString() + "</control>";
             string seqNo1 = "<control name='SeqNo1'>" + supplementalsSwap.SeqNo1.ToString() + "</control>";
             string seqNo2 = "<control name='SeqNo2'>" + supplementalsSwap.SeqNo1.ToString() + "</control>";
-            strForm = strForm + field1 + field2 + seqNo1 + seqNo2 + "</group></form>";
-            XElement oTemplate = XElement.Parse(strForm);
+            formString = formString + field1 + field2 + seqNo1 + seqNo2 + "</group></form>";
+            XElement templateObject = XElement.Parse(formString);
 
             var xmlDocument = new XmlDocument();
-            using (var xmlReader = oTemplate.CreateReader())
+            using (var xmlReader = templateObject.CreateReader())
             {
                 xmlDocument.Load(xmlReader);
             }
@@ -583,7 +646,7 @@ namespace Utilities.API.Helpers
         /// <returns>XmlDocument.</returns>
         internal static XmlDocument InputForPVUpgradeSupplementals(string sysTableName, string tableType, string filePath)
         {
-            string sXmlFormName = string.Empty;
+            string xmlFormName = string.Empty;
             bool isPowerviewable = true;
             bool isSuccess = false;
             try
@@ -593,8 +656,8 @@ namespace Utilities.API.Helpers
                     case "6":
                         XmlDocument xmlNodeDoc = new XmlDocument();
                         xmlNodeDoc.Load(filePath);
-                        XmlElement objXmlSourceElement = (XmlElement)xmlNodeDoc.SelectSingleNode("SystemTableNameMapping/SystemTable[@name ='" + sysTableName + "']");
-                        sXmlFormName = objXmlSourceElement.InnerXml;
+                        XmlElement objXmlSourceElement = (XmlElement)xmlNodeDoc.SelectSingleNode("SystemTableNameMapping/SystemTable[@name ='" + sysTableName.ToUpper() + "']");
+                        xmlFormName = objXmlSourceElement.InnerXml;
                         if (objXmlSourceElement.Attributes["NonPowerviewable"] != null && Conversion.CastToType<bool>(objXmlSourceElement.Attributes["NonPowerviewable"].Value, out isSuccess) == true)
                         {
                             isPowerviewable = false;
@@ -602,23 +665,110 @@ namespace Utilities.API.Helpers
 
                         break;
                     case "8":
-                        sXmlFormName = "admintracking.xml";
+                        xmlFormName = "admintracking.xml";
                         break;
                     case "9":
-                        sXmlFormName = string.Empty;
+                        xmlFormName = string.Empty;
                         break;
                 }
 
-                XElement oTemplate = XElement.Parse(@"
+                XElement templateObject = XElement.Parse(@"
                             <PassToWebService>
-                                  <control name='XmlFormToUpgrade' >" + sXmlFormName + @"</control>
+                                  <control name='XmlFormToUpgrade' >" + xmlFormName + @"</control>
                                   <control name='TableType' >" + tableType + @"</control>
                                   <control name='SysTableName' >" + sysTableName + @"</control>
                                   <control name='Powerviewable' >" + isPowerviewable + @"</control>
                             </PassToWebService>
                     ");
                 XmlDocument xmlInputDoc = new XmlDocument();
-                using (XmlReader reader = oTemplate.CreateReader())
+                using (XmlReader reader = templateObject.CreateReader())
+                {
+                    xmlInputDoc.Load(reader);
+                }
+
+                return xmlInputDoc;
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+        }
+
+        internal static XmlDocument InputXmlforGrid(string tableType, int rowId, string sysFieldName, string sysTableName, string userPrompt, string lob, string fieldType)
+        {
+            XmlDocument xmlNodeDoc = new XmlDocument();
+            XmlElement objElement = null;
+            XElement templateObject = XElement.Parse(@" 
+                                                    <XMLCol>
+                                                      <SupplementalFieldList />
+                                                      <GridXML /> 
+                                                      <ColName /> 
+                                                      <ColCount /> 
+                                                      <ColToBeRemoved /> 
+                                                      <Columns /> 
+                                                      <FieldType></FieldType> 
+                                                      <UserPrompt></UserPrompt> 
+                                                      <SysFieldName></SysFieldName> 
+                                                      <TableType></TableType> 
+                                                      <SysTableName></SysTableName> 
+                                                      <RowId /> 
+                                                      <MinCols /> 
+                                                      <MaxCols /> 
+                                                      <DuplicateField /> 
+                                                      <ExistingColumns /> 
+                                                      <GridProperty /> 
+                                                      <LOB />
+                                                     </XMLCol>
+                                                   ");
+
+
+            using (XmlReader reader = templateObject.CreateReader())
+            {
+                xmlNodeDoc.Load(reader);
+            }
+
+            objElement = (XmlElement)xmlNodeDoc.SelectSingleNode("XMLCol/TableType");
+            objElement.InnerXml = tableType;
+
+            objElement = (XmlElement)xmlNodeDoc.SelectSingleNode("XMLCol/RowId");
+            objElement.InnerXml = rowId.ToString();
+
+            objElement = (XmlElement)xmlNodeDoc.SelectSingleNode("XMLCol/SysFieldName");
+            objElement.InnerXml = sysFieldName;
+
+            objElement = (XmlElement)xmlNodeDoc.SelectSingleNode("XMLCol/SysTableName");
+            objElement.InnerXml = sysTableName;
+
+            objElement = (XmlElement)xmlNodeDoc.SelectSingleNode("XMLCol/UserPrompt");
+            objElement.InnerXml = userPrompt;
+
+            objElement = (XmlElement)xmlNodeDoc.SelectSingleNode("XMLCol/FieldType");
+            objElement.InnerXml = fieldType;
+
+            objElement = (XmlElement)xmlNodeDoc.SelectSingleNode("XMLCol/LOB");
+            objElement.InnerXml = lob;
+
+            return xmlNodeDoc;
+        }
+
+        internal static XmlDocument InputForFasreportableFields(string sysTableName, string tableType, bool chkAllFASReportable)
+        {
+            string xmlFormName = string.Empty;
+            bool isPowerviewable = true;
+            bool isSuccess = false;
+            string fasFlag = string.Empty;
+            try
+            {
+                fasFlag = chkAllFASReportable ? "true" : "false";
+                XElement templateObject = XElement.Parse(@"
+                            <PassToWebService>
+                                  <control name='TableType' >" + tableType + @"</control>
+                                  <control name='chkAllFASReportable' >" + fasFlag + @"</control>
+                                  <control name='SysTableName' >" + sysTableName + @"</control>
+                            </PassToWebService>
+                    ");
+                XmlDocument xmlInputDoc = new XmlDocument();
+                using (XmlReader reader = templateObject.CreateReader())
                 {
                     xmlInputDoc.Load(reader);
                 }
@@ -640,7 +790,7 @@ namespace Utilities.API.Helpers
         internal static XmlDocument InputForNewTable(AdminTrackingParams tableParams, string tableId)
         {
             XmlDocument xmlNodeDoc = new XmlDocument();
-            XElement oTemplate = XElement.Parse(@"
+            XElement templateObject = XElement.Parse(@"
                  <form>
                    <group name='NewTable' selected='1' title='New Table'>
                         <displaycolumn>
@@ -661,7 +811,7 @@ namespace Utilities.API.Helpers
                 </form> 
             ");
 
-            using (XmlReader reader = oTemplate.CreateReader())
+            using (XmlReader reader = templateObject.CreateReader())
             {
                 xmlNodeDoc.Load(reader);
             }
@@ -678,7 +828,7 @@ namespace Utilities.API.Helpers
         internal static XmlDocument InputForRemoveTable(string tableName, string systableName)
         {
             XmlDocument xmlNodeDoc = new XmlDocument();
-            XElement oTemplate = XElement.Parse(@"<form name='NewTable'>
+            XElement templateObject = XElement.Parse(@"<form name='NewTable'>
                                     <group name='NewTable' selected='1' title='New Table'>
                                     <displaycolumn>
                                     <control name='UserTableName' title='User Table Name:' type='text'>" + tableName + @"</control> 
@@ -691,12 +841,156 @@ namespace Utilities.API.Helpers
                                     </form> 
             ");
 
-            using (XmlReader reader = oTemplate.CreateReader())
+            using (XmlReader reader = templateObject.CreateReader())
             {
                 xmlNodeDoc.Load(reader);
             }
 
             return xmlNodeDoc;
+        }
+
+        /// <summary>
+        /// InputDocForAdminTrackingSupplemental.
+        /// </summary>
+        /// <param name="systemTableName">systemTableName.</param>
+        /// <param name="userTableName">userTableName.</param>
+        /// <returns>XmlNode.</returns>
+        internal static XmlDocument InputDocForAdminTrackingSupplemental(string systemTableName, string userTableName)
+        {
+            XmlNode xmlNode = null;
+            XmlDocument xmlNodeDoc = new XmlDocument();
+            XElement templateObject = XElement.Parse(@"
+              <PassToWebService>
+                  <SysTableName></SysTableName> 
+                  <UserTableName></UserTableName> 
+                  <TableType></TableType> 
+                  <FieldList>
+                   <listhead>
+                      <DisplaySeq>#</DisplaySeq> 
+                      <SysFieldName>System Field Name</SysFieldName> 
+                      <UserPrompt>User Prompt</UserPrompt> 
+                      <FieldType>Field Type</FieldType> 
+                      <CodeFileId /> 
+                      <Size>Size</Size> 
+                      <Required type='bool'>Req.?</Required> 
+                      <LookUp type='bool'>Lookup.?</LookUp> 
+                      <Delete type='bool'>Del.?</Delete> 
+                      <FASReportable type='bool'>FAS rep.?</FASReportable> 
+                      <Pattern>Pattern</Pattern> 
+                      <GrpAssoFlag /> 
+                      <AssoField /> 
+                      <GroupAssocs>Group Association</GroupAssocs> 
+                      <IsPattern /> 
+                      <SeqNo />
+                      <RowId>Row Id</RowId> 
+                   </listhead>
+                   </FieldList>
+                  <IndexList>
+                   <listhead>
+                      <IndexName>Index Names</IndexName> 
+                      <IndexField>Index Fields</IndexField> 
+                      <Unique>Unique?</Unique> 
+                      <RowId>Row Id</RowId> 
+                   </listhead>
+                  </IndexList>
+              </PassToWebService>
+            ");
+
+            using (XmlReader reader = templateObject.CreateReader())
+            {
+                xmlNodeDoc.Load(reader);
+            }
+
+            xmlNode = xmlNodeDoc.SelectSingleNode("PassToWebService/SysTableName");
+            xmlNode.InnerText = systemTableName;
+            xmlNode = xmlNodeDoc.SelectSingleNode("PassToWebService/UserTableName");
+            xmlNode.InnerText = userTableName;
+            xmlNode = xmlNodeDoc.SelectSingleNode("PassToWebService/TableType");
+            xmlNode.InnerText = "8";
+            return xmlNodeDoc;
+        }
+
+        /// <summary>
+        /// GetFieldTypes.
+        /// </summary>
+        /// <returns>ListItem.</returns>
+        internal static List<ListItem> GetFieldTypes()
+        {
+            List<ListItem> listItems = new List<ListItem>()
+            {
+                new ListItem() { Text = string.Empty, Value = string.Empty },
+                new ListItem() { Text = "Admin Tracking Lookup", Value = "41" },
+                new ListItem() { Text = "Checkbox", Value = "31" },
+                new ListItem() { Text = "Claim Number Lookup", Value = "10" },
+                new ListItem() { Text = "Code", Value = "6" },
+                new ListItem() { Text = "Currency", Value = "2" },
+                new ListItem() { Text = "Date", Value = "3" },
+                new ListItem() { Text = "Email", Value = "42" },
+                new ListItem() { Text = "Entity", Value = "8" },
+                new ListItem() { Text = "Event Number Lookup", Value = "12" },
+                new ListItem() { Text = "Free Text", Value = "11" },
+                new ListItem() { Text = "Grid", Value = "17" },
+                new ListItem() { Text = "Supplemental History Grid", Value = "26" },
+                new ListItem() { Text = "HTML Text", Value = "25" },
+                new ListItem() { Text = "Hyperlink", Value = "23" },
+                new ListItem() { Text = "Multi Text/Codes", Value = "5" },
+                new ListItem() { Text = "Multi-Code", Value = "14" },
+                new ListItem() { Text = "Multi-Entity", Value = "16" },
+                new ListItem() { Text = "Multi-State", Value = "15" },
+                new ListItem() { Text = "Number", Value = "1" },
+                new ListItem() { Text = "Policy Management Lookup", Value = "19" },
+                new ListItem() { Text = "Policy Tracking Lookup", Value = "18" },
+                new ListItem() { Text = "State", Value = "9" },
+                new ListItem() { Text = "String", Value = "0" },
+                new ListItem() { Text = "Time", Value = "4" },
+                new ListItem() { Text = "User Lookup", Value = "22" },
+                new ListItem() { Text = "Vehicle Lookup", Value = "13" },
+            };
+            return listItems;
+        }
+
+        /// <summary>
+        /// Serialize object to string.
+        /// </summary>
+        /// <typeparam name="T">T.</typeparam>
+        /// <param name="objToSerialize">objToSerialize.</param>
+        /// <returns>string.</returns>
+        internal static string Serialize<T>(T objToSerialize)
+        {
+            try
+            {
+                var stringwriter = new System.IO.StringWriter();
+                var serializer = new XmlSerializer(typeof(T));
+                serializer.Serialize(stringwriter, objToSerialize);
+                return stringwriter.ToString();
+            }
+            catch
+            {
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// GetCodesId.
+        /// </summary>
+        /// <param name="multiCodeLookup">multiCodeLookup.</param>
+        /// <returns>string.</returns>
+        internal static string GetCodesId(List<ListItem> multiCodeLookup)
+        {
+            string codesId = string.Empty;
+            foreach (var item in multiCodeLookup)
+            {
+                if (string.IsNullOrEmpty(codesId))
+                {
+                    codesId = item.Value;
+                }
+                else
+                {
+                    codesId = codesId + " " + item.Value;
+                }
+            }
+
+            return codesId;
         }
     }
 }

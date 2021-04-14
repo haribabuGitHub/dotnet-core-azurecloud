@@ -5,18 +5,18 @@
   [resultformatfn]="resultFormatfn" node="orgHierarchy" [disabled]="disabled" #appFoo>
 </dxc-claims-baselookup>
 <dxc-claims-dialog #activationdialog arialabelledby="lblOrgDialogHeader" *ngIf="isPanelOpen1" isCloseVisible="true"
-  (onCloseClick)="isPanelOpen1 = !isPanelOpen1">
-  <div class="modal-content" style="position: inherit;">
-    <div class="modal-header">
-      <dxc-claims-label id="lblOrgDialogHeader" [text]="label"></dxc-claims-label>
+  (onCloseClick)="closePopup()">
+  
+   <div>
+    <div class="modal-header pb-2 pt-2">
+      <h6 class="modal-title ml-2">
+       <dxc-claims-label id="lblOrgDialogHeader" [text]="label"></dxc-claims-label>
+      </h6>
     </div>
   </div>
   <div class="modal-body">
-    <div class="mb-2 mt-2 btnhieght">
+    <div [ngClass]="isSearch === true ? 'mb-2 mt-2 btnhieghthdn float-right mr-1 ml-1':'mb-2 mt-2 btnhieght float-right mr-1 ml-1'">
       <dxc-claims-button id="search" iconname="search" [title]="resource?.ttsearch.description" (onclick)="search()">
-      </dxc-claims-button>
-      <dxc-claims-button id="resetsearch" *ngIf="sidenav?.opened" [title]="resource?.ttreset.description" iconname="restore"
-        (onclick)="resetSearch()">
       </dxc-claims-button>
       <div class="float-md-right">
         <span class="mr-3 mb-2 d-inline-block float-md-left">
@@ -30,7 +30,7 @@
       </div>
     </div>
     <div>
-      <mat-drawer-container class="example-container" [hasBackdrop]="true">
+      <mat-drawer-container class="example-container org-search-model clear-both" [hasBackdrop]="true">
         <mat-drawer #drawer class="example-sidenav sidenavwidth" mode="over" (openedChange)="openedChange($event)">
           <div class="container-fluid">
             <div class="row mb-4">
@@ -41,7 +41,7 @@
                       [(searchSpecificBranch)]="searchSpecificBranch" [(sChkFilter)]="effdatefilter"
                       [(orghLevelSearch)]="orghLevelSearch" [(textSearch)]="textSearch" [(orghCity)]="orghCity"
                       [(state)]="state" [resource]="resource" [(orghZipCode)]="orghZipCode"
-                      (searchClick)="searchClickFn($event)"
+                      (searchClick)="searchClickFn($event)" (searchMainClick) ="search()" (escapeClose) ="escapefromChild()"
                       [searchSpecificBranchDisabled]="searchSpecificBranchDisabled"
                       [defaultOrghLevelDisabled]="defaultOrghLevelDisabled" [orghLevelSearchDisabled]="orghLevelSearchDisabled">
                     </dxc-claims-orghlookup-search>

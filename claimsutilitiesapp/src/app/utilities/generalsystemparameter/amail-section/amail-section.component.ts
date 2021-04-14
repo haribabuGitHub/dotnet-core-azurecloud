@@ -91,7 +91,7 @@ export class AmailSectionComponent implements OnInit, OnChanges {
       this.parentFormGroup.get('amaliPassword').enable();
       this.parentFormGroup.get('amaliBankAcc').enable();
       this.parentFormGroup.get('amaliReserveType').enable();
-      if (this.parentFormGroup.get('amaliReserveType').value != null) {
+      if (this.parentFormGroup.get('amaliReserveType').value != null && this.parentFormGroup.get('amaliReserveType').value.id > 0) {
         this.parentFormGroup.get('amaliTransType').enable();
         this.parentFormGroup.get('amaliReserveSubType').enable();
       }
@@ -101,7 +101,6 @@ export class AmailSectionComponent implements OnInit, OnChanges {
       this.parentFormGroup.get('amaliUserName').disable();
       this.parentFormGroup.get('amaliPassword').disable();
       this.parentFormGroup.get('amaliBankAcc').disable();
-      this.parentFormGroup.get('eventTypeCode360').disable();
       this.parentFormGroup.get('amaliReserveType').disable();
       this.parentFormGroup.get('amaliTransType').disable();
       this.parentFormGroup.get('amaliReserveSubType').disable();
@@ -116,7 +115,7 @@ export class AmailSectionComponent implements OnInit, OnChanges {
         this.parentFormGroup.get('amaliPassword').enable();
         this.parentFormGroup.get('amaliBankAcc').enable();
         this.parentFormGroup.get('amaliReserveType').enable();
-        if (this.parentFormGroup.get('amaliReserveType').value != null) {
+        if (this.parentFormGroup.get('amaliReserveType').value != null && this.parentFormGroup.get('amaliReserveType').value.id > 0) {
           this.parentFormGroup.get('amaliTransType').enable();
           this.parentFormGroup.get('amaliReserveSubType').enable();
         }
@@ -127,7 +126,6 @@ export class AmailSectionComponent implements OnInit, OnChanges {
         this.parentFormGroup.get('amaliUserName').disable();
         this.parentFormGroup.get('amaliPassword').disable();
         this.parentFormGroup.get('amaliBankAcc').disable();
-        this.parentFormGroup.get('eventTypeCode360').disable();
         this.parentFormGroup.get('amaliReserveType').disable();
         this.parentFormGroup.get('amaliTransType').disable();
         this.parentFormGroup.get('amaliReserveSubType').disable();

@@ -24,6 +24,12 @@ export enum RequiredFormat {
   BORDER
 }
 
+export  enum ViewMode {
+    NONE = 0,
+    TAB = 1,
+    ACCORDIAN = 2
+}
+
 export interface IFormat {
   addressConfig: IAddressAutocomplete;
   commonValidations: any;
@@ -92,7 +98,9 @@ export enum EAction {
   EDIT,
   CLEAR,
   FORMDIRTY,
-  DELETEANDSAVE
+  DELETEANDSAVE,
+  ONRENDER,
+  ONCLOSEPOPUP
 }
 
 export interface IRequest {
@@ -141,7 +149,7 @@ export interface Button {
 }
 
 export interface IDropdownOption {
-  label?: string; value: any; iconSrc?: string
+  label?: string; value: any; fieldname?: any; iconSrc?: string 
 }
 
 export enum EFieldsType {
@@ -153,7 +161,8 @@ export enum EFieldsType {
   checkbox = 5,
   textArea = 6,
   orghLookup = 7,
-  crudLookup = 8
+  crudLookup = 8,
+  supplementalGrid = 9
 }
 
 export interface ICodeLookupProperties extends IFieldsBaseProperties {
@@ -162,9 +171,14 @@ export interface ICodeLookupProperties extends IFieldsBaseProperties {
   gridMode: GridMode,
   key: string,
   codeRequest: IRequest,
-  isApplyChangeEvent: boolean,
+  isApplyChangeEvent?: boolean,
   autosearchrequired?: boolean,
-  addrequired?: boolean
+  addrequired?: boolean,
+  supplementalgridstateRequest?: IRequest,
+  allowServerFilter?: boolean,
+  minimumColumns?: number,
+  maximumColumns?: number
+  
 }
 
 export interface IOrghLookupProperties extends IFieldsBaseProperties {
@@ -177,6 +191,7 @@ export interface IOrghLookupProperties extends IFieldsBaseProperties {
   treerequest: IRequest,
   orghStateRequest: IRequest,
   orghresourceRequest: IRequest,
+  level?: string,
   isApplyChangeEvent?: boolean
 }
 
@@ -261,7 +276,7 @@ export interface IFieldsBaseProperties {
 
 export interface IFormUpdateEventFormat {
   action: EAction,
-  columns: List<IFieldsBaseProperties>,
+  columns: any,
   data: any,
   control: any,
   form: FormGroup

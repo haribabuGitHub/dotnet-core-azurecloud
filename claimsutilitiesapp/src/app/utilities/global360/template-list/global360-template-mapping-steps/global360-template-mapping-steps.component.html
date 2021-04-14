@@ -1,0 +1,39 @@
+<modal-form [formName]="templateMappingForm">
+<div class="form-group" [formGroup]="templateMappingForm">
+
+    <div class="row">
+        <div class="col-md-12">
+        <div id="hdrTempMapping" class="d-inline-block pl-2" role="heading" [attr.aria-label]="resources | resource: 'hdrTemplateMapping'">
+            <h5>{{resources | resource: 'hdrTemplateMapping'}}</h5>
+        </div>
+        <div class="pr-4 text-right float-right mb-2">
+            <dxc-claims-button iconname="save" *ngIf="!isViewMode" [title]="resources | resource: 'savett'"
+            (onclick)="onSaveButtonClick()">
+        </dxc-claims-button>
+            <dxc-claims-button iconname="keyboard_backspace" *ngIf="isViewMode"  [title]="resources | resource: 'lblPreviousPage'"
+            (onclick)="backScreen()">
+            </dxc-claims-button>
+        </div>
+    </div>
+        <div class="col-12  mb-4 card-body-right-content">
+            <div class="card  claims-content-section card-content-align sys-content-main">
+                <div class="card-body">                   
+                        <div class="row">
+                            <div class="col-md-12">
+                                <dxc-claims-crud-table #crudgridcomponent formControlName="crudGridList"
+                                    [columns]="gridColumns" [editableColumns]="gridEditableColumns" [isAddRequired]="!isViewMode"
+                                    [searchable]="true" [data]="gridData" [notification]="" [maxChar]="55"
+                                    uniqueIdentifier="rowId" (formControlUpdater)="formControlUpdater($event)"
+                                    (customColumnRenderer)="customColumnRenderer($event)" [resource]="gridResource"
+                                    [parentForm]="templateMappingForm" [isDeleteRequired]="!isViewMode" [isEditRequired]="!isViewMode">
+                                </dxc-claims-crud-table>
+                            </div>
+    
+                        </div>
+                    </div>
+                </div>
+            </div>
+    
+        </div>
+    </div>
+    </modal-form>

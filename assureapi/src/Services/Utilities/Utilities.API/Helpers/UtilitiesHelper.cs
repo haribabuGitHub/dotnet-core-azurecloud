@@ -731,7 +731,7 @@ namespace Utilities.API.Helpers
         /// <param name="objUserLogin">ModuleName.</param>
         /// <param name="configKeys">AccessLevel.</param>
         /// <param name="authToken">clientId.</param>
-        internal void ClearSysSettings(UserLogin objUserLogin, IConfiguration configKeys, string authToken)
+        internal void ClearSysSettings(int clientId, IConfiguration configKeys, string authToken, string uri)
         {
             using (var httpClient = new HttpClient())
             {
@@ -739,12 +739,8 @@ namespace Utilities.API.Helpers
                 httpClient.DefaultRequestHeaders.Accept.Clear();
                 httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
                 httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty));
-                if (configKeys.GetValue<bool>("CloudDeployed"))
-                {
-                    httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(objUserLogin.ClientId.ToString()));
-                }
-
-                var response = httpClient.DeleteAsync("riskmasterapi/syssettings/clear").Result;
+                httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(clientId.ToString()));
+                var response = httpClient.DeleteAsync(uri).Result;
             }
         }
 

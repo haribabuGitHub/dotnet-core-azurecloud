@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Moq" Version="4.15.2" />
+    <PackageReference Include="nunit" Version="3.12.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="3.15.1" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="16.2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Claims.UtilitiesAPI\Claims.UtilitiesAPI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Claims.Common.Cache">
+      <HintPath>..\assurereferences\netcoreapp3.1\Claims.Common.Cache.dll</HintPath>
+    </Reference>
+    <Reference Include="Claims.JwtAuthenticator">
+      <HintPath>..\assurereferences\netcoreapp3.1\Claims.JwtAuthenticator.dll</HintPath>
+    </Reference>
+    <Reference Include="Claims.Models">
+      <HintPath>..\assurereferences\netcoreapp3.1\Claims.Models.dll</HintPath>
+    </Reference>
+    <Reference Include="Claims.Security">
+      <HintPath>..\assurereferences\netcoreapp3.1\Claims.Security.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="oracleconnectionstring.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="sqlconnectionstring.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

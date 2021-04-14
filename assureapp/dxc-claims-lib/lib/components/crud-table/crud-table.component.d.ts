@@ -2,11 +2,10 @@ import { ConfirmationDialogService } from './../confirmation-dialog/confirmation
 import { ConfigurationsetupService } from './../../services/startup/configurationsetup.service';
 import { FormGroup, FormBuilder, ControlValueAccessor } from '@angular/forms';
 import { MessageService } from './../../services/toaster/message.service';
-import { IRequest, EFieldsType, IFieldsBaseProperties, IFormUpdateEventFormat } from './../../models/startup/configuration.model';
+import { IRequest, EFieldsType, IFormUpdateEventFormat } from './../../models/startup/configuration.model';
 import { OnInit, EventEmitter, ElementRef, AfterViewInit } from '@angular/core';
 import { MatPaginator, MatTableDataSource, MatDialog, MatSort } from '@angular/material';
 import { CrudTableService } from '../../services/crud-table/crud-table.service';
-import { List } from 'immutable';
 import { ELookupType, Mode, GridMode, Code } from './../../models/lookup/lookup';
 import { CrudGridHelper } from './../../helpers/crud-grid/crud-grid-helper';
 import { Helper } from './../../helpers/date/helper';
@@ -24,13 +23,14 @@ export declare class AssureCrudTableComponent implements OnInit, ControlValueAcc
     private _localStorageService;
     data: any;
     columns: any;
-    editableColumns: List<IFieldsBaseProperties>;
+    editableColumns: any;
     dateColumns: any;
     requiredField: string[];
     allowpagination: boolean;
     pageSizeOptions: [string];
     notification: any;
     searchable: boolean;
+    multiple: boolean;
     maxChar: number;
     sourceRequest: IRequest;
     deleteRequest: IRequest;
@@ -38,6 +38,8 @@ export declare class AssureCrudTableComponent implements OnInit, ControlValueAcc
     createRequest: IRequest;
     allowserverSideRequest: boolean;
     isAddRequired: boolean;
+    label: string;
+    isPopupVisible: boolean;
     isEditRequired: boolean;
     isDeleteRequired: boolean;
     uniqueIdentifier: string;
@@ -46,6 +48,7 @@ export declare class AssureCrudTableComponent implements OnInit, ControlValueAcc
     };
     dataNodeName: string;
     parentForm: FormGroup;
+    suppgridForm: FormGroup;
     action: EventEmitter<any>;
     customColumnRenderer: EventEmitter<any>;
     formControlUpdater: EventEmitter<any>;
@@ -55,7 +58,7 @@ export declare class AssureCrudTableComponent implements OnInit, ControlValueAcc
     sort: MatSort;
     claimsForm: FormGroup;
     displayedColumns: string[];
-    editableFields: List<IFieldsBaseProperties>;
+    editableFields: any;
     dateFields: any[];
     paginationOptions: any[];
     k: number;
@@ -69,6 +72,7 @@ export declare class AssureCrudTableComponent implements OnInit, ControlValueAcc
     loaded: boolean;
     dataSource: MatTableDataSource<unknown>;
     fieldsType: typeof EFieldsType;
+    viewMode: string;
     globalResource: {
         [key: string]: string;
     };
@@ -82,13 +86,35 @@ export declare class AssureCrudTableComponent implements OnInit, ControlValueAcc
     lookupType: typeof ELookupType;
     distributionValue: Code;
     isEditForm: boolean;
+    showPopup: boolean;
     objDataToEmit: IFormUpdateEventFormat;
-    fieldOptions: List<IFieldsBaseProperties>;
+    fieldOptions: any[];
     tableHeight: string;
     saveIconName: string;
     uniqueColumn: string;
     userGridRequest: IRequest;
+    orghgridStateRequest: IRequest;
+    treeSourceRequest: IRequest;
+    orghresourceRequest: IRequest;
+    columnsarray: any[];
+    editablefieldsArray: any[];
     userName: string;
+    topNode: {
+        name: string;
+        text: string;
+        lastname: string;
+        ischild: string;
+        child_name: string;
+        code: string;
+        id: number;
+        level: string;
+        children: any[];
+        icon: string;
+        state: {
+            opened: boolean;
+            disabled: boolean;
+        };
+    }[];
     constructor(fb: FormBuilder, dialog: MatDialog, helper: CrudTableService, messageService: MessageService, confirmationDialogService: ConfirmationDialogService, config: ConfigurationsetupService, crudHelper: CrudGridHelper, elRef: ElementRef, dateHelper: Helper, _localStorageService: LocalStorageService);
     ngOnInit(): void;
     ngAfterViewInit(): void;
@@ -107,6 +133,7 @@ export declare class AssureCrudTableComponent implements OnInit, ControlValueAcc
     registerOnChange(fn: any): void;
     registerOnTouched(fn: any): void;
     onChangeRegister: (val: any) => void;
+    onClosePopup: () => void;
     addRow: () => void;
     deleteRow: (row: any) => void;
     private removeRowFromDataSource;
@@ -121,4 +148,7 @@ export declare class AssureCrudTableComponent implements OnInit, ControlValueAcc
     registerFormValueChange(formGroup: FormGroup): void;
     isToShowRow: (index: number, row: any) => boolean;
     setFocus: (id?: string) => void;
+    rowSaveFields(col: any): void;
+    expandRowFields(col: any): void;
+    addRowFields(col: any, crudFormModel: any): void;
 }

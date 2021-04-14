@@ -34,12 +34,9 @@ export class AppInitializer {
           RMUISERVER: result[0].RMUISERVER + '/RiskmasterUI',
           RMASERVER: result[0].RMASERVER + '/riskmasterapi',
           CLAIMSROOTURI: (result[0].CLAIMSROOTURI + (result[0].CLAIMSROOTURIVIRDIR != '' ? '/' + result[0].CLAIMSROOTURIVIRDIR : '')),
-          AUTHSERVER: result[0].AUTHSERVER,
-          UTITILTYSERVER: result[0].UTITILTYSERVER,
-          RESOURCESERVER: result[0].RESOURCESERVER,
-          ENTITYSERVER: result[0].ENTITYSERVER,
-          USERSERVER: result[0].USERSERVER,
-          CODESERVER: result[0].CODESERVER
+           UXRMASERVER: (window.location.protocol + '//' +
+            window.location.hostname + (window.location.port ? ':' +
+              window.location.port : ''))
         },
         TIMEOUT: result[0].TIMEOUT,
         AUTHENTICATIONKEY: '',
@@ -65,7 +62,9 @@ export class AppInitializer {
             ea089/pUH3xO6P6PXFH1pq3tituSAHYT6jlLCn8ELh59OxNmT8wwLeABoUq3dx9CVPEK3YcXUWGWZFM0cWtdUo9UuhpxrJzIQkOy2nJeKzjCqBFZKcFIjgR59rSTXs=`,
         HELPLINK: '',
         REQUIRED: RequiredFormat.BORDER,
-        ButtonIcon: { "save": "save", "SAVE": "save" },
+        ButtonIcon: { "save": "save", "SAVE": "save", "undo": "undo",
+        "UNDO": "undo",   "create": "add",
+        "CREATE": "add" },
         Settings: {},
         Resource: {},
         GlobalResource:{}

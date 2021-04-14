@@ -8,110 +8,6 @@ namespace Utilities.Application.Models.Supplements
     using System.Xml.Serialization;
 
     /// <summary>
-    /// Control.
-    /// </summary>
-    [XmlRoot(ElementName = "control")]
-    public class Control
-    {
-        /// <summary>
-        /// Gets or sets Name.
-        /// </summary>
-        [XmlAttribute(AttributeName = "name")]
-        public string Name { get; set; }
-
-        /// <summary>
-        /// Gets or set Type.
-        /// </summary>
-        [XmlAttribute(AttributeName = "type")]
-        public string Type { get; set; }
-
-        /// <summary>
-        /// Gets or sets Text.
-        /// </summary>
-        [XmlText]
-        public string Text { get; set; }
-
-        /// <summary>
-        /// Gets or sets Option.
-        /// </summary>
-        [XmlElement(ElementName = "option")]
-        public List<Option> Option { get; set; }
-
-        /// <summary>
-        /// Gets or sets Required.
-        /// </summary>
-        [XmlAttribute(AttributeName = "required")]
-        public string Required { get; set; }
-
-        /// <summary>
-        /// Gets or sets Value.
-        /// </summary>
-        [XmlAttribute(AttributeName = "value")]
-        public string Value { get; set; }
-
-        /// <summary>
-        /// Gets or sets Title.
-        /// </summary>
-        [XmlAttribute(AttributeName = "title")]
-        public string Title { get; set; }
-
-        /// <summary>
-        /// Gets or sets Id.
-        /// </summary>
-        [XmlAttribute(AttributeName = "id")]
-        public string Id { get; set; }
-
-        /// <summary>
-        /// Gets or sets Label.
-        /// </summary>
-        [XmlAttribute(AttributeName = "label")]
-        public string Label { get; set; }
-
-        /// <summary>
-        /// Gets or sets Controls.
-        /// </summary>
-        [XmlElement(ElementName = "control")]
-        public List<Control> Controls { get; set; }
-
-        /// <summary>
-        /// Gets or sets Sectiontitle.
-        /// </summary>
-        [XmlAttribute(AttributeName = "sectiontitle")]
-        public string Sectiontitle { get; set; }
-
-        /// <summary>
-        /// Gets or sets Codeid.
-        /// </summary>
-        [XmlAttribute(AttributeName = "codeid")]
-        public string Codeid { get; set; }
-
-        /// <summary>
-        /// Gets or sets Codetable.
-        /// </summary>
-        [XmlAttribute(AttributeName = "codetable")]
-        public string Codetable { get; set; }
-    }
-
-    /// <summary>
-    /// Option.
-    /// </summary>
-    [XmlRoot(ElementName = "option")]
-    public class Option
-    {
-        /// <summary>
-        /// Gets or sets Value.
-        /// </summary>
-        [XmlAttribute(AttributeName = "value")]
-        public string Value { get; set; }
-
-        /// <summary>
-        /// Gets or sets Text.
-        /// </summary>
-        [XmlText]
-        public string Text { get; set; }
-    }
-
-    /// <summary>
     /// Displaycolumn.
     /// </summary>
     [XmlRoot(ElementName = "displaycolumn")]
@@ -190,7 +86,7 @@ namespace Utilities.Application.Models.Supplements
     /// SupplementalsDataFieldsResponse.
     /// </summary>
     [XmlRoot(ElementName = "form")]
-    public class SupplementalsDataFieldsResponse
+    public class SupplementalsDataFieldsResponse : PageProperties
     {
         /// <summary>
         /// Gets or sets Group.
@@ -227,5 +123,50 @@ namespace Utilities.Application.Models.Supplements
         /// </summary>
         [XmlAttribute(AttributeName = "title")]
         public string Title { get; set; }
+
+        /// <summary>
+        /// Gets or sets AdminTables.
+        /// </summary>
+        public List<ListItem> AdminTables { get; set; }
+
+        /// <summary>
+        /// Gets or sets CodeFileId.
+        /// </summary>
+        public List<ListItem> CodeFileId { get; set; }
+
+        /// <summary>
+        /// Gets or sets LineOfBusinessSuppGrid.
+        /// </summary>
+        public List<ListItem> LineOfBusinessSuppGrid { get; set; }
+
+        /// <summary>
+        /// Gets or sets DisplayLOB.
+        /// </summary>
+        public string DisplayLOB { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether gets or sets UseMultiCurrency.
+        /// </summary>
+        public bool UseMultiCurrency { get; set; }
+
+        /// <summary>
+        /// Gets or sets UseIncidentCollection.
+        /// </summary>
+        public int UseIncidentCollection { get; set; }
+
+        /// <summary>
+        /// Gets or sets sourceField.
+        /// </summary>
+        public List<ListItem> SourceField { get; set; }
+
+        /// <summary>
+        /// Gets or sets fieldType.
+        /// </summary>
+        public List<ListItem> FieldType { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether gets or sets Fas.
+        /// </summary>
+        public bool EnableFas { get; set; }
     }
 }

@@ -1,0 +1,231 @@
+<modal-form [formName]="editorForm">
+  <div class="form-group" [formGroup]="editorForm">
+    <div class="header">
+      <div id="header1" tabindex="" class="iconPostionLft" role="heading"
+        attr.aria-label="{{resources.lblEditor.description + scriptModel  + ' and ' + currentModel.label}}"
+        autofocus="true" tabindex="0">
+        <h5>
+          {{resources | resource: 'lblEditor'}}
+        </h5>
+      </div>
+      <div id="header2" tabindex="" class="iconPostionLft ml-2" role="heading">
+        <h6 class="headertitle">
+          [
+          <span>
+            <!-- <mat-icon class="material-icons left-material-icons-fdm">settings_system_daydream</mat-icon> -->
+            {{scriptModel}} ***
+          </span>
+          <!-- <mat-icon class="material-icons left-material-icons-fdm">class</mat-icon> -->
+          <span>{{currentModel.label}}</span> ]
+        </h6>
+      </div>
+      <div class="iconPostionRght">
+        <dxc-claims-toolbar [allowSearch]="false" [toolBarList]="toolbarList" (onclick)="submit($event)">
+        </dxc-claims-toolbar>
+      </div>
+    </div>
+    <div class="row">
+      <mat-sidenav-container class="example-container">
+        <mat-sidenav mode="side" opened="true" class="sidenav editor-help">
+          <mat-nav-list>
+            <div class="editor-button-row">
+              <div class="editor-flex-container">
+                <app-script-category-list *ngFor="let item of categoryItems" [item]="item"
+                  (itemClick)="expandHelpSection($event)"></app-script-category-list>
+              </div>
+            </div>
+          </mat-nav-list>
+        </mat-sidenav>
+        <mat-sidenav-content>
+          <div class="row ml-0 mr-0">
+            <div class="card claims-content-section card-body-padding col-md-11">
+              <a href="javascript:void(0);" target="_self" (click)="formatCode()"
+                [matTooltip]="resources | resource: 'lblcodeformatting'" class="format-icon"
+                [attr.aria-label]="resources | resource: 'lblcodeformatting'">
+                <mat-icon class="material-icons left-material-icons-fdm">format_align_left
+                </mat-icon>
+              </a>
+              <app-code-editor tabindex="-1" #editor formControlName="scriptText" [modelRequest]="modelRequest">
+              </app-code-editor>
+              <div class="row">
+                <div class="col-md-12">
+                  <mat-hint class="hint-key" tabindex="0" [attr.aria-label]="resources | resource: 'hintkey'">{{resources | resource: 'hintkey'}}
+                  </mat-hint>
+                  <mat-hint class="hint-text" [attr.aria-label]="resources | resource: 'hinttext'"  tabindex="0">
+                    {{resources | resource: 'hinttext'}}
+                  </mat-hint>
+
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-3">
+                  <dxc-claims-label id="lbl_author" [text]="resources | resource: 'lblAuthor'">
+                  </dxc-claims-label>
+                  <div>
+                    <dxc-claims-textinput labelPosition="after" id="author" arialabelledby="lbl_author"
+                      formControlName="author">
+                    </dxc-claims-textinput>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <dxc-claims-label id="lbl_createdon" [text]="resources | resource: 'lblCreatedon'">
+                  </dxc-claims-label>
+                  <div>
+                    <dxc-claims-datepicker labelPosition="after" id="createdOn" arialabelledby="lbl_createdon"
+                      formControlName="createdOn" [format]="dataFormat">
+                    </dxc-claims-datepicker>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <dxc-claims-label id="lbl_modifiedby" [text]="resources | resource: 'lblModifiedBy'">
+                  </dxc-claims-label>
+                  <div>
+                    <dxc-claims-textinput labelPosition="after" id="modifiedBy" arialabelledby="lbl_modifiedby"
+                      formControlName="modifiedBy">
+                    </dxc-claims-textinput>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <dxc-claims-label id="lbl_modifiedon" [text]="resources | resource: 'lblmodifiedon'">
+                  </dxc-claims-label>
+                  <div>
+                    <dxc-claims-datepicker labelPosition="after" id="modifiedOn" arialabelledby="lbl_modifiedon"
+                      formControlName="modifiedOn" [format]="dataFormat">
+                    </dxc-claims-datepicker>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card claims-content-section card-body-padding col-md-1 editor-help">
+              <mat-nav-list>
+                <div class="editor-button-row">
+                  <div class="editor-flex-container">
+                    <app-script-category-list *ngFor="let templateSection of sectionHelpList" [item]="templateSection"
+                      (itemClick)="expandTemplate($event)">
+                    </app-script-category-list>
+                  </div>
+                </div>
+              </mat-nav-list>
+            </div>
+          </div>
+        </mat-sidenav-content>
+      </mat-sidenav-container>
+    </div>
+  </div>
+</modal-form>
+
+
+<ng-container *ngIf="isTemplateExpanded">
+  <dxc-claims-dialog #activationdialog arialabelledby="lblActivationCode" [isCloseVisible]="true"
+    (onCloseClick)="closeTemplateDialog()">
+    <div>
+      <div class="modal-header pb-2 pt-2">
+        <h6 class="modal-title ml-2">
+          <dxc-claims-label id="lblActivationCode" [text]="$any(scriptTypeTemplates.get(0)).get('scriptTitle')">
+          </dxc-claims-label>
+        </h6>
+      </div>
+      <div class="modal-body modal-scroll">
+        <ng-container *ngFor="let template of scriptTypeTemplates">
+          <div class="d-flex">
+            <a href="javascript:void(0);" target="_self" (click)="copyText(template.get('template'))"
+              class="icon-line-height"
+              attr.aria-label="{{resources.copy.description +' ' +template.get('templateName')}}">
+              <mat-icon class="mat-icon material-icons">content_copy
+              </mat-icon>
+            </a>
+            <dxc-claims-label [attr.id]="template.templateId" [text]="template.get('templateName')"></dxc-claims-label>
+          </div>
+          <div class="row">
+            <mat-card-subtitle class="col-md-12">
+              {{template.get('templateDescription')}}
+            </mat-card-subtitle>
+          </div>
+          <div class="row">
+            <div class="col-md-12">
+              <pre id="templateBody">{{template.get('template')}}</pre>
+            </div>
+          </div>
+          <div class="line-border"></div>
+        </ng-container>
+      </div>
+    </div>
+  </dxc-claims-dialog>
+</ng-container>
+
+
+<ng-container *ngIf="isHelpExpanded">
+  <dxc-claims-dialog #activationdialog arialabelledby="lblActivationCode" [isCloseVisible]="true"
+    (onCloseClick)="closeHelpTemplateDialog()">
+    <div>
+      <div class="modal-header">
+        <dxc-claims-label id="header" [text]="currentHelpSection.label"></dxc-claims-label>
+      </div>
+      <div class="modal-body modal-scroll">
+        <ng-container *ngIf="currentHelpSection.type ==7; else helpTemplatesConatiner">
+          <ng-container *ngTemplateOutlet="helpModelConatiner"></ng-container>
+        </ng-container>
+      </div>
+    </div>
+  </dxc-claims-dialog>
+</ng-container>
+
+<ng-template #helpTemplatesConatiner>
+  <ng-container *ngFor="let helpTemplate of helpTemplates">
+    <div class="d-flex">
+      <a href="javascript:void(0);" target="_self" (click)="copyText(helpTemplate.get('syntax'))"
+        class="icon-line-height">
+        <mat-icon class="mat-icon material-icons">content_copy
+        </mat-icon>
+      </a>
+    </div>
+    <div *ngIf="helpTemplate.get('description') !== ''">
+      <mat-card-subtitle [innerHtml]="helpTemplate.get('description')">
+      </mat-card-subtitle>
+    </div>
+    <div>
+      <b>
+        <pre id="templateBody">{{helpTemplate.get('syntax')}}</pre></b>
+    </div>
+    <div class="line-border"></div>
+  </ng-container>
+</ng-template>
+
+<ng-template #helpModelConatiner>
+  <div class="row">
+    <div class="col-md-10">
+      <input type="text" class="form-control" placeholder="{{resources.searchPlaceHolder.description}}"
+        [(ngModel)]="searchValue" id="listSearch">
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-6">
+      <dxc-claims-label id="lbl_modifiedon" [text]="'Model'">
+      </dxc-claims-label>
+      <div>
+        <dxc-claims-dropdown [options]="models" [value]="scriptModel" (onChange)="modelChange($event)" arialabelledby="lbl_modifiedon">
+        </dxc-claims-dropdown>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <ng-container *ngFor="let helpModelTemplate of helpModelTemplates | searchBy: 'name': searchValue">
+      <div class="col-md-4">
+        <div class="d-flex">
+          <a href="javascript:void(0);" target="_self" (click)="copyText(helpModelTemplate.name)">
+            <mat-icon class="mat-icon material-icons">content_copy
+            </mat-icon>
+          </a>
+          <b id="templateBody">
+            {{helpModelTemplate.name}}</b>
+        </div>
+        <div class="d-flex ml-3">
+          <mat-card-subtitle class="ml-2" [innerHtml]="helpModelTemplate.type">
+          </mat-card-subtitle>
+        </div>
+      </div>
+      <div class="line-border"></div>
+    </ng-container>
+  </div>
+
+</ng-template>

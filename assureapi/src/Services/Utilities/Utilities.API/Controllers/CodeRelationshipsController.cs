@@ -9,14 +9,14 @@ namespace Utilities.API.Controllers
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Models;
+    using Claims.UtilitiesAPI.Handlers.AccessHandler;
+    using Claims.UtilitiesAPI.Helpers;
+    using Claims.UtilitiesAPI.Models;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.FileProviders;
-    using Utilities.API.Helpers;
-    using Utilities.Application.Models;
 
     /// <summary>
         /// CodeRelationships Controller.
@@ -25,6 +25,11 @@ namespace Utilities.API.Controllers
     [ApiController]
     public class CodeRelationshipsController : NonFDMBaseController
     {
+        /// <summary>
+        /// logger.
+        /// </summary>
+        private readonly ILogger<CodeRelationshipsController> logger;
+
         /// <summary>
         /// AppSetting Keys.
         /// </summary>
@@ -48,27 +53,27 @@ namespace Utilities.API.Controllers
         /// <param name="hostingEnv">Hosting Env.</param>
         /// <param name="actionDescriptorProvider">Action Descriptor Provider.</param>
         /// <param name="httpContextAccessor">Http Context Accessor.</param>
-        /// <param name="fileProvider">File provider.</param>
         public CodeRelationshipsController(
           IConfiguration configuration,
           IConnectionStringProvider connectionStringProvider,
           IWebHostEnvironment hostingEnv,
           IActionDescriptorCollectionProvider actionDescriptorProvider,
-          IHttpContextAccessor httpContextAccessor,
-          IFileProvider fileProvider)
-          : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider)
+          IHttpContextAccessor httpContextAccessor)
+          : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor)
         {
             this.configKeys = configuration;
             this.fileProvider = fileProvider;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
+            this.logger = logger;
         }
 
         /// <summary>
         /// Gets the Relationship SubType items.
         /// </summary>
         /// <returns>The Default Relationship SubType items.</returns>
-        [Route("")]
+        [Route("", Name = "coderelationships_view")]
         [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetRelationshipSubType()
         {
             XElement xmlTemplate = null;
@@ -184,8 +189,9 @@ namespace Utilities.API.Controllers
         /// </summary>
         /// <param name="objCodeRelationships">CodeRelationships Instance.</param>
         /// <returns>Saved CodeRelationships Instance.</returns>
-        [Route("")]
+        [Route("", Name = "coderelationships_update")]
         [HttpPost]
+        [ModuleAuthorize(permissionType: "update")]
         public IActionResult SaveCodeRelationships(CodeRelationships objCodeRelationships)
         {
             XElement xmlTemplate = null;
@@ -198,6 +204,11 @@ namespace Utilities.API.Controllers
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
+            objCodeRelationshipsHelper.ClearPICache(sreturnValue, this.ClientId, this.configKeys, this.Request, this.logger);
+
+            sreturnValue = string.Empty;
+            var codeRelInput = objCodeRelationshipsHelper.SetCodeRelationInput(objCodeRelationships);
+            this.CallCWS("CodeRelationshipsAdaptor.GetRelatedLossComponents", xmlTemplate, out sreturnValue, true, true, codeRelInput);
             using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
             {
                 objCodeRelationshipsHelper.LoadCodeRelationships(objCodeRelationships, objCache, sreturnValue);

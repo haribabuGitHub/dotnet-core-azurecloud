@@ -1,13 +1,20 @@
 namespace SharedFileAPI
 {
-    using Claims.Core.Handlers;
-    using Claims.Core.Installers;
+    using System;
+    using Claims.CommonAPI.Handlers;
+    using Claims.CommonAPI.Infrastructure;
+    using Claims.CommonAPI.Installers;
+    using Claims.Models;
+    using Claims.UtilitiesAPI.Helpers.Scripts;
+    using Claims.UtilitiesAPI.Scripts.Interfaces;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
+    using Microsoft.Extensions.Logging;
     using Serilog;
+    using Serilog.Extensions.Logging;
 
     /// <summary>
     /// The startup class.
@@ -38,14 +45,10 @@ namespace SharedFileAPI
         /// <param name="services">Service collection interface.</param>
         public void ConfigureServices(IServiceCollection services)
         {
-            services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
+            services.InstallServicesInAssembly(Configuration);
         }
 
-        /// <summary>
-        /// This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
-        /// </summary>
-        /// <param name="app">The application builder application.</param>
-        /// <param name="env">The web host environment.</param>
+        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
             if (env.IsDevelopment())
@@ -55,9 +58,7 @@ namespace SharedFileAPI
 
             app.UseMiddleware<ExceptionHandler>();
             app.UseCors();
-
             app.UseHttpsRedirection();
-            app.UseSerilogRequestLogging();
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();

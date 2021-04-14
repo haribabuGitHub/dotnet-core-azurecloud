@@ -6,16 +6,14 @@ namespace Utilities.API.Controllers
 {
     using System;
     using System.Collections.Generic;
-    using System.IO;
-    using System.Xml;
+    using Claims.BusinessAdaptor.RMUtilities.Intefaces;
     using Claims.Common;
-    using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
-    using Utilities.API.Helpers;
-    using Utilities.Application.Models;
-    using Utilities.Application.Models.Supplements;
+    using Claims.UtilitiesAPI.Helpers;
+    using Claims.UtilitiesAPI.Models;
+    using Claims.UtilitiesAPI.Models.Supplements;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
@@ -29,17 +27,67 @@ namespace Utilities.API.Controllers
     /// <summary>
     /// Supplementals Controller.
     /// </summary>
-    [Route("supplementals")]
+    [Route("supplementaltables")]
     [ApiController]
     public class SupplementalsController : NonFDMBaseController
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SupplementalsController"/> class.
+        /// </summary>
+        /// <param name="tableManagerAdaptor">The TableManagerAdaptor.</param>
+        /// <param name="supplementalDataAdaptor">The supplementalDataAdaptor.</param>
+        /// <param name="jurisdictionalDataAdaptor">The jurisdictionalDataAdaptor.</param>
+        /// <param name="administrativeTrackingAdaptor">The administrativeTrackingAdaptor.</param>
+        /// <param name="httpContextAccessor">The httpContextAccessor.</param>
+        /// <param name="configuration">The configuration.</param>
+        /// <param name="connectionStringProvider">The connectionStringProvider.</param>
+        /// <param name="hostingEnv">The hostingEnv.</param>
+        /// <param name="actionDescriptorProvider">The actionDescriptorProvider.</param>
+        public SupplementalsController(ITableManagerAdaptor tableManagerAdaptor, ISupplementalDataAdaptor supplementalDataAdaptor, IJurisdictionalDataAdaptor jurisdictionalDataAdaptor, IAdministrativeTrackingAdaptor administrativeTrackingAdaptor, IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider)
+            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor)
+        {
+            this.tableManagerAdaptor = tableManagerAdaptor ?? throw new ArgumentNullException(nameof(tableManagerAdaptor));
+            this.supplementalDataAdaptor = supplementalDataAdaptor ?? throw new ArgumentNullException(nameof(supplementalDataAdaptor));
+            this.administrativeTrackingAdaptor = administrativeTrackingAdaptor ?? throw new ArgumentNullException(nameof(administrativeTrackingAdaptor));
+            this.jurisdictionalDataAdaptor = jurisdictionalDataAdaptor ?? throw new ArgumentNullException(nameof(jurisdictionalDataAdaptor));
+            this.configKeys = configuration;
+            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
+            this.httpContextAccessor = httpContextAccessor;
+        }
+
+        /// <summary>
+        /// The supplementalDataAdaptor Interface.
+        /// </summary>
+        public ISupplementalDataAdaptor supplementalDataAdaptor;
+
+        /// <summary>
+        /// The tableManagerAdaptor Interface.
+        /// </summary>
+        public ITableManagerAdaptor tableManagerAdaptor;
+
+        /// <summary>
+        /// The jurisdictionalDataAdaptor Interface.
+        /// </summary>
+        public IJurisdictionalDataAdaptor jurisdictionalDataAdaptor;
+
+        /// <summary>
+        /// The administrativeTrackingAdaptor Interface.
+        /// </summary>
+        public IAdministrativeTrackingAdaptor administrativeTrackingAdaptor;
+        public int? clientId;
+        /// <summary>
+        /// The user login.
+        /// </summary>
+        private UserLogin userLogin = null;
+
         private readonly IHttpContextAccessor httpContextAccessor;
-        private IConfiguration configKeys;
+        private readonly IConfiguration configKeys;
+
         /// <summary>
         /// Connection String List.
         /// </summary>
-        private ConnectionStrings connectionStringKeys;
-        private int? clientId;
+        private readonly ConnectionStrings connectionStringKeys;
+
         private string userName;
         private string userDsn;
 
@@ -49,10 +97,30 @@ namespace Utilities.API.Controllers
             {
                 if (!this.clientId.HasValue)
                 {
-                    this.clientId = this.Request.Headers["clientId"].ToString() != "0" ? Convert.ToInt32(RMCryptography.DecryptString(this.Request.Headers["clientId"])) : default(int);
+                    this.clientId = this.configKeys.GetValue<bool>("CloudDeployed") ? (this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : default) : default;
                 }
 
                 return this.clientId.Value;
+            }
+        }
+
+        /// <summary>
+        /// Gets the user login.
+        /// </summary>
+        /// <value>
+        /// The user login.
+        /// </value>
+        private UserLogin UserLogin
+        {
+            get
+            {
+                if (object.ReferenceEquals(this.userLogin, null))
+                {
+                    this.userLogin = this.Request.HttpContext.Items["UserLogin"] as UserLogin ??
+                        new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
+                }
+
+                return this.userLogin;
             }
         }
 
@@ -60,7 +128,7 @@ namespace Utilities.API.Controllers
         {
             get
             {
-                if (string.IsNullOrEmpty(userName))
+                if (string.IsNullOrEmpty(this.userName))
                 {
                     this.userName = this.Request.Headers["username"].ToString();
                 }
@@ -83,11 +151,6 @@ namespace Utilities.API.Controllers
         }
 
         /// <summary>
-        /// The file provider.
-        /// </summary>
-        private readonly IFileProvider fileProvider;
-
-        /// <summary>
         ///  Initializes a new instance of the <see cref="SupplementalsController"/> class.
         /// </summary>
         /// <param name="httpContextAccessor">httpContextAccessor.</param>
@@ -95,131 +158,57 @@ namespace Utilities.API.Controllers
         /// <param name="connectionStringProvider">connectionStringProvider.</param>
         /// <param name="hostingEnv">Hosting Env.</param>
         /// <param name="actionDescriptorProvider">Action Descriptor Provider.</param>
-        /// <param name="fileProvider">File provider.</param>
-        public SupplementalsController(
-            IHttpContextAccessor httpContextAccessor,
-            IConfiguration configuration,
-            IConnectionStringProvider connectionStringProvider,
-            IWebHostEnvironment hostingEnv,
-            IActionDescriptorCollectionProvider actionDescriptorProvider,
-            IFileProvider fileProvider)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider)
+        public SupplementalsController(IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider)
+            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor)
         {
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.httpContextAccessor = httpContextAccessor;
-            this.fileProvider = fileProvider;
         }
 
         /// <summary>
         /// GetSupplementals.
         /// </summary>
         /// <returns>List of Supplementals.</returns>
-        [Route("")]
+        [Route("", Name = "supplementals_view")]
         [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetSupplementals()
         {
-            SupplementalList response = null;
             SupplementalListResponse supplementalListResponse = new SupplementalListResponse();
-            XmlDocument xmlTemplate = new XmlDocument();
-            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.ClientId);
-            UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
-            XmlDocument xmlDocumentOut = new XmlDocument();
-            string pageName = this.Request.Query.TryGetValue("PageName", out StringValues PageName) ? Convert.ToString(PageName.ToString()) : string.Empty;
-            if (!string.IsNullOrEmpty(pageName) && pageName.ToLower() == "jurisdictional")
-            {
-                xmlTemplate = RequestParmaHelper.InputForJurisdictional();
-                JurisdictionalDataAdaptor jurisdictionalDataAdaptor = new JurisdictionalDataAdaptor();
-                jurisdictionalDataAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.configKeys, this.connectionStringKeys);
-                jurisdictionalDataAdaptor.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
-                JurisdictionalList jurisdictionalList = xmlDocumentOut.OuterXml.DeserializeXML<JurisdictionalList>();
-                supplementalListResponse = new SupplementalListResponse()
-                {
-                    IsSystemTable = jurisdictionalList.IsSystemTable,
-                    Listrow = FormatSupplementalsResponse.SupplementListResponse(jurisdictionalList.Listrow),
-                    Listhead = jurisdictionalList.Listhead,
-                };
-                if (this.Errors.Count <= 0)
-                {
-                    return this.Ok(supplementalListResponse);
-                }
-            }
-            else if (!string.IsNullOrEmpty(pageName) && pageName.ToLower() == "administrative")
-            {
-                string isSysTable = this.Request.Query.TryGetValue("IsSystemTable", out StringValues isSystemTable) ? Convert.ToString(isSystemTable.ToString()) : "false";
-                xmlTemplate = RequestParmaHelper.InputAdminTraking(isSysTable);
-                AdministrativeTrackingAdaptor administrativeTrackingAdaptor = new AdministrativeTrackingAdaptor();
-                administrativeTrackingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.configKeys, this.connectionStringKeys);
-                administrativeTrackingAdaptor.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
-                AdminTrackingList adminTrackingList = xmlDocumentOut.OuterXml.DeserializeXML<AdminTrackingList>();
-                supplementalListResponse = new SupplementalListResponse()
-                {
-                    IsSystemTable = adminTrackingList.IsSystemTable,
-                    Listrow = FormatSupplementalsResponse.SupplementListResponse(adminTrackingList.Listrow),
-                    Listhead = adminTrackingList.Listhead,
-                };
-                if (this.Errors.Count <= 0)
-                {
-                    return this.Ok(supplementalListResponse);
-                }
-            }
-            else
-            {
-                xmlTemplate = RequestParmaHelper.InputDocForSupplementalField();
-                SupplementalDataAdaptor supplementalDataAdaptor = new SupplementalDataAdaptor();
-                supplementalDataAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.configKeys, this.connectionStringKeys);
-                supplementalDataAdaptor.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
-                response = xmlDocumentOut.OuterXml.DeserializeXML<SupplementalList>();
-                supplementalListResponse = new SupplementalListResponse()
-                {
-                    IsSystemTable = response.IsSystemTable,
-                    Listrow = FormatSupplementalsResponse.SupplementListResponse(response.Listrow),
-                    Listhead = response.Listhead,
-                };
-            }
-
-            if (this.Errors.Count > 0)
-            {
-                throw new RMAppException(this.Errors[0].ErrorDescription);
-            }
-
+            supplementalListResponse = SupplementalsHelper.GetSupplementalList(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.supplementalDataAdaptor);
+            supplementalListResponse.Options = this.CreateAccessLinks(string.Empty);
             return this.Ok(supplementalListResponse);
         }
 
         /// <summary>
-        /// SupplementalFields.
+        /// SupplementalIndexes.
         /// </summary>
-        /// <returns>Supplemental Fields.</returns>
-        [Route("tabletype/{type:int}/supplementalfields")]
-        [HttpGet]
-        public IActionResult SupplementalFields()
+        /// <param name="tablename">Suppmental table name.</param>
+        /// <returns>Supplemental Indexes.</returns>
+        [HttpGet("{tablename}/indexes")]
+        [ModuleAuthorize(permissionType: "view")]
+        public IActionResult GetSupplementalIndexes(string tablename)
         {
-            string sreturnValue = string.Empty;
-            XmlDocument xmlDocumentOut = new XmlDocument();
-            Dictionary<string, string> requestParams = new Dictionary<string, string>();
-            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.ClientId);
-            UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
-            requestParams = RequestParmaHelper.GetQueryStrings(this.Request);
-            SuppDataFieldsParams p_objRequest = CommonHelper.DictionaryToObject<SuppDataFieldsParams>(requestParams);
-            string tableType = this.Request.RouteValues["type"].ToString();
-            XmlDocument xmlTemplate = RequestParmaHelper.InputDocForAccommodationSupplemental(p_objRequest, tableType);
-            TableManagerAdaptor tableManagerAdaptor = new TableManagerAdaptor();
-            tableManagerAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.configKeys, this.connectionStringKeys);
-            tableManagerAdaptor.GetFieldList(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
-            SupplementalsFields response = xmlDocumentOut.OuterXml.DeserializeXML<SupplementalsFields>();
+            tablename = tablename.ToUpper();
+            string tableType = "6";
+            SupplementalsFieldsResponse supplementalsFieldsResponse = SupplementalsHelper.GetSupplementalIndexes(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableType);
 
-            SupplementalsFieldsResponse supplementalsFieldsResponse = new SupplementalsFieldsResponse()
-            {
-                SysTableName = response.SysTableName,
-                TableType = response.TableType,
-                UserTableName = response.UserTableName,
-                IndexList = response.IndexList,
-                FieldList = new FieldListResponse() { ListRow = FormatSupplementalsResponse.SupplementFieldListResponse(response.FieldList.Listrow), Listhead = response.FieldList.Listhead },
-            };
-            if (this.Errors.Count > 0)
-            {
-                throw new RMAppException(this.Errors[0].ErrorDescription);
-            }
+            return this.Ok(supplementalsFieldsResponse);
+        }
+
+        /// <summary>
+        /// Supplemental table controls.
+        /// </summary>
+        /// <param name="tablename">Suppmental table name.</param>
+        /// <returns>Supplemental controls for a table.</returns>
+        [HttpGet("{tablename}/controls")]
+        [ModuleAuthorize(permissionType: "view")]
+        public IActionResult GetSupplementalControls(string tablename)
+        {
+            tablename = tablename.ToUpper();
+            string tableType = "6";
+            SupplementalsFieldsResponse supplementalsFieldsResponse = SupplementalsHelper.GetSupplementalControls(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableType);
 
             return this.Ok(supplementalsFieldsResponse);
         }
@@ -227,48 +216,87 @@ namespace Utilities.API.Controllers
         /// <summary>
         /// SupplementalFieldsData.
         /// </summary>
-        /// <param name="suppmentalsFieldsInput">suppmentals Fields Input.</param>
+        /// <param name="supplementalsDataFieldsIn">suppmentals Fields Input.</param>
         /// <returns>Supplemental Field Data.</returns>
-        [Route("tables/{tablename}/tabletype/{type:int}/fielddata")]
-        [HttpPost]
-        public IActionResult FieldData([FromBody] SuppmentalsFieldsInput suppmentalsFieldsInput)
+        [Route("{tablename}/controls/{controlId}")]
+        [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
+        public IActionResult GetFieldData()
         {
-            string sreturnValue = string.Empty;
-            XmlDocument xmlDocumentOut = new XmlDocument();
-            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.ClientId);
-            UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
+
             Dictionary<string, string> requestParams = new Dictionary<string, string>();
             requestParams = RequestParmaHelper.GetQueryStrings(this.Request);
-            SuppDataFieldsParams p_objRequest = CommonHelper.DictionaryToObject<SuppDataFieldsParams>(requestParams);
+            SuppDataFieldsParams objRequest = CommonHelper.DictionaryToObject<SuppDataFieldsParams>(requestParams);
+            bool editMode = false;
             string tablename = (string)this.Request.RouteValues["tablename"];
-            string tableId = this.Request.RouteValues["type"].ToString();
+            string tableId = "6";
+            int rowId = Conversion.ConvertStrToInteger((string)this.Request.RouteValues["controlId"]);
+            if (rowId > 0)
+            {
+                editMode = true;
+            }
+
+            if (string.IsNullOrEmpty(tablename) || string.IsNullOrEmpty(tableId))
+            {
+                return this.Ok(new SuccessResponse() { MsgStatus = new MsgStatus() { MsgStatusCd = "Invalid Request" } });
+            }
+
+            SupplementalsDataFieldsResponse response = new SupplementalsDataFieldsResponse();
+            response = SupplementalsHelper.GetSupplementalFieldData(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, rowId, tablename, tableId, editMode);
+            return this.Ok(response);
+        }
+
+        /// <summary>
+        /// SupplementalFieldsData.
+        /// </summary>
+        /// <param name="supplementalsDataFieldsIn">suppmentals Fields Input.</param>
+        /// <returns>Supplemental Field Data.</returns>
+        [Route("{tablename}/controls", Name = "supplementals_update")]
+        [HttpPost]
+        [ModuleAuthorize(permissionType: "update")]
+        public IActionResult SaveFieldData([FromBody] SupplementalsDataFieldsResponse supplementalsDataFieldsIn)
+        {
+            SupplementalsDataFieldsResponse response = new SupplementalsDataFieldsResponse();
+            string tablename = (string)this.Request.RouteValues["tablename"];
+            string tableId = "6";
+            int controlId = 0;
             string supplementalXml = this.configKeys.GetValue<string>("FileDirectory:SupplementalXml");
-            var filePath = Path.Combine(Directory.GetCurrentDirectory(), supplementalXml, "SupplementalUpgradeList.xml");
-            XmlDocument xmlTemplate = RequestParmaHelper.InputForAddEditSupplemental(p_objRequest, tablename, tableId, suppmentalsFieldsInput, filePath);
-            TableManagerAdaptor tableManagerAdaptor = new TableManagerAdaptor();
-            tableManagerAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.configKeys, this.connectionStringKeys);
-            if (p_objRequest.Mode.ToLower().Equals("save"))
-            {
-                tableManagerAdaptor.SaveField(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
-                SupplementalsDataFieldsResponse response = xmlDocumentOut.OuterXml.DeserializeXML<SupplementalsDataFieldsResponse>();
-                if (this.Errors.Count > 0)
-                {
-                    throw new RMAppException(this.Errors[0].ErrorDescription);
-                }
 
-                return this.Ok(response);
-            }
-            else
-            {
-                tableManagerAdaptor.GetField(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
-                SupplementalsDataFieldsResponse response = xmlDocumentOut.OuterXml.DeserializeXML<SupplementalsDataFieldsResponse>();
-                if (this.Errors.Count > 0)
-                {
-                    throw new RMAppException(this.Errors[0].ErrorDescription);
-                }
+            response = SupplementalsHelper.SaveFieldData(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, controlId, tablename, tableId, supplementalXml, supplementalsDataFieldsIn);
 
-                return this.Ok(response);
-            }
+            return this.Ok(response);
+        }
+
+        /// <summary>
+        /// SupplementalFieldsData.
+        /// </summary>
+        /// <param name="supplementalsDataFieldsIn">suppmentals Fields Input.</param>
+        /// <returns>Supplemental Field Data.</returns>
+        [Route("{tablename}/controls/{controlId}")]
+        [HttpPut]
+        [ModuleAuthorize(permissionType: "update")]
+        public IActionResult UpdateFieldData([FromBody] SupplementalsDataFieldsResponse supplementalsDataFieldsIn)
+        {
+            SupplementalsDataFieldsResponse response = new SupplementalsDataFieldsResponse();
+            string tablename = (string)this.Request.RouteValues["tablename"];
+            string tableId = "6";
+            int controlId = Conversion.ConvertStrToInteger((string)this.Request.RouteValues["controlId"]);
+            string supplementalXml = this.configKeys.GetValue<string>("FileDirectory:SupplementalXml");
+
+            response = SupplementalsHelper.UpdateFieldData(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, controlId, tablename, tableId, supplementalXml, supplementalsDataFieldsIn);
+
+            return this.Ok(response);
+        }
+
+        [Route("grids/{gridId}/fields")]
+        [HttpPost]
+        public IActionResult GetSupplementalGridData([FromBody] SupplementalGridInput supplementalGridInput)
+        {
+            SupplementalGrid response = new SupplementalGrid();
+            int rowId = Conversion.ConvertStrToInteger((string)this.Request.RouteValues["gridId"]);
+            response = SupplementalsHelper.GetGridfields(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, supplementalGridInput, rowId , this.httpContextAccessor);
+
+            return this.Ok(response);
         }
 
         /// <summary>
@@ -277,27 +305,15 @@ namespace Utilities.API.Controllers
         /// <returns>Supplemental Indexes List.</returns>
         [Route("tables/{tablename}/indexes", Name = "Indexes")]
         [HttpGet]
-        public IActionResult Indexes()
+        public IActionResult GetIndexes()
         {
-            string sreturnValue = string.Empty;
-            XmlDocument xmlDocumentOut = new XmlDocument();
-            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.ClientId);
-            UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
+            SupplementalsIndexResponse response = new SupplementalsIndexResponse();
             Dictionary<string, string> requestParams = new Dictionary<string, string>();
             requestParams = RequestParmaHelper.GetQueryStrings(this.Request);
-            SupplementalsIndexParams p_objRequest = CommonHelper.DictionaryToObject<SupplementalsIndexParams>(requestParams);
+            SupplementalsIndexParams objRequest = CommonHelper.DictionaryToObject<SupplementalsIndexParams>(requestParams);
             string tablename = (string)this.Request.RouteValues["tablename"];
-            p_objRequest.SysTableName = tablename;
-            XmlDocument xmlTemplate = RequestParmaHelper.InputForSupplementalIndex(p_objRequest);
-            TableManagerAdaptor tableManagerAdaptor = new TableManagerAdaptor();
-            tableManagerAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.configKeys, this.connectionStringKeys);
-            tableManagerAdaptor.GetAddIndex(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
-            SupplementalsIndexResponse response = xmlDocumentOut.OuterXml.DeserializeXML<SupplementalsIndexResponse>();
-            if (this.Errors.Count > 0)
-            {
-                throw new RMAppException(this.Errors[0].ErrorDescription);
-            }
-
+            objRequest.SysTableName = tablename;
+            response = SupplementalsHelper.GetIndexes(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, objRequest);
             return this.Ok(response);
         }
 
@@ -306,31 +322,27 @@ namespace Utilities.API.Controllers
         /// </summary>
         /// <param name="supplementalsIndexParams">supplementals Index Params.</param>
         /// <returns>Indexes.</returns>
-        [Route("tables/{tablename}/index", Name = "SupplementalIndexes")]
+        [Route("{tablename}/indexes")]
         [HttpPost]
-        public IActionResult SupplementalIndexes([FromBody] SupplementalsIndexParams supplementalsIndexParams)
+        [ModuleAuthorize(permissionType: "update")]
+        public IActionResult SaveSupplementalIndexes([FromBody] SupplementalsIndexParams supplementalsIndexParams)
         {
-            XmlDocument xmlDocumentOut = new XmlDocument();
-            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.ClientId);
-            UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
             Dictionary<string, string> requestParams = new Dictionary<string, string>();
             requestParams = RequestParmaHelper.GetQueryStrings(this.Request);
-            SupplementalsIndexParams p_objRequest = CommonHelper.DictionaryToObject<SupplementalsIndexParams>(requestParams);
+            SupplementalsIndexParams objRequest = CommonHelper.DictionaryToObject<SupplementalsIndexParams>(requestParams);
             string tablename = (string)this.Request.RouteValues["tablename"];
-            p_objRequest.SysTableName = tablename;
-            p_objRequest.SelectedFieldList = supplementalsIndexParams.SelectedFieldList;
-            p_objRequest.IndexName = supplementalsIndexParams.IndexName;
-            XmlDocument xmlTemplate = RequestParmaHelper.InputForSupplementalIndex(p_objRequest);
-            TableManagerAdaptor tableManagerAdaptor = new TableManagerAdaptor();
-            tableManagerAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.configKeys, this.connectionStringKeys);
-            tableManagerAdaptor.CreateIndex(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
-            SupplementalsIndexResponse response = xmlDocumentOut.OuterXml.DeserializeXML<SupplementalsIndexResponse>();
-            if (this.Errors.Count > 0)
+            objRequest.SysTableName = tablename;
+            objRequest.SelectedFieldList = supplementalsIndexParams.SelectedFieldList;
+            objRequest.IndexName = supplementalsIndexParams.IndexName;
+
+            if (string.IsNullOrEmpty(tablename) || string.IsNullOrEmpty(objRequest.SelectedFieldList) || string.IsNullOrEmpty(objRequest.IndexName))
             {
-                throw new RMAppException(this.Errors[0].ErrorDescription);
+                return this.Ok(new SuccessResponse() { MsgStatus = new MsgStatus() { MsgStatusCd = "Invalid Request" } });
             }
 
-            return this.Ok(response);
+            SuccessResponse successResponse = SupplementalsHelper.SaveSupplementalIndexes(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, objRequest);
+
+            return this.Ok(successResponse);
         }
 
         /// <summary>
@@ -338,24 +350,15 @@ namespace Utilities.API.Controllers
         /// </summary>
         /// <param name="supplementalsSwap">supplementalsSwap.</param>
         /// <returns>supplementals Swap Response.</returns>
-        [Route("swap", Name = "SwapFields")]
+        [Route("swap")]
         [HttpPost]
         public IActionResult SwapFields([FromBody] SupplementalsSwap supplementalsSwap)
         {
-            XmlDocument xmlDocumentOut = new XmlDocument();
-            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.ClientId);
-            UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
-            XmlDocument xmlTemplate = RequestParmaHelper.InputForSwapSupplementalIndex(supplementalsSwap);
-            TableManagerAdaptor tableManagerAdaptor = new TableManagerAdaptor();
-            tableManagerAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.configKeys, this.connectionStringKeys);
-            tableManagerAdaptor.SwapField(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
-            SwapFieldsResponse response = xmlDocumentOut.OuterXml.DeserializeXML<SwapFieldsResponse>();
-            if (this.Errors.Count > 0)
-            {
-                throw new RMAppException(this.Errors[0].ErrorDescription);
-            }
+            SuccessResponse successResponse = new SuccessResponse();
 
-            return this.Ok(response);
+            successResponse = SupplementalsHelper.SwapFields(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, supplementalsSwap);
+
+            return this.Ok(successResponse);
         }
 
         /// <summary>
@@ -364,88 +367,105 @@ namespace Utilities.API.Controllers
         /// <returns>Boolean.</returns>
         [Route("tables/{tablename}/tabletype/{type:int}/powerview")]
         [HttpPost]
-        public IActionResult SupplementalPVUpgrade()
+        [ModuleAuthorize(permissionType: "update")]
+        public IActionResult SaveSupplementalPowerviews()
         {
-            XmlDocument xmlDocumentOut = new XmlDocument();
-            bool isSuccess = false;
-            string successMessage = string.Empty;
-            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.ClientId);
-            UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
             string tablename = (string)this.Request.RouteValues["tablename"];
             string tableId = this.Request.RouteValues["type"].ToString();
             string supplementalXml = this.configKeys.GetValue<string>("FileDirectory:SupplementalXml");
-            var filePath = Path.Combine(Directory.GetCurrentDirectory(), supplementalXml, "SupplementalUpgradeList.xml");
-            XmlDocument xmlTemplate = RequestParmaHelper.InputForPVUpgradeSupplementals(tablename, tableId, filePath);
-            TableManagerAdaptor tableManagerAdaptor = new TableManagerAdaptor();
-            tableManagerAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.configKeys, this.connectionStringKeys);
-            isSuccess = tableManagerAdaptor.SaveField_PVUpgrade(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
-            if (this.Errors.Count > 0)
-            {
-                throw new RMAppException(this.Errors[0].ErrorDescription);
-            }
 
-            if (isSuccess)
-            {
-                successMessage = "Success";
-            }
+            SuccessResponse response = SupplementalsHelper.SaveSupplementalPowerviews(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableId, supplementalXml, this.AuthenticationToken);
 
-            SuccessResponse response = new SuccessResponse() { MsgStatus = new MsgStatus() { MsgStatusCd = successMessage }, Document = string.Empty };
             return this.Ok(response);
         }
 
         /// <summary>
-        /// Create Table.
+        /// make .
         /// </summary>
         /// <param name="tableParams">Table Params.</param>
         /// <returns>Success Response.</returns>
-        [Route("tabletype/{type:int}/indexes", Name = "CreateTable")]
-        [HttpPost]
-        public IActionResult CreateTable([FromBody] AdminTrackingParams tableParams)
+        [Route("markFieldsFasreportable")]
+        [HttpPatch]
+        [ModuleAuthorize(permissionType: "update")]
+        public IActionResult MarkFieldsFasreportable()
         {
-            XmlDocument xmlDocumentOut = new XmlDocument();
-            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.ClientId);
-            UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
-            string tableId = this.Request.RouteValues["type"].ToString();
-            XmlDocument xmlTemplate = RequestParmaHelper.InputForNewTable(tableParams, tableId);
-            TableManagerAdaptor tableManagerAdaptor = new TableManagerAdaptor();
-            tableManagerAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.configKeys, this.connectionStringKeys);
-            tableManagerAdaptor.CreateTable(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
-            if (this.Errors.Count > 0)
-            {
-                throw new RMAppException(this.Errors[0].ErrorDescription);
-            }
+            string sysTableName = this.Request.Query.TryGetValue("sysTableName", out StringValues sysTable) ? Convert.ToString(sysTable.ToString()) : string.Empty;
+            string tableType = this.Request.Query.TryGetValue("tableType", out StringValues tabletype) ? Convert.ToString(tabletype.ToString()) : string.Empty;
+            bool chkAllFASReportable = this.Request.Query.TryGetValue("enableFas", out StringValues fasFlag) ? Conversion.ConvertStrToBool(fasFlag) : false;
+            SuccessResponse response = SupplementalsHelper.UpdateAllFASFields(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, sysTableName, tableType, chkAllFASReportable);
 
-            SuccessResponse response = new SuccessResponse() { MsgStatus = new MsgStatus() { MsgStatusCd = "Success" }, Document = string.Empty };
             return this.Ok(response);
         }
 
         /// <summary>
-        /// AdministrativeTable.
+        /// delete admintrackingtable
         /// </summary>
-        /// <returns>SuccessResponse.</returns>
-        [Route("")]
+        /// <param name="tableName">Table name.</param>
+        /// <param name="systemTable">System table name.</param>
+        /// <returns>Table Deleted.</returns>
+        [Route("admintrackingtables/{tableName}/{systemTable}")]
         [HttpDelete]
-        public IActionResult AdministrativeTable()
+        public IActionResult DeleteAdministrativeTable([FromRoute]string tableName, [FromRoute]string systemTable)
         {
-            string tableName = this.Request.Query.TryGetValue("UserTable", out StringValues usrTable) ? Convert.ToString(usrTable.ToString()) : string.Empty;
-            string systemTable = this.Request.Query.TryGetValue("SystemTable", out StringValues sysTable) ? Convert.ToString(sysTable.ToString()) : string.Empty;
+            SuccessResponse response = new SuccessResponse();
             if (string.IsNullOrEmpty(tableName) || string.IsNullOrEmpty(systemTable))
             {
                 return this.Ok(new SuccessResponse() { MsgStatus = new MsgStatus() { MsgStatusCd = "Invalid Request" } });
             }
 
-            XmlDocument xmlDocumentOut = new XmlDocument();
-            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.ClientId);
-            UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
-            XmlDocument xmlTemplate = RequestParmaHelper.InputForRemoveTable(tableName, systemTable);
-            TableManagerAdaptor tableManagerAdaptor = new TableManagerAdaptor();
-            tableManagerAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.configKeys, this.connectionStringKeys);
-            tableManagerAdaptor.DeleteTable(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
-            SuccessResponse response = new SuccessResponse() { MsgStatus = new MsgStatus() { MsgStatusCd = "Success" }, Document = string.Empty };
-            if (this.Errors.Count > 0)
-            {
-                throw new RMAppException(this.Errors[0].ErrorDescription);
-            }
+            response = SupplementalsHelper.DeleteAdmintrackingTable(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tableName, systemTable);
+
+            return this.Ok(response);
+        }
+
+        /// <summary>
+        /// AdministrativeTableDisplayFields.
+        /// </summary>
+        /// <returns>displayField.</returns>
+        [Route("administrativetablefields")]
+        [HttpGet]
+        public IActionResult GetAdministrativeTableDisplayFields()
+        {
+            List<ListItem> displayField = new List<ListItem>();
+
+            string userTableName = this.Request.Query.TryGetValue("UserTable", out StringValues usrTable) ? Convert.ToString(usrTable.ToString()) : string.Empty;
+            string sysTableName = this.Request.Query.TryGetValue("AdminTables", out StringValues sysTable) ? Convert.ToString(sysTable.ToString()) : string.Empty;
+
+            sysTableName = sysTableName.Split('~')[1];
+            displayField = SupplementalsHelper.GetAdministrativeTableDisplayFields(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, userTableName, sysTableName);
+
+            return this.Ok(displayField);
+        }
+
+        /// <summary>
+        /// Get supplementals Field Text.
+        /// </summary>
+        /// <param name="supplementalsDataFieldsIn">supplementalsDataFieldsIn.</param>
+        /// <returns>gaListType.</returns>
+        [Route("fields/fieldtext")]
+        [HttpGet]
+        public IActionResult GetsupplementalFieldText([FromBody] SupplementalsDataFieldsResponse supplementalsDataFieldsIn)
+        {
+            string sourceListType = string.Empty;
+
+            string sourceFieldText = this.Request.Query.TryGetValue("SourceFieldText", out StringValues usrTable) ? Convert.ToString(usrTable.ToString()) : string.Empty;
+            string sourceFieldValue = this.Request.Query.TryGetValue("SourceFieldValue", out StringValues sysTable) ? Convert.ToString(sysTable.ToString()) : string.Empty;
+            sourceListType = SupplementalsHelper.GetsupplementalFieldText(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, supplementalsDataFieldsIn, sourceFieldText, sourceFieldValue);
+
+            return this.Ok(sourceListType);
+        }
+
+        /// <summary>
+        /// FieldTypeChangeFileCombo.
+        /// </summary>
+        /// <param name="supplementalsDataFieldsIn">supplementalsDataFieldsIn.</param>
+        /// <returns>SupplementalsDataFieldsResponse.</returns>
+        [Route("comboboxdata")]
+        [HttpPost]
+        public IActionResult GetFieldTypeonChangeData([FromBody] SupplementalsDataFieldsResponse supplementalsDataFieldsIn)
+        {
+            SupplementalsDataFieldsResponse response = new SupplementalsDataFieldsResponse();
+            response = SupplementalsHelper.GetFieldTypeonChangeData(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, supplementalsDataFieldsIn);
 
             return this.Ok(response);
         }

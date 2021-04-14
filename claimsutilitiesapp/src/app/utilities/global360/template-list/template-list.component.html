@@ -1,0 +1,29 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+
+    <div class="mb-2">
+        <dxc-claims-button [title]="resources | resource: 'lblAddNew'" iconname="add_box"
+            [routerLink]="['requestforevidence']">
+        </dxc-claims-button>
+    </div>
+    <input type="text" class="form-control" placeholder="{{resources | resource: 'lblSearch'}}" formControlName="query"
+        id="listSearch">
+    <div class="row ml-2 mt-4">
+    <ng-container *ngFor="let list of this.tablelist | searchBy : 'title' : this.parentFormGroup.get('query').value">
+        <mat-card class="template-card w-25 h-100 mr-2 mb-2"
+        (click)="navigateToMappingScreen(list)">
+            <mat-card-header>
+                <mat-card-title title="{{list.title}}" class="card-title">
+                    {{list.title}}</mat-card-title>
+            </mat-card-header>
+            <mat-card-actions>
+                <div class="pl-2">
+                    <dxc-claims-button (click)="onDeleteButtonClick(list); $event.stopPropagation()" iconname="delete" [border]="false"
+                        [title]="resources | resource: 'lblDelete'">
+                    </dxc-claims-button>
+                </div>
+            </mat-card-actions>
+        </mat-card>
+    </ng-container>
+    </div>
+
+</div>

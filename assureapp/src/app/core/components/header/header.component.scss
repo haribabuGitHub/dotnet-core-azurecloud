@@ -22,7 +22,7 @@
   min-width: 1px;
   min-height: 1px;
   height: 100vh;
-  top: calc(100% - -3px);
+  top: calc(100% - 1px);
   left: 10px !important;
   // height: 308px;
   width: 98%;
@@ -195,7 +195,7 @@
 
 .btn {
 
-  border-radius: 50px;
+  border-radius: 0px;
   outline: initial !important;
   box-shadow: none !important;
   box-shadow: initial !important;
@@ -370,4 +370,27 @@
 .menuclose :hover{
   color: #fff;
   text-decoration-line: none;
+}
+
+.menu-arrow-up
+{
+  width: 13px;
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+  border-bottom: 12px solid #232f3e!Important;
+  position: absolute;
+  right: 9px;
+  bottom: -9%;
+}
+.header-icon:focus {
+  box-shadow: 0 0px 0 2px #4c9aff !important;
+  border-radius: 2px !important;
+}
+.cursorText:focus {
+  box-shadow: 0 0px 0 2px #4c9aff !important;
+  border-radius: 2px !important;
+}
+.icon-dxc:focus {
+  box-shadow: 0 0px 0 2px #4c9aff !important;
+  border-radius: 2px !important;
 }

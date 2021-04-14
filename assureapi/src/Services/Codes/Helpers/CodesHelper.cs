@@ -1410,7 +1410,7 @@
 
         internal static void AppendSearchLobLimit(string p_sLookupString, bool p_bDescriptionSearch, string escapeSequence, string sLOBSQL,
                                             string sLimitsSQL, bool bOracleCaseInSensitive, StringBuilder sSQL, string sLookupTemp,
-                                            bool m_bIsOracle, string sLookupDesc, SysSettings sysSettings)
+                                            bool m_bIsOracle, string sLookupDesc, SysSettings sysSettings, CodeTypeRequestParam p_objRequest, Dictionary<string, object> sqlParameters)
         {
             if (!string.IsNullOrEmpty(p_sLookupString))
             {
@@ -1419,14 +1419,29 @@
                     if (bOracleCaseInSensitive)
                     {
                         sSQL.Append(" AND UPPER(CODES.SHORT_CODE || ' ' ||CODES_TEXT.CODE_DESC) LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ");
+                        if (!string.IsNullOrEmpty(sLOBSQL))
+                        {
+                            sqlParameters.Add("p_sLOB", p_objRequest.LOB);
+                        }
+                        sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
                     }
                     else if (m_bIsOracle)
                     {
                         sSQL.Append(" AND CODES.SHORT_CODE || ' ' || CODES_TEXT.CODE_DESC LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
+                        if (!string.IsNullOrEmpty(sLOBSQL))
+                        {
+                            sqlParameters.Add("p_sLOB", p_objRequest.LOB);
+                        }
+                        sqlParameters.Add("p_sIndex", p_objRequest.Index);
                     }
                     else
                     {
                         sSQL.Append(" AND CODES.SHORT_CODE + ' ' + CODES_TEXT.CODE_DESC LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
+                        if (!string.IsNullOrEmpty(sLOBSQL))
+                        {
+                            sqlParameters.Add("p_sLOB", p_objRequest.LOB);
+                        }
+                        sqlParameters.Add("p_sIndex", p_objRequest.Index);
                     }
                 }
                 else
@@ -1436,10 +1451,20 @@
                         if (bOracleCaseInSensitive)
                         {
                             sSQL.Append(" AND ((UPPER(CODES.SHORT_CODE) LIKE '" + p_sLookupString + "'" + escapeSequence + " AND UPPER(CODES_TEXT.CODE_DESC) LIKE '" + sLookupDesc + "' ) OR (UPPER(CODES.SHORT_CODE) LIKE '" + sLookupDesc + "' AND UPPER(CODES_TEXT.CODE_DESC) LIKE '" + p_sLookupString + "'" + escapeSequence + " ) ) " + sLOBSQL + sLimitsSQL + " AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ");
+                            if (!string.IsNullOrEmpty(sLOBSQL))
+                            {
+                                sqlParameters.Add("p_sLOB", p_objRequest.LOB);
+                            }
+                            sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
                         }
                         else
                         {
                             sSQL.Append(" AND ((CODES.SHORT_CODE LIKE '" + p_sLookupString + "'" + escapeSequence + " AND CODES_TEXT.CODE_DESC LIKE '" + sLookupDesc + "' ) OR (CODES.SHORT_CODE LIKE '" + sLookupDesc + "' AND CODES_TEXT.CODE_DESC LIKE '" + p_sLookupString + "'" + escapeSequence + " ) )  " + sLOBSQL + sLimitsSQL + " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
+                            if (!string.IsNullOrEmpty(sLOBSQL))
+                            {
+                                sqlParameters.Add("p_sLOB", p_objRequest.LOB);
+                            }
+                            sqlParameters.Add("p_sIndex", p_objRequest.Index);
                         }
                     }
                     else
@@ -1449,10 +1474,20 @@
                             if (sysSettings.SearchCodeDescription == 0)
                             {
                                 sSQL.Append(" AND UPPER(CODES.SHORT_CODE) LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ");
+                                if (!string.IsNullOrEmpty(sLOBSQL))
+                                {
+                                    sqlParameters.Add("p_sLOB", p_objRequest.LOB);
+                                }
+                                sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
                             }
                             else
                             {
                                 sSQL.Append(" AND ((UPPER(CODES.SHORT_CODE) LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ) OR (UPPER(CODES_TEXT.CODE_DESC) LIKE '%" + p_sLookupString + "'" + escapeSequence + ")) ");
+                                if (!string.IsNullOrEmpty(sLOBSQL))
+                                {
+                                    sqlParameters.Add("p_sLOB", p_objRequest.LOB);
+                                }
+                                sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
                             }
                         }
                         else
@@ -1460,10 +1495,20 @@
                             if (sysSettings.SearchCodeDescription == 0)
                             {
                                 sSQL.Append(" AND CODES.SHORT_CODE LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
+                                if (!string.IsNullOrEmpty(sLOBSQL))
+                                {
+                                    sqlParameters.Add("p_sLOB", p_objRequest.LOB);
+                                }
+                                sqlParameters.Add("p_sIndex", p_objRequest.Index);
                             }
                             else
                             {
                                 sSQL.Append(" AND ((CODES.SHORT_CODE LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND CODES.SHORT_CODE >= ~p_sIndex~ ) OR (CODES_TEXT.CODE_DESC LIKE '%" + p_sLookupString + "'" + escapeSequence + "))");
+                                if (!string.IsNullOrEmpty(sLOBSQL))
+                                {
+                                    sqlParameters.Add("p_sLOB", p_objRequest.LOB);
+                                }
+                                sqlParameters.Add("p_sIndex", p_objRequest.Index);
                             }
                         }
                     }
@@ -1471,26 +1516,30 @@
             }
             else
             {
-                AddLimitLobQuery(sSQL, sLOBSQL, sLimitsSQL);
+                AddLimitLobQuery(sSQL, sLOBSQL, sLimitsSQL,   p_objRequest, sqlParameters);
             }
         }
 
-        internal static void AppendSearchString(string p_sLookupString, bool p_bDescriptionSearch, string escapeSequence, StringBuilder sSQL, string sLookupTemp, string sLookupDesc, bool bOracleCaseInSensitive,
-            bool m_bIsOracle, SysSettings sysSettings)
+        internal static void AppendSearchString(string p_sLookupString, bool p_bDescriptionSearch, string escapeSequence, StringBuilder sSQL, 
+            string sLookupTemp, string sLookupDesc, bool bOracleCaseInSensitive,
+            bool m_bIsOracle, SysSettings sysSettings, CodeTypeRequestParam p_objRequest, Dictionary<string, object> sqlParameters)
         {
             if (p_bDescriptionSearch)
             {
                 if (bOracleCaseInSensitive)
                 {
                     sSQL.Append(" AND UPPER(CODES.SHORT_CODE || ' ' ||CODES_TEXT.CODE_DESC) LIKE '" + p_sLookupString + "'" + escapeSequence + " AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ");
+                    sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
                 }
                 else if (m_bIsOracle)
                 {
                     sSQL.Append(" AND CODES.SHORT_CODE || ' ' || CODES_TEXT.CODE_DESC LIKE '" + p_sLookupString + "'" + escapeSequence + " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
+                    sqlParameters.Add("p_sIndex", p_objRequest.Index);
                 }
                 else
                 {
                     sSQL.Append(" AND CODES.SHORT_CODE + ' ' + CODES_TEXT.CODE_DESC LIKE '" + p_sLookupString + "'" + escapeSequence + " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
+                    sqlParameters.Add("p_sIndex", p_objRequest.Index);
                 }
             }
             else
@@ -1500,10 +1549,12 @@
                     if (bOracleCaseInSensitive)
                     {
                         sSQL.Append(" AND ((UPPER(CODES.SHORT_CODE) LIKE '" + p_sLookupString + "'" + escapeSequence + " AND UPPER(CODES_TEXT.CODE_DESC) LIKE '" + sLookupDesc + "' ) OR (UPPER(CODES.SHORT_CODE) LIKE '" + sLookupDesc + "' AND UPPER(CODES_TEXT.CODE_DESC) LIKE '" + p_sLookupString + "'" + escapeSequence + " ) ) AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ");
+                        sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
                     }
                     else
                     {
                         sSQL.Append(" AND ((CODES.SHORT_CODE LIKE '" + p_sLookupString + "'" + escapeSequence + " AND CODES_TEXT.CODE_DESC LIKE '" + sLookupDesc + "' ) OR (CODES.SHORT_CODE LIKE '" + sLookupDesc + "' AND CODES_TEXT.CODE_DESC LIKE '" + p_sLookupString + "'" + escapeSequence + " ) )  AND CODES.SHORT_CODE >= ~p_sIndex~ ");
+                        sqlParameters.Add("p_sIndex", p_objRequest.Index);
                     }
                 }
                 else
@@ -1513,10 +1564,12 @@
                         if (sysSettings.SearchCodeDescription == 0)
                         {
                             sSQL.Append(" AND UPPER(CODES.SHORT_CODE) LIKE '" + p_sLookupString + "'" + escapeSequence + " AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ");
+                            sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
                         }
                         else
                         {
                             sSQL.Append(" AND ((UPPER(CODES.SHORT_CODE) LIKE '" + p_sLookupString + "'" + escapeSequence + " AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ) OR (UPPER(CODES_TEXT.CODE_DESC) LIKE '%" + p_sLookupString + "'" + escapeSequence + ")) ");
+                            sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
                         }
                     }
                     else
@@ -1524,18 +1577,24 @@
                         if (sysSettings.SearchCodeDescription == 0)
                         {
                             sSQL.Append(" AND CODES.SHORT_CODE LIKE '" + p_sLookupString + "'" + escapeSequence + " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
+                            sqlParameters.Add("p_sIndex", p_objRequest.Index);
                         }
                         else
                         {
                             sSQL.Append(" AND ((CODES.SHORT_CODE LIKE '" + p_sLookupString + "'" + escapeSequence + " AND CODES.SHORT_CODE >= ~p_sIndex~ ) OR (CODES_TEXT.CODE_DESC LIKE '%" + p_sLookupString + "'" + escapeSequence + "))");
+                            sqlParameters.Add("p_sIndex", p_objRequest.Index);
                         }
                     }
                 }
             }
         }
-        private static void AddLimitLobQuery(StringBuilder sSQL, string sLOBSQL, string sLimitsSQL)
+        private static void AddLimitLobQuery(StringBuilder sSQL, string sLOBSQL, string sLimitsSQL, CodeTypeRequestParam p_objRequest, Dictionary<string, object> sqlParameters)
         {
-            sSQL.Append(sLOBSQL);
+            if (!string.IsNullOrEmpty(sLOBSQL))
+            {
+                sSQL.Append(sLOBSQL);
+                sqlParameters.Add("p_sLOB", p_objRequest.LOB);
+            }
             sSQL.Append(sLimitsSQL);
         }
 

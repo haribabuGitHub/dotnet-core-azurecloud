@@ -2,10 +2,11 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-namespace Utilities.API.Helpers
+namespace Claims.UtilitiesAPI.Helpers
 {
     using System.Collections.Generic;
-    using Utilities.Application.Models.Supplements;
+    using System.Linq;
+    using Claims.UtilitiesAPI.Models.Supplements;
 
     /// <summary>
     /// FormatSupplementalsResponse.
@@ -20,7 +21,7 @@ namespace Utilities.API.Helpers
         public static ListSuppRow SupplementListResponse(List<Listrow> listrow)
         {
             ListSuppRow listSuppRow = new ListSuppRow();
-            listSuppRow.Listrow = listrow;
+            listSuppRow.Listrow = listrow.OrderBy(x => x.UserTableName).ToList();
             return listSuppRow;
         }
 
@@ -33,6 +34,13 @@ namespace Utilities.API.Helpers
         {
             ListRowField listSuppRow = new ListRowField();
             listSuppRow.Listrow = listrow;
+            return listSuppRow;
+        }
+
+        public static ListRowField SupplementIndexListResponse(List<ListRow> listrow)
+        {
+            ListRowField listSuppRow = new ListRowField();
+            listSuppRow.Listrow = listrow.OrderBy(x => x.IndexName).ToList();
             return listSuppRow;
         }
 

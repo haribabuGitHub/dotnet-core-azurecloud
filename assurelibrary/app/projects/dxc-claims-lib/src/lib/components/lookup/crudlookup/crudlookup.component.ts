@@ -34,6 +34,8 @@ export class CrudLookupComponent extends BaseComponent implements
   @Input('removeiconarialabel') removeiconarialabel: string;
   @Input('addrequired') addrequired: boolean;
   @Input('autosearchrequired') autosearchrequired: boolean;
+  @Input('minimumColumns') minimumColumns: number;
+  @Input('maximumColumns') maximumColumns: number;
   @Input('key') key: string;
   @Input('isrequired') required: boolean;
 
@@ -73,9 +75,8 @@ export class CrudLookupComponent extends BaseComponent implements
   }
 
   displayFn = (code: any) => {
-
-    if (code) {
-      return code;
+  if (code && (code.shortCode || code.desc)) {
+      return code.shortCode + ' ' + code.desc;
     } else {
       return '';
     }

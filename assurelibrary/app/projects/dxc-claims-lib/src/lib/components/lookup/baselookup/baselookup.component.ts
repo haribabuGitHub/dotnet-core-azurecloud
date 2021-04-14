@@ -19,6 +19,8 @@ import { GridService } from '../../../services/grid/grid.service';
 import { EAction as Action, EAction } from '../../../models/startup/configuration.model';
 import { HttpParams } from '@angular/common/http';
 import { GridComponent } from '../../grid/grid.component';
+import { MessageService } from './../../../services/toaster/message.service';
+
 import { Action as GridAction } from '../../grid/gridaction';
 
 @Component({
@@ -43,6 +45,8 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
   @Input('label') label: string;
   @Input('removeiconarialabel') removeiconarialabel: string;
   @Input('addrequired') addrequired: boolean = false;
+  @Input('minimumColumns') minimumColumns: number;
+  @Input('maximumColumns') maximumColumns: number;
   @Input('autosearchrequired') autosearchrequired: boolean = true;
   @Input('key') key: string;
   @Input('required') required: boolean;
@@ -53,6 +57,7 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
   @Input('customtoolbar') customtoolbar: boolean = false;
   @Input('custompanel') customPanel = false;
   @Input('overridemodal') overrideModal = false;
+  @Input('allowServerFilter') allowServerFilter: true;
   @Input() disabled = false;
   @Input('displayfn') displayFn: (input: any) => '';
   @Input('resultformatfn') resultFormatfn: (input: any) => T;
@@ -104,7 +109,7 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
   calcBottom = undefined;
   showGrid = true;
 
-  constructor(private config: ConfigurationsetupService, private lookupService: LookupService, private commonServiceEvent: Helper, private gridService: GridService) {
+  constructor(private config: ConfigurationsetupService, private lookupService: LookupService, private commonServiceEvent: Helper, private messageService: MessageService, private gridService: GridService) {
     console.log('this.type', this.lookupType);
   }
 
@@ -200,8 +205,19 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
 
   addColumn = (event) => {
 
-    if (!this.result.includes(this.lookupCtrl.value) && this.lookupCtrl.value != '' && this.lookupCtrl.value != null) {
-      this.result.push(this.lookupCtrl.value);
+   const filteredValue = this.result.filter((x) => x.desc === this.lookupCtrl.value);
+            
+    if ((!filteredValue || filteredValue.length === 0) && this.lookupCtrl.value != '' && this.lookupCtrl.value != null) {
+      if(this.result.length < this.maximumColumns)
+		{
+		  this.result.push({ shortCode:'', desc: this.lookupCtrl.value });
+		}
+		
+		else
+		{
+			this.messageService.Error('You have reached the maximum allowable columns limit. No more columns can be added to the Grid');
+			
+		}
 
     }
 	this.lookupCtrl.setValue(null);
@@ -400,26 +416,14 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
           if (val && val.constructor === Array) {
             val.forEach(element => {
 
-              if (this.addrequired != undefined && !this.addrequired) {
-
-                const filteredValue = this.resultValue.filter((x) => (x.id === element.id));
+              const filteredValue = this.resultValue.filter((x) => (x.id === element.id));
                 if (!filteredValue || filteredValue.length === 0) {
                   this.resultValue.push(element);
                   this.lookupDisplayFn(element);
                 }
-              }
+              
 
-              else {
-                if (val.name != '' && val.name != undefined) {
-                  if (!this.resultValue.includes(val.name)) {
-                    this.resultValue.push(val.name);
-
-                  }
-
-
-                }
-
-              }
+             
 
             });
 	    if (val.length === 0) {
@@ -427,24 +431,18 @@ export class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, Aft
             }
 
           } else {
-            if (this.addrequired != undefined && !this.addrequired) {
-              const filteredValue = this.resultValue.filter((x) => x.id === val.id);
+            const filteredValue = this.resultValue.filter((x) => x.id === val.id);
               if ((!filteredValue) || (filteredValue && filteredValue.length <= 0)) {
+				  
+	       if (val.id != undefined && val.id > 0) 
+	       {
                 this.resultValue.push(val);
                 this.lookupDisplayFn(val);
+	       }
               }
-            }
+           
 
-            else {
-              if (val.name != '' && val.name != undefined) {
-                if (!this.resultValue.includes(val.name)) {
-                  this.resultValue.push(val.name);
-
-                }
-
-
-              }
-            }
+            
           }
           break;
         default:

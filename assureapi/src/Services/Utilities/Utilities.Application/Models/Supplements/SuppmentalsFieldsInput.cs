@@ -12,6 +12,11 @@ namespace Utilities.Application.Models.Supplements
     public class SuppmentalsFieldsInput
     {
         /// <summary>
+        /// Gets or sets TableId.
+        /// </summary>
+        public string TableId { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether gets or sets DeleteFlag.
         /// </summary>
         public bool DeleteFlag { get; set; }
@@ -35,6 +40,11 @@ namespace Utilities.Application.Models.Supplements
         /// Gets or sets a value indicating whether gets or sets MultiSelect.
         /// </summary>
         public bool MultiSelect { get; set; }
+
+        /// <summary>
+        /// Gets or sets MultiSelectValue.
+        /// </summary>
+        public string MultiSelectValue { get; set; }
 
         /// <summary>
         /// Gets or sets UsersGroups.
@@ -69,7 +79,7 @@ namespace Utilities.Application.Models.Supplements
         /// <summary>
         /// Gets or sets a value indicating whether gets or sets FreeForm.
         /// </summary>
-        public bool FreeForm { get; set; }
+        public int FreeForm { get; set; }
 
         /// <summary>
         /// Gets or sets Pattern.
@@ -84,7 +94,17 @@ namespace Utilities.Application.Models.Supplements
         /// <summary>
         /// Gets or sets a value indicating whether gets or sets Patterned.
         /// </summary>
-        public bool Patterned { set; get; }
+        public string Patterned { get; set; }
+
+        /// <summary>
+        /// Gets or sets PatternedValue.
+        /// </summary>
+        public string PatternedValue { get; set; }
+
+        /// <summary>
+        /// Gets or sets BPatterned.
+        /// </summary>
+        public string PatternedText { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether gets or sets GrpAssoFlag.
@@ -110,6 +130,11 @@ namespace Utilities.Application.Models.Supplements
         /// Gets or sets ColCount.
         /// </summary>
         public string ColCount { get; set; }
+
+        /// <summary>
+        /// Gets or sets PatternValue.
+        /// </summary>
+        public string PatternValue { get; set; }
 
         /// <summary>
         /// Gets or sets DttmLastUpdtd.
@@ -165,6 +190,10 @@ namespace Utilities.Application.Models.Supplements
         /// Gets or sets AdminTablesValue.
         /// </summary>
         public string AdminTablesValue { get; set; }
+        /// <summary>
+        /// Gets or sets AdminTablesValue.
+        /// </summary>
+        public string AdminTablesDisplayValue { get; set; }
 
         /// <summary>
         /// Gets or sets LineOfBusinessSuppGridValue.
@@ -192,8 +221,23 @@ namespace Utilities.Application.Models.Supplements
         public int CodeFileIdValue { get; set; }
 
         /// <summary>
+        /// Gets or sets FASReportableflag.
+        /// </summary>
+        public bool FASReportableflag { get; set; }
+
+        /// <summary>
         /// Gets or sets LineOfBusinessSuppGrid.
         /// </summary>
         public List<ListItem> LineOfBusinessSuppGrid { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether ChkBoxSearchable.
+        /// </summary>
+        public bool ChkBoxSearchable { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether chkHtmlTextConfig.
+        /// </summary>
+        public bool ChkHtmlTextConfig { get; set; }
     }
 }

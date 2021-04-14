@@ -2036,112 +2036,13 @@ namespace Utilities.Application.Models
         public string Digital360Url { get; set; }
 
         /// <summary>
-        /// Gets or sets the Digital360UserId.
+        /// Gets or sets the Digital360Token.
         /// </summary>
         /// <value>
-        /// The Digital360UserId.
+        /// The Digital360Token.
         /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='Digital360UserId']")]
-        public string Digital360UserId { get; set; }
-
-        /// <summary>
-        /// Gets or sets the Digital360Password.
-        /// </summary>
-        /// <value>
-        /// The Digital360Password.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='Digital360Password']")]
-        public string Digital360Password { get; set; }
-
-        /// <summary>
-        /// Gets or sets the Digital360OrganizationId.
-        /// </summary>
-        /// <value>
-        /// The Digital360OrganizationId.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='Digital360OrganizationId']")]
-        public string Digital360OrganizationId { get; set; }
-
-        /// <summary>
-        /// Gets or sets the Digital360TemplateId.
-        /// </summary>
-        /// <value>
-        /// The Digital360TemplateId.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='Digital360TemplateId']")]
-        public string Digital360TemplateId { get; set; }
-
-        /// <summary>
-        /// Gets or sets the EventTypeCode360.
-        /// </summary>
-        /// <value>
-        /// The EventTypeCode360.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='EventTypeCode360']")]
-        public Codes EventTypeCode360 { get; set; } //to test
-
-        /// <summary>
-        /// Gets or sets the EventStatusCode360.
-        /// </summary>
-        /// <value>
-        /// The EventStatusCode360.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='EventStatusCode360']")]
-        public Codes EventStatusCode360 { get; set; }
-
-        /// <summary>
-        /// Gets or sets the DepartmentCode360.
-        /// </summary>
-        /// <value>
-        /// The DepartmentCode360.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='DepartmentCode360']")]
-        public Codes DepartmentCode360 { get; set; }
-
-        /// <summary>
-        /// Gets or sets the PolicyLobCodeGC360.
-        /// </summary>
-        /// <value>
-        /// The PolicyLobCodeGC360.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='PolicyLobCodeGC360']")]
-        public Codes PolicyLobCodeGC360 { get; set; }
-
-        /// <summary>
-        /// Gets or sets the ClaimTypeCodeGC360.
-        /// </summary>
-        /// <value>
-        /// The ClaimTypeCodeGC360.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ClaimTypeCodeGC360']")]
-        public Codes ClaimTypeCodeGC360 { get; set; }
-
-        /// <summary>
-        /// Gets or sets the PolicyLobCodeVA360.
-        /// </summary>
-        /// <value>
-        /// The PolicyLobCodeVA360.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='PolicyLobCodeVA360']")]
-        public Codes PolicyLobCodeVA360 { get; set; }
-
-        /// <summary>
-        /// Gets or sets the ClaimTypeCodeVA360.
-        /// </summary>
-        /// <value>
-        /// The ClaimTypeCodeVA360.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ClaimTypeCodeVA360']")]
-        public Codes ClaimTypeCodeVA360 { get; set; }
-
-        /// <summary>
-        /// Gets or sets the ClaimStatusCode360.
-        /// </summary>
-        /// <value>
-        /// The ClaimStatusCode360.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ClaimStatusCode360']")]
-        public Codes ClaimStatusCode360 { get; set; }
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='Digital360Token']")]
+        public string Digital360Token { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [use Scope].
@@ -2682,6 +2583,15 @@ namespace Utilities.Application.Models
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='AllowEditDateAdjuster']")]
         public bool AllowEditDateAdjuster { get; set; }
+		
+		/// <summary>
+        /// Gets or sets a value indicating whether [UseAdjusterStatusTracking].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [UseAdjusterStatusTracking]; otherwise, <c>false</c>.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseAdjusterStatusTracking']")]
+        public bool UseAdjusterStatusTracking { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [FreezeExistingNotes].
@@ -2997,6 +2907,15 @@ namespace Utilities.Application.Models
         public bool IsFinancialkeyPolicyType { get; set; }
 
         /// <summary>
+        /// Gets or sets the PrioritizeAdj.
+        /// </summary>
+        /// <value>
+        /// The PrioritizeAdj.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='PrioritizeAdj']")]
+        public bool PrioritizeAdj { get; set; }
+
+        /// <summary>
         /// Gets or sets the LanguageFormatList.
         /// </summary>
         /// <value>
@@ -3107,5 +3026,69 @@ namespace Utilities.Application.Models
         /// The Notify Adjuster Option List.
         /// </value>
         public List<IDictionary<string, object>> NotifyAdjusterOptionList { get; set; }
-    }
+        
+		 /// <summary>
+        /// Gets or sets the Activation code to enable Copart .
+        /// </summary>
+		[JsonIgnore]
+		 public string UseCopartActivationCode { get; set; } 
+		/// <summary>
+        /// <c>true</c> if [UseCopart]; otherwise, <c>false</c>.
+        /// </summary>
+        /// <value>
+        /// The UseCopart.
+        /// </value>
+        [JsonIgnore]
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseCopart']")]
+        public bool UseCopart { get; set; }
+
+        /// <summary>
+        /// Gets or sets the CopartThirdPartyInterface.
+        /// </summary>
+        /// <value>
+        /// The CopartThirdPartyInterface.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CopartThirdPartyInterface']")]
+        [JsonIgnore]
+		public string CopartThirdPartyInterface { get; set; }
+
+         /// <summary>
+        /// Gets or sets the CopartCompanyCode.
+        /// </summary>
+        /// <value>
+        /// The CopartCompanyCode.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CopartCompanyCode']")]
+        [JsonIgnore]
+		public string CopartCompanyCode { get; set; }
+        
+		  /// <summary>
+        /// Gets or sets the CopartSellerCodeAppraised.
+        /// </summary>
+        /// <value>
+        /// The CopartSellerCodeAppraised.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CopartSellerCodeAppraised']")]
+        [JsonIgnore]
+		public string CopartSellerCodeAppraised { get; set; }
+          /// <summary>
+        /// Gets or sets the CopartVendorCode.
+        /// </summary>
+        /// <value>
+        /// The CopartVendorCode.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CopartVendorCode']")]
+        [JsonIgnore]
+		public string CopartVendorCode { get; set; }
+          /// <summary>
+        /// Gets or sets the CopartSellerCodeSold.
+        /// </summary>
+        /// <value>
+        /// The CopartSellerCodeSold.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CopartSellerCodeSold']")]
+        [JsonIgnore]
+	    public string CopartSellerCodeSold { get; set; }
+	
+	}
 }

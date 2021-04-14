@@ -18,5 +18,10 @@ namespace Utilities.Application.Models.Supplements
         /// Gets or sets Value.
         /// </summary>
         public string Value { get; set; }
+
+        /// <summary>
+        /// Gets or sets Label.
+        /// </summary>
+        public string Label { get; set; }
     }
 }

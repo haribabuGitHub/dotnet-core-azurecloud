@@ -20,6 +20,7 @@ export declare class CodeLookupComponent extends BaseComponent implements Contro
     removeiconarialabel: string;
     key: string;
     required: boolean;
+    allowServerFilter: true;
     codeRequest: IRequest;
     gridStateRequest: IRequest;
     resourceRequest: IRequest;

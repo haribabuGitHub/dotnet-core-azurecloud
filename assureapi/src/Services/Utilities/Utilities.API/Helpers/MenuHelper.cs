@@ -105,9 +105,41 @@ namespace Utilities.API.Helpers
         private const int PAYMENTFUNCID = 420000;
 
         /// <summary>
+        /// Supplemental Func Id.
+        /// </summary>
+        private const int SUPPLEMENTALFUNCID = 630000;
+        /// <summary>
+        /// Jurisdiction Func Id.
+        /// </summary>
+        private const int JURISDICTIONFUNCID = 660000;
+
+        /// <summary>
+        /// Jurisdiction Func Id.
+        /// </summary>
+        private const int GLOBAL360FUNCID = 670000;
+
+        /// <summary>
+        /// Admintables Func Id.
+        /// </summary>
+        private const int ADMINTRACKFUNCID = 640000;
+        /// <summary>
+        /// System Admintables Func Id.
+        /// </summary>
+        private const int SYSTEMADMINTRACKFUNCID = 650000;
+        /// <summary>
         /// General System Parameter Func Id.
         /// </summary>
         private const int GSPFUNCID = 410000;
+
+        /// <summary>
+        /// code Relationship Func Id.
+        /// </summary>
+        private const int CRFUNCID = 59150;
+
+        /// <summary>
+        /// Script Editor.
+        /// </summary>
+        private const int SCRIPTEDITOR = 690000;
 
         /// <summary>
         /// Lock Object.
@@ -157,6 +189,7 @@ namespace Utilities.API.Helpers
                         item.SystemName = xItem.Attribute("sysName").Value;
                         item.SystemModuleName = xItem.Attribute("sysModuleName")?.Value;
                         item.Href = xItem.Attribute("href").Value;
+                        item.IsHideSM = Conversion.ConvertStrToBool(xItem.Attribute("isHideSmall")?.Value);
                         if (string.IsNullOrEmpty(item.Href))
                         {
                             item.SubMenu = new List<MenuItem>();
@@ -165,7 +198,7 @@ namespace Utilities.API.Helpers
                         }
                         else if (this.IsAllowed(item.SystemModuleName, objSettings, userLogin))
                         {
-                             lastMenuItem.SubMenu.Add(item);
+                            lastMenuItem.SubMenu.Add(item);
                         }
                     }
 
@@ -219,8 +252,29 @@ namespace Utilities.API.Helpers
                 case "paymentparametersetup":
                     isAllowed = objHelper.GetSecuritySettings(PAYMENTFUNCID, 1, userLogin.ClientId, userLogin);
                     break;
+                case "AdministrativeTracking":
+                    isAllowed = objHelper.GetSecuritySettings(ADMINTRACKFUNCID, 1, userLogin.ClientId, userLogin);
+                    break;
+                case "SysAdministrativeTracking":
+                    isAllowed = objHelper.GetSecuritySettings(SYSTEMADMINTRACKFUNCID, 1, userLogin.ClientId, userLogin);
+                    break;
+                case "SupplementalData":
+                    isAllowed = objHelper.GetSecuritySettings(SUPPLEMENTALFUNCID, 1, userLogin.ClientId, userLogin);
+                    break;
+                case "JurisdictionalData":
+                    isAllowed = objHelper.GetSecuritySettings(JURISDICTIONFUNCID, 1, userLogin.ClientId, userLogin);
+                    break;
                 case "generalsystemparametersetup":
                     isAllowed = objHelper.GetSecuritySettings(GSPFUNCID, 1, userLogin.ClientId, userLogin);
+                    break;
+                case "digital360setup":
+                    isAllowed =objSettings.UseDigital360 && objHelper.GetSecuritySettings(GLOBAL360FUNCID, 1, userLogin.ClientId, userLogin);
+                    break;
+                case "coderelationships":
+                    isAllowed = objHelper.GetSecuritySettings(CRFUNCID, 1, userLogin.ClientId, userLogin);
+                    break;
+                case "scripteditor":
+                    isAllowed = objSettings.UseScriptEditor && objHelper.GetSecuritySettings(SCRIPTEDITOR, 1, userLogin.ClientId, userLogin);
                     break;
                 default:
                     isAllowed = true;

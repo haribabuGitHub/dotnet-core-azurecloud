@@ -18,8 +18,11 @@
           aria-expanded="false">
           <mat-icon id="notificationButtonIcon" _ngcontent-lae-c3=""
             class="mat-icon material-icons mat-icon-no-color admin-font notranslate" role="img" aria-hidden="true">
-            admin_panel_settings </mat-icon>
-        </button></div>
+            list </mat-icon>
+			
+        </button>
+        <div class="menu-arrow-up" *ngIf="isMenuOpen"></div>
+      </div>
     </div>
     <div class="user d-sm-inline-block">
       <button class="btn btn-empty p-0 cursorText" type="button" data-toggle="dropdown" aria-haspopup="true"
@@ -46,6 +49,7 @@
     </div>
   </div>
   <div class="menupanel" *ngIf="isMenuOpen">
+   
     <a href="javascript:void(0);" role="link" target="_self" class="mr-2 view-icon closeIcon menuclose"
       matTooltip="Close" (click)="open()">
       <mat-icon class="mat-icon material-icons mat-icon-no-color">

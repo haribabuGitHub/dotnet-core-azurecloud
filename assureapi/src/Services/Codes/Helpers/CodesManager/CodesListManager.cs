@@ -210,12 +210,8 @@
             string escapeSequence = string.Empty;
             bool bOracleCaseInSensitive = false;
             string sLookupDesc = string.Empty;
-            sqlParameters.Add("p_sLOB", p_objRequest.LOB);
-            sqlParameters.Add("p_sJurisdiction", p_objRequest.Jurisdiction);
             if (string.IsNullOrEmpty(p_objRequest.Index))
                 p_objRequest.Index = " ";
-            sqlParameters.Add("p_sIndex", p_objRequest.Index);
-            sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
             try
             {
                 sysSettings = new SysSettings(m_sConnectionString, m_iClientId, this.configuration, this.connectionStrings);
@@ -321,13 +317,19 @@
                                 {
                                     querySQL.Append("SELECT STATE_ROW_ID, STATE_ID, STATE_NAME STATENAME,COUNTRY_ID FROM STATES WHERE (DELETED_FLAG = 0 OR DELETED_FLAG IS NULL )");
                                     if (!string.IsNullOrEmpty(p_objRequest.LookupString))
+                                    {
                                         querySQL.Append(" AND UPPER(STATE_ID) LIKE '" + p_objRequest.LookupString + "'" + escapeSequence + " AND UPPER(STATE_ID) >= ~p_sIndexupper~");
+                                        sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
+                                    }
                                 }
                                 else
                                 {
                                     querySQL.Append("SELECT STATE_ROW_ID, STATE_ID, STATE_NAME STATENAME,COUNTRY_ID FROM STATES WHERE (DELETED_FLAG = 0 OR DELETED_FLAG IS NULL )");
                                     if (!string.IsNullOrEmpty(p_objRequest.LookupString))
+                                    {
                                         querySQL.Append(" AND ((UPPER(STATE_ID) LIKE '" + p_objRequest.LookupString + "'" + escapeSequence + " AND UPPER(STATE_ID) >= ~p_sIndexupper~) OR (UPPER(STATE_NAME) LIKE '%" + p_objRequest.LookupString + "'" + escapeSequence + "))");
+                                        sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
+                                    }
                                 }
                             }
                             else
@@ -336,12 +338,18 @@
                                 {
                                     querySQL.Append("SELECT STATE_ROW_ID, STATE_ID, STATE_NAME STATENAME,COUNTRY_ID FROM STATES WHERE UPPER(COUNTRY_ID) = '" + objCache.GetShortCode(Convert.ToInt32(p_objRequest.CountryID)).ToUpper() + "' AND (DELETED_FLAG = 0 OR DELETED_FLAG IS NULL )");
                                     if (!string.IsNullOrEmpty(p_objRequest.LookupString))
+                                    {
                                         querySQL.Append(" AND UPPER(STATE_ID) LIKE '" + p_objRequest.LookupString + "'" + escapeSequence + " AND UPPER(STATE_ID) >= ~p_sIndexupper~");
+                                        sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
+                                    }
                                 }
                                 else
                                     querySQL.Append("SELECT STATE_ROW_ID, STATE_ID, STATE_NAME STATENAME,COUNTRY_ID FROM STATES WHERE UPPER(COUNTRY_ID) = '" + objCache.GetShortCode(Convert.ToInt32(p_objRequest.CountryID)).ToUpper() + "' AND (DELETED_FLAG = 0 OR DELETED_FLAG IS NULL )");
                                 if (!string.IsNullOrEmpty(p_objRequest.LookupString))
+                                {
                                     querySQL.Append(" AND ((UPPER(STATE_ID) LIKE '" + p_objRequest.LookupString + "'" + escapeSequence + " AND UPPER(STATE_ID) >= ~p_sIndexupper~) OR (UPPER(STATE_NAME) LIKE '%" + p_objRequest.LookupString + "'" + escapeSequence + "))");
+                                    sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
+                                }
 
                             }
                         }
@@ -353,13 +361,19 @@
                                 {
                                     querySQL.Append("SELECT STATE_ROW_ID, STATE_ID, STATE_NAME STATENAME,COUNTRY_ID FROM STATES WHERE (DELETED_FLAG = 0 OR DELETED_FLAG IS NULL )");
                                     if (!string.IsNullOrEmpty(p_objRequest.LookupString))
+                                    {
                                         querySQL.Append(" AND STATE_ID LIKE '" + p_objRequest.LookupString + "'" + escapeSequence + " AND STATE_ID >= ~p_sIndex~");
+                                        sqlParameters.Add("p_sIndex", p_objRequest.Index);
+                                    }
                                 }
                                 else
                                 {
                                     querySQL.Append("SELECT STATE_ROW_ID, STATE_ID, STATE_NAME STATENAME,COUNTRY_ID FROM STATES WHERE (DELETED_FLAG = 0 OR DELETED_FLAG IS NULL) ");
                                     if (!string.IsNullOrEmpty(p_objRequest.LookupString))
+                                    {
                                         querySQL.Append(" AND ((STATE_ID LIKE '" + p_objRequest.LookupString + "'" + escapeSequence + " AND STATE_ID >= ~p_sIndex~ ) OR (STATE_NAME like '%" + p_objRequest.LookupString + "'" + escapeSequence + "))");
+                                        sqlParameters.Add("p_sIndex", p_objRequest.Index);
+                                    }
                                 }
                             }
                             else
@@ -368,14 +382,20 @@
                                 {
                                     querySQL.Append("SELECT STATE_ROW_ID, STATE_ID, STATE_NAME STATENAME,COUNTRY_ID FROM STATES  WHERE  COUNTRY_ID ='" + objCache.GetShortCode(Convert.ToInt32(p_objRequest.CountryID)).ToUpper() + "' AND (DELETED_FLAG = 0 OR DELETED_FLAG IS NULL )");
                                     if (!string.IsNullOrEmpty(p_objRequest.LookupString))
+                                    {
                                         querySQL.Append(" AND STATE_ID LIKE '" + p_objRequest.LookupString + "'" + escapeSequence + " AND STATE_ID >= ~p_sIndex~");
+                                        sqlParameters.Add("p_sIndex", p_objRequest.Index);
+                                    }
 
                                 }
                                 else
                                 {
                                     querySQL.Append("SELECT STATE_ROW_ID, STATE_ID, STATE_NAME STATENAME,COUNTRY_ID FROM STATES  WHERE  COUNTRY_ID ='" + objCache.GetShortCode(Convert.ToInt32(p_objRequest.CountryID)).ToUpper() + "' AND (DELETED_FLAG = 0 OR DELETED_FLAG IS NULL )");
                                     if (!string.IsNullOrEmpty(p_objRequest.LookupString))
+                                    {
                                         querySQL.Append(" AND ((STATE_ID LIKE '" + p_objRequest.LookupString + "'" + escapeSequence + " AND STATE_ID >= ~p_sIndex~ ) OR (STATE_NAME like '%" + p_objRequest.LookupString + "'" + escapeSequence + "))");
+                                        sqlParameters.Add("p_sIndex", p_objRequest.Index);
+                                    }
                                 }
                             }
                         }
@@ -400,8 +420,10 @@
                         querySQL.AppendFormat(" FROM COVERAGE_GROUP CG INNER JOIN COVERAGE_GROUP_TEXT CGT ON CG.COVERAGE_GROUP_ID = CGT.COVERAGE_GROUP_ID WHERE CGT.LANGUAGE_CODE = {0} AND CG.DELETED_FLAG !=-1 AND CG.COVERAGE_GROUP_ID > 0 ", iLangcode);
 
                         if (!string.IsNullOrEmpty(p_objRequest.LookupString))
+                        {
                             querySQL.Append(" AND UPPER(CG.COV_GROUP) LIKE UPPER('" + p_objRequest.LookupString + "'" + escapeSequence + ") AND UPPER(CG.COV_GROUP) >= UPPER(~p_sIndex~)");
-
+                            sqlParameters.Add("p_sIndex", p_objRequest.Index);
+                        }
                         if (!string.IsNullOrEmpty(p_objRequest.Filter))
                             querySQL.Append(" AND " + p_objRequest.Filter);
                         querySQL.Append(" AND ((CG.TRIGGER_DATE_FIELD IS NULL) ");
@@ -441,6 +463,7 @@
                         if (Conversion.ConvertStrToLong(p_objRequest.LOB) > 0)
                         {
                             sLOBSQL = " AND (CODES.LINE_OF_BUS_CODE =~p_sLOB~ OR CODES.LINE_OF_BUS_CODE IS NULL OR CODES.LINE_OF_BUS_CODE = 0) ";
+                            
                         }
                         else
                             sLOBSQL = string.Empty;
@@ -471,7 +494,7 @@
 
                         CodesHelper.AppendSearchLobLimit(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, sLOBSQL,
                                                 sLimitsSQL, bOracleCaseInSensitive, querySQL, sLookupTemp,
-                                                m_bIsOracle, sLookupDesc, sysSettings);
+                                                m_bIsOracle, sLookupDesc, sysSettings, p_objRequest, sqlParameters);
 
 
                         if (p_objRequest.IsIncident)
@@ -533,12 +556,18 @@
                         if (bOracleCaseInSensitive)
                         {
                             if (!string.IsNullOrEmpty(p_objRequest.LookupString))
+                            {
                                 querySQL.Append(" WHERE UPPER(CLAIM_NUMBER) LIKE '" + p_objRequest.LookupString + "'" + escapeSequence + " AND UPPER(CLAIM_NUMBER) >= ~p_sIndexupper~ ");
+                                sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
+                            }
                         }
                         else
                         {
                             if (!string.IsNullOrEmpty(p_objRequest.LookupString))
+                            {
                                 querySQL.Append(" WHERE CLAIM_NUMBER LIKE '" + p_objRequest.LookupString + "'" + escapeSequence + " AND CLAIM_NUMBER >= ~p_sIndex~ ");
+                                sqlParameters.Add("p_sIndex", p_objRequest.Index);
+                            }
                         }
                         querySQL.Append(" ORDER BY CLAIM_ID ");
                         break;
@@ -560,6 +589,7 @@
                             {
                                 querySQL.Append(" AND (USER_DETAILS_TABLE.LOGIN_NAME LIKE '" + p_objRequest.LookupString + "'" + escapeSequence + " OR USER_DETAILS_TABLE.LOGIN_NAME LIKE '" + p_objRequest.LookupString.Replace("%", "*") + "'" + escapeSequence + ")");
                                 querySQL.Append(" AND USER_DETAILS_TABLE.LOGIN_NAME >= ~p_sIndex~");
+                                sqlParameters.Add("p_sIndex", p_objRequest.Index);
                             }
                         }
 
@@ -704,14 +734,15 @@
 
                         if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                         {
-                            CodesHelper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, sLookupTemp, sLookupDesc, bOracleCaseInSensitive, m_bIsOracle, sysSettings);
-                            sqlParameters.Add("p_sIndex", p_objRequest.Index);
-                            sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
+                            Helper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, sLookupTemp, sLookupDesc, 
+                                bOracleCaseInSensitive, m_bIsOracle, sysSettings, p_objRequest, sqlParameters);
+                            
                         }
 
                         if (p_objRequest.LOB.Trim() != "")
                         {
                             querySQL.Append(" AND (CODES.LINE_OF_BUS_CODE =~p_sLOB~ OR CODES.LINE_OF_BUS_CODE IS NULL OR CODES.LINE_OF_BUS_CODE = 0) ");
+                            sqlParameters.Add("p_sLOB", p_objRequest.LOB);
                         }
 
                         if (sysSettings.UseResFilter == false && bIsFirstFinal)
@@ -833,8 +864,6 @@
                             querySQL.Append(" AND (CODES.RELATED_CODE_ID IN(" + p_objRequest.RelatedCodeId + "))");
                         }
                          querySQL.Append(" ORDER BY CODES.SHORT_CODE");
-                        sqlParameters.Add("p_sLOB", p_objRequest.LOB);
-                        sqlParameters.Add("p_sJurisdiction", p_objRequest.Jurisdiction);
                         break;
                     #endregion trans_type
 
@@ -889,10 +918,11 @@
                                 }
                                 else if (objColLobSettings[iLOB].PreventCollectionPerReserve == -1)
                                 {
-                                    //sSQL.Append(" AND CODES.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_LOB_RESERVES WHERE LINE_OF_BUS_CODE=" + p_objRequest.SessionLOB + ")");
-                                    //sSQL.Append(" AND CODES.CODE_ID NOT IN (SELECT RES_TYPE_CODE FROM SYS_RES_COLL_NOT_ALLOWED WHERE LINE_OF_BUS_CODE = " + p_objRequest.SessionLOB + ")");
-                                    querySQL.Append(" AND CODES.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_LOB_RESERVES WHERE LINE_OF_BUS_CODE=" + p_objRequest.LOB + ")");
-                                    querySQL.Append(" AND CODES.CODE_ID NOT IN (SELECT RES_TYPE_CODE FROM SYS_RES_COLL_NOT_ALLOWED WHERE LINE_OF_BUS_CODE = " + p_objRequest.LOB + ")");
+                                    if (!string.IsNullOrEmpty(p_objRequest.LOB))
+                                    {
+                                        querySQL.Append(" AND CODES.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_LOB_RESERVES WHERE LINE_OF_BUS_CODE=" + p_objRequest.LOB + ")");
+                                    }
+                                        querySQL.Append(" AND CODES.CODE_ID NOT IN (SELECT RES_TYPE_CODE FROM SYS_RES_COLL_NOT_ALLOWED WHERE LINE_OF_BUS_CODE = " + p_objRequest.LOB + ")");
                                 }
                             }
                             p_objRequest.Filter = "";
@@ -952,8 +982,10 @@
                             }
                             else
                             {
-                                //sSQL.Append(" AND CODES.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_LOB_RESERVES WHERE LINE_OF_BUS_CODE=" + p_objRequest.SessionLOB + ")");
-                                querySQL.Append(" AND CODES.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_LOB_RESERVES WHERE LINE_OF_BUS_CODE=" + p_objRequest.LOB + ")"); 
+                                if (!string.IsNullOrEmpty(p_objRequest.LOB))
+                                {
+                                    querySQL.Append(" AND CODES.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_LOB_RESERVES WHERE LINE_OF_BUS_CODE=" + p_objRequest.LOB + ")");
+                                }
                             }
 
                             if (iIncludeClaimType == 1 && sessionClaimId > 0 && (!string.IsNullOrEmpty(p_objRequest.SessionClaimId)))
@@ -1034,9 +1066,8 @@
 
                         if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                         {
-                            CodesHelper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, sLookupTemp, sLookupDesc, bOracleCaseInSensitive, m_bIsOracle, sysSettings);
-                            sqlParameters.Add("p_sIndex", p_objRequest.Index);
-                            sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
+                            Helper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, sLookupTemp, sLookupDesc, 
+                                bOracleCaseInSensitive, m_bIsOracle, sysSettings, p_objRequest, sqlParameters);
                         }
 
                         if (p_objRequest.ExcludeRecoveryReserves)
@@ -1045,7 +1076,9 @@
                         }
                         if (Conversion.ConvertStrToLong(p_objRequest.LOB) > 0)
                         {
-                            querySQL.Append(" AND (CODES.LINE_OF_BUS_CODE =~p_sLOB~ OR CODES.LINE_OF_BUS_CODE IS NULL OR CODES.LINE_OF_BUS_CODE = 0) ");
+                            querySQL.Append(" AND (CODES.LINE_OF_BUS_CODE = ~p_sLOB_ER~ OR CODES.LINE_OF_BUS_CODE IS NULL OR CODES.LINE_OF_BUS_CODE = 0) ");
+                            sqlParameters.Add("p_sLOB_ER", p_objRequest.LOB);
+
                         }
                         if (p_lDeptEId > 0)
                         {
@@ -1107,14 +1140,13 @@
                             else
                             {
                                 querySQL.Append(" AND Codes.CODE_ID IN(select RESERVE_TYPE_CODE from Sys_lob_reserves where LINE_OF_BUS_CODE=~p_sLOB~) ");
+                                sqlParameters.Add("p_sLOB", p_objRequest.LOB);
                             }
                         }
                         if (!string.IsNullOrEmpty(p_objRequest.RelatedCodeId))
                         {
                             querySQL.Append(" AND (CODES.RELATED_CODE_ID IN(" + p_objRequest.RelatedCodeId + "))");
                         }
-                        sqlParameters.Add("p_sLOB", p_objRequest.LOB);
-                        sqlParameters.Add("p_sJurisdiction", p_objRequest.Jurisdiction);
                         break;
                     #endregion reserve_type
 
@@ -1128,7 +1160,8 @@
                         querySQL.Append(" AND CODES.DELETED_FLAG != -1 ");
                         if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                         {
-                            CodesHelper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, sLookupTemp, sLookupDesc, bOracleCaseInSensitive, m_bIsOracle, sysSettings);
+                            Helper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, 
+                                sLookupTemp, sLookupDesc, bOracleCaseInSensitive, m_bIsOracle, sysSettings,p_objRequest,sqlParameters);
                         }
                         if (p_objRequest.IsIncident)
                         {
@@ -1254,12 +1287,18 @@
                                 if (p_objRequest.FormName.ToLower().Equals("event"))
                                     sLOBSQL = "";
                                 else
+                                {
                                     sLOBSQL = " AND (CODES.LINE_OF_BUS_CODE =~p_sLOB~ OR CODES.LINE_OF_BUS_CODE IS NULL OR CODES.LINE_OF_BUS_CODE = 0) ";
+                                    
+                                }
                             }
                             else
                             {
                                 if (Conversion.ConvertStrToLong(p_objRequest.LOB) > 0)
+                                {
                                     sLOBSQL = " AND (CODES.LINE_OF_BUS_CODE =~p_sLOB~ OR CODES.LINE_OF_BUS_CODE IS NULL OR CODES.LINE_OF_BUS_CODE = 0) ";
+                                     
+                                }
                                 else
                                     sLOBSQL = string.Empty;
                             }
@@ -1339,16 +1378,19 @@
                                     (string.Equals(p_objRequest.FormName, "claimgc", StringComparison.InvariantCultureIgnoreCase) || string.Equals(p_objRequest.FormName, "claimwc", StringComparison.InvariantCultureIgnoreCase) || string.Equals(p_objRequest.FormName, "claimhc", StringComparison.InvariantCultureIgnoreCase)))
                                 {
                                     sTempSql = "SELECT CODE2 FROM CODE_X_CODE WHERE CODE1 =~p_sJurisdiction~ AND REL_TYPE_CODE = " + objCache.GetCodeId("JDTOAIA12", "CODE_REL_TYPE").ToString() + " AND DELETED_FLAG = 0";
+                                    sqlParameters.Add("p_sJurisdiction", p_objRequest.Jurisdiction);
                                     iRecCount = objConn.ExecuteInt(sTempSql);
                                     if (iRecCount > 0)
                                     {
                                         querySQL.Append(" AND CODES.CODE_ID IN (SELECT CODE2 FROM CODE_X_CODE WHERE CODE1 =~p_sJurisdiction~ AND REL_TYPE_CODE = " + objCache.GetCodeId("JDTOAIA12", "CODE_REL_TYPE").ToString() + " AND DELETED_FLAG = 0)");
+                                        sqlParameters.Add("p_sJurisdiction", p_objRequest.Jurisdiction);
                                     }
                                 }
                                 else if (!string.IsNullOrEmpty(p_objRequest.Jurisdiction) && (string.Compare(p_objRequest.Jurisdiction, "0") != 0) && string.Equals(p_sTableName, "AIA_CODE_34", StringComparison.InvariantCultureIgnoreCase) &&
                                     (string.Equals(p_objRequest.FormName, "claimgc", StringComparison.InvariantCultureIgnoreCase) || string.Equals(p_objRequest.FormName, "claimwc", StringComparison.InvariantCultureIgnoreCase) || string.Equals(p_objRequest.FormName, "claimhc", StringComparison.InvariantCultureIgnoreCase)))
                                 {
                                     sTempSql = "SELECT CODE2 FROM CODE_X_CODE WHERE CODE1 =~p_sJurisdiction~ AND REL_TYPE_CODE = " + objCache.GetCodeId("JDTOAIA34", "CODE_REL_TYPE").ToString() + " AND DELETED_FLAG = 0";
+                                    sqlParameters.Add("p_sJurisdiction", p_objRequest.Jurisdiction);
                                     iRecCount = objConn.ExecuteInt(sTempSql);
                                     if (iRecCount > 0)
                                     {
@@ -1359,6 +1401,7 @@
                                     string.Equals(p_objRequest.FormName, "claimwc", StringComparison.InvariantCultureIgnoreCase) || string.Equals(p_objRequest.FormName, "claimhc", StringComparison.InvariantCultureIgnoreCase)))
                                 {
                                     sTempSql = "SELECT CODE2 FROM CODE_X_CODE WHERE CODE1 =~p_sJurisdiction~ AND REL_TYPE_CODE = " + objCache.GetCodeId("JDTOAIA56", "CODE_REL_TYPE").ToString() + " AND DELETED_FLAG = 0";
+                                    sqlParameters.Add("p_sJurisdiction", p_objRequest.Jurisdiction);
                                     iRecCount = objConn.ExecuteInt(sTempSql);
                                     if (iRecCount > 0)
                                     {
@@ -1487,11 +1530,14 @@
 
                         if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                         {
-                            CodesHelper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, sLookupTemp, sLookupDesc, bOracleCaseInSensitive, m_bIsOracle, sysSettings);
+                            Helper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, sLookupTemp, sLookupDesc,
+                                bOracleCaseInSensitive, m_bIsOracle, sysSettings, p_objRequest, sqlParameters);
                         }
 
-                        if (sLOBSQL != string.Empty)
+                        if ( !string.IsNullOrEmpty(sLOBSQL)) {
                             querySQL.Append(sLOBSQL);
+                            sqlParameters.Add("p_sLOB", p_objRequest.LOB);
+                        }
 
                         if (p_lDeptEId > 0)
                         {
@@ -1852,7 +1898,8 @@
 
                     if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                     {
-                        CodesHelper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, sLookupTemp, sLookupDesc, bOracleCaseInSensitive, m_bIsOracle, sysSettings);
+                        Helper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, sLookupTemp, sLookupDesc, 
+                            bOracleCaseInSensitive, m_bIsOracle, sysSettings, p_objRequest,sqlParameters);
                     }
                     querySQL.Append(" ORDER BY CODES.SHORT_CODE");
                 }

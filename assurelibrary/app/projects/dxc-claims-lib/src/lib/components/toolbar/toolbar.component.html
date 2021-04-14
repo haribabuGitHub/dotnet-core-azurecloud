@@ -1,11 +1,12 @@
 <div class="toolbarcontainer">
-  <div id="search-1" matTooltip="" class="searchcontainer mr-1">
+  <div id="search-1" matTooltip="Search" class="searchcontainer mr-1" *ngIf="allowSearch">
     <input type="search" autocomplete="off" placeholder="Search" (input)="onInput($event)">
   </div>
   <ng-container *ngFor="let btn of toolBarList; index as i; first as isFirst; last as isLast;">
     <dxc-claims-button
       *ngIf="
-    configService.configservice.ButtonIcon[btn.rel.toLowerCase()] !== undefined && configService.configservice.ButtonIcon[btn.rel] !==''"
+    configService.configservice.ButtonIcon[btn.rel.toLowerCase()] !== undefined &&
+    configService.configservice.ButtonIcon[btn.rel] !=='' && !btn.hidden"
       [style.border-top-left-radius]="isFirst? '.40rem': '0rem'"
       [style.border-bottom-left-radius]="isFirst ? '.40rem': '0rem'"
       [style.border-top-right-radius]="isLast ? '.40rem': '0rem'"

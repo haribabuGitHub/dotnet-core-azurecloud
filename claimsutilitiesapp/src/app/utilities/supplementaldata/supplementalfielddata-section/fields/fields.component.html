@@ -1,0 +1,69 @@
+	 <modal-form [formName]="claimsForm" novalidate>	
+<form aria-describedby="header1">
+	
+
+	   <div class="content_wrapper card-body-main-padding">
+		<div class="header">
+		<div id="header1" class="d-inline-block pl-2" role="heading"
+		[attr.aria-label]="resources | resource: 'headingSupplementalFieldData'" tabindex="0">
+
+		<h5 *ngIf="pagetitle==='supplementaltables'">{{resources | resource: 'headingSupplementalFieldData'}} [ {{usertablename}} ]</h5>
+		<h5 *ngIf="pagetitle==='juristables'">{{resources | resource: 'headingJurisdictionalData'}} [ {{usertablename}} ]</h5>
+		<h5 *ngIf="pagetitle==='admintables'">{{resources | resource: 'headingAdministrativeData'}} [ {{usertablename}} ]</h5>
+		<h5 *ngIf="pagetitle==='systemadmintables'">{{resources | resource: 'headingSystemAdministrativeData'}} [ {{usertablename}} ]</h5>
+	  </div>
+	  <div class="pr-4 text-right float-right mb-2">
+		<dxc-claims-button iconname="surround_sound"  *ngIf="isUpdatePermission" [title]="resources | resource: 'btnupdateSuppData'"
+		(onclick)="saveSupp()">
+	  </dxc-claims-button>	  
+	  <dxc-claims-button iconname="keyboard_backspace" class="back-screen" [title]="resources | resource: 'btnBackScreenSupp'"
+		(onclick)="backScreen()">
+	  </dxc-claims-button>
+	  </div>
+		</div>
+      <div class="form-group" [formGroup]="claimsForm" *ngIf="dataloaded">
+	   <div class="mat-tab-body-wrapper">
+	            <div class="mat-tab-body ng-tns-c66-0 mat-tab-body-active ng-star-inserted" role="tabpanel"
+            id="mat-tab-content-0-0" aria-labelledby="mat-tab-label-0-0">
+            <div class="mat-tab-body-content ng-trigger ng-trigger-translateTab supplemental-card-body">
+	     <div class="col-12  mb-4 card-body-right-content">
+	       <div class="card  claims-content-section card-content-align sys-content-main">
+
+	         <div class="card-body">	         
+
+	           <div class="row" *ngIf="isFasEnabledFlag">
+	             <div class="col-md-3 fas-button">
+	               <dxc-claims-label id="lbl_enableFas" [text]="resources | resource: 'lblenablefasFields'">
+	               </dxc-claims-label>
+	             </div>
+	             <div class="col-md-3">
+
+	               <div>
+	                 <dxc-claims-checkbox id="enableFasFlag" labelPosition="after" arialabelledby="lbl_enableFasFlag"
+	                   formControlName="enableFasFlag">
+	                 </dxc-claims-checkbox>
+	               </div>
+	             </div>
+	           </div>
+
+	           <dxc-claims-crud-table  #crudgridcomponent dataNodeName="fieldlist" name="fieldList"  formControlName="fieldList" [sourceRequest]="kSourceRquest"
+	             [createRequest]="kCreateRequest" [isPopupVisible]="true" [editRequest]="kCreateRequest" [dateColumns]="[]" [columns]="columns"
+	             [editableColumns]="editableColumnsArray" [isAddRequired]="addRequired" [searchable]="true" [notification]=""
+	             [maxChar]="23" uniqueIdentifier="rowId" [label]="resources | resource: 'lbladdFieldSupp'" (customColumnRenderer)="customColumnRenderer($event)"
+	             (formControlUpdater)="formControlUpdater($event)" [resource]="message" [isEditRequired]="true"
+	             [parentForm]="claimsForm" [requiredField]="['fieldType', 'sysFieldName', 'userPrompt']">
+	           </dxc-claims-crud-table>
+
+
+	         </div>
+	       </div>
+	     </div>
+
+	   
+	 </div>
+	 </div>
+	 </div>
+	 </div>
+	 </div>
+	 	   </form>
+</modal-form>

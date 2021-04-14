@@ -232,6 +232,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             arrSystemFields.Add("UseTempAccess", "USE_TEMP_ACCESS_LINK");
             arrSystemFields.Add("MulBodyInjIllMapping", "USE_MUL_BODY_INJ_ILL");
             arrSystemFields.Add("UsePaperVisionInterface", "USE_PAPERVISION");
+			arrSystemFields.Add("UseAdjusterStatusTracking", "USE_ADJ_STATUS_TRACK");
             arrSystemFields.Add("ResultQuickLkpUp", "QCKLKPUP_USER_LIMIT");
             arrSystemFields.Add("TypeaheadLengthOthers", "TYPEAHEAD_OTHERS");
             arrSystemFields.Add("TypeaheadLengthEnitity", "TYPEAHEAD_ENTITY");
@@ -297,10 +298,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             arrSystemFields.Add("EnhNotesPDFReportEditingPassword", "ENH_NOTE_PDF_PASWORD");
             arrSystemFields.Add("UseDigital360", "USE_DIGITAL_360");
             arrSystemFields.Add("Digital360Url", "DIGITAL_360_URL");
-            arrSystemFields.Add("Digital360UserId", "DIGITAL_360_User_Id");
-            arrSystemFields.Add("Digital360Password", "DIGITAL_360_PASSWORD");
-            arrSystemFields.Add("Digital360OrganizationId", "DIGITAL_ORG_ID");
-            arrSystemFields.Add("Digital360TemplateId", "DIGITAL_TEMPLATE_ID");
+            arrSystemFields.Add("Digital360Token", "DIGITAL_360_TOKEN");
             arrSystemFields.Add("UseScope", "USE_SCOPE");
             arrSystemFields.Add("ScopeUrl", "SCOPE_URL");
             arrSystemFields.Add("EventTypeCode", "EVENT_TYPE_CODE");
@@ -311,14 +309,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             arrSystemFields.Add("CreateClaim", "CREATE_CLAIM");
             arrSystemFields.Add("ClaimLob", "CLAIM_LOB");
             arrSystemFields.Add("PolicyLobCode", "POLICY_LOB_CODE");
-            arrSystemFields.Add("EventTypeCode360", "EVENT_TYPE_CODE_360");
-            arrSystemFields.Add("EventStatusCode360", "EVT_STATUS_CODE_360");
-            arrSystemFields.Add("DepartmentCode360", "DEPT_CODE_360");
-            arrSystemFields.Add("ClaimTypeCodeVA360", "CLM_TYP_CODE_VA_360");
-            arrSystemFields.Add("ClaimTypeCodeGC360", "CLM_TYP_CODE_GC_360");
-            arrSystemFields.Add("ClaimStatusCode360", "CLM_STATUS_CODE_360");
-            arrSystemFields.Add("PolicyLobCodeGC360", "POL_LOB_CODE_GC_360");
-            arrSystemFields.Add("PolicyLobCodeVA360", "POL_LOB_CODE_VA_360");
             arrSystemFields.Add("UseSSO", "USE_SSO");
             arrSystemFields.Add("UseRuleEngine", "USE_RULE_ENGINE");
             arrSystemFields.Add("UseMedicalManagement", "USE_MED_MNGMT");
@@ -395,6 +385,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			arrSystemFields.Add("DocAttachNotficationDefaultUser", "DOC_ATT_NTY_DLT_USR");
             arrSystemFields.Add("DocAttachEmailSubjectFormat", "DOC_ATT_EML_SUB_FMT");
             arrSystemFields.Add("DocAttachEmailBodyFormat", "DOC_ATT_EML_BDY_FMT");
+
+            //arrSystemFields.Add("ImportToolFileLocSelection", "IT_FILE_LOCATION");
+            //arrSystemFields.Add("ImportToolSharedLocation", "IT_SHARED_LOCATION");
+            //arrSystemFields.Add("ImportToolServer", "IT_SFTP_SERVER");
+            //arrSystemFields.Add("ImportToolUserId", "IT_SFTP_USER_ID");
+            //arrSystemFields.Add("ImportToolPassword", "IT_SFTP_PASSWORD");
+            //arrSystemFields.Add("ImportToolStagingConnectionStr", "IT_STAG_CONN");
+            //arrSystemFields.Add("ImportToolFolder", "IT_SFTP_FOLDER");
+            //arrSystemFields.Add("ImportToolStagingDatabase", "IT_STAG_DB");
+            
+			arrSystemFields.Add("UseCopart", "USE_COPART");
+            arrSystemFields.Add("CopartThirdPartyInterface", "COPART_TP_IND");
+            arrSystemFields.Add("CopartSellerCodeSold", "CPRT_VSOLD_SEL_CODE");
+            arrSystemFields.Add("CopartSellerCodeAppraised", "CPRT_VAPPR_SEL_CODE");
+            arrSystemFields.Add("CopartCompanyCode", "CPRT_CMP_CODE");
+            arrSystemFields.Add("CopartVendorCode", "CPRT_VDR_CODE");
+            arrSystemFields.Add("PrioritizeAdj", "PRIORITIZE_ADJUSTERS");
         }
 
         /// <summary>
@@ -711,6 +718,21 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     {
                         if (!string.IsNullOrEmpty(draftvalue))
                             objElm.InnerText = draftvalue;
+                        else
+                            objElm.InnerText = "0";
+                    }
+					
+					
+					objElm = null;                    
+                    string dataAdjStatusTrack = string.Empty;
+                    dataAdjStatusTrack = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_ADJ_STATUS_TRACK'");
+                    string adjstatusdecryptedstring = RMCryptography.DecryptString(dataAdjStatusTrack);
+                    string adjstatusvalue = adjstatusdecryptedstring.Split(':')[0];
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseAdjusterStatusTracking']");
+                    if (objElm != null)
+                    {
+                        if (!string.IsNullOrEmpty(adjstatusvalue))
+                            objElm.InnerText = adjstatusvalue;
                         else
                             objElm.InnerText = "0";
                     }
@@ -1844,7 +1866,26 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             else
                                 objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_CLUE_FIELDS'");
                         }
-                       
+						
+						sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseAdjusterStatusTracking']");
+                        int adjstatuslength = 8;
+                        string adjstatusrandomNumber = RMUTIL.GenerateRandomKey(adjstatuslength);
+                        string adjstatusencryptedRandomNumber = string.Empty;
+                        if (objElm != null)
+                        {
+                            if (Conversion.ConvertStrToBool(objElm.InnerText))
+                            {
+                                adjstatusencryptedRandomNumber = RMCryptography.EncryptString("-1:" + adjstatusrandomNumber);
+                                objCon.ExecuteNonQuery(sSQL + adjstatusencryptedRandomNumber + "' WHERE PARM_NAME = 'USE_ADJ_STATUS_TRACK'");
+                            }
+                            else
+                            {
+                                adjstatusencryptedRandomNumber = RMCryptography.EncryptString("0:");
+                                objCon.ExecuteNonQuery(sSQL + adjstatusencryptedRandomNumber + "' WHERE PARM_NAME = 'USE_ADJ_STATUS_TRACK'");
+                            }
+                        }
+						                       
                         sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '";
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseClientProgram']");
                         if (objElm != null)
@@ -4753,6 +4794,52 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
+        /// Use Copart Using Licensing
+        /// </summary>
+        /// <param name="p_objXmlDoc"></param>
+        /// <param name="clientDsn"></param>
+        /// <returns></returns> 
+        public XmlDocument UseCopart(XmlDocument p_objXmlDoc, string clientDsn)
+        {
+            string sPwd = string.Empty;
+            string sPwdKey = string.Empty;
+            XmlNode objNode = null;
+            try
+            {
+                objNode = p_objXmlDoc.SelectSingleNode("//control[@name='Password']");
+
+                if (objNode != null)
+                {
+                    sPwd = RMCryptography.EncryptString(objNode.InnerText);
+                    sPwdKey = objNode.InnerText;
+                }
+                if (File.Exists(umFilepath))
+                {
+                    if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
+                        IsUseMaster = true;
+                }
+                if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSCOPART", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
+                {
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
+                }
+                else
+                {
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
+                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Copart license";
+                }
+
+                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
+                return p_objXmlDoc;
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("SystemParameter.UseCopart.Err", m_iClientId), p_objEx);
+            }
+            finally
+            {
+                objNode = null;
+            }
+        }
     }
 }
 

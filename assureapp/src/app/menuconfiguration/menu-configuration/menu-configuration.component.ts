@@ -1,8 +1,8 @@
 import { List } from 'immutable';
-import { ResizeService} from 'dxc-claims-lib';
+import { ResizeService } from 'dxc-claims-lib';
 import { Router } from '@angular/router';
 import { RouteNavigationService, IRoute, ClaimsModule } from './../../services/route-navigation.service';
-import { Component, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
 import { ModuleNames } from 'ag-grid-community';
 import { MenuConfigurationService } from './menu-configuration.service';
 import { delay } from 'rxjs/operators';
@@ -18,11 +18,16 @@ export class MenuConfigurationComponent implements OnInit {
   utMenuResources = [];
   txtSearch = '';
   sizeIndicate;
+  @ViewChild('dialogstart', { read: ElementRef, static: false }) dialogstart: ElementRef;
+  @ViewChild('returntoend', { read: ElementRef, static: false }) returntoend: ElementRef;
+  @ViewChild('dialogend', { read: ElementRef, static: false }) dialogend: ElementRef;
+
   @Output() clickEvent = new EventEmitter<any>();
   constructor(private router: Router,
     private routeNavigationService: RouteNavigationService,
     private menuConfigService: MenuConfigurationService,
-    private resizeSvc: ResizeService
+    private resizeSvc: ResizeService,
+    private el: ElementRef
   ) {
     this.resizeSvc.onResize$
       .pipe(delay(0))
@@ -48,5 +53,22 @@ export class MenuConfigurationComponent implements OnInit {
 
     this.routeNavigationService.setscreenNavigate(route);
     this.clickEvent.emit(route);
+  }
+
+  startKeyPress($event: any) {
+    if ($event.shiftKey && $event.keyCode == 9 && $event.srcElement == this.dialogstart.nativeElement) {
+      if (this.returntoend.nativeElement.focus) {
+        this.returntoend.nativeElement.tabindex = "0";
+        this.returntoend.nativeElement.focus();
+      }
+    }
+  }
+  endFocus($event: any) {
+    if (this.dialogstart.nativeElement.focus)
+      this.dialogstart.nativeElement.focus();
+  }
+
+  returnFocusOut($event: any) {
+    this.returntoend.nativeElement.tabindex = "-1";
   }
 }

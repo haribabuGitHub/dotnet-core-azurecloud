@@ -3,7 +3,7 @@ import { List } from 'immutable';
 import { OnInit, EventEmitter } from '@angular/core';
 import { Button } from '../../models/startup/configuration.model';
 export declare class ToolbarComponent implements OnInit {
-    private configService;
+    configService: ConfigurationsetupService;
     toolBarList: List<Button>;
     allowSearch: boolean;
     onclick: EventEmitter<Button>;

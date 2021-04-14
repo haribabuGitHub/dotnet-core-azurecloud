@@ -1622,7 +1622,7 @@ namespace Claims.Common
             {
                 if (m_DynCache.ContainsKey(sKey))
                 {
-                    String[] sSplit = Regex.Split(m_Cache.RetriveValue<string>(sKey), ",");
+                    String[] sSplit = Regex.Split(m_DynCache.RetriveValue<string>(sKey), ",");
                     p_sFirstName = sSplit[0];
                     p_sLastName = sSplit[1];
                 }

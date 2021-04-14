@@ -28,6 +28,8 @@ export declare class BaselookupComponent<T> implements OnInit, OnChanges, OnDest
     gridMode: GridMode;
     label: string;
     removeiconarialabel: string;
+    addrequired: boolean;
+    autosearchrequired: boolean;
     key: string;
     required: boolean;
     codeRequest: IRequest;
@@ -37,6 +39,7 @@ export declare class BaselookupComponent<T> implements OnInit, OnChanges, OnDest
     customtoolbar: boolean;
     customPanel: boolean;
     overrideModal: boolean;
+    allowServerFilter: true;
     disabled: boolean;
     displayFn: (input: any) => '';
     resultFormatfn: (input: any) => T;
@@ -81,6 +84,7 @@ export declare class BaselookupComponent<T> implements OnInit, OnChanges, OnDest
     gridEventResponse: (ev: any) => void;
     gridResponse: (ev: any) => void;
     open: (event: any) => void;
+    addColumn: (event: any) => void;
     openPanelList: (event: any) => void;
     calcWidth: () => void;
     chipmouseEnter: () => void;

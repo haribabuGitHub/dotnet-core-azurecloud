@@ -8,44 +8,6 @@ namespace Utilities.Application.Models.Supplements
     using System.Xml.Serialization;
 
     /// <summary>
-    /// ControlSwapFields.
-    /// </summary>
-    [XmlRoot(ElementName = "control")]
-    public class ControlSwapFields
-    {
-        /// <summary>
-        /// Gets or sets Name.
-        /// </summary>
-        [XmlAttribute(AttributeName = "name")]
-        public string Name { get; set; }
-
-        /// <summary>
-        ///  Gets or sets Text.
-        /// </summary>
-        [XmlText]
-        public string Text { get; set; }
-    }
-
-    /// <summary>
-    /// GroupSwapFields.
-    /// </summary>
-    [XmlRoot(ElementName = "group")]
-    public class GroupSwapFields
-    {
-        /// <summary>
-        ///  Gets or sets Control.
-        /// </summary>
-        [XmlElement(ElementName = "control")]
-        public List<ControlSwapFields> Control { get; set; }
-
-        /// <summary>
-        ///  Gets or sets Name.
-        /// </summary>
-        [XmlAttribute(AttributeName = "name")]
-        public string Name { get; set; }
-    }
-
-    /// <summary>
     /// SwapFieldsResponse.
     /// </summary>
     [XmlRoot(ElementName = "form")]

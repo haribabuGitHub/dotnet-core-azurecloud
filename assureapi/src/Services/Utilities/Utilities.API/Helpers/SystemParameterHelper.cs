@@ -47,16 +47,8 @@ namespace Utilities.API.Helpers
             generalSystemParameter.IsOracleDataBase = userLogin.objRiskmasterDatabase.DbType.Equals(eDatabaseType.DBMS_IS_ORACLE) ? true : false;
             objHelper.SetOrghInfo(generalSystemParameter.AutoFillDpteid, objCache);
             objHelper.SetOrghInfo(generalSystemParameter.DepartmentCode, objCache);
-            objHelper.SetOrghInfo(generalSystemParameter.DepartmentCode360, objCache);
-
+            
             objHelper.SetCodeInfo(generalSystemParameter.CanvasDocumentType, objCache);
-            objHelper.SetCodeInfo(generalSystemParameter.EventTypeCode360, objCache);
-            objHelper.SetCodeInfo(generalSystemParameter.EventStatusCode360, objCache);
-            objHelper.SetCodeInfo(generalSystemParameter.PolicyLobCodeGC360, objCache);
-            objHelper.SetCodeInfo(generalSystemParameter.ClaimTypeCodeGC360, objCache);
-            objHelper.SetCodeInfo(generalSystemParameter.PolicyLobCodeVA360, objCache);
-            objHelper.SetCodeInfo(generalSystemParameter.ClaimTypeCodeVA360, objCache);
-            objHelper.SetCodeInfo(generalSystemParameter.ClaimStatusCode360, objCache);
             objHelper.SetCodeInfo(generalSystemParameter.AmaliReserveType, objCache);
             objHelper.SetCodeInfo(generalSystemParameter.AmaliTransType, objCache);
             objHelper.SetCodeInfo(generalSystemParameter.AmaliReserveSubType, objCache);
@@ -139,7 +131,7 @@ namespace Utilities.API.Helpers
 
             try
             {
-                new UtilitiesHelper().ClearSysSettings(objUserLogin, configKeys, authToken);
+                new UtilitiesHelper().ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "riskmasterapi/syssettings/clear");
             }
             catch (Exception)
             {

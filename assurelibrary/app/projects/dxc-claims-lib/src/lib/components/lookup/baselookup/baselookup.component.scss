@@ -278,12 +278,12 @@ dxc-claims-baselookup .mat-form-field-type-mat-chip-list .mat-form-field-wrapper
 }
 
 .multi-arrow {
-  right: 0;
+ 
   width: 9%;
-  right: 14px;
+  right: 22px;
   float: right;
   position: absolute;
-  bottom: 7%;
+  bottom: 9%;
 }
 
 dxc-claims-baselookup[ng-reflect-lookup-type='1']
@@ -296,9 +296,7 @@ dxc-claims-baselookup[ng-reflect-lookup-type='1']
 }
 .addcolumn-icon
 {
-    width: 9%;
-    right: 30px;
-    float: right;
-    position: absolute;
+  margin-top: 6px;
+  font-weight: 900;
    
 }

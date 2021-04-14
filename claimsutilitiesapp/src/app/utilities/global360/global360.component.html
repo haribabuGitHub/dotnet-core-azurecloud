@@ -1,0 +1,37 @@
+<modal-form [formName]="global360Form" novalidate>
+  <form aria-describedby="lbltemplateList">
+      <div class="content_wrapper" [markjsHighlight]="searchTerm" [scrollToFirstMarked]="true">
+          <div>
+              <div class="col-md-11" id="lbltemplateList" role="heading"
+                  [attr.aria-label]="resources | resource: 'lbltemplateList'">
+                  <h5>{{resources | resource: 'lbltemplateList'}}</h5>
+              </div>
+          </div>
+          <div class="form-group" [formGroup]="global360Form">
+              <div class="h-100">
+                  <div class="mat-tab-body ng-tns-c66-0 mat-tab-body-active ng-star-inserted" role="tabpanel"
+                      id="mat-tab-content-0-0">
+                      <div class="mat-tab-body-content ng-trigger ng-trigger-translateTab global360-card-body">
+                          <div class="col-12  mb-4 card-body-right-content">
+                              <div class="card  claims-content-section card-content-align sys-content-main">
+
+                                  <div class="card-body">
+                                      <ng-container>
+                                        <app-template-list [resources]="resources" [parentFormGroup]="global360Form">
+                                        </app-template-list>
+                                      </ng-container>
+                                  </div>
+                              </div>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+
+
+          </div>
+
+      </div>
+  </form>
+</modal-form>
+
+

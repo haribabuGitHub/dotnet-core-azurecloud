@@ -160,7 +160,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             m_ViewConnString = ConnectionStringKeys.ViewDataSource;
         }
 
-        public bool UpgradeXmlToAspx(bool bReadOnly, bool bTopDown, XmlDocument viewXml, string pageName, out StringBuilder convertedAspx)
+        public bool UpgradeXmlToAspx(bool bReadOnly, bool bTopDown, XmlDocument viewXml, string pageName, out StringBuilder convertedAspx, string connectString = "")
         {
             XsltArgumentList xslArg = new XsltArgumentList();
             StringWriter sw = new StringWriter();
@@ -796,12 +796,48 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sSuppTableName = oFormNode.Attributes["supp"].Value;
 
             //Load the field mapping from XML
-            RMConfigurator objRMConfig = new RMConfigurator(configKeys);
+            RMConfigurator objRMConfig = new RMConfigurator(this.configKeys);
             string sGAMappingFilePath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, "TableMaintenance");
 
             XmlNode oGAFieldNames = p_objInputXml.SelectSingleNode("//internal[@name='GroupAssocFieldList']");
             if (oGAFieldNames != null)
             {
+                if (oFormNode.Attributes["name"] != null && !string.IsNullOrEmpty(oFormNode.Attributes["name"].Value) && oFormNode.Attributes["name"].Value.IndexOf("admintracking") > -1)
+                {
+                    StringBuilder oSBGroupAssocNames = new StringBuilder();
+                    XmlNodeList oGroupAssocNodeList = p_objInputXml.SelectNodes("//control[@GroupAssoc and starts-with(@name, 'supp_')]");
+
+                    foreach (XmlNode oGAField in oGroupAssocNodeList)
+                    {
+                        if (oGAField.Attributes["GroupAssoc"] != null)
+                        {
+                            string sGroupAssoc = oGAField.Attributes["GroupAssoc"].Value;
+                            if (string.IsNullOrEmpty(sGroupAssoc))
+                                continue;
+
+                            if (oSBGroupAssocNames.Length > 0)
+                                oSBGroupAssocNames.Append("|");
+                            oSBGroupAssocNames.Append(oGAField.Attributes["name"].Value);
+
+                            //replace attribute GroupAssoc with the control name
+                            string[] arGA = sGroupAssoc.Split(m_GAFieldValueDelimiter);
+                            string sFieldName = arGA[0].ToLower();
+                            string sServerControlNames = sFieldName;
+                            string[] arServerControlNames = sServerControlNames.Split(m_GAServerControlNameDelimiter);
+                            string sGroupAssocValues = string.Empty;
+                            foreach (string sServerControlName in arServerControlNames)
+                            {
+                                if (!string.IsNullOrEmpty(sGroupAssocValues))
+                                    sGroupAssocValues += m_GAFieldDelimiter;
+                                sGroupAssocValues += sServerControlName + m_GAFieldValueDelimiter + arGA[1];
+                            }
+                            oGAField.Attributes["GroupAssoc"].Value = sGroupAssocValues;
+                        }
+                    }
+                    oGAFieldNames.Attributes["value"].Value = oSBGroupAssocNames.ToString();
+                }
+                else
+                {
                 XElement oSuppGA = XElement.Load(sGAMappingFilePath + "\\" + GroupAssocMapping);
                 XElement oFormGA = oSuppGA.XPathSelectElement(string.Format("//page[@supptablename='{0}']", sSuppTableName));
                 if (oFormGA == null)
@@ -844,6 +880,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 oGAFieldNames.Attributes["value"].Value = oSBGroupAssocNames.ToString();
             }
+        }
+
         }
 
     }

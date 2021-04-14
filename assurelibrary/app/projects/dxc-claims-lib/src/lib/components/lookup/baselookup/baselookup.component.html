@@ -67,7 +67,7 @@
       </span> -->
       <div class="mat-select-arrow-wrapper" [attr.tabindex]="disabled ? -1 : 0" [class.disabled]="disabled"
         role="button" aria-haspopup="true" [attr.aria-label]="label" (keyup.enter)="open($event)" (click)="open($event)"
-        style="width:4%; right: 0;float: right;
+        style="width:4%; right: 32px;float: right;
       position: absolute;" [attr.disabled]="disabled">
         <div class="mat-select-arrow mat-select-padding"></div>
       </div>
@@ -176,7 +176,7 @@
 
 <ng-template #gridTemplate let-gridwidth="width" let-gridclose="close">
   <div class="base-lookup-grid_height p-1">
-    <div class="mb-2 mt-2 btnhieght" *ngIf="defaulttoolbar">
+    <div class="mb-2 mt-2 btnhieght text-right mr-3" *ngIf="defaulttoolbar">
       <dxc-claims-button id="rowdone" iconname="done" [title]="globalResource.tltokButton" (onclick)="rowSelection()">
       </dxc-claims-button>
     </div>
@@ -185,7 +185,8 @@
       [resource]="resourceRequest" (gridEvent)="gridEventResponse($event)"
       [allowrowselection]="lookupType === lookupTypeValues.MULTI ? true: false"
       [rowselection]="lookupType === lookupTypeValues.MULTI ? RowSelectionTypeValues.MULTI : RowSelectionTypeValues.SINGLE"
-      [gridrequest]="codeRequest" [gridstaterequest]="gridStateRequest" [node]="node" [serversidefilter]="true"
+      [gridrequest]="codeRequest" [gridstaterequest]="gridStateRequest" [node]="node" [serversidefilter]="allowServerFilter"
+	  [clientsidefilter] = "!allowServerFilter"
       [serversidesort]="true">
     </dxc-claims-grid>
   </div>
@@ -193,8 +194,8 @@
 <dxc-claims-dialog #activationdialog arialabelledby="lblBaseLookupDialogHeader"
   *ngIf="!overrideModal && isPanelOpen && gridMode === gridModeValues.MODAl" isCloseVisible="true"
   (onCloseClick)="isPanelOpen = !isPanelOpen">
-  <div class="modal-content" class="p-2">
-    <div class="modal-header">
+  <div class="p-0">
+    <div class="modal-header pb-2 pt-2">
       <h6 class="modal-title ml-2">
         <dxc-claims-label id="lblBaseLookupDialogHeader" [text]="label"></dxc-claims-label>
       </h6>
