@@ -395,6 +395,7 @@ namespace Claims.Application.RMUtilities
             arrSystemFields.Add("CopartSellerCodeAppraised", "CPRT_VAPPR_SEL_CODE");
             arrSystemFields.Add("CopartCompanyCode", "CPRT_CMP_CODE");
             arrSystemFields.Add("CopartVendorCode", "CPRT_VDR_CODE");
+			arrSystemFields.Add("CopartUrl", "COPART_APP_URL");
             arrSystemFields.Add("PrioritizeAdj", "PRIORITIZE_ADJUSTERS");
         }
 

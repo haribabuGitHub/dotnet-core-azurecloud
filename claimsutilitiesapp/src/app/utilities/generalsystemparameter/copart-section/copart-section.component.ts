@@ -33,6 +33,7 @@ export class CopartSectionComponent implements OnInit {
       this.parentFormGroup.get('copartSellerCodeAppraised').enable();
       this.parentFormGroup.get('copartVendorCode').enable();    
       this.parentFormGroup.get('copartSellerCodeSold').enable();
+      this.parentFormGroup.get('copartUrl').enable();
       
        }
        else 
@@ -50,7 +51,8 @@ export class CopartSectionComponent implements OnInit {
      this.parentFormGroup.get('copartVendorCode').setValue('');
      this.parentFormGroup.get('copartSellerCodeSold').disable();
      this.parentFormGroup.get('copartSellerCodeSold').setValue('');
-     
+     this.parentFormGroup.get('copartUrl').disable();
+     this.parentFormGroup.get('copartUrl').setValue('');
        
   }
 
@@ -68,7 +70,8 @@ export class CopartSectionComponent implements OnInit {
         this.parentFormGroup.get('copartSellerCodeAppraised').enable();
         this.parentFormGroup.get('copartVendorCode').enable();
         this.parentFormGroup.get('copartSellerCodeSold').enable();    
-     
+        this.parentFormGroup.get('copartUrl').enable();
+        
        } 
        else {
         
@@ -86,7 +89,8 @@ export class CopartSectionComponent implements OnInit {
         this.parentFormGroup.get('copartVendorCode').setValue('');
         this.parentFormGroup.get('copartSellerCodeSold').disable();
         this.parentFormGroup.get('copartSellerCodeSold').setValue('');
-        
+        this.parentFormGroup.get('copartUrl').disable();
+        this.parentFormGroup.get('copartUrl').setValue('');
        
       }
     });

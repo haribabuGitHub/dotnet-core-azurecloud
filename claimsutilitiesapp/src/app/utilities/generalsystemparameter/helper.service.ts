@@ -445,6 +445,8 @@ export class GeneralsystemparameterService {
       copartSellerCodeAppraised: [{ value: '', disabled: true }, Validators.required],
       copartVendorCode: [{ value: '', disabled: true }, Validators.required],
       copartSellerCodeSold: [{ value: '', disabled: true }, Validators.required],
+      copartUrl: [{ value: '', disabled: true }, Validators.required],
+      
     });
 
     return this.claimsForm;
@@ -632,7 +634,7 @@ export class GeneralsystemparameterService {
       { name: 'viewpostmodule', title: resource.viewpostmodule.description },
       { name: 'xybionsettingmodule', title: resource.xybionsettingmodule.description },
       { name: 'premonitionsettingmodule', title: resource.premonitionsettingmodule.description },
-      //{ name: 'copartsettingmodule', title: resource.copartsettingmodule.description },
+      { name: 'copartsettingmodule', title: resource.copartsettingmodule.description },
     ]);
     return thirdPartySectionList;
   }
