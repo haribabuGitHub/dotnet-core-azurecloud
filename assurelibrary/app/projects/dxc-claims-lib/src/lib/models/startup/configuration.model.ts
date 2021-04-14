@@ -1,5 +1,5 @@
 import { ICodes } from '../lookup/lookup.model';
-import { HttpParams } from '@angular/common/http';
+import { HttpParams, HttpHeaders } from '@angular/common/http';
 import { List } from 'immutable';
 import { ELookupType, Mode, GridMode } from '../lookup/lookup';
 import { FormGroup } from '@angular/forms';
@@ -101,6 +101,8 @@ export enum EAction {
   DELETEANDSAVE,
   ONRENDER,
   ONCLOSEPOPUP
+  CHECKED,
+  UNCHECKED
 }
 
 export interface IRequest {
@@ -109,6 +111,7 @@ export interface IRequest {
   params?: HttpParams;
   body?: any;
   serverSideFilter?: boolean;
+  headers?: HttpHeaders;
 }
 
 export interface IResponse {

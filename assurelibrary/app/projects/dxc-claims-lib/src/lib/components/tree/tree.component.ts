@@ -3,7 +3,7 @@ import { NG_VALUE_ACCESSOR, ControlValueAccessor } from '@angular/forms';
 import { IRequest, EMethod, EAction } from './../../models/startup/configuration.model';
 import { OrgTreeService } from '../../services/org-tree.service';
 import { Component, OnInit, Input, Output, EventEmitter, forwardRef, OnChanges, SimpleChanges } from '@angular/core';
-import { TreeNode } from './tree.interface';
+import { TreeNode, CheckboxProp } from './tree.interface';
 declare var $: any;
 
 @Component({
@@ -25,6 +25,12 @@ export class TreeComponent implements OnInit, OnChanges, ControlValueAccessor {
   @Input('topnode') topNode = new Array<TreeNode>();
   @Input('allowmultipleselection') allowMultipleSelection = false;
   @Input() reload = false;
+  @Input() allowCheckbox = false;
+  @Input() checkboxProperty: CheckboxProp = {
+    three_state: false,
+    whole_node: false,
+    tie_selection: false
+  };
   @Input() treeData: any;
   @Output() treeDataChange: EventEmitter<any> = new EventEmitter<any>();
   @Input() resource: { [key: string]: string };
@@ -61,6 +67,8 @@ export class TreeComponent implements OnInit, OnChanges, ControlValueAccessor {
     if (changes.reload !== undefined && (changes.reload.firstChange ||
       (changes.reload.currentValue !== changes.reload.previousValue))) {
       if (this.reload) {
+        if(this.allowCheckbox == true)
+          $('#treecontainer').jstree('destroy');
         this.populateTree(null, null, { reload: true });
         this.reload = false;
       }
@@ -134,7 +142,8 @@ export class TreeComponent implements OnInit, OnChanges, ControlValueAccessor {
         dots: true,
         icons: true
       },
-      plugins: ['contextmenu', 'themes', 'json_data'],
+      checkbox: this.getCheckboxProperties(),
+      plugins: this.getPlugins(),
       contextmenu: {
         select_node: false,
         items: this.reportMenu
@@ -143,29 +152,31 @@ export class TreeComponent implements OnInit, OnChanges, ControlValueAccessor {
     });
 
     $('#treecontainer').on('changed.jstree', (e, node) => {
-      if (node.action === 'select_node') {
-        this.result = node.node.original as TreeNode;
-        this.action.emit(EAction.SELECT);
+      if (this.allowCheckbox != true) {
+        if (node.action === 'select_node') {
+          this.result = node.node.original as TreeNode;
+          this.action.emit(EAction.SELECT);
+        }
       }
     });
 
     $('#treecontainer').on('click', '.jstree-disabled', (e, data) => {
-      let nodeModel = new Object();
-      const nodeId = e.currentTarget.id.split('_')[0];
-      if (nodeId) {
-        const jstreeDomModel = $('#treecontainer').jstree(true)._model.data;
-        if (jstreeDomModel) {
-          nodeModel = jstreeDomModel[nodeId].original;
+      if (this.allowCheckbox != true) {
+        let nodeModel = new Object();
+        const nodeId = e.currentTarget.id.split('_')[0];
+        if (nodeId) {
+          const jstreeDomModel = $('#treecontainer').jstree(true)._model.data;
+          if (jstreeDomModel) {
+            nodeModel = jstreeDomModel[nodeId].original;
+          }
+        }
+
+        if (nodeModel['id']) {
+          this.result = nodeModel as TreeNode;
+          this.action.emit(EAction.SELECT);
         }
       }
-
-      if (nodeModel['id']) {
-        this.result = nodeModel as TreeNode;
-        this.action.emit(EAction.SELECT);
-      }
     });
-
-
 
     $('#treecontainer').on('open_node.jstree', function (e, data) {
       console.log('event', e);
@@ -176,9 +187,40 @@ export class TreeComponent implements OnInit, OnChanges, ControlValueAccessor {
       //     //     ['Root 22', 'Root 2']);
       // })
     });
+
+    $('#treecontainer').on("check_node.jstree uncheck_node.jstree", (e, data) => {
+      if (this.allowMultipleSelection == true) {
+        this.result = [];
+        let selectedNodes = $('#treecontainer').jstree(true).get_checked();
+        selectedNodes.forEach(element => {
+          (this.result as TreeNode[]).push($('#treecontainer').jstree(true)._model.data[element].original as TreeNode);
+        });
+      }
+      else {
+        if (data.node.state.checked)
+          this.result = data.node.original as TreeNode;
+        else
+          this.result = {} as TreeNode;
+        this.action.emit(EAction.CHECKED);
+      }
+    });
   }
 
+  getPlugins() {
+    let plugins = ['contextmenu', 'themes', 'json_data'];
+    if (this.allowCheckbox == true) {
+      plugins.push("checkbox");
+    }
+    return plugins;
+  }
 
+  getCheckboxProperties() {
+    let properties = {};
+    if (this.allowCheckbox == true && this.checkboxProperty != null && Object.keys(this.checkboxProperty).length > 0) {
+      Object.assign(properties, this.checkboxProperty);
+    }
+    return properties;
+  }
 
   writeValue(val: any): void {
     this.resultValue = val;

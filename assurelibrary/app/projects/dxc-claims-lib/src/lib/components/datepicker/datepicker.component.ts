@@ -18,7 +18,7 @@ const moment = moment_;
     provide: NG_VALUE_ACCESSOR,
     useExisting: forwardRef(() => DatepickerComponent),
     multi: true
-  }]
+  }, DatePipe, Helper]
 })
 
 export class DatepickerComponent extends BaseComponent implements OnInit, ControlValueAccessor {
