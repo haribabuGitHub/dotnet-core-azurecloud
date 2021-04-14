@@ -37,18 +37,27 @@ export class InterceptorService implements HttpInterceptor {
       this.processRequest();
     }
 
-    const header = new HttpHeaders();
-    const headerJson = {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-      Authorization: 'bearer ' + this._localStorageService.get('session') as string,
-      clientId: this._localStorageService.get('clientId') as string
-    };
-    const headersConfig = new HttpHeaders(headerJson);
-
-    request = request.clone({
-      headers: headersConfig
-    });
+ if (this.config && this.config.configservice && this.config.configservice.SERVER &&
+      Object.values(this.config.configservice.SERVER).findIndex(((
+      (x) => { return request.url.startsWith(x); })), request.url) > -1) {
+        const header = new HttpHeaders();
+        const headerJson = {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: 'bearer ' + this._localStorageService.get('session') as string,
+          clientId: this._localStorageService.get('clientId') as string
+        };
+      
+        if(this._localStorageService.get('cognito-idToken')) {
+        headerJson['cognito-idToken'] = this._localStorageService.get('cognito-idToken');
+        }
+      
+        const headersConfig = new HttpHeaders(headerJson);
+    
+        request = request.clone({
+          headers: headersConfig
+        });
+    }
 
     return next.handle(request).pipe(
       tap(ev => {

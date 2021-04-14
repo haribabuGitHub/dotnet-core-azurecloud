@@ -60,4 +60,5 @@ export * from './lib/components/tree/tree.interface';
 export * from './lib/components/activation-code/activation-code';
 export * from './lib/components/show-errors/show-errors.module';
 export * from './lib/components/sub-heading/sub-heading.module';
+export * from './lib/components/accordion/accordion.module';
 
