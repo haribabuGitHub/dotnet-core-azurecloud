@@ -127,7 +127,7 @@ export class ReserveCollectionSectionComponent implements OnInit {
     this.preventCollectionsForPerReserveSubscription = this.parentFormGroup.get('preventCollectionsForPerReserve').valueChanges.subscribe((val) => {
       if (val) {
         this.parentFormGroup.get('rsvCollRsvTypeCodeList').enable();
-        this.parentFormGroup.get('preventCollectionsForReserve').setValue(false)
+        this.parentFormGroup.get('preventCollectionsForReserve').setValue(false);
         this.parentFormGroup.get('allowCollectionsForAssociateReserve').enable();
         this.lbl_preventCollectionsForPerReserve.infoShow();
       }
@@ -141,7 +141,7 @@ export class ReserveCollectionSectionComponent implements OnInit {
 
     this.preventCollectionsForReserveSubscription = this.parentFormGroup.get('preventCollectionsForReserve').valueChanges.subscribe((val) => {
       if (val) {
-        this.parentFormGroup.get('preventCollectionsForPerReserve').setValue(false)
+        this.parentFormGroup.get('preventCollectionsForPerReserve').setValue(false);
         this.parentFormGroup.get('allowCollectionsForAssociateReserve').enable();
       
       }
