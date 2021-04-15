@@ -1388,11 +1388,13 @@ class InterceptorService {
         this.config = config;
         this.cookieService = cookieService;
         this.router = router;
+        this._prefixChild = '';
         this.processRequest = (/**
          * @return {?}
          */
         () => {
             try {
+                this._prefixChild = this._localStorageService['prefixChild'] != null ? this._localStorageService['prefixChild'] : '';
                 /** @type {?} */
                 const configData = this.config.configservice;
                 /** @type {?} */
@@ -1400,7 +1402,7 @@ class InterceptorService {
                 /** @type {?} */
                 const newTime = Math.trunc(newDateTime);
                 /** @type {?} */
-                const currentAccessToken = (/** @type {?} */ (this._localStorageService.get('session')));
+                const currentAccessToken = (/** @type {?} */ (this._localStorageService.get(`${this._prefixChild}session`)));
                 /** @type {?} */
                 const isCognitoAuthentication = this._localStorageService.get('isCognitoAuthentication');
                 /** @type {?} */
@@ -1476,7 +1478,7 @@ class InterceptorService {
                                 const config = {
                                     headers: {
                                         'Content-Type': 'application/json',
-                                        'Authorization': 'bearer ' + vm._localStorageService.get('session'),
+                                        'Authorization': 'bearer ' + vm._localStorageService.get(`${this._prefixChild}session`),
                                         'clientId': vm._localStorageService.get('clientId'),
                                         'IsFromUX': true,
                                         'ViewId': vm._localStorageService.get('currentViewId')
@@ -1489,7 +1491,7 @@ class InterceptorService {
                                 }, {
                                     headers: {
                                         'Content-Type': 'application/json',
-                                        'Authorization': 'bearer ' + vm._localStorageService.get('session'),
+                                        'Authorization': 'bearer ' + vm._localStorageService.get(`${this._prefixChild}session`),
                                         'clientId': vm.
                                             _localStorageService.get('clientId'),
                                         'IsFromUX': 'true',
@@ -1524,6 +1526,7 @@ class InterceptorService {
      * @return {?}
      */
     intercept(request, next) {
+        this._prefixChild = this._localStorageService['prefixChild'] != null ? this._localStorageService['prefixChild'] : '';
         if (!request.url.endsWith('.json')) {
             this._loaderService.show();
             this.processRequest();
@@ -1540,7 +1543,7 @@ class InterceptorService {
             const headerJson = {
                 'Content-Type': 'application/json',
                 Accept: 'application/json',
-                Authorization: (/** @type {?} */ ('bearer ' + this._localStorageService.get('session'))),
+                Authorization: (/** @type {?} */ ('bearer ' + this._localStorageService.get(`${this._prefixChild}session`))),
                 clientId: (/** @type {?} */ (this._localStorageService.get('clientId')))
             };
             if (this._localStorageService.get('cognito-idToken')) {
@@ -1660,6 +1663,11 @@ if (false) {
      * @private
      */
     InterceptorService.prototype._loaderService;
+    /**
+     * @type {?}
+     * @private
+     */
+    InterceptorService.prototype._prefixChild;
     /** @type {?} */
     InterceptorService.prototype.processRequest;
     /**

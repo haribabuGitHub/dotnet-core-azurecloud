@@ -1,0 +1,55 @@
+import { EventEmitter, OnChanges, SimpleChanges, AfterViewChecked } from "@angular/core";
+import { BehaviorSubject } from "rxjs";
+import { CssUtils } from "../utils";
+export declare class DxcDropdownComponent implements OnChanges, AfterViewChecked {
+    private utils;
+    className: any;
+    isLight: boolean;
+    isDark: boolean;
+    theme: string;
+    options: {
+        label?: string;
+        value: any;
+        iconSrc?: string;
+    }[];
+    disableRipple: boolean;
+    name: string;
+    iconPosition: string;
+    optionsIconPosition: string;
+    mode: string;
+    margin: any;
+    size: any;
+    showCaret: boolean;
+    iconSrc: string;
+    label: string;
+    onSelectOption: EventEmitter<any>;
+    dropdownButton: any;
+    menuOptions: string;
+    defaultInputs: BehaviorSubject<any>;
+    onlyHasIcons: boolean;
+    arrowClass: string;
+    menuOpened: string;
+    private width;
+    constructor(utils: CssUtils);
+    ngOnInit(): void;
+    ngAfterViewChecked(): void;
+    getStylesForTheme(theme: any): string;
+    getBackgroundColorBaseOnModeAndTheme(theme: any, mode: any): string;
+    getStylesForDarkTheme(): string;
+    getStylesForLightTheme(): string;
+    setWidth(): string;
+    setDxcMenuOptionsStyle(inputs: any): string;
+    ngOnChanges(changes: SimpleChanges): void;
+    sizes: {
+        small: string;
+        medium: string;
+        large: string;
+        fillParent: string;
+        fitContent: string;
+    };
+    isMenuOpened(): void;
+    selectedOption(option: any): void;
+    hasOptionsOnlyIcons(): void;
+    calculateWidth(inputs: any): string;
+    getDynamicStyle(inputs: any): string;
+}

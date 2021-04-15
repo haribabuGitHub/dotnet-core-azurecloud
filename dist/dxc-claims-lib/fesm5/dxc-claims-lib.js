@@ -1496,11 +1496,13 @@ var InterceptorService = /** @class */ (function () {
         this.config = config;
         this.cookieService = cookieService;
         this.router = router;
+        this._prefixChild = '';
         this.processRequest = (/**
          * @return {?}
          */
         function () {
             try {
+                _this._prefixChild = _this._localStorageService['prefixChild'] != null ? _this._localStorageService['prefixChild'] : '';
                 /** @type {?} */
                 var configData_1 = _this.config.configservice;
                 /** @type {?} */
@@ -1508,7 +1510,7 @@ var InterceptorService = /** @class */ (function () {
                 /** @type {?} */
                 var newTime = Math.trunc(newDateTime);
                 /** @type {?} */
-                var currentAccessToken = (/** @type {?} */ (_this._localStorageService.get('session')));
+                var currentAccessToken = (/** @type {?} */ (_this._localStorageService.get(_this._prefixChild + "session")));
                 /** @type {?} */
                 var isCognitoAuthentication = _this._localStorageService.get('isCognitoAuthentication');
                 /** @type {?} */
@@ -1584,7 +1586,7 @@ var InterceptorService = /** @class */ (function () {
                                 var config = {
                                     headers: {
                                         'Content-Type': 'application/json',
-                                        'Authorization': 'bearer ' + vm_1._localStorageService.get('session'),
+                                        'Authorization': 'bearer ' + vm_1._localStorageService.get(this._prefixChild + "session"),
                                         'clientId': vm_1._localStorageService.get('clientId'),
                                         'IsFromUX': true,
                                         'ViewId': vm_1._localStorageService.get('currentViewId')
@@ -1597,7 +1599,7 @@ var InterceptorService = /** @class */ (function () {
                                 }, {
                                     headers: {
                                         'Content-Type': 'application/json',
-                                        'Authorization': 'bearer ' + vm_1._localStorageService.get('session'),
+                                        'Authorization': 'bearer ' + vm_1._localStorageService.get(this._prefixChild + "session"),
                                         'clientId': vm_1.
                                             _localStorageService.get('clientId'),
                                         'IsFromUX': 'true',
@@ -1638,6 +1640,7 @@ var InterceptorService = /** @class */ (function () {
      */
     function (request, next) {
         var _this = this;
+        this._prefixChild = this._localStorageService['prefixChild'] != null ? this._localStorageService['prefixChild'] : '';
         if (!request.url.endsWith('.json')) {
             this._loaderService.show();
             this.processRequest();
@@ -1654,7 +1657,7 @@ var InterceptorService = /** @class */ (function () {
             var headerJson = {
                 'Content-Type': 'application/json',
                 Accept: 'application/json',
-                Authorization: (/** @type {?} */ ('bearer ' + this._localStorageService.get('session'))),
+                Authorization: (/** @type {?} */ ('bearer ' + this._localStorageService.get(this._prefixChild + "session"))),
                 clientId: (/** @type {?} */ (this._localStorageService.get('clientId')))
             };
             if (this._localStorageService.get('cognito-idToken')) {
@@ -1775,6 +1778,11 @@ if (false) {
      * @private
      */
     InterceptorService.prototype._loaderService;
+    /**
+     * @type {?}
+     * @private
+     */
+    InterceptorService.prototype._prefixChild;
     /** @type {?} */
     InterceptorService.prototype.processRequest;
     /**
