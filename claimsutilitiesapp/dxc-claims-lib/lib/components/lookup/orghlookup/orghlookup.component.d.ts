@@ -33,6 +33,7 @@ export declare class OrghlookupComponent extends BaseComponent implements Contro
     allowTreeView: boolean;
     gridStateRequest: IRequest;
     resourceRequest: IRequest;
+    level: string;
     action: EventEmitter<EAction>;
     disabled: false;
     resultChange: EventEmitter<Code | Array<Code>>;
@@ -75,6 +76,7 @@ export declare class OrghlookupComponent extends BaseComponent implements Contro
     constructor(helper: OrghlookupService, messageService: MessageService);
     ngOnInit(): void;
     ngOnChanges(changes: SimpleChanges): void;
+    closePopup(): void;
     initializeParams(): void;
     reset: () => void;
     lookupEvent: (value: any) => void;

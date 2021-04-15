@@ -8,13 +8,15 @@ import { LookupService } from '../../../services/lookup/lookup.service';
 import { RowSelectionType } from '../../../models/grid/grid.model';
 import { IRequest } from '../../../models/startup/configuration.model';
 import { ELookupType, Mode, GridMode } from '../../../models/lookup/lookup';
-import { Helper } from '../../../helpers/grid/helper';
+import { GridHelper } from '../../../helpers/grid/helper';
 import { GridService } from '../../../services/grid/grid.service';
 import { EAction } from '../../../models/startup/configuration.model';
+import { MessageService } from './../../../services/toaster/message.service';
 export declare class BaselookupComponent<T> implements OnInit, OnChanges, OnDestroy, AfterViewInit {
     private config;
     private lookupService;
     private commonServiceEvent;
+    private messageService;
     private gridService;
     searchInput: ElementRef<HTMLInputElement>;
     searchInputAutoTrigger: any;
@@ -29,6 +31,8 @@ export declare class BaselookupComponent<T> implements OnInit, OnChanges, OnDest
     label: string;
     removeiconarialabel: string;
     addrequired: boolean;
+    minimumColumns: number;
+    maximumColumns: number;
     autosearchrequired: boolean;
     key: string;
     required: boolean;
@@ -75,7 +79,7 @@ export declare class BaselookupComponent<T> implements OnInit, OnChanges, OnDest
     calcRight: any;
     calcBottom: any;
     showGrid: boolean;
-    constructor(config: ConfigurationsetupService, lookupService: LookupService, commonServiceEvent: Helper, gridService: GridService);
+    constructor(config: ConfigurationsetupService, lookupService: LookupService, commonServiceEvent: GridHelper, messageService: MessageService, gridService: GridService);
     templateRef: TemplateRef<any>;
     ngOnInit(): void;
     ngOnChanges(): void;
