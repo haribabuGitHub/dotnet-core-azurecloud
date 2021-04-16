@@ -1,8 +1,8 @@
-﻿// <copyright file="SystemAdminTablesController.cs" company="DXC">
+﻿// <copyright file="JurisTablesController.cs" company="DXC">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-namespace Claims.UtilitiesAPI.Controllers
+namespace Utilities.API.Controllers
 {
     using System;
     using System.Collections.Generic;
@@ -11,38 +11,39 @@ namespace Claims.UtilitiesAPI.Controllers
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
-    using Claims.UtilitiesAPI.Handlers.AccessHandler;
-    using Claims.UtilitiesAPI.Helpers;
-    using Claims.UtilitiesAPI.Models.Supplements;
+    using Utilities.API.Handlers.AccessHandler;
+    using Utilities.API.Helpers;
+    using Utilities.Application.Models.Supplements;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
+    using Microsoft.Extensions.FileProviders;
 
     /// <summary>
-    /// SystemAdminTables Controller.
+    /// JurisTables Controller.
     /// </summary>
-    [Route("systemadmintables")]
+    [Route("juristables")]
     [ApiController]
-    public class SystemAdminTablesController : NonFDMBaseController
+    public class JurisTablesController : NonFDMBaseController
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="SystemAdminTablesController"/> class.
+        /// Initializes a new instance of the <see cref="JurisTablesController"/> class.
         /// </summary>
         /// <param name="tableManagerAdaptor">The TableManagerAdaptor.</param>
-        /// <param name="administrativeTrackingAdaptor">The administrativeTrackingAdaptor.</param>
+        /// <param name="jurisdictionalDataAdaptor">The jurisdictionalDataAdaptor.</param>
         /// <param name="httpContextAccessor">The httpContextAccessor.</param>
         /// <param name="configuration">The configuration.</param>
         /// <param name="connectionStringProvider">The connectionStringProvider.</param>
         /// <param name="hostingEnv">The hostingEnv.</param>
         /// <param name="actionDescriptorProvider">The actionDescriptorProvider.</param>
-        public SystemAdminTablesController(ITableManagerAdaptor tableManagerAdaptor,  IAdministrativeTrackingAdaptor administrativeTrackingAdaptor, IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor)
+        public JurisTablesController(ITableManagerAdaptor tableManagerAdaptor, IJurisdictionalDataAdaptor jurisdictionalDataAdaptor, IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, IFileProvider fileProvider)
+            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider)
         {
             this.tableManagerAdaptor = tableManagerAdaptor ?? throw new ArgumentNullException(nameof(tableManagerAdaptor));
-            this.administrativeTrackingAdaptor = administrativeTrackingAdaptor ?? throw new ArgumentNullException(nameof(administrativeTrackingAdaptor));
+            this.jurisdictionalDataAdaptor = jurisdictionalDataAdaptor ?? throw new ArgumentNullException(nameof(jurisdictionalDataAdaptor));
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.httpContextAccessor = httpContextAccessor;
@@ -54,9 +55,10 @@ namespace Claims.UtilitiesAPI.Controllers
         public ITableManagerAdaptor tableManagerAdaptor;
 
         /// <summary>
-        /// The administrativeTrackingAdaptor Interface.
+        /// The jurisdictionalDataAdaptor Interface.
         /// </summary>
-        public IAdministrativeTrackingAdaptor administrativeTrackingAdaptor;
+        public IJurisdictionalDataAdaptor jurisdictionalDataAdaptor;
+
         public int? clientId;
         /// <summary>
         /// The user login.
@@ -134,65 +136,64 @@ namespace Claims.UtilitiesAPI.Controllers
         }
 
         /// <summary>
-        /// GetSystemAdmintables.
+        /// GetJuristables.
         /// </summary>
-        /// <returns>List of SystemAdmintables.</returns>
-        [Route("", Name = "systemadmintables_view")]
+        /// <returns>List of Juristables.</returns>
+        [Route("", Name = "juristables_view")]
         [HttpGet]
         [ModuleAuthorize(permissionType: "view")]
-        public IActionResult GetSystemAdmintrackingTables()
+        public IActionResult GetJurisTables()
         {
-            SupplementalListResponse systemadminTablesListResponse = new SupplementalListResponse();
-            systemadminTablesListResponse = SupplementalsHelper.GetAdmintableList(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.administrativeTrackingAdaptor, "true");
-            systemadminTablesListResponse.Options = this.CreateAccessLinks(string.Empty);
-            return this.Ok(systemadminTablesListResponse);
+            SupplementalListResponse jurisListResponse = SupplementalsHelper.GetjurisdictiontableList(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.jurisdictionalDataAdaptor);
+            jurisListResponse.Options = this.CreateAccessLinks(string.Empty);
+            return this.Ok(jurisListResponse);
         }
 
         /// <summary>
-        /// SystemAdmintrackingIndexes.
+        /// JurisIndexes.
         /// </summary>
-        /// <param name="tablename">System admin tracking table name.</param>
-        /// <returns>The system admin tracking indexes.</returns>
+        /// <param name="tablename">Juris table name.</param>
+        /// <returns>Juris Indexes.</returns>
         [HttpGet("{tablename}/indexes")]
         [ModuleAuthorize(permissionType: "view")]
-        public IActionResult GetSystemAdmintrackingIndexes(string tablename)
+        public IActionResult GetJurisIndexes(string tablename)
         {
             tablename = tablename.ToUpper();
-            string tableType = "8";
-            SupplementalsFieldsResponse systemadmintrackingFieldsResponse = SupplementalsHelper.GetSupplementalIndexes(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableType);
+            string tableType = "9";
+            SupplementalsFieldsResponse jurisFieldsResponse = SupplementalsHelper.GetSupplementalIndexes(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableType);
 
-            return this.Ok(systemadmintrackingFieldsResponse);
+            return this.Ok(jurisFieldsResponse);
         }
 
         /// <summary>
-        /// SystemAdmintrackingControls.
+        /// JurisControls.
         /// </summary>
-        /// <param name="tablename">System admin tracking table name.</param>
-        /// <returns>SystemAdmintracking Indexes.</returns>
+        /// <param name="tablename">Juris table name.</param>
+        /// <returns>Juris Indexes.</returns>
         [HttpGet("{tablename}/controls")]
         [ModuleAuthorize(permissionType: "view")]
-        public IActionResult GetSystemAdmintrackingControls(string tablename)
+        public IActionResult GetJurisControls(string tablename)
         {
             tablename = tablename.ToUpper();
-            string tableType = "8";
-            SupplementalsFieldsResponse systemadmintrackingFieldsResponse = SupplementalsHelper.GetSupplementalControls(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableType);
+            string tableType = "9";
+            SupplementalsFieldsResponse jurisFieldsResponse = SupplementalsHelper.GetSupplementalControls(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableType);
 
-            return this.Ok(systemadmintrackingFieldsResponse);
+            return this.Ok(jurisFieldsResponse);
         }
 
         /// <summary>
-        /// SystemAdmintrackingFieldsData.
+        /// JurisFieldsData.
         /// </summary>
-        /// <param name="tablename">System admin tracking table name.</param>
-        /// <param name="controlId">System admin tracking control identifier.</param>
-        /// <returns>SystemAdmintracking Field Data.</returns>
+        /// <param name="tablename">Juris table name.</param>
+        /// <param name="controlId">Juris table control identifier.</param>
+        /// <returns>Juris Field Data.</returns>
         [HttpGet("{tablename}/controls/{controlId}")]
         [ModuleAuthorize(permissionType: "view")]
-        public IActionResult GetSystemAdmintrackingFieldData(string tablename, int controlId)
+        public IActionResult GetJurisFieldData(string tablename, int controlId)
         {
             bool editMode = false;
             tablename = tablename.ToUpper();
-            string tableId = "8";
+            string tableId = "9";
             int rowId = controlId;
             if (rowId > 0)
             {
@@ -204,69 +205,49 @@ namespace Claims.UtilitiesAPI.Controllers
                 return this.Ok(new SuccessResponse() { MsgStatus = new MsgStatus() { MsgStatusCd = "Invalid Request" } });
             }
 
-            SupplementalsDataFieldsResponse response = SupplementalsHelper.GetSupplementalFieldData(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, rowId, tablename, tableId, editMode);
-            return this.Ok(response);
-        }
-
-        /// <summary>
-        /// SystemAdmintrackingFieldsData.
-        /// </summary>
-        /// <param name="systemadmintrackingFieldsInput">systemadminTracking Fields Input.</param>
-        /// <returns>SystemAdmintrackingt Field Data.</returns>
-        [Route("{tablename}/controls", Name = "systemadmintables_update")]
-        [HttpPost]
-        [ModuleAuthorize(permissionType: "update")]
-        public IActionResult SaveSystemAdmintrackingFieldData([FromBody] SupplementalsDataFieldsResponse systemadmintrackingFieldsInput)
-        {
             SupplementalsDataFieldsResponse response = new SupplementalsDataFieldsResponse();
-            string tablename = (string)this.Request.RouteValues["tablename"];
-            string tableId = "8";
-            int controlId = 0;
-            string supplementalXml = this.configKeys.GetValue<string>("FileDirectory:SupplementalXml");
-
-            response = SupplementalsHelper.SaveFieldData(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, controlId, tablename, tableId, supplementalXml, systemadmintrackingFieldsInput);
-
+            response = SupplementalsHelper.GetSupplementalFieldData(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, rowId, tablename, tableId, editMode);
             return this.Ok(response);
         }
 
         /// <summary>
-        /// SystemAdmintrackingFieldsData.
+        /// JurisFieldsData.
         /// </summary>
-        /// <param name="systemadmintrackingFieldsInput">SystemAdmintracking Fields Input.</param>
-        /// <returns>SystemAdmintracking Field Data.</returns>
+        /// <param name="jurisFieldsInput">Juris Fields Input.</param>
+        /// <returns>Juris Field Data.</returns>
         [Route("{tablename}/controls/{controlId}")]
         [HttpPut]
         [ModuleAuthorize(permissionType: "update")]
-        public IActionResult UpdateSystemAdmintrackingFieldData([FromBody] SupplementalsDataFieldsResponse systemadmintrackingFieldsInput)
+        public IActionResult UpdateJurisFieldData([FromBody] SupplementalsDataFieldsResponse jurisFieldsInput)
         {
             SupplementalsDataFieldsResponse response = new SupplementalsDataFieldsResponse();
             string tablename = (string)this.Request.RouteValues["tablename"];
-            string tableId = "8";
+            string tableId = "9";
             int controlId = Conversion.ConvertStrToInteger((string)this.Request.RouteValues["controlId"]);
             string supplementalXml = this.configKeys.GetValue<string>("FileDirectory:SupplementalXml");
 
-            response = SupplementalsHelper.UpdateFieldData(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, controlId, tablename, tableId, supplementalXml, systemadmintrackingFieldsInput);
+            response = SupplementalsHelper.UpdateFieldData(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, controlId, tablename, tableId, supplementalXml, jurisFieldsInput);
 
             return this.Ok(response);
         }
 
         /// <summary>
-        /// SystemAdmintracking Create Index.
+        /// Juris Create Index.
         /// </summary>
-        /// <param name="systemadmintrackingIndexParams">systemadmintracking Index Params.</param>
+        /// <param name="jurisIndexParams">juris Index Params.</param>
         /// <returns>Indexes.</returns>
-        [Route("{tablename}/indexes")]
+        [Route("{tablename}/indexes", Name = "juristables_update")]
         [HttpPost]
         [ModuleAuthorize(permissionType: "update")]
-        public IActionResult SaveSystemAdmintrackingIndexes([FromBody] SupplementalsIndexParams systemadmintrackingIndexParams)
+        public IActionResult SaveJurisIndexes([FromBody] SupplementalsIndexParams jurisIndexParams)
         {
             Dictionary<string, string> requestParams = new Dictionary<string, string>();
             requestParams = RequestParmaHelper.GetQueryStrings(this.Request);
             SupplementalsIndexParams objRequest = CommonHelper.DictionaryToObject<SupplementalsIndexParams>(requestParams);
             string tablename = (string)this.Request.RouteValues["tablename"];
             objRequest.SysTableName = tablename;
-            objRequest.SelectedFieldList = systemadmintrackingIndexParams.SelectedFieldList;
-            objRequest.IndexName = systemadmintrackingIndexParams.IndexName;
+            objRequest.SelectedFieldList = jurisIndexParams.SelectedFieldList;
+            objRequest.IndexName = jurisIndexParams.IndexName;
 
             if (string.IsNullOrEmpty(tablename) || string.IsNullOrEmpty(objRequest.SelectedFieldList) || string.IsNullOrEmpty(objRequest.IndexName))
             {
@@ -279,16 +260,16 @@ namespace Claims.UtilitiesAPI.Controllers
         }
 
         /// <summary>
-        /// SystemAdminTacking Powerview Upgrade.
+        /// Supplemental PV Upgrade.
         /// </summary>
         /// <returns>Boolean.</returns>
         [Route("{tablename}/powerview")]
         [HttpPost]
         [ModuleAuthorize(permissionType: "update")]
-        public IActionResult SaveSystemAdmintrackingPowerviews()
+        public IActionResult SaveJurisPowerviews()
         {
             string tablename = (string)this.Request.RouteValues["tablename"];
-            string tableId = "8";
+            string tableId = "9";
             string supplementalXml = this.configKeys.GetValue<string>("FileDirectory:SupplementalXml");
 
             SuccessResponse response = SupplementalsHelper.SaveSupplementalPowerviews(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableId, supplementalXml, this.AuthenticationToken);

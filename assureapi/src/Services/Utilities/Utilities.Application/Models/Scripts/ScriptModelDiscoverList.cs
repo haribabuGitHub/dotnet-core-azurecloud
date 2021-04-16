@@ -1,4 +1,4 @@
-﻿namespace Claims.UtilitiesAPI.Models.Scripts
+﻿namespace Utilities.Application.Models.Scripts
 {
     using System.Collections.Generic;
     using Claims.Models;

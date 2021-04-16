@@ -1,11 +1,11 @@
-﻿namespace Claims.UtilitiesAPI.ExtensionMethods.Scripts
+﻿namespace Utilities.API.ExtensionMethods.Scripts
 {
     using System;
     using System.Linq;
     using System.Reflection;
     using System.Text;
-    using Claims.UtilitiesAPI.Models.Scripts;
     using Newtonsoft.Json.Linq;
+    using Utilities.Application.Models.Scripts;
 
     /// <summary>
     /// Model Property Discover.

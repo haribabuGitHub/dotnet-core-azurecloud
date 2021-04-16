@@ -1,14 +1,16 @@
+using System;
+using System.Xml;
+using Utilities.Infrastructure.Common;
+using Utilities.Infrastructure.UtilitiesAdaptor;
+using Claims.Common;
+using Claims.ExceptionTypes;
+
 namespace Utilities.Infrastructure
 {
-    using System;
-    using System.Xml;
-    using Utilities.Infrastructure.Common;
-    using Utilities.Infrastructure.UtilitiesAdaptor;
-    using Claims.Common;
-    using Claims.ExceptionTypes;
 
-    /// <summary>
-    /// This class is used to call the application layer component for RM Utilities	which implements the functionality of System Parameter Setup data.
+    /// <summary>	
+    ///	This class is used to call the application layer component for RM Utilities
+    ///	which implements the functionality of System Parameter Setup data.
     /// </summary>
     public class SystemParameterAdaptor : BusinessAdaptorBase
     {
@@ -64,7 +66,7 @@ namespace Utilities.Infrastructure
             SystemParameter objSys = null;
             try
             {
-                objSys = new SystemParameter(connectionString, userLogin.UserId, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, userLogin.UserId, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.GetCustomHierarchyLists(p_objXmlIn);
                 return true;
             }
@@ -94,7 +96,7 @@ namespace Utilities.Infrastructure
             SystemParameter objSys = null;
             try
             {
-                objSys = new SystemParameter(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.Save(p_objXmlIn);
                 return true;
             }
@@ -125,7 +127,7 @@ namespace Utilities.Infrastructure
             SystemParameter objSys = null;
             try
             {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.UseCaseMgt(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
                 return true;
             }
@@ -155,7 +157,7 @@ namespace Utilities.Infrastructure
             SystemParameter objSys = null;
             try
             {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.UseScriptEditor(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
                 return true;
             }
@@ -186,7 +188,7 @@ namespace Utilities.Infrastructure
             SystemParameter objSys = null;
             try
             {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.UseClaimDelTool(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
                 return true;
             }
@@ -216,7 +218,7 @@ namespace Utilities.Infrastructure
             SystemParameter objSys = null;
             try
             {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.UseCarrierClaims(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
                 return true;
             }
@@ -247,7 +249,7 @@ namespace Utilities.Infrastructure
             SystemParameter objSys = null;
             try
             {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.UseBRS(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
                 return true;
             }
@@ -280,7 +282,7 @@ namespace Utilities.Infrastructure
             string sLOB = string.Empty;
             try
             {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 objNode = p_objXmlIn.SelectSingleNode("//control[@name='LOB']");
                 if (objNode != null)
                     sLOB = objNode.InnerText;
@@ -314,7 +316,7 @@ namespace Utilities.Infrastructure
             SystemParameter objSys = null;
             try
             {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.UseEnhPol(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
                 return true;
             }
@@ -344,7 +346,7 @@ namespace Utilities.Infrastructure
             SystemParameter objSys = null;
             try
             {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.UsePolicyBilling(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
                 return true;
             }
@@ -374,7 +376,7 @@ namespace Utilities.Infrastructure
             SystemParameter objSys;
             try
             {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.UseDataCollectionTemplates(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
                 return true;
             }
@@ -404,7 +406,7 @@ namespace Utilities.Infrastructure
             SystemParameter objSys = null;
             try
             {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.UseIncidentCollection(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
                 return true;
             }
@@ -436,7 +438,7 @@ namespace Utilities.Infrastructure
             SystemParameter objSys = null;
             try
             {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.UsePSOReportingSys(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
                 return true;
             }
@@ -466,7 +468,7 @@ namespace Utilities.Infrastructure
             SystemParameter objSys;
             try
             {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.UsePaperVisionInterface(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
                 return true;
             }
@@ -496,7 +498,7 @@ namespace Utilities.Infrastructure
             SystemParameter objSys;
             try
             {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.UseMediaViewInterface(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
                 return true;
             }
@@ -526,7 +528,7 @@ namespace Utilities.Infrastructure
             SystemParameter objSys = null;
             try
             {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.UseSSO(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
                 return true;
             }
@@ -547,7 +549,7 @@ namespace Utilities.Infrastructure
             SystemParameter objSys = null;
             try
             {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.UseRuleEngine(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
                 return true;
             }
@@ -569,7 +571,7 @@ namespace Utilities.Infrastructure
             SystemParameter objSys = null;
             try
             {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.UseToken(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
                 return true;
             }
@@ -590,7 +592,7 @@ namespace Utilities.Infrastructure
             SystemParameter objSys = null;
             try
             {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.UseMedicalManagement(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
                 return true;
             }
@@ -611,7 +613,7 @@ namespace Utilities.Infrastructure
             SystemParameter objSys = null;
             try
             {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.UseDocumentSearch(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
                 return true;
             }
@@ -641,7 +643,7 @@ namespace Utilities.Infrastructure
             SystemParameter objSys = null;
             try
             {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.UseODGMT(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
                 return true;
             }
@@ -656,9 +658,8 @@ namespace Utilities.Infrastructure
                 return false;
             }
         }
-
         /// <summary>
-        /// This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UseODGRTW() method.	
+        /// ///		This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UseODGRTW() method.	
         /// </summary>
         /// <param name="p_objXmlIn"></param>
         /// <param name="p_objXmlOut"></param>
@@ -669,7 +670,7 @@ namespace Utilities.Infrastructure
             SystemParameter objSys = null;
             try
             {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.UseODGRTW(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
                 return true;
             }
@@ -690,7 +691,7 @@ namespace Utilities.Infrastructure
             SystemParameter objSys = null;
             try
             {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.UseTempAccess(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
                 return true;
             }
@@ -706,12 +707,13 @@ namespace Utilities.Infrastructure
             }
         }
 
+
         public bool UseXybionMBR(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
             SystemParameter objSys = null;
             try
             {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.UseXybionMBR(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
                 return true;
             }
@@ -728,18 +730,21 @@ namespace Utilities.Infrastructure
         }
 
         /// <summary>
-        /// This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UseODGRC() method.
+        /// This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UseODGRC() method.	
+
         /// </summary>
         /// <param name="p_objXmlIn"></param>
         /// <param name="p_objXmlOut"></param>
         /// <param name="p_objErrOut"></param>
-        /// <returns>True/False for success or failure of the function.</returns>
+
+
+        /// <returns>True/False for success or failure of the function</returns>
         public bool UseODGRC(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
             SystemParameter objSys = null;
             try
             {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.UseODGRC(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
 
                 return true;
@@ -763,7 +768,7 @@ namespace Utilities.Infrastructure
             SystemParameter objSys = null;
             try
             {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.UseExtendEvaluationMode(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
                 return true;
             }
@@ -784,7 +789,7 @@ namespace Utilities.Infrastructure
             SystemParameter objSys = null;
             try
             {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.UseXybionDocumentInterface(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
                 return true;
             }
@@ -801,14 +806,14 @@ namespace Utilities.Infrastructure
         }
 
         /// <summary>
-        /// This method is a wrapper to Application.RMUtilities.SystemParameter.UseEntityCleanUp() method.		      
+        ///		This method is a wrapper to Application.RMUtilities.SystemParameter.UseEntityCleanUp() method.		      
         /// </summary>
         public bool UseEntityCleanUp(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
             SystemParameter objSys = null;
             try
             {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.UseEntityCleanUp(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
                 return true;
             }
@@ -829,7 +834,7 @@ namespace Utilities.Infrastructure
             SystemParameter objSys = null;
             try
             {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.UseProgressNoteUsingOutlook(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
                 return true;
             }
@@ -844,7 +849,6 @@ namespace Utilities.Infrastructure
                 return false;
             }
         }
-
         /// <summary>
         /// RMA-78412 mahmed37 starts
         /// ///		This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UseClientProgram() method.	
@@ -858,7 +862,7 @@ namespace Utilities.Infrastructure
             SystemParameter objSys = null;
             try
             {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.UseClientProgram(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
                 return true;
             }
@@ -873,20 +877,13 @@ namespace Utilities.Infrastructure
                 return false;
             }
         }
-
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="p_objXmlIn"></param>
-        /// <param name="p_objXmlOut"></param>
-        /// <param name="p_objErrOut"></param>
-        /// <returns></returns>
+        /// RMA-78412 mahmed37 ends
         public bool UseIBMFASSystem(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
             SystemParameter objSys = null;
             try
             {
-                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys, base.m_LangCode);
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSys.UseIBMFASSystem(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
                 return true;
             }
@@ -901,8 +898,8 @@ namespace Utilities.Infrastructure
                 return false;
             }
         }
-		
-		 /// <summary>
+
+        /// <summary>
         /// RMA-83589 pmadan2 starts
         /// This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UseCopart() method.	
         /// </summary>

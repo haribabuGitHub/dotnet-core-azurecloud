@@ -2,22 +2,22 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 //-----------------------------------------------------------------------
-namespace Claims.UtilitiesAPI.Controllers
+namespace Utilities.API.Controllers
 {
     using System;
     using System.Collections.Generic;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
-    using Claims.UtilitiesAPI.Global360;
-    using Claims.UtilitiesAPI.Handlers.AccessHandler;
-    using Claims.UtilitiesAPI.Models.Global360;
+    using Utilities.API.Handlers.AccessHandler;
+    using Utilities.Application.Models.Global360;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Routing;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
+    using Utilities.Application.Interfaces;
 
     /// <summary>
     /// The Global360Controller.

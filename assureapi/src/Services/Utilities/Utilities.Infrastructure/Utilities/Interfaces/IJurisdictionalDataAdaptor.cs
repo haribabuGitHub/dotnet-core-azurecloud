@@ -1,4 +1,4 @@
-using Claims.BusinessAdaptor.Common;
+using Utilities.Infrastructure.Common;
 using Claims.Models;
 using Claims.Security;
 using Microsoft.Extensions.Configuration;

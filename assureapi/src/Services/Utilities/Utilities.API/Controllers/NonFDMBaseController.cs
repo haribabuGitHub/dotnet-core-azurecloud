@@ -1329,7 +1329,7 @@ namespace Utilities.API.Controllers
         /// </summary>
         /// <param name="smsFunctionName">smsFunctionName.</param>
         /// <returns>Create Access Links.</returns>
-        protected Claims.UtilitiesAPI.Models.Options CreateAccessLinks(string smsFunctionName)
+        protected UA.Options CreateAccessLinks(string smsFunctionName)
         {
             UA.Options options = new UA.Options();
             Link link = null;

@@ -2,11 +2,11 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-namespace Claims.UtilitiesAPI.Helpers
+namespace Utilities.API.Helpers
 {
     using System.Collections.Generic;
     using System.Linq;
-    using Claims.UtilitiesAPI.Models.Supplements;
+    using Utilities.Application.Models.Supplements;
 
     /// <summary>
     /// FormatSupplementalsResponse.

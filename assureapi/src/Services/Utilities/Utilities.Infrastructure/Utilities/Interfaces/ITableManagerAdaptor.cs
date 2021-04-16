@@ -1,8 +1,8 @@
-using Claims.BusinessAdaptor.Common;
 using Claims.Models;
 using Claims.Security;
 using Microsoft.Extensions.Configuration;
 using System.Xml;
+using Utilities.Infrastructure.Common;
 
 namespace Claims.BusinessAdaptor.RMUtilities.Intefaces
 {

@@ -9,7 +9,6 @@ namespace Claims.CodesAPI.Controllers
     using System.Net.Http;
     using System.Threading.Tasks;
     using Claims.CodesAPI.Helpers;
-    using Claims.CodesAPI.Helpers.CodesManager;
     using Claims.CodesAPI.Models;
     using Claims.Common;
     using Claims.Models;

@@ -1,4 +1,4 @@
-﻿namespace Claims.UtilitiesAPI.Helpers.Scripts
+﻿namespace Utilities.API.Helpers.Scripts
 {
     using System;
     using System.Collections.Generic;
@@ -13,13 +13,13 @@
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
-    using Claims.UtilitiesAPI.Models.Scripts;
-    using Claims.UtilitiesAPI.Scripts.Interfaces;
+    using Utilities.Application.Models.Scripts;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
+    using Utilities.Application.Interfaces;
 
     /// <summary>
     /// Script Model.

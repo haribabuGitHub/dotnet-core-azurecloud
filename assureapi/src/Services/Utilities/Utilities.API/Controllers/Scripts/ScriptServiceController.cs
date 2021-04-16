@@ -1,9 +1,9 @@
-﻿namespace Claims.UtilitiesAPI.Controllers.Scripts
+﻿namespace Utilities.API.Controllers.Scripts
 {
     using System;
     using System.Collections.Generic;
-    using Claims.UtilitiesAPI.Models.Scripts;
-    using Claims.UtilitiesAPI.Scripts.Interfaces;
+    using Utilities.Application.Models.Scripts;
+    using Utilities.Application.Interfaces;
     using Microsoft.AspNetCore.Mvc;
 
     /// <summary>

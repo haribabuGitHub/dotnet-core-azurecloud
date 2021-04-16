@@ -1,4 +1,4 @@
-﻿namespace Claims.CodesAPI.CodeList
+﻿namespace Claims.CodesAPI.Helpers
 {
     using System;
     using System.Collections.Generic;

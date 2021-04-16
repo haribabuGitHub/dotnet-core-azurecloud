@@ -2,11 +2,12 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-namespace Claims.UtilitiesAPI.Models.Supplements
+namespace Utilities.Application.Models.Supplements
 {
     using System.Collections.Generic;
     using System.Xml.Serialization;
     using Newtonsoft.Json;
+    using Utilities.Application.Models;
 
     /// <summary>
     /// SupplementalListResponse.

@@ -1,5 +1,5 @@
 ﻿
-namespace Claims.UtilitiesAPI.Helpers.Scripts
+namespace Utilities.API.Helpers.Scripts
 {
     using System;
     using System.Collections.Generic;
@@ -7,11 +7,11 @@ namespace Claims.UtilitiesAPI.Helpers.Scripts
     using System.Text;
     using Claims.Db;
     using Claims.Security;
-    using Claims.UtilitiesAPI.Models.Scripts;
-    using Claims.UtilitiesAPI.Scripts.Interfaces;
+    using Utilities.Application.Models.Scripts;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
+    using Utilities.Application.Interfaces;
 
     /// <summary>
     /// Script Template.
@@ -53,14 +53,14 @@ namespace Claims.UtilitiesAPI.Helpers.Scripts
             {
                 templateList = new ScriptTemplateList();
                 templateList.Embedded = new ScriptTemplateEditorList();
-                templateList.Embedded.List = new List<Models.Scripts.ScriptTemplate>();
+                templateList.Embedded.List = new List<Utilities.Application.Models.Scripts.ScriptTemplate>();
                 sql.Append("SELECT TEMPLATE_ID, NAME, DESCRIPTION, BODY, SCRIPT_TYPE, FORM_TYPE, SCRIPT_NAME FROM SCRIPT_TEMPLATE");
                 DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, sql.ToString());
                 using (DbReader reader = DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, sql.ToString()))
                 {
                     while (reader.Read())
                     {
-                        Models.Scripts.ScriptTemplate template = new Models.Scripts.ScriptTemplate();
+                        Utilities.Application.Models.Scripts.ScriptTemplate template = new Utilities.Application.Models.Scripts.ScriptTemplate();
                         template.TemplateId = reader.GetInt32("TEMPLATE_ID");
                         template.TemplateName = reader.GetString("NAME");
                         template.TemplateDescription = reader.GetString("DESCRIPTION");

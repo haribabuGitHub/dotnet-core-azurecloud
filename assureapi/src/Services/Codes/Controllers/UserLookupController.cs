@@ -11,7 +11,6 @@ namespace Claims.CodesAPI.Controllers
     using System.Threading.Tasks;
     using Claims.CodesAPI.Helpers;
     using Claims.CodesAPI.Models;
-    using Claims.CodesAPI.Helpers.UserGroupList;
     using Claims.Common;
     using Claims.Models;
     using Claims.Security;

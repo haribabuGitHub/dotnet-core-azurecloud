@@ -299,7 +299,7 @@ namespace Utilities.API.Helpers
         /// <param name="objCache">LocalCache instance.</param>
         internal void SetUserInfo(GeneralSystemParameter objGeneralSystemParameter, int stratawareUserId, int dsnId, string secConStr, LocalCache objCache)
         {
-            Users userCode = new Users();
+            Claims.Models.Users userCode = new Claims.Models.Users();
             if (stratawareUserId > 0)
             {
                 userCode.Id = Convert.ToInt32(stratawareUserId);
@@ -320,7 +320,7 @@ namespace Utilities.API.Helpers
         /// <param name="objCache">LocalCache instance.</param>
         internal void SetDocAttachmentDeafultUserInfo(GeneralSystemParameter objGeneralSystemParameter, int docAttachNotficationDefaultUser, UserLogin userlogin, string secConStr, LocalCache objCache)
         {
-            Users userCode = new Users();
+            Claims.Models.Users userCode = new Claims.Models.Users();
             if (docAttachNotficationDefaultUser > 0)
             {
                 userCode.Id = Conversion.ConvertObjToInt(docAttachNotficationDefaultUser, userlogin.ClientId);

@@ -13,17 +13,19 @@ namespace Claims.UtilitiesAPI.Global360
     using System.Net.Http;
     using System.Net.Http.Headers;
     using System.Text;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
     using Claims.Settings;
-    using Claims.UtilitiesAPI.Models.Global360;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
+    using Utilities.Application.Interfaces;
+    using Utilities.Application.Models.Global360;
 
     /// <summary>
     /// Global360Helper.
@@ -1236,7 +1238,7 @@ namespace Claims.UtilitiesAPI.Global360
                 SysSettings sysSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings);
                 client.BaseAddress = new Uri(sysSettings.Digital360Url + apiurl);
                 client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("SV1", sysSettings.Digital360Token);
+                //client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("SV1", sysSettings.Digital360Token);
                 string urlParameters = string.Empty;
                 HttpResponseMessage response = null;
                 string jsonOutput = string.Empty;

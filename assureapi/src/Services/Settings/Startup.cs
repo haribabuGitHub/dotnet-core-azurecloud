@@ -1,12 +1,9 @@
 namespace SharedFileAPI
 {
     using System;
-    using Claims.CommonAPI.Handlers;
-    using Claims.CommonAPI.Infrastructure;
-    using Claims.CommonAPI.Installers;
+    using Claims.Core.Handlers;
+    using Claims.Core.Installers;
     using Claims.Models;
-    using Claims.UtilitiesAPI.Helpers.Scripts;
-    using Claims.UtilitiesAPI.Scripts.Interfaces;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -45,7 +42,8 @@ namespace SharedFileAPI
         /// <param name="services">Service collection interface.</param>
         public void ConfigureServices(IServiceCollection services)
         {
-            services.InstallServicesInAssembly(Configuration);
+            //services.InstallServicesInAssembly(Configuration);
+            services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

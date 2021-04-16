@@ -1,12 +1,12 @@
-﻿namespace Claims.UtilitiesAPI.Helpers.Scripts
+﻿namespace Utilities.API.Helpers.Scripts
 {
     using System;
     using System.Collections.Generic;
     using System.IO;
     using System.Linq;
     using System.Xml.Linq;
-    using Claims.UtilitiesAPI.Models.Scripts;
-    using Claims.UtilitiesAPI.Scripts.Interfaces;
+    using Utilities.Application.Models.Scripts;
+    using Utilities.Application.Interfaces;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
 

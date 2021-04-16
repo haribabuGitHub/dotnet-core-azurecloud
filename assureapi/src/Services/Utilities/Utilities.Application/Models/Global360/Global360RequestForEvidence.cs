@@ -1,7 +1,7 @@
 ﻿using Newtonsoft.Json;
 using System.Collections.Generic;
 
-namespace Claims.UtilitiesAPI.Models.Global360
+namespace Utilities.Application.Models.Global360
 {
     public class Global360RequestForEvidence
     {

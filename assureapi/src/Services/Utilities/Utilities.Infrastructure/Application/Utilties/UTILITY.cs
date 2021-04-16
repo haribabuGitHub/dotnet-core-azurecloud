@@ -21,6 +21,8 @@ using Conversion = Claims.Common.Conversion;
 using RMConfigurator = Claims.Common.RMConfigurator;
 using RMConfigurationManager = Claims.Common.RMConfigurationManager;
 using Utilities = Claims.Common.Utilities;
+using System.Net.Http.Headers;
+using Claims.Security.Encryption;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {

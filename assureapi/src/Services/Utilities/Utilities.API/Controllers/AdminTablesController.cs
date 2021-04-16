@@ -2,7 +2,7 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-namespace Claims.UtilitiesAPI.Controllers
+namespace Utilities.API.Controllers
 {
     using System;
     using System.Collections.Generic;
@@ -11,15 +11,16 @@ namespace Claims.UtilitiesAPI.Controllers
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
-    using Claims.UtilitiesAPI.Handlers.AccessHandler;
-    using Claims.UtilitiesAPI.Helpers;
-    using Claims.UtilitiesAPI.Models.Supplements;
+    using Utilities.API.Handlers.AccessHandler;
+    using Utilities.API.Helpers;
+    using Utilities.Application.Models.Supplements;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
+    using Microsoft.Extensions.FileProviders;
 
     /// <summary>
     /// AdminTables Controller.
@@ -38,8 +39,8 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <param name="connectionStringProvider">The connectionStringProvider.</param>
         /// <param name="hostingEnv">The hostingEnv.</param>
         /// <param name="actionDescriptorProvider">The actionDescriptorProvider.</param>
-        public AdminTablesController(ITableManagerAdaptor tableManagerAdaptor, IAdministrativeTrackingAdaptor administrativeTrackingAdaptor, IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor)
+        public AdminTablesController(ITableManagerAdaptor tableManagerAdaptor, IAdministrativeTrackingAdaptor administrativeTrackingAdaptor, IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, IFileProvider fileProvider)
+            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider)
         {
             this.tableManagerAdaptor = tableManagerAdaptor ?? throw new ArgumentNullException(nameof(tableManagerAdaptor));
             this.administrativeTrackingAdaptor = administrativeTrackingAdaptor ?? throw new ArgumentNullException(nameof(administrativeTrackingAdaptor));

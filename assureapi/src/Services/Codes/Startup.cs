@@ -5,8 +5,7 @@
 
 namespace Claims.CodesAPI
 {
-    using Claims.CodesAPI.Helpers.CodesManager;
-    using Claims.CodesAPI.Helpers.UserGroupList;
+    using Claims.CodesAPI.Helpers;
     using Claims.Core.Handlers;
     using Claims.Core.Installers;
     using Claims.Models;

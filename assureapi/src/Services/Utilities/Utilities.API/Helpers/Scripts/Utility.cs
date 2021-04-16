@@ -1,4 +1,4 @@
-﻿namespace Claims.UtilitiesAPI.Helpers.Scripts
+﻿namespace Utilities.API.Helpers.Scripts
 {
     using Claims.Common;
     using Claims.Models;

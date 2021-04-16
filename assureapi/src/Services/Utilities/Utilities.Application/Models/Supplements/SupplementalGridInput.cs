@@ -2,9 +2,8 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-namespace Claims.UtilitiesAPI.Models.Supplements
+namespace Utilities.Application.Models.Supplements
 {
-    using Claims.CodesAPI.Models;
     using Claims.Models;
     using Newtonsoft.Json;
     using System.Collections.Generic;

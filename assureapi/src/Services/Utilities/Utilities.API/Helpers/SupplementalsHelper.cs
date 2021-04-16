@@ -3,25 +3,24 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace Claims.UtilitiesAPI.Helpers
+namespace Utilities.API.Helpers
 {
     using System;
     using System.Collections.Generic;
     using System.IO;
     using System.Xml;
     using Amazon.S3.Model.Internal.MarshallTransformations;
-    using Claims.BusinessAdaptor.Common;
-    using Claims.BusinessAdaptor.RMUtilities;
     using Claims.BusinessAdaptor.RMUtilities.Intefaces;
-    using Claims.CodesAPI.Models;
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
     using Claims.Settings;
-    using Claims.UtilitiesAPI.Models.Supplements;
+    using Utilities.Application.Models.Supplements;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
+    using Utilities.Application.Models.Supplements;
+    using Utilities.Infrastructure.Common;
 
     /// <summary>
     /// SupplementalsHelper.
@@ -1226,5 +1225,39 @@ namespace Claims.UtilitiesAPI.Helpers
 
             return suppmentalsFieldsInput;
         }
+    }
+    public class NavigationItems : NavigationLinks
+    {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="NavigationItems"/> class.
+        /// </summary>
+        public NavigationItems()
+        {
+            this.Users = new Users();
+        }
+
+        /// <summary>
+        /// Gets or sets Users.
+        /// </summary>
+        public Users Users { get; set; }
+
+        /// <summary>
+        /// ShouldSerializeUsers.
+        /// </summary>
+        /// <returns>bool.</returns>
+        public bool ShouldSerializeUsers()
+        {
+            return !string.IsNullOrEmpty(this.Users.Href);
+        }
+    }
+    public class Users
+    {
+        /// <summary>
+        /// Gets or sets the href.
+        /// </summary>
+        /// <value>
+        /// The href.
+        /// </value>
+        public string Href { get; set; }
     }
 }

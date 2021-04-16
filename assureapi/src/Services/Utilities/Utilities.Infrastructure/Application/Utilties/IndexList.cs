@@ -1,4 +1,4 @@
-﻿namespace Claims.Application.RMUtilities
+﻿namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     using System;
     using System.Collections.Generic;

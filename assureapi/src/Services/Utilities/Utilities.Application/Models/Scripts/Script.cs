@@ -1,8 +1,9 @@
-﻿namespace Claims.UtilitiesAPI.Models.Scripts
+﻿namespace Utilities.Application.Models.Scripts
 {
     using System.Collections.Generic;
     using Claims.Models;
     using Newtonsoft.Json;
+    using Utilities.Application.Models;
 
     /// <summary>
     /// Get or sets Script.

@@ -1,11 +1,11 @@
-﻿namespace Claims.UtilitiesAPI.Scripts.Interfaces
+﻿namespace Utilities.Application.Interfaces
 {
     using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
     using Claims.Security;
-    using Claims.UtilitiesAPI.Models.Scripts;
+    using Utilities.Application.Models.Scripts;
 
     /// <summary>
     /// Script Template Contract.

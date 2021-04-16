@@ -1,4 +1,4 @@
-﻿namespace Claims.UtilitiesAPI.Models.Global360
+﻿namespace Utilities.Application.Models.Global360
 {
     using Claims.Models;
     using Newtonsoft.Json;

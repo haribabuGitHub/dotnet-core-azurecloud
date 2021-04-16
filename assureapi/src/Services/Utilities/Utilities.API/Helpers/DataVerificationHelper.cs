@@ -1,20 +1,20 @@
-﻿namespace Claims.UtilitiesAPI.Helpers
+﻿namespace Utilities.API.Helpers
 {
     using System;
     using System.Collections.Generic;
     using System.Text.RegularExpressions;
-    using Claims.Application.RMUtilities;
     using Claims.Common;
     using Claims.Db;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
     using Claims.Settings;
-    using Claims.UtilitiesAPI.Interfaces;
-    using Claims.UtilitiesAPI.Models;
+    using Utilities.Application.Interfaces;
+    using Utilities.Application.Models;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Routing;
     using Microsoft.Extensions.Configuration;
+    using Utilities.Infrastructure.UtilitiesAdaptor;
 
     /// <summary>
     /// DataVerificationHelper class.

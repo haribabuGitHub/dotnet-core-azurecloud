@@ -1,4 +1,4 @@
-﻿namespace Claims.UtilitiesAPI.Models.Scripts
+﻿namespace Utilities.Application.Models.Scripts
 {
     using System.Collections.Generic;
     using Claims.Models;
@@ -22,7 +22,7 @@
         /// The errors.
         /// </value>
         [JsonProperty("_options")]
-        public Claims.UtilitiesAPI.Models.Options Options { get; set; } = new Claims.UtilitiesAPI.Models.Options();
+        public Utilities.Application.Models.Options Options { get; set; } = new Utilities.Application.Models.Options();
 
         /// <summary>
         /// Gets or sets error Message.

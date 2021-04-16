@@ -1,4 +1,4 @@
-﻿namespace Claims.UtilitiesAPI.Controllers.Scripts
+﻿namespace Utilities.API.Controllers.Scripts
 {
     using System;
     using System.Collections.Generic;
@@ -7,15 +7,16 @@
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
-    using Claims.UtilitiesAPI.Handlers.AccessHandler;
-    using Claims.UtilitiesAPI.Models.Scripts;
-    using Claims.UtilitiesAPI.Scripts.Interfaces;
+    using Utilities.API.Handlers.AccessHandler;
+    using Utilities.Application.Models.Scripts;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
+    using Utilities.Application.Interfaces;
+    using Microsoft.Extensions.FileProviders;
 
     /// <summary>
     /// ScriptsController.
@@ -70,8 +71,8 @@
         /// <param name="httpContextAccessor">The httpContextAccessor.</param>
         /// <param name="hostingEnv">The hostingEnv.</param>
         /// <param name="actionDescriptorProvider">The actionDescriptorProvider.</param>
-        public ScriptsController(IScript script, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider)
-             : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor)
+        public ScriptsController(IScript script, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, IFileProvider fileProvider)
+             : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider)
         {
             this.scriptEditor = script ?? throw new ArgumentNullException(nameof(script));
             this.configKeys = configuration;

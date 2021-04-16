@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace Claims.UtilitiesAPI.Models.Global360
+namespace Utilities.Application.Models.Global360
 {
     public class ClaimsRecord
     {

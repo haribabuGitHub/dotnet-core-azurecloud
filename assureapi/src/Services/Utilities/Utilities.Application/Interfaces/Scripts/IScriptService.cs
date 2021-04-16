@@ -1,6 +1,6 @@
-﻿namespace Claims.UtilitiesAPI.Scripts.Interfaces
+﻿namespace Utilities.Application.Interfaces
 {
-    using Claims.UtilitiesAPI.Models.Scripts;
+    using Utilities.Application.Models.Scripts;
     using System.Collections.Generic;
 
     /// <summary>

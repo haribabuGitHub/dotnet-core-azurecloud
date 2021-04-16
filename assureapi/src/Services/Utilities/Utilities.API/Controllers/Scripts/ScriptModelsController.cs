@@ -1,4 +1,4 @@
-﻿namespace Claims.UtilitiesAPI.Controllers.Scripts
+﻿namespace Utilities.API.Controllers.Scripts
 {
     using System;
     using System.Collections.Generic;
@@ -8,9 +8,9 @@
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
-    using Claims.UtilitiesAPI.ExtensionMethods.Scripts;
-    using Claims.UtilitiesAPI.Models.Scripts;
-    using Claims.UtilitiesAPI.Scripts.Interfaces;
+    using Utilities.API.ExtensionMethods.Scripts;
+    using Utilities.Application.Models.Scripts;
+    using Utilities.Application.Interfaces;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;

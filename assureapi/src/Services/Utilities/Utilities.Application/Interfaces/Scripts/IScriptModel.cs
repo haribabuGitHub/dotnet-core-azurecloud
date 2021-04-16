@@ -1,11 +1,11 @@
-﻿namespace Claims.UtilitiesAPI.Scripts.Interfaces
+﻿namespace Utilities.Application.Interfaces
 {
     using System;
     using System.Collections.Generic;
     using System.Linq;
     using Claims.Security;
     using System.Threading.Tasks;
-    using Claims.UtilitiesAPI.Models.Scripts;
+    using Utilities.Application.Models.Scripts;
 
     public interface IScriptModel
     {

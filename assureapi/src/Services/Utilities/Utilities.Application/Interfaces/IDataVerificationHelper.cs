@@ -1,10 +1,13 @@
-﻿namespace Claims.UtilitiesAPI.Interfaces
+﻿using System.Collections.Generic;
+using Claims.Models;
+using Claims.Security;
+using Microsoft.Extensions.Configuration;
+using Utilities.Application.Models;
+
+
+namespace Utilities.Application.Interfaces
 {
-    using System.Collections.Generic;
-    using Claims.Models;
-    using Claims.Security;
-    using Claims.UtilitiesAPI.Models;
-    using Microsoft.Extensions.Configuration;
+
 
     /// <summary>
     /// IDataVerificationHelper interface.

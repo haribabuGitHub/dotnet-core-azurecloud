@@ -1,11 +1,10 @@
-﻿namespace Claims.CodesAPI.Helpers.CodesManager
+﻿namespace Claims.CodesAPI.Helpers
 {
     using System;
     using System.Collections.Generic;
     using System.Text;
     using System.Xml;
     using Claims.Cache;
-    using Claims.CodesAPI.CodeList;
     using Claims.Common;
     using Claims.Common.Financials;
     using Claims.Db;
@@ -734,7 +733,7 @@
 
                         if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                         {
-                            Helper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, sLookupTemp, sLookupDesc, 
+                            CodesHelper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, sLookupTemp, sLookupDesc, 
                                 bOracleCaseInSensitive, m_bIsOracle, sysSettings, p_objRequest, sqlParameters);
                             
                         }
@@ -1066,7 +1065,7 @@
 
                         if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                         {
-                            Helper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, sLookupTemp, sLookupDesc, 
+                            CodesHelper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, sLookupTemp, sLookupDesc, 
                                 bOracleCaseInSensitive, m_bIsOracle, sysSettings, p_objRequest, sqlParameters);
                         }
 
@@ -1160,7 +1159,7 @@
                         querySQL.Append(" AND CODES.DELETED_FLAG != -1 ");
                         if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                         {
-                            Helper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, 
+                            CodesHelper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, 
                                 sLookupTemp, sLookupDesc, bOracleCaseInSensitive, m_bIsOracle, sysSettings,p_objRequest,sqlParameters);
                         }
                         if (p_objRequest.IsIncident)
@@ -1530,7 +1529,7 @@
 
                         if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                         {
-                            Helper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, sLookupTemp, sLookupDesc,
+                            CodesHelper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, sLookupTemp, sLookupDesc,
                                 bOracleCaseInSensitive, m_bIsOracle, sysSettings, p_objRequest, sqlParameters);
                         }
 
@@ -1898,7 +1897,7 @@
 
                     if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                     {
-                        Helper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, sLookupTemp, sLookupDesc, 
+                        CodesHelper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, sLookupTemp, sLookupDesc, 
                             bOracleCaseInSensitive, m_bIsOracle, sysSettings, p_objRequest,sqlParameters);
                     }
                     querySQL.Append(" ORDER BY CODES.SHORT_CODE");

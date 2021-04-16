@@ -1,4 +1,4 @@
-﻿namespace Claims.UtilitiesAPI.Controllers
+﻿namespace Utilities.API.Controllers
 {
     using System;
     using System.Collections.Generic;
@@ -6,8 +6,8 @@
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
-    using Claims.UtilitiesAPI.Handlers.AccessHandler;
-    using Claims.UtilitiesAPI.Interfaces;
+    using Utilities.API.Handlers.AccessHandler;
+    using Utilities.Application.Interfaces;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;

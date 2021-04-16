@@ -14,11 +14,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	/// </summary>
 	public class SupplementalData:UtilitiesUIListBase 
 	{
-        int m_iClientId = 0;
+        int clientId = 0;
 		/// <summary>
 		/// String array for database field mapping
 		/// </summary>
-		private string[,] arrFields = {
+		private string[,] arrayFields = {
 			{"UserTableName","TABLE_NAME"},
 			{"SysTableName","SYSTEM_TABLE_NAME"}
 									  };
@@ -40,7 +40,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		public SupplementalData(string p_sConnString, int p_iClientId, UserLogin p_UserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys) : base(p_sConnString, p_iClientId, p_UserLogin, configJson, ConnectionStringKeys)
 		{
 			ConnectString = p_sConnString;
-            m_iClientId = p_iClientId;
+            clientId = p_iClientId;
 			configKeys = configJson;
 			connectionStrings = ConnectionStringKeys;
 			this.Initialize(); 

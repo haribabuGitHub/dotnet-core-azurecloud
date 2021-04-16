@@ -1,4 +1,4 @@
-﻿namespace Claims.UtilitiesAPI.Helpers
+﻿namespace Utilities.API.Helpers
 {
     using System;
     using System.Collections.Generic;

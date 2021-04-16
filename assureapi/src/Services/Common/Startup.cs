@@ -1,7 +1,5 @@
 namespace Claims.CommonAPI
 {
-    using Claims.CodesAPI.Helpers.CodesManager;
-    using Claims.CodesAPI.Helpers.UserGroupList;
     using Claims.Core.Handlers;
     using Claims.Core.Installers;
     using Claims.OrganisationHierarchyAPI.OrgHierarchy;
@@ -16,6 +14,7 @@ namespace Claims.CommonAPI
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
     using Serilog;
+    using Claims.CodesAPI.Helpers;
 
     /// <summary>
     /// The startup class.

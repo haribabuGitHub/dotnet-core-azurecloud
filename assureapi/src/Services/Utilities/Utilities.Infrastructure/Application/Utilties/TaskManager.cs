@@ -1365,7 +1365,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                     }
                                     else
                                     {
-                                        throw new RMAppException(string.Format(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.SaveOneTimeSettings.UserNameError", m_iClientId), sLoginName));
+                                        throw new RMAppException(string.Format(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.SaveOneTimeSettings.UserNameError", m_iClientId), sLoginName));
                                     }
                                     
                                     objTmpElement.AppendChild(objArgElement);
@@ -1501,7 +1501,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         }
                         else
                         {
-                            throw new RMAppException(string.Format(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.IsloginAdmin.Error", m_iClientId), sModulename));
+                            throw new RMAppException(string.Format(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.IsloginAdmin.Error", m_iClientId), sModulename));
                         }
                     }
                     else
@@ -2382,7 +2382,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         }
                         else
                         {
-                            throw new RMAppException(string.Format(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.IsloginAdmin.Error", m_iClientId), sModulename));
+                            throw new RMAppException(string.Format(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.IsloginAdmin.Error", m_iClientId), sModulename));
                         }
                     }
                     else
@@ -2396,7 +2396,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception objException)
             {
-                throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.SaveOneTimeSettings.Error", m_iClientId), objException);
+                throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.SaveOneTimeSettings.Error", m_iClientId), objException);
             }
             finally
             {
@@ -2433,7 +2433,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception objException)
             {
-                throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.SaveClaimBalancingParam.Error", m_iClientId), objException);
+                throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.SaveClaimBalancingParam.Error", m_iClientId), objException);
             }
             finally
             {
@@ -3627,7 +3627,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                     }
                                     else
                                     {
-                                        throw new RMAppException(string.Format(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.SavePeriodicalSettings.UserNameError", m_iClientId), sLoginName));
+                                        throw new RMAppException(string.Format(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.SavePeriodicalSettings.UserNameError", m_iClientId), sLoginName));
                                     }
                                     
                                     objTmpElement.AppendChild(objArgElement);
@@ -3761,7 +3761,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         }
                         else
                         {
-                            throw new RMAppException(string.Format(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.IsloginAdmin.Error", m_iClientId), sModulename));
+                            throw new RMAppException(string.Format(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.IsloginAdmin.Error", m_iClientId), sModulename));
                         }
                     }
                     else
@@ -4622,7 +4622,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         }
                         else
                         {
-                            throw new RMAppException(string.Format(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.IsloginAdmin.Error", m_iClientId), sModulename));
+                            throw new RMAppException(string.Format(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.IsloginAdmin.Error", m_iClientId), sModulename));
                         }
                     }
                     else
@@ -4636,7 +4636,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception objException)
             {
-                throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.SavePeriodicalSettings.Error", m_iClientId), objException);
+                throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.SavePeriodicalSettings.Error", m_iClientId), objException);
             }
             finally
             {
@@ -6039,7 +6039,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                     }
                                     else
                                     {
-                                        throw new RMAppException(string.Format(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.SaveWeeklySettings.UserNameError", m_iClientId), sLoginName));
+                                        throw new RMAppException(string.Format(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.SaveWeeklySettings.UserNameError", m_iClientId), sLoginName));
                                     }
                                     
                                     objTmpElement.AppendChild(objArgElement);
@@ -6174,7 +6174,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         }
                         else
                         {
-                            throw new RMAppException(string.Format(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.IsloginAdmin.Error", m_iClientId), sModulename));
+                            throw new RMAppException(string.Format(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.IsloginAdmin.Error", m_iClientId), sModulename));
                         }
                     }
                     else
@@ -7023,7 +7023,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         }
                         else
                         {
-                            throw new RMAppException(string.Format(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.IsloginAdmin.Error", m_iClientId), sModulename));
+                            throw new RMAppException(string.Format(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.IsloginAdmin.Error", m_iClientId), sModulename));
                         }
                     }
                     else
@@ -7037,7 +7037,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception objException)
             {
-                throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.SaveWeeklySettings.Error", m_iClientId), objException);
+                throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.SaveWeeklySettings.Error", m_iClientId), objException);
             }
             finally
             {
@@ -8296,7 +8296,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                     }
                                     else
                                     {
-                                        throw new RMAppException(string.Format(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.SaveMonthlySettings.UserNameError", m_iClientId), sLoginName));
+                                        throw new RMAppException(string.Format(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.SaveMonthlySettings.UserNameError", m_iClientId), sLoginName));
                                     }
                                     
                                     objTmpElement.AppendChild(objArgElement);
@@ -8430,7 +8430,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         }
                         else
                         {
-                            throw new RMAppException(string.Format(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.IsloginAdmin.Error", m_iClientId), sModulename));
+                            throw new RMAppException(string.Format(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.IsloginAdmin.Error", m_iClientId), sModulename));
                         }
                     }
                     else
@@ -9279,7 +9279,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         }
                         else
                         {
-                            throw new RMAppException(string.Format(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.IsloginAdmin.Error", m_iClientId), sModulename));
+                            throw new RMAppException(string.Format(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.IsloginAdmin.Error", m_iClientId), sModulename));
                         }
                     }
                     else
@@ -9293,7 +9293,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception objException)
             {
-                throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.SaveMonthlySettings.Error", m_iClientId), objException);
+                throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.SaveMonthlySettings.Error", m_iClientId), objException);
             }
             finally
             {
@@ -11075,7 +11075,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                     }
                                     else
                                     {
-                                        throw new RMAppException(string.Format(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.SaveYearlySettings.UserNameError", m_iClientId), sLoginName));
+                                        throw new RMAppException(string.Format(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.SaveYearlySettings.UserNameError", m_iClientId), sLoginName));
                                     }
                                     
                                     objTmpElement.AppendChild(objArgElement);
@@ -11208,7 +11208,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         }
                         else
                         {
-                            throw new RMAppException(string.Format(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.IsloginAdmin.Error", m_iClientId), sModulename));
+                            throw new RMAppException(string.Format(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.IsloginAdmin.Error", m_iClientId), sModulename));
                         }
                     }
                     else
@@ -12065,7 +12065,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         }
                         else
                         {
-                            throw new RMAppException(string.Format(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.IsloginAdmin.Error", m_iClientId), sModulename));
+                            throw new RMAppException(string.Format(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.IsloginAdmin.Error", m_iClientId), sModulename));
                         }
                     }
                     else
@@ -12079,7 +12079,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception objException)
             {
-                throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.SaveYearlySettings.Error", m_iClientId), objException);
+                throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.SaveYearlySettings.Error", m_iClientId), objException);
             }
             finally
             {
@@ -12143,7 +12143,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception objException)
             {
-                throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.SaveDirTrigSettings.Error", m_iClientId), objException);
+                throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.SaveDirTrigSettings.Error", m_iClientId), objException);
             }
 
             return p_objXmlDoc;
@@ -12222,7 +12222,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception objException)
             {
-                throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.SaveSettings.Error", m_iClientId), objException);
+                throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.SaveSettings.Error", m_iClientId), objException);
             }
             finally
             {
@@ -12293,7 +12293,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception objException)
             {
-                throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.UpdateSettings.Error", m_iClientId), objException);
+                throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.UpdateSettings.Error", m_iClientId), objException);
             }
             finally
             {
@@ -13548,7 +13548,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception objException)
             {
-                throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.Edit.Error", m_iClientId), objException);
+                throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.Edit.Error", m_iClientId), objException);
             }
             finally
             {
@@ -14624,7 +14624,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception objException)
             {
-                throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.Edit.Error", m_iClientId), objException);
+                throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.Edit.Error", m_iClientId), objException);
             }
             finally
             {
@@ -15685,7 +15685,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception objException)
             {
-                throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.Edit.Error", m_iClientId), objException);
+                throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.Edit.Error", m_iClientId), objException);
             }
             finally
             {
@@ -16903,7 +16903,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception objException)
             {
-                throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.Edit.Error", m_iClientId), objException);
+                throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.Edit.Error", m_iClientId), objException);
             }
             finally
             {
@@ -17956,7 +17956,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception objException)
             {
-                throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.Edit.Error", m_iClientId), objException);
+                throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.Edit.Error", m_iClientId), objException);
             }
             finally
             {
@@ -18210,7 +18210,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception objException)
             {
-                throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.DeleteSchedule.Error", m_iClientId), objException);
+                throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.DeleteSchedule.Error", m_iClientId), objException);
             }
             finally
             {
@@ -18279,7 +18279,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception objException)
             {
-                throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.DeleteSchedule.Error", m_iClientId), objException);
+                throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.DeleteSchedule.Error", m_iClientId), objException);
             }
         }
         
@@ -18468,7 +18468,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception objException)
             {
-                throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.GetDetails.Error", m_iClientId), objException);
+                throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.GetDetails.Error", m_iClientId), objException);
             }
             finally
             {
@@ -18523,7 +18523,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception objException)
             {
-                throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.GetIntervalType.Error", m_iClientId), objException);
+                throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.GetIntervalType.Error", m_iClientId), objException);
             }
             finally
             {
@@ -18553,7 +18553,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception p_objEx)
             {
-                throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.GetMaxIntervalLimit.Error", m_iClientId), p_objEx);
+                throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.GetMaxIntervalLimit.Error", m_iClientId), p_objEx);
             }
         }
 
@@ -18680,7 +18680,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 if (sqlEx.Number == 18456)
                 {
-                    throw new RMAppException(string.Format(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.IsloginAdmin.Error", m_iClientId), p_sModuleName));
+                    throw new RMAppException(string.Format(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.IsloginAdmin.Error", m_iClientId), p_sModuleName));
                 }
                 else
                 {
@@ -19168,7 +19168,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception objException)
             {
-                throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.GetJobs.Error", m_iClientId), objException);
+                throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.GetJobs.Error", m_iClientId), objException);
             }
             finally
             {
@@ -19332,7 +19332,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception objException)
             {
-                throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.GetScheduledJobs.Error", m_iClientId), objException);
+                throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.GetScheduledJobs.Error", m_iClientId), objException);
             }
             finally
             {
@@ -19433,7 +19433,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception objException)
             {
-                throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.GetScheduledJobs.Error", m_iClientId), objException);
+                throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.GetScheduledJobs.Error", m_iClientId), objException);
             }
 
             return objXmlDoc;
@@ -19470,7 +19470,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception objException)
             {
-                throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.KillTask.Error", m_iClientId), objException);
+                throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.KillTask.Error", m_iClientId), objException);
             }
             finally
             {
@@ -19661,7 +19661,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception objException)
             {
-                throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.GetStatusDetails.Error", m_iClientId), objException);
+                throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.GetStatusDetails.Error", m_iClientId), objException);
             }
             finally
             {
@@ -19745,7 +19745,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         {
                             objReader.Close();
                             objReader = null;
-                            throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.GetNextUID.NoSuchTable", m_iClientId));
+                            throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.GetNextUID.NoSuchTable", m_iClientId));
                         }
 
                         iNextUID = objReader.GetInt("NEXT_ID");
@@ -19778,7 +19778,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             if (iErrRetryCount >= 5)
                             {
                                 objConn.Close();
-                                throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.GetNextUID.ErrorModifyingDB", m_iClientId), e);
+                                throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.GetNextUID.ErrorModifyingDB", m_iClientId), e);
                             }
                         }
                         // if success, return
@@ -19798,7 +19798,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     objConn.Close();
                     throw new RMAppException
-                        (Globalization.GetString("Claims.Application.RMUtilities.TaskManager.GetNextUID.CollisionTimeout", m_iClientId));
+                        (Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.GetNextUID.CollisionTimeout", m_iClientId));
                 }
                 objConn.Close();
                 //shouldn't get here under normal conditions.
@@ -19811,7 +19811,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception p_objEx)
             {
-                throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.GetNextUID.Error", m_iClientId), p_objEx);
+                throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.GetNextUID.Error", m_iClientId), p_objEx);
             }
 
             finally
@@ -19972,7 +19972,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception p_objEx)
             {
-                throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.GetTasksForTaskMgrDiary.Error", m_iClientId), p_objEx);
+                throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.GetTasksForTaskMgrDiary.Error", m_iClientId), p_objEx);
             }
             finally
             {
@@ -20117,7 +20117,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception objException)
             {
-                throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.UpdateTasksForTaskMgrDiary.Error", m_iClientId), objException);
+                throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.UpdateTasksForTaskMgrDiary.Error", m_iClientId), objException);
             }
             finally
             {
@@ -20237,7 +20237,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception objException)
             {
-                throw new RMAppException(Globalization.GetString("Claims.Application.RMUtilities.TaskManager.GetAccList.Error", m_iClientId), objException);
+                throw new RMAppException(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.GetAccList.Error", m_iClientId), objException);
             }
             finally
             {

@@ -1,4 +1,4 @@
-﻿namespace Claims.CodesAPI.Helpers.CodesManager
+﻿namespace Claims.CodesAPI.Helpers
 {
     using Claims.Models;
 

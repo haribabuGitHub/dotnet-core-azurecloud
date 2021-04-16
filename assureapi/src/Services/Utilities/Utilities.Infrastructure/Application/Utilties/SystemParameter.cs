@@ -21,100 +21,100 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     /// <summary>
     ///Purpose :   Implements the System Parameter form
     /// </summary>
-    public class SystemParameter: UtilitiesBase 
-	{
+    public class SystemParameter : UtilitiesBase
+    {
         /// <summary>
         /// Private Variable for Client Id
         /// </summary>
         private int m_iClientId = 0;
-		/// <summary>
-		/// Two dimensional array for the fields mapping
-		/// </summary>
-		private string[,] arrFields = {
+        /// <summary>
+        /// Two dimensional array for the fields mapping
+        /// </summary>
+        private string[,] arrFields = {
 			//First Tab - System Settings
 			//General Parameters Tab
 			{"RowId","ROW_ID"},
-			{"EvPrefix","EV_PREFIX"},								
-			{"EvCaptionLevel","EV_CAPTION_LEVEL"},
-			{"EvIncludeYearFlag","EV_INC_YEAR_FLAG"},
-			{"AutoSelectPolicy","AUTO_SELECT_POLICY"},
-			{"AutoNumberVeh","AUTO_NUM_VIN"},
-			{"DefaultTime","DEFAULT_TIME_FLAG"},
-			{"DefaultDept","DEFAULT_DEPT_FLAG"},
-			{"SmtpSvr","SMTP_SERVER"},
-			{"P2Url","P2_URL"},
-			{"P2Login","P2_LOGIN"},
-			{"P2Pass","P2_PASS"},
-			{"UseTnE","USETANDE"},
-			{"RateOrgLvl","RATE_LEVEL"},
-			{"BankAccount","TANDEACCT_ID"},
-			{"CPUrl","CLAIMANT_PROCESS_URL"},
-			{"CPUserID","CLAIMANT_PROCESS_LOGIN"},
-			{"CPPass","CLAIMANT_PROCESS_PASS"},
-			{"BillingFlag","USE_BILLING_FLAG"},
-			{"ClaimantProcFlag","USE_CLAIMANT_PROC_FLAG"},
-			{"MultipleInsurer","MULTIPLE_INSURER"},
-			{"DeleteAllClaimDiaries","DELETE_ALL_CLAIM_DIARIES"},
-			{"OracleCaseIns","ORACLE_CASE_INS"},  
-			 {"MultipleReInsurer","MULTIPLE_REINSURER"},
-			 {"UseBrokerBES","USE_BROKER_BES"},
-			  {"AutoLaunchDiary","AUTO_LAUNCH_DIARY"},
-			{"DefAssignedTo","DEFAULT_ASSIGNED_TO"},
+            {"EvPrefix","EV_PREFIX"},
+            {"EvCaptionLevel","EV_CAPTION_LEVEL"},
+            {"EvIncludeYearFlag","EV_INC_YEAR_FLAG"},
+            {"AutoSelectPolicy","AUTO_SELECT_POLICY"},
+            {"AutoNumberVeh","AUTO_NUM_VIN"},
+            {"DefaultTime","DEFAULT_TIME_FLAG"},
+            {"DefaultDept","DEFAULT_DEPT_FLAG"},
+            {"SmtpSvr","SMTP_SERVER"},
+            {"P2Url","P2_URL"},
+            {"P2Login","P2_LOGIN"},
+            {"P2Pass","P2_PASS"},
+            {"UseTnE","USETANDE"},
+            {"RateOrgLvl","RATE_LEVEL"},
+            {"BankAccount","TANDEACCT_ID"},
+            {"CPUrl","CLAIMANT_PROCESS_URL"},
+            {"CPUserID","CLAIMANT_PROCESS_LOGIN"},
+            {"CPPass","CLAIMANT_PROCESS_PASS"},
+            {"BillingFlag","USE_BILLING_FLAG"},
+            {"ClaimantProcFlag","USE_CLAIMANT_PROC_FLAG"},
+            {"MultipleInsurer","MULTIPLE_INSURER"},
+            {"DeleteAllClaimDiaries","DELETE_ALL_CLAIM_DIARIES"},
+            {"OracleCaseIns","ORACLE_CASE_INS"},
+             {"MultipleReInsurer","MULTIPLE_REINSURER"},
+             {"UseBrokerBES","USE_BROKER_BES"},
+              {"AutoLaunchDiary","AUTO_LAUNCH_DIARY"},
+            {"DefAssignedTo","DEFAULT_ASSIGNED_TO"},
             {"DenDiaries","REVIEWED_DIARIES_DEN"},
-			{"ClaimLetterFlag","CLM_LTR_FLAG"}, 
-			{"AutoFROIACORDFlag","AUTO_FROIACORD_FLAG"}, 
-			{"PhysicianSearchFlag","HOSP_PHYS_ANY_ENT"},
-			{"MasterBankAcc","WC_EMP_PREFIX"},
-			{"AutoNumBankEmp","AUTO_NUM_WC_EMP"},
-			{"ExcludeHolidays","EXCL_HOLIDAYS"},
-			{"AllowEditWCEmp","EDIT_WC_EMP_NUM"},
-			{"Shift1Name","SHIFT_1_NAME"},
-			{"Shift1Start","SHIFT_1_START"},
-			{"Shift1End","SHIFT_1_END"},
-			{"Shift2Name","SHIFT_2_NAME"},
-			{"Shift2Start","SHIFT_2_START"},
-			{"Shift2End","SHIFT_2_END"},
-			{"Shift3Name","SHIFT_3_NAME"},
-			{"Shift3Start","SHIFT_3_START"},
-			{"Shift3End","SHIFT_3_END"},
-			{"WorkSun","WORK_SUN"},
-			{"WorkMon","WORK_MON"},
-			{"WorkTue","WORK_TUE"},
-			{"WorkWed","WORK_WED"},
-			{"WorkThu","WORK_THU"},
-			{"WorkFri","WORK_FRI"},
-			{"WorkSat","WORK_SAT"},
-			{"AttchDiaryVis","ATTACH_DIARY_VIS"},
-			{"AllowDiaryPeek","ALLOW_GLOBAL_PEEK"},
-			{"DiaryOrgLvl","DIARY_ORG_LEVEL"},							  
-			{"DateStampText","DATE_STAMP_FLAG"},
-			{"FreezeFreeText","FREEZE_TEXT_FLAG"},
-			{"AllowEditDateStamp","FREEZE_DATE_FLAG"},
-			{"FreezEventDesc","FREEZE_EVENT_DESC"},
-			{"FreezLocDesc","FREEZE_LOC_DESC"},
-			{"DateEventDesc","DATE_EVENT_DESC"},
-			{"AllowEditDateAdjuster","DATE_ADJUSTER_FLAG"},
-			{"UseFlWCMaxRate","USE_FL_WC_MAX_FLAG"},           
-			{"EnhanceNotesPrintOrder1","ENH_PRINT_ORDER1"},
-			{"EnhanceNotesPrintOrder2","ENH_PRINT_ORDER2"},
-			{"EnhanceNotesPrintOrder3","ENH_PRINT_ORDER3"},
-			{"FreezeExistingNotes","FRZ_EXISTING_NOTES"},
-			{"ShowJurisdiction","SHOW_JURISDICTION"},
-			{"AllowTaskDescriptionFilter","ALLOW_TD_FILTER"},
-			{"EnhNoteTime","ENH_NOTE_TIME_LIMIT"},
-			{"EnhNoteEditRight","ENH_NOTE_EDT_RIGHTS"},
-			{"UseLegacyComments","USE_LEGACY_COMMENTS"}, 
-			{"RMXLSSEnable","RMX_LSS_ENABLE"},
+            {"ClaimLetterFlag","CLM_LTR_FLAG"},
+            {"AutoFROIACORDFlag","AUTO_FROIACORD_FLAG"},
+            {"PhysicianSearchFlag","HOSP_PHYS_ANY_ENT"},
+            {"MasterBankAcc","WC_EMP_PREFIX"},
+            {"AutoNumBankEmp","AUTO_NUM_WC_EMP"},
+            {"ExcludeHolidays","EXCL_HOLIDAYS"},
+            {"AllowEditWCEmp","EDIT_WC_EMP_NUM"},
+            {"Shift1Name","SHIFT_1_NAME"},
+            {"Shift1Start","SHIFT_1_START"},
+            {"Shift1End","SHIFT_1_END"},
+            {"Shift2Name","SHIFT_2_NAME"},
+            {"Shift2Start","SHIFT_2_START"},
+            {"Shift2End","SHIFT_2_END"},
+            {"Shift3Name","SHIFT_3_NAME"},
+            {"Shift3Start","SHIFT_3_START"},
+            {"Shift3End","SHIFT_3_END"},
+            {"WorkSun","WORK_SUN"},
+            {"WorkMon","WORK_MON"},
+            {"WorkTue","WORK_TUE"},
+            {"WorkWed","WORK_WED"},
+            {"WorkThu","WORK_THU"},
+            {"WorkFri","WORK_FRI"},
+            {"WorkSat","WORK_SAT"},
+            {"AttchDiaryVis","ATTACH_DIARY_VIS"},
+            {"AllowDiaryPeek","ALLOW_GLOBAL_PEEK"},
+            {"DiaryOrgLvl","DIARY_ORG_LEVEL"},
+            {"DateStampText","DATE_STAMP_FLAG"},
+            {"FreezeFreeText","FREEZE_TEXT_FLAG"},
+            {"AllowEditDateStamp","FREEZE_DATE_FLAG"},
+            {"FreezEventDesc","FREEZE_EVENT_DESC"},
+            {"FreezLocDesc","FREEZE_LOC_DESC"},
+            {"DateEventDesc","DATE_EVENT_DESC"},
+            {"AllowEditDateAdjuster","DATE_ADJUSTER_FLAG"},
+            {"UseFlWCMaxRate","USE_FL_WC_MAX_FLAG"},
+            {"EnhanceNotesPrintOrder1","ENH_PRINT_ORDER1"},
+            {"EnhanceNotesPrintOrder2","ENH_PRINT_ORDER2"},
+            {"EnhanceNotesPrintOrder3","ENH_PRINT_ORDER3"},
+            {"FreezeExistingNotes","FRZ_EXISTING_NOTES"},
+            {"ShowJurisdiction","SHOW_JURISDICTION"},
+            {"AllowTaskDescriptionFilter","ALLOW_TD_FILTER"},
+            {"EnhNoteTime","ENH_NOTE_TIME_LIMIT"},
+            {"EnhNoteEditRight","ENH_NOTE_EDT_RIGHTS"},
+            {"UseLegacyComments","USE_LEGACY_COMMENTS"},
+            {"RMXLSSEnable","RMX_LSS_ENABLE"},
             {"FreezeDiaryCompletionDate", "FREEZE_DIARY_COMPLETION_DT"},
-             {"StratawareConsumerUrl", "CONSUMERURL"}, 
-            {"StratwareServiceUrl", "SERVICEURL"} 
-		};
+             {"StratawareConsumerUrl", "CONSUMERURL"},
+            {"StratwareServiceUrl", "SERVICEURL"}
+        };
 
 
-		private Hashtable arrSystemFields;
+        private Hashtable arrSystemFields;
         string umFilepath = AppDomain.CurrentDomain.BaseDirectory + "/umFile.txt";
         bool IsUseMaster = false;
-        private string strUserName = string.Empty; 
+        private string strUserName = string.Empty;
         private int intUserId = 0;
         private int nativeLangCode = 0;
 
@@ -128,43 +128,38 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         private ConnectionStrings connectionStrings;
 
-
         /// <summary>
         /// Constructor accepting Connection String
         /// </summary>
         /// <param name="p_sConnString">Connection String</param>
-        public SystemParameter(string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys, int languageCode) 
-            :base(p_sConnString,p_iClientId, configJson, ConnectionStringKeys)
-		{
-			ConnectString = p_sConnString;
+        public SystemParameter(string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys) : base(p_sConnString, p_iClientId, configJson, ConnectionStringKeys)
+        {
+            ConnectString = p_sConnString;
             m_iClientId = p_iClientId;
             configKeys = configJson;
             connectionStrings = ConnectionStringKeys;
-            nativeLangCode = languageCode;
-            this.Initialize(); 
-		}
-
-        public SystemParameter(string p_sConnString, string p_sUserName, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys, int languageCode)
-            : base(p_sConnString, p_sUserName,p_iClientId, configJson, ConnectionStringKeys)
-		{
-			ConnectString = p_sConnString;
-            strUserName = p_sUserName; 
-            m_iClientId = p_iClientId;
-            configKeys = configJson;
-            connectionStrings = ConnectionStringKeys;
-            nativeLangCode = languageCode;
             this.Initialize();
-		}
-        
-        public SystemParameter(string p_sConnString, int p_sUserId, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys, int languageCode)
-            : base(p_sConnString, p_sUserId,p_iClientId, configJson, ConnectionStringKeys)
+        }
+
+        public SystemParameter(string p_sConnString, string p_sUserName, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+            : base(p_sConnString, p_sUserName, p_iClientId, configJson, ConnectionStringKeys)
+        {
+            ConnectString = p_sConnString;
+            strUserName = p_sUserName;
+            m_iClientId = p_iClientId;
+            configKeys = configJson;
+            connectionStrings = ConnectionStringKeys;
+            this.Initialize();
+        }
+
+        public SystemParameter(string p_sConnString, int p_sUserId, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+            : base(p_sConnString, p_sUserId, p_iClientId, configJson, ConnectionStringKeys)
         {
             ConnectString = p_sConnString;
             intUserId = p_sUserId;
             m_iClientId = p_iClientId;
             configKeys = configJson;
             connectionStrings = ConnectionStringKeys;
-            nativeLangCode = languageCode;
             this.Initialize();
         }
 
@@ -196,7 +191,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private const string USE_LC_LOB_KEY = "USELCLOB";
         private const string USE_MUL_BODY_INJ_ILL_MAP = "MulBodyInjIllMapping";
         #endregion
-       
+
         /// <summary>
         /// Initialize the variables
         /// </summary>
@@ -232,7 +227,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             arrSystemFields.Add("UseTempAccess", "USE_TEMP_ACCESS_LINK");
             arrSystemFields.Add("MulBodyInjIllMapping", "USE_MUL_BODY_INJ_ILL");
             arrSystemFields.Add("UsePaperVisionInterface", "USE_PAPERVISION");
-			arrSystemFields.Add("UseAdjusterStatusTracking", "USE_ADJ_STATUS_TRACK");
+            arrSystemFields.Add("UseAdjusterStatusTracking", "USE_ADJ_STATUS_TRACK");
             arrSystemFields.Add("ResultQuickLkpUp", "QCKLKPUP_USER_LIMIT");
             arrSystemFields.Add("TypeaheadLengthOthers", "TYPEAHEAD_OTHERS");
             arrSystemFields.Add("TypeaheadLengthEnitity", "TYPEAHEAD_ENTITY");
@@ -340,7 +335,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             arrSystemFields.Add("XybionDocumentQuery", "XYBION_DOC_QUERY_ID");
             arrSystemFields.Add("XybionDocumentRootFolder", "XYBION_DOC_ROOT_ID");
             arrSystemFields.Add("XybionThirdPartIdentifier", "XYBION_TP_IDENTIFIER");
-			arrSystemFields.Add("UsePremonition", "USE_PREMONITION");
+            arrSystemFields.Add("UsePremonition", "USE_PREMONITION");
             arrSystemFields.Add("PremonitionAppURL", "PREMONITION_APP_URL");
             arrSystemFields.Add("PremonitionTPInd", "PREMONITION_TP_IND");
             arrSystemFields.Add("UseEntityCleanUp", "USE_ENTITY_CLEANUP");
@@ -382,7 +377,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             arrSystemFields.Add("ElasticSearchFileReIndexLimit", "ELASTIC_REINDEX_LT");
 
             arrSystemFields.Add("UseCountyOfOriginforPrem", "USE_EVENTCOUNTY_PREM");
-			arrSystemFields.Add("DocAttachNotficationDefaultUser", "DOC_ATT_NTY_DLT_USR");
+            arrSystemFields.Add("DocAttachNotficationDefaultUser", "DOC_ATT_NTY_DLT_USR");
             arrSystemFields.Add("DocAttachEmailSubjectFormat", "DOC_ATT_EML_SUB_FMT");
             arrSystemFields.Add("DocAttachEmailBodyFormat", "DOC_ATT_EML_BDY_FMT");
 
@@ -394,14 +389,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             //arrSystemFields.Add("ImportToolStagingConnectionStr", "IT_STAG_CONN");
             //arrSystemFields.Add("ImportToolFolder", "IT_SFTP_FOLDER");
             //arrSystemFields.Add("ImportToolStagingDatabase", "IT_STAG_DB");
-            
-			arrSystemFields.Add("UseCopart", "USE_COPART");
+
+            arrSystemFields.Add("UseCopart", "USE_COPART");
             arrSystemFields.Add("CopartThirdPartyInterface", "COPART_TP_IND");
             arrSystemFields.Add("CopartSellerCodeSold", "CPRT_VSOLD_SEL_CODE");
             arrSystemFields.Add("CopartSellerCodeAppraised", "CPRT_VAPPR_SEL_CODE");
             arrSystemFields.Add("CopartCompanyCode", "CPRT_CMP_CODE");
             arrSystemFields.Add("CopartVendorCode", "CPRT_VDR_CODE");
             arrSystemFields.Add("PrioritizeAdj", "PRIORITIZE_ADJUSTERS");
+            arrSystemFields.Add("UseEventPIAtClaimLevel", "EVENT_PIAT_CLAIM");
         }
 
         /// <summary>
@@ -414,8 +410,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlElement objElm = null;
             XmlElement objTempElement = null;
             DbConnection objCon = null;
-            XmlDocument objDocTemp = null; 
-            XmlNode objNode = null; 
+            XmlDocument objDocTemp = null;
+            XmlNode objNode = null;
             string strTemp = string.Empty;
             int iDbData = 0;
             int iMin = 0;
@@ -500,7 +496,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
 
                     objTempElement = p_objXmlDocument.CreateElement("USELCLOB");
-                    objTempElement.InnerText = RMConfigurationManager.GetAppSetting(configKeys, "UseLCLOB", ConnectString, m_iClientId, nativeLangCode);
+                    objTempElement.InnerText = RMConfigurationManager.GetAppSetting(configKeys, "UseLCLOB", ConnectString, m_iClientId);
                     p_objXmlDocument.ChildNodes[0].AppendChild(objTempElement);
 
                     objTempElement = p_objXmlDocument.CreateElement("USECLOUDEMAILSETTTING");
@@ -602,11 +598,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     string bodyFormatData = objCon.ExecuteString("SELECT STR_PARM_VALUE_LARGE_TEXT FROM PARMS_NAME_VALUE WHERE PARM_NAME='DOC_ATT_EML_BDY_FMT'");
                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='DocAttachEmailBodyFormat']");
                     if (objElm != null)
-                    {                       
+                    {
 
                         if (!String.IsNullOrEmpty(bodyFormatData))
                         {
-                            string formatString = bodyFormatData.Replace("&amp;", "&").Replace("&lt;", "<").Replace("&gt;",">");                           
+                            string formatString = bodyFormatData.Replace("&amp;", "&").Replace("&lt;", "<").Replace("&gt;", ">");
                             objElm.InnerText = formatString;
                         }
                     }
@@ -721,9 +717,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         else
                             objElm.InnerText = "0";
                     }
-					
-					
-					objElm = null;                    
+
+
+                    objElm = null;
                     string dataAdjStatusTrack = string.Empty;
                     dataAdjStatusTrack = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_ADJ_STATUS_TRACK'");
                     string adjstatusdecryptedstring = RMCryptography.DecryptString(dataAdjStatusTrack);
@@ -816,7 +812,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             case 3:
                                 objElm.SetAttribute("value", "Both");
                                 objElm.InnerText = "3";
-                                break;                           
+                                break;
                         }
                     }
 
@@ -826,7 +822,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     if (objElm != null)
                     {
                         switch (iDbData)
-                        { 
+                        {
                             case 1:
                                 objElm.SetAttribute("value", "Notify Current Adjuster");
                                 objElm.InnerText = "1";
@@ -834,8 +830,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             case 2:
                                 objElm.SetAttribute("value", "Notify All Adjusters");
                                 objElm.InnerText = "2";
-                                break;                          
-                          
+                                break;
+
                         }
                     }
 
@@ -863,7 +859,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         else
                             objElm.InnerText = "0:0";
                     }
-                    
+
                     objElm = null;
                     string evaluationDays = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='EVAL_EXPIRATION_TIME'");
                     string tempEvalStartDate = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='EVALUATION_MODE_TIME'");
@@ -963,7 +959,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/RBAutoAssignClaimReported");
                     if (objElm != null)
                     {
-                        objElm.InnerText = (iDbData == 1) ? (3).ToString() : iDbData.ToString();                        
+                        objElm.InnerText = (iDbData == 1) ? (3).ToString() : iDbData.ToString();
                     }
 
                     objElm = null;
@@ -1016,7 +1012,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         else
                             objElm.InnerText = "";
                     }
-                
+
                     iDbData = Conversion.CastToType<int>(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='PSO_REP_FLAG'"), out blnSuccess);
                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UsePSOReportingSys']");
                     if (objElm != null)
@@ -1436,8 +1432,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objElm = null;
                 objTempElement = null;
                 objTaskMgr = null;
-                objDocTemp = null; 
-                objNode = null; 
+                objDocTemp = null;
+                objNode = null;
             }
         }
         public XmlDocument GetCustomHierarchyLists(XmlDocument p_objXmlDocument)
@@ -1489,7 +1485,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-       
+
         /// <summary>
         /// Takes the xml with data as input and saves back to Database
         /// </summary>
@@ -1514,7 +1510,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 XMLDoc = p_objXmlDocument;
 
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='EnhNoteTime']");
-                if (objElm != null && objElm.InnerText==string.Empty) {
+                if (objElm != null && objElm.InnerText == string.Empty)
+                {
                     objElm.InnerText = defaultTime;
                 }
 
@@ -1561,7 +1558,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 else
                 {
-                    UseLegacyCommentsTrigger(p_objXmlDocument); 
+                    UseLegacyCommentsTrigger(p_objXmlDocument);
                     base.Save();
 
                     if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='FASPassword']") != null)
@@ -1647,7 +1644,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             }
                         }
                     }
-                   
+
                     objElm = null;
                     if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='ElasticSearchPWD']") != null)
                     {
@@ -1683,11 +1680,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='DocAttachEmailBodyFormat']");
                         if (objElm != null)
                         {
-                            if(!String.IsNullOrEmpty(objElm.InnerText))
+                            if (!String.IsNullOrEmpty(objElm.InnerText))
                             {
                                 string formatString = objElm.InnerText.Replace("<", "&lt;").Replace(">", "&gt;");
                                 objCon.ExecuteNonQuery(sSQL + formatString + "' WHERE PARM_NAME = 'DOC_ATT_EML_BDY_FMT'");
-                            }                            
+                            }
                         }
 
                         sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
@@ -1740,7 +1737,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             }
                         }
 
-                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";                       
+                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/DocumentAttachNotificationOption");
                         if (objElm != null)
                         {
@@ -1750,30 +1747,30 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                     objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'DOC_ATTCH_NTFY_OPT'");
                                     break;
                                 case "1":
-                                    objCon.ExecuteNonQuery(sSQL + "1' WHERE PARM_NAME = 'DOC_ATTCH_NTFY_OPT'");                                   
+                                    objCon.ExecuteNonQuery(sSQL + "1' WHERE PARM_NAME = 'DOC_ATTCH_NTFY_OPT'");
                                     break;
                                 case "2":
                                     objCon.ExecuteNonQuery(sSQL + "2' WHERE PARM_NAME = 'DOC_ATTCH_NTFY_OPT'");
                                     break;
                                 case "3":
                                     objCon.ExecuteNonQuery(sSQL + "3' WHERE PARM_NAME = 'DOC_ATTCH_NTFY_OPT'");
-                                    break;                           
+                                    break;
                             }
                         }
 
-                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";                       
+                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/NotifyAdjuterOption");
                         if (objElm != null)
                         {
                             switch (objElm.InnerXml)
-                            {                               
+                            {
                                 case "1":
                                     objCon.ExecuteNonQuery(sSQL + "1' WHERE PARM_NAME = 'NOTIFY_ADJU_OPTION'");
                                     break;
                                 case "2":
                                     objCon.ExecuteNonQuery(sSQL + "2' WHERE PARM_NAME = 'NOTIFY_ADJU_OPTION'");
-                                    break;                           
-                     
+                                    break;
+
                             }
                         }
 
@@ -1866,8 +1863,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             else
                                 objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_CLUE_FIELDS'");
                         }
-						
-						sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
+
+                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseAdjusterStatusTracking']");
                         int adjstatuslength = 8;
                         string adjstatusrandomNumber = RMUTIL.GenerateRandomKey(adjstatuslength);
@@ -1885,7 +1882,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                 objCon.ExecuteNonQuery(sSQL + adjstatusencryptedRandomNumber + "' WHERE PARM_NAME = 'USE_ADJ_STATUS_TRACK'");
                             }
                         }
-						                       
+
                         sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '";
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseClientProgram']");
                         if (objElm != null)
@@ -1993,7 +1990,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/RBAutoAssignAdj");
                         if (objElm != null)
                         {
-                            if(!string.IsNullOrEmpty(objElm.InnerText))
+                            if (!string.IsNullOrEmpty(objElm.InnerText))
                                 sParamValue = objElm.InnerText;
 
                             strSQL.Append(string.Format(" {0} WHERE PARM_NAME = 'ADJ_AUTOASSIGN_FLAG'", "~STR_PARM_VALUE~"));
@@ -2032,7 +2029,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         {
                             if (!string.IsNullOrEmpty(objElm.InnerText))
                             {
-                                if(objElm.InnerText == "1")
+                                if (objElm.InnerText == "1")
                                     sParamValue = "0";
                                 else
                                     sParamValue = "1";
@@ -2062,7 +2059,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             {
 
                                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TMUserIdList']/UserGroup");
-                                if(objElm != null && p_objXmlDocument.SelectNodes("//systemcontrol[@name='TMUserIdList']/UserGroup/TMUserGroup").Count != 0)
+                                if (objElm != null && p_objXmlDocument.SelectNodes("//systemcontrol[@name='TMUserIdList']/UserGroup/TMUserGroup").Count != 0)
                                 {
                                     XmlNodeList nodes = p_objXmlDocument.SelectNodes("//systemcontrol[@name='TMUserIdList']/UserGroup/TMUserGroup");
                                     string strUser = string.Empty;
@@ -2159,7 +2156,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             else
                                 objCon.ExecuteNonQuery(sSQL + "'0' WHERE PARM_NAME = 'SCRPT_EDI_FLAG'");
                         }
-                      
+
 
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UsePSOReportingSys']");
                         if (objElm != null)
@@ -2602,7 +2599,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 throw new RMAppException(Globalization.GetString("SystemParameter.Save.SaveErr", m_iClientId), p_objEx);
             }
         }
-        
+
         private void DisableSSO()
         {
             string m_sConnectionStrSecurity = connectionStrings.RMXSecurity;
@@ -2622,7 +2619,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 DbFactory.ExecuteNonQuery(m_sConnectionStrSecurity, sQuery);
             }
         }
-       
+
         /// <summary>
         /// Update the Glossary table for custom hierarchy 
         /// </summary>
@@ -2675,7 +2672,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objCon.ExecuteNonQuery(sSQL);
             return iTableID;
         }
-        
+
         private void GetSystemSettings(XmlDocument p_objXmlDocument)
         {
             XmlElement objXmlElement = null;
@@ -2698,7 +2695,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             else
                                 objXmlElement.InnerText = "";
                             break;
-                        
+
                         case "radio":
                         case "combobox":
                             objXmlElement.SetAttribute("value", sValue);
@@ -2716,7 +2713,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         case "orgh":
                             objXmlElement.SetAttribute("codeid", sValue);
                             objXmlElement.InnerText = UTILITY.GetOrg(sValue, ConnectString, m_iClientId, configKeys, connectionStrings);
-                            
+
                             break;
 
                         default:
@@ -2775,7 +2772,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                 sValue = objNode.InnerText == "" ? "0" : objNode.InnerText;
                                 break;
                             default:
-                                
+
                                 sValue = objNode.InnerText.ToUpper() == "NULL" ? "null" : objNode.InnerText;
                                 break;
                         }
@@ -2796,7 +2793,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("SystemParameter.Save.SaveErr", m_iClientId), p_objEx);
             }
-            
+
         }
 
         private void UpdateCheckOptions()
@@ -2861,7 +2858,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-       
+
         /// <summary>
         /// Checks for the Use Script Editor password
         /// </summary>
@@ -3128,7 +3125,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     switch (sLOB)
                     {
                         case "GC":
-                                p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "General Claim";
+                            p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "General Claim";
                             break;
                         case "DI":
                             p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Non-occupational Claim";
@@ -3180,7 +3177,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             try
             {
                 objNode = p_objXmlDoc.SelectSingleNode("//control[@name='Password']");
-                
+
                 if (objNode != null)
                 {
                     sPwd = objNode.InnerText;
@@ -3779,7 +3776,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 throw p_objExp;
             }
         }
-       
+
         private void GetTMUserNameList(ref XmlDocument p_objXmlDocument)
         {
             XmlElement objElm = null;
@@ -3864,9 +3861,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             try
             {
-                
+
                 sUserName = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(connectionStrings.RMXSecurity, "SELECT DISTINCT  LOGIN_NAME FROM  USER_DETAILS_TABLE WHERE USER_ID=" + iUserId));
-                
+
             }
             catch (Exception e)
             {
@@ -3874,7 +3871,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             return sUserName;
         }
-       
+
 
         /// <summary>
         /// Checks for the Use Single Sign On password
@@ -4265,7 +4262,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
                     p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "Assure Claims Xybion Interface";
                 }
-                
+
                 p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = string.Empty;
                 return p_objXmlDoc;
             }
@@ -4459,7 +4456,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        
+
         /// <summary>
         /// Xybion Licensing
         /// </summary>

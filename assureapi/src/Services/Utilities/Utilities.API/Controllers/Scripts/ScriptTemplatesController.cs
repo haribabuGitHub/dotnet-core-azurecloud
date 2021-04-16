@@ -1,18 +1,19 @@
-﻿namespace Claims.UtilitiesAPI.Controllers.Scripts
+﻿namespace Utilities.API.Controllers.Scripts
 {
     using System;
     using System.Collections.Generic;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
-    using Claims.UtilitiesAPI.Models.Scripts;
-    using Claims.UtilitiesAPI.Scripts.Interfaces;
+    using Utilities.Application.Models.Scripts;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
+    using Utilities.Application.Interfaces;
+    using Microsoft.Extensions.FileProviders;
 
     /// <summary>
     /// Script Template Controller.
@@ -48,8 +49,9 @@
         /// <param name="actionDescriptorProvider">actionDescriptorProvider.</param>
         public ScriptTemplatesController(IScriptTemplate scriptTempalte, IConfiguration configuration,
             IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor, IWebHostEnvironment hostingEnv,
-            IActionDescriptorCollectionProvider actionDescriptorProvider)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor)
+            IActionDescriptorCollectionProvider actionDescriptorProvider,
+            IFileProvider fileProvider)
+            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider)
         {
             this.scriptTemplate = scriptTempalte ?? throw new ArgumentNullException(nameof(scriptTempalte));
             this.configKeys = configuration;

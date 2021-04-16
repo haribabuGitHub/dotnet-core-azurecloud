@@ -9,14 +9,18 @@ namespace Utilities.API.Controllers
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Models;
-    using Claims.UtilitiesAPI.Handlers.AccessHandler;
-    using Claims.UtilitiesAPI.Helpers;
-    using Claims.UtilitiesAPI.Models;
+    using Utilities.API.Handlers.AccessHandler;
+    using Utilities.API.Helpers;
+    using Utilities.Application.Models;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.FileProviders;
+    using Microsoft.Extensions.Logging;
+    using Microsoft.Extensions.Primitives;
+    using Microsoft.Extensions.FileProviders;
 
     /// <summary>
         /// CodeRelationships Controller.
@@ -58,8 +62,9 @@ namespace Utilities.API.Controllers
           IConnectionStringProvider connectionStringProvider,
           IWebHostEnvironment hostingEnv,
           IActionDescriptorCollectionProvider actionDescriptorProvider,
-          IHttpContextAccessor httpContextAccessor)
-          : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor)
+          IHttpContextAccessor httpContextAccessor,
+          IFileProvider fileProvider)
+          : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider)
         {
             this.configKeys = configuration;
             this.fileProvider = fileProvider;

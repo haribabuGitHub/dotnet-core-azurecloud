@@ -15,11 +15,11 @@ namespace Utilities.API.Helpers
     using Claims.Common;
     using Claims.Models;
     using Claims.Security.Encryption;
-    using Claims.UtilitiesAPI.Models;
-    using Claims.UtilitiesAPI.Models.CodeRelationship;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
+    using Utilities.Application.Models;
+    using Utilities.Application.Models.CodeRelationship;
 
     /// <summary>
         /// Helper class for CodeRelationships.

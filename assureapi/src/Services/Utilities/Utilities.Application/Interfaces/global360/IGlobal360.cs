@@ -3,12 +3,12 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace Claims.UtilitiesAPI.Global360
+namespace Utilities.Application.Interfaces
 {
     using System.Collections.Generic;
     using Claims.Models;
     using Claims.Security;
-    using Claims.UtilitiesAPI.Models.Global360;
+    using Utilities.Application.Models.Global360;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;

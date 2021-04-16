@@ -1,7 +1,8 @@
-﻿namespace Claims.Application.RMUtilities
+﻿namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     using System;
     using System.Xml;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;

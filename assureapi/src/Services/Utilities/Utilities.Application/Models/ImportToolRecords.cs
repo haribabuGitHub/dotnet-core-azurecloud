@@ -1,4 +1,4 @@
-﻿namespace Claims.UtilitiesAPI.Models
+﻿namespace Utilities.Application.Models
 {
     using System.Collections.Generic;
     using Claims.Models;

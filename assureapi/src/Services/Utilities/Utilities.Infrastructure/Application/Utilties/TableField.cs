@@ -1,4 +1,4 @@
-﻿namespace Claims.Application.RMUtilities
+﻿namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     using System;
     using System.Collections;
@@ -11,6 +11,7 @@
     using System.Xml.Linq;
     using System.Xml.XPath;
     using System.Xml.Xsl;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
@@ -18,6 +19,7 @@
     using Claims.Security;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
+    using Utilities.Infrastructure.Security;
 
     /// <summary>
     ///Purpose :   Datafield Form
@@ -474,7 +476,7 @@
                     objNode.AppendChild(objNewElement);
                 }
 
-                isPolTrackAllowed = userLogin.IsAllowed(Claims.Application.SecurityManagement.UserPermissions.RMB_POLMGT);
+                isPolTrackAllowed = userLogin.IsAllowed(UserPermissions.RMB_POLMGT);
                 objTrackNode = objXmlDocument.SelectSingleNode("//internal[@name='TrackPolFlag']");
                 objLocalCache = new LocalCache(base.ConnectString, this.clientId, this.configKeys, this.connectionStrings);
                 lobSettings = new ColLobSettings(base.ConnectString, this.clientId);
@@ -492,10 +494,10 @@
                     }
                 }
 
-                isPolEnhALAllowed = userLogin.IsAllowed(Claims.Application.SecurityManagement.UserPermissions.RMB_POLMGTAL_ENH);
-                isPolEnhPCAllowed = userLogin.IsAllowed(Claims.Application.SecurityManagement.UserPermissions.RMB_POLMGTPC_ENH);
-                isPolEnhGLAllowed = userLogin.IsAllowed(Claims.Application.SecurityManagement.UserPermissions.RMB_POLMGTGL_ENH);
-                isPolEnhWCAllowed = userLogin.IsAllowed(Claims.Application.SecurityManagement.UserPermissions.RMB_POLMGTWC_ENH);
+                isPolEnhALAllowed = userLogin.IsAllowed(UserPermissions.RMB_POLMGTAL_ENH);
+                isPolEnhPCAllowed = userLogin.IsAllowed(UserPermissions.RMB_POLMGTPC_ENH);
+                isPolEnhGLAllowed = userLogin.IsAllowed(UserPermissions.RMB_POLMGTGL_ENH);
+                isPolEnhWCAllowed = userLogin.IsAllowed(UserPermissions.RMB_POLMGTWC_ENH);
 
                 objEnhNode = objXmlDocument.SelectSingleNode("//internal[@name='EnhPolFlag']");
                 if (objEnhNode != null)
@@ -1113,7 +1115,7 @@
                 objNode = objXmlDocument.SelectSingleNode("//control[@name='chkhtmltextconfig']");
                 if (objNode != null)
                 {
-                   htmlTextId = objNode.InnerText.ToLower().Trim().Equals("true") ? -1 : 0;
+                    htmlTextId = objNode.InnerText.ToLower().Trim().Equals("true") ? -1 : 0;
                 }
 
                 objNode = objXmlDocument.SelectSingleNode("//control[@name='NetVisibleFlag']");
@@ -2591,13 +2593,13 @@
                     if (string.Equals(systemTableName, "ENTITY_SUPP", StringComparison.InvariantCultureIgnoreCase))
                     {
                         formSourceFields = from el in pageSource.Elements("field")
-                                        select el;
+                                           select el;
                     }
                     else
                     {
                         formSourceFields = from el in pageSource.Elements("field")
-                                        orderby (string)el.Attribute("description")
-                                        select el;
+                                           orderby (string)el.Attribute("description")
+                                           select el;
                     }
 
                     foreach (XElement xElementField in formSourceFields)
