@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+  </PropertyGroup>
+<ItemGroup>
+  <PackageReference Include="Claims.Cache" Version="21.2.0" />
+  <PackageReference Include="Claims.Common" Version="21.2.0" />
+  <PackageReference Include="Claims.Core" Version="21.2.0" />
+  <PackageReference Include="Claims.Security" Version="21.2.0" />
+  <PackageReference Include="DocumentFormat.OpenXml" Version="2.10.1" />
+  <PackageReference Include="Google.Apis.Gmail.v1" Version="1.45.0.1950" />
+  <PackageReference Include="Microsoft.AspNet.WebApi.Client" Version="5.2.7" />
+  <PackageReference Include="GrapeCity.Documents.Pdf" Version="3.1.0.508" />
+</ItemGroup>
+</Project>

@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>   
+<form name="addCriteria" user="">
+  <group name="additionalCriteria" title="Additional Criteria XML">
+    <control name="ClaimType" rmname="" datamodelobject="CLAIM.Claim_Type_Code" codetable="CLAIM_TYPE" type="codelookupmultitext" title="Claim Type"></control>
+    <control name="CauseCode" datamodelobject="EVENT.CAUSE_CODE" type="codelookupmultitext" codetable="CAUSE_CODE" title="Cause Codes"></control>
+
+   
+  </group>
+
+</form>

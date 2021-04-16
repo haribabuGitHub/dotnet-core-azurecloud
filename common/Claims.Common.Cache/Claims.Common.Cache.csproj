@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+    <ApplicationIcon />
+    <StartupObject />
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Claims.Common\Claims.Common.csproj" />
+    <ProjectReference Include="..\Claims.Db\Claims.Db.csproj" />
+    <ProjectReference Include="..\Claims.Common.RMConfigurator\Claims.Common.RMConfigurator.csproj" />
+    <ProjectReference Include="..\Claims.Models\Claims.Models.csproj" />
+  </ItemGroup>
+
+</Project>

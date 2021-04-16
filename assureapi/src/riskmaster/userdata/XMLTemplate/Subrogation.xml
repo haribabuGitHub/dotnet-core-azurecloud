@@ -1,0 +1,29 @@
+<ClaimXSubrogation>
+  <ClaimId/>
+  <SubrogationRowId/>
+  <SubTypeCode codeid=""/>
+  <SubSpecialistEid codeid="" /> 
+  <SubStatusCode codeid=""/>
+  <SubStatusDescCode codeid="" /> 
+  <StatusDate/>
+  <SubAdversePartyEid codeid="" /> 
+  <SubAdverseInsCoEid codeid="" /> 
+  <SubAdvAdjusterEid codeid="" /> 
+  <SubAdverseClaimNum /> 
+  <SubAdversePolicyNum /> 
+  <DttmRcdAdded/>
+  <DttmRcdLastUpd/>
+  <UpdatedByUser/>
+  <AddedByUser/>
+  <NbOfYears/>
+  <AdvPartiesCovLimit /> 
+  <StatuteLimitationDate /> 
+  <AmountPaid/>
+  <SettlementPercent/>
+  <CovDedAmount/>
+  <PotPayoutAmt/>
+  <TotalToBeRecov/>
+  <PotDedAmt/>
+  <TotalPotRecov/>
+  <DemandOfferList committedcount="" /> 
+</ClaimXSubrogation>

@@ -1,0 +1,22 @@
+<EventXIntervention>
+  <EventId/>
+  <EvIntRowId/>
+  <EmpEid codeid=""/>
+  <DeptEid codeid=""/>
+  <SupEid codeid=""/>
+  <CompCode codeid="" /> 
+  <Status codeid="" /> 
+  <EventXIntCodes codeid="" /> 
+  <EvalEid codeid="" /> 
+  <RefCode codeid="" /> 
+  <DtRec /> 
+  <AntiCost/>
+  <DateComplete /> 
+  <DateSent /> 
+  <DateResp /> 
+  <NonComp codeid="" /> 
+  <InvDesc /> 
+  <Rate/> 
+  <NoHours/>
+  <TotalFlatAmt/>
+    </EventXIntervention>

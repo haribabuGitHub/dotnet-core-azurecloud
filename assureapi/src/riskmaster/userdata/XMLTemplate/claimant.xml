@@ -1,0 +1,48 @@
+<Claimant>
+            <ClaimId></ClaimId>
+            <ClaimantRowId></ClaimantRowId>
+            <ClaimantEntity>
+              <EntityId></EntityId>
+              <LastName></LastName>
+              <FirstName />
+              <MiddleName />
+              <Title />
+              <Addr1 />
+              <TaxId></TaxId>
+              <Addr2 />
+              <BirthDate />
+              <City />
+              <SexCode codeid="0" />
+              <StateId codeid="0" />
+              <ZipCode />
+              <CountryCode codeid="0" />
+              <Phone1></Phone1>
+              <Phone2></Phone2>
+              <FaxNumber></FaxNumber>
+              </ClaimantEntity>
+            <PrimaryClmntFlag></PrimaryClmntFlag>
+            <ClaimantTypeCode codeid="0" />
+            <SolDate />
+            <InsurerEid codeid="0" />
+            <InjuryDescription />
+            <DamageDescription />
+            <AttorneyEntity>
+              <EntityId></EntityId>
+              <LastName />
+              <ParentEid codeid="0" />
+              <FirstName />
+              <Title />
+              <MiddleName />
+              <EmailTypeCode codeid="0" />
+              <Addr1 />
+              <EmailAddress />
+              <Addr2 />
+              <Phone1 />
+              <City />
+              <Phone2 />
+              <StateId codeid="0" />
+              <FaxNumber />
+              <CountryCode codeid="0" />
+              <ZipCode />
+              </AttorneyEntity>
+          </Claimant>

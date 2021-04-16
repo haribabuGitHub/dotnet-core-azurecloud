@@ -1,0 +1,25 @@
+<ClaimAdjuster>
+  <ClaimId/>
+  <AdjRowId/>
+  <AdjusterEid codeid=""/>
+<AdjusterEntity>
+  <EntityId/>
+  <LastName/>
+  <RMUserId codeid=""/>
+  <FirstName/>
+  <Title/>
+  <MiddleName/>
+  <Addr1/>
+  <Phone1/>
+  <Addr2/>
+  <Phone2/>
+  <City/>
+  <FaxNumber/>
+  <StateId codeid=""/>
+  <ZipCode/>
+  <CountryCode codeid=""/>
+  
+  </AdjusterEntity>
+  <CurrentAdjFlag/>
+  <AdjustDatedTextList committedcount="" /> 
+</ClaimAdjuster>

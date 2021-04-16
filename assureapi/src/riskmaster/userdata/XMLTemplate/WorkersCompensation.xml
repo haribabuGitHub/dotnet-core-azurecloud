@@ -1,0 +1,123 @@
+      <Claim>
+  	<EventId/>
+ 	
+  <ClaimId/> 
+  <LineOfBusCode codeid="" />
+  <ClaimNumber/> 
+  <DateOfClaim/> 
+  <TimeOfClaim/> 
+  <ClaimTypeCode codeid=""/> 
+  <DateRptdToRm /> 
+  <DisabilFromDate/> 
+  <ClaimStatusCode codeid=""/>
+  <DisabilToDate /> 
+  <DttmClosed /> 
+  <DisTypeCode codeid="0" /> 
+  <MethodClosedCode codeid="0" /> 
+  <FileNumber /> 
+  <PlanId defaultdetail=""/>
+  <FilingStateId codeid=""/>
+  <LeaveOnlyFlag/>
+  <ServiceCode codeid="0" /> 
+  <PaymntFrozenFlag/>
+  <LssClaimInd/>
+  <LeavePlanList committedcount="" /> 
+  <PrimaryPiEmployee>
+	  <PiEid codeid="" /> 
+	  <EmployeeNumber/>
+	  <WorkdayStartTime /> 
+  	  <RegularJobFlag/>
+	  <LostConscFlag/>
+	  <OshaRecFlag/>
+	  <OshaAccDesc/> 
+	  <PiEntity>
+  		<LastName/>	
+		<TaxId/>
+		<FirstName/>
+		<BirthDate /> 
+		<MiddleName /> 
+		<Abbreviation/>	
+		<Phone1 /> 
+		<Phone2 /> 
+		<AlsoKnownAs /> 
+		<Addr1/>
+		<FaxNumber /> 
+		<Addr2 /> 
+		<SexCode codeid=""/>
+		<City/>
+		<Title /> 
+  		<StateId codeid=""/>
+  		<ZipCode/>
+  		<CostCenterCode codeid="" /> 
+  		<County /> 
+ 		 <CountryCode codeid="0" /> 
+  		<EntityId/>
+  		  	</PiEntity>
+  <CustomFedTaxPer/> 
+  <CustomMedTaxPer/> 
+  <CustomSSTaxPer/> 
+  <CustomSTTaxPer/> 
+  <PiXDependentList count="" /> 
+  <DateHired/> 
+  <DateOfDeath /> 
+  <TermDate /> 
+  <MaritalStatCode codeid="" /> 
+  <PositionCode codeid=""/> 
+  <WorkPermitDate /> 
+  <DeptAssignedEid codeid=""/> 
+  <WorkPermitNumber /> 
+  <SupervisorEid codeid="" /> 
+  <NcciClassCode codeid="" /> 
+  <PayTypeCode codeid=""/>
+  <JobClassCode codeid="0" /> 
+  <WorkSunFlag/> 
+  <WorkThuFlag/> 
+  <WorkMonFlag/> 
+  <WorkFriFlag/> 
+  <WorkTueFlag/> 
+  <WorkSatFlag/> 
+  <WorkWedFlag/> 
+  <PayAmount/>
+  <ActiveFlag/> 
+  <HourlyRate/>
+  <FullTimeFlag/> 
+  <WeeklyHours/> 
+  <ExemptStatusFlag/> 
+  <WeeklyRate/> 
+  <HiredInSteFlag/> 
+  <MonthlyRate/> 
+  <DisabilityOption codeid="0" /> 
+  <Hospitals codeid="" /> 
+  <HrangeStartDate /> 
+  <DisabilityCode codeid="0" /> 
+  <HrangeEndDate /> 
+  <IllnessCode codeid="0" /> 
+  <InjuryCodes codeid="" /> 
+  <Physicians codeid="" /> 
+  <Treatments codeid="" /> 
+  <OtherTreatments /> 
+  <DiagnosisList codeid="" /> 
+  <MedicalConditions codeid="" /> 
+  <BodyParts codeid="" /> 
+  <OtherMedcond /> 
+  <MajorHandCode codeid="0" /> 
+  <StdDisabilityType codeid="0" /> 
+  <PiXRestrictList count="" /> 
+  <PiXWorkLossList count="" /> 
+  <PiRowId/> 
+  </PrimaryPiEmployee>
+ <CaseManagement>
+  <CaseMgrHistList count="" /> 
+  <TreatmentPlanList count="" /> 
+  <MedMgtSavingsList count="" /> 
+  <CasemgtRowId>0</CasemgtRowId> 
+  <RtwStatusCode codeid="0" /> 
+  <EstRelRstDate /> 
+  <EstRetWorkDate /> 
+  <AccommodationList count="" /> 
+  </CaseManagement>
+    <AdjusterList committedcount="" /> 
+  <LitigationList committedcount="" /> 
+  <SubrogationList committedcount="" /> 
+  <DefendantList committedcount="" /> 
+  </Claim>

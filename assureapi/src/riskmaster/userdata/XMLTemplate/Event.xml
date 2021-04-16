@@ -1,0 +1,73 @@
+﻿<Instance>
+  <Event>
+    <EventId/>
+    <EventQM>
+      <EventId/>
+      <MedCaseNumber></MedCaseNumber>
+      <MedFileCode codeid="0" />
+      <MedIndCode codeid="0" />
+    </EventQM>
+    <EventNumber/>
+    <DateReported/>
+    <EventTypeCode codeid=""/>
+    <TimeReported/>
+    <DateOfEvent/>
+    <InjuryFromDate/>
+    <TimeOfEvent/>
+    <InjuryToDate/>
+    <EventStatusCode codeid=""/>
+    <EventIndCode codeid=""/>
+    <DeptEid codeid=""/>
+    <DeptInvolvedEid codeid=""/>
+    <LocationAreaDesc/>
+    <LocationAreaDesc_HTMLComments/>
+    <EventDescription/>
+    <EventDescription_HTMLComments/>
+    <Addr1 />
+    <OnPremiseFlag/>
+    <Addr2 />
+    <PrimaryLocCode codeid=""/>
+    <City />
+    <LocationTypeCode codeid=""/>
+    <StateId codeid=""/>
+    <CauseCode codeid=""/>
+    <ZipCode />
+    <NoOfInjuries/>
+    <CountyOfInjury />
+    <NoOfFatalities/>
+    <CountryCode codeid="0" />
+    <ConfRecFlag/>
+    <RptdByEid codeid="" />
+    <ReporterEntity>
+      <EntityId/>
+      <LastName/>
+      <Phone1/>
+      <FirstName />
+      <Phone2/>
+      <Addr1/>
+      <FaxNumber/>
+      <Addr2/>
+      <EmailAddress/>
+      <City/>
+      <StateId codeid=""/>
+      <ZipCode/>
+      <CountryCode codeid=""/>
+      <TaxId/>
+    </ReporterEntity>
+    <DateToFollowUp />
+    <TreatmentGiven/>
+    <DatePhysAdvised />
+    <ReleaseSigned/>
+    <TimePhysAdvised />
+    <DeptHeadAdvised/>
+    <DateCarrierNotif />
+    <PhysNotes />
+    <EventXAction codeid="" />
+    <EventXOutcome codeid="" />
+    <RequireIntervention/>
+    <EventXInterventionList committedcount="" />
+      <PiList committedcount="" />
+    <EventXDatedTextList committedcount="" />
+    <ClaimList committedcount =""/>
+  </Event>
+</Instance>

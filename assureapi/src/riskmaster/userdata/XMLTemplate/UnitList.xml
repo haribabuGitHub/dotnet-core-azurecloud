@@ -1,0 +1,48 @@
+<UnitXClaim>
+  <ClaimId/>
+  <UnitRowId/>
+<Vehicle>
+  <UnitId/> 
+  <Vin/>
+  <VehicleMake/>
+  <VehicleModel/>
+  <VehicleYear/>
+  </Vehicle>
+  <HomeDeptEid codeid=""/>
+  <LicenseNumber/>
+  <StateRowId codeid=""/>
+  <UnitTypeCode codeid=""/>
+  <Damage /> 
+  <Insured/>
+  <Drivable/>
+  <NonVehicleDamage/>
+  <EstDamage/>
+  <DateReported /> 
+  <Owner codeid="" /> 
+  <TimeReported /> 
+  <SeenAt /> 
+  <OtherInsurance/>
+  <PolholderIsPropertyOwner/>
+  <PolicyHolder codeid="" /> 
+  <Company codeid="" /> 
+  <PolicyNumber /> 
+  <Coverages /> 
+  <Limits /> 
+<Supplementals>
+  <UNIT_ROW_ID/>
+  <VEH_NUM /> 
+  <PLATE_NUM /> 
+  <STATE /> 
+  <REL_TO_INS /> 
+  <LICENSE_NUM /> 
+  <DRIVER_STATE /> 
+  <PURPOSE_OF_USE /> 
+  <HAD_PERMISSION codeid="" /> 
+  <VEH_EST_AMT/>
+  <WHERE_VEH /> 
+  <WHEN_VEH /> 
+  <OTH_VEH_INS /> 
+  <SAME_AS_OWNER codeid="" /> 
+  </Supplementals>
+  <DemandOfferList committedcount="" /> 
+  </UnitXClaim>

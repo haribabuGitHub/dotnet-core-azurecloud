@@ -1,0 +1,1102 @@
+<ACORD>
+  <SignonRs>
+    <Status>
+      <StatusCd />
+      <StatusDesc />
+      <com.csc_ServerStatusCode />
+      <com.csc_Severity />
+    </Status>
+    <SignonRoleCd />
+    <CustId>
+      <SPName />
+      <CustLoginId />
+    </CustId>
+    <ClientDt />
+    <CustLangPref />
+    <ClientApp>
+      <Org />
+      <Name />
+      <Version />
+    </ClientApp>
+    <ServerDt />
+    <Language />
+  </SignonRs>
+  <ClaimsSvcRs>
+    <RqUID />
+    <com.csc_ClmFinancialAddFetchRs>
+      <RqUID />
+      <TransactionResponseDt />
+      <CurCd />
+      <MsgStatus>
+        <MsgStatusCd />
+      </MsgStatus>
+      <Policy>
+        <PolicyNumber>1999990</PolicyNumber>
+        <CompanyProductCd>HP</CompanyProductCd>
+        <LOBCd>HP</LOBCd>
+        <NAICCd>00</NAICCd>
+        <ContractTerm>
+          <EffectiveDt>2011-05-01</EffectiveDt>
+          <ExpirationDt>2012-05-01</ExpirationDt>
+        </ContractTerm>
+        <OriginalInceptionDt />
+        <Form>
+          <FormNumber />
+          <FormDesc />
+          <EditionDt />
+          <com.csc_FormId />
+        </Form>
+        <com.csc_ActionCd>C</com.csc_ActionCd>
+        <com.csc_ItemIdInfo>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_PolicyId</OtherIdTypeCd>
+            <OtherId>2X5R5H38995SPREM</OtherId>
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_ClaimCoverageKey</OtherIdTypeCd>
+            <OtherId>F27V8LFT4H233SE314010000000000</OtherId>
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_ClaimKey</OtherIdTypeCd>
+            <OtherId>F27V8LFT4H233SE31401</OtherId>
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_CVRCheckSum</OtherIdTypeCd>
+            <OtherId>25887</OtherId>
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_InsLineCd</OtherIdTypeCd>
+            <OtherId>HP</OtherId>
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_CVRRatingStateCode</OtherIdTypeCd>
+            <OtherId />
+          </OtherIdentifier>
+        </com.csc_ItemIdInfo>
+        <com.csc_PremiumNotPaidCd>0</com.csc_PremiumNotPaidCd>
+        <com.csc_UserEventInfo>
+          <EventInfo>
+            <EventCd>com.csc_PremiumNotPaidIndChg</EventCd>
+            <EventDt>2011-09-28</EventDt>
+          </EventInfo>
+          <ItemIdInfo>
+            <InsurerId />
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_ClientKey</OtherIdTypeCd>
+              <OtherId>BLREL3S659738SE30602</OtherId>
+            </OtherIdentifier>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_AdjusterNbr</OtherIdTypeCd>
+              <OtherId>0</OtherId>
+            </OtherIdentifier>
+          </ItemIdInfo>
+          <NameInfo>
+            <PersonName>
+              <Surname>Brown</Surname>
+              <GivenName>James</GivenName>
+              <OtherGivenName>L.</OtherGivenName>
+              <TitlePrefix />
+              <NameSuffix />
+            </PersonName>
+            <LegalEntityCd>IN</LegalEntityCd>
+            <TaxIdentity>
+              <TaxIdTypeCd />
+              <TaxId />
+            </TaxIdentity>
+            <com.csc_LongName>James L. Brown</com.csc_LongName>
+          </NameInfo>
+        </com.csc_UserEventInfo>
+        <com.csc_FormsAvailableInd />
+        <com.csc_RiskState>GA</com.csc_RiskState>
+        <com.csc_BranchCd>0000001</com.csc_BranchCd>
+        <com.csc_PolicyCountyTownCd>GA 00004</com.csc_PolicyCountyTownCd>
+      </Policy>
+      <ClaimsOccurrence id="CLMF27V8LFT4H233SE31401">
+        <ClaimNoticeCd>C</ClaimNoticeCd>
+        <ItemIdInfo>
+          <InsurerId>DAN110826-2</InsurerId>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_ClaimKey</OtherIdTypeCd>
+            <OtherId>F27V8LFT4H233SE31401</OtherId>
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_CLMCheckSum</OtherIdTypeCd>
+            <OtherId>12264</OtherId>
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_DoNotCloseInd</OtherIdTypeCd>
+            <OtherId>N</OtherId>
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_CLMNoticeOfOccInd</OtherIdTypeCd>
+            <OtherId />
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_CLMOccDeleteEditInd</OtherIdTypeCd>
+            <OtherId>N</OtherId>
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_OccurrenceKey</OtherIdTypeCd>
+            <OtherId />
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>Primary Handler</OtherIdTypeCd>
+            <OtherId>N</OtherId>
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_TotalOutstandingReserve</OtherIdTypeCd>
+            <OtherId />
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_DateCreated</OtherIdTypeCd>
+            <OtherId>2011-09-28</OtherId>
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_MoreUnitsExistInd</OtherIdTypeCd>
+            <OtherId>N</OtherId>
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_InsuredUnitExistsInd</OtherIdTypeCd>
+            <OtherId />
+          </OtherIdentifier>
+        </ItemIdInfo>
+        <ClaimStatusCd>O</ClaimStatusCd>
+        <PreviouslyReportedInd />
+        <ClaimsReported />
+        <LossDt>2011-05-30</LossDt>
+        <LossTime />
+        <IncidentDesc />
+        <DamageDesc />
+        <ResponsibleDept />
+        <WhereOccurredDesc />
+        <Addr>
+          <AddrTypeCd />
+          <Addr1 />
+          <Addr2 />
+          <Addr3 />
+          <Addr4 />
+          <City />
+          <StateProvCd>IL</StateProvCd>
+          <PostalCode />
+          <CountryCd />
+          <County />
+        </Addr>
+        <CountyTownCd />
+        <LocationCd />
+        <AdditionalClaimInd />
+        <Catastrophe />
+        <ViolationsCitationsInd>N</ViolationsCitationsInd>
+        <CurrentRetroactiveDt />
+        <ExtendedReptDt />
+        <FullTailInd />
+        <ProbableIncurredAmt>
+          <Amt />
+        </ProbableIncurredAmt>
+        <EventInfo>
+          <EventCd>EnteredClmAdmin</EventCd>
+          <EventDt>2011-09-28</EventDt>
+        </EventInfo>
+        <EventInfo>
+          <EventCd>Incident</EventCd>
+          <EventDt />
+        </EventInfo>
+        <com.csc_ClaimNoticeReceivedDt>2011-09-28</com.csc_ClaimNoticeReceivedDt>
+        <com.csc_ClaimNoticeReceivedTm>09:03:00</com.csc_ClaimNoticeReceivedTm>
+        <com.csc_DiscoveryDt>2011-05-30</com.csc_DiscoveryDt>
+        <com.csc_CauseOfLossText />
+        <com.csc_CauseOfLossCd>0410</com.csc_CauseOfLossCd>
+        <com.csc_ClaimTypeCd>PPY</com.csc_ClaimTypeCd>
+        <com.csc_SeverityCd>1</com.csc_SeverityCd>
+        <com.csc_FinancialInd>N</com.csc_FinancialInd>
+        <com.csc_ClosedDt />
+        <com.csc_OutstandingSalvageInd>N</com.csc_OutstandingSalvageInd>
+        <com.csc_OutstandingSubrogationInd>N</com.csc_OutstandingSubrogationInd>
+        <com.csc_OutstandingRecoveryInd>N</com.csc_OutstandingRecoveryInd>
+        <com.csc_LitigationInd>N</com.csc_LitigationInd>
+        <com.csc_ReportNbr />
+        <com.csc_SpeedLimit>
+          <NumUnits>0</NumUnits>
+          <UnitMeasurementCd />
+        </com.csc_SpeedLimit>
+        <com.csc_DenselyPopulatedInd>N</com.csc_DenselyPopulatedInd>
+        <com.csc_TrafficLightInd>N</com.csc_TrafficLightInd>
+        <com.csc_RoadTypeCd />
+        <com.csc_RoadSurfaceCd />
+        <com.csc_LightConditionCd />
+        <com.csc_CoassignmentReasonCd />
+        <com.csc_CoassignmentDt />
+        <com.csc_MajorCaseReasonCd />
+        <com.csc_MajorCaseDt />
+        <com.csc_DirectAutonomyLimitAmt>
+          <Amt>750000.00</Amt>
+          <CurCd />
+        </com.csc_DirectAutonomyLimitAmt>
+        <com.csc_MedicalAutonomyLimitAmt>
+          <Amt>500000.00</Amt>
+          <CurCd />
+        </com.csc_MedicalAutonomyLimitAmt>
+        <com.csc_ExpenseAutonomyLimitAmt>
+          <Amt>250000.00</Amt>
+          <CurCd />
+        </com.csc_ExpenseAutonomyLimitAmt>
+        <com.csc_UserEventInfo>
+          <EventInfo>
+            <EventCd>com.csc_AutonomyLimitChg</EventCd>
+            <EventDt />
+          </EventInfo>
+          <ItemIdInfo>
+            <InsurerId />
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_ClientKey</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_UserId</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+          </ItemIdInfo>
+          <NameInfo>
+            <PersonName>
+              <Surname />
+              <GivenName />
+              <OtherGivenName />
+              <TitlePrefix />
+              <NameSuffix />
+            </PersonName>
+            <LegalEntityCd />
+            <TaxIdentity>
+              <TaxIdTypeCd />
+              <TaxId />
+            </TaxIdentity>
+            <com.csc_LongName />
+          </NameInfo>
+          <Communications>
+            <PhoneInfo>
+              <PhoneTypeCd />
+              <PhoneNumber />
+            </PhoneInfo>
+            <PhoneInfo>
+              <PhoneTypeCd />
+              <PhoneNumber />
+            </PhoneInfo>
+          </Communications>
+        </com.csc_UserEventInfo>
+        <com.csc_ActionCd>C</com.csc_ActionCd>
+        <com.csc_LossLocation>
+          <ActionCd>A</ActionCd>
+          <ItemIdInfo />
+          <LossLocationDesc />
+        </com.csc_LossLocation>
+        <com.csc_LossDescription>
+          <ActionCd>C</ActionCd>
+          <ItemIdInfo />
+          <IncidentDesc />
+        </com.csc_LossDescription>
+        <com.csc_LienHolderClaimCd />
+        <com.csc_DriverCd />
+        <com.csc_InsuredAtFaultCd />
+        <com.csc_LossCauseSubCd />
+        <com.csc_SpecialInvestigationInd>N</com.csc_SpecialInvestigationInd>
+        <com.csc_ClaimSubType />
+        <com.csc_ArchiveDt />
+        <com.csc_ArchiveDateReasonCd />
+        <com.csc_RecordsDestructionYear>2021</com.csc_RecordsDestructionYear>
+        <com.csc_ArchivedCd>0</com.csc_ArchivedCd>
+        <com.csc_SelfInsuredInd />
+        <com.csc_SelfInsuredTypeCd />
+        <com.csc_AuthorityContactedTypeCd />
+        <com.csc_DuplicateClaimInd />
+        <com.csc_SuspiciousPolicyActivityInd />
+      </ClaimsOccurrence>
+      <com.csc_Remark>
+        <RemarkText com.csc_ClaimsOccurrenceRef="CLMF27V8LFT4H233SE31401" />
+        <ItemIdInfo>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_Reference</OtherIdTypeCd>
+            <OtherId />
+          </OtherIdentifier>
+        </ItemIdInfo>
+        <ActionCd>A</ActionCd>
+      </com.csc_Remark>
+      <AdjusterParty>
+        <ItemIdInfo>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_AdjusterTabKey</OtherIdTypeCd>
+            <OtherId>BLREL3S659738SE30602</OtherId>
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_AdjusterNumber</OtherIdTypeCd>
+            <OtherId>12459</OtherId>
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_CAACheckSum</OtherIdTypeCd>
+            <OtherId>12144</OtherId>
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_AdjusterSupervisorKey</OtherIdTypeCd>
+            <OtherId />
+          </OtherIdentifier>
+        </ItemIdInfo>
+        <GeneralPartyInfo>
+          <NameInfo>
+            <PersonName>
+              <Surname>Brown</Surname>
+              <GivenName>James</GivenName>
+              <OtherGivenName>L.</OtherGivenName>
+              <TitlePrefix />
+              <NameSuffix />
+            </PersonName>
+            <LegalEntityCd>IN</LegalEntityCd>
+            <TaxIdentity>
+              <TaxIdTypeCd />
+              <TaxId />
+            </TaxIdentity>
+            <com.csc_LongName>James L. Brown</com.csc_LongName>
+          </NameInfo>
+          <Addr>
+            <AddrTypeCd />
+            <Addr1 />
+            <Addr2 />
+            <Addr3 />
+            <Addr4 />
+            <City />
+            <StateProvCd />
+            <PostalCode />
+          </Addr>
+          <Communications>
+            <PhoneInfo>
+              <PhoneTypeCd />
+              <PhoneNumber />
+            </PhoneInfo>
+            <PhoneInfo>
+              <PhoneTypeCd />
+              <PhoneNumber />
+            </PhoneInfo>
+            <EmailInfo>
+              <EmailAddr />
+            </EmailInfo>
+          </Communications>
+        </GeneralPartyInfo>
+        <AdjusterPartyInfo>
+          <AssignedDt />
+          <com.csc_AdjusterPartyRoleCd />
+        </AdjusterPartyInfo>
+        <com.csc_OfficeCd>303</com.csc_OfficeCd>
+        <com.csc_ActionCd>C</com.csc_ActionCd>
+        <com.csc_AdjusterPartyTypeCd>SUPV</com.csc_AdjusterPartyTypeCd>
+      </AdjusterParty>
+      <PropertyLossInfo id="PRO0001">
+        <ItemIdInfo>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_PropertyKey</OtherIdTypeCd>
+            <OtherId>F27V8LFT4H233SE31401PRO0000000001</OtherId>
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_UnitTypeCd</OtherIdTypeCd>
+            <OtherId />
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_UnitNumber</OtherIdTypeCd>
+            <OtherId>0001</OtherId>
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_CoverageUnitNumber</OtherIdTypeCd>
+            <OtherId>0001</OtherId>
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_SubUnitNumber</OtherIdTypeCd>
+            <OtherId />
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_COBCheckSum</OtherIdTypeCd>
+            <OtherId>32791</OtherId>
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_UnitTypeCd</OtherIdTypeCd>
+            <OtherId />
+          </OtherIdentifier>
+        </ItemIdInfo>
+        <com.csc_UnitLossData>
+          <InspectionInfo>
+            <InspectionDt />
+            <InspectionStatusCd />
+          </InspectionInfo>
+          <com.csc_UnitDescription>
+            <ActionCd>C</ActionCd>
+            <ItemIdInfo>
+              <OtherIdentifier>
+                <OtherIdTypeCd>com.csc_ClmCommentKey</OtherIdTypeCd>
+                <OtherId>000000000200000</OtherId>
+              </OtherIdentifier>
+              <OtherIdentifier>
+                <OtherIdTypeCd>com.csc_CmtFolderKey</OtherIdTypeCd>
+                <OtherId>F27V8LFT4H233SE31401</OtherId>
+              </OtherIdentifier>
+              <OtherIdentifier>
+                <OtherIdTypeCd>com.csc_TCCCheckSum</OtherIdTypeCd>
+                <OtherId>40373</OtherId>
+              </OtherIdentifier>
+            </ItemIdInfo>
+            <com.csc_UnitDesc>101 Lincoln Drive Hinesville GA 31313-0000</com.csc_UnitDesc>
+          </com.csc_UnitDescription>
+          <com.csc_UnitTypeInd>1</com.csc_UnitTypeInd>
+          <com.csc_UnitSalvageInd>No</com.csc_UnitSalvageInd>
+          <com.csc_UnitSubrogationInd>No</com.csc_UnitSubrogationInd>
+        </com.csc_UnitLossData>
+        <com.csc_FinancialStatusCd>C</com.csc_FinancialStatusCd>
+        <com.csc_CoverageLossInfo id="CCPHO-3">
+          <ActionCd>A</ActionCd>
+          <ItemIdInfo>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_CoverageKey</OtherIdTypeCd>
+              <OtherId>F27V8LFT4H233SE31401PRO0000000001HO-30000000000</OtherId>
+            </OtherIdentifier>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_CCPCheckSum</OtherIdTypeCd>
+              <OtherId>0</OtherId>
+            </OtherIdentifier>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_DisplayInd</OtherIdTypeCd>
+              <OtherId>N</OtherId>
+            </OtherIdentifier>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_CoverageInd</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_FormCoverageInd</OtherIdTypeCd>
+              <OtherId>Y</OtherId>
+            </OtherIdentifier>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_CommercialCoverageKey</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_InsLineCd</OtherIdTypeCd>
+              <OtherId>HP</OtherId>
+            </OtherIdentifier>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_MultipleDeductibleText</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+          </ItemIdInfo>
+          <Coverage>
+            <CoverageCd>DO</CoverageCd>
+            <CoverageDesc>Homeowners-Special form</CoverageDesc>
+            <com.csc_CoverageTypeCd />
+            <Limit>
+              <FormatCurrencyAmt>
+                <Amt>503000.00</Amt>
+                <CurCd />
+              </FormatCurrencyAmt>
+              <LimitBasisCd />
+              <ValuationCd />
+              <LimitAppliesToCd>CoverageLimit</LimitAppliesToCd>
+            </Limit>
+            <Limit>
+              <FormatCurrencyAmt>
+                <Amt com.csc_colind="Required" />
+                <CurCd />
+              </FormatCurrencyAmt>
+              <LimitBasisCd />
+              <ValuationCd />
+              <LimitAppliesToCd>PerPerson</LimitAppliesToCd>
+            </Limit>
+            <Limit>
+              <FormatCurrencyAmt>
+                <Amt com.csc_colind="Required" />
+                <CurCd />
+              </FormatCurrencyAmt>
+              <LimitBasisCd />
+              <ValuationCd />
+              <LimitAppliesToCd>PerOccurrence</LimitAppliesToCd>
+            </Limit>
+            <Deductible>
+              <FormatCurrencyAmt>
+                <Amt com.csc_colind="Required">500.00</Amt>
+                <CurCd />
+              </FormatCurrencyAmt>
+              <DeductibleBasisCd />
+              <DeductibleTypeCd />
+              <DeductibleAppliesToCd />
+            </Deductible>
+            <Deductible>
+              <FormatCurrencyAmt>
+                <Amt com.csc_colind="Required">500.00</Amt>
+                <CurCd />
+              </FormatCurrencyAmt>
+              <DeductibleBasisCd />
+              <DeductibleTypeCd>C</DeductibleTypeCd>
+              <DeductibleAppliesToCd />
+            </Deductible>
+            <Deductible>
+              <FormatCurrencyAmt>
+                <Amt />
+                <CurCd />
+              </FormatCurrencyAmt>
+              <DeductibleBasisCd />
+              <DeductibleTypeCd>B</DeductibleTypeCd>
+              <DeductibleAppliesToCd />
+            </Deductible>
+            <Deductible>
+              <FormatCurrencyAmt>
+                <Amt />
+                <CurCd />
+              </FormatCurrencyAmt>
+              <DeductibleBasisCd />
+              <DeductibleTypeCd>P</DeductibleTypeCd>
+              <DeductibleAppliesToCd />
+            </Deductible>
+            <EffectiveDt com.csc_colind="Required">2011-05-01</EffectiveDt>
+            <ExpirationDt com.csc_colind="Required">2012-05-01</ExpirationDt>
+            <com.csc_StateProvCd />
+          </Coverage>
+          <com.csc_PercentOfCoinsurance>0</com.csc_PercentOfCoinsurance>
+          <com.csc_CancelDt />
+          <com.csc_ManualEntryInd>N</com.csc_ManualEntryInd>
+          <com.csc_FinancialInd />
+          <com.csc_FinancialStatusCd />
+          <com.csc_BureauCauseOfLoss>
+            <ItemIdInfo>
+              <OtherIdentifier>
+                <OtherIdTypeCd>com.csc_BureauLossKey</OtherIdTypeCd>
+                <OtherId />
+              </OtherIdentifier>
+              <OtherIdentifier>
+                <OtherIdTypeCd>com.csc_CBLCheckSum</OtherIdTypeCd>
+                <OtherId />
+              </OtherIdentifier>
+            </ItemIdInfo>
+            <ActionCd />
+            <com.csc_BureauCauseOfLossCd />
+            <com.csc_FinancialInd />
+          </com.csc_BureauCauseOfLoss>
+          <ItemDesc />
+        </com.csc_CoverageLossInfo>
+        <com.csc_CoverageLossInfo id="CCPHCOM">
+          <ActionCd>A</ActionCd>
+          <ItemIdInfo>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_CoverageKey</OtherIdTypeCd>
+              <OtherId>F27V8LFT4H233SE31401PRO0000000001HCOM0000000000</OtherId>
+            </OtherIdentifier>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_COVCheckSum</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_CommercialCoverageKey</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_CVPCheckSum</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_DisplayInd</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_CoverageInd</OtherIdTypeCd>
+              <OtherId>E</OtherId>
+            </OtherIdentifier>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_CommonCoverageInd</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_MultipleDeductibleText</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_InsLineCd</OtherIdTypeCd>
+              <OtherId>HP</OtherId>
+            </OtherIdentifier>
+          </ItemIdInfo>
+          <Coverage>
+            <CoverageCd>PL</CoverageCd>
+            <CoverageDesc>Home computer endorsement</CoverageDesc>
+            <com.csc_CoverageTypeCd />
+            <Limit>
+              <FormatCurrencyAmt>
+                <Amt />
+                <CurCd />
+              </FormatCurrencyAmt>
+              <LimitBasisCd />
+              <ValuationCd />
+              <LimitAppliesToCd>CoverageLimit</LimitAppliesToCd>
+            </Limit>
+            <Limit>
+              <FormatCurrencyAmt>
+                <Amt />
+                <CurCd />
+              </FormatCurrencyAmt>
+              <LimitBasisCd />
+              <ValuationCd />
+              <LimitAppliesToCd>PerPerson</LimitAppliesToCd>
+            </Limit>
+            <Limit>
+              <FormatCurrencyAmt>
+                <Amt />
+                <CurCd />
+              </FormatCurrencyAmt>
+              <LimitBasisCd />
+              <ValuationCd />
+              <LimitAppliesToCd>PerOccurrence</LimitAppliesToCd>
+            </Limit>
+            <Deductible>
+              <FormatCurrencyAmt>
+                <Amt />
+                <CurCd />
+              </FormatCurrencyAmt>
+              <DeductibleBasisCd />
+              <DeductibleTypeCd />
+              <DeductibleAppliesToCd />
+            </Deductible>
+            <EffectiveDt>2011-05-01</EffectiveDt>
+            <ExpirationDt>2012-05-01</ExpirationDt>
+            <com.csc_StateProvCd>GA</com.csc_StateProvCd>
+          </Coverage>
+          <com.csc_PercentOfCoinsurance />
+          <com.csc_CancelDt />
+          <com.csc_ManualEntryInd>N</com.csc_ManualEntryInd>
+          <com.csc_FinancialInd>N</com.csc_FinancialInd>
+          <com.csc_BureauCauseOfLoss>
+            <ItemIdInfo>
+              <OtherIdentifier>
+                <OtherIdTypeCd>com.csc_BureauLossKey</OtherIdTypeCd>
+                <OtherId />
+              </OtherIdentifier>
+              <OtherIdentifier>
+                <OtherIdTypeCd>com.csc_CBLCheckSum</OtherIdTypeCd>
+                <OtherId />
+              </OtherIdentifier>
+            </ItemIdInfo>
+            <ActionCd />
+            <com.csc_BureauCauseOfLossCd />
+            <com.csc_FinancialInd />
+          </com.csc_BureauCauseOfLoss>
+        </com.csc_CoverageLossInfo>
+      </PropertyLossInfo>
+      <ClaimsParty id="CCILQ0GFZN7SQ546SE30700">
+        <ItemIdInfo>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_ClaimClientKey</OtherIdTypeCd>
+            <OtherId>F27V8LFT4H233SE31401LQ0GFZN7SQ546SE30700</OtherId>
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_AddrSeqNumber</OtherIdTypeCd>
+            <OtherId>2</OtherId>
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_CCICheckSum</OtherIdTypeCd>
+            <OtherId>50843</OtherId>
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_ClientListItem</OtherIdTypeCd>
+            <OtherId />
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_OtherCarrierFromPolicy</OtherIdTypeCd>
+            <OtherId />
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_PayToMailToDisplay</OtherIdTypeCd>
+            <OtherId>N</OtherId>
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_CltUnknownInd</OtherIdTypeCd>
+            <OtherId>N</OtherId>
+          </OtherIdentifier>
+        </ItemIdInfo>
+        <GeneralPartyInfo>
+          <NameInfo>
+            <PersonName>
+              <Surname>Richards</Surname>
+              <GivenName>Julie</GivenName>
+              <OtherGivenName />
+              <TitlePrefix />
+              <NameSuffix />
+            </PersonName>
+            <LegalEntityCd>IN</LegalEntityCd>
+            <TaxIdentity>
+              <TaxIdTypeCd />
+              <TaxId />
+            </TaxIdentity>
+            <com.csc_LongName>Julie Richards</com.csc_LongName>
+          </NameInfo>
+          <Addr>
+            <AddrTypeCd>PLM</AddrTypeCd>
+            <Addr1>101 Lincoln Drive</Addr1>
+            <Addr2 />
+            <Addr3 />
+            <Addr4 />
+            <City>Hinesville</City>
+            <StateProvCd>GA</StateProvCd>
+            <PostalCode>31313-0000</PostalCode>
+          </Addr>
+          <Communications>
+            <PhoneInfo>
+              <PhoneTypeCd>IH</PhoneTypeCd>
+              <PhoneNumber>+1-927-6131989+</PhoneNumber>
+            </PhoneInfo>
+            <EmailInfo>
+              <EmailAddr />
+            </EmailInfo>
+          </Communications>
+        </GeneralPartyInfo>
+        <PersonInfo>
+          <GenderCd>F</GenderCd>
+          <BirthDt>1942-05-18</BirthDt>
+          <MaritalStatusCd />
+          <OccupationDesc />
+          <OccupationClassCd />
+          <MiscParty>
+            <ItemIdInfo>
+              <OtherIdentifier>
+                <OtherIdTypeCd>com.csc_ClientId</OtherIdTypeCd>
+                <OtherId />
+              </OtherIdentifier>
+              <OtherIdentifier>
+                <OtherIdTypeCd>com.csc_AddrSeqNumber</OtherIdTypeCd>
+                <OtherId />
+              </OtherIdentifier>
+            </ItemIdInfo>
+            <GeneralPartyInfo>
+              <NameInfo>
+                <PersonName>
+                  <Surname />
+                  <GivenName />
+                  <OtherGivenName />
+                  <TitlePrefix />
+                  <NameSuffix />
+                </PersonName>
+                <LegalEntityCd />
+                <TaxIdentity>
+                  <TaxIdTypeCd />
+                  <TaxId />
+                </TaxIdentity>
+                <com.csc_LongName />
+              </NameInfo>
+              <Addr>
+                <AddrTypeCd />
+                <Addr1 />
+                <Addr2 />
+                <Addr3 />
+                <Addr4 />
+                <City />
+                <StateProvCd />
+                <PostalCode />
+              </Addr>
+              <Communications>
+                <PhoneInfo>
+                  <PhoneTypeCd />
+                  <PhoneNumber />
+                </PhoneInfo>
+                <PhoneInfo>
+                  <PhoneTypeCd />
+                  <PhoneNumber />
+                </PhoneInfo>
+                <EmailInfo>
+                  <EmailAddr />
+                </EmailInfo>
+              </Communications>
+            </GeneralPartyInfo>
+            <MiscPartyInfo>
+              <MiscPartyRoleCd>com.csc_Employer</MiscPartyRoleCd>
+              <MiscPartySubRoleCd />
+            </MiscPartyInfo>
+          </MiscParty>
+        </PersonInfo>
+        <ClaimsPartyInfo>
+          <com.csc_ClaimantFinancialStatusCd />
+        </ClaimsPartyInfo>
+        <ClaimsDriverInfo>
+          <PurposeUse />
+          <PermissionInd />
+          <com.csc_ExcludedInd />
+        </ClaimsDriverInfo>
+        <ClaimsInjuredInfo />
+        <com.csc_ActionCd>C</com.csc_ActionCd>
+      </ClaimsParty>
+      <ClaimsPayment>
+        <ClaimsPaymentCovInfo>
+          <CoverageCd>0</CoverageCd>
+          <PaymentReasonCd />
+          <PaymentAmt>
+            <Amt />
+            <CurCd />
+          </PaymentAmt>
+          <com.csc_PaymentDt />
+          <com.csc_BureauCauseOfLossCd />
+          <com.csc_BureauCauseOfLossDesc />
+          <com.csc_FinancialTypeCd com.csc_colind="Required" />
+          <com.csc_TransactionTypeCd com.csc_colind="Required" />
+          <com.csc_TransactionCategoryCd />
+          <com.csc_TransactionHistoryAmt>
+            <Amt />
+            <CurCd />
+          </com.csc_TransactionHistoryAmt>
+          <com.csc_TransactionOffsetReissueInd />
+          <com.csc_AverageReserveInd />
+          <com.csc_SingleCheckInd />
+          <com.csc_DisbursementRequestCd />
+          <com.csc_BusinessClassCd />
+          <com.csc_OutstandingReserveAmt>
+            <Amt />
+            <CurCd />
+          </com.csc_OutstandingReserveAmt>
+          <com.csc_ManualCoverageInd />
+          <com.csc_LoanNumber />
+          <com.csc_ItemIdInfo>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_ClaimTransactionKey</OtherIdTypeCd>
+              <OtherId>    0000000000</OtherId>
+            </OtherIdentifier>
+            <OtherIdentifier>
+              <OtherIdTypeCd>SortTs</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_CommercialCoverageKey</OtherIdTypeCd>
+              <OtherId>              0</OtherId>
+            </OtherIdentifier>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_InsLineCd</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_CovBureauLossCd</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_CTXCheckSum</OtherIdTypeCd>
+              <OtherId>0</OtherId>
+            </OtherIdentifier>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_LSSInd</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_LSSSeqNumber</OtherIdTypeCd>
+              <OtherId>0</OtherId>
+            </OtherIdentifier>
+          </com.csc_ItemIdInfo>
+          <com.csc_ActionCd>A</com.csc_ActionCd>
+          <com.csc_CoverageDesc />
+        </ClaimsPaymentCovInfo>
+      </ClaimsPayment>
+      <ClaimsPayment>
+        <ClaimsPaymentCovInfo>
+          <com.csc_FinancialTypeCd>D</com.csc_FinancialTypeCd>
+          <com.csc_FinancialTypeDesc>Direct</com.csc_FinancialTypeDesc>
+          <com.csc_ItemIdInfo>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_FinancialTypeCd</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+          </com.csc_ItemIdInfo>
+        </ClaimsPaymentCovInfo>
+      </ClaimsPayment>
+      <ClaimsPayment>
+        <ClaimsPaymentCovInfo>
+          <com.csc_FinancialTypeCd>M</com.csc_FinancialTypeCd>
+          <com.csc_FinancialTypeDesc>Medical</com.csc_FinancialTypeDesc>
+          <com.csc_ItemIdInfo>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_FinancialTypeCd</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+          </com.csc_ItemIdInfo>
+        </ClaimsPaymentCovInfo>
+      </ClaimsPayment>
+      <ClaimsPayment>
+        <ClaimsPaymentCovInfo>
+          <com.csc_FinancialTypeCd>E</com.csc_FinancialTypeCd>
+          <com.csc_FinancialTypeDesc>Expense</com.csc_FinancialTypeDesc>
+          <com.csc_ItemIdInfo>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_FinancialTypeCd</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+          </com.csc_ItemIdInfo>
+        </ClaimsPaymentCovInfo>
+      </ClaimsPayment>
+      <ClaimsPayment>
+        <ClaimsPaymentCovInfo>
+          <com.csc_FinancialTypeCd>S</com.csc_FinancialTypeCd>
+          <com.csc_FinancialTypeDesc>Salvage</com.csc_FinancialTypeDesc>
+          <com.csc_ItemIdInfo>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_FinancialTypeCd</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+          </com.csc_ItemIdInfo>
+        </ClaimsPaymentCovInfo>
+      </ClaimsPayment>
+      <ClaimsPayment>
+        <ClaimsPaymentCovInfo>
+          <com.csc_FinancialTypeCd>R</com.csc_FinancialTypeCd>
+          <com.csc_FinancialTypeDesc>Recovery</com.csc_FinancialTypeDesc>
+          <com.csc_ItemIdInfo>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_FinancialTypeCd</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+          </com.csc_ItemIdInfo>
+        </ClaimsPaymentCovInfo>
+      </ClaimsPayment>
+      <ClaimsPayment>
+        <ClaimsPaymentCovInfo>
+          <com.csc_FinancialTypeCd>B</com.csc_FinancialTypeCd>
+          <com.csc_FinancialTypeDesc>Subrogation</com.csc_FinancialTypeDesc>
+          <com.csc_ItemIdInfo>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_FinancialTypeCd</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+          </com.csc_ItemIdInfo>
+        </ClaimsPaymentCovInfo>
+      </ClaimsPayment>
+      <ClaimsPayment>
+        <ClaimsPaymentCovInfo>
+          <com.csc_TransactionTypeCd>43</com.csc_TransactionTypeCd>
+          <com.csc_ItemIdInfo>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_TransactionTypeCode</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+          </com.csc_ItemIdInfo>
+          <com.csc_TransactionTypeDesc>Close individual payment</com.csc_TransactionTypeDesc>
+        </ClaimsPaymentCovInfo>
+      </ClaimsPayment>
+      <ClaimsPayment>
+        <ClaimsPaymentCovInfo>
+          <com.csc_TransactionTypeCd>41</com.csc_TransactionTypeCd>
+          <com.csc_ItemIdInfo>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_TransactionTypeCode</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+          </com.csc_ItemIdInfo>
+          <com.csc_TransactionTypeDesc>Close reserve with no payments</com.csc_TransactionTypeDesc>
+        </ClaimsPaymentCovInfo>
+      </ClaimsPayment>
+      <ClaimsPayment>
+        <ClaimsPaymentCovInfo>
+          <com.csc_TransactionTypeCd>42</com.csc_TransactionTypeCd>
+          <com.csc_ItemIdInfo>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_TransactionTypeCode</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+          </com.csc_ItemIdInfo>
+          <com.csc_TransactionTypeDesc>Close reserve with payment</com.csc_TransactionTypeDesc>
+        </ClaimsPaymentCovInfo>
+      </ClaimsPayment>
+      <ClaimsPayment>
+        <ClaimsPaymentCovInfo>
+          <com.csc_TransactionTypeCd>22</com.csc_TransactionTypeCd>
+          <com.csc_ItemIdInfo>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_TransactionTypeCode</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+          </com.csc_ItemIdInfo>
+          <com.csc_TransactionTypeDesc>Final payment</com.csc_TransactionTypeDesc>
+        </ClaimsPaymentCovInfo>
+      </ClaimsPayment>
+      <ClaimsPayment>
+        <ClaimsPaymentCovInfo>
+          <com.csc_TransactionTypeCd>23</com.csc_TransactionTypeCd>
+          <com.csc_ItemIdInfo>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_TransactionTypeCode</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+          </com.csc_ItemIdInfo>
+          <com.csc_TransactionTypeDesc>First and final payment</com.csc_TransactionTypeDesc>
+        </ClaimsPaymentCovInfo>
+      </ClaimsPayment>
+      <ClaimsPayment>
+        <ClaimsPaymentCovInfo>
+          <com.csc_TransactionTypeCd>20</com.csc_TransactionTypeCd>
+          <com.csc_ItemIdInfo>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_TransactionTypeCode</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+          </com.csc_ItemIdInfo>
+          <com.csc_TransactionTypeDesc>Individual payment</com.csc_TransactionTypeDesc>
+        </ClaimsPaymentCovInfo>
+      </ClaimsPayment>
+      <ClaimsPayment>
+        <ClaimsPaymentCovInfo>
+          <com.csc_TransactionTypeCd>90</com.csc_TransactionTypeCd>
+          <com.csc_ItemIdInfo>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_TransactionTypeCode</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+          </com.csc_ItemIdInfo>
+          <com.csc_TransactionTypeDesc>Open reserve</com.csc_TransactionTypeDesc>
+        </ClaimsPaymentCovInfo>
+      </ClaimsPayment>
+      <ClaimsPayment>
+        <ClaimsPaymentCovInfo>
+          <com.csc_TransactionTypeCd>21</com.csc_TransactionTypeCd>
+          <com.csc_ItemIdInfo>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_TransactionTypeCode</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+          </com.csc_ItemIdInfo>
+          <com.csc_TransactionTypeDesc>Partial payment</com.csc_TransactionTypeDesc>
+        </ClaimsPaymentCovInfo>
+      </ClaimsPayment>
+      <ClaimsPayment>
+        <ClaimsPaymentCovInfo>
+          <com.csc_TransactionTypeCd>66</com.csc_TransactionTypeCd>
+          <com.csc_ItemIdInfo>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_TransactionTypeCode</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+          </com.csc_ItemIdInfo>
+          <com.csc_TransactionTypeDesc>Reopen closed claim</com.csc_TransactionTypeDesc>
+        </ClaimsPaymentCovInfo>
+      </ClaimsPayment>
+      <ClaimsPayment>
+        <ClaimsPaymentCovInfo>
+          <com.csc_TransactionTypeCd>65</com.csc_TransactionTypeCd>
+          <com.csc_ItemIdInfo>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_TransactionTypeCode</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+          </com.csc_ItemIdInfo>
+          <com.csc_TransactionTypeDesc>Reserve change</com.csc_TransactionTypeDesc>
+        </ClaimsPaymentCovInfo>
+      </ClaimsPayment>
+      <ClaimsPayment>
+        <ClaimsPaymentCovInfo>
+          <com.csc_TransactionTypeCd>24</com.csc_TransactionTypeCd>
+          <com.csc_ItemIdInfo>
+            <OtherIdentifier>
+              <OtherIdTypeCd>com.csc_TransactionTypeCode</OtherIdTypeCd>
+              <OtherId />
+            </OtherIdentifier>
+          </com.csc_ItemIdInfo>
+          <com.csc_TransactionTypeDesc>Supplemental payment</com.csc_TransactionTypeDesc>
+        </ClaimsPaymentCovInfo>
+      </ClaimsPayment>
+      <FileAttachmentInfo />
+      <com.csc_AvailableFunctions>
+        <com.csc_FunctionName Action="AddManCov">ADDFIN</com.csc_FunctionName>
+      </com.csc_AvailableFunctions>
+      <com.csc_AvailableFunctions>
+        <com.csc_FunctionName Action="PolicyInquiry">ADDFIN</com.csc_FunctionName>
+      </com.csc_AvailableFunctions>
+    </com.csc_ClmFinancialAddFetchRs>
+  </ClaimsSvcRs>
+</ACORD>

@@ -1,0 +1,22 @@
+﻿<instance>
+  <PIJ>
+    <LastName>64</LastName>
+    <FirstName>64</FirstName>
+    <MiddleName>64</MiddleName>
+    <ClientName>256</ClientName>
+    <ADDRLN1>64</ADDRLN1>
+    <ADDRLN2>64</ADDRLN2>
+    <ADDRLN3>64</ADDRLN3>
+    <ADDRLN4>64</ADDRLN4>
+  </PIJ>
+  <PointClassic>
+    <LastName>40</LastName>
+    <FirstName>40</FirstName>
+    <MiddleName>40</MiddleName>
+    <ClientName>60</ClientName>
+    <ADDRLN1>64</ADDRLN1>
+    <ADDRLN2>64</ADDRLN2>
+    <ADDRLN3>64</ADDRLN3>
+    <ADDRLN4>64</ADDRLN4>
+  </PointClassic>
+</instance>

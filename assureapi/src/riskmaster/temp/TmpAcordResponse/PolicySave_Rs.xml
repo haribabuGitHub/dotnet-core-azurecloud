@@ -1,0 +1,135 @@
+﻿<ACORD>
+  <SignonRs>
+    <Status>
+      <StatusCd/>
+      <StatusDesc/>
+    </Status>
+    <SignonRoleCd/>
+    <CustId>
+      <SPName/>
+      <CustLoginId/>
+    </CustId>
+    <GenSessKey/>
+    <ClientDt/>
+    <CustLangPref/>
+    <ClientApp>
+      <Org/>
+      <Name/>
+      <Version/>
+    </ClientApp>
+    <ServerDt/>
+    <Language/>
+  </SignonRs>
+  <InsuranceSvcRs>
+    <Status>
+      <StatusCd/>
+      <StatusDesc/>
+      <com.csc_ServerStatusCode/>
+      <com.csc_Severity/>
+    </Status>
+    <RqUID/>
+    <com.csc_PolicyListInquiryRs>
+      <RqUID/>
+      <TransactionResponseDt/>
+      <TransactionEffectiveDt/>
+      <MsgStatus>
+        <MsgStatusCd/>
+      </MsgStatus>
+      <com.csc_SelectList>
+        <Status>
+          <StatusCd/>
+          <StatusDesc/>
+          <com.csc_ServerStatusCode/>
+          <com.csc_Severity/>
+        </Status>
+        <com.csc_RoutingInfo>PolicyNbr|PolicyId|QuoteNbr0|TrsEffDt|OgnEffDt</com.csc_RoutingInfo>
+        <com.csc_ListCompleteInd>Y</com.csc_ListCompleteInd>
+        <com.csc_ListEntry>
+          <com.csc_PolicyLevel>
+            <PolicySummaryInfo>
+              <ItemIdInfo>
+                <OtherIdentifier>
+                  <OtherIdTypeCd></OtherIdTypeCd>
+                  <OtherId/>
+                </OtherIdentifier>
+              </ItemIdInfo>
+              <PolicyNumber com.csc_colind="ReadOnly">1777770A</PolicyNumber>
+              <FullTermAmt>
+                <Amt>1966.00</Amt>
+              </FullTermAmt>
+              <PolicyStatusCd com.csc_colind="ReadOnly">A</PolicyStatusCd>
+              <com.csc_TransactionStatusDesc com.csc_colind="ReadOnly">Issued</com.csc_TransactionStatusDesc>
+              <com.csc_TransAmt>
+                <Amt>0.00</Amt>
+              </com.csc_TransAmt>
+            </PolicySummaryInfo>
+            <StateProvCd com.csc_colind="ReadOnly">KS</StateProvCd>
+            <CompanyProductCd com.csc_colind="ReadOnly">APV</CompanyProductCd>
+            <NAICCd com.csc_colind="ReadOnly">00</NAICCd>
+            <com.csc_LOBCd com.csc_colind="ReadOnly">APV</com.csc_LOBCd>
+            <com.csc_ItemIdInfo>
+              <OtherIdentifier>
+                <OtherIdTypeCd>CompId</OtherIdTypeCd>
+                <OtherId>XD1JNSVJPP4SPREM</OtherId>
+              </OtherIdentifier>
+              <OtherIdentifier>
+                <OtherIdTypeCd>S3OriginCd</OtherIdTypeCd>
+                <OtherId>B</OtherId>
+              </OtherIdentifier>
+              <OtherIdentifier>
+                <OtherIdTypeCd>com.csc_PolicyForceInd</OtherIdTypeCd>
+                <OtherId>I</OtherId>
+              </OtherIdentifier>
+            </com.csc_ItemIdInfo>
+            <com.csc_QuoteInfo>
+              <CompanysQuoteNumber com.csc_colind="ReadOnly">0</CompanysQuoteNumber>
+              <IterationNumber com.csc_colind="ReadOnly">1</IterationNumber>
+              <QuotePreparedDt com.csc_colind="ReadOnly">2011-05-01</QuotePreparedDt>
+            </com.csc_QuoteInfo>
+            <com.csc_BranchCd>0000001</com.csc_BranchCd>
+            <com.csc_ContractTerm>
+              <EffectiveDt com.csc_colind="ReadOnly">2011-05-01</EffectiveDt>
+              <ExpirationDt com.csc_colind="ReadOnly">2012-05-01</ExpirationDt>
+            </com.csc_ContractTerm>
+            <com.csc_DataAffectedCd com.csc_colind="ReadOnly"/>
+            <com.csc_ActivityDescCd com.csc_colind="ReadOnly">N</com.csc_ActivityDescCd>
+            <com.csc_TransactionEffectiveDt com.csc_colind="ReadOnly">2011-05-01</com.csc_TransactionEffectiveDt>
+            <com.csc_InsuredNameIdInfo>
+              <ItemIdInfo>
+                <OtherIdentifier>
+                  <OtherIdTypeCd/>
+                  <OtherId>LSF990709H657SE30700</OtherId>
+                </OtherIdentifier>
+                <OtherIdentifier>
+                  <OtherIdTypeCd>AINName</OtherIdTypeCd>
+                  <OtherId>Susan S Murphy</OtherId>
+                  <TaxIdentity>
+                    <TaxIdTypeCd>SSN</TaxIdTypeCd>
+                    <TaxId>797-87-0165</TaxId>
+                  </TaxIdentity>
+                </OtherIdentifier>
+              </ItemIdInfo>
+            </com.csc_InsuredNameIdInfo>
+            <com.csc_LongName com.csc_colind="ReadOnly">Kevin E Murphy</com.csc_LongName>
+            <com.csc_TaxId com.csc_colind="ReadOnly">397-77-0156</com.csc_TaxId>
+            <com.csc_UserId com.csc_colind="ReadOnly">SE30700</com.csc_UserId>
+            <com.csc_CancelRewriteCd com.csc_colind="ReadOnly"/>
+            <com.csc_OOSInProcessInd>N</com.csc_OOSInProcessInd>
+            <com.csc_TierRatingCd/>
+            <com.csc_WIPOpenInd>Y</com.csc_WIPOpenInd>
+            <com.csc_RestrictedAccessInd>N</com.csc_RestrictedAccessInd>
+            <com.csc_SupportDataDt com.csc_colind="ReadOnly">2011-05-01</com.csc_SupportDataDt>
+            <com.csc_PolicyCurCd>USD</com.csc_PolicyCurCd>
+            <PersVeh>
+              <Manufacturer>PP+HOND</Manufacturer>
+              <ModelYear>1998</ModelYear>
+              <RateClassCd>811110</RateClassCd>
+            </PersVeh>
+            <com.csc_MultiObjectsInd/>
+            <com.csc_ReasonAmdDesc/>
+          </com.csc_PolicyLevel>
+        </com.csc_ListEntry>
+      </com.csc_SelectList>
+    </com.csc_PolicyListInquiryRs>
+  </InsuranceSvcRs>
+</ACORD>
