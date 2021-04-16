@@ -92,6 +92,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {"PaperBinForLetters","LETTER_PAPER_BIN"},
             {"PreventCollectionForAllRsvTypes", "RESTRICT_COLL_ALL_RSV_TYPE"},
             {"PreventCollectionForPerRsvTypes", "RESTRICT_COLL_PER_RSV_TYPE"},
+            {"AllowCollectionsForAssociateRsvTypes", "ALLOW_COLL_ON_ASC_REC"},
             {"AddRecoveryReservetoTotalBalanceAmount","ADD_RCV_RSV_TO_BAL_AMT"},
             {"AddRecoveryReservetoTotalIncurredAmount","ADD_RCV_RSV_TO_INC_AMT"},
             {"PerRsvCollInRsvBal","PER_RSV_COLL_IN_RSV_BAL"},
@@ -814,7 +815,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                     objElemTemp.InnerText = "-1";
                                     objElemParent.AppendChild(objElemTemp);
                                 }
-
+                                
+                                if (Conversion.ConvertObjToStr(objReader.GetValue("ALLOW_COLL_ON_ASC_REC")) != "-1")
+                                {
+                                    objElemTemp = objDOM.CreateElement("AllowCollectionsForAssociateRsvTypes");
+                                    objElemTemp.InnerText = "0";
+                                    objElemParent.AppendChild(objElemTemp);
+                                }
+                                else
+                                {
+                                    objElemTemp = objDOM.CreateElement("AllowCollectionsForAssociateRsvTypes");
+                                    objElemTemp.InnerText = "-1";
+                                    objElemParent.AppendChild(objElemTemp);
+                                }
+                                
                                 if (Conversion.ConvertObjToStr(objReader.GetValue("RESTRICT_COLL_PER_RSV_TYPE")) != "-1")
                                 {
                                     objElemTemp = objDOM.CreateElement("PreventCollectionForPerRsvTypes");

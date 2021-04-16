@@ -2,7 +2,7 @@ import { ControlValueAccessor } from '@angular/forms';
 import { IRequest, EAction } from './../../models/startup/configuration.model';
 import { OrgTreeService } from '../../services/org-tree.service';
 import { OnInit, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
-import { TreeNode } from './tree.interface';
+import { TreeNode, CheckboxProp } from './tree.interface';
 export declare class TreeComponent implements OnInit, OnChanges, ControlValueAccessor {
     private helper;
     resultValue: TreeNode | Array<TreeNode>;
@@ -11,6 +11,8 @@ export declare class TreeComponent implements OnInit, OnChanges, ControlValueAcc
     topNode: TreeNode[];
     allowMultipleSelection: boolean;
     reload: boolean;
+    allowCheckbox: boolean;
+    checkboxProperty: CheckboxProp;
     treeData: any;
     treeDataChange: EventEmitter<any>;
     resource: {
@@ -27,6 +29,8 @@ export declare class TreeComponent implements OnInit, OnChanges, ControlValueAcc
     private populateTree;
     treeDOM(data: any, config: any): void;
     CreateTreeDOM(data: any): void;
+    getPlugins(): string[];
+    getCheckboxProperties(): {};
     writeValue(val: any): void;
     registerOnChange(fn: any): void;
     registerOnTouched(fn: any): void;

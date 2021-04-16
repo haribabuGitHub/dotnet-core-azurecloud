@@ -225,6 +225,14 @@ namespace Utilities.Application.Models
         /// </value>
         [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ReserveOptions/PreventCollectionForAllRsvTypes")]
         public bool PreventCollectionsForReserve { get; set; }
+         /// <summary>
+        /// Gets or sets a value indicating whether [AllowCollectionsForAssociateReserve].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [AllowCollectionsForAssociateReserve]; otherwise, <c>false</c>.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ReserveOptions/AllowCollectionsForAssociateRsvTypes")]
+        public bool AllowCollectionsForAssociateReserve { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether [PreventCollectionsForPerReserve].

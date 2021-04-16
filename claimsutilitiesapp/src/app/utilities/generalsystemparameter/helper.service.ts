@@ -445,6 +445,7 @@ export class GeneralsystemparameterService {
       copartSellerCodeAppraised: [{ value: '', disabled: true }, Validators.required],
       copartVendorCode: [{ value: '', disabled: true }, Validators.required],
       copartSellerCodeSold: [{ value: '', disabled: true }, Validators.required],
+      useEventPIAtClaimLevel: [false],
     });
 
     return this.claimsForm;

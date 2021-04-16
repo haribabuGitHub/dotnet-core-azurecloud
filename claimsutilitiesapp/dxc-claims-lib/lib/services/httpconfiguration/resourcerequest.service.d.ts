@@ -8,6 +8,7 @@ export declare class ResourceRequestService {
     constructor(config: ConfigurationsetupService, serviceRequest: HttpcallService);
     claimResource(request: IRequest): Observable<any>;
     utilityResource(request: IRequest, allowOverideServer?: boolean): Observable<any>;
+    workFlowResource(request: IRequest, allowOverideServer?: boolean): Observable<any>;
     codesResource(request: IRequest): Observable<any>;
     userResource(request: IRequest): Observable<any>;
     multiLingualResource(request: IRequest): Observable<any>;
@@ -18,6 +19,7 @@ export declare class ResourceRequestService {
     createCodePath(href: string): string;
     createUtiltyPath(href: string): string;
     createResourcePath(href: string): string;
+    createWorkFlowPath(href: string): string;
     createEnitiyPath(href: string): string;
     private resourceRequest;
     private getServer;

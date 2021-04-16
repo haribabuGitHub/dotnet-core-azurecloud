@@ -1,4 +1,4 @@
-import { HttpParams } from '@angular/common/http';
+import { HttpParams, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { HttpcallService } from '../httpconfiguration/httpcall.service';
 import { ConfigurationsetupService } from '../startup/configurationsetup.service';
@@ -10,7 +10,7 @@ export declare class GridService {
     private gridRequestEvent;
     constructor(uxapicall: HttpcallService, configuration: ConfigurationsetupService);
     getState(gridRequest: IRequest): Observable<string>;
-    getData(gridRequest: IRequest, params: HttpParams): Observable<IResponse>;
+    getData(gridRequest: IRequest, params: HttpParams, headers?: HttpHeaders): Observable<IResponse>;
     getResource(gridRequest: IRequest): Observable<IResource>;
     saveState(gridState: any, gridId: string): Observable<any>;
     restoreState(gridId: string): Observable<any>;

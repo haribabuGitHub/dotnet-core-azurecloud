@@ -118,6 +118,7 @@ export class ReserveCollectionSectionComponent implements OnInit {
 
     if (this.parentFormGroup.get('preventCollectionsForPerReserve').value > 0) {
       this.parentFormGroup.get('rsvCollRsvTypeCodeList').enable();
+      this.parentFormGroup.get('allowCollectionsForAssociateReserve').enable();
     }
     else {
       this.parentFormGroup.get('rsvCollRsvTypeCodeList').disable();
@@ -126,18 +127,28 @@ export class ReserveCollectionSectionComponent implements OnInit {
     this.preventCollectionsForPerReserveSubscription = this.parentFormGroup.get('preventCollectionsForPerReserve').valueChanges.subscribe((val) => {
       if (val) {
         this.parentFormGroup.get('rsvCollRsvTypeCodeList').enable();
-        this.parentFormGroup.get('preventCollectionsForReserve').setValue(false)
+        this.parentFormGroup.get('preventCollectionsForReserve').setValue(false);
+        this.parentFormGroup.get('allowCollectionsForAssociateReserve').enable();
         this.lbl_preventCollectionsForPerReserve.infoShow();
       }
       else {
         this.parentFormGroup.get('rsvCollRsvTypeCodeList').disable();
+        this.parentFormGroup.get('allowCollectionsForAssociateReserve').disable();
+        this.parentFormGroup.get('allowCollectionsForAssociateReserve').setValue(false);
         this.lbl_preventCollectionsForPerReserve.infoHide();
       }
     });
 
     this.preventCollectionsForReserveSubscription = this.parentFormGroup.get('preventCollectionsForReserve').valueChanges.subscribe((val) => {
       if (val) {
-        this.parentFormGroup.get('preventCollectionsForPerReserve').setValue(false)
+        this.parentFormGroup.get('preventCollectionsForPerReserve').setValue(false);
+        this.parentFormGroup.get('allowCollectionsForAssociateReserve').enable();
+      
+      }
+      else {
+        
+        this.parentFormGroup.get('allowCollectionsForAssociateReserve').disable();
+        this.parentFormGroup.get('allowCollectionsForAssociateReserve').setValue(false);
       }
     });
 

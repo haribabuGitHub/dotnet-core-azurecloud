@@ -20,6 +20,7 @@ export class InterceptorService implements HttpInterceptor {
   private _localstorage;
   private _logService;
   private _loaderService;
+  private _prefixChild = '';
   constructor(
     private http: HttpClient,
     private injector: Injector,
@@ -32,23 +33,33 @@ export class InterceptorService implements HttpInterceptor {
     this._logService = this.injector.get(MessageService);
   }
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+    this._prefixChild = this._localStorageService['prefixChild'] != null ? this._localStorageService['prefixChild'] : '';
     if (!request.url.endsWith('.json')) {
       this._loaderService.show();
       this.processRequest();
     }
 
-    const header = new HttpHeaders();
-    const headerJson = {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-      Authorization: 'bearer ' + this._localStorageService.get('session') as string,
-      clientId: this._localStorageService.get('clientId') as string
-    };
-    const headersConfig = new HttpHeaders(headerJson);
-
-    request = request.clone({
-      headers: headersConfig
-    });
+ if (this.config && this.config.configservice && this.config.configservice.SERVER &&
+      Object.values(this.config.configservice.SERVER).findIndex(((
+      (x) => { return request.url.startsWith(x); })), request.url) > -1) {
+        const header = new HttpHeaders();
+        const headerJson = {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: 'bearer ' + this._localStorageService.get(`${this._prefixChild}session`) as string,
+          clientId: this._localStorageService.get('clientId') as string
+        };
+      
+        if(this._localStorageService.get('cognito-idToken')) {
+        headerJson['cognito-idToken'] = this._localStorageService.get('cognito-idToken');
+        }
+      
+        const headersConfig = new HttpHeaders(headerJson);
+    
+        request = request.clone({
+          headers: headersConfig
+        });
+    }
 
     return next.handle(request).pipe(
       tap(ev => {
@@ -113,10 +124,11 @@ export class InterceptorService implements HttpInterceptor {
 
   processRequest = () => {
     try {
+      this._prefixChild = this._localStorageService['prefixChild'] != null ? this._localStorageService['prefixChild'] : '';
       const configData = this.config.configservice;
       const newDateTime = new Date().getTime() / 1000;
       const newTime = Math.trunc(newDateTime);
-      const currentAccessToken = this._localStorageService.get('session') as string;
+      const currentAccessToken = this._localStorageService.get(`${this._prefixChild}session`) as string;
       const isCognitoAuthentication = this._localStorageService.get('isCognitoAuthentication');
       let injector = this.injector;
       if (currentAccessToken != null && isCognitoAuthentication != null && isCognitoAuthentication == "true") {
@@ -172,7 +184,7 @@ export class InterceptorService implements HttpInterceptor {
               const config = {
                 headers: {
                   'Content-Type': 'application/json',
-                  'Authorization': 'bearer ' + vm._localStorageService.get('session'),
+                  'Authorization': 'bearer ' + vm._localStorageService.get(`${this._prefixChild}session`),
                   'clientId': vm._localStorageService.get('clientId'),
                   'IsFromUX': true,
                   'ViewId': vm._localStorageService.get('currentViewId')
@@ -189,7 +201,7 @@ export class InterceptorService implements HttpInterceptor {
                 }, {
                   headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': 'bearer ' + vm._localStorageService.get('session'),
+                    'Authorization': 'bearer ' + vm._localStorageService.get(`${this._prefixChild}session`),
                     'clientId': vm.
                     _localStorageService.get('clientId'),
                     'IsFromUX': 'true',

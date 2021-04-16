@@ -18,6 +18,8 @@ export declare class CrudLookupComponent extends BaseComponent implements Contro
     removeiconarialabel: string;
     addrequired: boolean;
     autosearchrequired: boolean;
+    minimumColumns: number;
+    maximumColumns: number;
     key: string;
     required: boolean;
     disabled: false;
@@ -29,7 +31,7 @@ export declare class CrudLookupComponent extends BaseComponent implements Contro
     constructor(config: ConfigurationsetupService);
     ngOnChange(): void;
     ngOnInit(): void;
-    displayFn: (code: any) => any;
+    displayFn: (code: any) => string;
     writeValue(val: any): void;
     ngOnDestroy(): void;
     registerOnChange(fn: any): void;

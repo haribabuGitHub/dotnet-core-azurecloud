@@ -12,7 +12,7 @@ const moment = moment_;
 export class Helper {
    
     constructor(private config: ConfigurationsetupService, private messageService: MessageService, private datePipe: DatePipe,
-        private _localStorageService: LocalStorageService, private helpe: Helper) {
+        private _localStorageService: LocalStorageService) {
       }
 
     public convertDateToControlFormat(date: string, userFormat: string): string {

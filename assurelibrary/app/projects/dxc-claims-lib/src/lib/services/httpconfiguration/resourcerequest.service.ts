@@ -28,6 +28,14 @@ export class ResourceRequestService {
     return this.resourceRequest(request);
   }
 
+  workFlowResource(request: IRequest, allowOverideServer = false): Observable<any> {
+    if (!allowOverideServer) {
+      const server = this.getServer(ServiceRequest.WORKFLOW, this.config.configservice);
+      request.url = server + '/' + request.url;
+    }
+    return this.resourceRequest(request);
+  }
+
   codesResource(request: IRequest): Observable<any> {
     const server = this.getServer(ServiceRequest.CODESERVER, this.config.configservice);
     request.url = server + '/' + request.url;
@@ -77,6 +85,10 @@ export class ResourceRequestService {
     return this.getServer(ServiceRequest.RESOURCESERVER, this.config.configservice) + '/' + href;
   }
 
+  createWorkFlowPath(href: string): string {
+    return this.getServer(ServiceRequest.WORKFLOW, this.config.configservice) + '/' + href;
+  }
+  
   createEnitiyPath(href: string): string {
     return this.getServer(ServiceRequest.ENTITYSERVER, this.config.configservice) + '/' + href;
   }

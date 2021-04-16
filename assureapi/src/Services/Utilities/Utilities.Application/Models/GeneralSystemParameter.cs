@@ -3089,6 +3089,15 @@ namespace Utilities.Application.Models
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CopartSellerCodeSold']")]
         [JsonIgnore]
 	    public string CopartSellerCodeSold { get; set; }
-	
+
+        /// <summary>
+        /// Gets or sets the UseEventPIAtClaimLevel.
+        /// </summary>
+        /// <value>
+        /// The UseEventPIAtClaimLevel.
+        /// </value>      
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseEventPIAtClaimLevel']")]
+        public bool UseEventPIAtClaimLevel { get; set; }
+
 	}
 }
