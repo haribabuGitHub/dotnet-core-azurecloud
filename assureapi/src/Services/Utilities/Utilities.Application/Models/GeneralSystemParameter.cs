@@ -3030,7 +3030,7 @@ namespace Utilities.Application.Models
 		 /// <summary>
         /// Gets or sets the Activation code to enable Copart .
         /// </summary>
-		[JsonIgnore]
+	
 		 public string UseCopartActivationCode { get; set; } 
 		/// <summary>
         /// <c>true</c> if [UseCopart]; otherwise, <c>false</c>.
@@ -3038,7 +3038,7 @@ namespace Utilities.Application.Models
         /// <value>
         /// The UseCopart.
         /// </value>
-        [JsonIgnore]
+       
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseCopart']")]
         public bool UseCopart { get; set; }
 
@@ -3049,7 +3049,7 @@ namespace Utilities.Application.Models
         /// The CopartThirdPartyInterface.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CopartThirdPartyInterface']")]
-        [JsonIgnore]
+        
 		public string CopartThirdPartyInterface { get; set; }
 
          /// <summary>
@@ -3059,7 +3059,7 @@ namespace Utilities.Application.Models
         /// The CopartCompanyCode.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CopartCompanyCode']")]
-        [JsonIgnore]
+        
 		public string CopartCompanyCode { get; set; }
         
 		  /// <summary>
@@ -3069,7 +3069,7 @@ namespace Utilities.Application.Models
         /// The CopartSellerCodeAppraised.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CopartSellerCodeAppraised']")]
-        [JsonIgnore]
+        
 		public string CopartSellerCodeAppraised { get; set; }
           /// <summary>
         /// Gets or sets the CopartVendorCode.
@@ -3078,7 +3078,7 @@ namespace Utilities.Application.Models
         /// The CopartVendorCode.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CopartVendorCode']")]
-        [JsonIgnore]
+        
 		public string CopartVendorCode { get; set; }
           /// <summary>
         /// Gets or sets the CopartSellerCodeSold.
@@ -3087,8 +3087,19 @@ namespace Utilities.Application.Models
         /// The CopartSellerCodeSold.
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CopartSellerCodeSold']")]
-        [JsonIgnore]
+       
 	    public string CopartSellerCodeSold { get; set; }
+
+
+       
+        /// Gets or sets the CopartUrl.
+        /// </summary>
+        /// <value>
+        /// The CopartUrl.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CopartUrl']")]
+        
+        public string CopartUrl { get; set; }
 
         /// <summary>
         /// Gets or sets the UseEventPIAtClaimLevel.

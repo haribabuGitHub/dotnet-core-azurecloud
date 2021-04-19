@@ -1,4 +1,4 @@
-<!--
+
 <div class="form-group" [formGroup]="parentFormGroup">
     <div class="row">
         <div class="col-md-4">
@@ -31,7 +31,7 @@
 
             <div>
                 <dxc-claims-textinput id="copartCompanyCode" arialabelledby="lbl_CopartCompanyCode"
-                    formControlName="copartCompanyCode">
+                   type="password" formControlName="copartCompanyCode">
                 </dxc-claims-textinput>
             </div>
         </div>
@@ -44,7 +44,7 @@
 
             <div>
                 <dxc-claims-textinput id="copartSellerCodeAppraised" arialabelledby="lblCopartSellerCodeAppraised"
-                    formControlName="copartSellerCodeAppraised">
+                type="password"  formControlName="copartSellerCodeAppraised">
                 </dxc-claims-textinput>
             </div>
         </div>
@@ -56,7 +56,7 @@
         </dxc-claims-label>
         <div>
             <dxc-claims-textinput id="copartVendorCode" arialabelledby="lbl_copartVendorCode"
-                formControlName="copartVendorCode">
+            type="password"  formControlName="copartVendorCode">
             </dxc-claims-textinput>
         </div>
     </div>
@@ -70,12 +70,24 @@
 
         <div>
             <dxc-claims-textinput id="copartSellerCodeSold" arialabelledby="lbl_CopartSellerCodeSold"
-                formControlName="copartSellerCodeSold">
+            type="password"  formControlName="copartSellerCodeSold">
             </dxc-claims-textinput>
         </div>
     </div>
-</div>
+    <div class="col-md-3">
+        <dxc-claims-label id="lbl_CopartUrl" [text]="resources | resource: 'lblCopartUrl'">
+
+        </dxc-claims-label>
+
+
+        <div>
+            <dxc-claims-textinput id="copartUrl" arialabelledby="lbl_CopartUrl"
+              formControlName="copartUrl">
+            </dxc-claims-textinput>
+        </div>
+    </div>
+
 </div>
 <app-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true" [name]="moduleName"
   (onClose)="closeClick($event)"></app-activationcode>
- -->
+
