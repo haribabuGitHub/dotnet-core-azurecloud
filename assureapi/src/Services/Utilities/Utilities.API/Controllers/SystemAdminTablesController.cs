@@ -6,7 +6,7 @@ namespace Utilities.API.Controllers
 {
     using System;
     using System.Collections.Generic;
-    using Claims.BusinessAdaptor.RMUtilities.Intefaces;
+    using Utilities.Infrastructure.Intefaces;
     using Claims.Common;
     using Claims.Models;
     using Claims.Security;

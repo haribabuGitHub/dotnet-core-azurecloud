@@ -4,7 +4,7 @@ using Microsoft.Extensions.Configuration;
 using System.Xml;
 using Utilities.Infrastructure.Common;
 
-namespace Claims.BusinessAdaptor.RMUtilities.Intefaces
+namespace Utilities.Infrastructure.Intefaces
 {
 	/// <summary>	
 	///	This class is used to call the application layer component for RM Utilities

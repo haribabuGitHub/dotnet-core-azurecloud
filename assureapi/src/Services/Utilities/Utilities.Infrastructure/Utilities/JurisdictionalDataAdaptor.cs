@@ -9,14 +9,14 @@ namespace Utilities.Infrastructure
     using Claims.Models;
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
-    using Claims.BusinessAdaptor.RMUtilities.Intefaces;
+	using Utilities.Infrastructure.Intefaces;
 
 
-    /// <summary>	
-    ///	This class is used to call the application layer component for RM Utilities
-    ///	which implements the functionality of Jurisdictional data.
-    /// </summary>
-    public class JurisdictionalDataAdaptor:BusinessAdaptorBase , IJurisdictionalDataAdaptor
+	/// <summary>	
+	///	This class is used to call the application layer component for RM Utilities
+	///	which implements the functionality of Jurisdictional data.
+	/// </summary>
+	public class JurisdictionalDataAdaptor:BusinessAdaptorBase , IJurisdictionalDataAdaptor
 	{
 		#region Constructor
 		/// <summary>
