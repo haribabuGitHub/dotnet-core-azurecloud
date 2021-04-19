@@ -1,0 +1,15 @@
+<div class="container">
+    
+    <form id="frmData" name="frmData" aria-describedby="header1" [formGroup]="claimsForm">
+        <dxc-claims-accordion [padding]="'xxsmall'" [margin]="'xxsmall'" 
+        [id]="'accId'" [isexpanded]="isExpanded"
+        (onClick)="isExpanded=!isExpanded" [label]="'Accordian'">
+        <dxc-claims-label text="Claim Number" id="lbl_claimNumber">
+      </dxc-claims-label>
+      <dxc-claims-textinput id="claimNumber" arialabelledby="lbl_claimNumber" labelPosition="before"
+      formControlName="claim_number"></dxc-claims-textinput>
+      
+        
+      </dxc-claims-accordion>
+      </form>
+  </div>

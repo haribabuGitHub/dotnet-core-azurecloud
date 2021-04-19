@@ -1,3 +1,4 @@
+import { AccordionComponent } from './accordion/accordion.component';
 import { EditorComponent } from './editor/editor.component';
 import { TreeComponent1 } from './tree/tree.component';
 import { InfoTextComponent } from './info-text/info-text.component';
@@ -18,6 +19,7 @@ const routes: Routes = [
   { path: 'textinfo', component: InfoTextComponent },
   { path: 'tree', component: TreeComponent1 },
   { path: 'editor', component: EditorComponent },
+  { path: 'accordian', component: AccordionComponent },
 ];
 
 @NgModule({

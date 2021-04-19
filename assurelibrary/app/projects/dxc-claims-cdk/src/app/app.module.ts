@@ -1,3 +1,6 @@
+import { TextinputModule } from './../../../dxc-claims-lib/src/lib/components/textinput/textinput.module';
+import { AccordionComponent } from './accordion/accordion.component';
+import { AccordionModule } from './../../../dxc-claims-lib/src/lib/components/accordion/accordion.module';
 import { FroalaEditorModule } from 'angular-froala-wysiwyg';
 import { TextareaModule } from './../../../dxc-claims-lib/src/lib/components/textarea/textarea.module';
 import { CookieService } from 'ngx-cookie-service';
@@ -44,7 +47,8 @@ export function startupServiceFactory(startupService: AppInitializer) {
       TextAreaComponent1,
       InfoTextComponent,
       TreeComponent1,
-      EditorComponent
+      EditorComponent,
+      AccordionComponent
    ],
    imports: [
       BrowserModule,
@@ -69,6 +73,8 @@ export function startupServiceFactory(startupService: AppInitializer) {
       NgxMatTimepickerModule,
       DatepickerModule,
       CrudTableModule,
+      AccordionModule,
+      TextinputModule,
       LocalStorageModule.forRoot({
          prefix: 'rma.csc.com',
          storageType: 'localStorage'
