@@ -18,12 +18,12 @@ import { AssureclaimsCommonModule } from '../../../dxc-claims-lib/src/lib/dxc-cl
 import { LocalStorageModule } from 'angular-2-local-storage';
 import { NgxMatTimepickerModule } from '@angular-material-components/datetime-picker';
 import {
-     DatepickerModule
- } from '../../../dxc-claims-lib/src/lib/components/datepicker/datepicker.module';
+   DatepickerModule
+} from '../../../dxc-claims-lib/src/lib/components/datepicker/datepicker.module';
 import { DatePickerComponent } from './date-picker/date-picker.component';
 import { CrudTableModule } from '../../../dxc-claims-lib/src/lib/components/crud-table/crud-table.module';
 import { CrudGridDemoComponent } from './crud-grid-demo/crud-grid-demo.component';
-import { TextAreaComponent1} from './text-area/text-area.component';
+import { TextAreaComponent1 } from './text-area/text-area.component';
 import { InfoTextComponent } from './info-text/info-text.component';
 import { TreeComponent1 } from './tree/tree.component';
 import { TextEditorModule } from 'projects/dxc-claims-lib/src/public-api';
@@ -70,8 +70,8 @@ export function startupServiceFactory(startupService: AppInitializer) {
       DatepickerModule,
       CrudTableModule,
       LocalStorageModule.forRoot({
-        prefix: 'rma.csc.com',
-        storageType: 'localStorage'
+         prefix: 'rma.csc.com',
+         storageType: 'localStorage'
       })
    ],
    providers: [ResizeService, CookieService, AppInitializer,

@@ -151,7 +151,8 @@ export class LobparametersetupService {
       weeksPerMonth: [0],
       usePolicyInterface: false,
       deductibleReserveMappingList:[[]],
-      deductibleReservesTypeList:[[]]
+      deductibleReservesTypeList:[[]],
+      allowCollectionsForAssociateReserve:[false]
     });
     return this.claimsForm;
   }

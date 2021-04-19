@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Claims.Common.Globalization\Claims.Common.Globalization.csproj" />
+    <ProjectReference Include="..\Claims.Db\Claims.Db.csproj" />
+    <ProjectReference Include="..\Claims.ExceptionTypes\Claims.ExceptionTypes.csproj" />
+    <ProjectReference Include="..\Claims.Models\Claims.Models.csproj" />
+    <ProjectReference Include="..\Claims.Settings\Claims.Settings.csproj" />
+  </ItemGroup>
+
+</Project>

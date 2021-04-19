@@ -1,0 +1,29 @@
+<ClaimXPropertyLoss>
+  <ClaimId/>
+  <RowId/>
+  <Insured/>
+  <PropertyType codeid=""/>
+  <Damage /> 
+  <PlProperty codeid="" /> 
+  <SeenAt /> 
+  <EstDamage/>
+  <Date /> 
+  <Description /> 
+  <Time /> 
+  <LocOfTheft codeid="" /> 
+  <ExpenseFrom /> 
+  <Owner codeid="" /> 
+  <ExpenseTo /> 
+  <IncendiaryFire/>
+  <Vacant/>
+  <UnderConstruction/>
+  <OtherInsurance/>
+  <PolholderIsPropertyOwner/>
+  <PolicyHolder codeid="" /> 
+  <Company codeid="" /> 
+  <PolicyNumber /> 
+  <Coverages /> 
+  <Limits /> 
+  <DemandOfferList committedcount="" /> 
+  <SalvageList committedcount="" /> 
+  </ClaimXPropertyLoss>

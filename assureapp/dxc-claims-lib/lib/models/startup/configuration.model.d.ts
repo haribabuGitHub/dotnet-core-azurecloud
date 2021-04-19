@@ -1,5 +1,5 @@
 import { ICodes } from '../lookup/lookup.model';
-import { HttpParams } from '@angular/common/http';
+import { HttpParams, HttpHeaders } from '@angular/common/http';
 import { ELookupType, Mode, GridMode } from '../lookup/lookup';
 import { FormGroup } from '@angular/forms';
 import { EUserLookupOptions } from '../lookup/lookup';
@@ -100,7 +100,9 @@ export declare enum EAction {
     FORMDIRTY = 15,
     DELETEANDSAVE = 16,
     ONRENDER = 17,
-    ONCLOSEPOPUP = 18
+    ONCLOSEPOPUP = 18,
+    CHECKED = 19,
+    UNCHECKED = 20
 }
 export interface IRequest {
     url: string;
@@ -108,6 +110,7 @@ export interface IRequest {
     params?: HttpParams;
     body?: any;
     serverSideFilter?: boolean;
+    headers?: HttpHeaders;
 }
 export interface IResponse {
     _embedded: Array<any>;
@@ -170,6 +173,8 @@ export interface ICodeLookupProperties extends IFieldsBaseProperties {
     addrequired?: boolean;
     supplementalgridstateRequest?: IRequest;
     allowServerFilter?: boolean;
+    minimumColumns?: number;
+    maximumColumns?: number;
 }
 export interface IOrghLookupProperties extends IFieldsBaseProperties {
     lookupType: ELookupType;
@@ -181,6 +186,7 @@ export interface IOrghLookupProperties extends IFieldsBaseProperties {
     treerequest: IRequest;
     orghStateRequest: IRequest;
     orghresourceRequest: IRequest;
+    level?: string;
     isApplyChangeEvent?: boolean;
 }
 export interface IUserLookupProperties extends IFieldsBaseProperties {

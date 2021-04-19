@@ -1,7 +1,7 @@
 import { IRequest } from '../../models/startup/configuration.model';
 import * as Immutable from 'immutable';
 import { GridOptions } from 'ag-grid-community';
-export declare class Helper {
+export declare class GridHelper {
     private gridEventCall;
     private gridApi;
     private gridColumnApi;

@@ -18,7 +18,7 @@ import {
 import { IRequest, EMethod, IResponse, IAdditionalParams } from '../../models/startup/configuration.model';
 import { CellrenderComponent } from './cellrender/cellrender.component';
 import { SimplecellclickComponent } from './simplecellclickrenderer/simplecellclick.component';
-import { Helper } from '../../helpers/grid/helper';
+import { GridHelper } from '../../helpers/grid/helper';
 import { GridOptions, ColDef, Module } from 'ag-grid-community';
 import { HttpParams } from '@angular/common/http';
 import { EAction } from '../../models/startup/configuration.model';
@@ -96,7 +96,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
 
   constructor(
     private gridService: GridService,
-    private commonServiceEvent: Helper,
+    private commonServiceEvent: GridHelper,
     private resizeService: ResizeService,
     private config: ConfigurationsetupService,
     private changeDetecorRef: ChangeDetectorRef) {
@@ -138,8 +138,10 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
     };
 
     if (this.allowRowSelection) {
-      this.defaultColDef.headerCheckboxSelection = isFirstColumn;
       this.defaultColDef.checkboxSelection = isFirstColumn;
+    };
+    if (this.allowRowSelection && this.rowSelection == RowSelectionType.MULTI) {
+      this.defaultColDef.headerCheckboxSelection = isFirstColumn;
     };
 
     this.gridEventSubscription = this.commonServiceEvent.gridEvent
@@ -184,7 +186,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
   onGridReady(params) {
     this.gridApi = params.api;
     this.gridColumnApi = params.columnApi;
-    this.gridService.getData(this.gridRequest, this.gridRequest.params).subscribe((response) => {
+    this.gridService.getData(this.gridRequest, this.gridRequest.params, this.gridRequest.headers).subscribe((response) => {
       this.commonServiceEvent.gridSelectedRows = Immutable.List([]);
       this.gridOptions.api.setColumnDefs(this.gridOptions.columnDefs);
       this.gridOptions.rowData = response._embedded[this.node];
@@ -540,7 +542,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
     fin.forEach((col, i) => {
       // hide column header in export
       let showColHeader = true;
-      if (col.exportToCol && col.exportToCol !== null
+      if (col.exportToCol != null
         && col.exportToCol !== '' && col.exportToCol === false) {
         showColHeader = false;
       }
@@ -572,8 +574,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
 
           // hide column from export to excel
           let showCol = true;
-          if (col.exportToCol
-            && col.exportToCol !== null &&
+          if (col.exportToCol != null &&
             col.exportToCol !== ''
             && col.exportToCol === false) {
             showCol = false;
@@ -584,8 +585,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
               c: ci
             });
 
-            if (col.exportToCol &&
-              col.exportToCol !== null &&
+            if (col.exportToCol != null &&
               col.exportToCol !== '' &&
               col.exportToCol.length > 0) {
 
@@ -970,7 +970,7 @@ export class GridComponent extends BaseComponent implements AfterViewInit, OnDes
   }
 
   private gridRequestCall = (gridRequest: IRequest, filterQuery: HttpParams) => {
-    this.watcherSubscription = this.gridService.getData(gridRequest, filterQuery).subscribe((response) => {
+    this.watcherSubscription = this.gridService.getData(gridRequest, filterQuery, this.gridRequest.headers).subscribe((response) => {
       this.gridOptions.rowData = response._embedded[this.node];
       ///this.gridId = response.additionalParams['gridId'];
 

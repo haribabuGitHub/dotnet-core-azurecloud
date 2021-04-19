@@ -1,0 +1,96 @@
+namespace Utilities.Infrastructure
+{
+    using System;
+    using System.Xml;
+    using Utilities.Infrastructure.Common;
+    using Utilities.Infrastructure.UtilitiesAdaptor;
+    using Claims.Common;
+    using Claims.ExceptionTypes;
+
+	
+	/// <summary>	
+	///	This class is used to call the application layer component for RM Utilities
+	///	which implements the functionality of FROI Batch Printing.
+	/// </summary>
+	public class FROIBatchPrintingAdaptor :  BusinessAdaptorBase
+	{
+		#region Constructor
+		/// <summary>
+		/// Default Constructor
+		/// </summary>
+		public FROIBatchPrintingAdaptor(){}
+
+		#endregion
+
+		#region Public Methods
+
+		/// <summary>
+		///		This method is a wrapper to Riskmaster.Application.RMUtilities.FROIBatchPrinting.Get() method.		
+		/// </summary>
+		/// <param name="p_objXmlIn">Input XML document
+		/// </param>
+		/// <param name="p_objXmlOut">XML containing the results
+		///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.FROIBatchPrinting.xml
+		/// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+		/// <returns>True/False for success or failure of the function</returns>
+		public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+		{
+			FROIBatchPrinting objFroi=null; 			
+			try
+			{
+                objFroi = new FROIBatchPrinting(connectionString, base.ClientId, configKeys, connectionStringKeys);
+				p_objXmlOut=objFroi.Get(p_objXmlIn);
+				return true;
+			}
+			catch(RMAppException p_objException)
+			{
+				p_objErrOut.Add(p_objException,BusinessAdaptorErrorType.Error);
+				return false;
+			}
+			catch(Exception p_objException)
+			{
+                p_objErrOut.Add(p_objException, Globalization.GetString("FROIBatchPrintingAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+				return false;
+			}
+			finally
+			{
+				objFroi = null;
+			}
+		}
+
+		/// <summary>
+		///		This method is a wrapper to Riskmaster.Application.RMUtilities.FROIBatchPrinting.Save() method.		
+		/// </summary>
+		/// <param name="p_objXmlIn">Input XML document
+		/// </param>
+		/// <param name="p_objXmlOut">XML containing the results
+		///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.FROIBatchPrinting.xml
+		/// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+		/// <returns>True/False for success or failure of the function</returns>
+		public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+		{
+			FROIBatchPrinting objFroi=null; 			
+			try
+			{
+                objFroi = new FROIBatchPrinting(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
+				p_objXmlOut=objFroi.Save(p_objXmlIn);
+				return true;
+			}
+			catch(RMAppException p_objException)
+			{
+				p_objErrOut.Add(p_objException,BusinessAdaptorErrorType.Error);
+				return false;
+			}
+			catch(Exception p_objException)
+			{
+                p_objErrOut.Add(p_objException, Globalization.GetString("FROIBatchPrintingAdaptor.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+				return false;
+			}
+			finally
+			{
+				objFroi = null;
+			}
+		}
+		#endregion
+	}
+}

@@ -8,7 +8,7 @@ import { GridOptions } from 'ag-grid-community';
 @Injectable({
   providedIn: 'root'
 })
-export class Helper {
+export class GridHelper {
   private gridEventCall = new Subject();
   private gridApi = null;
   private gridColumnApi = null;

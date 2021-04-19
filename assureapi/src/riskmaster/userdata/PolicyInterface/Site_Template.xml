@@ -1,0 +1,21 @@
+﻿<Instance>
+ <SiteUnit>
+  <SiteId>0</SiteId> 
+  <SiteNumber /> 
+  <Name></Name> 
+  <Optional></Optional> 
+  <Adsress1></Adsress1> 
+  <Adsress2></Adsress2> 
+  <StateId codeid="0"></StateId> 
+  <City></City> 
+  <ZipCode></ZipCode> 
+  <CountryId codeid="0"></CountryId> 
+  <PhoneNumber></PhoneNumber> 
+  <Contact></Contact> 
+  <TaxLocation></TaxLocation> 
+  <UnemployementNumber></UnemployementNumber> 
+  <NoOfEmp></NoOfEmp> 
+  <FEIN></FEIN> 
+  <SIC></SIC> 
+  </SiteUnit>
+  </Instance>

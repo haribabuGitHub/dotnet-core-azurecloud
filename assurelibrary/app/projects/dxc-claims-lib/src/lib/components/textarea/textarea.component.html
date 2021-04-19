@@ -1,5 +1,5 @@
 <mat-form-field class="area-description">
-  <textarea class="mt-n4 pt-4" matInput matTextareaAutosize [value]="value" (input)="onChanged($event)" [attr.id]="id"
+  <textarea type="textarea" class="mt-n4 pt-4 cdk-textarea-autosize-measuring" matInput matTextareaAutosize [value]="value" (input)="onChanged($event)" [attr.id]="id"
     [matAutosizeMaxRows]="autosizeMaxRows" [attr.maxlength]="maxLength" [attr.aria-label]="label" [attr.aria-labelledby]="arialabelledby"
     [disabled]="disabled" [matAutosizeMinRows]="autosizeMinRows" [matTextareaAutosize]="textareaAutosize"></textarea>
 </mat-form-field>

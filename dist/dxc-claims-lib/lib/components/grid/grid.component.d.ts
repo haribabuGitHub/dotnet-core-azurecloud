@@ -10,7 +10,7 @@ import { IEventResponse, IResource, RowSelectionType } from '../../models/grid/g
 import { IRequest, IAdditionalParams } from '../../models/startup/configuration.model';
 import { CellrenderComponent } from './cellrender/cellrender.component';
 import { SimplecellclickComponent } from './simplecellclickrenderer/simplecellclick.component';
-import { Helper } from '../../helpers/grid/helper';
+import { GridHelper } from '../../helpers/grid/helper';
 import { GridOptions, ColDef } from 'ag-grid-community';
 import { HttpParams } from '@angular/common/http';
 import { Action } from '../grid/gridaction';
@@ -96,7 +96,7 @@ export declare class GridComponent extends BaseComponent implements AfterViewIni
     node: string;
     gridEvent: EventEmitter<IEventResponse>;
     inputValue: string;
-    constructor(gridService: GridService, commonServiceEvent: Helper, resizeService: ResizeService, config: ConfigurationsetupService, changeDetecorRef: ChangeDetectorRef);
+    constructor(gridService: GridService, commonServiceEvent: GridHelper, resizeService: ResizeService, config: ConfigurationsetupService, changeDetecorRef: ChangeDetectorRef);
     ngOnInit(): void;
     ngOnDestroy(): void;
     onScroll(): void;

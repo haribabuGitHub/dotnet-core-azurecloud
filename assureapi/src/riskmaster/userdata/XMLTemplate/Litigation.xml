@@ -1,0 +1,40 @@
+<ClaimXLitigation>
+  <ClaimId/>
+  <LitigationRowId/>
+  <DocketNumber/>
+<JudgeEntity>
+  <LastName /> 
+  <FirstName /> 
+  <EntityId/>
+  <Addr1 /> 
+  <Addr2 /> 
+  <City /> 
+  <StateId codeid="0" /> 
+  <ZipCode /> 
+  <CountryCode codeid="0" /> 
+</JudgeEntity>
+  <SuitDate /> 
+  <CourtDate /> 
+  <VenueStateId codeid="0" /> 
+  <County /> 
+  <LitTypeCode codeid="0" /> 
+  <LitStatusCode codeid="0" /> 
+  <DemandAllegations /> 
+ <CoAttorneyEntity>
+  <EntityId/>
+  <LastName /> 
+  <ParentEid codeid="0" /> 
+  <FirstName /> 
+  <Phone1 /> 
+  <Addr1 /> 
+  <Phone2 /> 
+  <Addr2 /> 
+  <FaxNumber /> 
+  <City /> 
+  <StateId codeid="0" /> 
+  <ZipCode /> 
+  <CountryCode codeid="0" /> 
+</CoAttorneyEntity>
+  <ExpertList committedcount="" /> 
+  <DemandOfferList committedcount="" /> 
+</ClaimXLitigation>

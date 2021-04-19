@@ -6,7 +6,7 @@ import { IUsers } from '../../../models/lookup/lookup.model';
 import { BaselookupComponent } from '../baselookup/baselookup.component';
 import { BaseComponent } from '../../basecomponent';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { Helper } from '../../../helpers/grid/helper';
+import { GridHelper } from '../../../helpers/grid/helper';
 import { EventType } from '../../../models/grid/grid.model';
 import { LookupService } from '../../../services/lookup/lookup.service';
 import { Observable } from 'rxjs';
@@ -73,7 +73,7 @@ export class UserLookupComponent extends BaseComponent implements ControlValueAc
   resources: any;
   quickLookupRequest: IRequest;
   enableQuickLookup: boolean = false;
-  constructor(private commonServiceEvent: Helper, private lookupService: LookupService, private messageService: MessageService) {
+  constructor(private commonServiceEvent: GridHelper, private lookupService: LookupService, private messageService: MessageService) {
     super();
   }
 

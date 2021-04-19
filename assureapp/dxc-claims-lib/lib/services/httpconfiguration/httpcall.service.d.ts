@@ -10,5 +10,7 @@ export declare class HttpcallService {
     put<T>(url: string, body: any): Observable<T>;
     delete<T>(url: string): Observable<T>;
     patch<T>(url: string, body: string): Observable<T>;
+    getWithHeaders<T>(url: string, optionsData?: object): Observable<T>;
+    postWithHeaders<T>(url: string, body: any, optionsData?: object): Observable<T>;
     processExecution: () => void;
 }

@@ -1,0 +1,18 @@
+﻿<Instance>
+  <Unit>
+    <UnitNo></UnitNo>
+    <UnitType></UnitType>
+    <Status></Status>
+    <Desc></Desc>
+    <Vin></Vin>
+    <City></City>
+    <ZipCode></ZipCode>
+    <State></State>
+    <SequenceNumber></SequenceNumber>
+    <InsLineCd></InsLineCd>
+	<RiskSubLoc></RiskSubLoc>
+	<RiskLoc></RiskLoc>
+	<Product></Product>
+    <StatUnitNo></StatUnitNo>
+  </Unit>
+</Instance>

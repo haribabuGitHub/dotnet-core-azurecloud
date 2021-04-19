@@ -1,0 +1,93 @@
+﻿     <Claim>
+	<EventId/>
+        <ClaimId/>
+        <ClaimNumber/>
+        <LineOfBusCode/>
+        <ClaimTypeCode codeid=""/>
+        <DateOfClaim/>
+        <TimeOfClaim/>
+        <ClaimStatusCode codeid=""/>
+        <DttmClosed/>
+        <MethodClosedCode codeid="">
+        </MethodClosedCode>
+        <DateRptdToRm>
+        </DateRptdToRm>
+        <EstCollection/>
+        <PrimaryPolicyId/>
+        <FileNumber/>
+        <PaymntFrozenFlag/>
+        <ServiceCode codeid=""/>
+        <LssClaimInd/>
+        <EmailAddresses/>
+        <PoliceAgencyEid codeid=""/>
+              <Acord tablename="">
+          <CLAIM_ID/>
+          <REMARKS>
+          </REMARKS>
+          <AMT_OF_LOSS/>
+          <REPORTED_TO>
+          </REPORTED_TO>
+          <CONTACT_CODE codeid="0">
+          </CONTACT_CODE>
+          <PREMISES_TYPE>
+          </PREMISES_TYPE>
+          <PRODUCT_TYPE>
+          </PRODUCT_TYPE>
+          <CONTACT_RES_PHONE>
+          </CONTACT_RES_PHONE>
+          <PREM_INS_CODE codeid="0">
+          </PREM_INS_CODE>
+          <PROD_INS_CODE codeid="0">
+          </PROD_INS_CODE>
+          <WHERE_PROD_SEEN>
+          </WHERE_PROD_SEEN>
+          <OTH_LIABILITY>
+          </OTH_LIABILITY>
+          <INJ_EMP_NAME_ADDR>
+          </INJ_EMP_NAME_ADDR>
+          <INJ_EMP_PHONE>
+          </INJ_EMP_PHONE>
+          <WHERE_CONTACT>
+          </WHERE_CONTACT>
+          <WHEN_CONTACT>
+          </WHEN_CONTACT>
+          <DESC_PROP_DAMAGED>
+          </DESC_PROP_DAMAGED>
+          <DAMAGED_COMP_NAME>
+          </DAMAGED_COMP_NAME>
+          <DAMAGED_POL_NUM>
+          </DAMAGED_POL_NUM>
+          <DAMAGED_NAME_ADDR>
+          </DAMAGED_NAME_ADDR>
+          <DAMAGED_PHONE2>
+          </DAMAGED_PHONE2>
+          <DAMAGED_PHONE1>
+          </DAMAGED_PHONE1>
+          <DESC_DAMAGE>
+          </DESC_DAMAGE>
+          <DAMAGE_EST_AMT/>
+          <WHERE_DAMAGE_SEEN>
+          </WHERE_DAMAGE_SEEN>
+          <OTH_VEH_PROP_INS codeid="0">
+          </OTH_VEH_PROP_INS>
+          <DRIVER_OWNER codeid="0">
+          </DRIVER_OWNER>
+          <RPT_NUM>
+          </RPT_NUM>
+          <VIOLATIONS>
+          </VIOLATIONS>
+          <PROP_DAMAGED_VEH codeid="0">
+          </PROP_DAMAGED_VEH>
+          <CARTEST_TEXT>
+          </CARTEST_TEXT>
+        </Acord>
+        <ClaimantList committedcount="" />
+        <AdjusterList committedcount="" />
+        <LitigationList committedcount="" />
+        <SubrogationList committedcount="" />
+        <PropertyLossList committedcount="" />
+        <UnitList committedcount="" />
+        <LiabilityLossList committedcount="" />
+        <ArbitrationList committedcount="" />
+        <DefendantList committedcount="" />
+      </Claim>

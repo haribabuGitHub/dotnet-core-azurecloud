@@ -457,9 +457,10 @@ export class OrghlookupComponent extends BaseComponent
     return result;
   }
 escapefromChild(){
-  this.sidenav.opened = true;
-  this.search();
-}
+    this.sidenav.opened = true;
+    this.search();
+  }
+
   search = () => {
     if (this.sidenav.opened) {
       this.isSearch = true;

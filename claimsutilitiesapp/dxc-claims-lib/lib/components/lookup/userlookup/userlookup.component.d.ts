@@ -5,7 +5,7 @@ import { IUsers } from '../../../models/lookup/lookup.model';
 import { BaselookupComponent } from '../baselookup/baselookup.component';
 import { BaseComponent } from '../../basecomponent';
 import { ControlValueAccessor } from '@angular/forms';
-import { Helper } from '../../../helpers/grid/helper';
+import { GridHelper } from '../../../helpers/grid/helper';
 import { LookupService } from '../../../services/lookup/lookup.service';
 import { MessageService } from './../../../services/toaster/message.service';
 export declare class UserLookupComponent extends BaseComponent implements ControlValueAccessor {
@@ -46,7 +46,7 @@ export declare class UserLookupComponent extends BaseComponent implements Contro
     resources: any;
     quickLookupRequest: IRequest;
     enableQuickLookup: boolean;
-    constructor(commonServiceEvent: Helper, lookupService: LookupService, messageService: MessageService);
+    constructor(commonServiceEvent: GridHelper, lookupService: LookupService, messageService: MessageService);
     ngOnInit(): void;
     registerOnChangeFn: (value: any) => void;
     registerOnTouchFn: () => void;

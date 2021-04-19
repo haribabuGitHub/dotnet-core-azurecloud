@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ACORD>
+  <SignonRs>
+    <Status>
+      <StatusCd />
+      <StatusDesc />
+    </Status>
+    <SignonRoleCd />
+    <CustId>
+      <SPName />
+      <CustLoginId />
+    </CustId>
+    <GenSessKey />
+    <ClientDt />
+    <CustLangPref />
+    <ClientApp>
+      <Org />
+      <Name />
+      <Version />
+    </ClientApp>
+    <ServerDt />
+    <Language />
+  </SignonRs>
+  <ClaimsSvcRs>
+    <Status>
+      <StatusCd />
+      <StatusDesc />
+      <com.csc_ServerStatusCode />
+      <com.csc_Severity />
+    </Status>
+    <RqUID />
+    <com.csc_ClaimsUnitFetchRs>
+      <RqUID />
+      <TransactionResponseDt />
+      <CurCd />
+      <MsgStatus>
+        <MsgStatusCd />
+      </MsgStatus>
+      <PropertyLossInfo id="0001">
+        <ItemIdInfo>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_PropertyKey</OtherIdTypeCd>
+            <OtherId />
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_UnitNumber</OtherIdTypeCd>
+            <OtherId>  0001</OtherId>
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_CoverageUnitNumber</OtherIdTypeCd>
+            <OtherId>0001</OtherId>
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_COBCheckSum</OtherIdTypeCd>
+            <OtherId />
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_CPRCheckSum</OtherIdTypeCd>
+            <OtherId />
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_CBDCheckSum</OtherIdTypeCd>
+            <OtherId />
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_UnitReferenceNumber</OtherIdTypeCd>
+            <OtherId>KMTH2GFXWY9723087DWL</OtherId>
+          </OtherIdentifier>
+        </ItemIdInfo>
+        <ItemDefinition>
+          <ItemTypeCd />
+          <SerialIdNumber />
+          <com.csc_SerialIdNumber />
+        </ItemDefinition>
+        <com.csc_ConstructionCd>M</com.csc_ConstructionCd>
+        <com.csc_ConditionClassCd />
+        <com.csc_BuildingQualityCd>GA</com.csc_BuildingQualityCd>
+        <com.csc_BuildingTotalFloorArea>
+          <NumUnits>2000</NumUnits>
+          <UnitMeasurementCd />
+        </com.csc_BuildingTotalFloorArea>
+        <com.csc_BuildingTotalFloorsNbr>1.0</com.csc_BuildingTotalFloorsNbr>
+        <com.csc_DwellUseCd>P</com.csc_DwellUseCd>
+        <com.csc_YearBuilt>2002</com.csc_YearBuilt>
+        <com.csc_MobileHome>
+          <Length>
+            <NumUnits>0</NumUnits>
+            <UnitMeasurementCd />
+          </Length>
+          <TieDownCd>N</TieDownCd>
+          <Width>
+            <NumUnits>0</NumUnits>
+            <UnitMeasurementCd />
+          </Width>
+        </com.csc_MobileHome>
+        <com.csc_UnitLossData>
+          <com.csc_UnitDescription>
+            <ActionCd>A</ActionCd>
+            <com.csc_UnitDesc>698 Bookman Road Hinesville GA 31313-</com.csc_UnitDesc>
+          </com.csc_UnitDescription>
+        </com.csc_UnitLossData>
+        <com.csc_ActionCd>A</com.csc_ActionCd>
+        <com.csc_NatureBusinessCd />
+        <com.csc_PremisesInd />
+        <com.csc_FireDistrict>Baker Co</com.csc_FireDistrict>
+        <com.csc_FireDistrictCd>76</com.csc_FireDistrictCd>
+      </PropertyLossInfo>
+      <ClaimsParty id="CCITRSV5BMTJG607SE30700">
+        <ItemIdInfo>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_ClaimClientKey</OtherIdTypeCd>
+            <OtherId>                    TRSV5BMTJG607SE30700</OtherId>
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_AddrSeqNumber</OtherIdTypeCd>
+            <OtherId>3</OtherId>
+          </OtherIdentifier>
+          <OtherIdentifier>
+            <OtherIdTypeCd>com.csc_CCICheckSum</OtherIdTypeCd>
+            <OtherId />
+          </OtherIdentifier>
+        </ItemIdInfo>
+        <GeneralPartyInfo>
+          <NameInfo>
+            <PersonName>
+              <Surname>First National Bank of Tennessee</Surname>
+              <GivenName />
+              <OtherGivenName />
+              <TitlePrefix />
+              <NameSuffix />
+            </PersonName>
+            <CommlName>
+              <CommercialName>First National Bank of Tennessee</CommercialName>
+            </CommlName>
+            <LegalEntityCd>FI</LegalEntityCd>
+            <TaxIdentity>
+              <TaxIdTypeCd />
+              <TaxId />
+            </TaxIdentity>
+            <com.csc_LongName>First National Bank of Tennessee</com.csc_LongName>
+          </NameInfo>
+          <Addr>
+            <AddrTypeCd>PLM</AddrTypeCd>
+            <Addr1>PO Box 9007</Addr1>
+            <Addr2 />
+            <Addr3 />
+            <Addr4 />
+            <City>Cleveland</City>
+            <StateProvCd>TN</StateProvCd>
+            <PostalCode>37311-</PostalCode>
+          </Addr>
+          <Communications>
+            <PhoneInfo>
+              <PhoneTypeCd />
+              <PhoneNumber />
+            </PhoneInfo>
+            <PhoneInfo>
+              <PhoneTypeCd />
+              <PhoneNumber />
+            </PhoneInfo>
+            <EmailInfo>
+              <EmailAddr />
+            </EmailInfo>
+          </Communications>
+        </GeneralPartyInfo>
+        <ClaimsPartyInfo>
+          <com.csc_ClaimsPartyRoleInfo id="CCTMRG1TRSV5BMTJG607SE307000001" com.csc_UnitLossInfoRef="0001">
+            <ActionCd>A</ActionCd>
+            <ClaimsPartyRoleCd>MRG1</ClaimsPartyRoleCd>
+            <ItemIdInfo>
+              <OtherIdentifier>
+                <OtherIdTypeCd>com.csc_ClientKey</OtherIdTypeCd>
+                <OtherId>TRSV5BMTJG607SE30700</OtherId>
+              </OtherIdentifier>
+              <OtherIdentifier>
+                <OtherIdTypeCd>com.csc_ClaimObjectCltKey</OtherIdTypeCd>
+                <OtherId />
+              </OtherIdentifier>
+              <OtherIdentifier>
+                <OtherIdTypeCd>com.csc_PolHolderInd</OtherIdTypeCd>
+                <OtherId>N</OtherId>
+              </OtherIdentifier>
+              <OtherIdentifier>
+                <OtherIdTypeCd>com.csc_CCTCheckSum</OtherIdTypeCd>
+                <OtherId />
+              </OtherIdentifier>
+            </ItemIdInfo>
+            <com.csc_FinancialInd />
+          </com.csc_ClaimsPartyRoleInfo>
+        </ClaimsPartyInfo>
+        <ClaimsDriverInfo />
+        <ClaimsInjuredInfo />
+        <com.csc_ActionCd>C</com.csc_ActionCd>
+      </ClaimsParty>
+    </com.csc_ClaimsUnitFetchRs>
+  </ClaimsSvcRs>
+</ACORD>

@@ -38,7 +38,13 @@ export class AppInitializer {
           CLAIMSROOTURI: (result[0].CLAIMSROOTURI + (result[0].CLAIMSROOTURIVIRDIR != '' ? '/' + result[0].CLAIMSROOTURIVIRDIR : '')),
           UXRMASERVER: (window.location.protocol + '//' +
             window.location.hostname + (window.location.port ? ':' +
-              window.location.port : ''))
+              window.location.port : '')),
+          AUTHSERVER: result[0].AUTHSERVER,
+          UTITILTYSERVER: result[0].UTITILTYSERVER,
+          RESOURCESERVER: result[0].RESOURCESERVER,
+          ENTITYSERVER: result[0].ENTITYSERVER,
+          USERSERVER: result[0].USERSERVER,
+          CODESERVER: result[0].CODESERVER
         },
         TIMEOUT: result[0].TIMEOUT,
         AUTHENTICATIONKEY: '',
@@ -60,8 +66,8 @@ export class AppInitializer {
       }
 
       this.configService.configservice.SERVER.UXSERVERBASECONFIGPATH =
-      this.configService.configservice.SERVER
-      .UXRMASERVER + '/riskmasterux/assureclaims/#';
+        this.configService.configservice.SERVER
+          .UXRMASERVER + '/riskmasterux/assureclaims/#';
 
       this.configService.configservice.SERVER.UXSERVERUTILITYCONFIGPATH = this.configService.configservice.SERVER
         .UXRMASERVER + '/riskmasterux/assureclaimsutilities/#';
