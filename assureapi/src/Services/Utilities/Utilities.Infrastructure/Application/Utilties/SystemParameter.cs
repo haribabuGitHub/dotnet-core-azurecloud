@@ -397,11 +397,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             arrSystemFields.Add("CopartCompanyCode", "CPRT_CMP_CODE");
             arrSystemFields.Add("CopartVendorCode", "CPRT_VDR_CODE");
             arrSystemFields.Add("PrioritizeAdj", "PRIORITIZE_ADJUSTERS");
-<<<<<<< HEAD:assureapi/ApplicationLayer/RMUtilities/SystemParameter.cs
-			 arrSystemFields.Add("CopartUrl", "COPART_APP_URL");
-=======
+	    arrSystemFields.Add("CopartUrl", "COPART_APP_URL");
             arrSystemFields.Add("UseEventPIAtClaimLevel", "EVENT_PIAT_CLAIM");
->>>>>>> 66ca4c05c69b8e47daed6806dd464a7fce930737:assureapi/src/Services/Utilities/Utilities.Infrastructure/Application/Utilties/SystemParameter.cs
+
         }
 
         /// <summary>
