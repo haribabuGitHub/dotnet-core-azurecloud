@@ -3090,15 +3090,7 @@ namespace Claims.UtilitiesAPI.Models
        
 	    public string CopartSellerCodeSold { get; set; }
 
-        /// <summary>
-        /// Gets or sets the UseEventPIAtClaimLevel.
-        /// </summary>
-        /// <value>
-        /// The UseEventPIAtClaimLevel.
-        /// </value>      
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseEventPIAtClaimLevel']")]
-        public bool UseEventPIAtClaimLevel { get; set; }
-		 /// <summary>
+       
         /// Gets or sets the CopartUrl.
         /// </summary>
         /// <value>
