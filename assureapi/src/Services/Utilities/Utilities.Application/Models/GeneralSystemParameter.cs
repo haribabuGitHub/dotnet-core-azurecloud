@@ -3090,7 +3090,7 @@ namespace Utilities.Application.Models
        
 	    public string CopartSellerCodeSold { get; set; }
 
-<<<<<<< HEAD:assureapi/Claims.UtilitiesAPI/Models/GeneralSystemParameter.cs
+
        
         /// Gets or sets the CopartUrl.
         /// </summary>
@@ -3100,7 +3100,7 @@ namespace Utilities.Application.Models
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CopartUrl']")]
         
         public string CopartUrl { get; set; }
-=======
+
         /// <summary>
         /// Gets or sets the UseEventPIAtClaimLevel.
         /// </summary>
@@ -3109,7 +3109,6 @@ namespace Utilities.Application.Models
         /// </value>      
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseEventPIAtClaimLevel']")]
         public bool UseEventPIAtClaimLevel { get; set; }
->>>>>>> 66ca4c05c69b8e47daed6806dd464a7fce930737:assureapi/src/Services/Utilities/Utilities.Application/Models/GeneralSystemParameter.cs
 
 	}
 }
