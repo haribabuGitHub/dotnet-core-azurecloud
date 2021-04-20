@@ -2165,7 +2165,7 @@ var SearchComponent = /** @class */ (function () {
                 function (option, index) { return option.headerName.toLowerCase()
                     .indexOf(searchCriteria_1[0].toLowerCase().trim()) === 0; }));
                 if (valueFilter && valueFilter.length === 1) {
-                    valueFilter[0].hide = true;
+                    valueFilter[0].hide = false;
                     /** @type {?} */
                     var resultSet = {
                         field: valueFilter[0].field,
