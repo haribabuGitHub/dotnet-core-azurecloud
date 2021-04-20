@@ -6,6 +6,7 @@ namespace Claims.CommonAPI
     using System;
     using Steeltoe.Management.Endpoint;
     using Microsoft.Extensions.Logging;
+    using Serilog;
 
     public class Program
     {
@@ -24,7 +25,7 @@ namespace Claims.CommonAPI
         }
 
         public static IHostBuilder CreateHostBuilder(string[] args, IConfiguration configuration) =>
-            Host.CreateDefaultBuilder(args)
+            Host.CreateDefaultBuilder(args).UseSerilog()
                 .ConfigureWebHostDefaults(webBuilder =>
                 {
                     webBuilder.UseStartup<Startup>().UseConfiguration(configuration);
