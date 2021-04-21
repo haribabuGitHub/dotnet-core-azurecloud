@@ -24,7 +24,7 @@ namespace Claims.UtilitiesAPI.Global360
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
-    using Utilities.Application.Interfaces;
+    using Utilities.Application;
     using Utilities.Application.Models.Global360;
 
     /// <summary>

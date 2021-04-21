@@ -11,7 +11,7 @@ namespace Utilities.API.Helpers.Scripts
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
-    using Utilities.Application.Interfaces;
+    using Utilities.Application;
 
     /// <summary>
     /// Script Template.

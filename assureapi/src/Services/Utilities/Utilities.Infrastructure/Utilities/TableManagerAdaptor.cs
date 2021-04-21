@@ -4,7 +4,7 @@ using Utilities.Infrastructure.Common;
 using Utilities.Infrastructure.UtilitiesAdaptor;
 using Claims.Common;
 using Claims.ExceptionTypes;
-using Utilities.Infrastructure.Intefaces;
+using Utilities.Infrastructure;
 using Claims.Security;
 using Microsoft.Extensions.Configuration;
 using Claims.Models;

@@ -12,7 +12,7 @@
     using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
-    using Utilities.Application.Interfaces;
+    using Utilities.Application;
     using Microsoft.Extensions.FileProviders;
 
     /// <summary>

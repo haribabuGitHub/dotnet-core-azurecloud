@@ -4,7 +4,7 @@ using Microsoft.Extensions.Configuration;
 using System.Xml;
 using Utilities.Infrastructure.Common;
 
-namespace Utilities.Infrastructure.Intefaces
+namespace Utilities.Infrastructure
 {
 	/// <summary>	
 	///	This class is used to call the application layer component for RM Utilities

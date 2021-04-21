@@ -6,7 +6,7 @@
     using System.Linq;
     using System.Xml.Linq;
     using Utilities.Application.Models.Scripts;
-    using Utilities.Application.Interfaces;
+    using Utilities.Application;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
 

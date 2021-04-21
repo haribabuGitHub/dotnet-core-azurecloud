@@ -5,7 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Utilities.Application.Models;
 
 
-namespace Utilities.Application.Interfaces
+namespace Utilities.Application
 {
 
 

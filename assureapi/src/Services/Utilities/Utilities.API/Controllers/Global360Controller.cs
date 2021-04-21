@@ -17,7 +17,7 @@ namespace Utilities.API.Controllers
     using Microsoft.AspNetCore.Routing;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
-    using Utilities.Application.Interfaces;
+    using Utilities.Application;
 
     /// <summary>
     /// The Global360Controller.

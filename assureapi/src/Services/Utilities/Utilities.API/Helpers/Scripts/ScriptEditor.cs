@@ -13,7 +13,7 @@
     using Claims.Security;
     using Claims.Security.Encryption;
     using Utilities.Application.Models.Scripts;
-    using Utilities.Application.Interfaces;
+    using Utilities.Application;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
 

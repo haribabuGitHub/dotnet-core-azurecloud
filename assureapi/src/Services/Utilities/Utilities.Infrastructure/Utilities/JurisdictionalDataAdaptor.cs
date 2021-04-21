@@ -9,7 +9,7 @@ namespace Utilities.Infrastructure
     using Claims.Models;
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
-	using Utilities.Infrastructure.Intefaces;
+	using Utilities.Infrastructure;
 
 
 	/// <summary>	

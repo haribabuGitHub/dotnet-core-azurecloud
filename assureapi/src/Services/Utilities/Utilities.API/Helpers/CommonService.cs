@@ -14,7 +14,7 @@
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.FileProviders;
     using Utilities.Infrastructure.Common;
-    using Utilities.Application.Interfaces;
+    using Utilities.Application;
 
     public class CommonService
     {

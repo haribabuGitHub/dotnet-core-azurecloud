@@ -1,4 +1,4 @@
-﻿using Utilities.Application.Interfaces;
+﻿using Utilities.Application;
 namespace Utilities.Infrastructure.Common
 {
     using System.Xml;

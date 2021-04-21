@@ -10,7 +10,7 @@
     using Claims.Security.Encryption;
     using Utilities.API.ExtensionMethods.Scripts;
     using Utilities.Application.Models.Scripts;
-    using Utilities.Application.Interfaces;
+    using Utilities.Application;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;

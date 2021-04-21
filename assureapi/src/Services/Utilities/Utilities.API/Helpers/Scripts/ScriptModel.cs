@@ -19,7 +19,7 @@
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
-    using Utilities.Application.Interfaces;
+    using Utilities.Application;
 
     /// <summary>
     /// Script Model.

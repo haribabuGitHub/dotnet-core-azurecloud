@@ -10,7 +10,7 @@ namespace Utilities.API.Helpers
     using System.IO;
     using System.Xml;
     using Amazon.S3.Model.Internal.MarshallTransformations;
-    using Utilities.Infrastructure.Intefaces;
+    using Utilities.Infrastructure;
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Models;

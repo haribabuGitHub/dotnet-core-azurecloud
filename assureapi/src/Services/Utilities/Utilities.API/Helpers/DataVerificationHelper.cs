@@ -9,7 +9,7 @@
     using Claims.Security;
     using Claims.Security.Encryption;
     using Claims.Settings;
-    using Utilities.Application.Interfaces;
+    using Utilities.Application;
     using Utilities.Application.Models;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Routing;

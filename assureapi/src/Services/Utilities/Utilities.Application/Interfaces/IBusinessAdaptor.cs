@@ -1,7 +1,7 @@
 ﻿// <copyright file="IBusinessAdaptor.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
-namespace Utilities.Application.Interfaces
+namespace Utilities.Application
 {
     using Claims.Common;
     using Claims.Models;

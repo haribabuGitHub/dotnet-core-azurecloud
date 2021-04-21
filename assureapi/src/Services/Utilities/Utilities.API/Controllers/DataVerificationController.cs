@@ -7,7 +7,7 @@
     using Claims.Security;
     using Claims.Security.Encryption;
     using Utilities.API.Handlers.AccessHandler;
-    using Utilities.Application.Interfaces;
+    using Utilities.Application;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;

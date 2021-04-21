@@ -1,4 +1,4 @@
-﻿namespace Utilities.Application.Interfaces
+﻿namespace Utilities.Application
 {
     using System;
     using System.Collections.Generic;

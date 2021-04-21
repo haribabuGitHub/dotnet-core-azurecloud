@@ -1,4 +1,4 @@
-﻿namespace Utilities.Application.Interfaces
+﻿namespace Utilities.Application
 {
     using Utilities.Application.Models.Scripts;
     using System.Collections.Generic;

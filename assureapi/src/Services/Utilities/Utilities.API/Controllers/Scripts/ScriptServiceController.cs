@@ -3,7 +3,7 @@
     using System;
     using System.Collections.Generic;
     using Utilities.Application.Models.Scripts;
-    using Utilities.Application.Interfaces;
+    using Utilities.Application;
     using Microsoft.AspNetCore.Mvc;
 
     /// <summary>

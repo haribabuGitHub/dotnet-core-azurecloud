@@ -3,7 +3,7 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace Utilities.Application.Interfaces
+namespace Utilities.Application
 {
     using System.Collections.Generic;
     using Claims.Models;
