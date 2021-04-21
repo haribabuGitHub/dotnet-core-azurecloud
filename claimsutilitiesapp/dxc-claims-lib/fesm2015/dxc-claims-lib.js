@@ -2020,7 +2020,7 @@ class SearchComponent {
                 (option, index) => option.headerName.toLowerCase()
                     .indexOf(searchCriteria[0].toLowerCase().trim()) === 0));
                 if (valueFilter && valueFilter.length === 1) {
-                    valueFilter[0].hide = true;
+                    valueFilter[0].hide = false;
                     /** @type {?} */
                     const resultSet = {
                         field: valueFilter[0].field,
