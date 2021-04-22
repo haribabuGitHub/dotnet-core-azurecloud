@@ -32,6 +32,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Remove="App_Data\SecurityPermissions.xml" />
+    <None Remove="App_Data\SupplementalUpgradeList.xml" />
+    <None Remove="App_Data\UXMDIMenu.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="AWSSDK.S3" Version="3.3.110.63" />
     <PackageReference Include="Claims.Cache" Version="21.2.0" />
     <PackageReference Include="Claims.Common" Version="21.2.0" />
@@ -72,5 +78,23 @@
   <ItemGroup>
     <ProjectReference Include="..\Utilities.Application\Utilities.Application.csproj" />
     <ProjectReference Include="..\Utilities.Infrastructure\Utilities.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="App_Data\SecurityPermissions.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="App_Data\SupplementalUpgradeList.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="App_Data\UXMDIMenu.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 </Project>
