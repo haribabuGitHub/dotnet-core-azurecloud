@@ -150,23 +150,6 @@ namespace Utilities.API.Controllers
                 return this.userDsn;
             }
         }
-
-        /// <summary>
-        ///  Initializes a new instance of the <see cref="SupplementalsController"/> class.
-        /// </summary>
-        /// <param name="httpContextAccessor">httpContextAccessor.</param>
-        /// <param name="configuration">configuration.</param>
-        /// <param name="connectionStringProvider">connectionStringProvider.</param>
-        /// <param name="hostingEnv">Hosting Env.</param>
-        /// <param name="actionDescriptorProvider">Action Descriptor Provider.</param>
-        public SupplementalsController(IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, IFileProvider fileProvider)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider)
-        {
-            this.configKeys = configuration;
-            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
-            this.httpContextAccessor = httpContextAccessor;
-        }
-
         /// <summary>
         /// GetSupplementals.
         /// </summary>

@@ -15,6 +15,7 @@ namespace Claims.CommonAPI
     using Microsoft.Extensions.Hosting;
     using Serilog;
     using Claims.CodesAPI.Helpers;
+    using Utilities.Infrastructure;
 
     /// <summary>
     /// The startup class.
@@ -45,6 +46,10 @@ namespace Claims.CommonAPI
         /// <param name="services">Service collection interface.</param>
         public void ConfigureServices(IServiceCollection services)
         {
+            services.AddTransient<ISupplementalDataAdaptor, SupplementalDataAdaptor>();
+            services.AddTransient<IAdministrativeTrackingAdaptor, AdministrativeTrackingAdaptor>();
+            services.AddTransient<ITableManagerAdaptor, TableManagerAdaptor>();
+            services.AddTransient<IJurisdictionalDataAdaptor, JurisdictionalDataAdaptor>();
             services.AddTransient<ICodesListManager, CodesListManager>();
             services.AddTransient<IUsersGroups, UsersGroups>();
             services.AddTransient<IOrganisationHierarchy, OrganisationHierarchy>();

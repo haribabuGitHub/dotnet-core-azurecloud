@@ -12,6 +12,7 @@ namespace Utilities.API
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
     using Serilog;
+    using Utilities.Infrastructure;
 
     /// <summary>
     /// The startup class.
@@ -42,6 +43,10 @@ namespace Utilities.API
         /// <param name="services">Service collection interface.</param>
         public void ConfigureServices(IServiceCollection services)
         {
+            services.AddTransient<ISupplementalDataAdaptor, SupplementalDataAdaptor>();
+            services.AddTransient<IAdministrativeTrackingAdaptor, AdministrativeTrackingAdaptor>();
+            services.AddTransient<ITableManagerAdaptor, TableManagerAdaptor>();
+            services.AddTransient<IJurisdictionalDataAdaptor, JurisdictionalDataAdaptor>();
             services.AddSingleton<IAuthorizationPolicyProvider, ModulePolicyProvider>();
             services.AddSingleton<IAuthorizationHandler, ModuleAuthorizationHandler>();
             services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
