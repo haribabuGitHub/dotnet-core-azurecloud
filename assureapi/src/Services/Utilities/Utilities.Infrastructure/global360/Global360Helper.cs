@@ -2,7 +2,7 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 //-----------------------------------------------------------------------
-namespace Claims.UtilitiesAPI.Global360
+namespace Utilities.Infrastructure.Global360
 {
     using System;
     using System.Collections.Generic;

@@ -16,6 +16,9 @@ namespace Claims.CommonAPI
     using Serilog;
     using Claims.CodesAPI.Helpers;
     using Utilities.Infrastructure;
+    using Utilities.Application;
+    using Utilities.API.Helpers.Scripts;
+    using Utilities.Infrastructure.Global360;
 
     /// <summary>
     /// The startup class.
@@ -46,6 +49,11 @@ namespace Claims.CommonAPI
         /// <param name="services">Service collection interface.</param>
         public void ConfigureServices(IServiceCollection services)
         {
+            services.AddTransient<IScript, ScriptEditor>();
+            services.AddTransient<IScriptModel, ScriptModel>();
+            services.AddTransient<IScriptService, ScriptService>();
+            services.AddTransient<IScriptTemplate, ScriptTemplate>();
+            services.AddTransient<IGlobal360, Global360Helper>();
             services.AddTransient<ISupplementalDataAdaptor, SupplementalDataAdaptor>();
             services.AddTransient<IAdministrativeTrackingAdaptor, AdministrativeTrackingAdaptor>();
             services.AddTransient<ITableManagerAdaptor, TableManagerAdaptor>();
