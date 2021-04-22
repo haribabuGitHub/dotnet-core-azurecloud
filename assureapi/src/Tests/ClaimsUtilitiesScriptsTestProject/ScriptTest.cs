@@ -1,8 +1,7 @@
 ﻿using Claims.Models;
 using Claims.Security;
-using Claims.UtilitiesAPI.Controllers.Scripts;
-using Claims.UtilitiesAPI.Models.Scripts;
-using Claims.UtilitiesAPI.Scripts.Interfaces;
+using Utilities.API.Controllers.Scripts;
+using Utilities.Application;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -12,6 +11,7 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using NUnit.Framework;
 using System.Collections.Generic;
+using Utilities.Application.Models.Scripts;
 
 namespace ScriptsEditorTestProject
 {
@@ -48,7 +48,7 @@ namespace ScriptsEditorTestProject
             UserLogin userLoginMock = new UserLogin(0, configKeys.Object, connectionStringKeys.Object.GetConnectionStrings());
             context.Items.Add("UserLogin", userLoginMock);
 
-            controller = new ScriptsController(script.Object, configKeys.Object, connectionStringKeys.Object, mockIHttpContextAccessor.Object, hostingEnv.Object, actionDescriptorProvider.Object)
+            controller = new ScriptsController(script.Object, configKeys.Object, connectionStringKeys.Object, mockIHttpContextAccessor.Object, hostingEnv.Object, actionDescriptorProvider.Object,null)
             {
                 ControllerContext = new ControllerContext()
                 {

@@ -1,8 +1,8 @@
 using Claims.Models;
 using Claims.Security;
-using Claims.UtilitiesAPI.Controllers;
-using Claims.UtilitiesAPI.Global360;
-using Claims.UtilitiesAPI.Models.Global360;
+using Utilities.API.Controllers;
+using Utilities.Infrastructure;
+using Utilities.Application;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -11,6 +11,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Moq;
 using NUnit.Framework;
+using Utilities.Application.Models.Global360;
 
 namespace ClaimsUtilitiesGlobal360TestProject
 {

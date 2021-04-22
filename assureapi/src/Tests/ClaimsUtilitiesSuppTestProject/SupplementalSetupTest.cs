@@ -1,8 +1,8 @@
-using Claims.BusinessAdaptor.RMUtilities.Intefaces;
 using Claims.Models;
 using Claims.Security;
-using Claims.UtilitiesAPI.Controllers;
-using Claims.UtilitiesAPI.Models.Supplements;
+using Utilities.API.Controllers;
+using Utilities.Application;
+using Utilities.Application.Models.Supplements;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -12,6 +12,7 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using NUnit.Framework;
 using System.Collections.Generic;
+using Utilities.Infrastructure;
 
 namespace ClaimsUtilitiesSuppTestProject
 {
@@ -74,7 +75,7 @@ namespace ClaimsUtilitiesSuppTestProject
             controller = new SupplementalsController(tableManagerAdaptor.Object,supplementalDataAdaptor.Object,
                 jurisdictionalDataAdaptor.Object, administrativeTrackingAdaptor.Object, mockIHttpContextAccessor.Object,
                 mockConfiguration.Object, mockConnectionStringsProvider.Object, hostingEnv.Object,
-                actionDescriptorProvider.Object)
+                actionDescriptorProvider.Object,null)
             {
                 ControllerContext = new ControllerContext()
                 {

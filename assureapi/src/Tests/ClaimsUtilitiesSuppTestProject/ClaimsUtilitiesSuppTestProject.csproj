@@ -7,7 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNet.WebApi.Core" Version="5.2.7" />
     <PackageReference Include="Moq" Version="4.15.1" />
     <PackageReference Include="nunit" Version="3.12.0" />
     <PackageReference Include="NUnit3TestAdapter" Version="3.15.1" />
@@ -15,9 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\BusinessAdaptorLayer\Claims.BusinessAdaptor.RMUtilities\Claims.BusinessAdaptor.RMUtilities.csproj" />
-    <ProjectReference Include="..\Claims.Models\Claims.Models.csproj" />
-    <ProjectReference Include="..\Claims.UtilitiesAPI\Claims.UtilitiesAPI.csproj" />
+    <ProjectReference Include="..\..\Services\Utilities\Utilities.API\Utilities.API.csproj" />
   </ItemGroup>
 
   <ItemGroup>

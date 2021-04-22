@@ -1,8 +1,8 @@
 ﻿using Claims.Models;
 using Claims.Security;
-using Claims.UtilitiesAPI.Controllers.Scripts;
-using Claims.UtilitiesAPI.Models.Scripts;
-using Claims.UtilitiesAPI.Scripts.Interfaces;
+using Utilities.API.Controllers.Scripts;
+using Utilities.Application.Models.Scripts;
+using Utilities.Application;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
