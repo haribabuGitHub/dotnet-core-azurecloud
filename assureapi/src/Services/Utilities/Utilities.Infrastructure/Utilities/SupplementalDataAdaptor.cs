@@ -39,7 +39,7 @@ namespace Utilities.Infrastructure
             SupplementalData objSupp = null;
             try
             {
-                objSupp = new SupplementalData(connectionString, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
+                objSupp = new SupplementalData(userLogin.objRiskmasterDatabase.ConnectionString, clientId, userLogin, configJson, ConnectionStringKeys);
                 objXmlOut = objSupp.Get(objXmlIn);
                 return true;
             }

@@ -36,7 +36,7 @@ namespace Utilities.Infrastructure
             AdministrativeTracking objAdmTrack = null;
             try
             {
-                objAdmTrack = new AdministrativeTracking(connectionString, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
+                objAdmTrack = new AdministrativeTracking(userLogin.objRiskmasterDatabase.ConnectionString, clientId, userLogin, configJson, ConnectionStringKeys);
                 objXmlOut = objAdmTrack.Get(objXmlIn);
                 return true;
             }
