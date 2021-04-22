@@ -27,8 +27,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Remove="App_Data\ScriptCategory.xml" />
-    <Content Remove="App_Data\ScriptHelper.xml" />
+    <None Remove="App_Data\ScriptCategory.xml" />
+    <None Remove="App_Data\ScriptHelper.xml" />
   </ItemGroup>
 
   <ItemGroup>

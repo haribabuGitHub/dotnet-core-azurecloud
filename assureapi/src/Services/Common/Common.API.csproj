@@ -28,16 +28,12 @@
     <None Remove="App_Data\SecurityPermissions.xml" />
     <None Remove="App_Data\SupplementalUpgradeList.xml" />
     <None Remove="App_Data\UXMDIMenu.xml" />
+    <None Remove="App_Data\ScriptCategory.xml" />
+    <None Remove="App_Data\ScriptHelper.xml" />
   </ItemGroup>
-
+  
   <ItemGroup>
-    <Content Include="App_Data\SecurityPermissions.xml">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="App_Data\SupplementalUpgradeList.xml">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="App_Data\UXMDIMenu.xml">
+    <Content Include="App_Data\**">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
