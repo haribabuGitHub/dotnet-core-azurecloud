@@ -102,7 +102,8 @@ export class TpaImportSectionComponent implements OnInit {
     name: 'tpaSystemName',
     fieldType: EFieldsType.textInput,
     invalid: false,
-    multiline:false
+    multiline:false,
+    columnSize:3
   };
 
   tpaNameField: ITextInputProperties = {
@@ -118,7 +119,8 @@ export class TpaImportSectionComponent implements OnInit {
     name: 'tpaName',
     fieldType: EFieldsType.textInput,
     invalid: false,
-    multiline:false
+    multiline:false,
+    columnSize:3
   };
 
   upsertFields: List<IFieldsBaseProperties> = List([

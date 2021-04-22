@@ -1,0 +1,165 @@
+﻿namespace Claims.UtilitiesAPI.Interfaces
+{
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
+    using Claims.Models;
+    using Claims.Security;
+    using Claims.UtilitiesAPI.Models.LocalizationSetup;
+    using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.Logging;
+
+    /// <summary>
+    ///  Localization Interface.
+    /// </summary>
+    public interface ILocalization
+    {
+        /// <summary>
+        /// interface Loads Localization Settings.
+        /// </summary>
+        /// <param name="objUserLogin">UserLogin instance.</param>
+        /// <param name="configKeys">app setting keys.</param>
+        /// <param name="connectionStringKeys">connection String Keys.</param>
+        /// <param name="authToken">Authentication token.</param>
+        /// <returns>Localization Settings.</returns>
+        LocalizationResource LoadLocalizationSettings(UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken);
+
+        /// <summary>
+        /// Loads Global Resource List.
+        /// </summary>
+        /// <param name="langId">Language Id.</param>
+        /// <param name="resourceType">Resource Type Id.</param>
+        /// <param name="searchNode">Search Node.</param>
+        /// <param name="configKeys">app setting keys.</param>
+        /// <param name="connectionStringKeys">connection String Keys.</param>
+        /// <returns>Global Resource List.</returns>
+        List<IDictionary<string, object>> LoadGlobalResources(int langId, int resourceType, string searchNode, IConfiguration configKeys, ConnectionStrings connectionStringKeys);
+
+        /// <summary>
+        /// Loads Multi Lingual Pages.
+        /// </summary>
+        /// <param name="viewConStr">View connection string.</param>
+        /// <returns>Multi Lingual Page List.</returns>
+        List<IDictionary<string, object>> LoadMLPages(string viewConStr);
+
+        /// <summary>
+        /// Loads Local Resources.
+        /// </summary>
+        /// <param name="langId">Language Id.</param>
+        /// <param name="resourceType">Resource Type Id.</param>
+        /// <param name="pageId">Page Id.</param>
+        /// <param name="objUserLogin">UserLogin instance.</param>
+        /// <param name="configKeys">app setting keys.</param>
+        /// <param name="connectionStringKeys">connection String Keys.</param>
+        /// <param name="authToken">Authentication token.</param>
+        /// <returns>Global Resource List.</returns>
+        List<IDictionary<string, object>> LoadLocalResources(int langId, int resourceType, int pageId, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken);
+
+        /// <summary>
+        /// Loads UX MDI Menu Resource List.
+        /// </summary>
+        /// <param name="langId">Language Id.</param>
+        /// <param name="configKeys">app setting keys.</param>
+        /// <param name="connectionStringKeys">connection String Keys.</param>
+        /// <returns>UX MDI Menu List.</returns>
+        List<IDictionary<string, object>> LoadUXMDIResources(int langId, IConfiguration configKeys, ConnectionStrings connectionStringKeys);
+
+        /// <summary>
+        /// Loads UX MDI Menu Resource List.
+        /// </summary>
+        /// <param name="langId">Language Id.</param>
+        /// <param name="resourceType">Resource Type.</param>
+        /// <param name="configKeys">app setting keys.</param>
+        /// <param name="connectionStringKeys">connection String Keys.</param>
+        /// <returns>UX MDI Menu List.</returns>
+        string LoadMenuResources(int langId, int resourceType, IConfiguration configKeys, ConnectionStrings connectionStringKeys);
+
+         /// <summary>
+         /// Loads Search Category List.
+         /// </summary>
+         /// <param name="langId">Language Id.</param>
+         /// <param name="resourceType">Resource Type Id.</param>
+         /// <param name="objUserLogin">UserLogin instance.</param>
+         /// <param name="configKeys">app setting keys.</param>
+         /// <param name="connectionStringKeys">connection String Keys.</param>
+         /// <param name="authToken">Authentication token.</param>
+         /// <returns>Search Category List.</returns>
+        List<IDictionary<string, object>> LoadSearchCategories(int langId, int resourceType, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken);
+
+        /// <summary>
+        /// Loads Search Category Group or Field Resource List.
+        /// </summary>
+        /// <param name="langId">Language Id.</param>
+        /// <param name="resourceType">Resource Type Id.</param>
+        /// <param name="categoryId">Category Id.</param>
+        /// <param name="displayCategory">Group Name.</param>
+        /// <param name="objUserLogin">UserLogin instance.</param>
+        /// <param name="configKeys">app setting keys.</param>
+        /// <param name="connectionStringKeys">connection String Keys.</param>
+        /// <param name="authToken">Authentication token.</param>
+        /// <returns>Search Category Group or Field Resource List.</returns>
+        List<IDictionary<string, object>> LoadSearchCategoryResource(int langId, int resourceType, int categoryId, string displayCategory, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken);
+
+        /// <summary>
+        /// Loads Search Category Group or Field Resource List.
+        /// </summary>
+        /// <param name="langId">Language Id.</param>
+        /// <param name="resourceType">Resource Type Id.</param>
+        /// <param name="admTableId">Admin tracking table Id.</param>
+        /// <param name="objUserLogin">UserLogin instance.</param>
+        /// <param name="configKeys">app setting keys.</param>
+        /// <param name="connectionStringKeys">connection String Keys.</param>
+        /// <param name="authToken">Authentication token.</param>
+        /// <returns>Search Category Group or Field Resource List.</returns>
+        List<IDictionary<string, object>> LoadAdmTableResource(int langId, int resourceType, int admTableId, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken);
+
+        /// <summary>
+        /// Get Globalization Language Formats.
+        /// </summary>
+        /// <param name="objUserLogin">UserLogin Instance.</param>
+        /// <param name="configKeys">app setting keys.</param>
+        /// <param name="authToken">Authentication token.</param>
+        /// <returns>Globalization Language Formats.</returns>
+        List<RegionalFormat> LoadRegionalFormats(UserLogin objUserLogin, IConfiguration configKeys, string authToken);
+
+        /// <summary>
+        /// Get Globalization Language Formats.
+        /// </summary>
+        /// <param name="objUserLogin">UserLogin Instance.</param>
+        /// <param name="configKeys">app setting keys.</param>
+        /// <param name="authToken">Authentication token.</param>
+        /// <returns>Globalization Language Formats.</returns>
+        GlobalFormat GetGlobalFormatsList(UserLogin objUserLogin, IConfiguration configKeys, string authToken);
+
+        /// <summary>
+        /// Pre Save Validation.
+        /// </summary>
+        /// <param name="objRegionalFormat">RegionalFormat instance.</param>
+        /// <param name="objUserLogin">UserLogin instance.</param>
+        void PreSaveValidation(RegionalFormat objRegionalFormat, UserLogin objUserLogin);
+
+        /// <summary>
+        /// Save Global Configuration Settings.
+        /// </summary>
+        /// <param name="objLocalizationResource">GlobalizationResource Instance.</param>
+        /// <param name="objUserLogin">UserLogin Instance.</param>
+        /// <param name="configKeys">app setting keys.</param>
+        /// <param name="connectionStringKeys">connection String Keys.</param>
+        /// <returns>Global Configuration Settings.</returns>
+        LocalizationResource SaveGlobalConfigSettings(LocalizationResource objLocalizationResource, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys);
+
+        /// <summary>
+        /// Saves Localization resources.
+        /// </summary>
+        /// <param name="resourceItemId">Selected resource item id.</param>
+        /// <param name="resourceTypeId">Selected resource type id.</param>
+        /// <param name="objResourceItem">ResourceItem instance.</param>
+        /// <param name="objUserLogin">UserLogin instance.</param>
+        /// <param name="configKeys">App setting keys.</param>
+        /// <param name="connectionStringKeys">connectionString Keys.</param>
+        /// <returns>Saves Localization Resources.</returns>
+        ResourceOption SaveLocalResource(int resourceItemId, int resourceTypeId, ResourceOption objResourceItem, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys);
+
+    }
+}

@@ -23,7 +23,7 @@
       <th tabindex="0" mat-header-cell *matHeaderCellDef class="pr-3 px-2 gridHeaderClr">
         <p [ngClass]="{'cellContentPostion': first}" *ngIf="(column && column.toLowerCase() !=='action')">{{resource[column]}}</p>      
       </th>
-      <td mat-cell *matCellDef="let element; let j = index" class="cell-position cell-focus pr-3 px-2">
+      <td mat-cell *matCellDef="let element; let j = index" class="cell-position cell-focus pr-3 px-2" width="{{columnWidth[column]}}"> 
         <button aria-label="true" class="cellIcon"
           *ngIf="column && column.toLowerCase() !=='action' && element[column].toLowerCase() == 'true'">
           <mat-icon class="green-icon">check</mat-icon>
@@ -40,7 +40,7 @@
                 >delete</span>
             </span>
           </div>
-          <p tabindex="0" [ngClass]="{'cellContentPostion': first}" *ngIf="(column && column.toLowerCase() !=='action' && element[column] && element[column].toLowerCase() != 'false' && element[column].toLowerCase() != 'true')">
+          <p tabindex="0" [ngClass]="{'cellContentPostion': first}" *ngIf="(column && column.toLowerCase() !=='action' && element[column] && element[column].toLowerCase() != 'false' && element[column].toLowerCase() != 'true')" (click)="onRowSelection(element)">
           {{element[column]}} {{j}}
         </p>
       </td>
@@ -68,7 +68,7 @@
             <div *ngIf="this.editableFields.viewmode != viewMode"  class="row col-md-12">
               <ng-container *ngFor="let editField of editableFields">
                 <ng-container [ngSwitch]="editField.fieldType" *ngIf="editField.visible == true">
-                  <div class="col-md-3 mb-4" *ngSwitchCase="fieldsType.textInput">
+                  <div class="col-md-{{editField.columnSize}} mb-4" *ngSwitchCase="fieldsType.textInput">
                     <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]"
                       [id]="editField.name"></dxc-claims-label>
                     <div>
@@ -379,7 +379,7 @@
                         <show-errors [control]="suppgridForm.controls[editField.name]"></show-errors>
                       </div>
                     </div>
-                    <div class="col-md-4 mb-4" *ngSwitchCase="fieldsType.textArea">
+                    <div class="col-md-{{editField.columnSize}} mb-4" *ngSwitchCase="fieldsType.textArea">
                       <dxc-claims-label [required]="editField.required" [text]="resource[editField.label]"
                         [id]="editField.name"></dxc-claims-label>
                       <div>

@@ -1,0 +1,32 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+        <div class="col-md-11">
+            <dxc-claims-label class="float-left" [text]="resources | resource: 'lblSelectType'" id="lbl_resourceTypeList"></dxc-claims-label>
+            <div class="float-left">
+                <dxc-claims-dropdown  sizes="fitContent" margin="small" (onChange)="loadMenuTypeResources($event)"
+                    [options]="menuResourceTypeList" formControlName="selectedMenuResourceType" id="resourceTypeList"
+                    arialabelledby="lbl_resourceTypeList">
+                </dxc-claims-dropdown>
+            </div>
+        </div>
+        <div class="col-md-1">
+            <dxc-claims-button iconname="save" matTooltip="{{resources | resource: 'ttSave'}}" tabindex="0"
+            (click)="saveMenuResource()"></dxc-claims-button>
+        </div>
+    </div>
+    <div class="row  ml-0 mr-0 codrelhdrbg">
+        <div class="ml-5 mt-2 mb-2 link--btn-next">
+          <h6 class="mb-0 font-weight-bold mt-1 ml-2" tabindex="0" role="heading">Menu</h6>
+        </div>
+    </div>
+    <br>
+    <div class="row">
+        <div class="col-md-12" style="border: outset;">
+            <div>
+                <dxc-claims-textarea id="menuResource" formControlName="menuResource" [attr.aria-disabled]="false"
+                    autosizeMaxRows="1000" autosizeMinRows="50" textareaAutosize="true">
+                </dxc-claims-textarea>
+            </div>
+        </div>
+    </div>
+</div>

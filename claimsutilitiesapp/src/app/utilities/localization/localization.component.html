@@ -1,0 +1,64 @@
+<modal-form [formName]="claimsForm">
+    <div class="content_wrapper container-fluid form-conatiner" [markjsHighlight]="searchTerm"
+        [markjsConfig]="searchConfig" [scrollToFirstMarked]="true">
+        <div class="header">
+            <div id="header1" tabindex="" class="iconPostionLft" role="heading"
+                [attr.aria-label]="resources | resource: 'lblLocalization'">
+                <h5>{{resources | resource: 'lblLocalization'}}</h5>
+            </div>
+            <div class="iconPostionRght" [formGroup]="claimsForm">
+                <mat-icon style="position: relative;right: 295px;top:9px">language</mat-icon> 
+                <dxc-claims-dropdown style="right: 52px;
+                position: relative;bottom: 23px;" (onChange)="loadLangResource($event)" sizes="fitContent" margin="small"
+                    [options]="languageList" formControlName="selectedLanguage" id="languageList"
+                    arialabelledby="lbl_languageList">
+                </dxc-claims-dropdown>
+                <dxc-claims-toolbar style="position: relative;
+                bottom: 68px" [toolBarList]="toolbarList" (onclick)="submit($event)"
+                    (searchClick)="searchClick($event)">
+                </dxc-claims-toolbar>
+            </div>
+        </div>
+        <div class="card-body card-body-display card-body-main-content">
+            <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content" [class.device-section]="hideSection"
+                [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
+                [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
+                <div class="card h-100 card-body-padding">
+                    <dxc-claims-list [currentselection]="currentSelectionSection" [list]="localizationSetupList"
+                     sortorder="none" (selectEvent)="selectedSection($event)">
+                  </dxc-claims-list>
+                </div>
+            </div>
+            <div class="col-md-9 col-xl-9 mb-4 card-body-right-content">
+                <div class="card sys-content-section card-content-align">
+                    <div class="card-body">
+                        <ng-container *ngIf="selectedSectionName === 'globalizationSetting'">
+                            <app-globalization-setting-section [resources]="resources" [onLoad]="isFormDataLoaded"
+                                [parentFormGroup]="claimsForm"></app-globalization-setting-section>
+                        </ng-container>
+                        <ng-container *ngIf="selectedSectionName === 'globalResources'">
+                            <app-global-message-section [resources]="resources" [onLoad]="isFormDataLoaded"
+                                [parentFormGroup]="claimsForm"></app-global-message-section>
+                        </ng-container>
+                        <ng-container *ngIf="selectedSectionName === 'menuResources'">
+                            <app-menu-item-section [resources]="resources" [onLoad]="isFormDataLoaded"
+                                [parentFormGroup]="claimsForm"></app-menu-item-section>
+                        </ng-container>
+                        <ng-container *ngIf="selectedSectionName === 'pageSpecificResources'">
+                            <app-local-message-section [resources]="resources" [onLoad]="isFormDataLoaded"
+                                [parentFormGroup]="claimsForm"></app-local-message-section>
+                        </ng-container>
+                        <ng-container *ngIf="selectedSectionName === 'regionalSetting'">
+                            <app-regional-setting-section [resources]="resources" [onLoad]="isFormDataLoaded"
+                                [parentFormGroup]="claimsForm"></app-regional-setting-section>
+                        </ng-container>
+                        <ng-container *ngIf="selectedSectionName === 'searchResources'">
+                            <app-search-message-section [resources]="resources" [onLoad]="isFormDataLoaded"
+                                [parentFormGroup]="claimsForm"></app-search-message-section>
+                        </ng-container>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</modal-form>

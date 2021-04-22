@@ -1,0 +1,62 @@
+import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
+import { FormGroup } from '@angular/forms';
+import { LocalizationService } from './../helper.service';
+import { List } from 'immutable';
+
+@Component({
+  selector: 'app-menu-item-section',
+  templateUrl: './menu-item-section.component.html',
+  styleUrls: ['./menu-item-section.component.scss']
+})
+export class MenuItemSectionComponent implements OnInit {
+
+  @Input() parentFormGroup: FormGroup;
+  @Input() resources: any;
+  @Input() onLoad: boolean;
+
+  languageList:List<any>;
+  menuResourceTypeList:List<any>;
+  resourceInstance: any;
+
+  constructor(private helper: LocalizationService) { }
+
+  ngOnInit() 
+  {
+    this.helper.resourceItemOptions = 2;
+    this.helper.resourceTypeOptions = 10;
+    this.parentFormGroup.get('selectedMenuResourceType').setValue(10);
+    this.helper.getMenuResource(this.helper.languageCodeOptions.toString(), 10).subscribe((response) => {
+      this.helper.claimsForm.controls.menuResource.patchValue(response);
+    });
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
+      this.languageList = this.helper.languageOptions;
+      this.menuResourceTypeList = this.helper.menuTypeListOptions;
+    }
+  }
+
+  loadLangResource(selectedLanguage)
+  {
+    this.helper.languageCodeOptions = selectedLanguage;
+    this.helper.getMenuResource(selectedLanguage.toString(), this.helper.resourceTypeOptions).subscribe((response) => {
+      this.helper.claimsForm.controls.menuResource.patchValue(response);
+    });
+  }
+
+  loadMenuTypeResources(selectedValue){
+    this.helper.resourceTypeOptions = selectedValue;
+    this.helper.getMenuResource( this.helper.languageCodeOptions.toString(), selectedValue).subscribe((response) => {
+      this.helper.claimsForm.controls.menuResource.patchValue(response);
+    });
+  }
+
+  saveMenuResource(){
+    this.resourceInstance = {};
+    this.resourceInstance.languageId = this.helper.languageCodeOptions;
+    this.resourceInstance.resourceValue = this.helper.claimsForm.controls.menuResource.value;
+    this.helper.saveLocalaizationResource(this.helper.languageCodeOptions.toString(), 2, this.helper.resourceTypeOptions, this.resourceInstance);
+  }
+
+}

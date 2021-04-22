@@ -1,15 +1,15 @@
-﻿namespace Utilities.Infrastructure
-{
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Text;
-    using System.Xml;
-    using Utilities.Infrastructure.Common;
-    using Utilities.Infrastructure.UtilitiesAdaptor;
-    using Claims.Common;
-    using Claims.ExceptionTypes;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Xml;
+using Claims.Application.RMUtilities;
+using Claims.ExceptionTypes;
+using Claims.Common;
+using Utilities.Infrastructure.Common;
 
+namespace Claims.BusinessAdaptor.RMUtilities
+{
     /// <summary>
     /// ML Implementation
     /// </summary>
@@ -32,18 +32,18 @@
         {
             MultiLanguage objML = null;
             XmlElement objElement = null;
-            string sPageID = string.Empty;
-            string sLangId = string.Empty;
+            string pageId = string.Empty;
+            string langId = string.Empty;
 
             try
             {
                 objElement = (XmlElement)p_objXmlIn.SelectSingleNode("//PageId");
                 if (objElement != null)
-                    sPageID = objElement.InnerText;
+                    pageId = objElement.InnerText;
 
                 objElement = (XmlElement)p_objXmlIn.SelectSingleNode("//LangId");
                 if (objElement != null)
-                    sLangId = objElement.InnerText;
+                    langId = objElement.InnerText;
 
                 objML = new MultiLanguage(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objML.GetLanguages(p_objXmlIn);
@@ -56,7 +56,7 @@
             }
             catch (Exception p_objException)
             {
-                throw new Exception(Globalization.GetString("MultiLanguage.GetLanguage.Error", base.ClientId, sLangId), p_objException);
+                throw new Exception(Globalization.GetString("MultiLanguage.GetLanguage.Error", base.ClientId, langId), p_objException);
 
             }
             finally

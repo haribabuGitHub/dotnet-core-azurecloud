@@ -1274,6 +1274,10 @@
                         break;
                     #endregion customhierarchy
 
+                    case "ssn_format_list":
+                        querySQL.Append("SELECT SSN_ROWID, SSN_FORMAT_DESC FROM SSN_FORMAT_LIST");
+                        break;
+
                     default:
                         if (!string.IsNullOrEmpty(p_objRequest.TransId) && Conversion.ConvertStrToInteger(p_objRequest.TransId) > 0)
                             helper.GetFundSplitData(Conversion.ConvertStrToInteger(p_objRequest.TransId), p_objRequest);

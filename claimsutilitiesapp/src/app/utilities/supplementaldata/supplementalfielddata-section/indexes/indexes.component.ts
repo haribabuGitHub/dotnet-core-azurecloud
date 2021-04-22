@@ -169,7 +169,8 @@ export class IndexesComponent implements OnInit, OnChanges {
     name: 'indexName',
     fieldType: EFieldsType.textInput,
     invalid: false,
-    multiline:false
+    multiline:false,
+    columnSize:3
 
   };
 
@@ -188,7 +189,8 @@ export class IndexesComponent implements OnInit, OnChanges {
     required: false,
     name: 'unique',
     fieldType: EFieldsType.textInput,
-    assistiveText: 'unique'
+    assistiveText: 'unique',
+    columnSize:3
   };
   
   upsertFields: List<IFieldsBaseProperties> = List([

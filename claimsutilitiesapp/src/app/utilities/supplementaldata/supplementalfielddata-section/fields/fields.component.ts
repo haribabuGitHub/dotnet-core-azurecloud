@@ -432,7 +432,8 @@ export class FieldsComponent implements OnInit, OnChanges {
     required: false,
     name: 'displaySeq',
     fieldType: EFieldsType.textInput,
-    assistiveText: 'selecteddisplaySeq'
+    assistiveText: 'selecteddisplaySeq',
+    columnSize:3
 
   };
 
@@ -450,7 +451,8 @@ export class FieldsComponent implements OnInit, OnChanges {
     required: true,
     name: 'sysFieldName',
     fieldType: EFieldsType.textInput,
-    assistiveText: 'selectedsysFieldName'
+    assistiveText: 'selectedsysFieldName',
+    columnSize:3
 
   };
 
@@ -471,7 +473,8 @@ export class FieldsComponent implements OnInit, OnChanges {
     required: true,
     name: 'userPrompt',
     fieldType: EFieldsType.textArea,
-    maxLength: 4000
+    maxLength: 4000,
+    columnSize:3
   };
 
 
@@ -512,8 +515,8 @@ export class FieldsComponent implements OnInit, OnChanges {
     required: false,
     name: 'size',
     fieldType: EFieldsType.textInput,
-    assistiveText: 'size'
-
+    assistiveText: 'size',
+    columnSize:3
   };
 
 

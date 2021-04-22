@@ -1,0 +1,35 @@
+<div class="form-group" [formGroup]="parentFormGroup" style="margin-bottom: 7%;">
+    <div class="row">
+        <div class="col-md-11">
+        </div>
+        <div class="col-md-1">
+            <dxc-claims-button iconname="save" matTooltip="{{resources | resource: 'ttSave'}}" tabindex="0"
+                (click)="saveGlobalization()"></dxc-claims-button>
+        </div>
+    </div>
+    <br />
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-claims-label id="lbl_useMultiCurrency" [text]="resources | resource : 'lblMultiCurrency'">
+            </dxc-claims-label>
+            <div>
+                <dxc-claims-checkbox labelPosition="after" id="useMultipleCurrency"
+                    arialabelledby="lbl_useMultiCurrency" formControlName="useMultipleCurrency">
+                </dxc-claims-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-claims-label id="lbl_baseCurrency" [text]="resources | resource : 'lblBaseCurrency'">
+            </dxc-claims-label>
+            <div>
+                <dxc-claims-code-lookup [mode]="lookupMode.GRID"
+                    [removeiconarialabel]="resources | resource: 'lblRemoveBtn'" [gridmode]="GridModeValues.MODAl"
+                    id="baseCurrency" arialabelledby="lbl_baseCurrency" [lookuptype]="lookupType.SINGLE"
+                    [sourcerequest]="baseCurrencyRequest" [label]="resources | resource: 'lblBaseCurrency'"
+                    [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest"
+                    formControlName="baseCurrency">
+                </dxc-claims-code-lookup>
+            </div>
+        </div>
+    </div>
+</div>

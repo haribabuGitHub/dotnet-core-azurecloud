@@ -46,6 +46,10 @@ const routes: Routes = [{
     {
       path: 'scripteditor', data: { title: 'scripteditor' },
       loadChildren: () => import('./script-editor/script-editor.module').then(m => m.ScriptEditorModule)
+    },
+    {
+      path: 'localization', data: { title: 'localizationsetup' },
+      loadChildren: () => import('./localization/localization.module').then(m => m.LocalizationModule)
     }
   ]
 }];

@@ -1,0 +1,541 @@
+﻿namespace Claims.UtilitiesAPI.Helpers.LocalizationSetup
+{
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Linq;
+    using System.Net.Http;
+    using System.Net.Http.Headers;
+    using System.Text;
+    using System.Text.RegularExpressions;
+    using System.Xml;
+    using Claims.Common;
+    using Claims.Db;
+    using Claims.Models;
+    using Claims.Security;
+    using Claims.Security.Encryption;
+    using Claims.Settings;
+    using Claims.UtilitiesAPI.Controllers;
+    using Claims.UtilitiesAPI.Interfaces;
+    using Claims.UtilitiesAPI.Models;
+    using Claims.UtilitiesAPI.Models.LocalizationSetup;
+    using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
+    using Newtonsoft.Json.Linq;
+
+    /// <summary>
+    /// LocalizationHelper.
+    /// </summary>
+    public class LocalizationHelper
+    {
+        private static string[] sDataSeparator = { "|^|" };
+        private static string searchPageId = "255";
+
+        /// <summary>
+        /// Gets the language list.
+        /// </summary>
+        /// <param name="localizationResource">The localization resource.</param>
+        /// <param name="securityConStr">The security con string.</param>
+        public void GetLanguageList(LocalizationResource localizationResource, string securityConStr)
+        {
+            List<IDictionary<string, object>> lstLanguage = new List<IDictionary<string, object>>();
+            IDictionary<string, object> objLanguage;
+            string sSQL = "SELECT LANG_ID,LANGUAGE_NAME FROM SYS_LANGUAGES WHERE SUPPORTED_FLAG = -1 ORDER BY LANGUAGE_NAME";
+            using (DbReader objReader = DbFactory.ExecuteReader(securityConStr, sSQL))
+            {
+                while (objReader.Read())
+                {
+                    objLanguage = new Dictionary<string, object>();
+                    objLanguage.Add("value", objReader.GetInt32("LANG_ID"));
+                    objLanguage.Add("label", objReader.GetString("LANGUAGE_NAME"));
+                    lstLanguage.Add(objLanguage);
+                }
+            }
+
+            localizationResource.LanguageList = lstLanguage;
+        }
+
+        /// <summary>
+        /// Gets the formatted menu XML.
+        /// </summary>
+        /// <param name="menuQuery">The menu query.</param>
+        /// <param name="viewConStr">The view con string.</param>
+        /// <param name="baseLangCode">The base language code.</param>
+        /// <param name="selectedLangCode">The selected language code.</param>
+        /// <returns>Formatted XML.</returns>
+        public string GetFormattedMenuXML(string menuQuery, string viewConStr, string baseLangCode, string selectedLangCode)
+        {
+            string sMDIXml = string.Empty;
+            Dictionary<string, object> parms = new Dictionary<string, object>();
+            parms.Add("LANGCODE", selectedLangCode);
+            DbReader objReader = DbFactory.ExecuteReader(viewConStr, menuQuery, parms);
+            if (objReader.Read())
+            {
+                sMDIXml = objReader.GetString("MENUXML");
+            }
+            else
+            {
+                parms["LANGCODE"] = baseLangCode;
+                sMDIXml = Convert.ToString(DbFactory.ExecuteScalar(viewConStr, menuQuery, parms));
+            }
+
+            return this.FormatXml(sMDIXml);
+        }
+
+        /// <summary>
+        /// Formats the XML.
+        /// </summary>
+        /// <param name="sUnformattedXml">The s unformatted XML.</param>
+        /// <returns>FormatXml</returns>
+        public string FormatXml(string sUnformattedXml)
+        {
+            XmlDocument xd = new XmlDocument();
+            xd.LoadXml(sUnformattedXml);
+            StringBuilder sb = new StringBuilder();
+            StringWriter sw = new StringWriter(sb);
+            using (XmlTextWriter xtw = new XmlTextWriter(sw))
+            {
+                xtw.Formatting = System.Xml.Formatting.Indented;
+                xd.WriteTo(xtw);
+            }
+
+            return sb.ToString();
+        }
+
+        /// <summary>
+        /// Gets the type of the resource by resource.
+        /// </summary>
+        /// <param name="userLogin">The user login.</param>
+        /// <param name="baseLangCode">The base language code.</param>
+        /// <param name="selectedLangCode">The selected language code.</param>
+        /// <param name="connectionStringKeys">The connection string keys.</param>
+        /// <param name="configKeys">The configuration keys.</param>
+        /// <param name="authToken">The authentication token.</param>
+        /// <param name="logger">The logger.</param>
+        /// <returns>Resource Type.</returns>
+        public Dictionary<string, string> GetResourceByResourceType(UserLogin userLogin, string baseLangCode, string selectedLangCode, ConnectionStrings connectionStringKeys, IConfiguration configKeys, string authToken)
+        {
+            Dictionary<string, string> dictTypeResourceMessage = new Dictionary<string, string>();
+            ResourceHelper objResourceHelper = new ResourceHelper();
+
+            List<IDictionary<string, object>> lstResourceMessage = objResourceHelper.GetPageResourceInfo(searchPageId, userLogin, false, baseLangCode, selectedLangCode, connectionStringKeys, configKeys, authToken);
+            foreach (IDictionary<string, object> messageItem in lstResourceMessage)
+            {
+                dictTypeResourceMessage.Add(messageItem["resourceKey"].ToString(), messageItem["resourceId"].ToString() + "|^|" + messageItem["resourceValue"].ToString() + "|^|" + messageItem["resourceType"].ToString());
+            }
+
+            return dictTypeResourceMessage;
+        }
+
+        /// <summary>
+        /// Loads the search resource.
+        /// </summary>
+        /// <param name="connectionString">The connection string.</param>
+        /// <param name="dictResource">The dictionary resource.</param>
+        /// <param name="resourceType">Type of the resource.</param>
+        /// <param name="categoryId">The category identifier.</param>
+        /// <param name="tableId">The table identifier.</param>
+        /// <param name="displayCategory">The display category.</param>
+        /// <returns>Load Local Resource.</returns>
+        public List<IDictionary<string, object>> LoadSearchResource(string connectionString, Dictionary<string, string> dictResource, int resourceType, int categoryId = 0, int tableId = 0, string displayCategory = "")
+        {
+            List<IDictionary<string, object>> lstSearchMessage = new List<IDictionary<string, object>>();
+            IDictionary<string, object> objSearchMessage;
+            ResourceHelper objResourceHelper = new ResourceHelper();
+            string resourceKey = string.Empty;
+            string resourceValue = string.Empty;
+            string selectedResourceValue = string.Empty;
+            string tableName = string.Empty;
+            int resourceId;
+            int dictresourceType;
+
+            List<IDictionary<string, object>> lstResourceMessage = objResourceHelper.GetSearchResourceInfo(resourceType, categoryId, tableId, displayCategory, connectionString);
+            foreach (IDictionary<string, object> messageItem in lstResourceMessage)
+            {
+                objSearchMessage = new Dictionary<string, object>();
+                resourceId = 0;
+                if (messageItem["resourceValue"].ToString().Contains(sDataSeparator[0]))
+                {
+                    resourceValue = messageItem["resourceValue"].ToString().Split(sDataSeparator, StringSplitOptions.None)[0];
+                    tableName = messageItem["resourceValue"].ToString().Split(sDataSeparator, StringSplitOptions.None)[1];
+                }
+                else
+                {
+                    resourceValue = messageItem["resourceValue"].ToString();
+                }
+
+                resourceKey = this.GenerateResourcKey(messageItem["resourceKey"].ToString());
+                if (dictResource.ContainsKey(resourceKey))
+                {
+                    selectedResourceValue = dictResource[resourceKey].ToString();
+                    dictresourceType = Conversion.ConvertStrToInteger(selectedResourceValue.Split(sDataSeparator, StringSplitOptions.None)[2]);
+                    if (dictresourceType == resourceType)
+                    {
+                        resourceId = Conversion.ConvertStrToInteger(selectedResourceValue.Split(sDataSeparator, StringSplitOptions.None)[0]);
+                        resourceValue = selectedResourceValue.Split(sDataSeparator, StringSplitOptions.None)[1].ToString();
+                    }
+                }
+
+                objSearchMessage.Add("resourceKey", resourceKey);
+                objSearchMessage.Add("tableName", tableName);
+                objSearchMessage.Add("tableId", messageItem["resKey"].ToString());
+                objSearchMessage.Add("resourceValue", resourceValue);
+                objSearchMessage.Add("displayCategory", messageItem["resourceValue"].ToString());
+                objSearchMessage.Add("ResourceId", resourceId);
+                objSearchMessage.Add("ResourceType", resourceType);
+                lstSearchMessage.Add(objSearchMessage);
+            }
+
+            return lstSearchMessage;
+        }
+
+        /// <summary>
+        /// Generates the resourc key.
+        /// </summary>
+        /// <param name="strRawKey">The string raw key.</param>
+        /// <returns>Genrate Resource Key.</returns>
+        public string GenerateResourcKey(string strRawKey)
+        {
+            string strKey = string.Empty;
+            string temp = strRawKey.Replace(" ", string.Empty);
+            strKey = Regex.Replace(temp, "[^a-zA-Z0-9]+", string.Empty);
+            return strKey;
+        }
+
+        /// <summary>
+        /// Gets the standard formats list.
+        /// </summary>
+        /// <param name="objGlobalFormat">The object global format.</param>
+        /// <param name="objUserLogin">The object user login.</param>
+        public void GetStandardFormatsList(GlobalFormat objGlobalFormat, UserLogin objUserLogin)
+        {
+            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            IDictionary<string, object> objItem;
+            DbReader objDbReader;
+
+            string sSQL = "SELECT ZIPCODE_ROWID, ZIPCODE_FORMAT_DESC FROM ZIPCODE_FORMAT_LIST";
+            using (objDbReader = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
+            {
+                while (objDbReader.Read())
+                {
+                    objItem = new Dictionary<string, object>();
+                    objItem.Add("value", objDbReader.GetInt32("ZIPCODE_ROWID"));
+                    objItem.Add("label", objDbReader.GetString("ZIPCODE_FORMAT_DESC"));
+                    lstItem.Add(objItem);
+                }
+            }
+
+            objGlobalFormat.ZipCodeList = lstItem;
+            lstItem = new List<IDictionary<string, object>>();
+
+            sSQL = "SELECT PH_ROWID, PHONE_FORMAT_DESC FROM PHONE_FORMAT_LIST";
+            using (objDbReader = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
+            {
+                while (objDbReader.Read())
+                {
+                    objItem = new Dictionary<string, object>();
+                    objItem.Add("value", objDbReader.GetInt32("PH_ROWID"));
+                    objItem.Add("label", objDbReader.GetString("PHONE_FORMAT_DESC"));
+                    lstItem.Add(objItem);
+                }
+            }
+
+            objGlobalFormat.PhoneFormatList = lstItem;
+            lstItem = new List<IDictionary<string, object>>();
+
+            sSQL = "SELECT SSN_ROWID, SSN_FORMAT_DESC FROM SSN_FORMAT_LIST";
+            using (objDbReader = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
+            {
+                while (objDbReader.Read())
+                {
+                    objItem = new Dictionary<string, object>();
+                    objItem.Add("value", objDbReader.GetInt32("SSN_ROWID"));
+                    objItem.Add("label", objDbReader.GetString("SSN_FORMAT_DESC"));
+                    lstItem.Add(objItem);
+                }
+            }
+
+            objGlobalFormat.SSNFormatList = lstItem;
+        }
+
+        /// <summary>
+        /// Gets the resource list.
+        /// </summary>
+        /// <param name="objGlobalFormat">The object global format.</param>
+        /// <param name="userLogin">The user login.</param>
+        /// <param name="configKeys">The configuration keys.</param>
+        /// <param name="authToken">The authentication token.</param>
+        /// <param name="logger">The logger.</param>
+        public void GetResourceList(GlobalFormat objGlobalFormat, UserLogin userLogin, IConfiguration configKeys, string authToken)
+        {
+            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            JObject jobject = default(JObject);
+            IDictionary<string, object> objItem;
+
+            try
+            {
+                using (var httpClient = new HttpClient())
+                {
+                    httpClient.BaseAddress = new Uri(configKeys.GetValue<string>("ResourceAPIBaseUrl"));
+                    httpClient.DefaultRequestHeaders.Accept.Clear();
+                    httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                    httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty));
+                    if (configKeys.GetValue<bool>("CloudDeployed"))
+                    {
+                        httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(userLogin.ClientId.ToString()));
+                    }
+
+                    var response = httpClient.GetAsync("pages/258/resources?format=all");
+                    {
+                        if (response.Result.IsSuccessStatusCode)
+                        {
+                            jobject = JsonConvert.DeserializeObject<JObject>(response.Result.Content.ReadAsStringAsync().Result);
+                        }
+                        else
+                        {
+                            APIMessage objApiMessage = new APIMessage();
+                            objApiMessage.Message = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ? Globalization.GetString("ResourceAPI.Get", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()) + " - " + response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result;
+                            objApiMessage.Type = MessageType.ERROR;
+                            objGlobalFormat.Errors.Add(objApiMessage);
+                            return;
+                        }
+                    }
+                }
+
+                var resourceData = jobject["_embedded"].ToObject<Dictionary<string, object>>().Select(x => x.Value).Where(x => x != null);
+                var filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("maskDirection")).ToDictionary(x => x.Key, x => x.Value);
+                foreach (var item in filteredResoureItem)
+                {
+                    objItem = new Dictionary<string, object>();
+                    switch (item.Key)
+                    {
+                        case "maskDirection_option1":
+                            objItem.Add("value", 0);
+                            objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                            lstItem.Add(objItem);
+                            break;
+                        case "maskDirection_option2":
+                            objItem.Add("value", 1);
+                            objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                            lstItem.Add(objItem);
+                            break;
+                    }
+                }
+
+                objGlobalFormat.MaskDirection = lstItem;
+            }
+            catch (Exception)
+            {
+                APIMessage objApiMessage = new APIMessage();
+                objApiMessage.Message = Globalization.GetString("ResourceAPI.Get", userLogin.ClientId, userLogin.objUser.NlsCode.ToString());
+                objApiMessage.Type = MessageType.ERROR;
+                objGlobalFormat.Errors.Add(objApiMessage);
+            }
+        }
+
+        /// <summary>
+        /// Gets the resource type list.
+        /// </summary>
+        /// <param name="localizationResource">The object localization Resource</param>
+        /// <param name="userLogin">The user login.</param>
+        /// <param name="configKeys">The configuration keys.</param>
+        /// <param name="authToken">The authentication token.</param>
+        /// <param name="logger">The logger.</param>
+        public void GetResourceTypeList(LocalizationResource localizationResource, UserLogin userLogin, IConfiguration configKeys, string authToken)
+        {
+            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            JObject jobject = default(JObject);
+            IDictionary<string, object> objItem;
+
+            try
+            {
+                using (var httpClient = new HttpClient())
+                {
+                    httpClient.BaseAddress = new Uri(configKeys.GetValue<string>("ResourceAPIBaseUrl"));
+                    httpClient.DefaultRequestHeaders.Accept.Clear();
+                    httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                    httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty));
+                    if (configKeys.GetValue<bool>("CloudDeployed"))
+                    {
+                        httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(userLogin.ClientId.ToString()));
+                    }
+
+                    var response = httpClient.GetAsync("pages/258/resources?format=all");
+                    {
+                        if (response.Result.IsSuccessStatusCode)
+                        {
+                            jobject = JsonConvert.DeserializeObject<JObject>(response.Result.Content.ReadAsStringAsync().Result);
+                        }
+                        else
+                        {
+                            APIMessage objApiMessage = new APIMessage();
+                            objApiMessage.Message = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ? Globalization.GetString("ResourceAPI.Get", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()) + " - " + response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result;
+                            objApiMessage.Type = MessageType.ERROR;
+                            localizationResource.Errors.Add(objApiMessage);
+                            return;
+                        }
+                    }
+                }
+
+                var resourceData = jobject["_embedded"].ToObject<Dictionary<string, object>>().Select(x => x.Value).Where(x => x != null);
+                var filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("resourcesType")).ToDictionary(x => x.Key, x => x.Value);
+                foreach (var item in filteredResoureItem)
+                {
+                    objItem = new Dictionary<string, object>();
+                    switch (item.Key)
+                    {
+                        case "resourcesType_option0":
+                            objItem.Add("value", 0);
+                            objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                            objItem.Add("iconName", "chat");
+                            lstItem.Add(objItem);
+                            break;
+                        case "resourcesType_option1":
+                            objItem.Add("value", 1);
+                            objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                            objItem.Add("iconName", "add_alert");
+                            lstItem.Add(objItem);
+                            break;
+                        case "resourcesType_option3":
+                            objItem.Add("value", 3);
+                            objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                            objItem.Add("iconName", "error");
+                            lstItem.Add(objItem);
+                            break;
+                        case "resourcesType_option4":
+                            objItem.Add("value", 4);
+                            objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                            objItem.Add("iconName", "mouse");
+                            lstItem.Add(objItem);
+                            break;
+                    }
+                }
+
+                localizationResource.ResourceTypeList = lstItem;
+
+                lstItem = new List<IDictionary<string, object>>();
+                filteredResoureItem.Clear();
+                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("resourcesType")).ToDictionary(x => x.Key, x => x.Value);
+                foreach (var item in filteredResoureItem)
+                {
+                    objItem = new Dictionary<string, object>();
+                    switch (item.Key)
+                    {
+                        case "localresourcesType_option1":
+                            objItem.Add("value", 1);
+                            objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                            objItem.Add("iconName", "add_alert");
+                            lstItem.Add(objItem);
+                            break;
+                        case "localresourcesType_option3":
+                            objItem.Add("value", 3);
+                            objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                            objItem.Add("iconName", "donut_small");
+                            lstItem.Add(objItem);
+                            break;
+                        case "localresourcesType_option2":
+                            objItem.Add("value", 2);
+                            objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                            objItem.Add("iconName", "mouse");
+                            lstItem.Add(objItem);
+                            break;
+                        case "localresourcesType_option13":
+                            objItem.Add("value", 13);
+                            objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                            objItem.Add("iconName", "view_list");
+                            lstItem.Add(objItem);
+                            break;
+                        case "localresourcesType_option0":
+                            objItem.Add("value", 0);
+                            objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                            objItem.Add("iconName", "label");
+                            lstItem.Add(objItem);
+                            break;
+                    }
+                }
+
+                localizationResource.LocalResourceTypeList = lstItem;
+
+                lstItem = new List<IDictionary<string, object>>();
+                filteredResoureItem.Clear();
+                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("menuResourceType")).ToDictionary(x => x.Key, x => x.Value);
+                foreach (var item in filteredResoureItem)
+                {
+                    objItem = new Dictionary<string, object>();
+                    switch (item.Key)
+                    {
+                        case "menuResourceType_option10":
+                            objItem.Add("value", 10);
+                            objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                            lstItem.Add(objItem);
+                            break;
+                        case "menuResourceType_option9":
+                            objItem.Add("value", 9);
+                            objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                            lstItem.Add(objItem);
+                            break;
+                        case "menuResourceType_option11":
+                            objItem.Add("value", 11);
+                            objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                            lstItem.Add(objItem);
+                            break;
+                        case "menuResourceType_option12":
+                            objItem.Add("value", 12);
+                            objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                            lstItem.Add(objItem);
+                            break;
+                    }
+                }
+
+                localizationResource.MenuResourceTypeList = lstItem;
+
+                lstItem = new List<IDictionary<string, object>>();
+                filteredResoureItem.Clear();
+                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("searchResourceType")).ToDictionary(x => x.Key, x => x.Value);
+                foreach (var item in filteredResoureItem)
+                {
+                    objItem = new Dictionary<string, object>();
+                    switch (item.Key)
+                    {
+                        case "searchResourceType_option1":
+                            objItem.Add("value", 1);
+                            objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                            objItem.Add("iconName", "category");
+                            lstItem.Add(objItem);
+                            break;
+                        case "searchResourceType_option2":
+                            objItem.Add("value", 2);
+                            objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                            objItem.Add("iconName", "table_view");
+                            lstItem.Add(objItem);
+                            break;
+                        case "searchResourceType_option3":
+                            objItem.Add("value", 3);
+                            objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                            objItem.Add("iconName", "text_fields");
+                            lstItem.Add(objItem);
+                            break;
+                        case "searchResourceType_option4":
+                            objItem.Add("value", 4);
+                            objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                            objItem.Add("iconName", "admin_panel_settings");
+                            lstItem.Add(objItem);
+                            break;
+                    }
+                }
+
+                localizationResource.SearchTypeList = lstItem;
+
+            }
+            catch (Exception)
+            {
+                APIMessage objApiMessage = new APIMessage();
+                objApiMessage.Message = Globalization.GetString("ResourceAPI.Get", userLogin.ClientId, userLogin.objUser.NlsCode.ToString());
+                objApiMessage.Type = MessageType.ERROR;
+                localizationResource.Errors.Add(objApiMessage);
+            }
+        }
+
+    }
+}

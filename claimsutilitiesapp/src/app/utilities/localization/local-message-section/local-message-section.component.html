@@ -1,0 +1,53 @@
+<div class="form-group" [formGroup]="parentFormGroup" style="margin-bottom: 21%">
+    <div class="row">
+        <div *ngIf="!showMenu" class="col-md-8">
+            <dxc-claims-label class="float-left" [text]="resources | resource: 'msgPageHeader'" id="lbl_pageCategoryList">
+            </dxc-claims-label>
+            <div class="float-left">
+                <dxc-claims-dropdown sizes="fitContent" margin="small" (onChange)="getLocalResources($event)"
+                    [options]="pageCategoryList" formControlName="selectedPageCategoryList" id="pageCategoryList"
+                    arialabelledby="lbl_pageCategoryList">
+                </dxc-claims-dropdown>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <dxc-claims-label class="float-left" [text]="resources | resource: 'lblSelectType'" id="lbl_resourceTypeList"></dxc-claims-label>
+            <div class="float-left">
+                <dxc-claims-dropdown  sizes="fitContent" margin="small" (onChange)="loadLocalTypeResources($event)"
+                    [options]="localResourceTypeList" formControlName="selectedLocalResourceTypeList" id="localResourceTypeList"
+                    arialabelledby="lbl_localResourceTypeList">
+                </dxc-claims-dropdown>
+            </div>
+        </div>
+       
+    </div>
+    <div class="row  ml-0 mr-0 codrelhdrbg">
+        <div class="ml-5 mt-2 mb-2 link--btn-next">
+          <h6 class="mb-0 font-weight-bold mt-1 ml-2" tabindex="0" role="heading">List of Resources</h6>
+        </div>
+    </div>
+    <div class="row">
+        <!-- <div class="col-md-6" *ngIf="!showMenu">
+            <dxc-claims-crud-table formControlName="pageCategoryList" (action)="gridEventHandler($event)"
+                [editRequest]="resourceEditRequest" [dateColumns]="[]" [columns]="['label']"
+                [editableColumns]="upsertPageFields" [searchable]="true" [notification]="" uniqueIdentifier="value"
+                [columnWidth]="pageListWidth" [resource]="message" [requiredField]="[label]">
+            </dxc-claims-crud-table>
+        </div> -->
+        <!-- <div class="col-md-6" *ngIf="showMenu">
+            <dxc-claims-crud-table formControlName="pageCategoryList" (action)="gridEventHandler($event)"
+                [editRequest]="resourceEditRequest" [dateColumns]="[]" [columns]="['resourceValue']"
+                [editableColumns]="upsertMessageFields" [searchable]="true" [notification]=""
+                uniqueIdentifier="resourceId" [columnWidth]="resourceWidth" [resource]="message" [isEditRequired]="true"
+                [requiredField]="[resourceValue]">
+            </dxc-claims-crud-table>
+        </div> -->
+        <div class="col-md-12">
+            <dxc-claims-crud-table formControlName="messageList" [editRequest]="resourceEditRequest" [dateColumns]="[]"
+                [columns]="['resourceValue']" [editableColumns]="upsertMessageFields" [searchable]="true"
+                [notification]="" uniqueIdentifier="resourceId" [columnWidth]="resourceWidth" [resource]="message"
+                [isEditRequired]="true" [requiredField]="[resourceValue]">
+            </dxc-claims-crud-table>
+        </div>
+    </div>
+</div>
