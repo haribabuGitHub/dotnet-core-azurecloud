@@ -397,7 +397,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             arrSystemFields.Add("CopartCompanyCode", "CPRT_CMP_CODE");
             arrSystemFields.Add("CopartVendorCode", "CPRT_VDR_CODE");
             arrSystemFields.Add("PrioritizeAdj", "PRIORITIZE_ADJUSTERS");
-	    arrSystemFields.Add("CopartUrl", "COPART_APP_URL");
+	        arrSystemFields.Add("CopartUrl", "CPRT_API_URL");
             arrSystemFields.Add("UseEventPIAtClaimLevel", "EVENT_PIAT_CLAIM");
 
         }
