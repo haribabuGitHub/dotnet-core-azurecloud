@@ -1,4 +1,4 @@
-﻿namespace Claims.UtilitiesAPI.Helpers.LocalizationSetup
+﻿namespace Utilities.API.Helpers.LocalizationSetup
 {
     using System;
     using System.Collections.Generic;
@@ -14,15 +14,10 @@
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
-    using Claims.Settings;
-    using Claims.UtilitiesAPI.Controllers;
-    using Claims.UtilitiesAPI.Interfaces;
-    using Claims.UtilitiesAPI.Models;
-    using Claims.UtilitiesAPI.Models.LocalizationSetup;
     using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
+    using Utilities.Application.Models.LocalizationSetup;
 
     /// <summary>
     /// LocalizationHelper.

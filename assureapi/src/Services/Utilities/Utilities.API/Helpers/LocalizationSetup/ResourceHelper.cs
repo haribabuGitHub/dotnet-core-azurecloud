@@ -2,7 +2,7 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-namespace Claims.UtilitiesAPI.Helpers.LocalizationSetup
+namespace Utilities.API.Helpers.LocalizationSetup
 {
     using System;
     using System.Collections.Generic;
@@ -18,10 +18,10 @@ namespace Claims.UtilitiesAPI.Helpers.LocalizationSetup
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
-    using Claims.UtilitiesAPI.Models.LocalizationSetup;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using Utilities.Application.Models.LocalizationSetup;
 
     /// <summary>
     /// Localization Resource Helper Class.

@@ -2,15 +2,13 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-namespace Claims.UtilitiesAPI.Controllers
+namespace UtilitiesAPI.Controllers
 {
     using System;
     using System.Collections.Generic;
     using System.Xml.Linq;
     using Claims.Common;
     using Claims.Models;
-    using Claims.UtilitiesAPI.Interfaces;
-    using Claims.UtilitiesAPI.Models.LocalizationSetup;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
@@ -20,6 +18,8 @@ namespace Claims.UtilitiesAPI.Controllers
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Primitives;
     using Utilities.API.Controllers;
+    using Utilities.Application;
+    using Utilities.Application.Models.LocalizationSetup;
 
     /// <summary>
     /// Localization Setup Controller class.

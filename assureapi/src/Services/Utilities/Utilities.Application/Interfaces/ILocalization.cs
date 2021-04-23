@@ -1,14 +1,10 @@
-﻿namespace Claims.UtilitiesAPI.Interfaces
+﻿namespace Utilities.Application
 {
-    using System;
     using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Claims.Models;
     using Claims.Security;
-    using Claims.UtilitiesAPI.Models.LocalizationSetup;
     using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.Logging;
+    using Utilities.Application.Models.LocalizationSetup;
 
     /// <summary>
     ///  Localization Interface.

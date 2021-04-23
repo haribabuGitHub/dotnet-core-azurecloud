@@ -16,6 +16,7 @@ namespace Utilities.API
     using Utilities.Application;
     using Utilities.Infrastructure.Global360;
     using Utilities.API.Helpers.Scripts;
+    using Utilities.API.Helpers.LocalizationSetup;
 
     /// <summary>
     /// The startup class.
@@ -55,6 +56,7 @@ namespace Utilities.API
             services.AddTransient<IAdministrativeTrackingAdaptor, AdministrativeTrackingAdaptor>();
             services.AddTransient<ITableManagerAdaptor, TableManagerAdaptor>();
             services.AddTransient<IJurisdictionalDataAdaptor, JurisdictionalDataAdaptor>();
+            services.AddTransient<ILocalization, LocalizationSetup>();
             services.AddSingleton<IAuthorizationPolicyProvider, ModulePolicyProvider>();
             services.AddSingleton<IAuthorizationHandler, ModuleAuthorizationHandler>();
             services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));

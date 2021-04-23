@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace Claims.UtilitiesAPI.Models.LocalizationSetup
+namespace Utilities.Application.Models.LocalizationSetup
 {
     /// <summary>
     /// ResourceOption

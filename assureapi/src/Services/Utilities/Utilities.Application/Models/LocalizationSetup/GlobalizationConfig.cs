@@ -2,7 +2,7 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-namespace Claims.UtilitiesAPI.Models.LocalizationSetup
+namespace Utilities.Application.Models.LocalizationSetup
 {
     using Claims.Models;
     using Newtonsoft.Json;
