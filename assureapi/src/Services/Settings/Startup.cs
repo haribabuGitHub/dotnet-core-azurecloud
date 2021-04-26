@@ -57,6 +57,7 @@ namespace SharedFileAPI
             app.UseMiddleware<ExceptionHandler>();
             app.UseCors();
             app.UseHttpsRedirection();
+            app.UseSerilogRequestLogging();
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();
