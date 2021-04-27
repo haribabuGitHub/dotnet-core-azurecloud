@@ -9,7 +9,7 @@ import {
   ModalFormModule, ResourceModule, SearchModule,
   TextareaModule,
    TextinputModule,
-   ToolbarModule
+   ToolbarModule,SubHeadingModule
 } from 'dxc-claims-lib';
 import { MatCardModule, MatIconModule, MatTabsModule, MatSidenavModule, MatListModule, MatTooltipModule, MatButtonModule } from '@angular/material';
 import { LocalizationService } from './helper.service';
@@ -51,6 +51,7 @@ import { SearchMessageSectionComponent } from './search-message-section/search-m
     TextinputModule,
     DatepickerModule,
     ButtonModule,
+    SubHeadingModule,
     LocalizationSetupRoutes
   ],
   providers: [LocalizationService],

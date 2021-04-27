@@ -10,11 +10,8 @@
             </div>
         </div>
     </div>
-    <div class="row  ml-0 mr-0 codrelhdrbg">
-        <div class="ml-5 mt-2 mb-2 link--btn-next">
-          <h6 class="mb-0 font-weight-bold mt-1 ml-2" tabindex="0" role="heading">{{resources | resource: 'subhdListOfPages'}}</h6>
-        </div>
-    </div>
+    <dxc-claims-sub-heading [heading]="resources | resource: 'subhdListOfPages'">
+    </dxc-claims-sub-heading>
     <div class="row">
         <div class="col-md-12">
             <dxc-claims-crud-table formControlName="messageList" [editRequest]="resourceEditRequest" [dateColumns]="[]"

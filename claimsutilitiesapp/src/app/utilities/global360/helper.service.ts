@@ -216,7 +216,8 @@ export class Global360DataService {
       name: property,
       fieldType: EFieldsType.textInput,
       invalid: false,
-      multiline: false
+      multiline: false,
+      columnSize:3
     };
 
     return nameField;
