@@ -1,25 +1,26 @@
+using Claims.Core.Handlers;
+using Claims.Core.Installers;
+using Claims.OrganisationHierarchyAPI.OrgHierarchy;
+using Claims.ResourceAPI.Helpers;
+using Claims.ResourceAPI.Resources;
+using Utilities.API.Handlers.AccessHandler;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Serilog;
+using Claims.CodesAPI.Helpers;
+using Utilities.Infrastructure;
+using Utilities.Application;
+using Utilities.API.Helpers.Scripts;
+using Utilities.Infrastructure.Global360;
+using Settings.API.Helper;
+
 namespace Claims.CommonAPI
 {
-    using Claims.Core.Handlers;
-    using Claims.Core.Installers;
-    using Claims.OrganisationHierarchyAPI.OrgHierarchy;
-    using Claims.ResourceAPI.Helpers;
-    using Claims.ResourceAPI.Resources;
-    using Utilities.API.Handlers.AccessHandler;
-    using Microsoft.AspNetCore.Authorization;
-    using Microsoft.AspNetCore.Builder;
-    using Microsoft.AspNetCore.Hosting;
-    using Microsoft.AspNetCore.Http;
-    using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.DependencyInjection;
-    using Microsoft.Extensions.Hosting;
-    using Serilog;
-    using Claims.CodesAPI.Helpers;
-    using Utilities.Infrastructure;
-    using Utilities.Application;
-    using Utilities.API.Helpers.Scripts;
-    using Utilities.Infrastructure.Global360;
-
     /// <summary>
     /// The startup class.
     /// </summary>
@@ -49,6 +50,7 @@ namespace Claims.CommonAPI
         /// <param name="services">Service collection interface.</param>
         public void ConfigureServices(IServiceCollection services)
         {
+            services.AddTransient<IHelper, Helper>();
             services.AddTransient<IScript, ScriptEditor>();
             services.AddTransient<IScriptModel, ScriptModel>();
             services.AddTransient<IScriptService, ScriptService>();

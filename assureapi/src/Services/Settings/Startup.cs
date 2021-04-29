@@ -12,6 +12,7 @@ namespace SharedFileAPI
     using Microsoft.Extensions.Logging;
     using Serilog;
     using Serilog.Extensions.Logging;
+    using Settings.API.Helper;
 
     /// <summary>
     /// The startup class.
@@ -42,7 +43,7 @@ namespace SharedFileAPI
         /// <param name="services">Service collection interface.</param>
         public void ConfigureServices(IServiceCollection services)
         {
-            //services.InstallServicesInAssembly(Configuration);
+            services.AddTransient<IHelper, Helper>();
             services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
         }
 
