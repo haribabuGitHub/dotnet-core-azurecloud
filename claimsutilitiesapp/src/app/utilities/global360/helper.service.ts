@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { IRequest, EMethod, ResourceRequestService, baseResourcePath, IDropdownOption, IDropdownProperties, EFieldsType, ITextInputProperties, ICodeLookupProperties, ELookupType, Mode, GridMode, baseCodesPath, ICheckboxProperties, IOrghLookupProperties } from './../../../../dxc-claims-lib';
+import { IRequest, EMethod, ResourceRequestService, baseResourcePath, IDropdownOption, IDropdownProperties, EFieldsType, ITextInputProperties, ICodeLookupProperties, ELookupType, Mode, GridMode, baseCodesPath, ICheckboxProperties, IOrghLookupProperties, DefaultColumnSize } from './../../../../dxc-claims-lib';
 import { Observable } from 'rxjs';
 import { FormBuilder, FormGroup, FormControl, Validators } from '@angular/forms';
 
@@ -217,7 +217,7 @@ export class Global360DataService {
       fieldType: EFieldsType.textInput,
       invalid: false,
       multiline: false,
-      columnSize:3
+      columnSize:DefaultColumnSize
     };
 
     return nameField;

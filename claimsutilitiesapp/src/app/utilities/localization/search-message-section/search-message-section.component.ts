@@ -3,6 +3,8 @@ import { FormGroup } from '@angular/forms';
 import { IRequest, EMethod, ITextInputProperties, IFieldsBaseProperties, EFieldsType } from 'dxc-claims-lib';
 import { LocalizationService } from './../helper.service';
 import { List } from 'immutable';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 const resEditReq: IRequest = {
   url: '',
@@ -19,6 +21,15 @@ export class SearchMessageSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
+
+  getSearchTableSubscription: Subject<boolean> = new Subject();
+  getAdminTableSubscription:Subject<boolean> = new Subject();
+  getAdminTableSecondSubscription:Subject<boolean> = new Subject();
+  getLocalResourceSecondSubscription: Subject<boolean> = new Subject();
+  getLocalResourceSubscription: Subject<boolean> = new Subject();
+  getLocalResourceThirdSubscription: Subject<boolean> = new Subject();
+  getAdminTrackingResourceSubscription :Subject<boolean> = new Subject();
+  getAdminTrackingResourceSecondSubscription :Subject<boolean> = new Subject();
 
   resourceEditRequest: IRequest = resEditReq;
   tempUrl: string;
@@ -79,7 +90,9 @@ export class SearchMessageSectionComponent implements OnInit {
     this.helper.claimsForm.controls.pageCategoryList.patchValue([]);
     this.helper.claimsForm.controls.searchGroupList.patchValue([]);
     this.helper.claimsForm.controls.messageList.patchValue([]);
-    this.helper.getSearchTable(this.helper.languageCodeOptions.toString()).subscribe((response) => {
+    this.helper.getSearchTable(this.helper.languageCodeOptions.toString())
+    .pipe(takeUntil(this.getSearchTableSubscription))
+    .subscribe((response) => {
       this.helper.claimsForm.controls.pageCategoryList.patchValue(response);
     });
   }
@@ -103,7 +116,9 @@ export class SearchMessageSectionComponent implements OnInit {
       this.showAdminTrackingPages = true;
       this.helper.claimsForm.controls.searchGroupList.patchValue([]);
       this.helper.claimsForm.controls.messageList.patchValue([]);
-      this.helper.getAdminTrackingTable(this.helper.languageCodeOptions.toString()).subscribe((response) => {
+      this.helper.getAdminTrackingTable(this.helper.languageCodeOptions.toString())
+      .pipe(takeUntil(this.getAdminTableSubscription))
+      .subscribe((response) => {
         this.helper.claimsForm.controls.adminTrackingTableList.patchValue(response);
       });
     }
@@ -138,7 +153,9 @@ export class SearchMessageSectionComponent implements OnInit {
       }
       this.helper.claimsForm.controls.searchGroupList.patchValue([]);
       this.helper.claimsForm.controls.messageList.patchValue([]);
-      this.helper.getAdminTrackingTable(this.helper.languageCodeOptions.toString()).subscribe((response) => {
+      this.helper.getAdminTrackingTable(this.helper.languageCodeOptions.toString())
+      .pipe(takeUntil(this.getAdminTableSecondSubscription))
+      .subscribe((response) => {
         this.helper.claimsForm.controls.adminTrackingTableList.patchValue(response);
       });
     }
@@ -163,7 +180,9 @@ export class SearchMessageSectionComponent implements OnInit {
       }
       this.helper.claimsForm.controls.searchGroupList.patchValue([]);
       this.helper.claimsForm.controls.messageList.patchValue([]);
-      this.helper.getSearchResources(this.helper.languageCodeOptions.toString(), 6, gridArg.tableId, '').subscribe((response) => { // 6 corresponds to group
+      this.helper.getSearchResources(this.helper.languageCodeOptions.toString(), 6, gridArg.tableId, '')
+      .pipe(takeUntil(this.getLocalResourceThirdSubscription))
+      .subscribe((response) => { // 6 corresponds to group
         this.helper.claimsForm.controls.searchGroupList.patchValue(response);
       });
     }
@@ -172,7 +191,9 @@ export class SearchMessageSectionComponent implements OnInit {
       this.helper.pageIdOptions = gridArg.tableId;
       this.helper.claimsForm.controls.searchGroupList.patchValue([]);
       this.helper.claimsForm.controls.messageList.patchValue([]);
-      this.helper.getSearchResources(this.helper.languageCodeOptions.toString(), 6, gridArg.tableId, '').subscribe((response) => { // 6 corresponds to group
+      this.helper.getSearchResources(this.helper.languageCodeOptions.toString(), 6, gridArg.tableId, '')
+      .pipe(takeUntil(this.getLocalResourceSecondSubscription))
+      .subscribe((response) => { // 6 corresponds to group
         this.helper.claimsForm.controls.searchGroupList.patchValue(response);
       });
     }
@@ -180,7 +201,9 @@ export class SearchMessageSectionComponent implements OnInit {
     {
       this.helper.claimsForm.controls.searchGroupList.patchValue([]);
       this.helper.claimsForm.controls.messageList.patchValue([]);
-      this.helper.getAdminResources(this.helper.languageCodeOptions.toString(), 6, gridArg.tableId).subscribe((response) => { // 6 corresponds to group
+      this.helper.getAdminResources(this.helper.languageCodeOptions.toString(), 6, gridArg.tableId)
+      .pipe(takeUntil(this.getAdminTrackingResourceSubscription))
+      .subscribe((response) => { // 6 corresponds to group
         this.helper.claimsForm.controls.searchGroupList.patchValue(response);
       });
     }
@@ -189,14 +212,18 @@ export class SearchMessageSectionComponent implements OnInit {
     {
       this.helper.searchNodeOptions = gridArg.displayCategory;
       this.helper.claimsForm.controls.messageList.patchValue([]);
-      this.helper.getSearchResources(this.helper.languageCodeOptions.toString(), 5, this.helper.pageIdOptions, gridArg.displayCategory).subscribe((response) => { // 5 corresponds to field
+      this.helper.getSearchResources(this.helper.languageCodeOptions.toString(), 5, this.helper.pageIdOptions, gridArg.displayCategory)
+      .pipe(takeUntil(this.getLocalResourceSubscription))
+      .subscribe((response) => { // 5 corresponds to field
         this.helper.claimsForm.controls.messageList.patchValue(response);
       });
     }
     else if (this.helper.claimsForm.controls.selectedSearchType.value == 3 && this.helper.pageIdOptions > 0 && gridArg && gridArg.ResourceType && gridArg.ResourceType == 6 && this.showAdminTrackingPages) // admin track
     {
       this.helper.claimsForm.controls.messageList.patchValue([]);
-      this.helper.getAdminResources(this.helper.languageCodeOptions.toString(), 5, gridArg.tableId).subscribe((response) => { // 5 corresponds to field
+      this.helper.getAdminResources(this.helper.languageCodeOptions.toString(), 5, gridArg.tableId)
+      .pipe(takeUntil(this.getAdminTrackingResourceSecondSubscription))
+      .subscribe((response) => { // 5 corresponds to field
         this.helper.claimsForm.controls.messageList.patchValue(response);
       });
     }
@@ -313,4 +340,23 @@ export class SearchMessageSectionComponent implements OnInit {
   upsertAdminTrackingFields: List<IFieldsBaseProperties> = List([
     this.fieldResourceValue
   ]);
+
+  ngOnDestroy() {
+    this.getAdminTableSubscription.next(true);
+    this.getAdminTableSubscription.complete();
+    this.getAdminTableSecondSubscription.next(true);
+    this.getAdminTableSecondSubscription.complete();
+    this.getSearchTableSubscription.next(true);
+    this.getSearchTableSubscription.complete();
+    this.getLocalResourceSubscription.next(true);
+    this.getLocalResourceSubscription.complete();
+    this.getLocalResourceSecondSubscription.next(true);
+    this.getLocalResourceSecondSubscription.complete();
+    this.getLocalResourceThirdSubscription.next(true);
+    this.getLocalResourceThirdSubscription.complete();
+    this.getAdminTrackingResourceSubscription.next(true);
+    this.getAdminTrackingResourceSubscription.complete();
+    this.getAdminTrackingResourceSecondSubscription.next(true);
+    this.getAdminTrackingResourceSecondSubscription.complete();
+  }
 }

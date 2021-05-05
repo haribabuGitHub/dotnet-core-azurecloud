@@ -1,6 +1,9 @@
 ﻿// <copyright file="LocalizationController.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
+// <copyright file="LocalizationController.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
 
 namespace UtilitiesAPI.Controllers
 {
@@ -8,6 +11,7 @@ namespace UtilitiesAPI.Controllers
     using System.Collections.Generic;
     using System.Xml.Linq;
     using Claims.Common;
+    using Claims.ExceptionTypes;
     using Claims.Models;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
@@ -49,11 +53,6 @@ namespace UtilitiesAPI.Controllers
         private readonly IHttpContextAccessor httpContextAccessor;
 
         /// <summary>
-        /// logger.
-        /// </summary>
-        private readonly ILogger<LocalizationController> logger;
-
-        /// <summary>
         /// Initializes a new instance of the <see cref="LocalizationController"/> class.
         /// </summary>
         /// <param name="localization">Localization.</param>
@@ -62,15 +61,14 @@ namespace UtilitiesAPI.Controllers
         /// <param name="hostingEnv">Hosting Env.</param>
         /// <param name="actionDescriptorProvider">Action Descriptor Provider.</param>
         /// <param name="httpContextAccessor">Http Context Accessor.</param>
-        /// <param name="localizationLogger">Localization Logger.</param>
-        public LocalizationController(ILocalization localization ,IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, IHttpContextAccessor httpContextAccessor, ILogger<LocalizationController> localizationLogger, IFileProvider fileProvider)
+        /// <param name="fileProvider">File Provider.</param>
+        public LocalizationController(ILocalization localization, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, IHttpContextAccessor httpContextAccessor, ILogger<LocalizationController> localizationLogger, IFileProvider fileProvider)
             : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider)
         {
             this.localizationSetup = localization;
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.httpContextAccessor = httpContextAccessor;
-            this.logger = localizationLogger;
         }
 
         /// <summary>
@@ -247,10 +245,9 @@ namespace UtilitiesAPI.Controllers
         {
             string format = "all";
             GlobalizationMapping objMapping = new GlobalizationMapping();
-            List<RegionalFormat> objglobalization = new List<RegionalFormat>();
-            objglobalization = this.localizationSetup.LoadRegionalFormats(this.UserLogin, this.configKeys, this.AuthenticationToken);
-            objMapping._embedded = new GlobalizationConfig() { RegionalFormatList = objglobalization };
-            objMapping._links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), 0, objMapping._embedded.RegionalFormatList.Count, this.httpContextAccessor, objMapping._embedded.RegionalFormatList.Count, this.configKeys, format);
+            List<RegionalFormat> objglobalization = this.localizationSetup.LoadRegionalFormats(this.UserLogin, this.configKeys, this.AuthenticationToken);
+            objMapping.embedded = new GlobalizationConfig() { RegionalFormatList = objglobalization };
+            objMapping.links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), 0, objMapping.embedded.RegionalFormatList.Count, this.httpContextAccessor, objMapping.embedded.RegionalFormatList.Count, this.configKeys, format);
             return new OkObjectResult(objMapping);
         }
 
@@ -275,12 +272,12 @@ namespace UtilitiesAPI.Controllers
         public IActionResult SaveRegionalConfigurations([FromBody] RegionalFormat objRegionalFormat)
         {
             XElement xmlTemplate = null;
-            string sreturnValue = string.Empty;
+            string sreturnValue;
             this.localizationSetup.PreSaveValidation(objRegionalFormat, this.UserLogin);
             this.CallCWS("MultiLanguageAdaptor.Save", xmlTemplate, out sreturnValue, true, true, objRegionalFormat);
             if (this.Errors.Count > 0)
             {
-                throw new Exception(this.Errors[0].ErrorDescription);
+                throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
             return new OkObjectResult(objRegionalFormat);

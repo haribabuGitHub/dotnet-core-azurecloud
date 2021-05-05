@@ -2,7 +2,7 @@
     <div class="row">
         <div class="col-md-12">
             <dxc-claims-crud-table dataNodeName="regionalFormatList" formControlName="messageList" [editRequest]="resourceEditRequest" [dateColumns]="[]"
-                [columns]="['countryName','zipCodeFormat','phoneFormat','ssnFormat', 'isNumericColumn', 'maskDirection', 'maskLengthColumn', 'useGSTColumn', 'gstRate', 'autoCalcDescAdjColumn', 'gstnLengthColumn', 'defaultCountryColumn','action']"
+                [columns]="columns"
                 [columnWidth]="resourceWidth" [editableColumns]="upsertFields" [searchable]="true" [notification]=""
                 uniqueIdentifier="rowId" [sourceRequest]="regionalFormatGet" [resource]="message" [isEditRequired]="true" [requiredField]="[resourceValue]">
             </dxc-claims-crud-table>

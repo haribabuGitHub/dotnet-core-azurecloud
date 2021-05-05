@@ -1,5 +1,5 @@
 import { Router, ActivatedRoute } from '@angular/router';
-import { indexListUrl, indexCreateUrl, MessageService, IRequest, EMethod, IFieldsBaseProperties, EFieldsType, EAction, IDropdownProperties, ITextInputProperties } from 'dxc-claims-lib';
+import { indexListUrl, indexCreateUrl, MessageService, IRequest, EMethod, IFieldsBaseProperties, EFieldsType, EAction, IDropdownProperties, ITextInputProperties, DefaultColumnSize } from 'dxc-claims-lib';
 import { SupplementalDataService } from './../../helper.service';
 import { FormGroup, FormBuilder } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, OnChanges, ChangeDetectorRef, ViewChild } from '@angular/core';
@@ -170,7 +170,7 @@ export class IndexesComponent implements OnInit, OnChanges {
     fieldType: EFieldsType.textInput,
     invalid: false,
     multiline:false,
-    columnSize:3
+    columnSize:DefaultColumnSize
 
   };
 
@@ -190,7 +190,7 @@ export class IndexesComponent implements OnInit, OnChanges {
     name: 'unique',
     fieldType: EFieldsType.textInput,
     assistiveText: 'unique',
-    columnSize:3
+    columnSize:DefaultColumnSize
   };
   
   upsertFields: List<IFieldsBaseProperties> = List([

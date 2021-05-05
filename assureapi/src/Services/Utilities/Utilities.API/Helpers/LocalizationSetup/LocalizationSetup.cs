@@ -1,29 +1,20 @@
-﻿// <copyright file="LocalizationHelper.cs" company="PlaceholderCompany">
+﻿// <copyright file="LocalizationSetup.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
 namespace Utilities.API.Helpers.LocalizationSetup
 {
-    using System;
-    using System.Collections.Generic;
-    using System.IO;
-    using System.Linq;
-    using System.Net.Http;
-    using System.Net.Http.Headers;
-    using System.Text;
-    using System.Text.RegularExpressions;
-    using System.Xml;
     using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.Models;
     using Claims.Security;
-    using Claims.Security.Encryption;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.Logging;
-    using Newtonsoft.Json;
-    using Newtonsoft.Json.Linq;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Xml;
     using Utilities.API.Helpers;
     using Utilities.Application;
     using Utilities.Application.Models.LocalizationSetup;
@@ -33,15 +24,13 @@ namespace Utilities.API.Helpers.LocalizationSetup
     /// </summary>
     public class LocalizationSetup : ILocalization
     {
-        private static string[] sDataSeparator = { "|^|" };
-        private static string searchPageId = "255";
+        private readonly static string SearchPageId = "255";
 
         /// <summary>
         /// Initializes a new instance of the <see cref="LocalizationSetup"/> class.
         /// </summary>
         public LocalizationSetup()
         {
-
         }
 
         /// <summary>
@@ -51,7 +40,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// <param name="configKeys">app setting keys.</param>
         /// <param name="connectionStringKeys">connection String Keys.</param>
         /// <param name="authToken">Authentication token.</param>
-        /// <param name="logger">Logger instance.</param>
         /// <returns>Localization Settings.</returns>
         public LocalizationResource LoadLocalizationSettings(UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken)
         {
@@ -86,7 +74,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
         public List<IDictionary<string, object>> LoadGlobalResources(int langId, int resourceType, string searchNode, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
             string baseLangCode = configKeys.GetValue<string>("RMABaseLangCodeWithCulture").Split("|")[0];
-            List<IDictionary<string, object>> lstGlobalMessage = new List<IDictionary<string, object>>();
+            List<IDictionary<string, object>> lstGlobalMessage;
 
             ResourceHelper objResourceHelper = new ResourceHelper();
             if (resourceType == 12) //// Ux MDI Menu.
@@ -109,7 +97,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// <returns>Multi Lingual Page List.</returns>
         public List<IDictionary<string, object>> LoadMLPages(string viewConStr)
         {
-           // ResourceItemList objMlPageList = new ResourceItemList();
             IDictionary<string, object> objMLPage;
             List<IDictionary<string, object>> lstMLPage = new List<IDictionary<string, object>>();
             string mlSql = "SELECT PAGE_ID, PAGE_NAME FROM PAGE_INFO ORDER BY PAGE_NAME";
@@ -180,7 +167,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
         public string LoadMenuResources(int langId, int resourceType, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
             string baseLangCode = configKeys.GetValue<string>("RMABaseLangCodeWithCulture").Split("|")[0];
-            string menuXmlQuery = string.Empty;
+            string menuXmlQuery;
             string menuResource = string.Empty;
             LocalizationHelper localizationHelper = new LocalizationHelper();
 
@@ -269,21 +256,18 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// <param name="objUserLogin">UserLogin Instance.</param>
         /// <param name="configKeys">app setting keys.</param>
         /// <param name="authToken">Authentication token.</param>
-        /// <param name="logger">Logger instance.</param>
         /// <returns>Globalization Language Formats.</returns>
         public List<RegionalFormat> LoadRegionalFormats(UserLogin objUserLogin, IConfiguration configKeys, string authToken)
         {
             string sCountryRowId = string.Empty;
             int iDefaultCountry = 0;
             int ssnId = 0;
-            GlobalizationConfig objGlobalizationConfig = new GlobalizationConfig();
             List<RegionalFormat> lstRegionalFormat = new List<RegionalFormat>();
             RegionalFormat objRegionalFormat;
             string tempString = string.Empty;
-            UtilitiesHelper objHelper = new UtilitiesHelper();
             List<Codes> lstCodes = new List<Codes>();
             Codes ssnCodes;
-            GlobalFormat objGlobalFormat = new GlobalFormat();
+            GlobalFormat objGlobalFormat;
 
             objGlobalFormat = this.GetGlobalFormatsList(objUserLogin, configKeys, authToken);
 
@@ -358,7 +342,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     objRegionalFormat.MaskDirection = string.IsNullOrEmpty(sMaskDirection) ? objRegionalFormat.MaskDirection = "Left" : sMaskDirection == "L" ? "Left" : "Right";
                     objRegionalFormat.MaskDirectionId = objRegionalFormat.MaskDirection == "Left" ? 0 : 1;
                     objRegionalFormat.IsNumeric = isNumericFlag == 0 ? false : true;
-                    if (objRegionalFormat.IsNumeric) 
+                    if (objRegionalFormat.IsNumeric)
                     {
                         objRegionalFormat.IsNumericColumn = "True";
                     }
@@ -412,6 +396,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     {
                         objRegionalFormat.AutoCalcDescAdjColumn = "False";
                     }
+
                     objRegionalFormat.DefaultCountry = iDefaultCountry == Conversion.ConvertStrToInteger(sCountryRowId) ? true : false;
                     if (objRegionalFormat.DefaultCountry)
                     {
@@ -419,7 +404,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     }
                     else
                     {
-                        objRegionalFormat.DefaultCountryColumn = "True";
+                        objRegionalFormat.DefaultCountryColumn = "False";
                     }
 
                     lstRegionalFormat.Add(objRegionalFormat);
@@ -435,7 +420,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// <param name="objUserLogin">UserLogin Instance.</param>
         /// <param name="configKeys">app setting keys.</param>
         /// <param name="authToken">Authentication token.</param>
-        /// <param name="logger">Logger instance.</param>
         /// <returns>Globalization Language Formats.</returns>
         public GlobalFormat GetGlobalFormatsList(UserLogin objUserLogin, IConfiguration configKeys, string authToken)
         {
@@ -525,7 +509,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 case 6: //// Search Group
                 case 7: //// Search Category
                 case 8: ///// Admin tracking table
-                    objResourceItem.PageId = searchPageId;
+                    objResourceItem.PageId = SearchPageId;
                     objResourceHelper.SaveResources(objResourceItem, baseLangCode, connectionStringKeys.ViewDataSource, objUserLogin.LoginName, objUserLogin.ClientId);
                     break;
                 case 9: //// MDI menu
@@ -547,7 +531,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     objResourceHelper.SaveResources(objResourceItem, baseLangCode, connectionStringKeys.ViewDataSource, objUserLogin.LoginName, objUserLogin.ClientId);
                     break;
                 default:
-                    string key = string.Empty;
+                    string key;
                     if (resourceItemId == 0 || (resourceItemId == 2 && resourceTypeId == 12)) //// Global Resource or UX MDI menu
                     {
                         objResourceItem.PageId = "GlobalMessages";
@@ -571,7 +555,5 @@ namespace Utilities.API.Helpers.LocalizationSetup
 
             return objResourceItem;
         }
-
-       
     }
 }

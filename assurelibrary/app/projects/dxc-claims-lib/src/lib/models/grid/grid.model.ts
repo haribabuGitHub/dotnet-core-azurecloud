@@ -51,3 +51,5 @@ export enum RowSelectionType {
   SINGLE = 'single',
   MULTI = 'multiple'
 }
+
+export const DefaultColumnSize = 3;

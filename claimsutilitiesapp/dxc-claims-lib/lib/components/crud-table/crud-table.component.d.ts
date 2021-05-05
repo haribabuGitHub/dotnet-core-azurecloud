@@ -46,6 +46,9 @@ export declare class AssureCrudTableComponent implements OnInit, ControlValueAcc
     resource: {
         [key: string]: string;
     };
+    columnWidth: {
+        [key: string]: string;
+    };
     dataNodeName: string;
     parentForm: FormGroup;
     suppgridForm: FormGroup;
@@ -135,6 +138,7 @@ export declare class AssureCrudTableComponent implements OnInit, ControlValueAcc
     onChangeRegister: (val: any) => void;
     onClosePopup: () => void;
     addRow: () => void;
+    onRowSelection: (row: any) => void;
     deleteRow: (row: any) => void;
     private removeRowFromDataSource;
     onChange(e: Event, value: any): void;

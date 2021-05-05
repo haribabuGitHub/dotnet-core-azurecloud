@@ -1,5 +1,5 @@
 import { Router, ActivatedRoute } from '@angular/router';
-import { fieldListUrl, fieldCreateUrl, MessageService, IRequest, EMethod, IFieldsBaseProperties, EFieldsType, ICheckboxProperties, ITextAreaInputProperties, ICodeLookupProperties, EAction, IOrghLookupProperties, IDropdownProperties, ITextInputProperties, ELookupType, Mode, GridMode, baseCodesPath, supplementalfieldsURL, baseGridStatePath } from 'dxc-claims-lib';
+import { fieldListUrl, fieldCreateUrl, MessageService, IRequest, EMethod, IFieldsBaseProperties, EFieldsType, ICheckboxProperties, ITextAreaInputProperties, ICodeLookupProperties, EAction, IOrghLookupProperties, IDropdownProperties, ITextInputProperties, ELookupType, Mode, GridMode, baseCodesPath, supplementalfieldsURL, baseGridStatePath, DefaultColumnSize } from 'dxc-claims-lib';
 import { SupplementalDataService } from './../../helper.service';
 import { FormBuilder, FormGroup, FormControl, ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, OnChanges, ChangeDetectorRef, AfterViewInit, ViewChild } from '@angular/core';
@@ -433,7 +433,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     name: 'displaySeq',
     fieldType: EFieldsType.textInput,
     assistiveText: 'selecteddisplaySeq',
-    columnSize:3
+    columnSize:DefaultColumnSize
 
   };
 
@@ -452,7 +452,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     name: 'sysFieldName',
     fieldType: EFieldsType.textInput,
     assistiveText: 'selectedsysFieldName',
-    columnSize:3
+    columnSize:DefaultColumnSize
 
   };
 
@@ -474,7 +474,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     name: 'userPrompt',
     fieldType: EFieldsType.textArea,
     maxLength: 4000,
-    columnSize:3
+    columnSize:DefaultColumnSize
   };
 
 
@@ -516,7 +516,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     name: 'size',
     fieldType: EFieldsType.textInput,
     assistiveText: 'size',
-    columnSize:3
+    columnSize:DefaultColumnSize
   };
 
 

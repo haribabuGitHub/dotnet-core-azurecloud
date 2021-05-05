@@ -1,4 +1,8 @@
-﻿namespace Utilities.API.Helpers.LocalizationSetup
+﻿// <copyright file="LocalizationHelper.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace Utilities.API.Helpers.LocalizationSetup
 {
     using System;
     using System.Collections.Generic;
@@ -24,8 +28,8 @@
     /// </summary>
     public class LocalizationHelper
     {
-        private static string[] sDataSeparator = { "|^|" };
-        private static string searchPageId = "255";
+        private static readonly string[] DataSeparator = { "|^|" };
+        private static readonly string SearchPageId = "255";
 
         /// <summary>
         /// Gets the language list.
@@ -61,7 +65,7 @@
         /// <returns>Formatted XML.</returns>
         public string GetFormattedMenuXML(string menuQuery, string viewConStr, string baseLangCode, string selectedLangCode)
         {
-            string sMDIXml = string.Empty;
+            string sMDIXml;
             Dictionary<string, object> parms = new Dictionary<string, object>();
             parms.Add("LANGCODE", selectedLangCode);
             DbReader objReader = DbFactory.ExecuteReader(viewConStr, menuQuery, parms);
@@ -114,7 +118,7 @@
             Dictionary<string, string> dictTypeResourceMessage = new Dictionary<string, string>();
             ResourceHelper objResourceHelper = new ResourceHelper();
 
-            List<IDictionary<string, object>> lstResourceMessage = objResourceHelper.GetPageResourceInfo(searchPageId, userLogin, false, baseLangCode, selectedLangCode, connectionStringKeys, configKeys, authToken);
+            List<IDictionary<string, object>> lstResourceMessage = objResourceHelper.GetPageResourceInfo(SearchPageId, userLogin, false, baseLangCode, selectedLangCode, connectionStringKeys, configKeys, authToken);
             foreach (IDictionary<string, object> messageItem in lstResourceMessage)
             {
                 dictTypeResourceMessage.Add(messageItem["resourceKey"].ToString(), messageItem["resourceId"].ToString() + "|^|" + messageItem["resourceValue"].ToString() + "|^|" + messageItem["resourceType"].ToString());
@@ -138,9 +142,9 @@
             List<IDictionary<string, object>> lstSearchMessage = new List<IDictionary<string, object>>();
             IDictionary<string, object> objSearchMessage;
             ResourceHelper objResourceHelper = new ResourceHelper();
-            string resourceKey = string.Empty;
-            string resourceValue = string.Empty;
-            string selectedResourceValue = string.Empty;
+            string resourceKey;
+            string resourceValue;
+            string selectedResourceValue;
             string tableName = string.Empty;
             int resourceId;
             int dictresourceType;
@@ -150,10 +154,10 @@
             {
                 objSearchMessage = new Dictionary<string, object>();
                 resourceId = 0;
-                if (messageItem["resourceValue"].ToString().Contains(sDataSeparator[0]))
+                if (messageItem["resourceValue"].ToString().Contains(DataSeparator[0]))
                 {
-                    resourceValue = messageItem["resourceValue"].ToString().Split(sDataSeparator, StringSplitOptions.None)[0];
-                    tableName = messageItem["resourceValue"].ToString().Split(sDataSeparator, StringSplitOptions.None)[1];
+                    resourceValue = messageItem["resourceValue"].ToString().Split(DataSeparator, StringSplitOptions.None)[0];
+                    tableName = messageItem["resourceValue"].ToString().Split(DataSeparator, StringSplitOptions.None)[1];
                 }
                 else
                 {
@@ -164,11 +168,11 @@
                 if (dictResource.ContainsKey(resourceKey))
                 {
                     selectedResourceValue = dictResource[resourceKey].ToString();
-                    dictresourceType = Conversion.ConvertStrToInteger(selectedResourceValue.Split(sDataSeparator, StringSplitOptions.None)[2]);
+                    dictresourceType = Conversion.ConvertStrToInteger(selectedResourceValue.Split(DataSeparator, StringSplitOptions.None)[2]);
                     if (dictresourceType == resourceType)
                     {
-                        resourceId = Conversion.ConvertStrToInteger(selectedResourceValue.Split(sDataSeparator, StringSplitOptions.None)[0]);
-                        resourceValue = selectedResourceValue.Split(sDataSeparator, StringSplitOptions.None)[1].ToString();
+                        resourceId = Conversion.ConvertStrToInteger(selectedResourceValue.Split(DataSeparator, StringSplitOptions.None)[0]);
+                        resourceValue = selectedResourceValue.Split(DataSeparator, StringSplitOptions.None)[1].ToString();
                     }
                 }
 
@@ -192,7 +196,7 @@
         /// <returns>Genrate Resource Key.</returns>
         public string GenerateResourcKey(string strRawKey)
         {
-            string strKey = string.Empty;
+            string strKey;
             string temp = strRawKey.Replace(" ", string.Empty);
             strKey = Regex.Replace(temp, "[^a-zA-Z0-9]+", string.Empty);
             return strKey;
@@ -336,7 +340,6 @@
         /// <param name="userLogin">The user login.</param>
         /// <param name="configKeys">The configuration keys.</param>
         /// <param name="authToken">The authentication token.</param>
-        /// <param name="logger">The logger.</param>
         public void GetResourceTypeList(LocalizationResource localizationResource, UserLogin userLogin, IConfiguration configKeys, string authToken)
         {
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
@@ -521,7 +524,6 @@
                 }
 
                 localizationResource.SearchTypeList = lstItem;
-
             }
             catch (Exception)
             {
@@ -531,6 +533,5 @@
                 localizationResource.Errors.Add(objApiMessage);
             }
         }
-
     }
 }

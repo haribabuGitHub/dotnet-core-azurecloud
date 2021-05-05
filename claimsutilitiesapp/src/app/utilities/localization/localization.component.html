@@ -7,14 +7,12 @@
                 <h5>{{resources | resource: 'lblLocalization'}}</h5>
             </div>
             <div class="iconPostionRght" [formGroup]="claimsForm">
-                <mat-icon style="position: relative;right: 295px;top:9px">language</mat-icon> 
-                <dxc-claims-dropdown style="right: 52px;
-                position: relative;bottom: 23px;" (onChange)="loadLangResource($event)" sizes="fitContent" margin="small"
+                <mat-icon class="languageIconPosition">language</mat-icon> 
+                <dxc-claims-dropdown class="languageDropdownPosition" (onChange)="loadLangResource($event)" sizes="fitContent" margin="small"
                     [options]="languageList" formControlName="selectedLanguage" id="languageList"
                     arialabelledby="lbl_languageList">
                 </dxc-claims-dropdown>
-                <dxc-claims-toolbar style="position: relative;
-                bottom: 68px" [toolBarList]="toolbarList" (onclick)="submit($event)"
+                <dxc-claims-toolbar class="toolBarPosition" [toolBarList]="toolbarList" (onclick)="submit($event)"
                     (searchClick)="searchClick($event)">
                 </dxc-claims-toolbar>
             </div>

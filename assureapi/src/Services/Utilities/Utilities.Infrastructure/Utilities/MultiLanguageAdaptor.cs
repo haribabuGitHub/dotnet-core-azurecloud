@@ -30,21 +30,9 @@ namespace Claims.BusinessAdaptor.RMUtilities
         /// <returns></returns>
         public bool GetLanguages(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            MultiLanguage objML = null;
-            XmlElement objElement = null;
-            string pageId = string.Empty;
-            string langId = string.Empty;
-
+            MultiLanguage objML;
             try
             {
-                objElement = (XmlElement)p_objXmlIn.SelectSingleNode("//PageId");
-                if (objElement != null)
-                    pageId = objElement.InnerText;
-
-                objElement = (XmlElement)p_objXmlIn.SelectSingleNode("//LangId");
-                if (objElement != null)
-                    langId = objElement.InnerText;
-
                 objML = new MultiLanguage(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objML.GetLanguages(p_objXmlIn);
                 return true;
@@ -56,12 +44,8 @@ namespace Claims.BusinessAdaptor.RMUtilities
             }
             catch (Exception p_objException)
             {
-                throw new Exception(Globalization.GetString("MultiLanguage.GetLanguage.Error", base.ClientId, langId), p_objException);
+                throw new RMAppException(Globalization.GetString("MultiLanguage.GetLanguage.Error", base.ClientId), p_objException);
 
-            }
-            finally
-            {
-                objML = null;
             }
         }
         /// <summary>

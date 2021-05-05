@@ -1,6 +1,6 @@
 import { GeneralsystemparameterService } from './../helper.service';
 import { IRequest, EMethod, tpacodemappingURL, tpacodemappingdeleteURL, EFieldsType, IFieldsBaseProperties,
-  ITextInputProperties, EAction, MessageService, ConfigurationsetupService } from 'dxc-claims-lib';
+  ITextInputProperties, EAction, MessageService, ConfigurationsetupService, DefaultColumnSize } from 'dxc-claims-lib';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { List } from 'immutable';
@@ -103,7 +103,7 @@ export class TpaImportSectionComponent implements OnInit {
     fieldType: EFieldsType.textInput,
     invalid: false,
     multiline:false,
-    columnSize:3
+    columnSize:DefaultColumnSize
   };
 
   tpaNameField: ITextInputProperties = {
@@ -120,7 +120,7 @@ export class TpaImportSectionComponent implements OnInit {
     fieldType: EFieldsType.textInput,
     invalid: false,
     multiline:false,
-    columnSize:3
+    columnSize:DefaultColumnSize
   };
 
   upsertFields: List<IFieldsBaseProperties> = List([

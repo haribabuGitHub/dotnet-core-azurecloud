@@ -1,8 +1,10 @@
 import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
-import { LocalizationService } from './../helper.service';
+import { LocalizationService, resourceWidthValue } from './../helper.service';
 import { IRequest, EMethod, ITextAreaInputProperties, IFieldsBaseProperties, EFieldsType } from 'dxc-claims-lib';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 const resEditReq: IRequest = {
   url: '',
@@ -15,6 +17,8 @@ const resEditReq: IRequest = {
   styleUrls: ['./global-message-section.component.scss']
 })
 export class GlobalMessageSectionComponent implements OnInit {
+  globalResourceSubscription: Subject<boolean> = new Subject();
+  globalTypeSubscription: Subject<boolean> = new Subject();
 
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
@@ -42,12 +46,14 @@ export class GlobalMessageSectionComponent implements OnInit {
     }
 
     this.resourceWidth = {
-      resourceValue: "100%"
+      resourceValue: resourceWidthValue
     }
 
     if (this.helper.resourceItemOptions == 0) {
       this.helper.claimsForm.controls.messageList.patchValue([]);
-      this.helper.getGlobalResource(this.helper.languageCodeOptions.toString(), this.parentFormGroup.get('selectedResourceType').value).subscribe((response) => {
+      this.helper.getGlobalResource(this.helper.languageCodeOptions.toString(), this.parentFormGroup.get('selectedResourceType').value)
+      .pipe(takeUntil(this.globalResourceSubscription))
+      .subscribe((response) => {
         this.helper.claimsForm.controls.messageList.patchValue(response);
       });
     }
@@ -58,7 +64,9 @@ export class GlobalMessageSectionComponent implements OnInit {
     this.helper.claimsForm.controls.messageList.patchValue([]);
     this.tempUrl = "localization/" + this.helper.languageCodeOptions  + "/resourceitem/0/resourcetype/" + selectedType.toString();
     this.resourceEditRequest.url = this.helper.getUtilityPath(this.tempUrl);
-    this.helper.getGlobalResource(this.helper.languageCodeOptions .toString(),selectedType).subscribe((response) => {
+    this.helper.getGlobalResource(this.helper.languageCodeOptions .toString(),selectedType)
+    .pipe(takeUntil(this.globalTypeSubscription))
+    .subscribe((response) => {
       this.helper.claimsForm.controls.messageList.patchValue(response);
     });
   }
@@ -91,4 +99,11 @@ export class GlobalMessageSectionComponent implements OnInit {
   upsertFields: List<IFieldsBaseProperties> = List([
     this.resourceValue
   ]);
+
+  ngOnDestroy() {
+    this.globalResourceSubscription.next(true)
+    this.globalResourceSubscription.complete()
+    this.globalTypeSubscription.next(true)
+    this.globalTypeSubscription.complete()
+  }
 }

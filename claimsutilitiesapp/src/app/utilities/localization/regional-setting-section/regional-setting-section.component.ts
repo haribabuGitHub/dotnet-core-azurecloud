@@ -37,6 +37,7 @@ export class RegionalSettingSectionComponent implements OnInit {
   resourceEditRequest: IRequest = resEditReq;
   ssnTypeRequest = SSNTypeRequest;
   regionalFormatGet = RegionalFormatGetRequest;
+  columns: Array<string>;
 
   constructor(private helper: LocalizationService) {
     this.resourceEditRequest.url = this.helper.getUtilityPath("localization/regionalconfigurations");
@@ -63,26 +64,15 @@ export class RegionalSettingSectionComponent implements OnInit {
         defaultCountryColumn: this.resources.hdrDefaultCountry.description
       }
 
-      this.resourceWidth = {
-        countryName: "8%",
-        zipCodeFormat: "8%",
-        phoneFormat: "8%",
-        ssnFormat: "15%",
-        isNumeric: "6%",
-        maskDirection: "8%",
-        maskLength: "8%",
-        useGST: "8%",
-        gstRate: "8%",
-        autoCalcDescAdj: "8%",
-        gstnLength: "7%",
-        defaultCountry: "8%"
-      }
+      this.resourceWidth = this.helper.resourceWidth;
       this.helper.claimsForm.controls.messageList.patchValue([]);
       this.helper.getGlobalizationSettings().subscribe((response) => {
         this.zipCodeFormatField.options = [...response.zipCodeList];
         this.phoneFormatField.options = [...response.phoneFormatList];
         this.maskDirectionField.options = [...response.maskDirection];
       });
+
+     this.columns = ['countryName','zipCodeFormat','phoneFormat','ssnFormat', 'isNumericColumn', 'maskDirection', 'maskLengthColumn', 'useGSTColumn', 'gstRate', 'autoCalcDescAdjColumn', 'gstnLengthColumn', 'defaultCountryColumn','action'];
   }
 
   countryNameField: ITextInputProperties = {

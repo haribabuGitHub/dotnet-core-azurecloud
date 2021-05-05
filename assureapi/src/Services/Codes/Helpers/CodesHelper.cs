@@ -885,6 +885,7 @@
                         }
                         break;
                     case "user_groups":
+                    case "ssn_format_list":
                         for (int i = 0; i < dtCodes.Rows.Count; i++)
                         {
                             sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][3]);	//last name
@@ -897,26 +898,6 @@
                             CodeType tmpcode = new CodeType();
                             sCodeId = Conversion.ConvertObjToStr(dtCodes.Rows[i][2]);		//user id
                             sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][3]);	//last name
-                            sCodeDesc = sCodeDesc.Replace((char)34, ' ');
-                            tmpcode.Id = Conversion.ConvertStrToInteger(sCodeId);
-                            tmpcode.Desc = sCodeDesc;
-                            tmpcode.ShortCode = sShortCode;
-                            retCodes.Codes.Add(tmpcode);
-                        }
-                        break;
-                    case "ssn_format_list":
-                        for (int i = 0; i < dtCodes.Rows.Count; i++)
-                        {
-                            sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][3]);
-                            sCodeDesc = sCodeDesc.Replace((char)34, ' ');
-                            dtCodes.Rows[i][1] = sCodeDesc;
-                        }
-                        SortingAndPaging(ref dtCodes, lStartAt, p_sSortColumn, p_sSortOrder, p_bShowCodesInMultiplePages, MAX_CODES_PER_PAGE);
-                        for (int i = 0; i < dtCodes.Rows.Count; i++)
-                        {
-                            CodeType tmpcode = new CodeType();
-                            sCodeId = Conversion.ConvertObjToStr(dtCodes.Rows[i][2]);
-                            sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][3]);
                             sCodeDesc = sCodeDesc.Replace((char)34, ' ');
                             tmpcode.Id = Conversion.ConvertStrToInteger(sCodeId);
                             tmpcode.Desc = sCodeDesc;

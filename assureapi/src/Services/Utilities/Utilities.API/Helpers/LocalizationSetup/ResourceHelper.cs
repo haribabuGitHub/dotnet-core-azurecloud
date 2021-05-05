@@ -54,7 +54,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
 
             if (isFDMPage)
             {
-                string sXml = string.Empty;
+                string sXml;
                 string sPageName = Convert.ToString(DbFactory.ExecuteScalar(connectionStringKeys.ViewDataSource, "SELECT PAGE_NAME FROM PAGE_INFO WHERE PAGE_ID=" + pageId));
                 sbSql.Append(string.Format("SELECT VIEW_XML, UX_VIEW_XML FROM NET_VIEW_FORMS WHERE VIEW_ID = {0} AND LOWER(FORM_NAME)='{1}' AND DATA_SOURCE_ID='{2}'", Constants.Views.BASE_VIEWID, sPageName.ToLower().Substring(0, sPageName.ToLower().IndexOf(".aspx")) + ".xml", objUserLogin.DatabaseId));
                 XmlDocument objXMLlstFields = new XmlDocument();
@@ -107,23 +107,23 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     }
                 }
 
-                XmlNodeList objNodeList = null;
+                XmlNodeList objNodeList;
                 objNodeList = objXMLlstFields.SelectNodes("form/button");
                 foreach (XmlElement objElem in objNodeList)
                 {
-                    this.WriteFieldOption((XmlElement)objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
+                    this.WriteFieldOption(objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
                 }
 
                 objNodeList = objXMLlstFields.SelectNodes("form/buttonscript");
                 foreach (XmlElement objElem in objNodeList)
                 {
-                    this.WriteFieldOption((XmlElement)objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
+                    this.WriteFieldOption(objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
                 }
 
                 objNodeList = objXMLlstFields.SelectNodes("form/toolbar/button");
                 foreach (XmlElement objElem in objNodeList)
                 {
-                    this.WriteFieldOption((XmlElement)objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
+                    this.WriteFieldOption(objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
                 }
             }
             else
@@ -200,7 +200,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// <returns>UXMDI menu resource items.</returns>
         internal List<IDictionary<string, object>> GetUXMdiRootKeys(string searchMenuNode, int resourceType, string selectedLangCode, string baseLangCode, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
-            XmlDocument xmlOut = new XmlDocument();
             StringBuilder sbSql = new StringBuilder();
             DbReader objReader = null;
             string rootnodeValue = null;
@@ -236,10 +235,10 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 rootnodeValue = string.Join(", ", from l in lstChildNode select string.Format("'{0}'", l));
             }
 
-            sbSql = sbSql.Append(string.Format("SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE FROM GLOBAL_RESOURCE WHERE RESOURCE_TYPE=12 AND LANGUAGE_ID={0} ", selectedLangCode));
+            sbSql = sbSql.AppendFormat("SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE FROM GLOBAL_RESOURCE WHERE RESOURCE_TYPE=12 AND LANGUAGE_ID={0} ", selectedLangCode);
             if (!string.IsNullOrEmpty(rootnodeValue))
             {
-                sbSql = sbSql.Append(string.Format(" AND RESOURCE_KEY IN ({0})", rootnodeValue));
+                sbSql = sbSql.AppendFormat(" AND RESOURCE_KEY IN ({0})", rootnodeValue);
             }
 
             sbSql.Append(" ORDER BY RESOURCE_TYPE");
@@ -296,23 +295,23 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 {
                     if (resourceType == 0)
                     {
-                        sbSql = sbSql.Append(string.Format("SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0} AND RESOURCE_KEY NOT IN (SELECT RESOURCE_KEY FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={1}) ORDER BY RESOURCE_TYPE", baseLangCode, selectedLangCode));
+                         sbSql.Append(string.Format("SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0} AND RESOURCE_KEY NOT IN (SELECT RESOURCE_KEY FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={1}) ORDER BY RESOURCE_TYPE", baseLangCode, selectedLangCode));
                     }
                     else
                     {
-                        sbSql = sbSql.Append(string.Format("SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0} AND RESOURCE_TYPE=12 AND RESOURCE_KEY NOT IN (SELECT RESOURCE_KEY FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={1} AND RESOURCE_TYPE=12 ) ORDER BY RESOURCE_TYPE", baseLangCode, selectedLangCode));
+                         sbSql.Append(string.Format("SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0} AND RESOURCE_TYPE=12 AND RESOURCE_KEY NOT IN (SELECT RESOURCE_KEY FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={1} AND RESOURCE_TYPE=12 ) ORDER BY RESOURCE_TYPE", baseLangCode, selectedLangCode));
                     }
                 }
                 else
                 {
-                    sbSql = sbSql.Append(" SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE ");
-                    sbSql = sbSql.Append(string.Format(" FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0} ", baseLangCode));
-                    sbSql = sbSql.Append("AND RESOURCE_KEY NOT IN (SELECT RESOURCE_KEY");
-                    sbSql = sbSql.Append(string.Format(" FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0})", selectedLangCode));
-                    sbSql = sbSql.Append(string.Format(" AND RESOURCE_TYPE =12"));
+                    sbSql.Append(" SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE ");
+                    sbSql.AppendFormat(" FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0} ", baseLangCode);
+                    sbSql.Append("AND RESOURCE_KEY NOT IN (SELECT RESOURCE_KEY");
+                    sbSql.AppendFormat(" FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0})", selectedLangCode);
+                    sbSql.AppendFormat(" AND RESOURCE_TYPE =12");
                     if (!string.IsNullOrEmpty(rootnodeValue))
                     {
-                        sbSql = sbSql.Append(string.Format(" AND RESOURCE_KEY IN ({0})", rootnodeValue));
+                        sbSql.AppendFormat(" AND RESOURCE_KEY IN ({0})", rootnodeValue);
                     }
                 }
 
@@ -465,7 +464,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
         internal List<IDictionary<string, object>> GetGlobalResourceInfo(string resourceType, string baseLangCode, string selectedLangCode, ConnectionStrings connectionStringKeys)
         {
             StringBuilder sbSql = new StringBuilder();
-            DbReader objReader = null;
+            DbReader objReader;
             IDictionary<string, object> objUserMessage;
             List<IDictionary<string, object>> lstMLMessage = new List<IDictionary<string, object>>();
 
@@ -537,8 +536,8 @@ namespace Utilities.API.Helpers.LocalizationSetup
         internal void SaveResources(ResourceOption objResourceItem, string baseLangCode, string viewConStr, string userName, int clientId)
         {
             Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
-            string sql = string.Empty;
-            int count = 0;
+            string sql;
+            int count;
             switch (objResourceItem.ResourceKey)
             {
                 case "MDIMenuXML":
@@ -864,20 +863,14 @@ namespace Utilities.API.Helpers.LocalizationSetup
         private string GetFieldTitle(XmlElement p_objElement)
         {
             string sReturnValue = string.Empty;
-            if (p_objElement.GetAttribute("title") != null)
+            if (p_objElement.GetAttribute("title") != null && !string.IsNullOrEmpty(p_objElement.GetAttribute("title").Trim()))
             {
-                if (!string.IsNullOrEmpty(p_objElement.GetAttribute("title").Trim()))
-                {
                     sReturnValue = p_objElement.GetAttribute("title");
-                }
             }
 
-            if (!string.IsNullOrEmpty(p_objElement.GetAttribute("title")))
+            if (!string.IsNullOrEmpty(p_objElement.GetAttribute("title")) && p_objElement.GetAttribute("pvtitle") != null && !string.IsNullOrEmpty(p_objElement.GetAttribute("pvtitle").Trim()))
             {
-                if (p_objElement.GetAttribute("pvtitle") != null && !string.IsNullOrEmpty(p_objElement.GetAttribute("pvtitle").Trim()))
-                {
                     sReturnValue = p_objElement.GetAttribute("pvtitle");
-                }
             }
 
             return sReturnValue;
@@ -889,7 +882,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
             string sLOBForPowerView = ((XmlElement)p_objXMLDocument.GetElementsByTagName("form")[0]).GetAttribute("name");
             if (!string.IsNullOrEmpty(sTableName.Trim()))
             {
-                XmlElement objSuppGrp = null;
+                XmlElement objSuppGrp;
                 string suppObjectXml = string.Empty;
                 XmlDocument objSuppDoc = new XmlDocument();
                 string supplementalUrl = "riskmasterapi/extensionfields/supplementals?tablename=" + sTableName + "&lob=" + sLOBForPowerView;

@@ -4,7 +4,7 @@ import { List } from 'immutable';
 import { Subscription} from 'rxjs'
 
 import { IRequest, EMethod, IDateProperties, ITextAreaInputProperties, IFieldsBaseProperties, EFieldsType, ConfigurationsetupService,
-  scheduledateURL, scheduledatedeleteURL, EAction, MessageService } from 'dxc-claims-lib';
+  scheduledateURL, scheduledatedeleteURL, EAction, MessageService, DefaultColumnSize } from 'dxc-claims-lib';
 import { PaymentParameterService } from './../helper.service';
 import { AssureCrudTableComponent } from 'dxc-claims-lib/lib/components/crud-table/crud-table.component';
 
@@ -98,7 +98,7 @@ export class ScheduleDateSectionComponent implements OnInit {
     name: 'description',
     fieldType: EFieldsType.textArea,
     maxLength: 100,
-    columnSize:3
+    columnSize:DefaultColumnSize
   };
 
   upsertFields: List<IFieldsBaseProperties> = List([
