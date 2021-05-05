@@ -101,5 +101,17 @@ namespace Settings.API.Helper
                 throw new ConfigurationErrorsException(string.Format("Specified configuration section does not exist or has been removed: {0}", strSectionName));
             }
         }
+
+        /// <summary>
+        /// Clear Cached Keys
+        /// </summary>
+        /// <param name="ClientId"></param>
+        /// <param name="configKeys"></param>
+        /// <returns></returns>
+        public bool ClearCachedKeys(int ClientId, IConfiguration configKeys)
+        {
+            CacheCommonFunctions objCacheCommonFunctions = new CacheCommonFunctions(configKeys);
+            return objCacheCommonFunctions.ClearCache(ClientId);
+        }
     }
 }

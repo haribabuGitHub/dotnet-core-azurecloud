@@ -200,5 +200,17 @@ namespace Settings.API.Controllers
             Hashtable objDictSection = _helper.GetNameValueKeys(sectionname, this.UserLogin, this.ClientId, configKeys);
             return Ok(objDictSection);
         }
+       
+        /// <summary>
+        /// Clear All Cached Keys
+        /// </summary>
+        /// <returns></returns>
+        [Route("removeall", Name = "getgachedkeyscleared")]
+        [HttpGet]
+        public IActionResult GetCachedKeysCleared()
+        {
+            bool response = _helper.ClearCachedKeys(this.ClientId, configKeys);
+            return Ok(response);
+        }
     }
 }
