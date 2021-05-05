@@ -66,6 +66,7 @@ namespace Claims.CommonAPI
             services.AddTransient<IResources, ResourceProvider>();
             services.AddSingleton<IAuthorizationPolicyProvider, ModulePolicyProvider>();
             services.AddSingleton<IAuthorizationHandler, ModuleAuthorizationHandler>();
+            services.AddResponseCaching();
             services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
         }
 
@@ -86,6 +87,7 @@ namespace Claims.CommonAPI
 
             app.UseHttpsRedirection();
             app.UseSerilogRequestLogging();
+            app.UseResponseCaching();
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();

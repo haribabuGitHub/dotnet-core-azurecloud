@@ -181,6 +181,7 @@ namespace Settings.API.Controllers
         /// <param name="keyname">keyname</param>
         /// <returns></returns>
         [Route("appkeys/{keyname}", Name = "appkeys")]
+        [ResponseCache(Duration = 300, Location = ResponseCacheLocation.Any, VaryByQueryKeys = new[] { "keyname" })]
         [HttpGet]
         public IActionResult GetAppkeys([FromRoute] string keyname)
         {
@@ -194,6 +195,7 @@ namespace Settings.API.Controllers
         /// <param name="sectionname">sectionname</param>
         /// <returns>Hashtable</returns>
         [Route("namevaluekeys/{sectionname}", Name = "namevaluekeys")]
+        [ResponseCache(Duration = 300, Location = ResponseCacheLocation.Any, VaryByQueryKeys = new[] { "sectionname" })]
         [HttpGet]
         public IActionResult GetNameValueKeys([FromRoute] string sectionname)
         {

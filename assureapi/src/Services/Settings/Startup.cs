@@ -43,6 +43,7 @@ namespace SharedFileAPI
         /// <param name="services">Service collection interface.</param>
         public void ConfigureServices(IServiceCollection services)
         {
+            services.AddResponseCaching();
             services.AddTransient<IHelper, Helper>();
             services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
         }
@@ -59,6 +60,7 @@ namespace SharedFileAPI
             app.UseCors();
             app.UseHttpsRedirection();
             app.UseSerilogRequestLogging();
+            app.UseResponseCaching();
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();
