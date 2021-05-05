@@ -111,7 +111,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// <param name="connectionStringKeys">The connection string keys.</param>
         /// <param name="configKeys">The configuration keys.</param>
         /// <param name="authToken">The authentication token.</param>
-        /// <param name="logger">The logger.</param>
         /// <returns>Resource Type.</returns>
         public Dictionary<string, string> GetResourceByResourceType(UserLogin userLogin, string baseLangCode, string selectedLangCode, ConnectionStrings connectionStringKeys, IConfiguration configKeys, string authToken)
         {
@@ -265,7 +264,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// <param name="userLogin">The user login.</param>
         /// <param name="configKeys">The configuration keys.</param>
         /// <param name="authToken">The authentication token.</param>
-        /// <param name="logger">The logger.</param>
         public void GetResourceList(GlobalFormat objGlobalFormat, UserLogin userLogin, IConfiguration configKeys, string authToken)
         {
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
@@ -287,18 +285,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
 
                     var response = httpClient.GetAsync("pages/258/resources?format=all");
                     {
-                        if (response.Result.IsSuccessStatusCode)
-                        {
-                            jobject = JsonConvert.DeserializeObject<JObject>(response.Result.Content.ReadAsStringAsync().Result);
-                        }
-                        else
-                        {
-                            APIMessage objApiMessage = new APIMessage();
-                            objApiMessage.Message = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ? Globalization.GetString("ResourceAPI.Get", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()) + " - " + response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result;
-                            objApiMessage.Type = MessageType.ERROR;
-                            objGlobalFormat.Errors.Add(objApiMessage);
-                            return;
-                        }
+                        this.DeserializeResponse(response);
                     }
                 }
 
@@ -361,18 +348,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
 
                     var response = httpClient.GetAsync("pages/258/resources?format=all");
                     {
-                        if (response.Result.IsSuccessStatusCode)
-                        {
-                            jobject = JsonConvert.DeserializeObject<JObject>(response.Result.Content.ReadAsStringAsync().Result);
-                        }
-                        else
-                        {
-                            APIMessage objApiMessage = new APIMessage();
-                            objApiMessage.Message = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ? Globalization.GetString("ResourceAPI.Get", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()) + " - " + response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result;
-                            objApiMessage.Type = MessageType.ERROR;
-                            localizationResource.Errors.Add(objApiMessage);
-                            return;
-                        }
+                        this.DeserializeResponse(response);
                     }
                 }
 
@@ -532,6 +508,27 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 objApiMessage.Type = MessageType.ERROR;
                 localizationResource.Errors.Add(objApiMessage);
             }
+        }
+
+        /// <summary>
+        /// Gets the resource type list.
+        /// </summary>
+        /// <param name="response">The response Message.</param>
+        public void DeserializeResponse(HttpResponseMessage response)
+        {
+            if (response.Result.IsSuccessStatusCode)
+            {
+                jobject = JsonConvert.DeserializeObject<JObject>(response.Result.Content.ReadAsStringAsync().Result);
+            }
+            else
+            {
+                APIMessage objApiMessage = new APIMessage();
+                objApiMessage.Message = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ? Globalization.GetString("ResourceAPI.Get", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()) + " - " + response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result;
+                objApiMessage.Type = MessageType.ERROR;
+                objGlobalFormat.Errors.Add(objApiMessage);
+                return;
+            }
+
         }
     }
 }

@@ -339,9 +339,28 @@ namespace Utilities.API.Helpers.LocalizationSetup
 
                     objRegionalFormat.SSNFormatCodes = lstCodes;
                     objRegionalFormat.SSNFormat = (sSSNDesc == "0") ? string.Empty : sSSNDesc;
-                    objRegionalFormat.MaskDirection = string.IsNullOrEmpty(sMaskDirection) ? objRegionalFormat.MaskDirection = "Left" : sMaskDirection == "L" ? "Left" : "Right";
+                    if(!string.IsNullOrEmpty(sMaskDirection))
+                    {
+                        if(sMaskDirection == "L")
+                        {
+                            objRegionalFormat.MaskDirection = "Left";
+                        }
+                        else
+                        {
+                            objRegionalFormat.MaskDirection = "Right";
+                        }
+                    }
+
                     objRegionalFormat.MaskDirectionId = objRegionalFormat.MaskDirection == "Left" ? 0 : 1;
-                    objRegionalFormat.IsNumeric = isNumericFlag == 0 ? false : true;
+                    if(isNumericFlag == 0)
+                    {
+                        objRegionalFormat.IsNumeric = false;
+                    }
+                    else
+                    {
+                        objRegionalFormat.IsNumeric = true;
+                    }
+
                     if (objRegionalFormat.IsNumeric)
                     {
                         objRegionalFormat.IsNumericColumn = "True";
@@ -397,7 +416,15 @@ namespace Utilities.API.Helpers.LocalizationSetup
                         objRegionalFormat.AutoCalcDescAdjColumn = "False";
                     }
 
-                    objRegionalFormat.DefaultCountry = iDefaultCountry == Conversion.ConvertStrToInteger(sCountryRowId) ? true : false;
+                    if(iDefaultCountry == Conversion.ConvertStrToInteger(sCountryRowId))
+                    {
+                        objRegionalFormat.DefaultCountry = true;
+                    }
+                    else
+                    {
+                        objRegionalFormat.DefaultCountry = false;
+                    }
+
                     if (objRegionalFormat.DefaultCountry)
                     {
                         objRegionalFormat.DefaultCountryColumn = "True";

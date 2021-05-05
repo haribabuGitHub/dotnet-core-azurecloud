@@ -65,7 +65,7 @@ namespace Claims.CommonAPI
             services.AddTransient<IResources, ResourceProvider>();
             services.AddSingleton<IAuthorizationPolicyProvider, ModulePolicyProvider>();
             services.AddSingleton<IAuthorizationHandler, ModuleAuthorizationHandler>();
-            services.AddTransient<ILocalization, LocalizationSetup>();
+            services.AddScoped<ILocalization, LocalizationSetup>();
             services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
         }
 
