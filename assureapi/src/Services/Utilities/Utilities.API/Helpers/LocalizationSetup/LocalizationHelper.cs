@@ -12,6 +12,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
     using System.Net.Http.Headers;
     using System.Text;
     using System.Text.RegularExpressions;
+    using System.Threading.Tasks;
     using System.Xml;
     using Claims.Common;
     using Claims.Db;
@@ -111,6 +112,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// <param name="connectionStringKeys">The connection string keys.</param>
         /// <param name="configKeys">The configuration keys.</param>
         /// <param name="authToken">The authentication token.</param>
+        /// <param name="logger">The logger.</param>
         /// <returns>Resource Type.</returns>
         public Dictionary<string, string> GetResourceByResourceType(UserLogin userLogin, string baseLangCode, string selectedLangCode, ConnectionStrings connectionStringKeys, IConfiguration configKeys, string authToken)
         {
@@ -264,6 +266,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// <param name="userLogin">The user login.</param>
         /// <param name="configKeys">The configuration keys.</param>
         /// <param name="authToken">The authentication token.</param>
+        /// <param name="logger">The logger.</param>
         public void GetResourceList(GlobalFormat objGlobalFormat, UserLogin userLogin, IConfiguration configKeys, string authToken)
         {
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
@@ -285,7 +288,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
 
                     var response = httpClient.GetAsync("pages/258/resources?format=all");
                     {
-                        this.DeserializeResponse(response);
+                        this.DeserializeResponse(objGlobalFormat, response, userLogin);
                     }
                 }
 
@@ -348,7 +351,18 @@ namespace Utilities.API.Helpers.LocalizationSetup
 
                     var response = httpClient.GetAsync("pages/258/resources?format=all");
                     {
-                        this.DeserializeResponse(response);
+                        if (response.Result.IsSuccessStatusCode)
+                        {
+                            jobject = JsonConvert.DeserializeObject<JObject>(response.Result.Content.ReadAsStringAsync().Result);
+                        }
+                        else
+                        {
+                            APIMessage objApiMessage = new APIMessage();
+                            objApiMessage.Message = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ? Globalization.GetString("ResourceAPI.Get", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()) + " - " + response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result;
+                            objApiMessage.Type = MessageType.ERROR;
+                            localizationResource.Errors.Add(objApiMessage);
+                            return;
+                        }
                     }
                 }
 
@@ -513,9 +527,12 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// <summary>
         /// Gets the resource type list.
         /// </summary>
+        /// <param name="objGlobalFormat">The Global Format Message.</param>
         /// <param name="response">The response Message.</param>
-        public void DeserializeResponse(HttpResponseMessage response)
+        /// <param name="userLogin">The User Login Object.</param>
+        public void DeserializeResponse(GlobalFormat objGlobalFormat,Task<HttpResponseMessage> response, UserLogin userLogin)
         {
+            JObject jobject = default(JObject);
             if (response.Result.IsSuccessStatusCode)
             {
                 jobject = JsonConvert.DeserializeObject<JObject>(response.Result.Content.ReadAsStringAsync().Result);
@@ -528,7 +545,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 objGlobalFormat.Errors.Add(objApiMessage);
                 return;
             }
-
         }
     }
 }
