@@ -414,22 +414,22 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 case 7:
                     if (dbType == eDatabaseType.DBMS_IS_ORACLE)
                     {
-                        sbSql.Append(string.Format("select CAT_ID  AS SEARCH_VALUE , CAT_NAME AS SEARCH_TEXT,('srh'||REPLACE(CAT_NAME, ' ','')) AS RESOURCE_KEY from SEARCH_CAT ORDER BY CAT_NAME"));
+                        sbSql.Append("select CAT_ID  AS SEARCH_VALUE , CAT_NAME AS SEARCH_TEXT,('srh'||REPLACE(CAT_NAME, ' ','')) AS RESOURCE_KEY from SEARCH_CAT ORDER BY CAT_NAME");
                     }
                     else
                     {
-                        sbSql.Append(string.Format("select CAT_ID AS SEARCH_VALUE , CAT_NAME AS SEARCH_TEXT,('srh'+REPLACE(CAT_NAME, ' ','')) AS RESOURCE_KEY from SEARCH_CAT ORDER BY CAT_NAME"));
+                        sbSql.Append("select CAT_ID AS SEARCH_VALUE , CAT_NAME AS SEARCH_TEXT,('srh'+REPLACE(CAT_NAME, ' ','')) AS RESOURCE_KEY from SEARCH_CAT ORDER BY CAT_NAME");
                     }
 
                     break;
                 case 8:
                     if (dbType == eDatabaseType.DBMS_IS_ORACLE)
                     {
-                        sbSql.Append(string.Format("SELECT GLOSSARY.TABLE_ID AS SEARCH_VALUE,(GLOSSARY_TEXT.TABLE_NAME ||'|^|'|| GLOSSARY.SYSTEM_TABLE_NAME)AS SEARCH_TEXT,('srh'|| REPLACE(GLOSSARY_TEXT.TABLE_NAME ,' ',''))AS RESOURCE_KEY FROM GLOSSARY,GLOSSARY_TEXT WHERE GLOSSARY.GLOSSARY_TYPE_CODE=468  and GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID and GLOSSARY_TEXT.LANGUAGE_CODE=1033 ORDER BY TABLE_NAME"));
+                        sbSql.Append("SELECT GLOSSARY.TABLE_ID AS SEARCH_VALUE,(GLOSSARY_TEXT.TABLE_NAME ||'|^|'|| GLOSSARY.SYSTEM_TABLE_NAME)AS SEARCH_TEXT,('srh'|| REPLACE(GLOSSARY_TEXT.TABLE_NAME ,' ',''))AS RESOURCE_KEY FROM GLOSSARY,GLOSSARY_TEXT WHERE GLOSSARY.GLOSSARY_TYPE_CODE=468  and GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID and GLOSSARY_TEXT.LANGUAGE_CODE=1033 ORDER BY TABLE_NAME");
                     }
                     else
                     {
-                        sbSql.Append(string.Format("SELECT GLOSSARY.TABLE_ID AS SEARCH_VALUE,(GLOSSARY_TEXT.TABLE_NAME +'|^|'+ GLOSSARY.SYSTEM_TABLE_NAME)AS SEARCH_TEXT,('srh'+ REPLACE(GLOSSARY_TEXT.TABLE_NAME ,' ',''))AS RESOURCE_KEY FROM GLOSSARY,GLOSSARY_TEXT WHERE GLOSSARY.GLOSSARY_TYPE_CODE=468  and GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID and GLOSSARY_TEXT.LANGUAGE_CODE=1033 ORDER BY TABLE_NAME"));
+                        sbSql.Append("SELECT GLOSSARY.TABLE_ID AS SEARCH_VALUE,(GLOSSARY_TEXT.TABLE_NAME +'|^|'+ GLOSSARY.SYSTEM_TABLE_NAME)AS SEARCH_TEXT,('srh'+ REPLACE(GLOSSARY_TEXT.TABLE_NAME ,' ',''))AS RESOURCE_KEY FROM GLOSSARY,GLOSSARY_TEXT WHERE GLOSSARY.GLOSSARY_TYPE_CODE=468  and GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID and GLOSSARY_TEXT.LANGUAGE_CODE=1033 ORDER BY TABLE_NAME");
                     }
 
                     break;
@@ -662,7 +662,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     }
                     else
                     {
-                        sql = string.Format("SELECT COUNT(LOCAL_RESOURCE_ID) FROM LOCAL_RESOURCE WHERE LOCAL_RESOURCE_ID=~Resource_Id~ AND RESOURCE_KEY=~Resource_Key~ AND LANGUAGE_ID=~Language_Code~ AND PAGE_ID=~Page_Id~");
+                        sql = "SELECT COUNT(LOCAL_RESOURCE_ID) FROM LOCAL_RESOURCE WHERE LOCAL_RESOURCE_ID=~Resource_Id~ AND RESOURCE_KEY=~Resource_Key~ AND LANGUAGE_ID=~Language_Code~ AND PAGE_ID=~Page_Id~";
                         sqlParameters.Add("Resource_Id", objResourceItem.ResourceId);
                         sqlParameters.Add("Resource_Key", objResourceItem.ResourceKey);
                         sqlParameters.Add("Language_Code", objResourceItem.LanguageId);
@@ -788,7 +788,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
                         IDictionary<string, object> objMessage;
                         string sKeyNameCb = sourceElement.GetAttribute("name");
                         sbSqlCb.Append("SELECT CASE WHEN LR2.LOCAL_RESOURCE_ID IS NOT NULL THEN LR2.LOCAL_RESOURCE_ID ELSE LR1.LOCAL_RESOURCE_ID END AS LOCAL_RESOURCE_ID,CASE WHEN LR2.RESOURCE_KEY IS NOT NULL THEN LR2.RESOURCE_KEY ELSE LR1.RESOURCE_KEY END AS RESOURCE_KEY, CASE WHEN LR2.RESOURCE_VALUE IS NOT NULL THEN LR2.RESOURCE_VALUE ELSE LR1.RESOURCE_VALUE END AS RESOURCE_VALUE");
-                        sbSqlCb.AppendFormat(" FROM LOCAL_RESOURCE LR1 LEFT OUTER JOIN LOCAL_RESOURCE LR2 ON LR1.PAGE_ID = LR2.PAGE_ID AND LR1.RESOURCE_KEY = LR2.RESOURCE_KEY");
+                        sbSqlCb.Append(" FROM LOCAL_RESOURCE LR1 LEFT OUTER JOIN LOCAL_RESOURCE LR2 ON LR1.PAGE_ID = LR2.PAGE_ID AND LR1.RESOURCE_KEY = LR2.RESOURCE_KEY");
                         sbSqlCb.AppendFormat(" AND LR2.LANGUAGE_ID={0} WHERE LR1.PAGE_ID = {1} AND LR1.LANGUAGE_ID={2} AND LR1.RESOURCE_KEY like '%{3}%'", p_LangCode, p_PageId, baseLangCode, sKeyNameCb);
                         using (DbReader objReader = DbFactory.GetDbReader(viewConStr, sbSqlCb.ToString()))
                         {
