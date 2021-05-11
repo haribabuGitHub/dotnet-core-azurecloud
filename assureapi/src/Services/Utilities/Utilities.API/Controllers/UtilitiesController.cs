@@ -15,6 +15,7 @@
     using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.FileProviders;
+    using Claims.ExceptionTypes;
 
     /// <summary>
     /// UtilitiesController Controller.
@@ -88,7 +89,11 @@
                 menuList = objHelper.GetMenu(this.hostingEnv, this.UserLogin, this.configKeys, this.connectionStringKeys);
                 menuList.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), 0, menuList.Embedded.MenuList.Count, this.httpContextAccessor, menuList.Embedded.MenuList.Count, this.configKeys);
             }
-            catch (Exception) { }
+            catch (Exception ex)
+            {
+                throw new RMAppException(ex.Message);
+            }
+
             return await Task.Run(() => this.Ok(menuList));
         }
     }
