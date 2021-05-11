@@ -137,6 +137,11 @@ namespace Utilities.API.Helpers
         private const int CRFUNCID = 59150;
 
         /// <summary>
+        /// Third Party Setup Func Id.
+        /// </summary>
+        private const int TPSFUNCID = 59200;
+
+        /// <summary>
         /// Script Editor.
         /// </summary>
         private const int SCRIPTEDITOR = 690000;
@@ -277,6 +282,9 @@ namespace Utilities.API.Helpers
                     break;
                 case "coderelationships":
                     isAllowed = objHelper.GetSecuritySettings(CRFUNCID, 1, userLogin.ClientId, userLogin);
+                    break;
+                case "thirdpartysetup":
+                    isAllowed = objHelper.GetSecuritySettings(TPSFUNCID, 1, userLogin.ClientId, userLogin);
                     break;
                 case "scripteditor":
                     isAllowed = objSettings.UseScriptEditor && objHelper.GetSecuritySettings(SCRIPTEDITOR, 1, userLogin.ClientId, userLogin);

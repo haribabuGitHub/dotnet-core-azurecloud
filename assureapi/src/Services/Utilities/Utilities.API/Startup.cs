@@ -14,6 +14,8 @@ namespace Utilities.API
     using Serilog;
     using Utilities.Infrastructure;
     using Utilities.Application;
+    using Claims.BusinessAdaptor.RMUtilities.Intefaces.ThirdPartySetup;
+    using Utilities.Infrastructure;
     using Utilities.Infrastructure.Global360;
     using Utilities.API.Helpers.Scripts;
     using Utilities.API.Helpers.LocalizationSetup;
@@ -59,6 +61,8 @@ namespace Utilities.API
             services.AddScoped<ILocalization, LocalizationSetup>();
             services.AddSingleton<IAuthorizationPolicyProvider, ModulePolicyProvider>();
             services.AddSingleton<IAuthorizationHandler, ModuleAuthorizationHandler>();
+            services.AddTransient<ITPACodeMappingAdaptor, TPACodeMappingAdaptor>();
+            services.AddTransient<ITPSProcessCodeMappingAdaptor, TPSProcessCodeMappingAdaptor>();
             services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
         }
 
