@@ -31,6 +31,7 @@ export class LocalMessageSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
+  @Input() updatePermission: boolean;
   getMLPagesSubscription: Subject<boolean> = new Subject();
   getLocalResourceSubscription:Subject<boolean> = new Subject();
   getLocalResourceSubscriptionSecond:Subject<boolean> = new Subject();

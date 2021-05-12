@@ -23,6 +23,7 @@ export class GlobalMessageSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
+  @Input() updatePermission: boolean;
 
   message: { [key: string]: string };
   resourceWidth: { [key: string]: string };

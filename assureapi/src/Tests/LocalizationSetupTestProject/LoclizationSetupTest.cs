@@ -2,9 +2,6 @@ namespace LocalizationSetupTestProject
 {
     using Claims.Models;
     using Claims.Security;
-    using Claims.UtilitiesAPI.Controllers;
-    using Claims.UtilitiesAPI.Interfaces;
-    using Claims.UtilitiesAPI.Models.LocalizationSetup;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
@@ -14,6 +11,9 @@ namespace LocalizationSetupTestProject
     using Moq;
     using NUnit.Framework;
     using System.Collections.Generic;
+    using Utilities.Application;
+    using Utilities.Application.Models.LocalizationSetup;
+    using UtilitiesAPI.Controllers;
 
     public class LoclizationSetupTest
     {

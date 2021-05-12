@@ -2142,7 +2142,10 @@
     <item id="delete" funcid="1600000211" />
     <item id="view" funcid="1600000213" />
   </dataverification>
-
+<localization funcid="700000">
+		<item id="view" funcid="700001" />
+		<item id="update" funcid="700002" />
+</localization>
   <global360 funcid="670000">
     <item id="view" funcid="670001" />
     <item id="update" funcid="670002" />

@@ -6,15 +6,15 @@
                 [attr.aria-label]="resources | resource: 'lblLocalization'">
                 <h5>{{resources | resource: 'lblLocalization'}}</h5>
             </div>
-            <div class="iconPostionRght" [formGroup]="claimsForm">
-                <mat-icon class="languageIconPosition">language</mat-icon> 
-                <dxc-claims-dropdown class="languageDropdownPosition" (onChange)="loadLangResource($event)" sizes="fitContent" margin="small"
+            <div class="d-flex align-items-center float-right" [formGroup]="claimsForm">
+                <dxc-claims-toolbar [toolBarList]="toolbarList" 
+                    (searchClick)="searchClick($event)">
+                </dxc-claims-toolbar>
+                <mat-icon >language</mat-icon> 
+                <dxc-claims-dropdown (onChange)="loadLangResource($event)" sizes="fitContent" margin="small"
                     [options]="languageList" formControlName="selectedLanguage" id="languageList"
                     arialabelledby="lbl_languageList">
                 </dxc-claims-dropdown>
-                <dxc-claims-toolbar class="toolBarPosition" [toolBarList]="toolbarList" 
-                    (searchClick)="searchClick($event)">
-                </dxc-claims-toolbar>
             </div>
         </div>
         <div class="card-body card-body-display card-body-main-content">
@@ -28,31 +28,31 @@
                 </div>
             </div>
             <div class="col-md-9 col-xl-9 mb-4 card-body-right-content">
-                <div class="card sys-content-section card-content-align">
+                <div class="card sys-content-section card-content-align h-100">
                     <div class="card-body">
                         <ng-container *ngIf="selectedSectionName === 'globalizationSetting'">
                             <app-globalization-setting-section [resources]="resources" [onLoad]="isFormDataLoaded"
-                                [parentFormGroup]="claimsForm"></app-globalization-setting-section>
+                                [parentFormGroup]="claimsForm" [updatePermission]="isUpdatePermission"></app-globalization-setting-section>
                         </ng-container>
                         <ng-container *ngIf="selectedSectionName === 'globalResources'">
                             <app-global-message-section [resources]="resources" [onLoad]="isFormDataLoaded"
-                                [parentFormGroup]="claimsForm"></app-global-message-section>
+                                [parentFormGroup]="claimsForm" [updatePermission]="isUpdatePermission"></app-global-message-section>
                         </ng-container>
                         <ng-container *ngIf="selectedSectionName === 'menuResources'">
                             <app-menu-item-section [resources]="resources" [onLoad]="isFormDataLoaded"
-                                [parentFormGroup]="claimsForm"></app-menu-item-section>
+                                [parentFormGroup]="claimsForm" [updatePermission]="isUpdatePermission"></app-menu-item-section>
                         </ng-container>
                         <ng-container *ngIf="selectedSectionName === 'pageSpecificResources'">
                             <app-local-message-section [resources]="resources" [onLoad]="isFormDataLoaded"
-                                [parentFormGroup]="claimsForm"></app-local-message-section>
+                                [parentFormGroup]="claimsForm" [updatePermission]="isUpdatePermission"></app-local-message-section>
                         </ng-container>
                         <ng-container *ngIf="selectedSectionName === 'regionalSetting'">
                             <app-regional-setting-section [resources]="resources" [onLoad]="isFormDataLoaded"
-                                [parentFormGroup]="claimsForm"></app-regional-setting-section>
+                                [parentFormGroup]="claimsForm" [updatePermission]="isUpdatePermission"></app-regional-setting-section>
                         </ng-container>
                         <ng-container *ngIf="selectedSectionName === 'searchResources'">
                             <app-search-message-section [resources]="resources" [onLoad]="isFormDataLoaded"
-                                [parentFormGroup]="claimsForm"></app-search-message-section>
+                                [parentFormGroup]="claimsForm" [updatePermission]="isUpdatePermission"></app-search-message-section>
                         </ng-container>
                     </div>
                 </div>

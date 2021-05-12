@@ -21,6 +21,7 @@ export class LocalizationComponent implements OnInit {
 
   public claimsForm: FormGroup;
   resources: any;
+  isUpdatePermission: boolean;
   localizationSetupList: List<any>;
   currentSelectionSection: any;
   selectedSectionName = '';
@@ -45,6 +46,7 @@ export class LocalizationComponent implements OnInit {
           this.hideSection = true;
         }
       });
+      this.isUpdatePermission = false;
   }
 
   changedisplay = () => {
@@ -67,6 +69,13 @@ export class LocalizationComponent implements OnInit {
       this.helper.setFormBuilder(response);
       this.bindControl(response);
       this.isFormDataLoaded = true;
+      if (response._options && response._options.links) {
+        const filteredValue =  response._options.links.filter((x) => (x.rel.toLowerCase() === "save"));
+        if (filteredValue.length > 0)
+        {
+          this.isUpdatePermission = true;
+        }
+      }
     });
   }
 

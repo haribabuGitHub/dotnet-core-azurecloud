@@ -8,7 +8,7 @@ using Claims.ExceptionTypes;
 using Claims.Common;
 using Utilities.Infrastructure.Common;
 
-namespace Claims.BusinessAdaptor.RMUtilities
+namespace Utilities.Infrastructure
 {
     /// <summary>
     /// ML Implementation

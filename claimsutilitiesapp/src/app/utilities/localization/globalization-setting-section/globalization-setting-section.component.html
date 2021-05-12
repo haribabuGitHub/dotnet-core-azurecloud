@@ -3,7 +3,7 @@
         <div class="col-md-11">
         </div>
         <div class="col-md-1">
-            <dxc-claims-button iconname="save" matTooltip="{{resources | resource: 'ttSave'}}" tabindex="0"
+            <dxc-claims-button *ngIf="updatePermission" iconname="save" matTooltip="{{resources | resource: 'ttSave'}}" tabindex="0"
                 (click)="saveGlobalization()"></dxc-claims-button>
         </div>
     </div>

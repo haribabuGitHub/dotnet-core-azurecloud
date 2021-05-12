@@ -21,6 +21,7 @@ export class SearchMessageSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
+  @Input() updatePermission: boolean;
 
   getSearchTableSubscription: Subject<boolean> = new Subject();
   getAdminTableSubscription:Subject<boolean> = new Subject();

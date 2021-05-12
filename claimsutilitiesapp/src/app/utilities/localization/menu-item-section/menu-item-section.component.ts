@@ -15,6 +15,7 @@ export class MenuItemSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
+  @Input() updatePermission: boolean;
   getMenuSubscription: Subject<boolean> = new Subject();
   getMenuSubscriptionSecond: Subject<boolean> = new Subject();
   getMenuSubscriptionThird: Subject<boolean> = new Subject();

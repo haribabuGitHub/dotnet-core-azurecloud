@@ -339,19 +339,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
 
                     objRegionalFormat.SSNFormatCodes = lstCodes;
                     objRegionalFormat.SSNFormat = (sSSNDesc == "0") ? string.Empty : sSSNDesc;
-
-                    if (!string.IsNullOrEmpty(sMaskDirection))
-                    {
-                        if (sMaskDirection == "L")
-                        {
-                            objRegionalFormat.MaskDirection = "Left";
-                        }
-                        else
-                        {
-                            objRegionalFormat.MaskDirection = "Right";
-                        }
-                    }
-
+                    objRegionalFormat.MaskDirection = string.IsNullOrEmpty(sMaskDirection) ? objRegionalFormat.MaskDirection = "Left" : sMaskDirection == "L" ? "Left" : "Right";
                     objRegionalFormat.MaskDirectionId = objRegionalFormat.MaskDirection == "Left" ? 0 : 1;
                     if (isNumericFlag == 0)
                     {
