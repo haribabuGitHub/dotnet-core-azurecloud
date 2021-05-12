@@ -22,6 +22,7 @@
     <item title='UI Admins' iconName='view_quilt' visible='True' active='True' sysName='UTILITIES' href="">
       <item title="Supplemental Field Data" visible="True" active="True" sysName='UTILITIES' sysModuleName="SupplementalData" params="" href="/utilities/supplementaldata"/>
 	  <item title ="360 Globalnet Configuration" visible="True" active = "True" sysName='UTILITIES' sysModuleName="digital360setup" href="/utilities/global360"></item>
+	 <item title="Localization Setup" visible="True" active="True" sysName='UTILITIES' sysModuleName="localization" params="" href="/utilities/localization"/>
     </item>
 
     <item title='Jurisdictional Options' iconName='gavel' visible='True' active='True' sysName='UTILITIES' href="">

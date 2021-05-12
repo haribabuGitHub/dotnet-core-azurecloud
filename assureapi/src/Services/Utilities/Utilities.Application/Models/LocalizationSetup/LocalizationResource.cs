@@ -4,7 +4,7 @@
 
 namespace Utilities.Application.Models.LocalizationSetup
 {
-    using Claims.Models;
+    using Newtonsoft.Json;
     using System.Collections.Generic;
     using Utilities.Application.Models;
 
@@ -119,7 +119,7 @@ namespace Utilities.Application.Models.LocalizationSetup
         /// <value>
         /// The Base Currency.
         /// </value>
-        public Codes BaseCurrency { get; set; }
+        public Claims.Models.Codes BaseCurrency { get; set; }
 
         /// <summary>
         /// Gets or sets the Message List.
@@ -168,5 +168,11 @@ namespace Utilities.Application.Models.LocalizationSetup
         /// The Menu Resource.
         /// </value>
         public string MenuResource { get; set; }
+
+        /// <summary>
+        /// Gets or sets link options.
+        /// </summary>
+        [JsonProperty("_options")]
+        public Options Options { get; set; } = new Options();
     }
 }

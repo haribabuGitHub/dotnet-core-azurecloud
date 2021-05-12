@@ -22,6 +22,7 @@ namespace UtilitiesAPI.Controllers
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Primitives;
     using Utilities.API.Controllers;
+    using Utilities.API.Handlers.AccessHandler;
     using Utilities.Application;
     using Utilities.Application.Models.LocalizationSetup;
 
@@ -75,11 +76,15 @@ namespace UtilitiesAPI.Controllers
         /// Get Localization Setup Configurations.
         /// </summary>
         /// <returns>Localization Setup Configurations.</returns>
-        [Route("")]
+        [Route("", Name = "localization_view")]
         [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetLocalizationSettings()
         {
-            return new OkObjectResult(this.localizationSetup.LoadLocalizationSettings(this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken));
+            LocalizationResource localizationResource = new LocalizationResource();
+            localizationResource = this.localizationSetup.LoadLocalizationSettings(this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
+            localizationResource.Options = this.CreateAccessLinks(string.Empty);
+            return new OkObjectResult(localizationResource);
         }
 
         /// <summary>
@@ -90,6 +95,7 @@ namespace UtilitiesAPI.Controllers
         /// <returns>language specific Global Resources.</returns>
         [Route("{langid:int}/globalresource/{resourcetypeid:int}")]
         [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetGlobalResources([FromRoute] int langid, [FromRoute] int resourcetypeid)
         {
             string selectedNode = this.Request.Query.TryGetValue("menunode", out StringValues selectedCategory) ? Convert.ToString(selectedCategory) : string.Empty;
@@ -103,6 +109,7 @@ namespace UtilitiesAPI.Controllers
         /// <returns>Multi Lingual Page Options.</returns>
         [Route("{langid:int}/pages")]
         [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetMLPages()
         {
             List<IDictionary<string, object>> lstMLPages = this.localizationSetup.LoadMLPages(this.connectionStringKeys.ViewDataSource);
@@ -118,6 +125,7 @@ namespace UtilitiesAPI.Controllers
         /// <returns>language and Page specific LocalResources.</returns>
         [Route("{langid:int}/localresource/{resourcetypeid:int}/pagemessage/{pageid:int}")]
         [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetPageSpecificResources([FromRoute] int langid, [FromRoute] int resourcetypeid, [FromRoute] int pageId)
         {
             List<IDictionary<string, object>> lstLocalResource = this.localizationSetup.LoadLocalResources(langid, resourcetypeid, pageId, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
@@ -131,6 +139,7 @@ namespace UtilitiesAPI.Controllers
         /// <returns>language specific Menu Resources.</returns>
         [Route("{langid:int}/menuresource")]
         [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetUXMDIMenuResource([FromRoute] int langid)
         {
             List<IDictionary<string, object>> lstUXMenuResource = this.localizationSetup.LoadUXMDIResources(langid, this.configKeys, this.connectionStringKeys);
@@ -145,6 +154,7 @@ namespace UtilitiesAPI.Controllers
         /// <returns>language specific Menu Resources.</returns>
         [Route("{langid:int}/menuresource/{menuresourceid:int}")]
         [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetMenuResource([FromRoute] int langid, [FromRoute] int menuresourceid)
         {
             return new OkObjectResult(this.localizationSetup.LoadMenuResources(langid, menuresourceid, this.configKeys, this.connectionStringKeys));
@@ -157,6 +167,7 @@ namespace UtilitiesAPI.Controllers
         /// <returns>language specific SearchCategory options.</returns>
         [Route("{langid:int}/searchcategory")]
         [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetSearchCategories([FromRoute] int langid)
         {
             List<IDictionary<string, object>> lstSearchCategory = this.localizationSetup.LoadSearchCategories(langid, 7, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
@@ -172,6 +183,7 @@ namespace UtilitiesAPI.Controllers
         /// <returns>Search Group or Field Resources.</returns>
         [Route("{langid:int}/searchresource/{resourcetypeid:int}/categorymessage/{categoryid:int}")]
         [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetSearchCategoryResource([FromRoute] int langid, [FromRoute] int resourcetypeid,  [FromRoute] int categoryid)
         {
             string groupName = this.Request.Query.TryGetValue("groupname", out StringValues selectedCategory) ? Convert.ToString(selectedCategory) : string.Empty;
@@ -186,6 +198,7 @@ namespace UtilitiesAPI.Controllers
         /// <returns>language specific Admin Tracking Table Resources.</returns>
         [Route("{langid:int}/admtable")]
         [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetAdminTrackingTables([FromRoute] int langid)
         {
             List<IDictionary<string, object>> lstAdmTrackingTable = this.localizationSetup.LoadSearchCategories(langid, 8, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
@@ -201,6 +214,7 @@ namespace UtilitiesAPI.Controllers
         /// <returns>Admin tracking table specific Resources.</returns>
         [Route("{langid:int}/admtrackingresource/{resourcetypeid:int}/admtrackingtable/{admtrackingtableid:int}")]
         [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetAdminTrackingResource([FromRoute] int langid, [FromRoute] int resourcetypeid, [FromRoute] int admtrackingtableid)
         {
             List<IDictionary<string, object>> lstAdmTableResource = this.localizationSetup.LoadAdmTableResource(langid, resourcetypeid, admtrackingtableid, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken);
@@ -217,6 +231,7 @@ namespace UtilitiesAPI.Controllers
         /// <returns>language specific Global or Local or Menu Resources.</returns>
         [Route("{langid:int}/resourceitem/{resourceitemid:int}/resourcetype/{resourcetypeid:int}")]
         [HttpPut]
+        [ModuleAuthorize(permissionType: "update")]
         public IActionResult SaveResource([FromRoute] int langid, [FromRoute] int resourceitemid, [FromRoute] int resourcetypeid, [FromBody] ResourceOption resourceInstance)
         {
             resourceInstance.LanguageId = langid;
@@ -228,8 +243,9 @@ namespace UtilitiesAPI.Controllers
         /// </summary>
         /// <param name="objLocalizationResource">GlobalizationResource instance.</param>
         /// <returns>Globalization Settings.</returns>
-        [Route("globalconfigurations")]
+        [Route("globalconfigurations", Name = "localization_update")]
         [HttpPut]
+        [ModuleAuthorize(permissionType: "update")]
         public IActionResult SaveGlobalizationSettings([FromBody] LocalizationResource objLocalizationResource)
         {
             return new OkObjectResult(this.localizationSetup.SaveGlobalConfigSettings(objLocalizationResource, this.UserLogin, this.configKeys, this.connectionStringKeys));
@@ -241,6 +257,7 @@ namespace UtilitiesAPI.Controllers
         /// <returns>Regional Configuration Settings.</returns>
         [Route("regionalconfigurationsgrid")]
         [HttpGet]
+        [ModuleAuthorize(permissionType: "update")]
         public IActionResult GetRegionalConfigurations()
         {
             string format = "all";
@@ -257,6 +274,7 @@ namespace UtilitiesAPI.Controllers
         /// <returns>Regional Configuration Settings.</returns>
         [Route("regionalconfigurations")]
         [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetGlobalFormats()
         {
             return new OkObjectResult(this.localizationSetup.GetGlobalFormatsList(this.UserLogin, this.configKeys, this.AuthenticationToken));
@@ -269,6 +287,7 @@ namespace UtilitiesAPI.Controllers
         /// <returns>Regional Configuration Settings.</returns>
         [Route("regionalconfigurations")]
         [HttpPut]
+        [ModuleAuthorize(permissionType: "update")]
         public IActionResult SaveRegionalConfigurations([FromBody] RegionalFormat objRegionalFormat)
         {
             XElement xmlTemplate = null;

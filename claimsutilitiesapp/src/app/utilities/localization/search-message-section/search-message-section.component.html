@@ -20,7 +20,7 @@
                 [editRequest]="resourceEditRequest" [dateColumns]="[]" [columns]="['resourceValue']"
                 [editableColumns]="upsertCategoryFields" [searchable]="true" [notification]=""
                 uniqueIdentifier="tableId" [columnWidth]="categoryWidth" [resource]="categoryMessage"
-                [isEditRequired]="true" [requiredField]="[resourceValue]">
+                [isEditRequired]="true" [requiredField]="">
             </dxc-claims-crud-table>
         </div>
         <div class="col-md-3" *ngIf="showAdminTrackingPages">
@@ -28,7 +28,7 @@
                 [editRequest]="resourceEditRequest" [dateColumns]="[]" [columns]="['resourceValue']"
                 [editableColumns]="upsertAdminTrackingFields" [searchable]="true" [notification]=""
                 uniqueIdentifier="resourceKey" [columnWidth]="adminTrackingWidth" [resource]="adminTrackingMessage"
-                [isEditRequired]="true" [requiredField]="[resourceValue]">
+                [isEditRequired]="true" [requiredField]="">
             </dxc-claims-crud-table>
         </div>
         <div class="col-md-3" *ngIf="showGroupCategory">
@@ -36,7 +36,7 @@
                 [editRequest]="resourceEditRequest" [dateColumns]="[]" [columns]="['resourceValue']"
                 [editableColumns]="upsertGroupFields" [searchable]="true" [notification]=""
                 uniqueIdentifier="resourceKey" [columnWidth]="groupWidth" [resource]="groupMessage"
-                [isEditRequired]="true" [requiredField]="[resourceValue]">
+                [isEditRequired]="true" [requiredField]="">
             </dxc-claims-crud-table>
         </div>
 
@@ -44,7 +44,7 @@
             <dxc-claims-crud-table formControlName="messageList" [editRequest]="resourceEditRequest" [dateColumns]="[]"
                 [columns]="['resourceValue']" [editableColumns]="upsertMessageFields" [searchable]="true"
                 [notification]="" uniqueIdentifier="resourceKey" [columnWidth]="fieldWidth" [resource]="fieldMessage"
-                [isEditRequired]="true" [requiredField]="[resourceValue]">
+                [isEditRequired]="true" [requiredField]="">
             </dxc-claims-crud-table>
         </div>
     </div>

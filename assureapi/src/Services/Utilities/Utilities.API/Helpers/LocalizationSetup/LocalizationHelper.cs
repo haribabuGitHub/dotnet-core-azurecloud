@@ -288,7 +288,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
 
                     var response = httpClient.GetAsync("pages/258/resources?format=all");
                     {
-                        this.DeserializeResponse(objGlobalFormat, response, userLogin);
+                        this.DeserializeResponse(objGlobalFormat, response, userLogin, ref jobject);
                     }
                 }
 
@@ -530,9 +530,9 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// <param name="objGlobalFormat">The Global Format Message.</param>
         /// <param name="response">The response Message.</param>
         /// <param name="userLogin">The User Login Object.</param>
-        public void DeserializeResponse(GlobalFormat objGlobalFormat,Task<HttpResponseMessage> response, UserLogin userLogin)
+        /// <param name="jobject">The Serialized json object.</param>
+        public void DeserializeResponse(GlobalFormat objGlobalFormat,Task<HttpResponseMessage> response, UserLogin userLogin, ref JObject jobject)
         {
-            JObject jobject = default(JObject);
             if (response.Result.IsSuccessStatusCode)
             {
                 jobject = JsonConvert.DeserializeObject<JObject>(response.Result.Content.ReadAsStringAsync().Result);
