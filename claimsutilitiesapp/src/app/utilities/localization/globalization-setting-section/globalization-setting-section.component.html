@@ -10,7 +10,7 @@
     <br />
     <div class="row">
         <div class="col-md-3">
-            <dxc-claims-label id="lbl_useMultiCurrency" [text]="resources | resource : 'lblMultiCurrency'">
+            <dxc-claims-label id="lbl_useMultiCurrency"  #lbl_useMultiCurrency infotooltip="true" [infotooltiptext]="resources | resource: 'helpTtUseMultiCurrency'" [text]="resources | resource : 'lblMultiCurrency'">
             </dxc-claims-label>
             <div>
                 <dxc-claims-checkbox labelPosition="after" id="useMultipleCurrency"

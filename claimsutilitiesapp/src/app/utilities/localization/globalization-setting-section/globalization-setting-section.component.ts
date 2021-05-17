@@ -1,7 +1,10 @@
 import { HttpParams } from '@angular/common/http';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { IRequest, EMethod, Mode, GridMode, ELookupType, baseCodesPath, MessageService } from 'dxc-claims-lib';
+import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { LocalizationService } from './../helper.service';
 
 const lookupRequest: IRequest = {
@@ -30,6 +33,8 @@ export class GlobalizationSettingSectionComponent implements OnInit {
   @Input() resources: any;
   @Input() onLoad: boolean;
   @Input() updatePermission: boolean;
+  useMultipleCurrencySubscription: Subject<boolean> = new Subject();
+  @ViewChild('lbl_useMultiCurrency', {static: true}) lbl_useMultiCurrency: LabelComponent;
 
   lookupMode = Mode;
   GridModeValues = GridMode;
@@ -52,6 +57,26 @@ export class GlobalizationSettingSectionComponent implements OnInit {
 
   ngOnInit() {
     this.helper.resourceItemOptions = 4;
+
+    if (this.parentFormGroup.get('useMultipleCurrency').value > 0) {
+      this.parentFormGroup.get('baseCurrency').enable();
+    }
+    else {
+      this.parentFormGroup.get('baseCurrency').disable();
+    }
+
+    this.parentFormGroup.get('useMultipleCurrency').valueChanges
+    .pipe(takeUntil(this.useMultipleCurrencySubscription))
+    .subscribe((val) => {
+      if (val !== undefined && val) {
+        this.parentFormGroup.get('baseCurrency').enable();
+        this.lbl_useMultiCurrency.infoShow();
+      }
+      else {
+        this.parentFormGroup.get('baseCurrency').disable();
+        this.lbl_useMultiCurrency.infoHide();
+      }
+    });
   }
 
   saveGlobalization() {
@@ -67,5 +92,10 @@ export class GlobalizationSettingSectionComponent implements OnInit {
         }
       });
     }
+  }
+
+  ngOnDestroy() {
+    this.useMultipleCurrencySubscription.next(true);
+    this.useMultipleCurrencySubscription.complete();
   }
 }
