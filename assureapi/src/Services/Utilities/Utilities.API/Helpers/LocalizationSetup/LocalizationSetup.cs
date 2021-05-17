@@ -167,7 +167,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
         public string LoadMenuResources(int langId, int resourceType, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
             string baseLangCode = configKeys.GetValue<string>("RMABaseLangCodeWithCulture").Split("|")[0];
-            string menuXmlQuery;
+            string menuXmlQuery = string.Empty;
             string menuResource = string.Empty;
             LocalizationHelper localizationHelper = new LocalizationHelper();
 
@@ -175,17 +175,16 @@ namespace Utilities.API.Helpers.LocalizationSetup
             {
                 case 9: //// ChildScreen Xml
                     menuXmlQuery = "SELECT CHILDSCREEN_XML AS MENUXML FROM MDI_MENU WHERE LANGUAGE_CODE=~LANGCODE~";
-                    menuResource = localizationHelper.GetFormattedMenuXML(menuXmlQuery, connectionStringKeys.ViewDataSource, baseLangCode, langId.ToString());
                     break;
                 case 10: //// MDI Menu Xml
                     menuXmlQuery = "SELECT MDIMENU_XML AS MENUXML FROM MDI_MENU WHERE LANGUAGE_CODE=~LANGCODE~";
-                    menuResource = localizationHelper.GetFormattedMenuXML(menuXmlQuery, connectionStringKeys.ViewDataSource, baseLangCode, langId.ToString());
                     break;
                 case 11: //// UxChildScreen Xml
                     menuXmlQuery = "SELECT UX_CHILDSCREEN_XML AS MENUXML FROM MDI_MENU WHERE LANGUAGE_CODE=~LANGCODE~";
-                    menuResource = localizationHelper.GetFormattedMenuXML(menuXmlQuery, connectionStringKeys.ViewDataSource, baseLangCode, langId.ToString());
                     break;
             }
+
+            menuResource = localizationHelper.GetFormattedMenuXML(menuXmlQuery, connectionStringKeys.ViewDataSource, baseLangCode, langId.ToString());
 
             return menuResource;
         }
