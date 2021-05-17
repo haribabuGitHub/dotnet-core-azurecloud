@@ -257,7 +257,7 @@ namespace UtilitiesAPI.Controllers
         /// <returns>Regional Configuration Settings.</returns>
         [Route("regionalconfigurationsgrid")]
         [HttpGet]
-        [ModuleAuthorize(permissionType: "update")]
+        [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetRegionalConfigurations()
         {
             string format = "all";

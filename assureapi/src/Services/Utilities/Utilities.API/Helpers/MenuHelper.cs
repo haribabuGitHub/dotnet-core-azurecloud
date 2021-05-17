@@ -142,6 +142,11 @@ namespace Utilities.API.Helpers
         private const int SCRIPTEDITOR = 690000;
 
         /// <summary>
+        /// Localization Setup
+        /// </summary>
+        private const int LOCALIZATION = 700000;
+
+        /// <summary>
         /// Lock Object.
         /// </summary>
         private static readonly object LockObject = new object();
@@ -275,6 +280,9 @@ namespace Utilities.API.Helpers
                     break;
                 case "scripteditor":
                     isAllowed = objSettings.UseScriptEditor && objHelper.GetSecuritySettings(SCRIPTEDITOR, 1, userLogin.ClientId, userLogin);
+                    break;
+                case "localization":
+                    isAllowed = objHelper.GetSecuritySettings(LOCALIZATION, 1, userLogin.ClientId, userLogin);
                     break;
                 default:
                     isAllowed = true;
