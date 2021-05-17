@@ -73,7 +73,7 @@ export class RegionalSettingSectionComponent implements OnInit {
         this.maskDirectionField.options = [...response.maskDirection];
       });
 
-     this.columns = ['countryName','zipCodeFormat','phoneFormat','ssnFormat', 'isNumericColumn', 'maskDirection', 'maskLengthColumn', 'useGSTColumn', 'gstRate', 'autoCalcDescAdjColumn', 'gstnLengthColumn', 'defaultCountryColumn','action'];
+     this.columns = ['countryName','zipCodeFormat','phoneFormat','ssnFormat', 'maskDirection', 'maskLengthColumn', 'useGSTColumn', 'gstRate', 'autoCalcDescAdjColumn', 'gstnLengthColumn', 'defaultCountryColumn','action'];
   }
 
   countryNameField: ITextInputProperties = {
