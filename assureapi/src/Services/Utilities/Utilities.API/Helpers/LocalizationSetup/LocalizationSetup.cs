@@ -173,12 +173,12 @@ namespace Utilities.API.Helpers.LocalizationSetup
 
             switch (resourceType)
             {
-                case 10: //// MDI Menu Xml
-                    menuXmlQuery = "SELECT MDIMENU_XML AS MENUXML FROM MDI_MENU WHERE LANGUAGE_CODE=~LANGCODE~";
-                    menuResource = localizationHelper.GetFormattedMenuXML(menuXmlQuery, connectionStringKeys.ViewDataSource, baseLangCode, langId.ToString());
-                    break;
                 case 9: //// ChildScreen Xml
                     menuXmlQuery = "SELECT CHILDSCREEN_XML AS MENUXML FROM MDI_MENU WHERE LANGUAGE_CODE=~LANGCODE~";
+                    menuResource = localizationHelper.GetFormattedMenuXML(menuXmlQuery, connectionStringKeys.ViewDataSource, baseLangCode, langId.ToString());
+                    break;
+                case 10: //// MDI Menu Xml
+                    menuXmlQuery = "SELECT MDIMENU_XML AS MENUXML FROM MDI_MENU WHERE LANGUAGE_CODE=~LANGCODE~";
                     menuResource = localizationHelper.GetFormattedMenuXML(menuXmlQuery, connectionStringKeys.ViewDataSource, baseLangCode, langId.ToString());
                     break;
                 case 11: //// UxChildScreen Xml
