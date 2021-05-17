@@ -34,7 +34,6 @@ export class RegionalSettingSectionComponent implements OnInit {
   @Input() updatePermission: boolean;
 
   message: { [key: string]: string };
-  resourceWidth: { [key: string]: string };
   resourceEditRequest: IRequest = resEditReq;
   ssnTypeRequest = SSNTypeRequest;
   regionalFormatGet = RegionalFormatGetRequest;
@@ -64,8 +63,7 @@ export class RegionalSettingSectionComponent implements OnInit {
         gstnLengthColumn: this.resources.hdrGstLen.description,
         defaultCountryColumn: this.resources.hdrDefaultCountry.description
       }
-
-      this.resourceWidth = this.helper.resourceWidth;
+     
       this.helper.claimsForm.controls.messageList.patchValue([]);
       this.helper.getGlobalizationSettings().subscribe((response) => {
         this.zipCodeFormatField.options = [...response.zipCodeList];

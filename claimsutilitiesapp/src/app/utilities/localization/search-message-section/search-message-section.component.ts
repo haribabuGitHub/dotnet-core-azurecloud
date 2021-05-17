@@ -37,11 +37,7 @@ export class SearchMessageSectionComponent implements OnInit {
   categoryMessage: { [key: string]: string };
   groupMessage: { [key: string]: string };
   fieldMessage: { [key: string]: string };
-  categoryWidth: { [key: string]: string };
   adminTrackingMessage: {[key:string]:string};
-  adminTrackingWidth:{[key:string]:string};
-  groupWidth: { [key: string]: string };
-  fieldWidth: { [key: string]: string };
   languageList: List<any>;
   searchTypeList: List<any>;
   showFieldCategory: boolean = false;
@@ -61,16 +57,8 @@ export class SearchMessageSectionComponent implements OnInit {
       resourceValue: this.resources.msgCategoryHeader.description
     }
 
-    this.categoryWidth = {
-      categoryResourceValue: "100%"
-    }
-
     this.groupMessage = {
       resourceValue: this.resources.msgGroupHeader.description
-    }
-
-    this.groupWidth = {
-      groupResourceValue: "100%"
     }
 
     this.fieldMessage = {
@@ -80,14 +68,7 @@ export class SearchMessageSectionComponent implements OnInit {
     this.adminTrackingMessage = {
       resourceValue: this.resources.msgAdminTableHeader.description
     }
-
-    this.adminTrackingWidth = {
-      adminTrackingResourceValue: "100%"
-    }
-
-    this.fieldWidth = {
-      fieldResourceValue: "100%"
-    }
+   
     this.helper.claimsForm.controls.pageCategoryList.patchValue([]);
     this.helper.claimsForm.controls.searchGroupList.patchValue([]);
     this.helper.claimsForm.controls.messageList.patchValue([]);

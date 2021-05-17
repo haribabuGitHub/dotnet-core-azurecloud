@@ -5,7 +5,6 @@ import { Observable } from 'rxjs';
 import { FormBuilder, FormGroup } from '@angular/forms';
 
 const LocalizationPageId = "258";
-export const resourceWidthValue = "100%";
 
 @Injectable()
 export class LocalizationService {
@@ -28,23 +27,6 @@ export class LocalizationService {
 
 
   constructor(private _reqResource: ResourceRequestService, private fb: FormBuilder) { }
-
- 
-
-  resourceWidth = {
-    countryName: "8%",
-    zipCodeFormat: "8%",
-    phoneFormat: "8%",
-    ssnFormat: "15%",
-    isNumeric: "6%",
-    maskDirection: "8%",
-    maskLength: "8%",
-    useGST: "8%",
-    gstRate: "8%",
-    autoCalcDescAdj: "8%",
-    gstnLength: "7%",
-    defaultCountry: "8%"
-  }
 
   get languageOptions() {
     return this.languageList;

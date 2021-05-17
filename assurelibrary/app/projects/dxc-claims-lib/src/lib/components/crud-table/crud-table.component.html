@@ -23,7 +23,7 @@
       <th tabindex="0" mat-header-cell *matHeaderCellDef class="pr-3 px-2 gridHeaderClr">
         <p [ngClass]="{'cellContentPostion': first}" *ngIf="(column && column.toLowerCase() !=='action')">{{resource[column]}}</p>      
       </th>
-      <td mat-cell *matCellDef="let element; let j = index" class="cell-position cell-focus pr-3 px-2" width="{{columnWidth[column]}}"> 
+      <td mat-cell *matCellDef="let element; let j = index" class="cell-position cell-focus pr-3 px-2"> 
         <button aria-label="true" class="cellIcon"
           *ngIf="column && column.toLowerCase() !=='action' && element[column].toLowerCase() == 'true'">
           <mat-icon class="green-icon">check</mat-icon>

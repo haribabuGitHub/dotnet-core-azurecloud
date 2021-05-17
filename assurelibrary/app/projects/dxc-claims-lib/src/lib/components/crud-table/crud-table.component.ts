@@ -93,7 +93,6 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
   @Input() isDeleteRequired = false;
   @Input() uniqueIdentifier = '';
   @Input() resource: { [key: string]: string };
-  @Input() columnWidth: { [key: string]: string };
   @Input() dataNodeName: string;
   @Input() parentForm: FormGroup;
   public suppgridForm: FormGroup;

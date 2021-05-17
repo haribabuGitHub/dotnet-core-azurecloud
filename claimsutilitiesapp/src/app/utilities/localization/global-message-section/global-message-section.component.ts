@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
-import { LocalizationService, resourceWidthValue } from './../helper.service';
+import { LocalizationService} from './../helper.service';
 import { IRequest, EMethod, ITextAreaInputProperties, IFieldsBaseProperties, EFieldsType } from 'dxc-claims-lib';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -26,7 +26,6 @@ export class GlobalMessageSectionComponent implements OnInit {
   @Input() updatePermission: boolean;
 
   message: { [key: string]: string };
-  resourceWidth: { [key: string]: string };
   resourceTypeList: List<any>;
   resourceEditRequest: IRequest = resEditReq;
   tempUrl: string;
@@ -44,10 +43,6 @@ export class GlobalMessageSectionComponent implements OnInit {
 
     this.message = {
       resourceValue: this.resources.msgGlobalHeader.description
-    }
-
-    this.resourceWidth = {
-      resourceValue: resourceWidthValue
     }
 
     if (this.helper.resourceItemOptions == 0) {

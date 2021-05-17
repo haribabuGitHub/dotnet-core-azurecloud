@@ -19,7 +19,7 @@
             <dxc-claims-crud-table formControlName="pageCategoryList" (action)="gridEventHandler($event)"
                 [editRequest]="resourceEditRequest" [dateColumns]="[]" [columns]="['resourceValue']"
                 [editableColumns]="upsertCategoryFields" [searchable]="true" [notification]=""
-                uniqueIdentifier="tableId" [columnWidth]="categoryWidth" [resource]="categoryMessage"
+                uniqueIdentifier="tableId"  [resource]="categoryMessage"
                 [isEditRequired]="updatePermission" [requiredField]="">
             </dxc-claims-crud-table>
         </div>
@@ -27,7 +27,7 @@
             <dxc-claims-crud-table formControlName="adminTrackingTableList" (action)="gridEventHandler($event)"
                 [editRequest]="resourceEditRequest" [dateColumns]="[]" [columns]="['resourceValue']"
                 [editableColumns]="upsertAdminTrackingFields" [searchable]="true" [notification]=""
-                uniqueIdentifier="resourceKey" [columnWidth]="adminTrackingWidth" [resource]="adminTrackingMessage"
+                uniqueIdentifier="resourceKey"  [resource]="adminTrackingMessage"
                 [isEditRequired]="updatePermission" [requiredField]="">
             </dxc-claims-crud-table>
         </div>
@@ -35,7 +35,7 @@
             <dxc-claims-crud-table formControlName="searchGroupList" (action)="gridEventHandler($event)"
                 [editRequest]="resourceEditRequest" [dateColumns]="[]" [columns]="['resourceValue']"
                 [editableColumns]="upsertGroupFields" [searchable]="true" [notification]=""
-                uniqueIdentifier="resourceKey" [columnWidth]="groupWidth" [resource]="groupMessage"
+                uniqueIdentifier="resourceKey"  [resource]="groupMessage"
                 [isEditRequired]="updatePermission" [requiredField]="">
             </dxc-claims-crud-table>
         </div>
@@ -43,7 +43,7 @@
         <div class="col-md-3" *ngIf="showFieldCategory">
             <dxc-claims-crud-table formControlName="messageList" [editRequest]="resourceEditRequest" [dateColumns]="[]"
                 [columns]="['resourceValue']" [editableColumns]="upsertMessageFields" [searchable]="true"
-                [notification]="" uniqueIdentifier="resourceKey" [columnWidth]="fieldWidth" [resource]="fieldMessage"
+                [notification]="" uniqueIdentifier="resourceKey" [resource]="fieldMessage"
                 [isEditRequired]="updatePermission" [requiredField]="">
             </dxc-claims-crud-table>
         </div>

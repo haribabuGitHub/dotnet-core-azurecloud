@@ -2,7 +2,7 @@ import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
 import { IRequest, EMethod, ITextInputProperties, IFieldsBaseProperties, EFieldsType } from 'dxc-claims-lib';
-import { LocalizationService, resourceWidthValue } from './../helper.service';
+import { LocalizationService} from './../helper.service';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -40,8 +40,6 @@ export class LocalMessageSectionComponent implements OnInit {
   getUXMdiMenuSubscription: Subject<boolean> = new Subject();
 
   message: { [key: string]: string };
-  resourceWidth: { [key: string]: string };
-  pageListWidth: { [key: string]: string };
   localResourceTypeList: List<any>;
   pageCategoryList: List<any>;
   pageSourceRquest: IRequest = pageSourceReq;
@@ -66,13 +64,6 @@ export class LocalMessageSectionComponent implements OnInit {
       label: this.resources.msgPageHeader.description
     }
 
-    this.resourceWidth = {
-      resourceValue: resourceWidthValue
-    }
-
-    this.pageListWidth = {
-      pageValue: resourceWidthValue
-    }
     this.helper.resourceItemOptions = 1;
       this.helper.claimsForm.controls.pageCategoryList.patchValue([]);
       this.helper.claimsForm.controls.messageList.patchValue([]);
