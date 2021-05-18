@@ -294,6 +294,7 @@ namespace UtilitiesAPI.Controllers
             string sreturnValue;
             this.localizationSetup.PreSaveValidation(objRegionalFormat, this.UserLogin);
             this.CallCWS("MultiLanguageAdaptor.Save", xmlTemplate, out sreturnValue, true, true, objRegionalFormat);
+            objRegionalFormat.MaskLengthColumn = objRegionalFormat.MaskLength.ToString();
             if (this.Errors.Count > 0)
             {
                 throw new RMAppException(this.Errors[0].ErrorDescription);

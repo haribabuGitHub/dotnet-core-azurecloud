@@ -329,7 +329,11 @@ namespace Utilities.API.Helpers.LocalizationSetup
                             }
 
                             sSSNDesc = string.IsNullOrEmpty(sSSNDesc) ? dbr.GetString("SSN_FORMATDESC") : sSSNDesc + " , " + dbr.GetString("SSN_FORMATDESC");
-                            objRegionalFormat.SSNFormatId.Add(ssnId);
+                            if (ssnId > 0)
+                            {
+                                objRegionalFormat.SSNFormatId.Add(ssnId);
+                            }
+
                             iMaskLength = dbr.GetInt16("MASK_LENGTH");
                             sMaskDirection = dbr.GetString("MASK_DIRECTION");
                             isNumericFlag = dbr.GetInt16("SSN_ISNUMERIC");
@@ -452,10 +456,15 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// <param name="objUserLogin">UserLogin instance.</param>
         public void PreSaveValidation(RegionalFormat objRegionalFormat, UserLogin objUserLogin)
         {
+            string[] value = { };
+            string[] sDataSeparator = { "," };
             Dictionary<int, string> ssnFormatList = new Dictionary<int, string>();
+            DbWriter dbr = DbFactory.GetDbWriter(objUserLogin.objRiskmasterDatabase.ConnectionString);
+            string ssnCodes = string.Empty;
             if (objRegionalFormat.SSNFormatCodes.Count > 0)
             {
                 objRegionalFormat.SSNFormat = string.Join(",", objRegionalFormat.SSNFormatCodes.Select(codes => codes.Desc));
+                ssnCodes = objRegionalFormat.SSNFormat;
 
                 string sSQL = "SELECT SSN_ROWID, SSN_FORMAT_DESC FROM SSN_FORMAT_LIST";
                 using (DbReader objDbReader = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
@@ -474,6 +483,53 @@ namespace Utilities.API.Helpers.LocalizationSetup
             }
 
             objRegionalFormat.MaskDirection = objRegionalFormat.MaskDirectionId == 0 ? "L" : "R";
+
+            DbFactory.ExecuteNonQuery(objUserLogin.objRiskmasterDatabase.ConnectionString, string.Format("DELETE FROM SSN_FORMAT WHERE COUNTRY_ID='{0}'", objRegionalFormat.RowId));
+            dbr = DbFactory.GetDbWriter(objUserLogin.objRiskmasterDatabase.ConnectionString);
+            if (objRegionalFormat.DefaultCountry)
+            {
+                DbFactory.ExecuteNonQuery(objUserLogin.objRiskmasterDatabase.ConnectionString, "DELETE FROM SSN_FORMAT WHERE COUNTRY_ID=-1");
+                dbr = DbFactory.GetDbWriter(objUserLogin.objRiskmasterDatabase.ConnectionString);
+            }
+
+            value = ssnCodes.Split(sDataSeparator, StringSplitOptions.None);
+
+            foreach (string str in value)
+            {
+                dbr.Tables.Add("SSN_FORMAT");
+                if (!string.IsNullOrEmpty(str))
+                {
+                    dbr.Fields.Add("COUNTRY_ID", objRegionalFormat.RowId);
+                    dbr.Fields.Add("SSN_FORMATDESC", str);
+                    dbr.Fields.Add("SSN_ISNUMERIC", objRegionalFormat.IsNumeric);
+                    dbr.Fields.Add("MASK_LENGTH", objRegionalFormat.MaskLength);
+                    dbr.Fields.Add("MASK_DIRECTION", objRegionalFormat.MaskDirection);
+                    dbr.Execute();
+                    dbr.Reset(true);
+                }
+            }
+
+            dbr.Reset(true);
+
+            if (objRegionalFormat.DefaultCountry)
+            {
+                foreach (string str in value)
+                {
+                    dbr.Tables.Add("SSN_FORMAT");
+                    if (!string.IsNullOrEmpty(str))
+                    {
+                        dbr.Fields.Add("COUNTRY_ID", "-1");
+                        dbr.Fields.Add("SSN_FORMATDESC", str);
+                        dbr.Fields.Add("SSN_ISNUMERIC", objRegionalFormat.IsNumeric);
+                        dbr.Fields.Add("MASK_LENGTH", objRegionalFormat.MaskLength);
+                        dbr.Fields.Add("MASK_DIRECTION", objRegionalFormat.MaskDirection);
+                        dbr.Execute();
+                        dbr.Reset(true);
+                    }
+                }
+
+                dbr.Reset(true);
+            }
         }
 
         /// <summary>

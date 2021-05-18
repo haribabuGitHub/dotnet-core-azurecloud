@@ -112,7 +112,7 @@ export class RegionalSettingSectionComponent implements OnInit {
     style: '',
     visible: true,
     required: false,
-    name: 'zipCodeFormat',
+    name: 'zipCodeFormatId',
     options: [],
     fieldType: EFieldsType.dropdown,
     isApplyChangeEvent: true
@@ -132,7 +132,7 @@ export class RegionalSettingSectionComponent implements OnInit {
     style: '',
     visible: true,
     required: false,
-    name: 'phoneFormat',
+    name: 'phoneFormatId',
     options: [],
     fieldType: EFieldsType.dropdown,
     isApplyChangeEvent: true
@@ -151,7 +151,7 @@ export class RegionalSettingSectionComponent implements OnInit {
     visible: true,
     required: false,
     name: 'ssnFormatCodes',
-    valueProperty: 'ssnFormat',
+    valueProperty: 'ssnFormatId',
     fieldType: EFieldsType.codeLookup,
     isApplyChangeEvent: false
   }
@@ -191,7 +191,7 @@ export class RegionalSettingSectionComponent implements OnInit {
     style: '',
     visible: true,
     required: false,
-    name: 'maskDirection',
+    name: 'maskDirectionId',
     options: [],
     fieldType: EFieldsType.dropdown,
     isApplyChangeEvent: true
@@ -217,7 +217,7 @@ export class RegionalSettingSectionComponent implements OnInit {
     style: '',
     visible: true,
     required: true,
-    name: 'maskLength',
+    name: 'maskLengthColumn',
     fieldType: EFieldsType.textInput
   };
 
