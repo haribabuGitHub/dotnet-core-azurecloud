@@ -99,8 +99,9 @@
   </div>
   <div class="row">
     <div class="col-md-6">
-      <dxc-claims-label id="lbl_preventCollectionsForReserve"
-        [text]="resources | resource : 'lblPreCollNonRecallClaims'"></dxc-claims-label>
+      <dxc-claims-label id="lbl_preventCollectionsForReserve" #lbl_preventCollectionsForReserve
+        [text]="resources | resource : 'lblPreCollNonRecallClaims'" infotooltip="true"
+        [infotooltiptext]="resources | resource: 'helpLblAllowRecCol'"></dxc-claims-label>
       <div>
         <dxc-claims-checkbox labelPosition="after" id="preventCollectionsForReserve"
           arialabelledby="lbl_preventCollectionsForReserve" formControlName="preventCollectionsForReserve">
