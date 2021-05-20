@@ -4,6 +4,8 @@ import { LocalizationService } from './../helper.service';
 import { List } from 'immutable';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { MessageService } from 'dxc-claims-lib';
+
 
 @Component({
   selector: 'app-menu-item-section',
@@ -24,7 +26,7 @@ export class MenuItemSectionComponent implements OnInit {
   menuResourceTypeList:List<any>;
   resourceInstance: any;
 
-  constructor(private helper: LocalizationService) { }
+  constructor(private helper: LocalizationService,private messageService: MessageService,) { }
 
   ngOnInit() 
   {
@@ -68,7 +70,18 @@ export class MenuItemSectionComponent implements OnInit {
     this.resourceInstance = {};
     this.resourceInstance.languageId = this.helper.languageCodeOptions;
     this.resourceInstance.resourceValue = this.helper.claimsForm.controls.menuResource.value;
-    this.helper.saveLocalaizationResource(this.helper.languageCodeOptions.toString(), 2, this.helper.resourceTypeOptions, this.resourceInstance);
+    if (this.helper.claimsForm.dirty) {
+    this.helper.saveLocalaizationResource(this.helper.languageCodeOptions.toString(), 2, this.helper.resourceTypeOptions, this.resourceInstance)
+    .subscribe((response) => {
+      if(response !== undefined && response !== null &&
+        response.errors !== undefined && (response.errors === null ||
+          response.errors.length === 0)){
+            this.helper.claimsForm.markAsPristine();
+            this.helper.claimsForm.markAsUntouched();
+            this.messageService.Success(this.resources.lblSavedSuccessfullyMsg.description);
+      }
+    });
+    }
   }
 
   ngOnDestroy() {

@@ -583,14 +583,14 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     objResourceItem.PageId = SearchPageId;
                     objResourceHelper.SaveResources(objResourceItem, baseLangCode, connectionStringKeys.ViewDataSource, objUserLogin.LoginName, objUserLogin.ClientId);
                     break;
-                case 9: //// MDI menu
-                    objResourceItem.ResourceKey = "MDIMenuXML";
+                case 9: //// Child Menu
+                    objResourceItem.ResourceKey = "CHILDSCREENXML";
                     objDoc.LoadXml(objResourceItem.ResourceValue.Trim());
                     objResourceItem.ResourceValue = objDoc.OuterXml;
                     objResourceHelper.SaveResources(objResourceItem, baseLangCode, connectionStringKeys.ViewDataSource, objUserLogin.LoginName, objUserLogin.ClientId);
                     break;
-                case 10: //// Child Menu
-                    objResourceItem.ResourceKey = "CHILDSCREENXML";
+                case 10: //// MDI menu
+                    objResourceItem.ResourceKey = "MDIMenuXML";
                     objDoc.LoadXml(objResourceItem.ResourceValue.Trim());
                     objResourceItem.ResourceValue = objDoc.OuterXml;
                     objResourceHelper.SaveResources(objResourceItem, baseLangCode, connectionStringKeys.ViewDataSource, objUserLogin.LoginName, objUserLogin.ClientId);
