@@ -23,6 +23,7 @@ namespace UtilitiesAPI.Controllers
     using Microsoft.Extensions.Primitives;
     using Utilities.API.Controllers;
     using Utilities.API.Handlers.AccessHandler;
+    using Utilities.API.Helpers;
     using Utilities.Application;
     using Utilities.Application.Models.LocalizationSetup;
 
@@ -248,7 +249,9 @@ namespace UtilitiesAPI.Controllers
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult SaveGlobalizationSettings([FromBody] LocalizationResource objLocalizationResource)
         {
-            return new OkObjectResult(this.localizationSetup.SaveGlobalConfigSettings(objLocalizationResource, this.UserLogin, this.configKeys, this.connectionStringKeys));
+            objLocalizationResource = this.localizationSetup.SaveGlobalConfigSettings(objLocalizationResource, this.UserLogin, this.configKeys, this.connectionStringKeys);
+            new UtilitiesHelper().ClearSysSettings(this.UserLogin.ClientId, this.configKeys, this.AuthenticationToken, "riskmasterapi/syssettings/clear");
+            return new OkObjectResult(objLocalizationResource);
         }
 
         /// <summary>
@@ -299,7 +302,7 @@ namespace UtilitiesAPI.Controllers
             {
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
-
+            new UtilitiesHelper().ClearSysSettings(this.UserLogin.ClientId, this.configKeys, this.AuthenticationToken, "riskmasterapi/syssettings/clear");
             return new OkObjectResult(objRegionalFormat);
         }
     }
