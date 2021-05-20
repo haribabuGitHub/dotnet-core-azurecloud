@@ -1,7 +1,7 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { LocalizationService } from './../helper.service';
-import { IRequest, EMethod, baseCodesPath, ELookupType, Mode, GridMode, ITextInputProperties, IDropdownProperties, ICheckboxProperties, ICodeLookupProperties, IFieldsBaseProperties, EFieldsType } from 'dxc-claims-lib';
+import { IRequest, EMethod, baseCodesPath, ELookupType, Mode, GridMode, ITextInputProperties, IDropdownProperties, ICheckboxProperties, ICodeLookupProperties, IFieldsBaseProperties, EFieldsType, EAction, MessageService } from 'dxc-claims-lib';
 import { List } from 'immutable';
 import { HttpParams } from '@angular/common/http';
 
@@ -39,7 +39,7 @@ export class RegionalSettingSectionComponent implements OnInit {
   regionalFormatGet = RegionalFormatGetRequest;
   columns: Array<string>;
 
-  constructor(private helper: LocalizationService) {
+  constructor(private helper: LocalizationService,private messageService: MessageService) {
     this.resourceEditRequest.url = this.helper.getUtilityPath("localization/regionalconfigurations");
     this.regionalFormatGet.url = this.helper.getUtilityPath("localization/regionalconfigurationsgrid");
 
@@ -346,4 +346,32 @@ export class RegionalSettingSectionComponent implements OnInit {
     this.gstnLengthField,
     this.defaultCountryField,
   ]);
+
+  formControlUpdater = (obj) => {
+    const action = obj.action;
+    const form = obj.form;
+    switch (action) {
+      case EAction.ADD:
+        this.parentFormGroup.markAsPristine();
+        this.parentFormGroup.markAsUntouched();
+        this.messageService.Success(this.resources.lblSavedSuccessfullyMsg.description);
+        break;
+      case EAction.EDIT:
+        if(form.value.countryName == 'AUS Australia')
+        {
+          this.useGSTField.visible = true;
+          this.gstRateField.visible = true;
+          this.autoCalcDescAdjField.visible = true;
+          this.gstnLengthField.visible = true;
+        }
+        else
+        {
+          this.useGSTField.visible = false;
+          this.gstRateField.visible = false;
+          this.autoCalcDescAdjField.visible = false;
+          this.gstnLengthField.visible = false;
+        }
+        break;
+    }
+  }
 }

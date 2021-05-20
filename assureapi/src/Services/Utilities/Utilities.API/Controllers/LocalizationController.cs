@@ -298,6 +298,24 @@ namespace UtilitiesAPI.Controllers
             this.localizationSetup.PreSaveValidation(objRegionalFormat, this.UserLogin);
             this.CallCWS("MultiLanguageAdaptor.Save", xmlTemplate, out sreturnValue, true, true, objRegionalFormat);
             objRegionalFormat.MaskLengthColumn = objRegionalFormat.MaskLength.ToString();
+            if (objRegionalFormat.AutoCalcDescAdj)
+            {
+                objRegionalFormat.AutoCalcDescAdjColumn = "True";
+            }
+            else
+            {
+                objRegionalFormat.AutoCalcDescAdjColumn = "False";
+            }
+
+            if (objRegionalFormat.UseGST)
+            {
+                objRegionalFormat.UseGSTColumn = "True";
+            }
+            else
+            {
+                objRegionalFormat.UseGSTColumn = "False";
+            }
+
             if (this.Errors.Count > 0)
             {
                 throw new RMAppException(this.Errors[0].ErrorDescription);
