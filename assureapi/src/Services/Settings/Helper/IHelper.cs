@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace Settings.API.Helper
+namespace SettingsAPI.Helper
 {
     public interface IHelper
     {

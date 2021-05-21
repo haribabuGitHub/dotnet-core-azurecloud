@@ -20,6 +20,7 @@ namespace Claims.CommonAPI
     using Utilities.API.Helpers.Scripts;
     using Utilities.Infrastructure.Global360;
     using Utilities.API.Helpers.LocalizationSetup;
+    using SettingsAPI.Helper;
 
     /// <summary>
     /// The startup class.
@@ -66,6 +67,7 @@ namespace Claims.CommonAPI
             services.AddSingleton<IAuthorizationPolicyProvider, ModulePolicyProvider>();
             services.AddSingleton<IAuthorizationHandler, ModuleAuthorizationHandler>();
             services.AddScoped<ILocalization, LocalizationSetup>();
+            services.AddTransient<IHelper, Helper>();
             services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
         }
 

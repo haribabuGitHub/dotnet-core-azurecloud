@@ -1914,7 +1914,7 @@
                 {
                     if (helper.IsMultiLingual(this.configuration))
                     {
-                        querySQL = CodesHelper.PrepareMultilingualQuery(querySQL.ToString(), p_sTableName, m_sLanguageCode, this.configuration);
+                        querySQL = CodesHelper.PrepareMultilingualQuery(querySQL.ToString(), p_sTableName, m_sLanguageCode, this.configuration, m_iClientId, this.authToken);
                         sqlParameters.Add("p_sTableName", p_sTableName);
                     }
                 }

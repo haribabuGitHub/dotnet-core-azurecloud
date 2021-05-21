@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Primitives;
-using Settings.API.Helper;
+using SettingsAPI.Helper;
 using System;
 using System.Collections;
 using System.IO;
@@ -181,7 +181,6 @@ namespace Settings.API.Controllers
         /// <param name="keyname">keyname</param>
         /// <returns></returns>
         [Route("appkeys/{keyname}", Name = "appkeys")]
-        [ResponseCache(Duration = 300, Location = ResponseCacheLocation.Any, VaryByQueryKeys = new[] { "keyname" })]
         [HttpGet]
         public IActionResult GetAppkeys([FromRoute] string keyname)
         {

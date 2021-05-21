@@ -605,12 +605,12 @@
         /// <param name="m_sLanguageCode"></param>
         /// <param name="configuration"></param>
         /// <returns></returns>
-        internal static StringBuilder PrepareMultilingualQuery(string p_sSQL, string p_sTableName, string m_sLanguageCode, IConfiguration configuration)
+        internal static StringBuilder PrepareMultilingualQuery(string p_sSQL, string p_sTableName, string m_sLanguageCode, IConfiguration configuration, int clientId, string authToken)
         {
 
             Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
             StringBuilder sReturn = new StringBuilder();
-            string sBaseLangCode = RMConfigurationManager.GetAppSetting(configuration, "RMABaseLangCodeWithCulture").ToString().Split('|')[0];
+            string sBaseLangCode = RMConfigurationManager.GetAppSetting(configuration, "RMABaseLangCodeWithCulture", string.Empty, clientId, 0 , authToken).ToString().Split('|')[0];
             int iIndex = p_sSQL.IndexOf("ORDER BY");
             int iOrderIndex = -1;
             string sOrderByCmd = p_sSQL.Substring(iIndex);
