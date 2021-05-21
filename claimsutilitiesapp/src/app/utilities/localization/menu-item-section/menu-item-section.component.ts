@@ -73,9 +73,7 @@ export class MenuItemSectionComponent implements OnInit {
     if (this.helper.claimsForm.dirty) {
     this.helper.saveLocalaizationResource(this.helper.languageCodeOptions.toString(), 2, this.helper.resourceTypeOptions, this.resourceInstance)
     .subscribe((response) => {
-      if(response !== undefined && response !== null &&
-        response.errors !== undefined && (response.errors === null ||
-          response.errors.length === 0)){
+      if(response !== undefined && response !== null){
             this.helper.claimsForm.markAsPristine();
             this.helper.claimsForm.markAsUntouched();
             this.messageService.Success(this.resources.lblSavedSuccessfullyMsg.description);
