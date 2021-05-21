@@ -223,10 +223,14 @@ export class PaymentparameterComponent implements OnInit {
     const setting = this.claimsForm.getRawValue();
     this.savePaymentDataSubscription = this.helper.save(setting).subscribe((response) => {
       if (response !== undefined && response !== null && response.errors !== undefined && (response.errors === null || response.errors.length === 0)) {
-        if(this.sectionWithCrudGrid && this.sectionWithCrudGrid.saveFKGrid)
+        if(this.sectionWithCrudGrid && this.sectionWithCrudGrid.saveFKGrid){
           this.sectionWithCrudGrid.saveFKGrid();
-        else if(this.sectionWithCrudGrid && this.sectionWithCrudGrid.saveScheduleDateGrid)
+          this.messageService.Success(this.resources.saveSuccessMsg.description);
+        }
+        else if(this.sectionWithCrudGrid && this.sectionWithCrudGrid.saveScheduleDateGrid){
           this.sectionWithCrudGrid.saveScheduleDateGrid();
+          this.messageService.Success(this.resources.saveSuccessMsg.description);
+        }
         else{
           this.claimsForm.markAsPristine();
           this.claimsForm.markAsUntouched();
