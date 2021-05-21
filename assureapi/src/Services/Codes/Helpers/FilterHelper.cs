@@ -207,51 +207,11 @@ namespace Claims.CodesAPI.Helpers
                     string sortColumn = codeTypeRequestParam.Sort.Substring(1);
                     if (!isStateTable)
                     {
-                        switch (tableName.ToLower())
-                        {
-                            case "ssn_format_list":
-                                switch (sortColumn.ToLower())
-                                {
-                                    case "shortcode":
-                                        codeTypeRequestParam.SortColumn = "SHORT_CODE";
-                                        break;
-                                    case "desc":
-                                        codeTypeRequestParam.SortColumn = "Description";
-                                        break;
-                                }
-
-                                break;
-                            default:
-                                switch (sortColumn.ToLower())
-                                {
-                                    case "shortcode":
-                                        codeTypeRequestParam.SortColumn = "SHORT_CODE";
-                                        break;
-                                    case "desc":
-                                        codeTypeRequestParam.SortColumn = "CODE_DESC";
-                                        break;
-                                    case "parentcode":
-                                        codeTypeRequestParam.SortColumn = "SHORT_CODE1";
-                                        break;
-                                }
-
-                                break;
-                        }
+                        SetColumnOrder(tableName, sortColumn, ref codeTypeRequestParam);
                     }
                     else
                     {
-                        switch (sortColumn.ToLower())
-                        {
-                            case "shortcode":
-                                codeTypeRequestParam.SortColumn = "STATE_ID";
-                                break;
-                            case "desc":
-                                codeTypeRequestParam.SortColumn = "STATENAME";
-                                break;
-                            case "parentcode":
-                                codeTypeRequestParam.SortColumn = "COUNTRY_ID";
-                                break;
-                        }
+                        SetStateColumnOrder(sortColumn, ref codeTypeRequestParam);
                     }
 
                     codeTypeRequestParam.SortOrder = "Desc";
@@ -261,51 +221,11 @@ namespace Claims.CodesAPI.Helpers
                     string sortColumn = codeTypeRequestParam.Sort;
                     if (!isStateTable)
                     {
-                        switch (tableName.ToLower())
-                        {
-                            case "ssn_format_list":
-                                switch (sortColumn.ToLower())
-                                {
-                                    case "shortcode":
-                                        codeTypeRequestParam.SortColumn = "SHORT_CODE";
-                                        break;
-                                    case "desc":
-                                        codeTypeRequestParam.SortColumn = "Description";
-                                        break;
-                                }
-
-                                break;
-                            default:
-                                switch (sortColumn.ToLower())
-                                {
-                                    case "shortcode":
-                                        codeTypeRequestParam.SortColumn = "SHORT_CODE";
-                                        break;
-                                    case "desc":
-                                        codeTypeRequestParam.SortColumn = "CODE_DESC";
-                                        break;
-                                    case "parentcode":
-                                        codeTypeRequestParam.SortColumn = "SHORT_CODE1";
-                                        break;
-                                }
-
-                                break;
-                        }
+                        SetColumnOrder(tableName, sortColumn, ref codeTypeRequestParam);
                     }
                     else
                     {
-                        switch (sortColumn.ToLower())
-                        {
-                            case "shortcode":
-                                codeTypeRequestParam.SortColumn = "STATE_ID";
-                                break;
-                            case "desc":
-                                codeTypeRequestParam.SortColumn = "STATENAME";
-                                break;
-                            case "parentcode":
-                                codeTypeRequestParam.SortColumn = "COUNTRY_ID";
-                                break;
-                        }
+                        SetStateColumnOrder(sortColumn, ref codeTypeRequestParam);
                     }
 
                     codeTypeRequestParam.SortOrder = "Asc";
@@ -314,6 +234,67 @@ namespace Claims.CodesAPI.Helpers
             else
             {
                 codeTypeRequestParam.SortOrder = "Asc";
+            }
+        }
+
+        /// <summary>
+        /// SetColumnOrder.
+        /// </summary>
+        /// <param name="tableName">tableName.</param>
+        /// <param name="sortColumn">sortColumn.</param>
+        /// <param name="codeTypeRequestParam">codeTypeRequestParam.</param>
+        private static void SetColumnOrder(string tableName, string sortColumn, ref CodeTypeRequestParam codeTypeRequestParam)
+        {
+            switch (tableName.ToLower())
+            {
+                case "ssn_format_list":
+                    switch (sortColumn.ToLower())
+                    {
+                        case "shortcode":
+                            codeTypeRequestParam.SortColumn = "SHORT_CODE";
+                            break;
+                        case "desc":
+                            codeTypeRequestParam.SortColumn = "Description";
+                            break;
+                    }
+
+                    break;
+                default:
+                    switch (sortColumn.ToLower())
+                    {
+                        case "shortcode":
+                            codeTypeRequestParam.SortColumn = "SHORT_CODE";
+                            break;
+                        case "desc":
+                            codeTypeRequestParam.SortColumn = "CODE_DESC";
+                            break;
+                        case "parentcode":
+                            codeTypeRequestParam.SortColumn = "SHORT_CODE1";
+                            break;
+                    }
+
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// SetStateColumnOrder.
+        /// </summary>
+        /// <param name="sortColumn">sortColumn.</param>
+        /// <param name="codeTypeRequestParam">codeTypeRequestParam.</param>
+        private static void SetStateColumnOrder(string sortColumn, ref CodeTypeRequestParam codeTypeRequestParam)
+        {
+            switch (sortColumn.ToLower())
+            {
+                case "shortcode":
+                    codeTypeRequestParam.SortColumn = "STATE_ID";
+                    break;
+                case "desc":
+                    codeTypeRequestParam.SortColumn = "STATENAME";
+                    break;
+                case "parentcode":
+                    codeTypeRequestParam.SortColumn = "COUNTRY_ID";
+                    break;
             }
         }
 
