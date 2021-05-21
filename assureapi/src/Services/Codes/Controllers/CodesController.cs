@@ -257,7 +257,7 @@ namespace Claims.CodesAPI.Controllers
                 {
                     string sortColumn = FilterHelper.GetQueryString(this.Request, "_sort");
                     p_objRequest.Sort = sortColumn;
-                    FilterHelper.SortingParam(p_objRequest, p_objRequest.TableName.Equals("states", StringComparison.InvariantCultureIgnoreCase));
+                    FilterHelper.SortingParam(p_objRequest, p_objRequest.TableName, p_objRequest.TableName.Equals("states", StringComparison.InvariantCultureIgnoreCase));
                 }
 
                 if (!string.IsNullOrEmpty(p_objRequest.LookupString))
