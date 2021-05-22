@@ -13,7 +13,7 @@ import { CommonModule } from '@angular/common';
 import {
   MatTabsModule, MatIconModule, MatRadioButton,
   MatRadioModule, MatProgressSpinnerModule, MatButtonModule,
-  MatCardModule, MatTooltipModule, MatDialogModule, MatSlideToggleModule
+  MatCardModule, MatTooltipModule, MatDialogModule
 } from '@angular/material';
 import { NgxMatTimepickerModule } from '@angular-material-components/datetime-picker';
 
@@ -22,12 +22,11 @@ import {
   RadioModule, GridModule, DialogModule, LabelModule, PasswordModule,
   ButtonModule, NumberModule, TimepickerModule, CrudTableModule,
   ToolbarModule, DatepickerModule, ResourceModule,
-  SortModule, SearchModule
+  SortModule, SearchModule, ThemesModule
 } from 'dxc-claims-lib';
 import { ThemeService } from 'dxc-ngx-cdk';
 import { UtilitiesRoutingModule } from './utilities-routing.module';
 import { UtilitiesComponent } from './utilities.component';
-import {ThemesModule} from '../themes/themes.module';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { NgxMarkjsModule } from 'ngx-markjs';
 
@@ -37,7 +36,6 @@ import { NgxMarkjsModule } from 'ngx-markjs';
   ],
   imports: [
     ThemesModule,
-    MatSlideToggleModule,
     CommonModule,
     ActivationCodeModule,
     ShowErrorsModule,
@@ -80,9 +78,11 @@ import { NgxMarkjsModule } from 'ngx-markjs';
     ResourceModule,
     TextEditorModule
   ],
-  providers: [{
-    provide: 'ThemeService', useClass:
-      ThemeService
-  }, ResizeService],
+  providers: [
+  //   {
+  //   provide: 'ThemeService', useClass:
+  //     ThemeService
+  // },
+   ResizeService],
 })
 export class UtilitiesModule { }

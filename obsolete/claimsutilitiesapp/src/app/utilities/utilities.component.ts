@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, NavigationStart, Event, NavigationEnd } from '@angular/router';
-import { ThemeService } from 'src/app/themes/theme.service';
-import { MatSlideToggleChange } from '@angular/material';
+import { ThemeService } from 'dxc-claims-lib';
 const TitleResource = {
   utilities: 'Configuration Manager',
   systemparameter: 'General System Parameter',
@@ -53,20 +52,6 @@ export class UtilitiesComponent implements OnInit {
   }
 
   ngOnInit() {
-  }
-  updateFunc(e:MatSlideToggleChange) {
-   
-    if (e.checked==true)
-    {
-      this.themeService.setThemeName('dark');
-     // localStorage.setItem('togglevalue',JSON.stringify(e.checked));
-    }  
-    else if(e.checked==false)
-    {
-     // localStorage.setItem('togglevalue',JSON.stringify(e.checked));
-      this.themeService.setThemeName('light');
-    }
-  
   }
 
 }

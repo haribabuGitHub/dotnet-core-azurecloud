@@ -8,9 +8,6 @@ import { Router } from '@angular/router';
 import { LocalStorageService } from 'angular-2-local-storage';
 import { CoreEvent } from '../../enums/core-event.enum';
 import { MatSlideToggleChange } from '@angular/material';
-// import {ThemeService} from './../../themes/theme.service';
-
-
 declare let $: any;
 
 @Component({
@@ -34,8 +31,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private _localStorageService: LocalStorageService,
     private messageService: MessageService,
     private sharedServiceEvent: SharedService
-    //,
-    //private themeService:ThemeService
     ) {
 
   }
@@ -544,22 +539,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
   menuClick = (event) => {
     this.isMenuOpen = false;
   }
-
-  // updateFunc(e:MatSlideToggleChange) {
-   
-  //   if (e.checked==true)
-  //   {
-  //     this.themeService.setThemeName('dark');
-  //    // localStorage.setItem('togglevalue',JSON.stringify(e.checked));
-  //   }  
-  //   else if(e.checked==false)
-  //   {
-  //    // localStorage.setItem('togglevalue',JSON.stringify(e.checked));
-  //     this.themeService.setThemeName('light');
-  //   }
-  
-  // }
-
 }
 
 function closeWindowByName(winName) {

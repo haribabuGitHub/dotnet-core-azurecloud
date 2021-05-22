@@ -6,8 +6,6 @@ import { MatCardModule, MatIconModule, MatSidenavModule, MatListModule, MatButto
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 import { PaymentparameterComponent } from './paymentparameter.component';
-import {ThemesModule} from '../../themes/themes.module';
-
 import {
   ActivationCodeModule, ShowErrorsModule,
   ButtonModule, CheckboxModule, CrudTableModule,
@@ -15,7 +13,7 @@ import {
   LabelModule, ListModule, ListSearchModule, LookupModule,
   ModalFormModule, NumberModule, ResourceModule, SearchModule,
   TextEditorModule, TextinputModule,
-  TimepickerModule, ToolbarModule, SubHeadingModule
+  TimepickerModule, ToolbarModule, SubHeadingModule, ThemesModule
 } from 'dxc-claims-lib';
 
 import { CheckSetupSectionComponent } from '../paymentparameter/check-setup-section/check-setup-section.component';

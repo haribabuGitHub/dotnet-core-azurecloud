@@ -10,11 +10,10 @@ import { AppComponent } from './app.component';
 import { LocalStorageModule } from 'angular-2-local-storage';
 import { ToastrModule } from 'ngx-toastr';
 import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
-import {ThemesModule} from '../app/themes/themes.module';
 import {
   AssureclaimsCommonModule, SizeDetectorModule,
   ResizeService, ConfirmationDialogModule,
-  AssurespinnerModule, DatepickerModule
+  AssurespinnerModule, DatepickerModule, ThemesModule
 } from 'dxc-claims-lib';
 import { MatDialogModule } from '@angular/material';
 
