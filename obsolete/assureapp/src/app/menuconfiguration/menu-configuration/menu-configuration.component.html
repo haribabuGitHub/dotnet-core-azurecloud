@@ -1,76 +1,147 @@
 <div id="rmagnav">
-  <div class="row">
-    <div class="col-md-2" *ngIf="sizeIndicate > 2">
-      <div class="menuFav">
-        <div class="menuFavPadding">
-          <div>
-            <h3 class="rma-service-group-heading">
-              <span style="vertical-align: middle;">
-                <mat-icon class="menuFavIcon">grade</mat-icon>
-              </span>
-              <span #dialogstart tabindex="0" (keydown)="startKeyPress($event)">
-                Favorites
-              </span>
-            </h3>
-            <ul class="rma-service-list" *ngIf="utMenuResources.length > 0">
-              <li class="rma-service-list-item" id="all-services-itemec2">
-                <a href="javascript:void(0);" target="_self" class="menuitem" (click)="open(utMenuResources[0].subMenu[0]?.title,
-                utMenuResources[0].subMenu[0]?.systemName, utMenuResources[0].subMenu[0]?.href)"
-                  title="{{utMenuResources[0].subMenu[0]?.title}}">
-                  <span class="service-name">{{utMenuResources[0].subMenu[0]?.title}}</span>
-                </a>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="col-md-9 menuframe">
-      <div id="search-box" class="menuinnerframe">
-        <span>
-          <mat-icon class="alignIcon ml-2">search</mat-icon>
-        </span>
-        <input [(ngModel)]="txtSearch" placeholder="Find a configuration screens by name or feature.."
-          id="search-box-input" role="combobox" aria-autocomplete="list" autocomplete="off"
-          class="dropDownMenuInput txtInputControl"></div>
-      <section class="collapsible-section menu-section" id="style-7">
-        <div class="collapsible-section-items">
-          <div id="all-services" class="three-column-section">
-            <div>
-              <div class="c-xs-12 c-s-4 all-services-column row px-3">
-                <article class="rma-service-group-container col-md-3 pl-2 pr-2" *ngFor="let utlink of utMenuResources">
-                  <div class="rma-service-group">
-                    <h3 class="rma-service-group-heading" *ngIf="!(sizeIndicate <= 2 && utlink.isHideSM)">
-                      <span style="vertical-align: middle;">
-                        <mat-icon>{{utlink.iconName}}</mat-icon>
-                      </span>
-                      <span tabindex="0">
-                        {{utlink.title}}
-                      </span>
-                    </h3>
-                    <ul class="rma-service-list">
-                      <ng-container
-                        *ngFor="let subLink of utlink.subMenu | sortBy: 'asc': 'title' | searchBy :'title' : txtSearch">
-                        <li class="rma-service-list-item" id="all-services-itemec2"
-                          *ngIf="!(sizeIndicate <= 2 && utlink.isHideSM)">
-                          <a href="javascript:void(0);" target="_self" class="menuitem"
-                            (click)="open(subLink?.title,subLink?.systemName, subLink?.href)"
-                            title="{{subLink?.title}}">
-                            <span class="service-name">{{subLink?.title}}</span>
-                          </a>
-                        </li>
-                      </ng-container>
-
-                    </ul>
-                  </div>
-                </article>
-              </div>
+   <div class="row">
+      <div class="col-md-2" *ngIf="sizeIndicate > 2">
+         <div class="menuFav" appTheme>
+            <div class="user d-sm-inline-block float-right pt-3 pb-3 pl-3 pr-3">
+               <mat-slide-toggle [(checked)]="themeswitchicon"  (change)="updateFunc($event)"></mat-slide-toggle>
+              </div> 
+            <div class="border-bottom ml-3 pl-2 pr-2 pt-5">
+               <h3 class="rma-service-group-heading" appTheme>
+                  <span class="align-middle">
+                     <mat-icon class="menuFavIcon">grade</mat-icon>
+                  </span>
+                  <span #dialogstart tabindex="0" (keydown)="startKeyPress($event)">
+                  Favorites
+                  </span>
+               </h3>
+               <ul class="rma-service-list" *ngIf="utMenuResources.length > 0">
+                  <li class="rma-service-list-item" >
+                     <a href="javascript:void(0);" target="_self" class="menuitem" (click)="open(utMenuResources[0].subMenu[0]?.title,
+                        utMenuResources[0].subMenu[0]?.systemName, utMenuResources[0].subMenu[0]?.href)"
+                        title="{{utMenuResources[0].subMenu[0]?.title}}">
+                     <span class="menuitem">{{utMenuResources[0].subMenu[0]?.title}}</span>
+                     </a>
+                  </li>
+               </ul>
             </div>
-          </div>
-        </div>
-        <span #returntoend tabindex="-1" (onblur)="returnFocusOut($event)"></span>
-        <span #dialogend tabindex="0" (focus)="endFocus($event)"></span>
-      </section>
-    </div>
-  </div>
+            <div  class="ml-3 pl-2 pr-2 pt-4">
+               <h3 class="rma-service-group-heading ng-star-inserted">Zone</h3>
+               <ul class="rma-service-list ng-star-inserted">
+                  <li  class="rma-service-list-item pb-2">
+                     <a href="#">
+                     <mat-icon class="zoneFavIcon mat-icon notranslate material-icons mat-icon-no-color float-left mr-1" role="img" aria-hidden="true">description</mat-icon>
+                     <span  class="menuitem">Claims</span></a>      
+                  </li>
+                  <li  class="rma-service-list-item pb-2">
+                     <a href="#">
+                     <mat-icon class="zoneFavIcon mat-icon notranslate material-icons mat-icon-no-color float-left mr-1" role="img" aria-hidden="true">dashboard</mat-icon>
+                     <span  class="menuitem">Dashboard</span></a>       
+                  </li>
+                  <li  class="rma-service-list-item pb-2">
+                     <a href="#">
+                     <mat-icon  class="zoneFavIcon mat-icon notranslate material-icons mat-icon-no-color float-left mr-1" role="img" aria-hidden="true">build</mat-icon>
+                     <span  class="menuitem">Maintenance</span></a>
+                  </li>
+                  <li class="rma-service-list-item pb-2">
+                     <a href="#">
+                     <mat-icon  class="zoneFavIcon mat-icon notranslate material-icons mat-icon-no-color float-left mr-1" role="img" aria-hidden="true">perm_data_setting</mat-icon>
+                     <span  class="menuitem">Utilities</span> </a>   
+                  </li>
+                  <li  class="rma-service-list-item pb-2">
+                     <a href="#">
+                     <mat-icon  class="zoneFavIcon mat-icon notranslate material-icons mat-icon-no-color float-left mr-1" role="img" aria-hidden="true">security</mat-icon>
+                     <span  class="menuitem">Security</span></a>
+                  </li>
+               </ul>
+            </div>
+            <div _ngcontent-rkx-c16="" class="ml-3 mr-3 pl-2 pr-2 pt-2 integrations">
+               <h3 _ngcontent-rkx-c16="" class="rma-service-group-heading ng-star-inserted border-bottom pb-2">Integrations</h3>
+               <ul _ngcontent-rkx-c16="" class="rma-service-list ng-star-inserted">
+                  <li _ngcontent-rkx-c16="" class="rma-service-list-item pb-2">
+                     <a href="#">
+                     <mat-icon _ngcontent-rkx-c16="" aria-hidden="true" class="zoneFavIcon mat-icon notranslate material-icons mat-icon-no-color float-left mr-1" role="img">gavel</mat-icon>
+                     <span _ngcontent-rkx-c16="" class="menuitem">LSS</span></a>
+                  </li>
+                  <li _ngcontent-rkx-c16="" class="rma-service-list-item pb-2">
+                     <a href="#">
+                     <mat-icon _ngcontent-rkx-c16="" aria-hidden="true" class="zoneFavIcon mat-icon notranslate material-icons mat-icon-no-color float-left mr-1" role="img">info</mat-icon>
+                     <span _ngcontent-rkx-c16="" class="menuitem">VSS</span></a>
+                  </li>
+                  <li _ngcontent-rkx-c16="" class="rma-service-list-item pb-2">
+                     <a href="#">
+                     <mat-icon _ngcontent-rkx-c16="" aria-hidden="true" class="zoneFavIcon mat-icon notranslate material-icons mat-icon-no-color float-left mr-1" role="img">info</mat-icon>
+                     <span _ngcontent-rkx-c16="" class="menuitem">Fraud</span></a>
+                  </li>
+               </ul>
+            </div>
+            <div _ngcontent-rkx-c16="" class="ml-3 mr-3 pl-2 pr-2 pt-2 mt-4 integrations">
+               <h3 _ngcontent-rkx-c16="" class="rma-service-group-heading ng-star-inserted border-bottom pb-2">Helpful Links</h3>
+               <ul _ngcontent-rkx-c16="" class="rma-service-list ng-star-inserted">
+                  <li _ngcontent-rkx-c16="" class="rma-service-list-item pb-2">
+                     <a href="#">
+                     <mat-icon _ngcontent-rkx-c16="" aria-hidden="true" class="zoneFavIcon mat-icon notranslate material-icons mat-icon-no-color float-left mr-1" role="img">gavel</mat-icon>
+                     <span _ngcontent-rkx-c16="" class="menuitem">Assure Claims Help</span></a>
+                  </li>
+               </ul>
+            </div>
+            <div class="ml-3 pl-2 pr-2 pt-2 position-absolute integrationsBtm float-right text-white">
+               <div  class="cs-top-module cs-module-social">
+                  <div  class="cs-in mdi mdi-source-branch">
+                     <div  class="cs-top-right-text d-inline-block pl-2 pr-2 text-white" role="contentinfo" tabindex="0" aria-label="Version rmA-21.1 0-6ad80ee16"> rmA-21.1 0-6ad80ee16</div>
+                     <mat-icon  aria-hidden="true" class="mat-icon material-icons mat-icon-no-color notranslate topBarIcons align-middle" role="img"> merge_type </mat-icon>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+      <div class="col-md-10 menuframe">
+         <div id="search-box" class="menuinnerframe" appTheme>
+            <span>
+               <mat-icon class="alignIcon ml-2">search</mat-icon>
+            </span>
+            <input [(ngModel)]="txtSearch" placeholder="Find a configuration screens by name or feature.."
+            id="search-box-input" role="combobox" aria-autocomplete="list" autocomplete="off"
+            class="dropDownMenuInput txtInputControl">
+         </div>
+         <section class="collapsible-section menu-section" id="style-7">
+            <div class="collapsible-section-items">
+               <div id="all-services" class="three-column-section">
+                  <div>
+                     <div class="c-xs-12 c-s-4 all-services-column row px-3">
+                        <div class="col-xl-3 col-lg-6 mb-4" *ngFor="let utlink of utMenuResources">
+                        <article class="rma-service-group-container card"  appTheme>
+                           <div class="rma-service-group">
+                              <h3 class="rma-service-group-heading" *ngIf="!(sizeIndicate <= 2 && utlink.isHideSM)">
+                                 <span style="vertical-align: middle;">
+                                    <mat-icon>{{utlink.iconName}}</mat-icon>
+                                 </span>
+                                 <span tabindex="0">
+                                 {{utlink.title}}
+                                 </span>
+                              </h3>
+                              <ul class="rma-service-list">
+                                 <ng-container
+                                    *ngFor="let subLink of utlink.subMenu | sortBy: 'asc': 'title' | searchBy :'title' : txtSearch">
+                                    <li class="rma-service-list-item" 
+                                       *ngIf="!(sizeIndicate <= 2 && utlink.isHideSM)">
+                                       <a href="javascript:void(0);" target="_self" class="menuitem"
+                                          (click)="open(subLink?.title,subLink?.systemName, subLink?.href)"
+                                          title="{{subLink?.title}}">
+                                       <span class="menuitem">{{subLink?.title}}</span>
+                                       </a>
+                                    </li>
+                                 </ng-container>
+                              </ul>
+                           </div>
+                        </article>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+            <span #returntoend tabindex="-1" (onblur)="returnFocusOut($event)"></span>
+            <span #dialogend tabindex="0" (focus)="endFocus($event)"></span>
+         </section>
+      </div>
+   </div>
 </div>

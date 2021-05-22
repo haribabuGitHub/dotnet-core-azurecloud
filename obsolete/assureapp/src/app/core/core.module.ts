@@ -1,4 +1,5 @@
 import { LandingPageComponent } from './components/landing-page/landing-page.component';
+import {ThemesModule} from './themes/themes.module'
 import { MenuconfigurationModule } from './../menuconfiguration/menuconfiguration.module';
 import { IframerComponent } from './components/iframer/iframer.component';
 import { ErrorComponent } from './components/error/error.component';
@@ -35,6 +36,7 @@ import { NavigationBarComponent } from './components/navigation-bar/navigation-b
     // MenuComponent
   ],
   imports: [
+    ThemesModule,
     CommonModule,
     MatDialogModule,
     MatMenuModule,

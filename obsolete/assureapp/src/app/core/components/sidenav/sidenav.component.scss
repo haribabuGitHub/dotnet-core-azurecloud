@@ -1,13 +1,15 @@
+@import '../../../../assets/variables.scss';
+
 .menu .main-menu ul li.item a {
-  height: 60px;
+  height: 30px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: center;
+  align-items: left;
   font-size: 12px;
   font-style: normal;
   font-weight: 400;
-  color: #3a3a3a;
+  color: var(--landing_textcolor);
   transition: color .3s;
   transition: background .3s;
   text-align: center;
@@ -18,12 +20,12 @@
   align-items: center;
   justify-content: center;
   width: 200px;
-  background: rgba(255, 0, 0, 0.5);
+  background: $sidenavbg;
 }
 
 .menu .main-menu {
   height: calc(100% - 100px);
-  background: #fff;
+  background: var(--background_color);
   z-index: 3;
 }
 
@@ -47,7 +49,7 @@
 
 .menu .main-menu ul li {
   position: relative;
-  border-bottom: 1px solid #f3f3f3;
+  // border-bottom: 1px solid var(--landing_textcolor);
 }
 
 .menu .main-menu ul li a {
@@ -59,7 +61,7 @@
   font-size: 12px;
   font-style: normal;
   font-weight: 400;
-  color: #3a3a3a;
+  color: $menutextcolor;
   transition: color .3s;
   transition: background .3s;
   text-align: center
@@ -67,27 +69,33 @@
 
 
 .menu .main-menu ul li.active a {
-  color: #145388;
+  color: $activecolor;
 }
 
 .menu .main-menu ul li i {
-  font-size: 32px;
-  line-height: 42px;
+  font-size: 1.125rem;
+    margin-left: auto;    
+    vertical-align: middle;
+    font-weight: bold;
 }
 
 .menu .main-menu ul li.active a {
-  color: #145388;
+  color: $activecolor;
 }
 
 .menu .main-menu ul li span {
-  padding: 0 10px;
+  padding: 0 2px;
   line-height: 14px;
   font-size: 12px;
   font-weight: bold;
 }
 
+.menu-links  {
+  font-weight: normal !important;
+}
+
 .left-material-icons-fdm {
-  color: #ff1100 !important;
+  color: $materialiconcolor!important;
 }
 
 .left-material-icons-fdm {
@@ -101,5 +109,5 @@
 }
 
 .selectedbar {
-  border-left: .2rem solid red;
+  border-left: .2rem solid $red;
 }

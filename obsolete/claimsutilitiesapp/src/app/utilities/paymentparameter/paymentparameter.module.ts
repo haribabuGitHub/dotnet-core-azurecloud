@@ -6,6 +6,8 @@ import { MatCardModule, MatIconModule, MatSidenavModule, MatListModule, MatButto
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 import { PaymentparameterComponent } from './paymentparameter.component';
+import {ThemesModule} from '../../themes/themes.module';
+
 import {
   ActivationCodeModule, ShowErrorsModule,
   ButtonModule, CheckboxModule, CrudTableModule,
@@ -50,6 +52,7 @@ import { OptionsReserveSectionComponent } from '../paymentparameter/options-rese
 
 @NgModule({
   imports: [
+    ThemesModule,
     CommonModule,
     FormsModule,
     ReactiveFormsModule,

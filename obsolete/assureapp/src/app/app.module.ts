@@ -1,5 +1,5 @@
 import { AppRoutingModule } from './app-routing.module';
-import { MatDialogModule, MatIconModule } from '@angular/material';
+import { MatDialogModule, MatIconModule, MatSlideToggleModule } from '@angular/material';
 import { AppInitializer } from './app-initializer.service';
 // import { CoreModule } from './core/core.module';
 import { BrowserModule } from '@angular/platform-browser';
@@ -15,6 +15,7 @@ import { AssureclaimsCommonModule, InterceptorService, HttpcallService, MessageT
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { ToastrModule } from 'ngx-toastr';
 import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
+import {ThemesModule} from '../app/core/themes/themes.module';
 
 export function startupServiceFactory(startupService: AppInitializer) {
   return (): Promise<any> => {
@@ -28,6 +29,7 @@ export function startupServiceFactory(startupService: AppInitializer) {
     AppComponent
   ],
   imports: [
+    ThemesModule,
     BrowserModule,
     BrowserAnimationsModule,
     HttpClientModule,

@@ -1,4 +1,8 @@
 
+@import '../../../../assets/variables.scss';
+@import '../../../../assets/media.scss';
+
+
 .breadcrumb {
   background-color: transparent;
   margin-bottom: .2rem;
@@ -8,7 +12,7 @@
   content: "|";
 }
 a {
-  color: #3a3a3a;
+  color: var(--icon_color) !important;
   transition: color .2s;
   outline: initial !important;
   cursor: pointer;
@@ -21,7 +25,7 @@ a {
 // }
 .active{
   text-decoration: initial;
-  color: #145388;
+  color: $activecolor;
 }
 
 @media (min-width: 767px) {
@@ -61,18 +65,18 @@ input[type=search] {
 }
 input[type=search]:focus {
 	width: 130px;
-	background-color: #fff;
-	border-color: #66CC75;
-	-webkit-box-shadow: 0 0 5px rgba(109,207,246,.5);
-	-moz-box-shadow: 0 0 5px rgba(109,207,246,.5);
-	box-shadow: 0 0 5px rgba(109,207,246,.5);
+	background-color: $white;
+	border-color: $greenbordercolor;
+	-webkit-box-shadow: 0 0 5px $boxshadowcolor;
+	-moz-box-shadow: 0 0 5px $boxshadowcolor;
+	box-shadow: 0 0 5px $boxshadowcolor;
 }
 
 input:-moz-placeholder {
-	color: #999;
+	color: $placeholdercolor;
 }
 input::-webkit-input-placeholder {
-	color: #999;
+	color: $placeholdercolor;
 }
 
 #search-1 input[type=search] {
@@ -85,8 +89,8 @@ input::-webkit-input-placeholder {
 #search-1 input[type=search]:focus {
 	width: 330px;
 	padding-left: 32px;
-	color: #000;
-	background-color: #fff;
+	color: $black;
+	background-color: $white;
 	cursor: auto;
 }
 #search-1 input:-moz-placeholder {

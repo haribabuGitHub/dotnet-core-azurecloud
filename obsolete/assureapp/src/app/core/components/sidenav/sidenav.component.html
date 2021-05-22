@@ -1,27 +1,29 @@
-<div class="menu" style="opacity: 1;">
+ <div class="menu" style="opacity: 1;" appTheme>
   <div class="main-menu default-transition">
     <div class="scroll ps ps--active-y">
       <ul class="list-unstyled">
-        <li class="item" role="tablist">
-          <a>
-            <i class="iconsminds-shop-4"></i>
+        <li class="item " role="tablist">
+          <a class="pl-2 pr-2 pt-2 pb-2 d-inline-block w-100 text-left">
+            <i class="mdi mdi-chevron-right"></i>
             <span>Work in Progress</span>
           </a>
         </li>
       </ul>
       <div tabindex="0" aria-label="Work in Progress" role="tabpanel">
         <ul class="list-unstyled">
-          <li class="item" style="display: flex;" *ngFor="let workScreen of workScreen; let i = index;">
+          <li class="item" *ngFor="let workScreen of workScreen; let i = index;">
             <a href="javascript:void(0);" target="_self" routerlinkactive="active" (click)="selected(workScreen)"
-              [class.highlightsection]="workScreen?.screenId === currentselectionId" class="active"
+              [class.highlightsection]="workScreen?.screenId === currentselectionId" class="active pl-2 pr-2 pt-2 pb-2 d-inline-block w-100 text-left"
               *ngIf="workScreen.title !== ''">
-              <i class="iconsminds-digital-drawing"></i>
-              <span>{{workScreen.title}}</span>
+              <i class="mdi mdi-close-circle active" routerlinkactive="active" (click)="selected(workScreen)"
+              [class.highlightsection]="workScreen?.screenId === currentselectionId" ></i>
+              <span class="menu-links pl-2">{{workScreen.title}}</span>
+              <mat-icon *ngIf="workScreen.dirty" class="material-icons left-material-icons-fdm pt-2">create</mat-icon>
             </a>
-            <mat-icon *ngIf="workScreen.dirty" class="material-icons left-material-icons-fdm">create</mat-icon>
+            
           </li>
         </ul>
       </div>
     </div>
   </div>
-</div>
+</div> 

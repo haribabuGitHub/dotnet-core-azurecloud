@@ -13,7 +13,7 @@ import { CommonModule } from '@angular/common';
 import {
   MatTabsModule, MatIconModule, MatRadioButton,
   MatRadioModule, MatProgressSpinnerModule, MatButtonModule,
-  MatCardModule, MatTooltipModule, MatDialogModule
+  MatCardModule, MatTooltipModule, MatDialogModule, MatSlideToggleModule
 } from '@angular/material';
 import { NgxMatTimepickerModule } from '@angular-material-components/datetime-picker';
 
@@ -27,6 +27,7 @@ import {
 import { ThemeService } from 'dxc-ngx-cdk';
 import { UtilitiesRoutingModule } from './utilities-routing.module';
 import { UtilitiesComponent } from './utilities.component';
+import {ThemesModule} from '../themes/themes.module';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { NgxMarkjsModule } from 'ngx-markjs';
 
@@ -35,6 +36,8 @@ import { NgxMarkjsModule } from 'ngx-markjs';
     UtilitiesComponent
   ],
   imports: [
+    ThemesModule,
+    MatSlideToggleModule,
     CommonModule,
     ActivationCodeModule,
     ShowErrorsModule,

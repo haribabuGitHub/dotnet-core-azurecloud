@@ -7,6 +7,8 @@ import { ModuleNames } from 'ag-grid-community';
 import { MenuConfigurationService } from './menu-configuration.service';
 import { delay } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
+import { MatSlideToggleChange } from '@angular/material';
+import { ThemeService } from 'src/app/core/themes/theme.service';
 
 @Component({
   selector: 'app-menu-configuration',
@@ -17,6 +19,7 @@ export class MenuConfigurationComponent implements OnInit {
   moduleName = ClaimsModule;
   utMenuResources = [];
   txtSearch = '';
+  themeswitchicon:boolean;
   sizeIndicate;
   @ViewChild('dialogstart', { read: ElementRef, static: false }) dialogstart: ElementRef;
   @ViewChild('returntoend', { read: ElementRef, static: false }) returntoend: ElementRef;
@@ -27,7 +30,8 @@ export class MenuConfigurationComponent implements OnInit {
     private routeNavigationService: RouteNavigationService,
     private menuConfigService: MenuConfigurationService,
     private resizeSvc: ResizeService,
-    private el: ElementRef
+    private el: ElementRef,
+    private themeService: ThemeService,
   ) {
     this.resizeSvc.onResize$
       .pipe(delay(0))
@@ -70,5 +74,20 @@ export class MenuConfigurationComponent implements OnInit {
 
   returnFocusOut($event: any) {
     this.returntoend.nativeElement.tabindex = "-1";
+  }
+
+  updateFunc(e:MatSlideToggleChange) {
+   
+    if (e.checked==true)
+    {
+      this.themeService.setThemeName('dark');
+     // localStorage.setItem('togglevalue',JSON.stringify(e.checked));
+    }  
+    else if(e.checked==false)
+    {
+     // localStorage.setItem('togglevalue',JSON.stringify(e.checked));
+      this.themeService.setThemeName('light');
+    }
+  
   }
 }
