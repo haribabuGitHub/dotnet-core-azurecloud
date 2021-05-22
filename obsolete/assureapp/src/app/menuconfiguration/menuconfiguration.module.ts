@@ -2,11 +2,12 @@ import { AppRoutingModule } from './app-routing.module';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MenuConfigurationComponent } from './menu-configuration/menu-configuration.component';
-import {ThemesModule} from '../core/themes/themes.module';
-import { MatCardModule, MatIconModule, MatSlideToggleModule } from '@angular/material';
+import {ThemesModule} from 'dxc-claims-lib';
+import { MatCardModule, MatIconModule } from '@angular/material';
+//, MatSlideToggleModule
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
-  SearchModule, SortModule
+  SearchModule, SortModule, ThemeButtonModule
 } from 'dxc-claims-lib';
 
 @NgModule({
@@ -17,10 +18,11 @@ import {
     FormsModule,
     MatCardModule,
     MatIconModule,
-    MatSlideToggleModule,
+    //MatSlideToggleModule,
     AppRoutingModule,
     SearchModule,
-    SortModule
+    SortModule,
+    ThemeButtonModule
   ],
   exports: [MenuConfigurationComponent]
 })

@@ -1,12 +1,13 @@
 <div id="rmagnav">
    <div class="row">
       <div class="col-md-2" *ngIf="sizeIndicate > 2">
-         <div class="menuFav" appTheme>
+         <div class="menuFav" >
             <div class="user d-sm-inline-block float-right pt-3 pb-3 pl-3 pr-3">
-               <mat-slide-toggle [(checked)]="themeswitchicon"  (change)="updateFunc($event)"></mat-slide-toggle>
+               <!-- <mat-slide-toggle [(checked)]="themeswitchicon"  (change)="updateFunc($event)"></mat-slide-toggle> -->
+               <dxc-claims-theme-button></dxc-claims-theme-button>
               </div> 
             <div class="border-bottom ml-3 pl-2 pr-2 pt-5">
-               <h3 class="rma-service-group-heading" appTheme>
+               <h3 class="rma-service-group-heading" >
                   <span class="align-middle">
                      <mat-icon class="menuFavIcon">grade</mat-icon>
                   </span>
@@ -95,7 +96,7 @@
          </div>
       </div>
       <div class="col-md-10 menuframe">
-         <div id="search-box" class="menuinnerframe" appTheme>
+         <div id="search-box" class="menuinnerframe" >
             <span>
                <mat-icon class="alignIcon ml-2">search</mat-icon>
             </span>
@@ -109,7 +110,7 @@
                   <div>
                      <div class="c-xs-12 c-s-4 all-services-column row px-3">
                         <div class="col-xl-3 col-lg-6 mb-4" *ngFor="let utlink of utMenuResources">
-                        <article class="rma-service-group-container card"  appTheme>
+                        <article class="rma-service-group-container card"  >
                            <div class="rma-service-group">
                               <h3 class="rma-service-group-heading" *ngIf="!(sizeIndicate <= 2 && utlink.isHideSM)">
                                  <span style="vertical-align: middle;">

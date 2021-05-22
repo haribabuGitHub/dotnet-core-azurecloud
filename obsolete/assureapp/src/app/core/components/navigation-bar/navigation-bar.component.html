@@ -1,5 +1,5 @@
 <div class="container-fluid" style="padding:0px !important">
-  <div class="col-md-12" style="padding:0px !important" appTheme>
+  <div class="col-md-12" style="padding:0px !important" >
     <div class="mb-2 ml-0 mt-2">
       <div class="dont-collapse-sm gsp-search" id="displayOptions" *ngIf="currentRoute.length  > 0">
         <nav class="breadcrumb-container d-none d-lg-inline-block" aria-label="breadcrumb">
@@ -18,13 +18,13 @@
         <div class="float-md-right">
           <span class="d-inline-block float-md-left" >
             <a href="javascript:void(0);" target="_self" class="mr-2 view-icon" (click)="refresh()"
-              [matTooltip]="config.configservice.Resource.reload" [attr.aria-label]="config.configservice.Resource.reload" appTheme>
+              [matTooltip]="config.configservice.Resource.reload" [attr.aria-label]="config.configservice.Resource.reload" >
               <mat-icon class="mat-icon material-icons mat-icon-no-color">
                 refresh
               </mat-icon>
             </a>
             <a href="javascript:void(0);" target="_self" class="mr-2 view-icon"
-              [matTooltip]="config.configservice.Resource.closes" (click)="close()" [attr.aria-label]="config.configservice.Resource.closes" appTheme>
+              [matTooltip]="config.configservice.Resource.closes" (click)="close()" [attr.aria-label]="config.configservice.Resource.closes" >
               <mat-icon class="mat-icon material-icons mat-icon-no-color">
                 close
               </mat-icon>

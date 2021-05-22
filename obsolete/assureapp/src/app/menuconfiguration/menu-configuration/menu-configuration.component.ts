@@ -8,7 +8,7 @@ import { MenuConfigurationService } from './menu-configuration.service';
 import { delay } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
 import { MatSlideToggleChange } from '@angular/material';
-import { ThemeService } from 'src/app/core/themes/theme.service';
+import { ThemeService } from 'dxc-claims-lib';
 
 @Component({
   selector: 'app-menu-configuration',

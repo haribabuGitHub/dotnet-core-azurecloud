@@ -8,7 +8,7 @@ import { Router } from '@angular/router';
 import { LocalStorageService } from 'angular-2-local-storage';
 import { CoreEvent } from '../../enums/core-event.enum';
 import { MatSlideToggleChange } from '@angular/material';
-import {ThemeService} from './../../themes/theme.service';
+// import {ThemeService} from './../../themes/theme.service';
 
 
 declare let $: any;
@@ -33,8 +33,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
     public config: ConfigurationsetupService,
     private _localStorageService: LocalStorageService,
     private messageService: MessageService,
-    private sharedServiceEvent: SharedService,
-    private themeService:ThemeService) {
+    private sharedServiceEvent: SharedService
+    //,
+    //private themeService:ThemeService
+    ) {
 
   }
 
@@ -543,20 +545,20 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.isMenuOpen = false;
   }
 
-  updateFunc(e:MatSlideToggleChange) {
+  // updateFunc(e:MatSlideToggleChange) {
    
-    if (e.checked==true)
-    {
-      this.themeService.setThemeName('dark');
-     // localStorage.setItem('togglevalue',JSON.stringify(e.checked));
-    }  
-    else if(e.checked==false)
-    {
-     // localStorage.setItem('togglevalue',JSON.stringify(e.checked));
-      this.themeService.setThemeName('light');
-    }
+  //   if (e.checked==true)
+  //   {
+  //     this.themeService.setThemeName('dark');
+  //    // localStorage.setItem('togglevalue',JSON.stringify(e.checked));
+  //   }  
+  //   else if(e.checked==false)
+  //   {
+  //    // localStorage.setItem('togglevalue',JSON.stringify(e.checked));
+  //     this.themeService.setThemeName('light');
+  //   }
   
-  }
+  // }
 
 }
 
