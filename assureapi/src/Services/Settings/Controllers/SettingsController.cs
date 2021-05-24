@@ -194,7 +194,7 @@ namespace Settings.API.Controllers
         /// <param name="sectionname">sectionname</param>
         /// <returns>Hashtable</returns>
         [Route("namevaluekeys/{sectionname}", Name = "namevaluekeys")]
-        [ResponseCache(Duration = 300, Location = ResponseCacheLocation.Any, VaryByQueryKeys = new[] { "sectionname" })]
+        //[ResponseCache(Duration = 300, Location = ResponseCacheLocation.Any, VaryByQueryKeys = new[] { "sectionname" })]
         [HttpGet]
         public IActionResult GetNameValueKeys([FromRoute] string sectionname)
         {
