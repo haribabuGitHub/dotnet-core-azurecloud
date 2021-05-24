@@ -14,7 +14,7 @@ export declare class DxcSelectComponent implements OnChanges {
     options: {
         label?: string;
         value: any;
-        iconSrc?: string;
+        iconName?: string;
     }[];
     disableRipple: boolean;
     disabled: boolean;
