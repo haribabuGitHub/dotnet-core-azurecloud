@@ -15,8 +15,6 @@ namespace Claims.CommonAPI
             var configuration = new ConfigurationBuilder()
                 .AddJsonFile("loggingsettings.json")
                 .Build();
-             Log.Logger = new LoggerConfiguration().ReadFrom.Configuration(configuration).CreateLogger();
-
             try
             {
                 CreateHostBuilder(args, configuration).Build().Run();
@@ -24,18 +22,14 @@ namespace Claims.CommonAPI
             catch (Exception)
             {
             }
-            finally
-            {
-                Log.CloseAndFlush();
-            }
         }
 
         public static IHostBuilder CreateHostBuilder(string[] args, IConfiguration configuration) =>
-            Host.CreateDefaultBuilder(args).UseSerilog()
+            Host.CreateDefaultBuilder(args)
                 .ConfigureWebHostDefaults(webBuilder =>
                 {
                     webBuilder.UseStartup<Startup>().UseConfiguration(configuration);
-                })
+                }).ConfigureLogging((hostBuilderContext, logging) => { logging.ClearProviders(); })
             .AddHealthActuator().AddInfoActuator().AddLoggersActuator().AddMetricsActuator();
     }
 }

@@ -21,6 +21,10 @@ namespace Claims.CommonAPI
     using Utilities.Infrastructure.Global360;
     using Utilities.API.Helpers.LocalizationSetup;
     using SettingsAPI.Helper;
+    using Microsoft.Extensions.Logging;
+    using Serilog.Extensions.Logging;
+    using Claims.CommonAPI.Infrastructure;
+    using System;
 
     /// <summary>
     /// The startup class.
@@ -76,8 +80,23 @@ namespace Claims.CommonAPI
         /// </summary>
         /// <param name="app">The application builder application.</param>
         /// <param name="env">The web host environment.</param>
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+        public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILoggerFactory loggerFactory, IServiceProvider serviceProvider)
         {
+            if (Configuration.GetValue<bool>("CloudDeployed") && !(Configuration.GetValue<string>("loggerName") is null) && Configuration.GetValue<string>("loggerName").Equals("filelog", StringComparison.InvariantCultureIgnoreCase))
+            {
+                IHttpContextAccessor contextAccessor = serviceProvider.GetRequiredService<IHttpContextAccessor>();
+                CustomLoggerProvider customLoggerProvider = new CustomLoggerProvider(Configuration, contextAccessor);
+                loggerFactory.AddProvider(customLoggerProvider);
+            }
+            else
+            {
+                var serilogLogger = new LoggerConfiguration()
+                .ReadFrom.Configuration(Configuration)
+                .CreateLogger();
+
+                SerilogLoggerProvider serilogLoggerProvider = new SerilogLoggerProvider(serilogLogger);
+                loggerFactory.AddProvider(serilogLoggerProvider);
+            }
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
