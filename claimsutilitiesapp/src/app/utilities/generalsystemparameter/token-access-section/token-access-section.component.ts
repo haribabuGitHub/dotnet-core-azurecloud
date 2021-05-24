@@ -27,7 +27,7 @@ export class TokenAccessSectionComponent implements OnInit {
   tokenMode = '';
   modevalue = 0;
   imageposition: string = 'after';
-  iconsrc = 'assets/insights-black-18dp.svg'
+  iconName = 'insights'
 
   constructor(private helper: GeneralsystemparameterService) { }
   ngOnInit() {
@@ -37,11 +37,11 @@ export class TokenAccessSectionComponent implements OnInit {
     this.isInfiniteText = (this.parentFormGroup.get('tokenApiHitCount').value !== '' && this.parentFormGroup.get('tokenApiHitCount').value.split(':')[1] === '-1') ? true : false;
     this.helper.licenceOptions.forEach(hlo => {
       hlo.label = hlo.label.split(' ')[0];
-      hlo.iconSrc = '';
+      hlo.iconName = '';
     });
     this.licenceOptions = this.helper.licenceOptions;
     this.licenceOptions.forEach(lo => {
-      lo.iconSrc = this.iconsrc;
+      lo.iconName = this.iconName;
       if (this.isInfiniteText) {
         lo.label = lo.label + ' ' + this.resources.lstItmInfinite.description;
       }
