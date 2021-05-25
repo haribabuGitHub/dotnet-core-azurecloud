@@ -23,7 +23,7 @@ namespace Claims.CommonAPI
             {
             }
         }
-
+ 
         public static IHostBuilder CreateHostBuilder(string[] args, IConfiguration configuration) =>
             Host.CreateDefaultBuilder(args)
                 .ConfigureWebHostDefaults(webBuilder =>
