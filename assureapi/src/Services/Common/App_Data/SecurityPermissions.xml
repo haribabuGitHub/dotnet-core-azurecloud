@@ -2137,6 +2137,11 @@
     <item id="view" funcid="59151" />
     <item id="update" funcid="59152" />
   </coderelationships>
+   <thirdpartysetup funcid="59200">
+    <item id="view" funcid="59201" />
+    <item id="update" funcid="59202" />
+	<item id="delete" funcid="59202" />
+  </thirdpartysetup>
   <dataverification funcid="1600000210">
     <item id="update" funcid="1600000212" />
     <item id="delete" funcid="1600000211" />

@@ -17,6 +17,8 @@ namespace Claims.CommonAPI
     using Claims.CodesAPI.Helpers;
     using Utilities.Infrastructure;
     using Utilities.Application;
+    using Claims.BusinessAdaptor.RMUtilities.Intefaces.ThirdPartySetup;
+    using Utilities.Infrastructure;
     using Utilities.API.Helpers.Scripts;
     using Utilities.Infrastructure.Global360;
     using Utilities.API.Helpers.LocalizationSetup;
@@ -68,6 +70,8 @@ namespace Claims.CommonAPI
             services.AddTransient<IUsersGroups, UsersGroups>();
             services.AddTransient<IOrganisationHierarchy, OrganisationHierarchy>();
             services.AddTransient<IResources, ResourceProvider>();
+            services.AddTransient<ITPACodeMappingAdaptor, TPACodeMappingAdaptor>();
+            services.AddTransient<ITPSProcessCodeMappingAdaptor, TPSProcessCodeMappingAdaptor>();
             services.AddSingleton<IAuthorizationPolicyProvider, ModulePolicyProvider>();
             services.AddSingleton<IAuthorizationHandler, ModuleAuthorizationHandler>();
             services.AddScoped<ILocalization, LocalizationSetup>();

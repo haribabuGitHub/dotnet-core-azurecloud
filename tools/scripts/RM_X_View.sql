@@ -69,3 +69,17 @@
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(575,0,1033,polClaimDuplicateCriteria:option1,13,1 - Policy Name and Date of Loss within X Days,,,csc)]
 [ASSIGN %%1=ADD_LOCAL_RESOURCE(575,0,1033,printerList:option1,13,-- Please Select --,,,csc)]
 ;Lob Parameter Setup
+
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(302,0,1033,lblSavesuccess,0,Saved successfully,,,csc,ThirdPartySetup,ThirdPartySetup)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(302,0,1033,lblDeleted,1,Record deleted successfully,,,csc,ThirdPartySetup,ThirdPartySetup)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(302,0,1033,lblRmaTable,1,Assure Claims Table Name,,,csc,ThirdPartySetup,ThirdPartySetup)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(302,0,1033,lblTpTable,1,Third Party Table Name,,,csc,ThirdPartySetup,ThirdPartySetup)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(302,0,1033,lblTpsHeader,1,Third Party Setup,,,csc,ThirdPartySetup,ThirdPartySetup)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(302,0,1033,tttbalemap,1,Table Mapping,,,csc,ThirdPartySetup,ThirdPartySetup)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(302,0,1033,ttinterfacemap,1,Interface Code Mapping,,,csc,ThirdPartySetup,ThirdPartySetup)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(302,0,1033,hdrconfirm,0,Confirmation,,,csc,ThirdPartySetup,ThirdPartySetup)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(302,0,1033,confirmtxt,0,Data has been changed. Are you sure you want to navigate without saving the changes?,,,csc,ThirdPartySetup,ThirdPartySetup)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(302,0,1033,btnok,0,Confirm,,,csc,ThirdPartySetup,ThirdPartySetup)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(302,0,1033,btncancel,0,Cancel,,,csc,ThirdPartySetup,ThirdPartySetup)]
+[ASSIGN %%1=ADD_LOCAL_RESOURCE(302,0,1033,ttback,0,Back,,,csc,ThirdPartySetup,ThirdPartySetup)]
+
