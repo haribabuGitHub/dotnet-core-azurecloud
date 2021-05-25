@@ -1,0 +1,98 @@
+.btn-save-interface{
+    margin-top: 22px;
+}
+
+.tps-row{
+    margin-left: 0px;
+    margin-top: 11px;
+}
+
+.tpi-card{
+    height: 150px; 
+    margin-right: 6px; 
+    margin-bottom: 6px;
+    width: 184px;
+}
+.tpicard-title{
+    word-break: break-word; font-size: 18px;
+}
+
+.tpicard-subtitle{
+    word-break: break-all;
+}
+.tps-crdaction{
+    margin-left: 15px;
+}
+
+.tps-icn{
+    color: black;font-size: 27px !important;top: 41px;cursor:pointer;
+}
+
+.pts-dlt-icn{
+    color: black;
+    font-size: 27px !important;
+    top: 41px;
+	cursor:pointer;
+}
+.device-section {
+    position: absolute !important;
+    z-index: 3 !important;
+  }
+
+  ::ng-deep.mat-tab-body {
+    height: 100% !important;
+  }
+
+  .mat-tab-body-content {
+    max-height: inherit;
+  }
+
+  .card-body {
+    max-height: inherit;
+  }
+
+  .mat-tab-group-height {
+    height: calc(100% - 40px);
+  }
+
+  .card-body-main-content {
+    padding: 10px 0px 5px;
+    height: 100% !important;
+  }
+
+  .card-body-left-content {
+    padding: 0px;
+    margin: 0px !important;
+    max-height: 100%;
+    height: 100%;
+  }
+
+  .card-body-right-content {
+    padding-left: 15px;
+    padding-right: 0px;
+    overflow-y: auto;
+    margin: 0px !important;
+    height: 100%;
+  }
+
+  .card-body-padding {
+    padding: 0px !important;
+  }
+  @media (max-width: 575px) {
+    .card-body-display {
+        display:block !important;
+    }
+    }
+
+    @media (max-width: 991px) {
+    .card-body-display {
+        display:block !important;
+    }
+    }
+    .codeRelMaparrow .mat-icon {
+        position: relative;
+        top: 0.3rem;
+    } 
+    .transform-body{
+      transform: none;
+    }

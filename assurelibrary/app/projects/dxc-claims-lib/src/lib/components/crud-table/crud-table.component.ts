@@ -476,6 +476,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
                 this.formControlUpdater.emit({ action: EAction.DELETEANDSAVE, columns: this.editableFields, data: row });
               } else {
                 this.messageService.Success(this.resource.deleteSuccess);
+				        this.formControlUpdater.emit({ action: EAction.DELETEANDSAVE, columns: this.editableFields, data: row });
               }
               this.setFocus('searchInput');
             } else {

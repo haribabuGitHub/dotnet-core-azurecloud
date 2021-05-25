@@ -50,6 +50,10 @@ const routes: Routes = [{
     {
       path: 'localization', data: { title: 'localizationsetup' },
       loadChildren: () => import('./localization/localization.module').then(m => m.LocalizationModule)
+    },
+    {
+      path: '', data: { title: 'thirdpartysetup' },
+     loadChildren: () => import('./third-party-setup/third-party-setup.module').then(m => m.ThirdPartySetupModule)
     }
   ]
 }];

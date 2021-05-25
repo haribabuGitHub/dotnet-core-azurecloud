@@ -1,0 +1,64 @@
+<modal-form [formName]="claimsForm" novalidate>
+    <div class="content_wrapper card-body-main-padding">
+        <div class="header">
+            <div autofocus="true" [attr.aria-label]="lblTpsHeader" class="iconPostionLft" id="header1" role="heading"
+                tabindex="0">
+                <h5 class="d-inline-block  ml-3 mt-3"> {{lblTpsHeader}} </h5>
+            </div>
+            <div class="iconPostionLft" [attr.aria-label]="mappedName" id="header2" role="heading" tabindex="">
+                <h6 class="headertitle"> {{mappedName}} </h6>
+            </div>
+            <div class="mb-2 mt-3 btnhieght float-right bk-btn-m-l2">
+                <dxc-claims-button iconname="keyboard_backspace" [title]="ttback" (onclick)="backScreen()">
+                </dxc-claims-button>
+            </div>
+        </div>
+
+
+        <div class="form-group" [formGroup]="claimsForm">
+
+            <div class="mat-tab-body-wrapper">
+                <div class="mat-tab-body ng-tns-c66-0 mat-tab-body-active ng-star-inserted" role="tabpanel"
+                    id="mat-tab-content-0-0" aria-labelledby="mat-tab-label-0-0">
+                    <div class="mat-tab-body-content ng-trigger ng-trigger-translateTab transform-body">
+                        <div class="card-body card-body-display card-body-main-content ng-star-inserted">
+                            <div class="card-body card-body-display card-body-main-content">
+                                <div class="col-md-12 col-xl-12 mb-4 card-body-right-content">
+                                    <div class="card card-content-align card-coderel">
+                                        <div class="card-body">
+                                            <div>
+
+                                                <div class="row ml-0 mr-0 pt-1 pb-2 tpsrelhdrbg">
+                                                    <mat-icon
+                                                        class="mat-icon material-icons mat-icon-no-color notranslate topBarIcons ml-2 mt-0 mb-1 mr-2 purple-text"
+                                                        role="img">play_circle_filled</mat-icon>
+                                                    <h6 id="lbl_scriptModel" class="mb-0 font-weight-bold mt-2 ml-2"
+                                                        tabindex="0" role="heading">
+                                                        {{headertxt}}
+                                                    </h6>
+                                                </div>
+                                                <dxc-claims-crud-table #crudgridcomponent formControlName="tpaCodeList"
+                                                    dataNodeName="processMappings"
+                                                    [columns]="['thirdPartyTable','rmxTable', 'action']"
+                                                    [editableColumns]="upsertFields" [dateColumns]="[]"
+                                                    isAddRequired="true" [createRequest]="tpscreateReq"
+                                                    [deleteRequest]="tpsdeleteRequest" [searchable]="true"
+                                                    [notification]="" [isEditRequired]="false" [maxChar]="23"
+                                                    [parentForm]="claimsForm" uniqueIdentifier="mapRowId"
+                                                    [resource]="message" [isDeleteRequired]="true"
+                                                    [requiredField]="['thirdPartyTable','rmxTable']"
+                                                    [sourceRequest]="tpsgetReq"
+                                                    (formControlUpdater)="formControlUpdater($event)">
+                                                </dxc-claims-crud-table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</modal-form>
