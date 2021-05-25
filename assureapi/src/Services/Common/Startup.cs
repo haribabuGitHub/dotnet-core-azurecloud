@@ -106,7 +106,7 @@ namespace Claims.CommonAPI
             app.UseCors();
 
             app.UseHttpsRedirection();
-            app.UseSerilogRequestLogging();
+            //app.UseSerilogRequestLogging();
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();
