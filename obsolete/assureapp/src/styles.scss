@@ -938,3 +938,9 @@ a {
 .breadcrumb-item {
   color: var(--breadcrumb-color) !important;
 }
+.mdi-source-branch::before {
+  color: var(--source-icon) !important;
+}
+.mat-dialog-container {
+background: var(--logout-bg-color) !important;
+  }

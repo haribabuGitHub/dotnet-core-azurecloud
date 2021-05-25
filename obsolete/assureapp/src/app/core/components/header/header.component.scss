@@ -73,7 +73,7 @@
 }
 
 .navbar {
-  background:var(--background_color);
+  background:var(--header-background_color);
   padding: 0.1% 0 0.1% 0;
   box-shadow: 0 1px 15px $navbarboxshadaow, 0 1px 6px $navbarboxshadaow;
 }
@@ -401,7 +401,7 @@
   width: 13px;
   border-left: 9px solid transparent;
   border-right: 9px solid transparent;
-  border-bottom: 12px solid #232f3e!Important;
+  border-bottom: 12px solid var(--menupanel-arrowicon-color)!Important;
   position: absolute;
   right: 9px;
   bottom: -30%;
@@ -424,10 +424,9 @@
 
 .navbar {
 	font-family: $type-1;
-	background: var(--background_color);
 
 .navbar-brand-wrapper {
-	background: var(--background_color);
+	background: var(--header-background_color);
 	width: $sidebar-width-lg;
 	height: $navbar-height;
 

@@ -1221,3 +1221,10 @@ td.mat-cell{
     z-index: 9999;
 	}
   
+  .mat-dialog-container {
+background: var(--logout-bg-color) !important;
+  }
+
+  .cdk-overlay-pane {
+    background: var(--logout-bg-color) !important;
+  }

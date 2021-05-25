@@ -60,7 +60,7 @@ body {
   background: #f8f8f8;
 }
 .main-background {
-  background: var(--background_color) !important;
+  background: var(--center_background_color) !important;
 }
 
 body.background {
@@ -1279,7 +1279,10 @@ td.mat-cell {
 }
 
 .codrelhdrbg {
-  background: #d9d9d9;
+  background: var(--code-header-bg_color) !important;
+}
+.codrelhdrbg h6 {
+  color: var(--code-header-text_color) !important;
 }
 
 .virtual-hidden-msg {
@@ -1527,15 +1530,18 @@ color:var(--grid-icon-color) !important;
   .mat-select-arrow-wrapper {
     box-shadow: none !important;
   }
-.mat-table tbody tr:nth-child(4n+1) {
-  background-color: #f3f3f3;
-  }
-.mat-select {
-  box-shadow: none !important;
+.mat-input-element {
+color: var(--mat-input-element-color) !important;
+}
+.mat-form-field-appearance-fill .mat-form-field-infix {
+color: var(--mat-arrow-element-color) !important;
 }
 .lookup-mode-container {
   border-bottom-right-radius: 0px !important;
   border-top-right-radius: 0px !important;
+::placeholder {
+color: var(--placeholder-color);
+}
 }
 
 .example-chip-list .mat-form-field-flex, .example-chip-list .mat-form-field-infix {

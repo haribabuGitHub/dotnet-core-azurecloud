@@ -73,7 +73,7 @@
 .menuFav {
   // border-right: 1px solid var(--border_color);
   height: 94vh;
-  background: var(--background_color);
+  background: var(--menupanel-left-background_color);
   box-shadow: 0 9px 15px rgb(0 0 0 / 1%), 0 1px 17px rgb(0 0 0 / 25%) !important;
 }
 
@@ -92,9 +92,6 @@
 .menuFavIcon {
   color: $mevufavicon;
 }
-.zoneFavIcon {
-  color: var(--icon-color) !important;
-}
 .rma-service-group-heading{
   font-size: 14px !important;
 }
@@ -112,5 +109,5 @@ bottom: 0;
 color: var(--search_font_color) !important;
 }
 .rma-service-group-container {
-background: var(--background_color) !important;
+background: var(--menupanel-center-background_color) !important;
 }
