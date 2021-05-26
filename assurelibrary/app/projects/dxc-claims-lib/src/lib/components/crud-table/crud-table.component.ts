@@ -594,7 +594,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
               this.claimsForm.markAsPristine();
               this.claimsForm.markAsUntouched();
 
-              if (selectedRowIndex > -1)
+              if (selectedRowIndex <= 0)
                 this.dataSource.data = data;
               else this.getData();
 
@@ -679,7 +679,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
 
 
     }
-    this.selectedRowIndex = this.dataSource.filteredData.indexOf(row);
+    this.selectedRowIndex = this.dataSource.data.indexOf(row);
     this.expandedElement = this.expandedElement === row ? null : row;
     this.claimsForm = this.fb.group({});
     if (!(this.expandedElement === null)) {

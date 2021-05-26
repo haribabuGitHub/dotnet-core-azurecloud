@@ -160,6 +160,10 @@ export class ScheduleDateSectionComponent implements OnInit {
       this.isFromSaveScheduleGrid = true;
       this.crudGridComponent.rowsave({});
     }
+    else if(this.parentFormGroup.dirty){
+        this.parentFormGroup.markAsPristine();
+        this.parentFormGroup.markAsUntouched();
+      }
   }
 
   ngOnDestroy() {
