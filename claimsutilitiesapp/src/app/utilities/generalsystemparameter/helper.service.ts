@@ -381,6 +381,7 @@ export class GeneralsystemparameterService {
       xybionDocumentUserName: [{ value: '', disabled: true }, Validators.required],
 
       usePremonition: [false],  //doubt
+      openPremonitionInNewWindow:[false],
       useCountyOfOriginforPrem: [false],  //doubt
       premonitionAppURL: [{ value: '', disabled: true }, Validators.required],//doubt
       premonitionTPInd: [{ value: '', disabled: true }, Validators.required],

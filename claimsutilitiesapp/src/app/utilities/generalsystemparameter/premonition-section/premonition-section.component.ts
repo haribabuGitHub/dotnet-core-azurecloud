@@ -28,6 +28,7 @@ export class PremonitionSectionComponent implements OnInit {
         this.parentFormGroup.get('premonitionAppURL').enable();
         this.parentFormGroup.get('premonitionTPInd').enable();
         this.parentFormGroup.get('useCountyOfOriginforPrem').enable();
+        this.parentFormGroup.get('openPremonitionInNewWindow').enable();
        
          }
          else {
@@ -37,6 +38,9 @@ export class PremonitionSectionComponent implements OnInit {
        this.parentFormGroup.get('premonitionTPInd').setValue('');
        this.parentFormGroup.get('useCountyOfOriginforPrem').disable();
        this.parentFormGroup.get('useCountyOfOriginforPrem').setValue(false);
+       this.parentFormGroup.get('openPremonitionInNewWindow').disable();
+       this.parentFormGroup.get('openPremonitionInNewWindow').setValue(false);
+
      }
      
      this.parentFormGroup.get('usePremonition').valueChanges.subscribe((val) => {
@@ -44,12 +48,16 @@ export class PremonitionSectionComponent implements OnInit {
         this.parentFormGroup.get('premonitionAppURL').enable();
         this.parentFormGroup.get('premonitionTPInd').enable();
         this.parentFormGroup.get('useCountyOfOriginforPrem').enable();
+        this.parentFormGroup.get('openPremonitionInNewWindow').enable();
+
        } 
        else {
 
         this.parentFormGroup.get('premonitionAppURL').disable();
         this.parentFormGroup.get('premonitionTPInd').disable();
         this.parentFormGroup.get('useCountyOfOriginforPrem').disable();
+        this.parentFormGroup.get('openPremonitionInNewWindow').disable();
+
       }
     });
   }

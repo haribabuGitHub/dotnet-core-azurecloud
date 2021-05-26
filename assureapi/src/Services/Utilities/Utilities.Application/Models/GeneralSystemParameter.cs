@@ -1856,6 +1856,15 @@ namespace Utilities.Application.Models
         public bool UsePremonition { get; set; }
 
         /// <summary>
+        /// Gets or sets the OpenPremonitionInNewWindow.
+        /// </summary>
+        /// <value>
+        /// The OpenPremonitionInNewWindow.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='OpenPremonitionInNewWindow']")]
+        public bool OpenPremonitionInNewWindow { get; set; }
+
+        /// <summary>
         /// Gets or sets the UseCountyOfOriginforPremonition.
         /// </summary>
         /// <value>

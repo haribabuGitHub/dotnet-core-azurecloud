@@ -336,6 +336,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             arrSystemFields.Add("XybionDocumentRootFolder", "XYBION_DOC_ROOT_ID");
             arrSystemFields.Add("XybionThirdPartIdentifier", "XYBION_TP_IDENTIFIER");
             arrSystemFields.Add("UsePremonition", "USE_PREMONITION");
+            arrSystemFields.Add("OpenPremonitionInNewWindow", "PREMONITION_NEW_WIN");
             arrSystemFields.Add("PremonitionAppURL", "PREMONITION_APP_URL");
             arrSystemFields.Add("PremonitionTPInd", "PREMONITION_TP_IND");
             arrSystemFields.Add("UseEntityCleanUp", "USE_ENTITY_CLEANUP");
