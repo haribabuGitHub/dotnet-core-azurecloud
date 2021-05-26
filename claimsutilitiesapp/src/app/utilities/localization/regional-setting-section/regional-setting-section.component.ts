@@ -215,7 +215,7 @@ export class RegionalSettingSectionComponent implements OnInit {
     readonly: false,
     label: 'maskLengthColumn',
     style: '',
-    maxLength:9,
+    maxLength:1,
     visible: true,
     required: true,
     name: 'maskLengthColumn',
