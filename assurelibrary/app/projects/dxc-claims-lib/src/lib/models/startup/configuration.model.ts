@@ -242,6 +242,7 @@ export interface ITextInputProperties extends IFieldsBaseProperties {
   size?: string;
   type?: string;
   columnSize: number;
+  maxLength?:number;
 }
 
 export interface ITextAreaInputProperties extends IFieldsBaseProperties {

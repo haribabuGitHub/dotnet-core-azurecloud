@@ -208,11 +208,47 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// </summary>
         /// <param name="objGlobalFormat">The object global format.</param>
         /// <param name="objUserLogin">The object user login.</param>
-        public void GetStandardFormatsList(GlobalFormat objGlobalFormat, UserLogin objUserLogin)
+        /// <param name="configKeys">The config keys.</param>
+        /// <param name="authToken">The auth token.</param>
+        public void GetStandardFormatsList(GlobalFormat objGlobalFormat, UserLogin objUserLogin, IConfiguration configKeys, string authToken)
         {
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
             IDictionary<string, object> objItem;
             DbReader objDbReader;
+            JObject jobject = default(JObject);
+
+            using (var httpClient = new HttpClient())
+            {
+                httpClient.BaseAddress = new Uri(configKeys.GetValue<string>("ResourceAPIBaseUrl"));
+                httpClient.DefaultRequestHeaders.Accept.Clear();
+                httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty));
+                if (configKeys.GetValue<bool>("CloudDeployed"))
+                {
+                    httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(objUserLogin.ClientId.ToString()));
+                }
+
+                var response = httpClient.GetAsync("pages/258/resources?format=all");
+                {
+                    this.DeserializeResponse(objGlobalFormat, response, objUserLogin, ref jobject);
+                }
+            }
+
+            var resourceData = jobject["_embedded"].ToObject<Dictionary<string, object>>().Select(x => x.Value).Where(x => x != null);
+            var filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("zipFormat")).ToDictionary(x => x.Key, x => x.Value);
+
+            foreach (var item in filteredResoureItem)
+            {
+                objItem = new Dictionary<string, object>();
+                switch (item.Key)
+                {
+                    case "zipFormat_option1":
+                        objItem.Add("value", 0);
+                        objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                        lstItem.Add(objItem);
+                        break;
+                }
+            }
 
             string sSQL = "SELECT ZIPCODE_ROWID, ZIPCODE_FORMAT_DESC FROM ZIPCODE_FORMAT_LIST";
             using (objDbReader = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
@@ -228,6 +264,19 @@ namespace Utilities.API.Helpers.LocalizationSetup
 
             objGlobalFormat.ZipCodeList = lstItem;
             lstItem = new List<IDictionary<string, object>>();
+
+            foreach (var item in filteredResoureItem)
+            {
+                objItem = new Dictionary<string, object>();
+                switch (item.Key)
+                {
+                    case "zipFormat_option1":
+                        objItem.Add("value", 0);
+                        objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                        lstItem.Add(objItem);
+                        break;
+                }
+            }
 
             sSQL = "SELECT PH_ROWID, PHONE_FORMAT_DESC FROM PHONE_FORMAT_LIST";
             using (objDbReader = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))

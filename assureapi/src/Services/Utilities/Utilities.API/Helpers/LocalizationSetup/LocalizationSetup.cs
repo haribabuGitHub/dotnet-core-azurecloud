@@ -444,7 +444,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
         {
             GlobalFormat objGlobalFormat = new GlobalFormat();
             LocalizationHelper localizationHelper = new LocalizationHelper();
-            localizationHelper.GetStandardFormatsList(objGlobalFormat, objUserLogin);
+            localizationHelper.GetStandardFormatsList(objGlobalFormat, objUserLogin, configKeys, authToken);
             localizationHelper.GetResourceList(objGlobalFormat, objUserLogin, configKeys, authToken);
             return objGlobalFormat;
         }
@@ -461,6 +461,17 @@ namespace Utilities.API.Helpers.LocalizationSetup
             Dictionary<int, string> ssnFormatList = new Dictionary<int, string>();
             DbWriter dbr = DbFactory.GetDbWriter(objUserLogin.objRiskmasterDatabase.ConnectionString);
             string ssnCodes = string.Empty;
+
+            if (objRegionalFormat.ZipCodeFormatId == 0)
+            {
+                objRegionalFormat.ZipCodeFormat = string.Empty;
+            }
+
+            if(objRegionalFormat.PhoneFormatId == 0)
+            {
+                objRegionalFormat.PhoneFormat = string.Empty;
+            }
+
             if (objRegionalFormat.SSNFormatCodes.Count > 0)
             {
                 objRegionalFormat.SSNFormat = string.Join(",", objRegionalFormat.SSNFormatCodes.Select(codes => codes.Desc));
