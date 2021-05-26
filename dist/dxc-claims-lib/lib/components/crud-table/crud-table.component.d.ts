@@ -135,6 +135,7 @@ export declare class AssureCrudTableComponent implements OnInit, ControlValueAcc
     onChangeRegister: (val: any) => void;
     onClosePopup: () => void;
     addRow: () => void;
+    onRowSelection: (row: any) => void;
     deleteRow: (row: any) => void;
     private removeRowFromDataSource;
     onChange(e: Event, value: any): void;

@@ -229,9 +229,11 @@ export interface ITextInputProperties extends IFieldsBaseProperties {
     margin?: any;
     size?: string;
     type?: string;
+    columnSize: number;
 }
 export interface ITextAreaInputProperties extends IFieldsBaseProperties {
     id: string;
+    columnSize: number;
     autosizeMaxRows: number;
     autosizeMinRows: number;
     textareaAutosize?: boolean;
