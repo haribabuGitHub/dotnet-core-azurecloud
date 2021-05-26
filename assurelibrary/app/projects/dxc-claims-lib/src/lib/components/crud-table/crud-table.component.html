@@ -74,7 +74,7 @@
                     <div>
                       <dxc-claims-textinput id="{{editField.name}}" arialabelledby="cl_{{editField.name}}"
                         formControlName="{{editField.name}}" [attr.aria-disabled]="editField.disabled"
-                        multiline="{{editField.multiline}}" size="fillParent"  [disabled]="editField.disabled"
+                        multiline="{{editField.multiline}}" [maxLength]="editField.maxLength" size="fillParent"  [disabled]="editField.disabled"
                         [className]="claimsForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'">
                       </dxc-claims-textinput>
                       <show-errors [control]="claimsForm.controls[editField.name]"></show-errors>
