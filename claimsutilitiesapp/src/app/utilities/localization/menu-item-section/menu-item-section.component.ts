@@ -31,9 +31,9 @@ export class MenuItemSectionComponent implements OnInit {
   ngOnInit() 
   {
     this.helper.resourceItemOptions = 2;
-    this.helper.resourceTypeOptions = 10;
-    this.parentFormGroup.get('selectedMenuResourceType').setValue(10);
-    this.helper.getMenuResource(this.helper.languageCodeOptions.toString(), 10)
+    this.helper.resourceTypeOptions = 11;
+    this.parentFormGroup.get('selectedMenuResourceType').setValue(11);
+    this.helper.getMenuResource(this.helper.languageCodeOptions.toString(), 11)
     .pipe(takeUntil(this.getMenuSubscription))
     .subscribe((response) => {
       this.helper.claimsForm.controls.menuResource.patchValue(response);

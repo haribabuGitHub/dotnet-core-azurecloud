@@ -502,16 +502,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     objItem = new Dictionary<string, object>();
                     switch (item.Key)
                     {
-                        case "menuResourceType_option10":
-                            objItem.Add("value", 10);
-                            objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
-                            lstItem.Add(objItem);
-                            break;
-                        case "menuResourceType_option9":
-                            objItem.Add("value", 9);
-                            objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
-                            lstItem.Add(objItem);
-                            break;
                         case "menuResourceType_option11":
                             objItem.Add("value", 11);
                             objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
