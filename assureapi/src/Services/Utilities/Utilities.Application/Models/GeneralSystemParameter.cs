@@ -3101,5 +3101,27 @@ namespace Utilities.Application.Models
         
         public string CopartUrl { get; set; }
 
-	}
+        /// <summary>
+        /// Gets or sets the UseWorkflow.
+        /// </summary>
+        /// <value>
+        /// The UseDigital360.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseWorkflow']")]
+        public bool UseWorkflow { get; set; }
+
+        /// <summary>
+        /// Gets or sets the WorkflowUrl.
+        /// </summary>
+        /// <value>
+        /// The Digital360Url.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='WorkflowUrl']")]
+        public string WorkflowUrl { get; set; }
+
+        /// <summary>
+        /// Gets or sets the UseWorkflow Activation Code.
+        /// </summary>
+        public string UseWorkflowActivationCode { get; set; }
+    }
 }

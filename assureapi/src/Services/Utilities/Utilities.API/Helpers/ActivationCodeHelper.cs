@@ -363,7 +363,7 @@ namespace Utilities.API.Helpers
                 objGeneralSystemParameter.UseProgressNotesUsingOutlookActivationCode = string.Empty;
                 lstLicenseModule.Add(objActivationCodeParams);
             }
-			
+
             if (objGeneralSystemParameter.UseCopart && Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_COPART")) != objGeneralSystemParameter.UseCopart && this.CheckActivationCode("USECOPART", objGeneralSystemParameter.UseCopartActivationCode, userLogin))
             {
                 objActivationCodeParams = new ActivationCodeParams();
@@ -372,7 +372,16 @@ namespace Utilities.API.Helpers
                 objGeneralSystemParameter.UseCopartActivationCode = string.Empty;
                 lstLicenseModule.Add(objActivationCodeParams);
             }
-			
+
+            if (objGeneralSystemParameter.UseWorkflow && Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_WORKFLOW")) != objGeneralSystemParameter.UseWorkflow && this.CheckActivationCode("USEWORKFLOW", objGeneralSystemParameter.UseWorkflowActivationCode, userLogin))
+            {
+                objActivationCodeParams = new ActivationCodeParams();
+                objActivationCodeParams.ModuleName = "USEWORKFLOW";
+                objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseWorkflowActivationCode;
+                objGeneralSystemParameter.UseWorkflowActivationCode = string.Empty;
+                lstLicenseModule.Add(objActivationCodeParams);
+            }
+
             return lstLicenseModule;
         }
 
@@ -500,6 +509,9 @@ namespace Utilities.API.Helpers
                     break;
                 case "USECOPART":
                     methodName = "SystemParameterAdaptor.UseCopart";
+                    break;
+                case "USEWORKFLOW":
+                    methodName = "SystemParameterAdaptor.UseWorkflow";
                     break;
                 default:
                     break;
