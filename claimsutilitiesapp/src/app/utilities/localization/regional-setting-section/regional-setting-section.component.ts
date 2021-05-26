@@ -208,7 +208,7 @@ export class RegionalSettingSectionComponent implements OnInit {
     assistiveText: '',
     margin: '',
     size: '',
-    type: '',
+    type: 'number',
     columnSize: 3,  //Default value is 3
     valueProperty: 'maskLength',
     disabled: false,
@@ -299,12 +299,13 @@ export class RegionalSettingSectionComponent implements OnInit {
     assistiveText: '',
     margin: '',
     size: '',
-    type: '',
+    type: 'number',
     columnSize: 3,  //Default value is 3
     valueProperty: 'gstnLength',
     disabled: false,
     readonly: false,
     label: 'gstnLengthColumn',
+    maxLength:2,
     style: '',
     visible: false,
     required: false,
@@ -357,6 +358,13 @@ export class RegionalSettingSectionComponent implements OnInit {
         this.parentFormGroup.markAsUntouched();
         this.messageService.Success(this.resources.lblSavedSuccessfullyMsg.description);
         break;
+       case EAction.BEFORESAVE:
+          if (form.value[this.gstRateField.name] > 100 ) {
+            obj.error.isError = true;
+            obj.error.msg = this.resources.msgGstRateValidation.description;
+            return false;
+          }
+      break;
       case EAction.EDIT:
         if(form.value.countryName == 'AUS Australia')
         {
