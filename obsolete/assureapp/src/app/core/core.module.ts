@@ -30,6 +30,7 @@ import { SidenavComponent } from './components/sidenav/sidenav.component';
 import { ResourceRequestService } from '../core/services/service-request.service';
 import { RouteNavigationService } from '../services/route-navigation.service';
 import { NavigationBarComponent } from './components/navigation-bar/navigation-bar.component';
+import {ThemeselectModule} from './../themeselect/themeselect.module';
 @NgModule({
   declarations: [HeaderComponent, FooterComponent,
     SidenavComponent, MainComponent, AppNumberValidateDirective, ErrorComponent,
@@ -37,7 +38,7 @@ import { NavigationBarComponent } from './components/navigation-bar/navigation-b
     // MenuComponent
   ],
   imports: [
-    //ThemesModule,
+    //ThemesModule,    
     CommonModule,
     MatDialogModule,
     MatMenuModule,
@@ -54,7 +55,8 @@ import { NavigationBarComponent } from './components/navigation-bar/navigation-b
     MenuconfigurationModule,
     GridModule.forRoot(), LookupModule.forRoot(),
     ConfirmationDialogModule, SizeDetectorModule,
-    ButtonModule
+    ButtonModule,
+    ThemeselectModule
   ],
   providers: [{ provide: 'ThemeService', useClass: ThemeService }, ResizeService],
   exports: [MainComponent]

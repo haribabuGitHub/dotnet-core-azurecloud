@@ -51,19 +51,19 @@
     </div> -->
     <div class="d-sm-inline-block align-middle">
       <div class="position-relative d-inline-block">
-        <button id="menuoptions" class="header-icon btn btn-empty px-2 pt-1 pb-0" type="button" aria-label="Utility Menu"
-          (click)="open()" matTooltip="Menu" id="notificationButton" data-toggle="dropdown" aria-haspopup="true"
+        <button class="header-icon btn btn-empty px-2 pt-1 pb-0" type="button" aria-label="Utility Menu"
+          (click)="openTheme()" matTooltip="Theme" id="notificationButton" data-toggle="dropdown" aria-haspopup="true"
           aria-expanded="false">
           <mat-icon id="notificationButtonIcon" _ngcontent-lae-c3=""
             class="mat-icon material-icons mat-icon-no-color notranslate" role="img" aria-hidden="true">
             auto_fix_high </mat-icon>			
         </button>
-        <!-- <div class="menu-arrow-up" *ngIf="isMenuOpen"></div> -->
+         <div class="menu-arrow-up" *ngIf="isThemeOpen"></div>
       </div>
     </div>
     <div class="d-sm-inline-block align-middle">
       <div class="position-relative d-inline-block">
-        <button id="menuoptions" class="header-icon btn btn-empty px-2 pt-1 pb-0" type="button" aria-label="Utility Menu"
+        <button  class="header-icon btn btn-empty px-2 pt-1 pb-0" type="button" aria-label="Utility Menu"
           (click)="open()" matTooltip="Menu" id="notificationButton" data-toggle="dropdown" aria-haspopup="true"
           aria-expanded="false">
           <mat-icon id="notificationButtonIcon" _ngcontent-lae-c3=""
@@ -84,7 +84,7 @@
     </div>
   </div>
 </div> 
-  <div class="menupanel" appTheme *ngIf="isMenuOpen">   
+  <div class="menupanel" *ngIf="isMenuOpen">   
     <a href="javascript:void(0);" role="link" target="_self" class="mr-2 view-icon closeIcon menuclose"
       matTooltip="Close" (click)="open()">
       <mat-icon class="mat-icon material-icons mat-icon-no-color">
@@ -92,5 +92,8 @@
       </mat-icon>
     </a>
     <app-menu-configuration (clickEvent)="menuClick($event)" class="w-100"></app-menu-configuration>
+  </div>
+  <div class="themepanel" *ngIf="isThemeOpen">   
+    <app-theme-select class="w-100"></app-theme-select>
   </div>
 </nav>

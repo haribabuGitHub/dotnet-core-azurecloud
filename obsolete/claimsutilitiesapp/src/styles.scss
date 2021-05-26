@@ -1464,10 +1464,6 @@ td.mat-cell {
   color: var(--mat-select-value-color) !important;
 }
 
-.mat-form-field-appearance-fill .mat-form-field-underline::before {
-  background-color: var(--mat-form-field-appearance-fill-color) !important;
-}
-
 .mat-form-field-appearance-standard .mat-form-field-underline{
   background-color: var(--mat-form-field-appearance-standard-color) !important;
 }
@@ -1577,4 +1573,10 @@ bottom: 0rem !important;
 }
 dxc-input-text .disabled .mat-form-field-underline {
   bottom: 1.34375em !important;
+}
+.mat-form-field-appearance-fill .mat-form-field-underline::before {
+  background-color: rgb(255 0 0 / 42%);
+}
+.mat-form-field-appearance-fill .mat-form-field-underline::before {
+  background-color: var(--mat-form-field-appearance-standard-color);
 }

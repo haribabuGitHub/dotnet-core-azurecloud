@@ -19,6 +19,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   userZones: List<any>;
   useLoginName = '';
   isMenuOpen = true;
+  isThemeOpen = false;
   showDefaultImage = false;
   userPhoto = '';
   selectedIndex = 1;
@@ -517,6 +518,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   open = () => {
     this.isMenuOpen = !this.isMenuOpen;
+  }
+  openTheme = () => {
+    this.isThemeOpen = !this.isThemeOpen;
   }
 
   windowCloseHandler(storageService) {
