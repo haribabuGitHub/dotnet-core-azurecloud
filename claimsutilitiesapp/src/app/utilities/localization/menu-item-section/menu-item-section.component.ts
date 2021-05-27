@@ -4,7 +4,12 @@ import { LocalizationService } from './../helper.service';
 import { List } from 'immutable';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { MessageService } from 'dxc-claims-lib';
+import { EAction, EFieldsType, EMethod, IFieldsBaseProperties, IRequest, ITextInputProperties, MessageService } from 'dxc-claims-lib';
+
+const resEditReq: IRequest = {
+  url: '',
+  methodtype: EMethod.PUT
+};
 
 
 @Component({
@@ -18,20 +23,39 @@ export class MenuItemSectionComponent implements OnInit {
   @Input() resources: any;
   @Input() onLoad: boolean;
   @Input() updatePermission: boolean;
+  selectedMenuType = 11;
   getMenuSubscription: Subject<boolean> = new Subject();
   getMenuSubscriptionSecond: Subject<boolean> = new Subject();
   getMenuSubscriptionThird: Subject<boolean> = new Subject();
+  resourceEditRequest: IRequest = resEditReq;
+  tempUrl: string;
 
   languageList:List<any>;
   menuResourceTypeList:List<any>;
+  uxRootsHeader: { [key: string]: string };
+  listOfMenu: { [key: string]: string };
   resourceInstance: any;
 
-  constructor(private helper: LocalizationService,private messageService: MessageService,) { }
+  constructor(private helper: LocalizationService,private messageService: MessageService,) { 
+    this.helper.resourceTypeOptions = 12;
+    this.tempUrl = "localization/" + this.helper.languageCodeOptions.toString() + "/resourceitem/2/resourcetype/" + this.helper.resourceTypeOptions.toString();
+    this.resourceEditRequest.url = this.helper.getUtilityPath(this.tempUrl);
+  }
 
   ngOnInit() 
   {
     this.helper.resourceItemOptions = 2;
     this.helper.resourceTypeOptions = 11;
+    this.uxRootsHeader = {
+      resourceValue: this.resources.msgUxMdiRoots.description
+    }
+
+    this.listOfMenu = {
+      resourceValue: this.resources.msgHeaderListMenu.description
+    }
+
+    this.helper.claimsForm.controls.uxMdiMenuList.patchValue([]);
+
     this.parentFormGroup.get('selectedMenuResourceType').setValue(11);
     this.helper.getMenuResource(this.helper.languageCodeOptions.toString(), 11)
     .pipe(takeUntil(this.getMenuSubscription))
@@ -59,11 +83,36 @@ export class MenuItemSectionComponent implements OnInit {
 
   loadMenuTypeResources(selectedValue){
     this.helper.resourceTypeOptions = selectedValue;
+    this.selectedMenuType = selectedValue;
+    if(selectedValue == 11)
+    {
     this.helper.getMenuResource( this.helper.languageCodeOptions.toString(), selectedValue)
     .pipe(takeUntil(this.getMenuSubscriptionThird))
     .subscribe((response) => {
       this.helper.claimsForm.controls.menuResource.patchValue(response);
     });
+    }
+    else
+    {
+      this.helper.getUxMDIMenu( this.helper.languageCodeOptions.toString())
+      .pipe(takeUntil(this.getMenuSubscriptionThird))
+      .subscribe((response) => {
+        this.helper.claimsForm.controls.uxMdiMenuList.patchValue(response);
+      });
+    }
+  
+  }
+
+  formControlUpdater = (obj) => {
+    const action = obj.action;
+    const form = obj.form;
+    switch (action) {
+      case EAction.ADD:
+        this.parentFormGroup.markAsPristine();
+        this.parentFormGroup.markAsUntouched();
+        this.messageService.Success(this.resources.lblSavedSuccessfullyMsg.description);
+        break;
+    }
   }
 
   saveMenuResource(){
@@ -81,6 +130,73 @@ export class MenuItemSectionComponent implements OnInit {
     });
     }
   }
+
+  gridEventHandler(gridArg) {
+    if(gridArg && gridArg.resourceType && gridArg.resourceType == 12)
+    {
+      this.helper.getUXMdiChildResource( this.helper.languageCodeOptions.toString(), 12, gridArg.resourceKey)
+      .pipe(takeUntil(this.getMenuSubscriptionThird))
+      .subscribe((response) => {
+        this.helper.claimsForm.controls.uxMdiChildMenuList.patchValue(response);
+      });
+    }
+  }
+
+  uxRootsMenu: ITextInputProperties = {
+    prefix: '',
+    suffix: '',
+    prefixIconSrc: '',
+    suffixIconSrc: '',
+    theme: 'light',
+    multiline: false,
+    invalid: false,
+    assistiveText: '',
+    margin: '',
+    size: '',
+    type: '',
+    columnSize: 12,  //Default value is 3
+    valueProperty: 'ResourceId',
+    disabled: false,
+    readonly: false,
+    label: 'resourceValue',
+    style: '',
+    visible: true,
+    required: true,
+    name: 'resourceValue',
+    fieldType: EFieldsType.textInput,
+  }
+
+  uxListOfMenu: ITextInputProperties = {
+    prefix: '',
+    suffix: '',
+    prefixIconSrc: '',
+    suffixIconSrc: '',
+    theme: 'light',
+    multiline: false,
+    invalid: false,
+    assistiveText: '',
+    margin: '',
+    size: '',
+    type: '',
+    columnSize: 12,  //Default value is 3
+    valueProperty: 'ResourceId',
+    disabled: false,
+    readonly: false,
+    label: 'resourceValue',
+    style: '',
+    visible: true,
+    required: true,
+    name: 'resourceValue',
+    fieldType: EFieldsType.textInput,
+  }
+
+  upsertRootsFields: List<IFieldsBaseProperties> = List([
+    this.uxRootsMenu
+  ]);
+
+  upsertMenuFields: List<IFieldsBaseProperties> = List([
+    this.uxListOfMenu
+  ]);
 
   ngOnDestroy() {
     this.getMenuSubscription.next(true);

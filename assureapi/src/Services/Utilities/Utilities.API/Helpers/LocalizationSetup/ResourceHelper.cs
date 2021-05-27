@@ -218,7 +218,10 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 List<string> lstParentNode = new List<string>();
                 foreach (XmlNode parentNode in rootnodes)
                 {
-                    lstParentNode.Add("uxmdimenu." + parentNode.Attributes["sysName"].Value);
+                    if (parentNode.NodeType != XmlNodeType.Comment)
+                    {
+                        lstParentNode.Add("uxmdimenu." + parentNode.Attributes["sysName"].Value);
+                    }
                 }
 
                 rootnodeValue = string.Join(", ", from l in lstParentNode select string.Format("'{0}'", l));
@@ -229,7 +232,10 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 List<string> lstChildNode = new List<string>();
                 foreach (XmlNode childNode in rootnodeschild)
                 {
-                    lstChildNode.Add("uxmdimenu." + childNode.Attributes["sysName"].Value);
+                    if (childNode.NodeType != XmlNodeType.Comment)
+                    {
+                        lstChildNode.Add("uxmdimenu." + childNode.Attributes["sysName"].Value);
+                    }
                 }
 
                 rootnodeValue = string.Join(", ", from l in lstChildNode select string.Format("'{0}'", l));

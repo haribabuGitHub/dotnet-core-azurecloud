@@ -22,6 +22,8 @@ namespace Utilities.Application.Models.LocalizationSetup
             PageCategoryList = new List<IDictionary<string, object>>();
             SearchGroupList = new List<IDictionary<string, object>>();
             AdminTrackingTableList = new List<IDictionary<string, object>>();
+            UxMdiMenuList = new List<IDictionary<string, object>>();
+            UxMdiChildMenuList = new List<IDictionary<string, object>>();
         }
 
         /// <summary>
@@ -63,6 +65,22 @@ namespace Utilities.Application.Models.LocalizationSetup
         /// The MenuResourceTypeList.
         /// </value>
         public List<IDictionary<string, object>> MenuResourceTypeList { get; set; }
+
+        /// <summary>
+        /// Gets or sets the UXMdiMenuList.
+        /// </summary>
+        /// <value>
+        /// The UXMdiMenuList.
+        /// </value>
+        public List<IDictionary<string, object>> UxMdiMenuList { get; set; }
+
+        /// <summary>
+        /// Gets or sets the UXMdiChildMenuList.
+        /// </summary>
+        /// <value>
+        /// The UXMdiChildMenuList.
+        /// </value>
+        public List<IDictionary<string, object>> UxMdiChildMenuList { get; set; }
 
         /// <summary>
         /// Gets or sets the MenuResourceTypeList.

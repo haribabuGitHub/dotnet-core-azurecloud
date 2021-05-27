@@ -124,6 +124,8 @@ export class LocalizationService {
       searchGroupList: [[]],
       menuResource: [''],
       resourceTypeList:[[]],
+      uxMdiMenuList:[[]],
+      uxMdiChildMenuList:[[]],
       selectedResourceType: [1],
       useMultipleCurrency: [false],
       selectedLocalResourceTypeList:[0],
