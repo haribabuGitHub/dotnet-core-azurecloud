@@ -87,7 +87,7 @@ export class ThirdpartysetupComponent implements OnInit {
 
   createFormBuilder() {
     return this.claimsForm = this.fb.group({
-      interfacename: [''],
+      interfacename: ['', Validators.required],
       query: ''
     });
   };
