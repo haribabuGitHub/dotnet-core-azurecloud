@@ -522,7 +522,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   openTheme = () => {
     this.isThemeOpen = !this.isThemeOpen;
   }
-
+  
   windowCloseHandler(storageService) {
     var isSsoAuthenticated = false;
     if (storageService.get('isAuthenticated') != null) {
