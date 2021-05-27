@@ -1,9 +1,7 @@
-import { IRequest, EMethod, Mode, GridMode, ELookupType, baseCodesPath } from 'dxc-claims-lib';
+import { IRequest, EMethod, Mode, GridMode, ELookupType } from 'dxc-claims-lib';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, ViewChild } from '@angular/core';
-import { HttpParams } from '@angular/common/http';
 import { GeneralsystemparameterService } from '../helper.service';
-import { List } from 'immutable';
 import { LabelComponent } from 'dxc-claims-lib/lib/components/label/label.component';
 import { ActivationCode } from 'dxc-claims-lib';
 import { Subscription } from 'rxjs';
@@ -25,7 +23,7 @@ export class WorkflowSectionComponent implements OnInit {
   @Input() onLoad: boolean;
   allowMultipleSelection = true;
   isVisible = false;
-  checkCopartCriteriaSubscription: Subscription;
+  checkWorkflowCriteriaSubscription: Subscription;
   lookupMode = Mode;
   GridModeValues = GridMode;
   lookupType = ELookupType;
@@ -49,7 +47,7 @@ export class WorkflowSectionComponent implements OnInit {
       this.parentFormGroup.get('workflowUrl').disable();
     }
 
-    this.checkCopartCriteriaSubscription = this.parentFormGroup.get('useWorkflow').valueChanges.subscribe((val) => {
+    this.checkWorkflowCriteriaSubscription = this.parentFormGroup.get('useWorkflow').valueChanges.subscribe((val) => {
       if (val) {
         this.label = this.resources.lblUseWorkflow.description;
         this.isVisible = true;
@@ -66,9 +64,11 @@ export class WorkflowSectionComponent implements OnInit {
       }
     });
   }
+  
   ngOnDestroy(){
-    this.checkCopartCriteriaSubscription.unsubscribe();
+    this.checkWorkflowCriteriaSubscription.unsubscribe();
   }
+
   closeClick = (val: { [key: string]: string }) => {
     const moduleActiveCodeName = this.moduleName + ActivationCode;
     if (val.isValidCode) {
