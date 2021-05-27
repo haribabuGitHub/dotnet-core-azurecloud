@@ -1,9 +1,10 @@
 import { Component, OnInit } from '@angular/core';
-import { EMethod, IRequest, MessageService, ResizeService } from 'dxc-claims-lib';
+import { ConfirmationDialogService, EMethod, IRequest, MessageService, ResizeService } from 'dxc-claims-lib';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { List } from 'immutable';
 import { delay } from 'rxjs/operators';
 import { LocalizationService } from './helper.service';
+import { Subscription } from 'rxjs';
 
 const resEditReq: IRequest = {
   url: '',
@@ -34,8 +35,10 @@ export class LocalizationComponent implements OnInit {
   languageList: List<any>;
   resourceEditRequest: IRequest = resEditReq;
   tempUrl: string;
-
-  constructor(private fb: FormBuilder, private helper: LocalizationService, private messageService: MessageService, private resizeSvc: ResizeService) {
+  confrimDialogOffsubscriber: Subscription;
+  selectedType: number = 0;
+  constructor(private fb: FormBuilder, private helper: LocalizationService,
+    private messageService: MessageService, private resizeSvc: ResizeService, private confirmationDialogService: ConfirmationDialogService) {
     this.resizeSvc.onResize$
       .pipe(delay(0))
       .subscribe(x => {
@@ -46,7 +49,7 @@ export class LocalizationComponent implements OnInit {
           this.hideSection = true;
         }
       });
-      this.isUpdatePermission = false;
+    this.isUpdatePermission = false;
   }
 
   changedisplay = () => {
@@ -70,12 +73,12 @@ export class LocalizationComponent implements OnInit {
       this.bindControl(response);
       this.isFormDataLoaded = true;
       if (response._options && response._options.links) {
-        const filteredValue =  response._options.links.filter((x) => (x.rel.toLowerCase() === "save"));
-        if (filteredValue.length > 0)
-        {
+        const filteredValue = response._options.links.filter((x) => (x.rel.toLowerCase() === "save"));
+        if (filteredValue.length > 0) {
           this.isUpdatePermission = true;
         }
       }
+      this.selectedType = response.selectedLanguage;
     });
   }
 
@@ -105,9 +108,15 @@ export class LocalizationComponent implements OnInit {
   }
 
   loadLangResource(selectedLanguage) {
+    if (this.claimsForm.dirty)
+      this.ConfirmDataChange(selectedLanguage);
+    else
+      this.loadLangResourceContinue(selectedLanguage);
+  }
+
+  loadLangResourceContinue(selectedLanguage) {
     this.helper.languageCodeOptions = selectedLanguage;
-    if(this.helper.resourceItemOptions == 0)
-    {
+    if (this.helper.resourceItemOptions == 0) {
       this.helper.claimsForm.controls.messageList.patchValue([]);
       this.tempUrl = "localization/" + selectedLanguage + "/resourceitem/0/resourcetype/" + this.helper.resourceTypeOptions.toString();
       this.resourceEditRequest.url = this.helper.getUtilityPath(this.tempUrl);
@@ -115,7 +124,7 @@ export class LocalizationComponent implements OnInit {
         this.helper.claimsForm.controls.messageList.patchValue(response);
       });
     }
-    else if(this.helper.resourceItemOptions == 1){
+    else if (this.helper.resourceItemOptions == 1) {
       this.tempUrl = "localization/" + selectedLanguage + "/resourceitem/1/resourcetype/" + this.helper.resourceTypeOptions.toString();
       this.resourceEditRequest.url = this.helper.getUtilityPath(this.tempUrl);
       this.helper.languageCodeOptions = selectedLanguage;
@@ -124,18 +133,16 @@ export class LocalizationComponent implements OnInit {
         this.helper.claimsForm.controls.messageList.patchValue(response);
       });
     }
-    else if(this.helper.resourceItemOptions == 2)
-    {
+    else if (this.helper.resourceItemOptions == 2) {
       this.helper.getMenuResource(selectedLanguage.toString(), this.helper.resourceTypeOptions).subscribe((response) => {
         this.helper.claimsForm.controls.menuResource.patchValue(response);
       });
     }
-    else if(this.helper.resourceItemOptions == 3)
-    {
+    else if (this.helper.resourceItemOptions == 3) {
       this.tempUrl = "localization/" + selectedLanguage + "/resourceitem/3/resourcetype/" + this.helper.resourceTypeOptions.toString();
       this.resourceEditRequest.url = this.helper.getUtilityPath(this.tempUrl);
-  
-      if (this.helper.resourceTypeOptions == 7) { // search category
+
+      if (this.helper.resourceTypeOptions == 8) { // search category
         this.helper.claimsForm.controls.searchGroupList.patchValue([]);
         this.helper.claimsForm.controls.messageList.patchValue([]);
         this.helper.getSearchTable(this.helper.languageCodeOptions.toString()).subscribe((response) => {
@@ -151,6 +158,30 @@ export class LocalizationComponent implements OnInit {
         });
       }
     }
-  
+
+  }
+  ConfirmDataChange = (selectedLanguage) => {
+    const options = {
+      title: this.resources.hdrconfirm.description,
+      message: this.resources.confirmtxt.description,
+      cancelText: this.resources.btncancel.description,
+      confirmText: this.resources.btnok.description,
+    };
+    this.confirmationDialogService.confirm(options);
+    this.confirmationDialogService.confirmed().subscribe(confirmed => {
+      if (confirmed) {
+        this.claimsForm.markAsPristine();
+        this.claimsForm.markAsUntouched();
+        this.loadLangResourceContinue(selectedLanguage);
+        this.selectedType = selectedLanguage;
+      }
+      else {
+        this.setPreviousValue(this.selectedType);
+      }
+    });
+  };
+
+  setPreviousValue(selectedLanguage) {
+    this.claimsForm.get('selectedLanguage').setValue(selectedLanguage);
   }
 }
