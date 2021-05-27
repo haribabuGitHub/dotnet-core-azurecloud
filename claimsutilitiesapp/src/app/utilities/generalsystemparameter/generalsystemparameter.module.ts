@@ -72,6 +72,7 @@ import {
   TextEditorModule, TextinputModule,
   TimepickerModule, ToolbarModule
 } from 'dxc-claims-lib';
+import { WorkflowSectionComponent } from './workflow-section/workflow-section.component';
 
 @NgModule({
   imports: [
@@ -137,7 +138,7 @@ import {
     TimeAndExpenseModuleComponent, DocumentGeneralSectionComponent,
     AmailSectionComponent,
     ClientProgramSectionComponent, CasemanagementSectionComponent,
-    PapervisionSectionComponent, MediainterfaceSectionComponent,
+    PapervisionSectionComponent, MediainterfaceSectionComponent, WorkflowSectionComponent,
   ]
 })
 export class GeneralsystemparameterModule { }

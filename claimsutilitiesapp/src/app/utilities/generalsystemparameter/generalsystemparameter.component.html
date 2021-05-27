@@ -364,6 +364,10 @@
                     [parentFormGroup]="claimsForm"></app-copart-section>
                     
                 </ng-container> 
+                <ng-container *ngIf="selectedSectionName === 'workflowmodule'">
+                   <app-workflow-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                    [parentFormGroup]="claimsForm"></app-workflow-section>                     
+                </ng-container> 
               </div>
             </div>
           </div>

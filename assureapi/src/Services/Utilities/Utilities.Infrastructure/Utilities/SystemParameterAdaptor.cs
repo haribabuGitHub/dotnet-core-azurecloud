@@ -927,5 +927,31 @@ namespace Utilities.Infrastructure
             }
         }
 
+        /// <summary>
+        /// This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UseWorkflow() method.	
+        /// </summary>
+        /// <param name="p_objXmlIn"></param>
+        /// <param name="p_objXmlOut"></param>
+        /// <param name="p_objErrOut"></param>
+        public bool UseWorkflow(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            SystemParameter objSys = null;
+            try
+            {
+                objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                p_objXmlOut = objSys.UseWorkflow(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Globalization.GetString("SystemParameterAdaptor.UseWorkflow.Err", base.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
     }
 }

@@ -161,7 +161,7 @@ namespace Utilities.API.Controllers
                 throw new Exception(this.Errors[0].ErrorDescription);
             }
 
-            objSystemParameterHelper.PostSave(generalSystemParameter, this.UserLogin, this.configKeys, this.AuthenticationToken, this.logger);
+            objSystemParameterHelper.PostSave(generalSystemParameter, this.UserLogin, this.configKeys, this.AuthenticationToken, this.logger, this.connectionStringKeys);
             using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
             {
                 objSystemParameterHelper.LoadGeneralSystemParameter(generalSystemParameter, objCache, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);

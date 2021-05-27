@@ -24,6 +24,8 @@ namespace Utilities.API.Helpers
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
+    using Claims.JwtAuthenticator;
+    using System.Text;
 
     // <summary>
     /// SystemParameter Helper Class.
@@ -125,9 +127,11 @@ namespace Utilities.API.Helpers
         /// <param name="configKeys">AppSetting Keys.</param>
         /// <param name="authToken">Authentication  Token.</param>
         /// <param name="logger">Logger Instance to log Errors.</param>
-        internal void PostSave(GeneralSystemParameter objGeneralSystemParameter, UserLogin objUserLogin, IConfiguration configKeys, string authToken, ILogger<GeneralSystemParameterController> logger)
+        /// <param name="connectionStringKeys">The connectionStringKeys.</param>
+        internal void PostSave(GeneralSystemParameter objGeneralSystemParameter, UserLogin objUserLogin, IConfiguration configKeys, string authToken, ILogger<GeneralSystemParameterController> logger, ConnectionStrings connectionStringKeys)
         {
             this.UpdatePrefXML(objGeneralSystemParameter.IgnoreSSNChecking, objUserLogin);
+            this.ProcessWorkflowAudience(objGeneralSystemParameter.UseWorkflow, objGeneralSystemParameter.WorkflowUrl, objUserLogin.ClientId, connectionStringKeys.SessionDataSource);
 
             try
             {
@@ -185,6 +189,68 @@ namespace Utilities.API.Helpers
             {
                 throw new Exception(Globalization.GetString("EntitySSNCheck.IgnoreSSNChecking.Error", objUserLogin.ClientId), p_objEx);
             }
+        }
+
+        private void ProcessWorkflowAudience(bool useWorkFlow, string workflowUrl, int clientId, string sessionConnectionString)
+        {
+            string audienceName = "WORKFLOW";
+            try
+            {
+                Uri uriAddress = new Uri(workflowUrl);
+                string allowedOrigin = uriAddress.GetLeftPart(UriPartial.Authority);
+                this.ProcessAudience(audienceName, allowedOrigin, clientId, sessionConnectionString);
+            }
+            catch
+            {
+                throw;
+            }
+        }
+
+        private bool ProcessAudience(string audienceName, string allowedOrigin, int clientId, string connectionString)
+        {
+            bool success = false;
+            StringBuilder sSQL = new StringBuilder();
+            try
+            {
+                Dictionary<string, object> dictParams = new Dictionary<string, object>();
+                sSQL.Append("SELECT COUNT(ID) FROM JWT_AUDIENCE_CONFIG WHERE NAME = ~NAME~");
+                dictParams.Add("NAME", audienceName);
+                int result;
+                int.TryParse(Convert.ToString(DbFactory.ExecuteScalar(connectionString, Convert.ToString(sSQL), dictParams)), out result);
+                sSQL.Clear();
+                dictParams = new Dictionary<string, object>();
+
+                if (result.Equals(default(int)))
+                {
+                    JwtAuthHelper jwtAuthHelper = new JwtAuthHelper(RMCryptography.EncryptString(clientId.ToString()), connectionString);
+
+                    int intRowID = default(int);
+                    bool bRowId = int.TryParse(DbFactory.ExecuteScalar(connectionString, "SELECT MAX(ID) FROM JWT_AUDIENCE_CONFIG").ToString(), out intRowID);
+                    sSQL.Append("INSERT INTO JWT_AUDIENCE_CONFIG ( ID, NAME, SECRET, LIFETIME, ALLOWED_ORIGIN, ACTIVE, IS_DATA_COLLECTION, IS_TP_PARTNER)")
+                    .Append(" VALUES (~ID~, ~NAME~, ~SECRET~, ~LIFETIME~, ~ALLOWED_ORIGIN~, ~ACTIVE~, ~DATACOLLECTION~, ~IS_TP_PARTNER~)");
+                    dictParams.Add("ID", intRowID + 1);
+                    dictParams.Add("NAME", audienceName);
+                    dictParams.Add("SECRET", jwtAuthHelper.GenerateSecret(audienceName));
+                    dictParams.Add("LIFETIME", -1);
+                    dictParams.Add("ALLOWED_ORIGIN", allowedOrigin);
+                    dictParams.Add("ACTIVE", 1);
+                    dictParams.Add("DATACOLLECTION", 0);
+                    dictParams.Add("IS_TP_PARTNER", -1);
+                    success = DbFactory.ExecuteNonQuery(connectionString, sSQL.ToString(), dictParams) > 0 ? true : false;
+                }
+                else
+                {
+                    string sSQLLob = $"UPDATE JWT_AUDIENCE_CONFIG SET ALLOWED_ORIGIN = '{allowedOrigin}'  WHERE NAME= '{audienceName}'";
+                    DbFactory.ExecuteScalar(connectionString, sSQLLob);
+                    success = true;
+                }
+            }
+            catch
+            {
+                return false;
+            }
+
+            return success;
         }
 
         /// <summary>
