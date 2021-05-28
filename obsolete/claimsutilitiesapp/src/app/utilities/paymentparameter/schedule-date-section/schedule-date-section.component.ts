@@ -27,7 +27,7 @@ const sdDeleteReq: IRequest = {
 @Component({
   selector: 'app-schedule-date-section',
   templateUrl: './schedule-date-section.component.html',
-  styleUrls: ['./schedule-date-section.component.scss']
+  styleUrls: ['./schedule-date-section.component.scss']  
 })
 export class ScheduleDateSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;

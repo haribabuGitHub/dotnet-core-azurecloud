@@ -54,7 +54,7 @@
   }
   
   .nc-hero-slider__purple-title {
-    color:$purpletitle;
+    color:var(--landing-heading-color);
   }
   
   .nc-hero-slider__heading {
@@ -87,7 +87,7 @@
     width: 0;
     height: 0;
     border-top: 238px solid transparent;
-    border-right: 350px solid $purpletitle;
+    border-right: 350px solid var(--landing-heading-color);
     border-bottom: 238px solid transparent;
     float: right;
     width: 200px;

@@ -389,7 +389,7 @@ div[data-tree-model] li {
 }
 
 .active {
-  color: #00365a;
+  background: none !important;
 }
 
 .gsp-search {
@@ -630,10 +630,6 @@ div[data-tree-model] li {
   border-radius: .1rem;
   box-shadow: 0 1px 15px rgba(0, 0, 0, .04), 0 1px 6px rgba(0, 0, 0, .04);
   border-radius: .75rem;
-}
-
-.active {
-  color: #00365a;
 }
 
 .gsp-search {
@@ -940,4 +936,11 @@ a {
 }
 .mdi-source-branch::before {
   color: var(--source-icon) !important;
+}
+.theme-palette i {
+    display:none;
+}
+ 
+.theme-palette .active i {
+    display:block!important;
 }

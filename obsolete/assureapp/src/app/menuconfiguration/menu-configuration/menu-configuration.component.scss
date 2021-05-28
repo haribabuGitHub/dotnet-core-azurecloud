@@ -103,7 +103,7 @@ bottom: 0;
 }
 .integrations {
   border: 1px solid #474f59;
-    border-top: 4px solid #00a1c9;
+    border-top: 4px solid var(--menuconfig-border-color);
 }
 .text-white {
 color: var(--search_font_color) !important;

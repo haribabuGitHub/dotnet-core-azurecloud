@@ -1444,7 +1444,7 @@ border-color: var(--icon_border_color) !important;
    .mat-table {
     background: var(--grid-bg);
 }
-.mat-table tbody tr:nth-of-type(2n+0) {
+.mat-table tbody tr:nth-child(4n+1) {
   background-color: var(--grid-bg-odd);
   }
 td.mat-cell {
@@ -1582,4 +1582,13 @@ dxc-input-text .disabled .mat-form-field-underline {
 }
 .mat-form-field-appearance-fill .mat-form-field-underline::before {
   background-color: var(--mat-form-field-appearance-standard-color);
+}
+.card {
+  background: var(--background_color) !important;
+}
+.mat-chip-list-wrapper {
+  background: var(--mat-chip-list-wrapper-color) !important;
+}
+.mat-select {
+  box-shadow: none !important;
 }

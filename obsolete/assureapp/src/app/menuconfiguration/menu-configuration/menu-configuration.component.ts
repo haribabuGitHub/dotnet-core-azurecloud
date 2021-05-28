@@ -7,7 +7,6 @@ import { ModuleNames } from 'ag-grid-community';
 import { MenuConfigurationService } from './menu-configuration.service';
 import { delay } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
-import { MatSlideToggleChange } from '@angular/material';
 import { ThemeService } from 'dxc-claims-lib';
 import { LocalStorageService } from 'angular-2-local-storage';
 @Component({
@@ -25,9 +24,7 @@ export class MenuConfigurationComponent implements OnInit {
   @ViewChild('returntoend', { read: ElementRef, static: false }) returntoend: ElementRef;
   @ViewChild('dialogend', { read: ElementRef, static: false }) dialogend: ElementRef;
 
-  private isThemeOn: boolean = false;
-
-  @Output() clickEvent = new EventEmitter<any>();
+   @Output() clickEvent = new EventEmitter<any>();
   constructor(private router: Router,
     private routeNavigationService: RouteNavigationService,
     private menuConfigService: MenuConfigurationService,
@@ -41,7 +38,7 @@ export class MenuConfigurationComponent implements OnInit {
       .subscribe(x => {
         this.sizeIndicate = x;
       });
-      this.isThemeOn = this.localStorageService.get('theme') != null && this.localStorageService.get('theme') != '' &&  this.localStorageService.get('theme').toString() == 'dark'? true :  false;
+      
   }
 
   ngOnInit() {
@@ -77,20 +74,5 @@ export class MenuConfigurationComponent implements OnInit {
 
   returnFocusOut($event: any) {
     this.returntoend.nativeElement.tabindex = "-1";
-  }
-
-  updateFunc(e:MatSlideToggleChange) {
-   
-    if (e.checked==true)
-    {
-      this.themeService.setThemeName('dark');
-     // localStorage.setItem('togglevalue',JSON.stringify(e.checked));
-    }  
-    else if(e.checked==false)
-    {
-     // localStorage.setItem('togglevalue',JSON.stringify(e.checked));
-      this.themeService.setThemeName('light');
-    }
-  
   }
 }

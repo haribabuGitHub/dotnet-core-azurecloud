@@ -4,10 +4,9 @@ import { CommonModule } from '@angular/common';
 import { MenuConfigurationComponent } from './menu-configuration/menu-configuration.component';
 import {ThemesModule} from 'dxc-claims-lib';
 import { MatCardModule, MatIconModule } from '@angular/material';
-//, MatSlideToggleModule
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
-  SearchModule, SortModule, ThemeButtonModule
+  SearchModule, SortModule, 
 } from 'dxc-claims-lib';
 
 @NgModule({
@@ -17,12 +16,10 @@ import {
     CommonModule,
     FormsModule,
     MatCardModule,
-    MatIconModule,
-    //MatSlideToggleModule,
+    MatIconModule,    
     AppRoutingModule,
     SearchModule,
-    SortModule,
-    ThemeButtonModule
+    SortModule    
   ],
   exports: [MenuConfigurationComponent]
 })
