@@ -194,11 +194,20 @@ namespace Utilities.API.Helpers
         private void ProcessWorkflowAudience(bool useWorkFlow, string workflowUrl, int clientId, string sessionConnectionString)
         {
             string audienceName = "WORKFLOW";
+            string allowedOrigin = string.Empty;
             try
             {
-                Uri uriAddress = new Uri(workflowUrl);
-                string allowedOrigin = uriAddress.GetLeftPart(UriPartial.Authority);
-                this.ProcessAudience(audienceName, allowedOrigin, clientId, sessionConnectionString);
+                try
+                {
+                    Uri uriAddress = new Uri(workflowUrl);
+                    allowedOrigin = uriAddress.GetLeftPart(UriPartial.Authority);
+                }
+                catch
+                {
+                    allowedOrigin = workflowUrl;
+                }
+
+                this.ProcessAudience(useWorkFlow, audienceName, allowedOrigin, clientId, sessionConnectionString);
             }
             catch
             {
@@ -206,12 +215,13 @@ namespace Utilities.API.Helpers
             }
         }
 
-        private bool ProcessAudience(string audienceName, string allowedOrigin, int clientId, string connectionString)
+        private bool ProcessAudience(bool useWorkFlow, string audienceName, string allowedOrigin, int clientId, string connectionString)
         {
             bool success = false;
             StringBuilder sSQL = new StringBuilder();
             try
             {
+                int defaultTPPartnerValue = -1;
                 Dictionary<string, object> dictParams = new Dictionary<string, object>();
                 sSQL.Append("SELECT COUNT(ID) FROM JWT_AUDIENCE_CONFIG WHERE NAME = ~NAME~");
                 dictParams.Add("NAME", audienceName);
@@ -235,13 +245,13 @@ namespace Utilities.API.Helpers
                     dictParams.Add("ALLOWED_ORIGIN", allowedOrigin);
                     dictParams.Add("ACTIVE", 1);
                     dictParams.Add("DATACOLLECTION", 0);
-                    dictParams.Add("IS_TP_PARTNER", -1);
+                    dictParams.Add("IS_TP_PARTNER", defaultTPPartnerValue);
                     success = DbFactory.ExecuteNonQuery(connectionString, sSQL.ToString(), dictParams) > 0 ? true : false;
                 }
                 else
                 {
-                    string sSQLLob = $"UPDATE JWT_AUDIENCE_CONFIG SET ALLOWED_ORIGIN = '{allowedOrigin}'  WHERE NAME= '{audienceName}'";
-                    DbFactory.ExecuteScalar(connectionString, sSQLLob);
+                    string sqlQuery = $"UPDATE JWT_AUDIENCE_CONFIG SET ACTIVE ={(useWorkFlow ? 1 : 0)}, IS_TP_PARTNER= {defaultTPPartnerValue}, ALLOWED_ORIGIN = '{allowedOrigin}'  WHERE NAME= '{audienceName}'";
+                    DbFactory.ExecuteScalar(connectionString, sqlQuery);
                     success = true;
                 }
             }
