@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, ViewEncapsulation } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { LocalizationService } from './../helper.service';
 import { List } from 'immutable';
@@ -15,7 +15,8 @@ const resEditReq: IRequest = {
 @Component({
   selector: 'app-menu-item-section',
   templateUrl: './menu-item-section.component.html',
-  styleUrls: ['./menu-item-section.component.scss']
+  styleUrls: ['./menu-item-section.component.scss'],
+  encapsulation: ViewEncapsulation.None
 })
 export class MenuItemSectionComponent implements OnInit {
 
