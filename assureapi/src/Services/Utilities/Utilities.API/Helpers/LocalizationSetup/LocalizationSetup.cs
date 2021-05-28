@@ -557,7 +557,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
             SysSettings objSettings = new SysSettings(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys);
             if (objLocalizationResource.UseMultipleCurrency)
             {
-                useMultiCurr = "1";
+                useMultiCurr = "-1";
             }
 
             objSettings.AssignSystemSettings("USE_MULTI_CURRENCY", useMultiCurr);
