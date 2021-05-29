@@ -11,21 +11,14 @@
 .breadcrumb-item + .breadcrumb-item::before {
   content: "|";
 }
-a {
-  color: var(--icon_color) !important;
+a {  
   transition: color .2s;
   outline: initial !important;
   cursor: pointer;
 }
 
-// a:active,
-// a:hover {
-//   text-decoration: initial;
-//   color: #145388;
-// }
 .active{
-  text-decoration: initial;
-  color: $activecolor;
+  text-decoration: initial; 
 }
 
 @media (min-width: 767px) {
@@ -65,18 +58,6 @@ input[type=search] {
 }
 input[type=search]:focus {
 	width: 130px;
-	background-color: $white;
-	border-color: $greenbordercolor;
-	-webkit-box-shadow: 0 0 5px $boxshadowcolor;
-	-moz-box-shadow: 0 0 5px $boxshadowcolor;
-	box-shadow: 0 0 5px $boxshadowcolor;
-}
-
-input:-moz-placeholder {
-	color: $placeholdercolor;
-}
-input::-webkit-input-placeholder {
-	color: $placeholdercolor;
 }
 
 #search-1 input[type=search] {
@@ -89,8 +70,6 @@ input::-webkit-input-placeholder {
 #search-1 input[type=search]:focus {
 	width: 330px;
 	padding-left: 32px;
-	color: $black;
-	background-color: $white;
 	cursor: auto;
 }
 #search-1 input:-moz-placeholder {

@@ -8,8 +8,7 @@
   align-items: left;
   font-size: 12px;
   font-style: normal;
-  font-weight: 400;
-  color: var(--landing_textcolor);
+  font-weight: 400;  
   transition: color .3s;
   transition: background .3s;
   text-align: center;
@@ -19,13 +18,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 200px;
-  background: $sidenavbg;
+  width: 200px; 
 }
 
 .menu .main-menu {
-  height: calc(100% - 100px);
-  background: var(--background_color);
+  height: calc(100% - 100px);  
   z-index: 3;
 }
 
@@ -48,8 +45,7 @@
 }
 
 .menu .main-menu ul li {
-  position: relative;
-  // border-bottom: 1px solid var(--landing_textcolor);
+  position: relative;  
 }
 
 .menu .main-menu ul li a {
@@ -60,16 +56,10 @@
   align-items: center;
   font-size: 12px;
   font-style: normal;
-  font-weight: 400;
-  color: $menutextcolor;
+  font-weight: 400;  
   transition: color .3s;
   transition: background .3s;
   text-align: center
-}
-
-
-.menu .main-menu ul li.active a {
-  color: $activecolor;
 }
 
 .menu .main-menu ul li i {
@@ -77,10 +67,6 @@
     margin-left: auto;    
     vertical-align: middle;
     font-weight: bold;
-}
-
-.menu .main-menu ul li.active a {
-  color: $activecolor;
 }
 
 .menu .main-menu ul li span {
@@ -94,9 +80,6 @@
   font-weight: normal !important;
 }
 
-.left-material-icons-fdm {
-  color: $materialiconcolor!important;
-}
 
 .left-material-icons-fdm {
   font-size: 16px !important;
@@ -106,8 +89,4 @@
   // padding: 0% !important;
   border: none !important;
   line-height: 0.880;
-}
-
-.selectedbar {
-  border-left: .2rem solid $red;
 }

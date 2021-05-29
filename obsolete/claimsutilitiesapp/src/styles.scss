@@ -1592,3 +1592,18 @@ dxc-input-text .disabled .mat-form-field-underline {
 .mat-select {
   box-shadow: none !important;
 }
+
+/* paymentparameter.component.scss */
+
+	
+.icon-dxc-border {
+  border:1px solid var(--icon_border_color);
+}	  
+
+h5 {
+  color: var(--heading-color);
+}
+
+.leftMenuItem {
+  border: 1px solid var(--leftMenuItem-border-color) !important;
+}

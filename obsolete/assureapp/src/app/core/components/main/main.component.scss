@@ -8,16 +8,14 @@
   height: calc(100vh - 2px);
   max-height: calc(100vh - 2px);
   overflow: hidden;
-  padding-top: 2%;
-  background: var(--menu_background_color);
+  padding-top: 2%; 
 }
 
 .sidenav {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 225px;
-  background: var(--background_color);
+  width: 225px;  
   top:34px;
 }
 
