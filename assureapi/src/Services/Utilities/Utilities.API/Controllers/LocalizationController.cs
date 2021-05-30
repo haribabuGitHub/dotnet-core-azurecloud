@@ -236,7 +236,7 @@ namespace UtilitiesAPI.Controllers
         public IActionResult SaveResource([FromRoute] int langid, [FromRoute] int resourceitemid, [FromRoute] int resourcetypeid, [FromBody] ResourceOption resourceInstance)
         {
             resourceInstance.LanguageId = langid;
-            return new OkObjectResult(this.localizationSetup.SaveLocalResource(resourceitemid, resourcetypeid, resourceInstance, this.UserLogin, this.configKeys, this.connectionStringKeys));
+            return new OkObjectResult(this.localizationSetup.SaveLocalResource(resourceitemid, resourcetypeid, resourceInstance, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken););
         }
 
         /// <summary>
@@ -320,7 +320,8 @@ namespace UtilitiesAPI.Controllers
             {
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
-            new UtilitiesHelper().ClearSysSettings(this.UserLogin.ClientId, this.configKeys, this.AuthenticationToken, "riskmasterapi/syssettings/clear");
+
+            new UtilitiesHelper().ClearSysSettings(this.UserLogin.ClientId, this.configKeys, this.AuthenticationToken, "riskmasterapi/menuconfiguration/configurations/CountryID");
             return new OkObjectResult(objRegionalFormat);
         }
     }
