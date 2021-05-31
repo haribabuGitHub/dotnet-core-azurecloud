@@ -37,6 +37,7 @@ export class GlobalMessageSectionComponent implements OnInit {
 
   ngOnInit() {
     this.helper.resourceItemOptions = 0;
+    this.parentFormGroup.get('selectedResourceType').setValue(1);
     this.helper.resourceTypeOptions = this.parentFormGroup.get('selectedResourceType').value;
     this.tempUrl = "localization/" + this.helper.languageCodeOptions.toString() + "/resourceitem/0/resourcetype/" + this.helper.resourceTypeOptions;
     this.resourceEditRequest.url = this.helper.getUtilityPath(this.tempUrl);

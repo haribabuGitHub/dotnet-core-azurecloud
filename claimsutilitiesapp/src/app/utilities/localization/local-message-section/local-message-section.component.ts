@@ -55,7 +55,8 @@ export class LocalMessageSectionComponent implements OnInit {
 
   ngOnInit() {
     this.helper.resourceItemOptions = 1;
-    this.helper.resourceTypeOptions = this.parentFormGroup.get('selectedResourceType').value;
+    this.parentFormGroup.get('selectedLocalResourceTypeList').setValue(1);
+    this.helper.resourceTypeOptions = this.parentFormGroup.get('selectedLocalResourceTypeList').value;
     this.tempUrl = "localization/" + this.helper.languageCodeOptions.toString() + "/resourceitem/1/resourcetype/" + this.helper.resourceTypeOptions.toString();
     this.resourceEditRequest.url = this.helper.getUtilityPath(this.tempUrl);
 
@@ -104,13 +105,11 @@ export class LocalMessageSectionComponent implements OnInit {
 
   loadLocalTypeResources(selectedType) {
     this.helper.resourceTypeOptions = selectedType;
-    this.helper.claimsForm.controls.pageCategoryList.patchValue([]);
       this.helper.claimsForm.controls.messageList.patchValue([]);
-      this.helper.getMLPages(this.helper.languageCodeOptions.toString())
+      this.helper.getLocalResources(this.helper.languageCodeOptions.toString(),this.helper.resourceTypeOptions,this.parentFormGroup.get('selectedPageCategoryList').value)
       .pipe(takeUntil(this.getMLPagesSubscriptionSecond))
       .subscribe((response) => {
-        this.pageCategoryList = response;
-         this.helper.claimsForm.controls.pageCategoryList.patchValue(response);
+         this.helper.claimsForm.controls.messageList.patchValue(response);
       });
   }
 
