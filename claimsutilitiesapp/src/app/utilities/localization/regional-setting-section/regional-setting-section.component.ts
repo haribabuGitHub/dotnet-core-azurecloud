@@ -218,7 +218,7 @@ export class RegionalSettingSectionComponent implements OnInit {
     maxLength:1,
     visible: true,
     required: true,
-    name: 'maskLengthColumn',
+    name: 'maskLength',
     fieldType: EFieldsType.textInput
   };
 
