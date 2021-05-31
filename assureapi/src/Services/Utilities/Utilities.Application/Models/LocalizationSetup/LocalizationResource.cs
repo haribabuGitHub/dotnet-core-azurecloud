@@ -24,6 +24,8 @@ namespace Utilities.Application.Models.LocalizationSetup
             AdminTrackingTableList = new List<IDictionary<string, object>>();
             UxMdiMenuList = new List<IDictionary<string, object>>();
             UxMdiChildMenuList = new List<IDictionary<string, object>>();
+			GroupOptionsList  = new List<IDictionary<string, object>>();
+			SelectedAdminTrackType  = new List<IDictionary<string, object>>();
         }
 
         /// <summary>
@@ -186,6 +188,38 @@ namespace Utilities.Application.Models.LocalizationSetup
         /// The Menu Resource.
         /// </value>
         public string MenuResource { get; set; }
+		
+		/// <summary>
+        /// Gets or sets the Menu Resource.
+        /// </summary>
+        /// <value>
+        /// The Menu Resource.
+        /// </value>
+        public string SearchCatName { get; set; }
+		
+		/// <summary>
+        /// Gets or sets the Menu Resource.
+        /// </summary>
+        /// <value>
+        /// The Menu Resource.
+        /// </value>
+        public string searchAdmTrackField { get; set; }
+		
+		/// <summary>
+        /// Gets or sets the Search Group List.
+        /// </summary>
+        /// <value>
+        /// The Search Group List.
+        /// </value>
+        public List<IDictionary<string, object>> GroupOptionsList { get; set; }
+		
+		/// <summary>
+        /// Gets or sets the Search Group List.
+        /// </summary>
+        /// <value>
+        /// The Search Group List.
+        /// </value>
+        public List<IDictionary<string, object>> SelectedAdminTrackType { get; set; }
 
         /// <summary>
         /// Gets or sets link options.

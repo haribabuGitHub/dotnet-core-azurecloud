@@ -95,7 +95,7 @@ export class SearchMessageSectionComponent implements OnInit {
         });
 
         this.helper.claimsForm.controls.pageCategoryList.patchValue(centers);
-        this.helper.claimsForm.get('SearchCatName').setValue(centers[0].resourceValue);
+        this.helper.claimsForm.get('searchCatName').setValue(centers[0].resourceValue);
 
         this.gridEventHandler(centers[0]);
       })
@@ -117,7 +117,7 @@ export class SearchMessageSectionComponent implements OnInit {
         return element.tableId == selectedValue;
       });
       this.helper.claimsForm.controls.pageCategoryList.patchValue(centers);
-      this.helper.claimsForm.get('SearchCatName').setValue(centers[0].resourceValue);
+      this.helper.claimsForm.get('searchCatName').setValue(centers[0].resourceValue);
       this.helper.getAdminTrackingTable(this.helper.languageCodeOptions.toString())
         .pipe(takeUntil(this.getAdminTableSubscription))
         .subscribe((response) => {
@@ -145,7 +145,7 @@ export class SearchMessageSectionComponent implements OnInit {
         });
         centers[0].resourceValue = older[0].resourceValue;
       }
-      this.helper.claimsForm.get('SearchCatName').setValue(centers[0].resourceValue);
+      this.helper.claimsForm.get('searchCatName').setValue(centers[0].resourceValue);
       this.helper.claimsForm.controls.pageCategoryList.patchValue(centers);
       this.helper.claimsForm.controls.adminTrackingTableList.patchValue([]);
       this.helper.claimsForm.controls.searchGroupList.patchValue([]);
@@ -249,7 +249,7 @@ export class SearchMessageSectionComponent implements OnInit {
       var centers = this.searchTable.filter(element => {
         return element.tableId == this.helper.claimsForm.get('selectedSearchType').value;
       });
-      centers[0].resourceValue = this.helper.claimsForm.get('SearchCatName').value;
+      centers[0].resourceValue = this.helper.claimsForm.get('searchCatName').value;
       if (centers[0].resourceValue == null || centers[0].resourceValue == '') {
         this.messageService.Error(this.resources.errblanksearchcat.description);
         return;
