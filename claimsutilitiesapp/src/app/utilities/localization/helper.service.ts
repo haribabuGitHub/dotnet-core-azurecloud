@@ -131,11 +131,15 @@ export class LocalizationService {
       selectedLocalResourceTypeList:[0],
       localResourceTypeList:[[]],
       selectedPageCategoryList:[0],
+      groupOptionsList :[0],
       menuResourceTypeList:[[]],
       selectedMenuResourceType:[[9]],
       adminTrackingTableList:[[]],
       searchTypeList:[[]],
+      selectedAdminTrackType:[0],
       selectedSearchType:[1],
+      searchAdmTrackField:[''],
+      SearchCatName:[''],
       baseCurrency: [{ id: 0, shortCode: "", desc: "", codeTable: "", relatedShortCode: "" }],
       showField: [false]
     });
