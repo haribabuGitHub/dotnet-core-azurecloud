@@ -10,7 +10,7 @@
             </div>
         </div>
         <div class="col-md-1">
-            <dxc-claims-button *ngIf="updatePermission" iconname="save" matTooltip="{{resources | resource: 'ttSave'}}" tabindex="0"
+            <dxc-claims-button *ngIf="updatePermission && this.selectedMenuType == 11" iconname="save" matTooltip="{{resources | resource: 'ttSave'}}" tabindex="0"
             (click)="saveMenuResource()"></dxc-claims-button>
         </div>
     </div>
