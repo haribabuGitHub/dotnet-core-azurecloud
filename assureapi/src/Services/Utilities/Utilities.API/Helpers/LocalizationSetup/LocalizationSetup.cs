@@ -312,9 +312,9 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     int iMaskLength = 0;
                     using (DbReader dbr = DbFactory.ExecuteReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSql))
                     {
+                        lstCodes = new List<Codes>();
                         while (dbr.Read())
                         {
-                            lstCodes = new List<Codes>();
                             if (!object.ReferenceEquals(objGlobalFormat.SSNFormatList.FirstOrDefault(x => x["label"].ToString() == dbr.GetString("SSN_FORMATDESC")), null))
                             {
                                 ssnId = Conversion.ConvertObjToInt(objGlobalFormat.SSNFormatList.FirstOrDefault(x => x["label"].ToString() == dbr.GetString("SSN_FORMATDESC"))["value"], objUserLogin.ClientId);
