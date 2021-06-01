@@ -579,8 +579,9 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// <param name="objUserLogin">UserLogin instance.</param>
         /// <param name="configKeys">App setting keys.</param>
         /// <param name="connectionStringKeys">connectionString Keys.</param>
+        /// <param name="authToken">Authorization Token</param>
         /// <returns>Saves Localization Resources.</returns>
-        public ResourceOption SaveLocalResource(int resourceItemId, int resourceTypeId, ResourceOption objResourceItem, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
+        public ResourceOption SaveLocalResource(int resourceItemId, int resourceTypeId, ResourceOption objResourceItem, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken)
         {
             ResourceHelper objResourceHelper = new ResourceHelper();
             XmlDocument objDoc = new XmlDocument();
@@ -611,6 +612,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     objDoc.LoadXml(objResourceItem.ResourceValue.Trim());
                     objResourceItem.ResourceValue = objDoc.OuterXml;
                     objResourceHelper.SaveResources(objResourceItem, baseLangCode, connectionStringKeys.ViewDataSource, objUserLogin.LoginName, objUserLogin.ClientId);
+                    new UtilitiesHelper().ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "riskmasterapi/menuconfiguration/configurations/MDIChildScreen");
                     break;
                 default:
                     string key;
@@ -632,6 +634,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
                         localCache.RemoveAnyKeyFromCache(key);
                     }
 
+                    new UtilitiesHelper().ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "riskmasterapi/menuconfiguration/configurations/MDIMenu");
                     break;
             }
 

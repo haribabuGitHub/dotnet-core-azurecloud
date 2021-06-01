@@ -154,8 +154,9 @@
         /// <param name="objUserLogin">UserLogin instance.</param>
         /// <param name="configKeys">App setting keys.</param>
         /// <param name="connectionStringKeys">connectionString Keys.</param>
+		/// <param name="authToken">Authorization Token.</param>
         /// <returns>Saves Localization Resources.</returns>
-        ResourceOption SaveLocalResource(int resourceItemId, int resourceTypeId, ResourceOption objResourceItem, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys);
+        ResourceOption SaveLocalResource(int resourceItemId, int resourceTypeId, ResourceOption objResourceItem, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken);
 
     }
 }
