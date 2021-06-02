@@ -6,6 +6,7 @@ import { List } from 'immutable';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { MatTab, MatTabGroup, MatTabHeader } from '@angular/material';
+import { AssureCrudTableComponent } from 'dxc-claims-lib/lib/components/crud-table/crud-table.component';
 
 const resEditReq: IRequest = {
   url: '',
@@ -24,6 +25,7 @@ export class SearchMessageSectionComponent implements OnInit {
   @Input() resources: any;
   @Input() onLoad: boolean;
   @Input() updatePermission: boolean;
+  @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: AssureCrudTableComponent;
 
   getSearchTableSubscription: Subject<boolean> = new Subject();
   getAdminTableSubscription: Subject<boolean> = new Subject();

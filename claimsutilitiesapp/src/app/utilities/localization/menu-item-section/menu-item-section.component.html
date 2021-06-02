@@ -28,7 +28,7 @@
     </div>
     <div class="row" *ngIf="this.selectedMenuType == 12">
         <div class="col-md-6">
-            <dxc-claims-crud-table formControlName="uxMdiMenuList" (action)="gridEventHandler($event)"
+            <dxc-claims-crud-table formControlName="uxMdiMenuList" (action)="gridEventHandler($event)" [parentForm]="parentFormGroup" #crudgridcomponent
             [editRequest]="resourceEditRequest" [dateColumns]="[]" [columns]="['resourceValue']" (formControlUpdater) = "formControlUpdater($event)"
             [editableColumns]="upsertRootsFields" [searchable]="true" [notification]=""
             uniqueIdentifier="resourceKey"  [resource]="uxRootsHeader"
@@ -36,7 +36,7 @@
         </dxc-claims-crud-table>
         </div>
         <div class="col-md-6">
-            <dxc-claims-crud-table formControlName="uxMdiChildMenuList" 
+            <dxc-claims-crud-table formControlName="uxMdiChildMenuList"  [parentForm]="parentFormGroup" #crudgridcomponent
             [editRequest]="resourceEditRequest" [dateColumns]="[]" [columns]="['resourceValue']"
             [editableColumns]="upsertMenuFields" [searchable]="true" [notification]="" (formControlUpdater) = "formControlUpdater($event)"
             uniqueIdentifier="resourceKey"  [resource]="listOfMenu"

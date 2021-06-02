@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { ConfirmationDialogService, EMethod, IRequest, MessageService, ResizeService } from 'dxc-claims-lib';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { ConfigurationsetupService, ConfirmationDialogService, EMethod, IRequest, MessageService, ResizeService } from 'dxc-claims-lib';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { List } from 'immutable';
 import { delay } from 'rxjs/operators';
@@ -30,14 +30,17 @@ export class LocalizationComponent implements OnInit {
   toolbarList: Array<any>;
   hideSection = false;
   size;
+  private options:any;
   searchTerm = '';
   searchConfig = { separateWordSearch: false };
   languageList: List<any>;
   resourceEditRequest: IRequest = resEditReq;
   tempUrl: string;
   confrimDialogOffsubscriber: Subscription;
+  @ViewChild('sectionwithcrudgrid', {static: false}) sectionWithCrudGrid: any;
   selectedType: number = 0;
   constructor(private fb: FormBuilder, private helper: LocalizationService,
+    private config: ConfigurationsetupService,
     private messageService: MessageService, private resizeSvc: ResizeService, private confirmationDialogService: ConfirmationDialogService) {
     this.resizeSvc.onResize$
       .pipe(delay(0))
@@ -79,13 +82,34 @@ export class LocalizationComponent implements OnInit {
         }
       }
       this.selectedType = response.selectedLanguage;
+      this.options = {
+        title: this.config.configservice.Resource.confirmation,
+        message: this.config.configservice.Resource.crudGridReloadConfirmationMsg,
+        cancelText: this.config.configservice.Resource.cancelButtonText,
+        confirmText: this.config.configservice.Resource.okayButtonText.toUpperCase()
+      };
     });
   }
 
   selectedSection = (item) => {
-    this.helper.resourceTypeOptions = item.id;
-    this.selectedSectionName = item.name;
-    this.searchTerm = '';
+    if(!(this.sectionWithCrudGrid && this.sectionWithCrudGrid.crudGridComponent && this.sectionWithCrudGrid.crudGridComponent.claimsForm.dirty)
+    && !this.claimsForm.dirty){
+      this.selectedSectionName = item.name;
+      this.currentSelectionSection = Object.assign({}, item);
+    }else{
+      this.confirmationDialogService.confirm(this.options);
+      this.confirmationDialogService.confirmed().subscribe(confirmed => {
+        if (confirmed) {
+          this.currentSelectionSection = Object.assign({}, item);
+          this.selectedSectionName = item.name;
+          this.claimsForm.markAsPristine();
+          this.claimsForm.markAsUntouched();
+        }else{
+          this.currentSelectionSection = Object.assign({},this.currentSelectionSection);
+          this.selectedSectionName = this.currentSelectionSection.name;
+        }
+      });
+    }
     if (this.size < 2) { this.hideSection = true; }
   }
 
@@ -111,8 +135,14 @@ export class LocalizationComponent implements OnInit {
     if (this.claimsForm.dirty)
       this.ConfirmDataChange(selectedLanguage);
     else
-      this.loadLangResourceContinue(selectedLanguage);
+    {
+    this.loadLangResourceContinue(selectedLanguage);
+    }
   }
+
+  
+
+
 
   loadLangResourceContinue(selectedLanguage) {
     this.helper.languageCodeOptions = selectedLanguage;

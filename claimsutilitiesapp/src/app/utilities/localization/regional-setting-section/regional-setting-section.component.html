@@ -1,8 +1,8 @@
 <div class="form-group" [formGroup]="parentFormGroup">
     <div class="row">
         <div class="col-md-12">
-            <dxc-claims-crud-table dataNodeName="regionalFormatList" formControlName="messageList" [editRequest]="resourceEditRequest" [dateColumns]="[]"
-                [columns]="columns" (formControlUpdater) = "formControlUpdater($event)"
+            <dxc-claims-crud-table #crudgridcomponent dataNodeName="regionalFormatList" formControlName="messageList" [editRequest]="resourceEditRequest" [dateColumns]="[]"
+                [columns]="columns" (formControlUpdater) = "formControlUpdater($event)" [parentForm]="parentFormGroup"
                  [editableColumns]="upsertFields" [searchable]="true" [notification]=""
                 uniqueIdentifier="rowId" [sourceRequest]="regionalFormatGet" [resource]="message" [isEditRequired]="updatePermission" [requiredField]="">
             </dxc-claims-crud-table>

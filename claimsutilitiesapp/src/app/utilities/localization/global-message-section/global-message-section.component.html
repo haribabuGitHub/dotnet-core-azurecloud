@@ -15,8 +15,8 @@
     <div class="row">
         <div class="col-md-12">
             <dxc-claims-crud-table formControlName="messageList" [editRequest]="resourceEditRequest" [dateColumns]="[]"
-                [columns]="['resourceValue']" [editableColumns]="upsertFields" [searchable]="true" [notification]=""
-                uniqueIdentifier="resourceId"  [resource]="message" [isEditRequired]="updatePermission"
+                [columns]="['resourceValue']" [editableColumns]="upsertFields" [searchable]="true" [notification]="" (formControlUpdater) = "formControlUpdater($event)"
+                uniqueIdentifier="resourceId"  [resource]="message" [isEditRequired]="updatePermission" [parentForm]="parentFormGroup" #crudgridcomponent
                 [requiredField]="[resourceValue]">
             </dxc-claims-crud-table>
         </div>

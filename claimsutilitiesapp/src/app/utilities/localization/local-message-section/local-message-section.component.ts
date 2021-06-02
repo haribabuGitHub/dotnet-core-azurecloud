@@ -1,10 +1,11 @@
-import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges,ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
-import { IRequest, EMethod, ITextInputProperties, IFieldsBaseProperties, EFieldsType } from 'dxc-claims-lib';
+import { IRequest, EMethod, ITextInputProperties, IFieldsBaseProperties, EFieldsType, EAction, MessageService } from 'dxc-claims-lib';
 import { LocalizationService} from './../helper.service';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { AssureCrudTableComponent } from 'dxc-claims-lib/lib/components/crud-table/crud-table.component';
 
 const pageSourceReq: IRequest = {
   url: '',
@@ -38,6 +39,7 @@ export class LocalMessageSectionComponent implements OnInit {
   getMLPagesSubscriptionSecond: Subject<boolean> = new Subject();
   getPageSpecificSubscription: Subject<boolean> = new Subject();
   getUXMdiMenuSubscription: Subject<boolean> = new Subject();
+  @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: AssureCrudTableComponent;
 
   message: { [key: string]: string };
   localResourceTypeList: List<any>;
@@ -49,7 +51,7 @@ export class LocalMessageSectionComponent implements OnInit {
   saveResource: string;
   showMenu: boolean = false;
 
-  constructor(private helper: LocalizationService) {
+  constructor(private helper: LocalizationService,private messageService: MessageService) {
    
   }
 
@@ -191,6 +193,18 @@ export class LocalMessageSectionComponent implements OnInit {
   upsertPageFields: List<IFieldsBaseProperties> = List([
     this.pageValue
   ]);
+
+  formControlUpdater = (obj) => {
+    const action = obj.action;
+    const form = obj.form;
+    switch (action) {
+      case EAction.ADD:
+        this.parentFormGroup.markAsPristine();
+        this.parentFormGroup.markAsUntouched();
+        this.messageService.Success(this.resources.lblSavedSuccessfullyMsg.description);
+        break;
+    }
+  }
 
   ngOnDestroy() {
     this.getMLPagesSubscription.next(true);

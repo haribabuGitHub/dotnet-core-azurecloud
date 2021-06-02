@@ -1,10 +1,11 @@
-import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
 import { LocalizationService} from './../helper.service';
-import { IRequest, EMethod, ITextAreaInputProperties, IFieldsBaseProperties, EFieldsType } from 'dxc-claims-lib';
+import { IRequest, EMethod, ITextAreaInputProperties, IFieldsBaseProperties, EFieldsType ,EAction,MessageService} from 'dxc-claims-lib';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { AssureCrudTableComponent } from 'dxc-claims-lib/lib/components/crud-table/crud-table.component';
 
 const resEditReq: IRequest = {
   url: '',
@@ -19,6 +20,7 @@ const resEditReq: IRequest = {
 export class GlobalMessageSectionComponent implements OnInit {
   globalResourceSubscription: Subject<boolean> = new Subject();
   globalTypeSubscription: Subject<boolean> = new Subject();
+  @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: AssureCrudTableComponent;
 
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
@@ -32,7 +34,7 @@ export class GlobalMessageSectionComponent implements OnInit {
   saveResource: string;
   resourceType: string;
 
-  constructor(private helper: LocalizationService) {
+  constructor(private helper: LocalizationService,private messageService: MessageService) {
   }
 
   ngOnInit() {
@@ -96,6 +98,18 @@ export class GlobalMessageSectionComponent implements OnInit {
   upsertFields: List<IFieldsBaseProperties> = List([
     this.resourceValue
   ]);
+
+  formControlUpdater = (obj) => {
+    const action = obj.action;
+    const form = obj.form;
+    switch (action) {
+      case EAction.ADD:
+        this.parentFormGroup.markAsPristine();
+        this.parentFormGroup.markAsUntouched();
+        this.messageService.Success(this.resources.lblSavedSuccessfullyMsg.description);
+        break;
+    }
+  }
 
   ngOnDestroy() {
     this.globalResourceSubscription.next(true)
