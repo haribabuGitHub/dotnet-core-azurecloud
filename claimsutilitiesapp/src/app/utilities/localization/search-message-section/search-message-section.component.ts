@@ -470,7 +470,6 @@ export class SearchMessageSectionComponent implements OnInit {
   }
 
   ConfirmDataChange = (selectedVal, CtrlName, onType) => {
-    debugger;
     const options = {
       title: this.resources.hdrconfirm.description,
       message: this.resources.confirmtxt.description,
