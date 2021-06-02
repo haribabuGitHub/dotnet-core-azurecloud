@@ -502,7 +502,7 @@ export class SearchMessageSectionComponent implements OnInit {
           case 2:
             this.setPreviousValue(this.searchAdmCat, CtrlName);
             break;
-            case 2:
+            case 3:
             this.setPreviousValue(this.searchGroupCat, CtrlName);
             break;
         }
