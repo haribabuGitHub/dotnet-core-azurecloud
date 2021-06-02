@@ -1,10 +1,9 @@
-import { Component, OnInit, Input, SimpleChanges, ViewEncapsulation,ViewChild } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, ViewEncapsulation} from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { LocalizationService } from './../helper.service';
 import { List } from 'immutable';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { AssureCrudTableComponent } from 'dxc-claims-lib/lib/components/crud-table/crud-table.component';
 import { EAction, EFieldsType, EMethod, IFieldsBaseProperties, IRequest, ITextInputProperties, MessageService } from 'dxc-claims-lib';
 
 const resEditReq: IRequest = {

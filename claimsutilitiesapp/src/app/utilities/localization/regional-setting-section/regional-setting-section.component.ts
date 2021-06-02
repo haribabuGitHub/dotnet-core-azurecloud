@@ -1,10 +1,9 @@
-import { Component, OnInit, Input, ViewChild } from '@angular/core';
+import { Component, OnInit, Input} from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { LocalizationService } from './../helper.service';
 import { IRequest, EMethod, baseCodesPath, ELookupType, Mode, GridMode, ITextInputProperties, IDropdownProperties, ICheckboxProperties, ICodeLookupProperties, IFieldsBaseProperties, EFieldsType, EAction, MessageService } from 'dxc-claims-lib';
 import { List } from 'immutable';
 import { HttpParams } from '@angular/common/http';
-import { AssureCrudTableComponent } from 'dxc-claims-lib/lib/components/crud-table/crud-table.component';
 
 const resEditReq: IRequest = {
   url: '',

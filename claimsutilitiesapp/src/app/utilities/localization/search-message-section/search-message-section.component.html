@@ -44,7 +44,7 @@
                         <div class="card-body">
                             <dxc-claims-crud-table *ngIf='false' formControlName="pageCategoryList"
                                 (action)="gridEventHandler($event)" [editRequest]="resourceEditRequest"
-                                [dateColumns]="[]" [columns]="['resourceValue']" [parentForm]="parentFormGroup" #crudgridcomponent
+                                [dateColumns]="[]" [columns]="['resourceValue']" [parentForm]="parentFormGroup"
                                 [editableColumns]="upsertCategoryFields" [searchable]="true" [notification]=""
                                 uniqueIdentifier="tableId" [resource]="categoryMessage"
                                 [isEditRequired]="updatePermission" [requiredField]="">
@@ -86,7 +86,7 @@
                         <div class="card-body">
                             <dxc-claims-crud-table *ngIf='false' formControlName="adminTrackingTableList"
                                 (action)="gridEventHandler($event)" [editRequest]="resourceEditRequest"
-                                [dateColumns]="[]" [columns]="['resourceValue']" [parentForm]="parentFormGroup" #crudgridcomponent
+                                [dateColumns]="[]" [columns]="['resourceValue']" [parentForm]="parentFormGroup"
                                 [editableColumns]="upsertAdminTrackingFields" [searchable]="true" [notification]=""
                                 uniqueIdentifier="resourceKey" [resource]="adminTrackingMessage"
                                 [isEditRequired]="updatePermission" [requiredField]="">
@@ -127,7 +127,7 @@
                             <dxc-claims-crud-table formControlName="searchGroupList" (action)="gridEventHandler($event)"
                                 [editRequest]="resourceEditRequest" [dateColumns]="[]" [columns]="['resourceValue']"
                                 [editableColumns]="upsertGroupFields" [searchable]="true" [notification]=""
-                                uniqueIdentifier="resourceKey" [resource]="groupMessage" [parentForm]="parentFormGroup" #crudgridcomponent
+                                uniqueIdentifier="resourceKey" [resource]="groupMessage" [parentForm]="parentFormGroup"
                                 [isEditRequired]="updatePermission" [requiredField]="">
                             </dxc-claims-crud-table>
                         </div>
@@ -166,7 +166,7 @@
                             </div>
                             <dxc-claims-crud-table formControlName="messageList" [editRequest]="resourceEditRequest"
                                 [dateColumns]="[]" [columns]="['resourceValue']" [editableColumns]="upsertMessageFields"
-                                [searchable]="true" [notification]="" uniqueIdentifier="resourceKey" [parentForm]="parentFormGroup" #crudgridcomponent
+                                [searchable]="true" [notification]="" uniqueIdentifier="resourceKey" [parentForm]="parentFormGroup"
                                 [resource]="fieldMessage" [isEditRequired]="updatePermission" [requiredField]="">
                             </dxc-claims-crud-table>
 

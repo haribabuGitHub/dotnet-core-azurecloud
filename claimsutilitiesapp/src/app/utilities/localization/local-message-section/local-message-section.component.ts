@@ -1,11 +1,10 @@
-import { Component, OnInit, Input, SimpleChanges,ViewChild } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges} from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
 import { IRequest, EMethod, ITextInputProperties, IFieldsBaseProperties, EFieldsType, EAction, MessageService } from 'dxc-claims-lib';
 import { LocalizationService} from './../helper.service';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { AssureCrudTableComponent } from 'dxc-claims-lib/lib/components/crud-table/crud-table.component';
 
 const pageSourceReq: IRequest = {
   url: '',
