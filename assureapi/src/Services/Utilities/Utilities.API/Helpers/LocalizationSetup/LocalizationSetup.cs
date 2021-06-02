@@ -260,7 +260,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
         {
             string sCountryRowId = string.Empty;
             int iDefaultCountry = 0;
-            int ssnId = 0;
             List<RegionalFormat> lstRegionalFormat = new List<RegionalFormat>();
             RegionalFormat objRegionalFormat;
             string tempString = string.Empty;
@@ -310,6 +309,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     string sMaskDirection = string.Empty;
                     int isNumericFlag = 0;
                     int iMaskLength = 0;
+                    int ssnId = 0;
                     using (DbReader dbr = DbFactory.ExecuteReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSql))
                     {
                         lstCodes = new List<Codes>();
@@ -408,7 +408,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
                         objRegionalFormat.AutoCalcDescAdjColumn = "False";
                     }
 
-                    if(iDefaultCountry == Conversion.ConvertStrToInteger(sCountryRowId))
+                    if (iDefaultCountry == Conversion.ConvertStrToInteger(sCountryRowId))
                     {
                         objRegionalFormat.DefaultCountry = true;
                     }
@@ -467,7 +467,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 objRegionalFormat.ZipCodeFormat = string.Empty;
             }
 
-            if(objRegionalFormat.PhoneFormatId == 0)
+            if (objRegionalFormat.PhoneFormatId == 0)
             {
                 objRegionalFormat.PhoneFormat = string.Empty;
             }
@@ -505,18 +505,32 @@ namespace Utilities.API.Helpers.LocalizationSetup
 
             value = ssnCodes.Split(sDataSeparator, StringSplitOptions.None);
 
-            foreach (string str in value)
+            if (string.IsNullOrEmpty(value[0]))
             {
                 dbr.Tables.Add("SSN_FORMAT");
-                if (!string.IsNullOrEmpty(str))
+                dbr.Fields.Add("COUNTRY_ID", objRegionalFormat.RowId);
+                dbr.Fields.Add("SSN_FORMATDESC", 0);
+                dbr.Fields.Add("SSN_ISNUMERIC", objRegionalFormat.IsNumeric);
+                dbr.Fields.Add("MASK_LENGTH", objRegionalFormat.MaskLength);
+                dbr.Fields.Add("MASK_DIRECTION", objRegionalFormat.MaskDirection);
+                dbr.Execute();
+                dbr.Reset(true);
+            }
+            else
+            {
+                foreach (string str in value)
                 {
-                    dbr.Fields.Add("COUNTRY_ID", objRegionalFormat.RowId);
-                    dbr.Fields.Add("SSN_FORMATDESC", str);
-                    dbr.Fields.Add("SSN_ISNUMERIC", objRegionalFormat.IsNumeric);
-                    dbr.Fields.Add("MASK_LENGTH", objRegionalFormat.MaskLength);
-                    dbr.Fields.Add("MASK_DIRECTION", objRegionalFormat.MaskDirection);
-                    dbr.Execute();
-                    dbr.Reset(true);
+                    dbr.Tables.Add("SSN_FORMAT");
+                    if (!string.IsNullOrEmpty(str))
+                    {
+                        dbr.Fields.Add("COUNTRY_ID", objRegionalFormat.RowId);
+                        dbr.Fields.Add("SSN_FORMATDESC", str);
+                        dbr.Fields.Add("SSN_ISNUMERIC", objRegionalFormat.IsNumeric);
+                        dbr.Fields.Add("MASK_LENGTH", objRegionalFormat.MaskLength);
+                        dbr.Fields.Add("MASK_DIRECTION", objRegionalFormat.MaskDirection);
+                        dbr.Execute();
+                        dbr.Reset(true);
+                    }
                 }
             }
 
@@ -524,18 +538,32 @@ namespace Utilities.API.Helpers.LocalizationSetup
 
             if (objRegionalFormat.DefaultCountry)
             {
-                foreach (string str in value)
+                if (string.IsNullOrEmpty(value[0]))
                 {
                     dbr.Tables.Add("SSN_FORMAT");
-                    if (!string.IsNullOrEmpty(str))
+                    dbr.Fields.Add("COUNTRY_ID", objRegionalFormat.RowId);
+                    dbr.Fields.Add("SSN_FORMATDESC", 0);
+                    dbr.Fields.Add("SSN_ISNUMERIC", objRegionalFormat.IsNumeric);
+                    dbr.Fields.Add("MASK_LENGTH", objRegionalFormat.MaskLength);
+                    dbr.Fields.Add("MASK_DIRECTION", objRegionalFormat.MaskDirection);
+                    dbr.Execute();
+                    dbr.Reset(true);
+                }
+                else
+                {
+                    foreach (string str in value)
                     {
-                        dbr.Fields.Add("COUNTRY_ID", "-1");
-                        dbr.Fields.Add("SSN_FORMATDESC", str);
-                        dbr.Fields.Add("SSN_ISNUMERIC", objRegionalFormat.IsNumeric);
-                        dbr.Fields.Add("MASK_LENGTH", objRegionalFormat.MaskLength);
-                        dbr.Fields.Add("MASK_DIRECTION", objRegionalFormat.MaskDirection);
-                        dbr.Execute();
-                        dbr.Reset(true);
+                        dbr.Tables.Add("SSN_FORMAT");
+                        if (!string.IsNullOrEmpty(str))
+                        {
+                            dbr.Fields.Add("COUNTRY_ID", "-1");
+                            dbr.Fields.Add("SSN_FORMATDESC", str);
+                            dbr.Fields.Add("SSN_ISNUMERIC", objRegionalFormat.IsNumeric);
+                            dbr.Fields.Add("MASK_LENGTH", objRegionalFormat.MaskLength);
+                            dbr.Fields.Add("MASK_DIRECTION", objRegionalFormat.MaskDirection);
+                            dbr.Execute();
+                            dbr.Reset(true);
+                        }
                     }
                 }
 
