@@ -20,7 +20,6 @@ const resEditReq: IRequest = {
 export class GlobalMessageSectionComponent implements OnInit {
   globalResourceSubscription: Subject<boolean> = new Subject();
   globalTypeSubscription: Subject<boolean> = new Subject();
-  @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: AssureCrudTableComponent;
 
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;

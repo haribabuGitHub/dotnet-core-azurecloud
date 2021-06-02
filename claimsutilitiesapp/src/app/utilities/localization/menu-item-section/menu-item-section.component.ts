@@ -31,7 +31,6 @@ export class MenuItemSectionComponent implements OnInit {
   getMenuSubscriptionThird: Subject<boolean> = new Subject();
   resourceEditRequest: IRequest = resEditReq;
   tempUrl: string;
-  @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: AssureCrudTableComponent;
 
   languageList:List<any>;
   menuResourceTypeList:List<any>;

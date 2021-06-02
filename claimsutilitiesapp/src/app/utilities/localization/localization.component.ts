@@ -102,8 +102,7 @@ export class LocalizationComponent implements OnInit {
         if (confirmed) {
           this.currentSelectionSection = Object.assign({}, item);
           this.selectedSectionName = item.name;
-          this.claimsForm.markAsPristine();
-          this.claimsForm.markAsUntouched();
+          this.MakeFormDirtyFalse();
         }else{
           this.currentSelectionSection = Object.assign({},this.currentSelectionSection);
           this.selectedSectionName = this.currentSelectionSection.name;
@@ -140,10 +139,6 @@ export class LocalizationComponent implements OnInit {
     }
   }
 
-  
-
-
-
   loadLangResourceContinue(selectedLanguage) {
     this.helper.languageCodeOptions = selectedLanguage;
     if (this.helper.resourceItemOptions == 0) {
@@ -152,6 +147,7 @@ export class LocalizationComponent implements OnInit {
       this.resourceEditRequest.url = this.helper.getUtilityPath(this.tempUrl);
       this.helper.getGlobalResource(selectedLanguage.toString(), this.helper.resourceTypeOptions).subscribe((response) => {
         this.helper.claimsForm.controls.messageList.patchValue(response);
+        this.MakeFormDirtyFalse();
       });
     }
     else if (this.helper.resourceItemOptions == 1) {
@@ -161,11 +157,13 @@ export class LocalizationComponent implements OnInit {
       this.helper.claimsForm.controls.messageList.patchValue([]);
       this.helper.getLocalResources(selectedLanguage.toString(), this.helper.resourceTypeOptions, this.helper.pageIdOptions).subscribe((response) => {
         this.helper.claimsForm.controls.messageList.patchValue(response);
+        this.MakeFormDirtyFalse();
       });
     }
     else if (this.helper.resourceItemOptions == 2) {
       this.helper.getMenuResource(selectedLanguage.toString(), this.helper.resourceTypeOptions).subscribe((response) => {
         this.helper.claimsForm.controls.menuResource.patchValue(response);
+        this.MakeFormDirtyFalse();
       });
     }
     else if (this.helper.resourceItemOptions == 3) {
@@ -177,6 +175,7 @@ export class LocalizationComponent implements OnInit {
         this.helper.claimsForm.controls.messageList.patchValue([]);
         this.helper.getSearchTable(this.helper.languageCodeOptions.toString()).subscribe((response) => {
           this.helper.claimsForm.controls.pageCategoryList.patchValue(response);
+          this.MakeFormDirtyFalse();
         });
       }
       else if (this.helper.resourceTypeOptions == 8) // Admin tracking
@@ -185,11 +184,21 @@ export class LocalizationComponent implements OnInit {
         this.helper.claimsForm.controls.messageList.patchValue([]);
         this.helper.getAdminTrackingTable(this.helper.languageCodeOptions.toString()).subscribe((response) => {
           this.helper.claimsForm.controls.pageCategoryList.patchValue(response);
+          this.MakeFormDirtyFalse();
         });
       }
     }
-
+    setTimeout(() => {
+      this.MakeFormDirtyFalse();
+    }, 100);
   }
+
+  MakeFormDirtyFalse()
+  {
+    this.claimsForm.markAsPristine();
+    this.claimsForm.markAsUntouched();
+  }
+
   ConfirmDataChange = (selectedLanguage) => {
     const options = {
       title: this.resources.hdrconfirm.description,
@@ -200,8 +209,7 @@ export class LocalizationComponent implements OnInit {
     this.confirmationDialogService.confirm(options);
     this.confirmationDialogService.confirmed().subscribe(confirmed => {
       if (confirmed) {
-        this.claimsForm.markAsPristine();
-        this.claimsForm.markAsUntouched();
+        this.MakeFormDirtyFalse();
         this.loadLangResourceContinue(selectedLanguage);
         this.selectedType = selectedLanguage;
       }

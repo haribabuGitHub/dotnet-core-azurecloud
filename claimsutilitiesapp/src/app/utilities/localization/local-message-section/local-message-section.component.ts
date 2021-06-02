@@ -39,7 +39,6 @@ export class LocalMessageSectionComponent implements OnInit {
   getMLPagesSubscriptionSecond: Subject<boolean> = new Subject();
   getPageSpecificSubscription: Subject<boolean> = new Subject();
   getUXMdiMenuSubscription: Subject<boolean> = new Subject();
-  @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: AssureCrudTableComponent;
 
   message: { [key: string]: string };
   localResourceTypeList: List<any>;

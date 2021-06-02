@@ -25,7 +25,6 @@ export class SearchMessageSectionComponent implements OnInit {
   @Input() resources: any;
   @Input() onLoad: boolean;
   @Input() updatePermission: boolean;
-  @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: AssureCrudTableComponent;
 
   getSearchTableSubscription: Subject<boolean> = new Subject();
   getAdminTableSubscription: Subject<boolean> = new Subject();

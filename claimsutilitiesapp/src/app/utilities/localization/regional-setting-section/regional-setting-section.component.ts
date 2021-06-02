@@ -39,7 +39,6 @@ export class RegionalSettingSectionComponent implements OnInit {
   ssnTypeRequest = SSNTypeRequest;
   regionalFormatGet = RegionalFormatGetRequest;
   columns: Array<string>;
-  @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: AssureCrudTableComponent;
 
   constructor(private helper: LocalizationService,private messageService: MessageService) {
     this.resourceEditRequest.url = this.helper.getUtilityPath("localization/regionalconfigurations");
