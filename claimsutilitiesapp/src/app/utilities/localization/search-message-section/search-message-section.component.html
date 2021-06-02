@@ -39,11 +39,11 @@
             </ng-template>
             <div class="card-body card-body-display card-body-main-content">
 
-                <div class="col-md-9 col-xl-9 mb-4  card-body-right-content">
+                <div class="mb-4 mb-4 w-100 h-100 card-body-right-content">
                     <div class="card sys-content-section card-content-align">
                         <div class="card-body">
                             <dxc-claims-crud-table *ngIf='false' formControlName="pageCategoryList"
-                                (action)="gridEventHandler($event)" [editRequest]="resourceEditRequest"
+                                (action)="gridEventHandler($event, false)" [editRequest]="resourceEditRequest"
                                 [dateColumns]="[]" [columns]="['resourceValue']" [parentForm]="parentFormGroup"
                                 [editableColumns]="upsertCategoryFields" [searchable]="true" [notification]=""
                                 uniqueIdentifier="tableId" [resource]="categoryMessage"
@@ -81,11 +81,11 @@
             </ng-template>
             <div class="card-body card-body-display card-body-main-content">
 
-                <div class="col-md-9 col-xl-9 mb-4 card-body-right-content">
+                <div class="mb-4 w-100 h-100 mb-4 card-body-right-content">
                     <div class="card sys-content-section card-content-align">
                         <div class="card-body">
                             <dxc-claims-crud-table *ngIf='false' formControlName="adminTrackingTableList"
-                                (action)="gridEventHandler($event)" [editRequest]="resourceEditRequest"
+                                (action)="gridEventHandler($event, false)" [editRequest]="resourceEditRequest"
                                 [dateColumns]="[]" [columns]="['resourceValue']" [parentForm]="parentFormGroup"
                                 [editableColumns]="upsertAdminTrackingFields" [searchable]="true" [notification]=""
                                 uniqueIdentifier="resourceKey" [resource]="adminTrackingMessage"
@@ -121,10 +121,10 @@
             </ng-template>
             <div class="card-body card-body-display card-body-main-content">
 
-                <div class="col-md-9 col-xl-9 mb-4 card-body-right-content">
+                <div class="mb-4 mb-4 w-100 h-100 card-body-right-content">
                     <div class="card sys-content-section card-content-align">
                         <div class="card-body">
-                            <dxc-claims-crud-table formControlName="searchGroupList" (action)="gridEventHandler($event)"
+                            <dxc-claims-crud-table formControlName="searchGroupList" (action)="gridEventHandler($event, false)"
                                 [editRequest]="resourceEditRequest" [dateColumns]="[]" [columns]="['resourceValue']"
                                 [editableColumns]="upsertGroupFields" [searchable]="true" [notification]=""
                                 uniqueIdentifier="resourceKey" [resource]="groupMessage" [parentForm]="parentFormGroup"
@@ -146,7 +146,7 @@
             </ng-template>
             <div class="card-body card-body-display card-body-main-content">
 
-                <div class="col-md-9 col-xl-9 mb-4 card-body-right-content">
+                <div class="mb-4 mb-4 w-100 h-100 card-body-right-content">
                     <div class="card h-100 card-content-align sys-content-section">
                         <div class="card-body">
                             <div class="row">

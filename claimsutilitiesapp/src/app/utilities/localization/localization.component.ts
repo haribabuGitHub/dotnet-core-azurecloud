@@ -141,54 +141,10 @@ export class LocalizationComponent implements OnInit {
 
   loadLangResourceContinue(selectedLanguage) {
     this.helper.languageCodeOptions = selectedLanguage;
-    if (this.helper.resourceItemOptions == 0) {
-      this.helper.claimsForm.controls.messageList.patchValue([]);
-      this.tempUrl = "localization/" + selectedLanguage + "/resourceitem/0/resourcetype/" + this.helper.resourceTypeOptions.toString();
-      this.resourceEditRequest.url = this.helper.getUtilityPath(this.tempUrl);
-      this.helper.getGlobalResource(selectedLanguage.toString(), this.helper.resourceTypeOptions).subscribe((response) => {
-        this.helper.claimsForm.controls.messageList.patchValue(response);
-        this.MakeFormDirtyFalse();
-      });
-    }
-    else if (this.helper.resourceItemOptions == 1) {
-      this.tempUrl = "localization/" + selectedLanguage + "/resourceitem/1/resourcetype/" + this.helper.resourceTypeOptions.toString();
-      this.resourceEditRequest.url = this.helper.getUtilityPath(this.tempUrl);
-      this.helper.languageCodeOptions = selectedLanguage;
-      this.helper.claimsForm.controls.messageList.patchValue([]);
-      this.helper.getLocalResources(selectedLanguage.toString(), this.helper.resourceTypeOptions, this.helper.pageIdOptions).subscribe((response) => {
-        this.helper.claimsForm.controls.messageList.patchValue(response);
-        this.MakeFormDirtyFalse();
-      });
-    }
-    else if (this.helper.resourceItemOptions == 2) {
-      this.helper.getMenuResource(selectedLanguage.toString(), this.helper.resourceTypeOptions).subscribe((response) => {
-        this.helper.claimsForm.controls.menuResource.patchValue(response);
-        this.MakeFormDirtyFalse();
-      });
-    }
-    else if (this.helper.resourceItemOptions == 3) {
-      this.tempUrl = "localization/" + selectedLanguage + "/resourceitem/3/resourcetype/" + this.helper.resourceTypeOptions.toString();
-      this.resourceEditRequest.url = this.helper.getUtilityPath(this.tempUrl);
-
-      if (this.helper.resourceTypeOptions == 8) { // search category
-        this.helper.claimsForm.controls.searchGroupList.patchValue([]);
-        this.helper.claimsForm.controls.messageList.patchValue([]);
-        this.helper.getSearchTable(this.helper.languageCodeOptions.toString()).subscribe((response) => {
-          this.helper.claimsForm.controls.pageCategoryList.patchValue(response);
-          this.MakeFormDirtyFalse();
-        });
-      }
-      else if (this.helper.resourceTypeOptions == 8) // Admin tracking
-      {
-        this.helper.claimsForm.controls.searchGroupList.patchValue([]);
-        this.helper.claimsForm.controls.messageList.patchValue([]);
-        this.helper.getAdminTrackingTable(this.helper.languageCodeOptions.toString()).subscribe((response) => {
-          this.helper.claimsForm.controls.pageCategoryList.patchValue(response);
-          this.MakeFormDirtyFalse();
-        });
-      }
-    }
+    let currentSection = this.selectedSectionName;
+    this.selectedSectionName = 'false';
     setTimeout(() => {
+      this.selectedSectionName = currentSection;
       this.MakeFormDirtyFalse();
     }, 100);
   }

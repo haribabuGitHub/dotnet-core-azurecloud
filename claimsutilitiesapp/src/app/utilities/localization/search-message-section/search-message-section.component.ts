@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, SimpleChanges, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { IRequest, EMethod, ITextInputProperties, IFieldsBaseProperties, EFieldsType, MessageService } from 'dxc-claims-lib';
+import { IRequest, EMethod, ITextInputProperties, IFieldsBaseProperties, EFieldsType, MessageService, ConfirmationDialogService } from 'dxc-claims-lib';
 import { LocalizationService } from './../helper.service';
 import { List } from 'immutable';
 import { Subject } from 'rxjs';
@@ -52,7 +52,11 @@ export class SearchMessageSectionComponent implements OnInit {
   searchTable: any;
   searchTableAdminTrack: any;
   groupOptions: Array<any>;
-  constructor(private helper: LocalizationService, private messageService: MessageService,) {
+  searchCat: number = 0;
+  searchAdmCat: number = 0;
+  searchGroupCat: number =0;
+  constructor(private helper: LocalizationService, private messageService: MessageService,
+    private confirmationDialogService: ConfirmationDialogService) {
     this.helper.resourceTypeOptions = 8;
     this.tempUrl = "localization/" + this.helper.languageCodeOptions.toString() + "/resourceitem/3/resourcetype/" + this.helper.resourceTypeOptions.toString();
     this.resourceEditRequest.url = this.helper.getUtilityPath(this.tempUrl);
@@ -76,7 +80,6 @@ export class SearchMessageSectionComponent implements OnInit {
     this.adminTrackingMessage = {
       resourceValue: this.resources.msgAdminTableHeader.description
     }
-
     this.helper.claimsForm.controls.pageCategoryList.patchValue([]);
     this.helper.claimsForm.controls.searchGroupList.patchValue([]);
     this.helper.claimsForm.controls.messageList.patchValue([]);
@@ -93,21 +96,41 @@ export class SearchMessageSectionComponent implements OnInit {
         var centers = response.filter(element => {
           return element.tableId == first;
         });
-
+        this.searchCat = first;
         this.helper.claimsForm.controls.pageCategoryList.patchValue(centers);
         this.helper.claimsForm.get('searchCatName').setValue(centers[0].resourceValue);
 
-        this.gridEventHandler(centers[0]);
+        this.gridEventHandler(centers[0], true);
       })
   }
   GroupChange(selectedValue) {
+    if (this.helper.claimsForm.dirty) {
+      this.ConfirmDataChange(selectedValue, 'groupOptionsList', 3);
+    }
+    else {
+      this.searchGroupCat = selectedValue;
+      this.loadGroupConfirm(selectedValue, true);
+    }
+  }
+  loadGroupConfirm(selectedValue, inFrom) {
     var groupValue = this.helper.claimsForm.controls.searchGroupList.value;
     var gridArg = groupValue.filter(element => {
       return element.resourceValue == selectedValue;
     })
-    this.gridEventHandler(gridArg[0]);
+    this.gridEventHandler(gridArg[0], inFrom);
   }
+
   loadSearchResources(selectedValue) {
+    if (this.helper.claimsForm.dirty) {
+      this.ConfirmDataChange(selectedValue, 'selectedSearchType', 1);
+    }
+    else {
+      this.searchCat = selectedValue;
+      this.loadSearchResourceConfirm(selectedValue, true);
+    }
+  }
+
+  loadSearchResourceConfirm(selectedValue, inFrom) {
     this.groupOptions = Array<any>();
     if (selectedValue == 20) {
       this.showAdminTrackingPages = true;
@@ -127,10 +150,11 @@ export class SearchMessageSectionComponent implements OnInit {
             this.listAdmintrackObje.push({ value: childObj.tableId, label: childObj.tableName, iconName: "admin_panel_settings" });
           });
           this.searchTableAdminTrack = response;
+          this.searchAdmCat = this.listAdmintrackObje[0].value;
           // bind drop down
           this.helper.claimsForm.get('selectedAdminTrackType').setValue(response[0].tableId);
           this.helper.claimsForm.get('searchAdmTrackField').setValue(this.searchTableAdminTrack[0].resourceValue);
-          this.gridEventHandler(response[0]);
+          this.gridEventHandler(response[0], inFrom);
 
         });
     }
@@ -139,7 +163,7 @@ export class SearchMessageSectionComponent implements OnInit {
       var centers = this.searchTable.filter(element => {
         return element.tableId == selectedValue;
       });
-      if(centers[0].resourceValue == null || centers[0].resourceValue == ''){
+      if (centers[0].resourceValue == null || centers[0].resourceValue == '') {
         var older = this.listObje.filter(element => {
           return element.tableId == selectedValue;
         });
@@ -150,16 +174,28 @@ export class SearchMessageSectionComponent implements OnInit {
       this.helper.claimsForm.controls.adminTrackingTableList.patchValue([]);
       this.helper.claimsForm.controls.searchGroupList.patchValue([]);
       this.helper.claimsForm.controls.messageList.patchValue([]);
-      this.gridEventHandler(centers[0]);
+      this.gridEventHandler(centers[0], inFrom);
     }
   }
+
   loadAdminTrackSearchResources(selectedValue) {
+    if (this.helper.claimsForm.dirty) {
+      this.ConfirmDataChange(selectedValue, 'selectedAdminTrackType', 2);
+    }
+    else {
+      this.searchAdmCat = selectedValue;
+      this.loadAdminTrackSearchConfirm(selectedValue, true);
+    }
+  }
+
+  loadAdminTrackSearchConfirm(selectedValue, inFrom) {
     var centers = this.searchTableAdminTrack.filter(element => {
       return element.tableId == selectedValue;
     });
     this.helper.claimsForm.get('searchAdmTrackField').setValue(centers[0].resourceValue);
-    this.gridEventHandler(centers[0]);
+    this.gridEventHandler(centers[0], inFrom);
   }
+
   ngOnChanges(changes: SimpleChanges) {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
       this.languageList = this.helper.languageOptions;
@@ -167,7 +203,7 @@ export class SearchMessageSectionComponent implements OnInit {
     }
   }
 
-  gridEventHandler(gridArg) {
+  gridEventHandler(gridArg, infrom) {
     this.helper.claimsForm.get('groupOptionsList').setValue(gridArg.resourceValue);
     if (gridArg && gridArg.resourceKey && gridArg.resourceKey == 'srhAdministrativeTrackingSearch') {
 
@@ -177,6 +213,8 @@ export class SearchMessageSectionComponent implements OnInit {
         .pipe(takeUntil(this.getAdminTableSecondSubscription))
         .subscribe((response) => {
           this.helper.claimsForm.controls.adminTrackingTableList.patchValue(response);
+          if (infrom)
+            this.markFormUnTouched();
         });
     }
     else if (gridArg && gridArg.resourceKey && gridArg.resourceKey != 'srhAdministrativeTrackingSearch' && gridArg.ResourceType == 7) {
@@ -187,7 +225,8 @@ export class SearchMessageSectionComponent implements OnInit {
         .subscribe((response) => { // 6 corresponds to group
           this.helper.claimsForm.controls.searchGroupList.patchValue(response);
           this.populateGroup(response);
-
+          if (infrom)
+            this.markFormUnTouched();
         });
     }
     if (gridArg && gridArg.ResourceType && gridArg.ResourceType == 7) // search category
@@ -200,6 +239,8 @@ export class SearchMessageSectionComponent implements OnInit {
         .subscribe((response) => { // 6 corresponds to group
           this.helper.claimsForm.controls.searchGroupList.patchValue(response);
           this.populateGroup(response);
+          if (infrom)
+            this.markFormUnTouched();
         });
     }
     else if (gridArg && gridArg.ResourceType && gridArg.ResourceType == 8) // admin track
@@ -211,6 +252,8 @@ export class SearchMessageSectionComponent implements OnInit {
         .subscribe((response) => { // 6 corresponds to group
           this.helper.claimsForm.controls.searchGroupList.patchValue(response);
           this.populateGroup(response);
+          if (infrom)
+            this.markFormUnTouched();
         });
       this.helper.claimsForm.get('groupOptionsList').setValue(gridArg.resourceValue);
     }
@@ -223,6 +266,8 @@ export class SearchMessageSectionComponent implements OnInit {
         .pipe(takeUntil(this.getLocalResourceSubscription))
         .subscribe((response) => { // 5 corresponds to field
           this.helper.claimsForm.controls.messageList.patchValue(response);
+          if (infrom)
+            this.markFormUnTouched();
         });
     }
     else if (this.helper.pageIdOptions > 0 && gridArg && gridArg.ResourceType && gridArg.ResourceType == 6 && this.showAdminTrackingPages) // admin track
@@ -232,6 +277,8 @@ export class SearchMessageSectionComponent implements OnInit {
         .pipe(takeUntil(this.getAdminTrackingResourceSecondSubscription))
         .subscribe((response) => { // 5 corresponds to field
           this.helper.claimsForm.controls.messageList.patchValue(response);
+          if (infrom)
+            this.markFormUnTouched();
         });
     }
   }
@@ -239,10 +286,11 @@ export class SearchMessageSectionComponent implements OnInit {
     this.groupOptions = [];
     this.groupOptions.splice(0, this.groupOptions.length);
     response.forEach(childObj => {
-      this.groupOptions.push({ value: childObj.resourceValue, label: childObj.resourceValue, iconName: "table_view", key : childObj.resourceKey });
+      this.groupOptions.push({ value: childObj.resourceValue, label: childObj.resourceValue, iconName: "table_view", key: childObj.resourceKey });
     });
     this.helper.claimsForm.get('groupOptionsList').setValue(this.groupOptions[0].value);
-    this.gridEventHandler(response[0]);
+    this.searchGroupCat = this.groupOptions[0].value;
+    this.gridEventHandler(response[0], false);
   }
   saveSearchCatName(id) {
     if (id == 1) {
@@ -271,7 +319,7 @@ export class SearchMessageSectionComponent implements OnInit {
           this.helper.claimsForm.markAsPristine();
           this.helper.claimsForm.markAsUntouched();
           this.messageService.Success(this.resources.lblSavedSuccessfullyMsg.description);
-          
+
         }
       });
   }
@@ -421,4 +469,54 @@ export class SearchMessageSectionComponent implements OnInit {
     this.hideSection = !this.hideSection;
   }
 
+  ConfirmDataChange = (selectedVal, CtrlName, onType) => {
+    debugger;
+    const options = {
+      title: this.resources.hdrconfirm.description,
+      message: this.resources.confirmtxt.description,
+      cancelText: this.resources.btncancel.description,
+      confirmText: this.resources.btnok.description,
+    };
+    this.confirmationDialogService.confirm(options);
+    this.confirmationDialogService.confirmed().subscribe(confirmed => {
+      if (confirmed) {
+        switch (onType) {
+          case 1:
+            this.searchCat = selectedVal;
+            this.loadSearchResourceConfirm(selectedVal, true);
+            break;
+          case 2:
+            this.searchAdmCat = selectedVal;
+            this.loadAdminTrackSearchConfirm(selectedVal, true);
+            break;
+            case 3:
+            this.searchGroupCat = selectedVal;
+            this.loadGroupConfirm(selectedVal, true);
+            break;
+        }
+      }
+      else {
+        switch (onType) {
+          case 1:
+            this.setPreviousValue(this.searchCat, CtrlName);
+            break;
+          case 2:
+            this.setPreviousValue(this.searchAdmCat, CtrlName);
+            break;
+            case 2:
+            this.setPreviousValue(this.searchGroupCat, CtrlName);
+            break;
+        }
+      }
+    });
+  };
+
+  setPreviousValue(selectedVal, CtrlName) {
+    this.helper.claimsForm.get(CtrlName).setValue(selectedVal);
+  }
+
+  markFormUnTouched() {
+    this.helper.claimsForm.markAsPristine();
+    this.helper.claimsForm.markAsUntouched();
+  }
 }
