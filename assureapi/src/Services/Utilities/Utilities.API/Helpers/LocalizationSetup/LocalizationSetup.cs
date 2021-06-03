@@ -663,7 +663,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
                         new UtilitiesHelper().ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "riskmasterapi/resources/pages/" + objResourceItem.PageId);
                     }
 
-                    new UtilitiesHelper().ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "riskmasterapi/resources/global/" + objResourceItem.ResourceId.ToString());
+                    new UtilitiesHelper().ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "riskmasterapi/globalresources/" + objResourceItem.ResourceId.ToString());
                     new UtilitiesHelper().ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "riskmasterapi/menuconfiguration/configurations/MDIMenu");
                     break;
             }
