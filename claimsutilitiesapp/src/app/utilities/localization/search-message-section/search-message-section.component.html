@@ -1,28 +1,22 @@
 <div class="form-group" [formGroup]="parentFormGroup">
     <div class="row">
-        <div class="col-md-5">
-            <dxc-claims-label class="float-left" [text]="resources | resource: 'msgCategoryHeader'"
-                id="lbl_menuResourceTypeList">
+        <div class="col-md-4 ml-3">
+            <dxc-claims-label [text]="resources | resource: 'msgCategoryHeader'" id="lbl_menuResourceTypeList">
             </dxc-claims-label>
-            <div class="float-left">
-                <dxc-claims-dropdown sizes="fitContent" margin="small" (onChange)="loadSearchResources($event)"
-                    [options]="listObje" formControlName="selectedSearchType" id="searchTypeList"
-                    arialabelledby="lbl_searchTypeList">
-                </dxc-claims-dropdown>
-            </div>
+            <dxc-claims-dropdown sizes="fitContent" margin="small" (onChange)="loadSearchResources($event)"
+                [options]="listObje" formControlName="selectedSearchType" id="searchTypeList"
+                arialabelledby="lbl_searchTypeList">
+            </dxc-claims-dropdown>
         </div>
 
-        <div class="col-md-5" *ngIf="showAdminTrackingPages">
+        <div class="col-md-3" *ngIf="showAdminTrackingPages">
             <dxc-claims-label class="float-left" [text]="resources | resource: 'msgAdminTableHeader'"
-                id="lbl_menuResourceTypeList">
+                id="lbl_menuResourceAdminTypeList">
             </dxc-claims-label>
-            <div class="float-left">
-                <dxc-claims-dropdown sizes="fitContent" margin="small"
-                    (onChange)="loadAdminTrackSearchResources($event)" [options]="listAdmintrackObje"
-                    formControlName="selectedAdminTrackType" id="AdminTrackTypeList"
-                    arialabelledby="lbl_searchTypeList">
-                </dxc-claims-dropdown>
-            </div>
+            <dxc-claims-dropdown sizes="fitContent" margin="small" (onChange)="loadAdminTrackSearchResources($event)"
+                [options]="listAdmintrackObje" formControlName="selectedAdminTrackType" id="AdminTrackTypeList"
+                arialabelledby="lbl_menuResourceAdminTypeList">
+            </dxc-claims-dropdown>
         </div>
     </div>
 
@@ -57,7 +51,7 @@
                                         formControlName="searchCatName">
                                     </dxc-claims-textinput>
                                 </div>
-                                <div class="btn-save-interface">
+                                <div *ngIf="updatePermission" class="btn-save-interface">
                                     <dxc-claims-button iconname="done" (onclick)="saveSearchCatName(1)" [title]="'Save'"
                                         tooltip-placement="bottom-left" skipLocationChange="true">
                                     </dxc-claims-button>
@@ -98,11 +92,10 @@
                                         formControlName="searchAdmTrackField">
                                     </dxc-claims-textinput>
                                 </div>
-                                <div class="btn-save-interface">
+                                <div *ngIf="updatePermission" class="btn-save-interface">
                                     <dxc-claims-button iconname="done" (onclick)="saveSearchCatName(2)" [title]="'Save'"
                                         tooltip-placement="bottom-left" skipLocationChange="true">
                                     </dxc-claims-button>
-
                                 </div>
                             </div>
                         </div>
@@ -124,10 +117,11 @@
                 <div class="mb-4 mb-4 w-100 h-100 card-body-right-content">
                     <div class="card sys-content-section card-content-align">
                         <div class="card-body">
-                            <dxc-claims-crud-table formControlName="searchGroupList" (action)="gridEventHandler($event, false)"
-                                [editRequest]="resourceEditRequest" [dateColumns]="[]" [columns]="['resourceValue']"
-                                [editableColumns]="upsertGroupFields" [searchable]="true" [notification]=""
-                                uniqueIdentifier="resourceKey" [resource]="groupMessage" [parentForm]="parentFormGroup"
+                            <dxc-claims-crud-table formControlName="searchGroupList"
+                                (action)="gridEventHandler($event, false)" [editRequest]="resourceEditRequest"
+                                [dateColumns]="[]" [columns]="['resourceValue']" [editableColumns]="upsertGroupFields"
+                                [searchable]="true" [notification]="" uniqueIdentifier="resourceKey"
+                                [resource]="groupMessage" [parentForm]="parentFormGroup"
                                 [isEditRequired]="updatePermission" [requiredField]="">
                             </dxc-claims-crud-table>
                         </div>
@@ -150,11 +144,11 @@
                     <div class="card h-100 card-content-align sys-content-section">
                         <div class="card-body">
                             <div class="row">
-                                <div class="col-md-5">
+                                <div class="col-md-3">
                                     <dxc-claims-label class="float-left" text="Group Resource"
                                         id="lbl_menuResourceGroupList">
                                     </dxc-claims-label>
-                                    <div class="float-left">
+                                    <div>
                                         <dxc-claims-dropdown sizes="fitContent" margin="small"
                                             (onChange)="GroupChange($event)" [options]="groupOptions"
                                             formControlName="groupOptionsList" id="groupOptionsList"
@@ -166,11 +160,10 @@
                             </div>
                             <dxc-claims-crud-table formControlName="messageList" [editRequest]="resourceEditRequest"
                                 [dateColumns]="[]" [columns]="['resourceValue']" [editableColumns]="upsertMessageFields"
-                                [searchable]="true" [notification]="" uniqueIdentifier="resourceKey" [parentForm]="parentFormGroup"
-                                [resource]="fieldMessage" [isEditRequired]="updatePermission" [requiredField]="">
+                                [searchable]="true" [notification]="" uniqueIdentifier="resourceKey"
+                                [parentForm]="parentFormGroup" [resource]="fieldMessage"
+                                [isEditRequired]="updatePermission" [requiredField]="">
                             </dxc-claims-crud-table>
-
-
                         </div>
                     </div>
                 </div>
