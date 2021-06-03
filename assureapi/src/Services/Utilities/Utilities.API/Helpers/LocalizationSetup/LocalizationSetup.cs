@@ -503,9 +503,9 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 dbr = DbFactory.GetDbWriter(objUserLogin.objRiskmasterDatabase.ConnectionString);
             }
 
-            value = ssnCodes.Split(sDataSeparator, StringSplitOptions.None);
+            value = ssnCodes.Split(sDataSeparator, StringSplitOptions.RemoveEmptyEntries);
 
-            if (string.IsNullOrEmpty(value[0]))
+            if (value.Length == 0)
             {
                 dbr.Tables.Add("SSN_FORMAT");
                 dbr.Fields.Add("COUNTRY_ID", objRegionalFormat.RowId);
@@ -538,7 +538,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
 
             if (objRegionalFormat.DefaultCountry)
             {
-                if (string.IsNullOrEmpty(value[0]))
+                if (value.Length == 0)
                 {
                     dbr.Tables.Add("SSN_FORMAT");
                     dbr.Fields.Add("COUNTRY_ID", objRegionalFormat.RowId);
