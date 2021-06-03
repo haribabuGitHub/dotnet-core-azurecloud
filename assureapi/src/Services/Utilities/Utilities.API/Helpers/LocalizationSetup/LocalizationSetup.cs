@@ -130,7 +130,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
         {
             string baseLangCode = configKeys.GetValue<string>("RMABaseLangCodeWithCulture").Split("|")[0];
             bool isFDMScreen = false;
-            if ((pageId >= 10000) && (pageId != 1480000) && (pageId != 1470000) && (pageId != 1460000))
+            if ((pageId >= 10000) && (pageId != 1480000) && (pageId != 1470000) && (pageId != 1460000) && (pageId != 20009))
             {
                 isFDMScreen = true;
             }
