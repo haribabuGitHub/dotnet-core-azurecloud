@@ -516,43 +516,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 }
 
                 localizationResource.MenuResourceTypeList = lstItem;
-
-                lstItem = new List<IDictionary<string, object>>();
-                filteredResoureItem.Clear();
-                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("searchResourceType")).ToDictionary(x => x.Key, x => x.Value);
-                foreach (var item in filteredResoureItem)
-                {
-                    objItem = new Dictionary<string, object>();
-                    switch (item.Key)
-                    {
-                        case "searchResourceType_option1":
-                            objItem.Add("value", 1);
-                            objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
-                            objItem.Add("iconName", "category");
-                            lstItem.Add(objItem);
-                            break;
-                        case "searchResourceType_option2":
-                            objItem.Add("value", 2);
-                            objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
-                            objItem.Add("iconName", "table_view");
-                            lstItem.Add(objItem);
-                            break;
-                        case "searchResourceType_option3":
-                            objItem.Add("value", 3);
-                            objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
-                            objItem.Add("iconName", "text_fields");
-                            lstItem.Add(objItem);
-                            break;
-                        case "searchResourceType_option4":
-                            objItem.Add("value", 4);
-                            objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
-                            objItem.Add("iconName", "admin_panel_settings");
-                            lstItem.Add(objItem);
-                            break;
-                    }
-                }
-
-                localizationResource.SearchTypeList = lstItem;
             }
             catch (Exception)
             {

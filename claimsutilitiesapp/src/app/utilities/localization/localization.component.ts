@@ -126,7 +126,6 @@ export class LocalizationComponent implements OnInit {
     this.helper.resourceListOptions = response.resourceTypeList.sort((a,b) => a.label.localeCompare(b.label));;
     this.helper.localResourceListOptions = response.localResourceTypeList.sort((a,b) => a.label.localeCompare(b.label));
     this.helper.menuTypeListOptions = response.menuResourceTypeList;
-    this.helper.searchTypeOptions = response.searchTypeList;
     this.helper.adminTrackingTableOptions = response.adminTrackingTableList;
   }
 

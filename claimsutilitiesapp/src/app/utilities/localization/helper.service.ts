@@ -16,7 +16,6 @@ export class LocalizationService {
   private resourceTypeList: List<any> = List<any>();
   private localResourceTypeList: List<any> = List<any>();
   private menuResourceTypeList: List<any> = List<any>();
-  private searchTypeList: List<any> = List<any>();
   private adminTrackingList: List<any> = List<any>();
 
   private resourceItem: number = 0;
@@ -106,12 +105,7 @@ export class LocalizationService {
   set searchNodeOptions(val: string) {
     this.searchNode = val
   }
-  get searchTypeOptions(){
-    return this.searchTypeList;
-  }
-  set searchTypeOptions(val: List<any>){
-    this.searchTypeList = val;
-  }
+ 
 
   createFormBuilder() {
     this.claimsForm = this.fb.group({
@@ -135,7 +129,6 @@ export class LocalizationService {
       menuResourceTypeList:[[]],
       selectedMenuResourceType:[[9]],
       adminTrackingTableList:[[]],
-      searchTypeList:[[]],
       selectedAdminTrackType:[[]],
       selectedSearchType:[1],
       searchAdmTrackField:[''],
