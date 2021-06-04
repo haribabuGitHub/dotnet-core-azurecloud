@@ -4,7 +4,7 @@ import { LocalizationService } from './../helper.service';
 import { List } from 'immutable';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { EAction, EFieldsType, EMethod, IFieldsBaseProperties, IRequest, ITextInputProperties, MessageService } from 'dxc-claims-lib';
+import { ConfirmationDialogService, EAction, EFieldsType, EMethod, IFieldsBaseProperties, IRequest, ITextInputProperties, MessageService } from 'dxc-claims-lib';
 
 const resEditReq: IRequest = {
   url: '',
@@ -37,7 +37,7 @@ export class MenuItemSectionComponent implements OnInit {
   listOfMenu: { [key: string]: string };
   resourceInstance: any;
 
-  constructor(private helper: LocalizationService,private messageService: MessageService,) { 
+  constructor(private helper: LocalizationService,private messageService: MessageService,private confirmationDialogService: ConfirmationDialogService) { 
     this.helper.resourceTypeOptions = 12;
     this.tempUrl = "localization/" + this.helper.languageCodeOptions.toString() + "/resourceitem/2/resourcetype/" + this.helper.resourceTypeOptions.toString();
     this.resourceEditRequest.url = this.helper.getUtilityPath(this.tempUrl);
@@ -83,6 +83,36 @@ export class MenuItemSectionComponent implements OnInit {
   }
 
   loadMenuTypeResources(selectedValue){
+    if (this.helper.claimsForm.dirty)
+    this.ConfirmDataChange(selectedValue);
+    else {
+    this.BindMenuTypeResources(selectedValue);
+  }
+  }
+
+  ConfirmDataChange = (selectedType) => {
+    const options = {
+      title: this.resources.hdrconfirm.description,
+      message: this.resources.confirmtxt.description,
+      cancelText: this.resources.btncancel.description,
+      confirmText: this.resources.btnok.description,
+    };
+    this.confirmationDialogService.confirm(options);
+    this.confirmationDialogService.confirmed().subscribe(confirmed => {
+      if (confirmed) {
+        this.helper.claimsForm.markAsPristine();
+        this.helper.claimsForm.markAsUntouched();
+        this.BindMenuTypeResources(selectedType);
+        this.selectedMenuType = selectedType;
+      }
+      else {
+        this.parentFormGroup.get('selectedMenuResourceType').setValue(this.selectedMenuType);
+      }
+    });
+  };
+
+  BindMenuTypeResources(selectedValue)
+  {
     this.helper.resourceTypeOptions = selectedValue;
     this.selectedMenuType = selectedValue;
     if(selectedValue == 11)
@@ -91,6 +121,8 @@ export class MenuItemSectionComponent implements OnInit {
     .pipe(takeUntil(this.getMenuSubscriptionThird))
     .subscribe((response) => {
       this.helper.claimsForm.controls.menuResource.patchValue(response);
+      this.helper.claimsForm.markAsPristine();
+      this.helper.claimsForm.markAsUntouched();
     });
     }
     else
@@ -99,6 +131,8 @@ export class MenuItemSectionComponent implements OnInit {
       .pipe(takeUntil(this.getMenuSubscriptionThird))
       .subscribe((response) => {
         this.helper.claimsForm.controls.uxMdiMenuList.patchValue(response);
+        this.helper.claimsForm.markAsPristine();
+        this.helper.claimsForm.markAsUntouched();
       });
     }
   

@@ -2,7 +2,7 @@ import { Component, OnInit, Input, SimpleChanges} from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
 import { LocalizationService} from './../helper.service';
-import { IRequest, EMethod, ITextAreaInputProperties, IFieldsBaseProperties, EFieldsType ,EAction,MessageService} from 'dxc-claims-lib';
+import { IRequest, EMethod, ITextAreaInputProperties, IFieldsBaseProperties, EFieldsType ,EAction,MessageService, ConfirmationDialogService} from 'dxc-claims-lib';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -26,13 +26,14 @@ export class GlobalMessageSectionComponent implements OnInit {
   @Input() updatePermission: boolean;
 
   message: { [key: string]: string };
+  previosuSelectedType: number = 1;
   resourceTypeList: List<any>;
   resourceEditRequest: IRequest = resEditReq;
   tempUrl: string;
   saveResource: string;
   resourceType: string;
 
-  constructor(private helper: LocalizationService,private messageService: MessageService) {
+  constructor(private helper: LocalizationService,private messageService: MessageService,private confirmationDialogService: ConfirmationDialogService) {
   }
 
   ngOnInit() {
@@ -57,6 +58,37 @@ export class GlobalMessageSectionComponent implements OnInit {
   }
 
   loadGlobalTypeResources(selectedType) {
+  if (this.helper.claimsForm.dirty)
+    this.ConfirmDataChange(selectedType);
+  else
+  {
+  this.BindGlobalTypeResources(selectedType);
+  }
+  }
+
+  ConfirmDataChange = (selectedType) => {
+    const options = {
+      title: this.resources.hdrconfirm.description,
+      message: this.resources.confirmtxt.description,
+      cancelText: this.resources.btncancel.description,
+      confirmText: this.resources.btnok.description,
+    };
+    this.confirmationDialogService.confirm(options);
+    this.confirmationDialogService.confirmed().subscribe(confirmed => {
+      if (confirmed) {
+        this.helper.claimsForm.markAsPristine();
+        this.helper.claimsForm.markAsUntouched();
+        this.BindGlobalTypeResources(selectedType);
+        this.previosuSelectedType = selectedType;
+      }
+      else {
+        this.parentFormGroup.get('selectedResourceType').setValue(this.previosuSelectedType);
+      }
+    });
+  };
+
+  BindGlobalTypeResources(selectedType)
+  {
     this.helper.resourceTypeOptions = selectedType;
     this.helper.claimsForm.controls.messageList.patchValue([]);
     this.tempUrl = "localization/" + this.helper.languageCodeOptions  + "/resourceitem/0/resourcetype/" + selectedType.toString();
@@ -65,6 +97,8 @@ export class GlobalMessageSectionComponent implements OnInit {
     .pipe(takeUntil(this.globalTypeSubscription))
     .subscribe((response) => {
       this.helper.claimsForm.controls.messageList.patchValue(response);
+      this.helper.claimsForm.markAsPristine();
+      this.helper.claimsForm.markAsUntouched();
     });
   }
 
