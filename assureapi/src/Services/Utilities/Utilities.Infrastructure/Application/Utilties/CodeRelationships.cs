@@ -159,6 +159,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             tableId2 = objCache.GetTableId("POLICY_CLAIM_LOB");
                             subTableId = objCache.GetTableId("POLICY_LOB_AND_CLAIM_TYPE");
                         }
+                        else if (string.Equals(relationshipId, objCache.GetCodeId("POLTOCT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                        {
+                            tableId1 = objCache.GetTableId("CLAIM_TYPE");
+                            tableId2 = objCache.GetTableId("POLICY_CLAIM_LOB");
+                            subTableId = objCache.GetTableId("POLICY_LOB_AND_CLAIM_TYPE");
+                        }
                         else if (string.Equals(relationshipId, objCache.GetCodeId("RCCRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase) || string.Equals(relationshipId, objCache.GetCodeId("RCCRTN", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
                         {
                             tableId1 = (int)TableIDs.COMPONENT;
@@ -183,6 +189,24 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             tableId1 = objCache.GetTableId("DECEASED");
                             tableId2 = (int)TableIDs.ROLE;
                             subTableId = objCache.GetTableId("DECEASED_AND_ROLE");
+                        }
+                        else if (string.Equals(relationshipId, objCache.GetCodeId("DOTODAN", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                        {
+                            tableId1 = objCache.GetTableId("DOCUMENT_CODE");
+                            tableId2 = objCache.GetTableId("DOCUMENT_ACTION_CODE");
+                            subTableId = objCache.GetTableId("DO_AND_DAN");
+                        }
+                        else if (string.Equals(relationshipId, objCache.GetCodeId("FOTOFAN", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                        {
+                            tableId1 = objCache.GetTableId("FORMS_CODE");
+                            tableId2 = objCache.GetTableId("FORM_ACTION_CODE");
+                            subTableId = objCache.GetTableId("FO_AND_FAN");
+                        }
+                        else if (string.Equals(relationshipId, objCache.GetCodeId("WFTOFO", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                        {
+                            tableId1 = objCache.GetTableId("WORKFLOW_CODE");
+                            tableId2 = objCache.GetTableId("FORMS_CODE");
+                            subTableId = objCache.GetTableId("WF_AND_FM");
                         }
                         else if (string.Equals(relationshipId, objCache.GetCodeId("RECRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
                         {
