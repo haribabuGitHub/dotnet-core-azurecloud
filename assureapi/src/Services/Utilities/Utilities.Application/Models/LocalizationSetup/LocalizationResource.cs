@@ -85,14 +85,6 @@ namespace Utilities.Application.Models.LocalizationSetup
         public List<IDictionary<string, object>> UxMdiChildMenuList { get; set; }
 
         /// <summary>
-        /// Gets or sets the MenuResourceTypeList.
-        /// </summary>
-        /// <value>
-        /// The MenuResourceTypeList.
-        /// </value>
-        public List<IDictionary<string, object>> SearchTypeList { get; set; }
-
-        /// <summary>
         /// Gets or sets the SelectedMenuResourceType.
         /// </summary>
         /// <value>

@@ -41,7 +41,6 @@ export class SearchMessageSectionComponent implements OnInit {
   fieldMessage: { [key: string]: string };
   adminTrackingMessage: { [key: string]: string };
   languageList: List<any>;
-  searchTypeList: List<any>;
   showFieldCategory: boolean = false;
   showGroupCategory: boolean = false;
   showAdminTrackingPages: boolean = false;
@@ -199,7 +198,6 @@ export class SearchMessageSectionComponent implements OnInit {
   ngOnChanges(changes: SimpleChanges) {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
       this.languageList = this.helper.languageOptions;
-      this.searchTypeList = this.helper.searchTypeOptions;
     }
   }
 
