@@ -252,7 +252,7 @@ export interface ITextAreaInputProperties extends IFieldsBaseProperties {
   autosizeMinRows: number;
   textareaAutosize?: boolean;
   value: string;
-  maxLength: number;
+  maxLength?: number;
 }
 
 export interface IDateProperties extends IFieldsBaseProperties {
