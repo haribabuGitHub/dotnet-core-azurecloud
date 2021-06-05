@@ -28,6 +28,19 @@
     color: black;font-size: 27px !important;top: 41px;cursor:pointer;
 }
 
+.mat-card-header {
+    height: 75%;
+	}
+	
+.matcard-heading {
+    display: -webkit-box;
+    max-width: 100%;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 .pts-dlt-icn{
     color: black;
     font-size: 27px !important;
