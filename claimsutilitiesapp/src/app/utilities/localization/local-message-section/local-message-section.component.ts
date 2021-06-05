@@ -256,6 +256,12 @@ export class LocalMessageSectionComponent implements OnInit {
         this.parentFormGroup.markAsPristine();
         this.parentFormGroup.markAsUntouched();
         this.messageService.Success(this.resources.lblSavedSuccessfullyMsg.description);
+        this.helper.claimsForm.controls.messageList.patchValue([]);
+        this.helper.getLocalResources(this.helper.languageCodeOptions.toString(),this.helper.resourceTypeOptions,this.parentFormGroup.get('selectedPageCategoryList').value)
+        .pipe(takeUntil(this.getMLPagesSubscriptionSecond))
+        .subscribe((response) => {
+           this.helper.claimsForm.controls.messageList.patchValue(response);
+        });
         break;
     }
   }

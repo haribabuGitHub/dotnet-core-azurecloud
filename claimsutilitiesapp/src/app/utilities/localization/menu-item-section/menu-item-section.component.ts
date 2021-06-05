@@ -146,6 +146,22 @@ export class MenuItemSectionComponent implements OnInit {
         this.parentFormGroup.markAsPristine();
         this.parentFormGroup.markAsUntouched();
         this.messageService.Success(this.resources.lblSavedSuccessfullyMsg.description);
+        if(this.helper.resourceTypeOptions == 11)
+        {
+        this.helper.getMenuResource( this.helper.languageCodeOptions.toString(), this.helper.resourceTypeOptions)
+        .pipe(takeUntil(this.getMenuSubscriptionThird))
+        .subscribe((response) => {
+          this.helper.claimsForm.controls.menuResource.patchValue(response);
+        });
+        }
+        else
+        {
+          this.helper.getUxMDIMenu( this.helper.languageCodeOptions.toString())
+          .pipe(takeUntil(this.getMenuSubscriptionThird))
+          .subscribe((response) => {
+            this.helper.claimsForm.controls.uxMdiMenuList.patchValue(response);
+          });
+        }
         break;
     }
   }

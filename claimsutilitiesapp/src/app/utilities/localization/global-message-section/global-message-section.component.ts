@@ -135,9 +135,19 @@ export class GlobalMessageSectionComponent implements OnInit {
     const form = obj.form;
     switch (action) {
       case EAction.ADD:
+        
         this.parentFormGroup.markAsPristine();
         this.parentFormGroup.markAsUntouched();
         this.messageService.Success(this.resources.lblSavedSuccessfullyMsg.description);
+         
+        this.helper.claimsForm.controls.messageList.patchValue([]);
+        this.tempUrl = "localization/" + this.helper.languageCodeOptions  + "/resourceitem/0/resourcetype/" + this.helper.resourceTypeOptions.toString();
+        this.resourceEditRequest.url = this.helper.getUtilityPath(this.tempUrl);
+        this.helper.getGlobalResource(this.helper.languageCodeOptions .toString(),this.helper.resourceTypeOptions)
+        .pipe(takeUntil(this.globalTypeSubscription))
+        .subscribe((response) => {
+          this.helper.claimsForm.controls.messageList.patchValue(response);
+        });
         break;
     }
   }
