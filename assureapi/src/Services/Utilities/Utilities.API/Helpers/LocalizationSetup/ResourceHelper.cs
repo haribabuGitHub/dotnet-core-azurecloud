@@ -860,7 +860,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 {
                     objMessage = new Dictionary<string, object>();
                     objMessage.Add("resourceValue", this.GetFieldTitle(sourceElement));
-                    objMessage.Add("resourceId", 0);
+                    objMessage.Add("resourceId", 1);
                     objMessage.Add("resourceType", resourceType);
                     objMessage.Add("pageId", pageId);
                 }
