@@ -1,13 +1,14 @@
 <modal-form [formName]="claimsForm" novalidate>
     <div class="content_wrapper card-body-main-padding">
         <div class="header">
-            <div autofocus="true" [attr.aria-label]="lblTpsHeader" class="iconPostionLft" id="header1" role="heading"
+            <div autofocus="true" [attr.aria-label]="lblTpsHeader + mappedName" class="iconPostionLft" id="header1" role="heading"
                 tabindex="0">
                 <h5 class="d-inline-block  ml-3 mt-3"> {{lblTpsHeader}} </h5>
-            </div>
-            <div class="iconPostionLft" [attr.aria-label]="mappedName" id="header2" role="heading" tabindex="">
+				<div class="iconPostionLft" [attr.aria-label]="mappedName" id="header2" role="heading" tabindex="">
                 <h6 class="headertitle"> {{mappedName}} </h6>
             </div>
+            </div>
+            
             <div class="mb-2 mt-3 btnhieght float-right bk-btn-m-l2">
                 <dxc-claims-button iconname="keyboard_backspace" [title]="ttback" (onclick)="backScreen()">
                 </dxc-claims-button>
@@ -39,7 +40,7 @@
                                                 </div>
                                                 <dxc-claims-crud-table #crudgridcomponent formControlName="tpaCodeList"
                                                     dataNodeName="processMappings"
-                                                    [columns]="['thirdPartyTable','rmxTable', 'action']"
+                                                    [columns]="['thirdPartyTable','rmxTable']"
                                                     [editableColumns]="upsertFields" [dateColumns]="[]"
                                                     isAddRequired="true" [createRequest]="tpscreateReq"
                                                     [deleteRequest]="tpsdeleteRequest" [searchable]="true"
