@@ -466,7 +466,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
                             lstItem.Add(objItem);
                             break;
                         case "localresourcesType_option3":
-                            objItem.Add("value", 3);
+                            objItem.Add("value", 4);
                             objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
                             objItem.Add("iconName", "donut_small");
                             lstItem.Add(objItem);
