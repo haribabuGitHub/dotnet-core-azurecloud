@@ -2,7 +2,7 @@ import { Component, OnInit, SimpleChanges, ViewChild } from '@angular/core';
 import { ThirdPartySetupDataService } from '../helper.service'
 import {
   IDropdownProperties, IFieldsBaseProperties, EFieldsType,
-  IRequest, EMethod, IResource, ELookupType, Mode, GridMode, EAction, ConfirmationDialogService
+  IRequest, EMethod, IResource, ELookupType, Mode, GridMode, EAction, ConfirmationDialogService, MessageService
 } from 'dxc-claims-lib';
 import { FormBuilder, FormGroup } from "@angular/forms";
 import { List } from 'immutable';
@@ -71,7 +71,8 @@ export class ProcesscodemappingsComponent implements OnInit {
   @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: AssureCrudTableComponent;
 
   constructor(public fb: FormBuilder, private route: ActivatedRoute, private router: Router,
-    private thirdPartySetupDataService: ThirdPartySetupDataService, private confirmationDialogService: ConfirmationDialogService) {
+    private thirdPartySetupDataService: ThirdPartySetupDataService, private confirmationDialogService: ConfirmationDialogService
+    , private messageService: MessageService) {
     let url = '';
     this.processCodeId = this.route.snapshot.params.id;
     const tpasdeleteRequest = TPSDeleteRequest.url;
@@ -103,7 +104,6 @@ export class ProcesscodemappingsComponent implements OnInit {
           this.toolbarList.push(link);
         });
       };
-      debugger
       this.message = {
         deleteSuccess: this.resources.lblDeleted.description,
         saveSuccess: this.resources.lblSavesuccess.description,
@@ -220,8 +220,13 @@ export class ProcesscodemappingsComponent implements OnInit {
   }
 
   formControlUpdater = (obj) => {
-    if (EAction.ADD == obj.action || EAction.DELETEANDSAVE == obj.action) {
+    if (EAction.DELETEANDSAVE == obj.action) {
       this.claimsForm.markAsPristine();
+    }
+    else if(EAction.ADD == obj.action ){
+      this.claimsForm.markAsPristine();
+      this.claimsForm.markAsUntouched();
+      this.messageService.Success(this.resources.lblSavesuccess.description);
     }
   };
 

@@ -321,6 +321,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>List of Available interfaces.</returns>
         [HttpDelete]
         [Route("processcodemapping/{processId:int}/processcode/{processcode:int}", Name = "RemoveCodeMapping")]
+        [ModuleAuthorize(permissionType: "delete")]
         public IActionResult RemoveCodeMapping([FromRoute] int processId, [FromRoute] int processcode)
         {
             XmlDocument xmlTemplate = new XmlDocument();
@@ -358,7 +359,8 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <param name="progessMappings">progessMappings.</param>
         /// <returns>List of Available interfaces.</returns>
         [HttpPost]
-        [Route("processcodemapping/processid/{processId:int}", Name = "AddTableCodeMapping")]
+        [Route("processcodemapping/processid/{processId:int}", Name = "SaveTableCodeMapping")]
+        [ModuleAuthorize(permissionType: "update")]
         public IActionResult AddTableCodeMapping([FromRoute] int processId, [FromBody] TPAProcessCodeMapping progessMappings)
         {
             XmlDocument xmlTemplate = new XmlDocument();
@@ -815,6 +817,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>ThirdPartyProcess.</returns>
         [HttpPost]
         [Route("tpa", Name = "SaveThirdPartyCodeMapping")]
+        [ModuleAuthorize(permissionType: "update")]
         public IActionResult TPACodeMapping(MappedCodesDetails mappedCodes)
         {
             XmlDocument xmlTemplate = new XmlDocument();
@@ -855,6 +858,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>List of Available interfaces.</returns>
         [HttpDelete]
         [Route("tpa/{processid:int}/recordid/{recordid:int}", Name = "RemoveTPACodeMapping")]
+        [ModuleAuthorize(permissionType: "delete")]
         public IActionResult TPACodeMapping([FromRoute]int processid, [FromRoute]int recordid)
         {
             XmlDocument xmlTemplate = new XmlDocument();

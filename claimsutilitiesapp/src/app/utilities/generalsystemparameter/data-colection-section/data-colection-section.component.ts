@@ -23,7 +23,7 @@ export class DataColectionSectionComponent implements OnInit, OnChanges {
   activateValue = false;
   moduleName = '';
   useIncidentCollection = 0;
-  iconsrc = 'assets/insights-black-18dp.svg';
+  iconName = 'insights';
   imageposition: string = 'after';
   constructor(private helper: GeneralsystemparameterService) { }
 
@@ -31,12 +31,16 @@ export class DataColectionSectionComponent implements OnInit, OnChanges {
     this.useIncidentCollection = this.parentFormGroup.get('useIncidentCollection').value;
     this.helper.licenceOptions.forEach(hlo => {
       hlo.label = hlo.label.split(' ')[0];
-      hlo.iconSrc = this.iconsrc;
+      hlo.iconName = '';
     });
     this.licenceOptions = this.helper.licenceOptions;
+    this.licenceOptions.forEach(lo => {
+      lo.iconName = this.iconName;
+    });
     if(this.parentFormGroup.get('useIncidentCollection').value == -1){
-      this.licenceOptions.forEach(hlo => {
-        hlo.label = hlo.label + ' [ ' + this.resources.lblEnding.description +' ' +this.parentFormGroup.get('incidentEvalDate').value+' ]';
+      this.licenceOptions.forEach(lo => {
+        lo.iconName = this.iconName;
+        lo.label = lo.label + ' [ ' + this.resources.lblEnding.description +' ' +this.parentFormGroup.get('incidentEvalDate').value+' ]';
       });
     }
     

@@ -102,7 +102,7 @@ var TextareaComponent = /** @class */ (function () {
                             function () { return TextareaComponent; })),
                             multi: true
                         }],
-                    styles: ["textarea.cdk-textarea-autosize{resize:auto!important;height:500px!important;min-height:52px!important}"]
+                    styles: ["textarea.cdk-textarea-autosize{resize:auto!important;height:55px;min-height:52px!important}"]
                 }] }
     ];
     /** @nocollapse */

@@ -20,7 +20,7 @@ export class TempAccessComponent implements OnInit, OnChanges {
   @Input() onLoad: boolean;
   imageposition: string = 'after';
   licenceOptions: List<any>;
-  iconsrc = 'assets/insights-black-18dp.svg'
+  iconName = 'insights'
   constructor(private helper: GeneralsystemparameterService) { }
 
   ngOnInit() {
@@ -28,11 +28,11 @@ export class TempAccessComponent implements OnInit, OnChanges {
     var txt = this.parentFormGroup.get('tempAccessCount').value.split(':')[0] + ' ' + this.resources.lblOf.description + ' ' + this.parentFormGroup.get('tempAccessCount').value.split(':')[1];
     this.helper.licenceOptions.forEach(hlo => {
       hlo.label = hlo.label.split(' ')[0];
-      hlo.iconSrc = '';
+      hlo.iconName = '';
     });
     this.licenceOptions = this.helper.licenceOptions;
     this.licenceOptions.forEach(lo => {
-      lo.iconSrc = this.iconsrc;
+      lo.iconName = this.iconName;
       if (this.tempAccessMode == -1) {
         lo.label = lo.label + ' [ ' + this.resources.lblEnding.description +' ' +this.parentFormGroup.get('tempAccessEval').value+' ]';
       }

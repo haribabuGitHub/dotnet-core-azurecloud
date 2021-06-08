@@ -3,7 +3,7 @@ import { ThirdPartySetupDataService } from '../helper.service'
 import {
   IDropdownProperties, IFieldsBaseProperties, EFieldsType, EAction,
   IRequest, EMethod, ELookupType, Mode, GridMode,
-  ConfirmationDialogService
+  ConfirmationDialogService, MessageService
 } from 'dxc-claims-lib';
 import { FormBuilder, FormGroup, Validators, FormControl } from "@angular/forms";
 import { List } from 'immutable';
@@ -79,11 +79,13 @@ export class InterfaceCodeMappingComponent implements OnInit {
   processCodeSubscription: Subscription;
   tpaImportSubscription: Subscription;
   codeListSubscription: Subscription;
+  lblThirdPartyDisclaimer: string ='';
 
   @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: AssureCrudTableComponent;
 
   constructor(public fb: FormBuilder, private route: ActivatedRoute, private router: Router,
-    private thirdPartySetupDataService: ThirdPartySetupDataService, private confirmationDialogService: ConfirmationDialogService) {
+    private thirdPartySetupDataService: ThirdPartySetupDataService, 
+    private confirmationDialogService: ConfirmationDialogService, private messageService: MessageService) {
     let url = '';
     this.processCodeId = this.route.snapshot.params.id;
     const tpasdeleteRequest = InterfaceCodeDeleteRequest.url;
@@ -107,7 +109,7 @@ export class InterfaceCodeMappingComponent implements OnInit {
       this.lbl_RMCode = data._embedded.pageResources.lblSelectRMCodeTable.description;
       this.mlResources = data._embedded.pageResources;
       this.ttback = this.mlResources.ttback.description;
-
+      this.lblThirdPartyDisclaimer = this.mlResources.lblThirdPartyDisclaimer.description;
     });
     this.groupWidth = {
       groupResourceValue: "100%"
@@ -325,9 +327,13 @@ export class InterfaceCodeMappingComponent implements OnInit {
         break;
     }
 
-    if (EAction.ADD == obj.action || EAction.DELETEANDSAVE == obj.action) {
-      this.onRMCodeTypeChange(this.claimsForm.value.selectedRMCodeType);
+    if (EAction.DELETEANDSAVE == obj.action) {
       this.claimsForm.markAsPristine();
+    }
+    else if(EAction.ADD == obj.action ){
+      this.claimsForm.markAsPristine();
+      this.claimsForm.markAsUntouched();
+      this.messageService.Success(this.resources.lblSavesuccess.description);
     }
   };
 

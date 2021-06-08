@@ -1,8 +1,8 @@
 import { Component, OnInit, Input, SimpleChanges} from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
-import { IRequest, EMethod, ITextInputProperties, IFieldsBaseProperties, EFieldsType, EAction, MessageService } from 'dxc-claims-lib';
-import { LocalizationService} from './../helper.service';
+import { IRequest, EMethod, ITextInputProperties, IFieldsBaseProperties, EFieldsType, EAction, MessageService, ConfirmationDialogService } from 'dxc-claims-lib';
+import { LocalizationService } from './../helper.service';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -38,7 +38,10 @@ export class LocalMessageSectionComponent implements OnInit {
   getMLPagesSubscriptionSecond: Subject<boolean> = new Subject();
   getPageSpecificSubscription: Subject<boolean> = new Subject();
   getUXMdiMenuSubscription: Subject<boolean> = new Subject();
+  private options:any;
 
+  previousSelectedPageValue: number;
+  previousTypeValue: number = 1;
   message: { [key: string]: string };
   localResourceTypeList: List<any>;
   pageCategoryList: List<any>;
@@ -49,8 +52,8 @@ export class LocalMessageSectionComponent implements OnInit {
   saveResource: string;
   showMenu: boolean = false;
 
-  constructor(private helper: LocalizationService,private messageService: MessageService) {
-   
+  constructor(private helper: LocalizationService, private messageService: MessageService, private confirmationDialogService: ConfirmationDialogService) {
+
   }
 
   ngOnInit() {
@@ -65,6 +68,13 @@ export class LocalMessageSectionComponent implements OnInit {
       label: this.resources.msgPageHeader.description
     }
 
+   this.options = {
+      title: this.resources.hdrconfirm.description,
+      message: this.resources.confirmtxt.description,
+      cancelText: this.resources.btncancel.description,
+      confirmText: this.resources.btnok.description,
+    };
+
     this.helper.resourceItemOptions = 1;
       this.helper.claimsForm.controls.pageCategoryList.patchValue([]);
       this.helper.claimsForm.controls.messageList.patchValue([]);
@@ -74,6 +84,7 @@ export class LocalMessageSectionComponent implements OnInit {
         this.pageCategoryList = response;
          this.helper.claimsForm.controls.pageCategoryList.patchValue(response);
       this.parentFormGroup.get('selectedPageCategoryList').setValue(response[0].value);
+        this.previousSelectedPageValue = response[0].value;
       this.helper.claimsForm.controls.messageList.patchValue([]);
       this.helper.getLocalResources(this.helper.languageCodeOptions.toString(), this.helper.resourceTypeOptions,response[0].value)
       .pipe(takeUntil(this.getLocalResourceSubscriptionSecond))
@@ -89,27 +100,72 @@ export class LocalMessageSectionComponent implements OnInit {
     }
   }
 
-  getLocalResources(selectedValue)
-  {
-    if (selectedValue && selectedValue > 0)
-    {
+  getLocalResources(selectedValue) {
+    if (this.helper.claimsForm.dirty)
+      this.ConfirmDataChange(selectedValue);
+    else {
+      this.BindLocalResources(selectedValue);
+    }
+  }
+
+  ConfirmDataChange = (selectedValue) => {
+    this.confirmationDialogService.confirm(this.options);
+    this.confirmationDialogService.confirmed().subscribe(confirmed => {
+      if (confirmed) {
+        this.helper.claimsForm.markAsPristine();
+        this.helper.claimsForm.markAsUntouched();
+        this.BindLocalResources(selectedValue);
+        this.previousSelectedPageValue = selectedValue;
+      }
+      else {
+        this.parentFormGroup.get('selectedPageCategoryList').setValue(this.previousSelectedPageValue);
+      }
+    });
+  };
+
+  BindLocalResources(selectedValue) {
+    if (selectedValue && selectedValue > 0) {
       this.helper.pageIdOptions = selectedValue;
       this.helper.claimsForm.controls.messageList.patchValue([]);
-      this.helper.getLocalResources(this.helper.languageCodeOptions.toString(), this.helper.resourceTypeOptions,selectedValue)
-      .pipe(takeUntil(this.getLocalResourceSubscription))
-      .subscribe((response) => {
-        this.helper.claimsForm.controls.messageList.patchValue(response);
-      });
+      this.helper.getLocalResources(this.helper.languageCodeOptions.toString(), this.helper.resourceTypeOptions, selectedValue)
+        .pipe(takeUntil(this.getLocalResourceSubscription))
+        .subscribe((response) => {
+          this.helper.claimsForm.controls.messageList.patchValue(response);
+          this.helper.claimsForm.markAsPristine();
+          this.helper.claimsForm.markAsUntouched();
+        });
     }
   }
 
   loadLocalTypeResources(selectedType) {
+    if (this.helper.claimsForm.dirty){
+      this.confirmationDialogService.confirm(this.options);
+      this.confirmationDialogService.confirmed().subscribe(confirmed => {
+        if (confirmed) {
+          this.helper.claimsForm.markAsPristine();
+          this.helper.claimsForm.markAsUntouched();
+          this.BindLocalTypeResources(selectedType);
+          this.previousTypeValue = selectedType;
+        }
+        else {
+          this.parentFormGroup.get('selectedLocalResourceTypeList').setValue(this.previousTypeValue);
+        }
+      });
+    }
+    else {
+      this.BindLocalTypeResources(selectedType);
+    }
+  }
+
+  BindLocalTypeResources(selectedType) {
     this.helper.resourceTypeOptions = selectedType;
       this.helper.claimsForm.controls.messageList.patchValue([]);
       this.helper.getLocalResources(this.helper.languageCodeOptions.toString(),this.helper.resourceTypeOptions,this.parentFormGroup.get('selectedPageCategoryList').value)
       .pipe(takeUntil(this.getMLPagesSubscriptionSecond))
       .subscribe((response) => {
-         this.helper.claimsForm.controls.messageList.patchValue(response);
+        this.helper.claimsForm.controls.messageList.patchValue(response);
+        this.helper.claimsForm.markAsPristine();
+         this.helper.claimsForm.markAsUntouched();
       });
   }
 
@@ -200,6 +256,12 @@ export class LocalMessageSectionComponent implements OnInit {
         this.parentFormGroup.markAsPristine();
         this.parentFormGroup.markAsUntouched();
         this.messageService.Success(this.resources.lblSavedSuccessfullyMsg.description);
+        this.helper.claimsForm.controls.messageList.patchValue([]);
+        this.helper.getLocalResources(this.helper.languageCodeOptions.toString(),this.helper.resourceTypeOptions,this.parentFormGroup.get('selectedPageCategoryList').value)
+        .pipe(takeUntil(this.getMLPagesSubscriptionSecond))
+        .subscribe((response) => {
+           this.helper.claimsForm.controls.messageList.patchValue(response);
+        });
         break;
     }
   }

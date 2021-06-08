@@ -43,6 +43,8 @@ export class ThirdpartysetupComponent implements OnInit {
   lblTpsHeader: string = '';
   ttinterfacemap: string = '';
   tttbalemap: string = '';
+  tttdelete: string ='';
+  ttaddtable: string ='';
   isSavePermitted: boolean = false;
   mappedCodes: List<any>;
   isTpaProcess: boolean = false;
@@ -69,6 +71,8 @@ export class ThirdpartysetupComponent implements OnInit {
       this.lblTpsHeader = this.resources.lblTpsHeader.description;
       this.ttinterfacemap = this.resources.ttinterfacemap.description;
       this.tttbalemap = this.resources.tttbalemap.description;
+      this.tttdelete = this.resources.tttdelete.description;
+      this.ttaddtable = this.resources.ttaddtable.description;
     });
 
     this.thirdpartysetupSubscription = this.thirdPartySetupDataService.Thirdpartysetup().subscribe((data: any) => {

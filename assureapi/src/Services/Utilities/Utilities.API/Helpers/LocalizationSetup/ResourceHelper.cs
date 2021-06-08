@@ -76,54 +76,63 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     }
                 }
 
-                this.WriteFieldOption((XmlElement)objXMLlstFields.SelectSingleNode("/form"), lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
-                this.AddResourceValue(lstMLMessage, pageId, langCode, connectionStringKeys.ViewDataSource);
-                XmlNode objNode = objXMLlstFields.GetElementsByTagName("form").Item(0);
-                foreach (XmlNode objElem in objNode.ChildNodes)
+                if ((XmlElement)objXMLlstFields.SelectSingleNode("/form") != null)
                 {
-                    if (objElem.NodeType == XmlNodeType.Element && ((XmlElement)objElem).GetAttribute("type") != "id" && ((XmlElement)objElem).GetAttribute("type") != "hidden" && ((XmlElement)objElem).GetAttribute("type") != "javascript")
+                    this.WriteFieldOption((XmlElement)objXMLlstFields.SelectSingleNode("/form"), lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
+                    this.AddResourceValue(lstMLMessage, pageId, langCode, connectionStringKeys.ViewDataSource);
+                    XmlNode objNode = objXMLlstFields.GetElementsByTagName("form").Item(0);
+                    foreach (XmlNode objElem in objNode.ChildNodes)
                     {
-                        if (objElem.Name.ToLower() == "control" && ((XmlElement)objElem).GetAttribute("required") != null && ((XmlElement)objElem).GetAttribute("required").ToLower() != "yes")
+                        if (objElem.NodeType == XmlNodeType.Element && ((XmlElement)objElem).GetAttribute("type") != "id" && ((XmlElement)objElem).GetAttribute("type") != "hidden" && ((XmlElement)objElem).GetAttribute("type") != "javascript")
                         {
-                            this.WriteFieldOption((XmlElement)objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
-                        }
-                        else if (objElem.Name.ToLower() == "group")
-                        {
-                            this.WriteFieldOption((XmlElement)objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
-                            foreach (XmlNode objGroupChildNode in objElem.ChildNodes)
+                            if (objElem.Name.ToLower() == "control" && ((XmlElement)objElem).GetAttribute("required") != null && ((XmlElement)objElem).GetAttribute("required").ToLower() != "yes")
                             {
-                                if (objGroupChildNode.Name.ToLower() == "displaycolumn")
+                                this.WriteFieldOption((XmlElement)objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
+                            }
+                            else if (objElem.Name.ToLower() == "group")
+                            {
+                                this.WriteFieldOption((XmlElement)objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
+                                foreach (XmlNode objGroupChildNode in objElem.ChildNodes)
                                 {
-                                    foreach (XmlNode objDisplayColumnChildNode in objGroupChildNode.ChildNodes)
+                                    if (objGroupChildNode.Name.ToLower() == "displaycolumn")
                                     {
-                                        if (objDisplayColumnChildNode.Name.ToLower() == "control" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != null && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "id" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "hidden" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "javascript" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "linebreak" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "blank")
+                                        foreach (XmlNode objDisplayColumnChildNode in objGroupChildNode.ChildNodes)
                                         {
-                                            this.WriteFieldOption((XmlElement)objDisplayColumnChildNode, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
+                                            if (objDisplayColumnChildNode.Name.ToLower() == "control" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != null && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "id" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "hidden" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "javascript" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "linebreak" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "blank")
+                                            {
+                                                this.WriteFieldOption((XmlElement)objDisplayColumnChildNode, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
+                                            }
                                         }
                                     }
                                 }
                             }
                         }
                     }
-                }
 
-                XmlNodeList objNodeList;
-                objNodeList = objXMLlstFields.SelectNodes("form/button");
-                foreach (XmlElement objElem in objNodeList)
-                {
-                    this.WriteFieldOption(objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
-                }
+                    XmlNodeList objNodeList;
+                    objNodeList = objXMLlstFields.SelectNodes("form/button");
+                    foreach (XmlElement objElem in objNodeList)
+                    {
+                        this.WriteFieldOption(objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
+                    }
 
-                objNodeList = objXMLlstFields.SelectNodes("form/buttonscript");
-                foreach (XmlElement objElem in objNodeList)
-                {
-                    this.WriteFieldOption(objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
-                }
+                    objNodeList = objXMLlstFields.SelectNodes("form/buttonscript");
+                    foreach (XmlElement objElem in objNodeList)
+                    {
+                        this.WriteFieldOption(objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
+                    }
 
-                objNodeList = objXMLlstFields.SelectNodes("form/toolbar/button");
-                foreach (XmlElement objElem in objNodeList)
-                {
-                    this.WriteFieldOption(objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
+                    objNodeList = objXMLlstFields.SelectNodes("form/toolbar/button");
+                    foreach (XmlElement objElem in objNodeList)
+                    {
+                        this.WriteFieldOption(objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
+                    }
+
+                    objNodeList = objXMLlstFields.SelectNodes("Document/FieldList");
+                    foreach (XmlElement objElem in objNodeList)
+                    {
+                        this.WriteFieldOption(objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
+                    }
                 }
             }
             else
@@ -851,7 +860,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 {
                     objMessage = new Dictionary<string, object>();
                     objMessage.Add("resourceValue", this.GetFieldTitle(sourceElement));
-                    objMessage.Add("resourceId", 0);
+                    objMessage.Add("resourceId", 1);
                     objMessage.Add("resourceType", resourceType);
                     objMessage.Add("pageId", pageId);
                 }
@@ -919,7 +928,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
                                 }
                             }
                         }
-                    }
 
                     if (!string.IsNullOrEmpty(suppObjectXml))
                     {
@@ -947,7 +955,8 @@ namespace Utilities.API.Helpers.LocalizationSetup
                             objSuppGrp.InnerXml = objSuppDoc.SelectSingleNode("//group").InnerXml;
                         }
 
-                        p_objXMLDocument.SelectSingleNode("//form").InsertAfter(objSuppGrp, p_objXMLDocument.SelectSingleNode("//form/group[last()]"));
+                            p_objXMLDocument.SelectSingleNode("//form").InsertAfter(objSuppGrp, p_objXMLDocument.SelectSingleNode("//form/group[last()]"));
+                        }
                     }
                 }
             }
