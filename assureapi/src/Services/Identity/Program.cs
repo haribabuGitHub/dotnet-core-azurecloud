@@ -1,52 +1,37 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using System;
+using Steeltoe.Management.Endpoint;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
+using Serilog;
 
 namespace ClaimsAPI
 {
     public class Program
     {
-        //public static IConfigurationRoot Configuration { get; set; }
         public static void Main(string[] args)
         {
-            //var builder = new ConfigurationBuilder()
-            //    .SetBasePath(Directory.GetCurrentDirectory())
-            //    .AddJsonFile("connectionString.json");
-            //Configuration = builder.Build();
-
-            CreateHostBuilder(args).Build()
-                .Run();
+            var configuration = new ConfigurationBuilder()
+                 .AddJsonFile("loggingsettings.json")
+                 .Build();
+            try
+            {
+                CreateHostBuilder(args, configuration).Build().Run();
+            }
+            catch (Exception)
+            {
+            }
         }
-
-        public static IHostBuilder CreateHostBuilder(string[] args) =>
-            Host.CreateDefaultBuilder(args)
-                .ConfigureWebHostDefaults(webBuilder =>
-                {
-                    webBuilder.UseStartup<Startup>();
-                    //.ConfigureSettings();
-                });
+        public static IHostBuilder CreateHostBuilder(string[] args, IConfiguration configuration) =>
+           Host.CreateDefaultBuilder(args)
+               .ConfigureWebHostDefaults(webBuilder =>
+               {
+                   webBuilder.UseStartup<Startup>().UseConfiguration(configuration);
+               }).ConfigureLogging((hostBuilderContext, logging) => { logging.ClearProviders(); })
+           .AddHealthActuator().AddInfoActuator().AddLoggersActuator().AddMetricsActuator();
+       
     }
 
-    //public static class SettingsinstallerExtensions
-    //{
-    //    public static IWebHostBuilder ConfigureSettings(this IWebHostBuilder builder)
-    //    {
-    //        return builder.ConfigureServices((context, services) =>
-    //        {
-    //            var config = context.Configuration;
-    //            bool isCloudDeployed = config.GetValue<bool>("CloudDeployed");
-    //            services.Configure<ConnectionStrings>(config.GetSection("ConnectionStrings"));
-    //            services.AddSingleton<ConnectionStrings>(
-    //                ctx => ctx.GetService<IOptions<ConnectionStrings>>().Value);
-    //        });
-    //    }
-    //}
+  
 }

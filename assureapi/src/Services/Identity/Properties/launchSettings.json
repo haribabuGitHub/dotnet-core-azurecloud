@@ -3,7 +3,7 @@
     "windowsAuthentication": false,
     "anonymousAuthentication": true,
     "iis": {
-      "applicationUrl": "http://localhost/ClaimsAPI",
+      "applicationUrl": "http://localhost/identity",
       "sslPort": 0
     },
     "iisExpress": {
@@ -42,6 +42,9 @@
       "launchBrowser": true,
       "launchUrl": "{Scheme}://{ServiceHost}:{ServicePort}/weatherforecast",
       "publishAllPorts": true
+    },
+    "iis": {
+      "commandName": "IIS"
     }
   }
 }

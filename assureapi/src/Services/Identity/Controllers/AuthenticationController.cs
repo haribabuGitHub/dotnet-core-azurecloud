@@ -14,11 +14,13 @@ using System.Net.Http;
 using System.Net;
 using Claims.Models;
 using Claims.Db;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ClaimsAPI.Controllers
 {
     [Route("[controller]")]
     [ApiController]
+    [Authorize]
     public class AuthenticationController : ControllerBase
     {
         //private AuthenticationConfig AuthenticationConfig { get; set; }
@@ -50,7 +52,14 @@ namespace ClaimsAPI.Controllers
             {
                 if (!this.clientId.HasValue)
                 {
-                    this.clientId = this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : default(int);
+                    try
+                    {
+                        this.clientId = this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : default(int);
+                    }
+                    catch
+                    {
+                        this.clientId = 0;
+                    }
                 }
 
                 return this.clientId.Value;
@@ -170,9 +179,11 @@ namespace ClaimsAPI.Controllers
             string password = string.Empty;
             authentication = new Authentication();
             authentication.IsSAMLSSOEnabled = this.Request.Query.TryGetValue("IsSSOEnable", out StringValues IsSSOEnable) ? Convert.ToBoolean(IsSSOEnable.ToString()) : false;
-            helper.GetPasswordAndGUID(authentication, this.Request);
+            //helper.GetPasswordAndGUID(authentication, this.Request);
             authentication.ClientId = this.ClientId;
             authentication.AuthenticationId = authenticationId;
+            authentication.UserName = "dxc";//deb
+            authentication.IsAuthenticated = true;//deb
             DataSourcesList dataSources = new DataSourcesList();
             dataSources.DataSources = helper.GetDataSourceList(authentication);
             dataSources.DataSources.ForEach(
@@ -205,10 +216,13 @@ namespace ClaimsAPI.Controllers
             string password = string.Empty;
             Authentication authentication = new Authentication();
             authentication.IsSAMLSSOEnabled = this.Request.Query.TryGetValue("IsSSOEnable", out StringValues IsSSOEnable) ? Convert.ToBoolean(IsSSOEnable.ToString()) : false;
-            helper.GetPasswordAndGUID(authentication, this.Request);
+            //helper.GetPasswordAndGUID(authentication, this.Request);//deb
             authentication.ClientId = this.ClientId;
             authentication.AuthenticationId = authenticationId;
             authentication.DsnId = dataSourceId;
+            authentication.IsAuthenticated = true;//deb
+            authentication.DsnName = "AssureClaims";//deb
+            authentication.UserName = "dxc";//deb
             ViewList views = new ViewList
             {
                 Views = helper.GetUserViews(authentication)

@@ -183,7 +183,7 @@ namespace ClaimsAPI
                 objUserLogin.DatabaseId = authentication.DsnId;
                 List<DataSource> dataSources = this.GetDataSourceList(authentication);
                 authentication.DsnName = dataSources.First(x => x.DataSourceId.Equals(authentication.DsnId)).Name; // if can pass DB name in param, as we have on UX side, why extra call. 
-                userId = objUserLogin.GetUserIdAndGroupId(authentication.UserName, authentication.DsnName, out groupId);
+                userId = authentication.AuthenticationId; //objUserLogin.GetUserIdAndGroupId(authentication.UserName, authentication.DsnName, out groupId);//deb
 
                 strSQL.Append("SELECT NET_VIEWS.VIEW_NAME,NET_VIEWS.VIEW_ID ");
                 strSQL.Append("FROM NET_VIEWS_MEMBERS,NET_VIEWS ");
@@ -198,7 +198,7 @@ namespace ClaimsAPI
                 Dictionary<string, int> userViews = new Dictionary<string, int>();
                 Dictionary<string, object> paramenters = new Dictionary<string, object>();
                 paramenters.Add("USERID", userId);
-                paramenters.Add("GROUPID", groupId);
+                paramenters.Add("GROUPID", 41);//deb
                 paramenters.Add("DSNID", authentication.DsnId);
                 List<View> views = new List<View>();
                 View view = new View();
@@ -449,7 +449,7 @@ namespace ClaimsAPI
                 authentication.SkipCaptch = true;
                 List<DataSource> dataSources = new List<DataSource>();
 
-                this.Authenticate(authentication, false);
+                //this.Authenticate(authentication, false); //deb
                 if (authentication.IsAuthenticated)
                 {
                     DataSource dataSource = new DataSource();
