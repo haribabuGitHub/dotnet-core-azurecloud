@@ -30,6 +30,7 @@ export declare class DxcSelectComponent implements OnChanges {
     renderedValue: any;
     iconsToShow: string[];
     labeltoShow: string[];
+    showIcon: boolean;
     _dxcSelect: MatSelect;
     defaultInputs: BehaviorSubject<any>;
     sizes: {
