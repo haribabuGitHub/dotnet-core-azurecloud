@@ -104,7 +104,6 @@ export class ProcesscodemappingsComponent implements OnInit {
           this.toolbarList.push(link);
         });
       };
-      debugger
       this.message = {
         deleteSuccess: this.resources.lblDeleted.description,
         saveSuccess: this.resources.lblSavesuccess.description,
