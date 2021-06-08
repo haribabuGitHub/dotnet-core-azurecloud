@@ -928,7 +928,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
                                 }
                             }
                         }
-                    }
 
                     if (!string.IsNullOrEmpty(suppObjectXml))
                     {
@@ -956,7 +955,8 @@ namespace Utilities.API.Helpers.LocalizationSetup
                             objSuppGrp.InnerXml = objSuppDoc.SelectSingleNode("//group").InnerXml;
                         }
 
-                        p_objXMLDocument.SelectSingleNode("//form").InsertAfter(objSuppGrp, p_objXMLDocument.SelectSingleNode("//form/group[last()]"));
+                            p_objXMLDocument.SelectSingleNode("//form").InsertAfter(objSuppGrp, p_objXMLDocument.SelectSingleNode("//form/group[last()]"));
+                        }
                     }
                 }
             }
