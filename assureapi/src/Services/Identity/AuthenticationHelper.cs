@@ -1,11 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
 using System.Text;
+using System.Xml;
+using System.Xml.Linq;
 using Claims.Common;
 using Claims.Db;
 using Claims.ExceptionTypes;
@@ -31,7 +34,7 @@ namespace ClaimsAPI
         private string rsaKeyConnection = string.Empty;
         private readonly  ConnectionStrings connectionStrings;
         private readonly IConfiguration configuration;
-
+        private const string DefaultZoneName = "Dashboard";
         public AuthenticationHelper(int clientId, IConfiguration configuration, ConnectionStrings connectionStrings)
         {
             this.clientId = clientId;
@@ -169,7 +172,323 @@ namespace ClaimsAPI
                 throw new RMAppException(ex.Message);
             }
         }
+        private static bool CheckZone(XDocument mdiMenu, string zoneName, string attributeValue)
+        {
+            try
+            {
+                string appendQuery = string.Empty;
+                XElement XEObjParent, XEObjChild;
 
+                IEnumerable<XElement> query = from c in mdiMenu.Descendants()
+                                              where c.Attribute("zone") != null && c.Attribute("zone").Value.ToLower() == zoneName
+                                              select c;
+                XEObjParent = query.FirstOrDefault();
+
+                if (XEObjParent != null)
+                {
+                    query = from d in XEObjParent.Descendants()
+                            where d.Attribute("zone") != null && d.Attribute("visible").Value.ToLower() != attributeValue
+                            select d;
+                    XEObjChild = query.FirstOrDefault();
+                    return XEObjChild != null;
+                }
+                else
+                {
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new RMAppException(ex.Message);
+            }
+        }
+
+        private static bool PolicyReportPermission(UserLogin userLogin)
+        {
+            //try
+            //{
+            //    Helper.Persmission.IsEnhPolEnabled(userLogin);
+            //    bool isPCEnhPolEnabled = Helper.Persmission.isPCPolEnhEnabled;
+            //    bool isWCEnhPolEnabled = Helper.Persmission.isWCPolEnhEnabled;
+            //    bool isGLEnhPolEnabled = Helper.Persmission.isGLPolEnhEnabled;
+            //    bool isALEnhPolEnabled = Helper.Persmission.isALPolEnhEnabled;
+            //    bool isGLEnhPolAllowed = userLogin.IsAllowedEx(23000);
+            //    bool isALEnhPolAllowed = userLogin.IsAllowedEx(26000);
+            //    bool isPCEnhPolAllowed = userLogin.IsAllowedEx(42000);
+            //    bool isWCEnhPolAllowed = userLogin.IsAllowedEx(25000);
+            //    bool isSortMasterEnabled = userLogin.IsAllowedEx(25000);
+            //    bool isStandardReportEnabled = userLogin.IsAllowedEx(300000);
+
+            //    if ((isPCEnhPolEnabled && isPCEnhPolAllowed)
+            //        || (isWCEnhPolEnabled && isWCEnhPolAllowed)
+            //        || (isALEnhPolAllowed && isALEnhPolEnabled)
+            //        || (isGLEnhPolAllowed && isGLEnhPolEnabled)
+            //        || isSortMasterEnabled || isStandardReportEnabled)
+            //    {
+            //        return true;
+            //    }
+            //}
+            //catch (Exception ex)
+            //{
+            //    throw new RMAppException(ex.Message);
+            //}
+
+            return false;
+        }
+        internal string GetUserPreferenceZone(UserLogin userLogin)
+        {
+            XmlDocument userPrefXML = null;
+            string zoneName = DefaultZoneName;
+            string sql = string.Empty;
+            string xml = string.Empty;
+            XmlElement xmlElem = null;
+            XmlDocument prefXml = null;
+            XmlElement xmlNewElem = null;
+            DbConnection dbConn = null;
+            DbCommand dbCommand = null;
+            int tempUserId = 0;
+            try
+            {
+                prefXml = new XmlDocument();
+                dbConn = DbFactory.GetDbConnection(userLogin.objRiskmasterDatabase.ConnectionString);
+                dbConn.Open();
+                dbCommand = dbConn.CreateCommand();
+                xml = GetUserPrefXml(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId, out tempUserId);
+                if (string.Compare(xml, string.Empty, true) != 0)
+                {
+                    try
+                    {
+                        prefXml.LoadXml(xml);
+                    }
+                    catch
+                    {
+                        xml = string.Empty;
+                    }
+                }
+
+                if (xml != string.Empty)
+                {
+                    xmlElem = (XmlElement)prefXml.SelectSingleNode("//UserPrefZone");
+                    if (xmlElem != null)
+                    {
+                        zoneName = xmlElem.GetAttribute("value");
+                        xmlElem.SetAttribute("value", zoneName);
+                    }
+                    else
+                    {
+                        xmlElem = (XmlElement)prefXml.SelectSingleNode("setting");
+                        xmlNewElem = (XmlElement)prefXml.ImportNode(GetNewElement("UserPrefZone"), true);
+                        xmlNewElem.SetAttribute("value", zoneName);
+                        xmlElem.AppendChild(xmlNewElem);
+                    }
+                    xml = prefXml.InnerXml;
+                    UpdateUserPrefXML(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId, xml);
+                }
+                else if (string.IsNullOrEmpty(xml) && tempUserId > 0)
+                {
+                    //entry present for particular userid but PREF_XML is null.
+                    userPrefXML = new XmlDocument();
+                    CreateUserPreferXML(userPrefXML);
+                    xml = userPrefXML.InnerXml.ToString();
+                    UpdateUserPrefXML(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.UserId, xml);
+                }
+                else
+                {
+                    //create default value for zone.
+                    userPrefXML = new XmlDocument();
+                    CreateUserPreferXML(userPrefXML);
+                    xml = userPrefXML.InnerXml.ToString();
+                    InsertUserPrefXML(userLogin.objRiskmasterDatabase.ConnectionString, xml, userLogin.UserId);
+                }
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+
+            return zoneName;
+        }
+        private void CreateUserPreferXML(XmlDocument userPrefXML)
+        {
+            XmlElement tempNode = null;
+            XmlElement parentNode = null;
+            try
+            {
+                // Create setting node if Not present.
+                tempNode = (XmlElement)userPrefXML.SelectSingleNode("/setting");
+                if (tempNode == null)
+                {
+                    tempNode = userPrefXML.CreateElement("setting");
+                    userPrefXML.AppendChild(tempNode);
+                }
+
+                tempNode = (XmlElement)userPrefXML.SelectSingleNode("//UserPrefZone");
+                if (tempNode == null)
+                {
+                    parentNode = (XmlElement)userPrefXML.SelectSingleNode("/setting");
+                    tempNode = userPrefXML.CreateElement("UserPrefZone");
+                    tempNode.SetAttribute("value", DefaultZoneName);
+                    parentNode.AppendChild(tempNode);
+                }
+            }
+            catch
+            {
+                throw;
+            }
+            finally
+            {
+                tempNode = null;
+                parentNode = null;
+            }
+        }
+        private XmlElement GetNewElement(string nodeName)
+        {
+            XmlDocument xmlDoc = new XmlDocument();
+            return xmlDoc.CreateElement(nodeName);
+        }
+        private void UpdateUserPrefXML(string connstring, long userID, string xml)
+        {
+            try
+            {
+                using (DbConnection objConn = DbFactory.GetDbConnection(connstring))
+                {
+                    objConn.Open();
+                    using (DbCommand objCommand = objConn.CreateCommand())
+                    {
+                        string sQL = "UPDATE USER_PREF_XML SET PREF_XML=~PXML~ WHERE USER_ID=" + userID;
+                        objCommand.Parameters.Clear();
+                        DbParameter objParam = objCommand.CreateParameter();
+                        objParam.Direction = ParameterDirection.Input;
+                        objParam.Value = xml;
+                        objParam.ParameterName = "PXML";
+                        objParam.SourceColumn = "PREF_XML";
+                        objCommand.Parameters.Add(objParam);
+                        objCommand.CommandText = sQL;
+                        objCommand.ExecuteNonQuery();
+                    }
+                }
+            }
+            catch
+            {
+                throw;
+            }
+        }
+        private void InsertUserPrefXML(string connstring, string xml, long userID)
+        {
+            try
+            {
+                using (DbConnection objConn = DbFactory.GetDbConnection(connstring))
+                {
+                    objConn.Open();
+                    using (DbCommand objCommand = objConn.CreateCommand())
+                    {
+                        string sQL = "INSERT INTO USER_PREF_XML(USER_ID,PREF_XML) VALUES(" + userID + ", ~PXML~)";
+                        objCommand.Parameters.Clear();
+                        DbParameter objParam = objCommand.CreateParameter();
+                        objParam.Direction = ParameterDirection.Input;
+                        objParam.Value = xml;
+                        objParam.ParameterName = "PXML";
+                        objParam.SourceColumn = "PREF_XML";
+                        objCommand.Parameters.Add(objParam);
+                        objCommand.CommandText = sQL;
+                        objCommand.ExecuteNonQuery();
+                    }
+                }
+            }
+            catch
+            {
+                throw;
+            }
+        }
+        private string GetUserPrefXml(string connectionstring, long userID, out int tempUserId)
+        {
+            string xml = string.Empty;
+            int userId = 0;
+            try
+            {
+                string sql = "SELECT USER_ID, PREF_XML FROM USER_PREF_XML WHERE USER_ID=" + userID;
+                using (DbReader reader = DbFactory.ExecuteReader(connectionstring, sql))
+                {
+                    while (reader.Read())
+                    {
+                        userId = reader.GetInt32("USER_ID");
+                        xml = reader.GetString("PREF_XML");
+                    }
+                }
+                tempUserId = userId;
+                return xml;
+            }
+            catch
+            {
+                throw;
+            }
+        }
+        internal  List<Zone> GetZones(Authentication authentication)
+        {
+            try
+            {
+                StringBuilder strSQL = new StringBuilder();
+                List<Zone> zones = new List<Zone>();
+                Zone zone = new Zone();
+                List<DataSource> dataSources = this.GetDataSourceList(authentication);
+                authentication.DsnName = dataSources.First(x => x.DataSourceId.Equals(authentication.DsnId)).Name;
+                UserLogin userLogin = new UserLogin(authentication.UserName, authentication.DsnName, authentication.ClientId, this.configuration, this.connectionStrings);
+                string zoneName = GetUserPreferenceZone(userLogin);
+                //if (true)
+                {
+                    zone = new Zone();
+                    zone.Name = "Dashboard";
+                    zone.IsSelected = zone.Name.Equals(zoneName, StringComparison.InvariantCultureIgnoreCase);
+                    zones.Add(zone);
+                }
+
+                //if (!CheckZone(menu, "document", "false"))
+                {
+                    zone = new Zone();
+                    zone.Name = "Claims";
+                    zone.IsSelected = zone.Name.Equals(zoneName, StringComparison.InvariantCultureIgnoreCase);
+                    zones.Add(zone);
+                }
+
+                //if (!CheckZone(menu, "maintenance", "false"))
+                {
+                    zone = new Zone();
+                    zone.Name = "Maintenance";
+                    zone.IsSelected = zone.Name.Equals(zoneName, StringComparison.InvariantCultureIgnoreCase);
+                    zones.Add(zone);
+                }
+
+                //if (userLogin.IsAllowedEx(100000) || PolicyReportPermission(userLogin))
+                {
+                    zone = new Zone();
+                    zone.Name = "Utilities";
+                    zone.IsSelected = zone.Name.Equals(zoneName, StringComparison.InvariantCultureIgnoreCase);
+                    zones.Add(zone);
+                }
+
+                //if (userLogin.IsAllowedEx(400000))
+                {
+                    zone = new Zone();
+                    zone.Name = "Configuration Manager";
+                    zone.IsSelected = zone.Name.Equals(zoneName, StringComparison.InvariantCultureIgnoreCase);
+                    zones.Add(zone);
+                }
+
+                //if (!CheckZone(menu, "security", "false"))
+                {
+                    zone = new Zone();
+                    zone.Name = "Security";
+                    zone.IsSelected = zone.Name.Equals(zoneName, StringComparison.InvariantCultureIgnoreCase);
+                    zones.Add(zone);
+                }
+
+                return zones;
+            }
+            catch (Exception ex)
+            {
+                throw new RMAppException(ex.Message);
+            }
+        }
         internal List<View> GetUserViews(Authentication authentication)
         {
             try
@@ -178,12 +497,10 @@ namespace ClaimsAPI
                 int userId = 0;
                 int groupId = 0;
 
-                UserLogin objUserLogin = new UserLogin(authentication.ClientId, this.configuration, this.connectionStrings);
-                objUserLogin.UserId = authentication.AuthenticationId;
-                objUserLogin.DatabaseId = authentication.DsnId;
+                UserLogin objUserLogin = new UserLogin(authentication.UserName, authentication.DsnName, authentication.ClientId, this.configuration, this.connectionStrings);
                 List<DataSource> dataSources = this.GetDataSourceList(authentication);
                 authentication.DsnName = dataSources.First(x => x.DataSourceId.Equals(authentication.DsnId)).Name; // if can pass DB name in param, as we have on UX side, why extra call. 
-                userId = authentication.AuthenticationId; //objUserLogin.GetUserIdAndGroupId(authentication.UserName, authentication.DsnName, out groupId);//deb
+                userId = objUserLogin.GetUserIdAndGroupId(authentication.UserName, authentication.DsnName, out groupId);
 
                 strSQL.Append("SELECT NET_VIEWS.VIEW_NAME,NET_VIEWS.VIEW_ID ");
                 strSQL.Append("FROM NET_VIEWS_MEMBERS,NET_VIEWS ");
@@ -198,7 +515,7 @@ namespace ClaimsAPI
                 Dictionary<string, int> userViews = new Dictionary<string, int>();
                 Dictionary<string, object> paramenters = new Dictionary<string, object>();
                 paramenters.Add("USERID", userId);
-                paramenters.Add("GROUPID", 41);//deb
+                paramenters.Add("GROUPID", groupId);
                 paramenters.Add("DSNID", authentication.DsnId);
                 List<View> views = new List<View>();
                 View view = new View();
@@ -450,7 +767,7 @@ namespace ClaimsAPI
                 List<DataSource> dataSources = new List<DataSource>();
 
                 //this.Authenticate(authentication, false); //deb
-                if (authentication.IsAuthenticated)
+                //if (authentication.IsAuthenticated)//deb
                 {
                     DataSource dataSource = new DataSource();
                     Dictionary<string, object> dictParams = new Dictionary<string, object>();

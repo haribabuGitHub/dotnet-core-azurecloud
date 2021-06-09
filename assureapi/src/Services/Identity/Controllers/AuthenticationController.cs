@@ -23,10 +23,11 @@ namespace ClaimsAPI.Controllers
     [Authorize]
     public class AuthenticationController : ControllerBase
     {
-        //private AuthenticationConfig AuthenticationConfig { get; set; }
         private IConfiguration configuration;
         private readonly ConnectionStrings connectionStrings;
         private int? clientId;
+        private string userName = string.Empty;
+        private string dsnName = string.Empty;
         private AuthenticationHelper helper { get => new AuthenticationHelper(this.ClientId, this.configuration, this.connectionStrings); }
         private string SecurityConnectionString
         {
@@ -52,20 +53,45 @@ namespace ClaimsAPI.Controllers
             {
                 if (!this.clientId.HasValue)
                 {
-                    try
-                    {
-                        this.clientId = this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : default(int);
-                    }
-                    catch
-                    {
-                        this.clientId = 0;
-                    }
+                    this.clientId = this.configuration.GetValue<bool>("CloudDeployed") ? (this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : default(int)) : default(int);
                 }
 
                 return this.clientId.Value;
             }
         }
+        /// <summary>
+        /// Gets username.
+        /// </summary>
+        private string UserName
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(this.userName))
+                {
+                    this.Request.Headers.TryGetValue("userName", out StringValues value);
+                    this.userName = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
+                }
 
+                return this.userName;
+            }
+        }
+
+        /// <summary>
+        /// Gets dsnname.
+        /// </summary>
+        private string DsnName
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(this.dsnName))
+                {
+                    this.Request.Headers.TryGetValue("dsnName", out StringValues value);
+                    this.dsnName = string.IsNullOrEmpty(value) ? string.Empty : value.ToString();
+                }
+
+                return this.dsnName;
+            }
+        }
         public AuthenticationController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider)
         {
             this.configuration = configuration;
@@ -179,11 +205,10 @@ namespace ClaimsAPI.Controllers
             string password = string.Empty;
             authentication = new Authentication();
             authentication.IsSAMLSSOEnabled = this.Request.Query.TryGetValue("IsSSOEnable", out StringValues IsSSOEnable) ? Convert.ToBoolean(IsSSOEnable.ToString()) : false;
-            //helper.GetPasswordAndGUID(authentication, this.Request);
+            //helper.GetPasswordAndGUID(authentication, this.Request);//deb
             authentication.ClientId = this.ClientId;
             authentication.AuthenticationId = authenticationId;
-            authentication.UserName = "dxc";//deb
-            authentication.IsAuthenticated = true;//deb
+            authentication.UserName = this.UserName;
             DataSourcesList dataSources = new DataSourcesList();
             dataSources.DataSources = helper.GetDataSourceList(authentication);
             dataSources.DataSources.ForEach(
@@ -220,9 +245,8 @@ namespace ClaimsAPI.Controllers
             authentication.ClientId = this.ClientId;
             authentication.AuthenticationId = authenticationId;
             authentication.DsnId = dataSourceId;
-            authentication.IsAuthenticated = true;//deb
-            authentication.DsnName = "AssureClaims";//deb
-            authentication.UserName = "dxc";//deb
+            authentication.DsnName = this.DsnName;
+            authentication.UserName = this.UserName;
             ViewList views = new ViewList
             {
                 Views = helper.GetUserViews(authentication)
@@ -245,7 +269,29 @@ namespace ClaimsAPI.Controllers
             views.Links.Add("self", new LinkObject(Url.Link("GetUserViewList", new { authenticationId, dataSourceId, IsSSOEnable = authentication.IsSAMLSSOEnabled })));
             return new OkObjectResult(views);
         }
+        [Route("{authenticationId}/DataSources/{dataSourceId}/Views/{viewId}/Zones", Name = "GetUserZones")]
+        [HttpGet]
+        public IActionResult GetZones(int authenticationId, int dataSourceId, int viewId)
+        {
+            string userName = string.Empty;
+            string password = string.Empty;
+            Authentication authentication = new Authentication();
+            authentication.IsSAMLSSOEnabled = this.Request.Query.TryGetValue("IsSSOEnable", out StringValues IsSSOEnable) ? Convert.ToBoolean(IsSSOEnable.ToString()) : false;
+            //helper.GetPasswordAndGUID(authentication,this.Request);//deb
+            authentication.ClientId = this.ClientId;
+            authentication.AuthenticationId = authenticationId;
+            authentication.DsnId = dataSourceId;
+            authentication.ViewId = viewId;
+            authentication.DsnName = this.DsnName;
+            authentication.UserName = this.UserName;
+            authentication.IsAuthenticated = true;
+            ZoneList zones = new ZoneList();
+            zones.Zones = helper.GetZones(authentication);
+            zones.Links = new Dictionary<string, LinkObject>();
+            zones.Links.Add("self", new LinkObject(Url.Link("GetUserZones", new { authenticationId = authenticationId, dataSourceId = dataSourceId, viewId = viewId, IsSSOEnable = authentication.IsSAMLSSOEnabled })));
+            return Ok(zones);
 
+        }
         [Route("{authenticationId}/Token", Name = "CreateToken")]
         [HttpPost]
         public IActionResult CreateToken(int authenticationId, Authentication authentication)
