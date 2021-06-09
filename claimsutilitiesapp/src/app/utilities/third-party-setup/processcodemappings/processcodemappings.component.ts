@@ -67,6 +67,7 @@ export class ProcesscodemappingsComponent implements OnInit {
   processCodeSubscription: Subscription;
   confirmSubscription: Subscription;
   groupWidth: { [key: string]: string };
+  isallowadd:boolean = false;
 
   @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: AssureCrudTableComponent;
 
@@ -83,6 +84,9 @@ export class ProcesscodemappingsComponent implements OnInit {
 
     const tpascreateRequest = TPSCreateReq.url;
     this.tpscreateReq.url = this.thirdPartySetupDataService.getUtilityPath('thirdpartysetup/processcodemapping/processid/' + this.processCodeId);
+    this.route.queryParamMap.subscribe((params) => {
+      this.isallowadd =  params.get('isallowadd') == "true" ? true : false;
+    });
   }
 
   ngOnInit() {
@@ -93,7 +97,7 @@ export class ProcesscodemappingsComponent implements OnInit {
       this.lblTpsHeader = this.resources.lblTpsHeader.description;
       this.mlResources = data._embedded.pageResources;
       this.ttback = this.mlResources.ttback.description;
-    });
+      });
     this.groupWidth = {
       groupResourceValue: "100%"
     }

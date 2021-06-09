@@ -22,3 +22,9 @@
     border: 1px solid transparent;
     border-radius: .25rem;
     }
+
+    @media only screen and (max-width: 767px) {
+      .display-mob {
+       display: contents;
+      }
+    }

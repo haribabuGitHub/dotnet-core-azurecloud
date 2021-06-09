@@ -80,6 +80,7 @@ export class InterfaceCodeMappingComponent implements OnInit {
   tpaImportSubscription: Subscription;
   codeListSubscription: Subscription;
   lblThirdPartyDisclaimer: string ='';
+  isallowadd:boolean = false;
 
   @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: AssureCrudTableComponent;
 
@@ -96,6 +97,9 @@ export class InterfaceCodeMappingComponent implements OnInit {
 
     const tpascreateRequest = InterfaceCodeCreateReq.url;
     this.tpscreateReq.url = this.thirdPartySetupDataService.getUtilityPath('thirdpartysetup/tpa');
+    this.route.queryParamMap.subscribe((params) => {
+      this.isallowadd =  params.get('isallowadd') == "true" ? true : false;
+    });
   }
 
   ngOnInit() {
