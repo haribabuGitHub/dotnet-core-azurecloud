@@ -104,6 +104,7 @@ export class LocalMessageSectionComponent implements OnInit {
     if (this.helper.claimsForm.dirty)
       this.ConfirmDataChange(selectedValue);
     else {
+      this.previousSelectedPageValue = selectedValue;
       this.BindLocalResources(selectedValue);
     }
   }
@@ -153,6 +154,7 @@ export class LocalMessageSectionComponent implements OnInit {
       });
     }
     else {
+      this.previousTypeValue = selectedType;
       this.BindLocalTypeResources(selectedType);
     }
   }
