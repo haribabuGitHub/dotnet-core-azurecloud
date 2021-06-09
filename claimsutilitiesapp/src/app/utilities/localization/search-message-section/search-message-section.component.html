@@ -121,7 +121,7 @@
                                 (action)="gridEventHandler($event, false)" [editRequest]="resourceEditRequest"
                                 [dateColumns]="[]" [columns]="['resourceValue']" [editableColumns]="upsertGroupFields"
                                 [searchable]="true" [notification]="" uniqueIdentifier="resourceKey"
-                                [resource]="groupMessage" [parentForm]="parentFormGroup"
+                                [resource]="groupMessage" [parentForm]="parentFormGroup" (formControlUpdater) = "formControlUpdater($event)"
                                 [isEditRequired]="updatePermission" [requiredField]="">
                             </dxc-claims-crud-table>
                         </div>
@@ -161,7 +161,7 @@
                             <dxc-claims-crud-table formControlName="messageList" [editRequest]="resourceEditRequest"
                                 [dateColumns]="[]" [columns]="['resourceValue']" [editableColumns]="upsertMessageFields"
                                 [searchable]="true" [notification]="" uniqueIdentifier="resourceKey"
-                                [parentForm]="parentFormGroup" [resource]="fieldMessage"
+                                [parentForm]="parentFormGroup" [resource]="fieldMessage" (formControlUpdater) = "formControlUpdater($event)"
                                 [isEditRequired]="updatePermission" [requiredField]="">
                             </dxc-claims-crud-table>
                         </div>
