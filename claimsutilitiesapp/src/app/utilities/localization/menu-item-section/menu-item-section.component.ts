@@ -3,7 +3,7 @@ import { FormGroup } from '@angular/forms';
 import { LocalizationService } from './../helper.service';
 import { List } from 'immutable';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { take, takeUntil } from 'rxjs/operators';
 import { ConfirmationDialogService, EAction, EFieldsType, EMethod, IFieldsBaseProperties, IRequest, ITextInputProperties, MessageService } from 'dxc-claims-lib';
 
 const resEditReq: IRequest = {
@@ -133,7 +133,7 @@ export class MenuItemSectionComponent implements OnInit {
         
         this.helper.claimsForm.controls.uxMdiMenuList.patchValue(response);
         this.helper.getUXMdiChildResource( this.helper.languageCodeOptions.toString(), 12, response[0].resourceKey)
-        .pipe(takeUntil(this.getMenuSubscriptionThird))
+        .pipe(take(1))
         .subscribe((response) => {
           this.helper.claimsForm.controls.uxMdiChildMenuList.patchValue(response);
         });
@@ -165,13 +165,13 @@ export class MenuItemSectionComponent implements OnInit {
         else
         {
           this.helper.getUxMDIMenu( this.helper.languageCodeOptions.toString())
-          .pipe(takeUntil(this.getMenuSubscriptionThird))
+          .pipe(take(1))
           .subscribe((response) => {
             this.helper.claimsForm.controls.uxMdiMenuList.patchValue(response);
           });
          if(this.mdiMenuSelctedRowValue){
           this.helper.getUXMdiChildResource( this.helper.languageCodeOptions.toString(), 12, this.mdiMenuSelctedRowValue.resourceKey)
-          .pipe(takeUntil(this.getMenuSubscriptionThird))
+          .pipe(take(1))
           .subscribe((response) => {
             this.helper.claimsForm.controls.uxMdiChildMenuList.patchValue(response);
           });
