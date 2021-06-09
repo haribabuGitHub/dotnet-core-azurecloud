@@ -3,7 +3,7 @@ import { FormGroup } from '@angular/forms';
 import { LocalizationService } from './../helper.service';
 import { List } from 'immutable';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { take, takeUntil } from 'rxjs/operators';
 import { ConfirmationDialogService, EAction, EFieldsType, EMethod, IFieldsBaseProperties, IRequest, ITextInputProperties, MessageService } from 'dxc-claims-lib';
 
 const resEditReq: IRequest = {
@@ -30,7 +30,7 @@ export class MenuItemSectionComponent implements OnInit {
   getMenuSubscriptionThird: Subject<boolean> = new Subject();
   resourceEditRequest: IRequest = resEditReq;
   tempUrl: string;
-
+  mdiMenuSelctedRowValue: any;
   languageList:List<any>;
   menuResourceTypeList:List<any>;
   uxRootsHeader: { [key: string]: string };
@@ -130,10 +130,18 @@ export class MenuItemSectionComponent implements OnInit {
       this.helper.getUxMDIMenu( this.helper.languageCodeOptions.toString())
       .pipe(takeUntil(this.getMenuSubscriptionThird))
       .subscribe((response) => {
+        
         this.helper.claimsForm.controls.uxMdiMenuList.patchValue(response);
+        this.helper.getUXMdiChildResource( this.helper.languageCodeOptions.toString(), 12, response[0].resourceKey)
+        .pipe(take(1))
+        .subscribe((response) => {
+          this.helper.claimsForm.controls.uxMdiChildMenuList.patchValue(response);
+        });
         this.helper.claimsForm.markAsPristine();
         this.helper.claimsForm.markAsUntouched();
       });
+
+     
     }
   
   }
@@ -157,10 +165,17 @@ export class MenuItemSectionComponent implements OnInit {
         else
         {
           this.helper.getUxMDIMenu( this.helper.languageCodeOptions.toString())
-          .pipe(takeUntil(this.getMenuSubscriptionThird))
+          .pipe(take(1))
           .subscribe((response) => {
             this.helper.claimsForm.controls.uxMdiMenuList.patchValue(response);
           });
+         if(this.mdiMenuSelctedRowValue){
+          this.helper.getUXMdiChildResource( this.helper.languageCodeOptions.toString(), 12, this.mdiMenuSelctedRowValue.resourceKey)
+          .pipe(take(1))
+          .subscribe((response) => {
+            this.helper.claimsForm.controls.uxMdiChildMenuList.patchValue(response);
+          });
+        }
         }
         break;
     }
@@ -185,6 +200,7 @@ export class MenuItemSectionComponent implements OnInit {
   gridEventHandler(gridArg) {
     if(gridArg && gridArg.resourceType && gridArg.resourceType == 12)
     {
+      this.mdiMenuSelctedRowValue = gridArg;
       this.helper.getUXMdiChildResource( this.helper.languageCodeOptions.toString(), 12, gridArg.resourceKey)
       .pipe(takeUntil(this.getMenuSubscriptionThird))
       .subscribe((response) => {

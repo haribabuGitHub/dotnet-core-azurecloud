@@ -65,7 +65,8 @@
                                                                             name="btnadd" id="addbtn" class="txt-none"
                                                                             tooltip-placement="bottom-left" tabindex="0"
                                                                             skipLocationChange="true"
-                                                                            routerLink="../processcodemapping/{{list.processRowID}}">
+                                                                            routerLink="../processcodemapping/{{list.processRowID}}"
+                                                                            [queryParams]="{'isallowadd':isSavePermitted, 'processname':list.processName}">
                                                                             <i class="material-icons material-icons-clr tps-icn"
                                                                             [attr.aria-label]="tttbalemap" [matTooltip]="tttbalemap">playlist_add</i>
                                                                         </a>
@@ -80,7 +81,8 @@
                                                                         <a name="btnadd" id="addbtn" class="txt-none"
                                                                             tooltip-placement="bottom-left"
                                                                             skipLocationChange="true" tabindex="0"
-                                                                            routerLink="../intefacecodemapping/{{list.processRowID}}">
+                                                                            routerLink="../intefacecodemapping/{{list.processRowID}}"
+                                                                            [queryParams]="{'isallowadd':isSavePermitted}">
                                                                             <i class="material-icons material-icons-clr tps-icn"
                                                                             [attr.aria-label]="ttinterfacemap"  [matTooltip]="ttinterfacemap">post_add</i>
                                                                         </a>

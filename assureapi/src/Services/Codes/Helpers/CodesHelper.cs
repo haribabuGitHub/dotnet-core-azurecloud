@@ -765,7 +765,7 @@
                                     sCountSQL = "SELECT COUNT(*) " + p_sSQL.Substring(iStart);
                                 objCommand = p_ObjConn.CreateCommand();
                                 objCommand.CommandText = sCountSQL;
-                                lRecordCount = lRecordCount + Conversion.ConvertObjToInt64(DbFactory.ExecuteScalar(p_ObjConn.ConnectionString, sCountSQL, sqlParameters), m_iClientId); //asharma431 for RMA-26788
+                                lRecordCount = Conversion.ConvertObjToInt64(DbFactory.ExecuteScalar(p_ObjConn.ConnectionString, sCountSQL, sqlParameters), m_iClientId); //asharma431 for RMA-26788
                             }
                         }
                     }

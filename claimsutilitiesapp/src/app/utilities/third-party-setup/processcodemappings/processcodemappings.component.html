@@ -24,10 +24,7 @@
                     <div class="mat-tab-body-content ng-trigger ng-trigger-translateTab supplemental-card-body">
                         <div class="col-12  mb-4 card-body-right-content">
                             <div class="card  claims-content-section card-content-align sys-content-main">
-
                                 <div class="card-body">
-
-
                                     <div class="row ml-0 mr-0 pt-1 pb-2 tpsrelhdrbg">
                                         <mat-icon tabindex="-1"
                                             class="mat-icon material-icons mat-icon-no-color notranslate topBarIcons ml-2 mt-0 mb-1 mr-2 purple-text"
@@ -42,7 +39,7 @@
                                         [editableColumns]="upsertFields" [dateColumns]="[]" isAddRequired="true"
                                         [createRequest]="tpscreateReq" [deleteRequest]="tpsdeleteRequest"
                                         [searchable]="true" [notification]="" [isEditRequired]="false" [maxChar]="23"
-                                        [parentForm]="claimsForm" uniqueIdentifier="mapRowId" [resource]="message"
+                                        [parentForm]="claimsForm" uniqueIdentifier="mapRowId" [resource]="message" [isAddRequired]="isallowadd"
                                         [isDeleteRequired]="true" [requiredField]="['thirdPartyTable','rmxTable']"
                                         [sourceRequest]="tpsgetReq" (formControlUpdater)="formControlUpdater($event)">
                                     </dxc-claims-crud-table>

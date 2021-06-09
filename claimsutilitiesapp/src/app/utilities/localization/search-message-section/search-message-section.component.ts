@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, SimpleChanges, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { IRequest, EMethod, ITextInputProperties, IFieldsBaseProperties, EFieldsType, MessageService, ConfirmationDialogService } from 'dxc-claims-lib';
+import { IRequest, EMethod, ITextInputProperties, IFieldsBaseProperties, EFieldsType, MessageService, ConfirmationDialogService, EAction } from 'dxc-claims-lib';
 import { LocalizationService } from './../helper.service';
 import { List } from 'immutable';
 import { Subject } from 'rxjs';
@@ -102,6 +102,22 @@ export class SearchMessageSectionComponent implements OnInit {
         this.gridEventHandler(centers[0], true);
       })
   }
+
+  formControlUpdater = (obj) => {
+    const action = obj.action;
+    const form = obj.form;
+    switch (action) {
+      case EAction.ADD:
+        if(this.showAdminTrackingPages){
+          this.loadAdminTrackSearchConfirm(this.searchAdmCat, true);
+      }
+      else{
+        this.loadSearchResourceConfirm(this.searchCat, true);
+      }
+        break;
+    }
+  }
+
   GroupChange(selectedValue) {
     if (this.helper.claimsForm.dirty) {
       this.ConfirmDataChange(selectedValue, 'groupOptionsList', 3);

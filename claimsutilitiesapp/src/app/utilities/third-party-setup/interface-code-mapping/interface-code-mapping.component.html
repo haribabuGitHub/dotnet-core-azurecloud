@@ -19,7 +19,7 @@
                     id="mat-tab-content-0-0" aria-labelledby="mat-tab-label-0-0">
                     <div class="mat-tab-body-content ng-trigger ng-trigger-translateTab transform-body">
                         <div
-                            class="card-body card-body-display card-body-main-content ng-star-inserted">
+                            class="card-body display-mob card-body-display card-body-main-content ng-star-inserted">
                             <div class="col-md-3 col-sm-12 col-xs-12 mb-4">
                                 <div class="card h-100 dd-cr-wdh">
 
@@ -70,7 +70,7 @@
                                             [maxChar]="23" [parentForm]="claimsForm" uniqueIdentifier="rowId"
                                             [resource]="message" [isDeleteRequired]="true"
                                             [requiredField]="['thirdpartyCodes','rmSelectedCodeId']"
-                                            [sourceRequest]="tpsgetReq"
+                                            [sourceRequest]="tpsgetReq"  [isAddRequired]="isallowadd"
                                             (customColumnRenderer)="customColumnRenderer($event)"
                                             (formControlUpdater)="formControlUpdater($event)">
                                         </dxc-claims-crud-table>
