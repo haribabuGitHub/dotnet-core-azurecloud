@@ -62,6 +62,7 @@ export class GlobalMessageSectionComponent implements OnInit {
     this.ConfirmDataChange(selectedType);
   else
   {
+  this.previosuSelectedType = selectedType;
   this.BindGlobalTypeResources(selectedType);
   }
   }
