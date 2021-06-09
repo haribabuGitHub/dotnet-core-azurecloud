@@ -100,6 +100,7 @@ namespace ClaimsAPI.Controllers
 
         [HttpGet]
         [Route("", Name = "GetAuthentication")]
+        [AllowAnonymous]
         public IActionResult Get()
         {
             Authentication authentication = new Authentication();
@@ -139,23 +140,23 @@ namespace ClaimsAPI.Controllers
         {
 
             authentication.ClientId = this.ClientId;
-            if (!object.ReferenceEquals(authentication.CaptchaInformation, null))
-            {
-                authentication.CaptchaInformation.CaptchaImg = null;
-            }
+            //if (!object.ReferenceEquals(authentication.CaptchaInformation, null))
+            //{
+            //    authentication.CaptchaInformation.CaptchaImg = null;
+            //}
 
-            if (string.IsNullOrEmpty(authentication.Password))
-            {
-                helper.GetPasswordAndGUID(authentication, this.Request);
-            }
+            //if (string.IsNullOrEmpty(authentication.Password))
+            //{
+            //    helper.GetPasswordAndGUID(authentication, this.Request);
+            //}
 
-            helper.Authenticate(authentication, this.configuration.GetValue<bool>("UseCaptcha"));
+            //helper.Authenticate(authentication, this.configuration.GetValue<bool>("UseCaptcha"));
 
-            if (authentication.IsAuthenticated)
+            //if (authentication.IsAuthenticated)
             {
                 helper.GetUserId(authentication);
                 helper.GetUserFullName(authentication);
-                helper.CheckIsPasswordReset(authentication);
+                //helper.CheckIsPasswordReset(authentication);
                 authentication.Links = new Dictionary<string, LinkObject>();
                 authentication.Links.Add("self", new LinkObject(Url.Link("GetAuthentication", null)));
                 authentication.Links.Add("datasources", new LinkObject(Url.Link("GetDataSourceList", new { authenticationId = authentication.AuthenticationId, IsSSOEnable = authentication.IsSAMLSSOEnabled })));
@@ -176,20 +177,20 @@ namespace ClaimsAPI.Controllers
                 authentication.UserName = string.Empty;
                 return new OkObjectResult(authentication);
             }
-            else
-            {
-                string message = string.Empty;
-                if ((!string.IsNullOrEmpty(authentication.AuthenticationError.Message)) && (Convert.ToInt64(authentication.AuthenticationError.Message.Split('|')[0]) == (int)Constants.ACCOUNT_STATUS.Locked))
-                {
-                    message = authentication.AuthenticationError.Message.Split('|')[1];
-                }
-                else
-                {
-                    message = "Incorrect Username and Password.";
-                }
+            //else
+            //{
+            //    string message = string.Empty;
+            //    if ((!string.IsNullOrEmpty(authentication.AuthenticationError.Message)) && (Convert.ToInt64(authentication.AuthenticationError.Message.Split('|')[0]) == (int)Constants.ACCOUNT_STATUS.Locked))
+            //    {
+            //        message = authentication.AuthenticationError.Message.Split('|')[1];
+            //    }
+            //    else
+            //    {
+            //        message = "Incorrect Username and Password.";
+            //    }
 
-                return new UnauthorizedObjectResult(message);
-            }
+            //    return new UnauthorizedObjectResult(message);
+            //}
         }
 
         /// <summary>
