@@ -675,39 +675,44 @@
                             }
                             objColLobSettings = new ColLobSettings(m_sConnectionString, m_iClientId);
                             //iLOB = Conversion.ConvertStrToInteger(p_objRequest.SessionLOB);
-                            if (objColLobSettings[iLOB].ResByClmType == true && sessionClaimId > 0 && (!string.IsNullOrEmpty(p_objRequest.SessionClaimId)))
-                            {
 
-                                int iClaimTypeCode = 0;
-                                using (objConn = DbFactory.GetDbConnection(m_sConnectionString))
+                            if (objColLobSettings[iLOB] is object)
+                            {
+                                if (objColLobSettings[iLOB].ResByClmType == true && sessionClaimId > 0 && (!string.IsNullOrEmpty(p_objRequest.SessionClaimId)))
                                 {
-                                    objConn.Open();
-                                    iClaimTypeCode = objConn.ExecuteInt("SELECT CLAIM_TYPE_CODE FROM CLAIM WHERE CLAIM_ID = " + sessionClaimId);
-                                }
-                                if (!iClaimTypeCode.Equals(default(int)))
-                                {
-                                    //sSQL.AppendFormat(" AND C2.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE= {0} AND CLAIM_TYPE_CODE = {1})", p_objRequest.SessionLOB, iClaimTypeCode);
-                                    querySQL.AppendFormat(" AND C2.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE= {0} AND CLAIM_TYPE_CODE = {1})", p_objRequest.LOB , iClaimTypeCode);
-                                }
 
-                            }
-                            else
-                            {
-                                //sSQL.Append(" AND C2.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_LOB_RESERVES WHERE LINE_OF_BUS_CODE=" + p_objRequest.SessionLOB + ")");
-                                querySQL.Append(" AND C2.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_LOB_RESERVES WHERE LINE_OF_BUS_CODE=" + p_objRequest.LOB + ")");
-                            }
-                            if (objColLobSettings[iLOB].ResByClmType == false && iIncludeClaimType == 1 && sessionClaimId > 0 && (!string.IsNullOrEmpty(p_objRequest.SessionClaimId)))
-                            {
-                                using (DbReader objRdr = DbFactory.GetDbReader(m_sConnectionString,
-                                 "SELECT CLAIM_TYPE_CODE FROM CLAIM WHERE CLAIM_ID = " + sessionClaimId))
-                                {
-                                    if (objRdr.Read())
+                                    int iClaimTypeCode = 0;
+                                    using (objConn = DbFactory.GetDbConnection(m_sConnectionString))
                                     {
-                                        int iClaimTypeCode = 0;
-                                        iClaimTypeCode = objRdr.GetInt("CLAIM_TYPE_CODE");
-                                        querySQL.Append(" AND C2.CODE_ID IN (SELECT RMX_CODE_ID FROM POLICY_CODE_MAPPING WHERE POLICY_SYSTEM_ID = " + iPolSystemId.ToString() + " AND CLAIM_TYPE_CODE = " + iClaimTypeCode + " AND RMX_TABLE_ID = " + sTableID + ")");
+                                        objConn.Open();
+                                        iClaimTypeCode = objConn.ExecuteInt("SELECT CLAIM_TYPE_CODE FROM CLAIM WHERE CLAIM_ID = " + sessionClaimId);
+                                    }
+                                    if (!iClaimTypeCode.Equals(default(int)))
+                                    {
+                                        //sSQL.AppendFormat(" AND C2.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE= {0} AND CLAIM_TYPE_CODE = {1})", p_objRequest.SessionLOB, iClaimTypeCode);
+                                        querySQL.AppendFormat(" AND C2.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_CLM_TYPE_RES WHERE LINE_OF_BUS_CODE= {0} AND CLAIM_TYPE_CODE = {1})", p_objRequest.LOB, iClaimTypeCode);
+                                    }
+
+                                }
+                                else if (Conversion.ConvertStrToInteger(p_objRequest.LOB) > 0)
+                                {
+                                        querySQL.Append(" AND C2.CODE_ID IN(SELECT RESERVE_TYPE_CODE FROM SYS_LOB_RESERVES WHERE LINE_OF_BUS_CODE=" + p_objRequest.LOB + ")");
+                                }
+
+                                if (objColLobSettings[iLOB].ResByClmType == false && iIncludeClaimType == 1 && sessionClaimId > 0 && (!string.IsNullOrEmpty(p_objRequest.SessionClaimId)))
+                                {
+                                    using (DbReader objRdr = DbFactory.GetDbReader(m_sConnectionString,
+                                     "SELECT CLAIM_TYPE_CODE FROM CLAIM WHERE CLAIM_ID = " + sessionClaimId))
+                                    {
+                                        if (objRdr.Read())
+                                        {
+                                            int iClaimTypeCode = 0;
+                                            iClaimTypeCode = objRdr.GetInt("CLAIM_TYPE_CODE");
+                                            querySQL.Append(" AND C2.CODE_ID IN (SELECT RMX_CODE_ID FROM POLICY_CODE_MAPPING WHERE POLICY_SYSTEM_ID = " + iPolSystemId.ToString() + " AND CLAIM_TYPE_CODE = " + iClaimTypeCode + " AND RMX_TABLE_ID = " + sTableID + ")");
+                                        }
                                     }
                                 }
+
                             }
 
                             if (sysSettings.UseResFilter == false && bIsFirstFinal == false) //if carrier claim is on and first&final=false
