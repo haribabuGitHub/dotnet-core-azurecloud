@@ -24,11 +24,9 @@
     <mat-tab-group #tabs animationDuration="900ms" class="mat-tab-group-height mat-tab-group-scroll">
         <mat-tab name="resources | resource: 'msgCategoryHeader'">
             <ng-template mat-tab-label>
-                <mat-icon class="mr-10">note</mat-icon> {{resources | resource: 'msgCategoryHeader'}}
+                {{resources | resource: 'msgCategoryHeader'}}
                 <a target="_self" (click)="changedisplay()">
-                    <mat-icon class="mr-10" class="d-xs-block d-sm-block d-md-none">
-                        keyboard_arrow_down
-                    </mat-icon>
+
                 </a>
             </ng-template>
             <div class="card-body card-body-display card-body-main-content">
@@ -65,12 +63,8 @@
         </mat-tab>
         <mat-tab name="resources | resource: 'msgAdminTableHeader'" *ngIf="showAdminTrackingPages">
             <ng-template mat-tab-label>
-                <mat-icon class="mr-10">how_to_reg</mat-icon>
                 {{resources | resource: 'msgAdminTableHeader'}}
                 <a target="_self" (click)="changedisplay()">
-                    <mat-icon class="d-xs-block d-sm-block d-md-none mr-10">
-                        keyboard_arrow_down
-                    </mat-icon>
                 </a>
             </ng-template>
             <div class="card-body card-body-display card-body-main-content">
@@ -105,11 +99,8 @@
         </mat-tab>
         <mat-tab name="resources | resource: 'msgGroupHeader'">
             <ng-template mat-tab-label>
-                <mat-icon class="mr-10">payment</mat-icon> {{resources | resource: 'msgGroupHeader'}}
+                {{resources | resource: 'msgGroupHeader'}}
                 <a target="_self" (click)="changedisplay()">
-                    <mat-icon class="d-xs-block d-sm-block d-md-none mr-10">
-                        keyboard_arrow_down
-                    </mat-icon>
                 </a>
             </ng-template>
             <div class="card-body card-body-display card-body-main-content">
@@ -121,8 +112,9 @@
                                 (action)="gridEventHandler($event, false)" [editRequest]="resourceEditRequest"
                                 [dateColumns]="[]" [columns]="['resourceValue']" [editableColumns]="upsertGroupFields"
                                 [searchable]="true" [notification]="" uniqueIdentifier="resourceKey"
-                                [resource]="groupMessage" [parentForm]="parentFormGroup" (formControlUpdater) = "formControlUpdater($event)"
-                                [isEditRequired]="updatePermission" [requiredField]="">
+                                [resource]="groupMessage" [parentForm]="parentFormGroup"
+                                (formControlUpdater)="formControlUpdater($event)" [isEditRequired]="updatePermission"
+                                [requiredField]="">
                             </dxc-claims-crud-table>
                         </div>
                     </div>
@@ -131,11 +123,8 @@
         </mat-tab>
         <mat-tab name="resources | resource: 'msgFieldHeader'">
             <ng-template mat-tab-label>
-                <mat-icon class="mr-10">money</mat-icon> {{resources | resource: 'msgFieldHeader'}}
+                {{resources | resource: 'msgFieldHeader'}}
                 <a target="_self" (click)="changedisplay()">
-                    <mat-icon class="d-xs-block d-sm-block d-md-none mr-10">
-                        keyboard_arrow_down
-                    </mat-icon>
                 </a>
             </ng-template>
             <div class="card-body card-body-display card-body-main-content">
@@ -161,8 +150,9 @@
                             <dxc-claims-crud-table formControlName="messageList" [editRequest]="resourceEditRequest"
                                 [dateColumns]="[]" [columns]="['resourceValue']" [editableColumns]="upsertMessageFields"
                                 [searchable]="true" [notification]="" uniqueIdentifier="resourceKey"
-                                [parentForm]="parentFormGroup" [resource]="fieldMessage" (formControlUpdater) = "formControlUpdater($event)"
-                                [isEditRequired]="updatePermission" [requiredField]="">
+                                [parentForm]="parentFormGroup" [resource]="fieldMessage"
+                                (formControlUpdater)="formControlUpdater($event)" [isEditRequired]="updatePermission"
+                                [requiredField]="">
                             </dxc-claims-crud-table>
                         </div>
                     </div>
