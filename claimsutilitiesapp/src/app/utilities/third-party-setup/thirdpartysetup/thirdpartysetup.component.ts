@@ -142,7 +142,7 @@ export class ThirdpartysetupComponent implements OnInit {
   deleteProcessName = (processId) => {
     const options = {
       title: this.resources.hdrconfirm.description,
-      message: this.resources.RemoveRecord.description,
+      message: this.resources.removeRecord.description,
       cancelText: this.resources.btncancel.description,
       confirmText: this.resources.btnok.description
     };
