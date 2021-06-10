@@ -236,6 +236,8 @@ export class PaymentparameterComponent implements OnInit {
           this.claimsForm.markAsUntouched();
           this.messageService.Success(this.resources.saveSuccessMsg.description);
         }
+        this.claimsForm.get('paymentNotificationList').patchValue(response.paymentNotificationList);
+        this.claimsForm.get('printDistributionList').patchValue(response.printDistributionList);
       }
     });
   }
