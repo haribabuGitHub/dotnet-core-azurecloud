@@ -717,7 +717,7 @@
 
                             if (sysSettings.UseResFilter == false && bIsFirstFinal == false) //if carrier claim is on and first&final=false
                             {
-                                if (p_objRequest.PolUnitRowId != string.Empty)
+                                if (!string.IsNullOrEmpty(p_objRequest.PolUnitRowId))
                                 {
                                     querySQL.Append(" AND C2.CODE_ID IN (SELECT DISTINCT(RESERVE_TYPE_CODE) ");
                                     querySQL.Append(" FROM RESERVE_CURRENT ");
@@ -1151,6 +1151,7 @@
                         {
                             querySQL.Append(" AND (CODES.RELATED_CODE_ID IN(" + p_objRequest.RelatedCodeId + "))");
                         }
+                        querySQL.Append(" ORDER BY CODES.SHORT_CODE");
                         break;
                     #endregion reserve_type
 
