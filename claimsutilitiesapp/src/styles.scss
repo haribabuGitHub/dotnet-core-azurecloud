@@ -1352,10 +1352,10 @@ dxc-claims-datepicker .mat-form-field-appearance-standard .mat-form-field-wrappe
   padding-bottom: 1.34375em !important;
 }
 .example-chip-list .mat-form-field-infix {
-height: auto !important;
+height: 26px !important;
 }
 .example-chip-list .mat-form-field-flex {
-  height: auto !important;
+  height: 26px !important;
 }
 dxc-input-text .mat-form-field-wrapper {
   padding-bottom: 1.34375em !important;
@@ -1385,9 +1385,9 @@ h5:focus {
   padding-top: 1rem !important;
   }
   
- .mat-chip-list-wrapper input.mat-input-element {
-      margin: 9px !important;
-  }
+//  .mat-chip-list-wrapper input.mat-input-element {
+//       margin: 9px !important;
+//   }
  .mat-form-field-wrapper {
     box-shadow: none !important;
   }
