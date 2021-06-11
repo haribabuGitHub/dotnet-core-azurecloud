@@ -1661,17 +1661,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     List<string> printDistributionList = new List<string>();
                     for (int i = 0; i < printDistributionChildNodes.Count; i++)
                     {
-                        if (printDistributionChildNodes[i].Name == "option" && printDistributionChildNodes[i].HasChildNodes)
+                        if (printDistributionChildNodes[i].Name == "option" && printDistributionChildNodes[i].HasChildNodes && !string.IsNullOrEmpty(printDistributionChildNodes[i].SelectSingleNode("value")?.InnerText))
                         {
-                            if (!string.IsNullOrEmpty(printDistributionChildNodes[i].SelectSingleNode("value").InnerText))
-                            {
-                                printDistributionList.Add(printDistributionChildNodes[i].SelectSingleNode("value").InnerText);
-                            }
+                            printDistributionList.Add(printDistributionChildNodes[i].SelectSingleNode("value").InnerText);
                         }
                     }
 
                     arrRecord = string.Join(",", printDistributionList).Split(",".ToCharArray());
-                    sql = string.Format("DELETE FROM CHECK_PRINT_OPTIONS");
+                    sql = "DELETE FROM CHECK_PRINT_OPTIONS";
                     DbWriter objWriter = null;
                     DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sql);
                     for (int i = 0; i < arrRecord.Length; i++)
@@ -1698,16 +1695,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     this.SavePaymentNotification();
 
                     objTran.Commit();
-                    using (LocalCache objCache = new LocalCache(m_dsn, m_clientId, localConfig, connectionStrings))
-                        GetPrintDistributionDetails(XMLDoc, objCache);
+                    using LocalCache objCache = new LocalCache(m_dsn, m_clientId, localConfig, connectionStrings);
+                    GetPrintDistributionDetails(XMLDoc, objCache);
                 }
 				return XMLDoc;
 			}
 			catch(RMAppException p_objEx)
             {  
                 objTran.Rollback();
-                
-				throw p_objEx;
+				
+                throw p_objEx;
 			}
 			catch (Exception p_objEx)
 			{
