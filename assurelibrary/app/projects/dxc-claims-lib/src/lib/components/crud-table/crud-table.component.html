@@ -40,7 +40,7 @@
                 >delete</span>
             </span>
           </div>
-          <a tabindex="0" href="javascript:void(0);" target="_self" [ngClass]="{'cellContentPostion': first, 'link-decoration' : true}" *ngIf="(column && column.toLowerCase() !=='action' && element[column] && element[column].toLowerCase() != 'false' && element[column].toLowerCase() != 'true')" (click)="onRowSelection(element)">
+          <a tabindex="0" href="javascript:void(0);" [ngClass]="{'cellContentPostion': first, 'link-decoration' : true}" *ngIf="(column && column.toLowerCase() !=='action' && element[column] && element[column].toLowerCase() != 'false' && element[column].toLowerCase() != 'true')" (click)="onRowSelection(element)">
             {{element[column]}} {{j}}</a>
       </td>
 
