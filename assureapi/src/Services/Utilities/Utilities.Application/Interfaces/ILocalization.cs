@@ -4,6 +4,7 @@
     using Claims.Models;
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.Logging;
     using Utilities.Application.Models.LocalizationSetup;
 
     /// <summary>
@@ -69,7 +70,7 @@
         /// <param name="configKeys">app setting keys.</param>
         /// <param name="connectionStringKeys">connection String Keys.</param>
         /// <returns>UX MDI Menu List.</returns>
-        string LoadMenuResources(int langId, int resourceType, IConfiguration configKeys, ConnectionStrings connectionStringKeys);
+        string LoadMenuResources(int langId, int resourceType, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ILogger logger);
 
          /// <summary>
          /// Loads Search Category List.

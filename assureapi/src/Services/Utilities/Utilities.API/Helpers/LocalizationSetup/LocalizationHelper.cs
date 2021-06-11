@@ -20,6 +20,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
     using Claims.Security;
     using Claims.Security.Encryption;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
     using Utilities.Application.Models.LocalizationSetup;
@@ -64,7 +65,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// <param name="baseLangCode">The base language code.</param>
         /// <param name="selectedLangCode">The selected language code.</param>
         /// <returns>Formatted XML.</returns>
-        public string GetFormattedMenuXML(string menuQuery, string viewConStr, string baseLangCode, string selectedLangCode)
+        public string GetFormattedMenuXML(string menuQuery, string viewConStr, string baseLangCode, string selectedLangCode, ILogger logger)
         {
             string sMDIXml;
             Dictionary<string, object> parms = new Dictionary<string, object>();
@@ -73,6 +74,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
             if (objReader.Read())
             {
                 sMDIXml = objReader.GetString("MENUXML");
+                logger.LogError($"MDIMenu: {sMDIXml}");
             }
             else
             {
