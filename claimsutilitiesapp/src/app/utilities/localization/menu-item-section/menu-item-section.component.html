@@ -9,9 +9,9 @@
                 </dxc-claims-dropdown>
             </div>
         </div>
-        <div class="col-md-1">
-            <dxc-claims-button *ngIf="updatePermission && this.selectedMenuType == 11" iconname="save" matTooltip="{{resources | resource: 'ttSave'}}" tabindex="0"
-            (click)="saveMenuResource()"></dxc-claims-button>
+        <div class="col-md-1" *ngIf="updatePermission && this.selectedMenuType == 11">
+            <dxc-claims-toolbar [allowSearch]='false' [toolBarList]="toolbarList" (onclick)="saveMenuResource()">
+        </dxc-claims-toolbar>
         </div>
     </div>
     <dxc-claims-sub-heading [heading]="resources | resource: 'subhdMenu'">

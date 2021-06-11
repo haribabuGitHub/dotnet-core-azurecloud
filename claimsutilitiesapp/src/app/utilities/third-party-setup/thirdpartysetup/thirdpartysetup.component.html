@@ -71,13 +71,15 @@
                                                                             [attr.aria-label]="tttbalemap" [matTooltip]="tttbalemap">playlist_add</i>
                                                                         </a>
                                                                         <a *ngIf="list.processName.toLowerCase() !='tpa'"
-                                                                            name="deleteinterface" id="btndelete"
+                                                                            name="deleteinterface" id="btndelete" href="javascript:void(0);" target="_self"
                                                                             class="txt-none" tabindex="0"
                                                                             tooltip-placement="bottom-left"
                                                                             (click)="deleteProcessName(list.processRowID)">
                                                                             <i [matTooltip]="tttdelete" 
                                                                                 class="material-icons material-icons-clr pts-dlt-icn">delete</i>
                                                                         </a>
+
+                                                                        
                                                                         <a name="btnadd" id="addbtn" class="txt-none"
                                                                             tooltip-placement="bottom-left"
                                                                             skipLocationChange="true" tabindex="0"

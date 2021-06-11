@@ -43,6 +43,7 @@ export class GlobalizationSettingSectionComponent implements OnInit {
   gridStateRequest = GridStateRequest;
   resourceRequest = ResourceRequest;
   resourceInstance: any;
+  toolbarList: Array<any>;
 
   constructor(private helper: LocalizationService,private messageService: MessageService,) {
     let url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'CURRENCY_TYPE'));
@@ -64,7 +65,7 @@ export class GlobalizationSettingSectionComponent implements OnInit {
     else {
       this.parentFormGroup.get('baseCurrency').disable();
     }
-
+    this.toolbarList = [{ rel: 'SAVE', title: this.resources.ttSave.description }];
     this.parentFormGroup.get('useMultipleCurrency').valueChanges
     .pipe(takeUntil(this.useMultipleCurrencySubscription))
     .subscribe((val) => {

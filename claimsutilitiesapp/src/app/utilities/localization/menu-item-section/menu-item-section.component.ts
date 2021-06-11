@@ -36,6 +36,7 @@ export class MenuItemSectionComponent implements OnInit {
   uxRootsHeader: { [key: string]: string };
   listOfMenu: { [key: string]: string };
   resourceInstance: any;
+  toolbarList: Array<any>;
 
   constructor(private helper: LocalizationService,private messageService: MessageService,private confirmationDialogService: ConfirmationDialogService) { 
     this.helper.resourceTypeOptions = 12;
@@ -50,7 +51,7 @@ export class MenuItemSectionComponent implements OnInit {
     this.uxRootsHeader = {
       resourceValue: this.resources.msgUxMdiRoots.description
     }
-
+    this.toolbarList = [{ rel: 'SAVE', title: this.resources.ttSave.description }];
     this.listOfMenu = {
       resourceValue: this.resources.msgHeaderListMenu.description
     }

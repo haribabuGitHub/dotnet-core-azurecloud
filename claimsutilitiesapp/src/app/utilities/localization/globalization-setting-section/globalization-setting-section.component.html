@@ -2,9 +2,9 @@
     <div class="row">
         <div class="col-md-11">
         </div>
-        <div class="col-md-1">
-            <dxc-claims-button *ngIf="updatePermission" iconname="save" matTooltip="{{resources | resource: 'ttSave'}}" tabindex="0"
-                (click)="saveGlobalization()"></dxc-claims-button>
+        <div class="col-md-1" *ngIf="updatePermission">
+                <dxc-claims-toolbar [allowSearch]='false' [toolBarList]="toolbarList" (onclick)="saveGlobalization()">
+                </dxc-claims-toolbar>
         </div>
     </div>
     <br />
