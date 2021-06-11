@@ -887,6 +887,17 @@ namespace Utilities.API.Helpers.LocalizationSetup
             {
                     sReturnValue = p_objElement.GetAttribute("pvtitle");
             }
+            else if (p_objElement.GetAttribute("pvtitle") != null && !string.IsNullOrEmpty(p_objElement.GetAttribute("pvtitle").Trim()))
+            {
+                sReturnValue = p_objElement.GetAttribute("pvtitle");
+            }
+
+            if (!string.IsNullOrEmpty(p_objElement.GetAttribute("gridtitle")) && !string.IsNullOrEmpty(p_objElement.GetAttribute("gridtitle").Trim()))
+            {
+                sReturnValue = p_objElement.GetAttribute("gridtitle");
+            }
+
+           
 
             return sReturnValue;
         }
