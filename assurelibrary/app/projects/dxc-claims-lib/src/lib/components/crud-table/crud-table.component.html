@@ -1,8 +1,8 @@
 <mat-form-field *ngIf="isSearchable" class="col-md-12">
   <input *ngIf="isSearchable" class="col-md-8" matInput #search id="searchInput" (keyup)="applyFilter($event.target.value)" placeholder="Search here....">
-  <div class="col-md-1 float-right"> 
+  <div class="col-md-1 float-right m-0 p-0"> 
     <div id="addRowDv" class="example-flex-container display-flex-d float-right" *ngIf="isAddRequired">
-      <div class="example-button-container mr-2">
+      <div class="example-button-container mr-0">
         <dxc-claims-button iconname="add" [title]="globalResource.add" (onclick)="addRow()">
         </dxc-claims-button>
       </div>
