@@ -54,8 +54,6 @@ namespace UtilitiesAPI.Controllers
         /// </summary>
         private readonly IHttpContextAccessor httpContextAccessor;
 
-        private readonly ILogger logger;
-
         /// <summary>
         /// Initializes a new instance of the <see cref="LocalizationController"/> class.
         /// </summary>
@@ -73,7 +71,6 @@ namespace UtilitiesAPI.Controllers
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.httpContextAccessor = httpContextAccessor;
-            this.logger = localizationLogger;
         }
 
         /// <summary>
@@ -161,7 +158,7 @@ namespace UtilitiesAPI.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetMenuResource([FromRoute] int langid, [FromRoute] int menuresourceid)
         {
-            return new OkObjectResult(this.localizationSetup.LoadMenuResources(langid, menuresourceid, this.configKeys, this.connectionStringKeys, this.logger));
+            return new OkObjectResult(this.localizationSetup.LoadMenuResources(langid, menuresourceid, this.configKeys, this.connectionStringKeys));
         }
 
         /// <summary>

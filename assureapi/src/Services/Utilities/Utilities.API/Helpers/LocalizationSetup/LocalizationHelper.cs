@@ -20,7 +20,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
     using Claims.Security;
     using Claims.Security.Encryption;
     using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
     using Utilities.Application.Models.LocalizationSetup;
@@ -65,18 +64,18 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// <param name="baseLangCode">The base language code.</param>
         /// <param name="selectedLangCode">The selected language code.</param>
         /// <returns>Formatted XML.</returns>
-        public string GetFormattedMenuXML(string menuQuery, string viewConStr, string baseLangCode, string selectedLangCode, ILogger logger)
+        public string GetFormattedMenuXML(string menuQuery, string viewConStr, string baseLangCode, string selectedLangCode)
         {
-            string sMDIXml;
+            string sMDIXml = string.Empty;
             Dictionary<string, object> parms = new Dictionary<string, object>();
             parms.Add("LANGCODE", selectedLangCode);
             DbReader objReader = DbFactory.ExecuteReader(viewConStr, menuQuery, parms);
             if (objReader.Read())
             {
                 sMDIXml = objReader.GetString("MENUXML");
-                logger.LogError($"MDIMenu: {sMDIXml}");
             }
-            else
+
+            if (string.IsNullOrEmpty(sMDIXml))
             {
                 parms["LANGCODE"] = baseLangCode;
                 sMDIXml = Convert.ToString(DbFactory.ExecuteScalar(viewConStr, menuQuery, parms));

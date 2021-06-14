@@ -11,7 +11,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
     using Claims.Security;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.Logging;
     using System;
     using System.Collections.Generic;
     using System.Linq;
@@ -165,7 +164,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// <param name="configKeys">app setting keys.</param>
         /// <param name="connectionStringKeys">connection String Keys.</param>
         /// <returns>UX MDI Menu List.</returns>
-        public string LoadMenuResources(int langId, int resourceType, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ILogger logger)
+        public string LoadMenuResources(int langId, int resourceType, IConfiguration configKeys, ConnectionStrings connectionStringKeys)
         {
             string baseLangCode = configKeys.GetValue<string>("RMABaseLangCodeWithCulture").Split("|")[0];
             string menuXmlQuery = string.Empty;
@@ -185,7 +184,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     break;
             }
 
-            menuResource = localizationHelper.GetFormattedMenuXML(menuXmlQuery, connectionStringKeys.ViewDataSource, baseLangCode, langId.ToString(), logger);
+            menuResource = localizationHelper.GetFormattedMenuXML(menuXmlQuery, connectionStringKeys.ViewDataSource, baseLangCode, langId.ToString());
 
             return menuResource;
         }
