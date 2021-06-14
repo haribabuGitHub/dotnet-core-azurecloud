@@ -38,7 +38,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="AWSSDK.S3" Version="3.3.110.63" />
+    <PackageReference Include="AWSSDK.S3" Version="3.5.4.3" />
     <PackageReference Include="Claims.Cache" Version="21.2.0" />
     <PackageReference Include="Claims.Common" Version="21.2.0" />
     <PackageReference Include="Claims.Core" Version="21.2.0" />
