@@ -48,21 +48,27 @@
         <a tabindex="0" href="javascript:void(0);" [ngClass]="{'cellContentPostion': first, 'link-decoration' : true}"
           *ngIf="(column && column.toLowerCase() !=='action' && element[column] && element[column].toLowerCase() != 'false' && element[column].toLowerCase() != 'true')"
           (click)="onRowSelection(element)">
-
-          <div class="crud-col" *ngIf="element[column].length > 30 && columns?.length > 1 ">
-            {{element[column].substring(0,30)}}
-            <span matTooltip="{{element[column]}}">...</span>
-          </div>
-          <div class="crud-col" *ngIf="element[column].length < 30 && columns?.length == 1">
-            {{element[column]}}
-          </div>
-          <div class="crud-col" *ngIf="element[column].length >= 30 && columns?.length == 1">
-            {{element[column].substring(0,140)}}
-            <span *ngIf="element[column].length > 140" matTooltip="{{element[column]}}">...</span>
-          </div>
-          <div class="crud-col" *ngIf="element[column].length <= 30 && columns?.length > 1 ">
-            {{element[column]}}
-          </div>
+          <span [ngSwitch]="columns?.length">
+            <div class="crud-col" *ngSwitchCase="1">
+                {{element[column]}}
+            </div>
+            <div class="crud-col" *ngSwitchDefault>
+                <div *ngIf="element[column].length > 30; then thenBlock else elseBlock"></div>
+                <ng-template #thenBlock>
+                    <div class="crud-col">
+                        {{element[column].substring(0,30)}}
+                        <span matTooltip="{{element[column]}}">...</span>
+                    </div>
+                </ng-template>
+                <ng-template #elseBlock>
+                    <div class="crud-col">
+                        {{element[column]}}
+                        <span matTooltip="{{element[column]}}"></span>
+                    </div>
+                </ng-template>
+            </div>
+          </span>
+          
         </a>
       </td>
 
