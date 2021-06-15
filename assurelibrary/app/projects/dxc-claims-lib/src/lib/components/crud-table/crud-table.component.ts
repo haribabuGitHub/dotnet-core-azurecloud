@@ -3,7 +3,7 @@ import { ConfigurationsetupService } from './../../services/startup/configuratio
 import { FormGroup, FormControl, FormBuilder, Validators, ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { MessageService } from './../../services/toaster/message.service';
 import { IRequest, EFieldsType, ViewMode, IDateProperties, IFieldsBaseProperties, IDropdownProperties, EMethod, EAction, ICheckboxProperties, IFormUpdateEventFormat, IOrghLookupProperties, ICodeLookupProperties } from './../../models/startup/configuration.model';
-import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef, forwardRef, AfterViewInit, Optional } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef, forwardRef, AfterViewInit } from '@angular/core';
 import { MatPaginator, MatTableDataSource, MatDialog, MAT_DIALOG_DATA, MatSort } from '@angular/material';
 import { animate, state, style, transition, trigger } from '@angular/animations';
 import { CrudTableService } from '../../services/crud-table/crud-table.service';
@@ -94,7 +94,6 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
   @Input() uniqueIdentifier = '';
   @Input() resource: { [key: string]: string };
   @Input() dataNodeName: string;
-  @Optional() @Input() rowColumnLength: number = 140;
   @Input() parentForm: FormGroup;
   public suppgridForm: FormGroup;
 
