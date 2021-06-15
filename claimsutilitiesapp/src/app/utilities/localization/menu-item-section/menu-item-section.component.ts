@@ -131,7 +131,7 @@ export class MenuItemSectionComponent implements OnInit {
       this.helper.getUxMDIMenu( this.helper.languageCodeOptions.toString())
       .pipe(takeUntil(this.getMenuSubscriptionThird))
       .subscribe((response) => {
-        
+        this.mdiMenuSelctedRowValue = response[0];
         this.helper.claimsForm.controls.uxMdiMenuList.patchValue(response);
         this.helper.getUXMdiChildResource( this.helper.languageCodeOptions.toString(), 12, response[0].resourceKey)
         .pipe(take(1))

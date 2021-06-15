@@ -307,6 +307,7 @@ export class SearchMessageSectionComponent implements OnInit {
     this.gridEventHandler(response[0], false);
   }
   saveSearchCatName(id) {
+    var categoryId = "0";
     if (id == 1) {
       var centers = this.searchTable.filter(element => {
         return element.tableId == this.helper.claimsForm.get('selectedSearchType').value;
@@ -316,8 +317,10 @@ export class SearchMessageSectionComponent implements OnInit {
         this.messageService.Error(this.resources.errblanksearchcat.description);
         return;
       }
+      categoryId = this.helper.claimsForm.get('selectedSearchType').value;
     }
     if (id == 2) {
+      this.showAdminTrackingPages = true;
       var centers = this.searchTableAdminTrack.filter(element => {
         return element.tableId == this.helper.claimsForm.get('selectedAdminTrackType').value;
       });
@@ -326,14 +329,20 @@ export class SearchMessageSectionComponent implements OnInit {
         this.messageService.Error(this.resources.errblankadtable.description);
         return;
       }
+      categoryId = this.helper.claimsForm.get('selectedAdminTrackType').value;
     }
     this.helper.saveLocalaizationResource(this.helper.languageCodeOptions.toString(), 3, 8, centers[0])
       .subscribe((response) => {
         if (response != null) {
           this.helper.claimsForm.markAsPristine();
           this.helper.claimsForm.markAsUntouched();
-          this.messageService.Success(this.resources.lblSavedSuccessfullyMsg.description);
-
+          this.messageService.Success(this.resources.lblSavedSuccessfullyMsg.description);  
+          if (id == 1) {
+           this.searchTable.find((item: { tableId: string; }) => item.tableId == categoryId).ResourceId = response.resourceId;
+          }
+          if (id == 2) {
+            this.searchTableAdminTrack.find((item: { tableId: string; }) => item.tableId == categoryId).ResourceId = response.resourceId;
+          }
         }
       });
   }
