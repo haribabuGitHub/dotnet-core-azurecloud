@@ -1,4 +1,4 @@
-import { Component, Input, Optional } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { AbstractControlDirective, AbstractControl } from '@angular/forms';
 
 @Component({
@@ -47,8 +47,8 @@ export class ShowErrorsComponent {
 
   @Input()
   private control: AbstractControlDirective | AbstractControl;
-@Optional() @Input() fieldname : string;
-@Optional()  @Input() pagevalidations : any;
+@Input() fieldname : string;
+@Input() pagevalidations : any;
 
   shouldShowErrors(): boolean {
     return this.control &&
