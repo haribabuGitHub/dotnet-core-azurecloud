@@ -51,6 +51,7 @@
           <span [ngSwitch]="columns?.length">
             <div class="crud-col" *ngSwitchCase="1">
                 {{element[column]}}
+                <span matTooltip="{{element[column]}}"></span>
             </div>
             <div class="crud-col" *ngSwitchDefault>
                 <div *ngIf="element[column].length > 30; then thenBlock else elseBlock"></div>
