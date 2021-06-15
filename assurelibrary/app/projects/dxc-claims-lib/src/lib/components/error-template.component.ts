@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, Optional } from '@angular/core';
 import { AbstractControlDirective, AbstractControl } from '@angular/forms';
 
 @Component({
@@ -11,13 +11,13 @@ import { AbstractControlDirective, AbstractControl } from '@angular/forms';
 })
 export class ShowErrorsComponent {
 
-  private static readonly errorMessages = {
-    required: 'This field is required'
-  };
-
+   
   @Input()
   private control: AbstractControlDirective | AbstractControl;
-
+  
+  @Optional() @Input() fieldname: string;
+  @Optional() @Input() errormessages: any;
+  @Optional() @Input() gridGlobalRequiredValidation: string;
   shouldShowErrors(): boolean {
     return this.control &&
       this.control.errors &&
@@ -30,7 +30,12 @@ export class ShowErrorsComponent {
   }
 
   private getMessage(type: string, params: any) {
-    return ShowErrorsComponent.errorMessages[type];
-  }
 
+    if (this.errormessages['validate'+this.fieldname]) {
+      return this.errormessages['validate'+this.fieldname];
+    }
+    else {
+      return this.gridGlobalRequiredValidation ;
+    } 
+  }
 }
