@@ -1057,7 +1057,13 @@ input::-webkit-input-placeholder {
   background: #6d6d6d;
 }
 
-
+.mat-child-tab-group-scroll{
+  min-height: calc(100vh - 100px) !important;
+  height: 100%;
+  transition: width 1s;
+  overflow-y: auto;
+  padding-bottom: 1%
+}
 
 .mat-tab-group-scroll {
   height: calc(100vh - 100px) !important;
@@ -1070,6 +1076,7 @@ input::-webkit-input-placeholder {
     /*padding-bottom:15%*/
   ;
 }
+
 
 
 .sys-content-section {
