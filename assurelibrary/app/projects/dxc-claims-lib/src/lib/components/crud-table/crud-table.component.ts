@@ -665,12 +665,7 @@ export class AssureCrudTableComponent implements OnInit, ControlValueAccessor, A
     if (this.isPopupVisible) {
       this.showPopup = true;
     }
-
-    if (Object.keys(this.claimsForm.controls).length) {
-      let dataDef = [...this.dataSource.data];
-      dataDef.splice(0, 1);
-      this.dataSource.data = [...dataDef];
-    }
+    
     this.isEditForm = true;
     if (this.dataNodeName === 'fieldlist') {
 
