@@ -614,6 +614,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
             ResourceHelper objResourceHelper = new ResourceHelper();
             XmlDocument objDoc = new XmlDocument();
             string baseLangCode = configKeys.GetValue<string>("RMABaseLangCodeWithCulture").Split("|")[0];
+            UtilitiesHelper utilitiesHelper = null;
             switch (resourceTypeId)
             {
                 case 5: //// Search Field
@@ -644,7 +645,8 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     break;
                 default:
                     string key;
-                    if (resourceItemId == 0 || (resourceItemId == 2 && resourceTypeId == 12)) //// Global Resource or UX MDI menu
+                    utilitiesHelper = new UtilitiesHelper();
+                    if (resourceItemId == 0 || resourceItemId == 2 || resourceItemId == 12) //// Global Resource or UX MDI menu
                     {
                         objResourceItem.PageId = "GlobalMessages";
                         key = "global_" + objUserLogin.ClientId.ToString() + "_" + objResourceItem.LanguageId.ToString();
@@ -657,14 +659,16 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     if (!string.IsNullOrEmpty(objResourceItem.PageId))
                     {
                         objResourceHelper.SaveResources(objResourceItem, baseLangCode, connectionStringKeys.ViewDataSource, objUserLogin.LoginName, objUserLogin.ClientId);
-
                         LocalCache localCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys);
                         localCache.RemoveAnyKeyFromCache(key);
-                        new UtilitiesHelper().ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "riskmasterapi/resources/pages/" + objResourceItem.PageId);
+                        if (!objResourceItem.PageId.Equals("GlobalMessages", StringComparison.InvariantCultureIgnoreCase))
+                        {
+                            utilitiesHelper.ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "riskmasterapi/resources/pages/" + objResourceItem.PageId);
+                        }
                     }
 
-                    new UtilitiesHelper().ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "riskmasterapi/globalresources/" + objResourceItem.ResourceId.ToString());
-                    new UtilitiesHelper().ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "riskmasterapi/menuconfiguration/configurations/MDIMenu");
+                    utilitiesHelper.ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "riskmasterapi/globalresources/" + objResourceItem.ResourceKey);
+                    utilitiesHelper.ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "riskmasterapi/menuconfiguration/configurations/MDIMenu");
                     break;
             }
 
