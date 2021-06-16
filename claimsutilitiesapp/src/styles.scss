@@ -1410,3 +1410,32 @@ h5:focus {
 .mat-select {
   box-shadow: none !important;
 }
+.lookup-mode-container {
+  border-bottom-right-radius: 0px !important;
+  border-top-right-radius: 0px !important;
+}
+
+.example-chip-list .mat-form-field-flex, .example-chip-list .mat-form-field-infix {
+  height: auto !important;
+}
+
+dxc-claims-baselookup .mat-form-field-type-mat-chip-list .mat-form-field-wrapper {
+  padding-bottom: 0!important;
+}
+
+dxc-claims-baselookup .mat-form-field-type-mat-chip-list .mat-form-field-wrapper .mat-form-field-underline {
+  display: none;
+}
+
+.srch-pos .toolbarcontainer  {
+  float: left !important;
+  display: -webkit-box;
+  display: flex !important;
+  padding: .2em;
+}
+
+@media (max-width:575px){
+.srch-pos .toolbarcontainer  {
+  float: right !important;
+  }
+}

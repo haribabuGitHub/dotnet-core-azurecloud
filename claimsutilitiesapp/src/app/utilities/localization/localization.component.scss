@@ -23,3 +23,19 @@ textarea.cdk-textarea-autosize {
     height: 500px !important;
     width:100%    
   }
+
+
+.globe-icon{
+    top: 12px;
+    position: relative;
+}
+.loc-setuphead{
+    position: relative; display: -webkit-inline-box; display: -ms-inline-flexbox; display: inline-flex; vertical-align: middle;
+}
+
+@media (max-width:575px){
+    .mob-icon-globle{
+    position: relative;
+    top: 1rem;
+}
+}

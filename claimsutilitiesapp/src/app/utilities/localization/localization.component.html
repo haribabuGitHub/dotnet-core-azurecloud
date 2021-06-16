@@ -1,24 +1,26 @@
 <modal-form [formName]="claimsForm">
     <div class="content_wrapper container-fluid form-conatiner" [markjsHighlight]="searchTerm"
         [markjsConfig]="searchConfig" [scrollToFirstMarked]="true">
-        <div class="header">
-            <div id="header1" tabindex="" class="iconPostionLft" role="heading"
+        <div class="row">
+            <div id="header1" tabindex="" class="col-12 float-left" role="heading"
                 [attr.aria-label]="resources | resource: 'lblLocalization'">
                 <h5>{{resources | resource: 'lblLocalization'}}</h5>
-            </div>
-            <div class="d-flex align-items-center float-right" [formGroup]="claimsForm">
-                <dxc-claims-toolbar [toolBarList]="toolbarList" 
-                    (searchClick)="searchClick($event)">
-                </dxc-claims-toolbar>
-                <mat-icon >language</mat-icon> 
-                <dxc-claims-dropdown (onChange)="loadLangResource($event)" sizes="fitContent" margin="small"
-                    [options]="languageList" formControlName="selectedLanguage" id="languageList"
-                    arialabelledby="lbl_languageList">
-                </dxc-claims-dropdown>
-                <a target="_self" (click)="changedisplay()">
-                    <mat-icon class="d-xs-block d-sm-block d-md-none mr-10">keyboard_arrow_down
-                      ` </mat-icon>
-                  </a>
+
+
+                <div class="float-right position-relative srch-pos">
+                    <dxc-claims-toolbar [toolBarList]="toolbarList" (searchClick)="searchClick($event)">
+                    </dxc-claims-toolbar>
+                    <div class="loc-setuphead" [formGroup]="claimsForm">
+                        <mat-icon class="globe-icon">language</mat-icon>
+                        <dxc-claims-dropdown (onChange)="loadLangResource($event)" sizes="fitContent" margin="small"
+                            [options]="languageList" formControlName="selectedLanguage" id="languageList"
+                            arialabelledby="lbl_languageList">
+                        </dxc-claims-dropdown>
+                        <a target="_self" (click)="changedisplay()">
+                            <mat-icon class="d-xs-block d-sm-block d-md-none mr-10 mob-icon-globle">keyboard_arrow_down</mat-icon>
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
         <div class="card-body card-body-display card-body-main-content">
@@ -27,8 +29,8 @@
                 [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
                 <div class="card h-100 card-body-padding">
                     <dxc-claims-list [currentselection]="currentSelectionSection" [list]="localizationSetupList"
-                     sortorder="none" (selectEvent)="selectedSection($event)">
-                  </dxc-claims-list>
+                        sortorder="none" (selectEvent)="selectedSection($event)">
+                    </dxc-claims-list>
                 </div>
             </div>
             <div class="col-md-9 col-xl-9 mb-4 card-body-right-content">
@@ -36,31 +38,38 @@
                     <div class="card-body">
                         <ng-container *ngIf="selectedSectionName === 'globalizationSetting'">
                             <app-globalization-setting-section [resources]="resources" [onLoad]="isFormDataLoaded"
-                                [parentFormGroup]="claimsForm" [updatePermission]="isUpdatePermission"></app-globalization-setting-section>
+                                [parentFormGroup]="claimsForm" [updatePermission]="isUpdatePermission">
+                            </app-globalization-setting-section>
                         </ng-container>
                         <ng-container *ngIf="selectedSectionName === 'globalResources'">
-                            <app-global-message-section [resources]="resources" #sectionwithcrudgrid [onLoad]="isFormDataLoaded"
-                                [parentFormGroup]="claimsForm" [updatePermission]="isUpdatePermission"></app-global-message-section>
+                            <app-global-message-section [resources]="resources" #sectionwithcrudgrid
+                                [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"
+                                [updatePermission]="isUpdatePermission"></app-global-message-section>
                         </ng-container>
                         <ng-container *ngIf="selectedSectionName === 'menuResources'">
-                            <app-menu-item-section [resources]="resources" #sectionwithcrudgrid [onLoad]="isFormDataLoaded"
-                                [parentFormGroup]="claimsForm" [updatePermission]="isUpdatePermission"></app-menu-item-section>
+                            <app-menu-item-section [resources]="resources" #sectionwithcrudgrid
+                                [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"
+                                [updatePermission]="isUpdatePermission"></app-menu-item-section>
                         </ng-container>
                         <ng-container *ngIf="selectedSectionName === 'pageSpecificResources'">
-                            <app-local-message-section [resources]="resources" #sectionwithcrudgrid [onLoad]="isFormDataLoaded"
-                                [parentFormGroup]="claimsForm" [updatePermission]="isUpdatePermission"></app-local-message-section>
+                            <app-local-message-section [resources]="resources" #sectionwithcrudgrid
+                                [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"
+                                [updatePermission]="isUpdatePermission"></app-local-message-section>
                         </ng-container>
                         <ng-container *ngIf="selectedSectionName === 'regionalSetting'">
-                            <app-regional-setting-section [resources]="resources" #sectionwithcrudgrid [onLoad]="isFormDataLoaded"
-                                [parentFormGroup]="claimsForm" [updatePermission]="isUpdatePermission"></app-regional-setting-section>
+                            <app-regional-setting-section [resources]="resources" #sectionwithcrudgrid
+                                [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"
+                                [updatePermission]="isUpdatePermission"></app-regional-setting-section>
                         </ng-container>
                         <ng-container *ngIf="selectedSectionName === 'searchResources'">
-                            <app-search-message-section [resources]="resources" #sectionwithcrudgrid [onLoad]="isFormDataLoaded"
-                                [parentFormGroup]="claimsForm" [updatePermission]="isUpdatePermission"></app-search-message-section>
+                            <app-search-message-section [resources]="resources" #sectionwithcrudgrid
+                                [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"
+                                [updatePermission]="isUpdatePermission"></app-search-message-section>
                         </ng-container>
                     </div>
                 </div>
             </div>
         </div>
+
     </div>
 </modal-form>
