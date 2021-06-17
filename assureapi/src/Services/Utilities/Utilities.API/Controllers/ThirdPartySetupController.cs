@@ -11,6 +11,7 @@ namespace Claims.UtilitiesAPI.Controllers
     using Claims.BusinessAdaptor.RMUtilities.Intefaces;
     using Claims.BusinessAdaptor.RMUtilities.Intefaces.ThirdPartySetup;
     using Claims.Common;
+    using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
@@ -217,12 +218,12 @@ namespace Claims.UtilitiesAPI.Controllers
                 }
                 else
                 {
-                    return this.Ok(businessAdaptorErrors);
+                    throw new RMAppException(this.Errors[0].ErrorDescription);
                 }
             }
             catch
             {
-                return this.Ok(businessAdaptorErrors);
+                throw new RMAppException(this.Errors[0].ErrorDescription);
             }
         }
 
@@ -405,12 +406,12 @@ namespace Claims.UtilitiesAPI.Controllers
                 }
                 else
                 {
-                    return this.Ok(businessAdaptorErrors);
+                    throw new RMAppException(this.Errors[0].ErrorDescription);
                 }
             }
             catch
             {
-                return this.Ok(businessAdaptorErrors);
+                throw new RMAppException(this.Errors[0].ErrorDescription);
             }
         }
 
@@ -841,12 +842,12 @@ namespace Claims.UtilitiesAPI.Controllers
                 }
                 else
                 {
-                    return this.Ok(businessAdaptorErrors);
+                    throw new RMAppException(this.Errors[0].ErrorDescription);
                 }
             }
             catch
             {
-                return this.Ok(businessAdaptorErrors);
+                throw new RMAppException(this.Errors[0].ErrorDescription);
             }
         }
 
