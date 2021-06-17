@@ -451,6 +451,10 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
 
     // Binding Policy Lobs
     if (response.usePolicyLOBFilter) {
+      let currentColumnClaimTypeField = editableColumns.filter(({ name }) => name === this.claimTypeField.name);
+      if (currentColumnClaimTypeField.count() > 0) {
+        form.get(this.claimTypeField.name).setValue(0);
+      }
       let currentColumn = editableColumns.filter(({ name }) => name === this.policyLobField.name);
       if (currentColumn.count() > 0) {
         currentColumn.get(0).visible = true;
@@ -461,6 +465,10 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
       }
     }
     else {
+      let currentColumnPolicyLobField = editableColumns.filter(({ name }) => name === this.policyLobField.name);
+      if (currentColumnPolicyLobField.count() > 0) {
+        form.get(this.policyLobField.name).setValue(0);
+      }
       let currentColumn = editableColumns.filter(({ name }) => name === this.claimTypeField.name);
       if (currentColumn.count() > 0) {
         currentColumn.get(0).visible = true;
