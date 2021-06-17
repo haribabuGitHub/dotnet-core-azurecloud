@@ -58,7 +58,7 @@ export class GlobalizationSettingSectionComponent implements OnInit {
 
   ngOnInit() {
     this.helper.resourceItemOptions = 4;
-
+    this.parentFormGroup.get('selectedLanguage').enable();
     if (this.parentFormGroup.get('useMultipleCurrency').value > 0) {
       this.parentFormGroup.get('baseCurrency').enable();
     }

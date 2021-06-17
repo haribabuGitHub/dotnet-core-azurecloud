@@ -67,7 +67,7 @@ export class SearchMessageSectionComponent implements OnInit {
     this.categoryMessage = {
       resourceValue: this.resources.msgCategoryHeader.description
     }
-
+    this.parentFormGroup.get('selectedLanguage').enable();
     this.groupMessage = {
       resourceValue: this.resources.msgGroupHeader.description
     }

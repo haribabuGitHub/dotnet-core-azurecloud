@@ -48,6 +48,7 @@ export class MenuItemSectionComponent implements OnInit {
   {
     this.helper.resourceItemOptions = 2;
     this.helper.resourceTypeOptions = 11;
+    this.parentFormGroup.get('selectedLanguage').enable();
     this.uxRootsHeader = {
       resourceValue: this.resources.msgUxMdiRoots.description
     }

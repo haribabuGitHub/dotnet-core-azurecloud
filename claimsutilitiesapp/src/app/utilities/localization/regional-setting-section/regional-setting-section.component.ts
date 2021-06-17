@@ -63,7 +63,7 @@ export class RegionalSettingSectionComponent implements OnInit {
         gstnLengthColumn: this.resources.hdrGstLen.description,
         defaultCountryColumn: this.resources.hdrDefaultCountry.description
       }
-     
+      this.parentFormGroup.get('selectedLanguage').disable();
       this.helper.claimsForm.controls.messageList.patchValue([]);
       this.helper.getGlobalizationSettings().subscribe((response) => {
         this.zipCodeFormatField.options = [...response.zipCodeList];
