@@ -1,4 +1,4 @@
-import { Component, OnInit, Input} from '@angular/core';
+import { Component, OnInit, Input, ViewChild} from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { LocalizationService } from './../helper.service';
 import { IRequest, EMethod, baseCodesPath, ELookupType, Mode, GridMode, ITextInputProperties, IDropdownProperties, ICheckboxProperties, ICodeLookupProperties, IFieldsBaseProperties, EFieldsType, EAction, MessageService } from 'dxc-claims-lib';
@@ -349,6 +349,17 @@ export class RegionalSettingSectionComponent implements OnInit {
     this.defaultCountryField,
   ]);
 
+  editableColumnsArray = {
+    "viewmode": "TAB",
+    "section": [
+      {
+        "fields": this.upsertFields,
+        "title": this.resources !=null ? this.resources.lbladdFieldDetails.description : 'Regional Configuration',
+        "id": "title1",
+        "class": "col-md-3"
+      }
+    ]
+  };
   formControlUpdater = (obj) => {
     const action = obj.action;
     const form = obj.form;
