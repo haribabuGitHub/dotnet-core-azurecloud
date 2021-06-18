@@ -1422,7 +1422,6 @@ dxc-claims-baselookup .mat-form-field-type-mat-chip-list .mat-form-field-wrapper
   padding-bottom: 0!important;
 }
 
-
 .srch-pos .toolbarcontainer  {
   float: left !important;
   display: -webkit-box;
@@ -1434,4 +1433,15 @@ dxc-claims-baselookup .mat-form-field-type-mat-chip-list .mat-form-field-wrapper
 .srch-pos .toolbarcontainer  {
   float: right !important;
   }
+}
+.disabled .mat-form-field-underline {
+  bottom: 0rem !important;
+}
+
+dxc-claims-code-lookup .mat-form-field-underline {
+bottom: 0rem !important;
+}
+
+dxc-claims-baselookup .mat-form-field-underline {
+bottom: 0rem !important;
 }

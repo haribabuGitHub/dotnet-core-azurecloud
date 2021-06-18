@@ -42,7 +42,7 @@ export class GlobalMessageSectionComponent implements OnInit {
     this.helper.resourceTypeOptions = this.parentFormGroup.get('selectedResourceType').value;
     this.tempUrl = "localization/" + this.helper.languageCodeOptions.toString() + "/resourceitem/0/resourcetype/" + this.helper.resourceTypeOptions;
     this.resourceEditRequest.url = this.helper.getUtilityPath(this.tempUrl);
-    this.parentFormGroup.get('selectedLanguage').disable();
+    this.parentFormGroup.get('selectedLanguage').enable();
     this.message = {
       resourceValue: this.resources.msgGlobalHeader.description
     }
