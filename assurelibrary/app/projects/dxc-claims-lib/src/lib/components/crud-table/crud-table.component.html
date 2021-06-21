@@ -326,8 +326,8 @@
                       [id]="editField.name"></dxc-claims-label>
                     <div>
                       <dxc-claims-textinput id="{{editField.name}}" arialabelledby="cl_{{editField.name}}"
-                        formControlName="{{editField.name}}" [attr.aria-disabled]="editField.disabled"
-                        multiline="{{editField.multiline}}" size="fillParent" [disabled]="editField.disabled"
+                        formControlName="{{editField.name}}"  [type]="editField.type" [attr.aria-disabled]="editField.disabled"
+                        [maxLength]="editField.maxLength" multiline="{{editField.multiline}}" size="fillParent" [disabled]="editField.disabled"
                         [className]="suppgridForm.get(editField.name).errors?.required ? 'classinavlid' : 'classvalid'">
                       </dxc-claims-textinput>
                       <show-errors [control]="suppgridForm.controls[editField.name]" [fieldname]="editField.name"
