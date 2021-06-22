@@ -20,13 +20,13 @@ namespace Claims.CodesAPI.Controllers
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Routing;
     using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.FileProviders;
     using Microsoft.Extensions.Primitives;
 
     /// <summary>
     /// The Codes Controller.
     /// </summary>
     //[Authorize]
+
     [Route("codestable/{codetablename}/codes")]
     [ApiController]
     public class CodesController : ControllerBase
@@ -39,14 +39,13 @@ namespace Claims.CodesAPI.Controllers
         /// <param name="configuration">configuration.</param>
         /// <param name="connectionStringProvider">connectionStringProvider.</param>
         /// <param name="httpContextAccessor">httpContextAccessor.</param>
-        public CodesController(ICodesListManager codesListManager, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor, IFileProvider fileProvider)
+        public CodesController(ICodesListManager codesListManager, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor)
         {
             this.codesListManager = codesListManager;
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.httpContextAccessor = httpContextAccessor;
             this.isHttps = this.httpContextAccessor.HttpContext.Request.IsHttps;
-            this.fileProvider = fileProvider;
         }
 
         /// <summary>
@@ -118,10 +117,7 @@ namespace Claims.CodesAPI.Controllers
             }
         }
 
-        /// <summary>
-        /// The file provider.
-        /// </summary>
-        private readonly IFileProvider fileProvider;
+        private readonly IConfiguration configKeys;
 
         /// <summary>
         /// Gets or sets Request Scheme.
@@ -130,7 +126,6 @@ namespace Claims.CodesAPI.Controllers
 
         private readonly IHttpContextAccessor httpContextAccessor;
         private ICodesListManager codesListManager;
-        private IConfiguration configKeys;
 
         /// <summary>
         /// Connection String Keys.
@@ -202,7 +197,7 @@ namespace Claims.CodesAPI.Controllers
                 int res = 0;
                 if (!int.TryParse(p_objRequest.Filter, out res))
                 {
-                    p_objRequest.Filter = string.IsNullOrEmpty(p_objRequest.Filter) ? lookupSearchFilter : "(" + p_objRequest.Filter + ") " + ((!string.IsNullOrEmpty(lookupSearchFilter)) ? " AND " + lookupSearchFilter : ""); ;
+                    p_objRequest.Filter = string.IsNullOrEmpty(p_objRequest.Filter) ? lookupSearchFilter : "(" + p_objRequest.Filter + ") " + ((!string.IsNullOrEmpty(lookupSearchFilter)) ? " AND " + lookupSearchFilter : "");
                 }
 
                 int pageSize = Conversion.ConvertObjToInt(this.sysSettings.CodeUserLimit, this.ClientId);
@@ -303,6 +298,7 @@ namespace Claims.CodesAPI.Controllers
             {
                 requestParams.Remove("_count");
             }
+
             CodeTypeRequestParam p_objRequest = new CodeTypeRequestParam();
             p_objRequest = FilterHelper.DictionaryToObject<CodeTypeRequestParam>(requestParams);
             string tableName = (string)this.Request.RouteValues["codetablename"];

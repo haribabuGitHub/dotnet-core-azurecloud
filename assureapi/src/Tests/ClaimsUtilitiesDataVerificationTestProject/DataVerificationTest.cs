@@ -58,7 +58,7 @@ namespace ClaimsUtilitiesDataVerificationTestProject
             UserLogin userLoginMock = new UserLogin(0, mockConfiguration.Object, connectionStrings);
 
             context.Items.Add("UserLogin", userLoginMock);
-            controller = new DataVerificationController(mockConnectionStringsProvider.Object, logger.Object,
+            controller = new DataVerificationController(mockConnectionStringsProvider.Object,
                 mockConfiguration.Object, mockIHttpContextAccessor.Object, dataVerificationHelper.Object)
             {
                 ControllerContext = new ControllerContext()

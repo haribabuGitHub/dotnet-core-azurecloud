@@ -30,15 +30,12 @@ namespace Claims.CodesAPI.Helpers
     public class UsersGroups : IUsersGroups
     {
         public int maxRecordPerPage = 1;
-        private readonly UserLogin userLogin;
         private int dedTransType = 0;
-        private IConfiguration configuration;
         private ConnectionStrings connectionStrings;
         private Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
         private string connectionString = string.Empty;
         private int clientId = 0;
         private bool dedTransTrue = false;
-        private bool isOracle = false;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="UsersGroups"/> class.
@@ -62,10 +59,7 @@ namespace Claims.CodesAPI.Helpers
             this.connectionStrings = connStrings;
             this.connectionString = oLogin.objRiskmasterDatabase.ConnectionString;
             this.clientId = p_iClientId;
-            this.userLogin = oLogin;
             this.maxRecordPerPage = maxRecordOnPage;
-            this.isOracle = DbFactory.IsOracleDatabase(this.connectionString);
-            this.configuration = configuration;
         }
 
         /// <summary>

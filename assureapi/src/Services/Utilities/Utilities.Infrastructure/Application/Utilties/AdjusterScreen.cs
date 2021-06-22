@@ -38,9 +38,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {"JurisdictionCodes","JURISDICTION_CODES"}
 		  };
         
-        private string DsnName = "";
-        private string m_Password = "";
-        private string m_UserName = "";
         private int m_iClientId = 0;
         private string m_LangCode = string.Empty;
 
@@ -61,9 +58,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public AdjusterScreen(string p_UserName, string p_Password, string p_sDatabaseName, string p_sConnString, int p_iClientId,string p_LangCode, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
             : base(p_sConnString, p_iClientId, configJson, ConnectionStringKeys)
         {
-            m_UserName = p_UserName;
-            m_Password = p_Password;
-            DsnName = p_sDatabaseName;
             localConfig = configJson;
             connectionStrings = ConnectionStringKeys;
             ConnectString = p_sConnString;

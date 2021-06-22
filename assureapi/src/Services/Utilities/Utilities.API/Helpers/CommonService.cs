@@ -39,11 +39,6 @@
         private ConnectionStrings ConnectionStringKeys;
 
         /// <summary>
-        /// The file provider.
-        /// </summary>
-        private IFileProvider fileProvider;
-
-        /// <summary>
         /// Initializes a new instance of the <see cref="CommonService"/> class.
         /// Static constructor for the Web Service to load all Business Adaptors
         /// initialize Session values etc.
@@ -62,7 +57,6 @@
                 m_userLogin = userLogin;
                 configKeys = configJson;
                 ConnectionStringKeys = connectionStrings;
-                this.fileProvider = fileProvider;
             }
             catch (Exception ex)
             {

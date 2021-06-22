@@ -40,15 +40,13 @@ namespace Claims.CodesAPI.Controllers
         /// <param name="connectionStringProvider">connectionStringProvider.</param>
         /// <param name="generator">generator.</param>
         /// <param name="httpContextAccessor">httpContextAccessor.</param>
-        public UserLookupController(IUsersGroups userGroups, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, LinkGenerator generator, IHttpContextAccessor httpContextAccessor, IFileProvider fileProvider)
+        public UserLookupController(IUsersGroups userGroups, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor)
         {
             this.userGroups = userGroups;
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
-            this.linkGenerator = generator;
             this.httpContextAccessor = httpContextAccessor;
             this.isHttps = this.httpContextAccessor.HttpContext.Request.IsHttps;
-            this.fileProvider = fileProvider;
         }
 
         /// <summary>
@@ -119,16 +117,6 @@ namespace Claims.CodesAPI.Controllers
                 return this.dsnName;
             }
         }
-
-        /// <summary>
-        /// The file provider.
-        /// </summary>
-        private readonly IFileProvider fileProvider;
-
-        /// <summary>
-        /// The link generator.
-        /// </summary>
-        private readonly LinkGenerator linkGenerator;
 
         /// <summary>
         /// The httpContextAccessor.

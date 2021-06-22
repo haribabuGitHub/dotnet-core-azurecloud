@@ -19,24 +19,6 @@ namespace Claims.CodesAPI.Models
     /// </summary>
     internal class Helper
     {
-        private readonly IConfiguration configuration;
-        private readonly ConnectionStrings connectionStrings;
-        private int clientId = default(int);
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="Helper"/> class.
-        /// Helper.
-        /// </summary>
-        /// <param name="clientId">clientId.</param>
-        /// <param name="configuration">configuration.</param>
-        /// <param name="connectionStrings">connectionStrings.</param>
-        public Helper(int clientId, IConfiguration configuration, ConnectionStrings connectionStrings)
-        {
-            this.clientId = clientId;
-            this.connectionStrings = connectionStrings;
-            this.configuration = configuration;
-        }
-
         /// <summary>
         /// Creates the response.
         /// </summary>

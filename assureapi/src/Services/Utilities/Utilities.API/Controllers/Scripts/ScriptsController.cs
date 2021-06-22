@@ -31,16 +31,6 @@
         private readonly IScript scriptEditor;
 
         /// <summary>
-        /// Config Keys.
-        /// </summary>
-        private readonly IConfiguration configKeys;
-
-        /// <summary>
-        /// connectionStringKeys.
-        /// </summary>
-        private readonly ConnectionStrings connectionStringKeys;
-
-        /// <summary>
         /// The client identifier.
         /// </summary>
         private int? clientId;
@@ -75,8 +65,6 @@
              : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider)
         {
             this.scriptEditor = script ?? throw new ArgumentNullException(nameof(script));
-            this.configKeys = configuration;
-            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
         }
 
         /// <summary>

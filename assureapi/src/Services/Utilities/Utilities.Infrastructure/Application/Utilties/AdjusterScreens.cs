@@ -390,7 +390,7 @@
                             }
                         }
                         objLstRow = p_objXmlDocument.CreateElement("listrow");
-                        if (base.KeyField.IndexOf('.') > 0)
+                        if (base.KeyField.IndexOf('.') != -1)
                             sColumnName = (base.KeyField.ToString().Split('.'))[1].ToString();
                         else
                             sColumnName = base.KeyField.ToString();

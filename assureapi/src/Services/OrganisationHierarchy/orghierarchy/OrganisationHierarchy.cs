@@ -97,11 +97,6 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
         private int clientId = default(int);
 
         /// <summary>
-        /// The language code.
-        /// </summary>
-        private string languageCode;
-
-        /// <summary>
         /// Filter by Effective Date status.
         /// </summary>
         private string sFilter = string.Empty;
@@ -110,11 +105,6 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
         /// Row id.
         /// </summary>
         private long rowId = 0;
-
-        /// <summary>
-        /// Level of the Organization Hierarchy.
-        /// </summary>
-        private long lLevel = 0;
 
         /// <summary>
         /// Represents the connection string.
@@ -253,7 +243,6 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
             long rootLoadToLevel = default(long);
             try
             {
-                this.lLevel = p_lLevel;
                 this.eventDate = p_eventDate;
                 this.claimDate = p_claimDate;
                 this.policyDate = p_policyDate;
@@ -663,7 +652,6 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
             long rootLoadToLevel = default(long);
             try
             {
-                this.lLevel = p_lLevel;
                 this.eventDate = p_eventDate;
                 this.claimDate = p_claimDate;
                 this.policyDate = p_policyDate;
@@ -771,7 +759,6 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                 Dictionary<string, object> sqlParameter = new Dictionary<string, object>();
                 this.isBesEnabled = this.userLogin.objRiskmasterDatabase.OrgSecFlag;
                 this.clientId = this.userLogin.ClientId;
-                this.languageCode = this.userLogin.objUser.NlsCode.ToString();
                 this.connectionString = this.userLogin.objRiskmasterDatabase.ConnectionString;
 
                 searchCriteria = p_searchCriteria.Replace("'", "''");
@@ -785,14 +772,13 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                     searchCriteria = searchCriteria.Replace("*", "%").Replace("%%", "%");
                 }
 
-                this.lLevel = this.Helper.GetLevelForSearch(nodeCategory);
                 this.userId = this.userLogin.UserId;
                 this.table = p_tableName;
                 this.rowId = p_lRowId;
 
                 bool effDateFilter = p_sChkFilter == "1" ? true : false;
 
-                if (p_tableName != string.Empty & p_tableName != null & p_tableName != "nothing")
+                if (p_tableName != string.Empty && p_tableName != null && p_tableName != "nothing")
                 {
                     this.Helper.SetEffectiveDate(p_tableName, p_lRowId);
                 }
@@ -1034,7 +1020,6 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                 this.connectionString = this.userLogin.objRiskmasterDatabase.ConnectionString;
                 this.clientId = this.userLogin.ClientId;
                 this.userId = this.userLogin.UserId;
-                this.languageCode = this.userLogin.objUser.NlsCode.ToString();
                 this.isBesEnabled = this.userLogin.objRiskmasterDatabase.OrgSecFlag;
                 if (searchCriteria.IndexOf("*", 0) > -1)
                 {

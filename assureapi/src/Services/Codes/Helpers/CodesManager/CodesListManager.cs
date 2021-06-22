@@ -42,7 +42,7 @@
         }
 
         /// <summary>
-        /// Max no of Codes displayed on one page. Used for Paging on the screen
+        /// Max no of Codes displayed on one page. Used for Paging on the screen.
         /// </summary>
         public int MAX_CODES_PER_PAGE = 1;
         protected UserLogin m_userLogin;
@@ -146,19 +146,19 @@
         /// <summary>
         /// Gets the codes list for the entity according to page number.
         /// </summary>
-        /// <param name="p_lDeptEId">Department Id</param>
-        /// <param name="p_sTableName">Table Name for the Codes</param>
-        /// <param name="p_sLOB">Line Of Business</param>
-        /// <param name="p_sTypeLimits">Limits for Claim_Types or Event_Types</param>
-        /// <param name="p_sFormName">FormName on which the code is required</param>
-        /// <param name="p_sTriggerDate">Date for filtering</param>
-        /// <param name="p_sSessionDsnId">DSN Id stored in the session</param>
-        /// <param name="p_sSessionLOB">LOB stored in the session</param>
-        /// <param name="p_sSessionClaimId">Claim Id stored in the session</param>
-        /// <param name="p_lRecordCount">Record Count</param>
-        /// <param name="p_lPageNumber">Current Page Number</param>
-        /// <param name="p_sInsuredEid">Insured ID</param>
-        /// <returns>XML Document containing the codes list</returns>
+        /// <param name="p_lDeptEId">Department Id.</param>
+        /// <param name="p_sTableName">Table Name for the Codes.</param>
+        /// <param name="p_sLOB">Line Of Business.</param>
+        /// <param name="p_sTypeLimits">Limits for Claim_Types or Event_Types.</param>
+        /// <param name="p_sFormName">FormName on which the code is required.</param>
+        /// <param name="p_sTriggerDate">Date for filtering.</param>
+        /// <param name="p_sSessionDsnId">DSN Id stored in the session.</param>
+        /// <param name="p_sSessionLOB">LOB stored in the session.</param>
+        /// <param name="p_sSessionClaimId">Claim Id stored in the session.</param>
+        /// <param name="p_lRecordCount">Record Count.</param>
+        /// <param name="p_lPageNumber">Current Page Number.</param>
+        /// <param name="p_sInsuredEid">Insured ID.</param>
+        /// <returns>XML Document containing the codes list.</returns>
         public CodeListType GetCodes(CodeTypeRequestParam p_objRequest, string p_sTableName, string p_sSessionDsnId, long p_lPageNumber,
                                      int iLangCode, bool bShowCodesInMultiplePages = true, string sysTableName = null)
 
@@ -210,21 +210,35 @@
             bool bOracleCaseInSensitive = false;
             string sLookupDesc = string.Empty;
             if (string.IsNullOrEmpty(p_objRequest.Index))
+            {
                 p_objRequest.Index = " ";
+            }
+
             try
             {
                 sysSettings = new SysSettings(m_sConnectionString, m_iClientId, this.configuration, this.connectionStrings);
-                bOracleCaseInSensitive = m_bIsOracle & ((sysSettings.OracleCaseIns == 1 || sysSettings.OracleCaseIns == -1) ? true : false);
+                bOracleCaseInSensitive = m_bIsOracle && ((sysSettings.OracleCaseIns == 1 || sysSettings.OracleCaseIns == -1) ? true : false);
                 objCache = new LocalCache(m_sConnectionString, m_iClientId, configuration, this.connectionStrings);
                 bool p_bDescriptionSearch = false;
                 if (!string.IsNullOrEmpty(p_objRequest.LookupString))
+                {
                     p_objRequest.LookupString = CodesHelper.GetLookupString(p_objRequest.LookupString, sysSettings, out sLookupTemp, out escapeSequence, out sLookupDesc, out p_bDescriptionSearch);
+                }
+
                 if (string.IsNullOrEmpty(p_objRequest.FormName))
+                {
                     p_objRequest.FormName = " ";
+                }
+
                 if (string.IsNullOrEmpty(p_objRequest.TypeLimits))
+                {
                     p_objRequest.TypeLimits = " ";
+                }
+
                 if (p_lPageNumber == 0)
+                {
                     p_lPageNumber = 1;
+                }
 
                 iMonthNow = DateTime.Now.Month;
                 iDay = DateTime.Now.Day;
@@ -233,13 +247,20 @@
                 objColLobSettings = new ColLobSettings(m_sConnectionString, m_iClientId);
 
                 objFinancialData = new FinancialData(m_iClientId, m_sConnectionString);
+
                 objFinancialData.GetFinancialKeyForClaim(sessionClaimId, Conversion.ConvertStrToBool(sysSettings.FilterfinancialkeywithPolicyLOB.ToString()));
-                p_objRequest.PolicyDate = helper.GetPolicyDate(p_objRequest.SessionClaimId, sysSettings, p_objRequest.LOB,
-                                                               configuration, connectionStrings);
+
+                p_objRequest.PolicyDate = helper.GetPolicyDate(p_objRequest.SessionClaimId, sysSettings, p_objRequest.LOB, configuration, connectionStrings);
                 if (string.IsNullOrEmpty(p_objRequest.sPayCol))
+                {
                     p_objRequest.sPayCol = " ";
+                }
+
                 if (string.IsNullOrEmpty(p_objRequest.FieldName))
+                {
                     p_objRequest.FieldName = " ";
+                }
+
                 if (string.IsNullOrEmpty(p_objRequest.LOB))
                 {
                     p_objRequest.LOB = "";
@@ -248,15 +269,24 @@
                 {
                     iLOB = Conversion.ConvertStrToInteger(p_objRequest.LOB);
                 }
+
                 if (iMonthNow < 10)
+                {
                     sToday = sToday + "0" + iMonthNow.ToString();
+                }
                 else
+                {
                     sToday = sToday + iMonthNow.ToString();
+                }
 
                 if (iDay < 10)
+                {
                     sToday = sToday + "0" + iDay.ToString();
+                }
                 else
+                {
                     sToday = sToday + iDay.ToString();
+                }
 
                 if (p_lDeptEId == 0 && p_objRequest.EventId != "" && p_objRequest.EventId != "0")
                 {
@@ -462,10 +492,11 @@
                         if (Conversion.ConvertStrToLong(p_objRequest.LOB) > 0)
                         {
                             sLOBSQL = " AND (CODES.LINE_OF_BUS_CODE =~p_sLOB~ OR CODES.LINE_OF_BUS_CODE IS NULL OR CODES.LINE_OF_BUS_CODE = 0) ";
-                            
                         }
                         else
+                        {
                             sLOBSQL = string.Empty;
+                        }
 
                         if (p_objRequest.TypeLimits.Trim().Length > 0)
                         {
@@ -506,23 +537,23 @@
 
                         if (p_lDeptEId > 0)
                         {
-                            querySQL.Append("	AND (CODES.ORG_GROUP_EID=" + p_lDeptEId);
-                            querySQL.Append("	OR CODES.ORG_GROUP_EID=" + lFacEId);
-                            querySQL.Append("	OR CODES.ORG_GROUP_EID=" + lLocEId);
-                            querySQL.Append("	OR CODES.ORG_GROUP_EID=" + lDivEId);
-                            querySQL.Append("	OR CODES.ORG_GROUP_EID=" + lRegEId);
-                            querySQL.Append("	OR CODES.ORG_GROUP_EID=" + lOprEId);
-                            querySQL.Append("	OR CODES.ORG_GROUP_EID=" + lComEId);
-                            querySQL.Append("	OR CODES.ORG_GROUP_EID=" + lCliEId);
-                            querySQL.Append("	OR CODES.ORG_GROUP_EID IS NULL ");
-                            querySQL.Append("	OR CODES.ORG_GROUP_EID=0) ");
+                            querySQL.Append(" AND (CODES.ORG_GROUP_EID=" + p_lDeptEId);
+                            querySQL.Append(" OR CODES.ORG_GROUP_EID=" + lFacEId);
+                            querySQL.Append(" OR CODES.ORG_GROUP_EID=" + lLocEId);
+                            querySQL.Append(" OR CODES.ORG_GROUP_EID=" + lDivEId);
+                            querySQL.Append(" OR CODES.ORG_GROUP_EID=" + lRegEId);
+                            querySQL.Append(" OR CODES.ORG_GROUP_EID=" + lOprEId);
+                            querySQL.Append(" OR CODES.ORG_GROUP_EID=" + lComEId);
+                            querySQL.Append(" OR CODES.ORG_GROUP_EID=" + lCliEId);
+                            querySQL.Append(" OR CODES.ORG_GROUP_EID IS NULL ");
+                            querySQL.Append(" OR CODES.ORG_GROUP_EID=0) ");
                         }
                         else
                         {
                             if (p_objRequest.Title != "Search" && p_objRequest.FormName != "TableField" && p_objRequest.FormName != "search" && !p_objRequest.FormName.ToLower().Equals("userprivileges"))
                             {
-                                querySQL.Append("	AND (CODES.ORG_GROUP_EID IS NULL ");
-                                querySQL.Append("	OR CODES.ORG_GROUP_EID=0) ");
+                                querySQL.Append(" AND (CODES.ORG_GROUP_EID IS NULL ");
+                                querySQL.Append(" OR CODES.ORG_GROUP_EID=0) ");
                             }
                         }
                         if (!(p_sTableName.ToLower().Equals("event_type") && p_objRequest.FormName.ToLower().Equals("userprivileges")))
@@ -738,15 +769,22 @@
 
                         if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                         {
-                            CodesHelper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, sLookupTemp, sLookupDesc, 
-                                bOracleCaseInSensitive, m_bIsOracle, sysSettings, p_objRequest, sqlParameters);
-                            
+                            CodesHelper.AppendSearchString(
+                                p_objRequest.LookupString,
+                                p_bDescriptionSearch,
+                                escapeSequence, querySQL,
+                                sLookupTemp, sLookupDesc,
+                                bOracleCaseInSensitive,
+                                m_bIsOracle,
+                                sysSettings,
+                                p_objRequest,
+                                this.sqlParameters);
                         }
 
                         if (p_objRequest.LOB.Trim() != "")
                         {
                             querySQL.Append(" AND (CODES.LINE_OF_BUS_CODE =~p_sLOB~ OR CODES.LINE_OF_BUS_CODE IS NULL OR CODES.LINE_OF_BUS_CODE = 0) ");
-                            sqlParameters.Add("p_sLOB", p_objRequest.LOB);
+                            this.sqlParameters.Add("p_sLOB", p_objRequest.LOB);
                         }
 
                         if (sysSettings.UseResFilter == false && bIsFirstFinal)
@@ -788,16 +826,16 @@
                         }
                         if (p_lDeptEId > 0)
                         {
-                            querySQL.Append("	AND (CODES.ORG_GROUP_EID=" + p_lDeptEId);
-                            querySQL.Append("	OR CODES.ORG_GROUP_EID=" + lFacEId);
-                            querySQL.Append("	OR CODES.ORG_GROUP_EID=" + lLocEId);
-                            querySQL.Append("	OR CODES.ORG_GROUP_EID=" + lDivEId);
-                            querySQL.Append("	OR CODES.ORG_GROUP_EID=" + lRegEId);
-                            querySQL.Append("	OR CODES.ORG_GROUP_EID=" + lOprEId);
-                            querySQL.Append("	OR CODES.ORG_GROUP_EID=" + lComEId);
-                            querySQL.Append("	OR CODES.ORG_GROUP_EID=" + lCliEId);
-                            querySQL.Append("	OR CODES.ORG_GROUP_EID IS NULL ");
-                            querySQL.Append("	OR CODES.ORG_GROUP_EID=0) ");
+                            querySQL.Append(" AND (CODES.ORG_GROUP_EID=" + p_lDeptEId);
+                            querySQL.Append(" OR CODES.ORG_GROUP_EID=" + lFacEId);
+                            querySQL.Append(" OR CODES.ORG_GROUP_EID=" + lLocEId);
+                            querySQL.Append(" OR CODES.ORG_GROUP_EID=" + lDivEId);
+                            querySQL.Append(" OR CODES.ORG_GROUP_EID=" + lRegEId);
+                            querySQL.Append(" OR CODES.ORG_GROUP_EID=" + lOprEId);
+                            querySQL.Append(" OR CODES.ORG_GROUP_EID=" + lComEId);
+                            querySQL.Append(" OR CODES.ORG_GROUP_EID=" + lCliEId);
+                            querySQL.Append(" OR CODES.ORG_GROUP_EID IS NULL ");
+                            querySQL.Append(" OR CODES.ORG_GROUP_EID=0) ");
                         }
 
                         CodesHelper.EvaluateTriggerDatesFunds(querySQL, p_objRequest, sToday, p_objRequest.SessionClaimId, sqlParameters);
@@ -1086,16 +1124,16 @@
                         }
                         if (p_lDeptEId > 0)
                         {
-                            querySQL.Append("	AND (CODES.ORG_GROUP_EID=" + p_lDeptEId);
-                            querySQL.Append("	OR CODES.ORG_GROUP_EID=" + lFacEId);
-                            querySQL.Append("	OR CODES.ORG_GROUP_EID=" + lLocEId);
-                            querySQL.Append("	OR CODES.ORG_GROUP_EID=" + lDivEId);
-                            querySQL.Append("	OR CODES.ORG_GROUP_EID=" + lRegEId);
-                            querySQL.Append("	OR CODES.ORG_GROUP_EID=" + lOprEId);
-                            querySQL.Append("	OR CODES.ORG_GROUP_EID=" + lComEId);
-                            querySQL.Append("	OR CODES.ORG_GROUP_EID=" + lCliEId);
-                            querySQL.Append("	OR CODES.ORG_GROUP_EID IS NULL ");
-                            querySQL.Append("	OR CODES.ORG_GROUP_EID=0) ");
+                            querySQL.Append(" AND (CODES.ORG_GROUP_EID=" + p_lDeptEId);
+                            querySQL.Append(" OR CODES.ORG_GROUP_EID=" + lFacEId);
+                            querySQL.Append(" OR CODES.ORG_GROUP_EID=" + lLocEId);
+                            querySQL.Append(" OR CODES.ORG_GROUP_EID=" + lDivEId);
+                            querySQL.Append(" OR CODES.ORG_GROUP_EID=" + lRegEId);
+                            querySQL.Append(" OR CODES.ORG_GROUP_EID=" + lOprEId);
+                            querySQL.Append(" OR CODES.ORG_GROUP_EID=" + lComEId);
+                            querySQL.Append(" OR CODES.ORG_GROUP_EID=" + lCliEId);
+                            querySQL.Append(" OR CODES.ORG_GROUP_EID IS NULL ");
+                            querySQL.Append(" OR CODES.ORG_GROUP_EID=0) ");
                         }
 
                         CodesHelper.EvaluateTriggerDatesFunds(querySQL, p_objRequest, sToday, p_objRequest.SessionClaimId, sqlParameters);
@@ -1166,7 +1204,7 @@
                         if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                         {
                             CodesHelper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, 
-                                sLookupTemp, sLookupDesc, bOracleCaseInSensitive, m_bIsOracle, sysSettings,p_objRequest,sqlParameters);
+                                sLookupTemp, sLookupDesc, bOracleCaseInSensitive, m_bIsOracle, sysSettings,p_objRequest ,sqlParameters);
                         }
                         if (p_objRequest.IsIncident)
                         {
@@ -1908,7 +1946,7 @@
                     if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                     {
                         CodesHelper.AppendSearchString(p_objRequest.LookupString, p_bDescriptionSearch, escapeSequence, querySQL, sLookupTemp, sLookupDesc, 
-                            bOracleCaseInSensitive, m_bIsOracle, sysSettings, p_objRequest,sqlParameters);
+                            bOracleCaseInSensitive, m_bIsOracle, sysSettings, p_objRequest, sqlParameters);
                     }
                     querySQL.Append(" ORDER BY CODES.SHORT_CODE");
                 }
@@ -1956,41 +1994,40 @@
         }
 
         /// <summary>
-        /// 
+        /// GetMaxRecordsonPage.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>max record.</returns>
         public int GetMaxRecordsonPage()
         {
             int iReturn = 0;
             SysSettings objSettings = null;
             try
             {
-                if (allCodes)
+                if (this.allCodes)
                 {
                     return int.MaxValue;
                 }
 
-                objSettings = new SysSettings(m_sConnectionString, m_iClientId, this.configuration, this.connectionStrings);
+                objSettings = new SysSettings(this.m_sConnectionString, this.m_iClientId, this.configuration, this.connectionStrings);
 
                 if (objSettings.CodeUserLimit > 0)
                 {
-
                     iReturn = objSettings.CodeUserLimit;
                 }
                 else
                 {
                     iReturn = 100;
                 }
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception)
+            {
+                throw;
+            }
 
-            }
-            catch (RMAppException p_objEx)
-            {
-                throw p_objEx;
-            }
-            catch (Exception p_objEx)
-            {
-                throw p_objEx;
-            }
             return iReturn;
         }
     }

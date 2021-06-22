@@ -699,7 +699,7 @@ namespace Utilities.API.Controllers
         private void SetValueToMessage(XElement oElement, string rmxRef, string value, string type, bool bOverride)
         {
             string sAttributeName = string.Empty;
-            if (rmxRef.EndsWith("]") && (rmxRef.IndexOf('[') > 0) && (rmxRef.IndexOf(']') > 0))
+            if (rmxRef.EndsWith("]") && (rmxRef.IndexOf('[') != -1) && (rmxRef.IndexOf(']') != -1))
             {
                 string sAttributeString = rmxRef.Substring(rmxRef.IndexOf('['));
                 rmxRef = rmxRef.Remove(rmxRef.IndexOf('['));
@@ -773,7 +773,7 @@ namespace Utilities.API.Controllers
                         sElementName = sElementPath;
                     }
 
-                    if (sElementName.EndsWith("]") && (sElementName.IndexOf('[') > 0) && (sElementName.IndexOf(']') > 0))
+                    if (sElementName.EndsWith("]") && (sElementName.IndexOf('[') != -1) && (sElementName.IndexOf(']') != -1))
                     {
                         string sAttributeString = sElementName.Substring(sElementName.IndexOf('['));
                         sElementName = sElementName.Remove(sElementName.IndexOf('['));

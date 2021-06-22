@@ -14,10 +14,6 @@
     public class PolicySystemInterface
     {
         private string m_sConnectString = string.Empty;
-        private string m_sUserName = string.Empty;
-        private string m_sDSNName = string.Empty;
-        private string m_sPassword = string.Empty;
-        private UserLogin m_oUserLogin;
         private int m_iClientId = 0;
 
         /// <summary>
@@ -41,13 +37,9 @@
         public PolicySystemInterface(UserLogin objUserLogin, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
             m_sConnectString = objUserLogin.objRiskmasterDatabase.ConnectionString;
-            m_sUserName = objUserLogin.LoginName;
-            m_sDSNName = objUserLogin.objRiskmasterDatabase.DataSourceName;
-            m_sPassword = objUserLogin.Password;
             m_iClientId = p_iClientId;
             configKeys = configJson;
             connectionStrings = ConnectionStringKeys;
-            m_oUserLogin = objUserLogin;
         }
 
         public int GetPSMappedCodeIDFromRMXCodeId(int RMXCodeId, string TableName, string ExceptionParameter, string sPolicySystemID)

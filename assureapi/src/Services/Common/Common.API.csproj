@@ -5,6 +5,7 @@
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     <UserSecretsId>116bcb3e-d8a5-45f2-b237-8395271ae4d8</UserSecretsId>
     <DockerfileContext>..\..</DockerfileContext>
+    <CodeAnalysisRuleSet>..\..\.sonarlint\cfmanagercsharp.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
 
   <ItemGroup>
@@ -38,9 +39,10 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
-    <None Include="..\..\riskmaster\**"
-          CopyToOutputDirectory="PreserveNewest"
-          LinkBase="riskmaster\" />
+    <None Include="..\..\riskmaster\**" CopyToOutputDirectory="PreserveNewest" LinkBase="riskmaster\" />
+  </ItemGroup>
+  <ItemGroup>
+    <AdditionalFiles Include="..\..\.sonarlint\cfmanager\CSharp\SonarLint.xml" Link="SonarLint.xml" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="HtmlSanitizer" Version="5.0.331" />
