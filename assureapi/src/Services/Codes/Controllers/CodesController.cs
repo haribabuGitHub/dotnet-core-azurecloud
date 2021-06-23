@@ -193,36 +193,10 @@ namespace Claims.CodesAPI.Controllers
                 this.sysSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
 
                 lookupSearchFilter = FilterHelper.GetLookupFilter(requestParams, this.sysSettings.SearchCodeDescription, this.ClientId, this.UserLogin, this.sysSettings.OracleCaseIns, !string.IsNullOrEmpty(p_objRequest.TableName) && p_objRequest.TableName.Equals("states", StringComparison.InvariantCultureIgnoreCase));
-
-                int res = 0;
-                if (!int.TryParse(p_objRequest.Filter, out res))
-                {
-                    p_objRequest.Filter = string.IsNullOrEmpty(p_objRequest.Filter) ? lookupSearchFilter : "(" + p_objRequest.Filter + ") " + ((!string.IsNullOrEmpty(lookupSearchFilter)) ? " AND " + lookupSearchFilter : "");
-                }
-
-                int pageSize = Conversion.ConvertObjToInt(this.sysSettings.CodeUserLimit, this.ClientId);
-                if (!string.IsNullOrEmpty(FilterHelper.GetQueryString(this.Request, "_num")))
-                {
-                    pageSize = Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_num"));
-                }
-
                 int start = 0;
-                if (FilterHelper.GetQueryString(this.Request, "_start") == string.Empty)
-                {
-                    start = (FilterHelper.GetQueryString(this.Request, "_start") != string.Empty ? Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_start")) : 0) + 1;
-                }
-                else
-                {
-                    if (pageSize == 1)
-                    {
-                        int startPage = Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_start"));
-                        start = startPage - 1;
-                    }
-                    else
-                    {
-                        start = Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_start")) / pageSize == 0 ? 1 : (Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_start")) / pageSize) + 1;
-                    }
-                }
+                int pageSize = 10;
+
+                pageSize = Helper.GetPageSize(this.Request, this.sysSettings.CodeUserLimit, this.ClientId, p_objRequest, lookupSearchFilter, out start);
 
                 objLookupCodeList = new LookupCodeList();
 

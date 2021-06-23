@@ -8,11 +8,13 @@ namespace Claims.CodesAPI.Models
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using Claims.CodesAPI.Helpers;
     using Claims.Common;
     using Claims.Models;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
+    using Microsoft.VisualBasic.CompilerServices;
 
     /// <summary>
     /// Helper.
@@ -121,7 +123,7 @@ namespace Claims.CodesAPI.Models
         /// <returns>NavigationLinks.</returns>
         internal static NavigationLinks GetNavigationLinksLastFirst(Dictionary<string, string> requestParams, IHttpContextAccessor httpcontextaccessor, IConfiguration configuration, List<HrefLink> hrefs = null)
         {
-            var linkBuilder = new PageLinkBuilder(requestParams,  httpcontextaccessor, configuration);
+            var linkBuilder = new PageLinkBuilder(requestParams, httpcontextaccessor, configuration);
 
             NavigationLinks navigationLinks = new NavigationLinks();
             navigationLinks.First = new First() { Href = linkBuilder.FirstPage };
@@ -146,7 +148,7 @@ namespace Claims.CodesAPI.Models
         internal static NavigationItems SpecificNavigationPage(Dictionary<string, string> requestParams, IHttpContextAccessor httpcontextaccessor, IConfiguration configuration, int start, string specificHerf, int pageSize = 0)
         {
             NavigationLinks links = new NavigationLinks();
-            links = NoNavigationPage(requestParams,  httpcontextaccessor, configuration, start);
+            links = NoNavigationPage(requestParams, httpcontextaccessor, configuration, start);
             NavigationItems navigationItems = new NavigationItems()
             {
                 First = links.First,
@@ -161,6 +163,64 @@ namespace Claims.CodesAPI.Models
                 },
             };
             return navigationItems;
+        }
+
+        /// <summary>
+        /// GetPageSize.
+        /// </summary>
+        /// <param name="request">request.</param>
+        /// <param name="codeUserLimit">codeUserLimit.</param>
+        /// <param name="clientId">clientId.</param>
+        /// <param name="p_objRequest">p_objRequest.</param>
+        /// <param name="lookupSearchFilter">lookupSearchFilter.</param>
+        /// <param name="start">start.</param>
+        /// <returns>PageSize.</returns>
+        internal static int GetPageSize(HttpRequest request, int codeUserLimit, int clientId, CodeTypeRequestParam p_objRequest, string lookupSearchFilter, out int start)
+        {
+            int pageSize = codeUserLimit;
+            int res = 0;
+            if (!int.TryParse(p_objRequest.Filter, out res))
+            {
+                p_objRequest.Filter = string.IsNullOrEmpty(p_objRequest.Filter) ? lookupSearchFilter : "(" + p_objRequest.Filter + ") " + ((!string.IsNullOrEmpty(lookupSearchFilter)) ? " AND " + lookupSearchFilter : "");
+            }
+
+            if (!string.IsNullOrEmpty(FilterHelper.GetQueryString(request, "_num")))
+            {
+                pageSize = Convert.ToInt32(FilterHelper.GetQueryString(request, "_num"));
+            }
+
+            start = GetStartPage(pageSize, request);
+
+            return pageSize;
+        }
+
+        /// <summary>
+        /// GetStartPage.
+        /// </summary>
+        /// <param name="pageSize">pageSize.</param>
+        /// <param name="request">request.</param>
+        /// <returns>start Page.</returns>
+        internal static int GetStartPage(int pageSize, HttpRequest request)
+        {
+            int start = 0;
+            if (FilterHelper.GetQueryString(request, "_start") == string.Empty)
+            {
+                start = (FilterHelper.GetQueryString(request, "_start") != string.Empty ? Convert.ToInt32(FilterHelper.GetQueryString(request, "_start")) : 0) + 1;
+            }
+            else
+            {
+                if (pageSize == 1)
+                {
+                    int startPage = Convert.ToInt32(FilterHelper.GetQueryString(request, "_start"));
+                    start = startPage - 1;
+                }
+                else
+                {
+                    start = Convert.ToInt32(FilterHelper.GetQueryString(request, "_start")) / pageSize == 0 ? 1 : (Convert.ToInt32(FilterHelper.GetQueryString(request, "_start")) / pageSize) + 1;
+                }
+            }
+
+            return start;
         }
 
         internal static NavigationItems NoNavigationPage(Dictionary<string, string> requestParams, IHttpContextAccessor httpcontextaccessor, IConfiguration configuration, int start, int pageSize = 0)

@@ -6,17 +6,21 @@ namespace Claims.CodesAPI.Helpers
 {
     using System;
     using System.Collections.Generic;
+    using System.Configuration.Internal;
     using System.Data;
     using System.Linq;
     using System.Reflection;
     using System.Text;
+    using Amazon.Runtime;
     using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Settings;
+    using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
+    using Org.BouncyCastle.Asn1.Cmp;
     using Conversion = Common.Conversion;
     using RMConfigurationManager = Common.RMConfigurationManager;
 
@@ -80,36 +84,7 @@ namespace Claims.CodesAPI.Helpers
                 sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='CLAIM.DATE_OF_CLAIM' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE>='" + p_objRequest.ClaimDate + "') ");
                 sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='CLAIM.DATE_OF_CLAIM' AND CODES.EFF_START_DATE<='" + p_objRequest.ClaimDate + "' AND CODES.EFF_END_DATE>='" + p_objRequest.ClaimDate + "') ");
 
-                if (!string.IsNullOrEmpty(p_objRequest.EventDate) && p_objRequest.EventDate.Length > 0)
-                {
-                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE IS NULL) ");
-                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CODES.EFF_START_DATE<=~p_sEventDate~ AND CODES.EFF_END_DATE IS NULL) ");
-                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE>=~p_sEventDate~) ");
-                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CODES.EFF_START_DATE<=~p_sEventDate~ AND CODES.EFF_END_DATE>=~p_sEventDate~) ");
-                    sqlParameters.Add("p_sEventDate", p_objRequest.EventDate);
-                }
-
-                if ((sessionClaimId > 0 && !string.IsNullOrEmpty(p_objRequest.SessionClaimId)) || (!string.IsNullOrEmpty(p_objRequest.PolicyId)))
-                {
-                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND (CODES.EFF_START_DATE IS NULL OR CODES.EFF_START_DATE='') AND (CODES.EFF_END_DATE IS NULL OR CODES.EFF_END_DATE='')) ");
-                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND CODES.EFF_START_DATE<='" + p_objRequest.PolicyDate + "' AND (CODES.EFF_END_DATE IS NULL OR CODES.EFF_END_DATE='')) ");
-                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND (CODES.EFF_START_DATE IS NULL OR CODES.EFF_START_DATE='') AND CODES.EFF_END_DATE>='" + p_objRequest.PolicyDate + "') ");
-                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND CODES.EFF_START_DATE<='" + p_objRequest.PolicyDate + "' AND CODES.EFF_END_DATE>='" + p_objRequest.PolicyDate + "') ");
-                }
-
-                if (!string.IsNullOrEmpty(p_objRequest.SplitDate))
-                {
-                    sSQL.Append(" AND ((CODES.TRIGGER_DATE_FIELD IS NULL) ");
-                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='FUNDS.TRANS_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE IS NULL) ");
-                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='FUNDS.TRANS_DATE' AND CODES.EFF_START_DATE<='" + p_objRequest.SplitDate + "' AND CODES.EFF_END_DATE IS NULL) ");
-                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='FUNDS.TRANS_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE>='" + p_objRequest.SplitDate + "') ");
-                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='FUNDS.TRANS_DATE' AND CODES.EFF_START_DATE<='" + p_objRequest.SplitDate + "' AND CODES.EFF_END_DATE>='" + p_objRequest.SplitDate + "')) ");
-                }
-
-                sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE IS NULL) ");
-                sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE<='" + sToday + "' AND CODES.EFF_END_DATE IS NULL) ");
-                sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE>='" + sToday + "') ");
-                sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE<='" + sToday + "' AND CODES.EFF_END_DATE>='" + sToday + "'))");
+                AppendDateFilter(sSQL, p_objRequest, sToday, sqlParameters, sessionClaimId);
             }
             else if (!string.IsNullOrEmpty(p_objRequest.TransId) && string.IsNullOrEmpty(p_objRequest.ClaimId))
             {
@@ -155,6 +130,48 @@ namespace Claims.CodesAPI.Helpers
                 sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE>='" + sToday + "') ");
                 sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE<='" + sToday + "' AND CODES.EFF_END_DATE>='" + sToday + "')) ");
             }
+        }
+
+        /// <summary>
+        /// AppendDateFilter.
+        /// </summary>
+        /// <param name="sSQL">query.</param>
+        /// <param name="p_objRequest">request.</param>
+        /// <param name="sToday">today date.</param>
+        /// <param name="sqlParameters">parametes.</param>
+        /// <param name="sessionClaimId">session Claim Id.</param>
+        internal static void AppendDateFilter(StringBuilder sSQL, CodeTypeRequestParam p_objRequest, string sToday, Dictionary<string, object> sqlParameters, int sessionClaimId)
+        {
+            if (!string.IsNullOrEmpty(p_objRequest.EventDate) && p_objRequest.EventDate.Length > 0)
+            {
+                sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE IS NULL) ");
+                sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CODES.EFF_START_DATE<=~p_sEventDate~ AND CODES.EFF_END_DATE IS NULL) ");
+                sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE>=~p_sEventDate~) ");
+                sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='EVENT.DATE_OF_EVENT' AND CODES.EFF_START_DATE<=~p_sEventDate~ AND CODES.EFF_END_DATE>=~p_sEventDate~) ");
+                sqlParameters.Add("p_sEventDate", p_objRequest.EventDate);
+            }
+
+            if ((sessionClaimId > 0 && !string.IsNullOrEmpty(p_objRequest.SessionClaimId)) || (!string.IsNullOrEmpty(p_objRequest.PolicyId)))
+            {
+                sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND (CODES.EFF_START_DATE IS NULL OR CODES.EFF_START_DATE='') AND (CODES.EFF_END_DATE IS NULL OR CODES.EFF_END_DATE='')) ");
+                sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND CODES.EFF_START_DATE<='" + p_objRequest.PolicyDate + "' AND (CODES.EFF_END_DATE IS NULL OR CODES.EFF_END_DATE='')) ");
+                sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND (CODES.EFF_START_DATE IS NULL OR CODES.EFF_START_DATE='') AND CODES.EFF_END_DATE>='" + p_objRequest.PolicyDate + "') ");
+                sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='POLICY.EFFECTIVE_DATE' AND CODES.EFF_START_DATE<='" + p_objRequest.PolicyDate + "' AND CODES.EFF_END_DATE>='" + p_objRequest.PolicyDate + "') ");
+            }
+
+            if (!string.IsNullOrEmpty(p_objRequest.SplitDate))
+            {
+                sSQL.Append(" AND ((CODES.TRIGGER_DATE_FIELD IS NULL) ");
+                sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='FUNDS.TRANS_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE IS NULL) ");
+                sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='FUNDS.TRANS_DATE' AND CODES.EFF_START_DATE<='" + p_objRequest.SplitDate + "' AND CODES.EFF_END_DATE IS NULL) ");
+                sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='FUNDS.TRANS_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE>='" + p_objRequest.SplitDate + "') ");
+                sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='FUNDS.TRANS_DATE' AND CODES.EFF_START_DATE<='" + p_objRequest.SplitDate + "' AND CODES.EFF_END_DATE>='" + p_objRequest.SplitDate + "')) ");
+            }
+
+            sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE IS NULL) ");
+            sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE<='" + sToday + "' AND CODES.EFF_END_DATE IS NULL) ");
+            sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE>='" + sToday + "') ");
+            sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE<='" + sToday + "' AND CODES.EFF_END_DATE>='" + sToday + "'))");
         }
 
         /// <summary>
@@ -498,116 +515,204 @@ namespace Claims.CodesAPI.Helpers
             {
                 if (p_bDescriptionSearch)
                 {
-                    if (bOracleCaseInSensitive)
-                    {
-                        sSQL.Append(" AND UPPER(CODES.SHORT_CODE || ' ' ||CODES_TEXT.CODE_DESC) LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ");
-                        if (!string.IsNullOrEmpty(sLOBSQL))
-                        {
-                            sqlParameters.Add("p_sLOB", p_objRequest.LOB);
-                        }
-
-                        sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
-                    }
-                    else if (m_bIsOracle)
-                    {
-                        sSQL.Append(" AND CODES.SHORT_CODE || ' ' || CODES_TEXT.CODE_DESC LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
-                        if (!string.IsNullOrEmpty(sLOBSQL))
-                        {
-                            sqlParameters.Add("p_sLOB", p_objRequest.LOB);
-                        }
-
-                        sqlParameters.Add("p_sIndex", p_objRequest.Index);
-                    }
-                    else
-                    {
-                        sSQL.Append(" AND CODES.SHORT_CODE + ' ' + CODES_TEXT.CODE_DESC LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
-                        if (!string.IsNullOrEmpty(sLOBSQL))
-                        {
-                            sqlParameters.Add("p_sLOB", p_objRequest.LOB);
-                        }
-
-                        sqlParameters.Add("p_sIndex", p_objRequest.Index);
-                    }
+                    CreateQueryWithDecSearch(p_sLookupString, escapeSequence, sLOBSQL, sLimitsSQL, bOracleCaseInSensitive, sSQL, m_bIsOracle, p_objRequest, sqlParameters);
                 }
                 else
                 {
                     if (sLookupTemp.Contains("\",\""))
                     {
-                        if (bOracleCaseInSensitive)
-                        {
-                            sSQL.Append(" AND ((UPPER(CODES.SHORT_CODE) LIKE '" + p_sLookupString + "'" + escapeSequence + " AND UPPER(CODES_TEXT.CODE_DESC) LIKE '" + sLookupDesc + "' ) OR (UPPER(CODES.SHORT_CODE) LIKE '" + sLookupDesc + "' AND UPPER(CODES_TEXT.CODE_DESC) LIKE '" + p_sLookupString + "'" + escapeSequence + " ) ) " + sLOBSQL + sLimitsSQL + " AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ");
-                            if (!string.IsNullOrEmpty(sLOBSQL))
-                            {
-                                sqlParameters.Add("p_sLOB", p_objRequest.LOB);
-                            }
-
-                            sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
-                        }
-                        else
-                        {
-                            sSQL.Append(" AND ((CODES.SHORT_CODE LIKE '" + p_sLookupString + "'" + escapeSequence + " AND CODES_TEXT.CODE_DESC LIKE '" + sLookupDesc + "' ) OR (CODES.SHORT_CODE LIKE '" + sLookupDesc + "' AND CODES_TEXT.CODE_DESC LIKE '" + p_sLookupString + "'" + escapeSequence + " ) )  " + sLOBSQL + sLimitsSQL + " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
-                            if (!string.IsNullOrEmpty(sLOBSQL))
-                            {
-                                sqlParameters.Add("p_sLOB", p_objRequest.LOB);
-                            }
-
-                            sqlParameters.Add("p_sIndex", p_objRequest.Index);
-                        }
+                        CreateQueryWithEscape(p_sLookupString, sLookupDesc, escapeSequence, sLOBSQL, sLimitsSQL, bOracleCaseInSensitive, sSQL, p_objRequest, sqlParameters);
                     }
                     else
                     {
-                        if (bOracleCaseInSensitive)
-                        {
-                            if (sysSettings.SearchCodeDescription == 0)
-                            {
-                                sSQL.Append(" AND UPPER(CODES.SHORT_CODE) LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ");
-                                if (!string.IsNullOrEmpty(sLOBSQL))
-                                {
-                                    sqlParameters.Add("p_sLOB", p_objRequest.LOB);
-                                }
-
-                                sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
-                            }
-                            else
-                            {
-                                sSQL.Append(" AND ((UPPER(CODES.SHORT_CODE) LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ) OR (UPPER(CODES_TEXT.CODE_DESC) LIKE '%" + p_sLookupString + "'" + escapeSequence + ")) ");
-                                if (!string.IsNullOrEmpty(sLOBSQL))
-                                {
-                                    sqlParameters.Add("p_sLOB", p_objRequest.LOB);
-                                }
-
-                                sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
-                            }
-                        }
-                        else
-                        {
-                            if (sysSettings.SearchCodeDescription == 0)
-                            {
-                                sSQL.Append(" AND CODES.SHORT_CODE LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
-                                if (!string.IsNullOrEmpty(sLOBSQL))
-                                {
-                                    sqlParameters.Add("p_sLOB", p_objRequest.LOB);
-                                }
-
-                                sqlParameters.Add("p_sIndex", p_objRequest.Index);
-                            }
-                            else
-                            {
-                                sSQL.Append(" AND ((CODES.SHORT_CODE LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND CODES.SHORT_CODE >= ~p_sIndex~ ) OR (CODES_TEXT.CODE_DESC LIKE '%" + p_sLookupString + "'" + escapeSequence + "))");
-                                if (!string.IsNullOrEmpty(sLOBSQL))
-                                {
-                                    sqlParameters.Add("p_sLOB", p_objRequest.LOB);
-                                }
-
-                                sqlParameters.Add("p_sIndex", p_objRequest.Index);
-                            }
-                        }
+                        OracleCaseQuery(p_sLookupString, escapeSequence, sLOBSQL, sLimitsSQL, bOracleCaseInSensitive, sSQL, sysSettings, p_objRequest, sqlParameters);
                     }
                 }
             }
             else
             {
                 AddLimitLobQuery(sSQL, sLOBSQL, sLimitsSQL, p_objRequest, sqlParameters);
+            }
+        }
+
+        /// <summary>
+        /// CreateQueryWithEscape.
+        /// </summary>
+        /// <param name="p_sLookupString">Lookup String.</param>
+        /// <param name="sLookupDesc">Lookup Desc.</param>
+        /// <param name="escapeSequence">escape Sequence.</param>
+        /// <param name="sLOBSQL">LOB SQL.</param>
+        /// <param name="sLimitsSQL">Limits SQL.</param>
+        /// <param name="bOracleCaseInSensitive">Oracle Case InSensitive.</param>
+        /// <param name="sSQL">query.</param>
+        /// <param name="p_objRequest">reques.</param>
+        /// <param name="sqlParameters">parameters.</param>
+        internal static void CreateQueryWithEscape(string p_sLookupString, string sLookupDesc, string escapeSequence, string sLOBSQL, string sLimitsSQL, bool bOracleCaseInSensitive, StringBuilder sSQL, CodeTypeRequestParam p_objRequest, Dictionary<string, object> sqlParameters)
+        {
+            {
+                if (bOracleCaseInSensitive)
+                {
+                    sSQL.Append(" AND ((UPPER(CODES.SHORT_CODE) LIKE '" + p_sLookupString + "'" + escapeSequence + " AND UPPER(CODES_TEXT.CODE_DESC) LIKE '" + sLookupDesc + "' ) OR (UPPER(CODES.SHORT_CODE) LIKE '" + sLookupDesc + "' AND UPPER(CODES_TEXT.CODE_DESC) LIKE '" + p_sLookupString + "'" + escapeSequence + " ) ) " + sLOBSQL + sLimitsSQL + " AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ");
+                    if (!string.IsNullOrEmpty(sLOBSQL))
+                    {
+                        sqlParameters.Add("p_sLOB", p_objRequest.LOB);
+                    }
+
+                    sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
+                }
+                else
+                {
+                    sSQL.Append(" AND ((CODES.SHORT_CODE LIKE '" + p_sLookupString + "'" + escapeSequence + " AND CODES_TEXT.CODE_DESC LIKE '" + sLookupDesc + "' ) OR (CODES.SHORT_CODE LIKE '" + sLookupDesc + "' AND CODES_TEXT.CODE_DESC LIKE '" + p_sLookupString + "'" + escapeSequence + " ) )  " + sLOBSQL + sLimitsSQL + " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
+                    if (!string.IsNullOrEmpty(sLOBSQL))
+                    {
+                        sqlParameters.Add("p_sLOB", p_objRequest.LOB);
+                    }
+
+                    sqlParameters.Add("p_sIndex", p_objRequest.Index);
+                }
+            }
+        }
+
+        /// <summary>
+        /// CreateQueryWithDecSearch.
+        /// </summary>
+        /// <param name="p_sLookupString">Lookup String.</param>
+        /// <param name="escapeSequence">escape Sequence.</param>
+        /// <param name="sLOBSQL">LOB SQL.</param>
+        /// <param name="sLimitsSQL">Limits SQL.</param>
+        /// <param name="bOracleCaseInSensitive">Oracle Case InSensitive.</param>
+        /// <param name="sSQL">query.</param>
+        /// <param name="m_bIsOracle">IsOracle.</param>
+        /// <param name="p_objRequest">reques.</param>
+        /// <param name="sqlParameters">parameters.</param>
+        internal static void CreateQueryWithDecSearch(
+            string p_sLookupString,
+            string escapeSequence,
+            string sLOBSQL,
+            string sLimitsSQL,
+            bool bOracleCaseInSensitive,
+            StringBuilder sSQL,
+            bool m_bIsOracle,
+            CodeTypeRequestParam p_objRequest,
+            Dictionary<string, object> sqlParameters)
+        {
+            if (bOracleCaseInSensitive)
+            {
+                sSQL.Append(" AND UPPER(CODES.SHORT_CODE || ' ' ||CODES_TEXT.CODE_DESC) LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ");
+                if (!string.IsNullOrEmpty(sLOBSQL))
+                {
+                    sqlParameters.Add("p_sLOB", p_objRequest.LOB);
+                }
+
+                sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
+            }
+            else if (m_bIsOracle)
+            {
+                sSQL.Append(" AND CODES.SHORT_CODE || ' ' || CODES_TEXT.CODE_DESC LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
+                if (!string.IsNullOrEmpty(sLOBSQL))
+                {
+                    sqlParameters.Add("p_sLOB", p_objRequest.LOB);
+                }
+
+                sqlParameters.Add("p_sIndex", p_objRequest.Index);
+            }
+            else
+            {
+                sSQL.Append(" AND CODES.SHORT_CODE + ' ' + CODES_TEXT.CODE_DESC LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
+                if (!string.IsNullOrEmpty(sLOBSQL))
+                {
+                    sqlParameters.Add("p_sLOB", p_objRequest.LOB);
+                }
+
+                sqlParameters.Add("p_sIndex", p_objRequest.Index);
+            }
+        }
+
+        /// <summary>
+        /// OracleCaseQuery.
+        /// </summary>
+        /// <param name="p_sLookupString">p_sLookup String.</param>
+        /// <param name="escapeSequence">escape Sequence.</param>
+        /// <param name="sLOBSQL">sLOB SQL.</param>
+        /// <param name="sLimitsSQL">sLimits SQL.</param>
+        /// <param name="bOracleCaseInSensitive">bOracle CaseInSensitive.</param>
+        /// <param name="sSQL">SQL.</param>
+        /// <param name="sysSettings">sys Settings.</param>
+        /// <param name="p_objRequest">p_obj Request.</param>
+        /// <param name="sqlParameters">sql Parameters.</param>
+        internal static void OracleCaseQuery(string p_sLookupString,
+            string escapeSequence,
+            string sLOBSQL,
+            string sLimitsSQL,
+            bool bOracleCaseInSensitive,
+            StringBuilder sSQL,
+            SysSettings sysSettings,
+            CodeTypeRequestParam p_objRequest,
+            Dictionary<string, object> sqlParameters)
+        {
+            if (bOracleCaseInSensitive)
+            {
+                if (sysSettings.SearchCodeDescription == 0)
+                {
+                    sSQL.Append(" AND UPPER(CODES.SHORT_CODE) LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ");
+                    if (!string.IsNullOrEmpty(sLOBSQL))
+                    {
+                        sqlParameters.Add("p_sLOB", p_objRequest.LOB);
+                    }
+
+                    sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
+                }
+                else
+                {
+                    sSQL.Append(" AND ((UPPER(CODES.SHORT_CODE) LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ) OR (UPPER(CODES_TEXT.CODE_DESC) LIKE '%" + p_sLookupString + "'" + escapeSequence + ")) ");
+                    if (!string.IsNullOrEmpty(sLOBSQL))
+                    {
+                        sqlParameters.Add("p_sLOB", p_objRequest.LOB);
+                    }
+
+                    sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
+                }
+            }
+            else
+            {
+                OracleCaseInsenstive(p_sLookupString, escapeSequence, sLOBSQL, sLimitsSQL, sSQL, sysSettings, p_objRequest, sqlParameters);
+            }
+        }
+
+        /// <summary>
+        /// OracleCaseInsenstive.
+        /// </summary>
+        /// <param name="p_sLookupString">p_sLookup String.</param>
+        /// <param name="escapeSequence">escape Sequence.</param>
+        /// <param name="sLOBSQL">sLOB SQL.</param>
+        /// <param name="sLimitsSQL">sLimits SQL.</param>
+        /// <param name="sSQL">SQL.</param>
+        /// <param name="sysSettings">sys Settings.</param>
+        /// <param name="p_objRequest">p_obj Request.</param>
+        /// <param name="sqlParameters">sql Parameters.</param>
+        internal static void OracleCaseInsenstive(string p_sLookupString, string escapeSequence, string sLOBSQL, string sLimitsSQL, StringBuilder sSQL, SysSettings sysSettings, CodeTypeRequestParam p_objRequest, Dictionary<string, object> sqlParameters)
+        {
+            {
+                if (sysSettings.SearchCodeDescription == 0)
+                {
+                    sSQL.Append(" AND CODES.SHORT_CODE LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
+                    if (!string.IsNullOrEmpty(sLOBSQL))
+                    {
+                        sqlParameters.Add("p_sLOB", p_objRequest.LOB);
+                    }
+
+                    sqlParameters.Add("p_sIndex", p_objRequest.Index);
+                }
+                else
+                {
+                    sSQL.Append(" AND ((CODES.SHORT_CODE LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND CODES.SHORT_CODE >= ~p_sIndex~ ) OR (CODES_TEXT.CODE_DESC LIKE '%" + p_sLookupString + "'" + escapeSequence + "))");
+                    if (!string.IsNullOrEmpty(sLOBSQL))
+                    {
+                        sqlParameters.Add("p_sLOB", p_objRequest.LOB);
+                    }
+
+                    sqlParameters.Add("p_sIndex", p_objRequest.Index);
+                }
             }
         }
 
@@ -658,48 +763,81 @@ namespace Claims.CodesAPI.Helpers
             }
             else
             {
-                if (sLookupTemp.Contains("\",\""))
+                AppendEscapeSequenceDescription(p_objRequest, sLookupTemp, bOracleCaseInSensitive, sSQL, p_sLookupString, escapeSequence, sLookupDesc, sqlParameters, sysSettings);
+            }
+        }
+
+        /// <summary>
+        /// AppendEscapeSequenceDescription.
+        /// </summary>
+        /// <param name="p_objRequest">CodeType Request Param.</param>
+        /// <param name="sLookupTemp">Lookup Temp.</param>
+        /// <param name="bOracleCaseInSensitive">Oracle CaseInSensitive.</param>
+        /// <param name="sSQL">qyery</param>
+        /// <param name="p_sLookupString">search string.</param>
+        /// <param name="escapeSequence">escape sequence.</param>
+        /// <param name="sLookupDesc">desc.</param>
+        /// <param name="sqlParameters">parameters.</param>
+        /// <param name="sysSettings">settings.</param>
+        private static void AppendEscapeSequenceDescription(CodeTypeRequestParam p_objRequest, string sLookupTemp, bool bOracleCaseInSensitive, StringBuilder sSQL, string p_sLookupString, string escapeSequence, string sLookupDesc, Dictionary<string, object> sqlParameters, SysSettings sysSettings)
+        {
+            if (sLookupTemp.Contains("\",\""))
+            {
+                AddEscapeSecquence(p_objRequest, bOracleCaseInSensitive, sSQL, p_sLookupString, escapeSequence, sLookupDesc, sqlParameters, sysSettings);
+            }
+            else
+            {
+                if (bOracleCaseInSensitive)
                 {
-                    if (bOracleCaseInSensitive)
+                    if (sysSettings.SearchCodeDescription == 0)
                     {
-                        sSQL.Append(" AND ((UPPER(CODES.SHORT_CODE) LIKE '" + p_sLookupString + "'" + escapeSequence + " AND UPPER(CODES_TEXT.CODE_DESC) LIKE '" + sLookupDesc + "' ) OR (UPPER(CODES.SHORT_CODE) LIKE '" + sLookupDesc + "' AND UPPER(CODES_TEXT.CODE_DESC) LIKE '" + p_sLookupString + "'" + escapeSequence + " ) ) AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ");
+                        sSQL.Append(" AND UPPER(CODES.SHORT_CODE) LIKE '" + p_sLookupString + "'" + escapeSequence + " AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ");
                         sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
                     }
                     else
                     {
-                        sSQL.Append(" AND ((CODES.SHORT_CODE LIKE '" + p_sLookupString + "'" + escapeSequence + " AND CODES_TEXT.CODE_DESC LIKE '" + sLookupDesc + "' ) OR (CODES.SHORT_CODE LIKE '" + sLookupDesc + "' AND CODES_TEXT.CODE_DESC LIKE '" + p_sLookupString + "'" + escapeSequence + " ) )  AND CODES.SHORT_CODE >= ~p_sIndex~ ");
-                        sqlParameters.Add("p_sIndex", p_objRequest.Index);
+                        sSQL.Append(" AND ((UPPER(CODES.SHORT_CODE) LIKE '" + p_sLookupString + "'" + escapeSequence + " AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ) OR (UPPER(CODES_TEXT.CODE_DESC) LIKE '%" + p_sLookupString + "'" + escapeSequence + ")) ");
+                        sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
                     }
                 }
                 else
                 {
-                    if (bOracleCaseInSensitive)
+                    if (sysSettings.SearchCodeDescription == 0)
                     {
-                        if (sysSettings.SearchCodeDescription == 0)
-                        {
-                            sSQL.Append(" AND UPPER(CODES.SHORT_CODE) LIKE '" + p_sLookupString + "'" + escapeSequence + " AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ");
-                            sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
-                        }
-                        else
-                        {
-                            sSQL.Append(" AND ((UPPER(CODES.SHORT_CODE) LIKE '" + p_sLookupString + "'" + escapeSequence + " AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ) OR (UPPER(CODES_TEXT.CODE_DESC) LIKE '%" + p_sLookupString + "'" + escapeSequence + ")) ");
-                            sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
-                        }
+                        sSQL.Append(" AND CODES.SHORT_CODE LIKE '" + p_sLookupString + "'" + escapeSequence + " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
+                        sqlParameters.Add("p_sIndex", p_objRequest.Index);
                     }
                     else
                     {
-                        if (sysSettings.SearchCodeDescription == 0)
-                        {
-                            sSQL.Append(" AND CODES.SHORT_CODE LIKE '" + p_sLookupString + "'" + escapeSequence + " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
-                            sqlParameters.Add("p_sIndex", p_objRequest.Index);
-                        }
-                        else
-                        {
-                            sSQL.Append(" AND ((CODES.SHORT_CODE LIKE '" + p_sLookupString + "'" + escapeSequence + " AND CODES.SHORT_CODE >= ~p_sIndex~ ) OR (CODES_TEXT.CODE_DESC LIKE '%" + p_sLookupString + "'" + escapeSequence + "))");
-                            sqlParameters.Add("p_sIndex", p_objRequest.Index);
-                        }
+                        sSQL.Append(" AND ((CODES.SHORT_CODE LIKE '" + p_sLookupString + "'" + escapeSequence + " AND CODES.SHORT_CODE >= ~p_sIndex~ ) OR (CODES_TEXT.CODE_DESC LIKE '%" + p_sLookupString + "'" + escapeSequence + "))");
+                        sqlParameters.Add("p_sIndex", p_objRequest.Index);
                     }
                 }
+            }
+        }
+
+        /// <summary>
+        /// AddEscapeSecquence.
+        /// </summary>
+        /// <param name="p_objRequest">CodeType Request Param.</param>
+        /// <param name="bOracleCaseInSensitive">Oracle CaseInSensitive.</param>
+        /// <param name="sSQL">qyery</param>
+        /// <param name="p_sLookupString">search string.</param>
+        /// <param name="escapeSequence">escape sequence.</param>
+        /// <param name="sLookupDesc">desc.</param>
+        /// <param name="sqlParameters">parameters.</param>
+        /// <param name="sysSettings">settings.</param>
+        private static void AddEscapeSecquence(CodeTypeRequestParam p_objRequest, bool bOracleCaseInSensitive, StringBuilder sSQL, string p_sLookupString, string escapeSequence, string sLookupDesc, Dictionary<string, object> sqlParameters, SysSettings sysSettings)
+        {
+            if (bOracleCaseInSensitive)
+            {
+                sSQL.Append(" AND ((UPPER(CODES.SHORT_CODE) LIKE '" + p_sLookupString + "'" + escapeSequence + " AND UPPER(CODES_TEXT.CODE_DESC) LIKE '" + sLookupDesc + "' ) OR (UPPER(CODES.SHORT_CODE) LIKE '" + sLookupDesc + "' AND UPPER(CODES_TEXT.CODE_DESC) LIKE '" + p_sLookupString + "'" + escapeSequence + " ) ) AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ");
+                sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
+            }
+            else
+            {
+                sSQL.Append(" AND ((CODES.SHORT_CODE LIKE '" + p_sLookupString + "'" + escapeSequence + " AND CODES_TEXT.CODE_DESC LIKE '" + sLookupDesc + "' ) OR (CODES.SHORT_CODE LIKE '" + sLookupDesc + "' AND CODES_TEXT.CODE_DESC LIKE '" + p_sLookupString + "'" + escapeSequence + " ) )  AND CODES.SHORT_CODE >= ~p_sIndex~ ");
+                sqlParameters.Add("p_sIndex", p_objRequest.Index);
             }
         }
 
@@ -979,7 +1117,7 @@ namespace Claims.CodesAPI.Helpers
         /// <param name="parentCodefilter">parent Code filter.</param>
         /// <param name="bOracleCaseInSensitive">Oracle Case InSensitive.</param>
         /// <param name="isOracleDb">is OracleDb.</param>
-        /// <returns>CodeListType.</returns>
+        /// <returns>Code List Type.</returns>
         internal CodeListType GetCodesList(
             int iClaimid,
             string p_sSQL,
@@ -1028,7 +1166,7 @@ namespace Claims.CodesAPI.Helpers
                 }
 
                 retCodes = new CodeListType();
-                retCodes.Codes = new System.Collections.Generic.List<CodeType>();
+                retCodes.Codes = new List<CodeType>();
 
                 if (p_sTableName.Equals("RM_SYS_USERS"))
                 {
@@ -1131,41 +1269,9 @@ namespace Claims.CodesAPI.Helpers
                     }
                 }
 
-                switch (p_sSortColumn)
-                {
-                    case "1":
-                        if (p_sSQL.Contains("STATE_NAME"))
-                        {
-                            p_sSortColumn = "STATE_NAME";
-                        }
-                        else if (p_sSQL.Contains("USER_GROUPS"))
-                        {
-                            p_sSortColumn = "GROUP_NAME";
-                        }
-                        else if (p_sTableName.ToLower().Equals("entity") || p_sTableName.ToLower().Equals("orgh") || p_sTableName.ToLower().Equals("customhierarchy"))
-                        {
-                            p_sSortColumn = "Description";
-                        }
-                        else
-                        {
-                            p_sSortColumn = "SHORT_CODE";
-                        }
+                p_sSortColumn = GetSortColumn(p_sSortColumn, p_sSQL, p_sTableName, bIsMobileAdjuster);
 
-                        break;
-                    case "2":
-                        p_sSortColumn = "Description";
-                        break;
-                    case "3":
-                        p_sSortColumn = "SHORT_CODE1";
-                        break;
-                    case "4":
-                        if (bIsMobileAdjuster)
-                        {
-                            p_sSortColumn = "SYSTEM_TABLE_NAME";
-                        }
-
-                        break;
-                }
+                //GetPageCount(p_bShowCodesInMultiplePages, p_sTableName, p_sSortColumn, parentCodefilter, mAX_CODES_PER_PAGE, lRecordCount);
 
                 if (!p_bShowCodesInMultiplePages)
                 {
@@ -1606,6 +1712,45 @@ namespace Claims.CodesAPI.Helpers
             return retCodes;
         }
 
+        private static string GetSortColumn(string p_sSortColumn, string p_sSQL, string p_sTableName, bool bIsMobileAdjuster)
+        {
+            switch (p_sSortColumn)
+            {
+                case "1":
+
+                    if (p_sSQL.Contains("STATE_NAME"))
+                    {
+                        return "STATE_NAME";
+                    }
+                    else if (p_sSQL.Contains("USER_GROUPS"))
+                    {
+                        return "GROUP_NAME";
+                    }
+                    else if (p_sTableName.ToLower().Equals("entity") || p_sTableName.ToLower().Equals("orgh") || p_sTableName.ToLower().Equals("customhierarchy"))
+                    {
+                        return "Description";
+                    }
+                    else
+                    {
+                        return "SHORT_CODE";
+                    }
+
+                case "2":
+                    return "Description";
+                case "3":
+                    return "SHORT_CODE1";
+                case "4":
+                    if (bIsMobileAdjuster)
+                    {
+                        return "SYSTEM_TABLE_NAME";
+                    }
+
+                    break;
+            }
+
+            return p_sSortColumn;
+        }
+
         /// <summary>
         /// GetResTypeCodeId.
         /// </summary>
@@ -1747,9 +1892,7 @@ namespace Claims.CodesAPI.Helpers
             string sParent = string.Empty;
             string sRet = string.Empty;
             string[] sInsList = null;
-            string sSQL = string.Empty;
             List<string> listParentEid = new List<string>();
-            DbReader objReader = null;
             try
             {
                 if (!string.IsNullOrEmpty(sInsEid))
@@ -1765,24 +1908,7 @@ namespace Claims.CodesAPI.Helpers
 
                         while (sTempIns != "0" && !string.IsNullOrEmpty(sTempIns))
                         {
-                            sSQL.Remove(0, sSQL.Length);
-                            sSQL = "SELECT PARENT_EID FROM ENTITY WHERE ENTITY_ID =" + sTempIns;
-                            using (objReader = DbFactory.GetDbReader(this.m_sConnectionString, sSQL))
-                            {
-                                if (objReader.Read())
-                                {
-                                    sParent = Conversion.ConvertObjToStr(objReader.GetValue("PARENT_EID"));
-                                    if (sParent != "0" && !string.IsNullOrEmpty(sParent))
-                                    {
-                                        sTempIns = sParent;
-                                        listParentEid.Add(sParent);
-                                    }
-                                    else if (sParent == "0")
-                                    {
-                                        sTempIns = sParent;
-                                    }
-                                }
-                            }
+                            sTempIns = AppendParentId(sTempIns, this.m_sConnectionString, ref listParentEid);
                         }
                     }
 
@@ -1803,6 +1929,40 @@ namespace Claims.CodesAPI.Helpers
             }
 
             return sRet;
+        }
+
+        /// <summary>
+        /// AppendParentId.
+        /// </summary>
+        /// <param name="sTempIns">Temp Ins.</param>
+        /// <param name="connectionString">connection String.</param>
+        /// <param name="listParentEid">Ref list Parent Eid.</param>
+        /// <returns></returns>
+        private static string AppendParentId(string sTempIns, string connectionString, ref List<string> listParentEid)
+        {
+            string sSQL = string.Empty;
+            string sParent = string.Empty;
+            DbReader objReader = null;
+            sSQL.Remove(0, sSQL.Length);
+            sSQL = "SELECT PARENT_EID FROM ENTITY WHERE ENTITY_ID =" + sTempIns;
+            using (objReader = DbFactory.GetDbReader(connectionString, sSQL))
+            {
+                if (objReader.Read())
+                {
+                    sParent = Conversion.ConvertObjToStr(objReader.GetValue("PARENT_EID"));
+                    if (sParent != "0" && !string.IsNullOrEmpty(sParent))
+                    {
+                        sTempIns = sParent;
+                        listParentEid.Add(sParent);
+                    }
+                    else if (sParent == "0")
+                    {
+                        sTempIns = sParent;
+                    }
+                }
+            }
+
+            return sTempIns;
         }
 
         /// <summary>
