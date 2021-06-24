@@ -3305,14 +3305,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 {
                     if (!string.IsNullOrEmpty(p_tableName) && string.Compare(p_tableName, "nothing", true) != 0)
                     {
-                        if (p_lRowId != 0)
-                        {
-                            this.SetEffectiveDate(p_tableName, p_lRowId);
-                        }
-                        else
-                        {
-                            this.systemDate = Conversion.GetDate(DateTime.Now.ToShortDateString());
-                        }
+                        this.SetDates(p_lRowId, p_tableName);
                     }
 
                     if (!string.IsNullOrEmpty(this.sNodCat))
@@ -3385,14 +3378,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 {
                     if (!string.IsNullOrEmpty(p_tableName) && string.Compare(p_tableName, "nothing", true) != 0)
                     {
-                        if (p_lRowId != 0)
-                        {
-                            this.SetEffectiveDate(p_tableName, p_lRowId);
-                        }
-                        else
-                        {
-                            this.systemDate = Conversion.GetDate(DateTime.Now.ToShortDateString());
-                        }
+                        this.SetDates(p_lRowId, p_tableName);
                     }
 
                     if (!string.IsNullOrEmpty(this.sNodCat))
@@ -3432,6 +3418,23 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             }
 
             return objOrg;
+        }
+
+        /// <summary>
+        /// Set Dates.
+        /// </summary>
+        /// <param name="p_lRowId">Row Id.</param>
+        /// <param name="p_tableName">table Name.</param>
+        internal void SetDates(long p_lRowId, string p_tableName)
+        {
+            if (p_lRowId != 0)
+            {
+                this.SetEffectiveDate(p_tableName, p_lRowId);
+            }
+            else
+            {
+                this.systemDate = Conversion.GetDate(DateTime.Now.ToShortDateString());
+            }
         }
 
         /// <summary>
@@ -4224,19 +4227,30 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 objFacility.Links = GenericHelpers.GetChildLink(configKeys, urlHelper, Convert.ToInt32(objFacility.Id), isHttps);
                 objFacility.State.Disabled = (isLookup && !string.IsNullOrEmpty(allowedLevel) && !allowedLevel.Equals("F")) ? true : false;
                 iNodeCount = iNodeCount + 1;
-                if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
-                {
-                    objFacility.Format = DataFormat.TREE.ToString();
-                    objLocation.Embedded.Items.Add(objFacility);
-                }
-                else
-                {
-                    objFacility.Format = DataFormat.UX.ToString();
-                    objLocation.Children.Add(objFacility);
-                }
+                FormatBy(format, ref objFacility, ref objLocation);
             }
 
             return objFacility;
+        }
+
+        /// <summary>
+        /// Format By.
+        /// </summary>
+        /// <param name="format">The Format.</param>
+        /// <param name="objFacility">Facility.</param>
+        /// <param name="objLocation">Location.</param>
+        private static void FormatBy(string format, ref OrgHierarchyElement objFacility, ref OrgHierarchyElement objLocation)
+        {
+            if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
+            {
+                objFacility.Format = DataFormat.TREE.ToString();
+                objLocation.Embedded.Items.Add(objFacility);
+            }
+            else
+            {
+                objFacility.Format = DataFormat.UX.ToString();
+                objLocation.Children.Add(objFacility);
+            }
         }
 
         /// <summary>
@@ -4276,16 +4290,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 objLocation.Links = GenericHelpers.GetChildLink(configKeys, urlHelper, Convert.ToInt32(objLocation.Id), isHttps);
                 objLocation.State.Disabled = (isLookup && !string.IsNullOrEmpty(allowedLevel) && !allowedLevel.Equals("L")) ? true : false;
                 iNodeCount = iNodeCount + 1;
-                if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
-                {
-                    objLocation.Format = DataFormat.TREE.ToString();
-                    objDivision.Embedded.Items.Add(objLocation);
-                }
-                else
-                {
-                    objLocation.Format = DataFormat.UX.ToString();
-                    objDivision.Children.Add(objLocation);
-                }
+                FormatBy(format, ref objLocation, ref objDivision);
             }
 
             return objLocation;
@@ -4328,16 +4333,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 objDivision.Links = GenericHelpers.GetChildLink(configKeys, urlHelper, Convert.ToInt32(objDivision.Id), isHttps);
                 objDivision.State.Disabled = (isLookup && !string.IsNullOrEmpty(allowedLevel) && !allowedLevel.Equals("D")) ? true : false;
                 iNodeCount = iNodeCount + 1;
-                if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
-                {
-                    objDivision.Format = DataFormat.TREE.ToString();
-                    objRegion.Embedded.Items.Add(objDivision);
-                }
-                else
-                {
-                    objDivision.Format = DataFormat.UX.ToString();
-                    objRegion.Children.Add(objDivision);
-                }
+                FormatBy(format, ref objDivision, ref objRegion);
             }
 
             return objDivision;
@@ -4380,16 +4376,8 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 objRegion.State.Disabled = (isLookup && !string.IsNullOrEmpty(allowedLevel) && !allowedLevel.Equals("R")) ? true : false;
                 iNodeCount = iNodeCount + 1;
                 objRegion.Links = GenericHelpers.GetChildLink(configKeys, urlHelper, Convert.ToInt32(objRegion.Id), isHttps);
-                if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
-                {
-                    objRegion.Format = DataFormat.TREE.ToString();
-                    objOperation.Embedded.Items.Add(objRegion);
-                }
-                else
-                {
-                    objRegion.Format = DataFormat.UX.ToString();
-                    objOperation.Children.Add(objRegion);
-                }
+                FormatBy(format, ref objRegion, ref objOperation);
+
             }
 
             return objRegion;
@@ -4432,16 +4420,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 objOperation.Embedded.Items = new List<OrgHierarchyElement>();
                 objOperation.Children = new List<OrgHierarchyElement>();
                 objOperation.Links = GenericHelpers.GetChildLink(configKeys, urlHelper, Convert.ToInt32(objOperation.Id), isHttps);
-                if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
-                {
-                    objOperation.Format = DataFormat.TREE.ToString();
-                    objCompany.Embedded.Items.Add(objOperation);
-                }
-                else
-                {
-                    objOperation.Format = DataFormat.UX.ToString();
-                    objCompany.Children.Add(objOperation);
-                }
+                FormatBy(format, ref objOperation, ref objCompany);
             }
 
             return objOperation;
@@ -4484,16 +4463,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 objCompany.Children = new List<OrgHierarchyElement>();
                 objCompany.Links = GenericHelpers.GetChildLink(configKeys, urlHelper, Convert.ToInt32(objCompany.Id), isHttps);
                 iNodeCount = iNodeCount + 1;
-                if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
-                {
-                    objCompany.Format = DataFormat.TREE.ToString();
-                    objClient.Embedded.Items.Add(objCompany);
-                }
-                else
-                {
-                    objCompany.Format = DataFormat.UX.ToString();
-                    objClient.Children.Add(objCompany);
-                }
+                FormatBy(format, ref objCompany, ref objClient);
             }
 
             return objCompany;
@@ -4881,6 +4851,17 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     return 1;
             }
         }
+
+        /// <summary>
+        /// AddAdditionalFilter.
+        /// </summary>
+        /// <param name="queryParamenters"></param>
+        /// <param name="cityName"></param>
+        /// <param name="stateId"></param>
+        /// <param name="zipCode"></param>
+        /// <param name="p_sLevel"></param>
+        /// <param name="p_isCaseSensitive"></param>
+        /// <returns>AddAdditionalFilter string.</returns>
         private string AddAdditionalFilter(Dictionary<string, object> queryParamenters, string cityName, long stateId, string zipCode, string p_sLevel, bool p_isCaseSensitive)
         {
             string sSQL = string.Empty;
@@ -4911,29 +4892,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     }
                 }
 
-                if (zipCode.Trim() != string.Empty)
-                {
-                    if (zipCode.IndexOf("*", 0) > -1)
-                    {
-                        operatorExpresion = "LIKE ";
-                        zipCode = zipCode.Replace("*", "%").Replace("%%", "%");
-                    }
-                    else
-                    {
-                        operatorExpresion = "=";
-                    }
-
-                    if (p_isCaseSensitive == false)
-                    {
-                        sSQL = sSQL + " AND *.ZIP_CODE " + operatorExpresion + "~ZIPCODE~";
-                        queryParamenters.Add("ZIPCODE", zipCode);
-                    }
-                    else
-                    {
-                        sSQL = sSQL + " AND UPPER(*.ZIP_CODE) " + operatorExpresion + "~ZIPCODE~";
-                        queryParamenters.Add("ZIPCODE", zipCode.ToUpper());
-                    }
-                }
+                sSQL = AppendZipCode(zipCode, operatorExpresion, p_isCaseSensitive, sSQL, queryParamenters);
 
                 if (stateId > 0)
                 {
@@ -4980,6 +4939,44 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         }
 
         /// <summary>
+        /// Append Zip Code.
+        /// </summary>
+        /// <param name="zip Code."></param>
+        /// <param name="operatorExpresion">operator Expresion.</param>
+        /// <param name="p_isCaseSensitive">Is Case Sensitive.</param>
+        /// <param name="sSQL">Query.</param>
+        /// <param name="queryParamenters">Query Paramenters.</param>
+        /// <returns>Zip Query.</returns>
+        private static string AppendZipCode(string zipCode, string operatorExpresion, bool p_isCaseSensitive, string sSQL, Dictionary<string, object> queryParamenters)
+        {
+            if (zipCode.Trim() != string.Empty)
+            {
+                if (zipCode.IndexOf("*", 0) > -1)
+                {
+                    operatorExpresion = "LIKE ";
+                    zipCode = zipCode.Replace("*", "%").Replace("%%", "%");
+                }
+                else
+                {
+                    operatorExpresion = "=";
+                }
+
+                if (p_isCaseSensitive == false)
+                {
+                    sSQL = sSQL + " AND *.ZIP_CODE " + operatorExpresion + "~ZIPCODE~";
+                    queryParamenters.Add("ZIPCODE", zipCode);
+                }
+                else
+                {
+                    sSQL = sSQL + " AND UPPER(*.ZIP_CODE) " + operatorExpresion + "~ZIPCODE~";
+                    queryParamenters.Add("ZIPCODE", zipCode.ToUpper());
+                }
+            }
+
+            return sSQL;
+        }
+
+        /// <summary>
         /// Adds filter clause to the main search query.
         /// </summary>
         /// <param name="cityName">City Filter.</param>
@@ -5006,14 +5003,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         operatorExpresion = "=";
                     }
 
-                    if (p_isCaseSensitive == false)
-                    {
-                        sSQL = " AND *.CITY " + operatorExpresion + "'" + cityName + "'";
-                    }
-                    else
-                    {
-                        sSQL = " AND UPPER(*.CITY) " + operatorExpresion + "'" + cityName.ToUpper() + "'";
-                    }
+                    sSQL = p_isCaseSensitive == false ? " AND *.CITY " + operatorExpresion + "'" + cityName + "'" : " AND UPPER(*.CITY) " + operatorExpresion + "'" + cityName.ToUpper() + "'";
                 }
 
                 if (zipCode.Trim() != string.Empty)
@@ -5028,14 +5018,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         operatorExpresion = "=";
                     }
 
-                    if (p_isCaseSensitive == false)
-                    {
-                        sSQL = sSQL + " AND *.ZIP_CODE " + operatorExpresion + "'" + zipCode + "'";
-                    }
-                    else
-                    {
-                        sSQL = sSQL + " AND UPPER(*.ZIP_CODE) " + operatorExpresion + "'" + zipCode.ToUpper() + "'";
-                    }
+                    sSQL = p_isCaseSensitive == false ? sSQL + " AND *.ZIP_CODE " + operatorExpresion + "'" + zipCode + "'" : sSQL + " AND UPPER(*.ZIP_CODE) " + operatorExpresion + "'" + zipCode.ToUpper() + "'";
                 }
 
                 if (stateId > 0)
@@ -5342,7 +5325,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             navigationLinks.Last = new Last() { Href = string.Empty };
             navigationLinks.Next = new Next() { Href = string.Empty };
             navigationLinks.Prev = new Prev() { Href = string.Empty };
-            navigationLinks.Self = new Self() { Href = self};
+            navigationLinks.Self = new Self() { Href = self };
             return navigationLinks;
         }
 

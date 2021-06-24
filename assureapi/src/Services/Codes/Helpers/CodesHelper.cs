@@ -1168,18 +1168,7 @@ namespace Claims.CodesAPI.Helpers
                 retCodes = new CodeListType();
                 retCodes.Codes = new List<CodeType>();
 
-                if (p_sTableName.Equals("RM_SYS_USERS"))
-                {
-                    retCodes.Displayname = "System Users";
-                }
-                else if (p_sTableName.Equals("USER_GROUPS"))
-                {
-                    retCodes.Displayname = "User Groups";
-                }
-                else
-                {
-                    retCodes.Displayname = "Cause";
-                }
+                retCodes.Displayname = this.GetDisplayName(p_sTableName);
 
                 if (p_lRecordCount == 0)
                 {
@@ -1201,14 +1190,7 @@ namespace Claims.CodesAPI.Helpers
                         iLength = p_sSQL.IndexOf("ORDER BY") - iStart;
                     }
 
-                    if (iLength > 0)
-                    {
-                        sCountSQL = "SELECT COUNT(*) " + p_sSQL.Substring(iStart, iLength);
-                    }
-                    else
-                    {
-                        sCountSQL = "SELECT COUNT(*) " + p_sSQL.Substring(iStart);
-                    }
+                    sCountSQL = iLength > 0 ? "SELECT COUNT(*) " + p_sSQL.Substring(iStart, iLength) : "SELECT COUNT(*) " + p_sSQL.Substring(iStart);
 
                     using (p_ObjConn = DbFactory.GetDbConnection(this.m_sConnectionString))
                     {
@@ -1234,14 +1216,7 @@ namespace Claims.CodesAPI.Helpers
                         {
                             iStart = p_sSQL.IndexOf("FROM", p_sSQL.IndexOf("UNION"));
                             iLength = p_sSQL.IndexOf("ORDER BY") - iStart;
-                            if (iLength > 0)
-                            {
-                                sCountSQL = "SELECT COUNT(*) " + p_sSQL.Substring(iStart, iLength);
-                            }
-                            else
-                            {
-                                sCountSQL = "SELECT COUNT(*) " + p_sSQL.Substring(iStart);
-                            }
+                            sCountSQL = iLength > 0 ? "SELECT COUNT(*) " + p_sSQL.Substring(iStart, iLength) : "SELECT COUNT(*) " + p_sSQL.Substring(iStart);
 
                             objCommand = p_ObjConn.CreateCommand();
                             objCommand.CommandText = sCountSQL;
@@ -1710,6 +1685,22 @@ namespace Claims.CodesAPI.Helpers
             }
 
             return retCodes;
+        }
+
+        private string GetDisplayName(string p_sTableName)
+        {
+            if (p_sTableName.Equals("RM_SYS_USERS"))
+            {
+                return "System Users";
+            }
+            else if (p_sTableName.Equals("USER_GROUPS"))
+            {
+                return "User Groups";
+            }
+            else
+            {
+                return "Cause";
+            }
         }
 
         private static string GetSortColumn(string p_sSortColumn, string p_sSQL, string p_sTableName, bool bIsMobileAdjuster)
