@@ -556,56 +556,10 @@ namespace Utilities.API.Helpers.LocalizationSetup
             switch (objResourceItem.ResourceKey)
             {
                 case "MDIMenuXML":
-                    count = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(viewConStr, "SELECT COUNT(1) FROM MDI_MENU WHERE LANGUAGE_CODE=" + objResourceItem.LanguageId), clientId);
-                    if (count > 0)
-                    {
-                        DbWriter dbWriter = DbFactory.GetDbWriter(viewConStr);
-                        dbWriter.Tables.Add("MDI_MENU");
-                        dbWriter.Where.Add(string.Format("LANGUAGE_CODE={0}", objResourceItem.LanguageId));
-                        dbWriter.Fields.Add("MDIMENU_XML", objResourceItem.ResourceValue);
-                        dbWriter.Fields.Add("CHILDSCREEN_XML", DbFactory.ExecuteScalar(viewConStr, "SELECT CHILDSCREEN_XML FROM MDI_MENU WHERE LANGUAGE_CODE=" + objResourceItem.LanguageId));
-                        dbWriter.Fields.Add("UX_CHILDSCREEN_XML", DbFactory.ExecuteScalar(viewConStr, "SELECT UX_CHILDSCREEN_XML FROM MDI_MENU WHERE LANGUAGE_CODE=" + objResourceItem.LanguageId));
-                        dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
-                        dbWriter.Execute();
-                    }
-                    else
-                    {
-                        DbWriter dbWriter = DbFactory.GetDbWriter(viewConStr);
-                        dbWriter.Tables.Add("MDI_MENU");
-                        dbWriter.Fields.Add("MDIMENU_XML", objResourceItem.ResourceValue);
-                        dbWriter.Fields.Add("LANGUAGE_CODE", objResourceItem.LanguageId);
-                        dbWriter.Fields.Add("CHILDSCREEN_XML", DbFactory.ExecuteScalar(viewConStr, "SELECT CHILDSCREEN_XML FROM MDI_MENU WHERE LANGUAGE_CODE=" + int.Parse(baseLangCode)));
-                        dbWriter.Fields.Add("UX_CHILDSCREEN_XML", DbFactory.ExecuteScalar(viewConStr, "SELECT UX_CHILDSCREEN_XML FROM MDI_MENU WHERE LANGUAGE_CODE=" + int.Parse(baseLangCode)));
-                        dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
-                        dbWriter.Execute();
-                    }
-
+                    this.MDImenuXml(objResourceItem, baseLangCode, viewConStr,  clientId);
                     break;
                 case "CHILDSCREENXML":
-                    count = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(viewConStr, "SELECT COUNT(1) FROM MDI_MENU WHERE LANGUAGE_CODE=" + objResourceItem.LanguageId), clientId);
-                    if (count > 0)
-                    {
-                        DbWriter dbWriter = DbFactory.GetDbWriter(viewConStr);
-                        dbWriter.Tables.Add("MDI_MENU");
-                        dbWriter.Where.Add(string.Format("LANGUAGE_CODE={0}", objResourceItem.LanguageId));
-                        dbWriter.Fields.Add("MDIMENU_XML", DbFactory.ExecuteScalar(viewConStr, "SELECT MDIMENU_XML FROM MDI_MENU WHERE LANGUAGE_CODE=" + objResourceItem.LanguageId));
-                        dbWriter.Fields.Add("CHILDSCREEN_XML", objResourceItem.ResourceValue);
-                        dbWriter.Fields.Add("UX_CHILDSCREEN_XML", DbFactory.ExecuteScalar(viewConStr, "SELECT UX_CHILDSCREEN_XML FROM MDI_MENU WHERE LANGUAGE_CODE=" + objResourceItem.LanguageId));
-                        dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
-                        dbWriter.Execute();
-                    }
-                    else
-                    {
-                        DbWriter dbWriter = DbFactory.GetDbWriter(viewConStr);
-                        dbWriter.Tables.Add("MDI_MENU");
-                        dbWriter.Fields.Add("MDIMENU_XML", DbFactory.ExecuteScalar(viewConStr, "SELECT MDIMENU_XML FROM MDI_MENU WHERE LANGUAGE_CODE=" + int.Parse(baseLangCode)));
-                        dbWriter.Fields.Add("LANGUAGE_CODE", objResourceItem.LanguageId);
-                        dbWriter.Fields.Add("CHILDSCREEN_XML", objResourceItem.ResourceValue);
-                        dbWriter.Fields.Add("UX_CHILDSCREEN_XML", DbFactory.ExecuteScalar(viewConStr, "SELECT UX_CHILDSCREEN_XML FROM MDI_MENU WHERE LANGUAGE_CODE=" + int.Parse(baseLangCode)));
-                        dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
-                        dbWriter.Execute();
-                    }
-
+                    this.ChildScreenXML(objResourceItem, baseLangCode, viewConStr, clientId);
                     break;
                 case "UX_CHILDSCREEN_XML":
                     count = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(viewConStr, "SELECT COUNT(1) FROM MDI_MENU WHERE LANGUAGE_CODE=" + objResourceItem.LanguageId), clientId);
@@ -730,6 +684,59 @@ namespace Utilities.API.Helpers.LocalizationSetup
             }
         }
 
+        private void MDImenuXml(ResourceOption objResourceItem, string baseLangCode, string viewConStr, int clientId)
+        {
+            int count = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(viewConStr, "SELECT COUNT(1) FROM MDI_MENU WHERE LANGUAGE_CODE=" + objResourceItem.LanguageId), clientId);
+            if (count > 0)
+            {
+                DbWriter dbWriter = DbFactory.GetDbWriter(viewConStr);
+                dbWriter.Tables.Add("MDI_MENU");
+                dbWriter.Where.Add(string.Format("LANGUAGE_CODE={0}", objResourceItem.LanguageId));
+                dbWriter.Fields.Add("MDIMENU_XML", objResourceItem.ResourceValue);
+                dbWriter.Fields.Add("CHILDSCREEN_XML", DbFactory.ExecuteScalar(viewConStr, "SELECT CHILDSCREEN_XML FROM MDI_MENU WHERE LANGUAGE_CODE=" + objResourceItem.LanguageId));
+                dbWriter.Fields.Add("UX_CHILDSCREEN_XML", DbFactory.ExecuteScalar(viewConStr, "SELECT UX_CHILDSCREEN_XML FROM MDI_MENU WHERE LANGUAGE_CODE=" + objResourceItem.LanguageId));
+                dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
+                dbWriter.Execute();
+            }
+            else
+            {
+                DbWriter dbWriter = DbFactory.GetDbWriter(viewConStr);
+                dbWriter.Tables.Add("MDI_MENU");
+                dbWriter.Fields.Add("MDIMENU_XML", objResourceItem.ResourceValue);
+                dbWriter.Fields.Add("LANGUAGE_CODE", objResourceItem.LanguageId);
+                dbWriter.Fields.Add("CHILDSCREEN_XML", DbFactory.ExecuteScalar(viewConStr, "SELECT CHILDSCREEN_XML FROM MDI_MENU WHERE LANGUAGE_CODE=" + int.Parse(baseLangCode)));
+                dbWriter.Fields.Add("UX_CHILDSCREEN_XML", DbFactory.ExecuteScalar(viewConStr, "SELECT UX_CHILDSCREEN_XML FROM MDI_MENU WHERE LANGUAGE_CODE=" + int.Parse(baseLangCode)));
+                dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
+                dbWriter.Execute();
+            }
+        }
+
+        private void ChildScreenXML(ResourceOption objResourceItem, string baseLangCode, string viewConStr, int clientId)
+        {
+            int count = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(viewConStr, "SELECT COUNT(1) FROM MDI_MENU WHERE LANGUAGE_CODE=" + objResourceItem.LanguageId), clientId);
+            if (count > 0)
+            {
+                DbWriter dbWriter = DbFactory.GetDbWriter(viewConStr);
+                dbWriter.Tables.Add("MDI_MENU");
+                dbWriter.Where.Add(string.Format("LANGUAGE_CODE={0}", objResourceItem.LanguageId));
+                dbWriter.Fields.Add("MDIMENU_XML", DbFactory.ExecuteScalar(viewConStr, "SELECT MDIMENU_XML FROM MDI_MENU WHERE LANGUAGE_CODE=" + objResourceItem.LanguageId));
+                dbWriter.Fields.Add("CHILDSCREEN_XML", objResourceItem.ResourceValue);
+                dbWriter.Fields.Add("UX_CHILDSCREEN_XML", DbFactory.ExecuteScalar(viewConStr, "SELECT UX_CHILDSCREEN_XML FROM MDI_MENU WHERE LANGUAGE_CODE=" + objResourceItem.LanguageId));
+                dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
+                dbWriter.Execute();
+            }
+            else
+            {
+                DbWriter dbWriter = DbFactory.GetDbWriter(viewConStr);
+                dbWriter.Tables.Add("MDI_MENU");
+                dbWriter.Fields.Add("MDIMENU_XML", DbFactory.ExecuteScalar(viewConStr, "SELECT MDIMENU_XML FROM MDI_MENU WHERE LANGUAGE_CODE=" + int.Parse(baseLangCode)));
+                dbWriter.Fields.Add("LANGUAGE_CODE", objResourceItem.LanguageId);
+                dbWriter.Fields.Add("CHILDSCREEN_XML", objResourceItem.ResourceValue);
+                dbWriter.Fields.Add("UX_CHILDSCREEN_XML", DbFactory.ExecuteScalar(viewConStr, "SELECT UX_CHILDSCREEN_XML FROM MDI_MENU WHERE LANGUAGE_CODE=" + int.Parse(baseLangCode)));
+                dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
+                dbWriter.Execute();
+            }
+        }
         private void AddResourceValue(List<IDictionary<string, object>> lstMessage, string p_PageId, string p_LangCode, string viewConStr)
         {
             IDictionary<string, object> objMessage;
