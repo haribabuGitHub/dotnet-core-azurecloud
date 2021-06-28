@@ -8,6 +8,7 @@ namespace Claims.CodesAPI.Helpers
     using System;
     using System.Collections;
     using System.Collections.Generic;
+    using System.Configuration;
     using System.Linq;
     using System.Linq.Expressions;
     using System.Text;
@@ -21,6 +22,7 @@ namespace Claims.CodesAPI.Helpers
     using Claims.Security;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
+    using Oracle.ManagedDataAccess.Client;
     using Conversion = Common.Conversion;
     using Utilities = Common.Utilities;
 
@@ -92,7 +94,6 @@ namespace Claims.CodesAPI.Helpers
             Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
             Dictionary<string, object> sqlParameters2 = new Dictionary<string, object>();
             bool bRestrictDiariesFlag = false;
-            string restrictDiaries = string.Empty;
             string sSql = string.Empty;
             int iRecordId = 0;
             string strcustomizedUserId = string.Empty;
@@ -102,10 +103,7 @@ namespace Claims.CodesAPI.Helpers
             string subordinatesLoginNameForLoggedInUser = string.Empty;
             SystemUserList<List<UserList>> objSystemUserList = new SystemUserList<List<UserList>>();
             string filterString = "loginName,name,lastName,firstName,userType,text";
-            if (string.IsNullOrEmpty(p_objRequest.View))
-            {
-                p_objRequest.View = "user";
-            }
+            this.GetRequestView(ref p_objRequest);
 
             try
             {
@@ -114,20 +112,9 @@ namespace Claims.CodesAPI.Helpers
                 parentForm = p_objRequest.ParentForm;
                 lookupString = userGroupsHelper.GetFilterString(requestParams, filterString, out filterKey);
                 sSQL = "SELECT OS.GROUP_ID, OS.GROUP_NAME, OS.RESTRICTDIARIES_FLAG FROM ORG_SECURITY OS  WHERE OS.GROUP_ID IN (SELECT GROUP_ID FROM GROUP_MAP WHERE SUPER_GROUP_ID = (SELECT SUPER_GROUP_ID FROM GROUP_MAP WHERE DELETED_FLAG != -1 AND GROUP_ID = " + objUserLogin.BESGroupId + "))";
-                using (DbReader objReader = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
-                {
-                    while (objReader.Read())
-                    {
-                        restrictDiaries = Conversion.ConvertObjToStr(objReader.GetValue("RESTRICTDIARIES_FLAG"));
-                        if (!string.IsNullOrEmpty(restrictDiaries) && restrictDiaries.Equals("1"))
-                        {
-                            bRestrictDiariesFlag = true;
-                        }
-                    }
-                }
+                bRestrictDiariesFlag = this.GetUserRestrictedDiary(objUserLogin, sSQL);
 
-                p_objRequest.OptionFlag = (parentForm == "creatediary" || parentForm == "autodiarysetup" || parentForm == "enhancednotes" || parentForm == "emaildocs" || parentForm == "email-doc" || parentForm == "weblinksetup") ?
-                    "1" : "0";
+                this.GetOptionFlag(parentForm, ref p_objRequest);
                 objTempNode = p_objRequest.ParentForm;
                 sbSql = new StringBuilder();
                 sqlParameters.Add("p_lDSNId", objUserLogin.objRiskmasterDatabase.DataSourceId.ToString());
@@ -158,124 +145,8 @@ namespace Claims.CodesAPI.Helpers
                     sbSql.Append(" AND USER_TABLE.USER_ID <> 0 AND USER_DETAILS_TABLE.USER_ID = USER_TABLE.USER_ID");
                 }
 
-                if (parentForm == "email-doc" || parentForm == "emaildocs")
-                {
-                    if (DbFactory.IsOracleDatabase(objUserLogin.objRiskmasterDatabase.ConnectionString))
-                    {
-                        sbSql.Append(" AND USER_TABLE.EMAIL_ADDR is not null");
-                    }
-                    else
-                    {
-                        sbSql.Append(" AND USER_TABLE.EMAIL_ADDR <> ''");
-                    }
-                }
-
-                if (!string.IsNullOrEmpty(lookupString))
-                {
-                    if (DbFactory.IsOracleDatabase(objUserLogin.objRiskmasterDatabase.ConnectionString))
-                    {
-                        switch (filterKey)
-                        {
-                            case "loginname":
-                                sbSql.Append("  AND (UPPER(USER_DETAILS_TABLE.LOGIN_NAME) LIKE '%' || UPPER(~p_sLookupString~) || '%' )");
-                                break;
-                            case "name":
-                                sbSql.Append("  AND (UPPER(USER_TABLE.LAST_NAME||','||USER_TABLE.FIRST_NAME) LIKE '%' || UPPER(~p_sLookupString~) || '%' )");
-                                break;
-                            case "lastname":
-                                sbSql.Append("  AND (UPPER(USER_TABLE.LAST_NAME) LIKE '%' || UPPER(~p_sLookupString~) || '%' )");
-                                break;
-                            case "firstname":
-                                sbSql.Append("  AND (UPPER(USER_TABLE.FIRST_NAME) LIKE '%' || UPPER(~p_sLookupString~) || '%' )");
-                                break;
-                            case "usertype":
-                                userGroupsHelper = new UserGroupsHelper();
-                                userGroupsHelper.GetUserTypeId(objUserLogin, lookupString, ref objUserId);
-                                sbSql.Append("  AND (");
-                                if (objUserId.Count > 0)
-                                {
-                                    foreach (int uId in objUserId)
-                                    {
-                                        sbSql.Append("  USER_DETAILS_TABLE.USER_ID = " + uId + " OR");
-                                    }
-
-                                    sbSql.Remove(sbSql.Length - 2, 2);
-                                }
-                                else
-                                {
-                                    sbSql.Append("  USER_DETAILS_TABLE.USER_ID = NULL");
-                                }
-
-                                sbSql.Append(")");
-                                break;
-                            case "text":
-                                break;
-                            default:
-                                break;
-                        }
-                    }
-                    else
-                    {
-                        switch (filterKey)
-                        {
-                            case "loginname":
-                                sbSql.Append("  AND (USER_DETAILS_TABLE.LOGIN_NAME LIKE '%' + ~p_sLookupString~ + '%' )");
-                                break;
-                            case "name":
-                                sbSql.Append("  AND (USER_TABLE.LAST_NAME+','+USER_TABLE.FIRST_NAME LIKE '%' + ~p_sLookupString~ + '%' )");
-                                break;
-                            case "lastname":
-                                sbSql.Append("  AND (USER_TABLE.LAST_NAME LIKE '%' + ~p_sLookupString~ + '%' )");
-                                break;
-                            case "firstname":
-                                sbSql.Append("  AND (USER_TABLE.FIRST_NAME LIKE '%' + ~p_sLookupString~ + '%' )");
-                                break;
-                            case "usertype":
-                                userGroupsHelper = new UserGroupsHelper();
-                                userGroupsHelper.GetUserTypeId(objUserLogin, lookupString, ref objUserId);
-                                sbSql.Append("  AND (");
-                                if (objUserId.Count > 0)
-                                {
-                                    foreach (int uId in objUserId)
-                                    {
-                                        sbSql.Append("  USER_DETAILS_TABLE.USER_ID = " + uId + " OR");
-                                    }
-
-                                    sbSql.Remove(sbSql.Length - 2, 2);
-                                }
-                                else
-                                {
-                                    sbSql.Append("  USER_DETAILS_TABLE.USER_ID = NULL");
-                                }
-
-                                sbSql.Append(")");
-                                break;
-                            case "text":
-                                break;
-                            default:
-                                break;
-                        }
-                    }
-
-                    sqlParameters.Add("p_sLookupString", lookupString);
-                }
-                else if (!string.IsNullOrEmpty(p_objRequest.LookupString))
-                {
-                    if (DbFactory.IsOracleDatabase(objUserLogin.objRiskmasterDatabase.ConnectionString))
-                    {
-                        sbSql.Append("  AND (UPPER(USER_TABLE.LAST_NAME) LIKE '%' || UPPER(~p_sLookupString~) || '%' ");
-                        sbSql.Append(" OR UPPER(USER_TABLE.FIRST_NAME) LIKE '%' || UPPER(~p_sLookupString~) || '%' ");
-                        sbSql.Append(")");
-                    }
-                    else
-                    {
-                        sbSql.Append("  AND (USER_TABLE.LAST_NAME LIKE '%' + ~p_sLookupString~ + '%' ");
-                        sbSql.Append(" OR USER_TABLE.FIRST_NAME LIKE '%' + ~p_sLookupString~ + '%' ");
-                        sbSql.Append(")");
-                    }
-
-                    sqlParameters.Add("p_sLookupString", p_objRequest.LookupString);
-                }
+                this.AppendEmailDocxQuery(sbSql, parentForm, objUserLogin);
+                this.LookupUpStringQuery(objUserLogin, lookupString, filterKey, sbSql, p_objRequest, sqlParameters);
 
                 sbSql.Append(" ORDER BY USER_DETAILS_TABLE.USER_ID");
 
@@ -304,173 +175,14 @@ namespace Claims.CodesAPI.Helpers
                     DbFactory.ExecuteNonQuery(objUserLogin.objRiskmasterDatabase.ConnectionString, sSql, dictParams);
                 }
 
-                if ((string.Compare(p_objRequest.View, "user") == 0) || (string.Compare(p_objRequest.View, "myuser") == 0))
-                {
-                    dictParams.Clear();
-                    sSql = string.Empty;
-                    sSql = string.Format("SELECT CUSTOM_USER_ID from CUSTOM_USER_LIST where USER_ID ={0}", "~USER_ID~");
-                    dictParams.Add("USER_ID", objUserLogin.UserId);
+                strcustomizedUserIdCommaSep = this.GetCustomizedUserId(p_objRequest, dictParams, objUserLogin);
 
-                    using (DbReader objRead = DbFactory.ExecuteReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSql.ToString(), dictParams))
-                    {
-                        while (objRead.Read())
-                        {
-                            strcustomizedUserId = Convert.ToString(objRead.GetValue("CUSTOM_USER_ID")).Trim();
-                            strcustomizedUserIdCommaSep += strcustomizedUserId + ",";
-                        }
+                this.UserViewQuery(p_objRequest, dictParams, objUserLogin, sbSql, secDSN, sqlParameters, strcustomizedUserIdCommaSep, ref objSystemUserList);
 
-                        if (!string.IsNullOrEmpty(strcustomizedUserIdCommaSep))
-                        {
-                            strcustomizedUserIdCommaSep = strcustomizedUserIdCommaSep.Remove(strcustomizedUserIdCommaSep.LastIndexOf(','), 1);
-                        }
-                    }
-                }
-
-                if (string.Compare(p_objRequest.View, "user") == 0)
-                {
-                    using (DbReader objReader = DbFactory.ExecuteReader(secDSN, sbSql.ToString(), sqlParameters))
-                    {
-                        while (objReader.Read())
-                        {
-                            string[] words = null;
-                            string sGroupNameAndId = "";
-                            UserList objSystemUser = new UserList();
-                            firstName = objReader.GetValue("FIRST_NAME").ToString();
-                            lastName = objReader.GetValue("LAST_NAME").ToString();
-
-                            name = lastName + "," + firstName;
-                            if (string.IsNullOrEmpty(firstName))
-                            {
-                                name = lastName;
-                            }
-                            else if (lastName == "")
-                            {
-                                name = firstName;
-                            }
-
-                            int sUserID = Conversion.ConvertObjToInt(objReader.GetValue("USER_ID"), this.clientId);
-                            objSystemUser.Id = sUserID;
-                            objSystemUser.IsFavorite = strcustomizedUserIdCommaSep.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
-                                                       .Select(x => int.Parse(x.Trim()))
-                                                       .Contains(Convert.ToInt32(sUserID)) ? true : false;
-                            objSystemUser.LoginName = objReader.GetValue("LOGIN_NAME").ToString();
-                            objSystemUser.Name = name;
-                            objSystemUser.FirstName = firstName;
-                            objSystemUser.LastName = lastName;
-                            userGroupsHelper = new UserGroupsHelper();
-                            sGroupNameAndId = userGroupsHelper.GetGroupDetail(sUserID, objUserLogin);
-                            if (!string.IsNullOrEmpty(sGroupNameAndId))
-                            {
-                                words = sGroupNameAndId.Split('|');
-                                objSystemUser.GroupName = words[1];
-                                objSystemUser.GroupId = Conversion.ConvertStrToInteger(words[0]);
-                            }
-                            else
-                            {
-                                objSystemUser.GroupName = string.Empty;
-                                objSystemUser.GroupId = 0;
-                            }
-
-                            objSystemUser.Email = objReader.GetValue("EMAIL_ADDR").ToString();
-                            objSystemUser.Type = "user";
-                            objSystemUserList.List.Add(objSystemUser);
-                        }
-                    }
-                }
-                else if (string.Compare(p_objRequest.View, "myuser") == 0)
-                {
-                    using (DbReader objReader = DbFactory.ExecuteReader(secDSN, sbSql.ToString(), sqlParameters))
-                    {
-                        while (objReader.Read())
-                        {
-                            string[] words = null;
-                            string sGroupNameAndId = string.Empty;
-                            UserList objSystemUser = new UserList();
-
-                            firstName = Convert.ToString(objReader.GetValue("FIRST_NAME"));
-                            lastName = Convert.ToString(objReader.GetValue("LAST_NAME"));
-
-                            name = lastName + "," + firstName;
-                            if (string.IsNullOrEmpty(firstName))
-                            {
-                                name = lastName;
-                            }
-                            else if (string.IsNullOrEmpty(lastName))
-                            {
-                                name = firstName;
-                            }
-
-                            int sUserID = Conversion.ConvertObjToInt(objReader.GetValue("USER_ID"), this.clientId);
-                            objSystemUser.Id = sUserID;
-                            objSystemUser.IsFavorite = strcustomizedUserIdCommaSep.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
-                                                       .Select(x => int.Parse(x.Trim()))
-                                                       .Contains(Convert.ToInt32(sUserID)) ? true : false;
-                            objSystemUser.LoginName = Convert.ToString(objReader.GetValue("LOGIN_NAME"));
-                            objSystemUser.Name = name;
-                            objSystemUser.FirstName = firstName;
-                            objSystemUser.LastName = lastName;
-                            userGroupsHelper = new UserGroupsHelper();
-                            sGroupNameAndId = userGroupsHelper.GetGroupDetail(sUserID, objUserLogin);
-                            if (!string.IsNullOrEmpty(sGroupNameAndId))
-                            {
-                                words = sGroupNameAndId.Split('|');
-                                objSystemUser.GroupName = words[1];
-                                objSystemUser.GroupId = Conversion.ConvertStrToInteger(words[0]);
-                            }
-                            else
-                            {
-                                objSystemUser.GroupName = "";
-                                objSystemUser.GroupId = 0;
-                            }
-
-                            objSystemUser.Type = "user";
-                            objSystemUser.Email = Convert.ToString(objReader.GetValue("EMAIL_ADDR"));
-                            if (objSystemUser.IsFavorite.ToString() == "True")
-                            {
-                                objSystemUserList.List.Add(objSystemUser);
-                            }
-                        }
-                    }
-                }
+                this.MyUserViewQuery(p_objRequest, dictParams, objUserLogin, sbSql, secDSN, sqlParameters, strcustomizedUserIdCommaSep, ref objSystemUserList);
 
                 string groupName = string.Empty;
-                if (objUserLogin.objRiskmasterDatabase.OrgSecFlag && bRestrictDiariesFlag)
-                {
-                    ArrayList alBESUsers = new ArrayList();
-                    ArrayList alAdd = new ArrayList();
-                    string sBESUserId = string.Empty;
-                    string sSMSUserId = string.Empty;
-                    sSQL = "SELECT GROUP_ID, USER_ID FROM ORG_SECURITY_USER WHERE GROUP_ID IN (SELECT GROUP_ID FROM GROUP_MAP WHERE SUPER_GROUP_ID = (SELECT SUPER_GROUP_ID FROM GROUP_MAP WHERE DELETED_FLAG != -1 AND GROUP_ID = " + objUserLogin.BESGroupId + "))";
-
-                    using (DbReader objReader = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
-                    {
-                        while (objReader.Read())
-                        {
-                            sBESUserId = Conversion.ConvertObjToStr(objReader.GetValue("USER_ID")).Trim();
-                            alBESUsers.Add(sBESUserId);
-                            sSMSUserId += sBESUserId + ",";
-                        }
-                    }
-
-                    foreach (UserList dUserList in objSystemUserList.List)
-                    {
-                        foreach (string sBESUser in alBESUsers)
-                        {
-                            if (dUserList.Id.Equals(Conversion.ConvertStrToInteger(sBESUser.Trim())))
-                            {
-                                alAdd.Add(dUserList);
-                                break;
-                            }
-                        }
-                    }
-
-                    (objSystemUserList.List as List<UserList>).Clear();
-
-                    foreach (UserList sUser in alAdd)
-                    {
-                        (objSystemUserList.List as List<UserList>).Add(sUser);
-                    }
-                }
+                this.RestrictedFlagQuery(objUserLogin, bRestrictDiariesFlag, ref objSystemUserList);
                 long pageCount = 0;
                 if (!string.IsNullOrEmpty(p_objRequest.Sort))
                 {
@@ -507,6 +219,232 @@ namespace Claims.CodesAPI.Helpers
         }
 
         /// <summary>
+        /// MyUserViewQuery.
+        /// </summary>
+        /// <param name="p_objRequest"></param>
+        /// <param name="dictParams"></param>
+        /// <param name="objUserLogin"></param>
+        /// <param name="sbSql"></param>
+        /// <param name="secDSN"></param>
+        /// <param name="sqlParameters"></param>
+        /// <param name="strcustomizedUserIdCommaSep"></param>
+        /// <param name="objSystemUserList"></param>
+        private void MyUserViewQuery(SystemUserRequest p_objRequest, Dictionary<string, object> dictParams, UserLogin objUserLogin, StringBuilder sbSql, string secDSN, Dictionary<string, object> sqlParameters, string strcustomizedUserIdCommaSep, ref SystemUserList<List<UserList>> objSystemUserList)
+        {
+            if (string.Compare(p_objRequest.View, "myuser") == 0)
+            {
+                string firstName = string.Empty;
+                string lastName = string.Empty;
+                string parentForm = string.Empty;
+                string lookupString = string.Empty;
+                string name = string.Empty;
+                UserGroupsHelper userGroupsHelper = null;
+                using (DbReader objReader = DbFactory.ExecuteReader(secDSN, sbSql.ToString(), sqlParameters))
+                {
+                    while (objReader.Read())
+                    {
+                        string[] words = null;
+                        string sGroupNameAndId = string.Empty;
+                        UserList objSystemUser = new UserList();
+
+                        firstName = Convert.ToString(objReader.GetValue("FIRST_NAME"));
+                        lastName = Convert.ToString(objReader.GetValue("LAST_NAME"));
+
+                        name = lastName + "," + firstName;
+                        name = this.SetName(firstName, lastName);
+
+                        int sUserID = Conversion.ConvertObjToInt(objReader.GetValue("USER_ID"), this.clientId);
+                        objSystemUser.Id = sUserID;
+                        objSystemUser.IsFavorite = strcustomizedUserIdCommaSep.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                                                   .Select(x => int.Parse(x.Trim()))
+                                                   .Contains(Convert.ToInt32(sUserID)) ? true : false;
+                        objSystemUser.LoginName = Convert.ToString(objReader.GetValue("LOGIN_NAME"));
+                        objSystemUser.Name = name;
+                        objSystemUser.FirstName = firstName;
+                        objSystemUser.LastName = lastName;
+                        userGroupsHelper = new UserGroupsHelper();
+                        sGroupNameAndId = userGroupsHelper.GetGroupDetail(sUserID, objUserLogin);
+                        if (!string.IsNullOrEmpty(sGroupNameAndId))
+                        {
+                            words = sGroupNameAndId.Split('|');
+                            objSystemUser.GroupName = words[1];
+                            objSystemUser.GroupId = Conversion.ConvertStrToInteger(words[0]);
+                        }
+                        else
+                        {
+                            objSystemUser.GroupName = "";
+                            objSystemUser.GroupId = 0;
+                        }
+
+                        objSystemUser.Type = "user";
+                        objSystemUser.Email = Convert.ToString(objReader.GetValue("EMAIL_ADDR"));
+                        if (objSystemUser.IsFavorite.ToString() == "True")
+                        {
+                            objSystemUserList.List.Add(objSystemUser);
+                        }
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// RestrictedFlagQuery.
+        /// </summary>
+        /// <param name="objUserLogin"></param>
+        /// <param name="bRestrictDiariesFlag"></param>
+        /// <param name="objSystemUserList"></param>
+        private void RestrictedFlagQuery(UserLogin objUserLogin, bool bRestrictDiariesFlag, ref SystemUserList<List<UserList>> objSystemUserList)
+        {
+            if (objUserLogin.objRiskmasterDatabase.OrgSecFlag && bRestrictDiariesFlag)
+            {
+                ArrayList alBESUsers = new ArrayList();
+                ArrayList alAdd = new ArrayList();
+                string sBESUserId = string.Empty;
+                string sSMSUserId = string.Empty;
+                string sSQL = "SELECT GROUP_ID, USER_ID FROM ORG_SECURITY_USER WHERE GROUP_ID IN (SELECT GROUP_ID FROM GROUP_MAP WHERE SUPER_GROUP_ID = (SELECT SUPER_GROUP_ID FROM GROUP_MAP WHERE DELETED_FLAG != -1 AND GROUP_ID = " + objUserLogin.BESGroupId + "))";
+
+                using (DbReader objReader = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
+                {
+                    while (objReader.Read())
+                    {
+                        sBESUserId = Conversion.ConvertObjToStr(objReader.GetValue("USER_ID")).Trim();
+                        alBESUsers.Add(sBESUserId);
+                        sSMSUserId += sBESUserId + ",";
+                    }
+                }
+
+                foreach (UserList dUserList in objSystemUserList.List)
+                {
+                    foreach (string sBESUser in alBESUsers)
+                    {
+                        if (dUserList.Id.Equals(Conversion.ConvertStrToInteger(sBESUser.Trim())))
+                        {
+                            alAdd.Add(dUserList);
+                            break;
+                        }
+                    }
+                }
+
+                (objSystemUserList.List as List<UserList>).Clear();
+
+                foreach (UserList sUser in alAdd)
+                {
+                    (objSystemUserList.List as List<UserList>).Add(sUser);
+                }
+            }
+        }
+
+        /// <summary>
+        /// SetName.
+        /// </summary>
+        /// <param name="firstName"></param>
+        /// <param name="lastName"></param>
+        /// <returns></returns>
+        private string SetName(string firstName, string lastName)
+        {
+            if (string.IsNullOrEmpty(firstName))
+            {
+                return lastName;
+            }
+            else if (string.IsNullOrEmpty(lastName))
+            {
+                return firstName;
+            }
+
+            return string.Empty;
+        }
+
+        private void UserViewQuery(SystemUserRequest p_objRequest, Dictionary<string, object> dictParams, UserLogin objUserLogin, StringBuilder sbSql, string secDSN, Dictionary<string, object> sqlParameters, string strcustomizedUserIdCommaSep, ref SystemUserList<List<UserList>> objSystemUserList)
+        {
+            if (string.Compare(p_objRequest.View, "user") == 0)
+            {
+                string firstName = string.Empty;
+                string lastName = string.Empty;
+                string parentForm = string.Empty;
+                string lookupString = string.Empty;
+                string name = string.Empty;
+                UserGroupsHelper userGroupsHelper = null;
+                using (DbReader objReader = DbFactory.ExecuteReader(secDSN, sbSql.ToString(), sqlParameters))
+                {
+                    while (objReader.Read())
+                    {
+                        string[] words = null;
+                        string sGroupNameAndId = "";
+                        UserList objSystemUser = new UserList();
+                        firstName = objReader.GetValue("FIRST_NAME").ToString();
+                        lastName = objReader.GetValue("LAST_NAME").ToString();
+
+                        name = lastName + "," + firstName;
+                        if (string.IsNullOrEmpty(firstName))
+                        {
+                            name = lastName;
+                        }
+                        else if (lastName == "")
+                        {
+                            name = firstName;
+                        }
+
+                        int sUserID = Conversion.ConvertObjToInt(objReader.GetValue("USER_ID"), this.clientId);
+                        objSystemUser.Id = sUserID;
+                        objSystemUser.IsFavorite = strcustomizedUserIdCommaSep.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                                                   .Select(x => int.Parse(x.Trim()))
+                                                   .Contains(Convert.ToInt32(sUserID)) ? true : false;
+                        objSystemUser.LoginName = objReader.GetValue("LOGIN_NAME").ToString();
+                        objSystemUser.Name = name;
+                        objSystemUser.FirstName = firstName;
+                        objSystemUser.LastName = lastName;
+                        userGroupsHelper = new UserGroupsHelper();
+                        sGroupNameAndId = userGroupsHelper.GetGroupDetail(sUserID, objUserLogin);
+                        if (!string.IsNullOrEmpty(sGroupNameAndId))
+                        {
+                            words = sGroupNameAndId.Split('|');
+                            objSystemUser.GroupName = words[1];
+                            objSystemUser.GroupId = Conversion.ConvertStrToInteger(words[0]);
+                        }
+                        else
+                        {
+                            objSystemUser.GroupName = string.Empty;
+                            objSystemUser.GroupId = 0;
+                        }
+
+                        objSystemUser.Email = objReader.GetValue("EMAIL_ADDR").ToString();
+                        objSystemUser.Type = "user";
+                        objSystemUserList.List.Add(objSystemUser);
+                    }
+                }
+            }
+        }
+
+        private string GetCustomizedUserId(SystemUserRequest p_objRequest, Dictionary<string, object> dictParams, UserLogin objUserLogin)
+        {
+            string strcustomizedUserIdCommaSep = string.Empty;
+            string strcustomizedUserId = string.Empty;
+            if ((string.Compare(p_objRequest.View, "user") == 0) || (string.Compare(p_objRequest.View, "myuser") == 0))
+            {
+                dictParams.Clear();
+                string sSql = string.Empty;
+                sSql = string.Format("SELECT CUSTOM_USER_ID from CUSTOM_USER_LIST where USER_ID ={0}", "~USER_ID~");
+                dictParams.Add("USER_ID", objUserLogin.UserId);
+
+                using (DbReader objRead = DbFactory.ExecuteReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSql.ToString(), dictParams))
+                {
+                    while (objRead.Read())
+                    {
+                        strcustomizedUserId = Convert.ToString(objRead.GetValue("CUSTOM_USER_ID")).Trim();
+                        strcustomizedUserIdCommaSep += strcustomizedUserId + ",";
+                    }
+
+                    if (!string.IsNullOrEmpty(strcustomizedUserIdCommaSep))
+                    {
+                        strcustomizedUserIdCommaSep = strcustomizedUserIdCommaSep.Remove(strcustomizedUserIdCommaSep.LastIndexOf(','), 1);
+                    }
+                }
+            }
+
+            return strcustomizedUserIdCommaSep;
+        }
+
+        /// <summary>
         /// GetGroupList.
         /// </summary>
         /// <param name="p_objRequest">p_objRequest.</param>
@@ -518,16 +456,15 @@ namespace Claims.CodesAPI.Helpers
         {
             LocalCache objCache = null;
             string secDSN = this.connectionStrings.RMXSecurity.ToString();
-            string sSQL = string.Empty;
+
             string parentForm = string.Empty;
             string lookupString = string.Empty;
             string filterKey = string.Empty;
             string filtervalue = string.Empty;
             string users = string.Empty;
             Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
-            Dictionary<string, object> sqlParameters2 = new Dictionary<string, object>();
+            string sSQL = string.Empty;
             bool bRestrictDiariesFlag = false;
-            string restrictDiaries = string.Empty;
             string sSql = string.Empty;
             string strcustomizedUserId = string.Empty;
             string strcustomizedUserIdCommaSep = string.Empty;
@@ -542,50 +479,9 @@ namespace Claims.CodesAPI.Helpers
                 UserGroupsHelper userGroupsHelper = new UserGroupsHelper();
                 lookupString = userGroupsHelper.GetFilterString(requestParams, filterString, out filterKey);
 
-                sSQL = "SELECT OS.GROUP_ID, OS.GROUP_NAME, OS.RESTRICTDIARIES_FLAG FROM ORG_SECURITY OS  WHERE OS.GROUP_ID IN (SELECT GROUP_ID FROM GROUP_MAP WHERE SUPER_GROUP_ID = (SELECT SUPER_GROUP_ID FROM GROUP_MAP WHERE DELETED_FLAG != -1 AND GROUP_ID = " + objUserLogin.BESGroupId + "))";
-                using (DbReader objReader = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
-                {
-                    while (objReader.Read())
-                    {
-                        restrictDiaries = Conversion.ConvertObjToStr(objReader.GetValue("RESTRICTDIARIES_FLAG"));
-                        if (!string.IsNullOrEmpty(restrictDiaries) && restrictDiaries.Equals("1"))
-                        {
-                            bRestrictDiariesFlag = true;
-                        }
-                    }
-                }
+                bRestrictDiariesFlag = this.GetRestrictedDiaryFlag(objUserLogin);
 
-                if (!string.IsNullOrEmpty(lookupString))
-                {
-                    if (DbFactory.IsOracleDatabase(objUserLogin.objRiskmasterDatabase.ConnectionString))
-                    {
-                        switch (filterKey.ToLower())
-                        {
-                            case "name":
-                            case "groupname":
-                            case "usertype":
-                            case "text":
-                                p_objRequest.Lookupmode = "grouponly";
-                                break;
-                            default:
-                                break;
-                        }
-                    }
-                    else
-                    {
-                        switch (filterKey.ToLower())
-                        {
-                            case "name":
-                            case "groupname":
-                            case "usertype":
-                            case "text":
-                                p_objRequest.Lookupmode = "grouponly";
-                                break;
-                            default:
-                                break;
-                        }
-                    }
-                }
+                this.GetLookupMode(lookupString, objUserLogin, filterKey, ref p_objRequest);
 
                 StringBuilder sbUserIDs = new StringBuilder();
                 List<string> oListUserIDs = new List<string>();
@@ -628,43 +524,11 @@ namespace Claims.CodesAPI.Helpers
                 {
                     if (p_objRequest.Lookupmode == "grouponly" && !string.IsNullOrEmpty(lookupString))
                     {
-                        if (DbFactory.IsOracleDatabase(objUserLogin.objRiskmasterDatabase.ConnectionString))
-                        {
-                            sSQL = "SELECT GROUP_ID,GROUP_NAME FROM USER_GROUPS WHERE UPPER(GROUP_NAME) LIKE '%' || ~p_sLookupString~ || '%'  ";
-                            sqlParameters2.Add("p_sLookupString", lookupString.ToUpper());
-                        }
-                        else
-                        {
-                            sSQL = "SELECT GROUP_ID,GROUP_NAME FROM USER_GROUPS WHERE GROUP_NAME LIKE '%' + ~p_sLookupString~ + '%'  ";
-                            sqlParameters2.Add("p_sLookupString", lookupString);
-                        }
-
-                        using (DbReader objReader = DbFactory.ExecuteReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL, sqlParameters2))
-                        {
-                            while (objReader.Read())
-                            {
-                                Group objGroupName = new Group();
-                                objGroupName.Id = Conversion.ConvertStrToInteger(objReader.GetValue("GROUP_ID").ToString().Trim());
-                                objGroupName.Name = objReader.GetValue("GROUP_NAME").ToString().Trim();
-                                objGroupName.Type = "group";
-                                objSystemUserList.List.Add(objGroupName);
-                            }
-                        }
+                        this.GroupOnlyList(objUserLogin, lookupString, ref objSystemUserList);
                     }
                     else
                     {
-                        sSQL = "SELECT GROUP_ID,GROUP_NAME FROM USER_GROUPS";
-                        using (DbReader objReader = DbFactory.ExecuteReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
-                        {
-                            while (objReader.Read())
-                            {
-                                Group objGroupName = new Group();
-                                objGroupName.Id = Conversion.ConvertStrToInteger(objReader.GetValue("GROUP_ID").ToString().Trim());
-                                objGroupName.Name = objReader.GetValue("GROUP_NAME").ToString().Trim();
-                                objGroupName.Type = "group";
-                                objSystemUserList.List.Add(objGroupName);
-                            }
-                        }
+                        this.ListGroup(objUserLogin, ref objSystemUserList);
                     }
                 }
 
@@ -694,6 +558,280 @@ namespace Claims.CodesAPI.Helpers
             }
 
             return objSystemUserList;
+        }
+
+        private bool GetRestrictedDiaryFlag(UserLogin objUserLogin)
+        {
+            string restrictDiaries = string.Empty;
+            string sSQL = "SELECT OS.GROUP_ID, OS.GROUP_NAME, OS.RESTRICTDIARIES_FLAG FROM ORG_SECURITY OS  WHERE OS.GROUP_ID IN (SELECT GROUP_ID FROM GROUP_MAP WHERE SUPER_GROUP_ID = (SELECT SUPER_GROUP_ID FROM GROUP_MAP WHERE DELETED_FLAG != -1 AND GROUP_ID = " + objUserLogin.BESGroupId + "))";
+            using (DbReader objReader = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
+            {
+                while (objReader.Read())
+                {
+                    restrictDiaries = Conversion.ConvertObjToStr(objReader.GetValue("RESTRICTDIARIES_FLAG"));
+                    if (!string.IsNullOrEmpty(restrictDiaries) && restrictDiaries.Equals("1"))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        private void GetLookupMode(string lookupString, UserLogin objUserLogin, string filterKey, ref SystemUserRequest p_objRequest)
+        {
+            if (!string.IsNullOrEmpty(lookupString))
+            {
+                if (DbFactory.IsOracleDatabase(objUserLogin.objRiskmasterDatabase.ConnectionString))
+                {
+                    switch (filterKey.ToLower())
+                    {
+                        case "name":
+                        case "groupname":
+                        case "usertype":
+                        case "text":
+                            p_objRequest.Lookupmode = "grouponly";
+                            break;
+                        default:
+                            break;
+                    }
+                }
+                else
+                {
+                    switch (filterKey.ToLower())
+                    {
+                        case "name":
+                        case "groupname":
+                        case "usertype":
+                        case "text":
+                            p_objRequest.Lookupmode = "grouponly";
+                            break;
+                        default:
+                            break;
+                    }
+                }
+            }
+        }
+
+        private void ListGroup(UserLogin objUserLogin, ref SystemUserList<List<Group>> objSystemUserList)
+        {
+            string sSQL = "SELECT GROUP_ID,GROUP_NAME FROM USER_GROUPS";
+            using (DbReader objReader = DbFactory.ExecuteReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
+            {
+                while (objReader.Read())
+                {
+                    Group objGroupName = new Group();
+                    objGroupName.Id = Conversion.ConvertStrToInteger(objReader.GetValue("GROUP_ID").ToString().Trim());
+                    objGroupName.Name = objReader.GetValue("GROUP_NAME").ToString().Trim();
+                    objGroupName.Type = "group";
+                    objSystemUserList.List.Add(objGroupName);
+                }
+            }
+        }
+
+        private void GroupOnlyList(UserLogin objUserLogin, string lookupString, ref SystemUserList<List<Group>> objSystemUserList)
+        {
+            string sSQL = string.Empty;
+            Dictionary<string, object> sqlParameters2 = new Dictionary<string, object>();
+            if (DbFactory.IsOracleDatabase(objUserLogin.objRiskmasterDatabase.ConnectionString))
+            {
+                sSQL = "SELECT GROUP_ID,GROUP_NAME FROM USER_GROUPS WHERE UPPER(GROUP_NAME) LIKE '%' || ~p_sLookupString~ || '%'  ";
+                sqlParameters2.Add("p_sLookupString", lookupString.ToUpper());
+            }
+            else
+            {
+                sSQL = "SELECT GROUP_ID,GROUP_NAME FROM USER_GROUPS WHERE GROUP_NAME LIKE '%' + ~p_sLookupString~ + '%'  ";
+                sqlParameters2.Add("p_sLookupString", lookupString);
+            }
+
+            using (DbReader objReader = DbFactory.ExecuteReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL, sqlParameters2))
+            {
+                while (objReader.Read())
+                {
+                    Group objGroupName = new Group();
+                    objGroupName.Id = Conversion.ConvertStrToInteger(objReader.GetValue("GROUP_ID").ToString().Trim());
+                    objGroupName.Name = objReader.GetValue("GROUP_NAME").ToString().Trim();
+                    objGroupName.Type = "group";
+                    objSystemUserList.List.Add(objGroupName);
+                }
+            }
+        }
+
+        private bool GetUserRestrictedDiary(UserLogin objUserLogin, string sSQL)
+        {
+            string restrictDiaries = string.Empty;
+            using (DbReader objReader = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
+            {
+                while (objReader.Read())
+                {
+                    restrictDiaries = Conversion.ConvertObjToStr(objReader.GetValue("RESTRICTDIARIES_FLAG"));
+                    if (!string.IsNullOrEmpty(restrictDiaries) && restrictDiaries.Equals("1"))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        private void GetOptionFlag(string parentForm, ref SystemUserRequest p_objRequest)
+        {
+            p_objRequest.OptionFlag = (parentForm == "creatediary" || parentForm == "autodiarysetup" || parentForm == "enhancednotes" || parentForm == "emaildocs" || parentForm == "email-doc" || parentForm == "weblinksetup") ?
+                    "1" : "0";
+        }
+
+        private void GetRequestView(ref SystemUserRequest p_objRequest)
+        {
+            if (string.IsNullOrEmpty(p_objRequest.View))
+            {
+                p_objRequest.View = "user";
+            }
+        }
+
+        private void AppendEmailDocxQuery(StringBuilder sbSql, string parentForm, UserLogin objUserLogin)
+        {
+            if (parentForm == "email-doc" || parentForm == "emaildocs")
+            {
+                if (DbFactory.IsOracleDatabase(objUserLogin.objRiskmasterDatabase.ConnectionString))
+                {
+                    sbSql.Append(" AND USER_TABLE.EMAIL_ADDR is not null");
+                }
+                else
+                {
+                    sbSql.Append(" AND USER_TABLE.EMAIL_ADDR <> ''");
+                }
+            }
+        }
+
+        private void LookupUpStringQuery(UserLogin objUserLogin, string lookupString, string filterKey, StringBuilder sbSql, SystemUserRequest p_objRequest, Dictionary<string, object> sqlParameters)
+        {
+            List<int> objUserId = null;
+            UserGroupsHelper userGroupsHelper = null;
+
+            if (!string.IsNullOrEmpty(lookupString))
+            {
+                if (DbFactory.IsOracleDatabase(objUserLogin.objRiskmasterDatabase.ConnectionString))
+                {
+                    this.OracleLookupQuery(filterKey, sbSql, objUserLogin, lookupString);
+                }
+                else
+                {
+                    switch (filterKey)
+                    {
+                        case "loginname":
+                            sbSql.Append("  AND (USER_DETAILS_TABLE.LOGIN_NAME LIKE '%' + ~p_sLookupString~ + '%' )");
+                            break;
+                        case "name":
+                            sbSql.Append("  AND (USER_TABLE.LAST_NAME+','+USER_TABLE.FIRST_NAME LIKE '%' + ~p_sLookupString~ + '%' )");
+                            break;
+                        case "lastname":
+                            sbSql.Append("  AND (USER_TABLE.LAST_NAME LIKE '%' + ~p_sLookupString~ + '%' )");
+                            break;
+                        case "firstname":
+                            sbSql.Append("  AND (USER_TABLE.FIRST_NAME LIKE '%' + ~p_sLookupString~ + '%' )");
+                            break;
+                        case "usertype":
+                            userGroupsHelper = new UserGroupsHelper();
+                            userGroupsHelper.GetUserTypeId(objUserLogin, lookupString, ref objUserId);
+                            sbSql.Append("  AND (");
+                            this.AppendUserIdQuery(objUserId, sbSql);
+                            sbSql.Append(")");
+                            break;
+                        case "text":
+                            break;
+                        default:
+                            break;
+                    }
+                }
+
+                sqlParameters.Add("p_sLookupString", lookupString);
+            }
+            else if (!string.IsNullOrEmpty(p_objRequest.LookupString))
+            {
+                this.AppendLikeQuery(objUserLogin, sbSql, p_objRequest, sqlParameters);
+            }
+        }
+
+        private void AppendUserIdQuery(List<int> objUserId, StringBuilder sbSql)
+        {
+            if (objUserId.Count > 0)
+            {
+                foreach (int uId in objUserId)
+                {
+                    sbSql.Append("  USER_DETAILS_TABLE.USER_ID = " + uId + " OR");
+                }
+
+                sbSql.Remove(sbSql.Length - 2, 2);
+            }
+            else
+            {
+                sbSql.Append("  USER_DETAILS_TABLE.USER_ID = NULL");
+            }
+        }
+
+        private void AppendLikeQuery(UserLogin objUserLogin, StringBuilder sbSql, SystemUserRequest p_objRequest, Dictionary<string, object> sqlParameters)
+        {
+            if (DbFactory.IsOracleDatabase(objUserLogin.objRiskmasterDatabase.ConnectionString))
+            {
+                sbSql.Append("  AND (UPPER(USER_TABLE.LAST_NAME) LIKE '%' || UPPER(~p_sLookupString~) || '%' ");
+                sbSql.Append(" OR UPPER(USER_TABLE.FIRST_NAME) LIKE '%' || UPPER(~p_sLookupString~) || '%' ");
+                sbSql.Append(")");
+            }
+            else
+            {
+                sbSql.Append("  AND (USER_TABLE.LAST_NAME LIKE '%' + ~p_sLookupString~ + '%' ");
+                sbSql.Append(" OR USER_TABLE.FIRST_NAME LIKE '%' + ~p_sLookupString~ + '%' ");
+                sbSql.Append(")");
+            }
+
+            sqlParameters.Add("p_sLookupString", p_objRequest.LookupString);
+        }
+
+        private void OracleLookupQuery(string filterKey, StringBuilder sbSql, UserLogin objUserLogin, string lookupString)
+        {
+            UserGroupsHelper userGroupsHelper = null;
+            List<int> objUserId = null;
+            switch (filterKey)
+            {
+                case "loginname":
+                    sbSql.Append(" AND (UPPER(USER_DETAILS_TABLE.LOGIN_NAME) LIKE '%' || UPPER(~p_sLookupString~) || '%' )");
+                    break;
+                case "name":
+                    sbSql.Append(" AND (UPPER(USER_TABLE.LAST_NAME||','||USER_TABLE.FIRST_NAME) LIKE '%' || UPPER(~p_sLookupString~) || '%' )");
+                    break;
+                case "lastname":
+                    sbSql.Append(" AND (UPPER(USER_TABLE.LAST_NAME) LIKE '%' || UPPER(~p_sLookupString~) || '%' )");
+                    break;
+                case "firstname":
+                    sbSql.Append(" AND (UPPER(USER_TABLE.FIRST_NAME) LIKE '%' || UPPER(~p_sLookupString~) || '%' )");
+                    break;
+                case "usertype":
+                    userGroupsHelper = new UserGroupsHelper();
+                    userGroupsHelper.GetUserTypeId(objUserLogin, lookupString, ref objUserId);
+                    sbSql.Append("  AND (");
+                    if (objUserId.Count > 0)
+                    {
+                        foreach (int uId in objUserId)
+                        {
+                            sbSql.Append("  USER_DETAILS_TABLE.USER_ID = " + uId + " OR");
+                        }
+
+                        sbSql.Remove(sbSql.Length - 2, 2);
+                    }
+                    else
+                    {
+                        sbSql.Append("  USER_DETAILS_TABLE.USER_ID = NULL");
+                    }
+
+                    sbSql.Append(")");
+                    break;
+                case "text":
+                    break;
+                default:
+                    break;
+            }
         }
 
         /// <summary>
