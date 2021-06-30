@@ -232,29 +232,18 @@ namespace Utilities.API.Helpers
             }
         }
 
-            /// <summary>
-            /// Loads LobParameter Details.
-            /// </summary>
-            /// <param name="objLobParameter">LobParameter Instance.</param>
-            /// <param name="objUserLogin">UserLogin  Instance.</param>
-            /// <param name="configKeys">Appsetting keys.</param>
-            /// <param name="connectionStringKeys">connectionString List.</param>
-            /// <param name="authToken">Authentication Token.</param>
-            /// <param name="logger">Logger.</param>
-            internal void LoadLobParameter(LOBParameter objLobParameter, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken, ILogger logger)
+        /// <summary>
+        /// Loads LobParameter Details.
+        /// </summary>
+        /// <param name="objLobParameter">LobParameter Instance.</param>
+        /// <param name="objUserLogin">UserLogin  Instance.</param>
+        /// <param name="configKeys">Appsetting keys.</param>
+        /// <param name="connectionStringKeys">connectionString List.</param>
+        /// <param name="authToken">Authentication Token.</param>
+        /// <param name="logger">Logger.</param>
+        internal void LoadLobParameter(LOBParameter objLobParameter, UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken, ILogger logger)
         {
-            if (objLobParameter.DoNothingFlag == -1)
-            {
-                objLobParameter.ClosedClaimListOptions = 0;
-            }
-            else if (objLobParameter.CloseSetNegativeReserveToZero == -1)
-            {
-                objLobParameter.ClosedClaimListOptions = 1;
-            }
-            else
-            {
-                objLobParameter.ClosedClaimListOptions = 3;
-            }
+            objLobParameter.ClosedClaimListOptions = this.GetClosedClaimListOptions(objLobParameter);
 
             UtilitiesHelper objUtilitiesHelper = new UtilitiesHelper();
             using (LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStringKeys))
@@ -303,6 +292,7 @@ namespace Utilities.API.Helpers
                         }
                     }
                 }
+
                 var resourceData = resoureItem["_embedded"].ToObject<Dictionary<string, object>>().Select(x => x.Value).Where(x => x != null);
                 var filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("autoAdjustReserve")).ToDictionary(x => x.Key, x => x.Value);
                 foreach (var item in filteredResoureItem)
@@ -311,12 +301,12 @@ namespace Utilities.API.Helpers
                     switch (item.Key)
                     {
                         case "autoAdjustReserve_option1":
-                            objItem.value = (int)ConstantId.Zero; ;
+                            objItem.value = (int)ConstantId.Zero;
                             objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
                         case "autoAdjustReserve_option2":
-                            objItem.value = (int)ConstantId.One; 
+                            objItem.value = (int)ConstantId.One;
                             objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                             lstItem.Add(objItem);
                             break;
@@ -667,54 +657,22 @@ namespace Utilities.API.Helpers
                         break;
                     case "dupClaimCriteria_option2":
                         objItem.value = (int)ConstantId.One;
-                        if (objItem.value == selectedDupCriteria)
-                        {
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString().Replace("X", dupNoOfDays.ToString());
-                        }
-                        else
-                        {
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                        }
-
+                        objItem.label = GetClaimCriteriaItem(objItem.value, selectedDupCriteria, dupNoOfDays, item);
                         lstItem.Add(objItem);
                         break;
                     case "dupClaimCriteria_option3":
                         objItem.value = (int)ConstantId.Two;
-                        if (objItem.value == selectedDupCriteria)
-                        {
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString().Replace("X", dupNoOfDays.ToString());
-                        }
-                        else
-                        {
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                        }
-
+                        objItem.label = GetClaimCriteriaItem(objItem.value, selectedDupCriteria, dupNoOfDays, item);
                         lstItem.Add(objItem);
                         break;
                     case "dupClaimCriteria_option4":
                         objItem.value = (int)ConstantId.Three;
-                        if (objItem.value == selectedDupCriteria)
-                        {
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString().Replace("X", dupNoOfDays.ToString());
-                        }
-                        else
-                        {
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                        }
-
+                        objItem.label = GetClaimCriteriaItem(objItem.value, selectedDupCriteria, dupNoOfDays, item);
                         lstItem.Add(objItem);
                         break;
                     case "dupClaimCriteria_option5":
                         objItem.value = (int)ConstantId.Four;
-                        if (objItem.value == selectedDupCriteria)
-                        {
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString().Replace("X", dupNoOfDays.ToString());
-                        }
-                        else
-                        {
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                        }
-
+                        objItem.label = GetClaimCriteriaItem(objItem.value, selectedDupCriteria, dupNoOfDays, item);
                         lstItem.Add(objItem);
                         break;
                     default:
@@ -723,6 +681,18 @@ namespace Utilities.API.Helpers
             }
 
             return lstItem;
+        }
+
+        private string GetClaimCriteriaItem(int objItemvalue, int selectedDupCriteria, int dupNoOfDays, KeyValuePair<string, object> item)
+        {
+            if (objItemvalue == selectedDupCriteria)
+            {
+                return ((JContainer)((JObject)item.Value).First).First.ToString().Replace("X", dupNoOfDays.ToString());
+            }
+            else
+            {
+                return ((JContainer)((JObject)item.Value).First).First.ToString();
+            }
         }
 
         private List<IDictionary<string, object>> GetPolicyDuplicateCriteriaList(int selectedDupCriteria, int dupNoOfDays, JObject resoureItem)
@@ -775,6 +745,22 @@ namespace Utilities.API.Helpers
             }
 
             return lstItem;
+        }
+
+        private int GetClosedClaimListOptions(LOBParameter objLobParameter)
+        {
+            if (objLobParameter.DoNothingFlag == -1)
+            {
+                return 0;
+            }
+            else if (objLobParameter.CloseSetNegativeReserveToZero == -1)
+            {
+                return 1;
+            }
+            else
+            {
+                return 3;
+            }
         }
     }
 }

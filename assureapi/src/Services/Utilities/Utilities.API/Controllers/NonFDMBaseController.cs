@@ -25,6 +25,7 @@ namespace Utilities.API.Controllers
     using Microsoft.AspNetCore.Mvc.ActionConstraints;
     using Microsoft.AspNetCore.Mvc.Controllers;
     using Microsoft.AspNetCore.Mvc.Infrastructure;
+    using Microsoft.CodeAnalysis.CSharp.Syntax;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.FileProviders;
     using Microsoft.Extensions.Primitives;
@@ -344,13 +345,7 @@ namespace Utilities.API.Controllers
                         APIMessage message = default(APIMessage);
                         foreach (XmlNode node in xmlReturnErrorTest.SelectNodes("//MsgStatus/ExtendedStatus"))
                         {
-                            if (!object.ReferenceEquals(node.SelectSingleNode("//ExtendedStatusDesc"), null))
-                            {
-                                message = new APIMessage();
-                                message.Message = node.SelectSingleNode("//ExtendedStatusDesc").InnerText;
-                                message.Type = MessageType.ERROR;
-                                this.viewModel.Errors.Add(message);
-                            }
+                            this.AddViewModelError(node, message);
                         }
                     }
                     else
@@ -375,6 +370,22 @@ namespace Utilities.API.Controllers
             }
 
             return sReturn;
+        }
+
+        /// <summary>
+        /// Add View Model Error.
+        /// </summary>
+        /// <param name="node">node.</param>
+        /// <param name="message">message.</param>
+        private void AddViewModelError(XmlNode node, APIMessage message)
+        {
+            if (!object.ReferenceEquals(node.SelectSingleNode("//ExtendedStatusDesc"), null))
+            {
+                message = new APIMessage();
+                message.Message = node.SelectSingleNode("//ExtendedStatusDesc").InnerText;
+                message.Type = MessageType.ERROR;
+                this.viewModel.Errors.Add(message);
+            }
         }
 
         /// <summary>
@@ -510,15 +521,7 @@ namespace Utilities.API.Controllers
                                         int index = path.IndexOf("/@");
                                         string sElementPath = string.Empty;
                                         string sAttributeName = string.Empty;
-                                        if (index > 0)
-                                        {
-                                            sElementPath = path.Substring(0, index);
-                                            sAttributeName = path.Substring(index + 2);
-                                        }
-                                        else
-                                        {
-                                            sElementPath = path;
-                                        }
+                                        sElementPath = GetElementPath(index, path, out sAttributeName);
 
                                         ele = oMessageElement.XPathSelectElement(sElementPath);
                                     }
@@ -740,15 +743,7 @@ namespace Utilities.API.Controllers
                 int index = sRMXRef.IndexOf("/@");
                 string sElementPath = string.Empty;
                 string sAttributeName = string.Empty;
-                if (index > 0)
-                {
-                    sElementPath = sRMXRef.Substring(0, index);
-                    sAttributeName = sRMXRef.Substring(index + 2);
-                }
-                else
-                {
-                    sElementPath = sRMXRef;
-                }
+                sElementPath = this.GetElementPath(index, sRMXRef, out sAttributeName);
 
                 XElement oParentElement = null;
                 string sElementName = string.Empty;
@@ -779,66 +774,22 @@ namespace Utilities.API.Controllers
                         sElementName = sElementName.Remove(sElementName.IndexOf('['));
                         int iAttributeBeginPos = 0;
                         int iAttributeEndPos = 0;
-                        if (sAttributeString.Contains("'"))
-                        {
-                            iAttributeBeginPos = sAttributeString.IndexOf("'");
-                            iAttributeEndPos = sAttributeString.LastIndexOf("'");
-                        }
-                        else if (sAttributeString.Contains("\""))
-                        {
-                            iAttributeBeginPos = sAttributeString.IndexOf("\"");
-                            iAttributeEndPos = sAttributeString.LastIndexOf("\"");
-                        }
+
+                        this.AttributeBeginEnd(sAttributeString, out iAttributeBeginPos, out iAttributeEndPos);
 
                         string sTempAttributeName = sAttributeString.Substring(iAttributeBeginPos + 1, iAttributeEndPos - iAttributeBeginPos - 1).Trim();
-
-                        oTargetObject = new XElement(sElementName);
-                        if (sAttributeString.IndexOf("[.") < 0)
-                        {
-                            ((XElement)oTargetObject).SetAttributeValue("name", sTempAttributeName);
-                            ((XElement)oTargetObject).SetAttributeValue("type", this.currentControlType);
-                        }
-                        else
-                        {
-                            ((XElement)oTargetObject).SetValue(sTempAttributeName);
-
-                            if ((oParentElement.Parent.Nodes().Count() != 1) || oParentElement.HasElements)
-                            {
-                                XElement oNewParentObject = new XElement(oParentElement.Name);
-                                oParentElement.Parent.Add(oNewParentObject);
-                                oParentElement = oNewParentObject;
-                            }
-                        }
+                        oTargetObject = GetParentElement(ref oParentElement, sElementName, sAttributeString, sTempAttributeName);
 
                         this.currentControlType = string.Empty;
                     }
                     else
                     {
-                        if (sElementName == "*")
-                        {
-                            XElement oSysFormNameEle = oElement.XPathSelectElement("./Document/ParamList/Param[@name='SysFormVariables']/FormVariables/SysFormName");
-                            if (oSysFormNameEle != null)
-                            {
-                                sElementName = oSysFormNameEle.Value;
-                                sElementName = sElementName.Substring(0, 1).ToUpper() + sElementName.Substring(1);
-                                if (sElementName.ToLower().Equals("entitymaint") || sElementName.ToLower().Equals("people"))
-                                {
-                                    sElementName = "Entity";
-                                }
-                            }
-                        }
+                        sElementName = this.GetElementName(oElement, sElementName);
 
                         oTargetObject = new XElement(sElementName);
                     }
 
-                    if (this.isFirst)
-                    {
-                        oParentElement.AddFirst(oTargetObject);
-                    }
-                    else
-                    {
-                        oParentElement.Add(oTargetObject);
-                    }
+                    oParentElement.AddFirst(oTargetObject);
                 }
 
                 XAttribute oAttribute = null;
@@ -862,6 +813,68 @@ namespace Utilities.API.Controllers
             }
         }
 
+        private XObject GetParentElement(ref XElement oParentElement, string sElementName, string sAttributeString, string sTempAttributeName)
+        {
+            XObject oTargetObject = new XElement(sElementName);
+            if (sAttributeString.IndexOf("[.") < 0)
+            {
+                ((XElement)oTargetObject).SetAttributeValue("name", sTempAttributeName);
+                ((XElement)oTargetObject).SetAttributeValue("type", this.currentControlType);
+            }
+            else
+            {
+                ((XElement)oTargetObject).SetValue(sTempAttributeName);
+
+                if ((oParentElement.Parent.Nodes().Count() != 1) || oParentElement.HasElements)
+                {
+                    XElement oNewParentObject = new XElement(oParentElement.Name);
+                    oParentElement.Parent.Add(oNewParentObject);
+                    oParentElement = oNewParentObject;
+                }
+            }
+
+            return oTargetObject;
+        }
+
+        private string GetElementName(XElement oElement, string sElementName)
+        {
+            string elementName = sElementName;
+            if (sElementName == "*")
+            {
+                XElement oSysFormNameEle = oElement.XPathSelectElement("./Document/ParamList/Param[@name='SysFormVariables']/FormVariables/SysFormName");
+                if (oSysFormNameEle != null)
+                {
+                    elementName = oSysFormNameEle.Value;
+                    elementName = elementName.Substring(0, 1).ToUpper() + elementName.Substring(1);
+                    if (elementName.ToLower().Equals("entitymaint") || elementName.ToLower().Equals("people"))
+                    {
+                        elementName = "Entity";
+                    }
+                }
+            }
+
+            return elementName;
+        }
+
+        private void AttributeBeginEnd(string sAttributeString, out int iAttributeBeginPos, out int iAttributeEndPos)
+        {
+            if (sAttributeString.Contains("'"))
+            {
+                iAttributeBeginPos = sAttributeString.IndexOf("'");
+                iAttributeEndPos = sAttributeString.LastIndexOf("'");
+            }
+            else if (sAttributeString.Contains("\""))
+            {
+                iAttributeBeginPos = sAttributeString.IndexOf("\"");
+                iAttributeEndPos = sAttributeString.LastIndexOf("\"");
+            }
+            else
+            {
+                iAttributeBeginPos = 0;
+                iAttributeEndPos = 0;
+            }
+        }
+
         /// <summary>
         /// Creates the message element.
         /// </summary>
@@ -874,15 +887,7 @@ namespace Utilities.API.Controllers
             int index = rmxRef.IndexOf("/@");
             string elementPath = string.Empty;
             string attributeName = string.Empty;
-            if (index > 0)
-            {
-                elementPath = rmxRef.Substring(0, index);
-                attributeName = rmxRef.Substring(index + 2);
-            }
-            else
-            {
-                elementPath = rmxRef;
-            }
+            elementPath = this.GetElementPath(index, rmxRef, out attributeName);
 
             XElement oParentElement = null;
             string sElementName = string.Empty;
@@ -943,6 +948,20 @@ namespace Utilities.API.Controllers
             }
 
             return oTargetObject;
+        }
+
+        private string GetElementPath(int index, string rmxRef, out string attributeName)
+        {
+            attributeName = string.Empty;
+            if (index > 0)
+            {
+                attributeName = rmxRef.Substring(index + 2);
+                return rmxRef.Substring(0, index);
+            }
+            else
+            {
+                return rmxRef;
+            }
         }
 
         /// <summary>
@@ -1029,32 +1048,29 @@ namespace Utilities.API.Controllers
             IEnumerable<XElement> elements = null;
             int index = path.LastIndexOf("/");
             string sName = path.Substring(index + 1);
-            if (sName.StartsWith("@") && type != "List`1")
+            if (IsTypeList(sName, type))
             {
                 sName = sName.Substring(1);
                 string sElementName = path.Substring(0, index);
                 oElement = messageElement.XPathSelectElement(sElementName);
-                if (oElement != null)
+                if (oElement != null && oElement.Attribute(sName) != null)
                 {
-                    if (oElement.Attribute(sName) != null)
+                    switch (type)
                     {
-                        switch (type)
-                        {
-                            case "Int32":
-                                value = Conversion.ConvertStrToInteger(oElement.Attribute(sName).Value);
-                                break;
-                            case "Double":
-                                value = Conversion.ConvertStrToDouble(oElement.Attribute(sName).Value);
-                                break;
-                            case "Single":
-                                float flReturnValue = 0.0F;
-                                float.TryParse(oElement.Attribute(sName).Value, out flReturnValue);
-                                value = flReturnValue;
-                                break;
-                            default:
-                                value = oElement.Attribute(sName).Value;
-                                break;
-                        }
+                        case "Int32":
+                            value = Conversion.ConvertStrToInteger(oElement.Attribute(sName).Value);
+                            break;
+                        case "Double":
+                            value = Conversion.ConvertStrToDouble(oElement.Attribute(sName).Value);
+                            break;
+                        case "Single":
+                            float flReturnValue = 0.0F;
+                            float.TryParse(oElement.Attribute(sName).Value, out flReturnValue);
+                            value = flReturnValue;
+                            break;
+                        default:
+                            value = oElement.Attribute(sName).Value;
+                            break;
                     }
                 }
             }
@@ -1065,15 +1081,7 @@ namespace Utilities.API.Controllers
                     index = path.IndexOf("/@");
                     string sElementPath = string.Empty;
                     string sAttributeName = string.Empty;
-                    if (index > 0)
-                    {
-                        sElementPath = path.Substring(0, index);
-                        sAttributeName = path.Substring(index + 2);
-                    }
-                    else
-                    {
-                        sElementPath = path;
-                    }
+                    sElementPath = GetElementPath(index, path, out sAttributeName);
 
                     elements = messageElement.XPathSelectElements(sElementPath + (!string.IsNullOrEmpty(mapattr.RowNodeName) && mapattr.RowNodeName.Contains('/') ? "/" + mapattr.RowNodeName.Substring(0, mapattr.RowNodeName.LastIndexOf('/')) : string.Empty));
                 }
@@ -1082,106 +1090,147 @@ namespace Utilities.API.Controllers
                     oElement = messageElement.XPathSelectElement(path);
                 }
 
-                if (oElement != null || elements != null)
+                value = this.ElementChildNameValue(oElement, elements, path, type, property, mapattr);
+
+            }
+
+            return value;
+        }
+
+        private bool IsTypeList(string name, string type)
+        {
+            return name.StartsWith("@") && type != "List`1";
+        }
+
+        private bool CheckOElement(XElement oElement, IEnumerable<XElement> elements)
+        {
+            return oElement != null || elements != null;
+        }
+
+        private bool IsOElementHasElement(XElement oElement)
+        {
+            return oElement != null && oElement.HasElements;
+        }
+
+        private object ElementChildNameValue(XElement oElement, IEnumerable<XElement> elements, string path, string type, PropertyInfo property, MappingAttribute mapattr)
+        {
+            if (this.CheckOElement(oElement, elements))
+            {
+                if (this.IsOElementHasElement(oElement))
                 {
-                    if (oElement != null && oElement.HasElements)
-                    {
-                        XElement xmlChildName = XElement.Parse(HttpUtility.HtmlDecode(oElement.FirstNode.ToString()));
-                        string sChildName = xmlChildName.Name.ToString();
+                    XElement xmlChildName = XElement.Parse(HttpUtility.HtmlDecode(oElement.FirstNode.ToString()));
+                    string sChildName = xmlChildName.Name.ToString();
 
-                        switch (sChildName)
-                        {
-                            case "Item":
-                            case "option":
-                            case "Types":
-                            case "User":
-                            case "Group":
-                            case "Transaction":
-                            case "State":
-                            case "Name":
-                            case "Offset":
-                            case "Entity":
-                                value = oElement.ToString();
-                                break;
-                            default:
-                                value = oElement.FirstNode.ToString();
-                                break;
-                        }
-                    }
-                    else
+                    switch (sChildName)
                     {
-                        switch (type)
-                        {
-                            case "Int32":
-                                value = Conversion.ConvertStrToInteger(oElement.Value);
-                                break;
-                            case "Double":
-                                value = Conversion.ConvertStrToDouble(oElement.Value);
-                                break;
-                            case "Boolean":
-                                value = oElement.Value.Equals("-1") || oElement.Value.Equals("1") || oElement.Value.Equals("True", StringComparison.InvariantCultureIgnoreCase) ? true : false;
-                                break;
-                            case "Single":
-                                float flReturnValue = 0.0F;
-                                float.TryParse(oElement.Value, out flReturnValue);
-                                value = flReturnValue;
-                                break;
-                            case "Codes":
-                                Codes code = new Codes();
-                                code.Id = !object.ReferenceEquals(oElement.Attribute("codeid"), null) ? Conversion.ConvertStrToInteger(oElement.Attribute("codeid").Value) : default(int);
-                                code.Desc = oElement.Value;
-                                value = code;
-                                break;
-                            case "List`1":
-                                if (property.PropertyType.GenericTypeArguments[0].Name.Contains("Dictionary"))
-                                {
-                                    string dicFirstArgumentType = property.PropertyType.GenericTypeArguments[0].GenericTypeArguments[0].FullName;
-                                    string dicSecondArgumentType = property.PropertyType.GenericTypeArguments[0].GenericTypeArguments[1].FullName;
-                                    if (dicFirstArgumentType.Equals("System.String") && dicSecondArgumentType.Equals("System.Object"))
-                                    {
-                                        this.BindingList<object>(mapattr, ref value, ref elements);
-                                    }
-                                    else
-                                    {
-                                        this.BindingList<string>(mapattr, ref value, ref elements);
-                                    }
-                                }
-                                else
-                                {
-                                    string dicFirstArgumentType = property.PropertyType.GenericTypeArguments[0].Name;
-                                    if (dicFirstArgumentType.Equals("String"))
-                                    {
-                                        this.BindingIdList<string>(mapattr, ref value, ref elements);
-                                    }
-                                    else if (dicFirstArgumentType.Equals("Int32"))
-                                    {
-                                        this.BindingIdList<int>(mapattr, ref value, ref elements);
-                                    }
-                                    else if (dicFirstArgumentType.Equals("Codes"))
-                                    {
-                                        this.BindingCodeList(mapattr, ref value, ref elements);
-                                    }
-                                }
-
-                                break;
-                            default:
-                                value = oElement.Value;
-                                break;
-                        }
+                        case "Item":
+                        case "option":
+                        case "Types":
+                        case "User":
+                        case "Group":
+                        case "Transaction":
+                        case "State":
+                        case "Name":
+                        case "Offset":
+                        case "Entity":
+                            return oElement.ToString();
+                        default:
+                            return oElement.FirstNode.ToString();
                     }
                 }
                 else
                 {
-                    if (path.Contains("SysPropertyStore"))
+                    switch (type)
                     {
-                        path = path.Replace("Param[@name='SysPropertyStore']", "Param[@name='SysPropertyStore']/Instance");
+                        case "Int32":
+                            return Conversion.ConvertStrToInteger(oElement.Value);
+                        case "Double":
+                            return Conversion.ConvertStrToDouble(oElement.Value);
+                        case "Boolean":
+                            return IsElementSelected(oElement);
+                        case "Single":
+                            float flReturnValue = 0.0F;
+                            float.TryParse(oElement.Value, out flReturnValue);
+                            return flReturnValue;
+                        case "Codes":
+                            Codes code = new Codes();
+                            code.Id = GetCodeId(oElement); 
+                            code.Desc = oElement.Value;
+                            return code;
+                        case "List`1":
+                            SetListElementBindingList(property, mapattr);
+                            break;
+                        default:
+                            return oElement.Value;
                     }
-
-                    value = "RETAINRMXVALUE";
                 }
             }
+            else
+            {
+                if (path.Contains("SysPropertyStore"))
+                {
+                    path = path.Replace("Param[@name='SysPropertyStore']", "Param[@name='SysPropertyStore']/Instance");
+                }
 
-            return value;
+                return "RETAINRMXVALUE";
+            }
+
+            return default(object);
+        }
+
+        public int GetCodeId(XElement oElement)
+        {
+            return !object.ReferenceEquals(oElement.Attribute("codeid"), null) ? Conversion.ConvertStrToInteger(oElement.Attribute("codeid").Value) : default(int);
+        }
+
+        private bool IsElementSelected(XElement oElement)
+        {
+            return oElement.Value.Equals("-1") || oElement.Value.Equals("1") || oElement.Value.Equals("True", StringComparison.InvariantCultureIgnoreCase) ? true : false;
+        }
+
+        private void SetListElementBindingList(PropertyInfo property, MappingAttribute mapattr)
+        {
+            if (property.PropertyType.GenericTypeArguments[0].Name.Contains("Dictionary"))
+            {
+                string dicFirstArgumentType = property.PropertyType.GenericTypeArguments[0].GenericTypeArguments[0].FullName;
+                string dicSecondArgumentType = property.PropertyType.GenericTypeArguments[0].GenericTypeArguments[1].FullName;
+                AddBindingList(dicFirstArgumentType, mapattr, dicSecondArgumentType);
+            }
+            else
+            {
+                string dicFirstArgumentType = property.PropertyType.GenericTypeArguments[0].Name;
+                AddBindingList(dicFirstArgumentType, mapattr);
+            }
+        }
+
+        private void AddBindingList(string dicFirstArgumentType, MappingAttribute mapattr, string dicSecondArgumentType = null)
+        {
+            object value = default(object);
+            IEnumerable<XElement> elements = null;
+            if (dicFirstArgumentType.Equals("String"))
+            {
+                this.BindingIdList<string>(mapattr, ref value, ref elements);
+            }
+            else if (dicFirstArgumentType.Equals("Int32"))
+            {
+                this.BindingIdList<int>(mapattr, ref value, ref elements);
+            }
+            else if (dicFirstArgumentType.Equals("Codes"))
+            {
+                this.BindingCodeList(mapattr, ref value, ref elements);
+            }
+
+            if (!string.IsNullOrEmpty(dicSecondArgumentType))
+            {
+                if (dicFirstArgumentType.Equals("System.String") && dicSecondArgumentType.Equals("System.Object"))
+                {
+                    this.BindingList<object>(mapattr, ref value, ref elements);
+                }
+                else
+                {
+                    this.BindingList<string>(mapattr, ref value, ref elements);
+                }
+            }
         }
 
         private void BindingCodeList(MappingAttribute mapattr, ref object value, ref IEnumerable<XElement> elements)
@@ -1233,7 +1282,6 @@ namespace Utilities.API.Controllers
         {
             List<Dictionary<string, T>> recordList = new List<Dictionary<string, T>>();
             Dictionary<string, T> record;
-            int x;
             switch (mapattr.BindingMode)
             {
                 case BindingMode.Attribute:
@@ -1253,56 +1301,81 @@ namespace Utilities.API.Controllers
 
                     break;
                 case BindingMode.None:
-                    if (!string.IsNullOrEmpty(mapattr.RowNodeName))
-                    {
-                        elements = elements.Descendants<XElement>(mapattr.RowNodeName);
-                    }
-
-                    foreach (XElement element in elements)
-                    {
-                        record = new Dictionary<string, T>();
-                        if (element.HasAttributes)
-                        {
-                            foreach (XAttribute attribute in element.Attributes())
-                            {
-                                if (attribute.Name.LocalName.ToUpper() == "VALUE" && int.TryParse(attribute.Value, out x))
-                                {
-                                    record.Add(attribute.Name.LocalName, (T)Convert.ChangeType(Conversion.ConvertObjToInt(attribute.Value, this.ClientId), typeof(T)));
-                                }
-                                else
-                                {
-                                    record.Add(attribute.Name.LocalName, (T)Convert.ChangeType(attribute.Value, typeof(T)));
-                                }
-                            }
-                        }
-
-                        if (element.HasElements)
-                        {
-                            foreach (XElement subElement in element.Elements())
-                            {
-                                if (subElement.HasAttributes)
-                                {
-                                    foreach (XAttribute attribute in subElement.Attributes())
-                                    {
-                                        record.Add(attribute.Name.LocalName, (T)Convert.ChangeType(attribute.Value, typeof(T)));
-                                    }
-                                }
-
-                                record.Add(subElement.Name.LocalName, (T)Convert.ChangeType(subElement.Value, typeof(T)));
-                            }
-                        }
-                        else if (!string.IsNullOrEmpty(element.Value))
-                        {
-                            record.Add(element.Name.LocalName, (T)Convert.ChangeType(element.Value, typeof(T)));
-                        }
-
-                        recordList.Add(record);
-                    }
-
+                    this.BindModeRecords(mapattr, ref elements, ref recordList);
                     break;
             }
 
             value = recordList;
+        }
+
+        /// <summary>
+        /// BindModeRecords.
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="mapattr"></param>
+        /// <param name="elements"></param>
+        /// <param name="recordList"></param>
+        private void BindModeRecords<T>(MappingAttribute mapattr, ref IEnumerable<XElement> elements, ref List<Dictionary<string, T>> recordList)
+        {
+            Dictionary<string, T> record;
+            int x;
+            if (!string.IsNullOrEmpty(mapattr.RowNodeName))
+            {
+                elements = elements.Descendants<XElement>(mapattr.RowNodeName);
+            }
+
+            foreach (XElement element in elements)
+            {
+                record = new Dictionary<string, T>();
+                if (element.HasAttributes)
+                {
+                    foreach (XAttribute attribute in element.Attributes())
+                    {
+                        if (LocalNameValue(attribute))
+                        {
+                            record.Add(attribute.Name.LocalName, (T)Convert.ChangeType(Conversion.ConvertObjToInt(attribute.Value, this.ClientId), typeof(T)));
+                        }
+                        else
+                        {
+                            record.Add(attribute.Name.LocalName, (T)Convert.ChangeType(attribute.Value, typeof(T)));
+                        }
+                    }
+                }
+
+                if (element.HasElements)
+                {
+                    record = AddRecord(record, element);
+                }
+                else if (!string.IsNullOrEmpty(element.Value))
+                {
+                    record.Add(element.Name.LocalName, (T)Convert.ChangeType(element.Value, typeof(T)));
+                }
+
+                recordList.Add(record);
+            }
+        }
+
+        private static bool LocalNameValue(XAttribute attribute)
+        {
+            int x = 0;
+            return (attribute.Name.LocalName.ToUpper() == "VALUE" && int.TryParse(attribute.Value, out x));
+        }
+
+        private static Dictionary<string, T> AddRecord<T>(Dictionary<string, T> record, XElement element)
+        {
+            foreach (XElement subElement in element.Elements())
+            {
+                if (subElement.HasAttributes)
+                {
+                    foreach (XAttribute attribute in subElement.Attributes())
+                    {
+                        record.Add(attribute.Name.LocalName, (T)Convert.ChangeType(attribute.Value, typeof(T)));
+                    }
+                }
+
+                record.Add(subElement.Name.LocalName, (T)Convert.ChangeType(subElement.Value, typeof(T)));
+            }
+            return record;
         }
 
         /// <summary>

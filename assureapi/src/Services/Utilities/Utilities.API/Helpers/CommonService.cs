@@ -114,10 +114,7 @@
             int iClientId = 0;
 
             XmlElement xmlClient = (XmlElement)xmlRequest.SelectSingleNode("/Message/ClientId");
-            if (xmlClient != null && !string.IsNullOrEmpty(xmlClient.InnerText))
-            {
-                iClientId = int.Parse(xmlClient.InnerText);
-            }
+            this.GetClientId(xmlClient, out iClientId);
 
             BusinessAdaptorErrors systemErrors = new BusinessAdaptorErrors(iClientId);
             xmlFunction = (XmlElement)xmlRequest.SelectSingleNode("/Message/Call/Function");
@@ -126,10 +123,9 @@
                 systemErrors.Add("Riskmaster.WebService.Common.MalformedEnvelope",
                     Globalization.GetString("Riskmaster.WebService.Common.MalformedEnvelope", iClientId),
                     BusinessAdaptorErrorType.SystemError);
-
-
                 return formatOutputXML(null, false, systemErrors);
             }
+
             functionName = xmlFunction.InnerText;
 
             xmlIn = (XmlElement)xmlRequest.SelectSingleNode("/Message/Document/*");
@@ -138,7 +134,6 @@
                 systemErrors.Add("Riskmaster.WebService.Common.MalformedEnvelope",
                     Globalization.GetString("Riskmaster.WebService.Common.MalformedEnvelope", iClientId),
                     BusinessAdaptorErrorType.SystemError);
-                
                 return formatOutputXML(null, false, systemErrors);
             }
 
@@ -162,8 +157,6 @@
             {
                 adaptor = new ClaimsAdaptor();
                 adaptor.Name = functionName;
-                //adaptor.Assembly = "Utilities.API.dll";
-                //adaptor.Class = $"Claims.Adaptor.Utilities.{functionName.Split('.').First()}";
                 adaptor.Assembly = "Utilities.Infrastructure.dll";
                 adaptor.Class = $"Utilities.Infrastructure.{functionName.Split('.').First()}";
                 adaptor.Method = functionName.Split('.').Last();
@@ -190,8 +183,6 @@
                     systemErrors.Add("Riskmaster.WebService.Common.ClassNotFound",
                         Globalization.GetString("Riskmaster.WebService.Common.ClassNotFound", iClientId),
                         BusinessAdaptorErrorType.SystemError);
-
-
                     return formatOutputXML(null, false, systemErrors);
                 }
 
@@ -201,8 +192,6 @@
                     systemErrors.Add("Riskmaster.WebService.Common.CreateInstanceFailed",
                         Globalization.GetString("Riskmaster.WebService.Common.CreateInstanceFailed", iClientId),
                         BusinessAdaptorErrorType.SystemError);
-
-
                     return formatOutputXML(null, false, systemErrors);
                 }
             }
@@ -216,27 +205,9 @@
                 return formatOutputXML(null, false, systemErrors);
             }
 
-            if (!adaptor.BypassSecurity)
-            {
-                systemErrors = new BusinessAdaptorErrors(m_userLogin, iClientId);
-                IBusinessAdaptor pBusAdaptor = obj as IBusinessAdaptor;
-
-                if (pBusAdaptor != null && m_userLogin != null)
-                {
-                    pBusAdaptor.SetSecurityInfo(m_userLogin, iClientId, configKeys, ConnectionStringKeys);
-                }
-            }
-            else
-            {
-                IBusinessAdaptor pBusAdaptor = obj as IBusinessAdaptor;
-                if (pBusAdaptor != null)
-                {
-                    pBusAdaptor.SetSecurityInfo(null, iClientId, configKeys, ConnectionStringKeys);
-                }
-            }
+            CheckByPassSecurity(iClientId, adaptor.BypassSecurity, obj);
 
             BusinessAdaptorMethod methodDelegate = null;
-
 
             try
             {
@@ -287,6 +258,38 @@
             return xmlOutEnvelope;
         }
 
+        private void CheckByPassSecurity(int clientId, bool isBypassSecurity,object obj)
+        {
+            if (!isBypassSecurity)
+            {
+                BusinessAdaptorErrors systemErrors = new BusinessAdaptorErrors(m_userLogin, clientId);
+                IBusinessAdaptor pBusAdaptor = obj as IBusinessAdaptor;
+
+                if (pBusAdaptor != null && m_userLogin != null)
+                {
+                    pBusAdaptor.SetSecurityInfo(m_userLogin, clientId, configKeys, ConnectionStringKeys);
+                }
+            }
+            else
+            {
+                IBusinessAdaptor pBusAdaptor = obj as IBusinessAdaptor;
+                if (pBusAdaptor != null)
+                {
+                    pBusAdaptor.SetSecurityInfo(null, clientId, configKeys, ConnectionStringKeys);
+                }
+            }
+        }
+
+        private void GetClientId(XmlElement xmlClient, out int iClientId)
+        {
+            if (xmlClient != null && !string.IsNullOrEmpty(xmlClient.InnerText))
+            {
+                iClientId = int.Parse(xmlClient.InnerText);
+            }
+
+            iClientId = 0;
+        }
+
         private XmlDocument formatOutputXML(XmlDocument xmlOut, bool bCallResult, BusinessAdaptorErrors errors)
         {
             // Create output envelope doc and root node (ResultMessage)
@@ -319,10 +322,8 @@
 
             // Add overall result status
             xmlElement = xmlDoc.CreateElement("MsgStatusCd");
-            if (bCallResult)
-                xmlElement.InnerText = "Success";
-            else
-                xmlElement.InnerText = "Error";
+
+            xmlElement.InnerText = bCallResult ? "Success" : "Error";
 
             xmlErrRoot.AppendChild(xmlElement);
 
@@ -333,14 +334,12 @@
                 bool bIsWarning = false;
                 foreach (BusinessAdaptorError err in errors)
                 {
-                    if (err.ErrorType == BusinessAdaptorErrorType.Error || err.ErrorType == BusinessAdaptorErrorType.SystemError)
-                        bIsError = true;
-                    if (err.ErrorType == BusinessAdaptorErrorType.Message || err.ErrorType == BusinessAdaptorErrorType.Warning)
-                        bIsWarning = true;
+                    bIsError = this.GetWarnings(err);
                 }
+
                 foreach (BusinessAdaptorError err in errors)
                 {
-                    if (bIsError && bIsWarning && err.ErrorType == BusinessAdaptorErrorType.Warning)
+                    if (this.IsWarning(bIsError, bIsWarning, err))
                         continue;
                     // ... add individual error messages/warnings (if no errors, there will still be an empty ExtendedStatus element)
                     xmlMsgsRoot = xmlDoc.CreateElement("ExtendedStatus");
@@ -359,10 +358,10 @@
                         xmlMsgsRoot.AppendChild(xmlElement);
                     }  // non-Exception case
                     else
-                    {  
+                    {
                         // Exception case Determine error code - assembly + exception type
                         xmlElement = xmlDoc.CreateElement("ExtendedStatusCd");
-                        xmlElement.InnerText = String.Format("{0}.{1}", err.oException.Source, err.oException.GetType().Name);
+                        xmlElement.InnerText = string.Format("{0}.{1}", err.oException.Source, err.oException.GetType().Name);
                         xmlMsgsRoot.AppendChild(xmlElement);
 
                         // ... add error description
@@ -371,41 +370,87 @@
                         // In case the Key is not present in DB, and while throwing the error back to CommonWebService, if an exception is also sent, then it used to check if the 
                         // the Error Description is blank, then it used to display the exception message. But now as we are sending the key, it was failing that condition.
                         // So now checking if the message ends with this token we are displaying the Exception Message
-                        if (!string.IsNullOrEmpty(err.ErrorDescription) && !err.ErrorDescription.EndsWith("~~BlankKey"))
-                            xmlElement.InnerText = err.ErrorDescription;
-                        else
-                            xmlElement.InnerText = err.oException.Message.Replace("~~BlankKey", "");
+                        xmlElement.InnerText = this.ErrorMessageDescription(err);
 
                         xmlMsgsRoot.AppendChild(xmlElement);
                     }
 
                     // ...add error type
                     xmlElement = xmlDoc.CreateElement("ExtendedMsgType");
-                    switch (err.ErrorType)
-                    {
-                        case BusinessAdaptorErrorType.SystemError:
-                            xmlElement.InnerText = "SystemError";
-                            break;
-                        case BusinessAdaptorErrorType.Error:
-                            xmlElement.InnerText = "Error";
-                            break;
-                        case BusinessAdaptorErrorType.Warning:
-                            xmlElement.InnerText = "Warning";
-                            break;
-                        case BusinessAdaptorErrorType.Message:
-                            xmlElement.InnerText = "Message";
-                            break;
-                        case BusinessAdaptorErrorType.PopupMessage:
-                            xmlElement.InnerText = "PopupMessage";
-                            break;
-                        default:
-                            // TODO   - What to do if not a standard error code?
-                            break;
-                    };
+                    xmlElement.InnerText = this.GetErrorType(err);
                     xmlMsgsRoot.AppendChild(xmlElement);
                 }
             }
+        }
 
+        private string GetErrorType(BusinessAdaptorError err)
+        {
+            switch (err.ErrorType)
+            {
+                case BusinessAdaptorErrorType.SystemError:
+                    return "SystemError";
+                case BusinessAdaptorErrorType.Error:
+                    return "Error";
+                case BusinessAdaptorErrorType.Warning:
+                    return "Warning";
+                case BusinessAdaptorErrorType.Message:
+                    return "Message";
+                case BusinessAdaptorErrorType.PopupMessage:
+                    return "PopupMessage";
+                default:
+                    // TODO   - What to do if not a standard error code?
+                    break;
+            };
+            return string.Empty;
+        }
+
+        /// <summary>
+        /// ErrorMessage Description.
+        /// </summary>
+        /// <param name="err">Business Adaptor Error.</param>
+        /// <returns>Error Description.</returns>
+        private string ErrorMessageDescription(BusinessAdaptorError err)
+        {
+            if (!string.IsNullOrEmpty(err.ErrorDescription) && !err.ErrorDescription.EndsWith("~~BlankKey"))
+            {
+                return err.ErrorDescription;
+            }
+            else
+            {
+                return err.oException.Message.Replace("~~BlankKey", "");
+            }
+        }
+
+        /// <summary>
+        /// Get Warnings.
+        /// </summary>
+        /// <param name="err">Business Adaptor Error.</param>
+        /// <returns>bool.</returns>
+        private bool GetWarnings(BusinessAdaptorError err)
+        {
+            if (err.ErrorType == BusinessAdaptorErrorType.Error || err.ErrorType == BusinessAdaptorErrorType.SystemError)
+            {
+                return true;
+            }
+
+            if (err.ErrorType == BusinessAdaptorErrorType.Message || err.ErrorType == BusinessAdaptorErrorType.Warning)
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// IsWarning.
+        /// </summary>
+        /// <param name="bIsError">Is Error.</param>
+        /// <param name="bIsWarning">Is Warning.</param>
+        /// <param name="err">Error.</param>
+        /// <returns>bool warning.</returns>
+        private bool IsWarning(bool bIsError, bool bIsWarning, BusinessAdaptorError err)
+        {
+            return bIsError && bIsWarning && err.ErrorType == BusinessAdaptorErrorType.Warning;
         }
     }
 }
