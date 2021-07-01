@@ -208,33 +208,11 @@ namespace Utilities.API.Handlers.AccessHandler
 
                 if (string.IsNullOrEmpty(accessTypeAttribute.TableName))
                 {
-                    if (smsFuncName.Equals("mdi", StringComparison.InvariantCultureIgnoreCase))
-                    {
-                        if (this.httpContext.GetRouteData().Values.ContainsKey("zoneName"))
-                        {
-                            string zoneName = controllerActionDescriptor.RouteValues["zoneName"].ToString();
-                            sSecParam = this.GetValidAccessLevel(utilityHelper.GetSecurityPrefix(zoneName, this.httpContext.GetRouteData(), userLogin));
-                        }
-                        else
-                        {
-                            sSecParam = this.GetValidAccessLevel(utilityHelper.GetSecurityPrefix(smsFuncName, this.httpContext.GetRouteData(), userLogin));
-                        }
-                    }
-                    else if (smsFuncName.Equals("common", StringComparison.InvariantCultureIgnoreCase) && actionName.Equals("getrestriction", StringComparison.InvariantCultureIgnoreCase))
-                    {
-                        sSecParam = this.GetValidAccessLevel(utilityHelper.GetSecurityPrefix("usesupervisory", this.httpContext.GetRouteData(), userLogin));
-                    }
-                    else
-                    {
-                        sSecParam = this.GetValidAccessLevel(utilityHelper.GetSecurityPrefix(smsFuncName, this.httpContext.GetRouteData(), this.UserLogin));
-                    }
+                    sSecParam = GetSecurityParameterValue(smsFuncName, controllerActionDescriptor.RouteValues["zoneName"].ToString(), actionName, userLogin, utilityHelper);
 
                     this.SecurityPermissions.TryGetValue(sSecParam.ToLower(), out sFuncId);
 
-                    if (!string.IsNullOrEmpty(sFuncId))
-                    {
-                        funcName = utilityHelper.GetFunctionName(sFuncId, this.ClientId, this.connectionStringKeys.RMXSecurity);
-                    }
+                    funcName = GetFunctionName(sFuncId, this.ClientId, this.connectionStringKeys.RMXSecurity, utilityHelper);
 
                     if (smsFuncName.Equals("securitymgmt", StringComparison.InvariantCultureIgnoreCase) && !userLogin.objUser.SMSAccess)
                     {
@@ -266,19 +244,14 @@ namespace Utilities.API.Handlers.AccessHandler
                 }
 
                 this.requestParams = this.GetQueryStrings(this.httpContext.Request);
-                string screenFlag;
-                string nonMCMFormName;
+                string nonMCMFormName = string.Empty;
+                string screenFlag = string.Empty;
                 if (this.requestParams != null)
                 {
                     nonMCMFormName = this.requestParams.TryGetValue("NonMCMFormName", out nonMCMFormName) ? nonMCMFormName.ToLower() : string.Empty;
                     screenFlag = this.requestParams.TryGetValue("ScreenFlag", out screenFlag) ? screenFlag.ToLower() : string.Empty;
                 }
-                else
-                {
-                    nonMCMFormName = string.Empty;
-                    screenFlag = string.Empty;
-                }
-
+                
                 if (!(!string.IsNullOrEmpty(screenFlag) && screenFlag == "files" && smsFuncName == "attachment"))
                 {
                     tableName = this.requestParams.TryGetValue(accessTypeAttribute.TableName, out tableName) ? tableName.ToLower() : string.Empty;
@@ -356,7 +329,7 @@ namespace Utilities.API.Handlers.AccessHandler
                 {
                     return true;
                 }
-                
+
                 if (utilityHelper.GetSecuritySettings(smsFuncName, this.oSettings))
                 {
                     await this.httpContext.Response.WriteAsync(JsonSerializer.Serialize(new APIMessage { Message = "You don't have authority to perform the requested operation. Please contact your system Administrator to enable the permission in General System Parameter Settings.", Type = MessageType.ERROR }));
@@ -447,12 +420,7 @@ namespace Utilities.API.Handlers.AccessHandler
                     returnvalue = securityPrefix;
                 }
             }
-
-            if (string.IsNullOrEmpty(returnvalue))
-            {
-                returnvalue = securityPrefix;
-            }
-
+            returnvalue = GetReturnValue(returnvalue, securityPrefix);
             return returnvalue;
         }
 
@@ -631,6 +599,58 @@ namespace Utilities.API.Handlers.AccessHandler
             XDocument document = XDocument.Load(Path.Combine(this.env.ContentRootPath, Path.Combine("App_Data", "SecurityPermissions.xml")));
             var leaves = document.Descendants().Where(e => e.Attribute("funcid") != null).Select(e => e);
             return leaves.ToDictionary(e => this.authorizeHelper.Path(e), e => e.Attribute("funcid").Value);
+        }
+
+        private string GetReturnValue(string returnvalue, string securityPrefix)
+        {
+            if (string.IsNullOrEmpty(returnvalue))
+            {
+                return securityPrefix;
+            }
+            else
+            {
+                return returnvalue;
+            }
+        }
+
+        private string GetSecurityParameterValue(string smsFuncName, string zoneName, string actionName, UserLogin userLogin, UtilitiesHelper utilityHelper)
+        {
+            if (smsFuncName.Equals("mdi", StringComparison.InvariantCultureIgnoreCase))
+            {
+                if (this.httpContext.GetRouteData().Values.ContainsKey("zoneName"))
+                {
+                    return this.GetValidAccessLevel(utilityHelper.GetSecurityPrefix(zoneName, this.httpContext.GetRouteData(), userLogin));
+                }
+                else
+                {
+                    return this.GetValidAccessLevel(utilityHelper.GetSecurityPrefix(smsFuncName, this.httpContext.GetRouteData(), userLogin));
+                }
+            }
+            else if (smsFuncName.Equals("common", StringComparison.InvariantCultureIgnoreCase) && actionName.Equals("getrestriction", StringComparison.InvariantCultureIgnoreCase))
+            {
+                return this.GetValidAccessLevel(utilityHelper.GetSecurityPrefix("usesupervisory", this.httpContext.GetRouteData(), userLogin));
+            }
+            else
+            {
+                return this.GetValidAccessLevel(utilityHelper.GetSecurityPrefix(smsFuncName, this.httpContext.GetRouteData(), this.UserLogin));
+            }
+        }
+
+        private string GetFunctionName(string sFuncId, int clientId, string connectionRMXSecurity, UtilitiesHelper utilityHelper)
+        {
+            if (!string.IsNullOrEmpty(sFuncId))
+            {
+                return utilityHelper.GetFunctionName(sFuncId, clientId, connectionRMXSecurity);
+            }
+            else
+            {
+                return string.Empty;
+            }
+        }
+
+        private bool IsSMSAccess(string smsFuncName, UserLogin userLogin)
+        {
+            return true;
         }
     }
 }

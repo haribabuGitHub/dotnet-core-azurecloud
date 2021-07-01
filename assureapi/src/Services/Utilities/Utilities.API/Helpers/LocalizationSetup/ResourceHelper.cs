@@ -18,9 +18,11 @@ namespace Utilities.API.Helpers.LocalizationSetup
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
+    using DocumentFormat.OpenXml.Wordprocessing;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using NuGet.Frameworks;
     using Utilities.Application.Models.LocalizationSetup;
 
     /// <summary>
@@ -47,93 +49,10 @@ namespace Utilities.API.Helpers.LocalizationSetup
             IDictionary<string, object> objUserMessage;
             List<IDictionary<string, object>> lstMLMessage = new List<IDictionary<string, object>>();
 
-            if (string.IsNullOrEmpty(langCode) || langCode == "0")
-            {
-                langCode = baseLangCode;
-            }
-
+            langCode = this.SetLanguageCode(langCode, baseLangCode);
             if (isFDMPage)
             {
-                string sXml;
-                string sPageName = Convert.ToString(DbFactory.ExecuteScalar(connectionStringKeys.ViewDataSource, "SELECT PAGE_NAME FROM PAGE_INFO WHERE PAGE_ID=" + pageId));
-                sbSql.Append(string.Format("SELECT VIEW_XML, UX_VIEW_XML FROM NET_VIEW_FORMS WHERE VIEW_ID = {0} AND LOWER(FORM_NAME)='{1}' AND DATA_SOURCE_ID='{2}'", Constants.Views.BASE_VIEWID, sPageName.ToLower().Substring(0, sPageName.ToLower().IndexOf(".aspx")) + ".xml", objUserLogin.DatabaseId));
-                XmlDocument objXMLlstFields = new XmlDocument();
-                using (objReader = DbFactory.GetDbReader(connectionStringKeys.ViewDataSource, sbSql.ToString()))
-                {
-                    if (objReader.Read())
-                    {
-                        if (Conversion.ConvertObjToStr(objReader["UX_VIEW_XML"]) != null)
-                        {
-                            sXml = Conversion.ConvertObjToStr(objReader["UX_VIEW_XML"]);
-                        }
-                        else
-                        {
-                            sXml = Conversion.ConvertObjToStr(objReader["VIEW_XML"]);
-                        }
-
-                        objXMLlstFields.LoadXml(sXml);
-                        this.AddSuppDefinition(objUserLogin, objXMLlstFields, configKeys, authToken);
-                    }
-                }
-
-                if ((XmlElement)objXMLlstFields.SelectSingleNode("/form") != null)
-                {
-                    this.WriteFieldOption((XmlElement)objXMLlstFields.SelectSingleNode("/form"), lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
-                    this.AddResourceValue(lstMLMessage, pageId, langCode, connectionStringKeys.ViewDataSource);
-                    XmlNode objNode = objXMLlstFields.GetElementsByTagName("form").Item(0);
-                    foreach (XmlNode objElem in objNode.ChildNodes)
-                    {
-                        if (objElem.NodeType == XmlNodeType.Element && ((XmlElement)objElem).GetAttribute("type") != "id" && ((XmlElement)objElem).GetAttribute("type") != "hidden" && ((XmlElement)objElem).GetAttribute("type") != "javascript")
-                        {
-                            if (objElem.Name.ToLower() == "control" && ((XmlElement)objElem).GetAttribute("required") != null && ((XmlElement)objElem).GetAttribute("required").ToLower() != "yes")
-                            {
-                                this.WriteFieldOption((XmlElement)objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
-                            }
-                            else if (objElem.Name.ToLower() == "group")
-                            {
-                                this.WriteFieldOption((XmlElement)objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
-                                foreach (XmlNode objGroupChildNode in objElem.ChildNodes)
-                                {
-                                    if (objGroupChildNode.Name.ToLower() == "displaycolumn")
-                                    {
-                                        foreach (XmlNode objDisplayColumnChildNode in objGroupChildNode.ChildNodes)
-                                        {
-                                            if (objDisplayColumnChildNode.Name.ToLower() == "control" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != null && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "id" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "hidden" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "javascript" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "linebreak" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "blank")
-                                            {
-                                                this.WriteFieldOption((XmlElement)objDisplayColumnChildNode, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    XmlNodeList objNodeList;
-                    objNodeList = objXMLlstFields.SelectNodes("form/button");
-                    foreach (XmlElement objElem in objNodeList)
-                    {
-                        this.WriteFieldOption(objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
-                    }
-
-                    objNodeList = objXMLlstFields.SelectNodes("form/buttonscript");
-                    foreach (XmlElement objElem in objNodeList)
-                    {
-                        this.WriteFieldOption(objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
-                    }
-
-                    objNodeList = objXMLlstFields.SelectNodes("form/toolbar/button");
-                    foreach (XmlElement objElem in objNodeList)
-                    {
-                        this.WriteFieldOption(objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
-                    }
-
-                    objNodeList = objXMLlstFields.SelectNodes("Document/FieldList");
-                    foreach (XmlElement objElem in objNodeList)
-                    {
-                        this.WriteFieldOption(objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
-                    }
-                }
+                GetResourceFDML(pageId, objUserLogin, baseLangCode, langCode, connectionStringKeys, configKeys, authToken, ref lstMLMessage);
             }
             else
             {
@@ -227,10 +146,8 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 List<string> lstParentNode = new List<string>();
                 foreach (XmlNode parentNode in rootnodes)
                 {
-                    if (parentNode.NodeType != XmlNodeType.Comment)
-                    {
-                        lstParentNode.Add("uxmdimenu." + parentNode.Attributes["sysName"].Value);
-                    }
+                    AddNodeToList(parentNode, ref lstParentNode);
+
                 }
 
                 rootnodeValue = string.Join(", ", from l in lstParentNode select string.Format("'{0}'", l));
@@ -241,10 +158,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 List<string> lstChildNode = new List<string>();
                 foreach (XmlNode childNode in rootnodeschild)
                 {
-                    if (childNode.NodeType != XmlNodeType.Comment)
-                    {
-                        lstChildNode.Add("uxmdimenu." + childNode.Attributes["sysName"].Value);
-                    }
+                    AddNodeToList(childNode, ref lstChildNode);
                 }
 
                 rootnodeValue = string.Join(", ", from l in lstChildNode select string.Format("'{0}'", l));
@@ -274,11 +188,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
             {
                 sbSql.Clear();
                 sbSql = sbSql.Append(string.Format("SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE FROM GLOBAL_RESOURCE WHERE RESOURCE_TYPE=12 AND LANGUAGE_ID={0} ", baseLangCode));
-                if (!string.IsNullOrEmpty(rootnodeValue))
-                {
-                    sbSql = sbSql.Append(string.Format(" AND RESOURCE_KEY IN ({0})", rootnodeValue));
-                }
-
+                this.AppendRootNode(sbSql, rootnodeValue);
                 sbSql.Append(" ORDER BY RESOURCE_TYPE");
 
                 using (objReader = DbFactory.GetDbReader(connectionStringKeys.ViewDataSource, sbSql.ToString()))
@@ -297,52 +207,9 @@ namespace Utilities.API.Helpers.LocalizationSetup
 
             sbSql.Clear();
             sbSql = sbSql.Append(string.Format("SELECT COUNT(RESOURCE_KEY) FROM GLOBAL_RESOURCE WHERE RESOURCE_TYPE=12 AND LANGUAGE_ID={0}", baseLangCode));
-            if (!string.IsNullOrEmpty(rootnodeValue))
-            {
-                sbSql = sbSql.Append(string.Format(" AND RESOURCE_KEY IN ({0})", rootnodeValue));
-            }
-
+            this.AppendRootNode(sbSql, rootnodeValue);
             int iCount = Convert.ToInt32(DbFactory.ExecuteScalar(connectionStringKeys.ViewDataSource, sbSql.ToString()));
-            if (lstMDINode.Count != iCount)
-            {
-                sbSql.Clear();
-                if (string.IsNullOrEmpty(rootnodeValue))
-                {
-                    if (resourceType == 0)
-                    {
-                         sbSql.Append(string.Format("SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0} AND RESOURCE_KEY NOT IN (SELECT RESOURCE_KEY FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={1}) ORDER BY RESOURCE_TYPE", baseLangCode, selectedLangCode));
-                    }
-                    else
-                    {
-                         sbSql.Append(string.Format("SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0} AND RESOURCE_TYPE=12 AND RESOURCE_KEY NOT IN (SELECT RESOURCE_KEY FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={1} AND RESOURCE_TYPE=12 ) ORDER BY RESOURCE_TYPE", baseLangCode, selectedLangCode));
-                    }
-                }
-                else
-                {
-                    sbSql.Append(" SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE ");
-                    sbSql.AppendFormat(" FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0} ", baseLangCode);
-                    sbSql.Append("AND RESOURCE_KEY NOT IN (SELECT RESOURCE_KEY");
-                    sbSql.AppendFormat(" FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0})", selectedLangCode);
-                    sbSql.AppendFormat(" AND RESOURCE_TYPE =12");
-                    if (!string.IsNullOrEmpty(rootnodeValue))
-                    {
-                        sbSql.AppendFormat(" AND RESOURCE_KEY IN ({0})", rootnodeValue);
-                    }
-                }
-
-                using (objReader = DbFactory.GetDbReader(connectionStringKeys.ViewDataSource, sbSql.ToString()))
-                {
-                    while (objReader.Read())
-                    {
-                        objMDINode = new Dictionary<string, object>();
-                        objMDINode.Add("resourceKey", objReader.GetString("RESOURCE_KEY"));
-                        objMDINode.Add("resourceValue", objReader.GetString("RESOURCE_VALUE"));
-                        objMDINode.Add("resourceId", objReader.GetInt32("GLOBAL_RESOURCE_ID"));
-                        objMDINode.Add("resourceType", objReader.GetInt32("RESOURCE_TYPE"));
-                        lstMDINode.Add(objMDINode);
-                    }
-                }
-            }
+            this.MDINodeCountDiff(iCount, rootnodeValue, sbSql, resourceType, baseLangCode, selectedLangCode, connectionStringKeys, ref lstMDINode);
 
             return lstMDINode;
         }
@@ -367,86 +234,30 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 case 5:
                     if (dbType == eDatabaseType.DBMS_IS_ORACLE)
                     {
-                        if (categoryId == 20)
-                        {
-                            if (tableId != 0)
-                            {
-                                sbSql.Append(string.Format("SELECT GLOSSARY.TABLE_ID AS SEARCH_VALUE,'srh' || (REPLACE(SUPP_TABLE_NAME,' ',''))||(REPLACE(USER_PROMPT,' ','')) AS RESOURCE_KEY,(SUPP_DICTIONARY.USER_PROMPT ||'|^|'|| SUPP_TABLE_NAME) AS SEARCH_TEXT FROM SUPP_DICTIONARY ,GLOSSARY,GLOSSARY_TEXT WHERE SUPP_TABLE_NAME IN (SELECT GLOSSARY.SYSTEM_TABLE_NAME FROM GROUP_PERMISSIONS,GLOSSARY_TEXT,GLOSSARY WHERE GROUP_PERMISSIONS.FUNC_ID =  5000000 + GLOSSARY.TABLE_ID*20 AND GLOSSARY.GLOSSARY_TYPE_CODE=468  AND GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID AND GLOSSARY_TEXT.LANGUAGE_CODE=1033 ) AND FIELD_TYPE <> 7 AND FIELD_TYPE <> 20 AND FIELD_TYPE <> 4  AND FIELD_TYPE<> 17 AND GLOSSARY.SYSTEM_TABLE_NAME=SUPP_DICTIONARY.SUPP_TABLE_NAME AND GLOSSARY.GLOSSARY_TYPE_CODE=468  AND GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID AND GLOSSARY_TEXT.LANGUAGE_CODE=1033  AND GLOSSARY.TABLE_ID={0} ORDER BY SUPP_DICTIONARY.SUPP_TABLE_NAME", tableId));
-                            }
-                        }
-                        else
-                        {
-                            sbSql.Append(string.Format("SELECT DISPLAY_CAT,FIELD_ID AS SEARCH_VALUE ,(FIELD_DESC ||'|^|'||nvl(FIELD_NAME,'')) AS SEARCH_TEXT ,FIELD_TYPE,('srh' || REPLACE('{0}', ' ','') || REPLACE(FIELD_DESC, ' ','')) AS RESOURCE_KEY FROM SEARCH_DICTIONARY  WHERE CAT_ID = {1} AND DISPLAY_CAT= '{2}' ORDER BY DISPLAY_CAT,FIELD_DESC", displayCategory, categoryId, displayCategory));
-                        }
+                        SearchType5OracleQuery(categoryId, tableId, sbSql, displayCategory);
                     }
                     else
                     {
-                        if (categoryId == 20)
-                        {
-                            if (tableId != 0)
-                            {
-                                sbSql.Append(string.Format("SELECT GLOSSARY.TABLE_ID AS SEARCH_VALUE,'srh' + (REPLACE(SUPP_TABLE_NAME,' ',''))+(REPLACE(USER_PROMPT,' ','')) AS RESOURCE_KEY,(SUPP_DICTIONARY.USER_PROMPT +'|^|'+ SUPP_TABLE_NAME) AS SEARCH_TEXT FROM SUPP_DICTIONARY ,GLOSSARY,GLOSSARY_TEXT WHERE SUPP_TABLE_NAME IN (SELECT GLOSSARY.SYSTEM_TABLE_NAME FROM GROUP_PERMISSIONS,GLOSSARY_TEXT,GLOSSARY WHERE GROUP_PERMISSIONS.FUNC_ID =  5000000 + GLOSSARY.TABLE_ID*20 AND GLOSSARY.GLOSSARY_TYPE_CODE=468  AND GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID AND GLOSSARY_TEXT.LANGUAGE_CODE=1033 ) AND FIELD_TYPE <> 7 AND FIELD_TYPE <> 20 AND FIELD_TYPE <> 4  AND FIELD_TYPE<> 17 AND GLOSSARY.SYSTEM_TABLE_NAME=SUPP_DICTIONARY.SUPP_TABLE_NAME AND GLOSSARY.GLOSSARY_TYPE_CODE=468  AND GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID AND GLOSSARY_TEXT.LANGUAGE_CODE=1033  AND GLOSSARY.TABLE_ID={0} ORDER BY SUPP_DICTIONARY.SUPP_TABLE_NAME ", tableId));
-                            }
-                        }
-                        else
-                        {
-                            sbSql.Append(string.Format("SELECT DISPLAY_CAT,FIELD_ID AS SEARCH_VALUE ,(FIELD_DESC +'|^|'+ ISNULL(FIELD_NAME,'')) AS SEARCH_TEXT ,FIELD_TYPE,('srh' + REPLACE('{0}', ' ','') + REPLACE(FIELD_DESC, ' ','')) AS RESOURCE_KEY FROM SEARCH_DICTIONARY  WHERE CAT_ID = {1} AND DISPLAY_CAT=  '{2}' ORDER BY DISPLAY_CAT,FIELD_DESC", displayCategory, categoryId, displayCategory));
-                        }
+                        SearchType5Query(categoryId, tableId, sbSql, displayCategory);
                     }
 
                     break;
                 case 6:
                     if (dbType == eDatabaseType.DBMS_IS_ORACLE)
                     {
-                        if (categoryId == 20)
-                        {
-                            if (tableId != 0)
-                            {
-                                sbSql.Append(string.Format("SELECT GLOSSARY.TABLE_ID AS SEARCH_VALUE,('srh'|| REPLACE(GLOSSARY.SYSTEM_TABLE_NAME ,' ','')) as RESOURCE_KEY,GLOSSARY.SYSTEM_TABLE_NAME AS SEARCH_TEXT FROM GLOSSARY, GLOSSARY_TEXT WHERE GLOSSARY.GLOSSARY_TYPE_CODE=468  and GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID and GLOSSARY_TEXT.LANGUAGE_CODE=1033 and  GLOSSARY.TABLE_ID={0} ORDER BY TABLE_NAME", tableId));
-                            }
-                        }
-                        else
-                        {
-                            sbSql.Append(string.Format("select Distinct (DISPLAY_CAT) as SEARCH_TEXT, CAT_ID AS SEARCH_VALUE , ('srh'|| REPLACE(DISPLAY_CAT, ' ','')) AS RESOURCE_KEY  from SEARCH_DICTIONARY where CAT_ID = {0} ORDER BY SEARCH_TEXT", categoryId));
-                        }
+                        SearchType6OracleQuery(categoryId, tableId, sbSql, displayCategory);
                     }
                     else
                     {
-                        if (categoryId == 20)
-                        {
-                            if (tableId != 0)
-                            {
-                                sbSql.Append(string.Format("SELECT GLOSSARY.TABLE_ID AS SEARCH_VALUE,('srh'+ REPLACE(GLOSSARY.SYSTEM_TABLE_NAME ,' ','')) as RESOURCE_KEY,GLOSSARY.SYSTEM_TABLE_NAME AS SEARCH_TEXT FROM GLOSSARY, GLOSSARY_TEXT WHERE GLOSSARY.GLOSSARY_TYPE_CODE=468  and GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID and GLOSSARY_TEXT.LANGUAGE_CODE=1033 and  GLOSSARY.TABLE_ID={0} ORDER BY TABLE_NAME ", tableId));
-                            }
-                        }
-                        else
-                        {
-                            sbSql.Append(string.Format("select Distinct (DISPLAY_CAT) as SEARCH_TEXT, CAT_ID AS SEARCH_VALUE , ('srh'+ REPLACE(DISPLAY_CAT, ' ','')) AS RESOURCE_KEY  from SEARCH_DICTIONARY where CAT_ID = {0} ORDER BY SEARCH_TEXT", categoryId));
-                        }
+                        SearchType6Query(categoryId, tableId, sbSql, displayCategory);
                     }
 
                     break;
                 case 7:
-                    if (dbType == eDatabaseType.DBMS_IS_ORACLE)
-                    {
-                        sbSql.Append("select CAT_ID  AS SEARCH_VALUE , CAT_NAME AS SEARCH_TEXT,('srh'||REPLACE(CAT_NAME, ' ','')) AS RESOURCE_KEY from SEARCH_CAT ORDER BY CAT_NAME");
-                    }
-                    else
-                    {
-                        sbSql.Append("select CAT_ID AS SEARCH_VALUE , CAT_NAME AS SEARCH_TEXT,('srh'+REPLACE(CAT_NAME, ' ','')) AS RESOURCE_KEY from SEARCH_CAT ORDER BY CAT_NAME");
-                    }
-
+                    AppendSearchCatQuery(dbType, sbSql);
                     break;
                 case 8:
-                    if (dbType == eDatabaseType.DBMS_IS_ORACLE)
-                    {
-                        sbSql.Append("SELECT GLOSSARY.TABLE_ID AS SEARCH_VALUE,(GLOSSARY_TEXT.TABLE_NAME ||'|^|'|| GLOSSARY.SYSTEM_TABLE_NAME)AS SEARCH_TEXT,('srh'|| REPLACE(GLOSSARY_TEXT.TABLE_NAME ,' ',''))AS RESOURCE_KEY FROM GLOSSARY,GLOSSARY_TEXT WHERE GLOSSARY.GLOSSARY_TYPE_CODE=468  and GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID and GLOSSARY_TEXT.LANGUAGE_CODE=1033 ORDER BY TABLE_NAME");
-                    }
-                    else
-                    {
-                        sbSql.Append("SELECT GLOSSARY.TABLE_ID AS SEARCH_VALUE,(GLOSSARY_TEXT.TABLE_NAME +'|^|'+ GLOSSARY.SYSTEM_TABLE_NAME)AS SEARCH_TEXT,('srh'+ REPLACE(GLOSSARY_TEXT.TABLE_NAME ,' ',''))AS RESOURCE_KEY FROM GLOSSARY,GLOSSARY_TEXT WHERE GLOSSARY.GLOSSARY_TYPE_CODE=468  and GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID and GLOSSARY_TEXT.LANGUAGE_CODE=1033 ORDER BY TABLE_NAME");
-                    }
-
+                    AppendGlossaryQuery(dbType, sbSql);
                     break;
             }
 
@@ -556,130 +367,16 @@ namespace Utilities.API.Helpers.LocalizationSetup
             switch (objResourceItem.ResourceKey)
             {
                 case "MDIMenuXML":
-                    this.MDImenuXml(objResourceItem, baseLangCode, viewConStr,  clientId);
+                    this.MDImenuXml(objResourceItem, baseLangCode, viewConStr, clientId);
                     break;
                 case "CHILDSCREENXML":
                     this.ChildScreenXML(objResourceItem, baseLangCode, viewConStr, clientId);
                     break;
                 case "UX_CHILDSCREEN_XML":
-                    count = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(viewConStr, "SELECT COUNT(1) FROM MDI_MENU WHERE LANGUAGE_CODE=" + objResourceItem.LanguageId), clientId);
-                    if (count > 0)
-                    {
-                        DbWriter dbWriter = DbFactory.GetDbWriter(viewConStr);
-                        dbWriter.Tables.Add("MDI_MENU");
-                        dbWriter.Where.Add(string.Format("LANGUAGE_CODE={0}", objResourceItem.LanguageId));
-                        dbWriter.Fields.Add("MDIMENU_XML", DbFactory.ExecuteScalar(viewConStr, "SELECT MDIMENU_XML FROM MDI_MENU WHERE LANGUAGE_CODE=" + objResourceItem.LanguageId));
-                        dbWriter.Fields.Add("CHILDSCREEN_XML", DbFactory.ExecuteScalar(viewConStr, "SELECT CHILDSCREEN_XML FROM MDI_MENU WHERE LANGUAGE_CODE=" + objResourceItem.LanguageId));
-                        dbWriter.Fields.Add("UX_CHILDSCREEN_XML", objResourceItem.ResourceValue);
-                        dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
-                        dbWriter.Execute();
-                    }
-                    else
-                    {
-                        DbWriter dbWriter = DbFactory.GetDbWriter(viewConStr);
-                        dbWriter.Tables.Add("MDI_MENU");
-                        dbWriter.Fields.Add("MDIMENU_XML", DbFactory.ExecuteScalar(viewConStr, "SELECT MDIMENU_XML FROM MDI_MENU WHERE LANGUAGE_CODE=" + int.Parse(baseLangCode)));
-                        dbWriter.Fields.Add("LANGUAGE_CODE", objResourceItem.LanguageId);
-                        dbWriter.Fields.Add("CHILDSCREEN_XML", DbFactory.ExecuteScalar(viewConStr, "SELECT CHILDSCREEN_XML FROM MDI_MENU WHERE LANGUAGE_CODE=" + int.Parse(baseLangCode)));
-                        dbWriter.Fields.Add("UX_CHILDSCREEN_XML", objResourceItem.ResourceValue);
-                        dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
-                        dbWriter.Execute();
-                    }
-
+                    this.UXChildScreen(objResourceItem, baseLangCode, viewConStr, clientId);
                     break;
                 default:
-                    if (objResourceItem.PageId == "GlobalMessages")
-                    {
-                        sql = string.Format("SELECT COUNT(GLOBAL_RESOURCE_ID) FROM GLOBAL_RESOURCE WHERE GLOBAL_RESOURCE_ID={0} AND RESOURCE_KEY='{1}' AND LANGUAGE_ID={2}", objResourceItem.ResourceId, objResourceItem.ResourceKey, objResourceItem.LanguageId);
-                        count = Convert.ToInt32(DbFactory.ExecuteScalar(viewConStr, sql));
-
-                        if (count != 0)
-                        {
-                            DbWriter dbWriter = DbFactory.GetDbWriter(viewConStr);
-                            dbWriter.Tables.Add("GLOBAL_RESOURCE");
-                            dbWriter.Where.Add(string.Format("GLOBAL_RESOURCE_ID={0}", objResourceItem.ResourceId));
-                            dbWriter.Where.Add(string.Format("AND RESOURCE_KEY='{0}'", objResourceItem.ResourceKey));
-                            dbWriter.Where.Add(string.Format("AND LANGUAGE_ID={0}", objResourceItem.LanguageId));
-                            dbWriter.Fields.Add("RESOURCE_VALUE", objResourceItem.ResourceValue);
-                            dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
-                            dbWriter.Fields.Add("ADDED_BY_USER", userName);
-                            dbWriter.Execute();
-                        }
-                        else
-                        {
-                            DbWriter dbWriter = DbFactory.GetDbWriter(viewConStr);
-                            eDatabaseType dbType = DbFactory.GetDatabaseType(viewConStr);
-                            dbWriter.Tables.Add("GLOBAL_RESOURCE");
-                            if (dbType == eDatabaseType.DBMS_IS_ORACLE)
-                            {
-                                dbWriter.Fields.Add("GLOBAL_RESOURCE_ID", DbFactory.ExecuteScalar(viewConStr, "SELECT SEQ_GLOBAL_RESOURCE_ID.NEXTVAL FROM DUAL"));
-                            }
-
-                            dbWriter.Fields.Add("DATA_SOURCE_ID", 0);
-                            dbWriter.Fields.Add("LANGUAGE_ID", objResourceItem.LanguageId);
-                            dbWriter.Fields.Add("RESOURCE_KEY", objResourceItem.ResourceKey);
-                            dbWriter.Fields.Add("RESOURCE_TYPE", objResourceItem.ResourceType);
-                            dbWriter.Fields.Add("RESOURCE_VALUE", objResourceItem.ResourceValue);
-                            dbWriter.Fields.Add("DTTM_RCD_ADDED", Conversion.ToDbDateTime(DateTime.Now));
-                            dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
-                            dbWriter.Fields.Add("ADDED_BY_USER", userName);
-                            dbWriter.Execute();
-
-                            sql = string.Format("SELECT GLOBAL_RESOURCE_ID FROM GLOBAL_RESOURCE WHERE RESOURCE_KEY='{0}' AND LANGUAGE_ID={1}", objResourceItem.ResourceKey, objResourceItem.LanguageId);
-                            objResourceItem.ResourceId = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(viewConStr, sql), clientId);
-                        }
-                    }
-                    else
-                    {
-                        sql = "SELECT COUNT(LOCAL_RESOURCE_ID) FROM LOCAL_RESOURCE WHERE LOCAL_RESOURCE_ID=~Resource_Id~ AND RESOURCE_KEY=~Resource_Key~ AND LANGUAGE_ID=~Language_Code~ AND PAGE_ID=~Page_Id~";
-                        sqlParameters.Add("Resource_Id", objResourceItem.ResourceId);
-                        sqlParameters.Add("Resource_Key", objResourceItem.ResourceKey);
-                        sqlParameters.Add("Language_Code", objResourceItem.LanguageId);
-                        sqlParameters.Add("Page_Id", objResourceItem.PageId);
-                        count = Convert.ToInt32(DbFactory.ExecuteScalar(viewConStr, sql, sqlParameters));
-                        sqlParameters.Clear();
-                        if (count == 0)
-                        {
-                            DbWriter dbWriter = DbFactory.GetDbWriter(viewConStr);
-                            eDatabaseType dbType = DbFactory.GetDatabaseType(viewConStr);
-                            dbWriter.Tables.Add("LOCAL_RESOURCE");
-                            if (dbType == eDatabaseType.DBMS_IS_ORACLE)
-                            {
-                                dbWriter.Fields.Add("LOCAL_RESOURCE_ID", DbFactory.ExecuteScalar(viewConStr, "SELECT SEQ_LOCAL_RESOURCE_ID.NEXTVAL FROM DUAL"));
-                            }
-
-                            dbWriter.Fields.Add("PAGE_ID", objResourceItem.PageId);
-                            dbWriter.Fields.Add("DATA_SOURCE_ID", 0);
-                            dbWriter.Fields.Add("LANGUAGE_ID", objResourceItem.LanguageId);
-                            dbWriter.Fields.Add("RESOURCE_KEY", objResourceItem.ResourceKey);
-                            dbWriter.Fields.Add("RESOURCE_TYPE", objResourceItem.ResourceType);
-                            dbWriter.Fields.Add("RESOURCE_VALUE", objResourceItem.ResourceValue);
-                            dbWriter.Fields.Add("DTTM_RCD_ADDED", Conversion.ToDbDateTime(DateTime.Now));
-                            dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
-                            dbWriter.Fields.Add("ADDED_BY_USER", userName);
-                            dbWriter.Execute();
-
-                            sql = string.Format("SELECT LOCAL_RESOURCE_ID FROM LOCAL_RESOURCE WHERE RESOURCE_KEY=~Resource_Key~ AND LANGUAGE_ID=~Language_Code~  AND PAGE_ID=~Page_Id~");
-                            sqlParameters.Add("Resource_Key", objResourceItem.ResourceKey);
-                            sqlParameters.Add("Language_Code", objResourceItem.LanguageId);
-                            sqlParameters.Add("Page_Id", objResourceItem.PageId);
-                            objResourceItem.ResourceId = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(viewConStr, sql, sqlParameters), clientId);
-                        }
-                        else
-                        {
-                            DbWriter dbWriter = DbFactory.GetDbWriter(viewConStr);
-                            dbWriter.Tables.Add("LOCAL_RESOURCE");
-                            dbWriter.Where.Add(string.Format("LOCAL_RESOURCE_ID={0}", objResourceItem.ResourceId));
-                            dbWriter.Where.Add(string.Format("AND PAGE_ID={0}", objResourceItem.PageId));
-                            dbWriter.Where.Add(string.Format("AND RESOURCE_KEY='{0}'", objResourceItem.ResourceKey));
-                            dbWriter.Where.Add(string.Format("AND LANGUAGE_ID={0}", objResourceItem.LanguageId));
-                            dbWriter.Fields.Add("RESOURCE_VALUE", objResourceItem.ResourceValue);
-                            dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
-                            dbWriter.Fields.Add("ADDED_BY_USER", userName);
-                            dbWriter.Execute();
-                        }
-                    }
-
+                    this.GlobalMessages(objResourceItem, viewConStr, userName, clientId);
                     break;
             }
         }
@@ -737,6 +434,133 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 dbWriter.Execute();
             }
         }
+
+        private void UXChildScreen(ResourceOption objResourceItem, string baseLangCode, string viewConStr, int clientId)
+        {
+            Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
+            int count = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(viewConStr, "SELECT COUNT(1) FROM MDI_MENU WHERE LANGUAGE_CODE=" + objResourceItem.LanguageId), clientId);
+            if (count > 0)
+            {
+                DbWriter dbWriter = DbFactory.GetDbWriter(viewConStr);
+                dbWriter.Tables.Add("MDI_MENU");
+                dbWriter.Where.Add(string.Format("LANGUAGE_CODE={0}", objResourceItem.LanguageId));
+                dbWriter.Fields.Add("MDIMENU_XML", DbFactory.ExecuteScalar(viewConStr, "SELECT MDIMENU_XML FROM MDI_MENU WHERE LANGUAGE_CODE=" + objResourceItem.LanguageId));
+                dbWriter.Fields.Add("CHILDSCREEN_XML", DbFactory.ExecuteScalar(viewConStr, "SELECT CHILDSCREEN_XML FROM MDI_MENU WHERE LANGUAGE_CODE=" + objResourceItem.LanguageId));
+                dbWriter.Fields.Add("UX_CHILDSCREEN_XML", objResourceItem.ResourceValue);
+                dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
+                dbWriter.Execute();
+            }
+            else
+            {
+                DbWriter dbWriter = DbFactory.GetDbWriter(viewConStr);
+                dbWriter.Tables.Add("MDI_MENU");
+                dbWriter.Fields.Add("MDIMENU_XML", DbFactory.ExecuteScalar(viewConStr, "SELECT MDIMENU_XML FROM MDI_MENU WHERE LANGUAGE_CODE=" + int.Parse(baseLangCode)));
+                dbWriter.Fields.Add("LANGUAGE_CODE", objResourceItem.LanguageId);
+                dbWriter.Fields.Add("CHILDSCREEN_XML", DbFactory.ExecuteScalar(viewConStr, "SELECT CHILDSCREEN_XML FROM MDI_MENU WHERE LANGUAGE_CODE=" + int.Parse(baseLangCode)));
+                dbWriter.Fields.Add("UX_CHILDSCREEN_XML", objResourceItem.ResourceValue);
+                dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
+                dbWriter.Execute();
+            }
+        }
+
+        private void GlobalMessages(ResourceOption objResourceItem, string viewConStr, string userName, int clientId)
+        {
+            Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
+            string sql;
+            int count;
+            if (objResourceItem.PageId == "GlobalMessages")
+            {
+                sql = string.Format("SELECT COUNT(GLOBAL_RESOURCE_ID) FROM GLOBAL_RESOURCE WHERE GLOBAL_RESOURCE_ID={0} AND RESOURCE_KEY='{1}' AND LANGUAGE_ID={2}", objResourceItem.ResourceId, objResourceItem.ResourceKey, objResourceItem.LanguageId);
+                count = Convert.ToInt32(DbFactory.ExecuteScalar(viewConStr, sql));
+
+                if (count != 0)
+                {
+                    DbWriter dbWriter = DbFactory.GetDbWriter(viewConStr);
+                    dbWriter.Tables.Add("GLOBAL_RESOURCE");
+                    dbWriter.Where.Add(string.Format("GLOBAL_RESOURCE_ID={0}", objResourceItem.ResourceId));
+                    dbWriter.Where.Add(string.Format("AND RESOURCE_KEY='{0}'", objResourceItem.ResourceKey));
+                    dbWriter.Where.Add(string.Format("AND LANGUAGE_ID={0}", objResourceItem.LanguageId));
+                    dbWriter.Fields.Add("RESOURCE_VALUE", objResourceItem.ResourceValue);
+                    dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
+                    dbWriter.Fields.Add("ADDED_BY_USER", userName);
+                    dbWriter.Execute();
+                }
+                else
+                {
+                    DbWriter dbWriter = DbFactory.GetDbWriter(viewConStr);
+                    eDatabaseType dbType = DbFactory.GetDatabaseType(viewConStr);
+                    dbWriter.Tables.Add("GLOBAL_RESOURCE");
+                    if (dbType == eDatabaseType.DBMS_IS_ORACLE)
+                    {
+                        dbWriter.Fields.Add("GLOBAL_RESOURCE_ID", DbFactory.ExecuteScalar(viewConStr, "SELECT SEQ_GLOBAL_RESOURCE_ID.NEXTVAL FROM DUAL"));
+                    }
+
+                    dbWriter.Fields.Add("DATA_SOURCE_ID", 0);
+                    dbWriter.Fields.Add("LANGUAGE_ID", objResourceItem.LanguageId);
+                    dbWriter.Fields.Add("RESOURCE_KEY", objResourceItem.ResourceKey);
+                    dbWriter.Fields.Add("RESOURCE_TYPE", objResourceItem.ResourceType);
+                    dbWriter.Fields.Add("RESOURCE_VALUE", objResourceItem.ResourceValue);
+                    dbWriter.Fields.Add("DTTM_RCD_ADDED", Conversion.ToDbDateTime(DateTime.Now));
+                    dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
+                    dbWriter.Fields.Add("ADDED_BY_USER", userName);
+                    dbWriter.Execute();
+
+                    sql = string.Format("SELECT GLOBAL_RESOURCE_ID FROM GLOBAL_RESOURCE WHERE RESOURCE_KEY='{0}' AND LANGUAGE_ID={1}", objResourceItem.ResourceKey, objResourceItem.LanguageId);
+                    objResourceItem.ResourceId = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(viewConStr, sql), clientId);
+                }
+            }
+            else
+            {
+                sql = "SELECT COUNT(LOCAL_RESOURCE_ID) FROM LOCAL_RESOURCE WHERE LOCAL_RESOURCE_ID=~Resource_Id~ AND RESOURCE_KEY=~Resource_Key~ AND LANGUAGE_ID=~Language_Code~ AND PAGE_ID=~Page_Id~";
+                sqlParameters.Add("Resource_Id", objResourceItem.ResourceId);
+                sqlParameters.Add("Resource_Key", objResourceItem.ResourceKey);
+                sqlParameters.Add("Language_Code", objResourceItem.LanguageId);
+                sqlParameters.Add("Page_Id", objResourceItem.PageId);
+                count = Convert.ToInt32(DbFactory.ExecuteScalar(viewConStr, sql, sqlParameters));
+                sqlParameters.Clear();
+                if (count == 0)
+                {
+                    DbWriter dbWriter = DbFactory.GetDbWriter(viewConStr);
+                    eDatabaseType dbType = DbFactory.GetDatabaseType(viewConStr);
+                    dbWriter.Tables.Add("LOCAL_RESOURCE");
+                    if (dbType == eDatabaseType.DBMS_IS_ORACLE)
+                    {
+                        dbWriter.Fields.Add("LOCAL_RESOURCE_ID", DbFactory.ExecuteScalar(viewConStr, "SELECT SEQ_LOCAL_RESOURCE_ID.NEXTVAL FROM DUAL"));
+                    }
+
+                    dbWriter.Fields.Add("PAGE_ID", objResourceItem.PageId);
+                    dbWriter.Fields.Add("DATA_SOURCE_ID", 0);
+                    dbWriter.Fields.Add("LANGUAGE_ID", objResourceItem.LanguageId);
+                    dbWriter.Fields.Add("RESOURCE_KEY", objResourceItem.ResourceKey);
+                    dbWriter.Fields.Add("RESOURCE_TYPE", objResourceItem.ResourceType);
+                    dbWriter.Fields.Add("RESOURCE_VALUE", objResourceItem.ResourceValue);
+                    dbWriter.Fields.Add("DTTM_RCD_ADDED", Conversion.ToDbDateTime(DateTime.Now));
+                    dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
+                    dbWriter.Fields.Add("ADDED_BY_USER", userName);
+                    dbWriter.Execute();
+
+                    sql = string.Format("SELECT LOCAL_RESOURCE_ID FROM LOCAL_RESOURCE WHERE RESOURCE_KEY=~Resource_Key~ AND LANGUAGE_ID=~Language_Code~  AND PAGE_ID=~Page_Id~");
+                    sqlParameters.Add("Resource_Key", objResourceItem.ResourceKey);
+                    sqlParameters.Add("Language_Code", objResourceItem.LanguageId);
+                    sqlParameters.Add("Page_Id", objResourceItem.PageId);
+                    objResourceItem.ResourceId = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(viewConStr, sql, sqlParameters), clientId);
+                }
+                else
+                {
+                    DbWriter dbWriter = DbFactory.GetDbWriter(viewConStr);
+                    dbWriter.Tables.Add("LOCAL_RESOURCE");
+                    dbWriter.Where.Add(string.Format("LOCAL_RESOURCE_ID={0}", objResourceItem.ResourceId));
+                    dbWriter.Where.Add(string.Format("AND PAGE_ID={0}", objResourceItem.PageId));
+                    dbWriter.Where.Add(string.Format("AND RESOURCE_KEY='{0}'", objResourceItem.ResourceKey));
+                    dbWriter.Where.Add(string.Format("AND LANGUAGE_ID={0}", objResourceItem.LanguageId));
+                    dbWriter.Fields.Add("RESOURCE_VALUE", objResourceItem.ResourceValue);
+                    dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
+                    dbWriter.Fields.Add("ADDED_BY_USER", userName);
+                    dbWriter.Execute();
+                }
+            }
+        }
+
         private void AddResourceValue(List<IDictionary<string, object>> lstMessage, string p_PageId, string p_LangCode, string viewConStr)
         {
             IDictionary<string, object> objMessage;
@@ -773,83 +597,81 @@ namespace Utilities.API.Helpers.LocalizationSetup
         /// </remarks>
         private void WriteFieldOption(XmlElement sourceElement, List<IDictionary<string, object>> lstMessage, string p_PageId, string p_LangCode, string baseLangCode, string viewConStr)
         {
-            string sName = sourceElement.Name.ToLower();
-
-            if (sName == "control" && sourceElement.GetAttribute("type") != null)
+            string sName = this.GetName(sourceElement.Name.ToLower(), sourceElement);
+            switch (sName)
             {
-                if (sourceElement.GetAttribute("type") == "controlgroup")
-                {
-                    foreach (XmlElement objCtl in sourceElement.SelectNodes("//control[@name='" + sourceElement.GetAttribute("name") + "']//control"))
+                case "control":
+                    switch (sourceElement.GetAttribute("type"))
                     {
-                        if ((objCtl.GetAttribute("type") == "button") || (objCtl.GetAttribute("type") == "buttonscript"))
-                        {
-                            this.GetResourceTypeValue(lstMessage, p_PageId, p_LangCode, viewConStr, objCtl, 4);
-                        }
-                        else if (objCtl.GetAttribute("type") != "space")
-                        {
-                            this.GetResourceTypeValue(lstMessage, p_PageId, p_LangCode, viewConStr, objCtl, 0);
-                        }
-                    }
-                }
-                else if (sourceElement.GetAttribute("type") == "buttonscript" || sourceElement.GetAttribute("type") == "button")
-                {
-                    this.GetResourceTypeValue(lstMessage, p_PageId, p_LangCode, viewConStr, sourceElement, 4);
-                }
-                else if (sourceElement.GetAttribute("type") == "imagebutton")
-                {
-                    this.GetResourceTypeValue(lstMessage, p_PageId, p_LangCode, viewConStr, sourceElement, 2);
-                }
-                else
-                {
-                    this.GetResourceTypeValue(lstMessage, p_PageId, p_LangCode, viewConStr, sourceElement, 0);
-
-                    //// To get Dropdown values if the field is Combobox
-                    if (sourceElement.GetAttribute("type").Equals("combobox", StringComparison.InvariantCultureIgnoreCase))
-                    {
-                        StringBuilder sbSqlCb = new StringBuilder();
-                        IDictionary<string, object> objMessage;
-                        string sKeyNameCb = sourceElement.GetAttribute("name");
-                        sbSqlCb.Append("SELECT CASE WHEN LR2.LOCAL_RESOURCE_ID IS NOT NULL THEN LR2.LOCAL_RESOURCE_ID ELSE LR1.LOCAL_RESOURCE_ID END AS LOCAL_RESOURCE_ID,CASE WHEN LR2.RESOURCE_KEY IS NOT NULL THEN LR2.RESOURCE_KEY ELSE LR1.RESOURCE_KEY END AS RESOURCE_KEY, CASE WHEN LR2.RESOURCE_VALUE IS NOT NULL THEN LR2.RESOURCE_VALUE ELSE LR1.RESOURCE_VALUE END AS RESOURCE_VALUE");
-                        sbSqlCb.Append(" FROM LOCAL_RESOURCE LR1 LEFT OUTER JOIN LOCAL_RESOURCE LR2 ON LR1.PAGE_ID = LR2.PAGE_ID AND LR1.RESOURCE_KEY = LR2.RESOURCE_KEY");
-                        sbSqlCb.AppendFormat(" AND LR2.LANGUAGE_ID={0} WHERE LR1.PAGE_ID = {1} AND LR1.LANGUAGE_ID={2} AND LR1.RESOURCE_KEY like '%{3}%'", p_LangCode, p_PageId, baseLangCode, sKeyNameCb);
-                        using (DbReader objReader = DbFactory.GetDbReader(viewConStr, sbSqlCb.ToString()))
-                        {
-                            while (objReader.Read())
+                        case "controlgroup":
+                            foreach (XmlElement objCtl in sourceElement.SelectNodes("//control[@name='" + sourceElement.GetAttribute("name") + "']//control"))
                             {
-                                objMessage = new Dictionary<string, object>();
-                                objMessage.Add("resourceValue", objReader.GetString("RESOURCE_VALUE"));
-                                objMessage.Add("resourceKey", sourceElement.GetAttribute("name"));
-                                objMessage.Add("resourceId", objReader.GetInt32("LOCAL_RESOURCE_ID"));
-                                objMessage.Add("resourceType", 13);
-                                objMessage.Add("pageId", p_PageId);
-                                lstMessage.Add(objMessage);
+                                this.GetResourceTypeValueButtonOrSpace(objCtl, lstMessage, p_PageId, p_LangCode, viewConStr);
                             }
-                        }
+                            break;
+                        case "buttonscript":
+                        case "button":
+                            this.GetResourceTypeValue(lstMessage, p_PageId, p_LangCode, viewConStr, sourceElement, 4);
+                            break;
+                        case "imagebutton":
+                            this.GetResourceTypeValue(lstMessage, p_PageId, p_LangCode, viewConStr, sourceElement, 2);
+                            break;
+                        default:
+
+                            this.GetResourceTypeValue(lstMessage, p_PageId, p_LangCode, viewConStr, sourceElement, 0);
+
+                            if (sourceElement.GetAttribute("type").Equals("combobox", StringComparison.InvariantCultureIgnoreCase))
+                            {
+                                StringBuilder sbSqlCb = new StringBuilder();
+                                IDictionary<string, object> objMessage;
+                                string sKeyNameCb = sourceElement.GetAttribute("name");
+                                sbSqlCb.Append("SELECT CASE WHEN LR2.LOCAL_RESOURCE_ID IS NOT NULL THEN LR2.LOCAL_RESOURCE_ID ELSE LR1.LOCAL_RESOURCE_ID END AS LOCAL_RESOURCE_ID,CASE WHEN LR2.RESOURCE_KEY IS NOT NULL THEN LR2.RESOURCE_KEY ELSE LR1.RESOURCE_KEY END AS RESOURCE_KEY, CASE WHEN LR2.RESOURCE_VALUE IS NOT NULL THEN LR2.RESOURCE_VALUE ELSE LR1.RESOURCE_VALUE END AS RESOURCE_VALUE");
+                                sbSqlCb.Append(" FROM LOCAL_RESOURCE LR1 LEFT OUTER JOIN LOCAL_RESOURCE LR2 ON LR1.PAGE_ID = LR2.PAGE_ID AND LR1.RESOURCE_KEY = LR2.RESOURCE_KEY");
+                                sbSqlCb.AppendFormat(" AND LR2.LANGUAGE_ID={0} WHERE LR1.PAGE_ID = {1} AND LR1.LANGUAGE_ID={2} AND LR1.RESOURCE_KEY like '%{3}%'", p_LangCode, p_PageId, baseLangCode, sKeyNameCb);
+                                using (DbReader objReader = DbFactory.GetDbReader(viewConStr, sbSqlCb.ToString()))
+                                {
+                                    while (objReader.Read())
+                                    {
+                                        objMessage = new Dictionary<string, object>();
+                                        objMessage.Add("resourceValue", objReader.GetString("RESOURCE_VALUE"));
+                                        objMessage.Add("resourceKey", sourceElement.GetAttribute("name"));
+                                        objMessage.Add("resourceId", objReader.GetInt32("LOCAL_RESOURCE_ID"));
+                                        objMessage.Add("resourceType", 13);
+                                        objMessage.Add("pageId", p_PageId);
+                                        lstMessage.Add(objMessage);
+                                    }
+                                }
+                            }
+
+                            break;
                     }
-                }
-            }
-            else if (sName == "group")
-            {
-                this.GetResourceTypeValue(lstMessage, p_PageId, p_LangCode, viewConStr, sourceElement, 0);
-            }
-            else if (sName == "button" || sName == "buttonscript")
-            {
-                if (sourceElement.ParentNode.Name == "toolbar")
-                {
-                    this.GetResourceTypeValue(lstMessage, p_PageId, p_LangCode, viewConStr, sourceElement, 2);
-                }
-                else
-                {
-                    this.GetResourceTypeValue(lstMessage, p_PageId, p_LangCode, viewConStr, sourceElement, 4);
-                }
-            }
-            else if (sName == "form")
-            {
-                this.GetResourceTypeValue(lstMessage, p_PageId, p_LangCode, viewConStr, sourceElement, 0);
+
+                    break;
+                case "group":
+                    this.GetResourceTypeValue(lstMessage, p_PageId, p_LangCode, viewConStr, sourceElement, 0);
+                    break;
+                case "button":
+                case "buttonscript":
+                    switch (sourceElement.ParentNode.Name)
+                    {
+                        case "toolbar":
+                            this.GetResourceTypeValue(lstMessage, p_PageId, p_LangCode, viewConStr, sourceElement, 2);
+                            break;
+                        default:
+                            this.GetResourceTypeValue(lstMessage, p_PageId, p_LangCode, viewConStr, sourceElement, 4);
+                            break;
+                    }
+
+                    break;
+                case "form":
+                    this.GetResourceTypeValue(lstMessage, p_PageId, p_LangCode, viewConStr, sourceElement, 0);
+                    break;
+                default:
+                    break;
             }
         }
 
-        private void GetResourceTypeValue(List<IDictionary<string, object>> lstMessage, string pageId, string langCode,  string viewConStr, XmlElement sourceElement, int resourceType)
+        private void GetResourceTypeValue(List<IDictionary<string, object>> lstMessage, string pageId, string langCode, string viewConStr, XmlElement sourceElement, int resourceType)
         {
             IDictionary<string, object> objMessage;
             string sbSql = string.Format("SELECT LOCAL_RESOURCE_ID,RESOURCE_VALUE,RESOURCE_TYPE FROM LOCAL_RESOURCE WHERE  PAGE_ID={0} AND LANGUAGE_ID={1} AND RESOURCE_KEY='{2}' ORDER BY RESOURCE_TYPE", pageId, langCode, sourceElement.GetAttribute("name"));
@@ -887,12 +709,12 @@ namespace Utilities.API.Helpers.LocalizationSetup
             string sReturnValue = string.Empty;
             if (p_objElement.GetAttribute("title") != null && !string.IsNullOrEmpty(p_objElement.GetAttribute("title").Trim()))
             {
-                    sReturnValue = p_objElement.GetAttribute("title");
+                sReturnValue = p_objElement.GetAttribute("title");
             }
 
             if (!string.IsNullOrEmpty(p_objElement.GetAttribute("title")) && p_objElement.GetAttribute("pvtitle") != null && !string.IsNullOrEmpty(p_objElement.GetAttribute("pvtitle").Trim()))
             {
-                    sReturnValue = p_objElement.GetAttribute("pvtitle");
+                sReturnValue = p_objElement.GetAttribute("pvtitle");
             }
             else if (p_objElement.GetAttribute("pvtitle") != null && !string.IsNullOrEmpty(p_objElement.GetAttribute("pvtitle").Trim()))
             {
@@ -904,8 +726,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 sReturnValue = p_objElement.GetAttribute("gridtitle");
             }
 
-           
-
             return sReturnValue;
         }
 
@@ -915,7 +735,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
             string sLOBForPowerView = ((XmlElement)p_objXMLDocument.GetElementsByTagName("form")[0]).GetAttribute("name");
             if (!string.IsNullOrEmpty(sTableName.Trim()))
             {
-                XmlElement objSuppGrp;
                 string suppObjectXml = string.Empty;
                 XmlDocument objSuppDoc = new XmlDocument();
                 string supplementalUrl = "riskmasterapi/extensionfields/supplementals?tablename=" + sTableName + "&lob=" + sLOBForPowerView;
@@ -947,35 +766,337 @@ namespace Utilities.API.Helpers.LocalizationSetup
                             }
                         }
 
-                    if (!string.IsNullOrEmpty(suppObjectXml))
+                        this.CreateSupplementObject(suppObjectXml, sTableName, ref p_objXMLDocument);
+                    }
+                }
+            }
+        }
+
+        private void CreateSupplementObject(string suppObjectXml, string sTableName, ref XmlDocument p_objXMLDocument)
+        {
+            if (!string.IsNullOrEmpty(suppObjectXml))
+            {
+                XmlDocument objSuppDoc = new XmlDocument();
+                XmlElement objSuppGrp;
+                objSuppDoc.LoadXml(suppObjectXml);
+                objSuppGrp = p_objXMLDocument.CreateElement("group");
+                foreach (XmlAttribute attr in objSuppDoc.SelectSingleNode("//group").Attributes)
+                {
+                    if (attr.Value == "jurisgroup")
                     {
-                        objSuppDoc.LoadXml(suppObjectXml);
-                        objSuppGrp = p_objXMLDocument.CreateElement("group");
-                        foreach (XmlAttribute attr in objSuppDoc.SelectSingleNode("//group").Attributes)
+                        attr.Value = "pvjurisgroup";
+                    }
+
+                    objSuppGrp.SetAttribute(attr.Name, attr.Value);
+                }
+
+                if (sTableName == "FUNDS_TRANS_SPLIT_SUPP" && !string.IsNullOrEmpty(objSuppDoc.SelectSingleNode("//group").InnerXml))
+                {
+                    string sTempInnerXML = objSuppDoc.SelectSingleNode("//group").InnerXml;
+                    sTempInnerXML = sTempInnerXML.Replace("/Instance/*/Supplementals", "/option/Supplementals");
+
+                    objSuppGrp.InnerXml = sTempInnerXML;
+                }
+                else
+                {
+                    objSuppGrp.InnerXml = objSuppDoc.SelectSingleNode("//group").InnerXml;
+                }
+
+                p_objXMLDocument.SelectSingleNode("//form").InsertAfter(objSuppGrp, p_objXMLDocument.SelectSingleNode("//form/group[last()]"));
+            }
+        }
+
+        private string GetName(string sName, XmlElement sourceElement)
+        {
+            if (sName == "control" && sourceElement.GetAttribute("type") != null)
+            {
+                return "control";
+            }
+            else
+            {
+                return sourceElement.Name.ToLower();
+            }
+        }
+
+        private void GetResourceTypeValueButtonOrSpace(XmlElement objCtl, List<IDictionary<string, object>> lstMessage, string p_PageId, string p_LangCode, string viewConStr)
+        {
+            if ((objCtl.GetAttribute("type") == "button") || (objCtl.GetAttribute("type") == "buttonscript"))
+            {
+                this.GetResourceTypeValue(lstMessage, p_PageId, p_LangCode, viewConStr, objCtl, 4);
+            }
+            else if (objCtl.GetAttribute("type") != "space")
+            {
+                this.GetResourceTypeValue(lstMessage, p_PageId, p_LangCode, viewConStr, objCtl, 0);
+            }
+        }
+
+        private void AppendRootNode(StringBuilder sbSql, string rootnodeValue)
+        {
+            if (!string.IsNullOrEmpty(rootnodeValue))
+            {
+                sbSql.Append(string.Format(" AND RESOURCE_KEY IN ({0})", rootnodeValue));
+            }
+        }
+
+        private void MDINodeCountDiff(int iCount, string rootnodeValue, StringBuilder sbSql, int resourceType, string baseLangCode, string selectedLangCode, ConnectionStrings connectionStringKeys, ref List<IDictionary<string, object>> lstMDINode)
+        {
+            DbReader objReader = null;
+            IDictionary<string, object> objMDINode;
+            if (lstMDINode.Count != iCount)
+            {
+                sbSql.Clear();
+                if (string.IsNullOrEmpty(rootnodeValue))
+                {
+                    if (resourceType == 0)
+                    {
+                        sbSql.Append(string.Format("SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0} AND RESOURCE_KEY NOT IN (SELECT RESOURCE_KEY FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={1}) ORDER BY RESOURCE_TYPE", baseLangCode, selectedLangCode));
+                    }
+                    else
+                    {
+                        sbSql.Append(string.Format("SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0} AND RESOURCE_TYPE=12 AND RESOURCE_KEY NOT IN (SELECT RESOURCE_KEY FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={1} AND RESOURCE_TYPE=12 ) ORDER BY RESOURCE_TYPE", baseLangCode, selectedLangCode));
+                    }
+                }
+                else
+                {
+                    sbSql.Append(" SELECT GLOBAL_RESOURCE_ID,RESOURCE_KEY,RESOURCE_VALUE,RESOURCE_TYPE ");
+                    sbSql.AppendFormat(" FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0} ", baseLangCode);
+                    sbSql.Append("AND RESOURCE_KEY NOT IN (SELECT RESOURCE_KEY");
+                    sbSql.AppendFormat(" FROM GLOBAL_RESOURCE WHERE LANGUAGE_ID={0})", selectedLangCode);
+                    sbSql.AppendFormat(" AND RESOURCE_TYPE =12");
+                    if (!string.IsNullOrEmpty(rootnodeValue))
+                    {
+                        sbSql.AppendFormat(" AND RESOURCE_KEY IN ({0})", rootnodeValue);
+                    }
+                }
+
+                using (objReader = DbFactory.GetDbReader(connectionStringKeys.ViewDataSource, sbSql.ToString()))
+                {
+                    while (objReader.Read())
+                    {
+                        objMDINode = new Dictionary<string, object>();
+                        objMDINode.Add("resourceKey", objReader.GetString("RESOURCE_KEY"));
+                        objMDINode.Add("resourceValue", objReader.GetString("RESOURCE_VALUE"));
+                        objMDINode.Add("resourceId", objReader.GetInt32("GLOBAL_RESOURCE_ID"));
+                        objMDINode.Add("resourceType", objReader.GetInt32("RESOURCE_TYPE"));
+                        lstMDINode.Add(objMDINode);
+                    }
+                }
+            }
+        }
+
+        private void AddNodeToList(XmlNode node, ref List<string> lstParentNode)
+        {
+            if (node.NodeType != XmlNodeType.Comment)
+            {
+                lstParentNode.Add("uxmdimenu." + node.Attributes["sysName"].Value);
+            }
+        }
+
+        private void SearchType5OracleQuery(int categoryId, int tableId, StringBuilder sbSql, string displayCategory)
+        {
+            if (categoryId == 20)
+            {
+                if (tableId != 0)
+                {
+                    sbSql.Append(string.Format("SELECT GLOSSARY.TABLE_ID AS SEARCH_VALUE,'srh' || (REPLACE(SUPP_TABLE_NAME,' ',''))||(REPLACE(USER_PROMPT,' ','')) AS RESOURCE_KEY,(SUPP_DICTIONARY.USER_PROMPT ||'|^|'|| SUPP_TABLE_NAME) AS SEARCH_TEXT FROM SUPP_DICTIONARY ,GLOSSARY,GLOSSARY_TEXT WHERE SUPP_TABLE_NAME IN (SELECT GLOSSARY.SYSTEM_TABLE_NAME FROM GROUP_PERMISSIONS,GLOSSARY_TEXT,GLOSSARY WHERE GROUP_PERMISSIONS.FUNC_ID =  5000000 + GLOSSARY.TABLE_ID*20 AND GLOSSARY.GLOSSARY_TYPE_CODE=468  AND GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID AND GLOSSARY_TEXT.LANGUAGE_CODE=1033 ) AND FIELD_TYPE <> 7 AND FIELD_TYPE <> 20 AND FIELD_TYPE <> 4  AND FIELD_TYPE<> 17 AND GLOSSARY.SYSTEM_TABLE_NAME=SUPP_DICTIONARY.SUPP_TABLE_NAME AND GLOSSARY.GLOSSARY_TYPE_CODE=468  AND GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID AND GLOSSARY_TEXT.LANGUAGE_CODE=1033  AND GLOSSARY.TABLE_ID={0} ORDER BY SUPP_DICTIONARY.SUPP_TABLE_NAME", tableId));
+                }
+            }
+            else
+            {
+                sbSql.Append(string.Format("SELECT DISPLAY_CAT,FIELD_ID AS SEARCH_VALUE ,(FIELD_DESC ||'|^|'||nvl(FIELD_NAME,'')) AS SEARCH_TEXT ,FIELD_TYPE,('srh' || REPLACE('{0}', ' ','') || REPLACE(FIELD_DESC, ' ','')) AS RESOURCE_KEY FROM SEARCH_DICTIONARY  WHERE CAT_ID = {1} AND DISPLAY_CAT= '{2}' ORDER BY DISPLAY_CAT,FIELD_DESC", displayCategory, categoryId, displayCategory));
+            }
+        }
+
+        private void SearchType5Query(int categoryId, int tableId, StringBuilder sbSql, string displayCategory)
+        {
+            if (categoryId == 20)
+            {
+                if (tableId != 0)
+                {
+                    sbSql.Append(string.Format("SELECT GLOSSARY.TABLE_ID AS SEARCH_VALUE,'srh' + (REPLACE(SUPP_TABLE_NAME,' ',''))+(REPLACE(USER_PROMPT,' ','')) AS RESOURCE_KEY,(SUPP_DICTIONARY.USER_PROMPT +'|^|'+ SUPP_TABLE_NAME) AS SEARCH_TEXT FROM SUPP_DICTIONARY ,GLOSSARY,GLOSSARY_TEXT WHERE SUPP_TABLE_NAME IN (SELECT GLOSSARY.SYSTEM_TABLE_NAME FROM GROUP_PERMISSIONS,GLOSSARY_TEXT,GLOSSARY WHERE GROUP_PERMISSIONS.FUNC_ID =  5000000 + GLOSSARY.TABLE_ID*20 AND GLOSSARY.GLOSSARY_TYPE_CODE=468  AND GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID AND GLOSSARY_TEXT.LANGUAGE_CODE=1033 ) AND FIELD_TYPE <> 7 AND FIELD_TYPE <> 20 AND FIELD_TYPE <> 4  AND FIELD_TYPE<> 17 AND GLOSSARY.SYSTEM_TABLE_NAME=SUPP_DICTIONARY.SUPP_TABLE_NAME AND GLOSSARY.GLOSSARY_TYPE_CODE=468  AND GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID AND GLOSSARY_TEXT.LANGUAGE_CODE=1033  AND GLOSSARY.TABLE_ID={0} ORDER BY SUPP_DICTIONARY.SUPP_TABLE_NAME ", tableId));
+                }
+            }
+            else
+            {
+                sbSql.Append(string.Format("SELECT DISPLAY_CAT,FIELD_ID AS SEARCH_VALUE ,(FIELD_DESC +'|^|'+ ISNULL(FIELD_NAME,'')) AS SEARCH_TEXT ,FIELD_TYPE,('srh' + REPLACE('{0}', ' ','') + REPLACE(FIELD_DESC, ' ','')) AS RESOURCE_KEY FROM SEARCH_DICTIONARY  WHERE CAT_ID = {1} AND DISPLAY_CAT=  '{2}' ORDER BY DISPLAY_CAT,FIELD_DESC", displayCategory, categoryId, displayCategory));
+            }
+        }
+
+        private void SearchType6OracleQuery(int categoryId, int tableId, StringBuilder sbSql, string displayCategory)
+        {
+
+            if (categoryId == 20)
+            {
+                if (tableId != 0)
+                {
+                    sbSql.Append(string.Format("SELECT GLOSSARY.TABLE_ID AS SEARCH_VALUE,('srh'|| REPLACE(GLOSSARY.SYSTEM_TABLE_NAME ,' ','')) as RESOURCE_KEY,GLOSSARY.SYSTEM_TABLE_NAME AS SEARCH_TEXT FROM GLOSSARY, GLOSSARY_TEXT WHERE GLOSSARY.GLOSSARY_TYPE_CODE=468  and GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID and GLOSSARY_TEXT.LANGUAGE_CODE=1033 and  GLOSSARY.TABLE_ID={0} ORDER BY TABLE_NAME", tableId));
+                }
+            }
+            else
+            {
+                sbSql.Append(string.Format("select Distinct (DISPLAY_CAT) as SEARCH_TEXT, CAT_ID AS SEARCH_VALUE , ('srh'|| REPLACE(DISPLAY_CAT, ' ','')) AS RESOURCE_KEY  from SEARCH_DICTIONARY where CAT_ID = {0} ORDER BY SEARCH_TEXT", categoryId));
+            }
+
+        }
+
+        private void SearchType6Query(int categoryId, int tableId, StringBuilder sbSql, string displayCategory)
+        {
+            if (categoryId == 20)
+            {
+                if (tableId != 0)
+                {
+                    sbSql.Append(string.Format("SELECT GLOSSARY.TABLE_ID AS SEARCH_VALUE,('srh'+ REPLACE(GLOSSARY.SYSTEM_TABLE_NAME ,' ','')) as RESOURCE_KEY,GLOSSARY.SYSTEM_TABLE_NAME AS SEARCH_TEXT FROM GLOSSARY, GLOSSARY_TEXT WHERE GLOSSARY.GLOSSARY_TYPE_CODE=468  and GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID and GLOSSARY_TEXT.LANGUAGE_CODE=1033 and  GLOSSARY.TABLE_ID={0} ORDER BY TABLE_NAME ", tableId));
+                }
+            }
+            else
+            {
+                sbSql.Append(string.Format("select Distinct (DISPLAY_CAT) as SEARCH_TEXT, CAT_ID AS SEARCH_VALUE , ('srh'+ REPLACE(DISPLAY_CAT, ' ','')) AS RESOURCE_KEY  from SEARCH_DICTIONARY where CAT_ID = {0} ORDER BY SEARCH_TEXT", categoryId));
+            }
+        }
+
+        private void AppendSearchCatQuery(eDatabaseType dbType, StringBuilder sbSql)
+        {
+            if (dbType == eDatabaseType.DBMS_IS_ORACLE)
+            {
+                sbSql.Append("select CAT_ID  AS SEARCH_VALUE , CAT_NAME AS SEARCH_TEXT,('srh'||REPLACE(CAT_NAME, ' ','')) AS RESOURCE_KEY from SEARCH_CAT ORDER BY CAT_NAME");
+            }
+            else
+            {
+                sbSql.Append("select CAT_ID AS SEARCH_VALUE , CAT_NAME AS SEARCH_TEXT,('srh'+REPLACE(CAT_NAME, ' ','')) AS RESOURCE_KEY from SEARCH_CAT ORDER BY CAT_NAME");
+            }
+        }
+
+        private void AppendGlossaryQuery(eDatabaseType dbType, StringBuilder sbSql)
+        {
+            if (dbType == eDatabaseType.DBMS_IS_ORACLE)
+            {
+                sbSql.Append("SELECT GLOSSARY.TABLE_ID AS SEARCH_VALUE,(GLOSSARY_TEXT.TABLE_NAME ||'|^|'|| GLOSSARY.SYSTEM_TABLE_NAME)AS SEARCH_TEXT,('srh'|| REPLACE(GLOSSARY_TEXT.TABLE_NAME ,' ',''))AS RESOURCE_KEY FROM GLOSSARY,GLOSSARY_TEXT WHERE GLOSSARY.GLOSSARY_TYPE_CODE=468  and GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID and GLOSSARY_TEXT.LANGUAGE_CODE=1033 ORDER BY TABLE_NAME");
+            }
+            else
+            {
+                sbSql.Append("SELECT GLOSSARY.TABLE_ID AS SEARCH_VALUE,(GLOSSARY_TEXT.TABLE_NAME +'|^|'+ GLOSSARY.SYSTEM_TABLE_NAME)AS SEARCH_TEXT,('srh'+ REPLACE(GLOSSARY_TEXT.TABLE_NAME ,' ',''))AS RESOURCE_KEY FROM GLOSSARY,GLOSSARY_TEXT WHERE GLOSSARY.GLOSSARY_TYPE_CODE=468  and GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID and GLOSSARY_TEXT.LANGUAGE_CODE=1033 ORDER BY TABLE_NAME");
+            }
+        }
+
+        private string SetLanguageCode(string langCode, string baseLangCode)
+        {
+            if (string.IsNullOrEmpty(langCode) || langCode == "0")
+            {
+                return baseLangCode;
+            }
+            else
+            {
+                return langCode;
+            }
+        }
+
+        private string GetViewXml(DbReader objReader)
+        {
+            if (Conversion.ConvertObjToStr(objReader["UX_VIEW_XML"]) != null)
+            {
+                return Conversion.ConvertObjToStr(objReader["UX_VIEW_XML"]);
+            }
+            else
+            {
+                return Conversion.ConvertObjToStr(objReader["VIEW_XML"]);
+            }
+        }
+
+        private void AppendSupplementalDefination(DbReader objReader, UserLogin objUserLogin,IConfiguration configKeys, string authToken, ref XmlDocument objXMLlstFields)
+        {
+            if (objReader.Read())
+            {
+                string sXml = this.GetViewXml(objReader);
+                objXMLlstFields.LoadXml(sXml);
+                this.AddSuppDefinition(objUserLogin, objXMLlstFields, configKeys, authToken);
+            }
+        }
+
+        private bool IsNotIDAndHidden(XmlNode objElem)
+        {
+            return objElem.NodeType == XmlNodeType.Element && ((XmlElement)objElem).GetAttribute("type") != "id" && ((XmlElement)objElem).GetAttribute("type") != "hidden" && ((XmlElement)objElem).GetAttribute("type") != "javascript";
+        }
+
+        private bool IsControlRequired(XmlNode objElem)
+        {
+            return objElem.Name.ToLower() == "control" && ((XmlElement)objElem).GetAttribute("required") != null && ((XmlElement)objElem).GetAttribute("required").ToLower() != "yes";
+        }
+
+        private bool IsNoLineOrBreak(XmlNode objDisplayColumnChildNode)
+        {
+            return objDisplayColumnChildNode.Name.ToLower() == "control" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != null && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "id" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "hidden" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "javascript" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "linebreak" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "blank";
+        }
+
+        private void GetResourceFDML(string pageId, UserLogin objUserLogin,  string baseLangCode, string langCode, ConnectionStrings connectionStringKeys, IConfiguration configKeys, string authToken, ref List<IDictionary<string, object>> lstMLMessage)
+        {
+            StringBuilder sbSql = new StringBuilder();
+            DbReader objReader;
+            IDictionary<string, object> objUserMessage;
+            string sXml;
+            string sPageName = Convert.ToString(DbFactory.ExecuteScalar(connectionStringKeys.ViewDataSource, "SELECT PAGE_NAME FROM PAGE_INFO WHERE PAGE_ID=" + pageId));
+            sbSql.Append(string.Format("SELECT VIEW_XML, UX_VIEW_XML FROM NET_VIEW_FORMS WHERE VIEW_ID = {0} AND LOWER(FORM_NAME)='{1}' AND DATA_SOURCE_ID='{2}'", Constants.Views.BASE_VIEWID, sPageName.ToLower().Substring(0, sPageName.ToLower().IndexOf(".aspx")) + ".xml", objUserLogin.DatabaseId));
+            XmlDocument objXMLlstFields = new XmlDocument();
+            using (objReader = DbFactory.GetDbReader(connectionStringKeys.ViewDataSource, sbSql.ToString()))
+            {
+                this.AppendSupplementalDefination(objReader, objUserLogin, configKeys, authToken, ref objXMLlstFields);
+            }
+
+            if ((XmlElement)objXMLlstFields.SelectSingleNode("/form") != null)
+            {
+                this.WriteFieldOption((XmlElement)objXMLlstFields.SelectSingleNode("/form"), lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
+                this.AddResourceValue(lstMLMessage, pageId, langCode, connectionStringKeys.ViewDataSource);
+                XmlNode objNode = objXMLlstFields.GetElementsByTagName("form").Item(0);
+                foreach (XmlNode objElem in objNode.ChildNodes)
+                {
+                    if (this.IsNotIDAndHidden(objElem))
+                    {
+                        if (this.IsControlRequired(objElem))
                         {
-                            if (attr.Value == "jurisgroup")
+                            this.WriteFieldOption((XmlElement)objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
+                        }
+                        else if (objElem.Name.ToLower() == "group")
+                        {
+                            this.WriteFieldOption((XmlElement)objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
+                            foreach (XmlNode objGroupChildNode in objElem.ChildNodes)
                             {
-                                attr.Value = "pvjurisgroup";
+                                if (objGroupChildNode.Name.ToLower() == "displaycolumn")
+                                {
+                                    foreach (XmlNode objDisplayColumnChildNode in objGroupChildNode.ChildNodes)
+                                    {
+                                        if (this.IsNoLineOrBreak(objDisplayColumnChildNode))
+                                        {
+                                            this.WriteFieldOption((XmlElement)objDisplayColumnChildNode, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
+                                        }
+                                    }
+                                }
                             }
-
-                            objSuppGrp.SetAttribute(attr.Name, attr.Value);
-                        }
-
-                        if (sTableName == "FUNDS_TRANS_SPLIT_SUPP" && !string.IsNullOrEmpty(objSuppDoc.SelectSingleNode("//group").InnerXml))
-                        {
-                            string sTempInnerXML = objSuppDoc.SelectSingleNode("//group").InnerXml;
-                            sTempInnerXML = sTempInnerXML.Replace("/Instance/*/Supplementals", "/option/Supplementals");
-
-                            objSuppGrp.InnerXml = sTempInnerXML;
-                        }
-                        else
-                        {
-                            objSuppGrp.InnerXml = objSuppDoc.SelectSingleNode("//group").InnerXml;
-                        }
-
-                            p_objXMLDocument.SelectSingleNode("//form").InsertAfter(objSuppGrp, p_objXMLDocument.SelectSingleNode("//form/group[last()]"));
                         }
                     }
+                }
+
+                XmlNodeList objNodeList;
+                objNodeList = objXMLlstFields.SelectNodes("form/button");
+                foreach (XmlElement objElem in objNodeList)
+                {
+                    this.WriteFieldOption(objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
+                }
+
+                objNodeList = objXMLlstFields.SelectNodes("form/buttonscript");
+                foreach (XmlElement objElem in objNodeList)
+                {
+                    this.WriteFieldOption(objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
+                }
+
+                objNodeList = objXMLlstFields.SelectNodes("form/toolbar/button");
+                foreach (XmlElement objElem in objNodeList)
+                {
+                    this.WriteFieldOption(objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
+                }
+
+                objNodeList = objXMLlstFields.SelectNodes("Document/FieldList");
+                foreach (XmlElement objElem in objNodeList)
+                {
+                    this.WriteFieldOption(objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
                 }
             }
         }
