@@ -256,15 +256,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             try
             {
                 objDOM = p_objDOC;
-                CreatePurgeSwitch(p_iDiaryStatus, out sSQL, objDOM, sStatus);
-                CreatePurgeSwitchSec(p_iDiaryStatus, out sWhere);
+                sSQL = CreatePurgeSwitch(p_iDiaryStatus, objDOM);
+                sWhere = CreatePurgeSwitchWhereClause(p_iDiaryStatus);
 
                 sbTemp = new StringBuilder();
                 objNode = objDOM.SelectSingleNode("//WPAUtil/Purge/User");
                 if (objNode.InnerText != null)
                     arrSelectedUsers = objNode.InnerText.Split(' ');
 
-                CreatePurgearrSelectedUsers(arrSelectedUsers, sbTemp);
+                sbTemp = CreatePurgearrSelectedUsers(arrSelectedUsers);
                 if (!sbTemp.ToString().Equals(""))
                 {
                     sWhere = sWhere + " AND " + "(" + sbTemp.ToString() + ")";
@@ -307,8 +307,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         }
 
-        private StringBuilder CreatePurgearrSelectedUsers(string[]  arrSelectedUsers, StringBuilder sbTemp)
+        private StringBuilder CreatePurgearrSelectedUsers(string[] arrSelectedUsers)
         {
+            StringBuilder sbTemp = new StringBuilder();
             if (arrSelectedUsers != null)
             {
                 for (int i = 0; i < arrSelectedUsers.Length; i++)
@@ -326,10 +327,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             return sbTemp;
         }
 
-        private string CreatePurgeSwitch(int p_iDiaryStatus, out string sSQL, XmlDocument objDOM, string sStatus)
+        private string CreatePurgeSwitch(int p_iDiaryStatus, XmlDocument objDOM)
         {
             XmlNode objNode = null;
-            sSQL = "";
+            string sSQL = "";
+            string sStatus = "";
             switch (p_iDiaryStatus)
             {
                 case 1://open
@@ -351,9 +353,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             return sSQL;
         }
-        private string CreatePurgeSwitchSec(int p_iDiaryStatus, out string sWhere)
+        private string CreatePurgeSwitchWhereClause(int p_iDiaryStatus)
         {
-            sWhere = "";
+            string sWhere = "";
             switch (p_iDiaryStatus)
             {
                 case 1://open

@@ -606,33 +606,47 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         }
         private void SqlResultPostal(XmlDocument p_objXmlDocument, string sRowId, string sOffice, string sTemp, SortedList slPostalCodes)
         {
-            XmlElement objElement = null;           
+            XmlElement objElement = null;
             XmlElement objLstRow = null;
             StringBuilder sbSql = new StringBuilder();
-            sbSql.Append(" SELECT ZIP_CODE FROM WCP_AGNCY_SERV_ZIP WHERE STATE_ROW_ID =  " + sRowId);
-            sbSql.Append(" AND FUNCTION_CODE_ID = " + sOffice);
-            sbSql.Append(" ORDER BY ZIP_CODE ASC");
-            using (DbReader objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
+            try
             {
-                while (objRead.Read())
+                sbSql.Append(" SELECT ZIP_CODE FROM WCP_AGNCY_SERV_ZIP WHERE STATE_ROW_ID =  " + sRowId);
+                sbSql.Append(" AND FUNCTION_CODE_ID = " + sOffice);
+                sbSql.Append(" ORDER BY ZIP_CODE ASC");
+                using (DbReader objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
                 {
+                    while (objRead.Read())
+                    {
 
-                    slPostalCodes.Remove(Conversion.ConvertObjToStr(objRead.GetValue("ZIP_CODE")));
+                        slPostalCodes.Remove(Conversion.ConvertObjToStr(objRead.GetValue("ZIP_CODE")));
 
+                    }
+                }
+                objElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='JurisdictionalTableName']");
+                if (!sTemp.Trim().Equals(""))
+                {
+                    IDictionaryEnumerator objEnum = slPostalCodes.GetEnumerator();
+                    while (objEnum.MoveNext())
+                    {
+                        objLstRow = p_objXmlDocument.CreateElement("option");
+                        objLstRow.InnerText = Conversion.ConvertObjToStr(objEnum.Value.ToString());
+                        objLstRow.SetAttribute("value", objEnum.Value.ToString());
+                        objElement.AppendChild(objLstRow);
+                    }
                 }
             }
-            objElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='JurisdictionalTableName']");
-            if (!sTemp.Trim().Equals(""))
+            catch (Exception)
             {
-                IDictionaryEnumerator objEnum = slPostalCodes.GetEnumerator();
-                while (objEnum.MoveNext())
-                {
-                    objLstRow = p_objXmlDocument.CreateElement("option");
-                    objLstRow.InnerText = Conversion.ConvertObjToStr(objEnum.Value.ToString());
-                    objLstRow.SetAttribute("value", objEnum.Value.ToString());
-                    objElement.AppendChild(objLstRow);
-                }
+                throw;
+
             }
+            finally
+            {
+                objLstRow = null;
+                slPostalCodes = null;
+            }
+
         }
         private void SqlResultset(XmlDocument p_objXmlDocument, string sAgents, string sRowId, string sOffice, string sTemp)
         {
@@ -643,86 +657,100 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlElement objLstRow = null;
             XmlNode objNode = null;
             StringBuilder sbSql;
-            if (!sAgents.Trim().Equals(""))
+            try
             {
-                sbSql = new StringBuilder();
-                sbSql.Append(" SELECT DISTINCT * FROM WCP_STATE_AGENCY WHERE STATE_ROW_ID =  " + sRowId);
-                sbSql.Append(" AND FUNCTION_CODE_ID = " + sOffice);
-                sbSql.Append(" AND AGENCY_ID = " + sAgents);
-                using (objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
+                if (!sAgents.Trim().Equals(""))
                 {
-                    if (objRead.Read())
+                    sbSql = new StringBuilder();
+                    sbSql.Append(" SELECT DISTINCT * FROM WCP_STATE_AGENCY WHERE STATE_ROW_ID =  " + sRowId);
+                    sbSql.Append(" AND FUNCTION_CODE_ID = " + sOffice);
+                    sbSql.Append(" AND AGENCY_ID = " + sAgents);
+                    using (objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
                     {
-                        objNode = p_objXmlDocument.SelectSingleNode("//control[@name='BusinessName']");
-                        objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("LAST_NAME"));
-                        objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Address1']");
-                        objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("ADDR1"));
-                        objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Address2']");
-                        objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("ADDR2"));
-
-
-                        objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Address3']");
-                        objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("ADDR3"));
-                        objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Address4']");
-                        objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("ADDR4"));
-
-                        objNode = p_objXmlDocument.SelectSingleNode("//control[@name='City']");
-                        objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("CITY"));
-                        objNode = p_objXmlDocument.SelectSingleNode("//control[@name='PostCode']");
-                        objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("ZIP_CODE"));
-                        objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Contact']");
-                        objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("CONTACT"));
-                        objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ContactPhone']");
-                        objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("PHONE"));
-                        objNode = p_objXmlDocument.SelectSingleNode("//control[@name='State']");
-                        objNode.InnerText = sTemp.Split('^')[2];
-
-                    }
-                }
-
-
-                slPostalCodes = new SortedList();
-                sbSql = new StringBuilder();
-                sbSql.Append(" SELECT DISTINCT * FROM POSTAL_CODES ");
-                sbSql.Append(" WHERE JURIS_ROW_ID = " + sRowId);
-                sbSql.Append(" AND DELETED_FLAG = 0");
-                sbSql.Append(" ORDER BY POSTAL_CODE");
-                using (objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
-                {
-                    while (objRead.Read())
-                    {
-                        try
+                        if (objRead.Read())
                         {
-                            slPostalCodes.Add(Conversion.ConvertObjToStr(objRead.GetValue("POSTAL_CODE")), Conversion.ConvertObjToStr(objRead.GetValue("POSTAL_CODE")));
-                        }
-                        catch
-                        {
-                            continue;
+                            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='BusinessName']");
+                            objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("LAST_NAME"));
+                            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Address1']");
+                            objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("ADDR1"));
+                            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Address2']");
+                            objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("ADDR2"));
+
+
+                            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Address3']");
+                            objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("ADDR3"));
+                            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Address4']");
+                            objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("ADDR4"));
+
+                            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='City']");
+                            objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("CITY"));
+                            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='PostCode']");
+                            objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("ZIP_CODE"));
+                            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Contact']");
+                            objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("CONTACT"));
+                            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ContactPhone']");
+                            objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("PHONE"));
+                            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='State']");
+                            objNode.InnerText = sTemp.Split('^')[2];
+
                         }
                     }
-                }
 
 
-                objElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='ServiceAreaTableName']");
-                sbSql = new StringBuilder();
-                sbSql.Append(" SELECT * FROM WCP_AGNCY_SERV_ZIP WHERE STATE_ROW_ID =  " + sRowId);
-                sbSql.Append(" AND FUNCTION_CODE_ID = " + sOffice);
-                sbSql.Append(" AND AGENCY_ID = " + sAgents);
-                sbSql.Append(" ORDER BY ZIP_CODE ASC");
-                using (objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
-                {
-                    while (objRead.Read())
+                    slPostalCodes = new SortedList();
+                    sbSql = new StringBuilder();
+                    sbSql.Append(" SELECT DISTINCT * FROM POSTAL_CODES ");
+                    sbSql.Append(" WHERE JURIS_ROW_ID = " + sRowId);
+                    sbSql.Append(" AND DELETED_FLAG = 0");
+                    sbSql.Append(" ORDER BY POSTAL_CODE");
+                    using (objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
                     {
-                        objLstRow = p_objXmlDocument.CreateElement("option");
-                        objLstRow.SetAttribute("value", Conversion.ConvertObjToStr(objRead.GetValue("ZIP_CODE")));
-                        objLstRow.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("ZIP_CODE"));
-                        objElement.AppendChild(objLstRow);
+                        while (objRead.Read())
+                        {
+                            try
+                            {
+                                slPostalCodes.Add(Conversion.ConvertObjToStr(objRead.GetValue("POSTAL_CODE")), Conversion.ConvertObjToStr(objRead.GetValue("POSTAL_CODE")));
+                            }
+                            catch
+                            {
+                                continue;
+                            }
+                        }
                     }
-                }
 
-                SqlResultPostal(p_objXmlDocument, sRowId, sOffice, sTemp, slPostalCodes);
+
+                    objElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='ServiceAreaTableName']");
+                    sbSql = new StringBuilder();
+                    sbSql.Append(" SELECT * FROM WCP_AGNCY_SERV_ZIP WHERE STATE_ROW_ID =  " + sRowId);
+                    sbSql.Append(" AND FUNCTION_CODE_ID = " + sOffice);
+                    sbSql.Append(" AND AGENCY_ID = " + sAgents);
+                    sbSql.Append(" ORDER BY ZIP_CODE ASC");
+                    using (objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
+                    {
+                        while (objRead.Read())
+                        {
+                            objLstRow = p_objXmlDocument.CreateElement("option");
+                            objLstRow.SetAttribute("value", Conversion.ConvertObjToStr(objRead.GetValue("ZIP_CODE")));
+                            objLstRow.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("ZIP_CODE"));
+                            objElement.AppendChild(objLstRow);
+                        }
+                    }
+
+                    SqlResultPostal(p_objXmlDocument, sRowId, sOffice, sTemp, slPostalCodes);
+
+                }
+            }
+            catch (Exception)
+            {
+                throw;
 
             }
+            finally
+            {
+                objLstRow = null;
+                slPostalCodes = null;
+            }
+
         }
 
         /// <summary>
