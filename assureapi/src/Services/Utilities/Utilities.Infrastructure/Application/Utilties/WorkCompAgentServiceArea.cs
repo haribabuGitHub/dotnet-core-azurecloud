@@ -608,9 +608,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             XmlElement objElement = null;
             XmlElement objLstRow = null;
-            StringBuilder sbSql = new StringBuilder();
-            try
-            {
+            StringBuilder sbSql = new StringBuilder();           
                 sbSql.Append(" SELECT ZIP_CODE FROM WCP_AGNCY_SERV_ZIP WHERE STATE_ROW_ID =  " + sRowId);
                 sbSql.Append(" AND FUNCTION_CODE_ID = " + sOffice);
                 sbSql.Append(" ORDER BY ZIP_CODE ASC");
@@ -634,19 +632,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objLstRow.SetAttribute("value", objEnum.Value.ToString());
                         objElement.AppendChild(objLstRow);
                     }
-                }
-            }
-            catch (Exception)
-            {
-                throw;
-
-            }
-            finally
-            {
-                objLstRow = null;
-                slPostalCodes = null;
-            }
-
+                }  
         }
         private void SqlResultset(XmlDocument p_objXmlDocument, string sAgents, string sRowId, string sOffice, string sTemp)
         {
