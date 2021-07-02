@@ -14,9 +14,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     {
         #region Private variables
         private readonly string m_sConnString = "";
-        public string m_sUserId = "";
-        public string m_sPassword = "";
-        public string m_sDSNName = "";
         private readonly int m_iClientId=0;
         #endregion
 
@@ -30,9 +27,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <param name="p_sConnString">Connection String</param>
         public SupplementalGridParameterSetup(string p_sUserId, string p_sPassword, string p_sDSNName, string p_sConnString, int p_iClientId)
 		{
-			m_sDSNName = p_sDSNName;
-			m_sUserId = p_sUserId;
-			m_sPassword = p_sPassword;
 			m_sConnString = p_sConnString;
             m_iClientId = p_iClientId;
 		}
