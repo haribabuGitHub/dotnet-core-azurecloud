@@ -154,7 +154,7 @@ public class TableManager
                 }
                 else
                 {
-                    queryForCreateTable(ref objCon,systemTableName, fieldName, fieldType, fieldSize, allowSoftDelete);
+                    sqlCommand= queryForCreateTable(ref objCon,systemTableName, fieldName, fieldType, fieldSize, allowSoftDelete);
                     objTrans = objCon.BeginTransaction();
                     objCmd.Transaction = objTrans;
                     objCmd.CommandText = sqlCommand;
