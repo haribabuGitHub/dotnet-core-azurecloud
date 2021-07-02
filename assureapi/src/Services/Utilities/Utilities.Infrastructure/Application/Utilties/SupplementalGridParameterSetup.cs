@@ -106,7 +106,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objReader.Dispose();
                     objReader = null;
                 }
-                
+                p_objXMLDocument = null;
                 if (objDbConnection != null)
                     objDbConnection.Dispose();
                 
@@ -170,7 +170,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objReader.Dispose();
                     objReader = null;
                 }
-                
+                p_objXMLDocument = null;
                 writer = null;
             }
         }
