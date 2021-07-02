@@ -13,11 +13,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     public class SupplementalGridParameterSetup
     {
         #region Private variables
-        private string m_sConnString = "";
-        private string m_sUserId = "";
-        private string m_sPassword = "";
-        private string m_sDSNName = "";
-        private int m_iClientId=0;
+        private readonly string m_sConnString = "";
+        public string m_sUserId = "";
+        public string m_sPassword = "";
+        public string m_sDSNName = "";
+        private readonly int m_iClientId=0;
         #endregion
 
         #region Constructor
@@ -84,10 +84,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                 objDbConnection.Close();
                             }
                         }
-                        if (objReader != null)
-                        {
-                            objReader.Dispose();
-                        }
+                      
                     }
                
                    
@@ -96,9 +93,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 return p_objXMLDocument;
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException )
             {
-                throw p_objEx;
+                throw ;
             }
             catch (Exception p_objEx)
             {
@@ -115,7 +112,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objReader.Dispose();
                     objReader = null;
                 }
-                p_objXMLDocument = null;
+                
                 if (objDbConnection != null)
                     objDbConnection.Dispose();
                 
@@ -145,13 +142,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 writer.Fields.Add("MAX_COLS", p_objXMLDocument.SelectSingleNode("/GridParameters/MaxCols").InnerText);
                 sbSql.Append("SELECT * FROM GRID_SYS_PARMS");
                 objReader = DbFactory.GetDbReader(m_sConnString, sbSql.ToString());
-                if (objReader != null)
+                if (objReader != null && objReader.Read())
                 {
-                   if (objReader.Read())
-                    {
+                   
                         sRowToUpdate = objReader["MIN_ROWS"].ToString();
                         writer.Where.Add(string.Format(" MIN_ROWS = {0}", sRowToUpdate));
-                    }
+                    
                     
                 }
                 
@@ -161,9 +157,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 return true;
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException )
             {
-                throw p_objEx;
+                throw ;
             }
             catch (Exception p_objEx)
             {
@@ -180,7 +176,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objReader.Dispose();
                     objReader = null;
                 }
-                p_objXMLDocument = null;
+                
                 writer = null;
             }
         }

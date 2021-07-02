@@ -28,19 +28,19 @@ public class TableManager
     /// <summary>
     /// Private connection string variable
     /// </summary>
-    private string connString = string.Empty;
-    private string userName = string.Empty;
-    private int clientId = 0;
+    private readonly string connString = string.Empty;
+    private readonly string userName = string.Empty;
+    private readonly int clientId = 0;
 
     /// <summary>
     /// IConfiguration Service
     /// </summary>
-    private IConfiguration configKeys;
+    private readonly IConfiguration configKeys;
 
     /// <summary>
     /// Connection String List property
     /// </summary>
-    private ConnectionStrings connectionStrings;
+    private readonly ConnectionStrings connectionStrings;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="TableManager"/> class.
@@ -126,36 +126,19 @@ public class TableManager
                     {
                         case eDatabaseType.DBMS_IS_ACCESS:
 
-                            if (allowSoftDelete)
-                            {
-                                sqlCommand = "CREATE TABLE " + systemTableName + " (" +
-                                fieldName + " " + TypeMap(objCon, fieldType, fieldSize) +
-                                ", DELETED_FLAG " + TypeMap(objCon, fieldType, fieldSize) +
-                                ")";
-                            }
-                            else
-                            {
-                                sqlCommand = "CREATE TABLE " + systemTableName + " (" +
+                            sqlCommand= allowSoftDelete ? "CREATE TABLE " + systemTableName + " (" + fieldName + " " + TypeMap(objCon, fieldType, fieldSize) +", DELETED_FLAG " + TypeMap(objCon, fieldType, fieldSize) +
+                                ")" : "CREATE TABLE " + systemTableName + " (" +
                                 fieldName + " " + TypeMap(objCon, fieldType, fieldSize) + ")";
-                            }
 
                             break;
 
                         case eDatabaseType.DBMS_IS_SQLSRVR:
                         case eDatabaseType.DBMS_IS_ORACLE:
-
-                            if (allowSoftDelete)
-                            {
-                                sqlCommand = "CREATE TABLE " + systemTableName + " (" +
+                            sqlCommand= allowSoftDelete? "CREATE TABLE " + systemTableName + " (" +
                                 fieldName + " " + TypeMap(objCon, fieldType, fieldSize) +
-                                " NOT NULL, DELETED_FLAG " + TypeMap(objCon, fieldType, fieldSize) + ")";
-                            }
-                            else
-                            {
-                                sqlCommand = "CREATE TABLE " + systemTableName + " (" +
+                                " NOT NULL, DELETED_FLAG " + TypeMap(objCon, fieldType, fieldSize) + ")": "CREATE TABLE " + systemTableName + " (" +
                                 fieldName + " " + TypeMap(objCon, fieldType, fieldSize) +
                                 " NOT NULL)";
-                            }
 
                             break;
                     }
@@ -252,25 +235,23 @@ public class TableManager
 
                     }
 
-                    //objCmd.Transaction.Commit();
+                  
                 }
             }
         }
-        catch (RMAppException objException)
+        catch (RMAppException )
         {
-            if (objCmd.Transaction != null)
-            {
+           
                 objCmd.Transaction.Rollback();
-            }
+            
 
-            throw objException;
+            throw ;
         }
         catch (Exception objException)
         {
-            if (objCmd.Transaction != null)
-            {
+           
                 objCmd.Transaction.Rollback();
-            }
+            
 
             throw new RMAppException(Globalization.GetString("ADMForms.CreateTable.DataErr", this.clientId), objException);
         }
@@ -541,23 +522,23 @@ public class TableManager
                 }
             }
         }
-        catch (DataModelException objException)
+        catch (DataModelException )
         {
             if (objCmd.Transaction != null)
             {
                 objCmd.Transaction.Rollback();
             }
 
-            throw objException;
+            throw;
         }
-        catch (RMAppException objException)
+        catch (RMAppException )
         {
             if (objCmd.Transaction != null)
             {
                 objCmd.Transaction.Rollback();
             }
 
-            throw objException;
+            throw ;
         }
         catch (Exception objException)
         {

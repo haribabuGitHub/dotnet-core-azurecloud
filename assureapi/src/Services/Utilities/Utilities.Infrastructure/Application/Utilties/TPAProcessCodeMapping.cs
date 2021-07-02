@@ -15,7 +15,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     {
         private readonly string connString = string.Empty;
         private readonly int clientId = 0;
-        private readonly string userName = string.Empty;
+        public readonly string userName = string.Empty;
 
         /// <summary>
         /// IConfiguration Service.
@@ -143,9 +143,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("TPACodeMapping.GetTPASystem.Error", this.clientId), p_objEx);
             }
-            catch (Exception p_objEx)
+            catch (Exception )
             {
-                throw p_objEx;
+                throw ;
             }
             finally
             {
@@ -201,9 +201,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 return p_objXmlDocument;
             }
-            catch (RMAppException p_objRMExp)
+            catch (RMAppException )
             {
-                throw p_objRMExp;
+                throw ;
             }
             catch (Exception p_objExp)
             {
@@ -284,9 +284,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 return true;
             }
-            catch (RMAppException p_objRMExp)
+            catch (RMAppException )
             {
-                throw p_objRMExp;
+                throw ;
             }
             catch (Exception p_objExp)
             {
