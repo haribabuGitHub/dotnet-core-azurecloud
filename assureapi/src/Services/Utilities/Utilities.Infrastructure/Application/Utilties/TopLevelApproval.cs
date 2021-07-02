@@ -17,14 +17,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// User ID
 		/// </summary>
-		private int m_iUserId = 0;
+		private readonly int m_iUserId = 0;
+		public int MIUserId { get { return m_iUserId; } }
 
 		/// <summary>
 		/// DSN ID
 		/// </summary>
-		private int m_iDSNId = 0;
+		private readonly int m_iDSNId = 0;
+		public int MIDSNId { get { return m_iDSNId; } }
 
-        private int m_iClientId = 0;
+
+
+
+		private int m_iClientId = 0;
 
 		/// <summary>
 		/// String array for Base Class field mapping
@@ -183,17 +188,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             StringBuilder sbLOBSelection2 = null; 
             XmlNode objXmlNode = null;
             try
-			{
-				XMLDoc = p_objXmlDocument;
-				base.Get();
-              
+            {
+                XMLDoc = p_objXmlDocument;
+                base.Get();
+
                 objSettings = new SysSettings(ConnectString, m_iClientId, configKeys, connectionStrings);
                 sbLOBSelection = new StringBuilder();
                 if (!objSettings.UseGCLOB)
                 {
                     sbLOBSelection.Append("GC");
                 }
-                if (!objSettings.UseVALOB )
+                if (!objSettings.UseVALOB)
                 {
                     sbLOBSelection.Append("*VA");
                 }
@@ -201,15 +206,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     sbLOBSelection.Append("*WC");
                 }
-                if (!objSettings.UseDILOB )
+                if (!objSettings.UseDILOB)
                 {
                     sbLOBSelection.Append("*DI");
                 }
-                if (!objSettings.UsePCLOB )
+                if (!objSettings.UsePCLOB)
                 {
                     sbLOBSelection.Append("*PC");
                 }
-				
+
                 if (!objSettings.UseHCLOB)
                 {
                     sbLOBSelection.Append("*HC");
@@ -218,19 +223,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     sbLOBSelection.Append("*LC");
                 }
-				
+
                 objXmlNode = p_objXmlDocument.SelectSingleNode("//LOBsDeselectedInGenSysParms");
-                if (objXmlNode != null)
-                {
-                    objXmlNode.InnerText  = sbLOBSelection.ToString();
-                }
-                
-                sbLOBSelection2 = new StringBuilder();
+				LOBSelection(sbLOBSelection, objXmlNode);
+
+				sbLOBSelection2 = new StringBuilder();
                 if (objSettings.UseGCLOB)
                 {
                     sbLOBSelection2.Append("GC");
                 }
-                if (objSettings.UseVALOB )
+                if (objSettings.UseVALOB)
                 {
                     sbLOBSelection2.Append("*VA");
                 }
@@ -238,16 +240,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     sbLOBSelection2.Append("*WC");
                 }
-                if (objSettings.UseDILOB )
+                if (objSettings.UseDILOB)
                 {
                     sbLOBSelection2.Append("*DI");
                 }
-                if (objSettings.UsePCLOB )
+                if (objSettings.UsePCLOB)
                 {
                     sbLOBSelection2.Append("*PC");
                 }
-				
-				if (objSettings.UseHCLOB)
+
+                if (objSettings.UseHCLOB)
                 {
                     sbLOBSelection2.Append("*HC");
                 }
@@ -255,16 +257,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     sbLOBSelection2.Append("*LC");
                 }
-				
+
                 objXmlNode = p_objXmlDocument.SelectSingleNode("//LOBselectedInGenSysParms");
-                if (objXmlNode != null)
-                {
-                    objXmlNode.InnerText = sbLOBSelection2.ToString();
-                }
-               
-				return p_objXmlDocument;
-			}
-			catch(RMAppException p_objRMExp)
+				LOBSelection(sbLOBSelection2, objXmlNode);
+
+                return p_objXmlDocument;
+            }
+            catch (RMAppException p_objRMExp)
 			{
 				throw p_objRMExp;
 			}
@@ -274,12 +273,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 		}
 
-		/// <summary>
-		/// Saves the data in the Database
-		/// </summary>
-		/// <param name="p_objXmlDocument">XML Doc with Data</param>
-		/// <returns>XMl Doc</returns>
-		public XmlDocument Save(XmlDocument p_objXmlDocument)
+        private static void LOBSelection(StringBuilder Selection, XmlNode objXmlNode)
+        {
+            if (objXmlNode != null)
+            {
+                objXmlNode.InnerText = Selection.ToString();
+            }
+        }
+
+        /// <summary>
+        /// Saves the data in the Database
+        /// </summary>
+        /// <param name="p_objXmlDocument">XML Doc with Data</param>
+        /// <returns>XMl Doc</returns>
+        public XmlDocument Save(XmlDocument p_objXmlDocument)
 		{
 			try
 			{

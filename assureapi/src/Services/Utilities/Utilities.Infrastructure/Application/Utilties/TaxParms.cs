@@ -116,15 +116,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					sSQL = "SELECT * FROM " + TABLENAME + " WHERE TAX_ROWID= " + sTaxRowId;
 					objDbReader = DbFactory.GetDbReader(m_sConnectString,sSQL);
 				
-					if(objDbReader != null)
-						if(objDbReader.Read())
+					if(objDbReader != null && objDbReader.Read())
 						{
 							sValue=objDbReader["IN_USE_FLAG"].ToString();
-							if (sValue.Equals("-1") || sValue.Equals("1"))
-								objTaxXMLEle.GetElementsByTagName("use").Item(0).InnerText = "True";
-							else
-								objTaxXMLEle.GetElementsByTagName("use").Item(0).InnerText= "";
-							
+							objTaxXMLEle.GetElementsByTagName("use").Item(0).InnerText = sValue.Equals("-1") || sValue.Equals("1") ? "True" : "";
+
 							objTaxXMLEle.GetElementsByTagName("amount").Item(0).InnerText = objDbReader["AMOUNT"].ToString();
 							objTaxXMLEle.GetElementsByTagName("effectivedate").Item(0).InnerText =  UTILITY.FormatDate(objDbReader["EFFECTIVE_DATE"].ToString(),false);
 							objTaxXMLEle.GetElementsByTagName("expirationdate").Item(0).InnerText = UTILITY.FormatDate(objDbReader["EXPIRATION_DATE"].ToString(),false);
@@ -224,14 +220,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 						objTaxes.TaxRowId = Conversion.ConvertStrToInteger(sTaxRowId); 
 
 					objTaxes.UpdatedByUser = m_sUserName;
-                    objTaxes.DttmRcdLastUpd = Conversion.GetDateTime(DateTime.Now.ToString("yyyyMMddHHmmss"));    
-					
-					if (objTaxXMLEle.GetElementsByTagName("use").Item(0).InnerText.ToLower().Trim().Equals("true"))
-						objTaxes.Use=1;
-					else
-						objTaxes.Use=0;
+                    objTaxes.DttmRcdLastUpd = Conversion.GetDateTime(DateTime.Now.ToString("yyyyMMddHHmmss"));
 
-                    objTaxes.State = Conversion.ConvertStrToInteger(objTaxXMLEle.GetElementsByTagName("state").Item(0).Attributes["codeid"].Value);
+					objTaxes.Use = objTaxXMLEle.GetElementsByTagName("use").Item(0).InnerText.ToLower().Trim().Equals("true") ? 1 : 0;
+
+					objTaxes.State = Conversion.ConvertStrToInteger(objTaxXMLEle.GetElementsByTagName("state").Item(0).Attributes["codeid"].Value);
 					objTaxes.Amount = Conversion.ConvertStrToDouble(objTaxXMLEle.GetElementsByTagName("amount").Item(0).InnerText);
 					objTaxes.TaxType = Conversion.ConvertStrToInteger(objTaxXMLEle.GetElementsByTagName("taxtype").Item(0).Attributes["codeid"].Value);
 					objTaxes.EffectiveDate = objTaxXMLEle.GetElementsByTagName("effectivedate").Item(0).InnerText;
@@ -240,51 +233,41 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
 					if(bIsNew)
 					{
-                        if (objTaxes.ExpirationDate.Trim() == "" || objTaxes.ExpirationDate == "0")
-                        {
-                            sSQL = "INSERT INTO " + TABLENAME + " (TAX_ROWID,ADDED_BY_USER,DTTM_RCD_ADDED,DTTM_RCD_LAST_UPD," +
-                            "UPDATED_BY_USER,STATE,AMOUNT,FLAT_OR_PERCENT,EFFECTIVE_DATE,LINE_OF_BUSINESS," +
-                            "IN_USE_FLAG) VALUES(" + objTaxes.TaxRowId + ",'" + objTaxes.AddedByUser + "'," + objTaxes.DttmRcdAdded + "," +
-                            objTaxes.DttmRcdLastUpd + ",'" + objTaxes.UpdatedByUser + "'," +
-                            objTaxes.State + "," + objTaxes.Amount + "," + objTaxes.TaxType + ",'" + UTILITY.FormatDate(objTaxes.EffectiveDate, true) + "',"  +
-                            objTaxes.LOB + "," + objTaxes.Use + ")";
-                        }
-                        else
-                        {
-                            sSQL = "INSERT INTO " + TABLENAME + " (TAX_ROWID,ADDED_BY_USER,DTTM_RCD_ADDED,DTTM_RCD_LAST_UPD," +
-                            "UPDATED_BY_USER,STATE,AMOUNT,FLAT_OR_PERCENT,EFFECTIVE_DATE,EXPIRATION_DATE,LINE_OF_BUSINESS," +
-                            "IN_USE_FLAG) VALUES(" + objTaxes.TaxRowId + ",'" + objTaxes.AddedByUser + "'," + objTaxes.DttmRcdAdded + "," +
-                            objTaxes.DttmRcdLastUpd + ",'" + objTaxes.UpdatedByUser + "'," +
-                            objTaxes.State + "," + objTaxes.Amount + "," + objTaxes.TaxType + ",'" + UTILITY.FormatDate(objTaxes.EffectiveDate, true) + "','" +
-                            UTILITY.FormatDate(objTaxes.ExpirationDate, true) + "'," + objTaxes.LOB + "," + objTaxes.Use + ")";
-                        }
+						sSQL = objTaxes.ExpirationDate.Trim() == "" || objTaxes.ExpirationDate == "0"
+							? "INSERT INTO " + TABLENAME + " (TAX_ROWID,ADDED_BY_USER,DTTM_RCD_ADDED,DTTM_RCD_LAST_UPD," +
+							"UPDATED_BY_USER,STATE,AMOUNT,FLAT_OR_PERCENT,EFFECTIVE_DATE,LINE_OF_BUSINESS," +
+							"IN_USE_FLAG) VALUES(" + objTaxes.TaxRowId + ",'" + objTaxes.AddedByUser + "'," + objTaxes.DttmRcdAdded + "," +
+							objTaxes.DttmRcdLastUpd + ",'" + objTaxes.UpdatedByUser + "'," +
+							objTaxes.State + "," + objTaxes.Amount + "," + objTaxes.TaxType + ",'" + UTILITY.FormatDate(objTaxes.EffectiveDate, true) + "'," +
+							objTaxes.LOB + "," + objTaxes.Use + ")"
+							: "INSERT INTO " + TABLENAME + " (TAX_ROWID,ADDED_BY_USER,DTTM_RCD_ADDED,DTTM_RCD_LAST_UPD," +
+							"UPDATED_BY_USER,STATE,AMOUNT,FLAT_OR_PERCENT,EFFECTIVE_DATE,EXPIRATION_DATE,LINE_OF_BUSINESS," +
+							"IN_USE_FLAG) VALUES(" + objTaxes.TaxRowId + ",'" + objTaxes.AddedByUser + "'," + objTaxes.DttmRcdAdded + "," +
+							objTaxes.DttmRcdLastUpd + ",'" + objTaxes.UpdatedByUser + "'," +
+							objTaxes.State + "," + objTaxes.Amount + "," + objTaxes.TaxType + ",'" + UTILITY.FormatDate(objTaxes.EffectiveDate, true) + "','" +
+							UTILITY.FormatDate(objTaxes.ExpirationDate, true) + "'," + objTaxes.LOB + "," + objTaxes.Use + ")";
 					}
 					else
 					{
-                        if (objTaxes.ExpirationDate.Trim() == "" || objTaxes.ExpirationDate == "0")
-                        {
-                            sSQL = "UPDATE " + TABLENAME + " SET " + "DTTM_RCD_LAST_UPD=" + objTaxes.DttmRcdLastUpd + "," +
-                                "UPDATED_BY_USER='" + objTaxes.UpdatedByUser + "'," + "STATE=" + objTaxes.State +
-                                "," + "AMOUNT=" + objTaxes.Amount + "," + "FLAT_OR_PERCENT=" + objTaxes.TaxType + "," +
-                                "EFFECTIVE_DATE='" + UTILITY.FormatDate(objTaxes.EffectiveDate, true) + "'," + "EXPIRATION_DATE= NULL"  + "," +
-                                "LINE_OF_BUSINESS=" + objTaxes.LOB + "," + "IN_USE_FLAG=" + objTaxes.Use +
-                                " WHERE TAX_ROWID=" + objTaxes.TaxRowId;
-                        }
-                        else
-                        {
-                            sSQL = "UPDATE " + TABLENAME + " SET " + "DTTM_RCD_LAST_UPD=" + objTaxes.DttmRcdLastUpd + "," +
-                                "UPDATED_BY_USER='" + objTaxes.UpdatedByUser + "'," + "STATE=" + objTaxes.State +
-                                "," + "AMOUNT=" + objTaxes.Amount + "," + "FLAT_OR_PERCENT=" + objTaxes.TaxType + "," +
-                                "EFFECTIVE_DATE='" + UTILITY.FormatDate(objTaxes.EffectiveDate, true) + "'," + "EXPIRATION_DATE='" + UTILITY.FormatDate(objTaxes.ExpirationDate, true) + "'," +
-                                "LINE_OF_BUSINESS=" + objTaxes.LOB + "," + "IN_USE_FLAG=" + objTaxes.Use +
-                                " WHERE TAX_ROWID=" + objTaxes.TaxRowId;
-                        }
+						sSQL = objTaxes.ExpirationDate.Trim() == "" || objTaxes.ExpirationDate == "0"
+						? "UPDATE " + TABLENAME + " SET " + "DTTM_RCD_LAST_UPD=" + objTaxes.DttmRcdLastUpd + "," +
+							"UPDATED_BY_USER='" + objTaxes.UpdatedByUser + "'," + "STATE=" + objTaxes.State +
+							"," + "AMOUNT=" + objTaxes.Amount + "," + "FLAT_OR_PERCENT=" + objTaxes.TaxType + "," +
+							"EFFECTIVE_DATE='" + UTILITY.FormatDate(objTaxes.EffectiveDate, true) + "'," + "EXPIRATION_DATE= NULL" + "," +
+							"LINE_OF_BUSINESS=" + objTaxes.LOB + "," + "IN_USE_FLAG=" + objTaxes.Use +
+							" WHERE TAX_ROWID=" + objTaxes.TaxRowId
+						: "UPDATE " + TABLENAME + " SET " + "DTTM_RCD_LAST_UPD=" + objTaxes.DttmRcdLastUpd + "," +
+							"UPDATED_BY_USER='" + objTaxes.UpdatedByUser + "'," + "STATE=" + objTaxes.State +
+							"," + "AMOUNT=" + objTaxes.Amount + "," + "FLAT_OR_PERCENT=" + objTaxes.TaxType + "," +
+							"EFFECTIVE_DATE='" + UTILITY.FormatDate(objTaxes.EffectiveDate, true) + "'," + "EXPIRATION_DATE='" + UTILITY.FormatDate(objTaxes.ExpirationDate, true) + "'," +
+							"LINE_OF_BUSINESS=" + objTaxes.LOB + "," + "IN_USE_FLAG=" + objTaxes.Use +
+							" WHERE TAX_ROWID=" + objTaxes.TaxRowId;
 					}
 
 					objCon = DbFactory.GetDbConnection(m_sConnectString);
 					objCon.Open();
 					objCon.ExecuteNonQuery(sSQL);
-					objCon.Dispose(); 
+				
 
 					return true;
 				}
@@ -324,7 +307,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objCon = DbFactory.GetDbConnection(m_sConnectString);
                     objCon.Open();
                     objCon.ExecuteNonQuery(sSQL);
-                    objCon.Dispose();
+                   
                 }
                 return true;
             }
@@ -394,29 +377,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					objDBReader = DbFactory.GetDbReader(m_sConnectString,sSQL);
 
 					while(objDBReader.Read())
-					{
-						bIsReaderHasRows = true;
+                    {
+                        bIsReaderHasRows = true;
 
-						if(objDBReader["TAX_ROWID"].ToString() != sTaxRowId)
-                            throw new RMAppException(Globalization.GetString("TaxParms.Validate.AlreadyExistsWithNoExpDate", m_iClientId));
-						else
-						{
-							sSQL = "SELECT COUNT(TAX_ROWID) FROM " + TABLENAME + " WHERE" + 
-								" LINE_OF_BUSINESS = " + sLOB + " AND STATE = " + sState + 
-								" AND EXPIRATION_DATE >= '" + Conversion.GetDate(sEffectiveDate) + "'";
+                        ValidateTaxRowID(sTaxRowId, sLOB, sState, sEffectiveDate, out sSQL, objDBReader, out objTempDBReader);
+                    }
+                    objDBReader.Close();
 
-							objTempDBReader = DbFactory.GetDbReader(m_sConnectString,sSQL);
-							if(objTempDBReader.Read())
-							{
-								if(Conversion.ConvertObjToInt(objTempDBReader.GetValue(0), m_iClientId) > 0)
-                                    throw new RMAppException(Globalization.GetString("TaxParms.Validate.AlreadyExists", m_iClientId));
-							}
-							objTempDBReader.Close();
-						}
-					}
-					objDBReader.Close();
-
-					if(bIsReaderHasRows == false)
+					if (!bIsReaderHasRows)
 					{
 						sSQL = "SELECT TAX_ROWID FROM " + TABLENAME + " WHERE LINE_OF_BUSINESS = " + sLOB + 
 							" AND STATE = " + sState + " AND EXPIRATION_DATE >= '" + Conversion.GetDate(sEffectiveDate) + "'";
@@ -431,71 +399,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					}
 				}
 				else
-				{
-					sSQL = "SELECT TAX_ROWID, EFFECTIVE_DATE FROM " + TABLENAME + " WHERE LINE_OF_BUSINESS = " + 
-						sLOB + " AND STATE = " + sState + " AND EXPIRATION_DATE IS NULL ";
-				
-					objDBReader = DbFactory.GetDbReader(m_sConnectString,sSQL);
+                {
+                    sSQL = "SELECT TAX_ROWID, EFFECTIVE_DATE FROM " + TABLENAME + " WHERE LINE_OF_BUSINESS = " +
+                        sLOB + " AND STATE = " + sState + " AND EXPIRATION_DATE IS NULL ";
 
-					while(objDBReader.Read())
-					{
-						bIsReaderHasRows = true;
+                    objDBReader = DbFactory.GetDbReader(m_sConnectString, sSQL);
 
-						if(objDBReader["TAX_ROWID"].ToString() != sTaxRowId)
-						{
-							
-                            if (DateTime.Parse(sEffectiveDate) >= Conversion.ToDate(objDBReader["EFFECTIVE_DATE"].ToString().Trim()))
-                                throw new RMAppException(Globalization.GetString("TaxParms.Validate.AlreadyExists", m_iClientId));
-							else
-							{
-								sSQL = "SELECT TAX_ROWID FROM " + TABLENAME + " WHERE LINE_OF_BUSINESS = " + sLOB + 
-									" AND STATE = " + sState + " AND EXPIRATION_DATE >= '" + 
-									Conversion.GetDate(sEffectiveDate) + "' AND EFFECTIVE_DATE <= " + Conversion.GetDate(sExpirationDate);
-
-								objTempDBReader = DbFactory.GetDbReader(m_sConnectString,sSQL);
-								while(objTempDBReader.Read())
-								{
-									if(objTempDBReader["TAX_ROWID"].ToString() != sTaxRowId)
-                                        throw new RMAppException(Globalization.GetString("TaxParms.Validate.AlreadyExists", m_iClientId));
-								}
-								objTempDBReader.Close();
-							}
-						}
-						else
-						{
-							sSQL = "SELECT COUNT(TAX_ROWID) FROM " + TABLENAME + " WHERE" + 
-								" LINE_OF_BUSINESS = " + sLOB + " AND STATE = " + sState + 
-								" AND EXPIRATION_DATE >= '" + Conversion.GetDate(sEffectiveDate) + "'" + 
-								" AND EFFECTIVE_DATE <= " + Conversion.GetDate(sExpirationDate);
-
-							objTempDBReader = DbFactory.GetDbReader(m_sConnectString,sSQL);
-							while(objTempDBReader.Read())
-							{
-								if(Conversion.ConvertObjToInt(objTempDBReader.GetValue(0), m_iClientId) > 0)
-                                    throw new RMAppException(Globalization.GetString("TaxParms.Validate.AlreadyExists", m_iClientId));
-							}
-							objTempDBReader.Close();
-						}
-					}
-					objDBReader.Close();
- 
-					if(bIsReaderHasRows == false)
-					{
-						sSQL = "SELECT TAX_ROWID FROM " + TABLENAME + " WHERE" + 
-							" LINE_OF_BUSINESS = " + sLOB + " AND STATE = " + sState + 
-							" AND EXPIRATION_DATE >= '" + Conversion.GetDate(sEffectiveDate) + "'" + 
-							" AND EFFECTIVE_DATE <= " + Conversion.GetDate(sExpirationDate);
-
-						objTempDBReader = DbFactory.GetDbReader(m_sConnectString,sSQL);
-						while(objTempDBReader.Read())
-						{
-							if(objTempDBReader["TAX_ROWID"].ToString() != sTaxRowId)
-                                throw new RMAppException(Globalization.GetString("TaxParms.Validate.AlreadyExists", m_iClientId));
-						}
-						objTempDBReader.Close();
-					}
-				}
-				return true;
+                    ValidateFirst(sTaxRowId, sLOB, sState, sEffectiveDate, sExpirationDate, ref sSQL, objDBReader, ref objTempDBReader, ref bIsReaderHasRows);
+                    objDBReader.Close();
+                    ValidateSecond(sTaxRowId, sLOB, sState, sEffectiveDate, sExpirationDate, ref sSQL, ref objTempDBReader, bIsReaderHasRows);
+                }
+                return true;
 			}
 			catch(RMAppException p_objRMExp)
 			{
@@ -510,6 +424,92 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
 
 		}
+
+        private void ValidateSecond(string sTaxRowId, string sLOB, string sState, string sEffectiveDate, string sExpirationDate, ref string sSQL, ref DbReader objTempDBReader, bool bIsReaderHasRows)
+        {
+            if (!bIsReaderHasRows)
+            {
+                sSQL = "SELECT TAX_ROWID FROM " + TABLENAME + " WHERE" +
+                    " LINE_OF_BUSINESS = " + sLOB + " AND STATE = " + sState +
+                    " AND EXPIRATION_DATE >= '" + Conversion.GetDate(sEffectiveDate) + "'" +
+                    " AND EFFECTIVE_DATE <= " + Conversion.GetDate(sExpirationDate);
+
+                objTempDBReader = DbFactory.GetDbReader(m_sConnectString, sSQL);
+                while (objTempDBReader.Read())
+                {
+                    if (objTempDBReader["TAX_ROWID"].ToString() != sTaxRowId)
+                        throw new RMAppException(Globalization.GetString("TaxParms.Validate.AlreadyExists", m_iClientId));
+                }
+                objTempDBReader.Close();
+            }
+        }
+
+        private void ValidateFirst(string sTaxRowId, string sLOB, string sState, string sEffectiveDate, string sExpirationDate, ref string sSQL, DbReader objDBReader, ref DbReader objTempDBReader, ref bool bIsReaderHasRows)
+        {
+            while (objDBReader.Read())
+            {
+                bIsReaderHasRows = true;
+
+                if (objDBReader["TAX_ROWID"].ToString() != sTaxRowId)
+                {
+					InternalValidateFirst(sTaxRowId, sLOB, sState, sEffectiveDate, sExpirationDate, out sSQL, objDBReader, out objTempDBReader);
+                }
+                else
+                {
+                    sSQL = "SELECT COUNT(TAX_ROWID) FROM " + TABLENAME + " WHERE" +
+                        " LINE_OF_BUSINESS = " + sLOB + " AND STATE = " + sState +
+                        " AND EXPIRATION_DATE >= '" + Conversion.GetDate(sEffectiveDate) + "'" +
+                        " AND EFFECTIVE_DATE <= " + Conversion.GetDate(sExpirationDate);
+
+                    objTempDBReader = DbFactory.GetDbReader(m_sConnectString, sSQL);
+                    while (objTempDBReader.Read())
+                    {
+                        if (Conversion.ConvertObjToInt(objTempDBReader.GetValue(0), m_iClientId) > 0)
+                            throw new RMAppException(Globalization.GetString("TaxParms.Validate.AlreadyExists", m_iClientId));
+                    }
+                    objTempDBReader.Close();
+                }
+            }
+        }
+
+        private void InternalValidateFirst(string sTaxRowId, string sLOB, string sState, string sEffectiveDate, string sExpirationDate, out string sSQL, DbReader objDBReader, out DbReader objTempDBReader)
+        {
+            if (DateTime.Parse(sEffectiveDate) >= Conversion.ToDate(objDBReader["EFFECTIVE_DATE"].ToString().Trim()))
+                throw new RMAppException(Globalization.GetString("TaxParms.Validate.AlreadyExists", m_iClientId));
+            else
+            {
+                sSQL = "SELECT TAX_ROWID FROM " + TABLENAME + " WHERE LINE_OF_BUSINESS = " + sLOB +
+                    " AND STATE = " + sState + " AND EXPIRATION_DATE >= '" +
+                    Conversion.GetDate(sEffectiveDate) + "' AND EFFECTIVE_DATE <= " + Conversion.GetDate(sExpirationDate);
+
+                objTempDBReader = DbFactory.GetDbReader(m_sConnectString, sSQL);
+                while (objTempDBReader.Read())
+                {
+                    if (objTempDBReader["TAX_ROWID"].ToString() != sTaxRowId)
+                        throw new RMAppException(Globalization.GetString("TaxParms.Validate.AlreadyExists", m_iClientId));
+                }
+                objTempDBReader.Close();
+            }
+        }
+
+        private void ValidateTaxRowID(string sTaxRowId, string sLOB, string sState, string sEffectiveDate, out string sSQL, DbReader objDBReader, out DbReader objTempDBReader)
+        {
+            if (objDBReader["TAX_ROWID"].ToString() != sTaxRowId)
+                throw new RMAppException(Globalization.GetString("TaxParms.Validate.AlreadyExistsWithNoExpDate", m_iClientId));
+            else
+            {
+                sSQL = "SELECT COUNT(TAX_ROWID) FROM " + TABLENAME + " WHERE" +
+                    " LINE_OF_BUSINESS = " + sLOB + " AND STATE = " + sState +
+                    " AND EXPIRATION_DATE >= '" + Conversion.GetDate(sEffectiveDate) + "'";
+
+                objTempDBReader = DbFactory.GetDbReader(m_sConnectString, sSQL);
+                if (objTempDBReader.Read() && Conversion.ConvertObjToInt(objTempDBReader.GetValue(0), m_iClientId) > 0)
+                {
+                    throw new RMAppException(Globalization.GetString("TaxParms.Validate.AlreadyExists", m_iClientId));
+                }
+                objTempDBReader.Close();
+            }
+        }
     }
 
 	///Purpose	:   This class works as a container class for "SYS_POL_TAX" table

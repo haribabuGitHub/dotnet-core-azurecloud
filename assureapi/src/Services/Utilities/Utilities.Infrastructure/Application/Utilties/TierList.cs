@@ -9,9 +9,9 @@ using Claims.Cache;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
-	/// <summary>
-	///Purpose :   Tier List implementation form
-	/// </summary>	
+    /// <summary>
+    ///Purpose :   Tier List implementation form
+    /// </summary>	
     public class TierList : UtilitiesUIListBase
     {
         private int m_iClientId = 0;
@@ -23,7 +23,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// userLogin
         /// </summary>
-        UserLogin m_oUserLogin = null;
+
+        private readonly UserLogin m_oUserLogin = null;
+        public UserLogin MoUserLogin { get{ return m_oUserLogin; } }
+
 
         private string[,] arrFields = {
 			{"LevelName","TIER_NAME"},
