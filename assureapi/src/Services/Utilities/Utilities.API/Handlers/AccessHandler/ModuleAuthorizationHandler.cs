@@ -27,6 +27,7 @@ namespace Utilities.API.Handlers.AccessHandler
     using Microsoft.AspNetCore.Routing;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
+    using DocumentFormat.OpenXml.Office2016.Drawing.Charts;
 
     // This class contains logic for determining whether MinimumAgeRequirements in authorization
     // policies are satisfied or not
@@ -208,55 +209,29 @@ namespace Utilities.API.Handlers.AccessHandler
 
                 if (string.IsNullOrEmpty(accessTypeAttribute.TableName))
                 {
-                    sSecParam = GetSecurityParameterValue(smsFuncName, controllerActionDescriptor.RouteValues["zoneName"].ToString(), actionName, userLogin, utilityHelper);
+                    sSecParam = this.GetSecurityParameterValue(smsFuncName, controllerActionDescriptor.RouteValues["zoneName"].ToString(), actionName, userLogin, utilityHelper);
 
                     this.SecurityPermissions.TryGetValue(sSecParam.ToLower(), out sFuncId);
 
                     funcName = GetFunctionName(sFuncId, this.ClientId, this.connectionStringKeys.RMXSecurity, utilityHelper);
 
-                    if (smsFuncName.Equals("securitymgmt", StringComparison.InvariantCultureIgnoreCase) && !userLogin.objUser.SMSAccess)
-                    {
-                        await this.httpContext.Response.WriteAsync(JsonSerializer.Serialize(new APIMessage { Message = "You don't have authority to perform the requested operation. Please contact your system Administrator to enable the permission in Security Management System.", Type = MessageType.ERROR }));
-                        return false;
-                    }
+                    Tuple<bool, bool> isAuthorizise = await this.CheckAuthority(smsFuncName, userLogin, utilityHelper, sFuncId);
 
-                    if (utilityHelper.GetSecuritySettings(smsFuncName, this.oSettings))
+                    if (!isAuthorizise.Item1)
                     {
-                        await this.httpContext.Response.WriteAsync(JsonSerializer.Serialize(new APIMessage { Message = "You don't have authority to perform the requested operation. Please contact your system Administrator to enable the permission in General System Parameter Settings.", Type = MessageType.ERROR }));
-                        return false;
-                    }
-
-                    if (smsFuncName.Equals("userprivilegessetup", StringComparison.InvariantCultureIgnoreCase) && !userLogin.objUser.UPSAccess)
-                    {
-                        await this.httpContext.Response.WriteAsync(JsonSerializer.Serialize(new APIMessage { Message = "You don't have authority to perform the requested operation. Please contact your system Administrator to enable the permission in Security Management System.", Type = MessageType.ERROR }));
-                        return false;
-                    }
-
-                    if (utilityHelper.GetSecuritySettings(Convert.ToInt32(sFuncId), 0, this.ClientId, this.UserLogin))
-                    {
-                        return true;
-                    }
-                    else
-                    {
-                        await this.httpContext.Response.WriteAsync(JsonSerializer.Serialize(new APIMessage { Message = "You don't have authority to perform the requested operation. Please contact your system Administrator to enable the permission in Security Management System.", Type = MessageType.ERROR }));
-                        return false;
+                        return isAuthorizise.Item2;
                     }
                 }
 
                 this.requestParams = this.GetQueryStrings(this.httpContext.Request);
                 string nonMCMFormName = string.Empty;
                 string screenFlag = string.Empty;
-                if (this.requestParams != null)
+                GetNonMCMFormName(ref nonMCMFormName, ref screenFlag);
+
+                if (IsFileAndAttachment(screenFlag, smsFuncName))
                 {
-                    nonMCMFormName = this.requestParams.TryGetValue("NonMCMFormName", out nonMCMFormName) ? nonMCMFormName.ToLower() : string.Empty;
-                    screenFlag = this.requestParams.TryGetValue("ScreenFlag", out screenFlag) ? screenFlag.ToLower() : string.Empty;
-                }
-                
-                if (!(!string.IsNullOrEmpty(screenFlag) && screenFlag == "files" && smsFuncName == "attachment"))
-                {
-                    tableName = this.requestParams.TryGetValue(accessTypeAttribute.TableName, out tableName) ? tableName.ToLower() : string.Empty;
-                    recordId = this.requestParams.TryGetValue(accessTypeAttribute.RecordId, out recordId) ? recordId : string.Empty;
-                    if (string.IsNullOrEmpty(tableName) && controllerActionDescriptor.Parameters.Count > 0 && this.httpContext.Request.Method != "GET" && this.httpContext.Request.Method != "DELETE")
+                    GetRecordTable(ref tableName, ref recordId, accessTypeAttribute);
+                    if (IsGetOrDelete(tableName, controllerActionDescriptor.Parameters.Count))
                     {
                         // read body before MVC action execution
                         string bodyData = await this.ReadBodyAsString(this.httpContext.Request);
@@ -264,40 +239,17 @@ namespace Utilities.API.Handlers.AccessHandler
                         // get the tableName and recordId from Post/Put/Patch Request.
                         currentObj = Activator.CreateInstance(controllerActionDescriptor.Parameters[0].ParameterType);
                         object objRequest = Newtonsoft.Json.JsonConvert.DeserializeObject(bodyData, currentObj.GetType());
-                        tableName = Convert.ToString(!object.ReferenceEquals(objRequest.GetType().GetProperty(accessTypeAttribute.TableName), null) ? objRequest.GetType().GetProperty(accessTypeAttribute.TableName).GetValue(objRequest) : string.Empty);
+                        tableName = this.GetTableName(objRequest, accessTypeAttribute);
+                        recordId = string.Empty;
                         if (!object.ReferenceEquals(objRequest.GetType().GetProperty(accessTypeAttribute.RecordId), null))
                         {
-                            recordId = Convert.ToString(objRequest.GetType().GetProperty(accessTypeAttribute.RecordId).GetValue(objRequest)) != "0" ? Convert.ToString(objRequest.GetType().GetProperty(accessTypeAttribute.RecordId).GetValue(objRequest)) : string.Empty;
-                        }
-                        else
-                        {
-                            recordId = string.Empty;
+                            recordId = this.GetRecordId(objRequest, accessTypeAttribute);
                         }
 
-                        if (smsFuncName == "search")
-                        {
-                            accessLevel = Convert.ToString(!object.ReferenceEquals(objRequest.GetType().GetProperty(this.AccessLevel), null) ? objRequest.GetType().GetProperty(this.AccessLevel).GetValue(objRequest) : string.Empty);
-                            if (!string.IsNullOrEmpty(accessLevel))
-                            {
-                                this.AccessLevel = accessLevel;
-                            }
-
-                            sSecParam = this.GetValidAccessLevel(smsFuncName);
-                        }
-
-                        if (recordId.Contains(","))
-                        {
-                            recordId = recordId.Split(',')[0];
-                        }
+                        this.IsSearchFunction(smsFuncName, ref accessLevel, ref sSecParam, ref recordId, objRequest);
                     }
 
-                    if (string.IsNullOrEmpty(recordId) && this.httpContext.GetRouteData().Values.Count > 0)
-                    {
-                        if (!string.Equals(accessTypeAttribute.TableName, "claim_adjuster"))
-                        {
-                            recordId = Convert.ToString(this.httpContext.GetRouteData().Values[accessTypeAttribute.RecordId]) != "0" ? Convert.ToString(this.httpContext.GetRouteData().Values[accessTypeAttribute.RecordId]) : string.Empty;
-                        }
-                    }
+                    this.SetRecordId(accessTypeAttribute, ref recordId);
                 }
 
                 this.GetSecurityParameter(ref sSecParam, ref recordId, ref tableName, smsFuncName, this.UserLogin, ref sql, accessTypeAttribute);
@@ -310,41 +262,16 @@ namespace Utilities.API.Handlers.AccessHandler
                 }
 
                 // search for admin tracking tables permission
-                if (string.IsNullOrEmpty(sFuncId) && smsFuncName == "attachment" && nonMCMFormName == "admintracking")
+                this.AdminTrackingPermisson(smsFuncName, nonMCMFormName, tableName, userLogin, ref sFuncId);
+
+                Tuple<bool, bool> auth = await this.ValidatePermisson(sFuncId, smsFuncName, utilityHelper);
+
+                if (auth.Item1)
                 {
-                    sql = "SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = ~TABLENAME~";
-                    Dictionary<string, string> objDictParms = new Dictionary<string, string>();
-
-                    if (tableName.Contains('|'))
-                    {
-                        tableName = tableName.Split('|').Last();
-                    }
-
-                    objDictParms.Add("TABLENAME", tableName.ToUpper());
-                    object objTableId = DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, sql, objDictParms);
-                    sFuncId = (5000000 + (Convert.ToInt32(objTableId) * 20) + 6).ToString();
+                    return auth.Item2;
                 }
 
-                if (string.IsNullOrEmpty(sFuncId))
-                {
-                    return true;
-                }
-
-                if (utilityHelper.GetSecuritySettings(smsFuncName, this.oSettings))
-                {
-                    await this.httpContext.Response.WriteAsync(JsonSerializer.Serialize(new APIMessage { Message = "You don't have authority to perform the requested operation. Please contact your system Administrator to enable the permission in General System Parameter Settings.", Type = MessageType.ERROR }));
-                    return false;
-                }
-
-                if (utilityHelper.GetSecuritySettings(Convert.ToInt32(sFuncId), 0, this.ClientId, this.UserLogin))
-                {
-                    return true;
-                }
-                else
-                {
-                    await this.httpContext.Response.WriteAsync(JsonSerializer.Serialize(new APIMessage { Message = "You don't have authority to perform the requested operation. Please contact your system Administrator to enable the permission in Security Management System.", Type = MessageType.ERROR }));
-                    return false;
-                }
+                return true;
             }
             catch (Exception)
             {
@@ -648,9 +575,146 @@ namespace Utilities.API.Handlers.AccessHandler
             }
         }
 
-        private bool IsSMSAccess(string smsFuncName, UserLogin userLogin)
+        private async Task<Tuple<bool, bool>> CheckAuthority(string smsFuncName, UserLogin userLogin, UtilitiesHelper utilityHelper, string sFuncId)
         {
-            return true;
+            Tuple<bool, bool> authResult;
+            if (smsFuncName.Equals("securitymgmt", StringComparison.InvariantCultureIgnoreCase) && !userLogin.objUser.SMSAccess)
+            {
+                await this.httpContext.Response.WriteAsync(JsonSerializer.Serialize(new APIMessage { Message = "You don't have authority to perform the requested operation. Please contact your system Administrator to enable the permission in Security Management System.", Type = MessageType.ERROR }));
+                return Tuple.Create(false, false);
+            }
+
+            if (utilityHelper.GetSecuritySettings(smsFuncName, this.oSettings))
+            {
+                await this.httpContext.Response.WriteAsync(JsonSerializer.Serialize(new APIMessage { Message = "You don't have authority to perform the requested operation. Please contact your system Administrator to enable the permission in General System Parameter Settings.", Type = MessageType.ERROR }));
+                return Tuple.Create(false, false);
+            }
+
+            if (smsFuncName.Equals("userprivilegessetup", StringComparison.InvariantCultureIgnoreCase) && !userLogin.objUser.UPSAccess)
+            {
+                await this.httpContext.Response.WriteAsync(JsonSerializer.Serialize(new APIMessage { Message = "You don't have authority to perform the requested operation. Please contact your system Administrator to enable the permission in Security Management System.", Type = MessageType.ERROR }));
+                return Tuple.Create(false, false);
+            }
+
+            if (utilityHelper.GetSecuritySettings(Convert.ToInt32(sFuncId), 0, this.ClientId, this.UserLogin))
+            {
+                return Tuple.Create(false, true);
+            }
+            else
+            {
+                await this.httpContext.Response.WriteAsync(JsonSerializer.Serialize(new APIMessage { Message = "You don't have authority to perform the requested operation. Please contact your system Administrator to enable the permission in Security Management System.", Type = MessageType.ERROR }));
+                return Tuple.Create(false, false);
+            }
         }
+
+        private void GetNonMCMFormName(ref string nonMCMFormName, ref string screenFlag)
+        {
+            if (this.requestParams != null)
+            {
+                nonMCMFormName = this.requestParams.TryGetValue("NonMCMFormName", out nonMCMFormName) ? nonMCMFormName.ToLower() : string.Empty;
+                screenFlag = this.requestParams.TryGetValue("ScreenFlag", out screenFlag) ? screenFlag.ToLower() : string.Empty;
+            }
+        }
+
+        private void AdminTrackingPermisson(string smsFuncName, string nonMCMFormName, string tableName, UserLogin userLogin, ref string sFuncId)
+        {
+            if (string.IsNullOrEmpty(sFuncId) && smsFuncName == "attachment" && nonMCMFormName == "admintracking")
+            {
+                string sql = "SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = ~TABLENAME~";
+                Dictionary<string, string> objDictParms = new Dictionary<string, string>();
+
+                if (tableName.Contains('|'))
+                {
+                    tableName = tableName.Split('|').Last();
+                }
+
+                objDictParms.Add("TABLENAME", tableName.ToUpper());
+                object objTableId = DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, sql, objDictParms);
+                sFuncId = (5000000 + (Convert.ToInt32(objTableId) * 20) + 6).ToString();
+            }
+        }
+
+        private async Task<Tuple<bool, bool>> ValidatePermisson(string sFuncId, string smsFuncName, UtilitiesHelper utilityHelper)
+        {
+            Tuple<bool, bool> auth;
+            if (string.IsNullOrEmpty(sFuncId))
+            {
+                return Tuple.Create(true, true);
+            }
+
+            if (utilityHelper.GetSecuritySettings(smsFuncName, this.oSettings))
+            {
+                await this.httpContext.Response.WriteAsync(JsonSerializer.Serialize(new APIMessage { Message = "You don't have authority to perform the requested operation. Please contact your system Administrator to enable the permission in General System Parameter Settings.", Type = MessageType.ERROR }));
+                return Tuple.Create(true, false);
+            }
+
+            if (utilityHelper.GetSecuritySettings(Convert.ToInt32(sFuncId), 0, this.ClientId, this.UserLogin))
+            {
+                return Tuple.Create(true, true);
+            }
+            else
+            {
+                await this.httpContext.Response.WriteAsync(JsonSerializer.Serialize(new APIMessage { Message = "You don't have authority to perform the requested operation. Please contact your system Administrator to enable the permission in Security Management System.", Type = MessageType.ERROR }));
+                return Tuple.Create(true, false);
+            }
+        }
+
+        private void SetRecordId(ModuleAuthorizeAttribute accessTypeAttribute, ref string recordId)
+        {
+            if (string.IsNullOrEmpty(recordId) && this.httpContext.GetRouteData().Values.Count > 0)
+            {
+                if (!string.Equals(accessTypeAttribute.TableName, "claim_adjuster"))
+                {
+                    recordId = Convert.ToString(this.httpContext.GetRouteData().Values[accessTypeAttribute.RecordId]) != "0" ? Convert.ToString(this.httpContext.GetRouteData().Values[accessTypeAttribute.RecordId]) : string.Empty;
+                }
+            }
+        }
+
+        private void GetRecordTable(ref string tableName, ref string recordId, ModuleAuthorizeAttribute accessTypeAttribute)
+        {
+            tableName = this.requestParams.TryGetValue(accessTypeAttribute.TableName, out tableName) ? tableName.ToLower() : string.Empty;
+            recordId = this.requestParams.TryGetValue(accessTypeAttribute.RecordId, out recordId) ? recordId : string.Empty;
+        }
+
+        private bool IsFileAndAttachment(string screenFlag , string smsFuncName)
+        {
+            return !(!string.IsNullOrEmpty(screenFlag) && screenFlag == "files" && smsFuncName == "attachment");
+        }
+
+        private bool IsGetOrDelete(string tableName, int parametersCount)
+        {
+            return string.IsNullOrEmpty(tableName) && parametersCount > 0 && this.httpContext.Request.Method != "GET" && this.httpContext.Request.Method != "DELETE";
+        }
+
+        private string GetTableName(object objRequest, ModuleAuthorizeAttribute accessTypeAttribute)
+        {
+            return Convert.ToString(!object.ReferenceEquals(objRequest.GetType().GetProperty(accessTypeAttribute.TableName), null) ? objRequest.GetType().GetProperty(accessTypeAttribute.TableName).GetValue(objRequest) : string.Empty);
+        }
+
+        private string GetRecordId(object objRequest, ModuleAuthorizeAttribute accessTypeAttribute)
+        {
+            return Convert.ToString(objRequest.GetType().GetProperty(accessTypeAttribute.RecordId).GetValue(objRequest)) != "0" ? Convert.ToString(objRequest.GetType().GetProperty(accessTypeAttribute.RecordId).GetValue(objRequest)) : string.Empty;
+        }
+
+        private void IsSearchFunction(string smsFuncName, ref string accessLevel, ref string sSecParam, ref string recordId, object objRequest)
+        {
+            if (smsFuncName == "search")
+            {
+                accessLevel = Convert.ToString(!object.ReferenceEquals(objRequest.GetType().GetProperty(this.AccessLevel), null) ? objRequest.GetType().GetProperty(this.AccessLevel).GetValue(objRequest) : string.Empty);
+                if (!string.IsNullOrEmpty(accessLevel))
+                {
+                    this.AccessLevel = accessLevel;
+                }
+
+                sSecParam = this.GetValidAccessLevel(smsFuncName);
+            }
+
+            if (recordId.Contains(","))
+            {
+                recordId = recordId.Split(',')[0];
+            }
+        }
+
     }
+
 }

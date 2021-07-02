@@ -1002,7 +1002,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
             }
         }
 
-        private void AppendSupplementalDefination(DbReader objReader, UserLogin objUserLogin,IConfiguration configKeys, string authToken, ref XmlDocument objXMLlstFields)
+        private void AppendSupplementalDefination(DbReader objReader, UserLogin objUserLogin, IConfiguration configKeys, string authToken, ref XmlDocument objXMLlstFields)
         {
             if (objReader.Read())
             {
@@ -1022,16 +1022,18 @@ namespace Utilities.API.Helpers.LocalizationSetup
             return objElem.Name.ToLower() == "control" && ((XmlElement)objElem).GetAttribute("required") != null && ((XmlElement)objElem).GetAttribute("required").ToLower() != "yes";
         }
 
-        private bool IsNoLineOrBreak(XmlNode objDisplayColumnChildNode)
+        private void IsNoLineOrBreak(XmlNode objDisplayColumnChildNode, List<IDictionary<string, object>> lstMLMessage, string pageId, string langCode, string baseLangCode, string connectionStringViewDataSource)
         {
-            return objDisplayColumnChildNode.Name.ToLower() == "control" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != null && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "id" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "hidden" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "javascript" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "linebreak" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "blank";
+            if (objDisplayColumnChildNode.Name.ToLower() == "control" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != null && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "id" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "hidden" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "javascript" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "linebreak" && ((XmlElement)objDisplayColumnChildNode).GetAttribute("type") != "blank")
+            {
+                this.WriteFieldOption((XmlElement)objDisplayColumnChildNode, lstMLMessage, pageId, langCode, baseLangCode, connectionStringViewDataSource);
+            }
         }
 
-        private void GetResourceFDML(string pageId, UserLogin objUserLogin,  string baseLangCode, string langCode, ConnectionStrings connectionStringKeys, IConfiguration configKeys, string authToken, ref List<IDictionary<string, object>> lstMLMessage)
+        private void GetResourceFDML(string pageId, UserLogin objUserLogin, string baseLangCode, string langCode, ConnectionStrings connectionStringKeys, IConfiguration configKeys, string authToken, ref List<IDictionary<string, object>> lstMLMessage)
         {
             StringBuilder sbSql = new StringBuilder();
             DbReader objReader;
-            IDictionary<string, object> objUserMessage;
             string sXml;
             string sPageName = Convert.ToString(DbFactory.ExecuteScalar(connectionStringKeys.ViewDataSource, "SELECT PAGE_NAME FROM PAGE_INFO WHERE PAGE_ID=" + pageId));
             sbSql.Append(string.Format("SELECT VIEW_XML, UX_VIEW_XML FROM NET_VIEW_FORMS WHERE VIEW_ID = {0} AND LOWER(FORM_NAME)='{1}' AND DATA_SOURCE_ID='{2}'", Constants.Views.BASE_VIEWID, sPageName.ToLower().Substring(0, sPageName.ToLower().IndexOf(".aspx")) + ".xml", objUserLogin.DatabaseId));
@@ -1050,27 +1052,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 {
                     if (this.IsNotIDAndHidden(objElem))
                     {
-                        if (this.IsControlRequired(objElem))
-                        {
-                            this.WriteFieldOption((XmlElement)objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
-                        }
-                        else if (objElem.Name.ToLower() == "group")
-                        {
-                            this.WriteFieldOption((XmlElement)objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
-                            foreach (XmlNode objGroupChildNode in objElem.ChildNodes)
-                            {
-                                if (objGroupChildNode.Name.ToLower() == "displaycolumn")
-                                {
-                                    foreach (XmlNode objDisplayColumnChildNode in objGroupChildNode.ChildNodes)
-                                    {
-                                        if (this.IsNoLineOrBreak(objDisplayColumnChildNode))
-                                        {
-                                            this.WriteFieldOption((XmlElement)objDisplayColumnChildNode, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                        ChildNodeFieldOptions(objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys);
                     }
                 }
 
@@ -1097,6 +1079,28 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 foreach (XmlElement objElem in objNodeList)
                 {
                     this.WriteFieldOption(objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
+                }
+            }
+        }
+
+        private void ChildNodeFieldOptions(XmlNode objElem, List<IDictionary<string, object>> lstMLMessage, string pageId, string langCode, string baseLangCode, ConnectionStrings connectionStringKeys)
+        {
+            if (this.IsControlRequired(objElem))
+            {
+                this.WriteFieldOption((XmlElement)objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
+            }
+            else if (objElem.Name.ToLower() == "group")
+            {
+                this.WriteFieldOption((XmlElement)objElem, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
+                foreach (XmlNode objGroupChildNode in objElem.ChildNodes)
+                {
+                    if (objGroupChildNode.Name.ToLower() == "displaycolumn")
+                    {
+                        foreach (XmlNode objDisplayColumnChildNode in objGroupChildNode.ChildNodes)
+                        {
+                            this.IsNoLineOrBreak(objDisplayColumnChildNode, lstMLMessage, pageId, langCode, baseLangCode, connectionStringKeys.ViewDataSource);
+                        }
+                    }
                 }
             }
         }

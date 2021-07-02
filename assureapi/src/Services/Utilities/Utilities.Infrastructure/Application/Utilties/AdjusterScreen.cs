@@ -23,9 +23,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// Database fields mapping string array
         /// </summary>
         private string[,] arrFields = {
-			{"RowId", "AUTO_ASSIGN_ID"},
+            {"RowId", "AUTO_ASSIGN_ID"},
             {"AutoAssignID","AUTO_ASSIGN_ID"},
-			{"AdjusterEID","ADJ_EID"},
+            {"AdjusterEID","ADJ_EID"},
             {"AddedByUser","ADDED_BY_USER"},
             {"UpdatedByUser","UPDATED_BY_USER"},
             {"DateTimeRecordAdded","DTTM_RCD_ADDED"},
@@ -36,8 +36,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {"LOBCodes","LOB_CODES"},
             {"ClaimTypeCodes","CLAIM_TYPE_CODES"},
             {"JurisdictionCodes","JURISDICTION_CODES"}
-		  };
-        
+          };
+
         private int m_iClientId = 0;
         private string m_LangCode = string.Empty;
 
@@ -50,12 +50,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// Connection String List property
         /// </summary>
         private ConnectionStrings connectionStrings;
-        
+
         /// <summary>
         /// Default constructor with connection string
         /// </summary>
         /// <param name="p_sConnString">Connection String</param>
-        public AdjusterScreen(string p_UserName, string p_Password, string p_sDatabaseName, string p_sConnString, int p_iClientId,string p_LangCode, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public AdjusterScreen(string p_UserName, string p_Password, string p_sDatabaseName, string p_sConnString, int p_iClientId, string p_LangCode, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
             : base(p_sConnString, p_iClientId, configJson, ConnectionStringKeys)
         {
             localConfig = configJson;
@@ -65,7 +65,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             m_LangCode = p_LangCode;
             this.Initialize();
         }
-        
+
         /// <summary>
         /// Initialize the variables and properties
         /// </summary>
@@ -109,20 +109,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 XMLDoc = p_objXmlDocument;
                 base.Get();
                 objNodeList = p_objXmlDocument.GetElementsByTagName("control");
-                foreach(XmlElement objXmlElement in objNodeList)
+                foreach (XmlElement objXmlElement in objNodeList)
                 {
-                    if(objXmlElement.GetAttribute("name") == "AdjusterEID")
-	                {
-		                sValue=objXmlElement.InnerText; 
-		                sControlType=objXmlElement.GetAttribute("type").ToLower();
-		                switch(sControlType)
-		                {
-			                case "entitylookup":
-				                objXmlElement.SetAttribute("codeid",sValue);
+                    if (objXmlElement.GetAttribute("name") == "AdjusterEID")
+                    {
+                        sValue = objXmlElement.InnerText;
+                        sControlType = objXmlElement.GetAttribute("type").ToLower();
+                        switch (sControlType)
+                        {
+                            case "entitylookup":
+                                objXmlElement.SetAttribute("codeid", sValue);
                                 objXmlElement.InnerText = UTILITY.GetEmpDetails(sValue, base.ConnectString, m_iClientId);
-				                break;
-		                }
-	                }
+                                break;
+                        }
+                    }
                 }
                 p_objXmlDocument = ReloadNonAvailPlan(p_objXmlDocument);
                 return p_objXmlDocument;
@@ -189,37 +189,33 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlElement objElm = null;
             bool bIsOracle = DbFactory.IsOracleDatabase(ConnectString);
             DbReader objDbReader = null;
-            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='AutoAssignID']");
-            if (objElm != null)
-                sAutoAdjID = objElm.InnerText;
 
-            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='AdjusterEID']");
-            if (objElm != null)
-                sAdjEId = objElm.GetAttribute("codeid");
+
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='AutoAssignID']");
+            sAutoAdjID = GetNodeValue(objElm);
 
             objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='SkipWorkItems']");
-            if (objElm != null)
-                sSkipWorkItems = objElm.InnerText;
+            sSkipWorkItems = GetNodeValue(objElm);
 
             objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='ForceWorkItems']");
-            if (objElm != null)
-                sForceWorkItems = objElm.InnerText;
+            sForceWorkItems = GetNodeValue(objElm);
+
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='AdjusterEID']");
+            
+            sAdjEId = GetNodeAttribute(objElm);
+
 
             objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name ='LOBCodes']");
-            if (objElm != null && objElm.Attributes["codeid"] != null)
-                sLOBCodes = objElm.Attributes["codeid"].Value;
+            sLOBCodes = GetNodeAttributeValue(objElm);
 
             objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name ='DeptEIds']");
-            if (objElm != null && objElm.Attributes["codeid"] != null)
-                sDeptEIds = objElm.Attributes["codeid"].Value;
+            sDeptEIds = GetNodeAttributeValue(objElm);
 
             objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name ='ClaimTypeCodes']");
-            if (objElm != null && objElm.Attributes["codeid"] != null)
-                sClaimTypeCodes = objElm.Attributes["codeid"].Value;
+            sClaimTypeCodes = GetNodeAttributeValue(objElm);
 
             objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name ='JurisdictionCodes']");
-            if (objElm != null && objElm.Attributes["codeid"] != null)
-                sJurisdictionCodes = objElm.Attributes["codeid"].Value;
+            sJurisdictionCodes = GetNodeAttributeValue(objElm);
 
             if (string.IsNullOrEmpty(sSkipWorkItems))
             {
@@ -236,34 +232,33 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 throw new RMAppException(Globalization.GetString("NoAdjusterSaveError", m_iClientId));
             }
 
-            
-                Dictionary<string, object> dictParams = new Dictionary<string, object>();
-                
-                strSQL.Append(String.Format("SELECT AUTO_ASSIGN_ID FROM AUTO_ASSIGN_ADJ WHERE ADJ_EID = {0}", "~ADJ_EID~"));
-                dictParams.Add("ADJ_EID", sAdjEId);
+            Dictionary<string, object> dictParams = new Dictionary<string, object>();
 
-                if (!string.IsNullOrEmpty(sAutoAdjID))
-                {
-                    strSQL.Append(String.Format(" AND AUTO_ASSIGN_ID <> {0}", "~AUTO_ASSIGN_ID~"));
-                    dictParams.Add("AUTO_ASSIGN_ID", sAutoAdjID);
-                }
+            strSQL.Append(String.Format("SELECT AUTO_ASSIGN_ID FROM AUTO_ASSIGN_ADJ WHERE ADJ_EID = {0}", "~ADJ_EID~"));
+            dictParams.Add("ADJ_EID", sAdjEId);
 
-                if (!string.IsNullOrEmpty(sDeptEIds))
-                {
-                    strSQL.Append(String.Format(" AND (DEPT_EIDS IS NULL OR {0})", Claims.Common.Utilities.GetMultiCodeFieldWhereClauseSearchForAnyItem("DEPT_EIDS", sDeptEIds, bIsOracle)));
-                }
-                if (!string.IsNullOrEmpty(sLOBCodes))
-                {
-                    strSQL.Append(String.Format(" AND (LOB_CODES IS NULL OR {0})", Claims.Common.Utilities.GetMultiCodeFieldWhereClauseSearchForAnyItem("LOB_CODES", sLOBCodes, bIsOracle)));
-                }
-                if (!string.IsNullOrEmpty(sClaimTypeCodes))
-                {
-                    strSQL.Append(String.Format(" AND (CLAIM_TYPE_CODES IS NULL OR {0})", Claims.Common.Utilities.GetMultiCodeFieldWhereClauseSearchForAnyItem("CLAIM_TYPE_CODES", sClaimTypeCodes, bIsOracle)));
-                }
-                if (!string.IsNullOrEmpty(sJurisdictionCodes))
-                {
-                    strSQL.Append(String.Format(" AND (JURISDICTION_CODES IS NULL OR {0})", Claims.Common.Utilities.GetMultiCodeFieldWhereClauseSearchForAnyItem("JURISDICTION_CODES", sJurisdictionCodes, bIsOracle)));
-                }
+            if (!string.IsNullOrEmpty(sAutoAdjID))
+            {
+                strSQL.Append(String.Format(" AND AUTO_ASSIGN_ID <> {0}", "~AUTO_ASSIGN_ID~"));
+                dictParams.Add("AUTO_ASSIGN_ID", sAutoAdjID);
+            }
+
+            if (!string.IsNullOrEmpty(sDeptEIds))
+            {
+                strSQL.Append(String.Format(" AND (DEPT_EIDS IS NULL OR {0})", Claims.Common.Utilities.GetMultiCodeFieldWhereClauseSearchForAnyItem("DEPT_EIDS", sDeptEIds, bIsOracle)));
+            }
+            if (!string.IsNullOrEmpty(sLOBCodes))
+            {
+                strSQL.Append(String.Format(" AND (LOB_CODES IS NULL OR {0})", Claims.Common.Utilities.GetMultiCodeFieldWhereClauseSearchForAnyItem("LOB_CODES", sLOBCodes, bIsOracle)));
+            }
+            if (!string.IsNullOrEmpty(sClaimTypeCodes))
+            {
+                strSQL.Append(String.Format(" AND (CLAIM_TYPE_CODES IS NULL OR {0})", Claims.Common.Utilities.GetMultiCodeFieldWhereClauseSearchForAnyItem("CLAIM_TYPE_CODES", sClaimTypeCodes, bIsOracle)));
+            }
+            if (!string.IsNullOrEmpty(sJurisdictionCodes))
+            {
+                strSQL.Append(String.Format(" AND (JURISDICTION_CODES IS NULL OR {0})", Claims.Common.Utilities.GetMultiCodeFieldWhereClauseSearchForAnyItem("JURISDICTION_CODES", sJurisdictionCodes, bIsOracle)));
+            }
 
             bool throwException = false;
             using (objDbReader = DbFactory.ExecuteReader(ConnectString, strSQL.ToString(), dictParams))
@@ -273,7 +268,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     throwException = true;
                 }
             }
-            if(throwException)
+            if (throwException)
                 throw new RMAppException(Globalization.GetString("AutoAdjNotUniqueSaveError", m_iClientId));
 
             if (!string.IsNullOrEmpty(sAutoAdjID) && sAutoAdjID != "0")
@@ -325,7 +320,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>xml data and structure</returns>
         public XmlDocument ReloadNonAvailPlan(XmlDocument p_objXmlDocument)
         {
-
             string sAdjusterID = string.Empty;
             DataSet objDs = null;
             XmlDocument subDoc = null;
@@ -353,28 +347,28 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
 
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='DeptEIds']");
-                if (objElm != null && objElm.ChildNodes.Count == 0)
+                if (HasChildNode(objElm))
                 {
                     sDeptEIds = objElm.GetAttribute("codeid");
                     UTILITY.GetXmlMultiCodeInfo(ref objElm, ref p_objXmlDocument, sDeptEIds, ref objLocalCache, m_iClientId);
                 }
 
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='LOBCodes']");
-                if (objElm != null && objElm.ChildNodes.Count == 0)
+                if (HasChildNode(objElm))
                 {
                     sLOBCodes = objElm.GetAttribute("codeid");
                     UTILITY.GetXmlMultiCodeInfo(ref objElm, ref p_objXmlDocument, sLOBCodes, ref objLocalCache, m_iClientId);
                 }
 
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='ClaimTypeCodes']");
-                if (objElm != null && objElm.ChildNodes.Count == 0)
+                if (HasChildNode(objElm))
                 {
                     sClaimTypeCodes = objElm.GetAttribute("codeid");
                     UTILITY.GetXmlMultiCodeInfo(ref objElm, ref p_objXmlDocument, sClaimTypeCodes, ref objLocalCache, m_iClientId);
                 }
 
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='JurisdictionCodes']");
-                if (objElm != null && objElm.ChildNodes.Count == 0)
+                if (HasChildNode(objElm))
                 {
                     sJurisdictionCodes = objElm.GetAttribute("codeid");
                     UTILITY.GetXmlMultiCodeInfo(ref objElm, ref p_objXmlDocument, sJurisdictionCodes, ref objLocalCache, m_iClientId);
@@ -382,14 +376,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 if (sAdjusterID != "")
                 {
-                    
                     sSQL = string.Format("SELECT ROW_ID, ENTITY_NON_AVL_START, ENTITY_NON_AVL_END FROM ENTITY_NON_AVL WHERE ENTITY_ID = {0}", "~ENTITY_ID~");
                     Dictionary<string, object> dictParams = new Dictionary<string, object>();
                     dictParams.Add("ENTITY_ID", sAdjusterID);
 
                     using (objDs = DbFactory.ExecuteDataSet(ConnectString, sSQL, dictParams, m_iClientId))
                     {
-
                         objNode = p_objXmlDocument.SelectSingleNode("//*[name()='NonAvailPlan']");
                         objNodLst = objNode.ChildNodes;
                         int i = 0;
@@ -404,11 +396,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             i = i + 1;
                         }
 
-
                         subDoc.DocumentElement.InnerXml = objNode.InnerXml;
-
-
-
 
                         foreach (DataRow objRow in objDs.Tables[0].Rows)
                         {
@@ -500,13 +488,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
             }
         }
-        
+
         private object SortCodes(string sCodes)
         {
             string[] splitItems = null;
             if (string.IsNullOrEmpty(sCodes))
             {
-               return  System.DBNull.Value;
+                return System.DBNull.Value;
             }
             else
             {
@@ -525,6 +513,47 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
             }
             return sCodes;
+        }
+
+        private bool HasChildNode(XmlElement objElm)
+        {
+            return objElm != null && objElm.ChildNodes.Count == 0;
+        }
+
+        private string GetNodeValue(XmlElement objElm)
+        {
+            if (objElm != null)
+            {
+                return objElm.InnerText;
+            }
+            else
+            {
+                return string.Empty;
+            }
+        }
+
+        private string GetNodeAttribute(XmlElement objElm)
+        {
+            if (objElm != null)
+            {
+                return objElm.GetAttribute("codeid");
+            }
+            else
+            {
+                return string.Empty;
+            }
+        }
+
+        private string GetNodeAttributeValue(XmlElement objElm)
+        {
+            if (objElm != null && objElm.Attributes["codeid"] != null)
+            {
+                return objElm.Attributes["codeid"].Value;
+            }
+            else
+            {
+                return string.Empty;
+            }
         }
     }
 }
