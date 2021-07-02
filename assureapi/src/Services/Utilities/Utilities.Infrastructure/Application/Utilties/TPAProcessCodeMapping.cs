@@ -15,7 +15,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     {
         private readonly string connString = string.Empty;
         private readonly int clientId = 0;
-        public readonly string userName = string.Empty;
+       
 
         /// <summary>
         /// IConfiguration Service.
@@ -54,7 +54,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             this.connString = p_sConnectString;
             this.clientId = p_iClientId;
-            this.userName = p_usermame;
             this.configKeys = configJson;
             this.connectionStrings = connectionStringKeys;
         }
