@@ -30,7 +30,7 @@
         /// <param name="p_objErrOut"></param>
         /// <returns></returns>
         public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
-        {		
+        {
             try
             {
                 GetSettings(null, ref p_objXmlOut);
@@ -52,13 +52,36 @@
             }
         }
 
+        /// <summary>
+        /// GetSettingsoField
+        /// </summary>
+        /// <param name="sKeepOnNextFields"></param>
+        /// <param name="oFields"></param>
+        /// <param name="oKeepOnNextFields"></param>
+        /// <param name="oCandidateFields"></param>
+        private void GetSettingsoField(string sKeepOnNextFields, IEnumerable<XElement> oFields, ref XElement oKeepOnNextFields, ref XElement oCandidateFields)
+        {
+            foreach (XElement oField in oFields)
+            {
+                if (sKeepOnNextFields.IndexOf(string.Format("{0}{1}{0}", m_FieldDelimiter, oField.Attribute("name").Value)) < 0)
+                {
+                    oCandidateFields.Add(XElement.Parse(string.Format("<option value='{0}'>{1}</option>", oField.Attribute("name").Value, oField.Attribute("title").Value)));
+                   
+                }
+                else
+                {
+                    oKeepOnNextFields.Add(XElement.Parse(string.Format("<option value='{0}'>{1}</option>", oField.Attribute("name").Value, oField.Attribute("title").Value)));
+                    
+                }
+            }
+        }
 
         /// <summary>
         /// Generate the XML docuemnt which will be return back to UI layer
         /// </summary>
         /// <param name="p_objBrsSetting">BRSSettings object</param>
         /// <param name="p_objXmlout">XML DOM object return back</param>
-        private void GetSettings(BrsSettings  p_objBrsSetting, ref XmlDocument p_objXmlOut)
+        private void GetSettings(BrsSettings p_objBrsSetting, ref XmlDocument p_objXmlOut)
         {
             if (p_objBrsSetting == null)
             {
@@ -80,30 +103,20 @@
                 XElement oCandidateFields = XElement.Parse("<CandidateFields/>");
                 XElement oKeepOnNextFields = XElement.Parse("<KeepOnNextFields/>");
                 string sKeepOnNextFields = string.Format("{0}{1}{0}", m_FieldDelimiter, p_objBrsSetting.KeepOnNext);
-                foreach (XElement oField in oFields)
-                {
-                    if (sKeepOnNextFields.IndexOf(string.Format("{0}{1}{0}", m_FieldDelimiter, oField.Attribute("name").Value)) < 0)
-                    {
-                        oCandidateFields.Add(XElement.Parse(string.Format("<option value='{0}'>{1}</option>", oField.Attribute("name").Value, oField.Attribute("title").Value)));
-                    }
-                    else
-                    {
-                        oKeepOnNextFields.Add(XElement.Parse(string.Format("<option value='{0}'>{1}</option>", oField.Attribute("name").Value, oField.Attribute("title").Value)));
-                    }
-                }
+                GetSettingsoField(sKeepOnNextFields, oFields, ref  oKeepOnNextFields, ref oCandidateFields);
                 oXmlOut.Add(oCandidateFields);
                 oXmlOut.Add(oKeepOnNextFields);
 
                 //RMWorld may use 1 to indicate true instead of -1
                 string sGenEOBCodeFlag = p_objBrsSetting.GenEOBCodeFlag != 0 ? "True" : "False";
                 oXmlOut.Add(XElement.Parse(string.Format("<{0}>{1}</{0}>", "GenEOBCodeFlag", sGenEOBCodeFlag)));
-                
+
                 string sDiscOnSchdFlag = p_objBrsSetting.DiscOnSchdFlag != 0 ? "True" : "False";
                 oXmlOut.Add(XElement.Parse(string.Format("<{0}>{1}</{0}>", "DiscOnSchdFlag", sDiscOnSchdFlag)));
 
                 string sDiscOnBillFlag = p_objBrsSetting.DiscOnBillFlag != 0 ? "True" : "False";
                 oXmlOut.Add(XElement.Parse(string.Format("<{0}>{1}</{0}>", "DiscOnBillFlag", sDiscOnBillFlag)));
-                
+
                 string sDisc2ndSchdFlag = p_objBrsSetting.Disc2ndSchdFlag != 0 ? "True" : "False";
                 oXmlOut.Add(XElement.Parse(string.Format("<{0}>{1}</{0}>", "Disc2ndSchdFlag", sDisc2ndSchdFlag)));
 
@@ -111,23 +124,14 @@
                 string sDupSplitsFlag = p_objBrsSetting.DupSplitsFlag != 0 ? "True" : "False";
                 oXmlOut.Add(XElement.Parse(string.Format("<{0}>{1}</{0}>", "DupSplitsFlag", sDupSplitsFlag)));
 
-                string sDupSplitsCriteria = p_objBrsSetting.DupSplitsCriteria.ToString() ;
+                string sDupSplitsCriteria = p_objBrsSetting.DupSplitsCriteria.ToString();
                 //oXmlOut.Add(XElement.Parse(string.Format("<{0}>{1}</{0}>", "DupSplitsCriteria", sDupSplitsCriteria)));
-                XElement xDupSplitsCriteria = new XElement("DupSplitsCriteria"); 
-                xDupSplitsCriteria.SetAttributeValue("value", sDupSplitsCriteria);
-               
-                Hashtable objTable = new Hashtable();
-                objTable.Add("1", "1-From Date, To Date and Billing Code");
 
-                XElement objElement = null;
-                IDictionaryEnumerator objEnum = objTable.GetEnumerator();
-                while (objEnum.MoveNext())
-                {
-                    objElement = new XElement("option");
-                    objElement.SetAttributeValue("value", objEnum.Key.ToString());
-                    objElement.Value = objEnum.Value.ToString();
-                    xDupSplitsCriteria.Add(objElement);
-                }
+                XElement xDupSplitsCriteria = new XElement("DupSplitsCriteria");
+
+                xDupSplitsCriteria = GetSettingsobjElement(sDupSplitsCriteria, xDupSplitsCriteria);
+
+
                 oXmlOut.Add(xDupSplitsCriteria);
                 //preventing duplication of BRS splits:End
 
@@ -142,7 +146,28 @@
             }
             p_objXmlOut.LoadXml(oXmlOut.ToString());
         }
- 
+
+        private XElement GetSettingsobjElement(string sDupSplitsCriteria, XElement xDupSplitsCriteria)
+        {
+
+            xDupSplitsCriteria.SetAttributeValue("value", sDupSplitsCriteria);
+
+            Hashtable objTable = new Hashtable();
+            objTable.Add("1", "1-From Date, To Date and Billing Code");
+
+            XElement objElement = null;
+            IDictionaryEnumerator objEnum = objTable.GetEnumerator();
+            while (objEnum.MoveNext())
+            {
+                objElement = new XElement("option");
+                objElement.SetAttributeValue("value", objEnum.Key.ToString());
+                objElement.Value = objEnum.Value.ToString();
+                xDupSplitsCriteria.Add(objElement);
+            }
+
+            return xDupSplitsCriteria;
+        }
+
         /// <summary>
         /// This method is used to save BRS settings
         /// </summary>
@@ -163,7 +188,7 @@
                 {
                     oBrsSetting.KeepOnNext = oKeepOnNext.Value;
                 }
-                
+
                 XElement oGenEOBCodeFlag = oXmlInput.XPathSelectElement("//GenEOBCodeFlag");
                 if (oGenEOBCodeFlag != null)
                 {

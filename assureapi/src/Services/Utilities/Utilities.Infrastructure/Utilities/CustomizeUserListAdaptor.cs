@@ -68,14 +68,9 @@ namespace Utilities.Infrastructure
                         }
                     }
 
-                    if (m_userLogin.objRiskmasterDatabase.OrgSecFlag && bRestrictDiariesFlag)
-                    {
-                        p_objXmlOut = objCustomizeUserList.GetUserListByBESGroup(p_objXmlIn, m_userLogin.BESGroupId);
-                    }
-                    else
-                    {
-                        p_objXmlOut = objCustomizeUserList.GetUserList(p_objXmlIn);
-                    }
+                    p_objXmlOut = m_userLogin.objRiskmasterDatabase.OrgSecFlag && bRestrictDiariesFlag ? objCustomizeUserList.GetUserListByBESGroup(p_objXmlIn, m_userLogin.BESGroupId)
+                        : objCustomizeUserList.GetUserList(p_objXmlIn);
+                   
                      
                 }
                 else if (callerNode != null && (callerNode.InnerText == "MobileAdjuster" || callerNode.InnerText == "MobilityAdjuster"))
