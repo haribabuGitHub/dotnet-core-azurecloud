@@ -48,7 +48,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private string tm_sSecDSN = "";
         
 
-        private int m_iClientId = 0;
+        private readonly int m_iClientId = 0;
 
 			
 		#endregion
@@ -145,7 +145,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					{
 						arrValues=objTempNode.InnerText.Split(" ".ToCharArray());
 					}
-					for (int i=0;i<arrValues.Length;i++)
+
+					for (int i=0; !object.ReferenceEquals(arrValues, null) && i <arrValues.Length;i++)
 					{
 						sTemp=arrValues[i];
 						sUserId=arrValues[i].Split("_".ToCharArray())[0];
@@ -160,21 +161,22 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             sQuery = "DELETE FROM TM_REPORTS_PERM WHERE USER_ID =" + sUserId + " AND REPORT_ID=" + sReportId;
                             objQueryOsha.Add(sQuery);
                         }
-
-                        
 					}
 				}
                 if (objQueryOsha.Count >= 1)
                     UTILITY.Save(objQueryOsha, tm_sSecDSN, m_iClientId);
-                
-                if (objQuerySm.Count >= 1&& m_sDSN != "")
-                UTILITY.Save(objQuerySm, m_sDSN, m_iClientId);
+
+				if (objQuerySm.Count >= 1 && m_sDSN != "")
+				{
+					UTILITY.Save(objQuerySm, m_sDSN, m_iClientId);
+				}
 				
                 bReturnValue=true;
+				return bReturnValue;
 			}
-			catch(RMAppException p_objEx)
+			catch(RMAppException )
 			{
-				throw p_objEx;
+				throw ;
 			}
 			catch (Exception p_objEx)
 			{
@@ -187,7 +189,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				objTempNode=null;
 				arrValues=null;
 			}
-			return bReturnValue;
+			
 		}
 		/// <summary>
 		/// Retrieves data to load on to the screen
@@ -205,19 +207,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			XmlElement objElemParent=null;
 			XmlElement objElemChild=null;
 			XmlElement objElemTemp=null;
-			string sLName="";
-			string sName="";
-			string sFName="";
 			Hashtable htUsers=null;
 			try
 			{
 				objNode=p_objDOM.SelectSingleNode("/ReportsAccess/User");
-				if (objNode!=null)
+				if (objNode!= null && objNode.InnerText != null)
 				{
-					if (objNode.InnerText!=null)
-					{
-						sUser=objNode.InnerText;
-					}	
+					sUser=objNode.InnerText;
 				}
                 objDOM = new XmlDocument();
                 objElemParent = objDOM.CreateElement("ReportsAccess");
@@ -235,112 +231,84 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sbSql.Append(" FROM USER_TABLE,USER_DETAILS_TABLE WHERE USER_TABLE.USER_ID = USER_DETAILS_TABLE.USER_ID");
                 
                 sbSql.Append(" ORDER BY USER_DETAILS_TABLE.LOGIN_NAME");
-                objReader = DbFactory.GetDbReader(m_sSecDSN, sbSql.ToString());
-                htUsers = new Hashtable();
-                while (objReader.Read())
-                {
-                    sLName = Conversion.ConvertObjToStr(objReader.GetValue("LAST_NAME"));
-                    sFName = Conversion.ConvertObjToStr(objReader.GetValue("FIRST_NAME"));
-                    sLName = sFName + " " + sLName;
-                    sName = Conversion.ConvertObjToStr(objReader.GetValue("LOGIN_NAME"));
-                    sName = sName + " (" + sLName + ")";
-                    try
-                    {
-                        htUsers.Add(Conversion.ConvertObjToStr(objReader.GetValue("USER_ID")), sName);
-                        objElemTemp = objDOM.CreateElement("option");
-                        objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objReader.GetValue("USER_ID")));
-                        objElemTemp.InnerText = sName;
-                        objElemChild.AppendChild(objElemTemp);
-                    }
-                    catch (Exception)
-                    {
-                    }
-                }
-                if (!objReader.IsClosed)
-                {
-                    objReader.Close();
-                }
+				using (objReader = DbFactory.GetDbReader(m_sSecDSN, sbSql.ToString()))
+				{
+					htUsers = new Hashtable();
+					StringBuilder sName = null;
+
+					while (objReader.Read())
+					{
+						sName = new StringBuilder();
+						sName.Append(Conversion.ConvertObjToStr(objReader.GetValue("LOGIN_NAME")));
+						sName.Append(" (" + Conversion.ConvertObjToStr(objReader.GetValue("FIRST_NAME")) + " ");
+						sName.Append( Conversion.ConvertObjToStr(objReader.GetValue("LAST_NAME")) + ")");
+
+						try
+						{
+							htUsers.Add(Conversion.ConvertObjToStr(objReader.GetValue("USER_ID")), sName);
+							objElemTemp = objDOM.CreateElement("option");
+							objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objReader.GetValue("USER_ID")));
+							objElemTemp.InnerText = Conversion.ConvertObjToStr(sName);
+							objElemChild.AppendChild(objElemTemp);
+						}
+						catch (Exception)
+						{
+							objElemChild = null;
+						}
+					}
+				}
 
 				sbSql=new StringBuilder();
 				sbSql.Append("SELECT USER_ID, SM_REPORTS.REPORT_ID, REPORT_NAME, REPORT_DESC FROM SM_REPORTS, SM_REPORTS_PERM WHERE SM_REPORTS_PERM.REPORT_ID = SM_REPORTS.REPORT_ID");
 				if (!sUser.Trim().Equals("") && (!sUser.Trim().Equals("0")))
-				sbSql.Append(" AND USER_ID="+sUser);
+				{
+					sbSql.Append(" AND USER_ID=" + sUser);
+				}
 				sbSql.Append(" ORDER BY USER_ID,REPORT_NAME");
 				
 				objElemChild=objDOM.CreateElement("Reports");
 				objDOM.FirstChild.AppendChild(objElemChild);
                 if (m_sDSN != "") 
                 {
-                    objReader = DbFactory.GetDbReader(m_sDSN, sbSql.ToString());
-                    while (objReader.Read())
-                    {
-                        objElemTemp = objDOM.CreateElement("option");
-                        objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objReader.GetValue("USER_ID")) + "_" + Conversion.ConvertObjToStr(objReader.GetValue("REPORT_ID")) + "_sm");
-                        sReportName = Conversion.ConvertObjToStr(objReader.GetValue("REPORT_NAME"));
-                        sReportDesc = Conversion.ConvertObjToStr(objReader.GetValue("REPORT_DESC"));
-                        objElemTemp.SetAttribute("ReportName", sReportName);
-                        objElemTemp.SetAttribute("ReportType", "sm");
-                        objElemTemp.SetAttribute("ReportDesc", sReportDesc);
-                        if (htUsers.ContainsKey(Conversion.ConvertObjToStr(objReader.GetValue("USER_ID"))))
-                        {
-                            objElemTemp.SetAttribute("User", htUsers[Conversion.ConvertObjToStr(objReader.GetValue("USER_ID"))].ToString());
-                        }
-                        objElemTemp.InnerText = sReportName + " - " + sReportDesc;
-                        objElemChild.AppendChild(objElemTemp);
-                    }
+					using (objReader = DbFactory.GetDbReader(m_sDSN, sbSql.ToString()))
+					{
+						while (objReader.Read())
+						{
+							objElemTemp = objDOM.CreateElement("option");
+							objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objReader.GetValue("USER_ID")) + "_" + Conversion.ConvertObjToStr(objReader.GetValue("REPORT_ID")) + "_sm");
+							sReportName = Conversion.ConvertObjToStr(objReader.GetValue("REPORT_NAME"));
+							sReportDesc = Conversion.ConvertObjToStr(objReader.GetValue("REPORT_DESC"));
+							objElemTemp.SetAttribute("ReportName", sReportName);
+							objElemTemp.SetAttribute("ReportType", "sm");
+							objElemTemp.SetAttribute("ReportDesc", sReportDesc);
+							if (htUsers.ContainsKey(Conversion.ConvertObjToStr(objReader.GetValue("USER_ID"))))
+							{
+								objElemTemp.SetAttribute("User", htUsers[Conversion.ConvertObjToStr(objReader.GetValue("USER_ID"))].ToString());
+							}
+							objElemTemp.InnerText = sReportName + " - " + sReportDesc;
+							objElemChild.AppendChild(objElemTemp);
+						}
+					}
 
                 }
 
-                //OSHA REPORT 
-                objElemChild = objDOM.CreateElement("OshaReports");
-                objDOM.FirstChild.AppendChild(objElemChild);
-
-                StringBuilder sboshaSql = new StringBuilder();
-                string taskMgrDb = tm_sSecDSN.Split(';')[2].Split('=')[1];
-                sboshaSql.Append("SELECT USER_ID, TM_REPORTS.REPORT_ID, REPORT_NAME, REPORT_DESC FROM TM_REPORTS, TM_REPORTS_PERM  WHERE TM_REPORTS_PERM.REPORT_ID = TM_REPORTS.REPORT_ID");
-                if (!sUser.Trim().Equals("") && (!sUser.Trim().Equals("0")))
-                    sboshaSql.Append(" AND USER_ID=" + sUser);
-                sboshaSql.Append(" ORDER BY USER_ID,REPORT_NAME");
-
-                objReader = DbFactory.GetDbReader(tm_sSecDSN, sboshaSql.ToString());
-                while (objReader.Read())
-                {
-                    objElemTemp = objDOM.CreateElement("option");
-                    objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objReader.GetValue("USER_ID")) + "_" + Conversion.ConvertObjToStr(objReader.GetValue("REPORT_ID"))+"_osha");
-                    sReportName = Conversion.ConvertObjToStr(objReader.GetValue("REPORT_NAME"));
-                    sReportDesc = Conversion.ConvertObjToStr(objReader.GetValue("REPORT_DESC"));
-                    objElemTemp.SetAttribute("ReportName", sReportName);
-                    objElemTemp.SetAttribute("ReportType", "osha");
-                    objElemTemp.SetAttribute("ReportDesc", sReportDesc);
-                    if (htUsers.ContainsKey(Conversion.ConvertObjToStr(objReader.GetValue("USER_ID"))))
-                    {
-                        objElemTemp.SetAttribute("User", htUsers[Conversion.ConvertObjToStr(objReader.GetValue("USER_ID"))].ToString());
-                    }
-                    objElemTemp.InnerText = sReportName + " - " + sReportDesc;
-                    objElemChild.AppendChild(objElemTemp);
-                }
-
-				if (!objReader.IsClosed)
-				{
-					objReader.Close();
-				}
-
-				return objDOM;
+				 objDOM = GetOshaReport(objElemChild, objDOM, sUser, objElemTemp, htUsers);
+				 return objDOM;
 			}
-			catch(RMAppException p_objEx)
+
+			catch (RMAppException )
 			{
-				throw p_objEx;
+				throw ;
 			}
+
 			catch (Exception p_objEx)
 			{
                 throw new RMAppException(Globalization.GetString("ReportAccessMgmt.Get.Error", m_iClientId), p_objEx);
 			}
+			
 			finally
 			{
-				if (objReader != null)
-				{
-					objReader.Dispose();
-				}
+				
 				objDOM=null;
                 objNode = null;
 				sbSql=null;
@@ -350,7 +318,62 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 htUsers=null;
                
 			}
+
 		}
 		#endregion
+
+	public XmlDocument GetOshaReport(XmlElement objElemChild, XmlDocument objDOM, string sUser, XmlElement objElemTemp, Hashtable htUsers)
+     {
+			//OSHA REPORT
+				StringBuilder sboshaSql = new StringBuilder();
+			try
+			{
+				objElemChild = objDOM.CreateElement("OshaReports");
+				objDOM.FirstChild.AppendChild(objElemChild);
+
+				string taskMgrDb = tm_sSecDSN.Split(';')[2].Split('=')[1];
+				sboshaSql.Append("SELECT USER_ID, TM_REPORTS.REPORT_ID, REPORT_NAME, REPORT_DESC FROM TM_REPORTS, TM_REPORTS_PERM  WHERE TM_REPORTS_PERM.REPORT_ID = TM_REPORTS.REPORT_ID");
+				if (!sUser.Trim().Equals("") && (!sUser.Trim().Equals("0")))
+					sboshaSql.Append(" AND USER_ID=" + sUser);
+				sboshaSql.Append(" ORDER BY USER_ID,REPORT_NAME");
+
+				using (DbReader objReader = DbFactory.GetDbReader(tm_sSecDSN, sboshaSql.ToString()))
+				{
+					string sReportName = string.Empty;
+					string sReportDesc = string.Empty;
+					while (objReader.Read())
+					{
+						objElemTemp = objDOM.CreateElement("option");
+						objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objReader.GetValue("USER_ID")) + "_" + Conversion.ConvertObjToStr(objReader.GetValue("REPORT_ID")) + "_osha");
+						sReportName = Conversion.ConvertObjToStr(objReader.GetValue("REPORT_NAME"));
+						sReportDesc = Conversion.ConvertObjToStr(objReader.GetValue("REPORT_DESC"));
+						objElemTemp.SetAttribute("ReportName", sReportName);
+						objElemTemp.SetAttribute("ReportType", "osha");
+						objElemTemp.SetAttribute("ReportDesc", sReportDesc);
+						if (htUsers.ContainsKey(Conversion.ConvertObjToStr(objReader.GetValue("USER_ID"))))
+						{
+							objElemTemp.SetAttribute("User", htUsers[Conversion.ConvertObjToStr(objReader.GetValue("USER_ID"))].ToString());
+						}
+						objElemTemp.InnerText = sReportName + " - " + sReportDesc;
+						objElemChild.AppendChild(objElemTemp);
+					}
+
+					return objDOM;
+				}
+			}
+			catch (RMAppException)
+			{
+				throw;
+			}
+
+			catch (Exception p_objEx)
+			{
+				throw new RMAppException(Globalization.GetString("ReportAccessMgmt.Get.Error", m_iClientId), p_objEx);
+			}
+			finally
+            {
+				sboshaSql = null;
+			}
+		}
 	}
 }

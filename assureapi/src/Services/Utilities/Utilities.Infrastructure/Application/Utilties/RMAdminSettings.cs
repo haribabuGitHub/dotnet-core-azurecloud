@@ -203,20 +203,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     iCol = int.Parse(p_objXmlDoc.SelectSingleNode(strToken + "Width").InnerText);
                 }
-                else if (p_objXmlDoc.SelectSingleNode(strToken + "Width") != null && p_objXmlDoc.SelectSingleNode(strToken + "Width").InnerText == "")
-                {
-                    if(p_objXmlDoc.SelectSingleNode(strToken + "Width").Attributes["default"]!=null)
-                    iCol = int.Parse(p_objXmlDoc.SelectSingleNode(strToken + "Width").Attributes["default"].Value);
-                }
+                else if (p_objXmlDoc.SelectSingleNode(strToken + "Width") != null && p_objXmlDoc.SelectSingleNode(strToken + "Width").InnerText == "" && p_objXmlDoc.SelectSingleNode(strToken + "Width").Attributes["default"] != null)
+                {   
+				   iCol = int.Parse(p_objXmlDoc.SelectSingleNode(strToken + "Width").Attributes["default"].Value);					
+				}
                 if (p_objXmlDoc.SelectSingleNode(strToken + "Height") != null && p_objXmlDoc.SelectSingleNode(strToken + "Height").InnerText != "" )
                 {
                     iRow = int.Parse(p_objXmlDoc.SelectSingleNode(strToken + "Height").InnerText);
                 }
-                else if (p_objXmlDoc.SelectSingleNode(strToken + "Height") != null && p_objXmlDoc.SelectSingleNode(strToken + "Height").InnerText == "")
-                {
-                    if (p_objXmlDoc.SelectSingleNode(strToken + "Height").Attributes["default"] != null)
-                    iRow = int.Parse(p_objXmlDoc.SelectSingleNode(strToken + "Height").Attributes["default"].Value);
-                }
+                else if (p_objXmlDoc.SelectSingleNode(strToken + "Height") != null && p_objXmlDoc.SelectSingleNode(strToken + "Height").InnerText == "" && p_objXmlDoc.SelectSingleNode(strToken + "Height").Attributes["default"] != null)
+                {   
+					iRow = int.Parse(p_objXmlDoc.SelectSingleNode(strToken + "Height").Attributes["default"].Value);					
+				}
             }
             catch (Exception p_objEx)
             {
