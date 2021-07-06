@@ -18,23 +18,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Database field array
         /// </summary>
-        private string[,] arrFields = {
+        private readonly string[,] arrFields = {
 			{"RecordType","WRKLOS_RSTRCT_CODE"},
 			{"TransTypeCode","TRANS_TYPE_CODE"},
 			{"LOBId","LINE_OF_BUS_CODE"}		
 									  };
 
-        private int m_iClientId = 0;
+        private readonly int  m_iClientId = 0;
 
         /// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration configKeys;
+		private readonly IConfiguration configKeys;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
-        private ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
 
         
         /// <summary>
@@ -87,7 +87,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 base.Get();
                 objNode = p_objXmlDocument.SelectSingleNode("//WorkLossRestrictionList");
                 if(objNode.ChildNodes.Item(1) != null) 
-                objNodList = objNode.ChildNodes.Item(1).ChildNodes;
+                    objNodList = objNode.ChildNodes.Item(1).ChildNodes;
                 objLstRow = p_objXmlDocument.CreateElement("Settingrow");     
                  if (objNodList != null)
                  {
