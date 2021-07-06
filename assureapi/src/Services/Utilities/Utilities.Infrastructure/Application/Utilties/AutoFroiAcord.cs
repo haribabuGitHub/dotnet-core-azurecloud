@@ -101,63 +101,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         iTableId = objCache.GetTableId("ADJUSTERS");
                         objSettings = new SysSettings(ConnectString, m_iClientId, localConfig, connectionStrings);
                         objXmlDocument = new XmlDocument();
-                        sbSql = new StringBuilder();
-                        sbSql.Append("<Adjuster>");
-                        sbSql.Append("<control name='ExcAdjusters' type='combobox' title='Excluded Adjusters:'> </control>");
-                        sbSql.Append("<control name='IncAdjusters' type='combobox' title='Included Adjusters:'> </control>");
-                        sbSql.Append("<control name='EmailFrom' type='text' title='Sender Email Address'/>");
+                        string SbSql = GetXML();
+                        objXmlDocument.LoadXml(SbSql);
 
-                        sbSql.Append("<control name='chkEmailAcord' type='checkbox' title='chk Email Acord'/>");
-                        sbSql.Append("<control name='chkEmailFroi' type='checkbox' title='chk Email Froi'/>");
-                        
-                        sbSql.Append("</Adjuster>");
-                        objXmlDocument.LoadXml(sbSql.ToString());
+                        objDS = DbFactory.GetDataSet(ConnectString, "SELECT EMAILFROIACORDFROM, USE_CUS_FLD_FROI_FLAG, USE_CUS_FLD_ACORD_FLAG FROM EMAIL_FROI_ACORD", m_iClientId);
 
-                        objDS = DbFactory.GetDataSet(ConnectString,
-                            "SELECT EMAILFROIACORDFROM, USE_CUS_FLD_FROI_FLAG, USE_CUS_FLD_ACORD_FLAG FROM EMAIL_FROI_ACORD", m_iClientId);
+                    objXmlDocument = SetData(objDS, objXmlDocument, "EmailFrom", "EMAILFROIACORDFROM");
+                    
+                    objXmlDocument = SetData(objDS, objXmlDocument, "chkEmailFroi", "USE_CUS_FLD_FROI_FLAG");
+                    
+                    objXmlDocument = SetData(objDS, objXmlDocument, "chkEmailAcord", "USE_CUS_FLD_ACORD_FLAG");
 
-                        objNode = objXmlDocument.SelectSingleNode("//control[@name='EmailFrom']");
-                        if (objNode != null)
-                        {
-                            if (objDS.Tables[0].Rows.Count > 0)
-                            {
-                                objNode.InnerText = objDS.Tables[0].Rows[0]["EMAILFROIACORDFROM"].ToString();
-                            }
-                            else
-                            {
-                                objNode.InnerText = "0";
-                            }
-                        }
+                    
 
-                        objNode = objXmlDocument.SelectSingleNode("//control[@name='chkEmailFroi']");
-                        if (objNode != null)
-                        {
-                            if (objDS.Tables[0].Rows.Count > 0)
-                            {
-                                objNode.InnerText = (objDS.Tables[0].Rows[0]["USE_CUS_FLD_FROI_FLAG"].ToString() == "-1") ? "True" : "False";
-                            }
-                            else
-                            {
-                                objNode.InnerText = "False";
-                            }
-
-                        }
-
-                        objNode = objXmlDocument.SelectSingleNode("//control[@name='chkEmailAcord']");
-                        if (objNode != null)
-                        {
-                            if (objDS.Tables[0].Rows.Count > 0)
-                            {
-                                objNode.InnerText = (objDS.Tables[0].Rows[0]["USE_CUS_FLD_ACORD_FLAG"].ToString() == "-1") ? "True" : "False";
-                            }
-                            else
-                            {
-                                objNode.InnerText = "False";
-                            }
-
-                        }
-
-                        objNode = objXmlDocument.SelectSingleNode("//control[@name='ExcAdjusters']");
+                    objNode = objXmlDocument.SelectSingleNode("//control[@name='ExcAdjusters']");
                         objIncNode = objXmlDocument.SelectSingleNode("//control[@name='IncAdjusters']");
 
                         sbSql = new StringBuilder();
@@ -215,8 +172,58 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
 
                 }
-            }           
+            }
 
+            public string GetXML()
+            {
+            StringBuilder sbSql = new StringBuilder();
+            sbSql.Append("<Adjuster>");
+            sbSql.Append("<control name='ExcAdjusters' type='combobox' title='Excluded Adjusters:'> </control>");
+            sbSql.Append("<control name='IncAdjusters' type='combobox' title='Included Adjusters:'> </control>");
+            sbSql.Append("<control name='EmailFrom' type='text' title='Sender Email Address'/>");
+
+            sbSql.Append("<control name='chkEmailAcord' type='checkbox' title='chk Email Acord'/>");
+            sbSql.Append("<control name='chkEmailFroi' type='checkbox' title='chk Email Froi'/>");
+
+            sbSql.Append("</Adjuster>");
+
+            return sbSql.ToString();
+
+            }
+
+            /// <summary>
+            /// set the data on XML
+            /// </summary>
+            /// <param name="objDS"></param>
+            /// <param name="objXmlDocument"></param>
+            /// <param name="node"></param>
+            /// <param name="column"></param>
+            /// <returns></returns>
+            public XmlDocument SetData(DataSet objDS, XmlDocument objXmlDocument, string node, string column)
+            {
+                XmlNode objNode = objXmlDocument.SelectSingleNode("//control[@name="+ node + "]");
+                if (objNode != null)
+                {
+                    if (node.Equals("EmailFrom"))
+                    {
+                        objNode.InnerText = objDS.Tables[0].Rows.Count > 0 ? objDS.Tables[0].Rows[0][column].ToString() : "0";
+                    }
+                    else
+                    {
+                        if (objDS.Tables[0].Rows.Count > 0)
+                        {
+                           objNode.InnerText = (objDS.Tables[0].Rows[0][column].ToString() == "-1") ? "True" : "False";
+                        }
+                        else
+                        {
+                           objNode.InnerText = "False";
+                        }
+
+                    }
+                }
+
+                return objXmlDocument;
+            }
             /// <summary>
             /// Saves the xml document with data and the form structure
             /// </summary>
@@ -226,14 +233,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 DbConnection objCon = null;
                 XmlElement objElm = null;
-                
+                XmlElement objAdjElm = null;
                 XmlElement objElmAcord = null;
                 XmlElement objElmFroi = null;
                 int iRowID = 0;
-                string sSQL = string.Empty;
+ 
                 string[] sAdjusterList;
 
-                System.Collections.Generic.Dictionary<string, string> dictParams = new System.Collections.Generic.Dictionary<string, string>();
+               
                 StringBuilder sbSQL = null;       
                 try
                 {
@@ -245,107 +252,45 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     {
 
                         objCon.Open();
-                        
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='EmailFrom']");
+                        objElmAcord = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='chkEmailAcord']");
+                        objElmFroi = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='chkEmailFroi']");
+                        objAdjElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='IncAdjusters']");
+
                         iRowID = Claims.Common.Conversion.ConvertObjToInt(objCon.ExecuteScalar("SELECT ROW_ID FROM EMAIL_FROI_ACORD"), m_iClientId);
+
                         if (iRowID == 0)
                         {
-                            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='EmailFrom']");
-                            objElmAcord = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='chkEmailAcord']");
-                            objElmFroi = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='chkEmailFroi']");
-
-                            if (objElm != null && objElmAcord != null && objElmFroi != null)
-                            {
-                                 if (objElmAcord.InnerText.Equals("True", StringComparison.CurrentCultureIgnoreCase))
-                                {
-                                    objElmAcord.InnerText="-1";
-                                }
-                                else
-                                {
-                                    objElmAcord.InnerText = "0";
-                                }
-
-                                if (objElmFroi.InnerText.Equals("True", StringComparison.CurrentCultureIgnoreCase))
-                                {
-                                    objElmFroi.InnerText = "-1";
-                                }
-                                else
-                                {
-                                    objElmFroi.InnerText = "0";
-                                }
-                               
-                                sbSQL.Append(string.Format("INSERT INTO EMAIL_FROI_ACORD (ROW_ID,EMAILFROIACORDFROM,ADJUSTERS,USE_CUS_FLD_ACORD_FLAG,USE_CUS_FLD_FROI_FLAG) VALUES(1,{0},'1',{1},{2})", "~EMAIL_FROI_ACORD_FROM~", "~USE_CUS_FLD_ACORD_FLAG~", "~USE_CUS_FLD_FROI_FLAG~"));
-                                dictParams.Add("EMAIL_FROI_ACORD_FROM", objElm.InnerText);
-                                dictParams.Add("USE_CUS_FLD_ACORD_FLAG", objElmAcord.InnerText);
-                                dictParams.Add("USE_CUS_FLD_FROI_FLAG", objElmFroi.InnerText);
-
-                                DbFactory.ExecuteNonQuery(ConnectString, sbSQL.ToString(), dictParams);
-                            }
-
+                            sbSQL.Append(string.Format("INSERT INTO EMAIL_FROI_ACORD (ROW_ID,EMAILFROIACORDFROM,ADJUSTERS,USE_CUS_FLD_ACORD_FLAG,USE_CUS_FLD_FROI_FLAG) VALUES(1,{0},'1',{1},{2})", "~EMAIL_FROI_ACORD_FROM~", "~USE_CUS_FLD_ACORD_FLAG~", "~USE_CUS_FLD_FROI_FLAG~"));
+                            savenode(iRowID,sbSQL.ToString(), objElm, objElmAcord, objElmFroi);
                         }
                         else 
                         {
                             sbSQL.Append(string.Format("UPDATE EMAIL_FROI_ACORD SET EMAILFROIACORDFROM ={0}", "~EMAIL_FROI_ACORD_FROM~"));
-                            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='EmailFrom']");
-                           
-                            if (objElm != null)
-                            {
-                                dictParams.Add("EMAIL_FROI_ACORD_FROM", objElm.InnerText);
-                                sbSQL.Append(", ADJUSTERS='1' ");                                
-                            }
-                            objElmAcord = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='chkEmailAcord']");
-                            if (objElmAcord != null)
-                            {
-                                if (objElmAcord.InnerText.Equals("True", StringComparison.CurrentCultureIgnoreCase))
-                                {
-                                   
-                                    sbSQL.Append(",USE_CUS_FLD_ACORD_FLAG=-1");
-                                }
-                                else
-                                {
-                                    sbSQL.Append(",USE_CUS_FLD_ACORD_FLAG=0");
-                                }
-                            }
-                            objElmFroi = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='chkEmailFroi']");
-                            if (objElmFroi != null)
-                            {
-                                if (objElmFroi.InnerText.Equals("True", StringComparison.CurrentCultureIgnoreCase))
-                                {
-                                    sbSQL.Append(",USE_CUS_FLD_FROI_FLAG=-1");
-                                }
-                                else
-                                {
-                                    sbSQL.Append(",USE_CUS_FLD_FROI_FLAG=0");
-                                }
-                            }
+                            
                             if (objElm != null && objElmAcord != null && objElmFroi != null)
                             {
-                                DbFactory.ExecuteNonQuery(objCon.ConnectionString, sbSQL.ToString(), dictParams);
-                            }
+                                sbSQL.Append(", ADJUSTERS='1' ");
 
+                                string sql = objElmAcord.InnerText.Equals("True", StringComparison.CurrentCultureIgnoreCase) ? ",USE_CUS_FLD_ACORD_FLAG=-1" : ",USE_CUS_FLD_ACORD_FLAG=0";
+                                sbSQL.Append(sql);
+
+                                sql = objElmFroi.InnerText.Equals("True", StringComparison.CurrentCultureIgnoreCase) ? ",USE_CUS_FLD_FROI_FLAG=-1" : ",USE_CUS_FLD_FROI_FLAG=0";
+                                sbSQL.Append(sql);
+                            }
+                            savenode(iRowID, sbSQL.ToString(), objElm, objElmAcord, objElmFroi);
                         }
                         
                         sbSQL.Remove(0, sbSQL.Length);
-                        dictParams.Clear();
+
                         objCon.ExecuteNonQuery("DELETE FROM ADJUSTER_FROI_ACORD");
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='IncAdjusters']");
-                        if (objElm != null)
-                        {
-                            objElm.InnerText = objElm.InnerText.Trim();
-                            sAdjusterList = objElm.InnerText.Split(' ');
-                            if (sAdjusterList.Length > 0)
-                            {
-                                sbSQL.Append(string.Format("INSERT INTO ADJUSTER_FROI_ACORD VALUES(1, {0})", "~ADJUSTER_EID~"));
-                                dictParams.Add("ADJUSTER_EID", "0");
-                                
-                            }
-                            foreach (string sAdjusterEid in sAdjusterList)
-                            {
-                                if (!string.IsNullOrEmpty(sAdjusterEid))
-                                {
-                                   dictParams["ADJUSTER_EID"] = sAdjusterEid;
-                                   DbFactory.ExecuteNonQuery(objCon.ConnectionString, sbSQL.ToString(), dictParams);
-                                }
-                            }
+
+                        
+
+                        if (objAdjElm != null)
+                        {                       
+                        sAdjusterList = objAdjElm.InnerText.Trim().Split(' ');
+                        updateAdjuster(sAdjusterList);      
                         }
 
                     }
@@ -356,5 +301,53 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     throw new RMAppException(Globalization.GetString("AutoFroiAcord.Save.Error", m_iClientId), p_objEx);
                 }
             }
+        public string GetNodevalue(XmlNode xmlNode)
+        {
+            if (xmlNode.InnerText.Equals("True", StringComparison.CurrentCultureIgnoreCase))
+            {
+                xmlNode.InnerText = "-1";
+            }
+            else
+            {
+                xmlNode.InnerText = "0";
+            }
+            return xmlNode.InnerText;
+        }
+
+        public void savenode(int rowid,string sbSQL, XmlNode objElm, XmlNode objElmAcord,XmlNode objElmFroi)
+        {
+            System.Collections.Generic.Dictionary<string, string> dictParams = new System.Collections.Generic.Dictionary<string, string>();
+            if (rowid.Equals(0) && objElm != null && objElmAcord != null && objElmFroi != null)
+            {
+                string accordeFlag = GetNodevalue(objElmAcord);
+                string froiFlag = GetNodevalue(objElmFroi);
+                dictParams.Add("USE_CUS_FLD_ACORD_FLAG", accordeFlag);
+                dictParams.Add("USE_CUS_FLD_FROI_FLAG", froiFlag);
+            }
+
+            dictParams.Add("EMAIL_FROI_ACORD_FROM", objElm.InnerText);
+            DbFactory.ExecuteNonQuery(ConnectString, sbSQL, dictParams);
+            }
+
+        public void updateAdjuster(string[] sAdjusterList)
+        {
+            System.Collections.Generic.Dictionary<string, string> dictParams = new System.Collections.Generic.Dictionary<string, string>();
+            StringBuilder sbSQL = new StringBuilder();
+            if (sAdjusterList.Length > 0)
+            {
+                sbSQL.Append(string.Format("INSERT INTO ADJUSTER_FROI_ACORD VALUES(1, {0})", "~ADJUSTER_EID~"));
+                dictParams.Add("ADJUSTER_EID", "0");
+
+            }
+            foreach (string sAdjusterEid in sAdjusterList)
+            {
+                if (!string.IsNullOrEmpty(sAdjusterEid))
+                {
+                    dictParams["ADJUSTER_EID"] = sAdjusterEid;
+                    DbFactory.ExecuteNonQuery(ConnectString, sbSQL.ToString(), dictParams);
+                }
+            }
+        }
     }
+
 }
