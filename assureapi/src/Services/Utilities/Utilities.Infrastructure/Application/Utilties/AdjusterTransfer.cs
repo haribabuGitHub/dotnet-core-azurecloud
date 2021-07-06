@@ -213,15 +213,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				sbSql.Append("</Adjuster>");
 				objXmlDocument.LoadXml(sbSql.ToString());
 				objNode=p_objDoc.SelectSingleNode("//control[@name='OnlyOpenClaims']"); 
-				if (objNode!=null)
+				if (objNode !=null && !string.IsNullOrEmpty(objNode.InnerText))
 				{
-					if (objNode.InnerText!=null)
 					sOnlyOpenClaims=objNode.InnerText;
 				}
 				objNode=p_objDoc.SelectSingleNode("//control[@name='FromAdjuster']"); 
-				if (objNode!=null)
+				if (objNode!=null && !string.IsNullOrEmpty(objNode.InnerText))
 				{
-					if (objNode.InnerText!=null)
 					sAdjusterId=objNode.InnerText;
 				}
 				if (sAdjusterId!="")
@@ -265,8 +263,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				objElement=null;
 				objNode=null;
 				sbSql=null;
-				if (objDS!=null)
-				objDS.Dispose();
+				if (objDS != null)
+				{
+					objDS.Dispose();
+				}
 			}
 			
 		}
@@ -291,24 +291,21 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{
 				arrlstSql=new ArrayList();
 				objNode=p_objXmlDocument.SelectSingleNode("//control[@name='FromAdjuster']"); 
-				if (objNode!=null)
+				if (objNode!=null && !string.IsNullOrEmpty(objNode.InnerText))
 				{
-					if (objNode.InnerText!=null)
 					sCurrentAdjId=objNode.InnerText;
 				}
 				objNode=p_objXmlDocument.SelectSingleNode("//control[@name='ToAdjuster']"); 
-				if (objNode!=null)
+				if (objNode!=null && !string.IsNullOrEmpty(objNode.InnerText))
 				{
-					if (objNode.InnerText!=null)
 					sFutureAdjId=objNode.InnerText;
 				}
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaims']");  
-				if (objNode!=null)
+				if (objNode!=null && !string.IsNullOrEmpty(objNode.InnerText))
 				{
-					if (objNode.InnerText!=null)
 					arrSelectedClaims=objNode.InnerText.Split(' ');
 				}
-				for(int i=0;i<arrSelectedClaims.Length;i++)
+				for(int i=0;i< arrSelectedClaims.Length;i++)
 				{
 					if (IsAdjusterExists(sFutureAdjId,arrSelectedClaims[i]))
 					{
@@ -328,15 +325,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         arrlstSql.Add(sSQL);
                     objSettings = new SysSettings(m_sDSN, m_iClientId, localConfig, connectionStrings);
                     sUser = DbFactory.ExecuteScalar(m_sDSN, "SELECT RMX_LSS_USER FROM SYS_PARMS").ToString();
-                    if(objSettings.RMXLSSEnable==true)
+                    if(objSettings.RMXLSSEnable==true && sUser != m_sLoginName)
                     {
-                        if (sUser != m_sLoginName)
-                        {
                           string  sDTTM=System.DateTime.Now.ToString("yyyyMMddHHmmss");
                           string sTableName = "ADJUSTER";
                           sSQL = "INSERT INTO RM_LSS_ADMIN_EXP (ENTITY_ID, DTTM_CHANGED, TYPE_TEXT, SENT_FLAG) VALUES(" + sFutureAdjId + ",'" + sDTTM + "', '"+sTableName+"' , 0)";
                           arrlstSql.Add(sSQL);
-                        }
                     }
                    
 				}
