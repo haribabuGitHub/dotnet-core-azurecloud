@@ -79,8 +79,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     case "Status":
                         sSQL = "SELECT CODE_ID FROM CODES WHERE DELETED_FLAG=0 AND TABLE_ID = " + objCache.GetTableId("VSS_STATUS");
                         break;
-                }
-                objCache.Dispose();
+                }              
 
                 objTmpElement = objType.CreateElement("option");
                 objTmpElement.InnerText = "";
@@ -113,8 +112,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 objType = null;
                 objTmpElement = null;
-                if (objReader != null || objCache != null)
+                if (objReader != null)
+                {
                     objReader.Dispose();
+                    
+                }
+
+                if (objCache != null)
+                {
+                    objCache.Dispose();
+                }
+              
+
             }
         }
 
