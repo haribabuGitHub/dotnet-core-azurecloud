@@ -136,50 +136,29 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				sQuery="DELETE FROM NET_LAYOUTS_MEMBERS";
 				objQuery.Add(sQuery);
 				objTempNode=p_objXmlDocument.SelectSingleNode("/LayoutUsers/TopDownUsers");
-				if (objTempNode!=null)
+				if (objTempNode!=null && !string.IsNullOrEmpty(objTempNode.InnerText) && !objTempNode.InnerText.Trim().Equals(""))
 				{
-					if (objTempNode.InnerText!=null)
-					{
-						if (!objTempNode.InnerText.Trim().Equals(""))
-						arrTopDownUsers=objTempNode.InnerText.Split(" ".ToCharArray());
-					}
-					for (int i=0;i<arrTopDownUsers.Length;i++)
+					
+					arrTopDownUsers = objTempNode.InnerText.Split(" ".ToCharArray());
+					for (int i=0;i <arrTopDownUsers.Length;i++)
 					{
 						sIsGroup=arrTopDownUsers[i].Substring(0,1);
-						if (sIsGroup.Equals("g"))
-						{
-							sIsGroup="1";
-						}
-						else
-						{
-							sIsGroup="0";
-						}
-
-						sQuery="INSERT INTO NET_LAYOUTS_MEMBERS(LAYOUT_ID, MEMBER_ID, ISGROUP) VALUES(1,"+arrTopDownUsers[i].Substring(1)+","+sIsGroup+")";
+						sIsGroup = Getgroup(sIsGroup);
+						sQuery ="INSERT INTO NET_LAYOUTS_MEMBERS(LAYOUT_ID, MEMBER_ID, ISGROUP) VALUES(1,"+arrTopDownUsers[i].Substring(1)+","+sIsGroup+")";
 						objQuery.Add(sQuery);
 					}
 				}
 				objTempNode=p_objXmlDocument.SelectSingleNode("/LayoutUsers/TabLayoutUsers");
-				if (objTempNode!=null)
+				if (objTempNode!=null && !string.IsNullOrEmpty(objTempNode.InnerText) && !objTempNode.InnerText.Trim().Equals(""))
 				{
-					if (objTempNode.InnerText!=null)
-					{
-						if (!objTempNode.InnerText.Trim().Equals(""))
-						arrTabLayoutUsers=objTempNode.InnerText.Split(" ".ToCharArray());
-					}
+			
+					arrTabLayoutUsers=objTempNode.InnerText.Split(" ".ToCharArray());
+		
 					for (int i=0;i<arrTabLayoutUsers.Length;i++)
 					{
 						sIsGroup=arrTabLayoutUsers[i].Substring(0,1);
-						if (sIsGroup.Equals("g"))
-						{
-							sIsGroup="1";
-						}
-						else
-						{
-							sIsGroup="0";
-						}
-
-						sQuery="INSERT INTO NET_LAYOUTS_MEMBERS(LAYOUT_ID, MEMBER_ID, ISGROUP) VALUES(2,"+arrTabLayoutUsers[i].Substring(1)+","+sIsGroup+")";
+						sIsGroup = Getgroup(sIsGroup);
+						sQuery ="INSERT INTO NET_LAYOUTS_MEMBERS(LAYOUT_ID, MEMBER_ID, ISGROUP) VALUES(2,"+arrTabLayoutUsers[i].Substring(1)+","+sIsGroup+")";
 						objQuery.Add(sQuery);
 					}
 				}
@@ -203,7 +182,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			return bReturnValue;
 		}
-		
+
+		public string Getgroup(string sIsGroup)
+		{
+			if (sIsGroup.Equals("g"))
+			{
+				sIsGroup = "1";
+			}
+			else
+			{
+				sIsGroup = "0";
+			}
+			return sIsGroup;
+		}
+
 		/// <summary>
 		/// Retrieves data to load on to the screen
 		/// </summary>
@@ -211,112 +203,56 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		public XmlDocument Get()
 		{
 			DbReader objReader=null;
-			string sName="";
-			string sFName="";
-			string sLName="";
 			XmlDocument objDOM=null;
-			StringBuilder sbSql=null;
+			string sbSQL = string.Empty;
 			StringBuilder sbTemp=null;
-			XmlElement objElemParent=null;
-			XmlElement objElemChild=null;
-			XmlElement objElemTemp=null;
+			
 			try
 			{
-				sbSql=new StringBuilder();
-				sbTemp=new StringBuilder();
-				sbSql.Append("SELECT MEMBER_ID FROM NET_LAYOUTS_MEMBERS WHERE ISGROUP = 0 AND LAYOUT_ID = 2");
-				objReader = DbFactory.GetDbReader(m_sDSN,sbSql.ToString());
+
+				sbTemp =new StringBuilder();
+				sbSQL = LayoutMemberId();
+				objReader = DbFactory.GetDbReader(m_sDSN, sbSQL);
+
 				while  (objReader.Read())
 				{
-					if (sbTemp.ToString().Equals(""))
-                        sbTemp.Append(Conversion.ConvertObjToStr(objReader.GetValue("MEMBER_ID")));
-					else
-						sbTemp.Append(","+Conversion.ConvertObjToStr(objReader.GetValue("MEMBER_ID")));
+				  sbTemp.Append(Conversion.ConvertObjToStr(objReader.GetValue("MEMBER_ID"))+ ",");
 				}
 				if (!objReader.IsClosed)
 				{
 					objReader.Close();
 				}
-				sbSql=new StringBuilder();
-				if (!sbTemp.ToString().Equals(""))
+				if (!string.IsNullOrEmpty(sbTemp.ToString()))
 				{
-					sbSql.Append("SELECT USER_TABLE.USER_ID,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,USER_DETAILS_TABLE.LOGIN_NAME FROM USER_TABLE,USER_DETAILS_TABLE WHERE USER_TABLE.USER_ID=USER_DETAILS_TABLE.USER_ID AND USER_DETAILS_TABLE.DSNID="+m_sDsnId);
-					sbSql.Append(" AND USER_TABLE.USER_ID NOT IN ( "+sbTemp.ToString()+") ORDER BY USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME");
+					sbTemp.Remove(sbTemp.Length - 1, 1);
 				}
-				else
-				{
-					sbSql.Append("SELECT USER_TABLE.USER_ID,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,USER_DETAILS_TABLE.LOGIN_NAME FROM USER_TABLE,USER_DETAILS_TABLE WHERE USER_TABLE.USER_ID=USER_DETAILS_TABLE.USER_ID AND USER_DETAILS_TABLE.DSNID="+m_sDsnId);
-					sbSql.Append(" ORDER BY USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME");
-				}
-				objDOM=new XmlDocument();
+				sbSQL = Getlayoutusers(sbTemp.ToString(), "LayoutUsers");
 
-				
-				objElemParent = objDOM.CreateElement("LayoutUsers");
-				objDOM.AppendChild(objElemParent);
-				objElemChild=objDOM.CreateElement("TopDownUsers");
-				objDOM.FirstChild.AppendChild(objElemChild);
-				objReader = DbFactory.GetDbReader(m_sSecDSN,sbSql.ToString());
+				objDOM =new XmlDocument();
+				objDOM = CreateXML("LayoutUsers", sbSQL);
+
+				sbTemp = new StringBuilder();
+				sbSQL = LayoutMemberId();
+				objReader = DbFactory.GetDbReader(m_sDSN, sbSQL);
+
 				while (objReader.Read())
-				{	
-					objElemTemp=objDOM.CreateElement("option");
-					objElemTemp.SetAttribute("value","u"+Conversion.ConvertObjToStr(objReader.GetValue("USER_ID")));
-					sLName=Conversion.ConvertObjToStr(objReader.GetValue("LAST_NAME"));
-					sFName=Conversion.ConvertObjToStr(objReader.GetValue("FIRST_NAME"));
-					sLName=sLName+" "+sFName;
-					sName=Conversion.ConvertObjToStr(objReader.GetValue("LOGIN_NAME"));
-					sName=sLName+" ("+sName+")";
-					objElemTemp.InnerText=sName;
-					objElemChild.AppendChild(objElemTemp);
+				{
+					sbTemp.Append(Conversion.ConvertObjToStr(objReader.GetValue("MEMBER_ID")) + ",");
 				}
 				if (!objReader.IsClosed)
 				{
 					objReader.Close();
+				}
+				if (!string.IsNullOrEmpty(sbTemp.ToString()))
+				{
+					sbTemp.Remove(sbTemp.Length - 1, 1);
 				}
 
-				sbSql=new StringBuilder();
-				sbTemp=new StringBuilder();
-				sbSql.Append("SELECT MEMBER_ID FROM NET_LAYOUTS_MEMBERS WHERE ISGROUP = 0 AND LAYOUT_ID = 2");
-				objReader = DbFactory.GetDbReader(m_sDSN,sbSql.ToString());
-				while  (objReader.Read())
-				{
-					if (sbTemp.ToString().Equals(""))
-						sbTemp.Append(Conversion.ConvertObjToStr(objReader.GetValue("MEMBER_ID")));
-					else
-						sbTemp.Append(","+Conversion.ConvertObjToStr(objReader.GetValue("MEMBER_ID")));
-				}
-				if (!objReader.IsClosed)
-				{
-					objReader.Close();
-				}
-				sbSql=new StringBuilder();
-				if (!sbTemp.ToString().Equals(""))
-				{
-					sbSql.Append("SELECT USER_TABLE.USER_ID,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,USER_DETAILS_TABLE.LOGIN_NAME FROM USER_TABLE,USER_DETAILS_TABLE WHERE USER_TABLE.USER_ID=USER_DETAILS_TABLE.USER_ID AND USER_DETAILS_TABLE.DSNID="+m_sDsnId);
-					sbSql.Append(" AND USER_TABLE.USER_ID IN ( "+sbTemp.ToString()+") ORDER BY USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME");
-				}
-				
-				objElemChild=objDOM.CreateElement("TabLayoutUsers");
-				objDOM.FirstChild.AppendChild(objElemChild);
-				if (!sbTemp.ToString().Equals(""))
-				{
-					objReader = DbFactory.GetDbReader(m_sSecDSN,sbSql.ToString());
-					while (objReader.Read())
-					{	
-						objElemTemp=objDOM.CreateElement("option");
-						objElemTemp.SetAttribute("value","u"+Conversion.ConvertObjToStr(objReader.GetValue("USER_ID")));
-						sLName=Conversion.ConvertObjToStr(objReader.GetValue("LAST_NAME"));
-						sFName=Conversion.ConvertObjToStr(objReader.GetValue("FIRST_NAME"));
-						sLName=sLName+" "+sFName;
-						sName=Conversion.ConvertObjToStr(objReader.GetValue("LOGIN_NAME"));
-						sName=sLName+" ("+sName+")";
-						objElemTemp.InnerText=sName;
-						objElemChild.AppendChild(objElemTemp);
-					}
-					if (!objReader.IsClosed)
-					{
-						objReader.Close();
-					}
-				}
+				sbSQL = Getlayoutusers(sbTemp.ToString(), "TabLayoutUsers");
+
+				objDOM = new XmlDocument();
+				objDOM = CreateXML("LayoutUsers", sbSQL);
+
 				return objDOM;
 			}
 			catch(RMAppException p_objEx)
@@ -329,19 +265,106 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			finally
 			{
+				objDOM=null;
+				sbTemp=null;
+			}
+		}
+
+		public string LayoutMemberId()
+		{
+			StringBuilder sbSql = new StringBuilder();
+			
+			sbSql.Append("SELECT MEMBER_ID FROM NET_LAYOUTS_MEMBERS WHERE ISGROUP = 0 AND LAYOUT_ID = 2");
+			return sbSql.ToString();
+		}
+
+		public string Getlayoutusers(string memberids, string layoutTypes)
+		{
+			StringBuilder sbSql = new StringBuilder();
+			if (layoutTypes.Equals("TabLayoutUsers") && !string.IsNullOrEmpty(memberids))
+			{
+				sbSql.Append("SELECT USER_TABLE.USER_ID,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,USER_DETAILS_TABLE.LOGIN_NAME FROM USER_TABLE,USER_DETAILS_TABLE WHERE USER_TABLE.USER_ID=USER_DETAILS_TABLE.USER_ID AND USER_DETAILS_TABLE.DSNID=" + m_sDsnId);
+				sbSql.Append(" AND USER_TABLE.USER_ID IN ( " + memberids + ") ORDER BY USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME");
+			}
+			if(layoutTypes.Equals("LayoutUsers"))
+			{
+				if (!string.IsNullOrEmpty(memberids))
+				{
+					sbSql.Append("SELECT USER_TABLE.USER_ID,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,USER_DETAILS_TABLE.LOGIN_NAME FROM USER_TABLE,USER_DETAILS_TABLE WHERE USER_TABLE.USER_ID=USER_DETAILS_TABLE.USER_ID AND USER_DETAILS_TABLE.DSNID=" + m_sDsnId);
+					sbSql.Append(" AND USER_TABLE.USER_ID NOT IN ( " + memberids + ") ORDER BY USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME");
+				}
+				else
+				{
+					sbSql.Append("SELECT USER_TABLE.USER_ID,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,USER_DETAILS_TABLE.LOGIN_NAME FROM USER_TABLE,USER_DETAILS_TABLE WHERE USER_TABLE.USER_ID=USER_DETAILS_TABLE.USER_ID AND USER_DETAILS_TABLE.DSNID=" + m_sDsnId);
+					sbSql.Append(" ORDER BY USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME");
+				}
+			}
+
+			return sbSql.ToString();
+		}
+
+		public XmlDocument CreateXML(string LayoutType,string sql)
+		{
+			XmlDocument objDOM = new XmlDocument();
+			XmlElement objElemParent = null;
+			XmlElement objElemChild = null;
+			XmlElement objElemTemp = null;
+			DbReader objReader = null;
+			try
+			{
+				if (LayoutType.Equals("LayoutUsers"))
+				{
+					objElemParent = objDOM.CreateElement("LayoutUsers");
+					objDOM.AppendChild(objElemParent);
+					objElemChild = objDOM.CreateElement("TopDownUsers");
+					objDOM.FirstChild.AppendChild(objElemChild);
+				}
+				else
+				{
+					objElemChild = objDOM.CreateElement("TabLayoutUsers");
+					objDOM.FirstChild.AppendChild(objElemChild);
+				}
+
+				if ((LayoutType.Equals("TabLayoutUsers") && !string.IsNullOrEmpty(sql)) || LayoutType.Equals("LayoutUsers"))
+				{
+					objReader = DbFactory.GetDbReader(m_sSecDSN, sql);
+					while (objReader.Read())
+					{
+						objElemTemp = objDOM.CreateElement("option");
+						objElemTemp.SetAttribute("value", "u" + Conversion.ConvertObjToStr(objReader.GetValue("USER_ID")));
+						string sLName = Conversion.ConvertObjToStr(objReader.GetValue("LAST_NAME"));
+						string sFName = Conversion.ConvertObjToStr(objReader.GetValue("FIRST_NAME"));
+						sLName = sLName + " " + sFName;
+						string sName = Conversion.ConvertObjToStr(objReader.GetValue("LOGIN_NAME"));
+						sName = sLName + " (" + sName + ")";
+						objElemTemp.InnerText = sName;
+						objElemChild.AppendChild(objElemTemp);
+					}
+					if (!objReader.IsClosed)
+					{
+						objReader.Close();
+					}
+				}
+			}
+			catch (Exception ex)
+			{
+				throw ex;
+			}
+			finally 
+			{
 				if (!objReader.IsClosed)
 				{
 					objReader.Close();
 				}
-                if (objReader != null)
-                    objReader.Dispose();
-				objDOM=null;
-				sbSql=null;
-				sbTemp=null;
-				objElemParent=null;
-				objElemChild=null;
-				objElemTemp=null;
+				if (objReader != null)
+					objReader.Dispose();
+				objDOM = null;
+				objElemParent = null;
+				objElemChild = null;
+				objElemTemp = null;
 			}
+
+			return objDOM;
 		}
 		#endregion
 	}
