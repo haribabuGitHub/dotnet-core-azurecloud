@@ -19,61 +19,27 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Dsn ID
         /// </summary>
-        int m_iDSNId = 0;
+        readonly int m_iDSNId = 0;
 
         /// <summary>
         /// Connection String
         /// </summary>
-        string m_sConnStr = "";
+        readonly string m_sConnStr;
 
         /// <summary>
         /// Security Dsn
         /// </summary>
-        string m_sSecDsn = "";
-
-        /// <summary>
-        /// User Login Id
-        /// </summary>
-        int m_iUserId = 0;
-   
-       /// <summary>
-       /// UserName
-       /// </summary>
-       string m_sUserName = null;
-       /// <summary>
-       /// DSN Name
-       /// </summary>
-       string m_sDsnName = null;
-       /// <summary>
-       /// User Login Password
-       /// </summary>
-       string m_sPassword = null;
-       /// <summary>
-       /// User's First name
-       /// </summary>
-       string m_sUserFirstName = null;
-       /// <summary>
-       /// users Last name
-       /// </summary>
-       string m_sUserLastName = null;
-       /// <summary>
-       /// Document Storage Path
-       /// </summary>
-       string m_sDocumentPath = null;
-       /// <summary>
-       /// Group Id
-       /// </summary>
-       string m_sGroupId = null;
-
+        readonly string m_sSecDsn;
+        
         /// <summary>
         /// IConfiguration Service
         /// </summary>
-        private IConfiguration configKeys;
+        private readonly IConfiguration configKeys;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
-        private ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
 
         /// <summary>
         /// Initialize 
@@ -86,15 +52,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             UserLogin objUserLogin = new UserLogin(p_sUserName, p_sPassword, p_sDatabaseName,0, configJson,ConnectionStringKeys);
             m_iDSNId = objUserLogin.objRiskmasterDatabase.DataSourceId;
             m_sConnStr = objUserLogin.objRiskmasterDatabase.ConnectionString;
-            m_sSecDsn = ConnectionStringKeys.RMXSecurity;
-            m_iUserId = objUserLogin.UserId;    
-            m_sUserName = p_sUserName;
-            m_sUserFirstName = objUserLogin.objUser.FirstName;
-            m_sUserLastName = objUserLogin.objUser.LastName;
-            m_sDsnName = objUserLogin.objRiskmasterDatabase.DataSourceName;
-            m_sDocumentPath= objUserLogin.DocumentPath;
-            m_sPassword = p_sPassword;
-            m_sGroupId = objUserLogin.GroupId.ToString();
+            m_sSecDsn = ConnectionStringKeys.RMXSecurity;            
             configKeys = configJson;
             connectionStrings = ConnectionStringKeys;
             objUserLogin = null;
