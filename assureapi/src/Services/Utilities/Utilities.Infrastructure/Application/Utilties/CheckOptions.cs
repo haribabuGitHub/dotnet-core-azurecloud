@@ -177,11 +177,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private string m_dsn = "";
 
         /// <summary>
-        /// User id.
-        /// </summary>
-        private string m_userId = "";
-
-        /// <summary>
         /// DSN id.
         /// </summary>
         private string m_dsnId = "";
@@ -255,26 +250,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
 		}
 
-		/// <summary>
-		/// User id
-		/// </summary>
-		public string UserId
-		{
-			set
-			{
-				m_userId=value;
-			}	
-
-		}
-
-		/// <summary>
-		/// WhereClause Property.
-		/// </summary>
-		protected string WhereClause
-		{
-			get { return m_sWhereClause; }
-			set { m_sWhereClause = value; }
-		}
+        /// <summary>
+        /// WhereClause Property.
+        /// </summary>
+        protected string WhereClause
+        {
+            get { return m_sWhereClause; }
+            set { m_sWhereClause = value; }
+        }
 
 		/// <summary>
 		/// Gets or sets lang Code.
@@ -470,188 +453,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         }
                     }
 
-                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='AutomaticChecks']");
-                    if (SCH_DATE_AUTOCHECK == 1 || SCH_DATE_AUTOCHECK == -1)
-                    {
-                        objNode.InnerText = "True";
-                    }
-                    else
-                    {
-                        objNode.InnerText = "False";
-                    }
-                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='NOCPayments']");
-                    if (SCH_DATE_NONOCC_PMT == 1 || SCH_DATE_NONOCC_PMT == -1)
-                    {
-                        objNode.InnerText = "True";
-                    }
-                    else
-                    {
-                        objNode.InnerText = "False";
-                    }
-                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='CombPayments']");
-                    if (SCH_DATE_COMBINED_PMT == 1 || SCH_DATE_COMBINED_PMT == -1)
-                    {
-                        objNode.InnerText = "True";
-                    }
-                    else
-                    {
-                        objNode.InnerText = "False";
-                    }
+                    this.SetXmlNode(ref objNode, ref p_objXmlDocument, SCH_DATE_AUTOCHECK, SCH_DATE_NONOCC_PMT, SCH_DATE_COMBINED_PMT, WEEKEND_SCHEDULE);
+                   
+                    this.SetXMLDocNode(ref objNode, ref p_objXmlDocument, hoursApproval, daysApproval, preCheckOrgLvl, printCheckEFTDate, zeroEscalationFunds);
+                   
+                    this.SetXMLNode(ref objNode, ref p_objXmlDocument, hoursAppReserves, daysAppReserves, zeroEscalationReserves, disableEmailNotifyForPayment, disableEmailNotifyForSuperVsr);                    
 
-                    objNode = p_objXmlDocument.SelectSingleNode("//group/checkSchedule");
-                    if (WEEKEND_SCHEDULE != "" && scheduleCheck.Any(x => x.Value == WEEKEND_SCHEDULE))
-                    {
-                        objNode.InnerText = scheduleCheck.FirstOrDefault(x => x.Value == WEEKEND_SCHEDULE).Key;
-                    }
+                    this.SetDiaryXMLNode(ref objNode, ref p_objXmlDocument, disableDiaryNotifyForSuperVsr, disableDiaryNotifyForUnapprovedEntity, enableCRDiary, enableCREmail, disableHoldForReserve);                                      
 
-                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TimeInterval']");
-                    if (hoursApproval != 0)
-                    {
-                        objNode.InnerText = "1";
-                        p_objXmlDocument.SelectSingleNode("//control[@name='DaysApproval']").InnerText = hoursApproval.ToString();
-                    }
-                    else
-                    {
-                        objNode.InnerText = "0";
-                        p_objXmlDocument.SelectSingleNode("//control[@name='DaysApproval']").InnerText = daysApproval.ToString();
-                    }
-                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='PreCheckOrgLvl']");
-                    if (preCheckOrgLvl != 0)
-                    {
-                        p_objXmlDocument.SelectSingleNode("//control[@name='PreCheckOrgLvl']").InnerText = preCheckOrgLvl.ToString();
-                    }
-                    
-                      
-                     objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ddlEftPrintDate']");
-                    if (printCheckEFTDate != 0)
-                 {
-                    p_objXmlDocument.SelectSingleNode("//control[@name='ddlEftPrintDate']").InnerText = printCheckEFTDate.ToString();
-                 }
-               
-
-
-                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ZeroEscalationFunds']");
-                    objNode.InnerText = (zeroEscalationFunds == 1 || zeroEscalationFunds == -1) ? "True" : "False";
-                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TimeIntervalAppRes']");
-                    if (hoursAppReserves != 0)
-                    {
-                        objNode.InnerText = "1";
-                        p_objXmlDocument.SelectSingleNode("//control[@name='DaysApprovalReserves']").InnerText = hoursAppReserves.ToString();
-                    }
-                    else
-                    {
-                        objNode.InnerText = "0";
-                        p_objXmlDocument.SelectSingleNode("//control[@name='DaysApprovalReserves']").InnerText = daysAppReserves.ToString();
-                    }
-
-                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ZeroEscalationReserves']");
-                    objNode.InnerText = (zeroEscalationReserves == 1 || zeroEscalationReserves == -1) ? "True" : "False";
-                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DisableEmailNotifyForPayment']");
-                    if (disableEmailNotifyForPayment == -1 || disableEmailNotifyForPayment == 1)
-                    {
-                        objNode.InnerText = "True";
-                    }
-                    else
-                    {
-                        objNode.InnerText = "";
-                    }
-
-                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DisableEmailNotifyForSuperVsr']");
-                    if (disableEmailNotifyForSuperVsr == -1 || disableEmailNotifyForSuperVsr == 1)
-                    {
-                        objNode.InnerText = "True";
-                    }
-                    else
-                    {
-                        objNode.InnerText = "";
-                    }
-                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DisableDiaryNotifyForSuperVsr']");
-                    if (disableDiaryNotifyForSuperVsr == -1 || disableDiaryNotifyForSuperVsr == 1)
-                    {
-                        objNode.InnerText = "True";
-                    }
-                    else
-                    {
-                        objNode.InnerText = "";
-                    }
-                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DisableDiaryNotifyForUnapprovedEntity']");
-                    if (disableDiaryNotifyForUnapprovedEntity == -1 || disableDiaryNotifyForUnapprovedEntity == 1)
-                    {
-                        objNode.InnerText = "True";
-                    }
-                    else
-                    {
-                        objNode.InnerText = "";
-                    }
-                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='EnableCRDiary']");
-                    if (enableCRDiary == -1 || enableCRDiary == 1)
-                    {
-                        objNode.InnerText = "True";
-                    }
-                    else
-                    {
-                        objNode.InnerText = "";
-                    }
-                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='EnableCREmail']");
-                    if (enableCREmail == -1 || enableCREmail == 1)
-                    {
-                        objNode.InnerText = "True";
-                    }
-                    else
-                    {
-                        objNode.InnerText = "";
-                    }
-
-
-                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='UseHoldReserve']");
-                    if (disableHoldForReserve == -1 || disableHoldForReserve == 1)
-                    {
-                        objNode.InnerText = "True";
-                    }
-                    else
-                    {
-                        objNode.InnerText = "";
-                    }
-
-                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='UseHoldIncurredLimits']");
-                    if (disableHoldForIncurredLimit == -1 || disableHoldForIncurredLimit == 1)
-                    {
-                        objNode.InnerText = "True";
-                    }
-                    else
-                    {
-                        objNode.InnerText = "";
-                    }
-
-                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='SupervisoryApproval']");
-                    if (supervisoryApproval == -1 || supervisoryApproval == 1)
-                    {
-                        objNode.InnerText = "True";
-                    }
-                    else
-                    {
-                        objNode.InnerText = "";
-                    }
-
-                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='AccessGrpApprove']");
-                    if (accessGrpApprove == -1 || accessGrpApprove == 1)
-                    {
-                        objNode.InnerText = "True";
-                    }
-                    else
-                    {
-                        objNode.InnerText = "";
-                    }
-                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='AccessGrpApproveReserve']");
-                    if (accessGrpApproveReserve == -1 || accessGrpApproveReserve == 1)
-                    {
-                        objNode.InnerText = "True";
-                    }
-                    else
-                    {
-                        objNode.InnerText = "";
-                    }
-
+                    this.SetXMLNode(ref objNode, ref p_objXmlDocument, disableHoldForIncurredLimit, supervisoryApproval, accessGrpApprove, accessGrpApproveReserve);
+                                      
                     objNode = p_objXmlDocument.SelectSingleNode("//PrinterName");
                     objNode.InnerText = printerName;
                     objNode = p_objXmlDocument.SelectSingleNode("//PaperBinForChecks");
@@ -702,64 +513,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DupCriteria']");
                     objNode.InnerText = dupPayCriteria.ToString();
                     SysSettings settings = new SysSettings(base.ConnectString, m_clientId, localConfig, connectionStrings);
-                    if (settings != null && !settings.RMXLSSEnable)
-                    {
-                        objElement = (XmlElement)this.XMLDoc.SelectSingleNode("//control[@name='CreateUpdateEntity']");
-                        if (objElement != null)
-                        {
-                            objElement.InnerText = string.Empty;
-                        }
 
-                        objElement = (XmlElement)XMLDoc.SelectSingleNode("//control[@name='LSSPaymentsOnHOLD']");
-                        if (objElement != null)
-                        {
-
-                            objElement.InnerText = "";
-                        }
-                        objElement = (XmlElement)XMLDoc.SelectSingleNode("//control[@name='LssCollectionOnHold']");
-                        if (objElement != null)
-                        {
-
-                            objElement.InnerText = "";
-                        }
-
-                        objElement = (XmlElement)this.XMLDoc.SelectSingleNode("//control[@name='PolicylevelAccountforLSSpayments']");
-                        if (objElement != null)
-                        {
-                            objElement.InnerText = string.Empty;
-                        }
-
-                        objElement = (XmlElement)XMLDoc.SelectSingleNode("//control[@name='ShowLSSInvoice']");
-                        if (objElement != null)
-                        {
-                            objElement.InnerText = "";
-                        }
-
-                        XmlElement element = p_objXmlDocument.CreateElement("DisableControls");
-                        XmlElement element1 = p_objXmlDocument.CreateElement("Item");
-                        element1.InnerText = "createUpdateEntity";
-                        element.AppendChild(element1);
-                        XmlElement element2 = p_objXmlDocument.CreateElement("Item");
-                        element2.InnerText = "lssPaymentsOnHOLD";
-                        element.AppendChild(element2);
-                        XmlElement element3 = p_objXmlDocument.CreateElement("Item");
-                        element3.InnerText = "lssCollectionOnHold";
-                        element.AppendChild(element3);
-
-                        XmlElement element4 = p_objXmlDocument.CreateElement("Item");
-                        element4.InnerText = "policylevelAccountforLSSpayments";
-                        element.AppendChild(element4);
-
-                        XmlElement element5 = p_objXmlDocument.CreateElement("Item");
-                        element5.InnerText = "showLSSInvoice";
-                        element.AppendChild(element5);
-
-                        objElement = (XmlElement)XMLDoc.SelectSingleNode("//form");
-                        if (objElement != null)
-                            objElement.AppendChild(element);
-
-
-                    }
+                    this.SetLSSXMLNode(settings, ref objElement, ref p_objXmlDocument);                   
 
                     if (settings != null && settings.RMXVPEnable)
                     {
@@ -1342,49 +1097,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         //deletedIds = string.Empty;
                     }
                     objXmlNodeList = XMLDoc.SelectNodes("//form/control");
-                    foreach (XmlElement objXmlElement in objXmlNodeList)
-                    {
-                        switch (objXmlElement.GetAttribute("type").ToLower())
-                        {
-                            case "checkbox":
-                                {
-                                    if (objXmlElement.InnerText != null)
-                                    {
-                                        if (Conversion.ConvertStrToBool(objXmlElement.InnerText))
-                                        {
-                                            objXmlElement.InnerText = "-1";
-                                        }
-                                        else
-                                        {
-                                            objXmlElement.InnerText = "0";
-                                        }
-                                    }
-                                    else
-                                    {
-                                        objXmlElement.InnerText = "0";
-                                    }
-                                    if (m_FieldList[objXmlElement.GetAttribute("name")] != null)
-                                    {
-                                        sql += String.Format(" {0} = {1},", this.m_FieldList[objXmlElement.GetAttribute("name")], "~" + this.m_FieldList[objXmlElement.GetAttribute("name")].ToString() + "~");
-                                        dictParams.Add(this.m_FieldList[objXmlElement.GetAttribute("name")].ToString(), objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : objXmlElement.InnerText);
-                                    }
-                                    break;
-                                }
-                            case "code":
-                                if (m_FieldList[objXmlElement.GetAttribute("name")] != null)
-                                {
-                                    sql += String.Format(" {0} = {1},", this.m_FieldList[objXmlElement.GetAttribute("name")], "~" + this.m_FieldList[objXmlElement.GetAttribute("name")].ToString() + "~");
-                                    dictParams.Add(this.m_FieldList[objXmlElement.GetAttribute("name")].ToString(), objXmlElement.GetAttribute("codeid") == string.Empty ? "0" : objXmlElement.GetAttribute("codeid"));
-                                }
-                                break;
-                        }
-                    }
-
-                    if (!string.IsNullOrEmpty(sql))
-                    {
-                        sql = sql.Substring(0, sql.Length - 1);
-                        sql = String.Format("UPDATE {0} SET {1} ", TableName, sql);
-                    }
+                    sql = this.GetQuery(objXmlNodeList, sql);
 
                     objCommand.CommandText = sql;
                     DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sql, dictParams);
@@ -1499,28 +1212,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objCommand.Parameters.Clear();
                     dictParams.Clear();
                     objNode = XMLDoc.SelectSingleNode("//form/control[@name='TransCodesId']");
-                    if (objNode != null && objNode.InnerText != null)
-                    {
-                            sql = "DELETE FROM SUP_HOLD_TRANS";
-                            objCommand.CommandText = sql;
-                            DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sql, dictParams);
-                            objCommand.Parameters.Clear();
-                            dictParams.Clear();
-                            arrValues = objNode.InnerText.Trim().Split(new char[] { ' ' });
-
-                            foreach (string strValue in arrValues)
-                            {
-                                if (!strValue.Trim().Equals(""))
-                                {
-                                    sql = string.Format("INSERT INTO SUP_HOLD_TRANS(TRANS_TYPE_CODE) VALUES ({0})", "~TRANS_TYPE_CODE~");
-                                    dictParams.Add("TRANS_TYPE_CODE", strValue);
-                                    objCommand.CommandText = sql;
-                                    DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sql, dictParams);
-                                    objCommand.Parameters.Clear();
-                                    dictParams.Clear();
-                                }
-                            }
-                    }
+                    this.SaveSupHoldTrans(objNode, sql, ref arrValues, objCommand);
 
                     objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DupCriteria']");
                     dupCriteria = Conversion.ConvertStrToInteger(objNode.InnerText);
@@ -1659,38 +1351,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     // arrRecord = objNode.InnerText.Split(",".ToCharArray());
                     XmlNodeList printDistributionChildNodes = p_objXmlDocument.SelectSingleNode("//form/control[@name='lstPrintDistribution']").ChildNodes;
                     List<string> printDistributionList = new List<string>();
-                    for (int i = 0; i < printDistributionChildNodes.Count; i++)
-                    {
-                        if (printDistributionChildNodes[i].Name == "option" && printDistributionChildNodes[i].HasChildNodes && !string.IsNullOrEmpty(printDistributionChildNodes[i].SelectSingleNode("value")?.InnerText))
-                        {
-                            printDistributionList.Add(printDistributionChildNodes[i].SelectSingleNode("value").InnerText);
-                        }
-                    }
-
-                    arrRecord = string.Join(",", printDistributionList).Split(",".ToCharArray());
-                    sql = "DELETE FROM CHECK_PRINT_OPTIONS";
-                    DbWriter objWriter = null;
-                    DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sql);
-                    for (int i = 0; i < arrRecord.Length; i++)
-                    {
-                        if (!string.IsNullOrEmpty(arrRecord[i].Trim()))
-                        {
-                            arrValues = arrRecord[i].Split(new char[] { '|' });
-                            distributionType = arrValues[0];
-                            printOptions = arrValues[1];
-                            objWriter = DbFactory.GetDbWriter(objCommand.Connection.ConnectionString);
-                            objWriter.Tables.Add("CHECK_PRINT_OPTIONS");
-                            objWriter.Fields.Add("DSTRBN_TYPE_CODE", distributionType);
-                            objWriter.Fields.Add("PRINT_OPTION", printOptions);
-
-                            if (DbFactory.GetDatabaseType(objCommand.Connection.ConnectionString) == eDatabaseType.DBMS_IS_ORACLE)
-                            {
-                                int iRowId = Convert.ToInt32(DbFactory.ExecuteScalar(objCommand.Connection.ConnectionString, "SELECT SEQ_CHECK_PRINT_OPTIONS_ROW_ID.NEXTVAL FROM DUAL"));
-                                objWriter.Fields.Add("ROW_ID", iRowId);
-                            }
-                            objWriter.Execute();
-                        }
-                    }
+                    this.SaveCheckPrintOption(sql, arrValues, arrRecord, distributionType, printOptions, objCommand, printDistributionChildNodes, printDistributionList);
 
                     this.SavePaymentNotification();
 
@@ -1698,30 +1359,146 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     using LocalCache objCache = new LocalCache(m_dsn, m_clientId, localConfig, connectionStrings);
                     GetPrintDistributionDetails(XMLDoc, objCache);
                 }
-				return XMLDoc;
-			}
-			catch(RMAppException p_objEx)
-            {  
+                return XMLDoc;
+            }
+            catch (RMAppException p_objEx)
+            {
                 objTran.Rollback();
-				
+
                 throw p_objEx;
-			}
-			catch (Exception p_objEx)
-			{
+            }
+            catch (Exception p_objEx)
+            {
                 objTran.Rollback();
-                
-				throw new RMAppException(Globalization.GetString("CheckOptions.Save.Error", m_clientId),p_objEx);
-			}
-			finally
-			{
-				objXmlNodeList = null;
-				objNode=null;
-				arrValues=null;
+
+                throw new RMAppException(Globalization.GetString("CheckOptions.Save.Error", m_clientId), p_objEx);
+            }
+            finally
+            {
+                objXmlNodeList = null;
+                objNode = null;
+                arrValues = null;
                 dictParams.Clear();
                 objCommand = null;
                 objTran = null;
-			}
-		}
+            }
+        }
+
+        private string GetQuery(XmlNodeList objXmlNodeList, string sql)
+        {
+            foreach (XmlElement objXmlElement in objXmlNodeList)
+            {
+                switch (objXmlElement.GetAttribute("type").ToLower())
+                {
+                    case "checkbox":
+                        sql = this.SetCheckboxValue(sql, objXmlElement);
+                        break;
+                    case "code":
+                        sql = this.SetCodeValue(sql, objXmlElement);
+                        break;
+                }
+            }
+
+            if (!string.IsNullOrEmpty(sql))
+            {
+                sql = sql.Substring(0, sql.Length - 1);
+                sql = String.Format("UPDATE {0} SET {1} ", TableName, sql);
+            }
+
+            return sql;
+        }
+
+        private void SaveCheckPrintOption( string sql,  string[] arrValues,  string[] arrRecord,  string distributionType,  string printOptions, DbCommand objCommand, XmlNodeList printDistributionChildNodes, List<string> printDistributionList)
+        {
+            for (int i = 0; i < printDistributionChildNodes.Count; i++)
+            {
+                if (printDistributionChildNodes[i].Name == "option" && printDistributionChildNodes[i].HasChildNodes && !string.IsNullOrEmpty(printDistributionChildNodes[i].SelectSingleNode("value")?.InnerText))
+                {
+                    printDistributionList.Add(printDistributionChildNodes[i].SelectSingleNode("value").InnerText);
+                }
+            }
+
+            arrRecord = string.Join(",", printDistributionList).Split(",".ToCharArray());
+            sql = "DELETE FROM CHECK_PRINT_OPTIONS";
+            DbWriter objWriter = null;
+            DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sql);
+            for (int i = 0; i < arrRecord.Length; i++)
+            {
+                if (!string.IsNullOrEmpty(arrRecord[i].Trim()))
+                {
+                    arrValues = arrRecord[i].Split(new char[] { '|' });
+                    distributionType = arrValues[0];
+                    printOptions = arrValues[1];
+                    objWriter = DbFactory.GetDbWriter(objCommand.Connection.ConnectionString);
+                    objWriter.Tables.Add("CHECK_PRINT_OPTIONS");
+                    objWriter.Fields.Add("DSTRBN_TYPE_CODE", distributionType);
+                    objWriter.Fields.Add("PRINT_OPTION", printOptions);
+
+                    if (DbFactory.GetDatabaseType(objCommand.Connection.ConnectionString) == eDatabaseType.DBMS_IS_ORACLE)
+                    {
+                        int iRowId = Convert.ToInt32(DbFactory.ExecuteScalar(objCommand.Connection.ConnectionString, "SELECT SEQ_CHECK_PRINT_OPTIONS_ROW_ID.NEXTVAL FROM DUAL"));
+                        objWriter.Fields.Add("ROW_ID", iRowId);
+                    }
+                    objWriter.Execute();
+                }
+            }
+        }
+        
+        private void SaveSupHoldTrans(XmlNode objNode, string sql, ref string[] arrValues, DbCommand objCommand)
+        {
+            if (objNode != null && objNode.InnerText != null)
+            {
+                sql = "DELETE FROM SUP_HOLD_TRANS";
+                objCommand.CommandText = sql;
+                DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sql, dictParams);
+                objCommand.Parameters.Clear();
+                dictParams.Clear();
+                arrValues = objNode.InnerText.Trim().Split(new char[] { ' ' });
+
+                foreach (string strValue in arrValues)
+                {
+                    if (!strValue.Trim().Equals(""))
+                    {
+                        sql = string.Format("INSERT INTO SUP_HOLD_TRANS(TRANS_TYPE_CODE) VALUES ({0})", "~TRANS_TYPE_CODE~");
+                        dictParams.Add("TRANS_TYPE_CODE", strValue);
+                        objCommand.CommandText = sql;
+                        DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sql, dictParams);
+                        objCommand.Parameters.Clear();
+                        dictParams.Clear();
+                    }
+                }
+            }
+        }
+
+        private string SetCodeValue(string sql, XmlElement objXmlElement)
+        {
+            if (m_FieldList[objXmlElement.GetAttribute("name")] != null)
+            {
+                sql += String.Format(" {0} = {1},", this.m_FieldList[objXmlElement.GetAttribute("name")], "~" + this.m_FieldList[objXmlElement.GetAttribute("name")].ToString() + "~");
+                dictParams.Add(this.m_FieldList[objXmlElement.GetAttribute("name")].ToString(), objXmlElement.GetAttribute("codeid") == string.Empty ? "0" : objXmlElement.GetAttribute("codeid"));
+            }
+
+            return sql;
+        }
+
+        private string SetCheckboxValue(string sql, XmlElement objXmlElement)
+        {
+            if (objXmlElement.InnerText != null)
+            {
+                objXmlElement.InnerText = Conversion.ConvertStrToBool(objXmlElement.InnerText) ? "-1" : "0";
+            }
+            else
+            {
+                objXmlElement.InnerText = "0";
+            }
+            if (m_FieldList[objXmlElement.GetAttribute("name")] != null)
+            {
+                sql += String.Format(" {0} = {1},", this.m_FieldList[objXmlElement.GetAttribute("name")], "~" + this.m_FieldList[objXmlElement.GetAttribute("name")].ToString() + "~");
+                dictParams.Add(this.m_FieldList[objXmlElement.GetAttribute("name")].ToString(), objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : objXmlElement.InnerText);
+            }
+
+            return sql;
+        }
 
         /// <summary>
         /// Function Gets data to populate Screen
@@ -2039,16 +1816,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     this.KeyFieldValue = this.GetKeyFieldValue();
                 }
 
-                if (tableName != string.Empty && tableName != null)
+                if (!String.IsNullOrEmpty(tableName))
                 {
-                    if (this.KeyFieldValue == 0)
-                    {
-                        sSQL = string.Format("SELECT * FROM {0}", tableName);
-                    }
-                    else
-                    {
-                        sSQL = string.Format("SELECT * FROM {0} WHERE {1} = {2}", tableName, this.KeyField, this.KeyFieldValue);
-                    }
+                    if (this.KeyFieldValue == 0)                    
+                        sSQL = string.Format("SELECT * FROM {0}", tableName);                    
+                    else                    
+                        sSQL = string.Format("SELECT * FROM {0} WHERE {1} = {2}", tableName, this.KeyField, this.KeyFieldValue);                    
 
                     using (var reader = DbFactory.ExecuteReader(this.ConnectString, sSQL))
                     {
@@ -2059,19 +1832,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                 if (Enumerable.Range(0, this.fundFields.GetLength(0)).Any(i => this.fundFields[i, 0] == sName))
                                 {
                                     objNodeList = this.XMLDoc.GetElementsByTagName("control");
-                                    foreach (XmlElement objXmlElement in objNodeList)
-                                    {
-                                        if (objXmlElement.GetAttribute("name") == sName && Enumerable.Range(0, reader.FieldCount).Select(i => reader.GetName(i)).Contains(this.m_FieldList[sName].ToString()))
-                                        {
-                                            objXmlElement.InnerText = reader[this.m_FieldList[sName].ToString()].ToString();
-                                            if (objXmlElement.GetAttribute("type").ToLower() == "checkbox")
-                                            {
-                                                objXmlElement.InnerText = (objXmlElement.InnerText.Equals("-1") || objXmlElement.InnerText.Equals("1")) ? "True" : string.Empty;
-                                            }
-
-                                            break;
-                                        }
-                                    }
+                                    this.SetXmlValue(objNodeList, reader, sName);
                                 }
                             }
                         }
@@ -2083,6 +1844,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (Exception ex)
             {
                 throw ex;
+            }
+        }
+
+        private void SetXmlValue(XmlNodeList objNodeList, DbReader reader, string sName)
+        {
+            foreach (XmlElement objXmlElement in objNodeList)
+            {
+                if (objXmlElement.GetAttribute("name") == sName && Enumerable.Range(0, reader.FieldCount).Select(i => reader.GetName(i)).Contains(this.m_FieldList[sName].ToString()))
+                {
+                    objXmlElement.InnerText = reader[this.m_FieldList[sName].ToString()].ToString();
+                    if (objXmlElement.GetAttribute("type").ToLower() == "checkbox")
+                    {
+                        objXmlElement.InnerText = (objXmlElement.InnerText.Equals("-1") || objXmlElement.InnerText.Equals("1")) ? "True" : string.Empty;
+                    }
+
+                    break;
+                }
             }
         }
 
@@ -2206,7 +1984,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             DbConnection objConn = null;
             LocalCache objCache = null;
             DbWriter writer = null;
-            string sFieldName, sFieldValue;
+            string sFieldName = string.Empty, sFieldValue= string.Empty;
             string tableName = "SYS_PARMS";
             string whereClause = string.Empty;
             try
@@ -2220,56 +1998,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 this.KeyFieldValue = this.GetKeyFieldValue();
                 if (this.KeyFieldValue > 0 || this.m_sKeyFieldValue != string.Empty)
                 {
-                    foreach (XmlElement objXmlElement in objXmlNodeList)
-                    {
-                        if (Enumerable.Range(0, this.fundFields.GetLength(0)).Any(i => this.fundFields[i, 0] == objXmlElement.GetAttribute("name")))
-                        {
-                            if (!this.m_FieldList.ContainsField(objXmlElement.GetAttribute("name")))
-                            {
-                                continue;
-                            }
-
-                            if (this.m_FieldList[objXmlElement.GetAttribute("name")].ToString() != this.KeyField)
-                            {
-                                if (this.m_FieldList[objXmlElement.GetAttribute("name")].ToString() != this.KeyField)
-                                {
-                                    sControlType = objXmlElement.GetAttribute("type").Trim().ToLower();
-                                    switch (sControlType)
-                                    {
-                                        case "radio":
-                                        case "combobox":
-                                            sFieldValue = objXmlElement.GetAttribute("value").ToUpper() == "NULL" ? "null" : objXmlElement.GetAttribute("value");
-                                            break;
-                                        case "chckbox":
-                                            objXmlElement.InnerText = (objXmlElement.InnerText != null) ? (Conversion.ConvertStrToBool(objXmlElement.InnerText) ? "-1" : "0") : "0";
-                                            sFieldValue = objXmlElement.InnerText;
-                                            break;
-                                        case "date":
-                                            sFieldValue = Conversion.GetDate(objXmlElement.InnerText);
-                                            break;
-                                        case "time":
-                                            sFieldValue = Conversion.GetTime(objXmlElement.InnerText);
-                                            break;
-                                        case "code":
-                                            sFieldValue = objXmlElement.GetAttribute("codeid");
-                                            break;
-                                        case "orgh":
-                                            sFieldValue = objXmlElement.GetAttribute("codeid");
-                                            break;
-                                        case "numeric":
-                                            sFieldValue = objXmlElement.InnerText == string.Empty ? "0" : objXmlElement.InnerText;
-                                            break;
-                                        default:
-                                            sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : objXmlElement.InnerText;
-                                            break;
-                                    }
-
-                                    sFieldName = this.m_FieldList[objXmlElement.GetAttribute("name")].ToString();
-                                    writer.Fields.Add(sFieldName, sFieldValue);
-                                }
-                            }
-                        }
-                    }
+                    this.SetFieldValue(objXmlNodeList,  sControlType, writer, sFieldName, sFieldValue);
 
                     if (writer.Fields.Count > 0)
                     {
@@ -2287,64 +2016,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 else
                 {
                     this.KeyFieldValue = Claims.Common.Utilities.GetNextUID(this.ConnectString, tableName, this.m_clientId);
-                    foreach (XmlElement objXmlElement in objXmlNodeList)
-                    {
-                        if (Enumerable.Range(0, this.fundFields.GetLength(0)).Any(i => this.fundFields[i, 0] == objXmlElement.GetAttribute("name")))
-                        {
-                            if (!this.m_FieldList.ContainsField(objXmlElement.GetAttribute("name")))
-                            {
-                                continue;
-                            }
-
-                            if (this.m_FieldList[objXmlElement.GetAttribute("name")] != null)
-                            {
-                                if (this.m_FieldList[objXmlElement.GetAttribute("name")].ToString() == this.KeyField)
-                                {
-                                    sFieldName = Convert.ToString(this.m_FieldList[objXmlElement.GetAttribute("name")]);
-                                    sFieldValue = Convert.ToString(this.KeyFieldValue);
-                                    writer.Fields.Add(sFieldName, sFieldValue);
-                                }
-                                else if (objXmlElement.InnerText.Trim() != string.Empty)
-                                {
-                                    sControlType = objXmlElement.GetAttribute("type").Trim().ToLower();
-                                    switch (sControlType)
-                                    {
-                                        case "radio":
-                                        case "combobox":
-                                            sFieldValue = objXmlElement.GetAttribute("value").ToUpper() == "NULL" ? "null" : objXmlElement.GetAttribute("value");
-                                            break;
-                                        case "checkbox":
-                                            objXmlElement.InnerText = (objXmlElement.InnerText != null) ? (Conversion.ConvertStrToBool(objXmlElement.InnerText) ? "-1" : "0") : "0";
-                                            sFieldValue = objXmlElement.InnerText;
-                                            break;
-                                        case "date":
-                                            sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : Conversion.GetDate(objXmlElement.InnerText);
-                                            break;
-                                        case "time":
-                                            sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : Conversion.GetTime(objXmlElement.InnerText);
-                                            break;
-                                        case "code":
-                                            sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : objXmlElement.GetAttribute("codeid");
-                                            break;
-                                        case "orgh":
-                                            sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : objXmlElement.GetAttribute("codeid");
-                                            break;
-                                        default:
-                                            sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : objXmlElement.InnerText;
-                                            break;
-                                    }
-
-                                    sFieldName = this.m_FieldList[objXmlElement.GetAttribute("name")].ToString();
-                                    writer.Fields.Add(sFieldName, sFieldValue);
-                                }
-                            }
-                        }
-
-                        if (writer.Fields.Count > 0)
-                        {
-                            writer.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
-                        }
-                    }
+                    this.SetFieldValueForNew(objXmlNodeList, sControlType, writer,  sFieldName, sFieldValue);
                 }
 
                 if (writer.Fields.Count > 0)
@@ -2370,6 +2042,140 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
+        private void SetFieldValueForNew (XmlNodeList objXmlNodeList,  string sControlType, DbWriter writer,  string sFieldName,  string sFieldValue)
+        {
+            foreach (XmlElement objXmlElement in objXmlNodeList)
+            {
+                if (Enumerable.Range(0, this.fundFields.GetLength(0)).Any(i => this.fundFields[i, 0] == objXmlElement.GetAttribute("name")))
+                {                  
+                    if (this.m_FieldList.ContainsField(objXmlElement.GetAttribute("name")) && this.m_FieldList[objXmlElement.GetAttribute("name")] != null)
+                    {
+                        if (this.m_FieldList[objXmlElement.GetAttribute("name")].ToString() == this.KeyField)
+                        {
+                            sFieldName = Convert.ToString(this.m_FieldList[objXmlElement.GetAttribute("name")]);
+                            sFieldValue = Convert.ToString(this.KeyFieldValue);
+                            writer.Fields.Add(sFieldName, sFieldValue);
+                        }
+                        else if (objXmlElement.InnerText.Trim() != string.Empty)
+                        {
+                            sControlType = objXmlElement.GetAttribute("type").Trim().ToLower();
+                            sFieldValue = this.GetControlValue(sControlType, objXmlElement);
+
+                            sFieldName = this.m_FieldList[objXmlElement.GetAttribute("name")].ToString();
+                            writer.Fields.Add(sFieldName, sFieldValue);
+                        }
+                    }
+                }
+
+                if (writer.Fields.Count > 0)
+                {
+                    writer.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
+                }
+            }
+        }
+
+        private string GetControlValue(string sControlType, XmlElement objXmlElement)
+        {
+            string sFieldValue;
+            switch (sControlType)
+            {
+                case "radio":
+                case "combobox":
+                    sFieldValue = objXmlElement.GetAttribute("value").ToUpper() == "NULL" ? "null" : objXmlElement.GetAttribute("value");
+                    break;
+                case "checkbox":
+                    sFieldValue = this.SetCheckboxValue(objXmlElement);
+                    break;
+                case "date":
+                    sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : Conversion.GetDate(objXmlElement.InnerText);
+                    break;
+                case "time":
+                    sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : Conversion.GetTime(objXmlElement.InnerText);
+                    break;
+                case "code":
+                    sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : objXmlElement.GetAttribute("codeid");
+                    break;
+                case "orgh":
+                    sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : objXmlElement.GetAttribute("codeid");
+                    break;
+                default:
+                    sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : objXmlElement.InnerText;
+                    break;
+            }
+
+            return sFieldValue;
+        }
+
+        private string SetCheckboxValue(XmlElement objXmlElement)
+        {
+            string sFieldValue;
+            objXmlElement.InnerText = (objXmlElement.InnerText != null) ? (Conversion.ConvertStrToBool(objXmlElement.InnerText) ? "-1" : "0") : "0";
+            sFieldValue = objXmlElement.InnerText;
+            return sFieldValue;
+        }
+
+        private void SetFieldValue(XmlNodeList objXmlNodeList, string sControlType, DbWriter writer, string sFieldName, string sFieldValue)
+        {
+            foreach (XmlElement objXmlElement in objXmlNodeList)
+            {
+                if (Enumerable.Range(0, this.fundFields.GetLength(0)).Any(i => this.fundFields[i, 0] == objXmlElement.GetAttribute("name")))
+                {
+                    if (!this.m_FieldList.ContainsField(objXmlElement.GetAttribute("name")))
+                    {
+                        continue;
+                    }
+
+                    if (this.m_FieldList[objXmlElement.GetAttribute("name")].ToString() != this.KeyField)
+                    {
+                        if (this.m_FieldList[objXmlElement.GetAttribute("name")].ToString() != this.KeyField)
+                        {
+                            sControlType = objXmlElement.GetAttribute("type").Trim().ToLower();
+                            sFieldValue = SetControlValues(sControlType, objXmlElement);
+
+                            sFieldName = this.m_FieldList[objXmlElement.GetAttribute("name")].ToString();
+                            writer.Fields.Add(sFieldName, sFieldValue);
+                        }
+                    }
+                }
+            }
+        }
+
+        private string SetControlValues(string sControlType, XmlElement objXmlElement)
+        {
+            string sFieldValue;
+            switch (sControlType)
+            {
+                case "radio":
+                case "combobox":
+                    sFieldValue = objXmlElement.GetAttribute("value").ToUpper() == "NULL" ? "null" : objXmlElement.GetAttribute("value");
+                    break;
+                case "chckbox":
+                    objXmlElement.InnerText = (objXmlElement.InnerText != null) ? (Conversion.ConvertStrToBool(objXmlElement.InnerText) ? "-1" : "0") : "0";
+                    sFieldValue = objXmlElement.InnerText;
+                    break;
+                case "date":
+                    sFieldValue = Conversion.GetDate(objXmlElement.InnerText);
+                    break;
+                case "time":
+                    sFieldValue = Conversion.GetTime(objXmlElement.InnerText);
+                    break;
+                case "code":
+                    sFieldValue = objXmlElement.GetAttribute("codeid");
+                    break;
+                case "orgh":
+                    sFieldValue = objXmlElement.GetAttribute("codeid");
+                    break;
+                case "numeric":
+                    sFieldValue = objXmlElement.InnerText == string.Empty ? "0" : objXmlElement.InnerText;
+                    break;
+                default:
+                    sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : objXmlElement.InnerText;
+                    break;
+            }
+
+            return sFieldValue;
+        }
+
         private void SaveSystemSettings(XmlDocument p_objXmlDocument)
         {
             SysSettings objSettings = new SysSettings(this.ConnectString, this.m_clientId, this.localConfig, this.connectionStrings);
@@ -2382,35 +2188,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     {
                         string sControlType = ((XmlElement)objNode).GetAttribute("type").Trim().ToLower();
                         string sValue;
-                        switch (sControlType)
-                        {
-                            case "radio":
-                            case "combobox":
-                                sValue = ((XmlElement)objNode).GetAttribute("value").ToUpper() == "NULL" ? "null" : ((XmlElement)objNode).GetAttribute("value");
-                                break;
-                            case "checkbox":
-                                objNode.InnerText = (objNode.InnerText != null) ? (Conversion.ConvertStrToBool(objNode.InnerText) ? "-1" : "0") : "0";
-                                sValue = objNode.InnerText;
-                                break;
-                            case "date":
-                                sValue = Conversion.GetDate(objNode.InnerText);
-                                break;
-                            case "time":
-                                sValue = Conversion.GetTime(objNode.InnerText);
-                                break;
-                            case "code":
-                                sValue = ((XmlElement)objNode).GetAttribute("codeid");
-                                break;
-                            case "orgh":
-                                sValue = ((XmlElement)objNode).GetAttribute("codeid");
-                                break;
-                            case "numeric":
-                                sValue = objNode.InnerText == string.Empty ? "0" : objNode.InnerText;
-                                break;
-                            default:
-                                sValue = objNode.InnerText.ToUpper() == "NULL" ? "null" : objNode.InnerText;
-                                break;
-                        }
+                        sValue = this.SetControlValue(objNode, sControlType);
 
                         objSettings.AssignSystemSettings(this.arrSystemFields[sPropertyName].ToString(), sValue);
                     }
@@ -2426,6 +2204,42 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw p_objEx;
             }
+        }
+
+        private string SetControlValue(XmlNode objNode, string sControlType)
+        {
+            string sValue;
+            switch (sControlType)
+            {
+                case "radio":
+                case "combobox":
+                    sValue = ((XmlElement)objNode).GetAttribute("value").ToUpper() == "NULL" ? "null" : ((XmlElement)objNode).GetAttribute("value");
+                    break;
+                case "checkbox":
+                    objNode.InnerText = (objNode.InnerText != null) ? (Conversion.ConvertStrToBool(objNode.InnerText) ? "-1" : "0") : "0";
+                    sValue = objNode.InnerText;
+                    break;
+                case "date":
+                    sValue = Conversion.GetDate(objNode.InnerText);
+                    break;
+                case "time":
+                    sValue = Conversion.GetTime(objNode.InnerText);
+                    break;
+                case "code":
+                    sValue = ((XmlElement)objNode).GetAttribute("codeid");
+                    break;
+                case "orgh":
+                    sValue = ((XmlElement)objNode).GetAttribute("codeid");
+                    break;
+                case "numeric":
+                    sValue = objNode.InnerText == string.Empty ? "0" : objNode.InnerText;
+                    break;
+                default:
+                    sValue = objNode.InnerText.ToUpper() == "NULL" ? "null" : objNode.InnerText;
+                    break;
+            }
+
+            return sValue;
         }
 
         private XmlElement GetNewElement(string p_sNodeName)
@@ -2482,11 +2296,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 if (bUsePolicyLOBFilter)
                 {
-                    sSQL = iPolicyLOB < 0 ? "SELECT COUNT(CLAIM_ID)	 FROM CLAIM WHERE LINE_OF_BUS_CODE=" + iLOB : "SELECT COUNT( CLAIM_ID	) FROM CLAIM CL WHERE CL.LINE_OF_BUS_CODE=" + iLOB + " AND  CL.POLICY_LOB_CODE= " + iPolicyLOB;
+                    sSQL = iPolicyLOB < 0 ? "SELECT COUNT(CLAIM_ID) FROM CLAIM WHERE LINE_OF_BUS_CODE=" + iLOB : "SELECT COUNT(CLAIM_ID) FROM CLAIM CL WHERE CL.LINE_OF_BUS_CODE=" + iLOB + " AND  CL.POLICY_LOB_CODE= " + iPolicyLOB;
                 }
                 else
                 {
-                    sSQL = iClaimType < 0 ? "SELECT COUNT( CLAIM_ID)	 FROM CLAIM WHERE LINE_OF_BUS_CODE=" + iLOB : "SELECT COUNT( CLAIM_ID	) FROM CLAIM CL WHERE  CL.LINE_OF_BUS_CODE=" + iLOB + " AND CL.CLAIM_TYPE_CODE= " + iClaimType;
+                    sSQL = iClaimType < 0 ? "SELECT COUNT(CLAIM_ID) FROM CLAIM WHERE LINE_OF_BUS_CODE=" + iLOB : "SELECT COUNT(CLAIM_ID) FROM CLAIM CL WHERE CL.LINE_OF_BUS_CODE=" + iLOB + " AND CL.CLAIM_TYPE_CODE= " + iClaimType;
                 }
 
                 iRecordCount = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(this.ConnectString, sSQL), this.m_clientId);
@@ -2524,58 +2338,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
                     else if (iCodeID == 0)
                     {
-                        switch (Conversion.ConvertObjToStr(dr["SHORT_CODE"]))
-                        {
-                            case "GC":
-                                if (objSettings.UseGCLOB)
-                                {
-                                    bAddLOB = true;
-                                }
-
-                                break;
-                            case "DI":
-                                if (objSettings.UseDILOB)
-                                {
-                                    bAddLOB = true;
-                                }
-
-                                break;
-                            case "PC":
-                                if (objSettings.UsePCLOB)
-                                {
-                                    bAddLOB = true;
-                                }
-
-                                break;
-                            case "VA":
-                                if (objSettings.UseVALOB)
-                                {
-                                    bAddLOB = true;
-                                }
-
-                                break;
-                            case "WC":
-                                if (objSettings.UseWCLOB)
-                                {
-                                    bAddLOB = true;
-                                }
-
-                                break;
-                            case "HC":
-                                if (objSettings.UseHCLOB)
-                                {
-                                    bAddLOB = true;
-                                }
-
-                                break;
-                            case "LC":
-                                if (objSettings.UseLCLOB)
-                                {
-                                    bAddLOB = true;
-                                }
-
-                                break;
-                        }
+                        bAddLOB = GetLOB(objSettings, dr, bAddLOB);
                     }
 
                     if (bAddLOB)
@@ -2612,6 +2375,64 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             this.XMLDoc.SelectSingleNode("//UsePolicyLOBFilter").InnerText = this.GetFinancialKeyFilter().ToString();
             this.XMLDoc.SelectSingleNode("//DefaultKeyDefined").InnerText = this.IsDefaultKeyDefined(Conversion.ConvertStrToInteger(this.XMLDoc.SelectSingleNode("//SelectedLOB").InnerText)).ToString();
             this.XMLDoc.SelectSingleNode("//UsePSI").InnerText = objSettings.UsePolicyInterface.ToString();
+        }
+
+        private bool GetLOB(SysSettings objSettings, DataRow dr, bool bAddLOB)
+        {
+            switch (Conversion.ConvertObjToStr(dr["SHORT_CODE"]))
+            {
+                case "GC":
+                    if (objSettings.UseGCLOB)
+                    {
+                        bAddLOB = true;
+                    }
+
+                    break;
+                case "DI":
+                    if (objSettings.UseDILOB)
+                    {
+                        bAddLOB = true;
+                    }
+
+                    break;
+                case "PC":
+                    if (objSettings.UsePCLOB)
+                    {
+                        bAddLOB = true;
+                    }
+
+                    break;
+                case "VA":
+                    if (objSettings.UseVALOB)
+                    {
+                        bAddLOB = true;
+                    }
+
+                    break;
+                case "WC":
+                    if (objSettings.UseWCLOB)
+                    {
+                        bAddLOB = true;
+                    }
+
+                    break;
+                case "HC":
+                    if (objSettings.UseHCLOB)
+                    {
+                        bAddLOB = true;
+                    }
+
+                    break;
+                case "LC":
+                    if (objSettings.UseLCLOB)
+                    {
+                        bAddLOB = true;
+                    }
+
+                    break;
+            }
+
+            return bAddLOB;
         }
 
         private void GetPolicyLOB(int iCodeId, int iLOB)
@@ -2771,6 +2592,264 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 dictParams.Add("NOTIFY_TYPE", Conversion.ConvertObjToInt(objXmlElement.SelectSingleNode("notifyPeriodId").InnerText, this.m_clientId) + Conversion.ConvertObjToInt(objXmlElement.SelectSingleNode("criteriaDateId").InnerText, this.m_clientId));
                 DbFactory.ExecuteNonQuery(this.ConnectString, insertQuery, dictParams);
                 dictParams.Clear();
+            }
+        }
+
+        private void SetXmlNode(ref XmlNode objNode, ref XmlDocument p_objXmlDocument, int schDateAutocheck, int schDateNonoccPMT, int schDateCombinedPMT, string weekendSchedule)
+        {
+            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='AutomaticChecks']");
+            if (schDateAutocheck == 1 || schDateAutocheck == -1)
+            {
+                objNode.InnerText = "True";
+            }
+            else
+            {
+                objNode.InnerText = "False";
+            }
+            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='NOCPayments']");
+            if (schDateNonoccPMT == 1 || schDateNonoccPMT == -1)
+            {
+                objNode.InnerText = "True";
+            }
+            else
+            {
+                objNode.InnerText = "False";
+            }
+            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='CombPayments']");
+            if (schDateCombinedPMT == 1 || schDateCombinedPMT == -1)
+            {
+                objNode.InnerText = "True";
+            }
+            else
+            {
+                objNode.InnerText = "False";
+            }
+
+            objNode = p_objXmlDocument.SelectSingleNode("//group/checkSchedule");
+            if (weekendSchedule != "" && scheduleCheck.Any(x => x.Value == weekendSchedule))
+            {
+                objNode.InnerText = scheduleCheck.FirstOrDefault(x => x.Value == weekendSchedule).Key;
+            }
+        }
+
+        private void SetXMLDocNode(ref XmlNode objNode, ref XmlDocument p_objXmlDocument, int hoursApproval, int daysApproval, int preCheckOrgLvl, int printCheckEFTDate, int zeroEscalationFunds)
+        {
+            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TimeInterval']");
+            if (hoursApproval != 0)
+            {
+                objNode.InnerText = "1";
+                p_objXmlDocument.SelectSingleNode("//control[@name='DaysApproval']").InnerText = hoursApproval.ToString();
+            }
+            else
+            {
+                objNode.InnerText = "0";
+                p_objXmlDocument.SelectSingleNode("//control[@name='DaysApproval']").InnerText = daysApproval.ToString();
+            }
+            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='PreCheckOrgLvl']");
+            if (preCheckOrgLvl != 0)
+            {
+                p_objXmlDocument.SelectSingleNode("//control[@name='PreCheckOrgLvl']").InnerText = preCheckOrgLvl.ToString();
+            }
+
+            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ddlEftPrintDate']");
+            if (printCheckEFTDate != 0)
+            {
+                p_objXmlDocument.SelectSingleNode("//control[@name='ddlEftPrintDate']").InnerText = printCheckEFTDate.ToString();
+            }
+
+            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ZeroEscalationFunds']");
+            objNode.InnerText = (zeroEscalationFunds == 1 || zeroEscalationFunds == -1) ? "True" : "False";
+        }
+
+        private void SetLSSXMLNode(SysSettings settings, ref XmlElement objElement, ref XmlDocument p_objXmlDocument)
+        {
+            if (settings != null && !settings.RMXLSSEnable)
+            {
+                objElement = (XmlElement)this.XMLDoc.SelectSingleNode("//control[@name='CreateUpdateEntity']");
+                if (objElement != null)
+                {
+                    objElement.InnerText = string.Empty;
+                }
+
+                objElement = (XmlElement)XMLDoc.SelectSingleNode("//control[@name='LSSPaymentsOnHOLD']");
+                if (objElement != null)
+                {
+
+                    objElement.InnerText = "";
+                }
+                objElement = (XmlElement)XMLDoc.SelectSingleNode("//control[@name='LssCollectionOnHold']");
+                if (objElement != null)
+                {
+
+                    objElement.InnerText = "";
+                }
+
+                objElement = (XmlElement)this.XMLDoc.SelectSingleNode("//control[@name='PolicylevelAccountforLSSpayments']");
+                if (objElement != null)
+                {
+                    objElement.InnerText = string.Empty;
+                }
+
+                objElement = (XmlElement)XMLDoc.SelectSingleNode("//control[@name='ShowLSSInvoice']");
+                if (objElement != null)
+                {
+                    objElement.InnerText = "";
+                }
+
+                XmlElement element = p_objXmlDocument.CreateElement("DisableControls");
+                XmlElement element1 = p_objXmlDocument.CreateElement("Item");
+                element1.InnerText = "createUpdateEntity";
+                element.AppendChild(element1);
+                XmlElement element2 = p_objXmlDocument.CreateElement("Item");
+                element2.InnerText = "lssPaymentsOnHOLD";
+                element.AppendChild(element2);
+                XmlElement element3 = p_objXmlDocument.CreateElement("Item");
+                element3.InnerText = "lssCollectionOnHold";
+                element.AppendChild(element3);
+
+                XmlElement element4 = p_objXmlDocument.CreateElement("Item");
+                element4.InnerText = "policylevelAccountforLSSpayments";
+                element.AppendChild(element4);
+
+                XmlElement element5 = p_objXmlDocument.CreateElement("Item");
+                element5.InnerText = "showLSSInvoice";
+                element.AppendChild(element5);
+
+                objElement = (XmlElement)XMLDoc.SelectSingleNode("//form");
+                if (objElement != null)
+                    objElement.AppendChild(element);
+
+
+            }
+        }
+
+        private void SetXMLNode(ref XmlNode objNode, ref XmlDocument p_objXmlDocument, int hoursAppReserves, int daysAppReserves, int zeroEscalationReserves, int disableEmailNotifyForPayment, int disableEmailNotifyForSuperVsr)
+        {
+            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TimeIntervalAppRes']");
+            if (hoursAppReserves != 0)
+            {
+                objNode.InnerText = "1";
+                p_objXmlDocument.SelectSingleNode("//control[@name='DaysApprovalReserves']").InnerText = hoursAppReserves.ToString();
+            }
+            else
+            {
+                objNode.InnerText = "0";
+                p_objXmlDocument.SelectSingleNode("//control[@name='DaysApprovalReserves']").InnerText = daysAppReserves.ToString();
+            }
+
+            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ZeroEscalationReserves']");
+            objNode.InnerText = (zeroEscalationReserves == 1 || zeroEscalationReserves == -1) ? "True" : "False";
+            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DisableEmailNotifyForPayment']");
+            if (disableEmailNotifyForPayment == -1 || disableEmailNotifyForPayment == 1)
+            {
+                objNode.InnerText = "True";
+            }
+            else
+            {
+                objNode.InnerText = "";
+            }
+
+            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DisableEmailNotifyForSuperVsr']");
+            if (disableEmailNotifyForSuperVsr == -1 || disableEmailNotifyForSuperVsr == 1)
+            {
+                objNode.InnerText = "True";
+            }
+            else
+            {
+                objNode.InnerText = "";
+            }
+        }
+
+        private void SetDiaryXMLNode(ref XmlNode objNode, ref XmlDocument p_objXmlDocument, int disableDiaryNotifyForSuperVsr, int disableDiaryNotifyForUnapprovedEntity, int enableCRDiary, int enableCREmail, int disableHoldForReserve)
+        {
+            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DisableDiaryNotifyForSuperVsr']");
+            if (disableDiaryNotifyForSuperVsr == -1 || disableDiaryNotifyForSuperVsr == 1)
+            {
+                objNode.InnerText = "True";
+            }
+            else
+            {
+                objNode.InnerText = "";
+            }
+            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DisableDiaryNotifyForUnapprovedEntity']");
+            if (disableDiaryNotifyForUnapprovedEntity == -1 || disableDiaryNotifyForUnapprovedEntity == 1)
+            {
+                objNode.InnerText = "True";
+            }
+            else
+            {
+                objNode.InnerText = "";
+            }
+            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='EnableCRDiary']");
+            if (enableCRDiary == -1 || enableCRDiary == 1)
+            {
+                objNode.InnerText = "True";
+            }
+            else
+            {
+                objNode.InnerText = "";
+            }
+            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='EnableCREmail']");
+            if (enableCREmail == -1 || enableCREmail == 1)
+            {
+                objNode.InnerText = "True";
+            }
+            else
+            {
+                objNode.InnerText = "";
+            }
+
+
+            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='UseHoldReserve']");
+            if (disableHoldForReserve == -1 || disableHoldForReserve == 1)
+            {
+                objNode.InnerText = "True";
+            }
+            else
+            {
+                objNode.InnerText = "";
+            }
+        }
+
+        private void SetXMLNode(ref XmlNode objNode, ref XmlDocument p_objXmlDocument, int disableHoldForIncurredLimit, int supervisoryApproval, int accessGrpApprove, int accessGrpApproveReserve)
+        {
+            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='UseHoldIncurredLimits']");
+            if (disableHoldForIncurredLimit == -1 || disableHoldForIncurredLimit == 1)
+            {
+                objNode.InnerText = "True";
+            }
+            else
+            {
+                objNode.InnerText = "";
+            }
+
+            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='SupervisoryApproval']");
+            if (supervisoryApproval == -1 || supervisoryApproval == 1)
+            {
+                objNode.InnerText = "True";
+            }
+            else
+            {
+                objNode.InnerText = "";
+            }
+
+            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='AccessGrpApprove']");
+            if (accessGrpApprove == -1 || accessGrpApprove == 1)
+            {
+                objNode.InnerText = "True";
+            }
+            else
+            {
+                objNode.InnerText = "";
+            }
+            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='AccessGrpApproveReserve']");
+            if (accessGrpApproveReserve == -1 || accessGrpApproveReserve == 1)
+            {
+                objNode.InnerText = "True";
+            }
+            else
+            {
+                objNode.InnerText = "";
             }
         }
     }
