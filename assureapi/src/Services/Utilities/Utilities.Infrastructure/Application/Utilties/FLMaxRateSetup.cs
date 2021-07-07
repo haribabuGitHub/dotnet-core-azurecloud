@@ -16,12 +16,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     /// </summary>
     public class FLMaxRateSetup : UtilityFormBase
     {
-        int m_iClientId = 0;
+        readonly int m_iClientId = 0;
         #region Private Variables
         /// <summary>
         /// Fields mapping with Database fields
         /// </summary>
-        private string[,] arrFields = {
+        private readonly string[,] arrFields = {
 			{"Year", "MAX_YEAR_TEXT"},
 			{"MaxRate","MAX_RATE_AMT"},
             {"MaxRateId","MAX_WC_RATE_ID"}
@@ -29,20 +29,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Field mapping SQL queries
         /// </summary>
-        //{"XMLTag", "Table Name", "Key Field", "Value Field", "Where Clause"}
-        private string[,] arrChilds = {
+        private readonly string[,] arrChilds = {
 			{"SysFLMaxRate" , "SELECT MAX_WC_RATE_ID,MAX_YEAR_TEXT,MAX_RATE_AMT FROM WC_MAX_RATE_CALC"}
 									  };
 
         /// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration localConfig;
+		private readonly IConfiguration localConfig;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
-        private ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
         #endregion
 
         #region Constructor
@@ -159,7 +158,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 }
 
-                objCache.Dispose();
             }
             catch (RMAppException p_objEx)
             {
