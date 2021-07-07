@@ -16,8 +16,8 @@
         /// <summary>
         /// Connection String variable.
         /// </summary>
-        private string connString = string.Empty;
-        private int clientId = 0;
+        private readonly string connString = string.Empty;
+        private readonly int clientId = 0;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="IndexList"/> class.
@@ -207,8 +207,6 @@
                             sqlCommand = "SP_HELPINDEX ~tableName~";
                             dictParams.Add("tableName", tableName);
                             return DbFactory.ExecuteDataSet(this.connString, sqlCommand, dictParams, this.clientId);
-
-                            break;
                         case eDatabaseType.DBMS_IS_ORACLE:
                             sqlCommand = string.Format("SELECT INDEX_NAME,UNIQUENESS FROM USER_INDEXES WHERE TABLE_NAME={0}", "~tableName~");
                             dictParams.Add("tableName", tableName);
@@ -237,26 +235,12 @@
                                         dictParams.Clear();
                                         foreach (DataRow dataRowSet in objDataIndexColumn.Tables[0].Rows)
                                         {
-                                            if (keysName == string.Empty)
-                                            {
-                                                keysName = dataRowSet["COLUMN_NAME"].ToString();
-                                            }
-                                            else
-                                            {
-                                                keysName = keysName + "," + dataRowSet["COLUMN_NAME"].ToString();
-                                            }
+                                            keysName = (keysName == string.Empty) ? dataRowSet["COLUMN_NAME"].ToString() : keysName + "," + dataRowSet["COLUMN_NAME"].ToString();
                                         }
                                     }
 
                                     objNewRow["INDEX_NAME"] = objRow["INDEX_NAME"].ToString();
-                                    if (objRow["UNIQUENESS"].ToString().IndexOf("NONUNIQUE") >= 0 || string.IsNullOrEmpty(keysName))
-                                    {
-                                        objNewRow["INDEX_DESCRIPTION"] = string.Empty;
-                                    }
-                                    else
-                                    {
-                                        objNewRow["INDEX_DESCRIPTION"] = objRow["UNIQUENESS"].ToString();
-                                    }
+                                    objNewRow["INDEX_DESCRIPTION"] = (objRow["UNIQUENESS"].ToString().IndexOf("NONUNIQUE") >= 0 || string.IsNullOrEmpty(keysName)) ? string.Empty : objRow["UNIQUENESS"].ToString();
 
                                     objNewRow["INDEX_KEYS"] = keysName;
                                     objRetDataset.Tables[0].Rows.Add(objNewRow);
