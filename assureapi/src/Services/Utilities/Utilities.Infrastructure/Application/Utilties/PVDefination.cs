@@ -76,19 +76,176 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             PV_FORMLISTFILE = UTILITY.GetConfigUtilitySettings(m_sConnString, m_iClientId, configJson)["PV_FormListFile"];
             PV_XMLFILEPATH = UTILITY.GetAppFilesDirectory("PV", configJson);
         }
-		#endregion
+        #endregion
 
-		/// <summary>
-		/// Retrieves data to load on to the screen
-		/// </summary>
-		/// <param name="p_objXMLDocument">Blank XML structure for the View UI</param>
-		/// <returns>XmlDocument containing data to be shown on screen</returns>
-		public XmlDocument Get(XmlDocument p_objXMLDocument)
+        /// <summary>
+        /// Get View name
+        /// </summary>
+        /// <param name="iViewId">View Id</param>
+        /// <returns>View name</returns>
+        private string GetViewName(int iViewId)
+        {
+            StringBuilder sbSql = new StringBuilder();
+            string sViewName = string.Empty;
+            sbSql.Append(string.Concat("SELECT VIEW_NAME FROM NET_VIEWS WHERE VIEW_ID="
+                   , iViewId
+                   , " AND DATA_SOURCE_ID = '"
+                   , s_DataSourceId
+                   , "'"));
+            using (DbReader objReader = DbFactory.GetDbReader(m_netViewFormsConnString, sbSql.ToString()))
+            {
+                if (objReader.Read())
+                    sViewName = objReader["VIEW_NAME"].ToString();
+            }
+            return sViewName;
+        }
+        /// <summary>
+        /// Set Available Forms Nodes Value
+        /// </summary>
+        private void SetAvailFormsNodesValue(XmlDocument objXMLDocFormList , XmlDocument p_objXMLDocument, Hashtable objHashForms)
+        {
+            XmlElement objRowTxt = null;
+            XmlElement objSelectElement = (XmlElement)p_objXMLDocument.SelectSingleNode("//AvailForms");
+            foreach (XmlElement objADmTEle in objXMLDocFormList.SelectSingleNode("//forms").ChildNodes)
+            {
+                if (objADmTEle.Name == "groupstart")
+                {
+                    objRowTxt = p_objXMLDocument.CreateElement("AvailFormsoption");
+                    objRowTxt.SetAttribute("value", "1");
+                    objRowTxt.InnerText = objADmTEle.GetAttribute("name");
+                }
+                else if (objADmTEle.Name == "form")
+                {
+                    objRowTxt = p_objXMLDocument.CreateElement("AvailFormsoption");
+                    objRowTxt.SetAttribute("value", objADmTEle.GetAttribute("file"));
+                    objRowTxt.InnerText = (objADmTEle.GetAttribute("toplevel") == "1" ? "*" : C_INDENT) + objADmTEle.GetAttribute("name");
+                    objHashForms.Add(objADmTEle.GetAttribute("file"), objRowTxt.InnerText);
+                }
+                objSelectElement.AppendChild((XmlNode)objRowTxt);
+            }
+        }
+        /// <summary>
+        /// Set UserList Nodes Value
+        /// </summary>
+        private void SetUserListNodesValue( XmlDocument p_objXMLDocument, Hashtable objHashUsers, int iViewId)
+        {
+            XmlElement objSelectElement = null;
+            XmlElement objRowTxt = null;
+            StringBuilder sbSql = new StringBuilder();
+            objSelectElement = (XmlElement)p_objXMLDocument.SelectSingleNode("//UserList"); 
+               
+                sbSql.Append(string.Concat("SELECT * FROM NET_VIEWS_MEMBERS WHERE NET_VIEWS_MEMBERS.VIEW_ID=" 
+                    , iViewId 
+                    , " AND DATA_SOURCE_ID = '" 
+                    , s_DataSourceId 
+                    , "'"));
+                using (DbReader objReader = DbFactory.GetDbReader(m_netViewFormsConnString, sbSql.ToString()))
+                {
+                    while (objReader.Read())
+                    {
+                        objRowTxt = p_objXMLDocument.CreateElement("UserListoption");
+
+                        if (objReader["ISGROUP"].ToString().Trim() != "0")
+                        {
+                            objRowTxt.SetAttribute("value", "g" + objReader["MEMBER_ID"].ToString());
+                            objRowTxt.InnerText = objHashUsers.ContainsKey("g" + objReader["MEMBER_ID"].ToString()) ? objHashUsers["g" + objReader["MEMBER_ID"].ToString()].ToString() : "";
+                        }
+                        else
+                        {
+                            objRowTxt.SetAttribute("value", "u" + objReader["MEMBER_ID"].ToString());
+                            objRowTxt.InnerText = objHashUsers.ContainsKey("u" + objReader["MEMBER_ID"].ToString()) ? objHashUsers["u" + objReader["MEMBER_ID"].ToString()].ToString() : "";
+                           
+                        }
+                        if (objRowTxt.InnerText != string.Empty && objRowTxt.GetAttribute("value") != string.Empty)
+                        {
+                            objSelectElement.AppendChild((XmlNode)objRowTxt);
+                        }
+                    }
+                }
+        }
+
+        /// <summary>
+        /// Set Available User Nodes Value
+        /// </summary>
+        private void SetAvailUserNodesValues(XmlDocument p_objXMLDocument, Hashtable objHashUsers)
+        {
+            XmlElement objSelectElement = null;
+            XmlElement objRowTxt = null;
+            StringBuilder sbSql = new StringBuilder();
+            objSelectElement = (XmlElement)p_objXMLDocument.SelectSingleNode("//AvialUser");
+            sbSql.Append("SELECT * FROM USER_GROUPS ORDER BY GROUP_NAME");
+            using (DbReader objReader = DbFactory.GetDbReader(m_sConnString, sbSql.ToString()))
+            {
+                while (objReader.Read())
+                {
+                    objRowTxt = p_objXMLDocument.CreateElement("AvialUseroption");
+                    objRowTxt.SetAttribute("value", "g" + objReader["GROUP_ID"].ToString());
+                    objRowTxt.InnerText = "*" + objReader["GROUP_NAME"].ToString();
+                    objSelectElement.AppendChild((XmlNode)objRowTxt);
+                    objHashUsers.Add("g" + objReader["GROUP_ID"].ToString(), objReader["GROUP_NAME"].ToString());
+                }
+            }
+            sbSql.Length = 0;
+            sbSql.Append("SELECT USER_TABLE.USER_ID,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,");
+            sbSql.Append("USER_DETAILS_TABLE.LOGIN_NAME FROM USER_TABLE,USER_DETAILS_TABLE ");
+            sbSql.Append(" WHERE USER_TABLE.USER_ID=USER_DETAILS_TABLE.USER_ID AND USER_DETAILS_TABLE.DSNID=");
+            sbSql.Append(m_sDSNId + " ORDER BY USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME");
+            using (DbReader objReader = DbFactory.GetDbReader(m_sSecurityDSN, sbSql.ToString()))
+            {
+                while (objReader.Read())
+                {
+                    objRowTxt = p_objXMLDocument.CreateElement("AvialUseroption");
+                    objRowTxt.SetAttribute("value", "u" + objReader["USER_ID"].ToString());
+                    objRowTxt.InnerText = ((string)(objReader["FIRST_NAME"].ToString()
+                        + " "
+                        + objReader["LAST_NAME"].ToString())).Trim()
+                        + " ("
+                        + objReader["LOGIN_NAME"].ToString()
+                        + ")";
+                    objSelectElement.AppendChild((XmlNode)objRowTxt);
+                    objHashUsers.Add("u" + objReader["USER_ID"].ToString(), objRowTxt.InnerText);
+                }
+            }
+        }
+        /// <summary>
+        /// Set FormList Nodes Value
+        /// </summary>
+        private void SetFormListNodesValues(XmlDocument p_objXMLDocument, int iViewId , Hashtable objHashForms)
+        {
+           XmlElement objRowTxt = null;
+           XmlElement objSelectElement = (XmlElement)p_objXMLDocument.SelectSingleNode("//FormList");
+            StringBuilder sbSql = new StringBuilder();
+            sbSql.Append(string.Concat("SELECT FORM_NAME FROM NET_VIEW_FORMS WHERE VIEW_ID="
+                , iViewId
+                , " AND DATA_SOURCE_ID = '"
+                , s_DataSourceId
+                , "'"));
+            using (DbReader objReader = DbFactory.GetDbReader(m_netViewFormsConnString, sbSql.ToString()))
+            {
+
+                while (objReader.Read())
+                {
+                    if (PVCreate.IsPvForm(objReader["FORM_NAME"].ToString(), m_sConnString, m_iClientId, configKeys) || objReader["FORM_NAME"].ToString().IndexOf("admintracking|") >= 0)
+                    {
+                        objRowTxt = p_objXMLDocument.CreateElement("FormListoption");
+                        objRowTxt.SetAttribute("value", objReader["FORM_NAME"].ToString().Replace("|", "%"));
+                        if (objHashForms.ContainsKey(objReader["FORM_NAME"].ToString().Replace("|", "%")))
+                            objRowTxt.InnerText = objHashForms[objReader["FORM_NAME"].ToString().Replace("|", "%")].ToString();
+                        else
+                            continue;
+                        objSelectElement.AppendChild((XmlNode)objRowTxt);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Retrieves data to load on to the screen
+        /// </summary>
+        /// <param name="p_objXMLDocument">Blank XML structure for the View UI</param>
+        /// <returns>XmlDocument containing data to be shown on screen</returns>
+        public XmlDocument Get(XmlDocument p_objXMLDocument)
 		{
-			StringBuilder sbSql=null;
-			DbReader objReader=null;
-			XmlElement objSelectElement=null;
-			XmlElement objRowTxt=null;
 			XmlDocument objXMLDocFormList = null;
 			int iViewId = 0;
 			string sViewName = "";
@@ -98,29 +255,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objSysSettings = new Claims.Settings.SysSettings(m_sConnString, m_iClientId, configKeys, connectionStrings);
 			try
 			{
-				sbSql = new StringBuilder();
 				objHashForms = new Hashtable();
 				objHashUsers = new Hashtable();
 
 				iViewId = Conversion.ConvertStrToInteger(p_objXMLDocument.SelectSingleNode("//PVList/RowId").InnerText);
 
 				if(iViewId == 0)
-					throw new RMAppException(Globalization.GetString("PVDefination.ViewNotFound.Error", m_iClientId)); 
+					throw new RMAppException(Globalization.GetString("PVDefination.ViewNotFound.Error", m_iClientId));
 
-                sbSql.Append(string.Concat("SELECT VIEW_NAME FROM NET_VIEWS WHERE VIEW_ID=" 
-                    , iViewId
-                    , " AND DATA_SOURCE_ID = '" 
-                    , s_DataSourceId 
-                    , "'"));
-                objReader = DbFactory.GetDbReader(m_netViewFormsConnString, sbSql.ToString());
-				if(objReader != null)
-				{
-					if(objReader.Read())
-						sViewName = objReader["VIEW_NAME"].ToString();
-					if(objReader != null)
-						objReader.Dispose(); 
-				}
-				((XmlElement)p_objXMLDocument.SelectSingleNode("//ViewName")).InnerText = "View definition for: " + sViewName;
+                sViewName = GetViewName(iViewId);
+
+                ((XmlElement)p_objXMLDocument.SelectSingleNode("//ViewName")).InnerText = "View definition for: " + sViewName;
 
 				objXMLDocFormList = GetFormList();
                 if (objSysSettings.UseEntityRole)
@@ -129,137 +274,21 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     RemNode.ParentNode.RemoveChild(RemNode);
 
                 }
-				objSelectElement = (XmlElement)p_objXMLDocument.SelectSingleNode("//AvailForms"); 
-				foreach(XmlElement objADmTEle in objXMLDocFormList.SelectSingleNode("//forms").ChildNodes)
-				{	
-					if(objADmTEle.Name=="groupstart")
-					{
-                        objRowTxt = p_objXMLDocument.CreateElement("AvailFormsoption");
-						objRowTxt.SetAttribute("value","1");  
-						objRowTxt.InnerText = objADmTEle.GetAttribute("name");
-					}
-					else if(objADmTEle.Name=="form")
-					{
-                        objRowTxt = p_objXMLDocument.CreateElement("AvailFormsoption");
-						objRowTxt.SetAttribute("value",objADmTEle.GetAttribute("file"));
-						objRowTxt.InnerText = (objADmTEle.GetAttribute("toplevel") == "1" ? "*" : C_INDENT) + objADmTEle.GetAttribute("name");
-						objHashForms.Add(objADmTEle.GetAttribute("file"),objRowTxt.InnerText);
-					}
-					objSelectElement.AppendChild((XmlNode)objRowTxt);					
-				}
 
-				objSelectElement = (XmlElement)p_objXMLDocument.SelectSingleNode("//AvialUser"); 
-                sbSql.Length = 0;
-				sbSql.Append("SELECT * FROM USER_GROUPS ORDER BY GROUP_NAME");
-				objReader = DbFactory.GetDbReader(m_sConnString,sbSql.ToString());
-				if(objReader != null)
-				{
-					while(objReader.Read())
-					{
-                        objRowTxt = p_objXMLDocument.CreateElement("AvialUseroption");
-						objRowTxt.SetAttribute("value","g" + objReader["GROUP_ID"].ToString());
-						objRowTxt.InnerText = "*" + objReader["GROUP_NAME"].ToString();
-						objSelectElement.AppendChild((XmlNode)objRowTxt);
-						objHashUsers.Add("g" + objReader["GROUP_ID"].ToString(),objReader["GROUP_NAME"].ToString()); 
-					}
-					if(objReader != null)
-						objReader.Dispose(); 
-				}
-				
-                sbSql.Length = 0;
-				sbSql.Append("SELECT USER_TABLE.USER_ID,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,");
-				sbSql.Append("USER_DETAILS_TABLE.LOGIN_NAME FROM USER_TABLE,USER_DETAILS_TABLE ");
-				sbSql.Append(" WHERE USER_TABLE.USER_ID=USER_DETAILS_TABLE.USER_ID AND USER_DETAILS_TABLE.DSNID=");
-				sbSql.Append(m_sDSNId + " ORDER BY USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME");
-				objReader = DbFactory.GetDbReader(m_sSecurityDSN,sbSql.ToString());
-				if(objReader != null)
-				{
-					while(objReader.Read())
-					{
-                        objRowTxt = p_objXMLDocument.CreateElement("AvialUseroption");
-						objRowTxt.SetAttribute("value", "u" + objReader["USER_ID"].ToString());
-						objRowTxt.InnerText = ((string)(objReader["FIRST_NAME"].ToString()
-                            + " " 
-                            + objReader["LAST_NAME"].ToString())).Trim() 
-                            + " (" 
-                            + objReader["LOGIN_NAME"].ToString() 
-                            + ")";
-						objSelectElement.AppendChild((XmlNode)objRowTxt);						
-						objHashUsers.Add("u" + objReader["USER_ID"].ToString(),objRowTxt.InnerText); 
-					}
-					if(objReader != null)
-						objReader.Dispose(); 
-				}
-				
-				objSelectElement = (XmlElement)p_objXMLDocument.SelectSingleNode("//FormList"); 
-                sbSql.Length = 0;
-                sbSql.Append(string.Concat("SELECT FORM_NAME FROM NET_VIEW_FORMS WHERE VIEW_ID=" 
-                    , iViewId 
-                    , " AND DATA_SOURCE_ID = '" 
-                    , s_DataSourceId 
-                    , "'"));
-                objReader = DbFactory.GetDbReader(m_netViewFormsConnString, sbSql.ToString());
-				if(objReader != null)
-				{
-					while(objReader.Read())
-					{
-						if(PVCreate.IsPvForm(objReader["FORM_NAME"].ToString(),m_sConnString, m_iClientId, configKeys)||objReader["FORM_NAME"].ToString().IndexOf("admintracking|")>=0)
-						{
-                            objRowTxt = p_objXMLDocument.CreateElement("FormListoption");
-							objRowTxt.SetAttribute("value",objReader["FORM_NAME"].ToString().Replace("|","%"));
-                            if (objHashForms.ContainsKey(objReader["FORM_NAME"].ToString().Replace("|", "%")))
-                                objRowTxt.InnerText = objHashForms[objReader["FORM_NAME"].ToString().Replace("|", "%")].ToString();
-                            else
-                                continue;
-							objSelectElement.AppendChild((XmlNode)objRowTxt);
-						}
-					}
-					if(objReader != null)
-						objReader.Dispose(); 
-				}
+                SetAvailFormsNodesValue(objXMLDocFormList, p_objXMLDocument, objHashForms);
 
-				objSelectElement = (XmlElement)p_objXMLDocument.SelectSingleNode("//UserList"); 
-                sbSql.Length = 0;
-                sbSql.Append(string.Concat("SELECT * FROM NET_VIEWS_MEMBERS WHERE NET_VIEWS_MEMBERS.VIEW_ID=" 
-                    , iViewId 
-                    , " AND DATA_SOURCE_ID = '" 
-                    , s_DataSourceId 
-                    , "'"));
-                objReader = DbFactory.GetDbReader(m_netViewFormsConnString, sbSql.ToString());
-				if(objReader != null)
-				{
-					while(objReader.Read())
-					{
-                        objRowTxt = p_objXMLDocument.CreateElement("UserListoption");
-				
-						if(objReader["ISGROUP"].ToString().Trim() != "0")
-						{
-							objRowTxt.SetAttribute("value","g" + objReader["MEMBER_ID"].ToString());
-							if(objHashUsers.ContainsKey("g" + objReader["MEMBER_ID"].ToString()))
-								objRowTxt.InnerText = objHashUsers["g" + objReader["MEMBER_ID"].ToString()].ToString();
-							else
-								objRowTxt.InnerText = "";
-						}
-						else
-						{
-							objRowTxt.SetAttribute("value","u" + objReader["MEMBER_ID"].ToString());
-							if(objHashUsers.ContainsKey("u" + objReader["MEMBER_ID"].ToString()))
-								objRowTxt.InnerText = objHashUsers["u" + objReader["MEMBER_ID"].ToString()].ToString();
-							else
-								objRowTxt.InnerText = "";
-						}
-                        if (objRowTxt.InnerText != string.Empty && objRowTxt.GetAttribute("value") != string.Empty)
-                        {
-                            objSelectElement.AppendChild((XmlNode)objRowTxt);
-                        }
-					}
-					
-				}
-				return p_objXMLDocument;
+                SetAvailUserNodesValues(p_objXMLDocument, objHashUsers);
+
+                SetFormListNodesValues(p_objXMLDocument, iViewId, objHashForms);
+
+                SetUserListNodesValue(p_objXMLDocument, objHashUsers, iViewId);
+
+
+                return p_objXMLDocument;
 			}
-			catch(RMAppException p_objEx)
+			catch(RMAppException )
 			{
-				throw p_objEx;
+				throw ;
 			}
 			catch (Exception p_objEx)
 			{
@@ -267,14 +296,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			finally
 			{
-				if(objReader != null)
-				{
-				  objReader.Dispose();					
-				}
-				p_objXMLDocument=null;
-				objSelectElement=null;
-				objRowTxt=null;
-				sbSql=null;
 				objXMLDocFormList = null;
 				if(objHashForms != null)
 				{
@@ -289,6 +310,308 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 		}
 
+        private string updateForms(string[] arrForms , int iViewId , string[] arrCaptions , XmlDocument objXMLDocFormList , DbConnection objDbConnection)
+        {
+            string sViewXML = "";
+            StringBuilder sbSql = new StringBuilder();
+            string sAspxPageContent = "";
+
+            for (int i = 0; i < arrForms.Length; i++)
+            {
+                if (arrForms[i].ToString().Trim() != "")
+                {
+                    bool bFlag = true;
+                    #region 
+                    if (arrForms[i].ToString().Replace("%", "|").Substring(0, 5) == "admin")
+                    {
+                        sbSql.Append(string.Concat("SELECT VIEW_XML,PAGE_CONTENT FROM NET_VIEW_FORMS WHERE VIEW_ID = "
+                            , iViewId
+                            , " AND FORM_NAME = '"
+                            , arrForms[i].ToString().Replace("%", "|")
+                            , "'"
+                            , " AND DATA_SOURCE_ID = '"
+                            , s_DataSourceId
+                            , "'"));
+
+                        using (DbReader objReader = DbFactory.GetDbReader(m_netViewFormsConnString, sbSql.ToString()))
+                        {
+                            if (objReader.Read())
+                            {
+                                sViewXML = objReader["VIEW_XML"].ToString();
+                                sAspxPageContent = objReader["PAGE_CONTENT"].ToString();
+                                if (sViewXML != "")
+                                    bFlag = false;
+                            }
+                        }
+
+                    }
+                    UpdateNetViewForms(bFlag, arrCaptions[i], objXMLDocFormList, arrForms[i], iViewId, objDbConnection);
+                }
+            }
+
+            return sAspxPageContent;
+        }
+         
+        private void UpdateNetViewForms(bool bFlag, string arrCaptions , XmlDocument objXMLDocFormList , string arrForms , int iViewId , DbConnection objDbConnection) 
+        {
+            StringBuilder sbSql = new StringBuilder();
+            if (bFlag == true)
+            {
+                #endregion
+
+                arrCaptions = arrCaptions.ToString().Replace("'", "''");
+                XmlElement objXMLFormEle = (XmlElement)objXMLDocFormList.SelectSingleNode("//form[@file='" + arrForms + "']");
+                if (objXMLFormEle == null)
+                    throw new RMAppException(Globalization.GetString("PVDefination.Save.FormNotFound", m_iClientId) + arrForms);
+                sbSql.Append(string.Concat("DELETE FROM NET_VIEW_FORMS WHERE VIEW_ID ="
+                    , iViewId
+                    , " AND DATA_SOURCE_ID = "
+                    , s_DataSourceId
+                    , " AND FORM_NAME = '"
+                    , arrForms.Replace("%", "|")
+                    , "'"));
+
+                objDbConnection.ExecuteNonQuery(sbSql.ToString());
+
+                sbSql.Length = 0;
+                sbSql.Append("INSERT INTO NET_VIEW_FORMS(VIEW_ID,FORM_NAME,TOPLEVEL,CAPTION,DATA_SOURCE_ID) VALUES(");
+                sbSql.Append(string.Concat(iViewId + ",'"
+                    , arrForms.Replace("%", "|")
+                    , "',"
+                    , objXMLFormEle.GetAttribute("toplevel")));
+                sbSql.Append(string.Concat(",'"
+                    , arrCaptions
+                    , "','"
+                    , s_DataSourceId
+                    , "')"));
+                objDbConnection.ExecuteNonQuery(sbSql.ToString());
+            }
+
+        }
+
+
+        private void UpdateXmlViewIdIsZero(XmlDocument objXMLFormDoc, XmlDocument objXMLFormDocUX, string sExt, string sSelectedForms , string viewXML_UX , ref string sAspxPageContent)
+        {
+            StringBuilder sbSql = new StringBuilder();
+            string sViewXML = string.Empty;
+
+
+            sbSql.Append(String.Format("SELECT VIEW_XML,UX_VIEW_XML,PAGE_CONTENT FROM NET_VIEW_FORMS WHERE VIEW_ID = {0} AND LOWER(FORM_NAME)='"
+                + (sSelectedForms + sExt).ToLower()
+                + "'"
+                + " AND DATA_SOURCE_ID = '"
+                + s_DataSourceId
+                + "'", 0));
+
+
+            using (DbReader objReader = DbFactory.GetDbReader(m_netViewFormsConnString, sbSql.ToString()))
+            {
+                if (objReader.Read())
+                {
+                    sViewXML = objReader["VIEW_XML"].ToString();
+                    sAspxPageContent = objReader["PAGE_CONTENT"].ToString();
+                    if (!string.IsNullOrEmpty(objReader["UX_VIEW_XML"].ToString()))
+                    {
+                        viewXML_UX = objReader["UX_VIEW_XML"].ToString();
+                    }
+                }
+            }
+
+            objXMLFormDoc.LoadXml(sViewXML);
+            objXMLFormDocUX.LoadXml(viewXML_UX);
+            if (objXMLFormDoc.OuterXml == "")
+                throw new RMAppException(Globalization.GetString("PVDefination.Save.FormXMLNotFound", m_iClientId) + sSelectedForms + ".xml");
+        }
+
+        private void UpdateXmlViewIdIsNotZero(XmlDocument objXMLFormDoc, XmlDocument objXMLFormDocUX, string sExt, string sSelectedForms , string sExtendedFormsList , string viewXML_UX, ref string sAspxPageContent)
+        {
+            StringBuilder sbSql = new StringBuilder();
+            string sViewXML = string.Empty;
+
+
+            sbSql.Length = 0;
+
+            int ViewId = sExtendedFormsList.ToLower().Contains(string.Concat("|", sSelectedForms.ToLower(), ".xml|"))
+                            ? Constants.Views.EXTENDED_SCREEN_VIEWID
+                            : Constants.Views.BASE_VIEWID;
+            sbSql.Append(String.Format("SELECT VIEW_XML,UX_VIEW_XML,PAGE_CONTENT FROM NET_VIEW_FORMS WHERE VIEW_ID = {0} AND LOWER(FORM_NAME)='"
+                + (sSelectedForms + sExt).ToLower()
+                + "'"
+                + " AND DATA_SOURCE_ID = '"
+                + s_DataSourceId
+                + "'", ViewId));
+
+
+            using (DbReader objReader = DbFactory.GetDbReader(m_netViewFormsConnString, sbSql.ToString()))
+            {
+                if (objReader.Read())
+                {
+                    sViewXML = objReader["VIEW_XML"].ToString();
+                    sAspxPageContent = objReader["PAGE_CONTENT"].ToString();
+                    if (!string.IsNullOrEmpty(objReader["UX_VIEW_XML"].ToString()))
+                    {
+                        viewXML_UX = objReader["UX_VIEW_XML"].ToString();
+                    }
+                }
+            }
+
+            objXMLFormDoc.LoadXml(sViewXML);
+            objXMLFormDocUX.LoadXml(viewXML_UX);
+            if (objXMLFormDoc.OuterXml == "")
+                throw new RMAppException(Globalization.GetString("PVDefination.Save.FormXMLNotFound", m_iClientId)
+                    + sSelectedForms
+                    + ".xml");
+        }
+
+        private void GetViewXml(int iViewId, string sSelectedForms, string sExt , ref string sViewXML , ref string sAspxPageContent , ref string viewXML_UX)
+        {
+            StringBuilder sbSql = new StringBuilder();
+            sbSql.Append(string.Concat("SELECT VIEW_XML, UX_VIEW_XML FROM NET_VIEW_FORMS WHERE VIEW_ID = "
+                           , iViewId
+                           , " AND LOWER(FORM_NAME)='"
+                           , (sSelectedForms + sExt).ToLower()
+                           , "'"
+                           , " AND DATA_SOURCE_ID = '"
+                           , s_DataSourceId
+                           , "'"));
+            using (DbReader objReader = DbFactory.GetDbReader(m_netViewFormsConnString, sbSql.ToString()))
+            {
+                if (objReader.Read())
+                {
+                    sViewXML = objReader["VIEW_XML"].ToString();
+                    sAspxPageContent = string.Empty;
+                    if (!string.IsNullOrEmpty(objReader["UX_VIEW_XML"].ToString()))
+                    {
+                        viewXML_UX = objReader["UX_VIEW_XML"].ToString();
+                    }
+                }
+            }
+        }
+
+        private void SetViewXML(string[] arrForms, int iViewId ,string sAspxPageContent , string sExtendedFormsList , DbConnection objDbConnection)
+        {
+            StringBuilder sbSql = new StringBuilder();
+            string sViewXML = string.Empty;
+            string viewXML_UX = string.Empty;
+            XmlDocument objXMLFormDoc = null;
+            XmlDocument objXMLFormDocUX = null;
+            DbCommand objCmd = null;
+            DbParameter objParam = null;
+            DbParameter objParamAspx = null;
+            DbParameter objParamUX = null;
+            string sSelectedForms = string.Empty;
+            string sExt = "";
+
+            for (int i = 0; i < arrForms.Length; i++)
+            {
+                if (arrForms[i].ToString().Trim() != "" && arrForms[i].ToString().Trim().Length > 0)
+                {
+                   
+                        sExt = arrForms[i].Substring(arrForms[i].Length - 4);
+                        sSelectedForms = arrForms[i].Substring(0, arrForms[i].Length - 4).Replace("%", "|");
+
+                        GetViewXml(iViewId, sSelectedForms, sExt, ref sViewXML, ref sAspxPageContent, ref viewXML_UX);
+
+                        if (sViewXML == null || sViewXML == "")
+                        {
+                            if (sSelectedForms.StartsWith("admintracking|"))
+                            {
+
+                                objXMLFormDoc = new XmlDocument();
+                                objXMLFormDocUX = new XmlDocument();
+                                UpdateXmlViewIdIsZero(objXMLFormDoc, objXMLFormDocUX, sExt, sSelectedForms, viewXML_UX , ref sAspxPageContent);
+
+
+                            }
+                            else
+                            {
+                                objXMLFormDoc = new XmlDocument();
+                                objXMLFormDocUX = new XmlDocument();
+                                UpdateXmlViewIdIsNotZero(objXMLFormDoc, objXMLFormDocUX, sExt, sSelectedForms, sExtendedFormsList, viewXML_UX , ref sAspxPageContent);
+
+                                UTILITY.AddSuppDefinition(m_sUserId, m_sPassword, m_sConnString, m_sDSNName, objXMLFormDoc, m_iClientId, configKeys);
+
+                            }
+                            ((XmlElement)objXMLFormDoc.SelectSingleNode("//form")).SetAttribute("viewid", iViewId.ToString());
+                            ((XmlElement)objXMLFormDocUX.SelectSingleNode("//form")).SetAttribute("viewid", iViewId.ToString());
+
+                            sViewXML = objXMLFormDoc.OuterXml;
+                            viewXML_UX = objXMLFormDocUX.OuterXml;
+
+                            sbSql.Length = 0;
+                            objCmd = objDbConnection.CreateCommand();
+                            objParam = objCmd.CreateParameter();
+                            objParam.Direction = ParameterDirection.Input;
+                            objParam.Value = sViewXML;
+                            objParam.ParameterName = "XML";
+                            objParam.SourceColumn = "VIEW_XML";
+                            objCmd.Parameters.Add(objParam);
+
+                            objParamUX = objCmd.CreateParameter();
+                            objParamUX.Direction = ParameterDirection.Input;
+                            objParamUX.Value = viewXML_UX;
+                            objParamUX.ParameterName = "UX_XML";
+                            objParamUX.SourceColumn = "UX_VIEW_XML";
+                            objCmd.Parameters.Add(objParamUX);
+
+                            objParamAspx = objCmd.CreateParameter();
+                            objParamAspx.Direction = ParameterDirection.Input;
+                            objParamAspx.Value = sAspxPageContent;
+                            objParamAspx.ParameterName = "ASPX";
+                            objParamAspx.SourceColumn = "PAGE_CONTENT";
+                            objCmd.Parameters.Add(objParamAspx);
+
+                            sbSql.Append(string.Concat("UPDATE NET_VIEW_FORMS SET VIEW_XML=~XML~,UX_VIEW_XML=~UX_XML~,PAGE_CONTENT=~ASPX~,PAGE_NAME = '"
+                                , sSelectedForms.Replace("|", "")
+                                , ".aspx"
+                                , "',LAST_UPDATED = '"
+                                , System.DateTime.Now.ToString("yyyyMMddHHmmss")
+                                , "' WHERE VIEW_ID="
+                                , iViewId
+                                , " AND LOWER(FORM_NAME) = '"
+                                , (sSelectedForms + sExt).ToLower()
+                                , "'"
+                                , " AND DATA_SOURCE_ID = '"
+                                , s_DataSourceId
+                                , "'"));
+                            objCmd.CommandText = sbSql.ToString();
+                            objCmd.ExecuteNonQuery();
+                            UpdatePVByLanguage(sSelectedForms, iViewId, sExt, false);
+                        }
+                }
+            }
+        }
+
+        private void UpdateUsers(string[] arrUsers, int iViewId, DbConnection objDbConnection)
+        {
+            StringBuilder sbSql = new StringBuilder();
+            for (int i = 0; i < arrUsers.Length; i++)
+            {
+                if (arrUsers[i].ToString().Trim() != "")
+                {
+                    sbSql.Append("INSERT INTO NET_VIEWS_MEMBERS(VIEW_ID, MEMBER_ID, DATA_SOURCE_ID,ISGROUP) VALUES(");
+                    if (arrUsers[i].ToString().Substring(0, 1) == "g")
+                        sbSql.Append(string.Concat(iViewId
+                            , ","
+                            , arrUsers[i].ToString().Substring(1)
+                            , ",'"
+                            , s_DataSourceId
+                            , "'"
+                            , ",1)"));
+                    else
+                        sbSql.Append(string.Concat(iViewId
+                            , ","
+                            , arrUsers[i].ToString().Substring(1)
+                            , ",'"
+                            , s_DataSourceId
+                            , "'"
+                            , ",0)"));
+                    objDbConnection.ExecuteNonQuery(sbSql.ToString());
+                }
+            }
+        }
+
+
 		/// <summary>
 		/// Saves the view Defination into the database
 		/// </summary>
@@ -296,56 +619,46 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		public bool Save(XmlDocument p_objXMLDocument)
 		{
 			StringBuilder sbSql=null;
-			DbReader objReader=null;
 			DbConnection objDbConnection = null;
-			XmlElement objXMLFormEle = null;
-			XmlDocument objXMLFormDoc = null;
+			
 			XmlDocument objXMLDocFormList = null;
 			string sSelectedForms = "";
 			string sSelectedFormCaptions = "";
 			string sSelectedUsers = "";
-			string sTemp = "";
+            string sAspxPageContent = "";
+            string sTemp = "";
 			int iViewId = 0;
 			string [] arrForms;
 			string [] arrCaptions;
 			string [] arrUsers;
-			string sExt = "";
-			string sViewXML = "";
-            string sAspxPageContent = "";
+			
             StringBuilder sViewAspx = new StringBuilder("");
-			DbCommand objCmd=null;
-			DbParameter objParam=null;
-            DbParameter objParamAspx = null;
-            string viewXML_UX = string.Empty;
-            XmlDocument objXMLFormDocUX = null;
-            DbParameter objParamUX = null;
-
             string sExtendedFormsList = string.Empty;
 
 			try
 			{
 				sbSql = new StringBuilder();
                 objDbConnection = DbFactory.GetDbConnection(m_netViewFormsConnString);
-				if(objDbConnection != null)
-					objDbConnection.Open();
+				objDbConnection.Open();
 
 				iViewId = Conversion.ConvertStrToInteger(p_objXMLDocument.SelectSingleNode("//RowId").InnerText);
 
 				if(iViewId == 0)
-					throw new RMAppException(Globalization.GetString("PVDefination.ViewNotFound.Error", m_iClientId)); 
+					throw new RMAppException(Globalization.GetString("PVDefination.ViewNotFound.Error", m_iClientId));
 
-                objReader = DbFactory.GetDbReader(m_netViewFormsConnString,
+                using (DbReader objReader = DbFactory.GetDbReader(m_netViewFormsConnString,
                     string.Concat("SELECT FORM_NAME FROM NET_VIEW_FORMS WHERE VIEW_ID = -1 and DATA_SOURCE_ID='"
                         , s_DataSourceId
-                        , "'"));
-
-                while (objReader.Read())
+                        , "'")))
                 {
-                    sbSql.Append(Conversion.ConvertObjToStr(objReader.GetValue("FORM_NAME")));
-                    sbSql.Append("|");
+
+                    while (objReader.Read())
+                    {
+                        sbSql.Append(Conversion.ConvertObjToStr(objReader.GetValue("FORM_NAME")));
+                        sbSql.Append("|");
+                    }
+                    sExtendedFormsList = "|" + sbSql.ToString();
                 }
-                sExtendedFormsList = "|" + sbSql.ToString();
-                objReader.Dispose();
                 sbSql.Length = 0;
                 sbSql.Append(string.Concat("DELETE FROM NET_VIEWS_MEMBERS WHERE VIEW_ID="
                     , iViewId 
@@ -401,7 +714,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     , ")"));
                 sbSql.Replace("%", "|");
                 objDbConnection.ExecuteNonQuery(sbSql.ToString());
-                pvc = null;
 
                 if (sSelectedForms.Trim().Length <= 0)
                     sTemp = "";
@@ -414,21 +726,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				sTemp = sTemp.Replace("NOT",""); 
 				if(sTemp!="")
 					sbSql.Append(sTemp.Remove(sTemp.Length -1,1)+ ")");
-                objReader = DbFactory.GetDbReader(m_netViewFormsConnString, sbSql.ToString());
-				if(objReader != null)
-				{
-					while(objReader.Read())
-					{
-						sSelectedForms = sSelectedForms.Replace("|" 
-                            + objReader["FORM_NAME"].ToString() 
-                            + "|","||");
-						sSelectedFormCaptions = sSelectedFormCaptions.Replace("|" 
-                            + objReader["CAPTION"].ToString() 
-                            + "|","||");
-					}
-					if(objReader != null)
-						objReader.Close(); 
-				}
+                using (DbReader objReader = DbFactory.GetDbReader(m_netViewFormsConnString, sbSql.ToString()))
+                {
+                        while (objReader.Read())
+                        {
+                            sSelectedForms = sSelectedForms.Replace("|"
+                                + objReader["FORM_NAME"].ToString()
+                                + "|", "||");
+                            sSelectedFormCaptions = sSelectedFormCaptions.Replace("|"
+                                + objReader["CAPTION"].ToString()
+                                + "|", "||");
+                        }
+                }
 			
 				if(sSelectedForms.Trim() != "")
 					sSelectedForms = sSelectedForms.Substring(1);
@@ -443,278 +752,26 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sbSql.Length = 0;
 				if(arrForms.Length > 0)
 				{
-					for(int i = 0; i < arrForms.Length; i++)
-					{                        
-                        if (arrForms[i].ToString().Trim() != "")
-						{
-                            bool bFlag = true;
-                           
-                            #region 
-                            if (arrForms[i].ToString().Replace("%", "|").Substring(0, 5) == "admin")
-                            {
-                                sbSql.Length = 0;
-                                sbSql.Append(string.Concat("SELECT VIEW_XML,PAGE_CONTENT FROM NET_VIEW_FORMS WHERE VIEW_ID = " 
-                                    , iViewId 
-                                    , " AND FORM_NAME = '" 
-                                    , arrForms[i].ToString().Replace("%", "|") 
-                                    , "'" 
-                                    , " AND DATA_SOURCE_ID = '" 
-                                    , s_DataSourceId 
-                                    , "'"));
+                    sAspxPageContent = updateForms(arrForms, iViewId, arrCaptions, objXMLDocFormList , objDbConnection);
 
-                                objReader = DbFactory.GetDbReader(m_netViewFormsConnString, sbSql.ToString());
-                                if (objReader != null)
-                                {
-                                    if (objReader.Read())
-                                    {
-                                        sViewXML = objReader["VIEW_XML"].ToString();
-                                        sAspxPageContent = objReader["PAGE_CONTENT"].ToString();
-                                        if (sViewXML != "")
-                                            bFlag = false;
-                                    }
-                                    if (objReader != null)
-                                        objReader.Close();
-                                }
-                            }
-                            if (bFlag == true)
-                            {
-                            #endregion
-                                
-                                arrCaptions[i] = arrCaptions[i].ToString().Replace("'", "''");
-                                sbSql.Length = 0;
-                                objXMLFormEle = (XmlElement)objXMLDocFormList.SelectSingleNode("//form[@file='" + arrForms[i].ToString() + "']");
-                                if (objXMLFormEle == null)
-                                    throw new RMAppException(Globalization.GetString("PVDefination.Save.FormNotFound", m_iClientId) + arrForms[i].ToString()); 
-                                sbSql.Append(string.Concat("DELETE FROM NET_VIEW_FORMS WHERE VIEW_ID =" 
-                                    , iViewId 
-                                    , " AND DATA_SOURCE_ID = "
-                                    , s_DataSourceId
-                                    , " AND FORM_NAME = '" 
-                                    , arrForms[i].ToString().Replace("%", "|")
-                                    , "'"));
-
-                                objDbConnection.ExecuteNonQuery(sbSql.ToString());
-
-                                sbSql.Length = 0;
-                                sbSql.Append("INSERT INTO NET_VIEW_FORMS(VIEW_ID,FORM_NAME,TOPLEVEL,CAPTION,DATA_SOURCE_ID) VALUES(");
-                                sbSql.Append(string.Concat(iViewId + ",'" 
-                                    , arrForms[i].ToString().Replace("%", "|") 
-                                    , "'," 
-                                    , objXMLFormEle.GetAttribute("toplevel")));
-                                sbSql.Append(string.Concat(",'" 
-                                    , arrCaptions[i].ToString() 
-                                    , "','" 
-                                    , s_DataSourceId 
-                                    , "')"));
-                                objDbConnection.ExecuteNonQuery(sbSql.ToString());
-                            } 
-						}
-					}
-				}
+                }
 				
 				arrUsers = sSelectedUsers.Split('|');
                 sbSql.Length = 0;
 				if(arrUsers.Length > 0)
 				{
-					for(int i = 0; i < arrUsers.Length; i++)
-					{
-						if(arrUsers[i].ToString().Trim() != "")
-						{
-                            sbSql.Length = 0;
-							sbSql.Append("INSERT INTO NET_VIEWS_MEMBERS(VIEW_ID, MEMBER_ID, DATA_SOURCE_ID,ISGROUP) VALUES(");
-							if(arrUsers[i].ToString().Substring(0,1) == "g")
-                                sbSql.Append(string.Concat(iViewId
-                                    , ","
-                                    , arrUsers[i].ToString().Substring(1) 
-                                    , ",'"
-                                    , s_DataSourceId
-                                    , "'"
-                                    , ",1)")); 
-							else
-                                sbSql.Append(string.Concat(iViewId 
-                                    , ","
-                                    , arrUsers[i].ToString().Substring(1) 
-                                    , ",'" 
-                                    , s_DataSourceId
-                                    , "'"
-                                    , ",0)")); 
-							objDbConnection.ExecuteNonQuery(sbSql.ToString());
-						}
-					}
-				}
+                    UpdateUsers(arrUsers, iViewId, objDbConnection);
 
-				for(int i = 0; i < arrForms.Length; i++)
-				{
-					if(arrForms[i].ToString().Trim() != "")
-					{
-						if(arrForms[i].ToString().Trim().Length > 0)
-						{
-							sExt = arrForms[i].Substring(arrForms[i].Length - 4);
-							sSelectedForms = arrForms[i].Substring(0,arrForms[i].Length - 4).Replace("%","|");   
-					
-                            sbSql.Length = 0;
+                }
 
-                            sbSql.Append(string.Concat("SELECT VIEW_XML, UX_VIEW_XML FROM NET_VIEW_FORMS WHERE VIEW_ID = " 
-                                , iViewId 
-                                , " AND LOWER(FORM_NAME)='"
-                                , (sSelectedForms + sExt).ToLower() 
-                                , "'" 
-                                , " AND DATA_SOURCE_ID = '"
-                                , s_DataSourceId 
-                                , "'"));
-                            objReader = DbFactory.GetDbReader(m_netViewFormsConnString, sbSql.ToString());   
-							if(objReader != null)
-							{
-                                if (objReader.Read())
-                                {
-                                    sViewXML = objReader["VIEW_XML"].ToString();   
-                                    sAspxPageContent = string.Empty;
-                                    if (!string.IsNullOrEmpty(objReader["UX_VIEW_XML"].ToString()))
-                                    {
-                                        viewXML_UX = objReader["UX_VIEW_XML"].ToString();
-                                    }
-                                }
-
-								if(objReader != null)
-									objReader.Close(); 
-							}
-
-							if(sViewXML == null || sViewXML == "")
-							{
-								if(sSelectedForms.StartsWith("admintracking|"))
-								{
-                                    
-                                    objXMLFormDoc = new XmlDocument();
-                                    objXMLFormDocUX = new XmlDocument();
-                                    sbSql.Length = 0;
-
-                                    sbSql.Append(String.Format("SELECT VIEW_XML,UX_VIEW_XML,PAGE_CONTENT FROM NET_VIEW_FORMS WHERE VIEW_ID = {0} AND LOWER(FORM_NAME)='"
-                                        + (sSelectedForms + sExt).ToLower()
-                                        + "'"
-                                        + " AND DATA_SOURCE_ID = '"
-                                        + s_DataSourceId
-                                        + "'", 0));
+                SetViewXML(arrForms, iViewId, sAspxPageContent, sExtendedFormsList , objDbConnection);
 
 
-                                    objReader = DbFactory.GetDbReader(m_netViewFormsConnString, sbSql.ToString());
-                                    if (objReader != null)
-                                    {
-                                        if (objReader.Read())
-                                        {
-                                            sViewXML = objReader["VIEW_XML"].ToString();
-                                            sAspxPageContent = objReader["PAGE_CONTENT"].ToString();
-                                            if (!string.IsNullOrEmpty(objReader["UX_VIEW_XML"].ToString()))
-                                            {
-                                                viewXML_UX = objReader["UX_VIEW_XML"].ToString();
-                                            }
-                                        }
-                                        if (objReader != null)
-                                            objReader.Close();
-                                    }
-
-                                    objXMLFormDoc.LoadXml(sViewXML);
-                                    objXMLFormDocUX.LoadXml(viewXML_UX);
-                                    if (objXMLFormDoc.OuterXml == "")
-                                        throw new RMAppException(Globalization.GetString("PVDefination.Save.FormXMLNotFound", m_iClientId) + sSelectedForms + ".xml"); 
-								}
-								else
-								{
-									objXMLFormDoc = new XmlDocument();
-                                    objXMLFormDocUX = new XmlDocument();
-                                    sbSql.Length = 0;
-									
-                                    int ViewId = sExtendedFormsList.ToLower().Contains(string.Concat("|", sSelectedForms.ToLower(), ".xml|"))
-                                                    ? Constants.Views.EXTENDED_SCREEN_VIEWID
-                                                    : Constants.Views.BASE_VIEWID;
-                                    sbSql.Append(String.Format("SELECT VIEW_XML,UX_VIEW_XML,PAGE_CONTENT FROM NET_VIEW_FORMS WHERE VIEW_ID = {0} AND LOWER(FORM_NAME)='"
-                                        + (sSelectedForms + sExt).ToLower()
-                                        + "'"
-                                        + " AND DATA_SOURCE_ID = '"
-                                        + s_DataSourceId
-                                        + "'", ViewId));
-
-
-                                    objReader = DbFactory.GetDbReader(m_netViewFormsConnString, sbSql.ToString());   
-									if(objReader != null)
-									{
-                                        if (objReader.Read())
-                                        {
-                                            sViewXML = objReader["VIEW_XML"].ToString();
-                                            sAspxPageContent = objReader["PAGE_CONTENT"].ToString();
-                                            if (!string.IsNullOrEmpty(objReader["UX_VIEW_XML"].ToString()))
-                                            {
-                                                viewXML_UX = objReader["UX_VIEW_XML"].ToString();
-                                            }
-                                        }
-										if(objReader != null)
-											objReader.Close(); 
-									}
-
-									objXMLFormDoc.LoadXml(sViewXML);
-                                    objXMLFormDocUX.LoadXml(viewXML_UX);
-									if(objXMLFormDoc.OuterXml == "")
-										throw new RMAppException(Globalization.GetString("PVDefination.Save.FormXMLNotFound", m_iClientId)
-                                            + sSelectedForms
-                                            + ".xml"); 
-
-									UTILITY.AddSuppDefinition(m_sUserId, m_sPassword, m_sConnString, m_sDSNName, objXMLFormDoc, m_iClientId, configKeys);  
-
-								}
-								((XmlElement)objXMLFormDoc.SelectSingleNode("//form")).SetAttribute("viewid",iViewId.ToString());
-                                ((XmlElement)objXMLFormDocUX.SelectSingleNode("//form")).SetAttribute("viewid", iViewId.ToString());
-                                
-                                sViewXML = objXMLFormDoc.OuterXml; 
-                                viewXML_UX = objXMLFormDocUX.OuterXml;
-
-                                sbSql.Length = 0;
-								objCmd=objDbConnection.CreateCommand();
-								objParam=objCmd.CreateParameter();
-                                objParam.Direction=ParameterDirection.Input;
-								objParam.Value=sViewXML ;
-								objParam.ParameterName = "XML";
-								objParam.SourceColumn="VIEW_XML";
-								objCmd.Parameters.Add(objParam);
-
-                                objParamUX = objCmd.CreateParameter();
-                                objParamUX.Direction = ParameterDirection.Input;
-                                objParamUX.Value = viewXML_UX;
-                                objParamUX.ParameterName = "UX_XML";
-                                objParamUX.SourceColumn = "UX_VIEW_XML";
-                                objCmd.Parameters.Add(objParamUX);
-
-                                objParamAspx = objCmd.CreateParameter();
-                                objParamAspx.Direction = ParameterDirection.Input;
-                                objParamAspx.Value = sAspxPageContent;
-                                objParamAspx.ParameterName = "ASPX";
-                                objParamAspx.SourceColumn = "PAGE_CONTENT";
-                                objCmd.Parameters.Add(objParamAspx);
-
-                                sbSql.Append(string.Concat("UPDATE NET_VIEW_FORMS SET VIEW_XML=~XML~,UX_VIEW_XML=~UX_XML~,PAGE_CONTENT=~ASPX~,PAGE_NAME = '"
-                                    , sSelectedForms.Replace("|", "")
-                                    , ".aspx" 
-                                    , "',LAST_UPDATED = '"
-                                    , System.DateTime.Now.ToString("yyyyMMddHHmmss") 
-                                    , "' WHERE VIEW_ID=" 
-                                    , iViewId 
-                                    , " AND LOWER(FORM_NAME) = '" 
-                                    , (sSelectedForms + sExt).ToLower() 
-                                    , "'" 
-                                    , " AND DATA_SOURCE_ID = '" 
-                                    , s_DataSourceId 
-                                    , "'"));
-								objCmd.CommandText=sbSql.ToString();
-								objCmd.ExecuteNonQuery();
-                                UpdatePVByLanguage(sSelectedForms, iViewId, sExt, false);
-							}
-						}
-					}
-				}
-
-				return true;
+                return true;
 			}		
-			catch(RMAppException p_objEx)
+			catch(RMAppException )
 			{
-				throw p_objEx;
+				throw ;
 			}
 			catch (Exception p_objEx)
 			{
@@ -723,19 +780,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			finally
 			{
 				sbSql=null;
-                if(objReader != null)
-				{
-				    objReader.Dispose();					
-				}
                 if (objDbConnection != null)
                 {
                    objDbConnection.Dispose();
                 }
-				objXMLFormEle = null;
-				objXMLFormDoc = null;
 				objXMLDocFormList = null;
-                objCmd = null;
-                objParam = null;
 			}
 		}
         
@@ -767,60 +816,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objDocu.LoadXml(GetTemplate());
                 objDocu.SelectSingleNode("//FormName").InnerText = (sSelectedForms + sExt).ToLower();
                 objDocu.SelectSingleNode("//RowId").InnerText = iViewId.ToString();
-                XmlNodeList fieldNodes = p_objXmlOut.SelectNodes("//FormListoption");
-                foreach (XmlElement xE in fieldNodes)
-                {
-                    if (string.IsNullOrEmpty(objDocu.SelectSingleNode("//Fields").InnerText))
-                    {
-                        objDocu.SelectSingleNode("//Fields").InnerText = xE.Attributes["value"].Value + "|";
-                        objDocu.SelectSingleNode("//Captions").InnerText = xE.InnerText + "|";
-                    }
-                    else
-                    {
-                        objDocu.SelectSingleNode("//Fields").InnerText = objDocu.SelectSingleNode("//Fields").InnerText + xE.Attributes["value"].Value;
-                        if (!objDocu.SelectSingleNode("//Fields").InnerText.EndsWith("|"))
-                        {
-                            objDocu.SelectSingleNode("//Fields").InnerText = objDocu.SelectSingleNode("//Fields").InnerText + "|";
-                        }
-                        objDocu.SelectSingleNode("//Captions").InnerText = objDocu.SelectSingleNode("//Captions").InnerText + xE.InnerText + "|";
-                    }
-                    objDocu.SelectSingleNode("//Helps").InnerText = objDocu.SelectSingleNode("//Helps").InnerText + "|";
-                    objDocu.SelectSingleNode("//ReadOnly").InnerText = objDocu.SelectSingleNode("//ReadOnly").InnerText + "|"; 
-                }
-                XmlNodeList btnNodes = p_objXmlOut.SelectNodes("//ButtonListoption");
-                foreach (XmlElement xE in btnNodes)
-                {
-                    if (string.IsNullOrEmpty(objDocu.SelectSingleNode("//Buttons").InnerText))
-                    {
-                        objDocu.SelectSingleNode("//Buttons").InnerText = xE.Attributes["value"].Value + "|";
-                        objDocu.SelectSingleNode("//ButtonCaptions").InnerText = xE.InnerText + "|";
-                    }
-                    else
-                    {
-                        objDocu.SelectSingleNode("//Buttons").InnerText = objDocu.SelectSingleNode("//Buttons").InnerText + xE.Attributes["value"].Value + "|";
-                        objDocu.SelectSingleNode("//ButtonCaptions").InnerText = objDocu.SelectSingleNode("//ButtonCaptions").InnerText + xE.InnerText + "|";
-                    }
-                }
-                XmlNodeList tblNodes = p_objXmlOut.SelectNodes("//ToolBarListoption");
-                foreach (XmlElement xE in tblNodes)
-                {
-                    if (string.IsNullOrEmpty(objDocu.SelectSingleNode("//Toolbar").InnerText))
-                    {
-                        objDocu.SelectSingleNode("//Toolbar").InnerText = xE.Attributes["value"].Value + "|";
-                        objDocu.SelectSingleNode("//ToolbarCaptions").InnerText = xE.InnerText + "|";
-                    }
-                    else
-                    {
-                        objDocu.SelectSingleNode("//Toolbar").InnerText = objDocu.SelectSingleNode("//Toolbar").InnerText + xE.Attributes["value"].Value + "|";
-                        objDocu.SelectSingleNode("//ToolbarCaptions").InnerText = objDocu.SelectSingleNode("//ToolbarCaptions").InnerText + xE.InnerText + "|";
-                    }
-                }
+                updateXmlDocument(p_objXmlOut, objDocu);
                 objDocu.SelectSingleNode("//OnlyTopDownLayout").InnerText = "True";
                 objDocu.SelectSingleNode("//sysrequired").InnerText = objXml.SelectSingleNode("//sysrequired").InnerText;
                 objPVFormEdit.Save(objDocu);
-            }
-            catch (Exception)
-            {
             }
             finally
             {
@@ -832,6 +831,59 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 p_objXmlOut = null;
                 objDocu = null;
             }
+        }
+
+        private void updateXmlDocument(XmlDocument p_objXmlOut, XmlDocument objDocu)
+        {
+            XmlNodeList fieldNodes = p_objXmlOut.SelectNodes("//FormListoption");
+            foreach (XmlElement xE in fieldNodes)
+            {
+                if (string.IsNullOrEmpty(objDocu.SelectSingleNode("//Fields").InnerText))
+                {
+                    objDocu.SelectSingleNode("//Fields").InnerText = xE.Attributes["value"].Value + "|";
+                    objDocu.SelectSingleNode("//Captions").InnerText = xE.InnerText + "|";
+                }
+                else
+                {
+                    objDocu.SelectSingleNode("//Fields").InnerText = objDocu.SelectSingleNode("//Fields").InnerText + xE.Attributes["value"].Value;
+                    if (!objDocu.SelectSingleNode("//Fields").InnerText.EndsWith("|"))
+                    {
+                        objDocu.SelectSingleNode("//Fields").InnerText = objDocu.SelectSingleNode("//Fields").InnerText + "|";
+                    }
+                    objDocu.SelectSingleNode("//Captions").InnerText = objDocu.SelectSingleNode("//Captions").InnerText + xE.InnerText + "|";
+                }
+                objDocu.SelectSingleNode("//Helps").InnerText = objDocu.SelectSingleNode("//Helps").InnerText + "|";
+                objDocu.SelectSingleNode("//ReadOnly").InnerText = objDocu.SelectSingleNode("//ReadOnly").InnerText + "|";
+            }
+            XmlNodeList btnNodes = p_objXmlOut.SelectNodes("//ButtonListoption");
+            foreach (XmlElement xE in btnNodes)
+            {
+                if (string.IsNullOrEmpty(objDocu.SelectSingleNode("//Buttons").InnerText))
+                {
+                    objDocu.SelectSingleNode("//Buttons").InnerText = xE.Attributes["value"].Value + "|";
+                    objDocu.SelectSingleNode("//ButtonCaptions").InnerText = xE.InnerText + "|";
+                }
+                else
+                {
+                    objDocu.SelectSingleNode("//Buttons").InnerText = objDocu.SelectSingleNode("//Buttons").InnerText + xE.Attributes["value"].Value + "|";
+                    objDocu.SelectSingleNode("//ButtonCaptions").InnerText = objDocu.SelectSingleNode("//ButtonCaptions").InnerText + xE.InnerText + "|";
+                }
+            }
+            XmlNodeList tblNodes = p_objXmlOut.SelectNodes("//ToolBarListoption");
+            foreach (XmlElement xE in tblNodes)
+            {
+                if (string.IsNullOrEmpty(objDocu.SelectSingleNode("//Toolbar").InnerText))
+                {
+                    objDocu.SelectSingleNode("//Toolbar").InnerText = xE.Attributes["value"].Value + "|";
+                    objDocu.SelectSingleNode("//ToolbarCaptions").InnerText = xE.InnerText + "|";
+                }
+                else
+                {
+                    objDocu.SelectSingleNode("//Toolbar").InnerText = objDocu.SelectSingleNode("//Toolbar").InnerText + xE.Attributes["value"].Value + "|";
+                    objDocu.SelectSingleNode("//ToolbarCaptions").InnerText = objDocu.SelectSingleNode("//ToolbarCaptions").InnerText + xE.InnerText + "|";
+                }
+            }
+            
         }
         
         /// <summary>
