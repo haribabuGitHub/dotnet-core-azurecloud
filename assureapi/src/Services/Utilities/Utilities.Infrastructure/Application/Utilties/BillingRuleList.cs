@@ -71,9 +71,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					objLstRow.InnerText=objCache.GetCodeDesc(Conversion.ConvertStrToInteger(Conversion.ConvertObjToStr(objRead.GetValue("BILLING_RULE_CODE"))));
 					objElement.AppendChild(objLstRow);
 				}
-                objDOC.AppendChild(objElement);
-				if (objCache!=null)
-					objCache.Dispose();
+                objDOC.AppendChild(objElement);				
 				if (objRead!=null)
 					objRead.Close();
 				return objDOC; 
