@@ -24,20 +24,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         private string m_sUser = "";
 
-        /// <summary>
-        /// Private string for Password
-        /// </summary>
-        private string m_sPwd = "";
-
-        /// <summary>
-        /// Private string for Dsn
-        /// </summary>
-        private string m_sDsn = "";
-
-        /// <summary>
-        /// Database type
-        /// </summary>
-        private int m_iDbType = 0;
 
         private int m_iClientId=0;
 
@@ -58,14 +44,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public MobileUpload(string p_sUser, string p_sPwd, string p_sDsn, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
             m_sUser = p_sUser;
-            m_sPwd = p_sPwd;
-            m_sDsn = p_sDsn;
             m_iClientId = p_iClientId;
             localConfig = configJson;
             connectionStrings = ConnectionStringKeys;
             UserLogin objUserLogin = new UserLogin(p_sUser, p_sPwd, p_sDsn, m_iClientId, localConfig, connectionStrings);
             m_sConnStr = objUserLogin.objRiskmasterDatabase.ConnectionString;
-            m_iDbType = (int)objUserLogin.objRiskmasterDatabase.DbType;
             objUserLogin = null;
         }
 

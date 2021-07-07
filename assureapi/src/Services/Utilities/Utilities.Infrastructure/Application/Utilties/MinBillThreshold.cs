@@ -16,7 +16,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	{
 		private string m_sUserName = "";
 
-        UserLogin m_oUserlogin = null;
 		/// <summary>
 		/// String array for database fields mapping
 		/// </summary>
@@ -69,7 +68,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public MinBillThreshold(UserLogin p_oUserLogin,  string p_sLoginName, string p_sConnectionString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
             : base(p_oUserLogin, p_sConnectionString, p_iClientId, configJson, ConnectionStringKeys)//vkumar258 ML changes
         {
-            m_oUserlogin = p_oUserLogin;
             m_sUserName = p_sLoginName;
             ConnectString = p_sConnectionString;
             m_sConnectionString = p_sConnectionString;
@@ -210,147 +208,125 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objNodeList = null;
 		}
 
+		private void ValidateXMLForExpirationDateNotExists(string sLOBCode , string sStateCode , string sEffectiveDate , string sThresholdRowId , bool bIsReaderHasRows)
+        {
+			string sSQL = "";
+			sSQL = "SELECT THRESHOLD_ROWID FROM SYS_POL_BILL_THRSH WHERE LINE_OF_BUSINESS = " +
+						sLOBCode + " AND STATE = " + sStateCode + " AND EXPIRATION_DATE IS NULL ";
+
+			using (DbReader objDBReader = DbFactory.GetDbReader(m_sConnectionString, sSQL))
+			{
+
+				while (objDBReader.Read())
+				{
+					bIsReaderHasRows = true;
+
+					if (objDBReader["THRESHOLD_ROWID"].ToString() != sThresholdRowId)
+						throw new RMAppException(Globalization.GetString("MinBillThreshold.ValidateXMLData.AlreadyExists", m_iClientId));
+					else
+					{
+						checkIfExpDateNotExists(sLOBCode, sStateCode, sEffectiveDate, sThresholdRowId);
+					}
+				}
+			}
+
+			if (bIsReaderHasRows == false)
+			{
+				checkIfExpDateNotExists(sLOBCode, sStateCode, sEffectiveDate, sThresholdRowId);
+			}
+		}
+
+		private void ValidateXMLForExpirationDateExists(string sLOBCode, string sStateCode, string sEffectiveDate, string sThresholdRowId, string sExpirationDate, bool bIsReaderHasRows)
+        {
+			string sSQL = "";
+			sSQL = "SELECT THRESHOLD_ROWID, EFFECTIVE_DATE FROM SYS_POL_BILL_THRSH WHERE LINE_OF_BUSINESS = " +
+						sLOBCode + " AND STATE = " + sStateCode + " AND EXPIRATION_DATE IS NULL ";
+
+			using (DbReader objDBReader = DbFactory.GetDbReader(m_sConnectionString, sSQL))
+			{
+
+				while (objDBReader.Read())
+				{
+					bIsReaderHasRows = true;
+
+					if (objDBReader["THRESHOLD_ROWID"].ToString() != sThresholdRowId && 
+						((Conversion.ToDate(Conversion.GetDate(sEffectiveDate)) >= Conversion.ToDate(objDBReader["EFFECTIVE_DATE"].ToString().Trim())) || (Conversion.ToDate(Conversion.GetDate(sExpirationDate)) >= Conversion.ToDate(objDBReader["EFFECTIVE_DATE"].ToString().Trim()))))
+					{
+					   throw new RMAppException(Globalization.GetString("MinBillThreshold.ValidateXMLData.AlreadyExistsWithDate", m_iClientId));
+					}
+					else
+					{
+						checkAlreadyExistsWithDate(sLOBCode, sStateCode, sEffectiveDate, sThresholdRowId, sExpirationDate);
+					}
+				}
+			}
+
+			if (bIsReaderHasRows == false)
+			{
+				checkAlreadyExistsWithDate(sLOBCode, sStateCode, sEffectiveDate, sThresholdRowId, sExpirationDate);
+
+			}
+		}
+
+		private void checkAlreadyExistsWithDate(string sLOBCode, string sStateCode, string sEffectiveDate, string sThresholdRowId, string sExpirationDate)
+        {
+			string sSQL = string.Empty;
+			sSQL = "SELECT THRESHOLD_ROWID FROM SYS_POL_BILL_THRSH WHERE" +
+					" LINE_OF_BUSINESS = " + sLOBCode + " AND STATE = " + sStateCode +
+					" AND EXPIRATION_DATE >= '" + Conversion.GetDate(sEffectiveDate) + "'" +
+					" AND EFFECTIVE_DATE <= " + Conversion.GetDate(sExpirationDate);
+
+			using DbReader objTempDBReader = DbFactory.GetDbReader(m_sConnectionString, sSQL);
+			while (objTempDBReader.Read())
+			{
+				if (objTempDBReader["THRESHOLD_ROWID"].ToString() != sThresholdRowId)
+					throw new RMAppException(Globalization.GetString("MinBillThreshold.ValidateXMLData.AlreadyExistsWithDate", m_iClientId));
+			}
+		}
+
+		private void checkIfExpDateNotExists(string sLOBCode, string sStateCode, string sEffectiveDate, string sThresholdRowId)
+		{
+			string sSQL = string.Empty;
+			sSQL = "SELECT THRESHOLD_ROWID FROM SYS_POL_BILL_THRSH WHERE" +
+					" LINE_OF_BUSINESS = " + sLOBCode + " AND STATE = " + sStateCode +
+					" AND EXPIRATION_DATE >= '" + Conversion.GetDate(sEffectiveDate) + "'";
+
+			using (DbReader objTempDBReader = DbFactory.GetDbReader(m_sConnectionString, sSQL))
+			{
+				while (objTempDBReader.Read())
+				{
+					if (objTempDBReader["THRESHOLD_ROWID"].ToString() != sThresholdRowId)
+						throw new RMAppException(Globalization.GetString("MinBillThreshold.ValidateXMLData.AlreadyExistsWithDate", m_iClientId));
+				}
+			}
+		}
+
 		private bool ValidateXMLData()
 		{
 			string sLOBCode = "";
 			string sStateCode = "";
 			string sEffectiveDate = "";
 			string sExpirationDate = "";
-			string sSQL = "";
 			string sThresholdRowId = "";
-			DbReader objDBReader = null;
-			DbReader objTempDBReader = null;
 			bool bIsReaderHasRows = false;
 
-			try
-			{
 				sThresholdRowId = ((XmlElement)m_objXMLDocument.SelectSingleNode("//control[@name='RowId']")).InnerText;
 				sLOBCode = ((XmlElement)m_objXMLDocument.SelectSingleNode("//control[@name='LOBcode']")).GetAttribute("codeid");
 				sStateCode = ((XmlElement)m_objXMLDocument.SelectSingleNode("//control[@name='Statecode']")).GetAttribute("codeid");
 				sEffectiveDate = ((XmlElement)m_objXMLDocument.SelectSingleNode("//control[@name='EffectiveDate']")).InnerText;
 				sExpirationDate = ((XmlElement)m_objXMLDocument.SelectSingleNode("//control[@name='ExpirationDate']")).InnerText;
 
-				if(sExpirationDate == "")
-				{
-					sSQL = "SELECT THRESHOLD_ROWID FROM SYS_POL_BILL_THRSH WHERE LINE_OF_BUSINESS = " + 
-						sLOBCode + " AND STATE = " + sStateCode + " AND EXPIRATION_DATE IS NULL ";
-				
-					objDBReader = DbFactory.GetDbReader(m_sConnectionString,sSQL);
-
-					while(objDBReader.Read())
-					{
-						bIsReaderHasRows = true;
-
-						if(objDBReader["THRESHOLD_ROWID"].ToString() != sThresholdRowId)
-                            throw new RMAppException(Globalization.GetString("MinBillThreshold.ValidateXMLData.AlreadyExists", m_iClientId));
-						else
-						{
-							sSQL = "SELECT COUNT(THRESHOLD_ROWID) FROM SYS_POL_BILL_THRSH WHERE" + 
-								" LINE_OF_BUSINESS = " + sLOBCode + " AND STATE = " + sStateCode + 
-								" AND EXPIRATION_DATE >= '" + Conversion.GetDate(sEffectiveDate) + "'";
-
-							objTempDBReader = DbFactory.GetDbReader(m_sConnectionString,sSQL);
-							if(objTempDBReader.Read())
-							{
-								if(Conversion.ConvertObjToInt(objTempDBReader.GetValue(0), m_iClientId) > 0)
-                                    throw new RMAppException(Globalization.GetString("MinBillThreshold.ValidateXMLData.AlreadyExistsWithDate", m_iClientId));
-							}
-							objTempDBReader.Close();
-						}
-					}
-					objDBReader.Close();
-
-					if(bIsReaderHasRows == false)
-					{
-						sSQL = "SELECT THRESHOLD_ROWID FROM SYS_POL_BILL_THRSH WHERE" + 
-							" LINE_OF_BUSINESS = " + sLOBCode + " AND STATE = " + sStateCode + 
-							" AND EXPIRATION_DATE >= '" + Conversion.GetDate(sEffectiveDate) + "'";
-
-						objTempDBReader = DbFactory.GetDbReader(m_sConnectionString,sSQL);
-						while(objTempDBReader.Read())
-						{
-							if(objTempDBReader["THRESHOLD_ROWID"].ToString() != sThresholdRowId)
-                                throw new RMAppException(Globalization.GetString("MinBillThreshold.ValidateXMLData.AlreadyExistsWithDate", m_iClientId));
-						}
-						objTempDBReader.Close();
-					}
-				}
-				else
-				{
-					sSQL = "SELECT THRESHOLD_ROWID, EFFECTIVE_DATE FROM SYS_POL_BILL_THRSH WHERE LINE_OF_BUSINESS = " + 
-						sLOBCode + " AND STATE = " + sStateCode + " AND EXPIRATION_DATE IS NULL ";
-				
-					objDBReader = DbFactory.GetDbReader(m_sConnectionString,sSQL);
-
-					while(objDBReader.Read())
-					{
-						bIsReaderHasRows = true;
-
-						if(objDBReader["THRESHOLD_ROWID"].ToString() != sThresholdRowId)
-						{
-                            if ((Conversion.ToDate(Conversion.GetDate(sEffectiveDate)) >= Conversion.ToDate(objDBReader["EFFECTIVE_DATE"].ToString().Trim())) || (Conversion.ToDate(Conversion.GetDate(sExpirationDate)) >= Conversion.ToDate(objDBReader["EFFECTIVE_DATE"].ToString().Trim())))
-                               
-                                throw new RMAppException(Globalization.GetString("MinBillThreshold.ValidateXMLData.AlreadyExistsWithDate", m_iClientId));
-							else
-							{
-								sSQL = "SELECT THRESHOLD_ROWID FROM SYS_POL_BILL_THRSH WHERE" + 
-									" LINE_OF_BUSINESS = " + sLOBCode + " AND STATE = " + sStateCode + 
-									" AND EXPIRATION_DATE >= '" + Conversion.GetDate(sEffectiveDate) + "'" + 
-									" AND EFFECTIVE_DATE <= " + Conversion.GetDate(sExpirationDate);
-
-								objTempDBReader = DbFactory.GetDbReader(m_sConnectionString,sSQL);
-								while(objTempDBReader.Read())
-								{
-									if(objTempDBReader["THRESHOLD_ROWID"].ToString() != sThresholdRowId)
-                                        throw new RMAppException(Globalization.GetString("MinBillThreshold.ValidateXMLData.AlreadyExistsWithDate", m_iClientId));
-								}
-								objTempDBReader.Close();
-							}
-						}
-						else
-						{
-                            sSQL = "SELECT THRESHOLD_ROWID FROM SYS_POL_BILL_THRSH WHERE" +
-                            
-								" LINE_OF_BUSINESS = " + sLOBCode + " AND STATE = " + sStateCode + 
-								" AND EXPIRATION_DATE >= '" + Conversion.GetDate(sEffectiveDate) + "'" + 
-								" AND EFFECTIVE_DATE <= " + Conversion.GetDate(sExpirationDate);
-
-							objTempDBReader = DbFactory.GetDbReader(m_sConnectionString,sSQL);
-							while(objTempDBReader.Read())
-							{
-								if(objTempDBReader["THRESHOLD_ROWID"].ToString() != sThresholdRowId)
-                                    throw new RMAppException(Globalization.GetString("MinBillThreshold.ValidateXMLData.AlreadyExistsWithDate", m_iClientId));
-							}
-							objTempDBReader.Close();
-						}
-					}
-					objDBReader.Close();
- 
-					if(bIsReaderHasRows == false)
-					{
-						sSQL = "SELECT THRESHOLD_ROWID FROM SYS_POL_BILL_THRSH WHERE" + 
-							" LINE_OF_BUSINESS = " + sLOBCode + " AND STATE = " + sStateCode + 
-							" AND EXPIRATION_DATE >= '" + Conversion.GetDate(sEffectiveDate) + "'" + 
-							" AND EFFECTIVE_DATE <= " + Conversion.GetDate(sExpirationDate);
-
-						objTempDBReader = DbFactory.GetDbReader(m_sConnectionString,sSQL);
-						while(objTempDBReader.Read())
-						{
-							if(objTempDBReader["THRESHOLD_ROWID"].ToString() != sThresholdRowId)
-                                throw new RMAppException(Globalization.GetString("MinBillThreshold.ValidateXMLData.AlreadyExistsWithDate", m_iClientId));
-						}
-						objTempDBReader.Close();
-					}
-				}
-				return true;
-			}
-			finally
+			if (sExpirationDate == "")
 			{
-				if(objDBReader != null)
-					objDBReader.Dispose();
-				if(objTempDBReader != null)
-					objTempDBReader.Dispose();
+				ValidateXMLForExpirationDateNotExists(sLOBCode, sStateCode, sEffectiveDate, sThresholdRowId, bIsReaderHasRows);
 			}
+			else
+			{
+				ValidateXMLForExpirationDateExists(sLOBCode, sStateCode, sEffectiveDate, sThresholdRowId, sExpirationDate, bIsReaderHasRows);
+			
+			}
+			return true;
+			
 		}
 	}
 
