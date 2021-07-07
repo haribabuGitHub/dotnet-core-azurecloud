@@ -13,7 +13,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	/// </summary>
 	public class JurisPreparerInfo
 	{
-        private int m_iClientId = 0;
+        private readonly int m_iClientId = 0;
 		public JurisPreparerInfo(string userId,string connectionString, int p_iClientId)
 		{
 			m_userId=userId;
@@ -26,11 +26,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			iNoFieldData,iNoJurisOptions,iJurisOptions,iNoRecord //14/3 added for no records found case
 		}
 
-		private string m_userId;
-		private string m_connectionString;
+		private readonly string m_userId;
+		private readonly string m_connectionString;
 		private int iSkipPrompt;
 
-		public XmlDocument Get(XmlDocument p_objXmlDocument)
+        public int ISkipPrompt { get => iSkipPrompt; set => iSkipPrompt = value; }
+
+        public XmlDocument Get(XmlDocument p_objXmlDocument)
 		{
 			
 			try
@@ -46,17 +48,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				}
 				return p_objXmlDocument;
 			}
-			catch(RMAppException p_objEx)
-			{
-				throw p_objEx;
-			}
 			catch (Exception p_objEx)
 			{
                 throw new RMAppException(Globalization.GetString("JurisPreparerInfo.Get.Error", m_iClientId), p_objEx);
-			}
-			finally
-			{
-				
 			}
 		}
 
@@ -67,7 +61,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			try
 			{
 				string sTemp;
-				iSkipPrompt = 0;
+				ISkipPrompt = 0;
 				string sName = string.Empty;
 				string sTitle = string.Empty;
 				string sPhone = string.Empty;
@@ -86,11 +80,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 						sTemp =	node.Attributes.GetNamedItem("skipprompt").InnerText.Trim();
 						if( sTemp == "")
 						{
-							iSkipPrompt = -2;
+							ISkipPrompt = -2;
 						}
 						else
 						{
-							iSkipPrompt = Conversion.ConvertStrToInteger( node.Attributes.GetNamedItem("skipprompt").InnerText);
+							ISkipPrompt = Conversion.ConvertStrToInteger( node.Attributes.GetNamedItem("skipprompt").InnerText);
 						}
 						break;
 					}
@@ -105,10 +99,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				}
 				return xml;
 			
-			}
-			catch(RMAppException p_objEx)
-			{
-				throw p_objEx;
 			}
 			catch (Exception p_objEx)
 			{
@@ -150,13 +140,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				else
 					return JurisOptions.iNoJurisOptions;
 			}
-			catch( RMAppException p_objException )
+			catch (Exception p_objEx)
 			{
-				throw p_objException;
-			}
-			catch(Exception p_objException)
-			{			
-				throw p_objException;
+				throw new RMAppException(Globalization.GetString("JurisPreparerInfo.XMLExists.Error", m_iClientId), p_objEx);
 			}
 			finally
 			{
@@ -183,30 +169,24 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			try
 			{
 				objNode=p_objXmlDocument.SelectSingleNode("//JurisPreparer/preparerName"); 
-				if (objNode!=null)
+				if (objNode != null && objNode.InnerText != null)
 				{
-					if (objNode.InnerText!=null)
-						sName=objNode.InnerText;
-						
+					sName = objNode.InnerText;
 				}
 				objNode=p_objXmlDocument.SelectSingleNode("//JurisPreparer/preparerTitle"); 
-				if (objNode!=null)
+				if (objNode != null && objNode.InnerText != null)
 				{
-					if (objNode.InnerText!=null)
-						sTitle=objNode.InnerText;
-						
+					sTitle = objNode.InnerText;
 				}
 				objNode = p_objXmlDocument.SelectSingleNode("//JurisPreparer/preparerPhone");  
-				if (objNode!=null)
+				if (objNode != null && objNode.InnerText != null) 
 				{
-					if (objNode.InnerText!=null)
-						sPhone=objNode.InnerText;
+					sPhone = objNode.InnerText;
 				}
 				objNode = p_objXmlDocument.SelectSingleNode("//JurisPreparer/rememberInfo");  
-				if (objNode!=null)
+				if (objNode != null && objNode.InnerText != null)
 				{
-					if (objNode.InnerText!=null)
-						sRememberInfo=objNode.InnerText;
+					sRememberInfo = objNode.InnerText;
 				}
 				XmlDocument xml = new XmlDocument();
                 objConn = DbFactory.GetDbConnection(m_connectionString);
@@ -274,10 +254,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objCommand.Parameters.Add(objParam);
                 objCommand.CommandText=sSQL;
 				objCommand.ExecuteNonQuery();
-			}
-			catch(RMAppException p_objEx)
-			{
-				throw p_objEx;
 			}
 			catch (Exception p_objEx)
 			{
