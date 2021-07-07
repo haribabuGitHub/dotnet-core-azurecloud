@@ -30,7 +30,7 @@ namespace Utilities.Infrastructure
         #region Public Methods
 
 
-        private void GetAdminConfig(ref XmlElement objElm, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        private void GetAdminConfigDetail(ref XmlElement objElm, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
             objElm = (XmlElement)p_objXmlOut.SelectSingleNode("//ImageTop/Top2/default");
             if (objElm.Attributes["name"].Value != string.Empty)
@@ -165,8 +165,8 @@ namespace Utilities.Infrastructure
 
 
                     }
-                    
-                    GetAdminConfig(ref objElm, ref  p_objXmlOut, ref p_objErrOut);
+
+                    GetAdminConfigDetail(ref objElm, ref  p_objXmlOut, ref p_objErrOut);
                    
                 }
 
