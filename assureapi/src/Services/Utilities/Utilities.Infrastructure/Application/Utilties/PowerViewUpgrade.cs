@@ -21,21 +21,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     #region PowerViewUpgrade XSL transformations
     public partial class PowerViewUpgrade
     {
-        private static XslCompiledTransform xctFileTab = null;
-        private static XslCompiledTransform xctFileTopDown = null;
-        private static XslCompiledTransform xctFileTabReadOnly = null;
-        private static XslCompiledTransform xctFileTopDownReadOnly = null;
-        private static XslCompiledTransform xctControls = null;
+        private XslCompiledTransform xctFileTab = null;
+        private XslCompiledTransform xctFileTopDown = null;
+        private XslCompiledTransform xctFileTabReadOnly = null;
+        private XslCompiledTransform xctFileTopDownReadOnly = null;
+        private XslCompiledTransform xctControls = null;
 
         /// <summary>
 		/// IConfiguration Service
 		/// </summary>
 		private IConfiguration configKeys;
-
-        /// <summary>
-        /// Connection String List property
-        /// </summary>
-        private ConnectionStrings connectionStrings;
 
         /// <summary>
         /// Gets the XCT file tab.
@@ -44,18 +39,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             get
             {
-                if (PowerViewUpgrade.xctFileTab == null)
+                if (xctFileTab == null)
                 {
-                    PowerViewUpgrade.xctFileTab = new XslCompiledTransform();
+                    xctFileTab = new XslCompiledTransform();
                     RMConfigurator objRMConfig = new RMConfigurator(configKeys);
                     XsltSettings sets = new XsltSettings(true, true);
                     var resolver = new XmlUrlResolver();
                     string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, @"PowerViewUpgrade\form2Tab.xslt");
-                    PowerViewUpgrade.xctFileTab.Load(sPath, sets, resolver);
-                    //PowerViewUpgrade.xctFileTab.Load(typeof(form2Tab));
+                    xctFileTab.Load(sPath, sets, resolver);
                 }
 
-                return PowerViewUpgrade.xctFileTab;
+                return xctFileTab;
             }
         }
 
@@ -66,18 +60,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             get
             {
-                if (PowerViewUpgrade.xctFileTopDown == null)
+                if (xctFileTopDown == null)
                 {
-                    PowerViewUpgrade.xctFileTopDown = new XslCompiledTransform();
+                    xctFileTopDown = new XslCompiledTransform();
                     RMConfigurator objRMConfig = new RMConfigurator(configKeys);
                     XsltSettings sets = new XsltSettings(true, true);
                     var resolver = new XmlUrlResolver();
                     string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, @"PowerViewUpgrade\form2.xslt");
-                    PowerViewUpgrade.xctFileTopDown.Load(sPath, sets, resolver);
-                    //PowerViewUpgrade.xctFileTopDown.Load(typeof(form2));
+                    xctFileTopDown.Load(sPath, sets, resolver);
                 }
 
-                return PowerViewUpgrade.xctFileTopDown;
+                return xctFileTopDown;
             }
         }
 
@@ -88,17 +81,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             get
             {
-                if (PowerViewUpgrade.xctFileTabReadOnly == null)
+                if (xctFileTabReadOnly == null)
                 {
-                    PowerViewUpgrade.xctFileTabReadOnly = new XslCompiledTransform();
+                    xctFileTabReadOnly = new XslCompiledTransform();
                     RMConfigurator objRMConfig = new RMConfigurator(configKeys);
                     XsltSettings sets = new XsltSettings(true, true);
                     var resolver = new XmlUrlResolver();
                     string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, @"PowerViewUpgrade\form2Tabreadonly.xslt");
-                    PowerViewUpgrade.xctFileTabReadOnly.Load(sPath, sets, resolver);
-                    //PowerViewUpgrade.xctFileTabReadOnly.Load(typeof(form2Tabreadonly));
+                    xctFileTabReadOnly.Load(sPath, sets, resolver);
                 }
-                return PowerViewUpgrade.xctFileTabReadOnly;
+                return xctFileTabReadOnly;
             }
         }
 
@@ -109,17 +101,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             get
             {
-                if (PowerViewUpgrade.xctFileTopDownReadOnly == null)
+                if (xctFileTopDownReadOnly == null)
                 {
-                    PowerViewUpgrade.xctFileTopDownReadOnly = new XslCompiledTransform();
+                    xctFileTopDownReadOnly = new XslCompiledTransform();
                     RMConfigurator objRMConfig = new RMConfigurator(configKeys);
                     XsltSettings sets = new XsltSettings(true, true);
                     var resolver = new XmlUrlResolver();
                     string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, @"PowerViewUpgrade\form2readonly.xslt");
-                    PowerViewUpgrade.xctFileTopDownReadOnly.Load(sPath, sets, resolver);
-                    //PowerViewUpgrade.xctFileTopDownReadOnly.Load(typeof(form2readonly));
+                    xctFileTopDownReadOnly.Load(sPath, sets, resolver);
                 }
-                return PowerViewUpgrade.xctFileTopDownReadOnly;
+                return xctFileTopDownReadOnly;
             }
         }
 
@@ -130,180 +121,68 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             get
             {
-                if (PowerViewUpgrade.xctControls == null)
+                if (xctControls == null)
                 {
-                    PowerViewUpgrade.xctControls = new XslCompiledTransform();
+                    xctControls = new XslCompiledTransform();
                     RMConfigurator objRMConfig = new RMConfigurator(configKeys);
                     XsltSettings sets = new XsltSettings(true, true);
                     var resolver = new XmlUrlResolver();
                     string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, @"PowerViewUpgrade\controls.xsl");
-                    PowerViewUpgrade.xctControls.Load(sPath, sets, resolver);
-                    //PowerViewUpgrade.xctControls.Load(typeof(controls));
+                    xctControls.Load(sPath, sets, resolver);
                 }
-                return PowerViewUpgrade.xctControls;
+                return xctControls;
             }
         }
 
         private string GroupAssocMapping = @"RMSUPPGA.XML";
-        private string m_ViewConnString = string.Empty;
         private const char m_GAFieldValueDelimiter = ':';
         private const char m_GAServerControlNameDelimiter = ',';
         private const string m_GAFieldDelimiter = ";";
-        private int m_iClientId = 0;
         private List<string> FormList = new List<string>();
 
         public PowerViewUpgrade(int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            m_iClientId = p_iClientId;
             configKeys = configJson;
-            connectionStrings = ConnectionStringKeys;
-            m_ViewConnString = ConnectionStringKeys.ViewDataSource;
         }
 
         public bool UpgradeXmlToAspx(bool bReadOnly, bool bTopDown, XmlDocument viewXml, string pageName, out StringBuilder convertedAspx, string connectString = "")
         {
             XsltArgumentList xslArg = new XsltArgumentList();
             StringWriter sw = new StringWriter();
-            string[] aspxPageName = new string[2];
-            string sHtml = "";
+
             try
             {
                 XmlDocument objDom = viewXml;
                 XmlNode objNode = objDom.SelectSingleNode("//form");
-                if (objNode.Attributes["formtype"] != null)
+                if (objNode.Attributes["formtype"] != null && objNode.Attributes["formtype"].Value.ToLower() == "gridpopup")
                 {
-                    if (objNode.Attributes["formtype"].Value.ToLower() == "gridpopup")
-                    {
-                        if (!bTopDown && !bReadOnly)
-                        {
-                            xslArg.AddParam("divClass", "", "full");
-                        }
-                        else if (!bTopDown && bReadOnly)
-                        {
-                            xslArg.AddParam("divClass", "", "full");
-                        }
-                        else if (bTopDown && !bReadOnly)
-                        {
-                            xslArg.AddParam("divClass", "", "full");
-                        }
-                        else if (bTopDown && bReadOnly)
-                        {
-                            xslArg.AddParam("divClass", "", "full");
-                        }
-                    }
+                    xslArg.AddParam("divClass", "", "full");
                 }
-
-                else if (pageName.IndexOf("sentinel") > -1 && !bReadOnly)
+                else if (pageName.IndexOf("sentinel") > -1)
                 {
                     xslArg.AddParam("divClass", "", "sentinel");
                 }
-                else if (pageName.IndexOf("sentinel") > -1 && bReadOnly)
-                {
-                    xslArg.AddParam("divClass", "", "sentinel");
-                }
-
-
-
-                else if (pageName.IndexOf("admintracking") > -1 && !bReadOnly)
-                {
-
-                    xslArg.AddParam("divClass", "", "full");
-                }
-                else if (pageName.IndexOf("admintracking") > -1 && bReadOnly)
-                {
-
-                    xslArg.AddParam("divClass", "", "full");
-                }
-
-                else if (bTopDown && !bReadOnly)
+                else if (pageName.IndexOf("admintracking") > -1 && bTopDown)
                 {
                     xslArg.AddParam("divClass", "", "full");
-
                 }
-                else if (!bTopDown && !bReadOnly)
+                else if (!(bTopDown))
                 {
                     xslArg.AddParam("divClass", "", "half");
-
-                }
-                else if (bTopDown && bReadOnly)
-                {
-                    xslArg.AddParam("divClass", "", "full");
-
-                }
-                else if (!bTopDown && bReadOnly)
-                {
-                    xslArg.AddParam("divClass", "", "half");
-
                 }
 
                 // Call the function to remove the special characters from the XML
                 ProcessXml(ref viewXml);
-
                 // Get tab names and put into a hidden field
                 GetTabNames(ref viewXml);
-
                 // replace group association control field with actual field name
                 GetGroupAssocFieldNames(ref viewXml);
-
                 // get transformed results
-                if (!bTopDown && !bReadOnly)
-                {
-                    XctFileTab.Transform(viewXml, xslArg, sw);
-                }
-                else if (!bTopDown && bReadOnly)
-                {
-                    XctFileTabReadOnly.Transform(viewXml, xslArg, sw);
-                }
-                else if (bTopDown && !bReadOnly)
-                {
-
-                    XctFileTopDown.Transform(viewXml, xslArg, sw);
-                }
-                else if (bTopDown && bReadOnly)
-                {
-                    XctFileTopDownReadOnly.Transform(viewXml, xslArg, sw);
-                }
-                aspxPageName = pageName.Split('.');
-                convertedAspx = new StringBuilder("");
-                convertedAspx.Append("<%@ Page Language=\"C#\" AutoEventWireup=\"true\" CodeBehind=\"");
-                if (pageName.IndexOf("admintracking") > -1)
-                {
-                    convertedAspx.Append("admintracking");
-                }
-                else
-                {
-                    convertedAspx.Append(aspxPageName[0]);
-                }
-                convertedAspx.Append(".aspx.cs");
-                if (pageName.IndexOf("admintracking") > -1)
-                {
-                    convertedAspx.Append("\"  Inherits=\"Riskmaster.UI.FDM.Admintracking"
-                        + "\" ValidateRequest=\"false\" %>");
-                }
-                else
-                {
-                    convertedAspx.Append("\"  Inherits=\"Riskmaster.UI.FDM."
-                        + aspxPageName[0].Substring(0, 1).ToUpper()
-                        + aspxPageName[0].Substring(1)
-                        + "\" ValidateRequest=\"false\" %>");
-                }
-                convertedAspx.Append("<%@ Register src=\"~/UI/Shared/Controls/CodeLookUp.ascx\" tagname=\"CodeLookUp\" tagprefix=\"uc\" %>");
-                convertedAspx.Append("<%@ Register src=\"~/UI/Shared/Controls/UserControlDataGrid.ascx\" tagname=\"UserControlDataGrid\" tagprefix=\"dg\" %>");
-                convertedAspx.Append("<%@ Register src=\"~/UI/Shared/Controls/MultiCodeLookup.ascx\" tagname=\"MultiCode\" tagprefix=\"uc\" %>");
-                convertedAspx.Append("<%@ Register src=\"~/UI/Shared/Controls/PleaseWaitDialog.ascx\" tagname=\"PleaseWaitDialog\" tagprefix=\"uc\" %>");
-                convertedAspx.Append("<%@ Register src=\"~/UI/Shared/Controls/SystemUsers.ascx\" tagname=\"SystemUsers\" tagprefix=\"cul\" %>");
-                convertedAspx.Append("<%@ Register Assembly=\"MultiCurrencyCustomControl\" Namespace=\"MultiCurrencyCustomControl\"  TagPrefix=\"mc\" %>");
-                convertedAspx.Append("<%@ Register src=\"~/UI/Shared/Controls/MultiSystemUsers.ascx\" tagname=\"MultiSystemUsers\" tagprefix=\"msu\" %>");
-                convertedAspx.Append("<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\">");
-                sHtml = sw.ToString().Replace("&amp;", "&");
-                if (bTopDown)
-                {
-                    sHtml = sHtml.Replace("class=\"half\"", FindClass2Replace(aspxPageName[0] + ".xml"));
-                }
-                convertedAspx.Append(sHtml);
-                sw.Close();
+                GetFileTabResults(bReadOnly, bTopDown, viewXml, xslArg, sw);
+				
+                GetConvertAspxData(bTopDown, pageName, out convertedAspx);
+				
                 return true;
-
             }
 
             catch (FileLoadException e)
@@ -322,15 +201,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 throw new IOException("An IO exception has occured in upgrading the screen " + pageName + e.Message, e);
 
             }
-            catch (Exception e)
+            catch (Exception)
             {
-                throw new Exception("An exception has occured in upgrading the screen " + pageName + e.Message, e);
-
+                throw;
             }
             finally
             {
                 if (sw != null)
                 {
+                    sw.Close();
                     sw.Dispose();
                 }
             }
@@ -353,44 +232,40 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sHtml = "";
             try
             {
-
-                if (bTopDown && !bReadOnly)
+                if (bTopDown)
                 {
                     xslArg.AddParam("divClass", "", "full");
                 }
-                else if (!bTopDown && !bReadOnly)
+                else
                 {
                     xslArg.AddParam("divClass", "", "half");
                 }
-                else if (bTopDown && bReadOnly)
-                {
-                    xslArg.AddParam("divClass", "", "full");
-                }
-                else if (!bTopDown && bReadOnly)
-                {
-                    xslArg.AddParam("divClass", "", "half");
-
-                }
-
                 // Call the function to remove the special characters from the XML
                 ProcessXml(ref viewXml);
-
-                if (!bTopDown && !bReadOnly)
+                switch (bTopDown)
                 {
-                    XctFileTab.Transform(viewXml, xslArg, sw);
-                }
-                else if (!bTopDown && bReadOnly)
-                {
-                     
-                    XctFileTabReadOnly.Transform(viewXml, xslArg, sw);
-                }
-                else if (bTopDown && !bReadOnly)
-                {
-                    XctFileTopDown.Transform(viewXml, xslArg, sw);
-                }
-                else if (bTopDown && bReadOnly)
-                {
-                   XctFileTopDownReadOnly.Transform(viewXml, xslArg, sw);
+                    case true:
+                        switch (bReadOnly)
+                        {
+                            case true:
+                                XctFileTopDownReadOnly.Transform(viewXml, xslArg, sw);
+                                break;
+                            case false:
+                                XctFileTopDown.Transform(viewXml, xslArg, sw);
+                                break;
+                        }
+                        break;
+                    case false:
+                        switch (bReadOnly)
+                        {
+                            case true:
+                                XctFileTabReadOnly.Transform(viewXml, xslArg, sw);
+                                break;
+                            case false:
+                                XctFileTab.Transform(viewXml, xslArg, sw);
+                                break;
+                        }
+                        break;
                 }
                 convertedAspx = new StringBuilder("");
                 sHtml = sw.ToString().Replace("&amp;", "&");
@@ -399,27 +274,22 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 return true;
 
             }
-
             catch (FileLoadException e)
             {
                 throw new FileLoadException("A File Load exception has occured in upgrading the division " + divName + e.Message, e);
-
             }
 
             catch (FileNotFoundException e)
             {
                 throw new FileNotFoundException("File not found has occured in upgrading the division " + divName + e.Message, e);
-
             }
             catch (IOException e)
             {
                 throw new IOException("An IO exception has occured in upgrading the division " + divName + e.Message, e);
-
             }
-            catch (Exception e)
+            catch (Exception)
             {
-                throw new Exception("An exception has occured in upgrading the division " + divName + e.Message, e);
-
+                throw;
             }
             finally
             {
@@ -429,6 +299,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
             }
         }
+
         /// <summary>
         /// Function for fetching of Jurisdictional data in form of Aspx stored in the database
         /// </summary>
@@ -448,21 +319,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sbSql.Append("SELECT PAGE_CONTENT FROM JURIS_VIEWS WHERE STATE_ID =" + stateID.ToString() + " AND DATA_SOURCE_ID = " + p_iDsnid.ToString());
                 using (objReader = DbFactory.GetDbReader(sViewConnString, sbSql.ToString()))
                 {
-                    if (objReader != null)
+                    if (objReader != null && objReader.Read())
                     {
-                        if (objReader.Read())
-                        {
-                            jurisdictionalAspx = objReader["PAGE_CONTENT"].ToString();
-                        }
+                        jurisdictionalAspx = objReader["PAGE_CONTENT"].ToString();
                     }
                 }
-
                 return true;
-
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -470,10 +336,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             finally
             {
-
                 sbSql = null;
-                if (objReader != null)
-                    objReader.Dispose();
             }
         }
 
@@ -534,9 +397,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new IOException("An IO exception has occured in upgrading the division " + divName + e.Message, e);
             }
-            catch (Exception e)
+            catch (Exception)
             {
-                throw new Exception("An exception has occured in upgrading the division " + divName + e.Message, e);
+                throw;
             }
             finally
             {
@@ -567,33 +430,117 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             return FormList;
         }
+
+        /// <summary>
+        /// 1. Get the FileTabResults
+        /// </summary>
+        private void GetFileTabResults(bool bReadOnly, bool bTopDown, XmlDocument viewXml, XsltArgumentList xslArg, StringWriter sw)
+        {
+            switch (bTopDown)
+            {
+                case true:
+                    switch (bReadOnly)
+                    {
+                        case true:
+                            XctFileTopDownReadOnly.Transform(viewXml, xslArg, sw);
+                            break;
+                        case false:
+                            XctFileTopDown.Transform(viewXml, xslArg, sw);
+                            break;
+                    }
+                    break;
+                case false:
+                    switch (bReadOnly)
+                    {
+                        case true:
+                            XctFileTabReadOnly.Transform(viewXml, xslArg, sw);
+                            break;
+                        case false:
+                            XctFileTab.Transform(viewXml, xslArg, sw);
+                            break;
+                    }
+                    break;
+            }
+        }
+
+        private void GetConvertAspxData(bool bTopDown, string pageName, out StringBuilder convertedAspx)
+        {
+            convertedAspx = new StringBuilder("");
+            string sHtml = "";
+            StringWriter sw = new StringWriter();
+            string[] aspxPageName = null;
+
+            aspxPageName = pageName.Split('.');
+            convertedAspx.Append("<%@ Page Language=\"C#\" AutoEventWireup=\"true\" CodeBehind=\"");
+            if (pageName.IndexOf("admintracking") > -1)
+            {
+                convertedAspx.Append("admintracking");
+            }
+            else
+            {
+                convertedAspx.Append(aspxPageName[0]);
+            }
+            convertedAspx.Append(".aspx.cs");
+            if (pageName.IndexOf("admintracking") > -1)
+            {
+                convertedAspx.Append("\"  Inherits=\"Riskmaster.UI.FDM.Admintracking"
+                    + "\" ValidateRequest=\"false\" %>");
+            }
+            else
+            {
+                convertedAspx.Append("\"  Inherits=\"Riskmaster.UI.FDM."
+                    + aspxPageName[0].Substring(0, 1).ToUpper()
+                    + aspxPageName[0].Substring(1)
+                    + "\" ValidateRequest=\"false\" %>");
+            }
+            convertedAspx.Append("<%@ Register src=\"~/UI/Shared/Controls/CodeLookUp.ascx\" tagname=\"CodeLookUp\" tagprefix=\"uc\" %>");
+            convertedAspx.Append("<%@ Register src=\"~/UI/Shared/Controls/UserControlDataGrid.ascx\" tagname=\"UserControlDataGrid\" tagprefix=\"dg\" %>");
+            convertedAspx.Append("<%@ Register src=\"~/UI/Shared/Controls/MultiCodeLookup.ascx\" tagname=\"MultiCode\" tagprefix=\"uc\" %>");
+            convertedAspx.Append("<%@ Register src=\"~/UI/Shared/Controls/PleaseWaitDialog.ascx\" tagname=\"PleaseWaitDialog\" tagprefix=\"uc\" %>");
+            convertedAspx.Append("<%@ Register src=\"~/UI/Shared/Controls/SystemUsers.ascx\" tagname=\"SystemUsers\" tagprefix=\"cul\" %>");
+            convertedAspx.Append("<%@ Register Assembly=\"MultiCurrencyCustomControl\" Namespace=\"MultiCurrencyCustomControl\"  TagPrefix=\"mc\" %>");
+            convertedAspx.Append("<%@ Register src=\"~/UI/Shared/Controls/MultiSystemUsers.ascx\" tagname=\"MultiSystemUsers\" tagprefix=\"msu\" %>");
+            convertedAspx.Append("<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\">");
+            sHtml = sw.ToString().Replace("&amp;", "&");
+            if (bTopDown)
+            {
+                sHtml = sHtml.Replace("class=\"half\"", FindClass2Replace(aspxPageName[0] + ".xml"));
+            }
+            convertedAspx.Append(sHtml);
+        }
     }
     #endregion
 
     #region PowerViewUpgrade View Definition Upgrades
     public partial class PowerViewUpgrade
     {
+        public struct MultiparamStruct
+        {
+            public string p_sConnString;
+            public string sJurisTableName;
+            public int p_iClientId;
+            public PowerViewMode CurrentMode;
+            public UpgradeSection CurrentUpgrade;
+            public IConfiguration appConfigKeys;
+            public ConnectionStrings conStr;
 
+        }
         /// <summary>
         /// Adds the suppliments information to the xml from net_view_forms
         /// </summary>
         /// <returns>XmlDocument containing form detials</returns>
-        public static void UpgradeSupplementalFields(string p_sConnString, XmlDocument p_objXMLDocument, XmlDocument p_objXMLJuris, PowerViewMode CurrentMode, string sJurisTableName, UpgradeSection CurrentUpgrade, int p_iClientId, IConfiguration appConfigKeys, ConnectionStrings conStr)
+        public static void UpgradeSupplementalFields(XmlDocument p_objXMLDocument, XmlDocument p_objXMLJuris, MultiparamStruct multiparamStruct)
         {
             string suppObject = string.Empty;
             string adminObject = string.Empty;
-            XmlElement objSuppGrp = null;
-            XmlDocument objSuppDoc = null;
             string queryString = string.Empty;
             string url = string.Empty;
             string sTableName = string.Empty, sLOBForPowerView = string.Empty;
             try
             {
-                objSuppDoc = new XmlDocument();
-
                 //We do not want to execute this if the function is called from Jurisdictional
                 // As we do not have to update the claimwc.xml we do not have p_objXMLDocument in that case
-                if (CurrentMode != PowerViewMode.JURIS)
+                if (multiparamStruct.CurrentMode != PowerViewMode.JURIS)
                 {
                     sTableName = ((XmlElement)p_objXMLDocument.GetElementsByTagName("form")[0]).GetAttribute("supp");
                     sLOBForPowerView = ((XmlElement)p_objXMLDocument.GetElementsByTagName("form")[0]).GetAttribute("name");
@@ -602,103 +549,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         return;
                     if (sTableName.Trim() == "")
                         return;
-
-
-
-                    foreach (XmlNode objSection in p_objXMLDocument.SelectNodes("//section"))
-                    {
-                        switch (((XmlElement)objSection).GetAttribute("name"))
-                        {
-
-                            case "suppdata":
-                                if ((CurrentMode == PowerViewMode.ALL || CurrentMode == PowerViewMode.SUPP) && (CurrentUpgrade == UpgradeSection.ALL || CurrentUpgrade == UpgradeSection.ONLYSUPP))
-                                {
-                                    queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId + "&lob=" + sLOBForPowerView + "&tableName=" + sTableName;
-                                    url = "riskmasterapi/datamodel/supplemental?" + queryString;
-                                    var suppXml = UTILITY.GetDatamodel(appConfigKeys.GetValue<string>("BaseUrl") + url);
-                                    suppObject = suppXml.ToString();
-                                }
-
-                                break;
-                            case "jurisdata":
-                                if (CurrentMode == PowerViewMode.ALL && (CurrentUpgrade == UpgradeSection.ALL || CurrentUpgrade == UpgradeSection.ONLYJURIS))
-                                {
-                                    queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId + "&tableName=" + "&jurisXml=" + p_objXMLJuris.OuterXml;
-                                    url = "riskmasterapi/datamodel/jurisdata?" + queryString;
-                                    var suppXml = UTILITY.GetDatamodel(appConfigKeys.GetValue<string>("BaseUrl") + url);
-                                    suppObject = suppXml.ToString();
-                                }
-                                break;
-                            case "acorddata":
-                                queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId;
-                                url = "riskmasterapi/datamodel/accord?" + queryString;
-                                var accordXml = UTILITY.GetDatamodel(appConfigKeys.GetValue<string>("BaseUrl") + url);
-                                suppObject = accordXml.ToString();
-                                break;
-                            case "admdata":
-                                queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId + "&tableName=" + sTableName;
-                                url = "riskmasterapi/datamodel/admdata?" + queryString;
-                                var admXml = UTILITY.GetDatamodel(appConfigKeys.GetValue<string>("BaseUrl") + url);
-                                adminObject = admXml.ToString();
-                                break;
-
-                        }
-                        if (!string.IsNullOrEmpty(adminObject))
-                        {
-                            objSuppDoc.LoadXml(adminObject);
-                            objSuppGrp = p_objXMLDocument.CreateElement("group");
-                            foreach (XmlAttribute attr in objSuppDoc.SelectSingleNode("//group").Attributes)
-                            {
-                                if (attr.Value == "jurisgroup")
-                                {
-                                    attr.Value = "pvjurisgroup";
-                                }
-
-                                objSuppGrp.SetAttribute(attr.Name, attr.Value);
-                            }
-                            objSuppGrp.InnerXml = objSuppDoc.SelectSingleNode("//group").InnerXml;
-                            p_objXMLDocument.SelectSingleNode("//form").InsertAfter(objSuppGrp, p_objXMLDocument.SelectSingleNode("//form/group[last()]"));
-                        }
-                        if (!string.IsNullOrEmpty(suppObject))
-                        {
-                            objSuppDoc.LoadXml(suppObject);
-                            objSuppGrp = p_objXMLDocument.CreateElement("group");
-                            foreach (XmlAttribute attr in objSuppDoc.SelectSingleNode("//group").Attributes)
-                            {
-
-                                if (attr.Value == "jurisgroup")
-                                {
-                                    attr.Value = "pvjurisgroup";
-                                }
-
-                                objSuppGrp.SetAttribute(attr.Name, attr.Value);
-                            }
-                            if (sTableName == "FUNDS_TRANS_SPLIT_SUPP" && !string.IsNullOrEmpty(objSuppDoc.SelectSingleNode("//group").InnerXml))
-                            {
-                                string sTempInnerXML = objSuppDoc.SelectSingleNode("//group").InnerXml;
-                                sTempInnerXML = sTempInnerXML.Replace("/Instance/*/Supplementals", "/option/Supplementals");
-                                objSuppGrp.InnerXml = sTempInnerXML;
-                            }
-                            else
-                            {
-                                objSuppGrp.InnerXml = objSuppDoc.SelectSingleNode("//group").InnerXml;
-                            }
-                            p_objXMLDocument.SelectSingleNode("//form").InsertBefore(objSuppGrp, p_objXMLDocument.SelectSingleNode("//form/section[last()]"));
-                        }
-                    }
+                    GetSupplementalFieldsData(p_objXMLDocument, p_objXMLJuris, multiparamStruct);
                 }
                 else
                 {
-                    queryString = "conStr=" + p_sConnString + "&clientId=" + p_iClientId + "&tableName=" + sJurisTableName + "&jurisXml=" + p_objXMLJuris.OuterXml;
+                    queryString = "conStr=" + multiparamStruct.p_sConnString + "&clientId=" + multiparamStruct.p_iClientId + "&tableName=" + multiparamStruct.sJurisTableName + "&jurisXml=" + p_objXMLJuris.OuterXml;
                     url = "riskmasterapi/datamodel/jurisdata?" + queryString;
-                    var suppXml = UTILITY.GetDatamodel(appConfigKeys.GetValue<string>("BaseUrl") + url);
+                    var suppXml = UTILITY.GetDatamodel(multiparamStruct.appConfigKeys.GetValue<string>("BaseUrl") + url);
                     suppObject = suppXml.ToString();
                 }
             }
-            finally
+
+            catch (Exception)
             {
-                objSuppDoc = null;
-                objSuppGrp = null;
+                throw;
             }
         }
 
@@ -708,7 +572,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns></returns>
         public static ArrayList GetAdminTables(string p_userName, string p_dsnName, string p_sConnString, int p_iClientId, IConfiguration appConfigKeys, ConnectionStrings connectionStrings)
         {
-            ArrayList retAdminTables = new ArrayList();
+            ArrayList retAdminTables = null;
             UserLogin objUserLogin = new UserLogin(p_userName, p_dsnName, p_iClientId, appConfigKeys, connectionStrings);
             using (LocalCache objCache = new LocalCache(p_sConnString, p_iClientId, appConfigKeys, connectionStrings))
                 retAdminTables = UTILITY.TableUserNames(p_sConnString, objUserLogin, objCache);
@@ -804,40 +668,70 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 if (oFormNode.Attributes["name"] != null && !string.IsNullOrEmpty(oFormNode.Attributes["name"].Value) && oFormNode.Attributes["name"].Value.IndexOf("admintracking") > -1)
                 {
-                    StringBuilder oSBGroupAssocNames = new StringBuilder();
-                    XmlNodeList oGroupAssocNodeList = p_objInputXml.SelectNodes("//control[@GroupAssoc and starts-with(@name, 'supp_')]");
-
-                    foreach (XmlNode oGAField in oGroupAssocNodeList)
-                    {
-                        if (oGAField.Attributes["GroupAssoc"] != null)
-                        {
-                            string sGroupAssoc = oGAField.Attributes["GroupAssoc"].Value;
-                            if (string.IsNullOrEmpty(sGroupAssoc))
-                                continue;
-
-                            if (oSBGroupAssocNames.Length > 0)
-                                oSBGroupAssocNames.Append("|");
-                            oSBGroupAssocNames.Append(oGAField.Attributes["name"].Value);
-
-                            //replace attribute GroupAssoc with the control name
-                            string[] arGA = sGroupAssoc.Split(m_GAFieldValueDelimiter);
-                            string sFieldName = arGA[0].ToLower();
-                            string sServerControlNames = sFieldName;
-                            string[] arServerControlNames = sServerControlNames.Split(m_GAServerControlNameDelimiter);
-                            string sGroupAssocValues = string.Empty;
-                            foreach (string sServerControlName in arServerControlNames)
-                            {
-                                if (!string.IsNullOrEmpty(sGroupAssocValues))
-                                    sGroupAssocValues += m_GAFieldDelimiter;
-                                sGroupAssocValues += sServerControlName + m_GAFieldValueDelimiter + arGA[1];
-                            }
-                            oGAField.Attributes["GroupAssoc"].Value = sGroupAssocValues;
-                        }
-                    }
-                    oGAFieldNames.Attributes["value"].Value = oSBGroupAssocNames.ToString();
+                    FormNulldata(p_objInputXml, oGAFieldNames);
                 }
                 else
                 {
+                    FormNotNullData(p_objInputXml, oGAFieldNames, sGAMappingFilePath, sSuppTableName);
+                }
+            }
+
+        }
+
+        private void FormNulldata(XmlDocument p_objInputXml, XmlNode oGAFieldNames)
+        {
+            StringBuilder oSBGroupAssocNames = null;
+            XmlNodeList oGroupAssocNodeList = null;
+            try
+            {
+                oSBGroupAssocNames = new StringBuilder();
+                oGroupAssocNodeList = p_objInputXml.SelectNodes("//control[@GroupAssoc and starts-with(@name, 'supp_')]");
+
+                foreach (XmlNode oGAField in oGroupAssocNodeList)
+                {
+                    if (!string.IsNullOrEmpty(Convert.ToString(oGAField.Attributes["GroupAssoc"])))
+                    {
+                        string sGroupAssoc = oGAField.Attributes["GroupAssoc"].Value;
+
+                        if (oSBGroupAssocNames.Length > 0)
+                        {
+                            oSBGroupAssocNames.Append("|");
+                        }
+                        oSBGroupAssocNames.Append(oGAField.Attributes["name"].Value);
+                        //replace attribute GroupAssoc with the control name
+                        string[] arGA = sGroupAssoc.Split(m_GAFieldValueDelimiter);
+                        string sFieldName = arGA[0].ToLower();
+                        string sServerControlNames = sFieldName;
+                        string[] arServerControlNames = sServerControlNames.Split(m_GAServerControlNameDelimiter);
+                        string sGroupAssocValues = string.Empty;
+                        foreach (string sServerControlName in arServerControlNames)
+                        {
+                            if (!string.IsNullOrEmpty(sGroupAssocValues))
+                            {
+                                sGroupAssocValues += m_GAFieldDelimiter;
+                            }
+                            sGroupAssocValues += sServerControlName + m_GAFieldValueDelimiter + arGA[1];
+                        }
+                        oGAField.Attributes["GroupAssoc"].Value = sGroupAssocValues;
+                    }
+                }
+                oGAFieldNames.Attributes["value"].Value = oSBGroupAssocNames.ToString();
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+            finally
+            {
+                oSBGroupAssocNames = null;
+                oGroupAssocNodeList = null;
+            }
+        }
+
+        private void FormNotNullData(XmlDocument p_objInputXml, XmlNode oGAFieldNames, string sGAMappingFilePath, string sSuppTableName)
+        {
+            try
+            {
                 XElement oSuppGA = XElement.Load(sGAMappingFilePath + "\\" + GroupAssocMapping);
                 XElement oFormGA = oSuppGA.XPathSelectElement(string.Format("//page[@supptablename='{0}']", sSuppTableName));
                 if (oFormGA == null)
@@ -847,14 +741,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 XmlNodeList oGroupAssocNodeList = p_objInputXml.SelectNodes("//control[@GroupAssoc and starts-with(@name, 'supp_')]");
                 foreach (XmlNode oGAField in oGroupAssocNodeList)
                 {
-                    if (oGAField.Attributes["GroupAssoc"] != null)
+                    if (!string.IsNullOrEmpty(Convert.ToString(oGAField.Attributes["GroupAssoc"])))
                     {
                         string sGroupAssoc = oGAField.Attributes["GroupAssoc"].Value;
-                        if (string.IsNullOrEmpty(sGroupAssoc))
-                            continue;
 
                         if (oSBGroupAssocNames.Length > 0)
+                        {
                             oSBGroupAssocNames.Append("|");
+                        }
                         oSBGroupAssocNames.Append(oGAField.Attributes["name"].Value);
 
                         //replace attribute GroupAssoc with the control name
@@ -864,14 +758,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         XElement oFieldElement = oFormGA.XPathSelectElement(string.Format("//page[@supptablename='{0}']/field[@name='{1}']", sSuppTableName, sFieldName));
                         if (oFieldElement != null)
                         {
-
                             string sServerControlNames = oFieldElement.Attribute("servercontrolname").Value;
                             string[] arServerControlNames = sServerControlNames.Split(m_GAServerControlNameDelimiter);
                             string sGroupAssocValues = string.Empty;
                             foreach (string sServerControlName in arServerControlNames)
                             {
-                                if (!string.IsNullOrEmpty(sGroupAssocValues))
-                                    sGroupAssocValues += m_GAFieldDelimiter;
+                                sGroupAssocValues += m_GAFieldDelimiter;
                                 sGroupAssocValues += sServerControlName + m_GAFieldValueDelimiter + arGA[1];
                             }
                             oGAField.Attributes["GroupAssoc"].Value = sGroupAssocValues;
@@ -880,10 +772,114 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 oGAFieldNames.Attributes["value"].Value = oSBGroupAssocNames.ToString();
             }
+            catch (Exception)
+            {
+                throw;
+            }
+
         }
+
+        private static void GetSupplementalFieldsData(XmlDocument p_objXMLDocument, XmlDocument p_objXMLJuris, MultiparamStruct multiparamStruct)
+        {
+            string suppObject = string.Empty;
+            string adminObject = string.Empty;
+            string queryString = string.Empty;
+            string url = string.Empty;
+            string sTableName = string.Empty,
+            sLOBForPowerView = string.Empty;
+
+            foreach (XmlNode objSection in p_objXMLDocument.SelectNodes("//section"))
+            {
+                switch (((XmlElement)objSection).GetAttribute("name"))
+                {
+                    case "suppdata":
+                        if ((multiparamStruct.CurrentMode == PowerViewMode.ALL || multiparamStruct.CurrentMode == PowerViewMode.SUPP) && (multiparamStruct.CurrentUpgrade == UpgradeSection.ALL || multiparamStruct.CurrentUpgrade == UpgradeSection.ONLYSUPP))
+                        {
+                            queryString = "conStr=" + multiparamStruct.p_sConnString + "&clientId=" + multiparamStruct.p_iClientId + "&lob=" + sLOBForPowerView + "&tableName=" + sTableName;
+                            url = "riskmasterapi/datamodel/supplemental?" + queryString;
+                            var suppXml = UTILITY.GetDatamodel(multiparamStruct.appConfigKeys.GetValue<string>("BaseUrl") + url);
+                            suppObject = suppXml.ToString();
+                        }
+
+                        break;
+                    case "jurisdata":
+                        if (multiparamStruct.CurrentMode == PowerViewMode.ALL && (multiparamStruct.CurrentUpgrade == UpgradeSection.ALL || multiparamStruct.CurrentUpgrade == UpgradeSection.ONLYJURIS))
+                        {
+                            queryString = "conStr=" + multiparamStruct.p_sConnString + "&clientId=" + multiparamStruct.p_iClientId + "&tableName=" + "&jurisXml=" + p_objXMLJuris.OuterXml;
+                            url = "riskmasterapi/datamodel/jurisdata?" + queryString;
+                            var suppXml = UTILITY.GetDatamodel(multiparamStruct.appConfigKeys.GetValue<string>("BaseUrl") + url);
+                            suppObject = suppXml.ToString();
+                        }
+                        break;
+                    case "acorddata":
+                        queryString = "conStr=" + multiparamStruct.p_sConnString + "&clientId=" + multiparamStruct.p_iClientId;
+                        url = "riskmasterapi/datamodel/accord?" + queryString;
+                        var accordXml = UTILITY.GetDatamodel(multiparamStruct.appConfigKeys.GetValue<string>("BaseUrl") + url);
+                        suppObject = accordXml.ToString();
+                        break;
+                    case "admdata":
+                        queryString = "conStr=" + multiparamStruct.p_sConnString + "&clientId=" + multiparamStruct.p_iClientId + "&tableName=" + sTableName;
+                        url = "riskmasterapi/datamodel/admdata?" + queryString;
+                        var admXml = UTILITY.GetDatamodel(multiparamStruct.appConfigKeys.GetValue<string>("BaseUrl") + url);
+                        adminObject = admXml.ToString();
+                        break;
+
+                }
+                GetData(p_objXMLDocument, suppObject, adminObject, sTableName);
+            }
+        }
+
+        private static void GetData(XmlDocument p_objXMLDocument, string suppObject, string adminObject, string sTableName)
+        {
+            XmlElement objSuppGrp = null;
+            XmlDocument objSuppDoc = null;
+            objSuppDoc = new XmlDocument();
+
+            if (!string.IsNullOrEmpty(adminObject))
+            {
+                objSuppDoc.LoadXml(adminObject);
+                objSuppGrp = p_objXMLDocument.CreateElement("group");
+                GroupData(objSuppDoc, objSuppGrp);
+                objSuppGrp.InnerXml = objSuppDoc.SelectSingleNode("//group").InnerXml;
+                p_objXMLDocument.SelectSingleNode("//form").InsertAfter(objSuppGrp, p_objXMLDocument.SelectSingleNode("//form/group[last()]"));
+            }
+            if (!string.IsNullOrEmpty(suppObject))
+            {
+                objSuppDoc.LoadXml(suppObject);
+                objSuppGrp = p_objXMLDocument.CreateElement("group");
+                GroupData(objSuppDoc, objSuppGrp);
+
+                if (sTableName == "FUNDS_TRANS_SPLIT_SUPP" && !string.IsNullOrEmpty(objSuppDoc.SelectSingleNode("//group").InnerXml))
+                {
+                    string sTempInnerXML = objSuppDoc.SelectSingleNode("//group").InnerXml;
+                    sTempInnerXML = sTempInnerXML.Replace("/Instance/*/Supplementals", "/option/Supplementals");
+                    objSuppGrp.InnerXml = sTempInnerXML;
+                }
+                else
+                {
+                    objSuppGrp.InnerXml = objSuppDoc.SelectSingleNode("//group").InnerXml;
+                }
+                p_objXMLDocument.SelectSingleNode("//form").InsertBefore(objSuppGrp, p_objXMLDocument.SelectSingleNode("//form/section[last()]"));
+            }
+        }
+
+        private static void GroupData(XmlDocument objSuppDoc, XmlElement objSuppGrp)
+        {
+            foreach (XmlAttribute attr in objSuppDoc.SelectSingleNode("//group").Attributes)
+            {
+                if (attr.Value == "jurisgroup")
+                {
+                    attr.Value = "pvjurisgroup";
+                }
+
+                objSuppGrp.SetAttribute(attr.Name, attr.Value);
+            }
 
         }
 
     }
     #endregion
+
+
+
 }
