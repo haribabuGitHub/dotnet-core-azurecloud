@@ -235,27 +235,30 @@
 				}
 				if(arrlstSql.Count > 0)
 				{
-					objConn = DbFactory.GetDbConnection(m_sDSN);
-					objConn.Open();
-					objCommand=objConn.CreateCommand();
-					objTran=objConn.BeginTransaction();
-					objCommand.Transaction=objTran;
-					objCommand.CommandType=CommandType.Text;
-					for(int i = 0; i < arrlstSql.Count; i++)
+					using (objConn = DbFactory.GetDbConnection(m_sDSN))
 					{
-						objCommand.CommandText=arrlstSql[i].ToString();
-						objCommand.ExecuteNonQuery();
+						objConn.Open();
+						using (objCommand = objConn.CreateCommand())
+						{
+							using (objTran = objConn.BeginTransaction())
+							{
+								objCommand.Transaction = objTran;
+								objCommand.CommandType = CommandType.Text;
+								for (int i = 0; i < arrlstSql.Count; i++)
+								{
+									objCommand.CommandText = arrlstSql[i].ToString();
+									objCommand.ExecuteNonQuery();
+								}
+								objTran.Commit();
+							}
+						}
 					}
-					objTran.Commit();
-					objConn.Dispose(); 
-					objCommand=null;
-					objTran=null;
 				}
 				return true;	
 			}
-			catch(RMAppException p_objRMExp)
+			catch(RMAppException )
 			{
-				throw p_objRMExp;
+				throw ;
 			}
 			catch(Exception p_objExp)
 			{
@@ -265,12 +268,6 @@
 			{
 				sSql=null;
 				arrlstSql=null;
-				if(objConn != null)
-					objConn.Dispose();
-				if(objTran!=null)
-					objTran.Dispose();
-				if(objCommand!=null)
-					objCommand = null;
 				objNodeList=null;
 				objDOM=null;
 			}
@@ -294,7 +291,6 @@
 			{
                 objCache = new LocalCache(m_sDSN, m_iClientId, configKeys, connectionStrings);
 				sTransType=Conversion.ConvertObjToStr(objCache.GetTableId("TRANS_TYPES"));
-				objCache.Dispose();
 				objDs=GetCodeList(sTransType,m_sDSN);
 				
 				if (objDs.Tables[0]!=null)
@@ -316,9 +312,9 @@
 				}
 				return objDOM;
 			}
-			catch(RMAppException p_objRMExp)
+			catch(RMAppException )
 			{
-				throw p_objRMExp;
+				throw ;
 			}
 			catch(Exception p_objExp)
 			{
