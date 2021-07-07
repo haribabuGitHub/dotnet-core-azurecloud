@@ -173,7 +173,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// </summary>
 		private IConfiguration localConfig;
 
-		private UserLogin m_oUserLogin;
+		UserLogin m_oUserLogin;
 
 		/// <summary>
 		/// Connection String List property
@@ -295,7 +295,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					sBillingPayPlanRowid = objNode.InnerText.Trim();
 				}
 
-				GetNodesListvalue(sBillingPayPlanRowid);
+				this.GetNodesListvalue(sBillingPayPlanRowid);
 			}
 			catch(RMAppException p_objEx)
 			{
@@ -419,8 +419,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			try
 			{
 				
-				GetNodesvalue(p_objXmlDocument);
-
+				this.GetNodesvalue(p_objXmlDocument);
 				objXmlNodeList = m_objXMLDocument.SelectNodes("//control[@type='code']");
 				sBillingRuleRowid = ((XmlElement)m_objXMLDocument.SelectSingleNode("//control[@name='RowId']")).InnerText;
 				sLob = ((XmlElement)m_objXMLDocument.SelectSingleNode("//control[@name='LOB']")).GetAttribute("codeid");
@@ -428,7 +427,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				sPayCode = ((XmlElement)m_objXMLDocument.SelectSingleNode("//control[@name='PayPlanCode']")).GetAttribute("codeid");
 				iBillingRuleRowid=Conversion.ConvertStrToInteger(sBillingRuleRowid);
 
-				FillXML();
+				this.FillXML();
 
 				for (int i=1;i<=12;i++)
 				{
@@ -447,10 +446,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					}
 				}
 				sInUseFlag = ((XmlElement)m_objXMLDocument.SelectSingleNode("//control[@name='UsePayPlan']")).InnerText;
-				
-				
-
-				CheckBillingRule(sInUseFlag, iBillingRuleRowid,sLob,sState,sPayCode);
+				this.CheckBillingRule(sInUseFlag, iBillingRuleRowid,sLob,sState,sPayCode);
 
 				XMLDoc =p_objXmlDocument;
 				base.Save();
@@ -541,13 +537,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
 		public void CheckBillingRule(string sInUseFlag, int iBillingRuleRowid,string sLob, string sState, string sPayCode)
 		{
-			string sSQL = "";	
+			string sSQL = "";
 			try
 			{
 				if (sInUseFlag == "True")
 				{
 					if (iBillingRuleRowid > 0)
-					{	
+					{						
 						//Check if the Billing Rule is used by an active pay plan
 						sSQL = "SELECT BILLING_RULE_CODE FROM SYS_BILL_BLNG_RULE WHERE IN_USE_FLAG = 0 AND BILLING_RULE_ROWID = ~BillingRuleRowId~";
 						LogBillingRule(sSQL, iBillingRuleRowid);
@@ -556,20 +552,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 						sSQL = "SELECT PAY_PLAN_ROWID FROM " + TableName + " WHERE LINE_OF_BUSINESS = " + sLob +
 							" AND STATE = " + sState + " AND PAY_PLAN_CODE = " + sPayCode +
 							 " AND IN_USE_FLAG <> 0 AND PAY_PLAN_ROWID <> ~BillingRuleRowId~";
-						LogBillingRule(sSQL, iBillingRuleRowid);
-
-
 					}
 					else 
 					{
 						//Check if there is already Billing Rule for the same Billing Code, log error
 						sSQL = "SELECT PAY_PLAN_ROWID FROM " + TableName + " WHERE LINE_OF_BUSINESS = " + sLob +
 							" AND STATE = " + sState + " AND PAY_PLAN_CODE = " + sPayCode;
-
-						LogBillingRule(sSQL, 0);
-
 					}
-			
+
+					LogBillingRule(sSQL, iBillingRuleRowid);
+
 				}
 				else if (sInUseFlag == "")
 				{
