@@ -220,8 +220,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				objElement.InnerText="";
 				objNode.AppendChild(objElement);
                 objCache = new LocalCache(m_sDSN, m_iClientId, localConfig, connectionStrings);
-				sClaimType=objCache.GetTableId("CLAIM_TYPE").ToString();
-				objCache.Dispose();
+				sClaimType=objCache.GetTableId("CLAIM_TYPE").ToString();				
 				sbSql=new StringBuilder();
 				sbSql.Append(" SELECT CODES.*, CODES_TEXT.CODE_DESC FROM CODES, CODES_TEXT ");
 				sbSql.Append(" WHERE CODES.CODE_ID = CODES_TEXT.CODE_ID");                
@@ -392,45 +391,27 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sAcordId = p_objXmlDocument.SelectSingleNode("//ACORDFormSel").InnerText ;
                 sClaimTypeId = p_objXmlDocument.SelectSingleNode("//ClaimTypeSel").InnerText ;
 
-				if (sAcordId!="" && sClaimTypeId!="")
-				{
-					sSQL="SELECT CLAIM_TYPE_CODE FROM CLAIM_ACCORD_MAPPI WHERE ACORD_FORM_ID='"+sAcordId+"' AND CLAIM_TYPE_CODE='"+sClaimTypeId+"'";
-					objRead=DbFactory.GetDbReader(m_sDSN,sSQL);
-					if (objRead.Read())
-					{
-						objRead.Close();
-						throw new RMAppException(Globalization.GetString("ClaimTypeVsAcordFormSetup.Save.AlreadyExistsError", m_iClientId)); 
-					}
-					if (!objRead.IsClosed)
-					{
-						objRead.Close();
-					}
-					sDate="'"+Conversion.ToDbDateTime(DateTime.Now)+"'";
-					sSQL="INSERT INTO CLAIM_ACCORD_MAPPI(CLAIM_TYPE_CODE, ACORD_FORM_ID, DTTM_RCD_ADDED, ADDED_BY_USER, DTTM_RCD_LAST_UPD, UPDATED_BY_USER) VALUES ('"+sClaimTypeId
-						+"','"+sAcordId+"',"+sDate+",'"+m_sLoginId+"',"+sDate+",'"+m_sLoginId+"')";
-					arrlstSql.Add(sSQL);
-				}
-				if(arrlstSql.Count > 0)
-				{
-					objConn = DbFactory.GetDbConnection(m_sDSN);
-					objConn.Open();
-					objCommand=objConn.CreateCommand();
-					objTran=objConn.BeginTransaction();
-					objCommand.Transaction=objTran;
-					objCommand.CommandType=CommandType.Text;
-					for(int i = 0; i < arrlstSql.Count; i++)
-					{
-						objCommand.CommandText=arrlstSql[i].ToString();
-						objCommand.ExecuteNonQuery();
-					}
-					objTran.Commit();
-                    objConn.Dispose(); 
-					objCommand=null;
-					objTran=null;
-				}
-				bReturnVal=true;
-			}
-			catch(RMAppException p_objEx)
+				arrlstSql = this.GetQuery(sAcordId, sClaimTypeId);
+                if (arrlstSql.Count > 0)
+                {
+                    objConn = DbFactory.GetDbConnection(m_sDSN);
+                    objConn.Open();
+                    objCommand = objConn.CreateCommand();
+                    objTran = objConn.BeginTransaction();
+                    objCommand.Transaction = objTran;
+                    objCommand.CommandType = CommandType.Text;
+                    for (int i = 0; i < arrlstSql.Count; i++)
+                    {
+                        objCommand.CommandText = arrlstSql[i].ToString();
+                        objCommand.ExecuteNonQuery();
+                    }
+                    objTran.Commit();                   
+                    objCommand = null;
+                    objTran = null;
+                }
+                bReturnVal = true;
+            }
+            catch (RMAppException p_objEx)
 			{
 				throw p_objEx;
 			}
@@ -460,6 +441,44 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			return bReturnVal;
 		}
 
-	#endregion
-	}
+        private ArrayList GetQuery(string sAcordId, string sClaimTypeId)
+        {
+			string sSQL = string.Empty;
+			string sDate = string.Empty;
+			ArrayList arrlstSql = new ArrayList();
+			DbReader objRead = null;
+
+			try
+            {
+				if (sAcordId != "" && sClaimTypeId != "")
+				{
+					sSQL = "SELECT CLAIM_TYPE_CODE FROM CLAIM_ACCORD_MAPPI WHERE ACORD_FORM_ID='" + sAcordId + "' AND CLAIM_TYPE_CODE='" + sClaimTypeId + "'";
+					objRead = DbFactory.GetDbReader(m_sDSN, sSQL);
+					if (objRead.Read())
+					{
+						objRead.Close();
+						throw new RMAppException(Globalization.GetString("ClaimTypeVsAcordFormSetup.Save.AlreadyExistsError", m_iClientId));
+					}
+					if (!objRead.IsClosed)
+					{
+						objRead.Close();
+					}
+					sDate = "'" + Conversion.ToDbDateTime(DateTime.Now) + "'";
+					sSQL = "INSERT INTO CLAIM_ACCORD_MAPPI(CLAIM_TYPE_CODE, ACORD_FORM_ID, DTTM_RCD_ADDED, ADDED_BY_USER, DTTM_RCD_LAST_UPD, UPDATED_BY_USER) VALUES ('" + sClaimTypeId
+						+ "','" + sAcordId + "'," + sDate + ",'" + m_sLoginId + "'," + sDate + ",'" + m_sLoginId + "')";
+					arrlstSql.Add(sSQL);
+				}			
+
+			}
+            catch (Exception ex)
+            {
+
+                throw ex;
+            }
+
+			return arrlstSql;
+		}
+
+        #endregion
+    }
 }
