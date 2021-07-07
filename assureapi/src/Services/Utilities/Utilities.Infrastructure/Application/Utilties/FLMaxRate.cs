@@ -16,13 +16,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         #region Private Variables
         /// <summary>
-        /// User name
-        /// </summary>
-        private string m_sUserName = "";
         /// <summary>
         ///  Fields mapping with Database fields
         /// </summary>
-        private string[,] arrFields = {
+        private readonly string[,] arrFields = {
 		{"Year", "MAX_YEAR_TEXT"},
 		{"MaxRate", "MAX_RATE_AMT"},
         {"MaxRateId","MAX_WC_RATE_ID"}
@@ -31,13 +28,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Connection string
         /// </summary>
-        private string m_sConnectionString = "";
+        private readonly string m_sConnectionString;
         /// <summary>
         /// Xml document object
         /// </summary>
         private XmlDocument m_objXMLDocument = null;
 
-        private int m_iClientId = 0;
+        private readonly int m_iClientId = 0;
 
         /// <summary>
         /// Key field value
@@ -86,7 +83,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             try
             {
-                m_sUserName = p_sLoginName;
                 ConnectString = p_sConnectionString;
                 m_iClientId = p_iClientId;
                 m_sConnectionString = p_sConnectionString;
