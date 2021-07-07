@@ -173,13 +173,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// </summary>
 		private IConfiguration localConfig;
 
+		private UserLogin m_oUserLogin;
+
 		/// <summary>
 		/// Connection String List property
 		/// </summary>
 		private ConnectionStrings connectionStrings;
 		#endregion
 
-		UserLogin m_oUserLogin = null;
+
+
 		#region Constructor
 		/// <summary>
 		/// Constructor
@@ -282,44 +285,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		private void FillXML()
 		{
 			string sBillingPayPlanRowid = "";
-			XmlNodeList objNodeList = null;
-			string sNodename = string.Empty;
+			
 			XmlElement objNode=null;
 			try
 			{
 				objNode=((XmlElement)m_objXMLDocument.SelectSingleNode("//control[@name='RowId']"));
-				if (objNode!=null)
+				if (objNode!=null && objNode.InnerText != null)
 				{
-					if (objNode.InnerText!=null)
-					{
-						sBillingPayPlanRowid = objNode.InnerText;
-					}
+					sBillingPayPlanRowid = objNode.InnerText.Trim();
 				}
-			
-				sBillingPayPlanRowid=sBillingPayPlanRowid.Trim();
-				objNodeList=m_objXMLDocument.SelectNodes("//control");
-				sBillingPayPlanRowid=sBillingPayPlanRowid.Trim();
-				foreach(XmlElement objXMLElement in objNodeList)
-				{
-					sNodename = objXMLElement.GetAttribute("name");  
-					switch(sNodename)
-					{
-						case "AddedByUser":
-							if(sBillingPayPlanRowid == "" || sBillingPayPlanRowid == "-1")
-								objXMLElement.InnerText = m_sUserName; 
-							break;
-						case "DttmRcdAdded":
-							if(sBillingPayPlanRowid == "" || sBillingPayPlanRowid == "-1")
-								objXMLElement.InnerText = Conversion.GetDateTime(DateTime.Now.ToLongDateString()); 
-							break;
-						case "DttmRcdLastUpd":
-							objXMLElement.InnerText = Conversion.GetDateTime(DateTime.Now.ToLongDateString());
-							break;
-						case "UpdatedByUser":
-							objXMLElement.InnerText = m_sUserName; 
-							break;
-					}
-				}
+
+				GetNodesListvalue(sBillingPayPlanRowid);
 			}
 			catch(RMAppException p_objEx)
 			{
@@ -331,7 +307,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			finally
 			{
-				objNodeList = null;
 				objNode=null;
 			}
 		}
@@ -396,8 +371,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 						}
 					}
 				}
-						
-				objCache.Dispose();
+
 				
 			}
 			catch(RMAppException p_objEx)
@@ -434,42 +408,37 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		{
 			bool bReturnValue=false;
 			XmlNode objNode=null;
-			string sValue="";
 			XmlNodeList objXmlNodeList=null;
 			string sBillingRuleRowid="";
 			int iBillingRuleRowid=0;
 			string sLob="";
 			string sState="";
 			string sPayCode="";
-			DbReader objDBReader=null;
 			string sInUseFlag="";
-			string sSQL="";
-            Dictionary<string, int> strDictParams = new Dictionary<string, int>();//mgarg31:RMA-49377
+			
 			try
 			{
-				objNode=p_objXmlDocument.SelectSingleNode("//internal[@name='BillingRule_cid']");
-				objXmlNodeList=p_objXmlDocument.SelectNodes("//control[@type='code']");
-				sValue=objNode.InnerText;
-				objNode=p_objXmlDocument.SelectSingleNode("//control[@name='BillingRule']");
-				objNode.InnerText=sValue;
-				m_objXMLDocument=p_objXmlDocument;
+				
+				GetNodesvalue(p_objXmlDocument);
+
+				objXmlNodeList = m_objXMLDocument.SelectNodes("//control[@type='code']");
 				sBillingRuleRowid = ((XmlElement)m_objXMLDocument.SelectSingleNode("//control[@name='RowId']")).InnerText;
 				sLob = ((XmlElement)m_objXMLDocument.SelectSingleNode("//control[@name='LOB']")).GetAttribute("codeid");
 				sState = ((XmlElement)m_objXMLDocument.SelectSingleNode("//control[@name='State']")).GetAttribute("codeid");
 				sPayCode = ((XmlElement)m_objXMLDocument.SelectSingleNode("//control[@name='PayPlanCode']")).GetAttribute("codeid");
 				iBillingRuleRowid=Conversion.ConvertStrToInteger(sBillingRuleRowid);
+
 				FillXML();
+
 				for (int i=1;i<=12;i++)
 				{
 					objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Install"+i.ToString()+"']");				
-					if (objNode.InnerText !=null)
+					if (objNode.InnerText !=null && objNode.InnerText.Trim().Equals(""))
 					{
-						if (objNode.InnerText.Trim().Equals(""))
-						{
-							objNode.InnerText="0";
-						}
+						objNode.InnerText="0";
 					}
 				}
+
 				foreach(XmlElement objXmlElement in objXmlNodeList)
 				{
 					if (objXmlElement.GetAttribute("codeid").Equals(""))
@@ -479,62 +448,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				}
 				sInUseFlag = ((XmlElement)m_objXMLDocument.SelectSingleNode("//control[@name='UsePayPlan']")).InnerText;
 				
-				if(sInUseFlag == "True")
-				{
-                    if (!strDictParams.ContainsKey("BillingRuleRowId"))
-                        strDictParams.Add("BillingRuleRowId", iBillingRuleRowid);
-
-					if (iBillingRuleRowid>0)
-					{
-						//Check if the Billing Rule is used by an active pay plan
-                        sSQL = "SELECT BILLING_RULE_CODE FROM SYS_BILL_BLNG_RULE WHERE IN_USE_FLAG = 0 AND BILLING_RULE_ROWID = ~BillingRuleRowId~";
-                        objDBReader = DbFactory.ExecuteReader(base.ConnectString, sSQL, strDictParams);
-                        
-						if(objDBReader.Read())
-						{
-                            throw new RMAppException(Globalization.GetString("BRPayPlan.ValidateXMLData.InActivePayPlan", m_iClientId));
-						}
-						objDBReader.Close();
-					}
 				
-					if (iBillingRuleRowid<=0)
-					{
-						//Check if there is already Billing Rule for the same Billing Code, log error
-						sSQL = "SELECT PAY_PLAN_ROWID FROM " +TableName +" WHERE LINE_OF_BUSINESS = "+sLob+
-							" AND STATE = "+sState+" AND PAY_PLAN_CODE = "+sPayCode;
-						
 
-						objDBReader = DbFactory.GetDbReader(base.ConnectString,sSQL);
-						if(objDBReader.Read())
-						{
-                            throw new RMAppException(Globalization.GetString("BRPayPlan.ValidateXMLData.AlreadyExists", m_iClientId));
-						}
-						objDBReader.Close();
-					}
-					else
-					{
-						//Check if there is already Billing Rule for the same Billing Code, log error
-						sSQL = "SELECT PAY_PLAN_ROWID FROM " +TableName +" WHERE LINE_OF_BUSINESS = "+sLob+
-							" AND STATE = "+sState+" AND PAY_PLAN_CODE = "+sPayCode+
-                             " AND IN_USE_FLAG <> 0 AND PAY_PLAN_ROWID <> ~BillingRuleRowId~";
-                        objDBReader = DbFactory.ExecuteReader(base.ConnectString, sSQL, strDictParams);
-						if(objDBReader.Read())
-						{
-							if(sInUseFlag == "True")
-							{
-                                throw new RMAppException(Globalization.GetString("BRPayPlan.ValidateXMLData.AlreadyExists", m_iClientId));
-							}
-							
-						}
-						objDBReader.Close();
-					}
-				}
-                else if (sInUseFlag == "")
-                {
-                    m_objXMLDocument.SelectSingleNode("//control[@name='UsePayPlan']").InnerText = "False";
-                }
+				CheckBillingRule(sInUseFlag, iBillingRuleRowid,sLob,sState,sPayCode);
 
-				XMLDoc=p_objXmlDocument;
+				XMLDoc =p_objXmlDocument;
 				base.Save();
 				bReturnValue=true;
 				return bReturnValue;
@@ -550,12 +468,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			finally
 			{
 				objNode=null;
-                if (objDBReader != null)
-                {
-                    objDBReader.Close();
-                    objDBReader.Dispose();
-                }
-                strDictParams = null;
+                
 			}
 			
 		} 
@@ -584,7 +497,125 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 throw new RMAppException(Globalization.GetString("BRPayPlan.Delete.Error", m_iClientId), p_objEx);
 			}
 		}
+
+		public void GetNodesvalue(XmlDocument p_objXmlDocument)
+		{
+			XmlNode objNode = null;
+			string sValue = "";
+
+			objNode = p_objXmlDocument.SelectSingleNode("//internal[@name='BillingRule_cid']");
+			sValue = objNode.InnerText;
+			objNode = p_objXmlDocument.SelectSingleNode("//control[@name='BillingRule']");
+			objNode.InnerText = sValue;
+			m_objXMLDocument = p_objXmlDocument;
+		}
+
+		public void GetNodesListvalue(string sBillingPayPlanRowid)
+		{
+			XmlNodeList objNodeList = null;
+			string sNodename = string.Empty;
+
+			objNodeList = m_objXMLDocument.SelectNodes("//control");
+			foreach (XmlElement objXMLElement in objNodeList)
+			{
+				
+				sNodename = objXMLElement.GetAttribute("name");
+				switch (sNodename)
+				{
+					case "AddedByUser":
+					case "DttmRcdAdded":
+						if (sBillingPayPlanRowid == "" || sBillingPayPlanRowid == "-1")
+						{
+							objXMLElement.InnerText = sNodename.Equals("AddedByUser") ? m_sUserName : Conversion.GetDateTime(DateTime.Now.ToLongDateString());
+						}
+						break;
+					case "DttmRcdLastUpd":
+						objXMLElement.InnerText = Conversion.GetDateTime(DateTime.Now.ToLongDateString());
+						break;
+					case "UpdatedByUser":
+						objXMLElement.InnerText = m_sUserName;
+						break;
+				}
+			}
+		}
+
+		public void CheckBillingRule(string sInUseFlag, int iBillingRuleRowid,string sLob, string sState, string sPayCode)
+		{
+			string sSQL = "";	
+			try
+			{
+				if (sInUseFlag == "True")
+				{
+					if (iBillingRuleRowid > 0)
+					{	
+						//Check if the Billing Rule is used by an active pay plan
+						sSQL = "SELECT BILLING_RULE_CODE FROM SYS_BILL_BLNG_RULE WHERE IN_USE_FLAG = 0 AND BILLING_RULE_ROWID = ~BillingRuleRowId~";
+						LogBillingRule(sSQL, iBillingRuleRowid);
+
+						//Check if there is already Billing Rule for the same Billing Code, log error
+						sSQL = "SELECT PAY_PLAN_ROWID FROM " + TableName + " WHERE LINE_OF_BUSINESS = " + sLob +
+							" AND STATE = " + sState + " AND PAY_PLAN_CODE = " + sPayCode +
+							 " AND IN_USE_FLAG <> 0 AND PAY_PLAN_ROWID <> ~BillingRuleRowId~";
+						LogBillingRule(sSQL, iBillingRuleRowid);
+
+
+					}
+					else 
+					{
+						//Check if there is already Billing Rule for the same Billing Code, log error
+						sSQL = "SELECT PAY_PLAN_ROWID FROM " + TableName + " WHERE LINE_OF_BUSINESS = " + sLob +
+							" AND STATE = " + sState + " AND PAY_PLAN_CODE = " + sPayCode;
+
+						LogBillingRule(sSQL, 0);
+
+					}
+			
+				}
+				else if (sInUseFlag == "")
+				{
+					m_objXMLDocument.SelectSingleNode("//control[@name='UsePayPlan']").InnerText = "False";
+				}
+			}
+			catch (Exception ex)
+			{
+				throw ex;
+			}
+			
+		}
+		public void LogBillingRule(string sSQL,int iBillingRuleRowid)
+		{
+			DbReader objDBReader = null;
+			Dictionary<string, int> strDictParams = new Dictionary<string, int>();
+			try
+			{
+				strDictParams.Add("BillingRuleRowId", iBillingRuleRowid);
+				if (iBillingRuleRowid > 0)
+				{
+					objDBReader = DbFactory.ExecuteReader(base.ConnectString, sSQL, strDictParams);
+				}
+				else
+				{
+					objDBReader = DbFactory.ExecuteReader(base.ConnectString, sSQL);
+				}
+				if (objDBReader.Read())
+				{
+					throw new RMAppException(Globalization.GetString("BRPayPlan.ValidateXMLData.AlreadyExists", m_iClientId));
+				}
+			}
+			catch (Exception ex)
+			{
+				throw ex;
+			}
+			finally
+			{
+				if (objDBReader != null)
+				{
+					objDBReader.Close();
+					objDBReader.Dispose();
+				}
+			}
+		}
 		#endregion
-		
+
 	}
 }
