@@ -5,6 +5,8 @@ using Claims.Common;
 using Claims.ExceptionTypes;
 using Claims.Db;
 using Claims.Models;
+using System.Text;
+using System.Collections.Generic;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -13,21 +15,21 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     /// </summary>
     public class PolicySearchDataSetup : UtilitiesUIBase
     {
-        private int m_iClientId = 0;
+        private readonly int m_iClientId = 0;
 
         /// <summary>
         /// Database fields mapping string array
         /// </summary>
-        private string[,] arrFields = {
-		    {"RowId","ROW_ID"},
-			{"PolSys","POLICY_SYSTEM_ID"},
-			{"AgentCode","AGENT_CODE"},
+        private readonly string[,] arrFields = {
+            {"RowId","ROW_ID"},
+            {"PolSys","POLICY_SYSTEM_ID"},
+            {"AgentCode","AGENT_CODE"},
             {"MCO","MCO_CODE"},
             {"PCO","PCO_CODE"},
             {"BusUnit","BUS_UNIT_CODE"},
             {"BusSeg","BUS_SEGMENT_CODE"},
             {"SecGroup","GROUP_ID"}
-		};
+        };
 
         /// <summary>
         /// Default constructor with connection string
@@ -65,7 +67,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception p_objEx)
             {
-                throw new RMAppException(Globalization.GetString("PolicySearchDataSetup.New.Err",m_iClientId), p_objEx);
+                throw new RMAppException(Globalization.GetString("PolicySearchDataSetup.New.Err", m_iClientId), p_objEx);
             }
         }
 
@@ -91,7 +93,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception p_objEx)
             {
-                throw new RMAppException(Globalization.GetString("PolicySearchDataSetup.Get.Err",m_iClientId), p_objEx);
+                throw new RMAppException(Globalization.GetString("PolicySearchDataSetup.Get.Err", m_iClientId), p_objEx);
             }
             finally
             {
@@ -122,7 +124,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception p_objEx)
             {
-                throw new RMAppException(Globalization.GetString("PolicySearchDataSetup.Delete.Err",m_iClientId), p_objEx);
+                throw new RMAppException(Globalization.GetString("PolicySearchDataSetup.Delete.Err", m_iClientId), p_objEx);
             }
             finally
             {
@@ -145,11 +147,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sBusUnit = "";
             string sBusSeg = "";
             int sSecGroup = 0;
-
-            string sSQL = "";
-            int iCounter = 0;
             XmlElement objElm = null;
-            DbConnection objConn = null;
+            Dictionary<string, object> dictParams = null;
+			
             try
             {
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='RowId']");
@@ -184,68 +184,29 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objElm != null)
                     sSecGroup = Convert.ToInt32(objElm.InnerText);
 
-                objConn = DbFactory.GetDbConnection(ConnectString);
-                objConn.Open();
-
-                if (sRowId == "")
+                using (DbConnection objConn = DbFactory.GetDbConnection(ConnectString))
                 {
-                    sSQL = "SELECT COUNT(ROW_ID) as count FROM TPA_POLICY_PARMS WHERE POLICY_SYSTEM_ID =" + sPolSys + " AND AGENT_CODE ='" + sAgentCode + "' AND MCO_CODE ='" + sMCO + "' AND PCO_CODE ='" + sPCO + "' AND BUS_UNIT_CODE ='" + sBusUnit + "' AND BUS_SEGMENT_CODE ='" + sBusSeg + "' AND GROUP_ID ='" + sSecGroup + "'";
-                    int recordCountOfTPA = objConn.ExecuteInt(sSQL);
-                    if (recordCountOfTPA > 0)
-                    {
-                        iCounter = 1;
-                        throw new Exception();
-                    }
+                    objConn.Open();
+                    dictParams.Add("POLICY_SYSTEM_ID", sPolSys);
+                    dictParams.Add("AGENT_CODE", sAgentCode);
+                    dictParams.Add("MCO_CODE", sMCO);
+                    dictParams.Add("PCO_CODE", sPCO);
+                    dictParams.Add("BUS_UNIT_CODE", sBusUnit);
+                    dictParams.Add("BUS_SEGMENT_CODE", sBusSeg);
+                    dictParams.Add("GROUP_ID", sSecGroup);
+                    dictParams.Add("ROW_ID", sRowId);
 
-                    sSQL = "SELECT COUNT(ROW_ID) as count from TPA_POLICY_PARMS WHERE POLICY_SYSTEM_ID =" + sPolSys + " and GROUP_ID ='" + sSecGroup + "'";
-                    int recordCount = objConn.ExecuteInt(sSQL);
-                    if (recordCount > 10)
-                    {
-                        iCounter = 2;
-                        throw new Exception();
-                    }
-
-                    sRowId = Convert.ToString(Claims.Common.Utilities.GetNextUID(ConnectString, "TPA_POLICY_PARMS", m_iClientId));
-                    if (sRowId == "")
-                    {
-                        throw new Exception();
-                    }
-
-                    sSQL = "INSERT INTO TPA_POLICY_PARMS VALUES(" + sRowId + "," + sSecGroup + ",'" + sAgentCode + "','" + sMCO + "','" + sPCO + "','" + sBusUnit + "','" + sBusSeg + "'," + sPolSys + ")";
+                    SaveSqlOutput(objConn, dictParams , sRowId);
                 }
-                else
-                {
-                    sSQL = "UPDATE TPA_POLICY_PARMS SET GROUP_ID = " + sSecGroup + " ,AGENT_CODE = '" + sAgentCode + "',MCO_CODE = '" + sMCO + "', PCO_CODE = '" + sPCO + "',BUS_UNIT_CODE = '" + sBusUnit + "' ,BUS_SEGMENT_CODE = '" + sBusSeg + "',POLICY_SYSTEM_ID = '" + sPolSys + "' WHERE  ROW_ID = " + sRowId + "";
-                }
-
-                objConn.ExecuteNonQuery(sSQL);
-
                 return XMLDoc;
             }
-            catch (Exception p_objEx)
+            catch (Exception)
             {
-
-                if (iCounter == 1)
-                {
-                    throw new RMAppException(Globalization.GetString("PolicySearchDataSetup.Record.Exist",m_iClientId), p_objEx);
-                }
-                else if (iCounter == 2)
-                {
-                    throw new RMAppException(Globalization.GetString("PolicySearchDataSetup.Record.Limit", m_iClientId), p_objEx);
-                }
-                else
-                {
-                    throw new RMAppException(Globalization.GetString("PolicySearchDataSetup.Save.Err", m_iClientId), p_objEx);
-                }
+                throw;
             }
             finally
             {
                 objElm = null;
-                if (objConn != null)
-                {
-                    objConn.Dispose();
-                    objConn = null;
-                }
             }
         }
 
@@ -268,35 +229,29 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 sSQL = "select * from TPA_POLICY_PARMS where POLICY_SYSTEM_ID = " + PolicySystemId + " and GROUP_ID = " + groupId;
 
-                objDsTPAPolicy = DbFactory.GetDataSet(ConnectString, sSQL,m_iClientId);
-                if (objDsTPAPolicy.Tables.Count > 0)
+                objDsTPAPolicy = DbFactory.GetDataSet(ConnectString, sSQL, m_iClientId);
+                if (objDsTPAPolicy.Tables.Count > 0 && objDsTPAPolicy.Tables[0].Rows.Count > 0)
                 {
-                    if (objDsTPAPolicy.Tables[0].Rows.Count > 0)
+                    int counter = 0;
+                    string sMCO_Code = "";
+                    string sPCO_Code = "";
+                    string sAgent_Code = "";
+                    string sBS_Code = "";
+                    string sBU_Code = "";
+
+                    while (counter < objDsTPAPolicy.Tables[0].Rows.Count)
                     {
-                        int counter = 0;
+                        sMCO_Code += getValue(Convert.ToString(objDsTPAPolicy.Tables[0].Rows[counter]["MCO_CODE"]), 2, "0");
+                        sPCO_Code += getValue(Convert.ToString(objDsTPAPolicy.Tables[0].Rows[counter]["PCO_CODE"]), 2, "0");
+                        sAgent_Code += getValue(Convert.ToString(objDsTPAPolicy.Tables[0].Rows[counter]["AGENT_CODE"]), 7, "0");
+                        sBS_Code += getValue(Convert.ToString(objDsTPAPolicy.Tables[0].Rows[counter]["BUS_SEGMENT_CODE"]), 8, " ");
+                        sBU_Code += getValue(Convert.ToString(objDsTPAPolicy.Tables[0].Rows[counter]["BUS_UNIT_CODE"]), 10, " ");
 
-                        string sMCO_Code = "";
-                        string sPCO_Code = "";
-                        string sAgent_Code = "";
-                        string sBS_Code = "";
-                        string sBU_Code = "";
-
-                        while (counter < objDsTPAPolicy.Tables[0].Rows.Count)
-                        {
-                            sMCO_Code += getValue(Convert.ToString(objDsTPAPolicy.Tables[0].Rows[counter]["MCO_CODE"]), 2, "0");
-                            sPCO_Code += getValue(Convert.ToString(objDsTPAPolicy.Tables[0].Rows[counter]["PCO_CODE"]), 2, "0");
-                            sAgent_Code += getValue(Convert.ToString(objDsTPAPolicy.Tables[0].Rows[counter]["AGENT_CODE"]), 7, "0");
-                            sBS_Code += getValue(Convert.ToString(objDsTPAPolicy.Tables[0].Rows[counter]["BUS_SEGMENT_CODE"]), 8, " ");
-                            sBU_Code += getValue(Convert.ToString(objDsTPAPolicy.Tables[0].Rows[counter]["BUS_UNIT_CODE"]), 10, " ");
-
-                            counter++;
-                        }
-
-                        sValue = sMCO_Code + "|" + sPCO_Code + "|" + sAgent_Code + "|" + sBS_Code + "|" + sBU_Code + "|";
-
+                        counter++;
                     }
-                }
 
+                    sValue = sMCO_Code + "|" + sPCO_Code + "|" + sAgent_Code + "|" + sBS_Code + "|" + sBU_Code + "|";
+                }
             }
             catch (Exception p_objEx)
             {
@@ -333,6 +288,57 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             fieldValue = tempFieldValue + fieldValue;
             return fieldValue;
+        }
+
+        private void SaveSqlOutput(DbConnection objConn , Dictionary<string, object> dictParams , string sRowId)
+        {
+            StringBuilder sbSQL = new StringBuilder();
+            int iCounter = 0;
+
+            try
+            {
+                if (sRowId == "")
+                {
+                    sbSQL.Append("SELECT COUNT(ROW_ID) as count FROM TPA_POLICY_PARMS WHERE POLICY_SYSTEM_ID = ~POLICY_SYSTEM_ID~ AND AGENT_CODE = ~AGENT_CODE~ AND MCO_CODE = ~MCO_CODE~ AND PCO_CODE = ~PCO_CODE~ AND BUS_UNIT_CODE =- ~BUS_UNIT_CODE~ AND BUS_SEGMENT_CODE = ~BUS_SEGMENT_CODE~ AND GROUP_ID = ~GROUP_ID~");
+                    int recordCountOfTPA = Convert.ToInt32(objConn.ExecuteReader(sbSQL.ToString(), dictParams));
+                    if (recordCountOfTPA > 0)
+                    {
+                        iCounter = 1;
+                    }
+                    sbSQL.Append("SELECT COUNT(ROW_ID) as count from TPA_POLICY_PARMS WHERE POLICY_SYSTEM_ID = ~POLICY_SYSTEM_ID~ AND GROUP_ID = ~GROUP_ID~");
+                    int recordCount = Convert.ToInt32(objConn.ExecuteReader(sbSQL.ToString(), dictParams));
+                    if (recordCount > 10)
+                    {
+                        iCounter = 2;
+                    }
+                    sRowId = Convert.ToString(Claims.Common.Utilities.GetNextUID(ConnectString, "TPA_POLICY_PARMS", m_iClientId));
+                    if (sRowId == "")
+                    {
+                        iCounter = 0;
+                    }
+                    sbSQL.Append("INSERT INTO TPA_POLICY_PARMS VALUES(~ROW_ID~, ~GROUP_ID~, ~AGENT_CODE~, ~MCO_CODE~, ~PCO_CODE~, ~BUS_UNIT_CODE~,~BUS_SEGMENT_CODE~,~POLICY_SYSTEM_ID~");
+                }
+                else
+                {
+                    sbSQL.Append("UPDATE TPA_POLICY_PARMS SET GROUP_ID = ~GROUP_ID~ ,AGENT_CODE = ~AGENT_CODE~,MCO_CODE = ~MCO_CODE~ , PCO_CODE = ~PCO_CODE~, BUS_UNIT_CODE = ~BUS_UNIT_CODE~ , BUS_SEGMENT_CODE = ~BUS_SEGMENT_CODE~ ,POLICY_SYSTEM_ID = ~POLICY_SYSTEM_ID~ WHERE  ROW_ID = ~ROW_ID~");
+                }
+                DbFactory.ExecuteNonQuery(ConnectString, sbSQL.ToString(), dictParams);
+            }
+            catch (Exception p_objEx)
+            {
+                if (iCounter == 1)
+                {
+                    throw new RMAppException(Globalization.GetString("PolicySearchDataSetup.Record.Exist", m_iClientId), p_objEx);
+                }
+                else if (iCounter == 2)
+                {
+                    throw new RMAppException(Globalization.GetString("PolicySearchDataSetup.Record.Limit", m_iClientId), p_objEx);
+                }
+                else
+                {
+                    throw new RMAppException(Globalization.GetString("PolicySearchDataSetup.Save.Err", m_iClientId), p_objEx);
+                }
+            }
         }
 
     }
