@@ -54,6 +54,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			FontSize = 10,
 			ForeColor = Color.Black,
 			GlyphAdvanceFactor = 1.0f,
+			Italic = false,
+			Underline = false
 		};
 
 		/// <summary>
@@ -81,14 +83,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// </summary>
 		private float m_dblPageHeight = 0 ;		
 
-		private int m_iPageNumber = 1;        
-		static float MarginLeft = default;
-		static float MarginTop = default;
-		static float MarginRight = default;
-		static float MarginBottom = default;
-		private static float? _lastBaselineOffset = null;
+		private int m_iPageNumber = 1;
+		private float MarginLeft = default;
+		private float MarginTop = default;
+		private float MarginRight = default;
+		private  float? _lastBaselineOffset = null;
 		
-		private static PointF _ip;
+		private  PointF _ip;
 		private float textHeight = 11;
 		private float textWidthSingleChar = 5;
 		private int m_iClientId = 0;
@@ -107,7 +108,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			MarginLeft = 0;
 			MarginTop = 0;
 			MarginRight = 0;
-			MarginBottom = 0;
 			_ip = new PointF(MarginLeft, MarginTop);
 			m_iClientId = p_iClientId;
 		}
