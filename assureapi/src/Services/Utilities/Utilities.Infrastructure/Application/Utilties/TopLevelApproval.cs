@@ -194,10 +194,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 objSettings = new SysSettings(ConnectString, m_iClientId, configKeys, connectionStrings);
                 sbLOBSelection = new StringBuilder();
-                if (!objSettings.UseGCLOB)
-                {
-                    sbLOBSelection.Append("GC");
-                }
+				GetFirst(objSettings, sbLOBSelection);
                 if (!objSettings.UseVALOB)
                 {
                     sbLOBSelection.Append("*VA");
@@ -225,9 +222,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
 
                 objXmlNode = p_objXmlDocument.SelectSingleNode("//LOBsDeselectedInGenSysParms");
-				LOBSelection(sbLOBSelection, objXmlNode);
+                LOBSelection(sbLOBSelection, objXmlNode);
 
-				sbLOBSelection2 = new StringBuilder();
+                sbLOBSelection2 = new StringBuilder();
                 if (objSettings.UseGCLOB)
                 {
                     sbLOBSelection2.Append("GC");
@@ -259,7 +256,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
 
                 objXmlNode = p_objXmlDocument.SelectSingleNode("//LOBselectedInGenSysParms");
-				LOBSelection(sbLOBSelection2, objXmlNode);
+                LOBSelection(sbLOBSelection2, objXmlNode);
 
                 return p_objXmlDocument;
             }
@@ -272,6 +269,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				throw new RMAppException(Globalization.GetString("TopLevelApproval.Get.Error", m_iClientId), p_objExp);   
 			}
 		}
+
+        private static void GetFirst(SysSettings objSettings, StringBuilder sbLOBSelection)
+        {
+            if (!objSettings.UseGCLOB)
+            {
+                sbLOBSelection.Append("GC");
+            }
+        }
 
         private static void LOBSelection(StringBuilder Selection, XmlNode objXmlNode)
         {
