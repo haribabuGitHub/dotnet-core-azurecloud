@@ -177,7 +177,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     if (sLine.Trim() != "" && sLine.Trim().Substring(0, 1) == "[")
                     {
 
-                        GetBestDefFilter(tmpBest, sLine, out iFilterNum, bEnd);
+                        tmpBest= GetBestDefFilter(tmpBest, sLine, out iFilterNum, bEnd);
 
                     }
                     else
@@ -188,7 +188,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             continue;
                         sKeyword = sLine.Trim().ToUpper().Substring(0, iPtr - 1).Trim();
                         sValue = sLine.Substring(iPtr + 1, sLine.Length - iPtr - 1).Trim();
-                        GetBestDefPriority(tmpBest,sKeyword, sValue,  p_ID, out bEnd,  iFilterNum);
+                        tmpBest= GetBestDefPrioritySwitch(tmpBest,sKeyword, sValue,  p_ID, out bEnd,  iFilterNum);
                     }
                 }
                 return tmpBest;
@@ -214,7 +214,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             return tmpBest;
         }
-        private static BestDefinition GetBestDefPriority(BestDefinition tmpBest ,string sKeyword,string sValue ,int p_ID,out bool bEnd, int iFilterNum)
+        private static BestDefinition GetBestDefPrioritySwitch(BestDefinition tmpBest ,string sKeyword,string sValue ,int p_ID,out bool bEnd, int iFilterNum)
         {
             bEnd = false;
             switch (sKeyword)
@@ -228,7 +228,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     tmpBest.DEF_ID = Conversion.ConvertStrToInteger(sValue);
                     break;
                 case "PRIORITY":
-                    GetBestDefPriority(sValue, tmpBest);
+                    tmpBest= GetBestDefPriority(sValue, tmpBest);
                     break;
                 case "TIME_ESTIMATE":
                     tmpBest.TaskEst = Conversion.ConvertStrToInteger(sValue) / 60;

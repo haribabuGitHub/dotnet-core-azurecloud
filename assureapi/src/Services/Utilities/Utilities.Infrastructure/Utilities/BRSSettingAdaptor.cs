@@ -59,7 +59,7 @@
         /// <param name="oFields"></param>
         /// <param name="oKeepOnNextFields"></param>
         /// <param name="oCandidateFields"></param>
-        private void GetSettingsoField(string sKeepOnNextFields, IEnumerable<XElement> oFields, ref XElement oKeepOnNextFields, ref XElement oCandidateFields)
+        private void GetSettingsforField(string sKeepOnNextFields, IEnumerable<XElement> oFields, ref XElement oKeepOnNextFields, ref XElement oCandidateFields)
         {
             foreach (XElement oField in oFields)
             {
@@ -103,7 +103,7 @@
                 XElement oCandidateFields = XElement.Parse("<CandidateFields/>");
                 XElement oKeepOnNextFields = XElement.Parse("<KeepOnNextFields/>");
                 string sKeepOnNextFields = string.Format("{0}{1}{0}", m_FieldDelimiter, p_objBrsSetting.KeepOnNext);
-                GetSettingsoField(sKeepOnNextFields, oFields, ref  oKeepOnNextFields, ref oCandidateFields);
+                GetSettingsforField(sKeepOnNextFields, oFields, ref  oKeepOnNextFields, ref oCandidateFields);
                 oXmlOut.Add(oCandidateFields);
                 oXmlOut.Add(oKeepOnNextFields);
 
@@ -129,7 +129,7 @@
 
                 XElement xDupSplitsCriteria = new XElement("DupSplitsCriteria");
 
-                xDupSplitsCriteria = GetSettingsobjElement(sDupSplitsCriteria, xDupSplitsCriteria);
+                xDupSplitsCriteria = GetSettingsDupCriteria(sDupSplitsCriteria, xDupSplitsCriteria);
 
 
                 oXmlOut.Add(xDupSplitsCriteria);
@@ -147,7 +147,7 @@
             p_objXmlOut.LoadXml(oXmlOut.ToString());
         }
 
-        private XElement GetSettingsobjElement(string sDupSplitsCriteria, XElement xDupSplitsCriteria)
+        private XElement GetSettingsDupCriteria(string sDupSplitsCriteria, XElement xDupSplitsCriteria)
         {
 
             xDupSplitsCriteria.SetAttributeValue("value", sDupSplitsCriteria);

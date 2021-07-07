@@ -230,8 +230,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sCode = "";
             string sCodeDesc = "";
             string sTmp = "";
-            LocalCache objCache = new LocalCache(m_sConnectionString, m_iClientId, configKeys, connectionStrings);
-          
+            try
+            {
+                LocalCache objCache = new LocalCache(m_sConnectionString, m_iClientId, configKeys, connectionStrings);
+
                 objDS = DbFactory.GetDataSet(m_sConnectionString, sSQL, m_iClientId);
                 foreach (DataRow dr in objDS.Tables[0].Rows)
                 {
@@ -294,8 +296,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                     objElement.AppendChild(objTmpElement);
                 }
-          
-           
+
+            }            
+            finally
+            {
+                objDS = null;
+                objTmpElement = null;
+            }
         }
     }
 }
