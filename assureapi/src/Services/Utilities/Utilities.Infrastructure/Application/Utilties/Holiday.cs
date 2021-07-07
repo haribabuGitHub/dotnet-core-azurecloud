@@ -17,24 +17,24 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// Database fields mapping string array
 		/// </summary>
-		private string[,] arrFields = {
+		private readonly string[,] arrFields = {
 			{"RowId", "HOL_DATE"},
 			{"Date", "HOL_DATE"},
 			{"Desc", "DESCRIPTION"},
 			{"Org", "ORG_EID"}
 		};
-        private int m_iClientId = 0; 
-        UserLogin m_oUserlogin = null;
+        private readonly int m_iClientId = 0;
+        readonly UserLogin m_oUserlogin = null;
 
 		/// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration localConfig;
+		private readonly IConfiguration localConfig;
 
 		/// <summary>
 		/// Connection String List property
 		/// </summary>
-		private ConnectionStrings connectionStrings;
+		private readonly ConnectionStrings connectionStrings;
 
 		
 		/// <summary>
@@ -105,12 +105,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{
 				XMLDoc = p_objXmlDocument;
 				objElm=(XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='Org']");
-				if(objElm!=null)
+				if(objElm!=null && objElm.GetAttribute("orgid") != "")
 				{
-					if(objElm.GetAttribute("orgid")!="")
-					{
-						base.WhereClause = " ORG_EID=" + objElm.GetAttribute("orgid"); 
-					}
+					base.WhereClause = " ORG_EID=" + objElm.GetAttribute("orgid");
 				}
 				base.Get();
 				objElm=(XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='Org']");
@@ -174,93 +171,98 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			string sRowId="";
 			string sOrgId="";
 			string sDesc="";
-			string sDate="";
-			string sSQL="";
-            int iCounter=0; 
+			string sDate="";		         
 			string sCurrentId="";
-			XmlElement objElm=null;
-			DbConnection objConn=null;
-            Claims.Db.DbReader objReader; 
+			XmlElement objElm=null;			
+            
 			try
-			{
-				objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='RowId']");
-				if(objElm!=null)
-					sRowId= Conversion.GetDate(objElm.InnerText);
+            {
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='RowId']");
+                if (objElm != null)
+                    sRowId = Conversion.GetDate(objElm.InnerText);
 
-				objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='Date']");
-				if(objElm!=null)
-                    
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='Date']");
+                if (objElm != null)
+
                     sDate = Conversion.GetDate(Conversion.GetDateInServerFormat((objElm.InnerText), m_oUserlogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings));
 
-				objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='Desc']");
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='Desc']");
                 if (objElm != null)
                 {
                     sDesc = objElm.InnerText;
                     sDesc = sDesc.Replace("'", "''");
-                    
-                }
-				objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='Org']");
-				if(objElm!=null)
-					sOrgId=objElm.GetAttribute("codeid");
 
-				objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='Org']");
-				if(objElm!=null)
-					sCurrentId=objElm.GetAttribute("currentid");
+                }
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='Org']");
+                if (objElm != null)
+                    sOrgId = objElm.GetAttribute("codeid");
+
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='Org']");
+                if (objElm != null)
+                    sCurrentId = objElm.GetAttribute("currentid");
 
                 arrId = p_objXmlDocument.SelectSingleNode("//control[@name='Org_orglist']").InnerText.Split('|');
-				
-				objConn = DbFactory.GetDbConnection(ConnectString);
-				objConn.Open(); 
-                if (sRowId == "")
-                {
-                sSQL = "SELECT * FROM SYS_HOLIDAYS WHERE HOL_DATE='" + sDate + "'";
-                objReader = objConn.ExecuteReader(sSQL);
-                while (objReader.Read())
-                    {
-                        iCounter = 1;
-                        throw new Exception();  
-                    }
-                objReader.Close();
-                }
-                if (sRowId != "")
-                {
-                    sSQL = "DELETE FROM SYS_HOLIDAYS WHERE HOL_DATE='" + sRowId + "' AND ORG_EID=" + sCurrentId;
-                    objConn.ExecuteNonQuery(sSQL);
-                }
-
-
-                for (int iCtr = 0; iCtr < arrId.Length; iCtr++)
-                {
-                    if (arrId[iCtr] != "")
-                    {
-                        sSQL = "INSERT INTO SYS_HOLIDAYS VALUES('" + sDate + "','" + sDesc + "'," + arrId[iCtr] + ")";
-                        objConn.ExecuteNonQuery(sSQL);
-                    }
-                }
-
+                
+                SaveHoliday(arrId, sRowId, sDesc, sDate, sCurrentId);
                 return XMLDoc;
             }
             catch (Exception p_objEx)
-            {
-                
-                if (iCounter != 0)
-                {
-                    throw new RMAppException(Globalization.GetString("Holiday.Record.Exist",m_iClientId), p_objEx);
-                }
-                else
-                {
-                    throw new RMAppException(Globalization.GetString("Holiday.Save.Err",m_iClientId), p_objEx);
-                }
+            {                
+				throw new RMAppException(Globalization.GetString("Holiday.Save.Err",m_iClientId), p_objEx);
             }
-			finally
-			{
-				objElm=null;
-				if(objConn!=null)
+		}
+
+        private void SaveHoliday(string[] arrId, string sRowId, string sDesc, string sDate, string sCurrentId)
+        {
+			string sSQL = "";
+			int iCounter = 0;
+			DbConnection objConn = null;
+			Claims.Db.DbReader objReader;
+			try
+            {
+				objConn = DbFactory.GetDbConnection(ConnectString);
+				objConn.Open();
+				if (string.IsNullOrEmpty(sRowId))
 				{
-					objConn.Dispose();
-					objConn=null;
+					sSQL = "SELECT * FROM SYS_HOLIDAYS WHERE HOL_DATE='" + sDate + "'";
+					objReader = objConn.ExecuteReader(sSQL);
+					while (objReader.Read())
+					{
+						iCounter = 1;
+					}
+					objReader.Close();
+					sSQL = "DELETE FROM SYS_HOLIDAYS WHERE HOL_DATE='" + sRowId + "' AND ORG_EID=" + sCurrentId;
+					objConn.ExecuteNonQuery(sSQL);
+				}
+
+				for (int iCtr = 0; iCtr < arrId.Length; iCtr++)
+				{
+					if (arrId[iCtr] != "")
+					{
+						sSQL = "INSERT INTO SYS_HOLIDAYS VALUES('" + sDate + "','" + sDesc + "'," + arrId[iCtr] + ")";
+						objConn.ExecuteNonQuery(sSQL);
+					}
 				}
 			}
-		}
-	}
+			catch (Exception p_objEx)
+			{
+				if (iCounter != 0)
+				{
+					throw new RMAppException(Globalization.GetString("Holiday.Record.Exist", m_iClientId), p_objEx);
+				}
+				else
+				{
+					throw new RMAppException(Globalization.GetString("Holiday.Save.Err", m_iClientId), p_objEx);
+				}
+			}
+			finally
+			{
+				if (objConn != null)
+				{
+					objConn.Dispose();
+					objConn = null;
+				}
+			}
+        }
+    }
 }
