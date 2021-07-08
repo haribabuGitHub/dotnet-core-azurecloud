@@ -33,10 +33,10 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			BRSCPTExtendedCodeDetails objBRSCPT=null; 			
+			BrscptExtendedCodeDetails objBRSCPT=null; 			
 			try
 			{
-				objBRSCPT = new BRSCPTExtendedCodeDetails(connectionString,base.ClientId, configKeys, connectionStringKeys);
+				objBRSCPT = new BrscptExtendedCodeDetails(connectionString,base.ClientId, configKeys, connectionStringKeys);
 				
 				p_objXmlOut=objBRSCPT.Get(p_objXmlIn);
 				return true;
@@ -66,10 +66,10 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			BRSCPTExtendedCodeDetails objBRSCPT=null; 			
+			BrscptExtendedCodeDetails objBRSCPT=null; 			
 			try
 			{
-				objBRSCPT = new BRSCPTExtendedCodeDetails(connectionString,base.ClientId, configKeys, connectionStringKeys);
+				objBRSCPT = new BrscptExtendedCodeDetails(connectionString,base.ClientId, configKeys, connectionStringKeys);
 				
 				p_objXmlOut=objBRSCPT.Save(p_objXmlIn);
 				return true;
@@ -99,10 +99,10 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool New(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			BRSCPTExtendedCodeDetails objBRSCPT=null; 			
+			BrscptExtendedCodeDetails objBRSCPT=null; 			
 			try
 			{
-				objBRSCPT = new BRSCPTExtendedCodeDetails(connectionString,base.ClientId, configKeys, connectionStringKeys);
+				objBRSCPT = new BrscptExtendedCodeDetails(connectionString,base.ClientId, configKeys, connectionStringKeys);
 				
 				p_objXmlOut=objBRSCPT.New(p_objXmlIn);
 				return true;
