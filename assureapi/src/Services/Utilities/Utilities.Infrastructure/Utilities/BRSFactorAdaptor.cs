@@ -33,10 +33,10 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			BRSFactor objBRSFct=null; 			
+			BrsFactor objBRSFct=null; 			
 			try
 			{
-				objBRSFct = new BRSFactor(connectionString,base.ClientId, configKeys, connectionStringKeys);
+				objBRSFct = new BrsFactor(connectionString,base.ClientId, configKeys, connectionStringKeys);
 				
 				p_objXmlOut=objBRSFct.Get(p_objXmlIn);
 				return true;
@@ -67,10 +67,10 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool New(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			BRSFactor objBRSFct=null; 			
+			BrsFactor objBRSFct=null; 			
 			try
 			{
-				objBRSFct = new BRSFactor(connectionString,base.ClientId, configKeys, connectionStringKeys);
+				objBRSFct = new BrsFactor(connectionString,base.ClientId, configKeys, connectionStringKeys);
 				p_objXmlOut=objBRSFct.New(p_objXmlIn);
 				return true;
 			}
@@ -100,10 +100,10 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			BRSFactor objBRSFct=null; 			
+			BrsFactor objBRSFct=null; 			
 			try
 			{
-				objBRSFct = new BRSFactor(connectionString,base.ClientId, configKeys, connectionStringKeys);
+				objBRSFct = new BrsFactor(connectionString,base.ClientId, configKeys, connectionStringKeys);
 				
 				p_objXmlOut=objBRSFct.Save(p_objXmlIn);
 				return true;
@@ -133,10 +133,10 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool Delete(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			BRSFactor objBRSFct=null; 			
+			BrsFactor objBRSFct=null; 			
 			try
 			{
-				objBRSFct = new BRSFactor(connectionString,base.ClientId, configKeys, connectionStringKeys);
+				objBRSFct = new BrsFactor(connectionString,base.ClientId, configKeys, connectionStringKeys);
 				
 				p_objXmlOut=objBRSFct.Delete(p_objXmlIn);
 				return true;
