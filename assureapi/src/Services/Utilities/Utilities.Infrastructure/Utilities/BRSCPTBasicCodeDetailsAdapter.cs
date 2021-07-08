@@ -33,10 +33,10 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			BRSCPTBasicCodeDetails objBRSCPT=null; 			
+			BrscptBasicCodeDetails objBRSCPT=null; 			
 			try
 			{
-                objBRSCPT = new BRSCPTBasicCodeDetails(userLogin, connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objBRSCPT = new BrscptBasicCodeDetails(userLogin, connectionString, base.ClientId, configKeys, connectionStringKeys);
 				p_objXmlOut=objBRSCPT.Get(p_objXmlIn);
 				return true;
 			}
@@ -65,10 +65,10 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			BRSCPTBasicCodeDetails objBRSCPT=null; 			
+			BrscptBasicCodeDetails objBRSCPT=null; 			
 			try
 			{
-				objBRSCPT = new BRSCPTBasicCodeDetails(connectionString,base.ClientId, configKeys, connectionStringKeys);
+				objBRSCPT = new BrscptBasicCodeDetails(connectionString,base.ClientId, configKeys, connectionStringKeys);
 				p_objXmlOut = objBRSCPT.Save(p_objXmlIn, base.userLogin);
 				return true;
 			}
