@@ -1,26 +1,24 @@
 ﻿// <copyright file="CodesController.cs" company="DXC">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
-using Claims.Models;
-using Claims.Security;
-using Claims.Security.Encryption;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.FileProviders;
-using Microsoft.Extensions.Primitives;
-using SettingsAPI.Helper;
-using System;
-using System.Collections;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
-using System.Xml.Linq;
-
 namespace Settings.API.Controllers
 {
+    using System;
+    using System.Collections;
+    using System.IO;
+    using System.Linq;
+    using System.Threading.Tasks;
+    using System.Xml.Linq;
+    using Claims.Models;
+    using Claims.Security;
+    using Claims.Security.Encryption;
+    using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.FileProviders;
+    using Microsoft.Extensions.Primitives;
+    using SettingsAPI.Helper;
+
     /// <summary>
     /// The Codes Controller.
     /// </summary>
@@ -36,13 +34,10 @@ namespace Settings.API.Controllers
         /// <param name="codesListManager">codesListManager.</param>
         /// <param name="configuration">configuration.</param>
         /// <param name="connectionStringProvider">connectionStringProvider.</param>
-        /// <param name="httpContextAccessor">httpContextAccessor.</param>
-        public SettingsController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider,
-            IHttpContextAccessor httpContextAccessor, IFileProvider fileProvider,IHelper helper)
+        public SettingsController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IFileProvider fileProvider,IHelper helper)
         {
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
-            this.httpContextAccessor = httpContextAccessor;
             this.fileProvider = fileProvider;
             this._helper = helper;
         }
@@ -57,7 +52,7 @@ namespace Settings.API.Controllers
         {
             get
             {
-                if (object.ReferenceEquals(this.userLogin, null))
+                if (this.userLogin is null)
                 {
                     this.userLogin = this.Request.HttpContext.Items["UserLogin"] as UserLogin ?? new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStringKeys);
                 }
@@ -75,7 +70,15 @@ namespace Settings.API.Controllers
             {
                 if (!this.clientId.HasValue)
                 {
-                    this.clientId = this.configKeys.GetValue<bool>("CloudDeployed") ? (this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : default(int)) : default(int);
+                    if (this.configKeys.GetValue<bool>("CloudDeployed"))
+                    {
+                        this.clientId = this.Request.Headers.TryGetValue("clientId", out StringValues value) ?
+                        Convert.ToInt32(RMCryptography.DecryptString(value)) : default;
+                    }
+                    else
+                    {
+                        this.clientId = default;
+                    }
                 }
 
                 return this.clientId.Value;
@@ -125,13 +128,12 @@ namespace Settings.API.Controllers
         /// Gets or sets Request Scheme.
         /// </summary>
         private readonly IHelper _helper;
-        private readonly IHttpContextAccessor httpContextAccessor;
-        private IConfiguration configKeys;
+        private readonly IConfiguration configKeys;
 
         /// <summary>
         /// Connection String Keys.
         /// </summary>
-        private ConnectionStrings connectionStringKeys;
+        private readonly ConnectionStrings connectionStringKeys;
         private int? clientId;
         private UserLogin userLogin = null;
 
@@ -151,7 +153,7 @@ namespace Settings.API.Controllers
         /// <returns>Codes.</returns>
         [Route("websettings", Name = "websettings")]
         [HttpGet]
-        public async Task<IActionResult> websettings()
+        public async Task<IActionResult> Websettings()
         {
             var elements = XElement.Load(this.fileProvider.GetFileInfo(Path.Combine("/storage/claims/userdata/configsetting/websetting.xml")).PhysicalPath).Elements().ToList();
             return await Task.Run(() => this.Ok(elements.ToDictionary(key => key.Attribute("SectionName").Value,
@@ -165,7 +167,7 @@ namespace Settings.API.Controllers
         /// <returns>Codes.</returns>
         [Route("appsettings", Name = "appsettings")]
         [HttpGet]
-        public async Task<IActionResult> appsettings()
+        public async Task<IActionResult> AppSettings()
         {
             var elements = XElement.Load(this.fileProvider.GetFileInfo(Path.Combine("/storage/claims/userdata/configsetting/appsetting.xml")).PhysicalPath).Elements().ToList();
             return await Task.Run(() => this.Ok(elements.ToDictionary(key => key.Attribute("SettingName").Value,
