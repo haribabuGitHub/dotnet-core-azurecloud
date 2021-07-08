@@ -344,13 +344,7 @@ namespace Utilities.API.Controllers
                         APIMessage message = default(APIMessage);
                         foreach (XmlNode node in xmlReturnErrorTest.SelectNodes("//MsgStatus/ExtendedStatus"))
                         {
-                            if (!object.ReferenceEquals(node.SelectSingleNode("//ExtendedStatusDesc"), null))
-                            {
-                                message = new APIMessage();
-                                message.Message = node.SelectSingleNode("//ExtendedStatusDesc").InnerText;
-                                message.Type = MessageType.ERROR;
-                                this.viewModel.Errors.Add(message);
-                            }
+                            this.AddViewModelError(node, ref message);
                         }
                     }
                     else
@@ -874,15 +868,7 @@ namespace Utilities.API.Controllers
             int index = rmxRef.IndexOf("/@");
             string elementPath = string.Empty;
             string attributeName = string.Empty;
-            if (index > 0)
-            {
-                elementPath = rmxRef.Substring(0, index);
-                attributeName = rmxRef.Substring(index + 2);
-            }
-            else
-            {
-                elementPath = rmxRef;
-            }
+            elementPath = GetElementPath(index, rmxRef, out attributeName);
 
             XElement oParentElement = null;
             string sElementName = string.Empty;
@@ -1390,6 +1376,36 @@ namespace Utilities.API.Controllers
             }
 
             return httpVerbValue;
+        }
+
+        private string GetElementPath(int index, string rmxRef, out string attributeName)
+        {
+            attributeName = string.Empty;
+            if (index > 0)
+            {
+                attributeName = rmxRef.Substring(index + 2);
+                return rmxRef.Substring(0, index);
+            }
+            else
+            {
+                return rmxRef;
+            }
+        }
+
+        /// <summary>
+        /// Add View Model Error.
+        /// </summary>
+        /// <param name="node">node.</param>
+        /// <param name="message">message.</param>
+        private void AddViewModelError(XmlNode node, ref APIMessage message)
+        {
+            if (!object.ReferenceEquals(node.SelectSingleNode("//ExtendedStatusDesc"), null))
+            {
+                message = new APIMessage();
+                message.Message = node.SelectSingleNode("//ExtendedStatusDesc").InnerText;
+                message.Type = MessageType.ERROR;
+                this.viewModel.Errors.Add(message);
+            }
         }
     }
 }

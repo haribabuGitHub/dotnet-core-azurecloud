@@ -70,28 +70,7 @@ namespace Claims.ResourceAPI.Helpers
                 }
 
                 gridState = gridStates.FirstOrDefault(x => x.Item1 == userLogin.UserId && x.Item3.Equals(userLogin.objUser.NlsCode));
-                if (!object.ReferenceEquals(gridState, null))
-                {
-                    sGridState = gridState.Item4;
-                }
-
-                if (string.IsNullOrEmpty(sGridState))
-                {
-                    gridState = gridStates.FirstOrDefault(x => x.Item2 == userLogin.GroupId && x.Item3.Equals(userLogin.objUser.NlsCode));
-                    if (!object.ReferenceEquals(gridState, null))
-                    {
-                        sGridState = gridState.Item4;
-                    }
-                }
-
-                if (string.IsNullOrEmpty(sGridState))
-                {
-                    gridState = gridStates.FirstOrDefault(x => x.Item1 == -1 && x.Item2 == -1 && x.Item3.Equals(userLogin.objUser.NlsCode));
-                    if (!object.ReferenceEquals(gridState, null))
-                    {
-                        sGridState = gridState.Item4;
-                    }
-                }
+                sGridState = SetGridState(sGridState, gridState, userLogin, gridStates);
 
                 if (string.IsNullOrEmpty(sGridState))
                 {
@@ -111,6 +90,41 @@ namespace Claims.ResourceAPI.Helpers
             {
                 throw ex;
             }
+        }
+
+        /// <summary>
+        /// Set Grid State.
+        /// </summary>
+        /// <param name="sGridState">Grid State.</param>
+        /// <param name="gridState">grid State List.</param>
+        /// <param name="userLogin">User Login.</param>
+        /// <param name="gridStates">grid States List.</param>
+        /// <returns>string Grid State.</returns>
+        private static string SetGridState(string sGridState, Tuple<int, int, int, string> gridState, UserLogin userLogin, List<Tuple<int, int, int, string>> gridStates)
+        {
+            if (!object.ReferenceEquals(gridState, null))
+            {
+                return gridState.Item4;
+            }
+
+            if (string.IsNullOrEmpty(sGridState))
+            {
+                gridState = gridStates.FirstOrDefault(x => x.Item2 == userLogin.GroupId && x.Item3.Equals(userLogin.objUser.NlsCode));
+                if (!object.ReferenceEquals(gridState, null))
+                {
+                    return gridState.Item4;
+                }
+            }
+
+            if (string.IsNullOrEmpty(sGridState))
+            {
+                gridState = gridStates.FirstOrDefault(x => x.Item1 == -1 && x.Item2 == -1 && x.Item3.Equals(userLogin.objUser.NlsCode));
+                if (!object.ReferenceEquals(gridState, null))
+                {
+                    return gridState.Item4;
+                }
+            }
+            return sGridState;
         }
 
         /// <summary>

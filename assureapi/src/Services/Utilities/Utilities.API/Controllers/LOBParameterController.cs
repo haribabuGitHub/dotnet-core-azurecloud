@@ -50,11 +50,6 @@ namespace Utilities.API.Controllers
         private readonly IHttpContextAccessor httpContextAccessor;
 
         /// <summary>
-        /// The file provider.
-        /// </summary>
-        private readonly IFileProvider fileProvider;
-
-        /// <summary>
         /// Initializes a new instance of the <see cref="LOBParameterController"/> class.
         /// </summary>
         /// <param name="configuration">AppSetting Keys.</param>
@@ -77,7 +72,6 @@ namespace Utilities.API.Controllers
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.httpContextAccessor = httpContextAccessor;
-            this.fileProvider = fileProvider;
             this.logger = logger;
         }
 

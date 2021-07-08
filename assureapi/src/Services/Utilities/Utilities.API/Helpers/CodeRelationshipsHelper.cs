@@ -42,25 +42,8 @@ namespace Utilities.API.Helpers
             var options = adaptorResponse.Document.CodeRelationships.Control.Where(x => x.Name == "lstComponentsCode").ToList().SelectMany(x => x.Label).ToList();
             var clmTypeCodes = adaptorResponse.Document.CodeRelationships.Control.Where(x => x.Name == "lstClaimType").ToList().SelectMany(x => x.Label).ToList().OrderBy(x => x.Text).ToList();
 
-            if (!string.IsNullOrEmpty(objCodeRelationships.RelatedLossComponentsIds))
-            {
-                Codes code;
-                string[] sourceCodeArray = objCodeRelationships.RelatedLossComponentsIds.Split(',');
-                foreach (string codeId in sourceCodeArray)
-                {
-                    if (!string.IsNullOrEmpty(codeId.Trim()))
-                    {
-                        code = new Codes();
-                        code.Id = Conversion.ConvertStrToInteger(codeId);
-                        code.Desc = options.Any(x => x.Value == code.Id.ToString()) ? options.First(x => x.Value == code.Id.ToString()).Text : "";
-                        if (!string.IsNullOrEmpty(code.Desc))
-                        {
-                            objCodeRelationships.RelatedLossComponentsList.Add(code);
-                            objCodeRelationships.RelatedLossComponentsList = objCodeRelationships.RelatedLossComponentsList.OrderBy(x => x.Desc).ToList();
-                        }
-                    }
-                }
-            }
+            AddRelatedLossComponentsList(objCodeRelationships.RelatedLossComponentsIds, options, ref objCodeRelationships);
+
 
             this.RenameControls(objCodeRelationships.RelationshipSubTypeList, objCodeRelationships.RelationshipSubType, ref objCodeRelationships);
 
@@ -203,5 +186,27 @@ namespace Utilities.API.Helpers
             }
         }
 
+        private void AddRelatedLossComponentsList(string relatedLossComponentsIds, List<Label> options, ref CodeRelationships objCodeRelationships)
+        {
+            if (!string.IsNullOrEmpty(relatedLossComponentsIds))
+            {
+                Codes code;
+                string[] sourceCodeArray = relatedLossComponentsIds.Split(',');
+                foreach (string codeId in sourceCodeArray)
+                {
+                    if (!string.IsNullOrEmpty(codeId.Trim()))
+                    {
+                        code = new Codes();
+                        code.Id = Conversion.ConvertStrToInteger(codeId);
+                        code.Desc = options.Any(x => x.Value == code.Id.ToString()) ? options.First(x => x.Value == code.Id.ToString()).Text : "";
+                        if (!string.IsNullOrEmpty(code.Desc))
+                        {
+                            objCodeRelationships.RelatedLossComponentsList.Add(code);
+                            objCodeRelationships.RelatedLossComponentsList = objCodeRelationships.RelatedLossComponentsList.OrderBy(x => x.Desc).ToList();
+                        }
+                    }
+                }
+            }
+        }
     }
 }

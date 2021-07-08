@@ -20,13 +20,13 @@ namespace Claims.CodesAPI.Controllers
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Routing;
     using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.FileProviders;
     using Microsoft.Extensions.Primitives;
 
     /// <summary>
     /// The Codes Controller.
     /// </summary>
     //[Authorize]
+
     [Route("codestable/{codetablename}/codes")]
     [ApiController]
     public class CodesController : ControllerBase
@@ -39,14 +39,13 @@ namespace Claims.CodesAPI.Controllers
         /// <param name="configuration">configuration.</param>
         /// <param name="connectionStringProvider">connectionStringProvider.</param>
         /// <param name="httpContextAccessor">httpContextAccessor.</param>
-        public CodesController(ICodesListManager codesListManager, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor, IFileProvider fileProvider)
+        public CodesController(ICodesListManager codesListManager, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor)
         {
             this.codesListManager = codesListManager;
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.httpContextAccessor = httpContextAccessor;
             this.isHttps = this.httpContextAccessor.HttpContext.Request.IsHttps;
-            this.fileProvider = fileProvider;
         }
 
         /// <summary>
@@ -118,10 +117,7 @@ namespace Claims.CodesAPI.Controllers
             }
         }
 
-        /// <summary>
-        /// The file provider.
-        /// </summary>
-        private readonly IFileProvider fileProvider;
+        private readonly IConfiguration configKeys;
 
         /// <summary>
         /// Gets or sets Request Scheme.
@@ -130,7 +126,6 @@ namespace Claims.CodesAPI.Controllers
 
         private readonly IHttpContextAccessor httpContextAccessor;
         private ICodesListManager codesListManager;
-        private IConfiguration configKeys;
 
         /// <summary>
         /// Connection String Keys.
@@ -197,37 +192,11 @@ namespace Claims.CodesAPI.Controllers
                 p_objRequest.TableName = (string)this.Request.RouteValues["codetablename"];
                 this.sysSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
 
-                lookupSearchFilter = FilterHelper.GetLookupFilter(requestParams, this.sysSettings.SearchCodeDescription, this.ClientId, this.UserLogin, this.sysSettings.OracleCaseIns, !string.IsNullOrEmpty(p_objRequest.TableName) && p_objRequest.TableName.Equals("states", StringComparison.InvariantCultureIgnoreCase));
-
-                int res = 0;
-                if (!int.TryParse(p_objRequest.Filter, out res))
-                {
-                    p_objRequest.Filter = string.IsNullOrEmpty(p_objRequest.Filter) ? lookupSearchFilter : "(" + p_objRequest.Filter + ") " + ((!string.IsNullOrEmpty(lookupSearchFilter)) ? " AND " + lookupSearchFilter : ""); ;
-                }
-
-                int pageSize = Conversion.ConvertObjToInt(this.sysSettings.CodeUserLimit, this.ClientId);
-                if (!string.IsNullOrEmpty(FilterHelper.GetQueryString(this.Request, "_num")))
-                {
-                    pageSize = Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_num"));
-                }
-
+                lookupSearchFilter = FilterHelper.GetLookupFilter(requestParams, this.sysSettings.SearchCodeDescription, this.UserLogin, this.sysSettings.OracleCaseIns, !string.IsNullOrEmpty(p_objRequest.TableName) && p_objRequest.TableName.Equals("states", StringComparison.InvariantCultureIgnoreCase));
                 int start = 0;
-                if (FilterHelper.GetQueryString(this.Request, "_start") == string.Empty)
-                {
-                    start = (FilterHelper.GetQueryString(this.Request, "_start") != string.Empty ? Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_start")) : 0) + 1;
-                }
-                else
-                {
-                    if (pageSize == 1)
-                    {
-                        int startPage = Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_start"));
-                        start = startPage - 1;
-                    }
-                    else
-                    {
-                        start = Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_start")) / pageSize == 0 ? 1 : (Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_start")) / pageSize) + 1;
-                    }
-                }
+                int pageSize = 10;
+
+                pageSize = Helper.GetPageSize(this.Request, this.sysSettings.CodeUserLimit, this.ClientId, p_objRequest, lookupSearchFilter, out start);
 
                 objLookupCodeList = new LookupCodeList();
 
@@ -303,11 +272,12 @@ namespace Claims.CodesAPI.Controllers
             {
                 requestParams.Remove("_count");
             }
+
             CodeTypeRequestParam p_objRequest = new CodeTypeRequestParam();
             p_objRequest = FilterHelper.DictionaryToObject<CodeTypeRequestParam>(requestParams);
             string tableName = (string)this.Request.RouteValues["codetablename"];
             this.sysSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
-            lookupSearchFilter = FilterHelper.GetLookupFilter(requestParams, this.sysSettings.SearchCodeDescription, this.ClientId, this.UserLogin, this.sysSettings.OracleCaseIns, !string.IsNullOrEmpty(tableName) && tableName.Equals("states", StringComparison.InvariantCultureIgnoreCase));
+            lookupSearchFilter = FilterHelper.GetLookupFilter(requestParams, this.sysSettings.SearchCodeDescription, this.UserLogin, this.sysSettings.OracleCaseIns, !string.IsNullOrEmpty(tableName) && tableName.Equals("states", StringComparison.InvariantCultureIgnoreCase));
             int res = 0;
             if (!int.TryParse(p_objRequest.Filter, out res))
             {

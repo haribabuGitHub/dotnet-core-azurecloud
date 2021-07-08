@@ -40,11 +40,6 @@
         private readonly ConnectionStrings connectionStringKeys;
 
         /// <summary>
-        /// Hosting Env.
-        /// </summary>
-        private readonly IWebHostEnvironment hostingEnv;
-
-        /// <summary>
         /// The client identifier.
         /// </summary>
         private int? clientId;
@@ -164,14 +159,11 @@
         /// <param name="scriptModel">scriptModel.</param>
         /// <param name="config">config.</param>
         /// <param name="connectionStringProvider">connectionStringProvider.</param>
-        /// <param name="hostingEnv">hostingEnv.</param>
-        public ScriptModelsController(IScriptModel scriptModel, IConfiguration config,
-            IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv)
+        public ScriptModelsController(IScriptModel scriptModel, IConfiguration config, IConnectionStringProvider connectionStringProvider)
         {
             this.scriptModel = scriptModel ?? throw new ArgumentNullException(nameof(scriptModel));
             this.configKeys = config;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
-            this.hostingEnv = hostingEnv;
         }
 
         /// <summary>

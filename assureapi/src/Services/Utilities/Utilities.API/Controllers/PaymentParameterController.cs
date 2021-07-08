@@ -50,11 +50,6 @@ namespace Utilities.API.Controllers
         private readonly IHttpContextAccessor httpContextAccessor;
 
         /// <summary>
-        /// The file provider.
-        /// </summary>
-        private readonly IFileProvider fileProvider;
-
-        /// <summary>
         /// Initializes a new instance of the <see cref="PaymentParameterController"/> class.
         /// </summary>
         /// <param name="configuration">AppSetting Configuration.</param>
@@ -77,7 +72,6 @@ namespace Utilities.API.Controllers
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.logger = logger;
-            this.fileProvider = fileProvider;
             this.httpContextAccessor = httpContextAccessor;
         }
 

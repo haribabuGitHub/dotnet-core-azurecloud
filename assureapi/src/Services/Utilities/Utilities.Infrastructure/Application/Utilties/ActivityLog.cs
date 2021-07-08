@@ -12,6 +12,7 @@ using Microsoft.Extensions.Configuration;
 using Claims.Models;
 using Claims.Cache;
 using Conversion = Claims.Common.Conversion;
+using System.Reflection.Metadata.Ecma335;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -115,7 +116,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			XmlDocument objXmlDocument=null;
 			XmlElement objTmpElement=null;
 			string sSQL="";
-			string sTmpParam="";
+			
 			DataSet objDS=null;
             int lRecords = 0;
             int iPageNo = 0;
@@ -129,66 +130,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				{
 					sSQL = "SELECT LAST_NAME,FIRST_NAME,OPERATION,USER_LOGIN,ACCESS_TYPE_CODE,DTTM_LOG ";
 					sSQL = sSQL + " FROM ACTIVITY_LOG A,ENTITY E WHERE E.ENTITY_ID=A.PATIENT_EID";
-					sTmpParam=p_objSearchParam.SelectSingleNode("//PatientLastName").InnerText;
-					if (sTmpParam!="")
-					{
-                        
-                        sSQL = sSQL + " AND upper(E.LAST_NAME) like upper('" + sTmpParam.Replace("'", "''") + "%')";
-					}
-					sTmpParam=p_objSearchParam.SelectSingleNode("//PatientFirstName").InnerText;
-					if (sTmpParam!="")
-					{
-                        
-                        sSQL = sSQL + " AND upper(E.FIRST_NAME) like upper('" + sTmpParam.Replace("'", "''") + "%')";
-					}
-					sTmpParam=p_objSearchParam.SelectSingleNode("//Operation").InnerText;
-					if (sTmpParam!="")
-					{
-						sSQL = sSQL +" AND A.OPERATION = '" + sTmpParam.Replace("'","''")+ "'";
-					}
-					sTmpParam=p_objSearchParam.SelectSingleNode("//AccessType").InnerText;
-					if (sTmpParam!="")
-					{
-						sSQL = sSQL +" AND A.ACCESS_TYPE_CODE = '" + sTmpParam.Replace("'","''")+ "'";
-					}
-					sTmpParam=p_objSearchParam.SelectSingleNode("//FromDate").InnerText;
-					if (sTmpParam!="")
-					{
-						sSQL = sSQL +" AND A.DTTM_LOG >= '" + Conversion.GetDate(sTmpParam.Replace("'","''"))+ "'";
-					}
-					
-					sTmpParam=p_objSearchParam.SelectSingleNode("//ToDate").InnerText;
-					if (sTmpParam!="")
-					{
-                        sSQL = sSQL + "  AND A.DTTM_LOG <='" + Conversion.GetDate(sTmpParam.Replace("'", "''"))+ "235959" + "'";
-					}
-					
-					sTmpParam=p_objSearchParam.SelectSingleNode("//UserLogin").InnerText;
-					if (sTmpParam!="")
-					{
-						sSQL = sSQL +" AND A.USER_LOGIN='" + sTmpParam.Replace("'","''")+ "'";
-					}
-                    sSQL = sSQL + "  ORDER BY A.DTTM_LOG DESC";
+                    sSQL = AppendQueryParam(p_objSearchParam, sSQL);
                     using (LocalCache objCache = new LocalCache(m_sConnectionString, m_iClientID, localConfig, connectionStrings))
                     {
                         using (objDS = DbFactory.GetDataSet(m_sConnectionString, sSQL, m_iClientID))
                         {
                             string sCode = "";
                             string sCodeDesc = "";
-
-                            if (p_objSearchParam.SelectSingleNode("//PageNumber").InnerText != "0")
-                                iPageNo = Conversion.ConvertStrToInteger(p_objSearchParam.SelectSingleNode("//PageNumber").InnerText);
-                            else
-                                iPageNo = 1;
-
-                            int iTotalRecords = objDS.Tables[0].Rows.Count;
-                            int iTotalPages = ((iTotalRecords - 1) / iPageSize) + 1;
-                            int iRowStart = (iPageNo - 1) * iPageSize;
-                            int iRowEnd = iRowStart + iPageSize;
-                            if (iRowEnd > (iTotalRecords - 1))
-                            {
-                                iRowEnd = iTotalRecords;
-                            }
+                            int iTotalPages = 0;
+                            int iTotalRecords = 0;
+                            int iRowStart = 0;
+                            int iRowEnd  = GetPageNumberRowEnd(p_objSearchParam, objDS.Tables[0].Rows.Count, iPageSize, out iPageNo, out iTotalPages, out iTotalRecords, out iRowStart);
 
                             objTmpElement = objXmlDocument.CreateElement("search");
                             objTmpElement.SetAttribute("TotalRows", iTotalRecords.ToString());
@@ -248,6 +200,83 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				objElement=null;
 			}
 		}
-		
-	}
+
+        /// <summary>
+        /// GetPageNumberRowEnd.
+        /// </summary>
+        /// <param name="p_objSearchParam"></param>
+        /// <param name="rowCount"></param>
+        /// <param name="iPageSize"></param>
+        /// <param name="iPageNo"></param>
+        /// <param name="iTotalPages"></param>
+        /// <param name="iTotalRecords"></param>
+        /// <param name="iRowStart"></param>
+        /// <returns></returns>
+        private int GetPageNumberRowEnd(XmlDocument p_objSearchParam, int rowCount, int iPageSize, out int iPageNo, out int iTotalPages, out int iTotalRecords, out int iRowStart)
+        {
+            if (p_objSearchParam.SelectSingleNode("//PageNumber").InnerText != "0")
+                iPageNo = Conversion.ConvertStrToInteger(p_objSearchParam.SelectSingleNode("//PageNumber").InnerText);
+            else
+                iPageNo = 1;
+
+            iTotalRecords = rowCount;
+            iTotalPages = ((iTotalRecords - 1) / iPageSize) + 1;
+            iRowStart = (iPageNo - 1) * iPageSize;
+            int iRowEnd = iRowStart + iPageSize;
+            if (iRowEnd > (iTotalRecords - 1))
+            {
+                iRowEnd = iTotalRecords;
+            }
+            return iRowEnd;
+        }
+
+        
+        private string AppendQueryParam(XmlDocument p_objSearchParam, string sSQL)
+        {
+            string sTmpParam = "";
+
+            sTmpParam = p_objSearchParam.SelectSingleNode("//PatientLastName").InnerText;
+            if (sTmpParam != "")
+            {
+
+                sSQL = sSQL + " AND upper(E.LAST_NAME) like upper('" + sTmpParam.Replace("'", "''") + "%')";
+            }
+            sTmpParam = p_objSearchParam.SelectSingleNode("//PatientFirstName").InnerText;
+            if (sTmpParam != "")
+            {
+
+                sSQL = sSQL + " AND upper(E.FIRST_NAME) like upper('" + sTmpParam.Replace("'", "''") + "%')";
+            }
+            sTmpParam = p_objSearchParam.SelectSingleNode("//Operation").InnerText;
+            if (sTmpParam != "")
+            {
+                sSQL = sSQL + " AND A.OPERATION = '" + sTmpParam.Replace("'", "''") + "'";
+            }
+            sTmpParam = p_objSearchParam.SelectSingleNode("//AccessType").InnerText;
+            if (sTmpParam != "")
+            {
+                sSQL = sSQL + " AND A.ACCESS_TYPE_CODE = '" + sTmpParam.Replace("'", "''") + "'";
+            }
+            sTmpParam = p_objSearchParam.SelectSingleNode("//FromDate").InnerText;
+            if (sTmpParam != "")
+            {
+                sSQL = sSQL + " AND A.DTTM_LOG >= '" + Conversion.GetDate(sTmpParam.Replace("'", "''")) + "'";
+            }
+
+            sTmpParam = p_objSearchParam.SelectSingleNode("//ToDate").InnerText;
+            if (sTmpParam != "")
+            {
+                sSQL = sSQL + "  AND A.DTTM_LOG <='" + Conversion.GetDate(sTmpParam.Replace("'", "''")) + "235959" + "'";
+            }
+
+            sTmpParam = p_objSearchParam.SelectSingleNode("//UserLogin").InnerText;
+            if (sTmpParam != "")
+            {
+                sSQL = sSQL + " AND A.USER_LOGIN='" + sTmpParam.Replace("'", "''") + "'";
+            }
+            sSQL = sSQL + "  ORDER BY A.DTTM_LOG DESC";
+
+            return sSQL;
+        }
+    }
 }

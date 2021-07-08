@@ -39,7 +39,7 @@ namespace ScriptsEditorTestProject
             UserLogin userLoginMock = new UserLogin(0, configKeys.Object, connectionStringKeys.Object.GetConnectionStrings());
             context.Items.Add("UserLogin", userLoginMock);
 
-            controller = new ScriptModelsController(scriptModels.Object, configKeys.Object, connectionStringKeys.Object, hostingEnv.Object)
+            controller = new ScriptModelsController(scriptModels.Object, configKeys.Object, connectionStringKeys.Object)
             {
                 ControllerContext = new ControllerContext()
                 {

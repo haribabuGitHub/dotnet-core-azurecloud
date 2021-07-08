@@ -34,14 +34,14 @@ namespace Claims.ResourceAPI.Helpers
         /// <param name="connectionString">The connection string.</param>
         /// <param name="clientId">The client identifier.</param>
         /// <param name="configuration">The configuration.</param>
-        /// <param name="connectionStrings">The connection strings.</param>
+        /// <param name="connectionStringProvider">The connection strings providers.</param>
         /// <param name="pageId">The page identifier.</param>
         /// <param name="pageName">Name of the page.</param>
         /// <param name="userLanguageCode">The user language code.</param>
-        /// <returns></returns>
-        public Dictionary<string, object> GetLocalResourcesForPage(string connectionString, int clientId, IConfiguration configuration, ConnectionStrings connectionStrings, int pageId, string pageName, string userLanguageCode)
+        /// <returns>Dictionary.</returns>
+        public Dictionary<string, object> GetLocalResourcesForPage(string connectionString, int clientId, IConfiguration configuration, ConnectionStrings connectionStringProvider, int pageId, string pageName, string userLanguageCode)
         {
-            using (LocalCache localCache = new LocalCache(connectionString, clientId, configuration, connectionStrings))
+            using (LocalCache localCache = new LocalCache(connectionString, clientId, configuration, connectionStringProvider))
             {
                 string sKey = string.Format("local_{0}_{1}_{2}", pageId, clientId, userLanguageCode);
                 return localCache.GetLocalResourcesByPage(sKey, pageId, pageName, userLanguageCode);

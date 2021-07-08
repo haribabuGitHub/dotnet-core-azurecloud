@@ -43,7 +43,6 @@ namespace Settings.API.Controllers
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.httpContextAccessor = httpContextAccessor;
-            this.isHttps = this.httpContextAccessor.HttpContext.Request.IsHttps;
             this.fileProvider = fileProvider;
             this._helper = helper;
         }
@@ -125,7 +124,6 @@ namespace Settings.API.Controllers
         /// <summary>
         /// Gets or sets Request Scheme.
         /// </summary>
-        private readonly bool isHttps = false;
         private readonly IHelper _helper;
         private readonly IHttpContextAccessor httpContextAccessor;
         private IConfiguration configKeys;
