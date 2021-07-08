@@ -13,12 +13,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Private variable to store user name
         /// </summary>
-        private readonly string m_sUserName = string.Empty;
+        private readonly string m_sUserName;
 
         /// <summary>
         /// Connection String
         /// </summary>
-        private readonly string m_sConnectString = string.Empty;
+        private readonly string m_sConnectString;
 
         private readonly int m_iClientId = 0;
 
@@ -36,29 +36,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>XML Document with Fund Dormancy List</returns>
         public XmlDocument Get(XmlDocument p_objXmlDocument)
         {
-            XmlElement objElement = null;
-            string sSQL = string.Empty;
-            DbReader objRead = null;
-            XmlElement objLstRow = null;
-            XmlElement objRowTxt = null;
-            string sJurisdictionId = string.Empty;
             try
             {
-                sSQL = "SELECT FUNDS_DORMANCY.*,STATES.STATE_NAME FROM FUNDS_DORMANCY,STATES WHERE FUNDS_DORMANCY.STATE_ID = STATES.STATE_ROW_ID ORDER BY STATES.STATE_NAME";
-                objRead = DbFactory.GetDbReader(m_sConnectString, sSQL);
+                string sSQL = "SELECT FUNDS_DORMANCY.*,STATES.STATE_NAME FROM FUNDS_DORMANCY,STATES WHERE FUNDS_DORMANCY.STATE_ID = STATES.STATE_ROW_ID ORDER BY STATES.STATE_NAME";
+                DbReader objRead = DbFactory.GetDbReader(m_sConnectString, sSQL);
 
-                objElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//FundsDormancyList");
+                XmlElement objElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//FundsDormancyList");
 
                 while (objRead.Read())
                 {
-                    objLstRow = p_objXmlDocument.CreateElement("listrow");
+                    XmlElement objLstRow = p_objXmlDocument.CreateElement("listrow");
 
-                    objRowTxt = p_objXmlDocument.CreateElement("DormancyRowId");
+                    XmlElement objRowTxt = p_objXmlDocument.CreateElement("DormancyRowId");
                     objRowTxt.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("DORMANCY_ROW_ID"));
                     objLstRow.AppendChild(objRowTxt);
 
                     objRowTxt = p_objXmlDocument.CreateElement("JurisdictionId");
-                    sJurisdictionId = Conversion.ConvertObjToStr(objRead.GetValue("STATE_ID"));
+                    string sJurisdictionId = Conversion.ConvertObjToStr(objRead.GetValue("STATE_ID"));
                     objRowTxt.InnerText = sJurisdictionId;
                     objLstRow.AppendChild(objRowTxt);
 
@@ -88,10 +82,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("FundsDormancy.Get.Error", m_iClientId), p_objEx);
             }
-            finally
-            {
-                objRead = null;
-            }
         }
 
         /// <summary>
@@ -102,12 +92,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public XmlDocument Delete(XmlDocument p_objXmlDocument)
         {
             string sRowId = string.Empty;
-            XmlElement objElm = null;
             DbConnection objConn = null;
             string sSQL = string.Empty;
             try
             {
-                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='FundsDormancyGrid']");
+                XmlElement objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='FundsDormancyGrid']");
                 if (objElm != null)
                     sRowId = objElm.InnerText;
 
@@ -127,11 +116,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             finally
             {
-                objElm = null;
                 if (objConn != null)
                 {
                     objConn.Dispose();
-                    objConn = null;
                 }
             }
         }
@@ -147,13 +134,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sJurisdictionId = string.Empty;
             string sUnclaimedDays = string.Empty;
             string sEschetDays = string.Empty;
-            string sSQL = string.Empty;
-            XmlElement objElm = null;
             DbConnection objConn = null;           
             try
             {
 
-                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='DormancyRowId']");
+                XmlElement objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='DormancyRowId']");
                 if (objElm != null)
                     sRowId = objElm.InnerText;
 
@@ -175,7 +160,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 objConn = DbFactory.GetDbConnection(m_sConnectString);
                 objConn.Open();
-                sSQL = UpdateFundsDormancy(sRowId, sJurisdictionId, sUnclaimedDays, sEschetDays);
+                string sSQL = UpdateFundsDormancy(sRowId, sJurisdictionId, sUnclaimedDays, sEschetDays);
 
                 objConn.ExecuteNonQuery(sSQL);
                 return p_objXmlDocument;
@@ -186,11 +171,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             finally
             {
-                objElm = null;
                 if (objConn != null)
                 {
                     objConn.Dispose();
-                    objConn = null;
                 }
             }
         }
@@ -198,11 +181,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private string UpdateFundsDormancy(string sRowId, string sJurisdictionId, string sUnclaimedDays, string sEschetDays)
         {
             StringBuilder sbSql = new StringBuilder();
-            int iNextUID = 0;
-            string sQL = string.Empty;
-            DbReader objRead = null;
+            string sQL;
             bool IsRecordExists = false;
-            string sSQL = string.Empty;
+            string sSQL;
             try
             {
                 if (sRowId != string.Empty)
@@ -212,7 +193,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 else
                 {
                     sQL = "select STATE_ID FROM FUNDS_DORMANCY ";
-                    objRead = DbFactory.GetDbReader(m_sConnectString, sQL);
+                    DbReader objRead = DbFactory.GetDbReader(m_sConnectString, sQL);
                     while (objRead.Read())
                     {
                         int stateId = Claims.Common.Conversion.ConvertObjToInt(objRead.GetValue(0), m_iClientId);
@@ -221,7 +202,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             IsRecordExists = true;
                         }
                     }
-                    iNextUID = Claims.Common.Utilities.GetNextUID(m_sConnectString, "FUNDS_DORMANCY", m_iClientId);
+                    int iNextUID = Claims.Common.Utilities.GetNextUID(m_sConnectString, "FUNDS_DORMANCY", m_iClientId);
                     sbSql = sbSql.Append("INSERT INTO FUNDS_DORMANCY");
                     sbSql = sbSql.Append("(DORMANCY_ROW_ID,STATE_ID, UNCLAIMED_DAYS, ESCHEAT_DAYS, DTTM_RCD_ADDED , ADDED_BY_USER,DTTM_RCD_LAST_UPD,UPDATED_BY_USER)");
                     sbSql = sbSql.Append(" VALUES(");
@@ -267,15 +248,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>xml structure and data</returns>
         public XmlDocument GetSelectedFundsDormancyInfo(XmlDocument p_objXmlDocument)
         {
-            XmlElement objElement = null;
-            string sSQL = string.Empty;
+            string sSQL;
             DbReader objRead = null;
             string sStateName = string.Empty;
-            string sJurisdictionId = string.Empty;
             try
             {
-
-                objElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='DormancyRowId']");
+                XmlElement objElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='DormancyRowId']");
                 if (objElement != null && objElement.InnerText != null && objElement.InnerText.Trim() != "")
                 {
                     sSQL = "SELECT FUNDS_DORMANCY.*,STATES.STATE_NAME FROM FUNDS_DORMANCY,STATES WHERE FUNDS_DORMANCY.STATE_ID = STATES.STATE_ROW_ID AND FUNDS_DORMANCY.DORMANCY_ROW_ID = " + objElement.InnerText;
@@ -283,7 +261,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     while (objRead.Read())
                     {
                         objElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='Jurisdiction']");
-                        sJurisdictionId = Conversion.ConvertObjToStr(objRead.GetValue("STATE_ID"));
+                        string sJurisdictionId = Conversion.ConvertObjToStr(objRead.GetValue("STATE_ID"));
                         objElement.Attributes["codeid"].Value = sJurisdictionId;
                         sStateName = Conversion.ConvertObjToStr(objRead.GetValue("STATE_NAME"));
                         objElement.InnerText = sStateName;
@@ -313,13 +291,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             finally
             {
-                if (objRead != null)
+                if (objRead != null && !objRead.IsClosed)
                 {
-                    if (!objRead.IsClosed)
-                    {
-                        objRead.Close();
-                    }
-                    objRead = null;
+                    objRead.Close();
                 }
             }
         }
