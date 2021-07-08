@@ -529,7 +529,7 @@
 
                         if (p_objRequest.IsIncident)
                         {
-                            querySQL.Append(CodesHelper.DatafieldString());
+                            querySQL.Append(CodesHelper.DatafieldString);
                         }
                         if (!(p_sTableName.ToLower().Equals("event_type") && p_objRequest.FormName.ToLower().Equals("userprivileges")))
                             querySQL.Append(" AND (CODES.DELETED_FLAG = 0 OR CODES.DELETED_FLAG IS NULL)");
@@ -644,7 +644,7 @@
                         querySQL.Append(" WHERE GLOSSARY.SYSTEM_TABLE_NAME = '" + p_sTableName.ToUpper() + "' ");
                         if (p_objRequest.IsIncident)
                         {
-                            querySQL.Append(CodesHelper.DatafieldString());
+                            querySQL.Append(CodesHelper.DatafieldString);
                         }
                         if ((!string.IsNullOrEmpty(p_objRequest.Filter)) && p_objRequest.Filter == "Split_Trans_Type")
                         {
@@ -937,7 +937,7 @@
                         querySQL.Append(" WHERE GLOSSARY.SYSTEM_TABLE_NAME = '" + p_sTableName.ToUpper() + "' ");
                         if (p_objRequest.IsIncident)
                         {
-                            querySQL.Append(CodesHelper.DatafieldString());
+                            querySQL.Append(CodesHelper.DatafieldString);
                         }
                       
                         if (p_sTableName.ToUpper().Equals("RESERVE_TYPE") && (!string.IsNullOrEmpty(p_objRequest.Filter)) && p_objRequest.Filter.ToUpper() == "RESERVE_TYPE_DED_FILTER")
@@ -1208,7 +1208,7 @@
                         }
                         if (p_objRequest.IsIncident)
                         {
-                            querySQL.Append(CodesHelper.DatafieldString());
+                            querySQL.Append(CodesHelper.DatafieldString);
                         }
                         if (!string.IsNullOrEmpty(p_objRequest.Filter))
                         {
@@ -1388,7 +1388,7 @@
                                     querySQL.Append(" WHERE UPPER(GLOSSARY.SYSTEM_TABLE_NAME) = '" + p_sTableName.ToUpper() + "' ");
                                     if (p_objRequest.IsIncident)
                                     {
-                                        querySQL.Append(CodesHelper.DatafieldString());
+                                        querySQL.Append(CodesHelper.DatafieldString);
                                     }
                                 }
                             }
@@ -1399,7 +1399,7 @@
                                 querySQL.Append(" WHERE UPPER(GLOSSARY.SYSTEM_TABLE_NAME) = '" + p_sTableName.ToUpper() + "' ");
                                 if (p_objRequest.IsIncident)
                                 {
-                                    querySQL.Append(CodesHelper.DatafieldString());
+                                    querySQL.Append(CodesHelper.DatafieldString);
                                 }
                             }
                         }
@@ -1413,7 +1413,7 @@
                             querySQL.Append(" WHERE UPPER(GLOSSARY.SYSTEM_TABLE_NAME) = '" + p_sTableName.ToUpper() + "' ");
                             if (p_objRequest.IsIncident)
                             {
-                                querySQL.Append(CodesHelper.DatafieldString());
+                                querySQL.Append(CodesHelper.DatafieldString);
                             }
                             string sTempSql = string.Empty;
                             int iRecCount = 0;

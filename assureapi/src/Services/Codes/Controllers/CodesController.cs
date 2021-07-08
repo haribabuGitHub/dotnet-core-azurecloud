@@ -15,22 +15,48 @@ namespace Claims.CodesAPI.Controllers
     using Claims.Security;
     using Claims.Security.Encryption;
     using Claims.Settings;
-    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.AspNetCore.Routing;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
 
     /// <summary>
     /// The Codes Controller.
     /// </summary>
-    //[Authorize]
-
     [Route("codestable/{codetablename}/codes")]
     [ApiController]
     public class CodesController : ControllerBase
     {
+        /// <summary>
+        /// Gets or sets Request Scheme.
+        /// </summary>
+        private readonly bool isHttps = false;
+        private readonly IHttpContextAccessor httpContextAccessor;
+        private readonly IConfiguration configKeys;
+
+        /// <summary>
+        /// Connection String Keys.
+        /// </summary>
+        private readonly ConnectionStrings connectionStringKeys;
+        private ICodesListManager codesListManager;
+        private int? clientId;
+        private UserLogin userLogin = null;
+
+        /// <summary>
+        /// User Name.
+        /// </summary>
+        private string userName = string.Empty;
+
+        /// <summary>
+        /// Data source Name.
+        /// </summary>
+        private string dsnName = string.Empty;
+
+        /// <summary>
+        /// Authentication Token.
+        /// </summary>
+        private string authToken = string.Empty;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="CodesController"/> class.
         /// The Codes Controller.
@@ -58,7 +84,7 @@ namespace Claims.CodesAPI.Controllers
         {
             get
             {
-                if (object.ReferenceEquals(this.userLogin, null))
+                if (this.userLogin is null)
                 {
                     this.userLogin = this.Request.HttpContext.Items["UserLogin"] as UserLogin ?? new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStringKeys);
                 }
@@ -76,7 +102,15 @@ namespace Claims.CodesAPI.Controllers
             {
                 if (!this.clientId.HasValue)
                 {
-                    this.clientId = this.configKeys.GetValue<bool>("CloudDeployed") ? (this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : default(int)) : default(int);
+                    if (this.configKeys.GetValue<bool>("CloudDeployed"))
+                    {
+                        this.clientId = this.Request.Headers.TryGetValue("clientId", out StringValues value) ?
+                        Convert.ToInt32(RMCryptography.DecryptString(value)) : default;
+                    }
+                    else
+                    {
+                        this.clientId = default;
+                    }
                 }
 
                 return this.clientId.Value;
@@ -117,39 +151,6 @@ namespace Claims.CodesAPI.Controllers
             }
         }
 
-        private readonly IConfiguration configKeys;
-
-        /// <summary>
-        /// Gets or sets Request Scheme.
-        /// </summary>
-        private readonly bool isHttps = false;
-
-        private readonly IHttpContextAccessor httpContextAccessor;
-        private ICodesListManager codesListManager;
-
-        /// <summary>
-        /// Connection String Keys.
-        /// </summary>
-        private ConnectionStrings connectionStringKeys;
-        private int? clientId;
-        private SysSettings sysSettings = null;
-        private UserLogin userLogin = null;
-
-        /// <summary>
-        /// User Name.
-        /// </summary>
-        private string userName = string.Empty;
-
-        /// <summary>
-        /// Data source Name.
-        /// </summary>
-        private string dsnName = string.Empty;
-
-        /// <summary>
-        /// Authentication Token.
-        /// </summary>
-        private string authToken = string.Empty;
-
         /// <summary>
         /// Gets AuthenticationToken.
         /// </summary>
@@ -178,25 +179,21 @@ namespace Claims.CodesAPI.Controllers
             CodesListManager objCodeList = null;
             LookupCodeList objLookupCodeList = null;
             CodeListType codeListType = null;
-            string sRecordsPerPage = string.Empty;
             string allCodes = string.Empty;
             string lookupSearchFilter = string.Empty;
             Dictionary<string, string> requestParams = new Dictionary<string, string>();
             try
             {
                 requestParams = FilterHelper.GetQueryStrings(this.Request);
-                CodeTypeRequestParam p_objRequest = new CodeTypeRequestParam();
+                CodeTypeRequestParam p_objRequest;
 
                 p_objRequest = FilterHelper.DictionaryToObject<CodeTypeRequestParam>(requestParams);
 
                 p_objRequest.TableName = (string)this.Request.RouteValues["codetablename"];
-                this.sysSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
+                SysSettings sysSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
 
-                lookupSearchFilter = FilterHelper.GetLookupFilter(requestParams, this.sysSettings.SearchCodeDescription, this.UserLogin, this.sysSettings.OracleCaseIns, !string.IsNullOrEmpty(p_objRequest.TableName) && p_objRequest.TableName.Equals("states", StringComparison.InvariantCultureIgnoreCase));
-                int start = 0;
-                int pageSize = 10;
-
-                pageSize = Helper.GetPageSize(this.Request, this.sysSettings.CodeUserLimit, this.ClientId, p_objRequest, lookupSearchFilter, out start);
+                lookupSearchFilter = FilterHelper.GetLookupFilter(requestParams, sysSettings.SearchCodeDescription, this.UserLogin, sysSettings.OracleCaseIns, !string.IsNullOrEmpty(p_objRequest.TableName) && p_objRequest.TableName.Equals("states", StringComparison.InvariantCultureIgnoreCase));
+                int pageSize = Helper.GetPageSize(this.Request, sysSettings.CodeUserLimit, this.ClientId, p_objRequest, lookupSearchFilter, out int start);
 
                 objLookupCodeList = new LookupCodeList();
 
@@ -204,7 +201,7 @@ namespace Claims.CodesAPI.Controllers
                 {
                     userid = this.UserLogin.UserId,
                     OrgSec = this.UserLogin.objRiskmasterDatabase.OrgSecFlag,
-                    bIsMobileAdjuster = (p_objRequest.bIsMobileAdjuster == true) ? true : false,
+                    bIsMobileAdjuster = p_objRequest.bIsMobileAdjuster,
                     DBID = this.UserLogin.objRiskmasterDatabase.DataSourceId.ToString(),
                 };
                 string tempTableName = !string.IsNullOrEmpty(p_objRequest.TableName) ? p_objRequest.TableName.Replace("'", "''") : string.Empty;
@@ -231,7 +228,7 @@ namespace Claims.CodesAPI.Controllers
 
                 if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                 {
-                    FilterHelper.OracleCaseInsensitiveString(p_objRequest, this.UserLogin, this.sysSettings.OracleCaseIns);
+                    FilterHelper.OracleCaseInsensitiveString(p_objRequest, this.UserLogin, sysSettings.OracleCaseIns);
                 }
 
                 codeListType = this.codesListManager.GetCodes(p_objRequest, tempTableName, this.UserLogin.objRiskmasterDatabase.DataSourceId.ToString(), start, this.UserLogin.objUser.NlsCode, p_objRequest.ShowCodesInMultiplePages);
@@ -264,8 +261,7 @@ namespace Claims.CodesAPI.Controllers
         [HttpOptions]
         public IActionResult CodesOptions()
         {
-            string lookupSearchFilter = string.Empty;
-            Dictionary<string, string> requestParams = new Dictionary<string, string>();
+            Dictionary<string, string> requestParams;
             requestParams = FilterHelper.GetQueryStrings(this.Request);
             bool isCount = requestParams.ContainsKey("_count");
             if (isCount)
@@ -273,13 +269,11 @@ namespace Claims.CodesAPI.Controllers
                 requestParams.Remove("_count");
             }
 
-            CodeTypeRequestParam p_objRequest = new CodeTypeRequestParam();
-            p_objRequest = FilterHelper.DictionaryToObject<CodeTypeRequestParam>(requestParams);
+            CodeTypeRequestParam p_objRequest = FilterHelper.DictionaryToObject<CodeTypeRequestParam>(requestParams);
             string tableName = (string)this.Request.RouteValues["codetablename"];
-            this.sysSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
-            lookupSearchFilter = FilterHelper.GetLookupFilter(requestParams, this.sysSettings.SearchCodeDescription, this.UserLogin, this.sysSettings.OracleCaseIns, !string.IsNullOrEmpty(tableName) && tableName.Equals("states", StringComparison.InvariantCultureIgnoreCase));
-            int res = 0;
-            if (!int.TryParse(p_objRequest.Filter, out res))
+            SysSettings sysSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
+            string lookupSearchFilter = FilterHelper.GetLookupFilter(requestParams, sysSettings.SearchCodeDescription, this.UserLogin, sysSettings.OracleCaseIns, !string.IsNullOrEmpty(tableName) && tableName.Equals("states", StringComparison.InvariantCultureIgnoreCase));
+            if (!int.TryParse(p_objRequest.Filter, out _))
             {
                 p_objRequest.Filter = lookupSearchFilter;
             }
@@ -287,19 +281,17 @@ namespace Claims.CodesAPI.Controllers
             Link link = new Link();
             List<Link> links = new List<Link>();
             var schema = NJsonSchema.JsonSchema.FromType<CodeTypeRequest>();
-            object routeValues = null;
-            routeValues = new { codetablename = tableName };
+            object routeValues = new { codetablename = tableName };
             int start = FilterHelper.GetQueryString(this.Request, "_start") != string.Empty ? Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_start")) : 0;
             PageLinkBuilder paging = new PageLinkBuilder();
-            string qs = string.Empty;
-            int pageSize = Conversion.ConvertObjToInt(this.sysSettings.CodeUserLimit, this.ClientId);
+            int pageSize = Conversion.ConvertObjToInt(sysSettings.CodeUserLimit, this.ClientId);
             if (!string.IsNullOrEmpty(FilterHelper.GetQueryString(this.Request, "_num")))
             {
                 pageSize = Convert.ToInt32(FilterHelper.GetQueryString(this.Request, "_num"));
             }
 
             start = start == 0 ? 0 : start / pageSize;
-            qs = paging.PagingFromQueryStringNoCount(requestParams, start, pageSize);
+            string qs = paging.PagingFromQueryStringNoCount(requestParams, start, pageSize);
             link.Href = CommonFunctions.FormatHref(this.Url.Link("ClaimsCodes", routeValues), this.configKeys, this.isHttps) + qs;
 
             link.Schema = schema;
@@ -307,7 +299,7 @@ namespace Claims.CodesAPI.Controllers
             link.Rel = "fetch";
             links.Add(link);
 
-            var myAnonymousType = new { links = links, properties = schema.ActualProperties, title = "ClaimsCodes" };
+            var myAnonymousType = new { links, properties = schema.ActualProperties, title = "ClaimsCodes" };
             return this.Ok(myAnonymousType);
         }
     }
