@@ -13,7 +13,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	/// <summary>
 	///Purpose :   BRS Fee Table List Form 
 	/// </summary>
-	public class BRSFeeTable:UtilitiesUIListBase  
+	public class BrsFeeTable:UtilitiesUIListBase  
 	{
 		/// <summary>
 		/// String array for database field mapping
@@ -33,7 +33,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// Default constructor with connection string
 		/// </summary>		
-		public BRSFeeTable(string p_sConnString, int p_iClientId, UserLogin p_UserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+		public BrsFeeTable(string p_sConnString, int p_iClientId, UserLogin p_UserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
             : base(p_sConnString, p_iClientId,p_UserLogin, configJson, ConnectionStringKeys)
         {
             ConnectString = p_sConnString;
@@ -63,8 +63,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		public XmlDocument Get(XmlDocument p_objXmlDocument)
 		{
 			DbConnection objConn=null;
-			XmlNodeList objNodLst = null;
-			try
+            XmlNodeList objNodLst;
+            try
 			{
 				XMLDoc = p_objXmlDocument;
                 base.WhereClause = "TABLE_ID > 0";
@@ -97,8 +97,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			finally
 			{
-				objNodLst = null;
-				if(objConn!=null)
+                if (objConn!=null)
 				{
 					objConn.Dispose();
 				}
@@ -112,11 +111,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>Xml document without the deleted record</returns>
 		public XmlDocument Delete(XmlDocument p_objXmlDoc)
 		{
-			string sSQL="";
-			string sTableName="";
+            string sSQL;
+			string sTableName;
 			string sODBCFeeTable="";
 			string sFeeTablePath="";
-			XmlElement objNod=null;
+			XmlElement objNod;
 			DbReader objRdr=null;
 			DbConnection objCon=null;			
 			try
@@ -137,6 +136,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					sODBCFeeTable = objRdr.GetString("ODBC_NAME");
 					sFeeTablePath = objRdr.GetString("DB_PATH");
 				}
+				objRdr.Dispose();
 				objNod = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='RowId']");
 				base.KeyFieldValue = objNod.InnerText; 
 				base.Delete();
@@ -154,16 +154,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			finally
 			{
-				objNod=null;
-				if(objRdr!=null)
-				{
-					objRdr.Dispose();
-				}
-				if(objCon!=null)
+                if (objRdr!=null)
+                {
+                    GetObjRdr(objRdr).Dispose();
+                }
+                if (objCon!=null)
 				{
 					objCon.Dispose();
 				}
 			}
 		}
-	}
+
+        private static DbReader GetObjRdr(DbReader objRdr)
+        {
+            return objRdr;
+        }
+    }
 }
