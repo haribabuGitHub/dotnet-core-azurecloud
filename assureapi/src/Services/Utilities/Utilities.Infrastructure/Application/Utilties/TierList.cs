@@ -24,8 +24,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// userLogin
         /// </summary>
 
-        private readonly UserLogin m_oUserLogin = null;
-        public UserLogin MoUserLogin { get{ return m_oUserLogin; } }
 
 
         private string[,] arrFields = {
@@ -53,7 +51,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public TierList(string p_sConnString, int p_iClientId, UserLogin p_oUserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
             : base(p_sConnString, p_iClientId, p_oUserLogin, configJson, ConnectionStringKeys)
         {
-            m_oUserLogin = p_oUserLogin;
+            
             ConnectString = p_sConnString;
             m_iClientId = p_iClientId;
             configKeys = configJson;

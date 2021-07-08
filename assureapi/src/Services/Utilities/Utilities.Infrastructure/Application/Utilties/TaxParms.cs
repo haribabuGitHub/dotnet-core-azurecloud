@@ -231,7 +231,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objTaxes.ExpirationDate = objTaxXMLEle.GetElementsByTagName("expirationdate").Item(0).InnerText;
                     objTaxes.LOB = Conversion.ConvertStrToInteger(objTaxXMLEle.GetElementsByTagName("lob").Item(0).Attributes["codeid"].Value);
 
-                    sSQL = SaveFirst(objTaxes, bIsNew);
+                    sSQL = GetsSQL(objTaxes, bIsNew);
 
                     objCon = DbFactory.GetDbConnection(m_sConnectString);
                     objCon.Open();
@@ -258,7 +258,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        private static string SaveFirst(Taxes objTaxes, bool bIsNew)
+        private static string GetsSQL(Taxes objTaxes, bool bIsNew)
         {
             string sSQL;
             if (bIsNew)
