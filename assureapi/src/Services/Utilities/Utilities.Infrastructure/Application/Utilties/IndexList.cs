@@ -16,7 +16,7 @@
         /// <summary>
         /// Connection String variable.
         /// </summary>
-        private readonly string connString = string.Empty;
+        private readonly string connString;
         private readonly int clientId = 0;
 
         /// <summary>
@@ -37,27 +37,22 @@
         /// <returns>xml structure and data</returns>
         public XmlDocument GetIndexList(XmlDocument objXmlDocument)
         {
-            XmlNode objNode = null;
-            string tableName = string.Empty;
-            DataSet objDataIndex = null;
-            XmlElement objListRow = null;
-            XmlElement objColumn = null;
             try
             {
-                objNode = objXmlDocument.SelectSingleNode("//SysTableName");
-                tableName = objNode.InnerText;
-                objDataIndex = this.GetIndexes(tableName);
+                XmlNode objNode = objXmlDocument.SelectSingleNode("//SysTableName");
+                string tableName = objNode.InnerText;
+                DataSet objDataIndex = this.GetIndexes(tableName);
 
                 objNode = objXmlDocument.SelectSingleNode("//IndexList");
                 if (objDataIndex.Tables.Count > 0)
                 {
                     foreach (DataRow objRow in objDataIndex.Tables[0].Rows)
                     {
-                        objListRow = objXmlDocument.CreateElement("listrow");
+                        XmlElement objListRow = objXmlDocument.CreateElement("listrow");
                         objNode.AppendChild(objListRow);  // Listrow created
 
                         // Add rowid name
-                        objColumn = objXmlDocument.CreateElement("RowId");
+                        XmlElement objColumn = objXmlDocument.CreateElement("RowId");
                         objColumn.InnerText = objRow["INDEX_NAME"].ToString();
                         objListRow.AppendChild(objColumn);
 
@@ -102,25 +97,21 @@
         /// <returns>xml structure and data</returns>
         public XmlDocument CreateIndex(XmlDocument objXmlDocument)
         {
-            string tableName = string.Empty;
-            string indexName = string.Empty;
-            string indexFields = string.Empty;
-            XmlNode objNode = null;
-            DbConnection objCon = null;
+            DbConnection objCon;
             try
             {
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='SysTableName']");
-                tableName = objNode.InnerText;
+                XmlNode objNode = objXmlDocument.SelectSingleNode("//control[@name='SysTableName']");
+                string tableName = objNode.InnerText;
 
                 objNode = objXmlDocument.SelectSingleNode("//control[@name='IndexName']");
-                indexName = objNode.InnerText;
+                string indexName = objNode.InnerText;
                 if (indexName.Length > 18)
                 {
                     indexName = indexName.Substring(0, 18);
                 }
 
                 objNode = objXmlDocument.SelectSingleNode("//control[@name='SelectedFieldList']");
-                indexFields = objNode.InnerText;
+                string indexFields = objNode.InnerText;
 
                 using (objCon = DbFactory.GetDbConnection(this.connString))
                 {
@@ -143,13 +134,10 @@
         /// <returns>xml structure and data</returns>
         public XmlDocument GetAddIndex(XmlDocument objXmlDocument)
         {
-            string tableName = string.Empty;
-            XmlNode objNode = null;
-            XmlElement objElement = null;
             try
             {
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='SysTableName']");
-                tableName = objNode.InnerText;
+                XmlNode objNode = objXmlDocument.SelectSingleNode("//control[@name='SysTableName']");
+                string tableName = objNode.InnerText;
                 DbConnection objConn = null;
                 objNode = objXmlDocument.SelectSingleNode("//control[@name='AvlFieldsList']");
                 string sqlCommand = string.Empty;
@@ -168,17 +156,14 @@
                     }
 
                     dictParams.Add("tableName", tableName);
-                    DataSet objRetDataset = new DataSet();
-                    using (DataSet objDataIndexName = DbFactory.ExecuteDataSet(this.connString, sqlCommand, dictParams, this.clientId))
+                    using DataSet objDataIndexName = DbFactory.ExecuteDataSet(this.connString, sqlCommand, dictParams, this.clientId);
+                    foreach (DataRow objRow in objDataIndexName.Tables[0].Rows)
                     {
-                        foreach (DataRow objRow in objDataIndexName.Tables[0].Rows)
-                        {
-                            objElement = objXmlDocument.CreateElement("option");
-                            objElement.SetAttribute("value", objRow["COLUMN_NAME"].ToString());
-                            objElement.SetAttribute("label", objRow["COLUMN_NAME"].ToString());
-                            objElement.InnerText = objRow["COLUMN_NAME"].ToString();
-                            objNode.AppendChild(objElement);
-                        }
+                        XmlElement objElement = objXmlDocument.CreateElement("option");
+                        objElement.SetAttribute("value", objRow["COLUMN_NAME"].ToString());
+                        objElement.SetAttribute("label", objRow["COLUMN_NAME"].ToString());
+                        objElement.InnerText = objRow["COLUMN_NAME"].ToString();
+                        objNode.AppendChild(objElement);
                     }
                 }
 
@@ -192,13 +177,11 @@
 
         private DataSet GetIndexes(string tableName)
         {
-            DbConnection objConn = null;
-
             Dictionary<string, string> dictParams = new Dictionary<string, string>();
             string sqlCommand = string.Empty;
             try
             {
-                using (objConn = DbFactory.GetDbConnection(this.connString))
+                using (DbConnection objConn = DbFactory.GetDbConnection(this.connString))
                 {
                     objConn.Open();
                     switch (objConn.DatabaseType)
@@ -235,7 +218,7 @@
                                         dictParams.Clear();
                                         foreach (DataRow dataRowSet in objDataIndexColumn.Tables[0].Rows)
                                         {
-                                            keysName = (keysName == string.Empty) ? dataRowSet["COLUMN_NAME"].ToString() : keysName + "," + dataRowSet["COLUMN_NAME"].ToString();
+                                            keysName = (keysName == string.Empty) ? dataRowSet["COLUMN_NAME"].ToString() : string.Join(dataRowSet["COLUMN_NAME"].ToString(), ",", keysName);
                                         }
                                     }
 
@@ -248,39 +231,6 @@
                             }
 
                             return objRetDataset;
-                    }
-                }
-
-                return DbFactory.GetDataSet(this.connString, sqlCommand, this.clientId);
-            }
-            catch (Exception objException)
-            {
-                throw new RMAppException(Globalization.GetString("IndexList.GetIndexList.Err", this.clientId), objException);
-            }
-        }
-
-        private DataSet GetIndexCols(string tableName, string indexName)
-        {
-            DbConnection objConn = null;
-            string sqlCommand = string.Empty;
-            try
-            {
-                using (objConn = DbFactory.GetDbConnection(this.connString))
-                {
-                    objConn.Open();
-                    switch (objConn.DatabaseType)
-                    {
-                        case eDatabaseType.DBMS_IS_SQLSRVR:
-                            sqlCommand = "SELECT SYSINDEXES.ID TABLE_ID, SYSINDEXES.INDID INDEX_ID ," +
-                                "SYSINDEXKEYS.COLID COLUMN_ID,SYSCOLUMNS.NAME COLUMN_NAME " +
-                                "FROM SYSINDEXKEYS,SYSCOLUMNS,SYSOBJECTS,SYSINDEXES WHERE " +
-                                "SYSINDEXKEYS.INDID=SYSINDEXES.INDID AND SYSINDEXES.NAME='" +
-                                indexName + "' AND SYSINDEXKEYS.ID=SYSOBJECTS.ID AND " +
-                                "SYSINDEXKEYS.COLID=SYSCOLUMNS.COLID AND SYSCOLUMNS.ID=SYSOBJECTS.ID " +
-                                "AND SYSOBJECTS.NAME='" + tableName + "'";
-                            break;
-                        case eDatabaseType.DBMS_IS_ORACLE:
-                            break;
                     }
                 }
 
