@@ -36,14 +36,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// The m s TMDSN
         /// </summary>
-        private string m_sTMDSN = "";
+        private readonly string m_sTMDSN = "";
 
 		/// <summary>
 		/// Secure DB connection string
 		/// </summary>
 		private string m_sSecDSN="";
 
-        private int m_iClientId = 0;
+        private readonly int m_iClientId = 0;
 
 		#endregion
 
@@ -51,24 +51,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// Connection string
 		/// </summary>
-		public string DSN
+		public void SetDSN(string value)
 		{
-			set
-			{
-				m_sDSN=value;
-			}	
-
+			m_sDSN = value;
 		}
 		/// <summary>
 		/// Secure DB connection string
 		/// </summary>
-		public string SecDSN
+		public void SetSecDSN(string value)
 		{
-			set
-			{
-				m_sSecDSN=value;
-			}	
-
+			m_sSecDSN = value;
 		}
 		#endregion
 
@@ -93,16 +85,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>True/False</returns>
 		public bool Save(XmlDocument p_objXmlDocument)
 		{
-			ArrayList objQuery=null;
-			DbReader objReader=null;
-			string sSql="";
-			string sQuery="";
-			bool bReturnValue=false;
-			XmlNode objTempNode=null;
-			string[] arrUsers=null;
-			string[] arrReports=null;            
-            string sUseDSN = string.Empty;
-            string stblReports_perm = string.Empty;
+			ArrayList objQuery = null;
+			bool bReturnValue = false;
+			XmlNode objTempNode = null;
+			string[] arrUsers = null;
+			string[] arrReports = null;
+			string sUseDSN = string.Empty;
+			string stblReports_perm = string.Empty;
 			try
 			{
 				objQuery=new ArrayList();
@@ -124,63 +113,67 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
 
 				objTempNode=p_objXmlDocument.SelectSingleNode("/ReportsAccess/Reports");
-				if (objTempNode!=null)
+				if (objTempNode != null && objTempNode.InnerText != null)
 				{
-					if (objTempNode.InnerText!=null)
-					{
-						arrReports=objTempNode.InnerText.Split(" ".ToCharArray());
-					}
+					arrReports = objTempNode.InnerText.Split(" ".ToCharArray());
 				}                
 
 				objTempNode=p_objXmlDocument.SelectSingleNode("/ReportsAccess/Users");
-				if (objTempNode!=null)
+				if (objTempNode != null && objTempNode.InnerText != null)
 				{
-					if (objTempNode.InnerText!=null)
-					{
-						arrUsers=objTempNode.InnerText.Split(" ".ToCharArray());
-					}
+					arrUsers = objTempNode.InnerText.Split(" ".ToCharArray());
 				}
-				for (int i=0;i<arrUsers.Length;i++)
-				{
-					for (int j=0;j<arrReports.Length;j++)
-						
-					{
-						sSql=string.Format("SELECT USER_ID FROM {0} WHERE USER_ID={1} AND REPORT_ID={2}",stblReports_perm,arrUsers[i],arrReports[j]);
-                        objReader = DbFactory.GetDbReader(sUseDSN, sSql);
-						if(!(objReader.Read()))
-						{
-                            sQuery = string.Format("INSERT INTO {0} (USER_ID, REPORT_ID) VALUES( {1},{2})", stblReports_perm, arrUsers[i], arrReports[j]);
-						}
-						else 
-						{
-                            sQuery = string.Format("UPDATE {0} SET USER_ID={1},REPORT_ID={2} WHERE USER_ID={1} AND REPORT_ID={2}", stblReports_perm, arrUsers[i], arrReports[j]);
-						}
-							objQuery.Add(sQuery);
-					}
-				}
-                UTILITY.Save(objQuery, sUseDSN, m_iClientId);
+				SaveGrantReports(objQuery, arrUsers, arrReports, sUseDSN, stblReports_perm);
+
+				UTILITY.Save(objQuery, sUseDSN, m_iClientId);
 				bReturnValue=true;
-			}
-			catch(RMAppException p_objEx)
-			{
-				throw p_objEx;
 			}
 			catch (Exception p_objEx)
 			{
-                throw new RMAppException(Globalization.GetString("GrantReportAccess.Save.Error", m_iClientId), p_objEx);
+				throw new RMAppException(Globalization.GetString("GrantReportAccess.Save.Error", m_iClientId), p_objEx);
 			}
 			finally
 			{
-				objQuery=null;
-				objTempNode=null;
-				arrUsers=null;
-				arrReports=null;
-                if(objReader !=null)
-                   objReader.Dispose();
+				objQuery = null;
+				objTempNode = null;
+				arrUsers = null;
+				arrReports = null;
 			}
 			return bReturnValue;
 		}
-		
+
+		private void SaveGrantReports(ArrayList objQuery, string[] arrUsers, string[] arrReports, string sUseDSN, string stblReports_perm)
+		{
+			DbReader objReader = null;
+			string sSql = "";
+			string sQuery = "";
+			try
+			{
+				if (arrReports != null && arrUsers != null)
+				{
+					for (int i = 0; i < arrUsers.Length; i++)
+					{
+						for (int j = 0; j < arrReports.Length; j++)
+						{
+							sSql = string.Format("SELECT USER_ID FROM {0} WHERE USER_ID={1} AND REPORT_ID={2}", stblReports_perm, arrUsers[i], arrReports[j]);
+							objReader = DbFactory.GetDbReader(sUseDSN, sSql);
+							sQuery = (!(objReader.Read())) ? string.Format("INSERT INTO {0} (USER_ID, REPORT_ID) VALUES( {1},{2})", stblReports_perm, arrUsers[i], arrReports[j]) : string.Format("UPDATE {0} SET USER_ID={1},REPORT_ID={2} WHERE USER_ID={1} AND REPORT_ID={2}", stblReports_perm, arrUsers[i], arrReports[j]);
+							objQuery.Add(sQuery);
+						}
+					}
+				}
+			}
+			catch (Exception p_objEx)
+			{
+				throw new RMAppException(Globalization.GetString("GrantReportAccess.Save.Error", m_iClientId), p_objEx);
+			}
+			finally
+			{
+				if (objReader != null)
+					objReader.Dispose();
+			}
+		}
+
 		/// <summary>
 		/// Retrieves data to load on to the screen
 		/// </summary>
@@ -268,8 +261,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objElemTemp.InnerText = sName;
                         objElemChild.AppendChild(objElemTemp);
 					}
-					catch(Exception)
+					catch (Exception p_objEx)
 					{
+						throw new RMAppException(Globalization.GetString("GrantReportAccess.Get.Error", m_iClientId), p_objEx);
 					}
 				}
 				if (!objReader.IsClosed)
@@ -278,10 +272,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				}
                 
 				return objDOM;
-			}
-			catch(RMAppException p_objEx)
-			{
-				throw p_objEx;
 			}
 			catch (Exception p_objEx)
 			{
