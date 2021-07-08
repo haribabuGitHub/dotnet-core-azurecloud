@@ -120,13 +120,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <param name="p_sFileName">File Name</param>
         public static void RebuildGlossValues(string p_sConnString, int p_iClientId)  //psharma206 jira 93
 		{
-			long lMaxId = 0;
-			long lNextUid = 0;
+			
 			string sTableName = "";
 			string sFieldName = "";
-			char[] arrDelimit = ",".ToCharArray();
-			DbConnection objConn = null;
-			DbReader objDbRdr = null;
+			DbConnection objConn = null;			
             int count = 0; 
             m_iClientId = p_iClientId;
 
@@ -135,39 +132,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				objConn = DbFactory.GetDbConnection(p_sConnString);
 				objConn.Open();
                 string sSQL = "SELECT SYSTEM_TABLE_NAME,PRIMARY_KEY_COLUMN FROM GLOSSARY ORDER BY SYSTEM_TABLE_NAME ASC";
-                using (objDbRdr = DbFactory.GetDbReader(p_sConnString, sSQL)) 
+				using DbReader objDbRdr = DbFactory.GetDbReader(p_sConnString, sSQL);
+				while (objDbRdr.Read())
 				{
-					while (objDbRdr.Read())
+					sTableName = objDbRdr.GetValue("SYSTEM_TABLE_NAME").ToString().Trim();
+					sFieldName = objDbRdr.GetValue("PRIMARY_KEY_COLUMN").ToString().Trim();
+
+					if (sTableName != "" && sFieldName != "")
+					{
+						count = Convert.ToInt32(objConn.ExecuteScalar(string.Format("SELECT Count(NEXT_UNIQUE_ID) FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = '{0}'", sTableName)));
+						if (count > 0)
 						{
-						   
-                            sTableName = objDbRdr.GetValue("SYSTEM_TABLE_NAME").ToString().Trim();
-						    sFieldName = objDbRdr.GetValue("PRIMARY_KEY_COLUMN").ToString().Trim();
-							if (sTableName != "" && sFieldName != "")
-							{
-                            count = Convert.ToInt32(objConn.ExecuteScalar(
-                                string.Format("SELECT Count(NEXT_UNIQUE_ID) FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = '{0}'",sTableName)));
-                            if (count > 0)
-                            {
-                                try
-                                {
-                                    lMaxId = Conversion.ConvertObjToInt64(objConn.ExecuteScalar(
-                                            String.Format("SELECT MAX({0}) FROM {1}", sFieldName, sTableName)), m_iClientId) + 1;
-                                }catch(Exception ex)
-                                {
-                                    new RMAppException(sTableName + " table not found while rebuilding glossary", ex);
-                                    continue;
-                                }
-                                if (lMaxId > 0)
-                                {
-                                    lNextUid = Conversion.ConvertObjToInt64(objConn.ExecuteScalar(
-                                        String.Format("SELECT NEXT_UNIQUE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = '{0}'", sTableName)), m_iClientId);
-                                    if (lNextUid < lMaxId)
-                                    {
-                                        objConn.ExecuteNonQuery("UPDATE GLOSSARY SET NEXT_UNIQUE_ID = " +
-                                            lMaxId + " WHERE SYSTEM_TABLE_NAME = '" + sTableName + "'");
-                                    }
-                                }
-                            } 
+						  UpdateGlossaryValues(sTableName, sFieldName, objConn);							
 						}
 					}
 				}
@@ -177,11 +153,40 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 throw new RMAppException(Globalization.GetString("RMUTIL.RebuildGlossValues.DataErr", m_iClientId), p_objEx); 
 			}
 			finally
-			{
-				if(objDbRdr!=null)objDbRdr.Dispose();
+			{	
 				if(objConn!=null)objConn.Dispose();
-				arrDelimit = null;
 			}            
+		}
+		/// <summary>
+		/// Update Glosarry Values
+		/// </summary>
+		/// <param name="sTableName"></param>
+		/// <param name="sFieldName"></param>
+		/// <param name="objConn"></param>
+		public static void UpdateGlossaryValues(string sTableName, string sFieldName, DbConnection objConn)
+		{
+			long lMaxId = 0;
+			long lNextUid = 0;
+
+			try
+			{
+				lMaxId = Conversion.ConvertObjToInt64(objConn.ExecuteScalar(
+						String.Format("SELECT MAX({0}) FROM {1}", sFieldName, sTableName)), m_iClientId) + 1;
+			}
+			catch (Exception ex)
+			{
+				new RMAppException(sTableName + " table not found while rebuilding glossary", ex);				
+			}
+			if (lMaxId > 0)
+			{
+				lNextUid = Conversion.ConvertObjToInt64(objConn.ExecuteScalar(
+					String.Format("SELECT NEXT_UNIQUE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = '{0}'", sTableName)), m_iClientId);
+				if (lNextUid < lMaxId)
+				{
+					objConn.ExecuteNonQuery("UPDATE GLOSSARY SET NEXT_UNIQUE_ID = " +
+						lMaxId + " WHERE SYSTEM_TABLE_NAME = '" + sTableName + "'");
+				}
+			}
 		}
 
 		/// <summary>
