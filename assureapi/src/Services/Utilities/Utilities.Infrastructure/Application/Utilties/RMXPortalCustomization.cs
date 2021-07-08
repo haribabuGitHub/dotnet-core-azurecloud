@@ -21,22 +21,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Connection string
         /// </summary>
-        private string m_sDSN = "";
+        private readonly string m_sDSN = "";
         /// <summary>
         /// Secure DB Connection string
         /// </summary>
-        private string m_sSecDSN = "";
+        private readonly string m_sSecDSN = "";
         /// <summary>
         /// DSN id
         /// </summary>
-        private string m_sDsnId = "";
+        private readonly string m_sDsnId = "";
 
-        /// <summary>
-        /// User Login
-        /// </summary>
-        private int m_iUserId = 0;
-
-        private int m_ClientId = 0;
+        private readonly int m_ClientId = 0;
 
         #endregion
 
@@ -50,12 +45,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         /// <param name="p_sConnString">Connection string</param>
 
-        public RMXPortalCustomization(string p_sDSN, string p_sDsnId, string p_sSecureDSN, int p_iUserId,int p_iClientId)
+        public RMXPortalCustomization(string p_sDSN, string p_sDsnId, string p_sSecureDSN, int p_iClientId)
         {
             m_sDSN = p_sDSN;
             m_sDsnId = p_sDsnId;
             m_sSecDSN = p_sSecureDSN;
-            m_iUserId = p_iUserId;
             m_ClientId = p_iClientId;
         }
         #endregion
@@ -67,19 +61,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             
             StringBuilder sbSql = null;
-            DbConnection objRMConn;
-            DbReader objReader = null;           
             string sSQL = "";
             Hashtable hstModuleGroups = new Hashtable();
-            int iGrpId = 0, i=0, j=0, iUserId =0;
+            int iGrpId = 0;
             string sGrpName = string.Empty;
             IDictionaryEnumerator ideModuleGroup ;
-            DataSet objDsUsers;
-            DataSet objDsGroups;
+            DataSet objDsUsers = null;
 
             try
             {
-                objRMConn = DbFactory.GetDbConnection(m_sDSN);
 
                 sbSql = new StringBuilder();
                 sbSql.Append(" SELECT USER_DETAILS_TABLE.USER_ID,USER_DETAILS_TABLE.LOGIN_NAME FROM USER_DETAILS_TABLE, USER_TABLE WHERE DSNID=");                
@@ -93,137 +83,87 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objDsUsers.Tables[0].Columns.Add("GROUP_NAME");
                
 
-
-                objRMConn.Open();                
-                sSQL = "SELECT GROUP_ID, GROUP_NAME FROM USER_GROUPS ORDER BY GROUP_NAME";
-                objReader = objRMConn.ExecuteReader(sSQL);
-
-                while (objReader.Read())
-                {                    
-                    iGrpId =objReader.GetInt("GROUP_ID");
-                    sGrpName = objReader.GetString("GROUP_NAME");
-                    if (iGrpId != 0 && iGrpId != 0 && sGrpName.Length >0 )
+                    sSQL = "SELECT GROUP_ID, GROUP_NAME FROM USER_GROUPS ORDER BY GROUP_NAME";
+                    using (DbReader objReader = Claims.Db.DbFactory.GetDbReader(m_sDSN,sSQL))
                     {
-                        hstModuleGroups.Add(iGrpId, sGrpName);
-                    }                    
-                }
-                objReader.Close();
-
-                ideModuleGroup = hstModuleGroups.GetEnumerator();
-                while (ideModuleGroup.MoveNext())
-                {
-                    sSQL = "SELECT USER_ID FROM USER_MEMBERSHIP WHERE GROUP_ID=" + ideModuleGroup.Key.ToString();
-                    string sGroupName = ideModuleGroup.Value.ToString();
-                    objDsGroups = new DataSet();
-                    objDsGroups = Claims.Db.DbFactory.GetDataSet(m_sDSN, sSQL.ToString(), m_ClientId);
-                    
-                    int iGroupsCount = objDsGroups.Tables[0].Rows.Count;
-                    if ( iGroupsCount  > 0)
-                    {                        
-                        for (i = 0; i < iGroupsCount; i++ )
+                        while (objReader.Read())
                         {
-                            iUserId = Convert.ToInt32 (objDsGroups.Tables[0].Rows[i]["USER_ID"]);
-                            for (j = 0; j < iUserCount; j++)
+                            iGrpId = objReader.GetInt("GROUP_ID");
+                            sGrpName = objReader.GetString("GROUP_NAME");
+                            if (iGrpId != 0 && sGrpName.Length > 0)
                             {
-                                if (Convert.ToInt32(objDsUsers.Tables[0].Rows[j]["USER_ID"]) == iUserId)                           
-                                 {
-                                    objDsUsers.Tables[0].Rows[j]["GROUP_NAME"] =  sGroupName;
-                                 }
+                                hstModuleGroups.Add(iGrpId, sGrpName);
                             }
                         }
                     }
-                    objDsGroups.Dispose();                   
-                }                
 
+                    ideModuleGroup = hstModuleGroups.GetEnumerator();
+                    while (ideModuleGroup.MoveNext())
+                    {
+                      objDsUsers = GetUsersData( ideModuleGroup, iUserCount, objDsUsers);
+                    }
+
+                return objDsUsers;
             }
-
-            catch (RMAppException p_objEx)
+            catch (RMAppException )
             {
-                throw p_objEx;
+                throw ;
             }
+
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("CustomizeUserList.Get.Error",m_ClientId), p_objEx);
             }
             finally
             {
-                if (objReader != null)
+                objDsUsers = null;
+                sbSql = null;
+                ideModuleGroup = null; ;
+                hstModuleGroups = null;
+
+            }
+        }
+
+
+
+ 
+        #endregion
+
+        private DataSet GetUsersData(IDictionaryEnumerator ideModuleGroup, int iUserCount, DataSet objDsUsers)
+        {
+            try
+            {
+                string sSQL = "SELECT USER_ID FROM USER_MEMBERSHIP WHERE GROUP_ID=" + ideModuleGroup.Key.ToString();
+                int iUserId = 0, i = 0, j = 0;
+                string sGroupName = ideModuleGroup.Value.ToString();
+
+                using (DataSet objDsGroups = Claims.Db.DbFactory.GetDataSet(m_sDSN, sSQL.ToString(), m_ClientId))
                 {
-                    objReader.Close();
-                    objReader.Dispose();
-                }                                
+
+                    int iGroupsCount = objDsGroups.Tables[0].Rows.Count;
+
+                    for (i = 0; i < iGroupsCount; i++)
+                    {
+                        iUserId = Convert.ToInt32(objDsGroups.Tables[0].Rows[i]["USER_ID"]);
+                        for (j = 0; j < iUserCount; j++)
+                        {
+                            objDsUsers.Tables[0].Rows[j]["GROUP_NAME"] = Convert.ToInt32(objDsUsers.Tables[0].Rows[j]["USER_ID"]) == iUserId ? sGroupName : objDsUsers.Tables[0].Rows[j]["GROUP_NAME"];
+                        }
+                    }
+
+                }
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
+
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("CustomizeUserList.Get.Error", m_ClientId), p_objEx);
             }
             return objDsUsers;
         }
-
-
-        private string GetGroupType(int p_iUserId)
-        {
-            string sSQL = "";
-            string sGroupName = "";
-            DbReader objReader = null;
-
-            try
-            {
-                sSQL = "SELECT GROUP_NAME FROM USER_GROUPS,USER_MEMBERSHIP WHERE USER_MEMBERSHIP.GROUP_ID= USER_GROUPS.GROUP_ID AND USER_MEMBERSHIP.USER_ID =" + p_iUserId;
-
-                objReader = DbFactory.GetDbReader(m_sDSN, sSQL);
-
-
-                if (objReader.Read())
-                {
-                    sGroupName = Conversion.ConvertObjToStr(objReader.GetValue(0));
-                }
-                if (objReader != null)
-                {
-                    objReader.Close();
-                    objReader.Dispose();
-                }
-            }
-            catch (RMAppException p_objEx)
-            {
-                throw p_objEx;
-            }
-            finally
-            {
-                if (objReader != null)
-                {
-                    objReader.Close();
-                    objReader.Dispose();
-                }
-            }
-            return sGroupName;
-
-        }
-        private void logDebug(string sAdaptorMethod, string p_sXmlSring)
-        {
-            XmlDocument xmlRequest = new XmlDocument();
-            xmlRequest.Load(new StringReader("<debug></debug>"));
-            XmlElement elem = xmlRequest.CreateElement("text");
-            elem.InnerText = p_sXmlSring;
-            xmlRequest.DocumentElement.AppendChild(elem);
-
-            string sCall = sAdaptorMethod;
-            sCall += " (Debug logging)";
-
-            LogItem oLogItem = new LogItem();
-            oLogItem.EventId = 0;   
-            oLogItem.Category = "CommonWebServiceLog";
-            oLogItem.RMParamList.Add("Adaptor Call/Result", sCall);
-            oLogItem.Message = sAdaptorMethod + " call debugging.";
-            if (xmlRequest != null)
-                try
-                {
-                    oLogItem.RMParamList.Add("XML Input Envelope", xmlRequest.OuterXml);
-                }
-                catch (Exception)
-                {
-
-                    oLogItem.RMParamList.Add("XML Input Envelope", "xmlRequest contents could not be logged - likely too large for available memory.");
-                }
-            Log.Write(oLogItem,m_ClientId);
-        }
-        #endregion
 
 
 

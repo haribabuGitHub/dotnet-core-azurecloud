@@ -13,20 +13,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     public class PurgeHistorySetUp
     {
-        private string m_sConnectionString = "";
-        private string m_sUserName = "";
-        private int m_iClientId = 0;
-        UserLogin m_oUserLogin = null;
+        private readonly string m_sConnectionString = "";
+        private readonly string m_sUserName = "";
+        private readonly int m_iClientId = 0;
+        readonly UserLogin m_oUserLogin = null;
 
         /// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration configKeys;
+		private readonly IConfiguration configKeys;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
-        private ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
 
         public PurgeHistorySetUp(string p_sConnectionstring, string p_sLoginName, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys) 
         {
@@ -154,14 +154,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 p_objXmlOut.SelectSingleNode("/Document/Form/PurgeHistoryGrid").AppendChild(objXmlNode);
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("PurgeHistorySetUp.GetPurgeEntries.Error", m_iClientId), p_objEx);
-            }            
+            }
             return true;
         }
 
@@ -257,7 +257,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns></returns>
         public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut)
         {
-            DbConnection oConnection=null ;
             string sSql = string.Empty;
             XmlNode objNode = null;
             int iTableId=0;
@@ -285,7 +284,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objNode = p_objXmlIn.SelectSingleNode("//RecordId");
                 if (objNode != null )
                 {
-                    oConnection = DbFactory.GetDbConnection(m_sConnectionString);
+                    using (DbConnection oConnection = DbFactory.GetDbConnection(m_sConnectionString))
+                    {
 
                     if (objNode.InnerText != "")
                     {
@@ -312,12 +312,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         }
 
 
-                    }
-                    using (oConnection)
-                    {
-                        oConnection.Open();
+                        }
                         oConnection.ExecuteNonQuery(sSql);
-                        oConnection.Close();
                     }
                 }
             }
@@ -325,14 +321,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("PurgeHistorySetUp.Save.Error", m_iClientId), p_objEx);
             }
-            finally
-            {
-                if (oConnection != null)
-                {
-                    oConnection.Dispose();
-                    oConnection = null;
-                }
-            }
+           
             return true;
         }
 

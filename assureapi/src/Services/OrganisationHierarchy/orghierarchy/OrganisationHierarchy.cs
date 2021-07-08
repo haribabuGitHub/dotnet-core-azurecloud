@@ -70,7 +70,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
         /// The SQL parameters.
         /// </summary>
         private readonly Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
-        
+
         /// <summary>
         /// is Bes Enabled.
         /// </summary>
@@ -97,11 +97,6 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
         private int clientId = default(int);
 
         /// <summary>
-        /// The language code.
-        /// </summary>
-        private string languageCode;
-
-        /// <summary>
         /// Filter by Effective Date status.
         /// </summary>
         private string sFilter = string.Empty;
@@ -110,11 +105,6 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
         /// Row id.
         /// </summary>
         private long rowId = 0;
-
-        /// <summary>
-        /// Level of the Organization Hierarchy.
-        /// </summary>
-        private long lLevel = 0;
 
         /// <summary>
         /// Represents the connection string.
@@ -253,7 +243,6 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
             long rootLoadToLevel = default(long);
             try
             {
-                this.lLevel = p_lLevel;
                 this.eventDate = p_eventDate;
                 this.claimDate = p_claimDate;
                 this.policyDate = p_policyDate;
@@ -302,49 +291,46 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
             try
             {
                 objPrefXml = new XmlDocument();
-                if (entityId > 0)
+                sXml = this.Helper.GetUserPrefXml(this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.UserId);
+                if (!string.IsNullOrEmpty(sXml))
                 {
-                    sXml = this.Helper.GetUserPrefXml(this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.UserId);
-                    if (!string.IsNullOrEmpty(sXml))
+                    try
                     {
-                        try
-                        {
-                            objPrefXml.LoadXml(sXml);
-                        }
-                        catch
-                        {
-                            sXml = string.Empty;
-                        }
+                        objPrefXml.LoadXml(sXml);
                     }
-
-                    if (!string.IsNullOrEmpty(sXml))
+                    catch
                     {
-                        objElem = (XmlElement)objPrefXml.SelectSingleNode("//CustomOrgView");
-                        if (objElem != null)
+                        sXml = string.Empty;
+                    }
+                }
+
+                if (!string.IsNullOrEmpty(sXml))
+                {
+                    objElem = (XmlElement)objPrefXml.SelectSingleNode("//CustomOrgView");
+                    if (objElem != null)
+                    {
+                        string eid = objElem.GetAttribute("eid");
+                        if (string.IsNullOrEmpty(eid))
                         {
-                            string eid = objElem.GetAttribute("eid");
-                            if (string.IsNullOrEmpty(eid))
-                            {
-                                objElem.SetAttribute("eid", entityId.ToString());
-                            }
-                            else
-                            {
-                                eid = string.Format("{0},{1}", eid, entityId);
-                                objElem.SetAttribute("eid", eid.TrimEnd(','));
-                            }
+                            objElem.SetAttribute("eid", entityId.ToString());
                         }
                         else
                         {
-                            objElem = (XmlElement)objPrefXml.SelectSingleNode("setting");
-                            objNewElem = (XmlElement)objPrefXml.ImportNode(this.Helper.GetNewElement("CustomOrgView"), true);
-                            objNewElem.SetAttribute("eid", entityId.ToString());
-                            objElem.AppendChild(objNewElem);
+                            eid = string.Format("{0},{1}", eid, entityId);
+                            objElem.SetAttribute("eid", eid.TrimEnd(','));
                         }
-
-                        sXml = objPrefXml.InnerXml;
-                        this.Helper.UpdateUserPrefXML(this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.UserId, sXml);
-                        success = true;
                     }
+                    else
+                    {
+                        objElem = (XmlElement)objPrefXml.SelectSingleNode("setting");
+                        objNewElem = (XmlElement)objPrefXml.ImportNode(this.Helper.GetNewElement("CustomOrgView"), true);
+                        objNewElem.SetAttribute("eid", entityId.ToString());
+                        objElem.AppendChild(objNewElem);
+                    }
+
+                    sXml = objPrefXml.InnerXml;
+                    this.Helper.UpdateUserPrefXML(this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.UserId, sXml);
+                    success = true;
                 }
             }
             catch (Exception ex)
@@ -428,7 +414,6 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
         /// Delete Custom OrgHierarchy Selected Node.
         /// </summary>
         /// <param name="entityId">the entity id.</param>
-        /// <param name="userLogin">the userlogin.</param>
         /// <returns>true/false.</returns>
         public bool DeleteCustomOrgHierarchySelectedNode(int entityId)
         {
@@ -439,37 +424,34 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
             try
             {
                 objPrefXml = new XmlDocument();
-                if (entityId > 0)
+                sXml = this.Helper.GetUserPrefXml(this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.UserId);
+                if (!string.IsNullOrEmpty(sXml))
                 {
-                    sXml = this.Helper.GetUserPrefXml(this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.UserId);
-                    if (!string.IsNullOrEmpty(sXml))
+                    try
                     {
-                        try
+                        objPrefXml.LoadXml(sXml);
+                    }
+                    catch
+                    {
+                        sXml = string.Empty;
+                    }
+                }
+
+                if (!string.IsNullOrEmpty(sXml))
+                {
+                    objElem = (XmlElement)objPrefXml.SelectSingleNode("//CustomOrgView");
+                    if (objElem != null)
+                    {
+                        string eid = objElem.GetAttribute("eid");
+                        if (!string.IsNullOrEmpty(eid))
                         {
-                            objPrefXml.LoadXml(sXml);
-                        }
-                        catch
-                        {
-                            sXml = string.Empty;
+                            objElem.SetAttribute("eid", string.Join(",", eid.Split(',').Where(i => i != entityId.ToString())));
                         }
                     }
 
-                    if (!string.IsNullOrEmpty(sXml))
-                    {
-                        objElem = (XmlElement)objPrefXml.SelectSingleNode("//CustomOrgView");
-                        if (objElem != null)
-                        {
-                            string eid = objElem.GetAttribute("eid");
-                            if (!string.IsNullOrEmpty(eid))
-                            {
-                                objElem.SetAttribute("eid", string.Join(",", eid.Split(',').Where(i => i != entityId.ToString())));
-                            }
-                        }
-
-                        sXml = objPrefXml.InnerXml;
-                        this.Helper.UpdateUserPrefXML(this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.UserId, sXml);
-                        success = true;
-                    }
+                    sXml = objPrefXml.InnerXml;
+                    this.Helper.UpdateUserPrefXML(this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.UserId, sXml);
+                    success = true;
                 }
             }
             catch (Exception ex)
@@ -512,9 +494,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
             long startIndex;
             long endIndex;
             StringBuilder sbsql = new StringBuilder();
-            string tmp = string.Empty;
-            string tmpResult = string.Empty;
-            string filler = string.Empty;
+           
             try
             {
                 if (searchCriteria.IndexOf("*", 0) > -1)
@@ -528,7 +508,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                 cityName = cityName.Replace("'", "''");
                 zipCode = zipCode.Replace("'", "''");
                 string currentDate = DateTime.Now.ToString("MM/dd/yyyy");
-                startIndex = ((start -1) * pageSize) + 1;
+                startIndex = ((start - 1) * pageSize) + 1;
                 endIndex = start * pageSize;
 
                 if (isOracleDatabase)
@@ -565,61 +545,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                     }
                     else
                     {
-                        bool isnull = false;
-                        while (await reader.ReadAsync())
-                        {
-                            OrganisationHierarchyListView objChild = new OrganisationHierarchyListView();
-                            objChild.Entityid = Convert.ToString(reader["ENTITY_ID"]);
-                            objChild.Level = objCache.GetUserTableName(Convert.ToInt64(reader["ENTITY_TABLE_ID"]));
-                            objChild.Abbreviation = reader.GetString("ABBREVIATION");
-                            objChild.Name = reader.GetString("ABBREVIATION") + " - " + reader.GetString("LAST_NAME");
-                            objChild.LastName = Convert.ToString(reader["LAST_NAME"]);
-                            objChild.Address1 = Convert.ToString(reader["ADDR1"]);
-                            objChild.Address2 = Convert.ToString(reader["ADDR2"]);
-                            objChild.City = Convert.ToString(reader["CITY"]);
-                            objCache.GetStateInfo(Conversion.CastToType<int>(Convert.ToString(reader["STATE_ID"]), out isnull), ref tmp, ref tmpResult);
-                            if (tmp != string.Empty && tmpResult != string.Empty)
-                            {
-                                filler = " - ";
-                            }
-
-                            objChild.State = tmp + filler + tmpResult;
-                            objChild.Zip = Convert.ToString(reader["ZIP_CODE"]);
-                            objChild.Country = objCache.GetCodeDesc(Conversion.CastToType<int>(Convert.ToString(reader["COUNTRY_CODE"]), out isnull), this.userLogin.ClientId);
-
-                            if (!string.IsNullOrEmpty(Convert.ToString(reader["EFFECTIVE_DATE"])))
-                            {
-                                objChild.EffectiveDate = Conversion.ToDate(reader.GetString("EFFECTIVE_DATE").Substring(0, 8), this.userLogin.objUser.NlsCode.ToString(), this.userLogin.ClientId, configJson, connectionStringKeys);
-                            }
-
-                            if (!string.IsNullOrEmpty(Convert.ToString(reader["EXPIRATION_DATE"])))
-                            {
-                                objChild.ExpirationDate = Conversion.ToDate(reader.GetString("EXPIRATION_DATE").Substring(0, 8), this.userLogin.objUser.NlsCode.ToString(), this.userLogin.ClientId, configJson, connectionStringKeys);
-                            }
-
-                            if (!string.IsNullOrEmpty(Convert.ToString(reader["EFFECTIVE_DATE"])) && !string.IsNullOrEmpty(Convert.ToString(reader["EXPIRATION_DATE"])))
-                            {
-                                objChild.IsActive = Convert.ToString((Convert.ToDateTime(objChild.EffectiveDate) <= Convert.ToDateTime(currentDate)) && (Convert.ToDateTime(objChild.ExpirationDate) >= Convert.ToDateTime(currentDate)) ? "Yes" : "No");
-                            }
-                            else
-                            {
-                                objChild.IsActive = "Yes";
-                            }
-
-                            objChild.AddedByUser = Convert.ToString(reader["ADDED_BY_USER"]);
-                            objChild.UpdatedByUser = Convert.ToString(reader["UPDATED_BY_USER"]);
-                            if (!string.IsNullOrEmpty(Convert.ToString(reader["DTTM_RCD_ADDED"])))
-                            {
-                                objChild.AddDate = Conversion.ToDate(reader.GetString("DTTM_RCD_ADDED").Substring(0, 8), this.userLogin.objUser.NlsCode.ToString(), this.userLogin.ClientId, configJson, connectionStringKeys);
-                            }
-
-                            if (!string.IsNullOrEmpty(Convert.ToString(reader["DTTM_RCD_LAST_UPD"])))
-                            {
-                                objChild.UpdateDate = Conversion.ToDate(reader.GetString("DTTM_RCD_LAST_UPD").Substring(0, 8), this.userLogin.objUser.NlsCode.ToString(), this.userLogin.ClientId, configJson, connectionStringKeys);
-                            }
-
-                            objReturn.List.Add(objChild);
-                        }
+                        CreateOrgHierarchyList(objReturn, reader, currentDate, objCache, configJson, connectionStringKeys);
                     }
                 }
 
@@ -628,6 +554,90 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
             catch (Exception ex)
             {
                 throw ex;
+            }
+        }
+
+        /// <summary>
+        /// OrgHierarchyDataList.
+        /// </summary>
+        /// <param name="objReturn"></param>
+        /// <param name="reader"></param>
+        /// <param name="currentDate"></param>
+        /// <param name="objCache"></param>
+        /// <param name="configJson"></param>
+        /// <param name="connectionStringKeys"></param>
+        private async void CreateOrgHierarchyList(OrgHierarchyList objReturn, System.Data.Common.DbDataReader reader, string currentDate, LocalCache objCache, IConfiguration configJson, ConnectionStrings connectionStringKeys)
+        {
+            bool isnull = false;
+            string tmp = string.Empty;
+            string filler = string.Empty;
+            string tmpResult = string.Empty;
+            while (await reader.ReadAsync())
+            {
+                OrganisationHierarchyListView objChild = new OrganisationHierarchyListView();
+                objChild.Entityid = Convert.ToString(reader["ENTITY_ID"]);
+                objChild.Level = objCache.GetUserTableName(Convert.ToInt64(reader["ENTITY_TABLE_ID"]));
+                objChild.Abbreviation = reader.GetString("ABBREVIATION");
+                objChild.Name = reader.GetString("ABBREVIATION") + " - " + reader.GetString("LAST_NAME");
+                objChild.LastName = Convert.ToString(reader["LAST_NAME"]);
+                objChild.Address1 = Convert.ToString(reader["ADDR1"]);
+                objChild.Address2 = Convert.ToString(reader["ADDR2"]);
+                objChild.City = Convert.ToString(reader["CITY"]);
+                objCache.GetStateInfo(Conversion.CastToType<int>(Convert.ToString(reader["STATE_ID"]), out isnull), ref tmp, ref tmpResult);
+                if (tmp != string.Empty && tmpResult != string.Empty)
+                {
+                    filler = " - ";
+                }
+
+                objChild.State = tmp + filler + tmpResult;
+                objChild.Zip = Convert.ToString(reader["ZIP_CODE"]);
+                objChild.Country = objCache.GetCodeDesc(Conversion.CastToType<int>(Convert.ToString(reader["COUNTRY_CODE"]), out isnull), this.userLogin.ClientId);
+
+                SetDateValues(objChild, reader, currentDate, configJson, connectionStringKeys);
+
+                objChild.AddedByUser = Convert.ToString(reader["ADDED_BY_USER"]);
+                objChild.UpdatedByUser = Convert.ToString(reader["UPDATED_BY_USER"]);
+                if (!string.IsNullOrEmpty(Convert.ToString(reader["DTTM_RCD_ADDED"])))
+                {
+                    objChild.AddDate = Conversion.ToDate(reader.GetString("DTTM_RCD_ADDED").Substring(0, 8), this.userLogin.objUser.NlsCode.ToString(), this.userLogin.ClientId, configJson, connectionStringKeys);
+                }
+
+                if (!string.IsNullOrEmpty(Convert.ToString(reader["DTTM_RCD_LAST_UPD"])))
+                {
+                    objChild.UpdateDate = Conversion.ToDate(reader.GetString("DTTM_RCD_LAST_UPD").Substring(0, 8), this.userLogin.objUser.NlsCode.ToString(), this.userLogin.ClientId, configJson, connectionStringKeys);
+                }
+
+                objReturn.List.Add(objChild);
+            }
+        }
+
+        /// <summary>
+        /// SetDateValues.
+        /// </summary>
+        /// <param name="objChild">Child.</param>
+        /// <param name="reader">Date reader.</param>
+        /// <param name="currentDate">current Date.</param>
+        /// <param name="configJson">config Json.</param>
+        /// <param name="connectionStringKeys">connection StringKeys</param>
+        private void SetDateValues(OrganisationHierarchyListView objChild, System.Data.Common.DbDataReader reader, string currentDate, IConfiguration configJson, ConnectionStrings connectionStringKeys)
+        {
+            if (!string.IsNullOrEmpty(Convert.ToString(reader["EFFECTIVE_DATE"])))
+            {
+                objChild.EffectiveDate = Conversion.ToDate(reader.GetString("EFFECTIVE_DATE").Substring(0, 8), this.userLogin.objUser.NlsCode.ToString(), this.userLogin.ClientId, configJson, connectionStringKeys);
+            }
+
+            if (!string.IsNullOrEmpty(Convert.ToString(reader["EXPIRATION_DATE"])))
+            {
+                objChild.ExpirationDate = Conversion.ToDate(reader.GetString("EXPIRATION_DATE").Substring(0, 8), this.userLogin.objUser.NlsCode.ToString(), this.userLogin.ClientId, configJson, connectionStringKeys);
+            }
+
+            if (!string.IsNullOrEmpty(Convert.ToString(reader["EFFECTIVE_DATE"])) && !string.IsNullOrEmpty(Convert.ToString(reader["EXPIRATION_DATE"])))
+            {
+                objChild.IsActive = Convert.ToString((Convert.ToDateTime(objChild.EffectiveDate) <= Convert.ToDateTime(currentDate)) && (Convert.ToDateTime(objChild.ExpirationDate) >= Convert.ToDateTime(currentDate)) ? "Yes" : "No");
+            }
+            else
+            {
+                objChild.IsActive = "Yes";
             }
         }
 
@@ -663,7 +673,6 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
             long rootLoadToLevel = default(long);
             try
             {
-                this.lLevel = p_lLevel;
                 this.eventDate = p_eventDate;
                 this.claimDate = p_claimDate;
                 this.policyDate = p_policyDate;
@@ -711,7 +720,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                     if (this.Helper.GetOrgPreferenceXml(p_sOrgCat, p_bLoadLevel, out nodeCat) == 1)
                     {
                         this.sNodCat = nodeCat;
-                        objOrg = this.Helper.OpenToThisLevel(configKeys, format, m_OrgHierarchySettings, this.sNodCat, p_lLevel, p_tableName, p_lRowId, bLookup, allowedLevel, urlHelper, this.sFilter, this.clientId, this.sqlParameters, this.systemDate, this.isHttps,  rootLoadToLevel);
+                        objOrg = this.Helper.OpenToThisLevel(configKeys, format, m_OrgHierarchySettings, this.sNodCat, p_lLevel, p_tableName, p_lRowId, bLookup, allowedLevel, urlHelper, this.sFilter, this.clientId, this.sqlParameters, this.systemDate, this.isHttps, rootLoadToLevel);
                         objOrg.Links = this.Helper.NoNavigationPage(httpContextAccessor, configKeys);
                         return objOrg;
                     }
@@ -771,7 +780,6 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                 Dictionary<string, object> sqlParameter = new Dictionary<string, object>();
                 this.isBesEnabled = this.userLogin.objRiskmasterDatabase.OrgSecFlag;
                 this.clientId = this.userLogin.ClientId;
-                this.languageCode = this.userLogin.objUser.NlsCode.ToString();
                 this.connectionString = this.userLogin.objRiskmasterDatabase.ConnectionString;
 
                 searchCriteria = p_searchCriteria.Replace("'", "''");
@@ -785,27 +793,15 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                     searchCriteria = searchCriteria.Replace("*", "%").Replace("%%", "%");
                 }
 
-                this.lLevel = this.Helper.GetLevelForSearch(nodeCategory);
                 this.userId = this.userLogin.UserId;
                 this.table = p_tableName;
                 this.rowId = p_lRowId;
 
                 bool effDateFilter = p_sChkFilter == "1" ? true : false;
 
-                if (p_tableName != string.Empty & p_tableName != null & p_tableName != "nothing")
-                {
-                    this.Helper.SetEffectiveDate(p_tableName, p_lRowId);
-                }
+                nodeCategory = IsTableOrNode(p_tableName, p_lRowId, nodeCategory, entityId);
 
-                if (string.IsNullOrEmpty(nodeCategory) && entityId > 0)
-                {
-                    nodeCategory = this.Helper.GetCodeNameByCodeId(Convert.ToString(this.Helper.GetEntityTableId(this.connectionString, entityId.ToString())));
-                }
-
-                if (this.isBesEnabled)
-                {
-                    isAdmin = this.Helper.GetGroupSecurity(this.connectionString, this.userId) == "<ALL>";
-                }
+                isAdmin = this.isBesEnabled ? this.Helper.GetGroupSecurity(this.connectionString, this.userId) == "<ALL>" : isAdmin;
 
                 if (!string.IsNullOrEmpty(nodeCategory))
                 {
@@ -862,6 +858,21 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
             return objOrg;
         }
 
+        private string IsTableOrNode(string p_tableName, long p_lRowId, string nodeCategory, long entityId)
+        {
+            if (!string.IsNullOrEmpty(p_tableName) && p_tableName != "nothing")
+            {
+                this.Helper.SetEffectiveDate(p_tableName, p_lRowId);
+            }
+
+            if (string.IsNullOrEmpty(nodeCategory) && entityId > 0)
+            {
+                return this.Helper.GetCodeNameByCodeId(Convert.ToString(this.Helper.GetEntityTableId(this.connectionString, entityId.ToString())));
+            }
+
+            return nodeCategory;
+        }
+
         /// <summary>
         /// Get OrgHierarchy Children.
         /// </summary>
@@ -907,14 +918,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                     isAdmin = this.Helper.GetGroupSecurity(this.connectionString, this.userId) == "<ALL>";
                 }
 
-                if (DbFactory.IsOracleDatabase(this.connectionString))
-                {
-                    sTempConcinnateString = "|| '-' ||";
-                }
-                else
-                {
-                    sTempConcinnateString = "+ '-' +";
-                }
+                sTempConcinnateString = DbFactory.IsOracleDatabase(this.connectionString) == true ? "|| '-' ||" : "+ '-' +";
 
                 // if user has clicked on one of the org tree node
                 if (iParentID != 0)
@@ -963,33 +967,48 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                     sChildCodeID = CLIENT;
                 }
 
-                if (childTable != null && childTable.Rows.Count > 0)
-                {
-                    nodeCatTableId = this.Helper.GetCodeTableId(sChildCodeID);
-                    rows = childTable.AsEnumerable().Select(row => new OrgHierarchyElement
-                    {
-                        Id = Conversion.ConvertObjToInt64(row["ENTITY_ID"], this.clientId),
-                        LastName = Conversion.ConvertObjToStr(row["LastName"]),
-                        Abbreviation = Conversion.ConvertObjToStr(row["ABBREVIATION"]),
-                        Text = Conversion.ConvertObjToStr(row["DISPLAY"]),
-                        ParentId = Conversion.ConvertObjToInt64(row["PARENT_EID"], this.clientId),
-                        EntityTableId = Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId),
-                        SystemTableName = Conversion.ConvertObjToStr(row["SYSTEM_TABLE_NAME"]),
-                        Code = sChildCodeID,
-                        Format = DataFormat.UX.ToString(),
-                        Links = (Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) == 1012) ? new ChildLink() : GenericHelpers.GetChildLink(configKeys, url, Convert.ToInt32(Conversion.ConvertObjToInt64(row["ENTITY_ID"], this.clientId)), this.isHttps),
-                        State = new NodeState { Disabled = (isFromLookup && allowedLevel != -1 && this.Helper.GetLevel(sChildCodeID) != allowedLevel) ? true : false },
-                        Children = (Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) == 1012) ? false : Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) >= nodeCatTableId,
-                        Embedded = new OrganisationHierarchyDataChildren() { Items = (Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) == 1012) ? false : Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) >= nodeCatTableId },
-                    }).ToList();
-                }
-
-                return rows;
+                return this.OrgHierarchyElementRows(childTable, sChildCodeID, isFromLookup, allowedLevel, configKeys, url);
             }
             catch
             {
                 throw;
             }
+        }
+
+        /// <summary>
+        /// OrgHierarchyElementRows.
+        /// </summary>
+        /// <param name="childTable">child Table.</param>
+        /// <param name="sChildCodeID">Child CodeID.</param>
+        /// <param name="isFromLookup">From Lookup.</param>
+        /// <param name="allowedLevel">allowed Level.</param>
+        /// <param name="configKeys">config Keys.</param>
+        /// <param name="url">Uri.</param>
+        /// <returns>OrgHierarchyElement rows.</returns>
+        private List<OrgHierarchyElement> OrgHierarchyElementRows(DataTable childTable, string sChildCodeID, bool isFromLookup, int allowedLevel, IConfiguration configKeys, IUrlHelper url)
+        {
+            List<OrgHierarchyElement> rows = new List<OrgHierarchyElement>();
+            if (childTable != null && childTable.Rows.Count > 0)
+            {
+                int nodeCatTableId = this.Helper.GetCodeTableId(sChildCodeID);
+                rows = childTable.AsEnumerable().Select(row => new OrgHierarchyElement
+                {
+                    Id = Conversion.ConvertObjToInt64(row["ENTITY_ID"], this.clientId),
+                    LastName = Conversion.ConvertObjToStr(row["LastName"]),
+                    Abbreviation = Conversion.ConvertObjToStr(row["ABBREVIATION"]),
+                    Text = Conversion.ConvertObjToStr(row["DISPLAY"]),
+                    ParentId = Conversion.ConvertObjToInt64(row["PARENT_EID"], this.clientId),
+                    EntityTableId = Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId),
+                    SystemTableName = Conversion.ConvertObjToStr(row["SYSTEM_TABLE_NAME"]),
+                    Code = sChildCodeID,
+                    Format = DataFormat.UX.ToString(),
+                    Links = (Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) == 1012) ? new ChildLink() : GenericHelpers.GetChildLink(configKeys, url, Convert.ToInt32(Conversion.ConvertObjToInt64(row["ENTITY_ID"], this.clientId)), this.isHttps),
+                    State = new NodeState { Disabled = (isFromLookup && allowedLevel != -1 && this.Helper.GetLevel(sChildCodeID) != allowedLevel) ? true : false },
+                    Children = (Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) == 1012) ? false : Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) >= nodeCatTableId,
+                    Embedded = new OrganisationHierarchyDataChildren() { Items = (Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) == 1012) ? false : Conversion.ConvertObjToInt(row["ENTITY_TABLE_ID"], this.clientId) >= nodeCatTableId },
+                }).ToList();
+            }
+            return rows;
         }
 
         /// <summary>
@@ -1034,7 +1053,6 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                 this.connectionString = this.userLogin.objRiskmasterDatabase.ConnectionString;
                 this.clientId = this.userLogin.ClientId;
                 this.userId = this.userLogin.UserId;
-                this.languageCode = this.userLogin.objUser.NlsCode.ToString();
                 this.isBesEnabled = this.userLogin.objRiskmasterDatabase.OrgSecFlag;
                 if (searchCriteria.IndexOf("*", 0) > -1)
                 {
@@ -1088,14 +1106,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                             countQuery.AppendFormat("SELECT COUNT(1) AS TOTALCOUNT ");
                             count = sbsql.ToString();
                             iCountFrom = count.IndexOf("FROM");
-                            if (iCountFrom >= 0)
-                            {
-                                count = count.Substring(iCountFrom);
-                            }
-
-                            countQuery.Append(count);
-                            objReturn = await this.Helper.GetGridJSONbyName(finalquery, nodeCategory, entityId, localCache);
-                            objReturn.Total = objReturn.List != null ? objReturn.List.Count : 0;
+                            this.SetOrgHierarchyData(objReturn, iCountFrom, count, countQuery, finalquery, nodeCategory, entityId, localCache);
                             break;
 
                         case COMPANY:
@@ -1107,14 +1118,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                             countQuery.AppendFormat("SELECT COUNT(1) AS TOTALCOUNT ");
                             count = sbsql.ToString();
                             iCountFrom = count.IndexOf("FROM");
-                            if (iCountFrom >= 0)
-                            {
-                                count = count.Substring(iCountFrom);
-                            }
-
-                            countQuery.Append(count);
-                            objReturn = await this.Helper.GetGridJSONbyName(finalquery, nodeCategory, entityId, localCache);
-                            objReturn.Total = objReturn.List != null ? objReturn.List.Count : 0;
+                            this.SetOrgHierarchyData(objReturn, iCountFrom, count, countQuery, finalquery, nodeCategory, entityId, localCache);
                             break;
 
                         case OPERATION:
@@ -1127,14 +1131,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                             countQuery.AppendFormat("SELECT COUNT(1) AS TOTALCOUNT ");
                             count = sbsql.ToString();
                             iCountFrom = count.IndexOf("FROM");
-                            if (iCountFrom >= 0)
-                            {
-                                count = count.Substring(iCountFrom);
-                            }
-
-                            countQuery.Append(count);
-                            objReturn = await this.Helper.GetGridJSONbyName(finalquery, nodeCategory, entityId, localCache);
-                            objReturn.Total = objReturn.List != null ? objReturn.List.Count : 0;
+                            this.SetOrgHierarchyData(objReturn, iCountFrom, count, countQuery, finalquery, nodeCategory, entityId, localCache);
                             break;
 
                         case REGION:
@@ -1146,27 +1143,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                             countQuery.AppendFormat("SELECT COUNT(1) AS TOTALCOUNT ");
                             count = sbsql.ToString();
                             iCountFrom = count.IndexOf("FROM");
-                            if (iCountFrom >= 0)
-                            {
-                                count = count.Substring(iCountFrom);
-                            }
-
-                            countQuery.Append(count);
-                            objReturn = await this.Helper.GetGridJSONbyName(finalquery, nodeCategory, entityId, localCache);
-                            if (!string.IsNullOrEmpty(sortColumn))
-                            {
-                                if (string.Compare(sortOrder, "asc", true) == 0)
-                                {
-                                    objReturn.List = objReturn.List.OrderBy(o => sortColumn).ToList();
-                                }
-                                else
-                                {
-                                    objReturn.List = objReturn.List.OrderByDescending(o => sortColumn).ToList();
-                                }
-                            }
-
-                            objReturn.Total = objReturn.List != null ? objReturn.List.Count : 0;
-
+                            this.SetOrgHierarchyData(objReturn, iCountFrom, count, countQuery, finalquery, nodeCategory, entityId, localCache, sortColumn, sortOrder);
                             break;
 
                         case DIVISION:
@@ -1178,14 +1155,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                             countQuery.AppendFormat("Select Count(1) As TotalCount ");
                             count = sbsql.ToString();
                             iCountFrom = count.IndexOf("FROM");
-                            if (iCountFrom >= 0)
-                            {
-                                count = count.Substring(iCountFrom);
-                            }
-
-                            countQuery.Append(count);
-                            objReturn = await this.Helper.GetGridJSONbyName(finalquery, nodeCategory, entityId, localCache);
-                            objReturn.Total = objReturn.List != null ? objReturn.List.Count : 0;
+                            this.SetOrgHierarchyData(objReturn, iCountFrom, count, countQuery, finalquery, nodeCategory, entityId, localCache);
                             break;
 
                         case LOCATION:
@@ -1197,14 +1167,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                             countQuery.AppendFormat("Select Count(1) As TotalCount ");
                             count = sbsql.ToString();
                             iCountFrom = count.IndexOf("FROM");
-                            if (iCountFrom >= 0)
-                            {
-                                count = count.Substring(iCountFrom);
-                            }
-
-                            countQuery.Append(count);
-                            objReturn = await this.Helper.GetGridJSONbyName(finalquery, nodeCategory, entityId, localCache);
-                            objReturn.Total = objReturn.List != null ? objReturn.List.Count : 0;
+                            this.SetOrgHierarchyData(objReturn, iCountFrom, count, countQuery, finalquery, nodeCategory, entityId, localCache);
                             break;
 
                         case FACILITY:
@@ -1216,14 +1179,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                             countQuery.AppendFormat("Select Count(1) As TotalCount ");
                             count = sbsql.ToString();
                             iCountFrom = count.IndexOf("FROM");
-                            if (iCountFrom >= 0)
-                            {
-                                count = count.Substring(iCountFrom);
-                            }
-
-                            countQuery.Append(count);
-                            objReturn = await this.Helper.GetGridJSONbyName(finalquery, nodeCategory, entityId, localCache);
-                            objReturn.Total = objReturn.List != null ? objReturn.List.Count : 0;
+                            this.SetOrgHierarchyData(objReturn, iCountFrom, count, countQuery, finalquery, nodeCategory, entityId, localCache);
                             break;
 
                         case DEPARTMENT:
@@ -1236,14 +1192,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
                             count = sbsql.ToString();
                             iCountFrom = count.IndexOf("FROM");
 
-                            if (iCountFrom >= 0)
-                            {
-                                count = count.Substring(iCountFrom);
-                            }
-
-                            countQuery.Append(count);
-                            objReturn = await this.Helper.GetGridJSONbyName(finalquery, nodeCategory, entityId, localCache);
-                            objReturn.Total = objReturn.List != null ? objReturn.List.Count : 0;
+                            this.SetOrgHierarchyData(objReturn, iCountFrom, count, countQuery, finalquery, nodeCategory, entityId, localCache);
                             break;
                     }
                 }
@@ -1254,6 +1203,45 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
             {
                 throw ex;
             }
+        }
+
+        /// <summary>
+        /// SetOrgHierarchyData.
+        /// </summary>
+        /// <param name="objReturn">obj Return.</param>
+        /// <param name="iCountFrom">Count From.</param>
+        /// <param name="count">count.</param>
+        /// <param name="countQuery">count Query.</param>
+        /// <param name="finalquery">final query.</param>
+        /// <param name="nodeCategory">node Category.</param>
+        /// <param name="entityId">entity Id.</param>
+        /// <param name="localCache">local Cache.</param>
+        /// <param name="sortColumn">sort Column.</param>
+        /// <param name="sortOrder">sort Order</param>
+        private async void SetOrgHierarchyData(OrgHierarchyList objReturn, int iCountFrom, string count, StringBuilder countQuery, string finalquery, string nodeCategory, long entityId, LocalCache localCache,
+                                                string sortColumn  = null, string sortOrder= null)
+        {
+            if (iCountFrom >= 0)
+            {
+                count = count.Substring(iCountFrom);
+            }
+
+            countQuery.Append(count);
+            objReturn = await this.Helper.GetGridJSONbyName(finalquery, nodeCategory, entityId, localCache);
+
+            if (!string.IsNullOrEmpty(sortColumn))
+            {
+                if (string.Compare(sortOrder, "asc", true) == 0)
+                {
+                    objReturn.List = objReturn.List.OrderBy(o => sortColumn).ToList();
+                }
+                else
+                {
+                    objReturn.List = objReturn.List.OrderByDescending(o => sortColumn).ToList();
+                }
+            }
+
+            objReturn.Total = objReturn.List != null ? objReturn.List.Count : 0;
         }
     }
 }

@@ -10,7 +10,7 @@ namespace ClaimsAPI
 {
     public class MTConnectionStringProvider: IConnectionStringProvider
     {
-        private ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
 
         private static IDictionary<int, ConnectionStrings> mtConnectionStrings;
 
@@ -31,7 +31,7 @@ namespace ClaimsAPI
             }
         }
 
-        private void LoadConnectionStrings(IConfiguration configuration)
+        private static void LoadConnectionStrings(IConfiguration configuration)
         {
             mtConnectionStrings = new Dictionary<int, ConnectionStrings>();
             string mtConnctionString = configuration.GetValue<string>("rmATenantSecurity");

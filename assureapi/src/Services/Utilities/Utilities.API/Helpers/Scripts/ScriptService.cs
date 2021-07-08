@@ -15,11 +15,6 @@
         private XDocument xDoc;
 
         /// <summary>
-        /// Get Configurations.
-        /// </summary>
-        private readonly IConfiguration configKeys;
-        
-        /// <summary>
         /// Get Hosting Env.
         /// </summary>
         private readonly IWebHostEnvironment hostingEnv;
@@ -31,7 +26,6 @@
 
         public ScriptService(IConfiguration configKeys, IWebHostEnvironment env)
         {
-            this.configKeys = configKeys;
             this.hostingEnv = env;
         }
 

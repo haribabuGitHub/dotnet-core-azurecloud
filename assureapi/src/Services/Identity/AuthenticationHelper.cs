@@ -944,30 +944,10 @@ namespace ClaimsAPI
                 int concurrentUserCount = this.GetConcurrentUserCount(authentication.DsnId, authentication.ClientId, ref isSingleSessionAllowedPerUser);
                 int namedUserCount = concurrentUserCount.Equals(-1) ? 0 : this.GetNamedUserCount(authentication.DsnId, authentication.ClientId);
                 bool isNameduser = default(bool);
-                if (!namedUserCount.Equals(0))
-                {
-                    isNameduser = IsNamedUser(authentication.UserName, authentication.DsnId, authentication.ClientId);
-                }
 
-                if (isNameduser || (isSingleSessionAllowedPerUser && concurrentUserCount != 0))
+                if(!ValidateNamedUser(namedUserCount, concurrentUserCount, authentication, isSingleSessionAllowedPerUser, currentUserSessions, out isNameduser))
                 {
-                    if (currentUserSessions.Count > 0)
-                    {
-                        if (authentication.CanRemoveExistingSession)
-                        {
-                            currentUserSessions.ForEach(session =>
-                            {
-                                this.RemoveSession(this.sessionConnectionString, session, string.Empty);
-                            });
-                        }
-                        else
-                        {
-                            authentication.AuthenticationError = new APIMessage();
-                            authentication.AuthenticationError.Type = MessageType.IGNORERROR;
-                            authentication.AuthenticationError.Message = "AuthenticationError.SessionAlreadyExists";//CommonFunctions.FilterBusinessMessage(Globalization.GetString("AuthenticationError.SessionAlreadyExists", authentication.ClientId));
-                            return isLicenceLimitPassed;
-                        }
-                    }
+                    return false;
                 }
 
                 if (!concurrentUserCount.Equals(-1) && !isNameduser && !authentication.CanRemoveExistingSession)
@@ -979,8 +959,53 @@ namespace ClaimsAPI
                     {
                         authentication.AuthenticationError = new APIMessage();
                         authentication.AuthenticationError.Type = MessageType.INFO;
-                        authentication.AuthenticationError.Message = "AuthenticationError.CountExceeds.Error"; //CommonFunctions.FilterBusinessMessage(Globalization.GetString("AuthenticationError.CountExceeds.Error", authentication.ClientId));
+                        authentication.AuthenticationError.Message = "AuthenticationError.CountExceeds.Error";
                         return isLicenceLimitPassed;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Validate Named User.
+        /// </summary>
+        /// <param name="namedUserCount"></param>
+        /// <param name="concurrentUserCount"></param>
+        /// <param name="authentication"></param>
+        /// <param name="isSingleSessionAllowedPerUser"></param>
+        /// <param name="currentUserSessions"></param>
+        /// <param name="isNameduserb"></param>
+        /// <returns></returns>
+        private bool ValidateNamedUser(int namedUserCount, int concurrentUserCount, Authentication authentication, bool isSingleSessionAllowedPerUser, 
+                                        List<string> currentUserSessions, out bool isNameduserb)
+        {
+            bool isNameduser = default(bool);
+            isNameduserb = isNameduser;
+            if (!namedUserCount.Equals(0))
+            {
+                isNameduser = IsNamedUser(authentication.UserName, authentication.DsnId, authentication.ClientId);
+                isNameduserb = isNameduser;
+            }
+
+            if (isNameduser || (isSingleSessionAllowedPerUser && concurrentUserCount != 0))
+            {
+                if (currentUserSessions.Count > 0)
+                {
+                    if (authentication.CanRemoveExistingSession)
+                    {
+                        currentUserSessions.ForEach(session =>
+                        {
+                            this.RemoveSession(this.sessionConnectionString, session, string.Empty);
+                        });
+                    }
+                    else
+                    {
+                        authentication.AuthenticationError = new APIMessage();
+                        authentication.AuthenticationError.Type = MessageType.IGNORERROR;
+                        authentication.AuthenticationError.Message = "AuthenticationError.SessionAlreadyExists";
+                        return false;
                     }
                 }
             }

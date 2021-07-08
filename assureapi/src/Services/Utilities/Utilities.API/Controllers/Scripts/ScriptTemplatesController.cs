@@ -81,7 +81,7 @@
         /// <summary>
         /// Gets DSNName.
         /// </summary>
-        private string DSNName
+        private new string DSNName
         {
             get
             {
@@ -98,7 +98,7 @@
         /// <summary>
         /// Gets UserName.
         /// </summary>
-        private string UserName
+        private new string UserName
         {
             get
             {
@@ -118,7 +118,7 @@
         /// <value>
         /// The user login.
         /// </value>
-        private UserLogin UserLogin
+        private new UserLogin UserLogin
         {
             get
             {
@@ -138,7 +138,7 @@
         /// <value>
         /// The client identifier.
         /// </value>
-        private int ClientId
+        private new int ClientId
         {
             get
             {

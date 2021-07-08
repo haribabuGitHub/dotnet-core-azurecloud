@@ -47,7 +47,7 @@
             try
             {
                
-                objRMXPortalCustomization = new RMXPortalCustomization(connectionString, userLogin.objRiskmasterDatabase.DataSourceId.ToString(), securityConnectionString, userLogin.UserId,base.ClientId);
+                objRMXPortalCustomization = new RMXPortalCustomization(connectionString, userLogin.objRiskmasterDatabase.DataSourceId.ToString(), securityConnectionString,base.ClientId);
                 objGroupsAndUsers = objRMXPortalCustomization.GetUserList();
                 MemoryStream objXmlStreamForGroupsAndUsers = new MemoryStream();
                 objGroupsAndUsers.WriteXml(objXmlStreamForGroupsAndUsers);

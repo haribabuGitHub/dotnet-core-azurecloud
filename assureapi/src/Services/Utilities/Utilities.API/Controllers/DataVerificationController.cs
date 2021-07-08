@@ -33,16 +33,13 @@
         /// <param name="helper">IDataVerificationHelper.</param>
         public DataVerificationController(
             IConnectionStringProvider connectionStringProvider,
-            ILogger<DataVerificationController> logger,
             IConfiguration configKeys,
             IHttpContextAccessor httpContextAccessor,
             IDataVerificationHelper helper)
         {
             this.connectionStrings = connectionStringProvider.GetConnectionStrings();
-            this.logger = logger;
             this.configKeys = configKeys;
             this.httpContextAccessor = httpContextAccessor;
-            this.isHttps = this.httpContextAccessor.HttpContext.Request.IsHttps;
             this.dataVerificationHelper = helper;
         }
 
@@ -60,11 +57,6 @@
         /// Connection String List.
         /// </summary>
         private ConnectionStrings connectionStrings;
-
-        /// <summary>
-        /// Logger.
-        /// </summary>
-        private ILogger<DataVerificationController> logger;
 
         /// <summary>
         /// Client id.
@@ -85,13 +77,6 @@
         /// The dsn name.
         /// </summary>
         private string dsnName;
-
-
-
-        /// <summary>
-        /// isHttps.
-        /// </summary>
-        private bool isHttps;
 
         /// <summary>
         /// IHttpContextAccessor.

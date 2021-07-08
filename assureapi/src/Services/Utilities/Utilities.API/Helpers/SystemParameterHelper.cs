@@ -49,7 +49,7 @@ namespace Utilities.API.Helpers
             generalSystemParameter.IsOracleDataBase = userLogin.objRiskmasterDatabase.DbType.Equals(eDatabaseType.DBMS_IS_ORACLE) ? true : false;
             objHelper.SetOrghInfo(generalSystemParameter.AutoFillDpteid, objCache);
             objHelper.SetOrghInfo(generalSystemParameter.DepartmentCode, objCache);
-            
+
             objHelper.SetCodeInfo(generalSystemParameter.CanvasDocumentType, objCache);
             objHelper.SetCodeInfo(generalSystemParameter.AmaliReserveType, objCache);
             objHelper.SetCodeInfo(generalSystemParameter.AmaliTransType, objCache);
@@ -65,7 +65,7 @@ namespace Utilities.API.Helpers
             generalSystemParameter.PSOEventTypes = objHelper.SetCodeListInfo(generalSystemParameter.PSOEventIdList, objCache);
 
             objHelper.SetUserInfo(generalSystemParameter, generalSystemParameter.StratawareUserID, userLogin.DatabaseId, connectionStringKeys.RMXSecurity, objCache);
-            objHelper.SetDocAttachmentDeafultUserInfo(generalSystemParameter, generalSystemParameter.DocAttachNotficationDefaultUser, userLogin, connectionStringKeys.RMXSecurity, objCache);            
+            objHelper.SetDocAttachmentDeafultUserInfo(generalSystemParameter, generalSystemParameter.DocAttachNotficationDefaultUser, userLogin, connectionStringKeys.RMXSecurity, objCache);
             this.LoadTandEBankAcc(generalSystemParameter, userLogin);
             this.LoadDropDownLists(generalSystemParameter, userLogin, configKeys, authToken, logger);
         }
@@ -354,465 +354,49 @@ namespace Utilities.API.Helpers
                 var resourceData = jobject["_embedded"].ToObject<Dictionary<string, object>>().Select(x => x.Value).Where(x => x != null);
 
                 var filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("incidentCollection")).ToDictionary(x => x.Key, x => x.Value);
-                foreach (var item in filteredResoureItem)
-                {
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    switch (item.Key)
-                    {
-                        case "incidentCollection:option1":
-                            objItem.value = 0;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "incidentCollection:option2":
-                            objItem.value = -1;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "incidentCollection:option3":
-                            objItem.value = -2;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        default:
-                            break;
-                    }
-                }
-
-                objGeneralSystemParameter.IncidentCollectionList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
+                this.IncidentCollectionList(filteredResoureItem, ref objGeneralSystemParameter);
                 filteredResoureItem.Clear();
-
                 filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("orgLevel")).ToDictionary(x => x.Key, x => x.Value);
-                foreach (var item in filteredResoureItem)
-                {
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    switch (item.Key)
-                    {
-                        case "orgLevel:option1":
-                            objItem.value = 0;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "orgLevel:option2":
-                            objItem.value = 1005;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "orgLevel:option3":
-                            objItem.value = 1006;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "orgLevel:option4":
-                            objItem.value = 1007;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "orgLevel:option5":
-                            objItem.value = 1008;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "orgLevel:option6":
-                            objItem.value = 1009;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "orgLevel:option7":
-                            objItem.value = 1010;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "orgLevel:option8":
-                            objItem.value = 1011;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "orgLevel:option9":
-                            objItem.value = 1012;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        default:
-                            break;
-                    }
-                }
-
-                objGeneralSystemParameter.OrgLevelList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
+                this.OrgLevelList(filteredResoureItem, ref objGeneralSystemParameter);
                 filteredResoureItem.Clear();
-
                 filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("claimLob")).ToDictionary(x => x.Key, x => x.Value);
-                foreach (var item in filteredResoureItem)
-                {
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    switch (item.Key)
-                    {
-                        case "claimLob:option1":
-                            objItem.value = 0;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "claimLob:option2":
-                            objItem.value = 241;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "claimLob:option3":
-                            objItem.value = 242;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        default:
-                            break;
-                    }
-                }
-
-                objGeneralSystemParameter.ClaimLobList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
+                this.ClaimLobList(filteredResoureItem, ref objGeneralSystemParameter);
                 filteredResoureItem.Clear();
-
                 filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("ehnNotesSortList")).ToDictionary(x => x.Key, x => x.Value);
-                foreach (var item in filteredResoureItem)
-                {
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    switch (item.Key)
-                    {
-                        case "ehnNotesSortList:option1":
-                            objItem.value = 0;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "ehnNotesSortList:option2":
-                            objItem.value = 1;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "ehnNotesSortList:option3":
-                            objItem.value = 2;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "ehnNotesSortList:option4":
-                            objItem.value = 3;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        default:
-                            break;
-                    }
-                }
-
-                objGeneralSystemParameter.EhnNotesSortOrderList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
+                this.EhnNotesSortOrderList(filteredResoureItem, ref objGeneralSystemParameter);
                 filteredResoureItem.Clear();
-
                 filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("finHistoryEvalList")).ToDictionary(x => x.Key, x => x.Value);
-                foreach (var item in filteredResoureItem)
-                {
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    switch (item.Key)
-                    {
-                        case "finHistoryEvalList:option1":
-                            objItem.value = 0;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "finHistoryEvalList:option2":
-                            objItem.value = 1;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        default:
-                            break;
-                    }
-                }
-
-                objGeneralSystemParameter.FinHistoryEvalList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
+                this.FinHistoryEvalList(filteredResoureItem, ref objGeneralSystemParameter);
                 filteredResoureItem.Clear();
-
                 filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("autoPopulateClaimList")).ToDictionary(x => x.Key, x => x.Value);
-                foreach (var item in filteredResoureItem)
-                {
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    switch (item.Key)
-                    {
-                        case "autoPopulateClaimList:option0":
-                            objItem.value = 0;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "autoPopulateClaimList:option1":
-                            objItem.value = 3;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "autoPopulateClaimList:option2":
-                            objItem.value = 2;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        default:
-                            break;
-                    }
-                }
-
-                objGeneralSystemParameter.AutoPopulateClaimDateRptList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
+                this.AutoPopulateClaimDateRptList(filteredResoureItem, ref objGeneralSystemParameter);
                 filteredResoureItem.Clear();
-
                 filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("searchExternalPolicyList")).ToDictionary(x => x.Key, x => x.Value);
-                foreach (var item in filteredResoureItem)
-                {
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    switch (item.Key)
-                    {
-                        case "searchExternalPolicyList:option1":
-                            objItem.value = 0;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "searchExternalPolicyList:option2":
-                            objItem.value = 1;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        default:
-                            break;
-                    }
-                }
-
-                objGeneralSystemParameter.SearchExternalPolicyList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
+                this.SearchExternalPolicyList(filteredResoureItem, ref objGeneralSystemParameter);
                 filteredResoureItem.Clear();
-
                 filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("taskManagerEmailList")).ToDictionary(x => x.Key, x => x.Value);
-                foreach (var item in filteredResoureItem)
-                {
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    switch (item.Key)
-                    {
-                        case "taskManagerEmailList:option0":
-                            objItem.value = 0;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "taskManagerEmailList:option1":
-                            objItem.value = 1;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "taskManagerEmailList:option2":
-                            objItem.value = 2;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        default:
-                            break;
-                    }
-                }
-
-                objGeneralSystemParameter.TaskManagerEmailList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
+                this.TaskManagerEmailList(filteredResoureItem, ref objGeneralSystemParameter);
                 filteredResoureItem.Clear();
-
                 filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("jurisInPolicyTrackingList")).ToDictionary(x => x.Key, x => x.Value);
-                foreach (var item in filteredResoureItem)
-                {
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    switch (item.Key)
-                    {
-                        case "jurisInPolicyTrackingList:option0":
-                            objItem.value = 0;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "jurisInPolicyTrackingList:option1":
-                            objItem.value = 1;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "jurisInPolicyTrackingList:option2":
-                            objItem.value = 2;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        default:
-                            break;
-                    }
-                }
-
-                objGeneralSystemParameter.JurisInPolicyTrackingList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
+                this.JurisInPolicyTrackingList(filteredResoureItem, ref objGeneralSystemParameter);
                 filteredResoureItem.Clear();
-
                 filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("autoAssignAdjusterList")).ToDictionary(x => x.Key, x => x.Value);
-                foreach (var item in filteredResoureItem)
-                {
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    switch (item.Key)
-                    {
-                        case "autoAssignAdjusterList:option0":
-                            objItem.value = 0;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "autoAssignAdjusterList:option1":
-                            objItem.value = 1;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "autoAssignAdjusterList:option2":
-                            objItem.value = 2;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        default:
-                            break;
-                    }
-                }
-
-                objGeneralSystemParameter.AutoAssignAdjusterList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
+                this.AutoAssignAdjusterList(filteredResoureItem, ref objGeneralSystemParameter);
                 filteredResoureItem.Clear();
-
                 filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("enhancedNotesThresholdList")).ToDictionary(x => x.Key, x => x.Value);
-                foreach (var item in filteredResoureItem)
-                {
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    switch (item.Key)
-                    {
-                        case "enhancedNotesThresholdList:option1":
-                            objItem.value = 1;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "enhancedNotesThresholdList:option2":
-                            objItem.value = 2;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        default:
-                            break;
-                    }
-                }
-
-                objGeneralSystemParameter.EnhancedNotesThresholdList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
+                this.EnhancedNotesThresholdList(filteredResoureItem, ref objGeneralSystemParameter);
                 filteredResoureItem.Clear();
-
                 filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("fasSystemList")).ToDictionary(x => x.Key, x => x.Value);
-                foreach (var item in filteredResoureItem)
-                {
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    switch (item.Key)
-                    {
-                        case "fasSystemList:option0":
-                            objItem.value = 0;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "fasSystemList:option1":
-                            objItem.value = 1;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                    }
-                }
-
-                objGeneralSystemParameter.FASSystemList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
+                this.FASSystemList(filteredResoureItem, ref objGeneralSystemParameter);
                 filteredResoureItem.Clear();
-
                 filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("docAttachNotificationOptionList")).ToDictionary(x => x.Key, x => x.Value);
-                foreach (var item in filteredResoureItem)
-                {
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    switch (item.Key)
-                    {
-                        case "docAttachNotificationOptionList:option0":
-                            objItem.value = 0;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "docAttachNotificationOptionList:option1":
-                            objItem.value = 1;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "docAttachNotificationOptionList:option2":
-                            objItem.value = 2;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "docAttachNotificationOptionList:option3":
-                            objItem.value = 3;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        default:
-                            break;
-                    }
-                }
-
-                objGeneralSystemParameter.DocAttachNotificationOptionList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
+                this.DocAttachNotificationOptionList(filteredResoureItem, ref objGeneralSystemParameter);
                 filteredResoureItem.Clear();
-
                 filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("notifyAdjusterOptionList")).ToDictionary(x => x.Key, x => x.Value);
-                foreach (var item in filteredResoureItem)
-                {
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    switch (item.Key)
-                    {
-                        case "notifyAdjusterOptionList:option1":
-                            objItem.value = 1;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "notifyAdjusterOptionList:option2":
-                            objItem.value = 2;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;                       
-                        default:
-                            break;
-                    }
-                }
-
-                objGeneralSystemParameter.NotifyAdjusterOptionList = lstItem;
-                lstItem = new List<IDictionary<string, object>>();
+                this.NotifyAdjusterOptionList(filteredResoureItem, ref objGeneralSystemParameter);
                 filteredResoureItem.Clear();
-
                 filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("fasLocationList")).ToDictionary(x => x.Key, x => x.Value);
-                foreach (var item in filteredResoureItem)
-                {
-                    objItem = new ExpandoObject() as IDictionary<string, object>;
-                    switch (item.Key)
-                    {
-                        case "fasLocationList:option0":
-                            objItem.value = 0;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "fasLocationList:option1":
-                            objItem.value = 1;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        case "fasLocationList:option2":
-                            objItem.value = 2;
-                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
-                            lstItem.Add(objItem);
-                            break;
-                        default:
-                            break;
-                    }
-                }
-
-                objGeneralSystemParameter.FASFileLocationList = lstItem;
+                this.FASFileLocationList(filteredResoureItem, ref objGeneralSystemParameter);
             }
             catch (Exception ex)
             {
@@ -822,6 +406,499 @@ namespace Utilities.API.Helpers
                 objApiMessage.Type = MessageType.ERROR;
                 objGeneralSystemParameter.Errors.Add(objApiMessage);
             }
+        }
+
+        private void IncidentCollectionList(Dictionary<string, object> filteredResoureItem, ref GeneralSystemParameter objGeneralSystemParameter)
+        {
+            dynamic objItem = null;
+            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            foreach (var item in filteredResoureItem)
+            {
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
+                {
+                    case "incidentCollection:option1":
+                        objItem.value = 0;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "incidentCollection:option2":
+                        objItem.value = -1;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "incidentCollection:option3":
+                        objItem.value = -2;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
+                }
+            }
+
+            objGeneralSystemParameter.IncidentCollectionList = lstItem;
+        }
+
+        private void OrgLevelList(Dictionary<string, object> filteredResoureItem, ref GeneralSystemParameter objGeneralSystemParameter)
+        {
+            dynamic objItem = null;
+            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            foreach (var item in filteredResoureItem)
+            {
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
+                {
+                    case "orgLevel:option1":
+                        objItem.value = 0;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "orgLevel:option2":
+                        objItem.value = 1005;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "orgLevel:option3":
+                        objItem.value = 1006;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "orgLevel:option4":
+                        objItem.value = 1007;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "orgLevel:option5":
+                        objItem.value = 1008;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "orgLevel:option6":
+                        objItem.value = 1009;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "orgLevel:option7":
+                        objItem.value = 1010;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "orgLevel:option8":
+                        objItem.value = 1011;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "orgLevel:option9":
+                        objItem.value = 1012;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
+                }
+            }
+
+            objGeneralSystemParameter.OrgLevelList = lstItem;
+        }
+
+        private void ClaimLobList(Dictionary<string, object> filteredResoureItem, ref GeneralSystemParameter objGeneralSystemParameter)
+        {
+            dynamic objItem = null;
+            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            foreach (var item in filteredResoureItem)
+            {
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
+                {
+                    case "claimLob:option1":
+                        objItem.value = 0;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "claimLob:option2":
+                        objItem.value = 241;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "claimLob:option3":
+                        objItem.value = 242;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
+                }
+            }
+
+            objGeneralSystemParameter.ClaimLobList = lstItem;
+        }
+
+        private void EhnNotesSortOrderList(Dictionary<string, object> filteredResoureItem, ref GeneralSystemParameter objGeneralSystemParameter)
+        {
+            dynamic objItem = null;
+            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            foreach (var item in filteredResoureItem)
+            {
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
+                {
+                    case "ehnNotesSortList:option1":
+                        objItem.value = 0;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "ehnNotesSortList:option2":
+                        objItem.value = 1;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "ehnNotesSortList:option3":
+                        objItem.value = 2;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "ehnNotesSortList:option4":
+                        objItem.value = 3;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
+                }
+            }
+
+            objGeneralSystemParameter.EhnNotesSortOrderList = lstItem;
+        }
+
+        private void FinHistoryEvalList(Dictionary<string, object> filteredResoureItem, ref GeneralSystemParameter objGeneralSystemParameter)
+        {
+            dynamic objItem = null;
+            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            foreach (var item in filteredResoureItem)
+            {
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
+                {
+                    case "finHistoryEvalList:option1":
+                        objItem.value = 0;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "finHistoryEvalList:option2":
+                        objItem.value = 1;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
+                }
+            }
+
+            objGeneralSystemParameter.FinHistoryEvalList = lstItem;
+        }
+
+        private void AutoPopulateClaimDateRptList(Dictionary<string, object> filteredResoureItem, ref GeneralSystemParameter objGeneralSystemParameter)
+        {
+            dynamic objItem = null;
+            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            foreach (var item in filteredResoureItem)
+            {
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
+                {
+                    case "autoPopulateClaimList:option0":
+                        objItem.value = 0;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "autoPopulateClaimList:option1":
+                        objItem.value = 3;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "autoPopulateClaimList:option2":
+                        objItem.value = 2;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
+                }
+            }
+
+            objGeneralSystemParameter.AutoPopulateClaimDateRptList = lstItem;
+        }
+
+        private void SearchExternalPolicyList(Dictionary<string, object> filteredResoureItem, ref GeneralSystemParameter objGeneralSystemParameter)
+        {
+            dynamic objItem = null;
+            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            foreach (var item in filteredResoureItem)
+            {
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
+                {
+                    case "searchExternalPolicyList:option1":
+                        objItem.value = 0;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "searchExternalPolicyList:option2":
+                        objItem.value = 1;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
+                }
+            }
+
+            objGeneralSystemParameter.SearchExternalPolicyList = lstItem;
+        }
+
+        private void TaskManagerEmailList(Dictionary<string, object> filteredResoureItem, ref GeneralSystemParameter objGeneralSystemParameter)
+        {
+            dynamic objItem = null;
+            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            foreach (var item in filteredResoureItem)
+            {
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
+                {
+                    case "taskManagerEmailList:option0":
+                        objItem.value = 0;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "taskManagerEmailList:option1":
+                        objItem.value = 1;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "taskManagerEmailList:option2":
+                        objItem.value = 2;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
+                }
+            }
+
+            objGeneralSystemParameter.TaskManagerEmailList = lstItem;
+        }
+
+        private void JurisInPolicyTrackingList(Dictionary<string, object> filteredResoureItem, ref GeneralSystemParameter objGeneralSystemParameter)
+        {
+            dynamic objItem = null;
+            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            foreach (var item in filteredResoureItem)
+            {
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
+                {
+                    case "jurisInPolicyTrackingList:option0":
+                        objItem.value = 0;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "jurisInPolicyTrackingList:option1":
+                        objItem.value = 1;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "jurisInPolicyTrackingList:option2":
+                        objItem.value = 2;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
+                }
+            }
+
+            objGeneralSystemParameter.JurisInPolicyTrackingList = lstItem;
+        }
+
+        private void AutoAssignAdjusterList(Dictionary<string, object> filteredResoureItem, ref GeneralSystemParameter objGeneralSystemParameter)
+        {
+            dynamic objItem = null;
+            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            foreach (var item in filteredResoureItem)
+            {
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
+                {
+                    case "autoAssignAdjusterList:option0":
+                        objItem.value = 0;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "autoAssignAdjusterList:option1":
+                        objItem.value = 1;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "autoAssignAdjusterList:option2":
+                        objItem.value = 2;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
+                }
+            }
+
+            objGeneralSystemParameter.AutoAssignAdjusterList = lstItem;
+        }
+
+        private void EnhancedNotesThresholdList(Dictionary<string, object> filteredResoureItem, ref GeneralSystemParameter objGeneralSystemParameter)
+        {
+            dynamic objItem = null;
+            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            foreach (var item in filteredResoureItem)
+            {
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
+                {
+                    case "enhancedNotesThresholdList:option1":
+                        objItem.value = 1;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "enhancedNotesThresholdList:option2":
+                        objItem.value = 2;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
+                }
+            }
+
+            objGeneralSystemParameter.EnhancedNotesThresholdList = lstItem;
+        }
+
+        private void FASSystemList(Dictionary<string, object> filteredResoureItem, ref GeneralSystemParameter objGeneralSystemParameter)
+        {
+            dynamic objItem = null;
+            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            foreach (var item in filteredResoureItem)
+            {
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
+                {
+                    case "fasSystemList:option0":
+                        objItem.value = 0;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "fasSystemList:option1":
+                        objItem.value = 1;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                }
+            }
+
+            objGeneralSystemParameter.FASSystemList = lstItem;
+        }
+
+        private void DocAttachNotificationOptionList(Dictionary<string, object> filteredResoureItem, ref GeneralSystemParameter objGeneralSystemParameter)
+        {
+            dynamic objItem = null;
+            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            foreach (var item in filteredResoureItem)
+            {
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
+                {
+                    case "docAttachNotificationOptionList:option0":
+                        objItem.value = 0;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "docAttachNotificationOptionList:option1":
+                        objItem.value = 1;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "docAttachNotificationOptionList:option2":
+                        objItem.value = 2;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "docAttachNotificationOptionList:option3":
+                        objItem.value = 3;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
+                }
+            }
+
+            objGeneralSystemParameter.DocAttachNotificationOptionList = lstItem;
+        }
+
+        private void FASFileLocationList(Dictionary<string, object> filteredResoureItem, ref GeneralSystemParameter objGeneralSystemParameter)
+        {
+            dynamic objItem = null;
+            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            foreach (var item in filteredResoureItem)
+            {
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
+                {
+                    case "fasLocationList:option0":
+                        objItem.value = 0;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "fasLocationList:option1":
+                        objItem.value = 1;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "fasLocationList:option2":
+                        objItem.value = 2;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
+                }
+            }
+
+            objGeneralSystemParameter.FASFileLocationList = lstItem;
+        }
+
+        private void NotifyAdjusterOptionList(Dictionary<string, object> filteredResoureItem, ref GeneralSystemParameter objGeneralSystemParameter)
+        {
+            dynamic objItem = null;
+            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            foreach (var item in filteredResoureItem)
+            {
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
+                {
+                    case "notifyAdjusterOptionList:option1":
+                        objItem.value = 1;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "notifyAdjusterOptionList:option2":
+                        objItem.value = 2;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
+                }
+            }
+
+            objGeneralSystemParameter.NotifyAdjusterOptionList = lstItem;
         }
     }
 }

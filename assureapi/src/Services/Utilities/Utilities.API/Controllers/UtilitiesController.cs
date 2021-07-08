@@ -34,16 +34,6 @@
         /// </summary>
         private readonly ConnectionStrings connectionStringKeys;
 
-        /// <summary>
-        /// The file provider.
-        /// </summary>
-        private readonly IFileProvider fileProvider;
-
-        /// <summary>
-        /// Gets or sets Request Scheme.
-        /// </summary>
-        private readonly bool isHttps = false;
-
         private readonly IHttpContextAccessor httpContextAccessor;
 
         private readonly IWebHostEnvironment hostingEnv;
@@ -70,8 +60,6 @@
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.httpContextAccessor = httpContextAccessor;
             this.hostingEnv = hostingEnv;
-            this.isHttps = this.httpContextAccessor.HttpContext.Request.IsHttps;
-            this.fileProvider = fileProvider;
         }
 
         /// <summary>

@@ -263,8 +263,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
             List<RegionalFormat> lstRegionalFormat = new List<RegionalFormat>();
             RegionalFormat objRegionalFormat;
             string tempString = string.Empty;
-            List<Codes> lstCodes = new List<Codes>();
-            Codes ssnCodes;
+            
             GlobalFormat objGlobalFormat;
 
             objGlobalFormat = this.GetGlobalFormatsList(objUserLogin, configKeys, authToken);
@@ -280,95 +279,14 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     sCountryRowId = objRegionalFormat.RowId.ToString();
                     objRegionalFormat.CountryName = Conversion.ConvertObjToStr(objRead.GetValue("SHORT_CODE")) + " " + Conversion.ConvertObjToStr(objRead.GetValue("CODE_DESC"));
 
-                    tempString = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(objUserLogin.objRiskmasterDatabase.ConnectionString, "SELECT ZIPCODE_FORMATDESC FROM ZIPCODE_FORMAT WHERE COUNTRY_ID=" + sCountryRowId));
-                    if (tempString == "0")
-                    {
-                        tempString = string.Empty;
-                    }
-                    else if (!object.ReferenceEquals(objGlobalFormat.ZipCodeList.FirstOrDefault(x => x["label"].ToString() == tempString), null))
-                    {
-                        objRegionalFormat.ZipCodeFormatId = Conversion.ConvertObjToInt(objGlobalFormat.ZipCodeList.FirstOrDefault(x => x["label"].ToString() == tempString)["value"], objUserLogin.ClientId);
-                    }
-
-                    objRegionalFormat.ZipCodeFormat = tempString;
-
-                    tempString = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(objUserLogin.objRiskmasterDatabase.ConnectionString, "SELECT PHONE_FORMATDESC FROM PHONE_FORMAT WHERE COUNTRY_ID=" + sCountryRowId));
-                    if (tempString == "0")
-                    {
-                        tempString = string.Empty;
-                    }
-                    else if (!object.ReferenceEquals(objGlobalFormat.PhoneFormatList.FirstOrDefault(x => x["label"].ToString() == tempString), null))
-                    {
-                        objRegionalFormat.PhoneFormatId = Conversion.ConvertObjToInt(objGlobalFormat.PhoneFormatList.FirstOrDefault(x => x["label"].ToString() == tempString)["value"], objUserLogin.ClientId);
-                    }
-
-                    objRegionalFormat.PhoneFormat = tempString;
+                    this.SetRegionalFormatParameters(objUserLogin, sCountryRowId, ref objGlobalFormat, ref objRegionalFormat);
 
                     string sSql = string.Format("SELECT SSN_FORMATDESC, SSN_ISNUMERIC, MASK_LENGTH, MASK_DIRECTION FROM SSN_FORMAT WHERE COUNTRY_ID='{0}'", sCountryRowId);
-                    string sSSNDesc = string.Empty;
-                    string sMaskDirection = string.Empty;
-                    int isNumericFlag = 0;
                     int iMaskLength = 0;
-                    int ssnId = 0;
-                    using (DbReader dbr = DbFactory.ExecuteReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSql))
-                    {
-                        lstCodes = new List<Codes>();
-                        while (dbr.Read())
-                        {
-                            if (!object.ReferenceEquals(objGlobalFormat.SSNFormatList.FirstOrDefault(x => x["label"].ToString() == dbr.GetString("SSN_FORMATDESC")), null))
-                            {
-                                ssnId = Conversion.ConvertObjToInt(objGlobalFormat.SSNFormatList.FirstOrDefault(x => x["label"].ToString() == dbr.GetString("SSN_FORMATDESC"))["value"], objUserLogin.ClientId);
-                            }
+                    int isNumericFlag = 0;
+                    this.SetSSNAndMask(sSql, objUserLogin, ref objGlobalFormat, ref objRegionalFormat, out isNumericFlag, out iMaskLength);
 
-                            if (ssnId > 0)
-                            {
-                                ssnCodes = new Codes();
-                                ssnCodes.Id = ssnId;
-                                ssnCodes.Desc = dbr.GetString("SSN_FORMATDESC");
-                                lstCodes.Add(ssnCodes);
-                            }
-
-                            sSSNDesc = string.IsNullOrEmpty(sSSNDesc) ? dbr.GetString("SSN_FORMATDESC") : sSSNDesc + " , " + dbr.GetString("SSN_FORMATDESC");
-                            if (ssnId > 0)
-                            {
-                                objRegionalFormat.SSNFormatId.Add(ssnId);
-                            }
-
-                            iMaskLength = dbr.GetInt16("MASK_LENGTH");
-                            sMaskDirection = dbr.GetString("MASK_DIRECTION");
-                            isNumericFlag = dbr.GetInt16("SSN_ISNUMERIC");
-                        }
-                    }
-
-                    objRegionalFormat.SSNFormatCodes = lstCodes;
-                    objRegionalFormat.SSNFormat = (sSSNDesc == "0") ? string.Empty : sSSNDesc;
-                    objRegionalFormat.MaskDirection = string.IsNullOrEmpty(sMaskDirection) ? objRegionalFormat.MaskDirection = "Left" : sMaskDirection == "L" ? "Left" : "Right";
-                    objRegionalFormat.MaskDirectionId = objRegionalFormat.MaskDirection == "Left" ? 0 : 1;
-                    if (isNumericFlag == 0)
-                    {
-                        objRegionalFormat.IsNumeric = false;
-                    }
-                    else
-                    {
-                        objRegionalFormat.IsNumeric = true;
-                    }
-
-                    if (objRegionalFormat.IsNumeric)
-                    {
-                        objRegionalFormat.IsNumericColumn = "True";
-                    }
-                    else
-                    {
-                        objRegionalFormat.IsNumericColumn = "False";
-                    }
-
-                    if (iMaskLength == 0)
-                    {
-                        iMaskLength = 5;
-                    }
-
-                    objRegionalFormat.MaskLength = iMaskLength;
-                    objRegionalFormat.MaskLengthColumn = Convert.ToString(objRegionalFormat.MaskLength);
+                    this.SetIsNumericField(isNumericFlag, iMaskLength, ref objRegionalFormat);
 
                     bool bUseGST = false;
                     bool bAutoCalcDescAdj = false;
@@ -461,39 +379,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
             Dictionary<int, string> ssnFormatList = new Dictionary<int, string>();
             DbWriter dbr = DbFactory.GetDbWriter(objUserLogin.objRiskmasterDatabase.ConnectionString);
             string ssnCodes = string.Empty;
-
-            if (objRegionalFormat.ZipCodeFormatId == 0)
-            {
-                objRegionalFormat.ZipCodeFormat = string.Empty;
-            }
-
-            if (objRegionalFormat.PhoneFormatId == 0)
-            {
-                objRegionalFormat.PhoneFormat = string.Empty;
-            }
-
-            if (objRegionalFormat.SSNFormatCodes.Count > 0)
-            {
-                objRegionalFormat.SSNFormat = string.Join(",", objRegionalFormat.SSNFormatCodes.Select(codes => codes.Desc));
-                ssnCodes = objRegionalFormat.SSNFormat;
-
-                string sSQL = "SELECT SSN_ROWID, SSN_FORMAT_DESC FROM SSN_FORMAT_LIST";
-                using (DbReader objDbReader = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
-                {
-                    while (objDbReader.Read())
-                    {
-                        ssnFormatList.Add(objDbReader.GetInt32("SSN_ROWID"), objDbReader.GetString("SSN_FORMAT_DESC"));
-                    }
-                }
-
-                objRegionalFormat.SSNFormat = string.Join(",", ssnFormatList.Where(dictValue => objRegionalFormat.SSNFormatId.Any(id => id.ToString() == dictValue.Key.ToString())).Select(x => x.Value).ToArray());
-            }
-            else
-            {
-                objRegionalFormat.SSNFormat = "0";
-            }
-
-            objRegionalFormat.MaskDirection = objRegionalFormat.MaskDirectionId == 0 ? "L" : "R";
+            SetRegionalFormat(objRegionalFormat, ref ssnCodes, ref ssnFormatList, objUserLogin);
 
             DbFactory.ExecuteNonQuery(objUserLogin.objRiskmasterDatabase.ConnectionString, string.Format("DELETE FROM SSN_FORMAT WHERE COUNTRY_ID='{0}'", objRegionalFormat.RowId));
             dbr = DbFactory.GetDbWriter(objUserLogin.objRiskmasterDatabase.ConnectionString);
@@ -538,37 +424,78 @@ namespace Utilities.API.Helpers.LocalizationSetup
 
             if (objRegionalFormat.DefaultCountry)
             {
-                if (value.Length == 0)
+                InsertCountry(value, dbr, objRegionalFormat);
+            }
+        }
+
+        private void InsertCountry(string[] value, DbWriter dbr, RegionalFormat objRegionalFormat)
+        {
+            if (value.Length == 0)
+            {
+                dbr.Tables.Add("SSN_FORMAT");
+                dbr.Fields.Add("COUNTRY_ID", objRegionalFormat.RowId);
+                dbr.Fields.Add("SSN_FORMATDESC", 0);
+                dbr.Fields.Add("SSN_ISNUMERIC", objRegionalFormat.IsNumeric);
+                dbr.Fields.Add("MASK_LENGTH", objRegionalFormat.MaskLength);
+                dbr.Fields.Add("MASK_DIRECTION", objRegionalFormat.MaskDirection);
+                dbr.Execute();
+                dbr.Reset(true);
+            }
+            else
+            {
+                foreach (string str in value)
                 {
                     dbr.Tables.Add("SSN_FORMAT");
-                    dbr.Fields.Add("COUNTRY_ID", objRegionalFormat.RowId);
-                    dbr.Fields.Add("SSN_FORMATDESC", 0);
-                    dbr.Fields.Add("SSN_ISNUMERIC", objRegionalFormat.IsNumeric);
-                    dbr.Fields.Add("MASK_LENGTH", objRegionalFormat.MaskLength);
-                    dbr.Fields.Add("MASK_DIRECTION", objRegionalFormat.MaskDirection);
-                    dbr.Execute();
-                    dbr.Reset(true);
-                }
-                else
-                {
-                    foreach (string str in value)
+                    if (!string.IsNullOrEmpty(str))
                     {
-                        dbr.Tables.Add("SSN_FORMAT");
-                        if (!string.IsNullOrEmpty(str))
-                        {
-                            dbr.Fields.Add("COUNTRY_ID", "-1");
-                            dbr.Fields.Add("SSN_FORMATDESC", str);
-                            dbr.Fields.Add("SSN_ISNUMERIC", objRegionalFormat.IsNumeric);
-                            dbr.Fields.Add("MASK_LENGTH", objRegionalFormat.MaskLength);
-                            dbr.Fields.Add("MASK_DIRECTION", objRegionalFormat.MaskDirection);
-                            dbr.Execute();
-                            dbr.Reset(true);
-                        }
+                        dbr.Fields.Add("COUNTRY_ID", "-1");
+                        dbr.Fields.Add("SSN_FORMATDESC", str);
+                        dbr.Fields.Add("SSN_ISNUMERIC", objRegionalFormat.IsNumeric);
+                        dbr.Fields.Add("MASK_LENGTH", objRegionalFormat.MaskLength);
+                        dbr.Fields.Add("MASK_DIRECTION", objRegionalFormat.MaskDirection);
+                        dbr.Execute();
+                        dbr.Reset(true);
+                    }
+                }
+            }
+
+            dbr.Reset(true);
+        }
+
+        private void SetRegionalFormat(RegionalFormat objRegionalFormat, ref string ssnCodes, ref Dictionary<int, string> ssnFormatList, UserLogin objUserLogin)
+        {
+            if (objRegionalFormat.ZipCodeFormatId == 0)
+            {
+                objRegionalFormat.ZipCodeFormat = string.Empty;
+            }
+
+            if (objRegionalFormat.PhoneFormatId == 0)
+            {
+                objRegionalFormat.PhoneFormat = string.Empty;
+            }
+
+            if (objRegionalFormat.SSNFormatCodes.Count > 0)
+            {
+                objRegionalFormat.SSNFormat = string.Join(",", objRegionalFormat.SSNFormatCodes.Select(codes => codes.Desc));
+                ssnCodes = objRegionalFormat.SSNFormat;
+
+                string sSQL = "SELECT SSN_ROWID, SSN_FORMAT_DESC FROM SSN_FORMAT_LIST";
+                using (DbReader objDbReader = DbFactory.GetDbReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSQL))
+                {
+                    while (objDbReader.Read())
+                    {
+                        ssnFormatList.Add(objDbReader.GetInt32("SSN_ROWID"), objDbReader.GetString("SSN_FORMAT_DESC"));
                     }
                 }
 
-                dbr.Reset(true);
+                objRegionalFormat.SSNFormat = string.Join(",", ssnFormatList.Where(dictValue => objRegionalFormat.SSNFormatId.Any(id => id.ToString() == dictValue.Key.ToString())).Select(x => x.Value).ToArray());
             }
+            else
+            {
+                objRegionalFormat.SSNFormat = "0";
+            }
+
+            objRegionalFormat.MaskDirection = objRegionalFormat.MaskDirectionId == 0 ? "L" : "R";
         }
 
         /// <summary>
@@ -673,6 +600,109 @@ namespace Utilities.API.Helpers.LocalizationSetup
             }
 
             return objResourceItem;
+        }
+
+        private void SetRegionalFormatParameters(UserLogin objUserLogin, string sCountryRowId, ref GlobalFormat objGlobalFormat, ref RegionalFormat objRegionalFormat)
+        {
+            string tempString = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(objUserLogin.objRiskmasterDatabase.ConnectionString, "SELECT ZIPCODE_FORMATDESC FROM ZIPCODE_FORMAT WHERE COUNTRY_ID=" + sCountryRowId));
+
+            if (tempString == "0")
+            {
+                tempString = string.Empty;
+            }
+            else if (!object.ReferenceEquals(objGlobalFormat.ZipCodeList.FirstOrDefault(x => x["label"].ToString() == tempString), null))
+            {
+                objRegionalFormat.ZipCodeFormatId = Conversion.ConvertObjToInt(objGlobalFormat.ZipCodeList.FirstOrDefault(x => x["label"].ToString() == tempString)["value"], objUserLogin.ClientId);
+            }
+
+            objRegionalFormat.ZipCodeFormat = tempString;
+
+            tempString = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(objUserLogin.objRiskmasterDatabase.ConnectionString, "SELECT PHONE_FORMATDESC FROM PHONE_FORMAT WHERE COUNTRY_ID=" + sCountryRowId));
+
+            if (tempString == "0")
+            {
+                tempString = string.Empty;
+            }
+            else if (!object.ReferenceEquals(objGlobalFormat.PhoneFormatList.FirstOrDefault(x => x["label"].ToString() == tempString), null))
+            {
+                objRegionalFormat.PhoneFormatId = Conversion.ConvertObjToInt(objGlobalFormat.PhoneFormatList.FirstOrDefault(x => x["label"].ToString() == tempString)["value"], objUserLogin.ClientId);
+            }
+
+            objRegionalFormat.PhoneFormat = tempString;
+        }
+
+        private void SetSSNAndMask(string sSql,UserLogin objUserLogin, ref GlobalFormat objGlobalFormat, ref RegionalFormat objRegionalFormat, out int isNumericFlag, out int iMaskLength)
+        {
+            string sSSNDesc = string.Empty;
+            string sMaskDirection = string.Empty;
+            isNumericFlag = 0;
+            iMaskLength = 0;
+            int ssnId = 0;
+            List<Codes> lstCodes = new List<Codes>();
+            Codes ssnCodes;
+            using (DbReader dbr = DbFactory.ExecuteReader(objUserLogin.objRiskmasterDatabase.ConnectionString, sSql))
+            {
+                lstCodes = new List<Codes>();
+                while (dbr.Read())
+                {
+                    if (!object.ReferenceEquals(objGlobalFormat.SSNFormatList.FirstOrDefault(x => x["label"].ToString() == dbr.GetString("SSN_FORMATDESC")), null))
+                    {
+                        ssnId = Conversion.ConvertObjToInt(objGlobalFormat.SSNFormatList.FirstOrDefault(x => x["label"].ToString() == dbr.GetString("SSN_FORMATDESC"))["value"], objUserLogin.ClientId);
+                    }
+
+                    if (ssnId > 0)
+                    {
+                        ssnCodes = new Codes();
+                        ssnCodes.Id = ssnId;
+                        ssnCodes.Desc = dbr.GetString("SSN_FORMATDESC");
+                        lstCodes.Add(ssnCodes);
+                    }
+
+                    sSSNDesc = string.IsNullOrEmpty(sSSNDesc) ? dbr.GetString("SSN_FORMATDESC") : sSSNDesc + " , " + dbr.GetString("SSN_FORMATDESC");
+                    if (ssnId > 0)
+                    {
+                        objRegionalFormat.SSNFormatId.Add(ssnId);
+                    }
+
+                    iMaskLength = dbr.GetInt16("MASK_LENGTH");
+                    sMaskDirection = dbr.GetString("MASK_DIRECTION");
+                    isNumericFlag = dbr.GetInt16("SSN_ISNUMERIC");
+                }
+            }
+
+            objRegionalFormat.SSNFormatCodes = lstCodes;
+            objRegionalFormat.SSNFormat = (sSSNDesc == "0") ? string.Empty : sSSNDesc;
+            objRegionalFormat.MaskDirection = string.IsNullOrEmpty(sMaskDirection) ? objRegionalFormat.MaskDirection = "Left" : sMaskDirection == "L" ? "Left" : "Right";
+            objRegionalFormat.MaskDirectionId = objRegionalFormat.MaskDirection == "Left" ? 0 : 1;
+        }
+
+        private void SetIsNumericField(int isNumericFlag, int iMaskLength, ref RegionalFormat objRegionalFormat)
+        {
+            if (isNumericFlag == 0)
+            {
+                objRegionalFormat.IsNumeric = false;
+            }
+            else
+            {
+                objRegionalFormat.IsNumeric = true;
+            }
+
+            if (objRegionalFormat.IsNumeric)
+            {
+                objRegionalFormat.IsNumericColumn = "True";
+            }
+            else
+            {
+                objRegionalFormat.IsNumericColumn = "False";
+            }
+
+            if (iMaskLength == 0)
+            {
+                iMaskLength = 5;
+            }
+
+            objRegionalFormat.MaskLength = iMaskLength;
+            objRegionalFormat.MaskLengthColumn = Convert.ToString(objRegionalFormat.MaskLength);
         }
     }
 }

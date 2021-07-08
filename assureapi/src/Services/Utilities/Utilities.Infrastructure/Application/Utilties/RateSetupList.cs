@@ -15,14 +15,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	public class RateList:UtilitiesUIListBase
 	{
 		
-        /// <summary>
-        /// userLogin
-        /// </summary>
-        UserLogin m_oUserLogin = null;
+        
+        private readonly int m_iClientId = 0;
 
-        private int m_iClientId = 0;
-
-		private string[,] arrFields = {
+		private readonly string[,] arrFields = {
 			{"CoverageName","CODE_DESC"},
             {"State","STATE_ID"},
 			{"EffectiveDate","EFFECTIVE_DATE"},
@@ -31,12 +27,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration configKeys;
+		private readonly IConfiguration configKeys;
 
 		/// <summary>
 		/// Connection String List property
 		/// </summary>
-		private ConnectionStrings connectionStrings;
+		private readonly ConnectionStrings connectionStrings;
 
 		/// <summary>
 		/// Default Constructor for Rate List
@@ -45,7 +41,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		public RateList(string p_sConnString, int p_iClientId, UserLogin p_oUserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
             : base(p_sConnString, p_iClientId, p_oUserLogin, configJson, ConnectionStringKeys)
 		{
-            m_oUserLogin = p_oUserLogin;
 			ConnectString = p_sConnString;
             m_iClientId = p_iClientId;
 			configKeys = configJson;

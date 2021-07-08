@@ -44,11 +44,6 @@ namespace Utilities.API.Controllers
         /// </summary>
         private readonly ConnectionStrings connectionStringKeys;
 
-        /// <summary>
-        /// The file provider.
-        /// </summary>
-        private readonly IFileProvider fileProvider;
-
         /// <summary>
         /// Initializes a new instance of the <see cref="CodeRelationshipsController"/> class.
         /// </summary>
@@ -67,7 +62,6 @@ namespace Utilities.API.Controllers
           : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider)
         {
             this.configKeys = configuration;
-            this.fileProvider = fileProvider;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.logger = logger;
         }
