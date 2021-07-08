@@ -18,7 +18,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// String array for database field mapping
 		/// </summary>
-		private string[,] arrFields = {
+		private readonly string[,] arrFields = {
 			{"RowId", "TABLE_ID"},
 			{"UserTableName","USER_TABLE_NAME"},
 			{"CalcType","CALC_TYPE"},
@@ -29,9 +29,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{"HiddenUserTableName","USER_TABLE_NAME"}
 			};
 
-        int m_iClientId = 0;
-        UserLogin m_UserLogin = null;
-
+        readonly int m_iClientId = 0;
 		/// <summary>
 		/// Default constructor with connection string
 		/// </summary>		
@@ -40,7 +38,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             ConnectString = p_sConnString;
             m_iClientId = p_iClientId;
-            m_UserLogin = p_UserLogin;
             this.Initialize();
         }
 
@@ -140,7 +137,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					sODBCFeeTable = objRdr.GetString("ODBC_NAME");
 					sFeeTablePath = objRdr.GetString("DB_PATH");
 				}
-				objRdr.Dispose();
 				objNod = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='RowId']");
 				base.KeyFieldValue = objNod.InnerText; 
 				base.Delete();
