@@ -17,12 +17,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// User Name
 		/// </summary>
-		private string m_sUserName = "";
+		private readonly string m_sUserName = "";
 		
 		/// <summary>
 		/// String array for Base Class field mapping
 		/// </summary>
-		private string[,] arrFields = {
+		private readonly string[,] arrFields = {
 			{"RowId", "RENEWAL_INFO_ROWID"},
 			{"AddedByUser", "ADDED_BY_USER"},
 			{"DttmRcdAdded", "DTTM_RCD_ADDED"},
@@ -37,9 +37,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// Connection String
 		/// </summary>
-		private string m_sConnectionString = "";
+		private readonly string m_sConnectionString = "";
 
-        private int m_iClientId = 0;
+        private readonly int m_iClientId = 0;
 
 		/// <summary>
 		/// XML Doc
@@ -98,9 +98,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				base.Get();
 				return XMLDoc; 
 			}
-			catch(RMAppException p_objRMExp)
+			catch(RMAppException)
 			{
-				throw p_objRMExp;
+				throw;
 			}
 			catch(Exception p_objExp)
 			{
@@ -126,9 +126,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				}
 				return XMLDoc;
 			}
-			catch(RMAppException p_objExp)
+			catch(RMAppException)
 			{
-				throw p_objExp; 
+				throw; 
 			}
 			catch(Exception p_objExp)
 			{
@@ -159,9 +159,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 return true;
             }
-            catch (RMAppException p_objRMExp)
+            catch (RMAppException)
             {
-                throw p_objRMExp;
+                throw;
             }
             catch (Exception p_objExp)
             {
@@ -192,16 +192,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             if (sThresholdRowId != "")
             {
                 sSQL = "SELECT ADDED_BY_USER, DTTM_RCD_ADDED FROM SYS_POL_RNWL_INFO WHERE RENEWAL_INFO_ROWID=" + sThresholdRowId;
-                objDbReader = DbFactory.GetDbReader(m_sConnectionString, sSQL);
-                if (objDbReader != null)
-                {
-                    if (objDbReader.Read())
-                    {
-                        sAddedByUser = objDbReader["ADDED_BY_USER"].ToString();
-                        sDateTimeAdded = objDbReader["DTTM_RCD_ADDED"].ToString();
-                    }
-                }
-                objDbReader.Dispose();
+				using (objDbReader = DbFactory.GetDbReader(m_sConnectionString, sSQL))
+				{
+						if(objDbReader.Read())
+						{
+							sAddedByUser = objDbReader["ADDED_BY_USER"].ToString();
+							sDateTimeAdded = objDbReader["DTTM_RCD_ADDED"].ToString();
+						}
+				}
             }
 			objNodeList=m_objXMLDocument.GetElementsByTagName("control");
 
