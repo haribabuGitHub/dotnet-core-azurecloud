@@ -35,10 +35,10 @@ namespace Utilities.Infrastructure
         /// <returns>True/False for success or failure of the function</returns>
         public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            BRSHospitalPerDiemValue objBRSHos = null; 			
+            BrsHospitalPerDiemValue objBRSHos = null; 			
             try
             {
-                objBRSHos = new BRSHospitalPerDiemValue(connectionString,base.ClientId, configKeys, connectionStringKeys);
+                objBRSHos = new BrsHospitalPerDiemValue(connectionString,base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objBRSHos.Get(p_objXmlIn);
                 return true;
             }
@@ -71,10 +71,10 @@ namespace Utilities.Infrastructure
 
         public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            BRSHospitalPerDiemValue objBRSHos = null; 
+            BrsHospitalPerDiemValue objBRSHos = null; 
             try
             {
-                objBRSHos = new BRSHospitalPerDiemValue(connectionString,base.ClientId, configKeys, connectionStringKeys);
+                objBRSHos = new BrsHospitalPerDiemValue(connectionString,base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objBRSHos.Save(p_objXmlIn);
                 return true;
             }
