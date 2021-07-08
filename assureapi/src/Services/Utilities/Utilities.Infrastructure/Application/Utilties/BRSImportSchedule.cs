@@ -6,66 +6,82 @@
     using System.Xml;
     using Claims.Common;
     using Claims.Models;
-    
-    /// <summary>    
-    //Import Schedule Form Implementation
-    /// </summary>
-    public class BRSImportSchedule:IDisposable 
-	{
-		/// <summary>
-		/// Connection String variable
-		/// </summary>
-		private string m_sConnStr="";
 
-		/// <summary>
-		/// String file input path
-		/// </summary>
-		string m_sInpPath="";
+	/// <summary>    
+	//Import Schedule Form Implementation
+	/// </summary>
+	public class BrsImportSchedule 
+	{
 
 		/// <summary>
 		/// File output path
 		/// </summary>
-		string m_strBRSSourcePath = string.Empty, m_strBRSTargetPath = string.Empty;
+		readonly string m_strBRSSourcePath ;
+
+		readonly string  m_strBRSTargetPath;
+		public readonly int m_iClientId;
 
 		/// <summary>
 		/// Xml document input
 		/// </summary>
-		XmlDocument m_objXmlDoc=null;
+		readonly XmlDocument m_objXmlDoc=null;
 
-        int m_iClientId = 0;
 
-        NameValueCollection m_RMUtilSettings = null;
-        NameValueCollection m_BRSSettings = null;
+        readonly NameValueCollection m_RMUtilSettings = null;
+
+        public readonly NameValueCollection m_BRSSettings = null;
 
 		/// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration localConfig;
+		readonly IConfiguration localConfig;
 
 		/// <summary>
 		/// Connection String List property
 		/// </summary>
-		private ConnectionStrings connectionStrings;
+		readonly ConnectionStrings connectionStrings;
 
 		///<summary>
 		///Static Variable to handle exception in fee import thread.
 		///</summary>
-		private static string m_objEx = string.Empty;
-       
-        private static string m_filename = string.Empty;
-        private static string m_source = string.Empty;
-        bool bCloudDeployed = false;
-        bool bIsSucess = false;
-        string sUpdatedFilePath = string.Empty, sExt = string.Empty;
-        string m_sUserName = string.Empty;
-        string m_sDataSource = string.Empty;
 
-        /// <summary>
-        /// Default constructor
-        /// </summary>
-        /// <param name="p_sConnStr">Connection String</param>
-        /// <param name="p_objXmlDoc">xml document</param>
-        public BRSImportSchedule(string p_sConnStr, XmlDocument p_objXmlDoc, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+      
+        readonly bool bCloudDeployed = false;
+		public  readonly string m_sConnStr;
+		readonly bool bIsSucess = false;
+
+        readonly string m_sUserName = string.Empty;
+
+        readonly string m_sDataSource = string.Empty;
+
+        public string SInpPath { get; set; }
+
+        public string StrBRSSourcePath => m_strBRSSourcePath;
+
+		public string StrBRSTargetPath => m_strBRSTargetPath;
+
+		public XmlDocument ObjXmlDoc => m_objXmlDoc;
+
+		public NameValueCollection RMUtilSettings => m_RMUtilSettings;
+
+		public IConfiguration LocalConfig => localConfig;
+
+		public ConnectionStrings ConnectionStrings => connectionStrings;
+
+		public bool BCloudDeployed => bCloudDeployed;
+
+		public bool BIsSucess => bIsSucess;
+
+		public string SUserName => m_sUserName;
+
+		public string SDataSource => m_sDataSource;
+
+		/// <summary>
+		/// Default constructor
+		/// </summary>
+		/// <param name="p_sConnStr">Connection String</param>
+		/// <param name="p_objXmlDoc">xml document</param>
+		public BrsImportSchedule(string p_sConnStr, XmlDocument p_objXmlDoc, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
 			localConfig = configJson;
 			connectionStrings = ConnectionStringKeys;
@@ -78,10 +94,10 @@
             m_iClientId = p_iClientId;
             m_RMUtilSettings = RMConfigurationManager.GetNameValueSectionSettings("RMUtilities", m_sConnStr, m_iClientId, configJson);
             m_BRSSettings = RMConfigurationManager.GetNameValueSectionSettings("BillingReviewSystem", m_sConnStr, m_iClientId, configJson);
-            m_sInpPath = m_BRSSettings["ImportFeeSchedulePath"];
+            SInpPath = m_BRSSettings["ImportFeeSchedulePath"];
 		}
 
-        public BRSImportSchedule(string p_sConnStr, XmlDocument p_objXmlDoc, int p_iClientId, string p_sUserName, string p_sDataSource, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public BrsImportSchedule(string p_sConnStr, XmlDocument p_objXmlDoc, int p_iClientId, string p_sUserName, string p_sDataSource, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
 			localConfig = configJson;
 			bCloudDeployed = Conversion.CastToType<bool>(RMConfigurationManager.GetAppSetting(configJson, "CloudDeployed"), out bIsSucess);
@@ -94,11 +110,11 @@
             m_iClientId = p_iClientId;
             m_RMUtilSettings = RMConfigurationManager.GetNameValueSectionSettings("RMUtilities", m_sConnStr, m_iClientId, configJson);
             m_BRSSettings = RMConfigurationManager.GetNameValueSectionSettings("BillingReviewSystem", m_sConnStr, m_iClientId, configJson);
-            m_sInpPath = m_BRSSettings["ImportFeeSchedulePath"];
+            SInpPath = m_BRSSettings["ImportFeeSchedulePath"];
             m_sUserName = p_sUserName;
             m_sDataSource = p_sDataSource;
         }
-                
+
 		/// <summary>
 		/// Main method for the Import of the schedule. Starts a new thread
 		/// </summary>
@@ -115,20 +131,6 @@
 		{
 			XmlDocument objXmlDocument = null;
 			return objXmlDocument;
-		}
-
-		[Obsolete("To Do : .Net Core Implementation")]
-		public void DeleteFiles()
-		{ 
-		
-		}
-
-		/// <summary>
-		/// Public Dispose
-		/// </summary>
-		public void Dispose()
-		{
-
 		}
 	}
 }

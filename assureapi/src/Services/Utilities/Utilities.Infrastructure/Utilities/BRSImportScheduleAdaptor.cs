@@ -34,11 +34,11 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool ImportSchedule(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			BRSImportSchedule objBRSImp=null; 
+			BrsImportSchedule objBRSImp=null; 
 			try
 			{
-                objBRSImp = new BRSImportSchedule(connectionString, p_objXmlIn, base.ClientId, base.userLogin.LoginName, base.userLogin.objRiskmasterDatabase.DataSourceName, configKeys, connectionStringKeys);
-				p_objXmlOut=objBRSImp.ImportSchedule();
+                objBRSImp = new BrsImportSchedule(connectionString, p_objXmlIn, base.ClientId, base.userLogin.LoginName, base.userLogin.objRiskmasterDatabase.DataSourceName, configKeys, connectionStringKeys);
+				p_objXmlOut = objBRSImp.ImportSchedule();
 				return true;
 			}
 			catch(RMAppException p_objException)
@@ -55,14 +55,13 @@ namespace Utilities.Infrastructure
 			{
 				if(objBRSImp != null)
 				{
-					objBRSImp.Dispose();
 					objBRSImp=null;
 				}
 			}
 		}
 		public bool FileTransfer(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			BRSImportSchedule objBRSImp=null; 
+			BrsImportSchedule objBRSImp=null; 
 			XmlElement objElement=null;	
 			string sFileContent = string.Empty;
 			string sFileName = string.Empty;
@@ -87,9 +86,9 @@ namespace Utilities.Infrastructure
 					}					
 				}
 
-                objBRSImp = new BRSImportSchedule(connectionString, p_objXmlIn, base.ClientId, configKeys, connectionStringKeys);
+                objBRSImp = new BrsImportSchedule(connectionString, p_objXmlIn, base.ClientId, configKeys, connectionStringKeys);
 				//Tranfer contents
-				p_objXmlOut=objBRSImp.FileTranfer(sFileContent,sFileName);
+				p_objXmlOut= objBRSImp.FileTranfer(sFileContent,sFileName);
 				return true; 
 			}
 			catch(RMAppException p_objException)
@@ -106,7 +105,6 @@ namespace Utilities.Infrastructure
 			{
 				if(objBRSImp != null)
 				{
-					objBRSImp.Dispose();
 					objBRSImp=null;
 				}
 			}
@@ -118,11 +116,11 @@ namespace Utilities.Infrastructure
         /// </summary>
         public bool DeleteFiles(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            BRSImportSchedule objBRSImp = null; 
+            BrsImportSchedule objBRSImp = null; 
             try
             {
-                objBRSImp = new BRSImportSchedule(connectionString, p_objXmlIn, base.ClientId, configKeys, connectionStringKeys);
-                objBRSImp.DeleteFiles();
+                objBRSImp = new BrsImportSchedule(connectionString, p_objXmlIn, base.ClientId, configKeys, connectionStringKeys);
+                //objBRSImp.DeleteFiles();
                 return true;
             }
             catch (RMAppException p_objException)
@@ -139,7 +137,6 @@ namespace Utilities.Infrastructure
 			{
 				if(objBRSImp != null)
 				{
-					objBRSImp.Dispose();
 					objBRSImp=null;
 				}
 			}
