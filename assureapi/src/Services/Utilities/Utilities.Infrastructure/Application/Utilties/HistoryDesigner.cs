@@ -19,8 +19,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     /// </summary>
     public class HistoryDesigner
     {
-        private readonly string m_sConnectionString = string.Empty;
-        private readonly string m_sUserName = string.Empty;
+        private readonly string m_sConnectionString;
+        private readonly string m_sUserName;
         private readonly int m_iClientId = 0;
 
         /// <summary>
@@ -49,20 +49,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="p_objXmlDocument"></param>
         /// <returns></returns>
         public XmlDocument GetTables(XmlDocument p_objXmlDocument)
-        {
-            XmlDocument objXmlResponse = null;
-            XmlNode objXmlNode = null;
-            XmlNode objRootNode = null;
-            XmlNode objTmpNode = null;
-            XmlAttribute objXMLAtt = null;
-
-            string sSQL = string.Empty;                       
-            String sTableId = String.Empty;
-            String sTableName = String.Empty;                     
-            
+        {                                               
             LocalCache objCache = null;
             Dictionary<string, string> objReportReqFields = null;
-            XmlNodeList objNodeList = null;
             int iCount = 1;
 
             try
@@ -72,7 +61,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objDoc != null)
                 {
                     objReportReqFields = new Dictionary<string, string>();
-                    objNodeList = objDoc.SelectNodes("//Table");
+                    XmlNodeList objNodeList = objDoc.SelectNodes("//Table");
                     foreach (XmlNode objTable in objNodeList)
                     {                       
                         objReportReqFields.Add("TABLE_" + iCount++, objTable.Attributes["name"].Value);                        
@@ -80,24 +69,24 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
 
 
-                objXmlResponse = new XmlDocument();
-                objXmlNode = objXmlResponse.CreateElement("Document");
+                XmlDocument objXmlResponse = new XmlDocument();
+                XmlNode objXmlNode = objXmlResponse.CreateElement("Document");
                 objXmlResponse.AppendChild(objXmlNode);
 
-                objRootNode = objXmlResponse.CreateElement("Root");                            
+                XmlNode objRootNode = objXmlResponse.CreateElement("Root");
 
-                sSQL = "SELECT TABLE_ID,TABLE_NAME,USER_PROMPT, ENABLED_FLAG FROM HIST_TRACK_TABLES ORDER BY USER_PROMPT";
+                string sSQL = "SELECT TABLE_ID,TABLE_NAME,USER_PROMPT, ENABLED_FLAG FROM HIST_TRACK_TABLES ORDER BY USER_PROMPT";
                 using (DbReader objDBReaderForTables = DbFactory.GetDbReader(m_sConnectionString, sSQL))
                 {
                     while (objDBReaderForTables.Read())
                     {
-                        sTableName = objDBReaderForTables.GetString("TABLE_NAME");
+                        string sTableName = objDBReaderForTables.GetString("TABLE_NAME");
 
                       
                         objXmlNode = objXmlResponse.CreateElement("Table");
 
-                        objXMLAtt = objXmlResponse.CreateAttribute("Id");
-                        sTableId = objDBReaderForTables.GetInt32("TABLE_ID").ToString();
+                        XmlAttribute objXMLAtt = objXmlResponse.CreateAttribute("Id");
+                        string sTableId = objDBReaderForTables.GetInt32("TABLE_ID").ToString();
                         objXMLAtt.Value = sTableId;
                         objXmlNode.Attributes.Append(objXMLAtt);
 
@@ -128,7 +117,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objXmlNode = p_objXmlDocument.SelectSingleNode("//DataChanged");
                 if (objXmlNode != null)
                 {
-                    objTmpNode = objXmlResponse.CreateElement("DataChanged");
+                    XmlNode objTmpNode = objXmlResponse.CreateElement("DataChanged");
                     objTmpNode.InnerText = objXmlNode.InnerText;
                     objXmlResponse.FirstChild.AppendChild(objTmpNode);
                 }
@@ -145,7 +134,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objCache != null)
                 {
                     objCache.Dispose();
-                    objCache = null;
                 }
             }
         }
@@ -157,41 +145,31 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns></returns>
         public XmlDocument GetColumns(XmlDocument p_objXmlDocument)
         {
-            XmlDocument objXmlResponse = null;
-            XmlNode objXmlNode = null;
-            XmlNode objRootNode = null;
-            XmlNode objTmpNode = null;
-            XmlNodeList objNodeList = null;
-            string sSelectedName = string.Empty;
             LocalCache objCache = null;
             Dictionary<string, string> objReportReqFields = null;
-            string sTableName = string.Empty;
-            string sColumnName = string.Empty;
             int iCount = 1;
             try
             {
-                objXmlResponse = new XmlDocument();
+                XmlDocument objXmlResponse = new XmlDocument();
                 objCache = new LocalCache(m_sConnectionString, m_iClientId, localConfig, connectionStrings);
                 XmlDocument objDoc = objCache.GetXmlForHistTrack();
                 if (objDoc != null)
                 {
                     objReportReqFields = new Dictionary<string, string>();
-                    objNodeList = objDoc.SelectNodes("//Table");
+                    XmlNodeList objNodeList = objDoc.SelectNodes("//Table");
                     foreach (XmlNode objTable in objNodeList)
-                    {
-                        sTableName = objTable.Attributes["name"].Value;
+                    {                        
                         foreach (XmlNode objColumn in objTable)
-                        {
-                            sColumnName = objColumn.Attributes["name"].Value;
+                        {                          
                             objReportReqFields.Add("COLUMN_" + iCount++, string.Format("{0}.{1}", objTable.Attributes["name"].Value, objColumn.Attributes["name"].Value));
                         }
                     }
                 }
 
-                objXmlNode = objXmlResponse.CreateElement("Document");
+                XmlNode objXmlNode = objXmlResponse.CreateElement("Document");
                 objXmlResponse.AppendChild(objXmlNode);
 
-                objRootNode = objXmlResponse.CreateElement("Root");                
+                XmlNode objRootNode = objXmlResponse.CreateElement("Root");                
 
                 objXmlNode = p_objXmlDocument.SelectSingleNode("//SelectedTableId");
                 GetHistoryTrackingColumns(objXmlResponse, ref objXmlNode, objRootNode, objReportReqFields);
@@ -200,7 +178,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objXmlNode = p_objXmlDocument.SelectSingleNode("//DataChanged");
                 if(objXmlNode != null)
                 {
-                    objTmpNode = objXmlResponse.CreateElement("DataChanged");
+                    XmlNode objTmpNode = objXmlResponse.CreateElement("DataChanged");
                     objTmpNode.InnerText = objXmlNode.InnerText;
                     objXmlResponse.FirstChild.AppendChild(objTmpNode);
                 }
@@ -214,61 +192,54 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             finally
             {
-                objReportReqFields = null;
                 if (objCache != null)
                 {
                     objCache.Dispose();
-                    objCache = null;
                 }
             }
         }
 
         private void GetHistoryTrackingColumns(XmlDocument objXmlResponse, ref XmlNode objXmlNode, XmlNode objRootNode, Dictionary<string, string> objReportReqFields)
         {
-            XmlAttribute objXMLAtt = null;
-            string sSelectedTableId = string.Empty;
-            string sSQL = string.Empty;
             if (objXmlNode != null && !string.IsNullOrEmpty(objXmlNode.InnerText))
             {
-                sSelectedTableId = objXmlNode.InnerText;
-                sSQL = string.Format(@"SELECT CASE WHEN(HC.COLUMN_ID IS NULL) THEN 0 ELSE -1 END COLUMN_SELECTED,HT.TABLE_NAME, 
+                string sSelectedTableId = objXmlNode.InnerText;
+                string sSQL = string.Format(@"SELECT CASE WHEN(HC.COLUMN_ID IS NULL) THEN 0 ELSE -1 END COLUMN_SELECTED,HT.TABLE_NAME, 
                             HD.COLUMN_NAME, HD.COLUMN_ID HD_COLUMN_ID,HD.USER_PROMPT,HD.PRIMARY_KEY_FLAG 
                             FROM HIST_TRACK_DICTIONARY HD 
                             INNER JOIN HIST_TRACK_TABLES HT ON HT.TABLE_ID=HD.TABLE_ID 
                             LEFT OUTER JOIN HIST_TRACK_COLUMNS HC ON HC.COLUMN_ID=HD.COLUMN_ID 
                             WHERE HD.TABLE_ID = {0} ORDER BY HD.USER_PROMPT", sSelectedTableId);
 
-                using (DbReader objDBReader = DbFactory.ExecuteReader(m_sConnectionString, sSQL))
+                using DbReader objDBReader = DbFactory.ExecuteReader(m_sConnectionString, sSQL);
+                while (objDBReader.Read())
                 {
-                    while (objDBReader.Read())
-                    {
 
-                        objXmlNode = objXmlResponse.CreateElement("Column");
+                    objXmlNode = objXmlResponse.CreateElement("Column");
 
-                        objXMLAtt = objXmlResponse.CreateAttribute("Id");
-                        objXMLAtt.Value = objDBReader.GetInt("HD_COLUMN_ID").ToString();
-                        objXmlNode.Attributes.Append(objXMLAtt);
+                    XmlAttribute objXMLAtt = objXmlResponse.CreateAttribute("Id");
+                    objXMLAtt.Value = objDBReader.GetInt("HD_COLUMN_ID").ToString();
+                    objXmlNode.Attributes.Append(objXMLAtt);
 
-                        objXMLAtt = objXmlResponse.CreateAttribute("Name");
-                        objXMLAtt.Value = objDBReader.GetString("USER_PROMPT");
-                        objXmlNode.Attributes.Append(objXMLAtt);
+                    objXMLAtt = objXmlResponse.CreateAttribute("Name");
+                    objXMLAtt.Value = objDBReader.GetString("USER_PROMPT");
+                    objXmlNode.Attributes.Append(objXMLAtt);
 
-                        objXMLAtt = objXmlResponse.CreateAttribute("PrimaryKey");
-                        objXMLAtt.Value = objDBReader.GetInt16("PRIMARY_KEY_FLAG").ToString();
-                        objXmlNode.Attributes.Append(objXMLAtt);
+                    objXMLAtt = objXmlResponse.CreateAttribute("PrimaryKey");
+                    objXMLAtt.Value = objDBReader.GetInt16("PRIMARY_KEY_FLAG").ToString();
+                    objXmlNode.Attributes.Append(objXMLAtt);
 
-                        objXMLAtt = objXmlResponse.CreateAttribute("Track_FLAG");
-                        objXMLAtt.Value = objDBReader.GetInt("COLUMN_SELECTED").ToString();
-                        objXmlNode.Attributes.Append(objXMLAtt);
+                    objXMLAtt = objXmlResponse.CreateAttribute("Track_FLAG");
+                    objXMLAtt.Value = objDBReader.GetInt("COLUMN_SELECTED").ToString();
+                    objXmlNode.Attributes.Append(objXMLAtt);
 
-                        //If Field is required for reports,set it as true
-                        objXMLAtt = objXmlResponse.CreateAttribute("RequiredForReport_FLAG");
-                        objXMLAtt.Value = (objReportReqFields != null) ? objReportReqFields.ContainsValue(string.Format("{0}.{1}", objDBReader.GetString("TABLE_NAME"), objDBReader.GetString("COLUMN_NAME"))).ToString() : "False";
-                        objXmlNode.Attributes.Append(objXMLAtt);
+                    //If Field is required for reports,set it as true
+                    objXMLAtt = objXmlResponse.CreateAttribute("RequiredForReport_FLAG");
+                    objXMLAtt.Value = (objReportReqFields != null) ? objReportReqFields.ContainsValue(string.Format("{0}.{1}", objDBReader.GetString("TABLE_NAME"), objDBReader.GetString("COLUMN_NAME"))).ToString() : "False";
+                    objXmlNode.Attributes.Append(objXMLAtt);
 
-                        objRootNode.AppendChild(objXmlNode);
+                    objRootNode.AppendChild(objXmlNode);
 
-                    }
                 }
             }
         }
@@ -351,11 +322,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="p_sEnabledFlag"></param>
         public void UpdateTables(string p_sTableIds, string p_sEnabledFlag)
         {
-            StringBuilder sbSQL = null;
-
             try
             {
-                sbSQL = new StringBuilder();
+                StringBuilder sbSQL = new StringBuilder();
                 sbSQL.Append("UPDATE HIST_TRACK_TABLES SET UPDATED_FLAG = -1");
 
                 if (p_sEnabledFlag != "")
@@ -370,13 +339,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (p_sEnabledFlag == "")
                     sbSQL.Append(" AND ENABLED_FLAG <> 0");
 
-                using (DbConnection oConnection = DbFactory.GetDbConnection(m_sConnectionString))
-                {
-                    oConnection.Open();
-                    oConnection.ExecuteNonQuery(sbSQL.ToString());
-                    sbSQL.Length = 0;
-                    oConnection.Close();
-                }
+                using DbConnection oConnection = DbFactory.GetDbConnection(m_sConnectionString);
+                oConnection.Open();
+                oConnection.ExecuteNonQuery(sbSQL.ToString());
+                sbSQL.Length = 0;
+                oConnection.Close();
             }
             catch (Exception p_objEx)
             {
@@ -424,22 +391,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         /// <param name="p_sArrColumns"></param>
         public void AddColumns(ArrayList p_sArrColumns)
-        {
-            string sSQL =string.Empty;                       
+        {                    
             try
             {
-                using (DbConnection oConnection = DbFactory.GetDbConnection(m_sConnectionString))
-                {
-                    oConnection.Open();
+                using DbConnection oConnection = DbFactory.GetDbConnection(m_sConnectionString);
+                oConnection.Open();
 
-                    foreach (string sColumn in p_sArrColumns)
-                    {
-                       sSQL = string.Format(@"INSERT INTO HIST_TRACK_COLUMNS(COLUMN_ID,ADDED_BY_USER,DTTM_RCD_ADDED) VALUES(
+                foreach (string sColumn in p_sArrColumns)
+                {
+                    string sSQL = string.Format(@"INSERT INTO HIST_TRACK_COLUMNS(COLUMN_ID,ADDED_BY_USER,DTTM_RCD_ADDED) VALUES(
                                                    {0},'{1}','{2}')", sColumn, m_sUserName, System.DateTime.Now.ToString("yyyyMMddHHmmss"));
-                       oConnection.ExecuteNonQuery(sSQL);                                                    
-                    }
-                    oConnection.Close();
+                    oConnection.ExecuteNonQuery(sSQL);
                 }
+                oConnection.Close();
             }
             catch (Exception p_objEx)
             {
@@ -453,17 +417,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="p_sColumnsToBeDeleted"></param>
         private void RemoveColumns(string p_sColumnsToBeDeleted)
         {
-            string sSql = string.Empty;
             try
             {
-                sSql  = string.Format("DELETE FROM HIST_TRACK_COLUMNS WHERE COLUMN_ID IN ({0})", p_sColumnsToBeDeleted);
+                string sSql  = string.Format("DELETE FROM HIST_TRACK_COLUMNS WHERE COLUMN_ID IN ({0})", p_sColumnsToBeDeleted);
 
-                using (DbConnection oConnection = DbFactory.GetDbConnection(m_sConnectionString))
-                {
-                    oConnection.Open();
-                    oConnection.ExecuteNonQuery(sSql);                   
-                    oConnection.Close();
-                }
+                using DbConnection oConnection = DbFactory.GetDbConnection(m_sConnectionString);
+                oConnection.Open();
+                oConnection.ExecuteNonQuery(sSql);
+                oConnection.Close();
             }
             catch (Exception p_objEx)
             {
@@ -508,15 +469,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="p_sMode"></param>
         public void AddOrRemovePrimaryColumns(string p_sTableIds, string p_sMode)
         {
-            string sSql = string.Empty;
-            ArrayList arrColumns = null;
             try
             {
+                ArrayList arrColumns = new ArrayList();
 
-                
-                arrColumns = new ArrayList();
-
-                sSql =string.Format("SELECT COLUMN_ID FROM HIST_TRACK_DICTIONARY WHERE PRIMARY_KEY_FLAG = -1 AND TABLE_ID IN ({0})", p_sTableIds);
+                string sSql =string.Format("SELECT COLUMN_ID FROM HIST_TRACK_DICTIONARY WHERE PRIMARY_KEY_FLAG = -1 AND TABLE_ID IN ({0})", p_sTableIds);
                 using (DbReader objReader = DbFactory.ExecuteReader(m_sConnectionString, sSql))
                 {
                     while (objReader.Read())
