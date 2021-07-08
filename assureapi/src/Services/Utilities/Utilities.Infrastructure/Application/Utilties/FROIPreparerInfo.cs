@@ -23,12 +23,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		{
 			iNoFieldData,iNoFROIOptions,iFROIOptions,iNoRecord
 		}
-		private string m_userId;
-		private string m_connectionString;
+		private readonly string m_userId;
+		private readonly string m_connectionString;
 		private int iSkipPrompt;
-        private int m_iClientId = 0;
+        private readonly int m_iClientId = 0;
 
-		public XmlDocument Get(XmlDocument p_objXmlDocument)
+        public int ISkipPrompt { get => iSkipPrompt; set => iSkipPrompt = value; }
+
+        public XmlDocument Get(XmlDocument p_objXmlDocument)
 		{
 			try
 			{
@@ -51,10 +53,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{
                 throw new RMAppException(Globalization.GetString("FROIPreparerInfo.Get.Error", m_iClientId), p_objEx);
 			}
-			finally
-			{
-              
-			}
+
 		}
 
 		private XmlDocument GetUserPref()
@@ -64,7 +63,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			try
 			{
 				string sTemp;
-				iSkipPrompt = 0;
+				ISkipPrompt = 0;
 				string sName = string.Empty;
 				string sTitle = string.Empty;
 				string sPhone = string.Empty;
@@ -85,11 +84,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 							sTemp =	node.Attributes.GetNamedItem("skipprompt").InnerText.Trim();
 							if( sTemp == "")
 							{
-								iSkipPrompt = -2;
+								ISkipPrompt = -2;
 							}
 							else
 							{
-								iSkipPrompt = Conversion.ConvertStrToInteger( node.Attributes.GetNamedItem("skipprompt").InnerText);
+								ISkipPrompt = Conversion.ConvertStrToInteger( node.Attributes.GetNamedItem("skipprompt").InnerText);
 							}
 						}
 						break;
@@ -179,27 +178,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             DbParameter objParam = null;                    
 			try
 			{
-				objNode=p_objXmlDocument.SelectSingleNode("//FROIPreparer/preparerName"); 
-				if (objNode!=null)
-				{
-					if (objNode.InnerText!=null)
-						sName=objNode.InnerText;
-						
-				}
-				objNode=p_objXmlDocument.SelectSingleNode("//FROIPreparer/preparerTitle"); 
-				if (objNode!=null)
-				{
-					if (objNode.InnerText!=null)
-						sTitle=objNode.InnerText;
-						
-				}
-				objNode = p_objXmlDocument.SelectSingleNode("//FROIPreparer/preparerPhone");  
-				if (objNode!=null)
-				{
-					if (objNode.InnerText!=null)
-						sPhone=objNode.InnerText;
-				}
-				objNode = p_objXmlDocument.SelectSingleNode("//FROIPreparer/rememberInfo");  
+				objNode=p_objXmlDocument.SelectSingleNode("//FROIPreparer/preparerName");
+                if (objNode != null && objNode.InnerText != null)
+                    sName = objNode.InnerText;
+
+                objNode =p_objXmlDocument.SelectSingleNode("//FROIPreparer/preparerTitle");
+                if (objNode != null && objNode.InnerText != null)
+                    sTitle = objNode.InnerText;
+
+                objNode = p_objXmlDocument.SelectSingleNode("//FROIPreparer/preparerPhone");
+                if (objNode != null && objNode.InnerText != null)
+                    sPhone = objNode.InnerText;
+
+                objNode = p_objXmlDocument.SelectSingleNode("//FROIPreparer/rememberInfo");  
 				if (objNode!=null)
 				{
 					if (objNode.InnerText!=null)
