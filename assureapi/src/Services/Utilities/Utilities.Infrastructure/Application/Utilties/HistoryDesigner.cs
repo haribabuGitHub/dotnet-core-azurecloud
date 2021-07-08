@@ -19,19 +19,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     /// </summary>
     public class HistoryDesigner
     {
-        private string m_sConnectionString = string.Empty;
-        private string m_sUserName = string.Empty;
-        private int m_iClientId = 0;
+        private readonly string m_sConnectionString = string.Empty;
+        private readonly string m_sUserName = string.Empty;
+        private readonly int m_iClientId = 0;
 
         /// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration localConfig;
+		private readonly IConfiguration localConfig;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
-        private ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
 
         public HistoryDesigner(string p_sLoginName, string p_sConnectionstring, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
@@ -161,12 +161,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlNode objXmlNode = null;
             XmlNode objRootNode = null;
             XmlNode objTmpNode = null;
-            XmlAttribute objXMLAtt = null;
             XmlNodeList objNodeList = null;
             string sSelectedName = string.Empty;
-            string sSelectedTableId = "0";
-            string sSQL = string.Empty;
-
             LocalCache objCache = null;
             Dictionary<string, string> objReportReqFields = null;
             string sTableName = string.Empty;
@@ -198,56 +194,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objRootNode = objXmlResponse.CreateElement("Root");                
 
                 objXmlNode = p_objXmlDocument.SelectSingleNode("//SelectedTableId");
-                if (objXmlNode != null && !string.IsNullOrEmpty(objXmlNode.InnerText))
-                {
-                    sSelectedTableId = objXmlNode.InnerText;
-                    sSQL = string.Format(@"SELECT CASE WHEN(HC.COLUMN_ID IS NULL) THEN 0 ELSE -1 END COLUMN_SELECTED,HT.TABLE_NAME, 
-                            HD.COLUMN_NAME, HD.COLUMN_ID HD_COLUMN_ID,HD.USER_PROMPT,HD.PRIMARY_KEY_FLAG 
-                            FROM HIST_TRACK_DICTIONARY HD 
-                            INNER JOIN HIST_TRACK_TABLES HT ON HT.TABLE_ID=HD.TABLE_ID 
-                            LEFT OUTER JOIN HIST_TRACK_COLUMNS HC ON HC.COLUMN_ID=HD.COLUMN_ID 
-                            WHERE HD.TABLE_ID = {0} ORDER BY HD.USER_PROMPT", sSelectedTableId);
-
-                    using (DbReader objDBReader = DbFactory.ExecuteReader(m_sConnectionString, sSQL))
-                    {
-                        while (objDBReader.Read())
-                        {
-
-                            objXmlNode = objXmlResponse.CreateElement("Column");
-
-                            objXMLAtt = objXmlResponse.CreateAttribute("Id");
-                            objXMLAtt.Value = objDBReader.GetInt("HD_COLUMN_ID").ToString();
-                            objXmlNode.Attributes.Append(objXMLAtt);
-
-                            objXMLAtt = objXmlResponse.CreateAttribute("Name");
-                            objXMLAtt.Value = objDBReader.GetString("USER_PROMPT");
-                            objXmlNode.Attributes.Append(objXMLAtt);
-
-                            objXMLAtt = objXmlResponse.CreateAttribute("PrimaryKey");
-                            objXMLAtt.Value = objDBReader.GetInt16("PRIMARY_KEY_FLAG").ToString();
-                            objXmlNode.Attributes.Append(objXMLAtt);
-
-                            objXMLAtt = objXmlResponse.CreateAttribute("Track_FLAG");
-                            objXMLAtt.Value = objDBReader.GetInt("COLUMN_SELECTED").ToString();
-                            objXmlNode.Attributes.Append(objXMLAtt);
-
-                            //If Field is required for reports,set it as true
-                            objXMLAtt = objXmlResponse.CreateAttribute("RequiredForReport_FLAG");
-                            if (objReportReqFields != null)
-                            {
-                                objXMLAtt.Value = objReportReqFields.ContainsValue(string.Format("{0}.{1}", objDBReader.GetString("TABLE_NAME"), objDBReader.GetString("COLUMN_NAME"))).ToString();
-                            }
-                            else
-                            {
-                                objXMLAtt.Value ="False";
-                            }                            
-                            objXmlNode.Attributes.Append(objXMLAtt);
-
-                            objRootNode.AppendChild(objXmlNode);
-
-                        }
-                    }
-                }
+                GetHistoryTrackingColumns(objXmlResponse, ref objXmlNode, objRootNode, objReportReqFields);
                 objXmlResponse.FirstChild.AppendChild(objRootNode);
                 //During PostBack:Value of DataChanged was getting lost
                 objXmlNode = p_objXmlDocument.SelectSingleNode("//DataChanged");
@@ -276,6 +223,56 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
+        private void GetHistoryTrackingColumns(XmlDocument objXmlResponse, ref XmlNode objXmlNode, XmlNode objRootNode, Dictionary<string, string> objReportReqFields)
+        {
+            XmlAttribute objXMLAtt = null;
+            string sSelectedTableId = string.Empty;
+            string sSQL = string.Empty;
+            if (objXmlNode != null && !string.IsNullOrEmpty(objXmlNode.InnerText))
+            {
+                sSelectedTableId = objXmlNode.InnerText;
+                sSQL = string.Format(@"SELECT CASE WHEN(HC.COLUMN_ID IS NULL) THEN 0 ELSE -1 END COLUMN_SELECTED,HT.TABLE_NAME, 
+                            HD.COLUMN_NAME, HD.COLUMN_ID HD_COLUMN_ID,HD.USER_PROMPT,HD.PRIMARY_KEY_FLAG 
+                            FROM HIST_TRACK_DICTIONARY HD 
+                            INNER JOIN HIST_TRACK_TABLES HT ON HT.TABLE_ID=HD.TABLE_ID 
+                            LEFT OUTER JOIN HIST_TRACK_COLUMNS HC ON HC.COLUMN_ID=HD.COLUMN_ID 
+                            WHERE HD.TABLE_ID = {0} ORDER BY HD.USER_PROMPT", sSelectedTableId);
+
+                using (DbReader objDBReader = DbFactory.ExecuteReader(m_sConnectionString, sSQL))
+                {
+                    while (objDBReader.Read())
+                    {
+
+                        objXmlNode = objXmlResponse.CreateElement("Column");
+
+                        objXMLAtt = objXmlResponse.CreateAttribute("Id");
+                        objXMLAtt.Value = objDBReader.GetInt("HD_COLUMN_ID").ToString();
+                        objXmlNode.Attributes.Append(objXMLAtt);
+
+                        objXMLAtt = objXmlResponse.CreateAttribute("Name");
+                        objXMLAtt.Value = objDBReader.GetString("USER_PROMPT");
+                        objXmlNode.Attributes.Append(objXMLAtt);
+
+                        objXMLAtt = objXmlResponse.CreateAttribute("PrimaryKey");
+                        objXMLAtt.Value = objDBReader.GetInt16("PRIMARY_KEY_FLAG").ToString();
+                        objXmlNode.Attributes.Append(objXMLAtt);
+
+                        objXMLAtt = objXmlResponse.CreateAttribute("Track_FLAG");
+                        objXMLAtt.Value = objDBReader.GetInt("COLUMN_SELECTED").ToString();
+                        objXmlNode.Attributes.Append(objXMLAtt);
+
+                        //If Field is required for reports,set it as true
+                        objXMLAtt = objXmlResponse.CreateAttribute("RequiredForReport_FLAG");
+                        objXMLAtt.Value = (objReportReqFields != null) ? objReportReqFields.ContainsValue(string.Format("{0}.{1}", objDBReader.GetString("TABLE_NAME"), objDBReader.GetString("COLUMN_NAME"))).ToString() : "False";
+                        objXmlNode.Attributes.Append(objXMLAtt);
+
+                        objRootNode.AppendChild(objXmlNode);
+
+                    }
+                }
+            }
+        }
+
         /// <summary>
         /// This function will save all selection/deselection of tables and columns
         /// </summary>
@@ -288,10 +285,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 SaveTables(p_objDocIn);
                 SaveColumns(p_objDocIn);
                 UpdateChangeFlagOfTables(p_objDocIn);
-            }
-            catch (RMAppException p_objEx)
-            {
-                throw p_objEx;
             }
             catch (Exception p_objEx)
             {
@@ -345,10 +338,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 #endregion
 
             }            
-            catch (RMAppException p_objEx)
-            {
-                throw p_objEx;
-            }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("HistoryDesigner.SaveTables.Error", m_iClientId), p_objEx);
@@ -393,9 +382,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("HistoryDesigner.UpdateTables.Error", m_iClientId), p_objEx);
             }
-            finally
-            {
-            }
         }
 
         /// <summary>
@@ -414,7 +400,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                                         where column.Attribute("Selected").Value == "-1"
                                                         select column.Attribute("id").Value).ToArray());
 
-                if (arrColumnIds != null && arrColumnIds.Count != 0)
+                if (arrColumnIds.Count != 0)
                 {
                     AddColumns(arrColumnIds);
                 }
@@ -426,10 +412,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     RemoveColumns(sColumnIds);
                 }
-            }            
-            catch (RMAppException p_objEx)
-            {
-                throw p_objEx;
             }
             catch (Exception p_objEx)
             {
@@ -463,10 +445,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("HistoryDesigner.AddColumns.Error", m_iClientId), p_objEx);
             }
-            finally
-            {
-
-            }
         }
 
         /// <summary>        
@@ -490,10 +468,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("HistoryDesigner.RemoveColumns.Error", m_iClientId), p_objEx);
-            }
-            finally
-            {
-
             }
         }
 
@@ -519,10 +493,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     UpdateTables(sTableIds, "");
                 }
             }         
-            catch (RMAppException p_objEx)
-            {
-                throw p_objEx;
-            }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("HistoryDesigner.UpdateChangeFlagOfTables.Error", m_iClientId), p_objEx);
@@ -566,10 +536,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
                 }
             }            
-            catch (RMAppException p_objEx)
-            {
-                throw p_objEx;
-            }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("HistoryDesigner.AddOrRemovePrimaryColumns.Error", m_iClientId), p_objEx);
