@@ -233,7 +233,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>boolean for success/failure</returns>
         public bool Save(XmlDocument p_objXMLDocument)
         {
-            DbConnection objDbConnection = null;
             StringBuilder sbSql = null;
             int iViewId = 0;
             string sViewName = "";
@@ -253,44 +252,45 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sPageMenu = p_objXMLDocument.SelectSingleNode("//PVCreate/PageMenu").InnerText;
                 bCloneBaseView = Claims.Common.Conversion.ConvertStrToBool(p_objXMLDocument.SelectSingleNode("//PVCreate/CloneBaseView").InnerText);
                 sLangSelected = p_objXMLDocument.SelectSingleNode("//control[@name='HomePage']").Attributes["value"].Value;
-                objDbConnection = DbFactory.GetDbConnection(m_netViewFormsConnString);
-                objDbConnection.Open();
-                if (iViewId == 0)
+                using (DbConnection objDbConnection = DbFactory.GetDbConnection(m_netViewFormsConnString))
                 {
-                    string sQuery = "SELECT VIEW_NAME FROM NET_VIEWS WHERE VIEW_NAME = " + Claims.Common.Utilities.FormatSqlFieldValue(sViewName) + " AND DATA_SOURCE_ID='" + s_DataSourceId + "'";
-                    Object objDuplicate = objDbConnection.ExecuteScalar(sQuery);
-                    if (objDuplicate == null)
+                    objDbConnection.Open();
+                    if (iViewId == 0)
                     {
-                        iViewId = Claims.Common.Utilities.GetNextUID(m_sConnString, "NET_VIEWS", m_iClientId);
-                        sbSql.Append("INSERT INTO NET_VIEWS(VIEW_ID,VIEW_NAME,VIEW_DESC,HOME_PAGE,DATA_SOURCE_ID,LANGUAGE_CODE) ");
-                        sbSql.Append("VALUES(" + iViewId + "," + Claims.Common.Utilities.FormatSqlFieldValue(sViewName) + ",");
-                        sbSql.Append(Claims.Common.Utilities.FormatSqlFieldValue(sViewDesc) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sHomePageURL) + ",'" + s_DataSourceId + "'," + sLangSelected + ")");
-                        InsertDefaultViews(iViewId);
-                    }
-                    else
-                    {
-                        throw new RMAppException("You cannot create duplicate Power Views.");
-                    }
+                        string sQuery = "SELECT VIEW_NAME FROM NET_VIEWS WHERE VIEW_NAME = " + Claims.Common.Utilities.FormatSqlFieldValue(sViewName) + " AND DATA_SOURCE_ID='" + s_DataSourceId + "'";
+                        Object objDuplicate = objDbConnection.ExecuteScalar(sQuery);
+                        if (objDuplicate == null)
+                        {
+                            iViewId = Claims.Common.Utilities.GetNextUID(m_sConnString, "NET_VIEWS", m_iClientId);
+                            sbSql.Append("INSERT INTO NET_VIEWS(VIEW_ID,VIEW_NAME,VIEW_DESC,HOME_PAGE,DATA_SOURCE_ID,LANGUAGE_CODE) ");
+                            sbSql.Append("VALUES(" + iViewId + "," + Claims.Common.Utilities.FormatSqlFieldValue(sViewName) + ",");
+                            sbSql.Append(Claims.Common.Utilities.FormatSqlFieldValue(sViewDesc) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sHomePageURL) + ",'" + s_DataSourceId + "'," + sLangSelected + ")");
+                            InsertDefaultViews(iViewId);
+                        }
+                        else
+                        {
+                            throw new RMAppException("You cannot create duplicate Power Views.");
+                        }
 
-                }
-                else
-                {
-                    string sQuery = "SELECT * FROM NET_VIEWS WHERE VIEW_ID != '" + iViewId + "' AND VIEW_NAME = " + Claims.Common.Utilities.FormatSqlFieldValue(sViewName) + " AND DATA_SOURCE_ID='" + s_DataSourceId + "'";
-                    Object objDuplicate = objDbConnection.ExecuteScalar(sQuery);
-                    if (objDuplicate == null)
-                    {
-                        sbSql.Append("UPDATE NET_VIEWS SET VIEW_NAME=" + Claims.Common.Utilities.FormatSqlFieldValue(sViewName) + ", VIEW_DESC=");
-                        sbSql.Append(Claims.Common.Utilities.FormatSqlFieldValue(sViewDesc) + ", HOME_PAGE=" + Claims.Common.Utilities.FormatSqlFieldValue(sHomePageURL));
-                        sbSql.Append(", PAGE_MENU=" + Claims.Common.Utilities.FormatSqlFieldValue(sPageMenu) + ", LANGUAGE_CODE=" + sLangSelected + " WHERE VIEW_ID=" + iViewId + " AND DATA_SOURCE_ID = '" + s_DataSourceId + "'");
                     }
                     else
                     {
-                        throw new RMAppException("You cannot create duplicate Power Views.");
+                        string sQuery = "SELECT * FROM NET_VIEWS WHERE VIEW_ID != '" + iViewId + "' AND VIEW_NAME = " + Claims.Common.Utilities.FormatSqlFieldValue(sViewName) + " AND DATA_SOURCE_ID='" + s_DataSourceId + "'";
+                        Object objDuplicate = objDbConnection.ExecuteScalar(sQuery);
+                        if (objDuplicate == null)
+                        {
+                            sbSql.Append("UPDATE NET_VIEWS SET VIEW_NAME=" + Claims.Common.Utilities.FormatSqlFieldValue(sViewName) + ", VIEW_DESC=");
+                            sbSql.Append(Claims.Common.Utilities.FormatSqlFieldValue(sViewDesc) + ", HOME_PAGE=" + Claims.Common.Utilities.FormatSqlFieldValue(sHomePageURL));
+                            sbSql.Append(", PAGE_MENU=" + Claims.Common.Utilities.FormatSqlFieldValue(sPageMenu) + ", LANGUAGE_CODE=" + sLangSelected + " WHERE VIEW_ID=" + iViewId + " AND DATA_SOURCE_ID = '" + s_DataSourceId + "'");
+                        }
+                        else
+                        {
+                            throw new RMAppException("You cannot create duplicate Power Views.");
+                        }
+
                     }
-                    
+                    objDbConnection.ExecuteNonQuery(sbSql.ToString());
                 }
-                objDbConnection.ExecuteNonQuery(sbSql.ToString());
-                objDbConnection.Close();
 
                 if (bCloneBaseView == true)
                     CloneBaseView(iViewId);
@@ -307,10 +307,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             finally
             {
-                if (objDbConnection != null)
-                {
-                    objDbConnection.Dispose();
-                }
                 sbSql = null;
             }
         }
@@ -327,7 +323,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlNodeList objXmlNodeList = null;
             XmlElement objElement = null;
             StringBuilder sbSql = null;
-            DbConnection objDbConnection = null;
+            
             ArrayList arrForms = null;
             string sViewXML = string.Empty;
             string viewXML_UX = string.Empty;
@@ -340,24 +336,26 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 Constants constants = new Constants();
                 arrForms = new ArrayList();
                 sbSql = new StringBuilder();
-                objDbConnection = DbFactory.GetDbConnection(m_netViewFormsConnString);
-                objDbConnection.Open();
-
-                objXMLDocFormList = GetFormList();
-                objXmlNodeList = objXMLDocFormList.SelectNodes("//form");
-
-                foreach (XmlNode objNode in objXmlNodeList)
+                using (DbConnection objDbConnection = DbFactory.GetDbConnection(m_netViewFormsConnString))
                 {
-                    objElement = (XmlElement)objNode;
-                    sFormCaption = objElement.GetAttribute("file").Replace("%", "|");
-                    sFormCaption = sFormCaption.Replace("'", "''");
-                    sFormName = objElement.GetAttribute("name").Replace("'", "''");
-                    arrForms.Add(sFormCaption);
-                    sbSql.Remove(0, sbSql.Length);
-                    sbSql.Append("INSERT INTO NET_VIEW_FORMS(VIEW_ID,FORM_NAME,TOPLEVEL,CAPTION,DATA_SOURCE_ID) VALUES(");
-                    sbSql.Append(p_iViewId + ",'" + sFormCaption + "'," +
-                                 objElement.GetAttribute("toplevel") + ",'" + sFormName + "','" + s_DataSourceId + "')");
-                    objDbConnection.ExecuteNonQuery(sbSql.ToString());
+                    objDbConnection.Open();
+
+                    objXMLDocFormList = GetFormList();
+                    objXmlNodeList = objXMLDocFormList.SelectNodes("//form");
+
+                    foreach (XmlNode objNode in objXmlNodeList)
+                    {
+                        objElement = (XmlElement)objNode;
+                        sFormCaption = objElement.GetAttribute("file").Replace("%", "|");
+                        sFormCaption = sFormCaption.Replace("'", "''");
+                        sFormName = objElement.GetAttribute("name").Replace("'", "''");
+                        arrForms.Add(sFormCaption);
+                        sbSql.Remove(0, sbSql.Length);
+                        sbSql.Append("INSERT INTO NET_VIEW_FORMS(VIEW_ID,FORM_NAME,TOPLEVEL,CAPTION,DATA_SOURCE_ID) VALUES(");
+                        sbSql.Append(p_iViewId + ",'" + sFormCaption + "'," +
+                                     objElement.GetAttribute("toplevel") + ",'" + sFormName + "','" + s_DataSourceId + "')");
+                        objDbConnection.ExecuteNonQuery(sbSql.ToString());
+                    }
                 }
 
                 for (int i = 0; i < arrForms.Count; i++)
@@ -376,7 +374,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         UTILITY.AddSuppDefinition(m_sUserId, m_sPassword, m_sConnString, m_sDSNName, objXMLFormDoc, m_iClientId, configKeys);
                         HandleSuppGroupForCloneBaseView(objXMLFormDoc, objXMLFormDocUX, arrForms[i].ToString());                        
                     }
-                    UpdateNetViewFormsForCloneBaseView(objXMLDocFormList, objXMLFormDocUX, p_iViewId, (string)arrForms[i], sLangSelected, objDbConnection);
+                    UpdateNetViewFormsForCloneBaseView(objXMLDocFormList, objXMLFormDocUX, p_iViewId, (string)arrForms[i], sLangSelected);
                 }
             }
             catch (RMAppException)
@@ -388,9 +386,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 throw new RMAppException(Globalization.GetString("PVCreate.Clone.Error", m_iClientId), p_objEx); 
             }
             finally
-            {
-                if (objDbConnection != null)
-                    objDbConnection.Close();                
+            {     
                 objXMLDocFormList = null;
                 objXMLFormDoc = null;
                 objXmlNodeList = null;
@@ -431,58 +427,62 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        private void UpdateNetViewFormsForCloneBaseView(XmlDocument objXMLFormDoc, XmlDocument objXMLFormDocUX, int p_iViewId, string formname, string sLangSelected, DbConnection objDbConnection)
+        private void UpdateNetViewFormsForCloneBaseView(XmlDocument objXMLFormDoc, XmlDocument objXMLFormDocUX, int p_iViewId, string formname, string sLangSelected)
         {
             string sViewXML = "";
             string viewXML_UX = "";
             string sAspxPageContent = "";
             StringBuilder sbSql = new StringBuilder();
-            if (sLangSelected == "1033" || formname.StartsWith("admintracking|"))
+            using (DbConnection objDbConnection = DbFactory.GetDbConnection(m_netViewFormsConnString))
             {
-                ((XmlElement)objXMLFormDoc.SelectSingleNode("//form")).SetAttribute("viewid", p_iViewId.ToString());
-                ((XmlElement)objXMLFormDocUX.SelectSingleNode("//form")).SetAttribute("viewid", p_iViewId.ToString());
-                sViewXML = objXMLFormDoc.OuterXml;
-                viewXML_UX = objXMLFormDocUX.OuterXml;
-                
-                DbCommand objCmd = objDbConnection.CreateCommand();
-                DbParameter objParam = objCmd.CreateParameter();
-                DbParameter objParamAspx = objCmd.CreateParameter();
-                DbParameter objParamUX = objCmd.CreateParameter();
-                objParam.Direction = ParameterDirection.Input;
-                objParamAspx.Direction = ParameterDirection.Input;
-                objParamUX.Direction = ParameterDirection.Input;
-                objParamAspx.Value = sAspxPageContent;
-                objParam.Value = sViewXML;
-                objParamUX.Value = viewXML_UX;
-                objParam.ParameterName = "XML";
-                objParamAspx.ParameterName = "ASPX";
-                objParamUX.ParameterName = "UX_XML";
-                objParam.SourceColumn = "VIEW_XML";
-                objParamAspx.SourceColumn = "PAGE_CONTENT";
-                objParamUX.SourceColumn = "UX_VIEW_XML";
-                objCmd.Parameters.Add(objParam);
-                objCmd.Parameters.Add(objParamAspx);
-                objCmd.Parameters.Add(objParamUX);
-                string strAspxPageName = formname.Replace("|", "");
-                sbSql.Append("UPDATE NET_VIEW_FORMS SET VIEW_XML=~XML~, PAGE_CONTENT=~ASPX~,UX_VIEW_XML=~UX_XML~,PAGE_NAME = '"
-                    + strAspxPageName.Replace("xml", "aspx")
-                    + "',LAST_UPDATED = '"
-                    + System.DateTime.Now.ToString("yyyyMMddHHmmss")
-                    + "' WHERE VIEW_ID="
-                    + p_iViewId
-                    + " AND LOWER(FORM_NAME) = '"
-                    + formname.ToLower()
-                    + "'"
-                    + " AND DATA_SOURCE_ID = ' "
-                    + s_DataSourceId
-                    + "'");
-                objCmd.CommandText = sbSql.ToString();
-                objCmd.ExecuteNonQuery();
-            }
-            else
-            {
-                PVDefination objDef = new PVDefination(m_sUserId, m_sPassword, m_sDSNName, s_DataSourceId, m_sConnString, m_iClientId, configKeys, connectionStrings);
-                objDef.UpdatePVByLanguage(formname.ToLower().Substring(0,formname.ToLower().IndexOf(".xml")), p_iViewId, ".xml", true);
+                objDbConnection.Open();
+                if (sLangSelected == "1033" || formname.StartsWith("admintracking|"))
+                {
+                    ((XmlElement)objXMLFormDoc.SelectSingleNode("//form")).SetAttribute("viewid", p_iViewId.ToString());
+                    ((XmlElement)objXMLFormDocUX.SelectSingleNode("//form")).SetAttribute("viewid", p_iViewId.ToString());
+                    sViewXML = objXMLFormDoc.OuterXml;
+                    viewXML_UX = objXMLFormDocUX.OuterXml;
+
+                    DbCommand objCmd = objDbConnection.CreateCommand();
+                    DbParameter objParam = objCmd.CreateParameter();
+                    DbParameter objParamAspx = objCmd.CreateParameter();
+                    DbParameter objParamUX = objCmd.CreateParameter();
+                    objParam.Direction = ParameterDirection.Input;
+                    objParamAspx.Direction = ParameterDirection.Input;
+                    objParamUX.Direction = ParameterDirection.Input;
+                    objParamAspx.Value = sAspxPageContent;
+                    objParam.Value = sViewXML;
+                    objParamUX.Value = viewXML_UX;
+                    objParam.ParameterName = "XML";
+                    objParamAspx.ParameterName = "ASPX";
+                    objParamUX.ParameterName = "UX_XML";
+                    objParam.SourceColumn = "VIEW_XML";
+                    objParamAspx.SourceColumn = "PAGE_CONTENT";
+                    objParamUX.SourceColumn = "UX_VIEW_XML";
+                    objCmd.Parameters.Add(objParam);
+                    objCmd.Parameters.Add(objParamAspx);
+                    objCmd.Parameters.Add(objParamUX);
+                    string strAspxPageName = formname.Replace("|", "");
+                    sbSql.Append("UPDATE NET_VIEW_FORMS SET VIEW_XML=~XML~, PAGE_CONTENT=~ASPX~,UX_VIEW_XML=~UX_XML~,PAGE_NAME = '"
+                        + strAspxPageName.Replace("xml", "aspx")
+                        + "',LAST_UPDATED = '"
+                        + System.DateTime.Now.ToString("yyyyMMddHHmmss")
+                        + "' WHERE VIEW_ID="
+                        + p_iViewId
+                        + " AND LOWER(FORM_NAME) = '"
+                        + formname.ToLower()
+                        + "'"
+                        + " AND DATA_SOURCE_ID = ' "
+                        + s_DataSourceId
+                        + "'");
+                    objCmd.CommandText = sbSql.ToString();
+                    objCmd.ExecuteNonQuery();
+                }
+                else
+                {
+                    PVDefination objDef = new PVDefination(m_sUserId, m_sPassword, m_sDSNName, s_DataSourceId, m_sConnString, m_iClientId, configKeys, connectionStrings);
+                    objDef.UpdatePVByLanguage(formname.ToLower().Substring(0, formname.ToLower().IndexOf(".xml")), p_iViewId, ".xml", true);
+                }
             }
 
         }
@@ -650,7 +650,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>boolean for success/failure</returns>
         public bool Delete(XmlDocument p_objXMLDocument)
         {
-            DbConnection objDbConnection = null;
             StringBuilder sbSql = null;
             int iViewId = 0;
 
@@ -661,19 +660,22 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 iViewId = Conversion.ConvertStrToInteger(p_objXMLDocument.SelectSingleNode("//PVList/RowId").InnerText);
                 if (iViewId != 0)
                 {
-                    objDbConnection = DbFactory.GetDbConnection(m_netViewFormsConnString);
-                    objDbConnection.Open();
+                    using (DbConnection objDbConnection = DbFactory.GetDbConnection(m_netViewFormsConnString))
+                    {
+                        objDbConnection.Open();
 
-                    sbSql.Append("DELETE FROM NET_VIEWS WHERE VIEW_ID=" + iViewId + " AND DATA_SOURCE_ID = '" + s_DataSourceId + "'");
-                    objDbConnection.ExecuteNonQuery(sbSql.ToString());
+                        sbSql.Append("DELETE FROM NET_VIEWS WHERE VIEW_ID=" + iViewId + " AND DATA_SOURCE_ID = '" + s_DataSourceId + "'");
+                        objDbConnection.ExecuteNonQuery(sbSql.ToString());
 
-                    sbSql.Remove(0, sbSql.Length);
-                    sbSql.Append("DELETE FROM NET_VIEW_FORMS WHERE VIEW_ID=" + iViewId + " AND DATA_SOURCE_ID = '" + s_DataSourceId + "'");
-                    objDbConnection.ExecuteNonQuery(sbSql.ToString());
+                        sbSql.Remove(0, sbSql.Length);
+                        sbSql.Append("DELETE FROM NET_VIEW_FORMS WHERE VIEW_ID=" + iViewId + " AND DATA_SOURCE_ID = '" + s_DataSourceId + "'");
+                        objDbConnection.ExecuteNonQuery(sbSql.ToString());
 
-                    sbSql.Remove(0, sbSql.Length);
-                    sbSql.Append("DELETE FROM NET_VIEWS_MEMBERS WHERE VIEW_ID=" + iViewId + " AND DATA_SOURCE_ID = '" + s_DataSourceId + "'");
-                    objDbConnection.ExecuteNonQuery(sbSql.ToString());
+                        sbSql.Remove(0, sbSql.Length);
+                        sbSql.Append("DELETE FROM NET_VIEWS_MEMBERS WHERE VIEW_ID=" + iViewId + " AND DATA_SOURCE_ID = '" + s_DataSourceId + "'");
+                        objDbConnection.ExecuteNonQuery(sbSql.ToString());
+                    }
+
                 }
                 else
                     return false;
@@ -687,15 +689,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("PVCreate.Delete.Error", m_iClientId), p_objEx); 
-            }
-            finally
-            {
-                if (objDbConnection != null)
-                {
-                    objDbConnection.Dispose();
-                }
-                
-                sbSql = null;
             }
         }
 
@@ -854,7 +847,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private void InsertDefaultViews(int p_iView)
         {
             StringBuilder sViewAspx = new StringBuilder("");
-            DbConnection objCon = null;
             XmlNode objNod = null;
             DataSet objDs = null;            
             DbCommand objCmd = null;
@@ -871,47 +863,45 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 
                 objDs = DbFactory.GetDataSet(m_netViewFormsConnString, GetSQLforSelectNetViewForms(s_DataSourceId), m_iClientId);
-                objCon = DbFactory.GetDbConnection(m_netViewFormsConnString);
-                objCon.Open();
-                List<string> uxViews = GetUxViewsFormList();
-                foreach (DataRow oRow in objDs.Tables[0].Rows)
+                using (DbConnection objCon = DbFactory.GetDbConnection(m_netViewFormsConnString))
                 {
-                    if (IsPvForm(Conversion.ConvertObjToStr(oRow["FORM_NAME"]), m_sConnString, m_iClientId, configKeys) != true)
+                    objCon.Open();
+                    List<string> uxViews = GetUxViewsFormList();
+                    foreach (DataRow oRow in objDs.Tables[0].Rows)
                     {
-                        objView.LoadXml(Conversion.ConvertObjToStr(oRow["VIEW_XML"]));
-                        objNod = GetBodyNode(objView, p_iView);                   
+                        if (IsPvForm(Conversion.ConvertObjToStr(oRow["FORM_NAME"]), m_sConnString, m_iClientId, configKeys) != true)
+                        {
+                            objView.LoadXml(Conversion.ConvertObjToStr(oRow["VIEW_XML"]));
+                            objNod = GetBodyNode(objView, p_iView);
 
-                        objCmd = objCon.CreateCommand();
-                        objParam = objCmd.CreateParameter();
-                        objParamAspx = objCmd.CreateParameter();
-                        objParam.Direction = ParameterDirection.Input;
-                        objParamAspx.Direction = ParameterDirection.Input;
-                        objParam.Value = objView.OuterXml;
-                        objParamAspx.Value = Conversion.ConvertObjToStr(oRow["PAGE_CONTENT"]);
-                        objParam.ParameterName = "XML";
-                        objParamAspx.ParameterName = "ASPX";
-                        objParam.SourceColumn = "VIEW_XML";
-                        objParamAspx.SourceColumn = "PAGE_CONTENT";
-                        objParamUX = objCmd.CreateParameter();
-                        objParamUX.Direction = ParameterDirection.Input;
-                        objParamUX.Value = objViewUX.OuterXml;
-                        objParamUX.ParameterName = "UX_XML";
-                        objParamUX.SourceColumn = "UX_VIEW_XML";
-                        objCmd.Parameters.Add(objParam);
-                        objCmd.Parameters.Add(objParamUX);
-                        objCmd.Parameters.Add(objParamAspx);
-                        AddSuppDefinition(objView,objViewUX, objTempXmlDoc, oRow, objParam, objParamUX);                                             
-                        objCmd.CommandText = GetSQLForNetViewForms(oRow,p_iView,s_DataSourceId);
-                        objCmd.ExecuteNonQuery();
+                            objCmd = objCon.CreateCommand();
+                            objParam = objCmd.CreateParameter();
+                            objParamAspx = objCmd.CreateParameter();
+                            objParam.Direction = ParameterDirection.Input;
+                            objParamAspx.Direction = ParameterDirection.Input;
+                            objParam.Value = objView.OuterXml;
+                            objParamAspx.Value = Conversion.ConvertObjToStr(oRow["PAGE_CONTENT"]);
+                            objParam.ParameterName = "XML";
+                            objParamAspx.ParameterName = "ASPX";
+                            objParam.SourceColumn = "VIEW_XML";
+                            objParamAspx.SourceColumn = "PAGE_CONTENT";
+                            objParamUX = objCmd.CreateParameter();
+                            objParamUX.Direction = ParameterDirection.Input;
+                            objParamUX.Value = objViewUX.OuterXml;
+                            objParamUX.ParameterName = "UX_XML";
+                            objParamUX.SourceColumn = "UX_VIEW_XML";
+                            objCmd.Parameters.Add(objParam);
+                            objCmd.Parameters.Add(objParamUX);
+                            objCmd.Parameters.Add(objParamAspx);
+                            AddSuppDefinition(objView, objViewUX, objTempXmlDoc, oRow, objParam, objParamUX);
+                            objCmd.CommandText = GetSQLForNetViewForms(oRow, p_iView, s_DataSourceId);
+                            objCmd.ExecuteNonQuery();
+                        }
                     }
                 }
             }
             finally
             {
-                if (objCon != null)
-                {
-                    objCon.Dispose();
-                }
                 if (objDs != null)
                     objDs.Dispose();
 
