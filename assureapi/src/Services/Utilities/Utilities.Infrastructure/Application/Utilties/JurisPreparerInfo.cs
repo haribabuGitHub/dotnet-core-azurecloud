@@ -29,7 +29,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
 		private readonly string m_userId;
 		private readonly string m_connectionString;
-		public int iSkipPrompt
+		public int ISkipPrompt
         {
 			get;
 			set;
@@ -63,7 +63,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			try
 			{
 				string sTemp;
-				iSkipPrompt = 0;
+				ISkipPrompt = 0;
 				string sXMLText = string.Empty;
 				switch (XMLExists(ref sXMLText))
 				{
@@ -79,11 +79,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 						sTemp =	node.Attributes.GetNamedItem("skipprompt").InnerText.Trim();
 						if( sTemp == "")
 						{
-								iSkipPrompt = -2;
+								ISkipPrompt = -2;
 						}
 						else
 						{
-								iSkipPrompt = Conversion.ConvertStrToInteger( node.Attributes.GetNamedItem("skipprompt").InnerText);
+								ISkipPrompt = Conversion.ConvertStrToInteger( node.Attributes.GetNamedItem("skipprompt").InnerText);
 						}
 						break;
 					}
