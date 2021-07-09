@@ -216,12 +216,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				if (string.IsNullOrEmpty(sRowId))
 				{
 					sSQL = "SELECT * FROM SYS_HOLIDAYS WHERE HOL_DATE='" + sDate + "'";
-					objReader = objConn.ExecuteReader(sSQL);
-					while (objReader.Read())
+					using (objReader = DbFactory.ExecuteReader(ConnectString, sSQL.ToString()))
 					{
-						iCounter = 1;
+						if (objReader.Read())
+							iCounter = 1;
 					}
-					objReader.Close();
+
 					sSQL = "DELETE FROM SYS_HOLIDAYS WHERE HOL_DATE='" + sRowId + "' AND ORG_EID=" + sCurrentId;
 					objConn.ExecuteNonQuery(sSQL);
 				}
