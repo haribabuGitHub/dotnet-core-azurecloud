@@ -1036,7 +1036,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 if (!string.IsNullOrEmpty(subordinateList))
                 {
-                    subordinateList = subordinateList.Substring(0, subordinateList.Length - 1);
+                    subordinateList = subordinateList[0..^1];
                 }
                 else
                 {
@@ -1208,9 +1208,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (!bAllowGlobalPeek)
                 {
                     users = GetSupervisoryChain(m_iUserId.ToString());
-                    if (users[users.Length - 1] == ',')
+                    if (users[^1] == ',')
                     {
-                        users = users.Substring(0, (users.Length - 1));
+                        users = users[0..^1];
                     }
                     sbSql.Append(" AND USER_TABLE.USER_ID IN (" + users);
                     sbSql.Append(")");
@@ -1278,9 +1278,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (!bAllowGlobalPeek)
                 {
                     users = GetSupervisoryChain(m_iUserId.ToString());
-                    if (users[users.Length - 1] == ',')
+                    if (users[^1] == ',')
                     {
-                        users = users.Substring(0, (users.Length - 1));
+                        users = users[0..^1];
                     }
                     sbSql.Append(" AND USER_TABLE.USER_ID IN (" + users);
 
@@ -1427,9 +1427,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (!bAllowGlobalPeek)
                 {
                     users = GetSupervisoryChain(m_iUserId.ToString());
-                    if (users[users.Length - 1] == ',')
+                    if (users[^1] == ',')
                     {
-                        users = users.Substring(0, (users.Length - 1));
+                        users = users[0..^1];
                     }
                     sbSql.Append(" AND USER_TABLE.USER_ID IN (" + users);
                     sbSql.Append(")");
