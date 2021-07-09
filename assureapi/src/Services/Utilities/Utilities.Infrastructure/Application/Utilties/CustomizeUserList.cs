@@ -23,35 +23,35 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Connection string
         /// </summary>
-        private string m_sDSN = "";
+        private readonly string m_sDSN;
         /// <summary>
         /// Secure DB Connection string
         /// </summary>
-        private string m_sSecDSN = "";
+        private readonly string m_sSecDSN;
         /// <summary>
         /// DSN id
         /// </summary>
-        private string m_sDsnId = "";
+        private readonly string m_sDsnId;
         
         /// <summary>
         /// User Login
         /// </summary>
-        private int m_iUserId = 0;
+        private readonly int m_iUserId = 0;
 
         //Added by Nitin for R6 merging 
-        string m_sManagerIds = string.Empty;
+       
 
-        private int m_iClientId = 0;
+        private readonly int m_iClientId = 0;
 
         /// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration localConfig;
+		private readonly IConfiguration localConfig;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
-        private ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
         #endregion
 
         #region Constructor
@@ -72,44 +72,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         #endregion
 
         #region Private Functions
-        /// <summary>
-        /// Initialize the properties
-        /// </summary>
-        new private void Initialize()
-        {
-            try
-            {
-                base.Initialize();
-            }
-            catch (RMAppException p_objEx)
-            {
-                throw p_objEx;
-            }
-            catch (Exception p_objEx)
-            {
-                throw new RMAppException(Globalization.GetString("CustomizeUserList.Initialize.Error", m_iClientId), p_objEx);
-            }
-        }
-        private string GetValue(XmlDocument p_objXmlDocument, string p_sValue)
-        {
-            XmlNode objNode = null;
-            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='" + p_sValue + "']");
-            if (objNode != null)
-            {
-                if (objNode.InnerText != null)
-                {
-                    return objNode.InnerText;
-                }
-                else
-                {
-                    return "";
-                }
-            }
-            else
-            {
-                return "";
-            }
-        }
+  
 
         #region Added by for R5 DiaryCalendar Module by Nitin
 
@@ -120,14 +83,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns></returns>
         private string GetSupervisoryChain(string user_id)
         {
-            string queryString = string.Empty;
-            DbConnection objRMConn = null;
-            DbReader objReader = null;
-            ArrayList subordinateUserList = null;
-            string users = string.Empty;
-            string tempString = string.Empty;
+            string queryString;
+            DbConnection objRMConn;
+            DbReader objReader;
+            ArrayList subordinateUserList;
+            StringBuilder users = new StringBuilder();
+            string tempString;
             try
             {
+                StringBuilder m_sManagerIds = new StringBuilder();
                 objRMConn = DbFactory.GetDbConnection(m_sSecDSN);
                 objRMConn.Open();
                 queryString = "SELECT USER_ID FROM USER_TABLE WHERE MANAGER_ID ='" + user_id + "'";
@@ -138,49 +102,47 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     if (user_id != m_iUserId.ToString())
                     {
-                        m_sManagerIds += user_id + ",";
+                        m_sManagerIds.Append(user_id + ",");
                     }
                     tempString = objReader.GetValue("USER_ID").ToString();
-                    users += tempString;
-                    if (!string.IsNullOrEmpty(users))
+                    users.Append(tempString);
+                    if (!string.IsNullOrEmpty(Conversion.ConvertObjToStr(users)))
                     {
-                        users += ",";
+                        users.Append(",");
                     }
+                    
+                    string[] managers = Conversion.ConvertObjToStr(m_sManagerIds).Split(',');
+                    for (int iterator = 0; iterator < managers.Length; iterator++)
                     {
-                        string[] managers = m_sManagerIds.Split(',');
-                        for (int iterator = 0; iterator < managers.Length; iterator++)
+                        if (tempString.Trim() == managers[iterator].Trim())
                         {
-                            if (tempString.Trim() == managers[iterator].Trim())
-                            {
-                                throw new RMAppException(Globalization.GetString("CustomizeUserList.IncorrentManagerRelation", m_iClientId), new Exception());
-                            }
+                            throw new RMAppException(Globalization.GetString("CustomizeUserList.IncorrentManagerRelation", m_iClientId), new Exception());
                         }
                     }
-                    users += GetSupervisoryChain(tempString);
+
+                    users.Append(GetSupervisoryChain(tempString));
+
+                    
                 }
+
+                if (objRMConn != null && objReader != null)
+                {
+                    objRMConn.Close();
+                    objRMConn = null;
+                    objReader.Close();
+                    objReader.Dispose();
+                }
+                
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("CustomizeUserList.Get.Error", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                if (objReader != null)
-                {
-                    objReader.Close();
-                    objReader.Dispose();
-                }
-                if (objRMConn != null)
-                {
-                    objRMConn.Close();
-                    objRMConn = null;
-                }
-            }
-            return users;
+            }           
+            return Conversion.ConvertObjToStr(users);
         }
 
         /// <summary>
@@ -190,10 +152,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns></returns>
         private string GetProcessingOfficeUserList(string user_id)
         {
-            string queryString = string.Empty;
-            DbConnection objRMConn = null;
+            string queryString;          
             DbReader objReader = null;
             StringBuilder users = null;
+            DbConnection objRMConn;
             try
             {
                 objRMConn = DbFactory.GetDbConnection(m_sDSN);
@@ -215,10 +177,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         users.Append(tempString + ",");
                     }
                 }
+
+                if (objRMConn != null)
+                {
+                    objRMConn.Close();
+                    objRMConn = null;
+                }
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -231,11 +199,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objReader.Close();
                     objReader.Dispose();
                 }
-                if (objRMConn != null)
-                {
-                    objRMConn.Close();
-                    objRMConn = null;
-                }
+                
             }
             return users.ToString();
         }
@@ -254,106 +218,31 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>True/False</returns>
         public XmlDocument GetUserList(XmlDocument p_objXmlDocument)
         {
-            XmlElement objXmlElement = null;
-            XmlElement objRowChild = null;
-            XmlElement objLstRow = null;
-            XmlNode objTempNode = null;
-            XmlNode objOptionFlagNode = null;
-            StringBuilder sbSql = null;
-            DbConnection objConn = null;
-            LocalCache objCache = null;
-            XmlDocument objXmlDocument = null;
-            XmlElement objParentElement = null;
-            XmlElement objChildElement = null;
-            XMLDoc = p_objXmlDocument;
-
-            string sDSNno = string.Empty;
-            string sDatabaseName = string.Empty;
-            string sSecDSN = connectionStrings.RMXSecurity;
-
-            string sSQL = "";
-            string sGroupId = "";
-            string sGroupName = "";
-            string sName = "";
-            string sFirstName = "";
-            string sLastName = "";
-            string sParentForm = "";
-
-            string sTmpUserId = "";
-            int iCount = 0;
-            bool bAllowGlobalPeek = false;
-            string users = string.Empty;
+            XmlElement objXmlElement;
+            XmlElement objRowChild;
+            XmlElement objLstRow;
+            XmlNode objTempNode;
+            XmlNode objOptionFlagNode;
+            StringBuilder sbSql;
+            DbConnection objConn = null;           
+            XmlDocument objXmlDocument;
+            XmlElement objParentElement;
+            XmlElement objChildElement;
+            XMLDoc = p_objXmlDocument;           
+           
+            string sSQL;
+            string sGroupId;
+            string sGroupName;
+            string sName;
+            string sFirstName;
+            string sLastName;           
+            int iCount = 0;           
 
             try
             {
                 objTempNode = p_objXmlDocument.SelectSingleNode("//Parentform");
                 objOptionFlagNode = p_objXmlDocument.SelectSingleNode("//OptionFlag");
-                if (objTempNode != null && objOptionFlagNode != null)
-                {
-                    sParentForm = objTempNode.InnerText;
-
-                    if (sParentForm == "creatediary" || sParentForm == "autodiarysetup" || sParentForm == "enhancednotes" || sParentForm == "emaildocs" || sParentForm == "email-doc" || sParentForm == "weblinksetup" || sParentForm == "besuserlist")
-                    {
-                        objOptionFlagNode.InnerText = "1";
-                    }
-                    else
-                    {
-                        objOptionFlagNode.InnerText = "0";
-                    }
-                }
-
-                objTempNode = p_objXmlDocument.SelectSingleNode("//Parentform");
-
-                sbSql = new StringBuilder();
-
-                if (sParentForm == "peekdiary")
-                {
-                    sTmpUserId = " " + m_iUserId + " ";
-                    bAllowGlobalPeek = Conversion.ConvertLongToBool(GetSingleLong("ALLOW_GLOBAL_PEEK", "SYS_PARMS", "", m_sDSN), m_iClientId);
-                    iCount = 0;
-
-                    sbSql = new StringBuilder();
-
-                    sbSql.Append("SELECT DISTINCT USER_DETAILS_TABLE.USER_ID,LOGIN_NAME,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,EMAIL_ADDR ");
-                    sbSql.Append("FROM USER_DETAILS_TABLE,USER_TABLE");
-                    sbSql.Append(" WHERE USER_DETAILS_TABLE.USER_ID = USER_TABLE.USER_ID");
-                    sbSql.Append(" AND USER_DETAILS_TABLE.DSNID = (");
-                    sbSql.Append(m_sDsnId);
-                    sbSql.Append(")");
-
-                    if (!bAllowGlobalPeek)
-                    {
-                        users = GetSupervisoryChain(m_iUserId.ToString());
-                        if (users[users.Length - 1] == ',')
-                        {
-                            users = users.Substring(0, (users.Length - 1));
-                        }
-                        sbSql.Append(" AND USER_TABLE.USER_ID IN (" + users);
-                        sbSql.Append(")");
-                    }
-                }
-                else
-                {
-                    sbSql = new StringBuilder();
-                    sbSql.Append(" SELECT USER_DETAILS_TABLE.USER_ID,USER_DETAILS_TABLE.LOGIN_NAME,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,EMAIL_ADDR FROM USER_DETAILS_TABLE, USER_TABLE");
-                    sbSql.Append(" WHERE DSNID= ");
-                    sbSql.Append(m_sDsnId);
-                    sbSql.Append(" AND USER_TABLE.USER_ID <> 0 AND USER_DETAILS_TABLE.USER_ID = USER_TABLE.USER_ID");
-                }
-
-                if (sParentForm == "email-doc" || sParentForm == "emaildocs")
-                {
-                    if (DbFactory.IsOracleDatabase(m_sSecDSN))
-                    {
-                        sbSql.Append(" AND USER_TABLE.EMAIL_ADDR is not null");
-                    }
-                    else
-                    {
-                        sbSql.Append(" AND USER_TABLE.EMAIL_ADDR <> ''");
-                    }
-                }
-
-                sbSql.Append(" ORDER BY USER_DETAILS_TABLE.USER_ID");
+                sbSql = GetQuery(objTempNode, objOptionFlagNode, ref iCount);
 
                 objXmlElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//SystemUserList");
 
@@ -420,7 +309,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objRowChild.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("EMAIL_ADDR"));
                         objLstRow.AppendChild(objRowChild);
 
-                       
+
                         objXmlElement.AppendChild(objLstRow);
                     }
                 }
@@ -445,7 +334,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     while (objReader.Read())
                     {
-                        iCount = iCount + 1;
+                        iCount++;
                         sGroupId = Conversion.ConvertObjToStr(objReader.GetValue("GROUP_ID")).Trim();
                         sGroupName = Conversion.ConvertObjToStr(objReader.GetValue("GROUP_NAME")).Trim();
 
@@ -466,32 +355,24 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             }
 
-            catch (RMAppException p_objEx)
+            catch (RMAppException )
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("CustomizeUserList.Get.Error", m_iClientId), p_objEx);
             }
             finally
-            {
-                objXmlElement = null;
-                objLstRow = null;
-                sbSql = null;
-                if (objCache != null)
-                {
-                    objCache.Dispose();
-                }
+            {                          
                 if (objConn != null)
                 {
                     objConn.Dispose();
-                }
-                objCache = null;
+                }               
             }
             return XMLDoc;
         }
-
+      
         /// <summary>
         /// Function save the selected user id form list 
         /// </summary>
@@ -501,9 +382,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public XmlDocument SaveCustomizedUserList(XmlDocument p_objXmlDocument, int UserID)
         {              
             XMLDoc = p_objXmlDocument;
-            int iRecordId = 0;
-            XmlNode objCustomUserIdNode =null;
-            string sSql = string.Empty;
+            int iRecordId;
+            XmlNode objCustomUserIdNode;
+            string sSql;
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             try
             {   
@@ -520,11 +401,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("SaveCustomizedUserList.Get.Error", m_iClientId), p_objEx);
-            }
-            finally
-            {   
-                sSql = null;
-            }
+            }           
             return XMLDoc;
         }
 
@@ -537,8 +414,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public XmlDocument DeleteCustomizedUserList(XmlDocument p_objXmlDocument, int UserID)
         {   
             XMLDoc = p_objXmlDocument;
-            XmlNode objCustomUserIdNode = null;
-            string sSql = string.Empty;
+            XmlNode objCustomUserIdNode;
+            string sSql;
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
 
             try
@@ -553,11 +430,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("DelateCustomizedUserList.Get.Error", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                sSql = null;
-            }
+            }            
             return XMLDoc;
         }
 	
@@ -570,12 +443,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public XmlDocument GetCustomizedUserList(XmlDocument p_objXmlDocument, int UserID)
         {
             XMLDoc = p_objXmlDocument;
-            string sSql = string.Empty;
+            string sSql;
             DbReader objRead = null;
-            string strcustomizedUserId = string.Empty;
-            string strcustomizedUserIdCommaSep = string.Empty;
+            string strcustomizedUserId;
+            StringBuilder strcustomizedUserIdCommaSep = new StringBuilder();
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
-            XmlNode objCustomUserIdNode = null;
+            XmlNode objCustomUserIdNode;
             
             try
             {   
@@ -588,14 +461,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 while (objRead.Read())
                 {
                     strcustomizedUserId = Conversion.ConvertObjToStr(objRead.GetValue("CUSTOM_USER_ID")).Trim();
-                    if (strcustomizedUserIdCommaSep == string.Empty)
-                        strcustomizedUserIdCommaSep = strcustomizedUserId;
+                    if (Conversion.ConvertObjToStr(strcustomizedUserIdCommaSep) == null)
+                        strcustomizedUserIdCommaSep.Append(strcustomizedUserId);
                     else
-                        strcustomizedUserIdCommaSep = strcustomizedUserIdCommaSep + ',' + strcustomizedUserId;
+                        strcustomizedUserIdCommaSep.Append(',' + strcustomizedUserId);                        
                 }                    
                 if (objCustomUserIdNode != null)
                 {
-                    objCustomUserIdNode.InnerText = strcustomizedUserIdCommaSep;
+                    objCustomUserIdNode.InnerText = Conversion.ConvertObjToStr(strcustomizedUserIdCommaSep);
                 }
                 dictParams.Clear();
             }
@@ -604,8 +477,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 throw new RMAppException(Globalization.GetString("GetCustomizedUserList.Get.Error", m_iClientId), p_objEx);
             }
             finally
-            {
-                sSql = null;
+            {               
                 if (!objRead.IsClosed)
                 {
                     objRead.Close();
@@ -622,106 +494,31 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>True/False</returns>
         public XmlDocument GetUserListByGroup(XmlDocument p_objXmlDocument, int groupId)
         {
-            XmlElement objXmlElement = null;
-            XmlElement objRowChild = null;
-            XmlElement objLstRow = null;
-            XmlNode objTempNode = null;
-            XmlNode objOptionFlagNode = null;
-            StringBuilder sbSql = null;
-            DbConnection objConn = null;
-            LocalCache objCache = null;
-            XmlDocument objXmlDocument = null;
-            XmlElement objParentElement = null;
-            XmlElement objChildElement = null;
-            XMLDoc = p_objXmlDocument;
+            XmlElement objXmlElement;
+            XmlElement objRowChild;
+            XmlElement objLstRow;
+            XmlNode objTempNode;
+            XmlNode objOptionFlagNode;
+            StringBuilder sbSql;
+            DbConnection objConn = null;           
+            XmlDocument objXmlDocument;
+            XmlElement objParentElement ;
+            XmlElement objChildElement;
+            XMLDoc = p_objXmlDocument;           
 
-            string sDSNno = string.Empty;
-            string sDatabaseName = string.Empty;
-            string sSecDSN = connectionStrings.RMXSecurity;
-
-            string sSQL = "";
-            string sGroupId = "";
-            string sGroupName = "";
-            string sName = "";
-            string sFirstName = "";
-            string sLastName = "";
-            string sParentForm = "";
-            string sTmpUserId = "";
-            int iCount = 0;
-            bool bAllowGlobalPeek = false;
-            string users = string.Empty;
+            string sSQL;
+            string sGroupId;
+            string sGroupName=string.Empty;
+            string sName ;
+            string sFirstName;
+            string sLastName;
+            int iCount = 0;          
 
             try
             {
                 objTempNode = p_objXmlDocument.SelectSingleNode("//Parentform");
                 objOptionFlagNode = p_objXmlDocument.SelectSingleNode("//OptionFlag");
-                if (objTempNode != null && objOptionFlagNode != null)
-                {
-                    sParentForm = objTempNode.InnerText;
-
-                    if (sParentForm == "creatediary" || sParentForm == "autodiarysetup" || sParentForm == "enhancednotes" || sParentForm == "emaildocs" || sParentForm == "email-doc" || sParentForm == "weblinksetup")
-                    {
-                        objOptionFlagNode.InnerText = "1";
-                    }
-                    else
-                    {
-                        objOptionFlagNode.InnerText = "0";
-                    }
-                }
-
-                objTempNode = p_objXmlDocument.SelectSingleNode("//Parentform");
-
-                sbSql = new StringBuilder();
-
-                if (sParentForm == "peekdiary")
-                {
-                    sTmpUserId = " " + m_iUserId + " ";
-                    bAllowGlobalPeek = Conversion.ConvertLongToBool(GetSingleLong("ALLOW_GLOBAL_PEEK", "SYS_PARMS", "", m_sDSN), m_iClientId);
-                    iCount = 0;
-
-                    sbSql = new StringBuilder();
-
-                    sbSql.Append("SELECT DISTINCT USER_DETAILS_TABLE.USER_ID,LOGIN_NAME,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,EMAIL_ADDR ");
-                    sbSql.Append("FROM USER_DETAILS_TABLE,USER_TABLE");
-                    sbSql.Append(" WHERE USER_DETAILS_TABLE.USER_ID = USER_TABLE.USER_ID");
-                    sbSql.Append(" AND USER_DETAILS_TABLE.DSNID = (");
-                    sbSql.Append(m_sDsnId);
-                    sbSql.Append(")");
-
-                    if (!bAllowGlobalPeek)
-                    {
-                        users = GetSupervisoryChain(m_iUserId.ToString());
-                        if (users[users.Length - 1] == ',')
-                        {
-                            users = users.Substring(0, (users.Length - 1));
-                        }
-                        sbSql.Append(" AND USER_TABLE.USER_ID IN (" + users);
-
-                        sbSql.Append(")");
-                    }
-                }
-                else
-                {
-                    sbSql = new StringBuilder();
-                    sbSql.Append(" SELECT USER_DETAILS_TABLE.USER_ID,USER_DETAILS_TABLE.LOGIN_NAME,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,EMAIL_ADDR FROM USER_DETAILS_TABLE, USER_TABLE");
-                    sbSql.Append(" WHERE DSNID= ");
-                    sbSql.Append(m_sDsnId);
-                    sbSql.Append(" AND USER_TABLE.USER_ID <> 0 AND USER_DETAILS_TABLE.USER_ID = USER_TABLE.USER_ID");
-                }
-
-                if (sParentForm == "email-doc" || sParentForm == "emaildocs")
-                {
-                    if (DbFactory.IsOracleDatabase(m_sSecDSN))
-                    {
-                        sbSql.Append(" AND USER_TABLE.EMAIL_ADDR is not null");
-                    }
-                    else
-                    {
-                        sbSql.Append(" AND USER_TABLE.EMAIL_ADDR <> ''");
-                    }
-                }
-
-                sbSql.Append(" ORDER BY USER_DETAILS_TABLE.USER_ID");
+                sbSql = this.GetUserGrouplistQuery(objTempNode, objOptionFlagNode, ref iCount);
 
                 objXmlElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//SystemUserList");
 
@@ -811,7 +608,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     while (objReader.Read())
                     {
-                        iCount = iCount + 1;
+                        iCount++;
                         sGroupId = Conversion.ConvertObjToStr(objReader.GetValue("GROUP_ID")).Trim();
                         sGroupName = Conversion.ConvertObjToStr(objReader.GetValue("GROUP_NAME")).Trim();
 
@@ -832,46 +629,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 XmlNodeList objNodLst = null;
                 objNodLst = XMLDoc.SelectNodes("//SystemUser");
                 XmlNodeList objNodLstTemp = XMLDoc.SelectNodes("//SystemUser");
-                int i = 0;
-                foreach (XmlElement objElm in objNodLstTemp)
-                {
-                    foreach (XmlElement objChildElements in objElm.ChildNodes)
-                    {
-                        if (objChildElements.Name == "UserType")
-                        {
-                            if (objChildElements.InnerText.Trim() != sGroupName.Trim())
-                            {
-                                objNodLst[i].ParentNode.RemoveChild(objNodLst[i]);
-                            }
-                        }
-                    }
-
-                    i++;
-                }
+                RemoveGroupChild(sGroupName, objNodLst, objNodLstTemp);
             }
 
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("CustomizeUserList.Get.Error", m_iClientId), p_objEx);
             }
             finally
-            {
-                objXmlElement = null;
-                objLstRow = null;
-                sbSql = null;
-                if (objCache != null)
-                {
-                    objCache.Dispose();
-                }
+            {                      
                 if (objConn != null)
                 {
                     objConn.Dispose();
-                }
-                objCache = null;
+                }               
             }
             return XMLDoc;
         }
@@ -884,106 +658,32 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>True/False</returns>
         public XmlDocument GetUserListByBESGroup(XmlDocument p_objXmlDocument, int iBESGroupId)
         {
-            XmlElement objXmlElement = null;
-            XmlElement objRowChild = null;
-            XmlElement objLstRow = null;
-            XmlNode objTempNode = null;
-            XmlNode objOptionFlagNode = null;
-            StringBuilder sbSql = null;
-            DbConnection objConn = null;
-            LocalCache objCache = null;
-            XmlDocument objXmlDocument = null;
-            XmlElement objParentElement = null;
-            XmlElement objChildElement = null;
-            XMLDoc = p_objXmlDocument;
+            XmlElement objXmlElement;
+            XmlElement objRowChild;
+            XmlElement objLstRow;
+            XmlNode objTempNode;
+            XmlNode objOptionFlagNode;
+            StringBuilder sbSql;
+            DbConnection objConn = null;           
+            XmlDocument objXmlDocument;
+            XmlElement objParentElement;
+            XmlElement objChildElement;
+            XMLDoc = p_objXmlDocument;                              
 
-            string sDSNno = string.Empty;
-            string sDatabaseName = string.Empty;
-            string sSecDSN = connectionStrings.RMXSecurity;
-
-            string sSQL = "";
-            string sGroupId = "";
-            string sGroupName = "";
-            string sName = "";
-            string sFirstName = "";
-            string sLastName = "";
-            string sParentForm = "";
-            string sTmpUserId = "";
-            int iCount = 0;
-            bool bAllowGlobalPeek = false;
-            string users = string.Empty;
+            string sSQL;
+            string sGroupId;
+            string sGroupName;
+            string sName;
+            string sFirstName;
+            string sLastName;
+            int iCount = 0;         
 
             try
             {
                 objTempNode = p_objXmlDocument.SelectSingleNode("//Parentform");
                 objOptionFlagNode = p_objXmlDocument.SelectSingleNode("//OptionFlag");
-                if (objTempNode != null && objOptionFlagNode != null)
-                {
-                    sParentForm = objTempNode.InnerText;
 
-                    if (sParentForm == "creatediary" || sParentForm == "autodiarysetup" || sParentForm == "enhancednotes" || sParentForm == "emaildocs" || sParentForm == "email-doc" || sParentForm == "weblinksetup")
-                    {
-                        objOptionFlagNode.InnerText = "1";
-                    }
-                    else
-                    {
-                        objOptionFlagNode.InnerText = "0";
-                    }
-                }
-
-                objTempNode = p_objXmlDocument.SelectSingleNode("//Parentform");
-
-                sbSql = new StringBuilder();
-
-                if (sParentForm == "peekdiary")
-                {
-                    sTmpUserId = " " + m_iUserId + " ";
-                    bAllowGlobalPeek = Conversion.ConvertLongToBool(GetSingleLong("ALLOW_GLOBAL_PEEK", "SYS_PARMS", "", m_sDSN), m_iClientId);
-                    iCount = 0;
-
-                    sbSql = new StringBuilder();
-
-                    sbSql.Append("SELECT DISTINCT USER_DETAILS_TABLE.USER_ID,LOGIN_NAME,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,EMAIL_ADDR ");
-                    sbSql.Append("FROM USER_DETAILS_TABLE,USER_TABLE");
-                    sbSql.Append(" WHERE USER_DETAILS_TABLE.USER_ID = USER_TABLE.USER_ID");
-                    sbSql.Append(" AND USER_DETAILS_TABLE.DSNID = (");
-                    sbSql.Append(m_sDsnId);
-                    sbSql.Append(")");
-
-                    if (!bAllowGlobalPeek)
-                    {
-                        users = GetSupervisoryChain(m_iUserId.ToString());
-                        if (users[users.Length - 1] == ',')
-                        {
-                            users = users.Substring(0, (users.Length - 1));
-                        }
-                        sbSql.Append(" AND USER_TABLE.USER_ID IN (" + users);
-
-                        sbSql.Append(")");
-                    }
-                }
-                else
-                {
-                    sbSql = new StringBuilder();
-                    sbSql.Append(" SELECT USER_DETAILS_TABLE.USER_ID,USER_DETAILS_TABLE.LOGIN_NAME,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,EMAIL_ADDR FROM USER_DETAILS_TABLE, USER_TABLE");
-                    sbSql.Append(" WHERE DSNID= ");
-                    sbSql.Append(m_sDsnId);
-                    sbSql.Append(" AND USER_TABLE.USER_ID <> 0 AND USER_DETAILS_TABLE.USER_ID = USER_TABLE.USER_ID");
-                }
-
-                if (sParentForm == "email-doc" || sParentForm == "emaildocs")
-                {
-                    if (DbFactory.IsOracleDatabase(m_sSecDSN))
-                    {
-                        sbSql.Append(" AND USER_TABLE.EMAIL_ADDR is not null");
-                    }
-                    else
-                    {
-                        sbSql.Append(" AND USER_TABLE.EMAIL_ADDR <> ''");
-                    }
-                }
-
-                sbSql.Append(" ORDER BY USER_DETAILS_TABLE.USER_ID");
+                sbSql = this.GetUserGrouplistQuery(objTempNode, objOptionFlagNode, ref iCount);
 
                 objXmlElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//SystemUserList");
 
@@ -1018,10 +718,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             sbUserIDs.Length = 0;
                         }
 
-                        if (sbUserIDs.Length > 0)
-                            sbUserIDs.Append("," + sUserID);
-                        else
-                            sbUserIDs.Append(sUserID);
+                        string strUserID = (sbUserIDs.Length > 0) ? "," + sUserID : sUserID ;
+                        sbUserIDs.Append(strUserID);
 
                         objRowChild = p_objXmlDocument.CreateElement("UserID");
                         objRowChild.InnerText = sUserID;
@@ -1068,8 +766,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objChildElement = objXmlDocument.CreateElement("UserTypes");
                 objParentElement.AppendChild(objChildElement);
                 ArrayList alBESUsers = new ArrayList();
-                string sBESUserId= string.Empty;
-                string sSMSUserId= string.Empty;
+                string sBESUserId = string.Empty;
+                string sSMSUserId = string.Empty;
+                StringBuilder sSMSUserIdStrBuil = new StringBuilder ();
                 sSQL = "SELECT GROUP_ID, USER_ID FROM ORG_SECURITY_USER WHERE GROUP_ID IN (SELECT GROUP_ID FROM GROUP_MAP WHERE SUPER_GROUP_ID = (SELECT SUPER_GROUP_ID FROM GROUP_MAP WHERE DELETED_FLAG != -1 AND GROUP_ID = " + iBESGroupId + "))";
                 using (DbReader objReader = DbFactory.GetDbReader(m_sDSN, sSQL))
                 {
@@ -1077,17 +776,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     {
                         sBESUserId = Conversion.ConvertObjToStr(objReader.GetValue("USER_ID")).Trim();
                         alBESUsers.Add(sBESUserId);
-                        sSMSUserId += sBESUserId + ",";
+                        sSMSUserIdStrBuil.Append(sBESUserId + ",");
                     }
                 }
 
-                sSMSUserId = sSMSUserId.Substring(0,sSMSUserId.Length - 1);
+                sSMSUserId = Conversion.ConvertObjToStr(sSMSUserIdStrBuil).Substring(0, sSMSUserIdStrBuil.Length - 1);
                 sSQL = "SELECT DISTINCT USER_GROUPS.GROUP_ID,USER_GROUPS.GROUP_NAME  FROM USER_GROUPS,USER_MEMBERSHIP WHERE USER_MEMBERSHIP.GROUP_ID= USER_GROUPS.GROUP_ID AND USER_MEMBERSHIP.USER_ID in (" + sSMSUserId + ") ";
                 using (DbReader objReader = DbFactory.GetDbReader(m_sDSN, sSQL))
                 {
                     while (objReader.Read())
-                    {
-                        iCount = iCount + 1;
+                    {                       
+                        iCount++;
                         sGroupId = Conversion.ConvertObjToStr(objReader.GetValue("GROUP_ID")).Trim();
                         sGroupName = Conversion.ConvertObjToStr(objReader.GetValue("GROUP_NAME")).Trim();
 
@@ -1105,66 +804,31 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 XmlNode InsertLoc = XMLDoc.DocumentElement.SelectSingleNode("SystemUserList");
                 XMLDoc.DocumentElement.InsertAfter(objDocFrag, InsertLoc);
-                
-                bool bIsUserExist = false;
+               
                 XmlNodeList objNodLst = null;
                 objNodLst = XMLDoc.SelectNodes("//SystemUser");
                 XmlNodeList objNodLstTemp = XMLDoc.SelectNodes("//SystemUser");
-                int i = 0;
-                foreach (XmlElement objElm in objNodLstTemp)
-                {
-                    foreach (XmlElement objChildElements in objElm.ChildNodes)
-                    {
-                        if (objChildElements.Name == "UserID")
-                        {
-                            foreach (string sBESUser in alBESUsers)
-                            {
-                                if (objChildElements.InnerText.Trim().Equals(sBESUser.Trim()))
-                                {
-                                    bIsUserExist = true;
-                                    break;
-                                }
-                            }
-
-                            if (!bIsUserExist && objNodLst.Count > 0)
-                            {
-                                objNodLst[i].ParentNode.RemoveChild(objNodLst[i]);
-                            }
-                            
-                        }
-                        break;
-                    }
-                    bIsUserExist = false;
-                    i++;
-                }
+                this.CheckBESUser(alBESUsers, objNodLst, objNodLstTemp);
             }
 
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("CustomizeUserList.Get.Error", m_iClientId), p_objEx);
             }
             finally
-            {
-                objXmlElement = null;
-                objLstRow = null;
-                sbSql = null;
-                if (objCache != null)
-                {
-                    objCache.Dispose();
-                }
+            {                       
                 if (objConn != null)
                 {
                     objConn.Dispose();
-                }
-                objCache = null;
+                }                
             }
             return XMLDoc;
         }
-              
+
         /// <summary>
         /// Function returns the list of system users 
         /// </summary>
@@ -1172,36 +836,31 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>True/False</returns>
         public XmlDocument GetUserListForMobileAdjuster(XmlDocument p_objXmlDocument)
         {
-            string sSQL = string.Empty;
-            int iTableId = 0;
+            string sSQL;
+            int iTableId;
             LocalCache objCache = null;
-            StringBuilder sbSql = null;
-            StringBuilder sbTemp = null;
+            StringBuilder sbSql;
+            StringBuilder sbTemp;
 
-            XmlElement objXmlElement = null;           
-            XmlElement objRowChild = null;
-            XmlElement objLstRow = null;                  
+            XmlElement objXmlElement;           
+            XmlElement objRowChild;
+            XmlElement objLstRow;                  
             DbConnection objConn = null;
-            XmlNode objTempNode = null;
-            XmlNode objOptionFlagNode = null;
-            XmlDocument objXmlDocument = null;
-            XmlElement objParentElement = null;
-            XmlElement objChildElement = null;
+            XmlNode objTempNode;
+            XmlNode objOptionFlagNode;
+            XmlDocument objXmlDocument;
+            XmlElement objParentElement;
+            XmlElement objChildElement;
            
-            string sFirstName = string.Empty;
-            string sLastName = string.Empty;
-            string sGroupId = "";
-            string sGroupName = "";
-            string sName = string.Empty;
-            string sParentForm = string.Empty;
-
-            string sTmpUserId = "";           
-            int iCount = 0;
-            bool bAllowGlobalPeek = false;
-            string users = string.Empty;
-            SysSettings objSettings = null;
+            string sFirstName;
+            string sLastName;
+            string sGroupId;
+            string sGroupName;
+            string sName ;          
+            int iCount = 0;          
+            SysSettings objSettings;
             try
-            {               
+            {
                 sbTemp = new StringBuilder();
                 objCache = new LocalCache(m_sDSN, m_iClientId, localConfig, connectionStrings);
                 iTableId = objCache.GetTableId("ADJUSTERS");
@@ -1209,88 +868,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objSettings = new SysSettings(m_sDSN, m_iClientId, localConfig, connectionStrings);
                 objTempNode = p_objXmlDocument.SelectSingleNode("//Parentform");
                 objOptionFlagNode = p_objXmlDocument.SelectSingleNode("//OptionFlag");
-                if (objTempNode != null && objOptionFlagNode != null)
-                {
-                    sParentForm = objTempNode.InnerText;
-                    if (sParentForm == "creatediary" || sParentForm == "autodiarysetup" || sParentForm == "enhancednotes" || sParentForm == "emaildocs" || sParentForm == "email-doc" || sParentForm == "weblinksetup")
-                    {
-                        objOptionFlagNode.InnerText = "1";
-                    }
-                    else
-                    {
-                        objOptionFlagNode.InnerText = "0";
-                    }
-                }
-                objTempNode = p_objXmlDocument.SelectSingleNode("//Parentform");
-                if (objSettings.UseEntityRole)
-                {
-                    sSQL = "SELECT DISTINCT RM_USER_ID from ENTITY where RM_USER_ID <> 0";
-                }
-                else
-                {
-                    sSQL = "SELECT DISTINCT RM_USER_ID from ENTITY where ENTITY_TABLE_ID = " + iTableId + " AND RM_USER_ID <> 0";
-                }
-                using (DbReader objReader = DbFactory.GetDbReader(m_sDSN, sSQL))
-                {
-                    while (objReader.Read())
-                    {
-                        if (sbTemp.Length > 0)
-                            sbTemp.Append(",");
-                        sbTemp.Append(objReader.GetInt(0).ToString());
-                    }
-                }
-               
-                sbSql = new StringBuilder();
-
-                if (sParentForm == "peekdiary")
-                {
-                    sTmpUserId = " " + m_iUserId + " ";
-                    bAllowGlobalPeek = Conversion.ConvertLongToBool(GetSingleLong("ALLOW_GLOBAL_PEEK", "SYS_PARMS", "", m_sDSN), m_iClientId);
-                    iCount = 0;
-
-                    sbSql = new StringBuilder();
-
-                    sbSql.Append("SELECT DISTINCT USER_DETAILS_TABLE.USER_ID,LOGIN_NAME,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,EMAIL_ADDR ");
-                    sbSql.Append("FROM USER_DETAILS_TABLE,USER_TABLE");
-                    sbSql.Append(" WHERE USER_DETAILS_TABLE.USER_ID = USER_TABLE.USER_ID");
-                    sbSql.Append(" AND USER_DETAILS_TABLE.DSNID = (");
-                    sbSql.Append(m_sDsnId);
-                    sbSql.Append(")");
-
-                    if (!bAllowGlobalPeek)
-                    {
-                        users = GetSupervisoryChain(m_iUserId.ToString());
-                        if (users[users.Length - 1] == ',')
-                        {
-                            users = users.Substring(0, (users.Length - 1));
-                        }
-                        sbSql.Append(" AND USER_TABLE.USER_ID IN (" + users);
-                        sbSql.Append(")");
-                    }
-                }
-                else
-                {
-                    sbSql = new StringBuilder();
-                    sbSql.Append(" SELECT USER_DETAILS_TABLE.USER_ID,USER_DETAILS_TABLE.LOGIN_NAME,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,EMAIL_ADDR FROM USER_DETAILS_TABLE, USER_TABLE");
-                    sbSql.Append(" WHERE DSNID= ");
-                    sbSql.Append(m_sDsnId);
-                    sbSql.Append(" AND USER_TABLE.USER_ID IN (" + sbTemp.ToString() + ") AND USER_DETAILS_TABLE.USER_ID = USER_TABLE.USER_ID");
-                   
-                    
-                }
-
-                if (sParentForm == "email-doc" || sParentForm == "emaildocs")
-                {
-                    if (DbFactory.IsOracleDatabase(m_sSecDSN))
-                    {
-                        sbSql.Append(" AND USER_TABLE.EMAIL_ADDR is not null");
-                    }
-                    else
-                    {
-                        sbSql.Append(" AND USER_TABLE.EMAIL_ADDR <> ''");
-                    }
-                }
-                sbSql.Append(" ORDER BY USER_DETAILS_TABLE.USER_ID");
+                sbSql = GetUserlistQueryForMobileAudjster(iTableId, objTempNode, objOptionFlagNode, ref iCount, objSettings);
                 objXmlElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//SystemUserList");
 
                 StringBuilder sbUserIDs = new StringBuilder();
@@ -1359,7 +937,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                         objXmlElement.AppendChild(objLstRow);
                     }
-                }                
+                }
                 if (sbUserIDs.Length > 0)
                 {
                     oListUserIDs.Add(sbUserIDs.ToString());
@@ -1380,7 +958,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     while (objReader.Read())
                     {
-                        iCount = iCount + 1;
+                        iCount++;
                         sGroupId = Conversion.ConvertObjToStr(objReader.GetValue("GROUP_ID")).Trim();
                         sGroupName = Conversion.ConvertObjToStr(objReader.GetValue("GROUP_NAME")).Trim();
 
@@ -1401,19 +979,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 XMLDoc.DocumentElement.InsertAfter(objDocFrag, InsertLoc);
 
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("CustomizeUserList.Get.Error", m_iClientId), p_objEx);
             }
             finally
-            {
-                objXmlElement = null;                
-                objLstRow = null;
-                sbSql = null;
+            {                           
+               
                 if (objCache != null)
                 {
                     objCache.Dispose();
@@ -1421,11 +997,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objConn != null)
                 {
                     objConn.Dispose();
-                }
-                objCache = null;
+                }                
             }
             return XMLDoc;
         }
+
         /// <summary>
         ///  Created by Nitin to fetch list of chain subordinates of current user
         /// </summary>
@@ -1433,14 +1009,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns></returns>
         public DataSet GetUserListForDiaryCalendar(string action)
         {
-            StringBuilder sbSql = null;
+            StringBuilder sbSql;
             DbConnection objRMConn;
-            DbReader objReader = null;
-            Hashtable hstModuleGroups = new Hashtable();
-            string sGrpName = string.Empty;
+            DbReader objReader = null;                     
             DataSet objDsUsers;
-
-            string subordinateList = string.Empty;
+            string subordinateList;
 
             try
             {
@@ -1482,9 +1055,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objDsUsers = DbFactory.GetDataSet(m_sSecDSN, sbSql.ToString(), m_iClientId);
 
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -1501,54 +1074,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             return objDsUsers;
         }
 
-        /// <summary>
-        /// Function returns the Module Group Name 
-        /// </summary>
-
-        private string GetGroupTypeForMobileAdjuster(int p_iUserId)
-        {
-            string sSQL = "";
-            string sGroupName = "";
-            DbReader objReader = null;
-
-            try
-            {
-                sSQL = "SELECT GROUP_NAME FROM USER_GROUPS,USER_MEMBERSHIP WHERE USER_MEMBERSHIP.GROUP_ID= USER_GROUPS.GROUP_ID AND USER_MEMBERSHIP.USER_ID =" + p_iUserId;
-
-                objReader = DbFactory.GetDbReader(m_sDSN, sSQL);
-
-                if (objReader.Read())
-                {
-                    sGroupName = Conversion.ConvertObjToStr(objReader.GetValue(0));
-                }
-                if (objReader != null)
-                {
-                    objReader.Close();
-                    objReader.Dispose();
-                }
-            }
-            catch (RMAppException p_objEx)
-            {
-                throw p_objEx;
-            }
-            finally
-            {
-                if (objReader != null)
-                {
-                    objReader.Close();
-                    objReader.Dispose();
-                }
-            }
-            return sGroupName;
-
-        }
         private void GetGroupType(XmlDocument p_objXmlDocument, List<string> p_oListUserIDs)
         {
-            string sSQL = string.Empty;
-            string sActualSQL = string.Empty;
-            string sGroupName = string.Empty;
-            string sUserID = string.Empty;
-            XmlNode objRowChild = null;
+            string sSQL;
+            string sActualSQL;
+            string sGroupName;
+            string sUserID;
+            XmlNode objRowChild;
 
             try
             {
@@ -1557,15 +1089,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 foreach (string sSequenceListUserIDs in p_oListUserIDs)
                 {
                     sActualSQL = string.Format("{0} {1} )", sSQL, sSequenceListUserIDs);
-                    using (DbReader objReader = DbFactory.ExecuteReader(m_sDSN, sActualSQL))
+                    using DbReader objReader = DbFactory.ExecuteReader(m_sDSN, sActualSQL);
+                    while (objReader.Read())
                     {
-                        while (objReader.Read())
-                        {
-                            sGroupName = Conversion.ConvertObjToStr(objReader.GetValue("GROUP_NAME"));
-                            sUserID = Conversion.ConvertObjToStr(objReader.GetValue("USER_ID"));
-                            objRowChild = p_objXmlDocument.SelectSingleNode("//SystemUserList/SystemUser[UserID='" + sUserID + "']/UserType");
-                            objRowChild.InnerText = sGroupName;
-                        }
+                        sGroupName = Conversion.ConvertObjToStr(objReader.GetValue("GROUP_NAME"));
+                        sUserID = Conversion.ConvertObjToStr(objReader.GetValue("USER_ID"));
+                        objRowChild = p_objXmlDocument.SelectSingleNode("//SystemUserList/SystemUser[UserID='" + sUserID + "']/UserType");
+                        objRowChild.InnerText = sGroupName;
                     }
                 } 
             }
@@ -1589,7 +1119,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private long GetSingleLong(string p_sFieldName, string p_sTableName, string p_sCriteria, string p_sConnectString)
         {
             long lGetSingleLong = 0;
-            string sSql = "";
+            string sSql;
             DbReader objReader = null;
             try
             {
@@ -1603,20 +1133,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 sSql = "SELECT " + p_sFieldName + " FROM " + p_sTableName + p_sCriteria;
                 objReader = DbFactory.GetDbReader(p_sConnectString, sSql);
-
-                if (objReader != null)
-                    if (objReader.Read())
+               
+                if (objReader != null && objReader.Read())
+                {
+                    if (objReader.GetValue(0) is System.DBNull)
                     {
-                        if (objReader.GetValue(0) is System.DBNull)
-                        {
-                            lGetSingleLong = 0;
-                        }
-                        else
-                        {
-                            lGetSingleLong = Conversion.ConvertStrToLong(Conversion.ConvertObjToStr(objReader.GetValue(0)));
-                        }
-
+                        lGetSingleLong = 0;
                     }
+                    else
+                    {
+                        lGetSingleLong = Conversion.ConvertStrToLong(Conversion.ConvertObjToStr(objReader.GetValue(0)));
+                    }
+
+                }
             }
             catch (Exception p_objException)
             {
@@ -1633,5 +1162,293 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             return (lGetSingleLong);
         }
         #endregion
+
+        private StringBuilder GetQuery(XmlNode objTempNode, XmlNode objOptionFlagNode, ref int iCount)
+        {
+            StringBuilder sbSql;      
+            bool bAllowGlobalPeek;
+            string users;
+            string sParentForm = "";
+
+            if (objTempNode != null && objOptionFlagNode != null)
+            {
+                sParentForm = objTempNode.InnerText;
+
+                switch (sParentForm)
+                {
+                    case "creatediary":
+                    case "autodiarysetup":
+                    case "enhancednotes":
+                    case "emaildocs":
+                    case "email-doc":
+                    case "weblinksetup":
+                    case "besuserlist":
+                        objOptionFlagNode.InnerText = "1";
+                        break;
+                    default:
+                        objOptionFlagNode.InnerText = "0";
+                        break;
+                }               
+            }
+                      
+            if (sParentForm == "peekdiary")
+            {               
+                bAllowGlobalPeek = Conversion.ConvertLongToBool(GetSingleLong("ALLOW_GLOBAL_PEEK", "SYS_PARMS", "", m_sDSN), m_iClientId);
+                iCount = 0;
+
+                sbSql = new StringBuilder();
+
+                sbSql.Append("SELECT DISTINCT USER_DETAILS_TABLE.USER_ID,LOGIN_NAME,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,EMAIL_ADDR ");
+                sbSql.Append("FROM USER_DETAILS_TABLE,USER_TABLE");
+                sbSql.Append(" WHERE USER_DETAILS_TABLE.USER_ID = USER_TABLE.USER_ID");
+                sbSql.Append(" AND USER_DETAILS_TABLE.DSNID = (");
+                sbSql.Append(m_sDsnId);
+                sbSql.Append(")");
+
+                if (!bAllowGlobalPeek)
+                {
+                    users = GetSupervisoryChain(m_iUserId.ToString());
+                    if (users[users.Length - 1] == ',')
+                    {
+                        users = users.Substring(0, (users.Length - 1));
+                    }
+                    sbSql.Append(" AND USER_TABLE.USER_ID IN (" + users);
+                    sbSql.Append(")");
+                }
+            }
+            else
+            {
+                sbSql = new StringBuilder();
+                sbSql.Append(" SELECT USER_DETAILS_TABLE.USER_ID,USER_DETAILS_TABLE.LOGIN_NAME,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,EMAIL_ADDR FROM USER_DETAILS_TABLE, USER_TABLE");
+                sbSql.Append(" WHERE DSNID= ");
+                sbSql.Append(m_sDsnId);
+                sbSql.Append(" AND USER_TABLE.USER_ID <> 0 AND USER_DETAILS_TABLE.USER_ID = USER_TABLE.USER_ID");
+            }
+
+            if (sParentForm == "email-doc" || sParentForm == "emaildocs")
+            {
+                string strquery = DbFactory.IsOracleDatabase(m_sSecDSN) ? " AND USER_TABLE.EMAIL_ADDR is not null" : " AND USER_TABLE.EMAIL_ADDR <> ''";
+                sbSql.Append(strquery);               
+            }
+
+            sbSql.Append(" ORDER BY USER_DETAILS_TABLE.USER_ID");
+            return sbSql;
+        }
+
+        private StringBuilder GetUserGrouplistQuery( XmlNode objTempNode, XmlNode objOptionFlagNode, ref int iCount)
+        {
+            StringBuilder sbSql;           
+            bool bAllowGlobalPeek;
+            string users;
+            string sParentForm = "";
+            if (objTempNode != null && objOptionFlagNode != null)
+            {
+                sParentForm = objTempNode.InnerText;
+
+                switch (sParentForm)
+                {
+                    case "creatediary":
+                    case "autodiarysetup":
+                    case "enhancednotes":
+                    case "emaildocs":
+                    case "email-doc":
+                    case "weblinksetup":
+                        objOptionFlagNode.InnerText = "1";
+                        break;
+                    default:
+                        objOptionFlagNode.InnerText = "0";
+                        break;
+                }
+            }    
+
+            if (sParentForm == "peekdiary")
+            {               
+                bAllowGlobalPeek = Conversion.ConvertLongToBool(GetSingleLong("ALLOW_GLOBAL_PEEK", "SYS_PARMS", "", m_sDSN), m_iClientId);
+                iCount = 0;
+
+                sbSql = new StringBuilder();
+
+                sbSql.Append("SELECT DISTINCT USER_DETAILS_TABLE.USER_ID,LOGIN_NAME,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,EMAIL_ADDR ");
+                sbSql.Append("FROM USER_DETAILS_TABLE,USER_TABLE");
+                sbSql.Append(" WHERE USER_DETAILS_TABLE.USER_ID = USER_TABLE.USER_ID");
+                sbSql.Append(" AND USER_DETAILS_TABLE.DSNID = (");
+                sbSql.Append(m_sDsnId);
+                sbSql.Append(")");
+
+                if (!bAllowGlobalPeek)
+                {
+                    users = GetSupervisoryChain(m_iUserId.ToString());
+                    if (users[users.Length - 1] == ',')
+                    {
+                        users = users.Substring(0, (users.Length - 1));
+                    }
+                    sbSql.Append(" AND USER_TABLE.USER_ID IN (" + users);
+
+                    sbSql.Append(")");
+                }
+            }
+            else
+            {
+                sbSql = new StringBuilder();
+                sbSql.Append(" SELECT USER_DETAILS_TABLE.USER_ID,USER_DETAILS_TABLE.LOGIN_NAME,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,EMAIL_ADDR FROM USER_DETAILS_TABLE, USER_TABLE");
+                sbSql.Append(" WHERE DSNID= ");
+                sbSql.Append(m_sDsnId);
+                sbSql.Append(" AND USER_TABLE.USER_ID <> 0 AND USER_DETAILS_TABLE.USER_ID = USER_TABLE.USER_ID");
+            }
+
+            if (sParentForm == "email-doc" || sParentForm == "emaildocs")
+            {
+                string strQuery = DbFactory.IsOracleDatabase(m_sSecDSN) ? " AND USER_TABLE.EMAIL_ADDR is not null" : " AND USER_TABLE.EMAIL_ADDR <> ''";
+                sbSql.Append(strQuery);
+            }
+
+            sbSql.Append(" ORDER BY USER_DETAILS_TABLE.USER_ID");
+            return sbSql;
+        }
+
+        private void RemoveGroupChild(string sGroupName, XmlNodeList objNodLst, XmlNodeList objNodLstTemp)
+        {
+            int i = 0;
+            foreach (XmlElement objElm in objNodLstTemp)
+            {
+                foreach (XmlElement objChildElements in objElm.ChildNodes)
+                {
+                    if (objChildElements.Name == "UserType" && (objChildElements.InnerText.Trim() != sGroupName.Trim()))
+                    {                        
+                            objNodLst[i].ParentNode.RemoveChild(objNodLst[i]);                        
+                    }
+                }
+
+                i++;
+            }
+        }
+
+        private void CheckBESUser(ArrayList alBESUsers, XmlNodeList objNodLst, XmlNodeList objNodLstTemp)
+        {
+            int i = 0;
+            bool bIsUserExist = false;
+            foreach (XmlElement objElm in objNodLstTemp)
+            {
+                foreach (XmlElement objChildElements in objElm.ChildNodes)
+                {
+                    if (objChildElements.Name == "UserID")
+                    {
+                        foreach (string sBESUser in alBESUsers)
+                        {
+                            if (objChildElements.InnerText.Trim().Equals(sBESUser.Trim()))
+                            {
+                                bIsUserExist = true;
+                                break;
+                            }
+                        }
+
+                        this.RemoveChildNode(objNodLst, i, bIsUserExist);
+
+                    }                    
+                }
+                bIsUserExist = false;
+                i++;
+            }          
+        }
+
+        private void RemoveChildNode(XmlNodeList objNodLst, int i, bool bIsUserExist)
+        {
+            if (!bIsUserExist && objNodLst.Count > 0)
+            {
+                objNodLst[i].ParentNode.RemoveChild(objNodLst[i]);
+            }
+        }
+
+        private void GetDBQuery(ref StringBuilder sbSql, string sParentForm)
+        {
+            if (sParentForm == "email-doc" || sParentForm == "emaildocs")
+            {
+                string strQuery = DbFactory.IsOracleDatabase(m_sSecDSN) ? " AND USER_TABLE.EMAIL_ADDR is not null" : " AND USER_TABLE.EMAIL_ADDR <> ''";
+                sbSql.Append(strQuery);
+            }
+        }
+
+        private StringBuilder GetUserlistQueryForMobileAudjster(int iTableId, XmlNode objTempNode, XmlNode objOptionFlagNode, ref int iCount, SysSettings objSettings)
+        {
+            string sSQL;
+            StringBuilder sbSql;
+            StringBuilder sbTemp = new StringBuilder();
+            string sParentForm = string.Empty;           
+            string users;
+            bool bAllowGlobalPeek;
+
+            if (objTempNode != null && objOptionFlagNode != null)
+            {
+                sParentForm = objTempNode.InnerText;
+
+                switch (sParentForm)
+                {
+                    case "creatediary":
+                    case "autodiarysetup":
+                    case "enhancednotes":
+                    case "emaildocs":
+                    case "email-doc":
+                    case "weblinksetup":
+                        objOptionFlagNode.InnerText = "1";
+                        break;
+                    default:
+                        objOptionFlagNode.InnerText = "0";
+                        break;
+                }
+
+            }           
+
+            sSQL = objSettings.UseEntityRole ? "SELECT DISTINCT RM_USER_ID from ENTITY where RM_USER_ID <> 0" : "SELECT DISTINCT RM_USER_ID from ENTITY where ENTITY_TABLE_ID = " + iTableId + " AND RM_USER_ID <> 0";
+
+            using (DbReader objReader = DbFactory.GetDbReader(m_sDSN, sSQL))
+            {
+                while (objReader.Read())
+                {
+                    if (sbTemp.Length > 0)
+                        sbTemp.Append(",");
+                    sbTemp.Append(objReader.GetInt(0).ToString());
+                }
+            }            
+
+            if (sParentForm == "peekdiary")
+            {               
+                bAllowGlobalPeek = Conversion.ConvertLongToBool(GetSingleLong("ALLOW_GLOBAL_PEEK", "SYS_PARMS", "", m_sDSN), m_iClientId);
+                iCount = 0;
+
+                sbSql = new StringBuilder();
+
+                sbSql.Append("SELECT DISTINCT USER_DETAILS_TABLE.USER_ID,LOGIN_NAME,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,EMAIL_ADDR ");
+                sbSql.Append("FROM USER_DETAILS_TABLE,USER_TABLE");
+                sbSql.Append(" WHERE USER_DETAILS_TABLE.USER_ID = USER_TABLE.USER_ID");
+                sbSql.Append(" AND USER_DETAILS_TABLE.DSNID = (");
+                sbSql.Append(m_sDsnId);
+                sbSql.Append(")");
+
+                if (!bAllowGlobalPeek)
+                {
+                    users = GetSupervisoryChain(m_iUserId.ToString());
+                    if (users[users.Length - 1] == ',')
+                    {
+                        users = users.Substring(0, (users.Length - 1));
+                    }
+                    sbSql.Append(" AND USER_TABLE.USER_ID IN (" + users);
+                    sbSql.Append(")");
+                }
+            }
+            else
+            {
+                sbSql = new StringBuilder();
+                sbSql.Append(" SELECT USER_DETAILS_TABLE.USER_ID,USER_DETAILS_TABLE.LOGIN_NAME,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME,EMAIL_ADDR FROM USER_DETAILS_TABLE, USER_TABLE");
+                sbSql.Append(" WHERE DSNID= ");
+                sbSql.Append(m_sDsnId);
+                sbSql.Append(" AND USER_TABLE.USER_ID IN (" + sbTemp.ToString() + ") AND USER_DETAILS_TABLE.USER_ID = USER_TABLE.USER_ID");
+
+
+            }
+            GetDBQuery(ref sbSql, sParentForm);
+            sbSql.Append(" ORDER BY USER_DETAILS_TABLE.USER_ID");
+
+            return sbSql;
+        }
     }
 }
