@@ -61,10 +61,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 connectionStrings = ConnectionStringKeys;
                 this.Initialize();
             }
-            catch (RMAppException p_objEx)
-            {
-                throw p_objEx;
-            }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("FLMaxRateSetup.Constructor.Error", m_iClientId), p_objEx);
@@ -80,10 +76,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 base.InitFields(arrFields);
                 base.ChildArray = arrChilds;
                 base.Initialize();
-            }
-            catch (RMAppException p_objEx)
-            {
-                throw p_objEx;
             }
             catch (Exception p_objEx)
             {
@@ -103,26 +95,22 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             LocalCache objCache = null;
             XMLDoc = p_objXmlDocument;
             DbReader objRead = null;
-            XmlElement objParent = null;
             XmlElement objElement = null;
-            StringBuilder sbSql = null;
-            XmlElement objLstRow = null;
-            XmlElement objRowTxt = null;
             DbReader objReadTemp = null;
             try
             {
                 base.Get();
                 objCache = new LocalCache(base.ConnectString, m_iClientId, localConfig, connectionStrings);
-                objParent = (XmlElement)p_objXmlDocument.SelectSingleNode("//form/group[1]");
-                objElement = (XmlElement)p_objXmlDocument.CreateElement("FLMaxRates");
+                XmlElement objParent = (XmlElement)p_objXmlDocument.SelectSingleNode("//form/group[1]");
+                objElement = p_objXmlDocument.CreateElement("FLMaxRates");
                 objParent.AppendChild(objElement);
-                sbSql = new StringBuilder();
+                StringBuilder sbSql = new StringBuilder();
                 sbSql.Append(" SELECT MAX_WC_RATE_ID,MAX_YEAR_TEXT,MAX_RATE_AMT FROM WC_MAX_RATE_CALC ORDER BY MAX_YEAR_TEXT");
 
 
-                objLstRow = p_objXmlDocument.CreateElement("listhead");
+                XmlElement objLstRow = p_objXmlDocument.CreateElement("listhead");
 
-                objRowTxt = p_objXmlDocument.CreateElement("rowhead");
+                XmlElement objRowTxt = p_objXmlDocument.CreateElement("rowhead");
                 objRowTxt.SetAttribute("colname", "Year");
                 objRowTxt.SetAttribute("width", "10");
                 objRowTxt.InnerText = "Year";
@@ -159,10 +147,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
 
             }
-            catch (RMAppException p_objEx)
-            {
-                throw p_objEx;
-            }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("FLMaxRateSetup.Get.Error", m_iClientId), p_objEx);
@@ -171,7 +155,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 if (objCache != null)
                     objCache.Dispose();
-                objCache = null;
                 if (objRead != null)
                 {
                     objRead.Close();
@@ -183,8 +166,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objReadTemp.Close();
                     objReadTemp.Dispose();
                 }
-                objRead = null;
-
             }
             return p_objXmlDocument;
         }
