@@ -97,8 +97,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             m_iClientId = p_iClientId;
             UserLogin objUserLogin = new UserLogin(p_sUser, p_sPwd, p_sDsn, m_iClientId, configJson, ConnectionStringKeys);
             m_sConnStr = objUserLogin.objRiskmasterDatabase.ConnectionString;
-            m_iDbType = (int)objUserLogin.objRiskmasterDatabase.DbType;
-
+            m_iDbType = (int)objUserLogin.objRiskmasterDatabase.DbType;         
             configKeys = configJson;
             connectionStrings = ConnectionStringKeys;
         }
