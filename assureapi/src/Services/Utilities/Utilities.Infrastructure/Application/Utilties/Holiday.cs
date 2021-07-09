@@ -122,11 +122,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{
 				throw new RMAppException(Globalization.GetString("Holiday.Get.Err",m_iClientId),p_objEx);
 			}
-			finally
-			{
-				objElm=null;
-			}
-
 		}
 
 		
@@ -136,27 +131,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <param name="p_objXmlDocument">Input xml document</param>
 		/// <returns>next record if any</returns>
 		public XmlDocument Delete(XmlDocument p_objXmlDocument)
-		{		
-			XmlElement objElm =null;
-				try
+		{
+			XmlElement objElm;
+			try
+			{
+				XMLDoc = p_objXmlDocument;
+				objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='Org']");
+				if (objElm != null)
 				{
-					XMLDoc = p_objXmlDocument;
-					objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='Org']");
-					if(objElm!=null)
-					{
-						base.WhereClause = "ORG_EID=" + objElm.InnerText; 
-					}
-					base.Delete();
-					return XMLDoc;
+					base.WhereClause = "ORG_EID=" + objElm.InnerText;
 				}
-				catch(Exception p_objEx)
-				{
-					throw new RMAppException(Globalization.GetString("Holiday.Delete.Err",m_iClientId),p_objEx);
-				}
-				finally
-				{
-					objElm=null;
-				}
+				base.Delete();
+				return XMLDoc;
+			}
+			catch (Exception p_objEx)
+			{
+				throw new RMAppException(Globalization.GetString("Holiday.Delete.Err", m_iClientId), p_objEx);
+			}
 		}
 
 		
@@ -169,11 +160,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		{
 			string[] arrId;
 			string sRowId="";
-			string sOrgId="";
+			string sOrgId;
 			string sDesc="";
 			string sDate="";		         
 			string sCurrentId="";
-			XmlElement objElm=null;			
+			XmlElement objElm;			
             
 			try
             {
@@ -214,7 +205,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private void SaveHoliday(string[] arrId, string sRowId, string sDesc, string sDate, string sCurrentId)
         {
-			string sSQL = "";
+			string sSQL;
 			int iCounter = 0;
 			DbConnection objConn = null;
 			Claims.Db.DbReader objReader;
@@ -259,8 +250,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{
 				if (objConn != null)
 				{
-					objConn.Dispose();
-					objConn = null;
+					objConn.Dispose();					
 				}
 			}
         }
