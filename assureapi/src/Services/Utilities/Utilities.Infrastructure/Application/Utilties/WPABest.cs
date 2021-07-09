@@ -97,7 +97,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             m_iClientId = p_iClientId;
             UserLogin objUserLogin = new UserLogin(p_sUser, p_sPwd, p_sDsn, m_iClientId, configJson, ConnectionStringKeys);
             m_sConnStr = objUserLogin.objRiskmasterDatabase.ConnectionString;
-            m_iDbType = (int)objUserLogin.objRiskmasterDatabase.DbType;         
+            m_iDbType = (int)objUserLogin.objRiskmasterDatabase.DbType;
+
             configKeys = configJson;
             connectionStrings = ConnectionStringKeys;
         }
@@ -532,7 +533,27 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 int iPtr = sValue.IndexOf("]");
                 string sTmp = sValue.Substring(2, iPtr - 2);
                 sValue = sValue.Substring(0, iPtr + 1);
-                iDbType = LoadInfosswitch(sTmp);
+                switch (sTmp.ToUpper())
+                {
+                    case "SQLSERVER":
+                        iDbType = (int)eDatabaseType.DBMS_IS_SQLSRVR;
+                        break;
+                    case "SYBASE":
+                        iDbType = (int)eDatabaseType.DBMS_IS_SYBASE;
+                        break;
+                    case "INFORMIX":
+                        iDbType = (int)eDatabaseType.DBMS_IS_INFORMIX;
+                        break;
+                    case "ORACLE":
+                        iDbType = (int)eDatabaseType.DBMS_IS_ORACLE;
+                        break;
+                    case "DB2":
+                        iDbType = (int)eDatabaseType.DBMS_IS_DB2;
+                        break;
+                    default:
+                        iDbType = (int)eDatabaseType.DBMS_IS_ACCESS;
+                        break;
+                }
                 if (iDbType == m_iDbType)
                     objInfoDef.tmpSQL = sValue;
             }
@@ -555,7 +576,27 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 int iPtr = sValue.IndexOf("]");
                 string sTmp = sValue.Substring(2, iPtr - 2);
                 sValue = sValue.Substring(0, iPtr + 1);
-                iDbType = LoadInfosswitch(sTmp);
+                switch (sTmp.ToUpper())
+                {
+                    case "SQLSERVER":
+                        iDbType = (int)eDatabaseType.DBMS_IS_SQLSRVR;
+                        break;
+                    case "SYBASE":
+                        iDbType = (int)eDatabaseType.DBMS_IS_SYBASE;
+                        break;
+                    case "INFORMIX":
+                        iDbType = (int)eDatabaseType.DBMS_IS_INFORMIX;
+                        break;
+                    case "ORACLE":
+                        iDbType = (int)eDatabaseType.DBMS_IS_ORACLE;
+                        break;
+                    case "DB2":
+                        iDbType = (int)eDatabaseType.DBMS_IS_DB2;
+                        break;
+                    default:
+                        iDbType = (int)eDatabaseType.DBMS_IS_ACCESS;
+                        break;
+                }
                 if (iDbType == m_iDbType)
                     objInfoDef.FilterDef[iFilterNum].SQLFill = sValue;
             }
@@ -578,40 +619,33 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 int iPtr = sValue.IndexOf("]");
                 string sTmp = sValue.Substring(2, iPtr - 2);
                 sValue = sValue.Substring(0, iPtr + 1);
-
+                switch (sTmp.ToUpper())
+                {
+                    case "SQLSERVER":
+                        iDbType = (int)eDatabaseType.DBMS_IS_SQLSRVR;
+                        break;
+                    case "SYBASE":
+                        iDbType = (int)eDatabaseType.DBMS_IS_SYBASE;
+                        break;
+                    case "INFORMIX":
+                        iDbType = (int)eDatabaseType.DBMS_IS_INFORMIX;
+                        break;
+                    case "ORACLE":
+                        iDbType = (int)eDatabaseType.DBMS_IS_ORACLE;
+                        break;
+                    case "DB2":
+                        iDbType = (int)eDatabaseType.DBMS_IS_DB2;
+                        break;
+                    default:
+                        iDbType = (int)eDatabaseType.DBMS_IS_ACCESS;
+                        break;
+                }
                 if (iDbType == m_iDbType)
                     objInfoDef.FilterDef[iFilterNum].SQLFrom = sValue;
             }
             else
                 objInfoDef.FilterDef[iFilterNum].SQLFrom = sValue;
 
-        }
-
-        private int LoadInfosswitch(string sTmp)
-        {
-            int iDbType = 0;
-            switch (sTmp.ToUpper())
-            {
-                case "SQLSERVER":
-                    iDbType = (int)eDatabaseType.DBMS_IS_SQLSRVR;
-                    break;
-                case "SYBASE":
-                    iDbType = (int)eDatabaseType.DBMS_IS_SYBASE;
-                    break;
-                case "INFORMIX":
-                    iDbType = (int)eDatabaseType.DBMS_IS_INFORMIX;
-                    break;
-                case "ORACLE":
-                    iDbType = (int)eDatabaseType.DBMS_IS_ORACLE;
-                    break;
-                case "DB2":
-                    iDbType = (int)eDatabaseType.DBMS_IS_DB2;
-                    break;
-                default:
-                    iDbType = (int)eDatabaseType.DBMS_IS_ACCESS;
-                    break;
-            }
-            return iDbType;
         }
 
         /// <summary>
@@ -628,7 +662,27 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 int iPtr = sValue.IndexOf("]");
                 string sTmp = sValue.Substring(2, iPtr - 2);
                 sValue = sValue.Substring(0, iPtr + 1);
-                iDbType = LoadInfosswitch(sTmp);
+                switch (sTmp.ToUpper())
+                {
+                    case "SQLSERVER":
+                        iDbType = (int)eDatabaseType.DBMS_IS_SQLSRVR;
+                        break;
+                    case "SYBASE":
+                        iDbType = (int)eDatabaseType.DBMS_IS_SYBASE;
+                        break;
+                    case "INFORMIX":
+                        iDbType = (int)eDatabaseType.DBMS_IS_INFORMIX;
+                        break;
+                    case "ORACLE":
+                        iDbType = (int)eDatabaseType.DBMS_IS_ORACLE;
+                        break;
+                    case "DB2":
+                        iDbType = (int)eDatabaseType.DBMS_IS_DB2;
+                        break;
+                    default:
+                        iDbType = (int)eDatabaseType.DBMS_IS_ACCESS;
+                        break;
+                }
                 if (iDbType == m_iDbType)
                     objInfoDef.FilterDef[iFilterNum].SQLWhere = sValue;
             }
@@ -651,7 +705,27 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 int iPtr = sValue.IndexOf("]");
                 string sTmp = sValue.Substring(2, iPtr - 2);
                 sValue = sValue.Substring(0, iPtr + 1);
-                iDbType = LoadInfosswitch(sTmp);
+                switch (sTmp.ToUpper())
+                {
+                    case "SQLSERVER":
+                        iDbType = (int)eDatabaseType.DBMS_IS_SQLSRVR;
+                        break;
+                    case "SYBASE":
+                        iDbType = (int)eDatabaseType.DBMS_IS_SYBASE;
+                        break;
+                    case "INFORMIX":
+                        iDbType = (int)eDatabaseType.DBMS_IS_INFORMIX;
+                        break;
+                    case "ORACLE":
+                        iDbType = (int)eDatabaseType.DBMS_IS_ORACLE;
+                        break;
+                    case "DB2":
+                        iDbType = (int)eDatabaseType.DBMS_IS_DB2;
+                        break;
+                    default:
+                        iDbType = (int)eDatabaseType.DBMS_IS_ACCESS;
+                        break;
+                }
                 if (iDbType == m_iDbType)
                     objInfoDef.SQL = sValue;
             }
