@@ -63,10 +63,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 m_sConnectionString = p_sConnString;
                 this.Initialize();
             }
-            catch (RMAppException p_objEx)
-            {
-                throw p_objEx;
-            }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("FLMaxRate.Constructor.Error", m_iClientId), p_objEx);
@@ -88,10 +84,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 m_sConnectionString = p_sConnectionString;
                 this.Initialize();
             }
-            catch (RMAppException p_objEx)
-            {
-                throw p_objEx;
-            }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("FLMaxRate.Constructor.Error", m_iClientId), p_objEx);
@@ -107,42 +99,27 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>Xml containing the data to be populated on screen</returns>
         public XmlDocument Get(XmlDocument p_objXmlDocument)
         {
-            XmlNode objNode = null;
-            string sValue = "";
             try
             {
                 XMLDoc = p_objXmlDocument;
                 base.Get();
-                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Year']");
-                if (objNode != null)
+                XmlNode objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Year']");
+                string sValue;
+                if (objNode != null && objNode.InnerText != null)
                 {
-                    if (objNode.InnerText != null)
-                    {
-                        sValue = objNode.InnerText;
-                        ((XmlElement)objNode).SetAttribute("value", sValue);
-                    }
+                    sValue = objNode.InnerText;
+                    ((XmlElement)objNode).SetAttribute("value", sValue);
                 }
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='MaxRate']");
-                if (objNode != null)
+                if (objNode != null && objNode.InnerText != null)
                 {
-                    if (objNode.InnerText != null)
-                    {
-                        sValue = objNode.InnerText;
-                        ((XmlElement)objNode).SetAttribute("value", sValue);
-                    }
+                    sValue = objNode.InnerText;
+                    ((XmlElement)objNode).SetAttribute("value", sValue);
                 }
-            }
-            catch (RMAppException p_objEx)
-            {
-                throw p_objEx;
             }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("FLMaxRate.Get.Error", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                objNode = null;
             }
             return XMLDoc;
         }
@@ -154,16 +131,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>True/False</returns>
         public bool Save(XmlDocument p_objXmlDocument)
         {
-            bool bReturnValue = false;
-            DbReader objReader = null;             
             System.Collections.Generic.Dictionary<string, string> dictParams = new System.Collections.Generic.Dictionary<string, string>();
-           System.Text.StringBuilder sbSQL = null;
             try
             {
-                sbSQL = new System.Text.StringBuilder();
+                System.Text.StringBuilder sbSQL = new System.Text.StringBuilder();
                 XMLDoc = p_objXmlDocument;
                 m_objXMLDocument = p_objXmlDocument;
-                if (m_objXMLDocument.SelectSingleNode("//control[@name='MaxRateId']").InnerText.Trim() == "-1") 
+                DbReader objReader;
+                if (m_objXMLDocument.SelectSingleNode("//control[@name='MaxRateId']").InnerText.Trim() == "-1")
                 {
                     sbSQL.Append(string.Format("SELECT * FROM WC_MAX_RATE_CALC WHERE MAX_YEAR_TEXT ={0} ", "~MAX_YEAR_TEXT~"));
                     dictParams.Add("MAX_YEAR_TEXT", m_objXMLDocument.SelectSingleNode("//control[@name='Year']").InnerText.Trim());
@@ -185,12 +160,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
                 }
                 base.Save();
-                bReturnValue = true;
+                bool bReturnValue = true;
                 return bReturnValue;
-            }
-            catch (RMAppException p_objEx)
-            {
-                throw p_objEx;
             }
             catch (Exception p_objEx)
             {
@@ -211,10 +182,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 base.Initialize();
             }
 
-            catch (RMAppException p_objEx)
-            {
-                throw p_objEx;
-            }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("FLMaxRate.Initialize.Error", m_iClientId), p_objEx);
@@ -228,17 +195,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>True/False</returns>
         public bool Delete(XmlDocument p_objXmlDocument)
         {
-            bool bReturnValue = false;
             try
             {
                 XMLDoc = p_objXmlDocument;
                 base.Delete();
-                bReturnValue = true;
+                bool bReturnValue = true;
                 return bReturnValue;
-            }
-            catch (RMAppException p_objEx)
-            {
-                throw p_objEx;
             }
             catch (Exception p_objEx)
             {
