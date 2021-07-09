@@ -36,7 +36,7 @@ namespace Utilities.Infrastructure
 			try
 			{
                 objFiscalList=new FiscalYearsList(connectionString, base.ClientId, configKeys, connectionStringKeys);
-                objFiscalList.LanguageCode = base.userLogin.objUser.NlsCode;
+                objFiscalList.SetLanguageCode(base.userLogin.objUser.NlsCode);
 				p_objXmlOut=objFiscalList.Get(p_objXmlIn);
 				return true;
 			}
@@ -76,7 +76,7 @@ namespace Utilities.Infrastructure
 			try
 			{
                 objFiscalList = new FiscalYearsList(connectionString, base.ClientId, configKeys, connectionStringKeys);
-                objFiscalList.LanguageCode = base.userLogin.objUser.NlsCode;
+                objFiscalList.SetLanguageCode(base.userLogin.objUser.NlsCode);
 				objMemory=objFiscalList.PrintFiscalYearList(p_objXmlIn);
 				objNode=p_objXmlOut.CreateElement("FiscalYearList");
 				p_objXmlOut.AppendChild(objNode);
@@ -164,7 +164,7 @@ namespace Utilities.Infrastructure
 			try
 			{
                 objFiscalList = new FiscalYearsList(connectionString, base.ClientId, configKeys, connectionStringKeys);
-                objFiscalList.LanguageCode = base.userLogin.objUser.NlsCode;
+                objFiscalList.SetLanguageCode(base.userLogin.objUser.NlsCode);
 				p_objXmlOut=objFiscalList.GetLobOrg(p_objXmlIn);
 				return true;
 
@@ -201,7 +201,7 @@ namespace Utilities.Infrastructure
 			try
 			{
                 objFiscalList = new FiscalYearsList(connectionString, base.ClientId, configKeys, connectionStringKeys);
-                objFiscalList.LanguageCode = base.userLogin.objUser.NlsCode;
+                objFiscalList.SetLanguageCode(base.userLogin.objUser.NlsCode);
 				objFiscalList.DeleteFiscalYear(p_objXmlIn);
 				return true;
 			}
@@ -234,7 +234,7 @@ namespace Utilities.Infrastructure
             try
             {
                 objFiscalList = new FiscalYearsList(connectionString, base.ClientId, configKeys, connectionStringKeys);
-                objFiscalList.LanguageCode = base.userLogin.objUser.NlsCode;
+                objFiscalList.SetLanguageCode(base.userLogin.objUser.NlsCode);
                 objFiscalList.SaveAdditionalDetails(p_objXmlIn);
                 return true;
             }
@@ -267,7 +267,7 @@ namespace Utilities.Infrastructure
             try
             {
                 objFiscalList = new FiscalYearsList(connectionString, base.ClientId, configKeys, connectionStringKeys);
-                objFiscalList.LanguageCode = base.userLogin.objUser.NlsCode;
+                objFiscalList.SetLanguageCode(base.userLogin.objUser.NlsCode);
                 p_objXmlOut = objFiscalList.GetAdditionalDetails(p_objXmlIn);
                 return true;
             }
