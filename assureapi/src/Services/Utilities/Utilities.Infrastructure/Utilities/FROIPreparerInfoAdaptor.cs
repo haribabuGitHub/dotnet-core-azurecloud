@@ -19,10 +19,10 @@ namespace Utilities.Infrastructure
 
 		public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			FROIPreparerInfo objFROIPreparerInfo=null; 			
+			FroiPreparerInfo objFROIPreparerInfo=null; 			
 			try
 			{
-                objFROIPreparerInfo = new FROIPreparerInfo(userLogin.UserId.ToString(), connectionString, base.ClientId);
+                objFROIPreparerInfo = new FroiPreparerInfo(userLogin.UserId.ToString(), connectionString, base.ClientId);
 				p_objXmlOut=objFROIPreparerInfo.Get(p_objXmlIn);
 				return true;
 			}
@@ -44,10 +44,10 @@ namespace Utilities.Infrastructure
 
 		public bool Save(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut)
 		{
-			FROIPreparerInfo objFROIPreparerInfo = null;			
+			FroiPreparerInfo objFROIPreparerInfo = null;			
 			try
 			{
-                objFROIPreparerInfo = new FROIPreparerInfo(userLogin.UserId.ToString(), connectionString, base.ClientId);
+                objFROIPreparerInfo = new FroiPreparerInfo(userLogin.UserId.ToString(), connectionString, base.ClientId);
 				objFROIPreparerInfo.Save(p_objXmlIn);
 				return true;
 			}

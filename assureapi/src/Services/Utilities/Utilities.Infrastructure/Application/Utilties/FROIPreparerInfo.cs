@@ -4,33 +4,38 @@ using System.Xml;
 using Claims.Db;
 using Claims.ExceptionTypes;
 using Claims.Common;
+using System.Text;
+using System.Collections.Generic;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
 	/// Summary description for FROIPreparerInfo.
 	/// </summary>
-	public class FROIPreparerInfo
+	public class FroiPreparerInfo
 	{
-		public FROIPreparerInfo(string userId,string connectionString, int p_iClientId)
+		public FroiPreparerInfo(string userId,string connectionString, int p_iClientId)
 		{
 			m_userId=userId;
 			m_connectionString=connectionString;
             m_iClientId = p_iClientId;
 			
 		}
-	    private enum FROIOptions
+	    private enum FroiOptions
 		{
 			iNoFieldData,iNoFROIOptions,iFROIOptions,iNoRecord
 		}
 		private readonly string m_userId;
 		private readonly string m_connectionString;
-		private int iSkipPrompt;
         private readonly int m_iClientId = 0;
 
-        public int ISkipPrompt { get => iSkipPrompt; set => iSkipPrompt = value; }
+		public int ISkipPrompt
+		{
+			get;
+			set;
+		}
 
-        public XmlDocument Get(XmlDocument p_objXmlDocument)
+		public XmlDocument Get(XmlDocument p_objXmlDocument)
 		{
 			try
 			{
@@ -45,10 +50,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				}
 				return p_objXmlDocument;
 			}
-			catch(RMAppException p_objEx)
-			{
-				throw p_objEx;
-			}
 			catch (Exception p_objEx)
 			{
                 throw new RMAppException(Globalization.GetString("FROIPreparerInfo.Get.Error", m_iClientId), p_objEx);
@@ -59,27 +60,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		private XmlDocument GetUserPref()
 		{
 			XmlDocument xml  = new XmlDocument();
-			XmlNode node  =null;
-			try
-			{
+            try
+            {
 				string sTemp;
 				ISkipPrompt = 0;
-				string sName = string.Empty;
-				string sTitle = string.Empty;
-				string sPhone = string.Empty;
 				string sXMLText = string.Empty;
 				switch (XMLExists(ref sXMLText))
 				{
-					case FROIOptions.iNoFieldData:
+					case FroiOptions.iNoFieldData:
 					{
 						break;
 					}
-					case FROIOptions.iFROIOptions:
+					case FroiOptions.iFROIOptions:
 					{
 						xml = new XmlDocument();
 						xml.LoadXml( sXMLText );
-						node = xml.SelectSingleNode("//FROIOptions");
-						if ( node != null )
+                            XmlNode node = xml.SelectSingleNode("//FROIOptions");
+                            if ( node != null )
 						{
 							sTemp =	node.Attributes.GetNamedItem("skipprompt").InnerText.Trim();
 							if( sTemp == "")
@@ -93,7 +90,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 						}
 						break;
 					}
-					case FROIOptions.iNoFROIOptions:
+					case FroiOptions.iNoFROIOptions:
 					{
 						break;
 					}
@@ -105,80 +102,60 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				return xml;
 			
 			}
-			catch(RMAppException p_objEx)
-			{
-				throw p_objEx;
-			}
 			catch (Exception p_objEx)
 			{
 				throw new RMAppException(Globalization.GetString("FROIPreparerInfo.Get.Error", m_iClientId),p_objEx);
 			}
-			finally
-			{
-				xml  =null;
-				node  =null;
-			}
 		}
 
-		private FROIPreparerInfo.FROIOptions XMLExists(ref string sXMLText)
+		private FroiPreparerInfo.FroiOptions XMLExists(ref string sXMLText)
 		{
-			string sSQL;
-			sSQL = "SELECT PREF_XML FROM USER_PREF_XML WHERE USER_ID = " + m_userId;
-			DbReader objReader=null;
+			StringBuilder strSQL = new StringBuilder();
+			Dictionary<string, object> dictParams = new Dictionary<string, object>();
 			try
 			{
-				objReader = DbFactory.GetDbReader(m_connectionString,sSQL);
 				bool bRecords = false;
-				while( objReader.Read() )
+				strSQL.Append("SELECT PREF_XML FROM USER_PREF_XML WHERE USER_ID = ~USER_ID~");
+				dictParams.Add("USER_ID", m_userId);
+				using (DbReader objReader = DbFactory.ExecuteReader(m_connectionString, strSQL.ToString(), dictParams))
 				{
-					bRecords = true;
-					sXMLText += objReader.GetValue(0).ToString();
+					if (objReader != null && objReader.Read())
+					{
+						bRecords = true;
+						sXMLText += objReader.GetValue(0).ToString();
+					}
 				}
-				if (!bRecords) return FROIOptions.iNoRecord;
-					
-				if ( sXMLText == "" )
+				if (!bRecords) return FroiOptions.iNoRecord;
+
+                if (sXMLText == "")
 				{
-					return FROIOptions.iNoFieldData;
+					return FroiOptions.iNoFieldData;
 				}
 							
 				if ( sXMLText.ToUpper().IndexOf("FroiOptions".ToUpper())!=-1)
 				{
-					return FROIOptions.iFROIOptions;
+					return FroiOptions.iFROIOptions;
 				}
 				else
-					return FROIOptions.iNoFROIOptions;
+					return FroiOptions.iNoFROIOptions;
 			}
-			catch( RMAppException p_objException )
+			catch (Exception p_objEx)
 			{
-				throw p_objException;
-			}
-			catch(Exception p_objException)
-			{			
-				throw p_objException;
-			}
-			finally
-			{
-                if(objReader!= null)
-				    objReader.Dispose();
+				throw new RMAppException(Globalization.GetString("JurisPreparerInfo.XMLExists.Error", m_iClientId), p_objEx);
 			}
 		}
 	
 		public bool Save(XmlDocument p_objXmlDocument)
 		{
-			XmlNode objNode=null;
 			string sName = string.Empty;
 			string sTitle = string.Empty;
 			string sPhone = string.Empty;
 			string sRememberInfo = string.Empty;
-			string sXMLText = string.Empty;
-			
-			string sSQL="";
+            string sSQL ="";
 			DbConnection objConn = null;																				
-			DbCommand objCommand=null;
-            DbParameter objParam = null;                    
 			try
 			{
-				objNode=p_objXmlDocument.SelectSingleNode("//FROIPreparer/preparerName");
+				XmlNode objNode = p_objXmlDocument.SelectSingleNode("//FROIPreparer/preparerName");
                 if (objNode != null && objNode.InnerText != null)
                     sName = objNode.InnerText;
 
@@ -203,14 +180,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				
                 objConn = DbFactory.GetDbConnection(m_connectionString);
                 objConn.Open();
-                objCommand = objConn.CreateCommand();
-                objParam = objCommand.CreateParameter();
+				DbCommand objCommand = objConn.CreateCommand();
+				DbParameter objParam = objCommand.CreateParameter();
                 objParam.Direction = ParameterDirection.Input;
                 objParam.ParameterName = "XML";
                 objParam.SourceColumn = "PREF_XML";
 				switch ( XMLExists(ref sXml))
 				{
-					case FROIOptions.iNoFROIOptions:
+					case FroiOptions.iNoFROIOptions:
 					{
 						xml.LoadXml(sXml);						
 						XmlElement objElem=xml.CreateElement("FROIOptions");							
@@ -227,7 +204,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         sSQL = "UPDATE USER_PREF_XML SET PREF_XML=~XML~ WHERE USER_ID = " + m_userId;
 						break;
 					}
-					case FROIOptions.iFROIOptions:
+					case FroiOptions.iFROIOptions:
 					{
 						
 						xml.LoadXml(sXml);						
@@ -240,14 +217,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         sSQL = "UPDATE USER_PREF_XML SET PREF_XML=~XML~ WHERE USER_ID = " + m_userId;
 						break;						
 					}
-					case FROIOptions.iNoFieldData:
+					case FroiOptions.iNoFieldData:
 					{
 						sXml = CreateUserPrefXmlFroiPreparer(sPhone,sRememberInfo,sTitle,sName).OuterXml;
                         objParam.Value = sXml;
                         sSQL = "UPDATE USER_PREF_XML SET PREF_XML=~XML~  WHERE USER_ID = " + m_userId;
 						break;
 					}
-					case FROIOptions.iNoRecord:
+					case FroiOptions.iNoRecord:
 					{
 						sXml = CreateUserPrefXmlFroiPreparer(sPhone,sRememberInfo,sTitle,sName).OuterXml;
                         objParam.Value = sXml;
@@ -260,21 +237,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				objCommand.CommandText=sSQL;
 				objCommand.ExecuteNonQuery();
 			}
-			catch(RMAppException p_objEx)
-			{
-				throw p_objEx;
-			}
 			catch (Exception p_objEx)
 			{
                 throw new RMAppException(Globalization.GetString("FROIPreparerInfo.Save.Error", m_iClientId), p_objEx);
 			}
 			finally
 			{
-				objNode=null;
                 if(objConn != null)
-				    objConn.Dispose(); 
-				objCommand=null;
-                objParam = null;      
+				    objConn.Dispose();      
 			}
 			return true;
 		}
