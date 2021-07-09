@@ -5,7 +5,6 @@ using System.Xml;
 using System.Text;
 using Claims.Common;
 using Claims.Db;
-using Claims.Security;
 using Claims.ExceptionTypes;
 using Claims.Models;
 using Claims.Cache;
@@ -18,13 +17,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     /// <summary>
     ///Purpose :   This class Creates, Edits, Fetches Funds Transactions Mapping.
     /// </summary>
-    public class DCIBenefitCodeMapping : UtilityFormBase
+    public class DciBenefitCodeMapping : UtilityFormBase
     {
         #region Private Variables
         /// <summary>
         /// String Array for Base Class fields
         /// </summary>
-        private string[,] arrFields =
+        private readonly string[,] arrFields =
 		{
 			{"DCIBenefitType", "BEN_CODE_ID"},
 			{"DCITransactionType", "TRANS_CODE_ID"},
@@ -34,28 +33,25 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Field Mapping with SQL queries
         /// </summary>
-        private string[,] arrChilds = {
+        private readonly string[,] arrChilds = {
 			{"DCIBenefitsList","SELECT TRANS_CODE_ID, BEN_CODE_ID, DCI_BEN_ROW_ID, BEN_WEEK_AMT FROM DCI_BEN_TRANS_MAP"}
                 };
         /// <summary>
         /// User name
         /// </summary>
-        private string m_sUserName = string.Empty;
-        /// <summary>
-        /// Connection string
-        /// </summary>
-        private string m_sDSN = string.Empty;
-        private int m_iClientId = 0;
+        private readonly string m_sUserName = string.Empty;
+
+        private readonly int m_iClientId = 0;
 
         /// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration localConfig;
+		private readonly IConfiguration localConfig;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
-        private ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
         #endregion
 
         #region Constructor
@@ -64,7 +60,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// Constructor
         /// </summary>
         /// <param name="p_sConnString">Connection string</param>
-        public DCIBenefitCodeMapping(string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public DciBenefitCodeMapping(string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
             : base(p_sConnString, p_iClientId)
         {
             try
@@ -78,7 +74,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (RMAppException p_objEx)
             {
                 Log.Write(p_objEx.Message + " Stack Trace: " + p_objEx.StackTrace, Log.LOG_CATEGORY_DEFAULT, m_iClientId);
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -91,7 +87,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         /// <param name="p_sLoginName">Login Name</param>
         /// <param name="p_sConnectionString">Connection String</param>
-        public DCIBenefitCodeMapping(string p_sLoginName, string p_sConnectionString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public DciBenefitCodeMapping(string p_sLoginName, string p_sConnectionString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
             : base(p_sConnectionString,p_iClientId)
         {
             try
@@ -106,7 +102,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (RMAppException p_objEx)
             {
                 Log.Write(p_objEx.Message + " Stack Trace: " + p_objEx.StackTrace, Log.LOG_CATEGORY_DEFAULT,m_iClientId);
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -132,7 +128,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (RMAppException p_objEx)
             {
                 Log.Write(p_objEx.Message + " Stack Trace: " + p_objEx.StackTrace, Log.LOG_CATEGORY_DEFAULT, m_iClientId);
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -149,7 +145,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <exception cref="Riskmaster.ExceptionTypes.RMAppException"></exception>
         private double GetBenefitAmountByBenefitCode(string p_sBenefitCode , ref bool p_bValueExist)
         {
-            StringBuilder sbSql = null;
+            StringBuilder sbSql;
             double dblBenefitAmount = 0;
             try
             {
@@ -158,27 +154,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sbSql.Append(" Where BEN_CODE_ID =" + p_sBenefitCode);
                 sbSql.Append(" ORDER BY DCI_BEN_TRANS_MAP.DCI_BEN_ROW_ID DESC");
 
-                using (DbReader objReader = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
+                using DbReader objReader = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString());
+                if (objReader != null && objReader.Read())
                 {
-                    if (objReader != null)
-                    {
-                        if (objReader.Read())
-                        {
-                            p_bValueExist = true;
-                            dblBenefitAmount = objReader.GetDouble("BEN_WEEK_AMT");
-                        }
-                    }
+                    p_bValueExist = true;
+                    dblBenefitAmount = objReader.GetDouble("BEN_WEEK_AMT");
                 }
             }
             catch (Exception p_objEx)
             {
                 Log.Write(p_objEx.Message + " Stack Trace: " + p_objEx.StackTrace, Log.LOG_CATEGORY_DEFAULT, m_iClientId);
                 throw new RMAppException(Globalization.GetString("DCIBenefitCodeMapping.GetsBenefitAmountBysBenefitCode.Error", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                sbSql = null;
-            }
+            }          
 
             return dblBenefitAmount;
         }
@@ -190,33 +177,26 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="p_lngBenefitAmount">The P_LNG benefit amount.</param>
         /// <returns></returns>
         /// <exception cref="Riskmaster.ExceptionTypes.RMAppException"></exception>
-        private bool UpdateAllBenefitAmountForBenefitCode(string p_sBenefitCode, double p_lngBenefitAmount)
+        private void UpdateAllBenefitAmountForBenefitCode(string p_sBenefitCode, double p_lngBenefitAmount)
         {
-            ArrayList arrlstSql = null;
-            string sSQL = string.Empty;
-            bool bReturnValue = false;
+            ArrayList arrlstSql;
+            string sSQL;         
             try
             {
                 arrlstSql = new ArrayList();
                 sSQL = "UPDATE DCI_BEN_TRANS_MAP SET BEN_WEEK_AMT = " + p_lngBenefitAmount + " WHERE BEN_CODE_ID=" + p_sBenefitCode;
                 arrlstSql.Add(sSQL);
-                UTILITY.Save(arrlstSql, base.ConnectString, m_iClientId);
-                bReturnValue = true;
+                UTILITY.Save(arrlstSql, base.ConnectString, m_iClientId);               
             }
             catch (RMAppException p_objEx)
             {
                 Log.Write(p_objEx.Message + " Stack Trace: " + p_objEx.StackTrace, Log.LOG_CATEGORY_DEFAULT, m_iClientId);
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("DCIBenefitCodeMapping.UpdateAllBenefitAmountForBenefitCode.Error", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                arrlstSql = null;
-            }
-            return bReturnValue;
+            }           
         }
 
         #endregion
@@ -227,20 +207,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         /// <param name="p_objXmlDocument">Xml containing the Parameters for the function</param>
         /// <returns>Xml containing the data to be populated on screen</returns>
-        public XmlDocument Get(XmlDocument p_objXmlDocument, UserLogin objUser)
+        public XmlDocument Get(XmlDocument p_objXmlDocument)
         {
-            XmlNodeList objNodLst = null;
-            XmlElement objElement = null;
-            XmlNode objNode = null;
+            XmlNodeList objNodLst;
+            XmlElement objElement;
+            XmlNode objNode;
             string sValue = string.Empty;
             LocalCache objCache = null;
             string sShortCode = string.Empty;
             string sShortDesc = string.Empty;
-            string sTableId = string.Empty;
-            string sValue1 = string.Empty;
+            string sTableId;
+            StringBuilder sValue1 = new StringBuilder();
             DbReader objRead = null;
-            XmlNodeList objNodTmpLst = null;
-            StringBuilder sbSql = null;
+            XmlNodeList objNodTmpLst;
+            StringBuilder sbSql;
             try
             {
                 XMLDoc = p_objXmlDocument;
@@ -290,59 +270,31 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DCIBenefitsList']");
                 objNodLst = objNode.SelectNodes("./listrow/rowtext[@name!='BenefitsRowId']");
-                foreach (XmlNode objTemp in objNodLst)
-                {
-                    if (objTemp.NodeType == XmlNodeType.Element)
-                    {
-                        if (objTemp.Attributes["title"].Value != null)
-                            sValue = objTemp.Attributes["title"].Value;
-                        objTemp.InnerText = sValue;
-                        if (objTemp.Attributes["name"].Value != null && objTemp.Attributes["name"].Value != "DCIWeeklyAmount")
-                        {
-                            objCache.GetCodeInfo(Conversion.ConvertStrToInteger(sValue), ref sShortCode, ref sShortDesc);
-                            objTemp.Attributes["title"].Value = sShortCode + " " + sShortDesc;
-                        }
-                        else
-                            objTemp.Attributes["title"].Value = CommonFunctions.ConvertByCurrencyCode(CommonFunctions.GetBaseCurrencyCode(base.ConnectString), Convert.ToDouble(sValue), base.ConnectString, m_iClientId, localConfig);
-                    }
-                }
+                SetAttributeValue(objNodLst, sValue, objCache,  sShortCode,  sShortDesc);
 
                 objNodLst = p_objXmlDocument.SelectNodes("//control[@name='DCIBenefitsList']/listrow");
                 foreach (XmlNode objTemp in objNodLst)
                 {
                     objNodTmpLst = objTemp.SelectNodes("./rowtext");
-                    foreach (XmlNode objTmp in objNodTmpLst)
-                    {
-                        if (objTmp.NodeType == XmlNodeType.Element)
-                        {
-                            if (objTmp.Attributes["name"].Name != null && objTmp.Attributes["name"].Name != "BenefitsRowId")
-                            {
-                                if (objTmp.Attributes["name"].Value != null && objTmp.Attributes["name"].Value != "DCIWeeklyAmount")
-                                    sValue1 = sValue1 + objTmp.InnerText + "|";
-                            }
-                        }
-                    }
-                    sValue1 = sValue1 + "**";
+                    sValue1.Append(SetAttributeValue(objNodTmpLst));
+                    sValue1.Append("**");
                 }
                 objNode = p_objXmlDocument.SelectSingleNode("//form/group");
                 objElement = p_objXmlDocument.CreateElement("BenefitListValues");
-                objElement.InnerText = sValue1;
+                objElement.InnerText = Conversion.ConvertObjToStr(sValue1);
                 objNode.AppendChild(objElement);
             }
             catch (RMAppException p_objEx)
             {
                 Log.Write(p_objEx.Message + " Stack Trace: " + p_objEx.StackTrace, Log.LOG_CATEGORY_DEFAULT, m_iClientId);
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("DCIBenefitCodeMapping.Get.Error", m_iClientId), p_objEx);
             }
             finally
-            {
-                objNodLst = null;
-                objElement = null;
-                objNode = null;
+            {               
                 if (objCache != null)
                 {
                     objCache.Dispose();
@@ -350,14 +302,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objRead != null)
                 {
                     objRead.Dispose();
-                }
-                objNodTmpLst = null;
-                sbSql = null;
+                }               
 
             }
             return XMLDoc;
         }
-
+       
         /// <summary>
         /// Deletes Benefits Mapping information
         /// </summary>
@@ -365,12 +315,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>True/False</returns>
         public bool DeleteBenefitsMapping(XmlDocument p_objXmlDocument)
         {
-            ArrayList arrlstSql = null;
-            string sSQL = string.Empty;
-            bool bReturnValue = false;
-            string sRecord = string.Empty;
-            XmlNode objNode = null;
-            string[] arrValues = null;
+            ArrayList arrlstSql;
+            string sSQL;
+            bool bReturnValue;           
+            XmlNode objNode;
+            string[] arrValues= null;
             try
             {
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DCIBenefitsList']");
@@ -396,23 +345,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (RMAppException p_objEx)
             {
                 Log.Write(p_objEx.Message + " Stack Trace: " + p_objEx.StackTrace, Log.LOG_CATEGORY_DEFAULT, m_iClientId);
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("DCIBenefitCodeMapping.DeleteBenefitsMapping.Error", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                arrlstSql = null;
-                objNode = null;
-                arrValues = null;
-            }
+            }           
             return bReturnValue;
         }
         private string GetValue(XmlDocument p_objXmlDocument, string p_sValue)
         {
-            XmlNode objNode = null;
+            XmlNode objNode;
             objNode = p_objXmlDocument.SelectSingleNode("//control[@name='" + p_sValue + "']");
             if (objNode != null)
             {
@@ -438,15 +381,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>True/False</returns>
         public bool SaveBenefits(XmlDocument p_objXmlDocument)
         {
-            ArrayList objQuery = null;
-            string sValue1 = string.Empty;
-            string sValue2 = string.Empty;
-            double sValue3 = 0;
-            string sQuery = string.Empty;
-            string sDate = string.Empty;
+            ArrayList objQuery;
+            string sValue1;
+            string sValue2;
+            double sValue3;
+            string sQuery;
+            string sDate;
             DbReader objRead = null;
-            string sInsertQuery = string.Empty;
-            int iNextId = 0;
+            string sInsertQuery;
+            int iNextId;
             bool bReturnValue = false;
             string sUser = m_sUserName;
             try
@@ -482,15 +425,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (RMAppException p_objEx)
             {
                 Log.Write(p_objEx.Message + " Stack Trace: " + p_objEx.StackTrace, Log.LOG_CATEGORY_DEFAULT, m_iClientId);
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("DCIBenefitCodeMapping.Save.Error", m_iClientId), p_objEx);
             }
             finally
-            {
-                objQuery = null;
+            {               
                 if (objRead != null)
                 {
                     objRead.Dispose();
@@ -508,10 +450,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="objUser">The object user.</param>
         /// <returns></returns>
         /// <exception cref="Riskmaster.ExceptionTypes.RMAppException"></exception>
-        public XmlDocument GetBenefitAmount(XmlDocument p_objXmlDocument, UserLogin objUser) 
+        public XmlDocument GetBenefitAmount(XmlDocument p_objXmlDocument) 
         {
-            string sBenefitCode = string.Empty;
-            double dblBenefitAmount = 0;
+            string sBenefitCode;
+            double dblBenefitAmount;
             bool ValueExist = false;
             try
             {
@@ -526,14 +468,46 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("DCIBenefitCodeMapping.GetBenefitAmount.Error", m_iClientId), p_objEx);
-            }
-            finally 
-            { 
-            
-            }
+            }           
             return XMLDoc;
         }
-        
+
         #endregion
+
+        private void SetAttributeValue(XmlNodeList objNodLst, string sValue, LocalCache objCache, string sShortCode, string sShortDesc)
+        {
+            foreach (XmlNode objTemp in objNodLst)
+            {
+                if (objTemp.NodeType == XmlNodeType.Element)
+                {
+                    if (objTemp.Attributes["title"].Value != null)
+                        sValue = objTemp.Attributes["title"].Value;
+                    objTemp.InnerText = sValue;
+                    if (objTemp.Attributes["name"].Value != null && objTemp.Attributes["name"].Value != "DCIWeeklyAmount")
+                    {
+                        objCache.GetCodeInfo(Conversion.ConvertStrToInteger(sValue), ref sShortCode, ref sShortDesc);
+                        objTemp.Attributes["title"].Value = sShortCode + " " + sShortDesc;
+                    }
+                    else
+                        objTemp.Attributes["title"].Value = CommonFunctions.ConvertByCurrencyCode(CommonFunctions.GetBaseCurrencyCode(base.ConnectString), Convert.ToDouble(sValue), base.ConnectString, m_iClientId, localConfig);
+                }
+            }
+        }
+
+        private string SetAttributeValue(XmlNodeList objNodTmpLst)
+        {
+            StringBuilder sValue1 = new StringBuilder();
+            foreach (XmlNode objTmp in objNodTmpLst)
+            {
+              
+                if ((objTmp.NodeType == XmlNodeType.Element) && (objTmp.Attributes["name"].Name != null && objTmp.Attributes["name"].Name != "BenefitsRowId") && (objTmp.Attributes["name"].Value != null && objTmp.Attributes["name"].Value != "DCIWeeklyAmount"))
+                {                    
+                    sValue1.Append(objTmp.InnerText + "|");
+                }
+                
+            }
+
+            return Conversion.ConvertObjToStr(sValue1);
+        }
     }
 }
