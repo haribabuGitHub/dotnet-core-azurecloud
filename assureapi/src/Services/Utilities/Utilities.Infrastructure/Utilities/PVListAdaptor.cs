@@ -37,7 +37,7 @@ namespace Utilities.Infrastructure
 			PVList objPVList=null;	
 			try
 			{
-                objPVList = new PVList(connectionString, userLogin.objRiskmasterDatabase.DataSourceId.ToString(), base.ClientId, configKeys, connectionStringKeys);			
+                objPVList = new PVList( userLogin.objRiskmasterDatabase.DataSourceId.ToString(), base.ClientId, configKeys, connectionStringKeys);			
 				p_objXmlOut=objPVList.Get(p_objXmlIn);
 				return true;
 
