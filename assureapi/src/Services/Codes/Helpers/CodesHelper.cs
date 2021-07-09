@@ -419,7 +419,7 @@ namespace Claims.CodesAPI.Helpers
             {
                 sLookupTemp = outLookupString;
                 sLookupCode = outLookupString.Substring(1, outLookupString.IndexOf("\",\"")).Replace("\"", string.Empty);
-                sLookupDesc = outLookupString[(outLookupString.IndexOf("\",\"") + 3) ..].Replace("\"", string.Empty);
+                sLookupDesc = outLookupString[(outLookupString.IndexOf("\",\"") + 3)..].Replace("\"", string.Empty);
                 outLookupString = sLookupCode;
                 outLookupString = outLookupString.Trim();
                 outLookupString = outLookupString.Replace("'", "''");
@@ -980,17 +980,20 @@ namespace Claims.CodesAPI.Helpers
         /// <param name="p_objRequest">request.</param>
         internal void GetFundSplitData(int transId, CodeTypeRequestParam p_objRequest)
         {
-            Dictionary<string, object> sqlParameter = new Dictionary<string, object>
+            if (!string.IsNullOrEmpty(p_objRequest.TransId) && Conversion.ConvertStrToInteger(p_objRequest.TransId) > 0)
+            {
+                Dictionary<string, object> sqlParameter = new Dictionary<string, object>
             {
                 { "txnId", transId },
             };
-            string query = "SELECT CLAIM_ID, FUNDS.TRANS_ID, IS_FIRST_FINAL, RC_ROW_ID, FUNDS.TRANS_DATE FROM FUNDS INNER JOIN FUNDS_TRANS_SPLIT ON FUNDS.TRANS_ID = FUNDS_TRANS_SPLIT.TRANS_ID WHERE FUNDS.TRANS_ID = ~txnId~";
-            using DbReader objReader = DbFactory.ExecuteReader(this.connectionString, query, sqlParameter);
-            if (objReader.Read())
-            {
-                p_objRequest.IsFFPmt = Conversion.ConvertObjToStr(objReader.GetValue("IS_FIRST_FINAL"));
-                p_objRequest.RcRowId = Conversion.ConvertObjToStr(objReader.GetValue("RC_ROW_ID"));
-                p_objRequest.SplitDate = Conversion.ConvertObjToStr(objReader.GetValue("TRANS_DATE"));
+                string query = "SELECT CLAIM_ID, FUNDS.TRANS_ID, IS_FIRST_FINAL, RC_ROW_ID, FUNDS.TRANS_DATE FROM FUNDS INNER JOIN FUNDS_TRANS_SPLIT ON FUNDS.TRANS_ID = FUNDS_TRANS_SPLIT.TRANS_ID WHERE FUNDS.TRANS_ID = ~txnId~";
+                using DbReader objReader = DbFactory.ExecuteReader(this.connectionString, query, sqlParameter);
+                if (objReader.Read())
+                {
+                    p_objRequest.IsFFPmt = Conversion.ConvertObjToStr(objReader.GetValue("IS_FIRST_FINAL"));
+                    p_objRequest.RcRowId = Conversion.ConvertObjToStr(objReader.GetValue("RC_ROW_ID"));
+                    p_objRequest.SplitDate = Conversion.ConvertObjToStr(objReader.GetValue("TRANS_DATE"));
+                }
             }
         }
 
@@ -1932,40 +1935,43 @@ namespace Claims.CodesAPI.Helpers
             ref long p_lComEId,
             ref long p_lCliEId)
         {
-            string sSQL = string.Empty;
-            DbReader objReader = null;
-            sSQL = "SELECT FACILITY_EID, LOCATION_EID, DIVISION_EID, REGION_EID, OPERATION_EID, COMPANY_EID, CLIENT_EID FROM ORG_HIERARCHY WHERE DEPARTMENT_EID=" + p_lDeptEId;
-            try
+            if (p_lDeptEId > 0)
             {
-                using (DbConnection objConn = DbFactory.GetDbConnection(this.connectionString))
+                string sSQL = string.Empty;
+                DbReader objReader = null;
+                sSQL = "SELECT FACILITY_EID, LOCATION_EID, DIVISION_EID, REGION_EID, OPERATION_EID, COMPANY_EID, CLIENT_EID FROM ORG_HIERARCHY WHERE DEPARTMENT_EID=" + p_lDeptEId;
+                try
                 {
-                    objConn.Open();
-                    using (objReader = objConn.ExecuteReader(sSQL))
+                    using (DbConnection objConn = DbFactory.GetDbConnection(this.connectionString))
                     {
-                        if (objReader.Read())
+                        objConn.Open();
+                        using (objReader = objConn.ExecuteReader(sSQL))
                         {
-                            p_lFacEId = Conversion.ConvertObjToInt64(objReader.GetValue("FACILITY_EID"), this.clientId);
-                            p_lLocEId = Conversion.ConvertObjToInt64(objReader.GetValue("LOCATION_EID"), this.clientId);
-                            p_lDivEId = Conversion.ConvertObjToInt64(objReader.GetValue("DIVISION_EID"), this.clientId);
-                            p_lRegEId = Conversion.ConvertObjToInt64(objReader.GetValue("REGION_EID"), this.clientId);
-                            p_lOprEId = Conversion.ConvertObjToInt64(objReader.GetValue("OPERATION_EID"), this.clientId);
-                            p_lComEId = Conversion.ConvertObjToInt64(objReader.GetValue("COMPANY_EID"), this.clientId);
-                            p_lCliEId = Conversion.ConvertObjToInt64(objReader.GetValue("CLIENT_EID"), this.clientId);
+                            if (objReader.Read())
+                            {
+                                p_lFacEId = Conversion.ConvertObjToInt64(objReader.GetValue("FACILITY_EID"), this.clientId);
+                                p_lLocEId = Conversion.ConvertObjToInt64(objReader.GetValue("LOCATION_EID"), this.clientId);
+                                p_lDivEId = Conversion.ConvertObjToInt64(objReader.GetValue("DIVISION_EID"), this.clientId);
+                                p_lRegEId = Conversion.ConvertObjToInt64(objReader.GetValue("REGION_EID"), this.clientId);
+                                p_lOprEId = Conversion.ConvertObjToInt64(objReader.GetValue("OPERATION_EID"), this.clientId);
+                                p_lComEId = Conversion.ConvertObjToInt64(objReader.GetValue("COMPANY_EID"), this.clientId);
+                                p_lCliEId = Conversion.ConvertObjToInt64(objReader.GetValue("CLIENT_EID"), this.clientId);
+                            }
                         }
                     }
                 }
-            }
-            catch (DataModelException)
-            {
-                throw;
-            }
-            catch (RMAppException)
-            {
-                throw;
-            }
-            catch (Exception p_objExp)
-            {
-                throw new RMAppException(Globalization.GetString("CodesListManager.GetOrgEid.Error", this.clientId), p_objExp);
+                catch (DataModelException)
+                {
+                    throw;
+                }
+                catch (RMAppException)
+                {
+                    throw;
+                }
+                catch (Exception p_objExp)
+                {
+                    throw new RMAppException(Globalization.GetString("CodesListManager.GetOrgEid.Error", this.clientId), p_objExp);
+                }
             }
         }
 
