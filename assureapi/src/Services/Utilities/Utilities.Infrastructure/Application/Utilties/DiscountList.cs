@@ -58,13 +58,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>Xml document with data and the form structure</returns>
 		public XmlDocument Get(XmlDocument p_objXmlDocument)
 		{
-			string sLOB = string.Empty;
-			string sState = string.Empty;
-
-			try
-			{
-				sLOB = p_objXmlDocument.SelectSingleNode("//LOBCode").InnerText; 
-				sState = p_objXmlDocument.SelectSingleNode("//StateCode").InnerText;
+            try
+            {
+                string sLOB = p_objXmlDocument.SelectSingleNode("//LOBCode").InnerText;
+                string sState = p_objXmlDocument.SelectSingleNode("//StateCode").InnerText;
                 if (!dictParams.ContainsKey("StateCode"))
                     dictParams.Add("StateCode", sState);
                 base.WhereClause = " (LINE_OF_BUSINESS =" + sLOB + " OR LINE_OF_BUSINESS = 0) AND STATE = ~StateCode~ AND DISCOUNT_ROWID NOT IN (SELECT DISTINCT DISCOUNT_ROWID FROM SYS_POL_SEL_DISC WHERE IS_RATE_SETUP = 0)";
