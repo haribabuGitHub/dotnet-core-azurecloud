@@ -84,7 +84,7 @@ namespace Utilities.Infrastructure
 			try
 			{
                 objWizard = new FiscalYearWizard(connectionString, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
-                objWizard.LanguageCode = base.userLogin.objUser.NlsCode;
+                objWizard.SetLanguageCode(base.userLogin.objUser.NlsCode);
 				p_objXmlOut=objWizard.Get(p_objXmlIn);
 				return true;
 
@@ -168,7 +168,7 @@ namespace Utilities.Infrastructure
 			try
 			{
 				objWizard=new FiscalYearWizard(connectionString,base.ClientId, base.userLogin, configKeys, connectionStringKeys);
-                objWizard.LanguageCode = base.userLogin.objUser.NlsCode;
+                objWizard.SetLanguageCode(base.userLogin.objUser.NlsCode);
 				objWizard.Save(p_objXmlIn);
 				return true;
 			}
@@ -251,7 +251,7 @@ namespace Utilities.Infrastructure
 			try
 			{
                 objWizard = new FiscalYearWizard(connectionString,base.ClientId, base.userLogin, configKeys, connectionStringKeys);
-                objWizard.LanguageCode = base.userLogin.objUser.NlsCode;
+                objWizard.SetLanguageCode(base.userLogin.objUser.NlsCode);
 				p_objXmlOut=objWizard.BuildPeriods(p_objXmlIn);
 				return true;
 
@@ -335,7 +335,7 @@ namespace Utilities.Infrastructure
 			try
 			{
                 objWizard = new FiscalYearWizard(connectionString, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
-                objWizard.LanguageCode = base.userLogin.objUser.NlsCode;
+                objWizard.SetLanguageCode(base.userLogin.objUser.NlsCode);
 				p_objXmlOut=objWizard.BuildQuaters(p_objXmlIn);
 				return true;
 
