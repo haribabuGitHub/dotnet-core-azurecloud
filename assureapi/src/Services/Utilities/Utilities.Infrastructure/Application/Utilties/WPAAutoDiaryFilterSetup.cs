@@ -59,8 +59,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//templateid");
                 templateId = objElm != null ? objElm.InnerText : templateId;
 
-                SelectedNodeSql = (WPAAutoDiarySetup.xFilters != null && WPAAutoDiarySetup.xFilters.ContainsKey(templateId) && WPAAutoDiarySetup.xFilters[templateId].ContainsKey(sId)) ?
-                WPAAutoDiarySetup.xFilters[templateId][sId] : SelectedNodeSql;
+                SelectedNodeSql = (WPAAutoDiarySetup.Filters != null && WPAAutoDiarySetup.Filters.ContainsKey(templateId) && WPAAutoDiarySetup.Filters[templateId].ContainsKey(sId)) ?
+                WPAAutoDiarySetup.Filters[templateId][sId] : SelectedNodeSql;
 
 
                 objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SQLFill");
