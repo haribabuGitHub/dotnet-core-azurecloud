@@ -308,8 +308,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             }
         }
+        
 
-		/// <summary>		/// Set Attribute FldsToDisplay		/// </summary>		/// <param name="p_objXmlDoc"></param>		/// <param name="objFirstAccessStep2"></param>		/// <param name="objFirstAccessStep3"></param>		/// <param name="iViewId"></param>		public void SetAttributeFldsToDisplay(XmlDocument p_objXmlDoc,XmlElement objFirstAccessStep2 ,XmlElement objFirstAccessStep3,int iViewId)
+        /// <summary>
+        /// SetAttributeFldsToDisplay
+        /// </summary>
+        /// <param name="p_objXmlDoc"></param>
+        /// <param name="objFirstAccessStep2"></param>
+        /// <param name="objFirstAccessStep3"></param>
+        /// <param name="iViewId"></param>        public void SetAttributeFldsToDisplay(XmlDocument p_objXmlDoc,XmlElement objFirstAccessStep2 ,XmlElement objFirstAccessStep3,int iViewId)
 		{
 			XmlElement objElm = null;
 
@@ -329,7 +336,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-		/// <summary>		/// Set FldsToDispAppendChild		/// </summary>		/// <param name="p_objXmlDoc"></param>		/// <param name="objElm"></param>		public void SetFldsToDispAppendChild(XmlDocument p_objXmlDoc,XmlElement objElm)
+        /// <summary>
+        /// SetFldsToDispAppendChild
+        /// </summary>
+        /// <param name="p_objXmlDoc"></param>
+        /// <param name="objElm"></param>
+        public void SetFldsToDispAppendChild(XmlDocument p_objXmlDoc,XmlElement objElm)
 		{
 			XmlElement objNewElm = null;
 			string sCodeIds = "";
@@ -373,7 +385,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-		/// <summary>		/// Set FldsToSrch AppendChild		/// </summary>		/// <param name="p_objXmlDoc"></param>		public void SetFldsToSrchAppendChild(XmlDocument p_objXmlDoc)
+        /// <summary>
+        /// SetFldsToSrchAppendChild
+        /// </summary>
+        /// <param name="p_objXmlDoc"></param>
+        public void SetFldsToSrchAppendChild(XmlDocument p_objXmlDoc)
 		{
 			XmlElement objNewElm = null;
 			string sCodeIds = "";
@@ -419,7 +435,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-		/// <summary>		/// Set Attribute FieldToSearch		/// </summary>		/// <param name="p_objXmlDoc"></param>		/// <param name="sSQL"></param>		/// <param name="objFirstAccessStep2"></param>		/// <param name="objFirstAccessStep3"></param>		/// <param name="objFldsToDisp"></param>		/// <param name="objFldsToSrch"></param>		public void SetAttributeFieldToSearch(XmlDocument p_objXmlDoc, string sSQL,XmlElement objFirstAccessStep2, XmlElement objFirstAccessStep3, XmlElement objFldsToDisp, XmlElement objFldsToSrch)
+        /// <summary>
+        /// SetAttributeFieldToSearch
+        /// </summary>
+        /// <param name="p_objXmlDoc"></param>
+        /// <param name="sSQL"></param>
+        /// <param name="objFirstAccessStep2"></param>
+        /// <param name="objFirstAccessStep3"></param>
+        /// <param name="objFldsToDisp"></param>
+        /// <param name="objFldsToSrch"></param>
+        public void SetAttributeFieldToSearch(XmlDocument p_objXmlDoc, string sSQL,XmlElement objFirstAccessStep2, XmlElement objFirstAccessStep3, XmlElement objFldsToDisp, XmlElement objFldsToSrch)
 		{
 			XmlElement objNewElm = null;
 			string sFieldName = string.Empty;
@@ -455,7 +480,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         }
 
-		/// <summary>		/// Set Attribute ParentSrch		/// </summary>		/// <param name="sSQL"></param>		/// <param name="objAvlSrch"></param>		/// <param name="objAvlDisp"></param>		/// <param name="p_objXmlDoc"></param>		/// <param name="bUseEnhPol"></param>		public void SetAttributeParentSrch(string sSQL, XmlElement objAvlSrch, XmlElement objAvlDisp,XmlDocument p_objXmlDoc)
+        /// <summary>
+        /// SetAttributeParentSrch
+        /// </summary>
+        /// <param name="sSQL"></param>
+        /// <param name="objAvlSrch"></param>
+        /// <param name="objAvlDisp"></param>
+        /// <param name="p_objXmlDoc"></param>
+        public void SetAttributeParentSrch(string sSQL, XmlElement objAvlSrch, XmlElement objAvlDisp,XmlDocument p_objXmlDoc)
 		{
 			string sCatName = "";            
 			XmlElement objParentSrch = null;
@@ -524,7 +556,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-		/// <summary>		/// Set Attribut ParentDisp		/// </summary>		/// <param name="p_objXmlDoc"></param>		/// <param name="objAvlSrch"></param>		/// <param name="objAvlDisp"></param>		public void SetAttributParentDisp(XmlDocument p_objXmlDoc, XmlElement objAvlSrch, XmlElement objAvlDisp)
+        /// <summary>
+        /// SetAttributParentDisp
+        /// </summary>
+        /// <param name="p_objXmlDoc"></param>
+        /// <param name="objAvlSrch"></param>
+        /// <param name="objAvlDisp"></param>
+        public void SetAttributParentDisp(XmlDocument p_objXmlDoc, XmlElement objAvlSrch, XmlElement objAvlDisp)
 		{
 			int iTableId = 0;
 			string sTableName = "";
