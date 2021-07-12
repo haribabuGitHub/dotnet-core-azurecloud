@@ -37,7 +37,7 @@ namespace Utilities.Infrastructure
             XmlElement objElm = null;
             try
             {
-                objSrchWzrd = new SearchWizard(userLogin.LoginName, userLogin.Password, userLogin.objRiskmasterDatabase.DataSourceName, base.ClientId, configKeys, connectionStringKeys);
+                objSrchWzrd = new SearchWizard(userLogin.LoginName, userLogin.objRiskmasterDatabase.DataSourceName, base.ClientId, configKeys, connectionStringKeys);
                 objElm = (XmlElement)p_objXmlIn.SelectSingleNode("//ViewID");
                 p_objXmlOut = objSrchWzrd.GetStep1(p_objXmlIn);
                 return true;
@@ -75,7 +75,7 @@ namespace Utilities.Infrastructure
             try
             {
 
-                objSrchWzrd = new SearchWizard(userLogin.LoginName, userLogin.Password, userLogin.objRiskmasterDatabase.DataSourceName, base.ClientId, configKeys, connectionStringKeys);
+                objSrchWzrd = new SearchWizard(userLogin.LoginName,userLogin.objRiskmasterDatabase.DataSourceName, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSrchWzrd.GetStep2n3(p_objXmlIn);
                 return true;
             }
@@ -112,7 +112,7 @@ namespace Utilities.Infrastructure
             try
             {
 
-                objSrchWzrd = new SearchWizard(userLogin.LoginName, userLogin.Password, userLogin.objRiskmasterDatabase.DataSourceName, base.ClientId, configKeys, connectionStringKeys);
+                objSrchWzrd = new SearchWizard(userLogin.LoginName, userLogin.objRiskmasterDatabase.DataSourceName, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSrchWzrd.GetStep4(p_objXmlIn);
                 return true;
             }
@@ -149,7 +149,7 @@ namespace Utilities.Infrastructure
             try
             {
 
-                objSrchWzrd = new SearchWizard(userLogin.LoginName, userLogin.Password, userLogin.objRiskmasterDatabase.DataSourceName, base.ClientId, configKeys, connectionStringKeys);
+                objSrchWzrd = new SearchWizard(userLogin.LoginName, userLogin.objRiskmasterDatabase.DataSourceName, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSrchWzrd.GetAdmTrckStep(p_objXmlIn);
                 return true;
             }
@@ -186,7 +186,7 @@ namespace Utilities.Infrastructure
             try
             {
 
-                objSrchWzrd = new SearchWizard(userLogin.LoginName, userLogin.Password, userLogin.objRiskmasterDatabase.DataSourceName, base.ClientId, configKeys, connectionStringKeys);
+                objSrchWzrd = new SearchWizard(userLogin.LoginName, userLogin.objRiskmasterDatabase.DataSourceName, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objSrchWzrd.Save(p_objXmlIn);
                 return true;
             }
