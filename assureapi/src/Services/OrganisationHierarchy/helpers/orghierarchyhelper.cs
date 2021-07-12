@@ -4,7 +4,6 @@
 namespace Claims.OrganisationHierarchyAPI.Helpers
 {
     using System;
-    using System.Collections;
     using System.Collections.Generic;
     using System.Data;
     using System.Linq;
@@ -23,7 +22,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
     using Newtonsoft.Json;
-    using Conversion = Common.Conversion;
+    using Conversion = Claims.Common.Conversion;
 
     /// <summary>
     /// OrgHierarchy Helper class.
@@ -2715,14 +2714,14 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="entityId">entity id.</param>
         /// <param name="objCache">the objCache.</param>
         /// <returns>the object of OrgHierarchyList.</returns>
-        internal async Task<OrgHierarchyList> GetGridJSONbyName(string s_sql, string p_sNodcat, long entityId, LocalCache objCache)
+        internal OrgHierarchyList GetGridJSONbyName(string s_sql, string p_sNodcat, long entityId, LocalCache objCache)
         {
             OrgHierarchyList objReturn = new OrgHierarchyList();
             try
             {
-                using (System.Data.Common.DbDataReader oDbReader = await DbFactory.ExecuteReaderAsync(this.connectionString, s_sql))
+                using (DbReader oDbReader = DbFactory.ExecuteReader(this.connectionString, s_sql))
                 {
-                    if (oDbReader == null || !oDbReader.HasRows)
+                    if (oDbReader == null)
                     {
                         // to show the error message, no data found
                         p_sNodcat = string.Empty; // to get records by saved selected node in user pref xml
@@ -2733,7 +2732,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     }
                     else
                     {
-                        while (await oDbReader.ReadAsync())
+                        while (oDbReader.Read())
                         {
                             switch (p_sNodcat)
                             {
@@ -4668,7 +4667,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="oDbReader">Data reader.</param>
         /// <param name="objCache">Local Cache object.</param>
         /// <returns>List of client.</returns>
-        private OrganisationHierarchyListView AddClientData(System.Data.Common.DbDataReader oDbReader, LocalCache objCache)
+        private OrganisationHierarchyListView AddClientData(DbReader oDbReader, LocalCache objCache)
         {
             bool isNull = false;
             OrganisationHierarchyListView objChild = new OrganisationHierarchyListView();
@@ -4702,7 +4701,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="oDbReader">Data reader.</param>
         /// <param name="objCache">Local Cache object.</param>
         /// <returns>List of company.</returns>
-        private OrganisationHierarchyListView AddCompanyData(System.Data.Common.DbDataReader oDbReader, LocalCache objCache)
+        private OrganisationHierarchyListView AddCompanyData(DbReader oDbReader, LocalCache objCache)
         {
             bool isNull = false;
             OrganisationHierarchyListView objChild = new OrganisationHierarchyListView();
@@ -4736,7 +4735,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="oDbReader">Data reader.</param>
         /// <param name="objCache">Local Cache object.</param>
         /// <returns>List of Opeartion.</returns>
-        private OrganisationHierarchyListView AddOperationData(System.Data.Common.DbDataReader oDbReader, LocalCache objCache)
+        private OrganisationHierarchyListView AddOperationData(DbReader oDbReader, LocalCache objCache)
         {
             bool isNull = false;
             OrganisationHierarchyListView objChild = new OrganisationHierarchyListView();
@@ -4770,7 +4769,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="oDbReader">Data reader.</param>
         /// <param name="objCache">Local Cache object.</param>
         /// <returns>List of region.</returns>
-        private OrganisationHierarchyListView AddRegionData(System.Data.Common.DbDataReader oDbReader, LocalCache objCache)
+        private OrganisationHierarchyListView AddRegionData(DbReader oDbReader, LocalCache objCache)
         {
             OrganisationHierarchyListView objChild = new OrganisationHierarchyListView();
             string tmp = string.Empty;
@@ -4804,7 +4803,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="oDbReader">Data reader.</param>
         /// <param name="objCache">Local Cache object.</param>
         /// <returns>List of divison.</returns>
-        private OrganisationHierarchyListView AddDivisonData(System.Data.Common.DbDataReader oDbReader, LocalCache objCache)
+        private OrganisationHierarchyListView AddDivisonData(DbReader oDbReader, LocalCache objCache)
         {
             OrganisationHierarchyListView objChild = new OrganisationHierarchyListView();
             string tmp = string.Empty;
@@ -4838,7 +4837,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="oDbReader">Data reader.</param>
         /// <param name="objCache">Local Cache object.</param>
         /// <returns>List of location.</returns>
-        private OrganisationHierarchyListView AddLocationData(System.Data.Common.DbDataReader oDbReader, LocalCache objCache)
+        private OrganisationHierarchyListView AddLocationData(DbReader oDbReader, LocalCache objCache)
         {
             bool isnull = false;
             OrganisationHierarchyListView objChild = new OrganisationHierarchyListView();
@@ -4874,7 +4873,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="oDbReader">Data reader.</param>
         /// <param name="objCache">Local Cache object.</param>
         /// <returns>List of facility.</returns>
-        private OrganisationHierarchyListView AddFacilityData(System.Data.Common.DbDataReader oDbReader, LocalCache objCache)
+        private OrganisationHierarchyListView AddFacilityData(DbReader oDbReader, LocalCache objCache)
         {
             bool isnull = false;
             OrganisationHierarchyListView objChild = new OrganisationHierarchyListView();
@@ -4910,7 +4909,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="oDbReader">Data reader.</param>
         /// <param name="objCache">Local Cache object.</param>
         /// <returns>List of department.</returns>
-        private OrganisationHierarchyListView AddDepartmentData(System.Data.Common.DbDataReader oDbReader, LocalCache objCache)
+        private OrganisationHierarchyListView AddDepartmentData(DbReader oDbReader, LocalCache objCache)
         {
             bool isnull = false;
             OrganisationHierarchyListView objChild = new OrganisationHierarchyListView();

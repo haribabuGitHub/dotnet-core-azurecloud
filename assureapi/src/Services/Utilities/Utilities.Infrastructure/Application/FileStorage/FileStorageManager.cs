@@ -1,31 +1,29 @@
-﻿
-
-using Amazon;
-using Amazon.S3;
-using Amazon.S3.Model;
-using Oracle.ManagedDataAccess.Client;
-using Oracle.ManagedDataAccess.Types;
-using Claims.Common;
-using Claims.Db;
-using Claims.ExceptionTypes;
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.SqlClient;
-using System.IO;
-using System.Text;
-using System.Text.RegularExpressions;
-using Microsoft.Extensions.Configuration;
-using Claims.Models;
-using System.Threading.Tasks;
-using System.Threading;
-using System.Linq;
-using Microsoft.AspNetCore.Mvc;
-using DocumentFormat.OpenXml.Office2013.PowerPoint.Roaming;
-using Org.BouncyCastle.Asn1.Cmp;
-
+﻿// <copyright file="FileStorageManager.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
 namespace Utilities.Infrastructure.FileStorage
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Data;
+    using System.Data.SqlClient;
+    using System.IO;
+    using System.Linq;
+    using System.Text;
+    using System.Text.RegularExpressions;
+    using System.Threading;
+    using System.Threading.Tasks;
+    using Amazon;
+    using Amazon.S3;
+    using Amazon.S3.Model;
+    using Claims.Common;
+    using Claims.Db;
+    using Claims.ExceptionTypes;
+    using Claims.Models;
+    using Microsoft.Extensions.Configuration;
+    using Oracle.ManagedDataAccess.Client;
+    using Oracle.ManagedDataAccess.Types;
+
     /// <summary>	
     ///	This class contains methods to handle the files that are being kept at the Document Storage.
     ///	Document Storage can either be File System or Database. 
@@ -38,26 +36,23 @@ namespace Utilities.Infrastructure.FileStorage
         /// <summary>
         /// File Storage Type (File System or Database) 
         /// </summary>
-        private StorageType m_enmStorageType;
 
         /// <summary>
         /// Destination Storage Path
         /// </summary>
         private string m_sDestinationStoragePath;
-        private int m_iStorageId;
-        private int m_iClientId;
-        private string sRegion = string.Empty;
-        private int nextStorageId = 0;
+        private readonly int m_iClientId;
+        private readonly string sRegion;
 
         /// <summary>
-		/// IConfiguration Service
-		/// </summary>
-		private IConfiguration localConfig;
+        /// IConfiguration Service
+        /// </summary>
+        private readonly IConfiguration localConfig;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
-        private ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
         #endregion
 
         #region Properties
@@ -65,17 +60,7 @@ namespace Utilities.Infrastructure.FileStorage
         /// <summary>
         /// Storage Type. If set, it overrides the value set for the application from the configuration file.
         /// </summary>
-        public StorageType FileStorageType
-        {
-            get
-            {
-                return m_enmStorageType;
-            }
-            set
-            {
-                m_enmStorageType = value;
-            }
-        }
+        public StorageType FileStorageType { get; set; }
 
         /// <summary>
         /// Storage Path. If set, it overrides the value set for the application from the configuration file.
@@ -101,32 +86,12 @@ namespace Utilities.Infrastructure.FileStorage
         /// <summary>
 		/// This will track updating the stored document in database server. Tanuj
 		/// </summary>
-		public int StorageId
-        {
-            get
-            {
-                return m_iStorageId;
-            }
-            set
-            {
-                m_iStorageId = value;
-            }
-        }
+		public int StorageId { get; set; }
 
         /// <summary>
         /// DOCUMENT_STORAGE NEXT_UNIQUE_ID 
         /// </summary>
-        public int NextStorageId
-        {
-            get
-            {
-                return nextStorageId;
-            }
-            set
-            {
-                nextStorageId = value;
-            }
-        }
+        public int NextStorageId { get; set; } = 0;
 
         #endregion
 
@@ -154,7 +119,7 @@ namespace Utilities.Infrastructure.FileStorage
 
         public FileStorageManager(StorageType p_iStorageType, string p_sDestinationStoragePath, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            m_enmStorageType = p_iStorageType;
+            FileStorageType = p_iStorageType;
             m_sDestinationStoragePath = p_sDestinationStoragePath;
             m_iClientId = p_iClientId;
             localConfig = configJson;
@@ -165,36 +130,32 @@ namespace Utilities.Infrastructure.FileStorage
 
         public async Task<int> UpdateDocumentFile(byte[] p_objFileContents, string p_sDestinationFileName)
         {
-            int iReturnValue = 0;
             string sPathOnly = "";
             string sFNOnly = "";
-            int iFileId = 0;
-            StringBuilder sbSql = null;
-            DbWriter objWriter = null;
-            DbReader objReader = null;
-            FileStream objFileStream = null;
-            BinaryWriter objBinaryWriter = null;
-            bool bUpdate = false;
-
+            int iReturnValue;
             try
             {
                 CheckFileSpecified(p_sDestinationFileName, "FileStorageManager.StoreFile.DestinationFileNotSpecified");
                 ValidateNullContent(p_objFileContents);
 
                 this.ParseFilePath(p_sDestinationFileName, ref sPathOnly, ref sFNOnly);
-                switch (m_enmStorageType)
+                switch (FileStorageType)
                 {
                     case StorageType.S3BucketStorage:
                         IAmazonS3 client;
                         using (client = new AmazonS3Client(RegionEndpoint.GetBySystemName(sRegion)))
                         {
-                            S3Bucket objS3bk = new S3Bucket();
-                            objS3bk.BucketName = m_sDestinationStoragePath;
+                            S3Bucket objS3bk = new S3Bucket
+                            {
+                                BucketName = m_sDestinationStoragePath,
+                            };
                             ListBucketsResponse responsebucket = await client.ListBucketsAsync();
                             if (responsebucket.Buckets.Contains(objS3bk))
                             {
-                                PutBucketRequest request = new PutBucketRequest();
-                                request.BucketName = m_sDestinationStoragePath;
+                                PutBucketRequest request = new PutBucketRequest
+                                {
+                                    BucketName = m_sDestinationStoragePath,
+                                };
                                 await client.PutBucketAsync(request);
                             }
 
@@ -206,10 +167,12 @@ namespace Utilities.Infrastructure.FileStorage
                                     Key = "Attachments/" + p_sDestinationFileName
                                 };
                                 request.InputStream = new MemoryStream(p_objFileContents);
-                                PutObjectResponse response = await client.PutObjectAsync(request);
+                                _ = await client.PutObjectAsync(request);
                             }
-                            catch (AmazonS3Exception)
+                            catch (AmazonS3Exception exception)
                             {
+                                throw new FileInputOutputException
+                                (Globalization.GetString("FileStorageManager.StoreFile.DestinationPathNotExist", m_iClientId), exception);
                             }
                         }
                         break;
@@ -217,6 +180,8 @@ namespace Utilities.Infrastructure.FileStorage
                         try
                         {
                             DeleteFileIfExists(sPathOnly, sFNOnly);
+                            FileStream objFileStream;
+                            BinaryWriter objBinaryWriter;
                             using (objFileStream = new FileStream(this.MaterializeFilename(sPathOnly, sFNOnly),
                                 FileMode.Create))
                             using (objBinaryWriter = new BinaryWriter(objFileStream))
@@ -234,20 +199,21 @@ namespace Utilities.Infrastructure.FileStorage
                     case StorageType.DatabaseStorage:
                         ValidateDestinationStoragePath();
 
-                        iFileId = this.GetNextUID("DOCUMENT_STORAGE");
-                        sbSql = new StringBuilder();
+                        int iFileId = this.GetNextUID("DOCUMENT_STORAGE");
+                        StringBuilder sbSql = new StringBuilder();
                         sbSql.Remove(0, sbSql.Length);
                         sbSql.Append("SELECT STORAGE_ID FROM DOCUMENT_STORAGE WHERE");
                         sbSql.Append(" UPPER(FILENAME) = UPPER('" + sFNOnly.Replace("'", "''") + "')  AND ");
                         sbSql.Append(" DIR_PATH = '" + sPathOnly.Replace("'", "''") + "'");
-                        bUpdate = false;
+                        bool bUpdate = false;
+                        DbReader objReader;
                         using (objReader = DbFactory.GetDbReader(m_sDestinationStoragePath, sbSql.ToString()))
                         {
                             if (objReader.Read())
                                 bUpdate = true;
                         }
 
-                        objWriter = DbFactory.GetDbWriter(m_sDestinationStoragePath);
+                        DbWriter objWriter = DbFactory.GetDbWriter(m_sDestinationStoragePath);
                         objWriter.Tables.Add("DOCUMENT_STORAGE");
                         objWriter.Fields.Add("STORAGE_ID", iFileId);
                         objWriter.Fields.Add("FILENAME", sFNOnly);
@@ -266,28 +232,24 @@ namespace Utilities.Infrastructure.FileStorage
 
                 iReturnValue = 1;
             }
-            catch (FileInputOutputException p_objException)
+            catch (FileInputOutputException)
             {
-                throw p_objException;
+                throw;
             }
-            catch (InvalidValueException p_objException)
+            catch (InvalidValueException)
             {
-                throw p_objException;
+                throw;
             }
-            catch (RMAppException p_objException)
+            catch (RMAppException)
             {
-                throw p_objException;
+                throw;
             }
             catch (Exception p_objException)
             {
                 throw new RMAppException
                     (Globalization.GetString("FileStorageManager.StoreFile.Error", m_iClientId), p_objException);
             }
-            finally
-            {
-                sbSql = null;
-                objWriter = null;
-            }
+
             return iReturnValue;
         }
 
@@ -302,15 +264,9 @@ namespace Utilities.Infrastructure.FileStorage
         /// <returns>1 - Success; 0 - Failure</returns>
         public async Task<int> StoreFile(string p_sSourceFileName, string p_sDestinationFileName)
         {
-            int iReturnValue = 0;
             string sPathOnly = "";
             string sFNOnly = "";
-            int iFileId = 0;
-            StringBuilder sbSql = null;
-            DbWriter objWriter = null;
-            DbReader objReader = null;
-            bool bUpdate = false;
-
+            int iReturnValue;
             try
             {
                 CheckFileSpecified(p_sSourceFileName, "FileStorageManager.StoreFile.SourceFileNotSpecified");
@@ -320,22 +276,25 @@ namespace Utilities.Infrastructure.FileStorage
 
                 this.ParseFilePath(p_sDestinationFileName, ref sPathOnly, ref sFNOnly);
 
-                switch (m_enmStorageType)
+                switch (FileStorageType)
                 {
                     case StorageType.S3BucketStorage:
                         IAmazonS3 client;
                         using (client = new AmazonS3Client(RegionEndpoint.GetBySystemName(sRegion)))
                         {
-                            PutObjectResponse objresponse = null;
                             try
                             {
-                                S3Bucket objS3bk = new S3Bucket();
-                                objS3bk.BucketName = m_sDestinationStoragePath;
+                                S3Bucket objS3bk = new S3Bucket
+                                {
+                                    BucketName = m_sDestinationStoragePath,
+                                };
                                 ListBucketsResponse response = await client.ListBucketsAsync();
                                 if (response.Buckets.Contains(objS3bk))
                                 {
-                                    PutBucketRequest request = new PutBucketRequest();
-                                    request.BucketName = m_sDestinationStoragePath;
+                                    PutBucketRequest request = new PutBucketRequest
+                                    {
+                                        BucketName = m_sDestinationStoragePath,
+                                    };
                                     await client.PutBucketAsync(request);
                                 }
                                 PutObjectRequest objrequest = new PutObjectRequest()
@@ -351,10 +310,12 @@ namespace Utilities.Infrastructure.FileStorage
                                     ms.Write(bytes, 0, (int)file.Length);
                                 }
                                 objrequest.InputStream = ms;
-                                objresponse = await client.PutObjectAsync(objrequest);
+                                _ = await client.PutObjectAsync(objrequest);
                             }
-                            catch (AmazonS3Exception)
+                            catch (AmazonS3Exception exception)
                             {
+                                throw new FileInputOutputException
+                                (Globalization.GetString("FileStorageManager.StoreFile.DestinationPathNotExist", m_iClientId), exception);
                             }
                         }
                         break;
@@ -371,20 +332,21 @@ namespace Utilities.Infrastructure.FileStorage
                         break;
                     case StorageType.DatabaseStorage:
                         ValidateDestinationStoragePath();
-                        iFileId = this.GetNextUID("DOCUMENT_STORAGE");
-                        sbSql = new StringBuilder();
+                        int iFileId = this.GetNextUID("DOCUMENT_STORAGE");
+                        StringBuilder sbSql = new StringBuilder();
                         sbSql.Remove(0, sbSql.Length);
                         sbSql.Append("SELECT STORAGE_ID FROM DOCUMENT_STORAGE WHERE ");
                         sbSql.Append(" UPPER(FILENAME) = UPPER('" + sFNOnly.Replace("'", "''") + "') ");
                         sbSql.Append(" AND DIR_PATH = '" + sPathOnly.Replace("'", "''") + "'");
-                        bUpdate = false;
+                        bool bUpdate = false;
+                        DbReader objReader;
                         using (objReader = DbFactory.GetDbReader(m_sDestinationStoragePath, sbSql.ToString()))
                         {
                             if (objReader.Read())
                                 bUpdate = true;
                         }
 
-                        objWriter = DbFactory.GetDbWriter(m_sDestinationStoragePath);
+                        DbWriter objWriter = DbFactory.GetDbWriter(m_sDestinationStoragePath);
                         objWriter.Tables.Add("DOCUMENT_STORAGE");
                         objWriter.Fields.Add("STORAGE_ID", iFileId);
                         objWriter.Fields.Add("FILENAME", sFNOnly);
@@ -403,17 +365,17 @@ namespace Utilities.Infrastructure.FileStorage
                 }
                 iReturnValue = 1;
             }
-            catch (FileInputOutputException p_objException)
+            catch (FileInputOutputException)
             {
-                throw p_objException;
+                throw;
             }
-            catch (InvalidValueException p_objException)
+            catch (InvalidValueException)
             {
-                throw p_objException;
+                throw;
             }
-            catch (RMAppException p_objException)
+            catch (RMAppException)
             {
-                throw p_objException;
+                throw;
             }
             catch (Exception p_objException)
             {
@@ -431,36 +393,32 @@ namespace Utilities.Infrastructure.FileStorage
         /// <returns>1 - Success; 0 - Failure</returns>
         public async Task<int> StoreFile(MemoryStream p_objFileContents, string p_sDestinationFileName)
         {
-            int iReturnValue = 0;
             string sPathOnly = "";
             string sFNOnly = "";
-            int iFileId = 0;
-            StringBuilder sbSql = null;
-            DbWriter objWriter = null;
-            DbReader objReader = null;
-            FileStream objFileStream = null;
-            BinaryWriter objBinaryWriter = null;
-            bool bUpdate = false;
-
+            int iReturnValue;
             try
             {
                 CheckFileSpecified(p_sDestinationFileName, "FileStorageManager.StoreFile.DestinationFileNotSpecified");
                 ValidateMemoryStream(p_objFileContents, "FileStorageManager.StoreFile.NullContents");
                 this.ParseFilePath(p_sDestinationFileName, ref sPathOnly, ref sFNOnly);
-                switch (m_enmStorageType)
+                switch (FileStorageType)
                 {
                     case StorageType.S3BucketStorage:
                         IAmazonS3 client;
                         using (client = new AmazonS3Client(RegionEndpoint.GetBySystemName(sRegion)))
                         {
 
-                            S3Bucket objS3bk = new S3Bucket();
-                            objS3bk.BucketName = m_sDestinationStoragePath;
+                            S3Bucket objS3bk = new S3Bucket
+                            {
+                                BucketName = m_sDestinationStoragePath,
+                            };
                             ListBucketsResponse responsebucket = await client.ListBucketsAsync();
                             if (responsebucket.Buckets.Contains(objS3bk))
                             {
-                                PutBucketRequest request = new PutBucketRequest();
-                                request.BucketName = m_sDestinationStoragePath;
+                                PutBucketRequest request = new PutBucketRequest
+                                {
+                                    BucketName = m_sDestinationStoragePath,
+                                };
                                 await client.PutBucketAsync(request);
                             }
 
@@ -472,16 +430,20 @@ namespace Utilities.Infrastructure.FileStorage
                                     Key = "Attachments/" + p_sDestinationFileName
                                 };
                                 request.InputStream = p_objFileContents;
-                                PutObjectResponse response = await client.PutObjectAsync(request);
+                                _ = await client.PutObjectAsync(request);
                             }
-                            catch (AmazonS3Exception)
+                            catch (AmazonS3Exception exception)
                             {
+                                throw new FileInputOutputException
+                                (Globalization.GetString("FileStorageManager.StoreFile.DestinationPathNotExist", m_iClientId), exception);
                             }
                         }
                         break;
                     case StorageType.FileSystemStorage:
                         try
                         {
+                            FileStream objFileStream;
+                            BinaryWriter objBinaryWriter;
                             using (objFileStream = new FileStream(this.MaterializeFilename(sPathOnly, sFNOnly),
                                 FileMode.Create))
                             using (objBinaryWriter = new BinaryWriter(objFileStream))
@@ -498,16 +460,16 @@ namespace Utilities.Infrastructure.FileStorage
                         break;
                     case StorageType.DatabaseStorage:
                         CheckFileSpecified(m_sDestinationStoragePath, "FileStorageManager.StoreFile.DestPathNotSpecified");
-                        iFileId = NextStorageId != 0 ? NextStorageId : this.GetNextUID("DOCUMENT_STORAGE");
-                        sbSql = new StringBuilder();
+                        int iFileId = NextStorageId != 0 ? NextStorageId : this.GetNextUID("DOCUMENT_STORAGE");
+                        StringBuilder sbSql = new StringBuilder();
                         sbSql.Remove(0, sbSql.Length);
                         sbSql.Append("SELECT STORAGE_ID FROM DOCUMENT_STORAGE WHERE");
                         sbSql.Append(" UPPER(FILENAME) = UPPER('" + sFNOnly.Replace("'", "''") + "') AND ");
                         sbSql.Append(" DIR_PATH = '" + sPathOnly.Replace("'", "''") + "'");
-                        bUpdate = false;
-                        bUpdate = CheckIfReader(objReader);
+                        bool bUpdate = false;
+                        bUpdate = CheckIfReader(null);
 
-                        objWriter = DbFactory.GetDbWriter(m_sDestinationStoragePath);
+                        DbWriter objWriter = DbFactory.GetDbWriter(m_sDestinationStoragePath);
                         objWriter.Tables.Add("DOCUMENT_STORAGE");
                         objWriter.Fields.Add("STORAGE_ID", iFileId);
                         objWriter.Fields.Add("FILENAME", sFNOnly);
@@ -526,17 +488,136 @@ namespace Utilities.Infrastructure.FileStorage
 
                 iReturnValue = 1;
             }
-            catch (FileInputOutputException p_objException)
+            catch (FileInputOutputException)
             {
-                throw p_objException;
+                throw;
             }
-            catch (InvalidValueException p_objException)
+            catch (InvalidValueException)
             {
-                throw p_objException;
+                throw;
             }
-            catch (RMAppException p_objException)
+            catch (RMAppException)
             {
-                throw p_objException;
+                throw;
+            }
+            catch (Exception p_objException)
+            {
+                throw new RMAppException
+                    (Globalization.GetString("FileStorageManager.StoreFile.Error", m_iClientId), p_objException);
+            }
+            return iReturnValue;
+        }
+
+        public async Task<int> StoreFile(string p_sSourceFileName, string p_sDestinationFileName, string p_sModuleType)
+        {
+            string sPathOnly = "";
+            string sFNOnly = "";
+            int iReturnValue;
+            try
+            {
+                CheckFileSpecified(p_sSourceFileName, "FileStorageManager.StoreFile.SourceFileNotSpecified");
+                CheckFileSpecified(p_sDestinationFileName, "FileStorageManager.StoreFile.DestinationFileNotSpecified");
+                ValidateFileExistence(p_sSourceFileName);
+                this.ParseFilePath(p_sDestinationFileName, ref sPathOnly, ref sFNOnly);
+
+                switch (FileStorageType)
+                {
+                    case StorageType.S3BucketStorage:
+                        IAmazonS3 client;
+                        using (client = new AmazonS3Client(RegionEndpoint.GetBySystemName(sRegion)))
+                        {
+                            try
+                            {
+                                S3Bucket objS3bk = new S3Bucket
+                                {
+                                    BucketName = m_sDestinationStoragePath,
+                                };
+                                ListBucketsResponse response = await client.ListBucketsAsync();
+                                if (response.Buckets.Contains(objS3bk))
+                                {
+                                    PutBucketRequest request = new PutBucketRequest
+                                    {
+                                        BucketName = m_sDestinationStoragePath,
+                                    };
+                                    await client.PutBucketAsync(request);
+                                }
+                                string sTempKey = string.Empty;
+                                if (string.Compare(p_sModuleType, "Invoices") == 0 || string.Compare(p_sModuleType, "Notices") == 0)
+                                {
+                                    sTempKey = "Attachments/" + "Billing/" + sFNOnly;
+                                }
+
+                                PutObjectRequest objrequest = new PutObjectRequest()
+                                {
+                                    BucketName = m_sDestinationStoragePath,
+                                    Key = sTempKey
+                                };
+                                MemoryStream ms = new MemoryStream();
+                                using (FileStream file = new FileStream(p_sSourceFileName, FileMode.Open, FileAccess.Read))
+                                {
+                                    byte[] bytes = new byte[file.Length];
+                                    file.Read(bytes, 0, (int)file.Length);
+                                    ms.Write(bytes, 0, (int)file.Length);
+                                }
+                                objrequest.InputStream = ms;
+                                _ = await client.PutObjectAsync(objrequest);
+                            }
+                            catch (AmazonS3Exception exception)
+                            {
+                                throw new RMAppException(Globalization.GetString("FileStorageManager.StoreFile.Error", m_iClientId), exception);
+                            }
+                        }
+                        break;
+                    case StorageType.DatabaseStorage:
+                        ValidateFileExistence(m_sDestinationStoragePath, "FileStorageManager.StoreFile.DestPathNotSpecified");
+                        int iFileId = this.GetNextUID("DOCUMENT_STORAGE");
+                        StringBuilder sbSql = new StringBuilder();
+                        sbSql.Remove(0, sbSql.Length);
+                        sbSql.Append("SELECT STORAGE_ID FROM DOCUMENT_STORAGE WHERE ");
+                        sbSql.Append(" UPPER(FILENAME) = UPPER('" + sFNOnly.Replace("'", "''") + "') ");
+                        sbSql.Append(" AND DIR_PATH = '" + sPathOnly.Replace("'", "''") + "'");
+
+                        bool bUpdate = false;
+                        DbReader objReader;
+                        using (objReader = DbFactory.GetDbReader(m_sDestinationStoragePath, sbSql.ToString()))
+                        {
+                            bUpdate = CheckIfReader(objReader);
+                        }
+                        DbWriter objWriter;
+                        using (objWriter = DbFactory.GetDbWriter(m_sDestinationStoragePath))
+                        {
+                            objWriter.Tables.Add("DOCUMENT_STORAGE");
+                            objWriter.Fields.Add("STORAGE_ID", iFileId);
+                            objWriter.Fields.Add("FILENAME", sFNOnly);
+                            objWriter.Fields.Add("DIR_PATH", sPathOnly);
+                            objWriter.Fields.Add("STORE_TYPE", 0);
+                            objWriter.Fields.Add("DOC_BLOB", this.FileAsByteArray(p_sSourceFileName));
+                            objWriter.Fields.Add("MODULE_TYPE", p_sModuleType);
+
+                            if (bUpdate)
+                                objWriter.Where.Add(" FILENAME='" + sFNOnly.Replace("'", "''")
+                                    + "' AND DIR_PATH = '" + sPathOnly.Replace("'", "''") + "'");
+
+                            objWriter.Execute();
+                            objWriter.Reset(true);
+                        }
+                        this.StorageId = iFileId;
+                        break;
+                }
+
+                iReturnValue = 1;
+            }
+            catch (FileInputOutputException)
+            {
+                throw;
+            }
+            catch (InvalidValueException)
+            {
+                throw;
+            }
+            catch (RMAppException)
+            {
+                throw;
             }
             catch (Exception p_objException)
             {
@@ -553,126 +634,104 @@ namespace Utilities.Infrastructure.FileStorage
 
         public async Task<int> StoreLargeFile(Stream p_objFileContents, string p_sDestinationFileName, string p_sFileSize)
         {
-            int iReturnValue = 0;
             string sPathOnly = "";
             string sFNOnly = "";
-            int iFileId = 0;
-            StringBuilder sbSql = null;
-            DbWriter objWriter = null;
-            DbReader objReader = null;
             bool bUpdate = false;
-            bool bResult = false;
-            try
+            CheckFileSpecified(p_sDestinationFileName, "FileStorageManager.StoreFile.DestinationFileNotSpecified");
+            ValidateStream(p_objFileContents, "FileStorageManager.StoreFile.NullContents");
+
+            this.ParseFilePath(p_sDestinationFileName, ref sPathOnly, ref sFNOnly);
+
+            switch (FileStorageType)
             {
-                CheckFileSpecified(p_sDestinationFileName, "FileStorageManager.StoreFile.DestinationFileNotSpecified");
-                ValidateStream(p_objFileContents, "FileStorageManager.StoreFile.NullContents");
-
-                this.ParseFilePath(p_sDestinationFileName, ref sPathOnly, ref sFNOnly);
-
-                switch (m_enmStorageType)
-                {
-                    case StorageType.S3BucketStorage:
-                        IAmazonS3 client;
-                        using (client = new AmazonS3Client(RegionEndpoint.GetBySystemName(sRegion)))
+                case StorageType.S3BucketStorage:
+                    IAmazonS3 client;
+                    using (client = new AmazonS3Client(RegionEndpoint.GetBySystemName(sRegion)))
+                    {
+                        PutObjectResponse objresponse = null;
+                        try
                         {
-                            PutObjectResponse objresponse = null;
-                            try
+                            //Check S3 Bucket Exists or not
+                            S3Bucket objS3bk = new S3Bucket
                             {
-                                //Check S3 Bucket Exists or not
-                                S3Bucket objS3bk = new S3Bucket();
-                                objS3bk.BucketName = m_sDestinationStoragePath;
-                                ListBucketsResponse response = await client.ListBucketsAsync();
-                                if (response.Buckets.Contains(objS3bk))
-                                {
-                                    PutBucketRequest request = new PutBucketRequest();
-                                    request.BucketName = m_sDestinationStoragePath;
-                                    await client.PutBucketAsync(request);
-                                }
-                                // simple object put
-                                PutObjectRequest objrequest = new PutObjectRequest()
+                                BucketName = m_sDestinationStoragePath,
+                            };
+                            ListBucketsResponse response = await client.ListBucketsAsync();
+                            if (response.Buckets.Contains(objS3bk))
+                            {
+                                PutBucketRequest request = new PutBucketRequest
                                 {
                                     BucketName = m_sDestinationStoragePath,
-                                    Key = "Attachments/" + p_sDestinationFileName
                                 };
-                                objrequest.InputStream = p_objFileContents;
-                                objrequest.Headers.ContentLength = long.Parse(p_sFileSize);
-                                objresponse = await client.PutObjectAsync(objrequest);
+                                await client.PutBucketAsync(request);
                             }
-                            catch (AmazonS3Exception)
+                            // simple object put
+                            PutObjectRequest objrequest = new PutObjectRequest()
                             {
-                            }
-                            bResult = objresponse != null ? true : false;
+                                BucketName = m_sDestinationStoragePath,
+                                Key = "Attachments/" + p_sDestinationFileName
+                            };
+                            objrequest.InputStream = p_objFileContents;
+                            objrequest.Headers.ContentLength = long.Parse(p_sFileSize);
+                            objresponse = await client.PutObjectAsync(objrequest);
                         }
-                        break;
-                    case StorageType.FileSystemStorage:
-                        bResult = StoreLargeStream_FileSystem(p_objFileContents, sPathOnly, sFNOnly);
-                        break;
-                    case StorageType.DatabaseStorage:
-                        ValidateDestinationStoragePath();
-                        iFileId = this.GetNextUID("DOCUMENT_STORAGE");
-                        sbSql = new StringBuilder();
-                        sbSql.Remove(0, sbSql.Length);
-                        sbSql.Append("SELECT STORAGE_ID FROM DOCUMENT_STORAGE WHERE");
-                        sbSql.Append(" UPPER(FILENAME) = UPPER('" + sFNOnly.Replace("'", "''") + "') AND ");
-                        sbSql.Append(" DIR_PATH = '" + sPathOnly.Replace("'", "''") + "'");
-                        bUpdate = false;
-                        using (objReader = DbFactory.GetDbReader(m_sDestinationStoragePath, sbSql.ToString()))
+                        catch (AmazonS3Exception exception)
                         {
-                            bUpdate = CheckIfReader(objReader);
+                            throw new FileInputOutputException(Globalization.GetString("FileStorageManager.StoreFile.DestinationPathNotExist", m_iClientId), exception);
                         }
+                    }
+                    break;
+                case StorageType.FileSystemStorage:
+                    StoreLargeStream_FileSystem(p_objFileContents, sPathOnly, sFNOnly);
+                    break;
+                case StorageType.DatabaseStorage:
+                    ValidateDestinationStoragePath();
+                    int iFileId = this.GetNextUID("DOCUMENT_STORAGE");
+                    StringBuilder sbSql = new StringBuilder();
+                    sbSql.Remove(0, sbSql.Length);
+                    sbSql.Append("SELECT STORAGE_ID FROM DOCUMENT_STORAGE WHERE");
+                    sbSql.Append(" UPPER(FILENAME) = UPPER('" + sFNOnly.Replace("'", "''") + "') AND ");
+                    sbSql.Append(" DIR_PATH = '" + sPathOnly.Replace("'", "''") + "'");
+                    DbReader objReader;
+                    using (objReader = DbFactory.GetDbReader(m_sDestinationStoragePath, sbSql.ToString()))
+                    {
+                        bUpdate = CheckIfReader(objReader);
+                    }
 
 
-                        objWriter = DbFactory.GetDbWriter(m_sDestinationStoragePath);
-                        objWriter.Tables.Add("DOCUMENT_STORAGE");
-                        objWriter.Fields.Add("STORAGE_ID", iFileId);
-                        objWriter.Fields.Add("FILENAME", sFNOnly);
-                        objWriter.Fields.Add("DIR_PATH", sPathOnly);
-                        objWriter.Fields.Add("STORE_TYPE", 0);
+                    DbWriter objWriter = DbFactory.GetDbWriter(m_sDestinationStoragePath);
+                    objWriter.Tables.Add("DOCUMENT_STORAGE");
+                    objWriter.Fields.Add("STORAGE_ID", iFileId);
+                    objWriter.Fields.Add("FILENAME", sFNOnly);
+                    objWriter.Fields.Add("DIR_PATH", sPathOnly);
+                    objWriter.Fields.Add("STORE_TYPE", 0);
 
-                        if (bUpdate)
-                        {
-                            objWriter.Where.Add(" FILENAME='" + sFNOnly.Replace("'", "''") +
-                                                    "' AND DIR_PATH = '" + sPathOnly.Replace("'", "''") + "'");
-                        }
+                    if (bUpdate)
+                    {
+                        objWriter.Where.Add(" FILENAME='" + sFNOnly.Replace("'", "''") +
+                                                "' AND DIR_PATH = '" + sPathOnly.Replace("'", "''") + "'");
+                    }
 
-                        objWriter.Execute();
-                        objWriter.Reset(true);
+                    objWriter.Execute();
+                    objWriter.Reset(true);
 
-                        StoreStream(m_sDestinationStoragePath, p_objFileContents, iFileId, p_sFileSize);
-                        break;
-                }
-
-                iReturnValue = 1;
+                    StoreStream(m_sDestinationStoragePath, p_objFileContents, iFileId, p_sFileSize);
+                    break;
             }
-            catch (FileInputOutputException p_objException)
-            {
-                throw p_objException;
-            }
-            catch (InvalidValueException p_objException)
-            {
-                throw p_objException;
-            }
-            catch (RMAppException p_objException)
-            {
-                throw p_objException;
-            }
-            catch (Exception p_objException)
-            {
-                throw p_objException;
-            }
+
+            int iReturnValue = 1;
             return iReturnValue;
         }
 
         private void StoreStream(string destinationStoragePath, Stream p_objFileContents, int fileId, string p_sFileSize)
         {
-            string attachSizeWithoutChunk = string.Empty;
             if (DbFactory.IsOracleDatabase(destinationStoragePath))
             {
                 StoreLargeStream_Oracle(p_objFileContents, fileId);
             }
             else
             {
-                attachSizeWithoutChunk = RMConfigurationManager.GetNameValueSectionSettings("AtachmentSize", connectionStrings.RMXSecurity, m_iClientId, localConfig)["AttachmentSizeWithoutChunk"];
+                string attachSizeWithoutChunk = RMConfigurationManager.GetNameValueSectionSettings("AtachmentSize", connectionStrings.RMXSecurity, m_iClientId, localConfig)["AttachmentSizeWithoutChunk"];
 
                 if (Convert.ToInt32(p_sFileSize) < Convert.ToInt32(attachSizeWithoutChunk))
                 {
@@ -690,8 +749,6 @@ namespace Utilities.Infrastructure.FileStorage
             string sPathOnly = "";
             string sFNOnly = "";
             long lFileSize = 0;
-            FileStream fStream = null;
-
             try
             {
                 if ((p_sDestinationFileName == null) || (p_sDestinationFileName.Trim() == ""))
@@ -700,7 +757,7 @@ namespace Utilities.Infrastructure.FileStorage
 
 
                 this.ParseFilePath(p_sDestinationFileName, ref sPathOnly, ref sFNOnly);
-                switch (m_enmStorageType)
+                switch (FileStorageType)
                 {
                     case StorageType.S3BucketStorage:
                         IAmazonS3 client;
@@ -715,17 +772,17 @@ namespace Utilities.Infrastructure.FileStorage
                                     Key = "Attachments/" + p_sDestinationFileName
                                 };
 
-                                using (GetObjectResponse response = await client.GetObjectAsync(request))
-                                {
-                                    lFileSize = response.Headers.ContentLength;
-                                }
+                                using GetObjectResponse response = await client.GetObjectAsync(request);
+                                lFileSize = response.Headers.ContentLength;
                             }
                             catch (AmazonS3Exception)
                             {
+                                throw new InvalidValueException(Globalization.GetString("FileStorageManager.StoreFile.DestPathNotSpecified", m_iClientId));
                             }
                         }
                         break;
                     case StorageType.FileSystemStorage:
+                        FileStream fStream;
                         using (fStream = File.Open(this.MaterializeFilename(sPathOnly, sFNOnly), FileMode.Open))
                             lFileSize = fStream.Length;
                         break;
@@ -734,7 +791,7 @@ namespace Utilities.Infrastructure.FileStorage
                             throw new InvalidValueException
                                 (Globalization.GetString("FileStorageManager.StoreFile.DestPathNotSpecified", m_iClientId));
 
-                        lFileSize = DbFactory.IsOracleDatabase(m_sDestinationStoragePath) == true ? RetrieveFileSize_Oracle(sFNOnly, sPathOnly) : RetrieveFileSize_SqlServer(sFNOnly, sPathOnly);
+                        lFileSize = DbFactory.IsOracleDatabase(m_sDestinationStoragePath) ? RetrieveFileSize_Oracle(sFNOnly, sPathOnly) : RetrieveFileSize_SqlServer(sFNOnly, sPathOnly);
                         break;
                 }
             }
@@ -748,157 +805,124 @@ namespace Utilities.Infrastructure.FileStorage
                 throw new RMAppException
                         (Globalization.GetString("FileStorageManager.GetFileSize.FileNotExist", m_iClientId), p_objException);
             }
-            catch (InvalidValueException p_objException)
-            {
-                throw p_objException;
-            }
-            catch (RMAppException p_objException)
-            {
-                throw p_objException;
-            }
-            catch (Exception p_objException)
-            {
-                throw p_objException;
-            }
             return lFileSize;
         }
 
-        private bool StoreLargeStream_Oracle(Stream sourceStream, int pi_StorageId)
+        private void StoreLargeStream_Oracle(Stream sourceStream, int pi_StorageId)
         {
-            OracleConnection orclCon = null;
-            OracleCommand orclCmd = null;
-            OracleBlob myLob = null;
-            OracleTransaction orclTrans = null;
-            String strSQL = string.Empty;
             int offset = 0;
-            byte[] b_Buffer = null;
             int BUFFER_LENGTH = 32768;
-            BinaryReader b_Reader = null;
-            bool bResult = false;
-            string connectionString = string.Empty;
-            try
+            BinaryReader b_Reader;
+            using (b_Reader = new System.IO.BinaryReader(sourceStream))
             {
-                using (b_Reader = new System.IO.BinaryReader(sourceStream))
+                OracleConnection orclCon;
+                using (orclCon = new OracleConnection(TranslateConnectionStringToNative(m_sDestinationStoragePath)))
                 {
-                    using (orclCon = new OracleConnection(TranslateConnectionStringToNative(m_sDestinationStoragePath)))
+                    orclCon.Open();
+                    OracleTransaction orclTrans = orclCon.BeginTransaction();
+                    OracleCommand orclCmd;
+                    using (orclCmd = orclCon.CreateCommand())
                     {
-                        orclCon.Open();
-                        orclTrans = orclCon.BeginTransaction();
-                        using (orclCmd = orclCon.CreateCommand())
+                        orclCmd.Transaction = orclTrans;
+                        string strSQL = "DECLARE xx BLOB; BEGIN DBMS_LOB.CREATETEMPORARY(xx, false, 0); :TempBLOB := xx; END;";
+                        OracleParameter parmData = new OracleParameter
                         {
-                            orclCmd.Transaction = orclTrans;
-                            strSQL = "DECLARE xx BLOB; BEGIN DBMS_LOB.CREATETEMPORARY(xx, false, 0); :TempBLOB := xx; END;";
-                            OracleParameter parmData = new OracleParameter();
-                            parmData.Direction = ParameterDirection.Output;
-                            parmData.OracleDbType = OracleDbType.Blob;
-                            parmData.ParameterName = "TempBLOB";
-                            orclCmd.Parameters.Add(parmData);
-                            orclCmd.CommandText = strSQL;
-                            orclCmd.ExecuteNonQuery();
-                            myLob = (OracleBlob)orclCmd.Parameters[0].Value;
-                            b_Buffer = b_Reader.ReadBytes(BUFFER_LENGTH);
+                            Direction = ParameterDirection.Output,
+                            OracleDbType = OracleDbType.Blob,
+                            ParameterName = "TempBLOB",
+                        };
+                        orclCmd.Parameters.Add(parmData);
+                        orclCmd.CommandText = strSQL;
+                        orclCmd.ExecuteNonQuery();
+                        OracleBlob myLob = (OracleBlob)orclCmd.Parameters[0].Value;
+                        byte[] b_Buffer = b_Reader.ReadBytes(BUFFER_LENGTH);
 
-                            while (b_Buffer.Length > 0)
-                            {
-                                myLob.Write(b_Buffer, offset, b_Buffer.Length);
-                                b_Buffer = b_Reader.ReadBytes(BUFFER_LENGTH);
-                            }
-
+                        while (b_Buffer.Length > 0)
+                        {
                             myLob.Write(b_Buffer, offset, b_Buffer.Length);
-                            strSQL = "UPDATE DOCUMENT_STORAGE SET DOC_BLOB=:TEXT_Lob WHERE STORAGE_ID=" + pi_StorageId;
-                            orclCmd = orclCon.CreateCommand();
-                            orclCmd.Transaction = orclTrans;
-                            parmData = new OracleParameter();
-                            parmData.Direction = ParameterDirection.Input;
-                            parmData.OracleDbType = OracleDbType.Blob;
-                            parmData.ParameterName = "TEXT_Lob";
-                            parmData.Value = myLob;
-                            orclCmd.Parameters.Add(parmData);
-                            orclCmd.CommandText = strSQL;
-                            orclCmd.ExecuteNonQuery();
+                            b_Buffer = b_Reader.ReadBytes(BUFFER_LENGTH);
                         }
-                        orclTrans.Commit();
-                        bResult = true;
-                        return bResult;
+
+                        myLob.Write(b_Buffer, offset, b_Buffer.Length);
+                        strSQL = "UPDATE DOCUMENT_STORAGE SET DOC_BLOB=:TEXT_Lob WHERE STORAGE_ID=" + pi_StorageId;
+                        orclCmd = orclCon.CreateCommand();
+                        orclCmd.Transaction = orclTrans;
+                        parmData = new OracleParameter
+                        {
+                            Direction = ParameterDirection.Input,
+                            OracleDbType = OracleDbType.Blob,
+                            ParameterName = "TEXT_Lob",
+                            Value = myLob,
+                        };
+                        orclCmd.Parameters.Add(parmData);
+                        orclCmd.CommandText = strSQL;
+                        orclCmd.ExecuteNonQuery();
                     }
+                    orclTrans.Commit();
                 }
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
         }
-        private bool StoreLargeStream_SqlServer(Stream sourceStream, int pi_StorageId)
+        private void StoreLargeStream_SqlServer(Stream sourceStream, int pi_StorageId)
         {
             SqlConnection sqlCon = null;
             SqlCommand sqlCmd = null;
-            String strSQL = string.Empty;
             int BUFFER_LENGTH = 12768;
             BinaryReader br = null;
             Byte[] Buffer = null;
             SqlCommand cmdUploadBinary = null;
             SqlParameter OffsetParam = null;
             SqlParameter BytesParam = null;
-            bool bResult = false;
             int Offset = 0;
             string connectionString = string.Empty;
-            try
-            {
-                connectionString = m_sDestinationStoragePath.Substring(m_sDestinationStoragePath.IndexOf(';') + 1);
-                using (sqlCon = new SqlConnection(connectionString))
-                using (sqlCmd = new SqlCommand("SET NOCOUNT ON;UPDATE DOCUMENT_STORAGE SET DOC_BLOB = 0x0 WHERE STORAGE_ID =" + pi_StorageId, sqlCon))
-                {
-                    sqlCon.Open();
-                    sqlCmd.ExecuteNonQuery();
-                    using (br = new System.IO.BinaryReader(sourceStream))
-                    {
-                        Offset = 0;
-                        Buffer = br.ReadBytes(BUFFER_LENGTH);
-                        cmdUploadBinary = new SqlCommand();
-                        cmdUploadBinary.Connection = sqlCon;
-                        cmdUploadBinary.CommandTimeout = 6000;
-                        cmdUploadBinary.CommandText = "UPDATE DOCUMENT_STORAGE SET DOC_BLOB.write(@Bytes,@Offset," + Buffer.Length + ") WHERE STORAGE_ID =" + pi_StorageId;
-                        OffsetParam = cmdUploadBinary.Parameters.Add("@Offset", SqlDbType.Int);
-                        OffsetParam.Value = Offset;
-                        BytesParam = cmdUploadBinary.Parameters.Add("@Bytes", SqlDbType.Binary, BUFFER_LENGTH);
-                        BytesParam.Value = Buffer;
 
-                        while (Buffer.Length > 0)
-                        {
-                            cmdUploadBinary.ExecuteNonQuery();
-                            Offset += Buffer.Length;
-                            OffsetParam.Value = Offset;
-                            Buffer = br.ReadBytes(BUFFER_LENGTH);
-                            BytesParam.Value = Buffer;
-                        }
+            connectionString = m_sDestinationStoragePath[(m_sDestinationStoragePath.IndexOf(';') + 1)..];
+            using (sqlCon = new SqlConnection(connectionString))
+            using (sqlCmd = new SqlCommand("SET NOCOUNT ON;UPDATE DOCUMENT_STORAGE SET DOC_BLOB = 0x0 WHERE STORAGE_ID =" + pi_StorageId, sqlCon))
+            {
+                sqlCon.Open();
+                sqlCmd.ExecuteNonQuery();
+                using (br = new System.IO.BinaryReader(sourceStream))
+                {
+                    Offset = 0;
+                    Buffer = br.ReadBytes(BUFFER_LENGTH);
+                    cmdUploadBinary = new SqlCommand
+                    {
+                        Connection = sqlCon,
+                        CommandTimeout = 6000,
+                        CommandText = "UPDATE DOCUMENT_STORAGE SET DOC_BLOB.write(@Bytes,@Offset," + Buffer.Length + ") WHERE STORAGE_ID =" + pi_StorageId,
+                    };
+                    OffsetParam = cmdUploadBinary.Parameters.Add("@Offset", SqlDbType.Int);
+                    OffsetParam.Value = Offset;
+                    BytesParam = cmdUploadBinary.Parameters.Add("@Bytes", SqlDbType.Binary, BUFFER_LENGTH);
+                    BytesParam.Value = Buffer;
+
+                    while (Buffer.Length > 0)
+                    {
+                        cmdUploadBinary.ExecuteNonQuery();
+                        Offset += Buffer.Length;
+                        OffsetParam.Value = Offset;
+                        Buffer = br.ReadBytes(BUFFER_LENGTH);
+                        BytesParam.Value = Buffer;
                     }
-                    bResult = true;
                 }
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
-            return bResult;
         }
 
-        private bool StoreStreamWithChunking_SqlServer(Stream sourceStream, int pi_StorageId, int p_sFileSize)
+        private void StoreStreamWithChunking_SqlServer(Stream sourceStream, int pi_StorageId, int p_sFileSize)
         {
             DbConnection sqlCon = null;
             DbCommand sqlCmd = null;
-            String strSQL = string.Empty;
             int BUFFER_LENGTH = 12768;
             BinaryReader br = null;
             Byte[] Buffer = null;
             int iMaxSizeLimit = 0;
             Byte[] content = null;
-            bool bResult = false;
             int Offset = 0;
             string connectionString = string.Empty;
             string attachSizeWithoutChunk = string.Empty;
             try
             {
-                connectionString = m_sDestinationStoragePath.Substring(m_sDestinationStoragePath.IndexOf(';') + 1);
+                connectionString = m_sDestinationStoragePath[(m_sDestinationStoragePath.IndexOf(';') + 1)..];
                 attachSizeWithoutChunk = RMConfigurationManager.GetNameValueSectionSettings("AtachmentSize", connectionStrings.RMXSecurity, m_iClientId, localConfig)["AttachmentSizeWithoutChunk"];
                 iMaxSizeLimit = Convert.ToInt32(attachSizeWithoutChunk);
                 content = new Byte[p_sFileSize];
@@ -917,7 +941,9 @@ namespace Utilities.Infrastructure.FileStorage
                             Offset += Buffer.Length;
                             Buffer = br.ReadBytes(BUFFER_LENGTH);
                             if (Offset > iMaxSizeLimit)
-                                throw new Exception("File size exceeds limit Configuration file,so need chunking.");
+                            {
+                                throw new RMAppException("File size exceeds limit Configuration file,so need chunking.");
+                            }
                         }
                     }
                     sqlCmd.CommandText = "UPDATE DOCUMENT_STORAGE SET DOC_BLOB = @Bytes WHERE STORAGE_ID = " + pi_StorageId;
@@ -933,64 +959,47 @@ namespace Utilities.Infrastructure.FileStorage
                     sqlCmd.Parameters.Add(objParam);
                     sqlCmd.ExecuteNonQuery();
                     sqlCmd = null;
-                    objParam = null;
-                    bResult = true;
                 }
             }
             catch (Exception ex)
             {
                 throw new RMAppException("Error occurred while storing large file to SQL Server document database.", ex);
             }
-            return bResult;
         }
 
-        private bool StoreLargeStream_FileSystem(Stream sourceStream, string p_sPath, string p_sFileName)
+        private void StoreLargeStream_FileSystem(Stream sourceStream, string p_sPath, string p_sFileName)
         {
-            FileStream targetStream = null;
             BinaryWriter objBinaryWriter = null;
-            string tempFilename = string.Empty;
             const int BufferLen = 4096;
-            byte[] buffer = new byte[BufferLen];
+            byte[] buffer;
             int count = 0;
-            bool bResult = false;
+            FileStream targetStream;
             try
             {
-                try
-                {
-                    targetStream = new FileStream(this.MaterializeFilename(p_sPath, p_sFileName), FileMode.Create);
-                }
-                catch (System.IO.DirectoryNotFoundException p_objException)
-                {
-                    throw new FileInputOutputException
-                        (Globalization.GetString("FileStorageManager.StoreFile.DestinationPathNotExist", m_iClientId), p_objException);
-                }
+                targetStream = new FileStream(this.MaterializeFilename(p_sPath, p_sFileName), FileMode.Create);
+            }
+            catch (System.IO.DirectoryNotFoundException p_objException)
+            {
+                throw new FileInputOutputException
+                    (Globalization.GetString("FileStorageManager.StoreFile.DestinationPathNotExist", m_iClientId), p_objException);
+            }
 
-                using (targetStream)
+            using (targetStream)
+            {
+                using (objBinaryWriter = new BinaryWriter(targetStream))
                 {
-                    using (objBinaryWriter = new BinaryWriter(targetStream))
+                    buffer = new byte[BufferLen];
+                    while ((count = sourceStream.Read(buffer, 0, BufferLen)) > 0)
                     {
-                        buffer = new byte[BufferLen];
-                        count = 0;
-                        while ((count = sourceStream.Read(buffer, 0, BufferLen)) > 0)
-                        {
-                            objBinaryWriter.Write(buffer, 0, count);
-                            objBinaryWriter.Flush();
-                        }
+                        objBinaryWriter.Write(buffer, 0, count);
+                        objBinaryWriter.Flush();
                     }
                 }
-
-                bResult = true;
-                return bResult;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
             }
         }
+
         public void UpdateFile(MemoryStream p_sSourceFile)
         {
-
-            DbWriter objWriter = null;
             try
             {
                 if (p_sSourceFile == null)
@@ -998,21 +1007,23 @@ namespace Utilities.Infrastructure.FileStorage
                         (Globalization.GetString("FileStorageManager.StoreFile.NullContents", m_iClientId));
 
 
-                if (m_enmStorageType == StorageType.DatabaseStorage)
+                if (FileStorageType == StorageType.DatabaseStorage)
                 {
+
+                    DbWriter objWriter;
                     using (objWriter = DbFactory.GetDbWriter(m_sDestinationStoragePath))
                     {
                         objWriter.Tables.Add("DOCUMENT_STORAGE");
                         objWriter.Fields.Add("DOC_BLOB", p_sSourceFile.ToArray());
-                        objWriter.Where.Add("STORAGE_ID = " + m_iStorageId.ToString());
+                        objWriter.Where.Add("STORAGE_ID = " + StorageId.ToString());
                         objWriter.Execute();
                         objWriter.Reset(true);
                     }
                 }
             }
-            catch (RMAppException p_objException)
+            catch (RMAppException)
             {
-                throw p_objException;
+                throw;
             }
             catch (Exception p_objException)
             {
@@ -1026,15 +1037,12 @@ namespace Utilities.Infrastructure.FileStorage
             string sPathOnly = "";
             string sFNOnly = "";
             MemoryStream objFileStream = null;
-            DbReader objReader = null;
-            StringBuilder sbSQL = null;
             byte[] arrDocBlob = null;
-            string sFileName = "";
             try
             {
                 ValidateFileName(p_sFileName);
                 this.ParseFilePath(p_sFileName, ref sPathOnly, ref sFNOnly);
-                switch (m_enmStorageType)
+                switch (FileStorageType)
                 {
                     case StorageType.S3BucketStorage:
                         IAmazonS3 client;
@@ -1048,18 +1056,16 @@ namespace Utilities.Infrastructure.FileStorage
                                     Key = "Attachments/" + p_sFileName
                                 };
 
-                                using (GetObjectResponse response = await client.GetObjectAsync(request))
+                                using GetObjectResponse response = await client.GetObjectAsync(request);
+                                RMConfigurator objRMconfig = new RMConfigurator(localConfig);
+                                p_sFileName = objRMconfig.TempPath + "\\" + this.MaterializeFilename(sPathOnly, sFNOnly);
+                                if (File.Exists(p_sFileName))
                                 {
-                                    RMConfigurator objRMconfig = new RMConfigurator(localConfig);
-                                    p_sFileName = objRMconfig.TempPath + "\\" + this.MaterializeFilename(sPathOnly, sFNOnly);
-                                    if (File.Exists(p_sFileName))
-                                    {
-                                        File.Delete(p_sFileName);
-                                    }
-                                    await response.WriteResponseStreamToFileAsync(p_sFileName, false, CancellationToken.None);
-                                    FileStream oFileStream = (new System.IO.FileStream(p_sFileName, System.IO.FileMode.Open, System.IO.FileAccess.Read));
-                                    objFileStream = StreamToMemory(oFileStream);
+                                    File.Delete(p_sFileName);
                                 }
+                                await response.WriteResponseStreamToFileAsync(p_sFileName, false, CancellationToken.None);
+                                FileStream oFileStream = (new System.IO.FileStream(p_sFileName, System.IO.FileMode.Open, System.IO.FileAccess.Read));
+                                objFileStream = StreamToMemory(oFileStream);
                             }
                             catch (AmazonS3Exception)
                             {
@@ -1068,7 +1074,7 @@ namespace Utilities.Infrastructure.FileStorage
                         }
                         break;
                     case StorageType.FileSystemStorage:
-                        sFileName = this.MaterializeFilename(sPathOnly, sFNOnly);
+                        string sFileName = this.MaterializeFilename(sPathOnly, sFNOnly);
                         ValidateFileExistence(sFileName, sFNOnly);
 
                         objFileStream = new MemoryStream(this.FileAsByteArray(sFileName));
@@ -1076,11 +1082,12 @@ namespace Utilities.Infrastructure.FileStorage
                     case StorageType.DatabaseStorage:
                         ValidateDestinationStoragePath();
 
-                        sbSQL = new StringBuilder();
+                        StringBuilder sbSQL = new StringBuilder();
                         sbSQL.Remove(0, sbSQL.Length);
                         sbSQL.Append("SELECT DOC_BLOB FROM DOCUMENT_STORAGE WHERE");
                         sbSQL.Append(" UPPER(FILENAME) = UPPER('" + sFNOnly.Replace("'", "''") + "') ");
                         sbSQL.Append(" AND DIR_PATH = '" + sPathOnly.Replace("'", "''") + "'");
+                        DbReader objReader;
                         using (objReader = DbFactory.GetDbReader(m_sDestinationStoragePath, sbSQL.ToString()))
                         {
                             if (objReader.Read())
@@ -1101,17 +1108,103 @@ namespace Utilities.Infrastructure.FileStorage
                 return objFileStream;
             }
 
-            catch (InvalidValueException p_objException)
+            catch (InvalidValueException)
             {
-                throw p_objException;
+                throw;
             }
-            catch (FileInputOutputException p_objException)
+            catch (FileInputOutputException)
             {
-                throw p_objException;
+                throw;
             }
-            catch (RMAppException p_objException)
+            catch (RMAppException)
             {
-                throw p_objException;
+                throw;
+            }
+            catch (Exception p_objException)
+            {
+                throw new RMAppException
+                    (Globalization.GetString("FileStorageManager.RetrieveFile.Error", m_iClientId), p_objException);
+            }
+        }
+        
+        /// <summary>This method retrieves a file from the document store and stores it in a temporary OS file system file or at the path specified to the method. Temporary file will be created in temporary directory and  will have the name specified in the document store - including its original extension.
+        /// </summary>
+        /// <param name="p_sFileName">Name of the file to be retrieved from document store (A document storage relative path + filename) Examples are \README.DOC, \SMNET\README.DOC, \RDMS\LOSSENGINE\README.DOC, etc.</param>
+        /// <param name="p_sOutputFileName">A UNC or DOS path + filename to write the file to</param>
+        /// <returns>Complete UNC or DOS file path (path + filename) of the file requested</returns>
+        public async Task<string> RetrieveFile(string p_sFileName, string p_sOutputFileName, string p_sUserName)
+        {
+            string sFNOnly = "";
+            string sPathOnly = "";
+            string sRetFileName = "";
+            int iRetry = 0;
+            const int NO_OF_RETRY = 25;
+            try
+            {
+                CheckFileSpecified(p_sFileName, "FileStorageManager.RetrieveFile.FileNotSpecified");
+
+                this.ParseFilePath(p_sFileName, ref sPathOnly, ref sFNOnly);
+                switch (FileStorageType)
+                {
+                    case StorageType.S3BucketStorage:
+                        IAmazonS3 client;
+                        using (client = new AmazonS3Client(RegionEndpoint.GetBySystemName(sRegion)))
+                        {
+                            try
+                            {
+                                GetObjectRequest request = new GetObjectRequest()
+                                {
+                                    BucketName = m_sDestinationStoragePath,
+                                    Key = "Attachments/" + p_sFileName
+                                };
+
+                                using GetObjectResponse response = await client.GetObjectAsync(request);
+
+                                DeleteFileIfExists(p_sOutputFileName, sPathOnly, sFNOnly);
+                                await response.WriteResponseStreamToFileAsync(p_sOutputFileName, false, CancellationToken.None);
+                                sRetFileName = p_sOutputFileName;
+                            }
+                            catch (AmazonS3Exception)
+                            {
+                                throw new FileInputOutputException(Globalization.GetString("FileStorageManager.RetrieveFile.SourceFileNotExist", m_iClientId));
+                            }
+                        }
+                        break;
+                    case StorageType.FileSystemStorage:
+                        sRetFileName = this.MaterializeFilename(sPathOnly, sFNOnly);
+                        CheckFileSpecified(sRetFileName, "FileStorageManager.RetrieveFile.SourceFileNotExist", sFNOnly);
+                        break;
+                    case StorageType.DatabaseStorage:
+                        if ((m_sDestinationStoragePath == null) || (m_sDestinationStoragePath.Trim() == ""))
+                            throw new InvalidValueException
+                                (Globalization.GetString("FileStorageManager.RetrieveFile.DestPathNotSpecified", m_iClientId));
+
+                        if ((p_sOutputFileName == null) || (p_sOutputFileName.Length == 0))
+                            p_sOutputFileName = Path.GetTempPath() + sFNOnly;
+
+                        if (!Directory.Exists(p_sOutputFileName.Substring(0, p_sOutputFileName.LastIndexOf("\\"))))
+                        {
+                            throw new FileInputOutputException(Globalization.GetString("FileStorageManager.RetrieveFile.DestinationPathNotExist"));
+                        }
+                        sRetFileName = RetrieveLargeStream(sFNOnly, sPathOnly, p_sOutputFileName, iRetry, NO_OF_RETRY);
+
+
+                        break;
+                }
+
+                return sRetFileName;
+            }
+            catch (FileInputOutputException)
+            {
+                throw;
+            }
+            catch (InvalidValueException)
+            {
+                throw;
+            }
+            catch (RMAppException)
+            {
+                throw;
             }
             catch (Exception p_objException)
             {
@@ -1228,16 +1321,14 @@ namespace Utilities.Infrastructure.FileStorage
             string sPathOnly = "";
             string sFNOnly = "";
             FileStream objFileStream = null;
-            string sFileName = "";
-            string tempFileDestinationPath = string.Empty;
-            string completedFileDestinationPath = string.Empty;
             FileDetail objFileDetail = new FileDetail();
             try
             {
                 CheckFileSpecified(p_sFileName, "FileStorageManager.RetrieveFile.FileNotSpecified");
 
                 this.ParseFilePath(p_sFileName, ref sPathOnly, ref sFNOnly);
-                switch (m_enmStorageType)
+                string sFileName;
+                switch (FileStorageType)
                 {
                     case StorageType.S3BucketStorage:
                         IAmazonS3 client;
@@ -1252,18 +1343,16 @@ namespace Utilities.Infrastructure.FileStorage
                                     Key = "Attachments/" + p_sFileName
                                 };
 
-                                using (GetObjectResponse response = await client.GetObjectAsync(request))
+                                using GetObjectResponse response = await client.GetObjectAsync(request);
+                                RMConfigurator objRMconfig = new RMConfigurator(localConfig);
+                                sFileName = objRMconfig.TempPath + "\\" + this.MaterializeFilename(sPathOnly, sFNOnly);
+                                if (File.Exists(sFileName))
                                 {
-                                    RMConfigurator objRMconfig = new RMConfigurator(localConfig);
-                                    sFileName = objRMconfig.TempPath + "\\" + this.MaterializeFilename(sPathOnly, sFNOnly);
-                                    if (File.Exists(sFileName))
-                                    {
-                                        File.Delete(sFileName);
-                                    }
-                                    await response.WriteResponseStreamToFileAsync(sFileName, false, CancellationToken.None);
-                                    objFileStream = new System.IO.FileStream(sFileName, System.IO.FileMode.Open, System.IO.FileAccess.Read);
-                                    p_sStreamFilePath = sFileName;
+                                    File.Delete(sFileName);
                                 }
+                                await response.WriteResponseStreamToFileAsync(sFileName, false, CancellationToken.None);
+                                objFileStream = new System.IO.FileStream(sFileName, System.IO.FileMode.Open, System.IO.FileAccess.Read);
+                                p_sStreamFilePath = sFileName;
                             }
                             catch (AmazonS3Exception)
                             {
@@ -1282,7 +1371,7 @@ namespace Utilities.Infrastructure.FileStorage
                         if (!System.IO.Directory.Exists(RMConfigurationManager.GetAppSetting(localConfig, "BasePath") + "\\uploadtemp\\"))
                             System.IO.Directory.CreateDirectory(RMConfigurationManager.GetAppSetting(localConfig, "BasePath") + "\\uploadtemp\\");
 
-                        tempFileDestinationPath = RMConfigurationManager.GetAppSetting(localConfig, "BasePath") + "\\uploadtemp\\" + System.Guid.NewGuid().ToString() + "_Temp";
+                        string tempFileDestinationPath = RMConfigurationManager.GetAppSetting(localConfig, "BasePath") + "\\uploadtemp\\" + System.Guid.NewGuid().ToString() + "_Temp";
 
                         if (DbFactory.IsOracleDatabase(m_sDestinationStoragePath))
                         {
@@ -1295,7 +1384,7 @@ namespace Utilities.Infrastructure.FileStorage
 
                         FileNotExist(tempFileDestinationPath);
 
-                        completedFileDestinationPath = tempFileDestinationPath.Replace("_Temp", "_Completed");
+                        string completedFileDestinationPath = tempFileDestinationPath.Replace("_Temp", "_Completed");
                         File.Move(tempFileDestinationPath, completedFileDestinationPath);
                         objFileStream = new System.IO.FileStream(completedFileDestinationPath, System.IO.FileMode.Open, System.IO.FileAccess.Read);
 
@@ -1303,26 +1392,26 @@ namespace Utilities.Infrastructure.FileStorage
                         break;
 
                 }
-                objFileDetail.fileContent = objFileStream;
-                objFileDetail.filePath = p_sStreamFilePath;
+                objFileDetail.FileContent = objFileStream;
+                objFileDetail.FilePath = p_sStreamFilePath;
                 return objFileDetail;
             }
 
-            catch (InvalidValueException p_objException)
+            catch (InvalidValueException)
             {
-                throw p_objException;
+                throw;
             }
-            catch (DirectoryNotFoundException p_objException)
+            catch (DirectoryNotFoundException)
             {
-                throw p_objException;
+                throw;
             }
-            catch (FileInputOutputException p_objException)
+            catch (FileInputOutputException)
             {
-                throw p_objException;
+                throw;
             }
-            catch (RMAppException p_objException)
+            catch (RMAppException)
             {
-                throw p_objException;
+                throw;
             }
             catch (Exception p_objException)
             {
@@ -1330,153 +1419,120 @@ namespace Utilities.Infrastructure.FileStorage
                     (Globalization.GetString("FileStorageManager.RetrieveFile.Error", m_iClientId), p_objException);
             }
         }
-        private bool RetrieveLargeStream_Oracle(string ps_FNOnly, string ps_PathOnly, string ps_DestinationPath)
+        private void RetrieveLargeStream_Oracle(string ps_FNOnly, string ps_PathOnly, string ps_DestinationPath)
         {
-            string connectionString = string.Empty;
-            OracleConnection orclCon = null;
-            OracleCommand orclCmd = null;
-            OracleDataReader orclReader = null;
             OracleBlob myLob = null;
-            String strSQL = string.Empty;
             byte[] buffer = null;
             int BUFFER_LENGTH = 32768; // Chunk size.
             FileStream objStream = null;
-            bool bResult = false;
-            StringBuilder sbSQL = null;
             int actualLength = 0;
-
-            try
+            OracleConnection orclCon;
+            using (orclCon = new OracleConnection(TranslateConnectionStringToNative(m_sDestinationStoragePath)))
             {
-                using (orclCon = new OracleConnection(TranslateConnectionStringToNative(m_sDestinationStoragePath)))
+                orclCon.Open();
+                OracleCommand orclCmd;
+                using (orclCmd = orclCon.CreateCommand())
                 {
-                    orclCon.Open();
-                    using (orclCmd = orclCon.CreateCommand())
+                    StringBuilder sbSQL = new StringBuilder();
+                    sbSQL.Append("SELECT DOC_BLOB FROM DOCUMENT_STORAGE WHERE");
+                    sbSQL.Append(" UPPER(FILENAME) = UPPER('" + ps_FNOnly.Replace("'", "''") + "') ");
+                    sbSQL.Append(" AND DIR_PATH = '" + ps_PathOnly + "'");
+                    orclCmd.CommandText = sbSQL.ToString();
+                    OracleDataReader orclReader;
+                    using (orclReader = orclCmd.ExecuteReader())
                     {
-                        sbSQL = new StringBuilder();
-                        sbSQL.Append("SELECT DOC_BLOB FROM DOCUMENT_STORAGE WHERE");
-                        sbSQL.Append(" UPPER(FILENAME) = UPPER('" + ps_FNOnly.Replace("'", "''") + "') ");
-                        sbSQL.Append(" AND DIR_PATH = '" + ps_PathOnly + "'");
-                        orclCmd.CommandText = sbSQL.ToString();
-                        using (orclReader = orclCmd.ExecuteReader())
+                        using (objStream = new System.IO.FileStream(ps_DestinationPath, System.IO.FileMode.Create, System.IO.FileAccess.Write))
                         {
-                            using (objStream = new System.IO.FileStream(ps_DestinationPath, System.IO.FileMode.Create, System.IO.FileAccess.Write))
+                            orclReader.Read();
+                            if (!orclReader.HasRows)
                             {
-                                orclReader.Read();
-                                if (!orclReader.HasRows)
-                                {
-                                    throw new RMAppException(string.Format(Globalization.GetString("FileStorageManager.RetrieveFile.SourceFileNotExist", m_iClientId), ps_FNOnly));
-                                }
-                                myLob = orclReader.GetOracleBlob(0);
-                                buffer = new byte[BUFFER_LENGTH];
-                                while ((actualLength = myLob.Read(buffer, 0, buffer.Length)) > 0)
-                                {
-                                    objStream.Write(buffer, 0, actualLength);
-                                }
+                                throw new RMAppException(string.Format(Globalization.GetString("FileStorageManager.RetrieveFile.SourceFileNotExist", m_iClientId), ps_FNOnly));
+                            }
+                            myLob = orclReader.GetOracleBlob(0);
+                            buffer = new byte[BUFFER_LENGTH];
+                            while ((actualLength = myLob.Read(buffer, 0, buffer.Length)) > 0)
+                            {
+                                objStream.Write(buffer, 0, actualLength);
                             }
                         }
                     }
                 }
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
-            return bResult;
         }
 
-        private bool RetrieveLargeStream_SQLServer(string ps_FNOnly, string ps_PathOnly, string ps_DestinationPath)
+        private void RetrieveLargeStream_SQLServer(string ps_FNOnly, string ps_PathOnly, string ps_DestinationPath)
         {
-            FileStream objStream = null;
-            Byte[] objBuffer = null;
-            SqlConnection objCon = null;
+            byte[] objBuffer = null;
             int PictureCol = 0;
             int BUFFER_LENGTH = 32768;
-            string connectionString = string.Empty;
-            SqlCommand cmdGetPointer = null;
-            SqlParameter LengthOutParam = null;
-            SqlParameter StorageIdOutParam = null;
-            SqlCommand cmdReadBinary = null;
-            SqlParameter SizeParam = null;
-            SqlParameter OffsetParam = null;
-            SqlDataReader dr = null;
             int Offset = 0;
-            bool bResult = false;
-            StringBuilder sbSQL = null;
-            try
+            string connectionString = m_sDestinationStoragePath[(m_sDestinationStoragePath.IndexOf(';') + 1)..];
+            SqlConnection objCon;
+            using (objCon = new SqlConnection(connectionString))
             {
-                connectionString = m_sDestinationStoragePath.Substring(m_sDestinationStoragePath.IndexOf(';') + 1);
-                using (objCon = new SqlConnection(connectionString))
+                StringBuilder sbSQL = new StringBuilder();
+                sbSQL.Append("SELECT @StoreId=STORAGE_ID,@Length=DataLength(DOC_BLOB) FROM DOCUMENT_STORAGE WHERE");
+                sbSQL.Append(" UPPER(FILENAME) = UPPER('" + ps_FNOnly.Replace("'", "''") + "') ");
+                sbSQL.Append(" AND DIR_PATH = '" + ps_PathOnly + "'");
+                SqlCommand cmdGetPointer = new SqlCommand(sbSQL.ToString(), objCon);
+                SqlParameter LengthOutParam = cmdGetPointer.Parameters.Add("@Length", SqlDbType.Int);
+                LengthOutParam.Direction = ParameterDirection.Output;
+                SqlParameter StorageIdOutParam = cmdGetPointer.Parameters.Add("@StoreId", SqlDbType.Int);
+                StorageIdOutParam.Direction = ParameterDirection.Output;
+                objCon.Open();
+                cmdGetPointer.ExecuteNonQuery();
+                sbSQL.Remove(0, sbSQL.Length);
+                objBuffer = new Byte[BUFFER_LENGTH];
+                SqlCommand cmdReadBinary;
+                using (cmdReadBinary = new SqlCommand("SELECT SUBSTRING(DOCUMENT_STORAGE.DOC_BLOB,@Offset,@Size) as Buff FROM DOCUMENT_STORAGE WHERE STORAGE_ID=" + StorageIdOutParam.Value, objCon))
                 {
-                    sbSQL = new StringBuilder();
-                    sbSQL.Append("SELECT @StoreId=STORAGE_ID,@Length=DataLength(DOC_BLOB) FROM DOCUMENT_STORAGE WHERE");
-                    sbSQL.Append(" UPPER(FILENAME) = UPPER('" + ps_FNOnly.Replace("'", "''") + "') ");
-                    sbSQL.Append(" AND DIR_PATH = '" + ps_PathOnly + "'");
-                    cmdGetPointer = new SqlCommand(sbSQL.ToString(), objCon);
-                    LengthOutParam = cmdGetPointer.Parameters.Add("@Length", SqlDbType.Int);
-                    LengthOutParam.Direction = ParameterDirection.Output;
-                    StorageIdOutParam = cmdGetPointer.Parameters.Add("@StoreId", SqlDbType.Int);
-                    StorageIdOutParam.Direction = ParameterDirection.Output;
-                    objCon.Open();
-                    cmdGetPointer.ExecuteNonQuery();
-                    cmdGetPointer = null;
-                    sbSQL.Remove(0, sbSQL.Length);
-                    objBuffer = new Byte[BUFFER_LENGTH];
-                    using (cmdReadBinary = new SqlCommand("SELECT SUBSTRING(DOCUMENT_STORAGE.DOC_BLOB,@Offset,@Size) as Buff FROM DOCUMENT_STORAGE WHERE STORAGE_ID=" + StorageIdOutParam.Value, objCon))
+                    SqlParameter SizeParam = cmdReadBinary.Parameters.Add("@Size", SqlDbType.Int);
+                    SqlParameter OffsetParam = cmdReadBinary.Parameters.Add("@Offset", SqlDbType.Int);
+                    FileStream objStream;
+                    using (objStream = new System.IO.FileStream(ps_DestinationPath, System.IO.FileMode.Create, System.IO.FileAccess.Write))
                     {
-                        SizeParam = cmdReadBinary.Parameters.Add("@Size", SqlDbType.Int);
-                        OffsetParam = cmdReadBinary.Parameters.Add("@Offset", SqlDbType.Int);
-                        using (objStream = new System.IO.FileStream(ps_DestinationPath, System.IO.FileMode.Create, System.IO.FileAccess.Write))
+                        OffsetParam.Value = Offset + 1;
+
+                        do
                         {
-                            OffsetParam.Value = Offset + 1;
-
-                            do
+                            if (LengthOutParam.Value is DBNull)
                             {
-                                if (LengthOutParam.Value is DBNull)
-                                {
-                                    throw new RMAppException(string.Format(Globalization.GetString("FileStorageManager.RetrieveFile.SourceFileNotExist", m_iClientId), ps_FNOnly));
-                                }
-                                if ((Offset + BUFFER_LENGTH) >= System.Convert.ToInt32(LengthOutParam.Value))
-                                    SizeParam.Value = System.Convert.ToInt32(LengthOutParam.Value) - Offset;
-                                else SizeParam.Value = BUFFER_LENGTH;
+                                throw new RMAppException(string.Format(Globalization.GetString("FileStorageManager.RetrieveFile.SourceFileNotExist", m_iClientId), ps_FNOnly));
+                            }
+                            if ((Offset + BUFFER_LENGTH) >= System.Convert.ToInt32(LengthOutParam.Value))
+                                SizeParam.Value = System.Convert.ToInt32(LengthOutParam.Value) - Offset;
+                            else SizeParam.Value = BUFFER_LENGTH;
 
-                                using (dr = cmdReadBinary.ExecuteReader(CommandBehavior.SingleResult))
-                                {
-                                    dr.Read();
-                                    dr.GetBytes(PictureCol, 0, objBuffer, 0, System.Convert.ToInt32(SizeParam.Value));
-                                }
-                                objStream.Write(objBuffer, 0, System.Convert.ToInt32(SizeParam.Value));
-                                Offset += BUFFER_LENGTH;
-                                OffsetParam.Value = Offset + 1;
-                            } while (Offset < System.Convert.ToInt32(LengthOutParam.Value));
-                        }
+                            SqlDataReader dr;
+                            using (dr = cmdReadBinary.ExecuteReader(CommandBehavior.SingleResult))
+                            {
+                                dr.Read();
+                                dr.GetBytes(PictureCol, 0, objBuffer, 0, System.Convert.ToInt32(SizeParam.Value));
+                            }
+                            objStream.Write(objBuffer, 0, System.Convert.ToInt32(SizeParam.Value));
+                            Offset += BUFFER_LENGTH;
+                            OffsetParam.Value = Offset + 1;
+                        } while (Offset < System.Convert.ToInt32(LengthOutParam.Value));
                     }
                 }
-                bResult = true;
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
-            return bResult;
         }
 
         public string TranslateConnectionStringToNative(string sConnectionString)
         {
-            string strParsedConnectionString = string.Empty, strProviderConnectionString = string.Empty;
-            strParsedConnectionString = RemoveNameValuePair(sConnectionString, "driver");
+            string strParsedConnectionString = RemoveNameValuePair(sConnectionString, "driver");
             string ORCL_REGEX = "(Server=(?<TNS_NAME>[^;]+);Dbq=(?<TNS_NAME>[^;]+);UID=(?<UID>[^;]+);PWD=(?<PWD>[^;]+);)|(DBQ=(?<TNS_NAME>[^;]+);UID=(?<UID>[^;]+);PWD=(?<PWD>[^;]+);)";
             string ORCL_REPLACE_REGEX = "Data Source=${TNS_NAME};User Id=${UID};Password=${PWD};";
-            strProviderConnectionString = Regex.Replace(strParsedConnectionString, ORCL_REGEX, ORCL_REPLACE_REGEX, RegexOptions.IgnoreCase);
+            string strProviderConnectionString = Regex.Replace(strParsedConnectionString, ORCL_REGEX, ORCL_REPLACE_REGEX, RegexOptions.IgnoreCase);
             return strProviderConnectionString;
         }
 
         private static string RemoveNameValuePair(string sSource, string sItemName)
         {
             string[] sPairs = sSource.Split(';');
-            string[] sPair = null;
             for (int i = 0; i < sPairs.Length; i++)
             {
-                sPair = sPairs[i].Split('=');
+                string[] sPair = sPairs[i].Split('=');
                 if (sPair[0].Trim().Equals(sItemName, StringComparison.OrdinalIgnoreCase))
                     return String.Join(";", sPairs, 0, i) + String.Join(";", sPairs, i + 1, ((sPairs.Length - i) - 1));
             }
@@ -1486,179 +1542,59 @@ namespace Utilities.Infrastructure.FileStorage
         private long RetrieveFileSize_Oracle(string ps_FNOnly, string ps_PathOnly)
         {
             long lFileSize = 0;
-            string connectionString = string.Empty;
-            string[] arrConnectionString;
-            OracleConnection orclCon = null;
-            OracleCommand orclCmd = null;
             OracleDataReader orclReader = null;
-            StringBuilder sbSQL = null;
+            OracleConnection orclCon;
 
-            try
+            using (orclCon = new OracleConnection(TranslateConnectionStringToNative(m_sDestinationStoragePath)))
             {
-                arrConnectionString = m_sDestinationStoragePath.Split(';');
-                for (int item = 0; item < arrConnectionString.GetUpperBound(0); item++)
+                orclCon.Open();
+                OracleCommand orclCmd;
+                using (orclCmd = orclCon.CreateCommand())
                 {
-                    if (arrConnectionString[item] != string.Empty)
+                    StringBuilder sbSQL = new StringBuilder();
+                    sbSQL.Append("SELECT DBMS_LOB.GETLENGTH(DOC_BLOB) FROM DOCUMENT_STORAGE WHERE");
+                    sbSQL.Append(" UPPER(FILENAME) = UPPER(:FNOnly) ");
+                    sbSQL.Append(" AND DIR_PATH = :PathOnly");
+                    orclCmd.Parameters.Add("FNOnly", ps_FNOnly.Replace("'", "\'"));
+                    orclCmd.Parameters.Add("PathOnly", ps_PathOnly);
+                    orclCmd.CommandText = sbSQL.ToString();
+                    using (orclReader = orclCmd.ExecuteReader())
                     {
-                        if ((arrConnectionString[item].IndexOf("Driver=") == -1) && (arrConnectionString[item].IndexOf("DBQ=") == -1))
-                        {
-                            connectionString += arrConnectionString[item] + ";";
-                        }
-                    }
-                }
-
-                using (orclCon = new OracleConnection(TranslateConnectionStringToNative(m_sDestinationStoragePath)))
-                {
-                    orclCon.Open();
-                    using (orclCmd = orclCon.CreateCommand())
-                    {
-                        sbSQL = new StringBuilder();
-                        sbSQL.Append("SELECT DBMS_LOB.GETLENGTH(DOC_BLOB) FROM DOCUMENT_STORAGE WHERE");
-                        sbSQL.Append(" UPPER(FILENAME) = UPPER(:FNOnly) ");
-                        sbSQL.Append(" AND DIR_PATH = :PathOnly");
-                        orclCmd.Parameters.Add("FNOnly", ps_FNOnly.Replace("'", "\'"));
-                        orclCmd.Parameters.Add("PathOnly", ps_PathOnly);
-                        orclCmd.CommandText = sbSQL.ToString();
-                        using (orclReader = orclCmd.ExecuteReader())
-                        {
-                            if (orclReader.Read())
-                                lFileSize = orclReader.GetInt64(0);
-                        }
+                        if (orclReader.Read())
+                            lFileSize = orclReader.GetInt64(0);
                     }
                 }
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
+
             return lFileSize;
         }
 
         private long RetrieveFileSize_SqlServer(string ps_FNOnly, string ps_PathOnly)
         {
-            DbConnection objCon = null;
-            string connectionString = string.Empty;
-            DbReader docReader = null;
-            StringBuilder sbSQL = null;
             long lFileSize = 0;
 
-            try
+            DbConnection objCon;
+            using (objCon = DbFactory.GetDbConnection(this.m_sDestinationStoragePath))
             {
-                using (objCon = DbFactory.GetDbConnection(this.m_sDestinationStoragePath))
+                objCon.Open();
+                StringBuilder sbSQL = new StringBuilder();
+                sbSQL.Append("SELECT DataLength(DOC_BLOB) length FROM DOCUMENT_STORAGE WHERE");
+                sbSQL.Append(" FILENAME = ~FNOnly~");
+                sbSQL.Append(" AND DIR_PATH = ~PathOnly~");
+                Dictionary<string, string> dictParams = new Dictionary<string, string>
                 {
-                    objCon.Open();
-                    sbSQL = new StringBuilder();
-                    sbSQL.Append("SELECT DataLength(DOC_BLOB) length FROM DOCUMENT_STORAGE WHERE");
-                    sbSQL.Append(" FILENAME = ~FNOnly~");
-                    sbSQL.Append(" AND DIR_PATH = ~PathOnly~");
-                    Dictionary<string, string> dictParams = new Dictionary<string, string>();
-                    dictParams.Add("FNOnly", ps_FNOnly.Replace("'", "\'"));
-                    dictParams.Add("PathOnly", ps_PathOnly);
-                    using (docReader = DbFactory.ExecuteReader(m_sDestinationStoragePath, sbSQL.ToString(), dictParams))
-                    {
-                        docReader.Read();
-                        lFileSize = (long)docReader.GetValue(0);
-                    }
+                    { "FNOnly", ps_FNOnly.Replace("'", "\'") },
+                    { "PathOnly", ps_PathOnly },
+                };
+                DbReader docReader;
+                using (docReader = DbFactory.ExecuteReader(m_sDestinationStoragePath, sbSQL.ToString(), dictParams))
+                {
+                    docReader.Read();
+                    lFileSize = (long)docReader.GetValue(0);
                 }
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
+
             return lFileSize;
-        }
-
-
-        /// <summary>This method retrieves a file from the document store and stores it in a temporary OS file system file or at the path specified to the method. Temporary file will be created in temporary directory and  will have the name specified in the document store - including its original extension.
-        /// </summary>
-        /// <param name="p_sFileName">Name of the file to be retrieved from document store (A document storage relative path + filename) Examples are \README.DOC, \SMNET\README.DOC, \RDMS\LOSSENGINE\README.DOC, etc.</param>
-        /// <param name="p_sOutputFileName">A UNC or DOS path + filename to write the file to</param>
-        /// <returns>Complete UNC or DOS file path (path + filename) of the file requested</returns>
-        public async Task<string> RetrieveFile(string p_sFileName, string p_sOutputFileName, string p_sUserName)
-        {
-            string sFNOnly = "";
-            string sPathOnly = "";
-            string sRetFileName = "";
-
-            string sTemp = "";
-            int iPosition = 0;
-            int iRetry = 0;
-            const int NO_OF_RETRY = 25;
-            string sSQL = string.Empty;
-            try
-            {
-                CheckFileSpecified(p_sFileName, "FileStorageManager.RetrieveFile.FileNotSpecified");
-
-                this.ParseFilePath(p_sFileName, ref sPathOnly, ref sFNOnly);
-                switch (m_enmStorageType)
-                {
-                    case StorageType.S3BucketStorage:
-                        IAmazonS3 client;
-                        using (client = new AmazonS3Client(RegionEndpoint.GetBySystemName(sRegion)))
-                        {
-                            try
-                            {
-                                GetObjectRequest request = new GetObjectRequest()
-                                {
-                                    BucketName = m_sDestinationStoragePath,
-                                    Key = "Attachments/" + p_sFileName
-                                };
-
-                                using (GetObjectResponse response = await client.GetObjectAsync(request))
-                                {
-
-                                    DeleteFileIfExists(p_sOutputFileName, sPathOnly, sFNOnly);
-                                    await response.WriteResponseStreamToFileAsync(p_sOutputFileName, false, CancellationToken.None);
-                                    sRetFileName = p_sOutputFileName;
-                                }
-                            }
-                            catch (AmazonS3Exception)
-                            {
-                                throw new FileInputOutputException(Globalization.GetString("FileStorageManager.RetrieveFile.SourceFileNotExist", m_iClientId));
-                            }
-                        }
-                        break;
-                    case StorageType.FileSystemStorage:
-                        sRetFileName = this.MaterializeFilename(sPathOnly, sFNOnly);
-                        CheckFileSpecified(sRetFileName, "FileStorageManager.RetrieveFile.SourceFileNotExist", sFNOnly);
-                        break;
-                    case StorageType.DatabaseStorage:
-                        if ((m_sDestinationStoragePath == null) || (m_sDestinationStoragePath.Trim() == ""))
-                            throw new InvalidValueException
-                                (Globalization.GetString("FileStorageManager.RetrieveFile.DestPathNotSpecified", m_iClientId));
-
-                        if ((p_sOutputFileName == null) || (p_sOutputFileName.Length == 0))
-                            p_sOutputFileName = Path.GetTempPath() + sFNOnly;
-
-                        if (!Directory.Exists(p_sOutputFileName.Substring(0, p_sOutputFileName.LastIndexOf("\\"))))
-                        {
-                            throw new FileInputOutputException(Globalization.GetString("FileStorageManager.RetrieveFile.DestinationPathNotExist"));
-                        }
-                        sRetFileName = RetrieveLargeStream(sFNOnly, sPathOnly, p_sOutputFileName, iRetry, NO_OF_RETRY);
-
-
-                        break;
-                }
-
-                return sRetFileName;
-            }
-            catch (FileInputOutputException p_objException)
-            {
-                throw p_objException;
-            }
-            catch (InvalidValueException p_objException)
-            {
-                throw p_objException;
-            }
-            catch (RMAppException p_objException)
-            {
-                throw p_objException;
-            }
-            catch (Exception p_objException)
-            {
-                throw new RMAppException
-                    (Globalization.GetString("FileStorageManager.RetrieveFile.Error", m_iClientId), p_objException);
-            }
         }
 
         /// <summary>This method copies a file from one place in the document storage to another. It will overwrite any existing file with same name and path in the destination store. </summary>
@@ -1669,20 +1605,14 @@ namespace Utilities.Infrastructure.FileStorage
         {
             string sPathOnly = "";
             string sFNOnly = "";
-            int iFileId = 0;
-            int iReturnValue = 0;
-            DbReader objReader = null;
-            string sSourceFile = "";
-            string sDestFile = "";
-            StringBuilder sbSql = null;
-            DbWriter objWriter = null;
+            int iReturnValue;
             try
             {
                 CheckFileSpecified(p_sSourceFileName, "FileStorageManager.CopyFile.SourceFileNotSpecified");
                 CheckFileSpecified(p_sDestinationFileName, "FileStorageManager.CopyFile.DestinationFileNotSpecified");
                 this.ParseFilePath(p_sSourceFileName, ref sPathOnly, ref sFNOnly);
 
-                switch (m_enmStorageType)
+                switch (FileStorageType)
                 {
                     case StorageType.S3BucketStorage:
                         IAmazonS3 client;
@@ -1706,12 +1636,12 @@ namespace Utilities.Infrastructure.FileStorage
                         }
                         break;
                     case StorageType.FileSystemStorage:
-                        sSourceFile = this.MaterializeFilename(sPathOnly, sFNOnly);
+                        string sSourceFile = this.MaterializeFilename(sPathOnly, sFNOnly);
                         ValidateFileExistence(sSourceFile, "FileStorageManager.CopyFile.SourceFileNotFound");
                         sPathOnly = "";
                         sFNOnly = "";
                         this.ParseFilePath(p_sDestinationFileName, ref sPathOnly, ref sFNOnly);
-                        sDestFile = this.MaterializeFilename(sPathOnly, sFNOnly);
+                        string sDestFile = this.MaterializeFilename(sPathOnly, sFNOnly);
                         try
                         {
                             File.Copy(sSourceFile, sDestFile, true);
@@ -1725,18 +1655,20 @@ namespace Utilities.Infrastructure.FileStorage
                     case StorageType.DatabaseStorage:
                         ValidateDestinationStoragePath();
 
-                        iFileId = this.GetNextUID("DOCUMENT_STORAGE");
-                        sbSql = new StringBuilder();
+                        int iFileId = this.GetNextUID("DOCUMENT_STORAGE");
+                        StringBuilder sbSql = new StringBuilder();
                         sbSql.Remove(0, sbSql.Length);
                         sbSql.Append("SELECT STORAGE_ID, FILENAME, DIR_PATH, STORE_TYPE, DOC_BLOB ");
                         sbSql.Append(" FROM DOCUMENT_STORAGE WHERE UPPER(FILENAME) = UPPER('"
                                         + sFNOnly.Replace("'", "''") + "')");
                         sbSql.Append(" AND DIR_PATH = '" + sPathOnly.Replace("'", "''") + "'");
 
+                        DbReader objReader;
                         using (objReader = DbFactory.GetDbReader(m_sDestinationStoragePath, sbSql.ToString()))
                         {
                             if (objReader.Read())
                             {
+                                DbWriter objWriter;
                                 using (objWriter = DbFactory.GetDbWriter(m_sDestinationStoragePath))
                                 {
                                     objWriter.Tables.Add("DOCUMENT_STORAGE");
@@ -1763,17 +1695,17 @@ namespace Utilities.Infrastructure.FileStorage
 
                 iReturnValue = 1;
             }
-            catch (InvalidValueException p_objException)
+            catch (InvalidValueException)
             {
-                throw p_objException;
+                throw;
             }
-            catch (FileInputOutputException p_objException)
+            catch (FileInputOutputException)
             {
-                throw p_objException;
+                throw;
             }
-            catch (RMAppException p_objException)
+            catch (RMAppException)
             {
-                throw p_objException;
+                throw;
             }
             catch (Exception p_objException)
             {
@@ -1790,13 +1722,9 @@ namespace Utilities.Infrastructure.FileStorage
         /// <returns>1 - Success; 0 - Failure</returns>
         public async Task<int> DeleteFile(string p_sFileName)
         {
-            int iReturnValue = 0;
             string sPathOnly = "";
             string sFNOnly = "";
-            string sDeleteFileName = "";
-            StringBuilder sbSql = null;
-            DbConnection objConn = null;
-            int iRowsAffected = 0;
+            int iReturnValue;
             try
             {
                 if ((p_sFileName == null) || (p_sFileName.Trim() == ""))
@@ -1804,7 +1732,7 @@ namespace Utilities.Infrastructure.FileStorage
                         (Globalization.GetString("FileStorageManager.DeleteFile.FileNotSpecified", m_iClientId));
 
                 this.ParseFilePath(p_sFileName, ref sPathOnly, ref sFNOnly);
-                switch (m_enmStorageType)
+                switch (FileStorageType)
                 {
                     case StorageType.S3BucketStorage:
                         IAmazonS3 client;
@@ -1818,15 +1746,17 @@ namespace Utilities.Infrastructure.FileStorage
                                     Key = "Attachments/" + p_sFileName
                                 };
 
-                                DeleteObjectResponse response = await client.DeleteObjectAsync(request);
+                                _ = await client.DeleteObjectAsync(request);
                             }
-                            catch (AmazonS3Exception)
+                            catch (AmazonS3Exception exception)
                             {
+                                throw new RMAppException
+                    (Globalization.GetString("FileStorageManager.DeleteFile.Error", m_iClientId), exception);
                             }
                         }
                         break;
                     case StorageType.FileSystemStorage:
-                        sDeleteFileName = this.MaterializeFilename(sPathOnly, sFNOnly);
+                        string sDeleteFileName = this.MaterializeFilename(sPathOnly, sFNOnly);
                         if (!File.Exists(sDeleteFileName))
                         {
                             iReturnValue = 1;
@@ -1839,16 +1769,17 @@ namespace Utilities.Infrastructure.FileStorage
                     case StorageType.DatabaseStorage:
                         ValidateDestinationStoragePath();
 
-                        sbSql = new StringBuilder();
+                        StringBuilder sbSql = new StringBuilder();
                         sbSql.Remove(0, sbSql.Length);
                         sbSql.Append("DELETE FROM DOCUMENT_STORAGE WHERE");
                         sbSql.Append(" UPPER(FILENAME) = UPPER('" + sFNOnly.Replace("'", "''") + "')");
                         sbSql.Append(" AND DIR_PATH = '" + sPathOnly.Replace("'", "''") + "'");
 
+                        DbConnection objConn;
                         using (objConn = DbFactory.GetDbConnection(m_sDestinationStoragePath))
                         {
                             objConn.Open();
-                            iRowsAffected = objConn.ExecuteNonQuery(sbSql.ToString());
+                            int iRowsAffected = objConn.ExecuteNonQuery(sbSql.ToString());
                             if (iRowsAffected == 0)
                                 throw new FileInputOutputException
                                     (Globalization.GetString("FileStorageManager.DeleteFile.FileNotFound", m_iClientId));
@@ -1858,17 +1789,17 @@ namespace Utilities.Infrastructure.FileStorage
 
                 iReturnValue = 1;
             }
-            catch (FileInputOutputException p_objException)
+            catch (FileInputOutputException)
             {
-                throw p_objException;
+                throw;
             }
-            catch (InvalidValueException p_objException)
+            catch (InvalidValueException)
             {
-                throw p_objException;
+                throw;
             }
-            catch (RMAppException p_objException)
+            catch (RMAppException)
             {
-                throw p_objException;
+                throw;
             }
             catch (Exception p_objException)
             {
@@ -1889,8 +1820,6 @@ namespace Utilities.Infrastructure.FileStorage
             bool bFileExist = false;
             string sPathOnly = "";
             string sFNOnly = "";
-            StringBuilder sbSql = null;
-            DbReader objReader = null;
             try
             {
                 if (string.IsNullOrEmpty(p_sFileName))
@@ -1906,17 +1835,18 @@ namespace Utilities.Infrastructure.FileStorage
                         throw new InvalidValueException
                             (Globalization.GetString("FileStorageManager.FileExists.FileNotSpecified", m_iClientId));
 
-                    switch (m_enmStorageType)
+                    switch (FileStorageType)
                     {
                         case StorageType.FileSystemStorage:
-                            bFileExist = File.Exists(this.MaterializeFilename(sPathOnly, sFNOnly)) == true ? true : false;
+                            bFileExist = File.Exists(this.MaterializeFilename(sPathOnly, sFNOnly));
                             break;
                         case StorageType.DatabaseStorage:
                             ValidateDestinationStoragePath();
-                            sbSql = new StringBuilder();
+                            StringBuilder sbSql = new StringBuilder();
                             sbSql.Remove(0, sbSql.Length);
                             sbSql.Append("SELECT FILENAME FROM DOCUMENT_STORAGE WHERE ");
                             sbSql.Append(" UPPER(FILENAME) = UPPER('" + sFNOnly.Replace("'", "''") + "') ");
+                            DbReader objReader;
                             using (objReader = DbFactory.GetDbReader(m_sDestinationStoragePath, sbSql.ToString()))
                             {
                                 bFileExist = CheckIfReader(objReader);
@@ -1937,24 +1867,24 @@ namespace Utilities.Infrastructure.FileStorage
                                     var anyresponse = await client.ListObjectsAsync(findrequest, CancellationToken.None);
                                     bFileExist = anyresponse.S3Objects.Any();
                                 }
-                                catch (AmazonS3Exception)
+                                catch (AmazonS3Exception exception)
                                 {
+                                    throw new RMAppException(Globalization.GetString("FileStorageManager.FileExists.Error", m_iClientId), exception);
                                 }
                             }
                             break;
                     }
-
                 }
                 return bFileExist;
             }
 
-            catch (InvalidValueException p_objException)
+            catch (InvalidValueException)
             {
-                throw p_objException;
+                throw;
             }
-            catch (RMAppException p_objException)
+            catch (RMAppException)
             {
-                throw p_objException;
+                throw;
             }
             catch (Exception p_objException)
             {
@@ -1970,25 +1900,19 @@ namespace Utilities.Infrastructure.FileStorage
         /// <returns>Unique file name (document storage relative path + filename) it will either be original filename if no conflict or the original filename 	with a sequence number (starting at 1) appended to it before the extension.  Examples are \SMNET\README1.DOC, \SMNET\README2.DOC, etc.</returns>
         public async Task<string> GetSafeFileName(string p_sFileName)
         {
-            string sSafeFileName = "";
-            string sPathOnly = "";
-            string sFNOnly = "";
-            int iPos = 0;
-            string sExtension = "";
             const string DEF_FILENAME = "RMDoc";
-            string sNewFileName = "";
             bool bUniqueFile = true;
             try
             {
+                string sSafeFileName;
                 if ((p_sFileName == null) || (p_sFileName.Trim() == ""))
                 {
-                    sSafeFileName = "";
                     throw new InvalidValueException
                         (Globalization.GetString("FileStorageManager.GetSafeFileName.FileNotSpecified", m_iClientId));
                 }
                 else
                 {
-                    if (StorageType.S3BucketStorage == m_enmStorageType)
+                    if (StorageType.S3BucketStorage == FileStorageType)
                     {
                         IAmazonS3 client;
                         using (client = new AmazonS3Client(RegionEndpoint.GetBySystemName(sRegion)))
@@ -2004,8 +1928,9 @@ namespace Utilities.Infrastructure.FileStorage
                                 var anyresponse = await client.ListObjectsAsync(findrequest, CancellationToken.None);
                                 bUniqueFile = anyresponse.S3Objects.Any();
                             }
-                            catch (AmazonS3Exception)
+                            catch (AmazonS3Exception exception)
                             {
+                                throw new RMAppException(Globalization.GetString("FileStorageManager.GetSafeFileName.Error", m_iClientId), exception);
                             }
                         }
                         sSafeFileName = UniqueFileName(bUniqueFile, p_sFileName, DEF_FILENAME);
@@ -2017,13 +1942,13 @@ namespace Utilities.Infrastructure.FileStorage
                 }
                 return sSafeFileName;
             }
-            catch (InvalidValueException p_objException)
+            catch (InvalidValueException)
             {
-                throw p_objException;
+                throw;
             }
-            catch (RMAppException p_objException)
+            catch (RMAppException)
             {
-                throw p_objException;
+                throw;
             }
             catch (Exception p_objException)
             {
@@ -2035,13 +1960,11 @@ namespace Utilities.Infrastructure.FileStorage
 
         private string UniqueFileName(string p_sFileName, string DEF_FILENAME)
         {
-            string sSafeFileName = "";
-            string sNewFileName = "";
             string sPathOnly = "";
             string sFNOnly = "";
-            int iPos = 0;
             string sExtension = "";
             bool bUniqueFile = this.FileExists(p_sFileName).Result;
+            string sSafeFileName;
             if (!bUniqueFile)
             {
                 sSafeFileName = p_sFileName;
@@ -2049,17 +1972,17 @@ namespace Utilities.Infrastructure.FileStorage
             else
             {
                 this.ParseFilePath(p_sFileName, ref sPathOnly, ref sFNOnly);
-                iPos = sFNOnly.LastIndexOf(".");
+                int iPos = sFNOnly.LastIndexOf(".");
                 if (iPos > -1)
                 {
-                    sExtension = sFNOnly.Substring(iPos + 1);
+                    sExtension = sFNOnly[(iPos + 1)..];
                     sFNOnly = sFNOnly.Substring(0, iPos);
                 }
                 if (sFNOnly == "")
                 {
                     sFNOnly = DEF_FILENAME;
                 }
-                sNewFileName = sFNOnly + DateTime.Now.ToString("yyyyMMddHHmmssfff") + ((sExtension == "") ? "" : "." + sExtension);
+                string sNewFileName = sFNOnly + DateTime.Now.ToString("yyyyMMddHHmmssfff") + ((sExtension == "") ? "" : "." + sExtension);
                 if (sPathOnly.EndsWith(@"\"))
                 {
                     sSafeFileName = sPathOnly + sNewFileName;
@@ -2078,7 +2001,6 @@ namespace Utilities.Infrastructure.FileStorage
             string sSafeFileName = "";
             string sPathOnly = "";
             string sFNOnly = "";
-            int iPos = 0;
             string sExtension = "";
             string sNewFileName = "";
 
@@ -2087,10 +2009,10 @@ namespace Utilities.Infrastructure.FileStorage
             else
             {
                 this.ParseFilePath(p_sFileName, ref sPathOnly, ref sFNOnly);
-                iPos = sFNOnly.LastIndexOf(".");
+                int iPos = sFNOnly.LastIndexOf(".");
                 if (iPos > -1)
                 {
-                    sExtension = sFNOnly.Substring(iPos + 1);
+                    sExtension = sFNOnly[(iPos + 1)..];
                     sFNOnly = sFNOnly.Substring(0, iPos);
                 }
                 if (sFNOnly == "")
@@ -2114,19 +2036,12 @@ namespace Utilities.Infrastructure.FileStorage
         public int GetUniqueFileName(string p_sFilePath, string p_sFileExtension,
                                                             out string p_sUniqueFileName)
         {
-            int iReturnValue = 0;
-            string sFileName = "";
             bool bUniqueFile = false;
             int iIteration = 0;
-            int iCounter = 0;
-            string sTempFileName = "";
-            Random objRandom = null;
-            int iRandomNumber = 0;
-            bool bFileExist = false;
-            long lTempRandom = 0;
             const int NO_CHARS_IN_FILENAME = 12;
             const int NO_OF_ITERATION = 50000;
 
+            int iReturnValue;
             try
             {
                 if ((p_sFileExtension == null) || (p_sFileExtension.Trim() == ""))
@@ -2136,35 +2051,36 @@ namespace Utilities.Infrastructure.FileStorage
                 if ((p_sFilePath == null) || (p_sFilePath.Trim() == ""))
                     p_sFilePath = @"\";
 
-                objRandom = new Random();
+                Random objRandom = new Random();
                 if (!p_sFilePath.EndsWith(@"\"))
                     p_sFilePath += @"\";
+                string sFileName;
                 do
                 {
-                    sTempFileName = "";
-                    for (iCounter = 0; iCounter < NO_CHARS_IN_FILENAME; ++iCounter)
+                    StringBuilder tempFileName = new StringBuilder(); 
+                    for (int iCounter = 0; iCounter < NO_CHARS_IN_FILENAME; ++iCounter)
                     {
-                        iRandomNumber = objRandom.Next();
-                        lTempRandom = (long)iRandomNumber * 10;
-                        sTempFileName += lTempRandom.ToString().Substring(0, 1);
+                        int iRandomNumber = objRandom.Next();
+                        long lTempRandom = (long)iRandomNumber * 10;
+                        tempFileName.Append(lTempRandom.ToString().Substring(0, 1));
                     }
-                    sFileName = p_sFilePath + sTempFileName.Trim() + "." + p_sFileExtension;
-                    bFileExist = this.FileExists(sFileName).Result;
+                    sFileName = p_sFilePath + tempFileName.ToString().Trim() + "." + p_sFileExtension;
+                    bool bFileExist = this.FileExists(sFileName).Result;
                     if (!bFileExist)
                         bUniqueFile = true;
                     ++iIteration;
                 }
                 while ((!bUniqueFile) && (iIteration < NO_OF_ITERATION));
-                p_sUniqueFileName = bUniqueFile == true ? sFileName : "";
+                p_sUniqueFileName = bUniqueFile ? sFileName : string.Empty;
                 iReturnValue = 1;
             }
-            catch (InvalidValueException p_objException)
+            catch (InvalidValueException)
             {
-                throw p_objException;
+                throw;
             }
-            catch (RMAppException p_objException)
+            catch (RMAppException)
             {
-                throw p_objException;
+                throw;
             }
             catch (Exception p_objException)
             {
@@ -2198,15 +2114,17 @@ namespace Utilities.Infrastructure.FileStorage
                     foreach (S3Object s3Object in response.S3Objects)
                     {
                         string s3FilePath = s3Object.Key.ToString();
-                        string FileName = s3Object.Key.Substring(s3Object.Key.LastIndexOf('/') + 1);
+                        string FileName = s3Object.Key[(s3Object.Key.LastIndexOf('/') + 1)..];
 
                         if (FileName != "")
                         {
-                            GetObjectRequest request1 = new GetObjectRequest();
-                            request1.BucketName = bucketName;
-                            request1.Key = s3FilePath;
+                            GetObjectRequest request1 = new GetObjectRequest
+                            {
+                                BucketName = bucketName,
+                                Key = s3FilePath,
+                            };
                             GetObjectResponse response1 = await client.GetObjectAsync(request1);
-                            await response1.WriteResponseStreamToFileAsync(sPDFFilePath + "\\" + FileName, false, CancellationToken.None);
+                            await response1.WriteResponseStreamToFileAsync($"{ sPDFFilePath}\\{ FileName}", false, CancellationToken.None);
                             resultFiles.Add(s3Object.Key);
                         }
                     }
@@ -2218,125 +2136,7 @@ namespace Utilities.Infrastructure.FileStorage
             }
             return resultFiles;
         }
-        public async Task<int> StoreFile(string p_sSourceFileName, string p_sDestinationFileName, string p_sModuleType)
-        {
-            int iReturnValue = 0;
-            string sPathOnly = "";
-            string sFNOnly = "";
-            int iFileId = 0;
-            StringBuilder sbSql = null;
-            DbWriter objWriter = null;
-            DbReader objReader = null;
-            bool bUpdate = false;
-
-            try
-            {
-                CheckFileSpecified(p_sSourceFileName, "FileStorageManager.StoreFile.SourceFileNotSpecified");
-                CheckFileSpecified(p_sDestinationFileName, "FileStorageManager.StoreFile.DestinationFileNotSpecified");
-                ValidateFileExistence(p_sSourceFileName);
-                this.ParseFilePath(p_sDestinationFileName, ref sPathOnly, ref sFNOnly);
-
-                switch (m_enmStorageType)
-                {
-                    case StorageType.S3BucketStorage:
-                        IAmazonS3 client;
-                        using (client = new AmazonS3Client(RegionEndpoint.GetBySystemName(sRegion)))
-                        {
-                            PutObjectResponse objresponse = null;
-                            try
-                            {
-                                S3Bucket objS3bk = new S3Bucket();
-                                objS3bk.BucketName = m_sDestinationStoragePath;
-                                ListBucketsResponse response = await client.ListBucketsAsync();
-                                if (response.Buckets.Contains(objS3bk))
-                                {
-                                    PutBucketRequest request = new PutBucketRequest();
-                                    request.BucketName = m_sDestinationStoragePath;
-                                    await client.PutBucketAsync(request);
-                                }
-                                string sTempKey = string.Empty;
-                                if (string.Compare(p_sModuleType, "Invoices") == 0 || string.Compare(p_sModuleType, "Notices") == 0)
-                                {
-                                    sTempKey = "Attachments/" + "Billing/" + sFNOnly;
-                                }
-
-                                PutObjectRequest objrequest = new PutObjectRequest()
-                                {
-                                    BucketName = m_sDestinationStoragePath,
-                                    Key = sTempKey
-                                };
-                                MemoryStream ms = new MemoryStream();
-                                using (FileStream file = new FileStream(p_sSourceFileName, FileMode.Open, FileAccess.Read))
-                                {
-                                    byte[] bytes = new byte[file.Length];
-                                    file.Read(bytes, 0, (int)file.Length);
-                                    ms.Write(bytes, 0, (int)file.Length);
-                                }
-                                objrequest.InputStream = ms;
-                                objresponse = await client.PutObjectAsync(objrequest);
-                            }
-                            catch (AmazonS3Exception)
-                            {
-                            }
-                        }
-                        break;
-                    case StorageType.DatabaseStorage:
-                        ValidateFileExistence(m_sDestinationStoragePath, "FileStorageManager.StoreFile.DestPathNotSpecified");
-                        iFileId = this.GetNextUID("DOCUMENT_STORAGE");
-                        sbSql = new StringBuilder();
-                        sbSql.Remove(0, sbSql.Length);
-                        sbSql.Append("SELECT STORAGE_ID FROM DOCUMENT_STORAGE WHERE ");
-                        sbSql.Append(" UPPER(FILENAME) = UPPER('" + sFNOnly.Replace("'", "''") + "') ");
-                        sbSql.Append(" AND DIR_PATH = '" + sPathOnly.Replace("'", "''") + "'");
-
-                        bUpdate = false;
-                        using (objReader = DbFactory.GetDbReader(m_sDestinationStoragePath, sbSql.ToString()))
-                        {
-                            bUpdate = CheckIfReader(objReader);
-                        }
-                        using (objWriter = DbFactory.GetDbWriter(m_sDestinationStoragePath))
-                        {
-                            objWriter.Tables.Add("DOCUMENT_STORAGE");
-                            objWriter.Fields.Add("STORAGE_ID", iFileId);
-                            objWriter.Fields.Add("FILENAME", sFNOnly);
-                            objWriter.Fields.Add("DIR_PATH", sPathOnly);
-                            objWriter.Fields.Add("STORE_TYPE", 0);
-                            objWriter.Fields.Add("DOC_BLOB", this.FileAsByteArray(p_sSourceFileName));
-                            objWriter.Fields.Add("MODULE_TYPE", p_sModuleType);
-
-                            if (bUpdate)
-                                objWriter.Where.Add(" FILENAME='" + sFNOnly.Replace("'", "''")
-                                    + "' AND DIR_PATH = '" + sPathOnly.Replace("'", "''") + "'");
-
-                            objWriter.Execute();
-                            objWriter.Reset(true);
-                        }
-                        this.StorageId = iFileId;
-                        break;
-                }
-
-                iReturnValue = 1;
-            }
-            catch (FileInputOutputException p_objException)
-            {
-                throw p_objException;
-            }
-            catch (InvalidValueException p_objException)
-            {
-                throw p_objException;
-            }
-            catch (RMAppException p_objException)
-            {
-                throw p_objException;
-            }
-            catch (Exception p_objException)
-            {
-                throw new RMAppException
-                    (Globalization.GetString("FileStorageManager.StoreFile.Error", m_iClientId), p_objException);
-            }
-            return iReturnValue;
-        }
-
+       
         /// <summary>
         /// CheckIsUpdate.
         /// </summary>
@@ -2360,7 +2160,6 @@ namespace Utilities.Infrastructure.FileStorage
         {
             bool bError = false;
             string sRetFileName = "";
-            string sTemp = string.Empty;
             try
             {
                 if (DbFactory.IsOracleDatabase(this.m_sDestinationStoragePath))
@@ -2383,7 +2182,7 @@ namespace Utilities.Infrastructure.FileStorage
                 while ((iRetry < NO_OF_RETRY) && (bError))
                 {
                     ++iRetry;
-                    sTemp = Retrying(p_sOutputFileName, iRetry);
+                    string sTemp = Retrying(p_sOutputFileName, iRetry);
                     try
                     {
                         bError = false;
@@ -2415,7 +2214,7 @@ namespace Utilities.Infrastructure.FileStorage
             iPosition = p_sOutputFileName.LastIndexOf(".");
             if (iPosition > -1)
             {
-                sTemp = string.Format("{0}Retry{1}{2}", p_sOutputFileName.Substring(0, iPosition), iRetry, p_sOutputFileName.Substring(iPosition));
+                sTemp = string.Format("{0}Retry{1}{2}", p_sOutputFileName.Substring(0, iPosition), iRetry, p_sOutputFileName[iPosition..]);
             }
             return sTemp;
         }
@@ -2454,13 +2253,17 @@ namespace Utilities.Infrastructure.FileStorage
                 }
                 else
                 {
-                    p_sFileName = p_sFilePath.Substring(iPosition + 1);
+                    p_sFileName = p_sFilePath[(iPosition + 1)..];
                     p_sPath = p_sFilePath.Substring(0, iPosition);
                     if (!p_sPath.StartsWith(@"\"))
+                    {
                         p_sPath = @"\" + p_sPath;
-                    if (iPosition != 0)
-                        if (p_sPath.EndsWith(@"\"))
-                            p_sPath = p_sPath.Substring(0, p_sPath.Length - 1);
+                    }
+
+                    if (iPosition != 0 && p_sPath.EndsWith(@"\"))
+                    {
+                        p_sPath = p_sPath[0..^1];
+                    }
                 }
             }
             catch (Exception p_objException)
@@ -2504,24 +2307,24 @@ namespace Utilities.Infrastructure.FileStorage
 
                 sDestPath = m_sDestinationStoragePath;
                 if (sDestPath.EndsWith(@"\"))
-                    sDestPath = sDestPath.Substring(0, sDestPath.Length - 1);
+                    sDestPath = sDestPath[0..^1];
 
                 if (!p_sPath.StartsWith(@"\"))
                     p_sPath = @"\" + p_sPath;
 
-                sDestPath = sDestPath + p_sPath;
+                sDestPath += p_sPath;
                 if (!sDestPath.EndsWith(@"\"))
-                    sDestPath = sDestPath + @"\";
+                    sDestPath += @"\";
 
-                sDestPath = sDestPath + p_sFileName;
+                sDestPath += p_sFileName;
 
                 sRetFileName = sDestPath;
 
                 return sRetFileName;
             }
-            catch (InvalidValueException p_objException)
+            catch (InvalidValueException)
             {
-                throw p_objException;
+                throw;
             }
             catch (Exception p_objException)
             {
@@ -2541,47 +2344,40 @@ namespace Utilities.Infrastructure.FileStorage
         /// <returns>Unique Storage Id</returns>
         public int GetNextUID(string p_sTableName)
         {
-            StringBuilder sbSql = null;
             int iNextUID = 0;
-            int iOrigUID = 0;
             int iRows = 0;
             int iCollisionRetryCount = 0;
             int iErrRetryCount = 0;
-            DbConnection objConn = null;
-            DbReader objReader = null;
             const int COLLISION_RETRY_COUNT = 1000;
             const int ERROR_RETRY_COUNT = 5;
             try
             {
                 ValidateDestinationStoragePath();
+                DbConnection objConn;
                 using (objConn = DbFactory.GetDbConnection(m_sDestinationStoragePath))
                 {
-                    sbSql = new StringBuilder();
+                    StringBuilder sbSql = new StringBuilder();
                     do
                     {
-                        if (objConn != null && objConn.State != ConnectionState.Open)
+                        if (objConn is object && objConn.State != ConnectionState.Open)
                         {
                             objConn.Open();
                         }
                         sbSql.Remove(0, sbSql.Length);
                         sbSql.Append("SELECT NEXT_UNIQUE_ID FROM DOCSTORE_IDS WHERE ");
                         sbSql.Append(" SYSTEM_TABLE_NAME = '" + p_sTableName + "'");
-                        using (objReader = objConn.ExecuteReader(sbSql.ToString()))
+                        DbReader objReader;
+                        using (objReader = objConn?.ExecuteReader(sbSql.ToString()))
                         {
                             CheckIfReader(objReader, true, "FileStorageManager.GetNextUID.NoSuchTable");
-                            iNextUID = Conversion.ConvertObjToInt(objReader.GetValue("NEXT_UNIQUE_ID"), m_iClientId);
+                            iNextUID = Conversion.ConvertObjToInt(objReader?.GetValue("NEXT_UNIQUE_ID"), m_iClientId);
                         }
-                        iOrigUID = iNextUID;
+                        int iOrigUID = iNextUID;
                         iNextUID = IncrementNextUID(iOrigUID, iNextUID);
-
-
-                        sbSql.Remove(0, sbSql.Length);
-                        sbSql.Append("UPDATE DOCSTORE_IDS SET NEXT_UNIQUE_ID = " + iNextUID);
-                        sbSql.Append(" WHERE SYSTEM_TABLE_NAME = '" + p_sTableName + "'");
-                        if (iOrigUID != 0)
-                            sbSql.Append(" AND NEXT_UNIQUE_ID = " + iOrigUID);
-
-                        try { iRows = objConn.ExecuteNonQuery(sbSql.ToString()); }
+                        try
+                        {
+                            iRows = UpdateStorageNextUniqueId(objConn, p_sTableName, iNextUID, sbSql, iOrigUID);
+                        }
                         catch (Exception p_objException)
                         {
                             iErrRetryCount++;
@@ -2596,25 +2392,37 @@ namespace Utilities.Infrastructure.FileStorage
                             iCollisionRetryCount++;
 
                     } while ((iErrRetryCount < ERROR_RETRY_COUNT) && (iCollisionRetryCount < COLLISION_RETRY_COUNT));
-
                     CollisionTimeout(iCollisionRetryCount, COLLISION_RETRY_COUNT);
 
                     return 0;
                 }
             }
-            catch (InvalidValueException p_objException)
+            catch (InvalidValueException)
             {
-                throw p_objException;
+                throw;
             }
-            catch (RMAppException p_objException)
+            catch (RMAppException)
             {
-                throw p_objException;
+                throw;
             }
             catch (Exception p_objException)
             {
                 throw new RMAppException
                     (Globalization.GetString("FileStorageManager.GetNextUID.Error", m_iClientId), p_objException);
             }
+        }
+
+        private int UpdateStorageNextUniqueId(DbConnection objConn, string p_sTableName, int iNextUID, StringBuilder sbSql, int iOrigUID)
+        {
+            sbSql.Remove(0, sbSql.Length);
+            sbSql.Append("UPDATE DOCSTORE_IDS SET NEXT_UNIQUE_ID = " + iNextUID);
+            sbSql.Append(" WHERE SYSTEM_TABLE_NAME = '" + p_sTableName + "'");
+            if (iOrigUID != 0)
+            {
+                sbSql.Append(" AND NEXT_UNIQUE_ID = " + iOrigUID);
+            }
+
+            return objConn.ExecuteNonQuery(sbSql.ToString());
         }
 
         /// <summary>
@@ -2627,10 +2435,10 @@ namespace Utilities.Infrastructure.FileStorage
         private byte[] FileAsByteArray(string p_sFileName)
         {
             byte[] arrRet = null;
-            FileStream objFStream = null;
-            BinaryReader objBReader = null;
             try
             {
+                BinaryReader objBReader;
+                FileStream objFStream;
                 using (objFStream = new FileStream(p_sFileName, FileMode.Open))
                 using (objBReader = new BinaryReader(objFStream))
                     arrRet = objBReader.ReadBytes((int)objFStream.Length);
@@ -2651,13 +2459,7 @@ namespace Utilities.Infrastructure.FileStorage
                     (Globalization.GetString("FileStorageManager.GetNextUID.ErrorModifyingDB", m_iClientId), p_objException);
             }
         }
-        private int IncrementNextUID(int iOrigUID, int iNextUID)
-        {
-            if (iOrigUID != 0)
-                return iNextUID++;
-            else
-                return 2;
-        }
+        private int IncrementNextUID(int iOrigUID, int iNextUID) => iOrigUID != default ? iNextUID + 1 : 2;
 
         private void CollisionTimeout(int collisionRetryCount, int colRetryCnt)
         {
@@ -2676,7 +2478,7 @@ namespace Utilities.Infrastructure.FileStorage
     /// <summary>
     /// File Storage Type
     /// </summary>
-    public enum StorageType : int
+    public enum StorageType
     {
         FileSystemStorage = 0,
         DatabaseStorage = 1,
@@ -2686,8 +2488,8 @@ namespace Utilities.Infrastructure.FileStorage
 
     public class FileDetail
     {
-        public Stream fileContent;
-        public string filePath;
+        public Stream FileContent { get; set; }
+        public string FilePath { get; set; }
     }
 
 }
