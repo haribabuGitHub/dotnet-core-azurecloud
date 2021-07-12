@@ -33,10 +33,10 @@ namespace Utilities.Infrastructure
 		/// <returns>Success -True or Failure -false in execution of the function</returns>
 		public bool GetFROIOptions(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			FROIOptions objFROIOptions = null;
+			FroiOptions objFROIOptions = null;
 			try
 			{
-                objFROIOptions = new FROIOptions(userLogin.objRiskmasterDatabase.DataSourceName, userLogin.LoginName, userLogin.Password, base.ClientId, configKeys, connectionStringKeys);
+                objFROIOptions = new FroiOptions(userLogin.objRiskmasterDatabase.DataSourceName, userLogin.LoginName, userLogin.Password, base.ClientId, configKeys, connectionStringKeys);
 				p_objXmlOut = objFROIOptions.GetFROIOptions(p_objXmlIn);
 			}
 			catch(RMAppException p_objException)
@@ -66,10 +66,10 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			FROIOptions objFROIOptions = null; // Application layer component			
+			FroiOptions objFROIOptions = null; // Application layer component			
 			try
 			{
-                objFROIOptions = new FROIOptions(userLogin.objRiskmasterDatabase.DataSourceName, userLogin.LoginName, userLogin.Password, base.ClientId, configKeys, connectionStringKeys);
+                objFROIOptions = new FroiOptions(userLogin.objRiskmasterDatabase.DataSourceName, userLogin.LoginName, userLogin.Password, base.ClientId, configKeys, connectionStringKeys);
 				p_objXmlOut = objFROIOptions.Save(p_objXmlIn);
 				return true;
 			}
@@ -100,10 +100,10 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool Delete(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			FROIOptions objFROIOptions = null; 	
+			FroiOptions objFROIOptions = null; 	
 			try
 			{
-                objFROIOptions = new FROIOptions(userLogin.objRiskmasterDatabase.DataSourceName, userLogin.LoginName, userLogin.Password, base.ClientId, configKeys, connectionStringKeys);
+                objFROIOptions = new FroiOptions(userLogin.objRiskmasterDatabase.DataSourceName, userLogin.LoginName, userLogin.Password, base.ClientId, configKeys, connectionStringKeys);
 				p_objXmlOut = objFROIOptions.Delete(p_objXmlIn);
 				return true;
 			}
@@ -134,10 +134,10 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool New(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			FROIOptions objFROIOptions = null; // Application layer component			
+			FroiOptions objFROIOptions = null; // Application layer component			
 			try
 			{
-                objFROIOptions = new FROIOptions(userLogin.objRiskmasterDatabase.DataSourceName, userLogin.LoginName, userLogin.Password, base.ClientId, configKeys, connectionStringKeys);
+                objFROIOptions = new FroiOptions(userLogin.objRiskmasterDatabase.DataSourceName, userLogin.LoginName, userLogin.Password, base.ClientId, configKeys, connectionStringKeys);
 				p_objXmlOut = objFROIOptions.New(p_objXmlIn);
 				return true;
 			}
@@ -168,10 +168,10 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool GetFROIHistory(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			FROIOptions objFROIOptions = null; // Application layer component			
+			FroiOptions objFROIOptions = null; // Application layer component			
 			try
 			{
-                objFROIOptions = new FROIOptions(userLogin.objRiskmasterDatabase.DataSourceName, userLogin.LoginName, userLogin.Password, base.ClientId, configKeys, connectionStringKeys);
+                objFROIOptions = new FroiOptions(userLogin.objRiskmasterDatabase.DataSourceName, userLogin.LoginName, userLogin.Password, base.ClientId, configKeys, connectionStringKeys);
 				p_objXmlOut = objFROIOptions.GetFROIHistory(p_objXmlIn);
 				return true;
 			}
