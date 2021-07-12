@@ -16,12 +16,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	/// </summary>
 	public class SelectedDisc:UtilitiesUIBase
 	{
-		private string m_sUserName = "";
+		private readonly string m_sUserName = "";
 		
 		/// <summary>
 		/// String array for database fields mapping
 		/// </summary>
-		private string[,] arrFields = {
+		private readonly string[,] arrFields = {
 			{"RowId", "SEL_DISC_ROWID"},
 			{"DiscountName", "DISCOUNT_ROWID"},
 			{"AddedByUser", "ADDED_BY_USER"},
@@ -36,20 +36,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {"ISRateSetup", "IS_RATE_SETUP"}
 									  };
 
-		private string m_sConnectionString = "";
+		private readonly string m_sConnectionString;
 
 		private XmlDocument m_objXMLDocument = null;
-        private int m_iClientId = 0;
+        private readonly int m_iClientId = 0;
 
 		/// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration configKeys;
+		private readonly IConfiguration configKeys;
 
 		/// <summary>
 		/// Connection String List property
 		/// </summary>
-		private ConnectionStrings connectionStrings;
+		private readonly ConnectionStrings connectionStrings;
 
 		/// <summary>
 		/// Constructor
@@ -94,7 +94,55 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			base.InitFields(arrFields);
 			base.Initialize();
 		}
+		private void setElementData(StringBuilder sSQL, Dictionary<string, string> strDictParams, string sISRateSetup, string sDiscountRowId, ref XmlElement objElement,ref XmlDocument p_objXmlDocument)
+        {
 
+            try
+            {
+				if (sISRateSetup == "1")
+				{
+					sSQL.Append("SELECT CODES_TEXT.CODE_DESC AS COVERAGE_NAME FROM SYS_POL_EXP_RATES,SYS_POL_SEL_DISC,CODES_TEXT");
+					sSQL.Append(" WHERE SYS_POL_EXP_RATES.EXP_RATE_ROWID=SYS_POL_SEL_DISC.DISCOUNT_ROWID");
+					sSQL.Append(" AND SYS_POL_EXP_RATES.EXPOSURE_ID=CODES_TEXT.CODE_ID");
+					sSQL.AppendFormat(" AND SYS_POL_SEL_DISC.IS_RATE_SETUP=1 AND SYS_POL_SEL_DISC.DISCOUNT_ROWID = {0}", sDiscountRowId);
+				}
+				else
+				{
+					sSQL.AppendFormat("SELECT DISCOUNT_NAME,USE_VOLUME_DISCOUNT FROM SYS_POL_DISCOUNTS WHERE DISCOUNT_ROWID = {0}", sDiscountRowId);
+				}
+				using (DbReader objDBReader = DbFactory.ExecuteReader(m_sConnectionString, sSQL.ToString(), strDictParams))
+				{
+					if (objDBReader.Read())
+					{
+						if (sISRateSetup == "1")
+						{
+							objElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='DiscountName']");
+							objElement.InnerText = objDBReader["COVERAGE_NAME"].ToString();
+							objElement.SetAttribute("codeid", sDiscountRowId);
+						}
+						else
+						{
+							objElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='DiscountName']");
+							objElement.InnerText = objDBReader["DISCOUNT_NAME"].ToString();
+							objElement.SetAttribute("codeid", sDiscountRowId);
+
+							objElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseVolumeDiscount']");
+							objElement.InnerText = objDBReader["USE_VOLUME_DISCOUNT"].ToString();
+						}
+					}
+					else
+					{
+						objElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='DiscountName']");
+						objElement.InnerText = "";
+					}
+				}
+			}
+			catch(Exception)
+            {
+				throw;
+            }
+			
+		}
 		/// <summary>
 		/// Gets the details of Selected Discount
 		/// </summary>
@@ -105,7 +153,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			StringBuilder sSQL = new StringBuilder() ;
 			string sDiscountRowId = string.Empty  ;
 			string sParentLavel = string.Empty  ;
-			DbReader objDBReader = null;
+			
 
 			XmlElement objElement =null;
             string sISRateSetup = string.Empty ;
@@ -122,46 +170,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				{
                     if (!strDictParams.ContainsKey("DiscountRowId"))
                         strDictParams.Add("DiscountRowId", sDiscountRowId);
-                    if (sISRateSetup == "1")
-                    {
-                        sSQL.Append("SELECT CODES_TEXT.CODE_DESC AS COVERAGE_NAME FROM SYS_POL_EXP_RATES,SYS_POL_SEL_DISC,CODES_TEXT");
-                        sSQL.Append(" WHERE SYS_POL_EXP_RATES.EXP_RATE_ROWID=SYS_POL_SEL_DISC.DISCOUNT_ROWID");
-                        sSQL.Append(" AND SYS_POL_EXP_RATES.EXPOSURE_ID=CODES_TEXT.CODE_ID");
-                        sSQL.AppendFormat(" AND SYS_POL_SEL_DISC.IS_RATE_SETUP=1 AND SYS_POL_SEL_DISC.DISCOUNT_ROWID = ~DiscountRowId~"); 
-                    }
-                    else
-                    {
-                        sSQL.AppendFormat("SELECT DISCOUNT_NAME,USE_VOLUME_DISCOUNT FROM SYS_POL_DISCOUNTS WHERE DISCOUNT_ROWID = ~DiscountRowId~"); 
-                    }
-
-                    objDBReader = DbFactory.ExecuteReader(m_sConnectionString, sSQL.ToString(), strDictParams);
-
-					if(objDBReader != null)
-                        if (objDBReader.Read())
-                        {
-                            if (sISRateSetup == "1")
-                            {
-                                objElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='DiscountName']");
-                                objElement.InnerText = objDBReader["COVERAGE_NAME"].ToString();
-                                objElement.SetAttribute("codeid", sDiscountRowId);
-                            }
-                            else
-                            {
-                                objElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='DiscountName']");
-                                objElement.InnerText = objDBReader["DISCOUNT_NAME"].ToString();
-                                objElement.SetAttribute("codeid", sDiscountRowId);
-
-                                objElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseVolumeDiscount']");
-                                objElement.InnerText = objDBReader["USE_VOLUME_DISCOUNT"].ToString();
-                            }
-                        }
-                        else
-                        {
-                            objElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='DiscountName']");
-                            objElement.InnerText = "";
-                        }
-					if(objDBReader != null)
-						objDBReader.Close();
+                   
+				
+					setElementData(sSQL, strDictParams, sISRateSetup, sDiscountRowId,ref objElement,ref p_objXmlDocument);
 				}
 
 				sParentLavel = ((XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='ParentLevel']")).InnerText;
@@ -170,31 +181,29 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     if (!strDictParams.ContainsKey("ParentLavel"))
                         strDictParams.Add("ParentLavel", sParentLavel);
                     sSQL.Length = 0;
-                    sSQL.AppendFormat("SELECT TIER_NAME FROM SYS_POL_DISC_TIER WHERE DISC_TIER_ROWID = ~ParentLavel~");
+                    sSQL.AppendFormat("SELECT TIER_NAME FROM SYS_POL_DISC_TIER WHERE DISC_TIER_ROWID ={0}", sParentLavel);
 
-                    objDBReader = DbFactory.ExecuteReader(m_sConnectionString, sSQL.ToString(), strDictParams);
-					if(objDBReader != null)
-						if(objDBReader.Read())
+					using (DbReader objDBReader = DbFactory.ExecuteReader(m_sConnectionString, sSQL.ToString(), strDictParams))
+					{
+						if (objDBReader.Read())
 						{
-							objElement=(XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='ParentLevel']");
-							objElement.InnerText = objDBReader["TIER_NAME"].ToString(); 
-							objElement.SetAttribute("codeid",sParentLavel);
+							objElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='ParentLevel']");
+							objElement.InnerText = objDBReader["TIER_NAME"].ToString();
+							objElement.SetAttribute("codeid", sParentLavel);
 						}
-					if(objDBReader != null)
-						objDBReader.Close();
+					}
+						
+					
 				}
 
                 objElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='FormTitle']");
-                if (sISRateSetup == "1")
-                    objElement.InnerText = "RateSetup";
-                else
-	                objElement.InnerText = "SelectedDisc";
+				objElement.InnerText = (sISRateSetup == "1") ? "RateSetup" : "SelectedDisc";
 
 				return p_objXmlDocument; 
 			}
-			catch(RMAppException p_objEx)
+			catch(RMAppException)
 			{
-				throw p_objEx;
+				throw ;
 			}
 			catch(Exception p_objEx)
 			{
@@ -202,8 +211,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			finally
 			{
-				if(objDBReader != null)
-					objDBReader.Dispose();
+				
                 objElement = null;
                 strDictParams = null; 
             }
@@ -228,9 +236,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				}
 				return XMLDoc;
 			}
-			catch(RMAppException p_objExp)
+			catch(RMAppException )
 			{
-				throw p_objExp; 
+				throw; 
 			}
 			catch(Exception p_objEx)
 			{
@@ -274,9 +282,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 return true;
             }
-            catch (RMAppException p_objRMExp)
+            catch (RMAppException )
             {
-                throw p_objRMExp;
+                throw;
             }
             catch (Exception p_objExp)
             {
@@ -303,16 +311,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             if (sThresholdRowId != "")
             {
                 sSQL = "SELECT ADDED_BY_USER, DTTM_RCD_ADDED FROM SYS_POL_SEL_DISC WHERE SEL_DISC_ROWID = " + sThresholdRowId;
-                objDbReader = DbFactory.GetDbReader(m_sConnectionString, sSQL);
-                if (objDbReader != null)
-                {
-                    if (objDbReader.Read())
-                    {
-                        sAddedByUser = objDbReader["ADDED_BY_USER"].ToString();
-                        sDateTimeAdded = objDbReader["DTTM_RCD_ADDED"].ToString();
-                    }
-                }
-                objDbReader.Dispose();
+				using (objDbReader = DbFactory.GetDbReader(m_sConnectionString, sSQL))
+				{
+					if (objDbReader != null && objDbReader.Read())
+					{
+
+						sAddedByUser = objDbReader["ADDED_BY_USER"].ToString();
+						sDateTimeAdded = objDbReader["DTTM_RCD_ADDED"].ToString();
+
+					}
+				}
+				
+               
             }
 			objNodeList=m_objXMLDocument.GetElementsByTagName("control");
 
@@ -342,21 +352,92 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				}
 			}
 		}
+		private void ValidationError(Dictionary<string, string> strDictParams, string sLOBCode, string sStateCode)
+        {
+			string sLOB = string.Empty;
+			string sSQL = string.Empty;
+			string sState = string.Empty;
 
+			try
+            {
+				sSQL = "SELECT * FROM SYS_POL_DISC_TIER WHERE DISC_TIER_ROWID = ~ParentLevel~";
+				using (DbReader objDBReader = DbFactory.ExecuteReader(m_sConnectionString, sSQL, strDictParams))
+				{
+
+					if (objDBReader.Read())
+					{
+						sState = objDBReader["STATE"].ToString();
+						sLOB = objDBReader["LINE_OF_BUSINESS"].ToString();
+
+						if (sLOB.Trim() != string.Empty)
+						{
+							if (sLOBCode.Trim() == string.Empty)
+								throw new RMAppException(Globalization.GetString("SelectedDisc.ValidateXMLData.IncorrectLOB", m_iClientId));
+							else if (sLOBCode.Trim() != sLOB.Trim())
+								throw new RMAppException(Globalization.GetString("SelectedDisc.ValidateXMLData.InvalidLOB", m_iClientId));
+						}
+						if (sState.Trim() != string.Empty)
+						{
+							if (sStateCode.Trim() == string.Empty)
+								throw new RMAppException(Globalization.GetString("SelectedDisc.ValidateXMLData.IncorrectState", m_iClientId));
+							else if (sStateCode.Trim() != sState.Trim())
+								throw new RMAppException(Globalization.GetString("SelectedDisc.ValidateXMLData.StateMatchError", m_iClientId));
+						}
+					}
+				}
+			}
+			catch(Exception)
+            {
+				throw;
+            }
+			
+		}
+		private int getStateCount(string sSQL,string sStateCode,string  sDiscountRowId)
+        {
+			bool bUse = false;
+			string sRowID = string.Empty;
+			string sState = string.Empty;
+			int iCount = 0;
+			try
+            {
+				using (DbReader objDBReader = DbFactory.GetDbReader(m_sConnectionString, sSQL))
+				{
+
+					while (objDBReader.Read())
+					{
+						sState = objDBReader["STATE"].ToString();
+						sRowID = objDBReader["DISCOUNT_ROWID"].ToString();
+						bUse = Conversion.ConvertStrToBool(objDBReader["IN_USE_FLAG"].ToString());
+
+						if (sState.Trim() == sStateCode.Trim() || sState == string.Empty && bUse)
+						{
+
+							if (sRowID == sDiscountRowId)
+								throw new RMAppException(Globalization.GetString("SelectedDisc.ValidateXMLData.AlreadyInUse", m_iClientId));
+							iCount++;
+
+						}
+					}
+
+				}
+				return iCount;
+			}
+			catch(Exception)
+            {
+				throw;
+            }
+        }
 		private bool ValidateXMLData()
 		{
-            string sLOBCode = string.Empty;
-            string sStateCode = string.Empty;
+           
             string sParentLevel = string.Empty;
             string sSQL = string.Empty;
             string sSelDiscRowId = string.Empty;
             string sDiscountRowId = string.Empty;
-			DbReader objDBReader = null;
-            string sRowID = string.Empty    ;
-            string sState = string.Empty;
-			bool bUse = false;
+			string sLOBCode = string.Empty;
+			string sStateCode = string.Empty;
             bool blnSuccess = false;
-            string sLOB = string.Empty;
+			string sState = string.Empty;
 			int iCount = 0;
             int iIsRateSetup = 0;
             SysSettings objSettings = null;
@@ -378,59 +459,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				{
                     if (!strDictParams.ContainsKey("ParentLevel"))
                         strDictParams.Add("ParentLevel", sParentLevel);
-                    sSQL = "SELECT * FROM SYS_POL_DISC_TIER WHERE DISC_TIER_ROWID = ~ParentLevel~";
 
-                    objDBReader = DbFactory.ExecuteReader(m_sConnectionString, sSQL, strDictParams);
-                    
-					if(objDBReader.Read())
-					{
-						sState = objDBReader["STATE"].ToString();
-						sLOB = objDBReader["LINE_OF_BUSINESS"].ToString();
-
-						if(sLOB.Trim() != string.Empty)
-						{
-							if(sLOBCode.Trim() ==  string.Empty)
-                                throw new RMAppException(Globalization.GetString("SelectedDisc.ValidateXMLData.IncorrectLOB", m_iClientId));
-							else if(sLOBCode.Trim() != sLOB.Trim())
-                                throw new RMAppException(Globalization.GetString("SelectedDisc.ValidateXMLData.InvalidLOB", m_iClientId));
-						}
-						if(sState.Trim() !=  string.Empty)
-						{
-							if(sStateCode.Trim() ==  string.Empty)
-                                throw new RMAppException(Globalization.GetString("SelectedDisc.ValidateXMLData.IncorrectState", m_iClientId));
-							else if(sStateCode.Trim() != sState.Trim())
-                                throw new RMAppException(Globalization.GetString("SelectedDisc.ValidateXMLData.StateMatchError", m_iClientId));
-						}
-					}
-
-					if(objDBReader != null)
-						objDBReader.Close();
-
-					if(iIsRateSetup == 0 && (sSelDiscRowId == "0" || string.IsNullOrEmpty(sSelDiscRowId)))
+					ValidationError(strDictParams, sLOBCode, sStateCode);
+					if (iIsRateSetup == 0 && (sSelDiscRowId == "0" || string.IsNullOrEmpty(sSelDiscRowId)))
 					{
                         sSQL = "SELECT * FROM SYS_POL_SEL_DISC WHERE ( LINE_OF_BUSINESS = " + sLOBCode + " OR LINE_OF_BUSINESS = 0 ) AND IS_RATE_SETUP = 0";
-
-						objDBReader = DbFactory.GetDbReader(m_sConnectionString,sSQL);
-
-						while(objDBReader.Read())
-						{
-							sState = objDBReader["STATE"].ToString();
-							sRowID = objDBReader["DISCOUNT_ROWID"].ToString();
-							bUse = Conversion.ConvertStrToBool(objDBReader["IN_USE_FLAG"].ToString());
-
-							if(sState.Trim() == sStateCode.Trim() || sState == string.Empty)
-							{
-								if(bUse)
-								{
-									if(sRowID == sDiscountRowId)
-                                        throw new RMAppException(Globalization.GetString("SelectedDisc.ValidateXMLData.AlreadyInUse", m_iClientId));	
-									iCount++;
-								}
-							}
-						}
-					
-					
-						if(iCount >= objSettings.MaxDiscounts)
+						iCount=getStateCount(sSQL, sStateCode,sDiscountRowId);
+						if (iCount >= objSettings.MaxDiscounts)
                             throw new RMAppException(string.Format(Globalization.GetString("SelectedDisc.ValidateXMLData.DiscLimitCrossed", m_iClientId), objSettings.MaxDiscounts));
                        
 					}	
@@ -439,8 +474,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			finally
 			{
-				if(objDBReader != null)
-					objDBReader.Dispose();
+				
 
                 if (objSettings != null)
                     objSettings = null;

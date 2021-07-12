@@ -23,29 +23,63 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// Connection String
 		/// </summary>
-		private string m_sConnStr= string.Empty;
+		private readonly string m_sConnStr;
         /// <summary>
         /// User Login Name
         /// </summary>
-        private string m_sUserName = string.Empty;
+        private readonly string m_sUserName = string.Empty;
 
-        private int m_iClientId = 0;
+        private readonly int m_iClientId = 0;
 
 		/// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration configKeys;
+		private readonly IConfiguration configKeys;
 
 		/// <summary>
 		/// Connection String List property
 		/// </summary>
-		private ConnectionStrings connectionStrings;
+		private readonly ConnectionStrings connectionStrings;
 
-		/// <summary>
-		/// Default Constructor
+
+        /// <summary>
+		/// Executes the alter queries
 		/// </summary>
-		/// <param name="p_sConnStr">Connection String</param>
-		public SysParmTnE(string p_sConnStr, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        private void queryExecutor(DataRow[] rows, ref DbConnection objCon)
+        {
+            string sSQL = string.Empty;
+           
+                if (rows.GetLength(0) == 0)
+                {
+                    switch (objCon.DatabaseType)
+                    {
+                        case eDatabaseType.DBMS_IS_SQLSRVR:
+                        case eDatabaseType.DBMS_IS_SYBASE:
+                            sSQL = "ALTER TABLE FUNDS_SUPP ADD INT_CLAIM_TEXT VARCHAR(21) NULL";
+                            break;
+                        case eDatabaseType.DBMS_IS_ORACLE:
+                            sSQL = "ALTER TABLE FUNDS_SUPP ADD INT_CLAIM_TEXT VARCHAR2(21) NULL";
+                            break;
+                        case eDatabaseType.DBMS_IS_INFORMIX:
+                        case eDatabaseType.DBMS_IS_DB2:
+                            sSQL = "ALTER TABLE FUNDS_SUPP ADD INT_CLAIM_TEXT VARCHAR(21)";
+                            break;
+                        case eDatabaseType.DBMS_IS_ACCESS:
+                            sSQL = "ALTER TABLE FUNDS_SUPP ADD INT_CLAIM_TEXT TEXT(21)";
+                            break;
+                    }
+                }
+                objCon.ExecuteNonQuery(sSQL);
+
+            
+            
+
+        }
+        /// <summary>
+        /// Default Constructor
+        /// </summary>
+        /// <param name="p_sConnStr">Connection String</param>
+        public SysParmTnE(string p_sConnStr, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
 		{
             m_iClientId = p_iClientId;
 			m_sConnStr= p_sConnStr;
@@ -64,7 +98,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         #region System Parameter Modules Names
         private const string USE_MASTER_KEY = "USEMASTER";
-        string umFilepath = AppDomain.CurrentDomain.BaseDirectory + "umFile.txt";
+        readonly  string umFilepath = AppDomain.CurrentDomain.BaseDirectory + "umFile.txt";
         bool IsUseMaster = false;
         #endregion
 
@@ -77,7 +111,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             int iID = 0;
             string sPwd = string.Empty;
             string sPwdKey = string.Empty;
-            string sSQL = string.Empty;
             XmlNode objNode = null;
             DbReader objRdr = null;
             DataRow[] rows = null;
@@ -99,9 +132,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                     objNode = p_objXmlDoc.SelectSingleNode("//control[@name='Success']");
 
-                    if (File.Exists(umFilepath))
+                    if (File.Exists(umFilepath) && sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
                     {
-                        if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
                             IsUseMaster = true;
                     }
 
@@ -113,29 +145,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         }
 
                         rows = objTbl.Select("ColumnName='INT_CLAIM_TEXT'");
-                        if (rows.GetLength(0) == 0)
-                        {
-                            switch (objCon.DatabaseType)
-                            {
-                                case eDatabaseType.DBMS_IS_SQLSRVR:
-                                case eDatabaseType.DBMS_IS_SYBASE:
-                                    sSQL = "ALTER TABLE FUNDS_SUPP ADD INT_CLAIM_TEXT VARCHAR(21) NULL";
-                                    break;
-                                case eDatabaseType.DBMS_IS_ORACLE:
-                                    sSQL = "ALTER TABLE FUNDS_SUPP ADD INT_CLAIM_TEXT VARCHAR2(21) NULL";
-                                    break;
-                                case eDatabaseType.DBMS_IS_INFORMIX:
-                                case eDatabaseType.DBMS_IS_DB2:
-                                    sSQL = "ALTER TABLE FUNDS_SUPP ADD INT_CLAIM_TEXT VARCHAR(21)";
-                                    break;
-                                case eDatabaseType.DBMS_IS_ACCESS:
-                                    sSQL = "ALTER TABLE FUNDS_SUPP ADD INT_CLAIM_TEXT TEXT(21)";
-                                    break;
-                            }
-
-                            objCon.ExecuteNonQuery(sSQL);
-                        }
-
+                        queryExecutor(rows, ref objCon);
                         using (objRdr = objCon.ExecuteReader("SELECT * FROM SUPP_DICTIONARY WHERE SYS_FIELD_NAME='INT_CLAIM_TEXT'"))
                         {
                             if (!objRdr.Read())
