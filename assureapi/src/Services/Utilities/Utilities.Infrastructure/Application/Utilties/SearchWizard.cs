@@ -309,23 +309,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        /// <summary>        /// Set Attribute FldsToDisplay        /// </summary>        /// <param name="p_objXmlDoc"></param>        /// <param name="objFirstAccessStep2"></param>        /// <param name="objFirstAccessStep3"></param>        /// <param name="iViewId"></param>        public void SetAttributeFldsToDisplay(XmlDocument p_objXmlDoc, XmlElement objFirstAccessStep2, XmlElement objFirstAccessStep3, int iViewId)
-        {
-            XmlElement objElm = null;
+		/// <summary>		/// Set Attribute FldsToDisplay		/// </summary>		/// <param name="p_objXmlDoc"></param>		/// <param name="objFirstAccessStep2"></param>		/// <param name="objFirstAccessStep3"></param>		/// <param name="iViewId"></param>		public void SetAttributeFldsToDisplay(XmlDocument p_objXmlDoc,XmlElement objFirstAccessStep2 ,XmlElement objFirstAccessStep3,int iViewId)
+		{
+			XmlElement objElm = null;
 
             if (objFirstAccessStep2.InnerText == "false")
             {
@@ -343,37 +329,27 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-
-
-
-
-
-
-
-
-
-
-        /// <summary>        /// Set FldsToDispAppendChild        /// </summary>        /// <param name="p_objXmlDoc"></param>        /// <param name="objElm"></param>        public void SetFldsToDispAppendChild(XmlDocument p_objXmlDoc, XmlElement objElm)
-        {
-            XmlElement objNewElm = null;
-            string sCodeIds = "";
-            string[] arrCodes = { "" };
-            string[] arrAttributes = { "" };
-            string sTemp = "";
-            XmlElement objFldsToDisp = null;
-
-            objFldsToDisp = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='FldsToDisp']");
-
-            if (objElm != null)
-            {
-                sCodeIds = objElm.InnerText;
-                if (sCodeIds.Trim() != "")
-                {
-                    arrCodes = new string[1];
-                    if (sCodeIds.Contains("|"))
-                        arrCodes = sCodeIds.Split('|');
-                    else
-                        arrCodes[0] = sCodeIds;
+		/// <summary>		/// Set FldsToDispAppendChild		/// </summary>		/// <param name="p_objXmlDoc"></param>		/// <param name="objElm"></param>		public void SetFldsToDispAppendChild(XmlDocument p_objXmlDoc,XmlElement objElm)
+		{
+			XmlElement objNewElm = null;
+			string sCodeIds = "";
+			string[] arrCodes = { "" };
+			string[] arrAttributes = { "" };
+			string sTemp = "";
+			XmlElement objFldsToDisp = null;
+			
+			objFldsToDisp = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='FldsToDisp']");
+			
+			if (objElm != null)
+			{
+				sCodeIds = objElm.InnerText;
+				if (sCodeIds.Trim() != "")
+				{
+					arrCodes = new string[1];
+					if (sCodeIds.Contains("|"))
+						arrCodes = sCodeIds.Split('|');
+					else
+						arrCodes[0] = sCodeIds;
 
                     for (int i = 0; i < arrCodes.Length; i++)
                     {
@@ -397,23 +373,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-
-
-
-
-
-
-
-
-        /// <summary>        /// Set FldsToSrch AppendChild        /// </summary>        /// <param name="p_objXmlDoc"></param>        public void SetFldsToSrchAppendChild(XmlDocument p_objXmlDoc)
-        {
-            XmlElement objNewElm = null;
-            string sCodeIds = "";
-            string[] arrCodes = { "" };
-            string[] arrAttributes = { "" };
-            string sTemp = "";
-            XmlElement objFldsToSrch = null;
-            XmlElement objElm = null;
+		/// <summary>		/// Set FldsToSrch AppendChild		/// </summary>		/// <param name="p_objXmlDoc"></param>		public void SetFldsToSrchAppendChild(XmlDocument p_objXmlDoc)
+		{
+			XmlElement objNewElm = null;
+			string sCodeIds = "";
+			string[] arrCodes = { "" };
+			string[] arrAttributes = { "" };
+			string sTemp = "";
+			XmlElement objFldsToSrch = null;
+			XmlElement objElm = null;
 
             objFldsToSrch = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='FldsToSrch']");
             objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='SrchList']");
@@ -451,28 +419,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        /// <summary>        /// Set Attribute FieldToSearch        /// </summary>        /// <param name="p_objXmlDoc"></param>        /// <param name="sSQL"></param>        /// <param name="objFirstAccessStep2"></param>        /// <param name="objFirstAccessStep3"></param>        /// <param name="objFldsToDisp"></param>        /// <param name="objFldsToSrch"></param>        public void SetAttributeFieldToSearch(XmlDocument p_objXmlDoc, string sSQL, XmlElement objFirstAccessStep2, XmlElement objFirstAccessStep3, XmlElement objFldsToDisp, XmlElement objFldsToSrch)
-        {
-            XmlElement objNewElm = null;
-            string sFieldName = string.Empty;
+		/// <summary>		/// Set Attribute FieldToSearch		/// </summary>		/// <param name="p_objXmlDoc"></param>		/// <param name="sSQL"></param>		/// <param name="objFirstAccessStep2"></param>		/// <param name="objFirstAccessStep3"></param>		/// <param name="objFldsToDisp"></param>		/// <param name="objFldsToSrch"></param>		public void SetAttributeFieldToSearch(XmlDocument p_objXmlDoc, string sSQL,XmlElement objFirstAccessStep2, XmlElement objFirstAccessStep3, XmlElement objFldsToDisp, XmlElement objFldsToSrch)
+		{
+			XmlElement objNewElm = null;
+			string sFieldName = string.Empty;
 
             using DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
             while (objRdr.Read())
@@ -505,30 +455,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        /// <summary>        /// Set Attribute ParentSrch        /// </summary>        /// <param name="sSQL"></param>        /// <param name="objAvlSrch"></param>        /// <param name="objAvlDisp"></param>        /// <param name="p_objXmlDoc"></param>        /// <param name="bUseEnhPol"></param>        public void SetAttributeParentSrch(string sSQL, XmlElement objAvlSrch, XmlElement objAvlDisp, XmlDocument p_objXmlDoc)
-        {
-            string sCatName = "";
-            XmlElement objParentSrch = null;
-            XmlElement objParentDisp = null;
-            XmlElement objNewElm = null;
-            string sFieldName = "";
-            int iFieldId = 0;
+		/// <summary>		/// Set Attribute ParentSrch		/// </summary>		/// <param name="sSQL"></param>		/// <param name="objAvlSrch"></param>		/// <param name="objAvlDisp"></param>		/// <param name="p_objXmlDoc"></param>		/// <param name="bUseEnhPol"></param>		public void SetAttributeParentSrch(string sSQL, XmlElement objAvlSrch, XmlElement objAvlDisp,XmlDocument p_objXmlDoc)
+		{
+			string sCatName = "";            
+			XmlElement objParentSrch = null;
+			XmlElement objParentDisp = null;
+			XmlElement objNewElm = null;
+			string sFieldName = "";
+			int iFieldId = 0;
 
             using DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
             while (objRdr.Read())
@@ -590,30 +524,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-
-
-
-
-
-
-
-
-
-
-
-
-        /// <summary>        /// Set Attribut ParentDisp        /// </summary>        /// <param name="p_objXmlDoc"></param>        /// <param name="objAvlSrch"></param>        /// <param name="objAvlDisp"></param>        public void SetAttributParentDisp(XmlDocument p_objXmlDoc, XmlElement objAvlSrch, XmlElement objAvlDisp)
-        {
-            int iTableId = 0;
-            string sTableName = "";
-            LocalCache objCache = null;
-            string sSQL = string.Empty;
-            XmlElement objElm = null;
-            XmlElement objParentSrch = null;
-            XmlElement objParentDisp = null;
-            XmlElement objNewElm = null;
-            string sFieldName = "";
-            int iFieldId = 0;
+		/// <summary>		/// Set Attribut ParentDisp		/// </summary>		/// <param name="p_objXmlDoc"></param>		/// <param name="objAvlSrch"></param>		/// <param name="objAvlDisp"></param>		public void SetAttributParentDisp(XmlDocument p_objXmlDoc, XmlElement objAvlSrch, XmlElement objAvlDisp)
+		{
+			int iTableId = 0;
+			string sTableName = "";
+			LocalCache objCache = null;
+			string sSQL = string.Empty;
+			XmlElement objElm = null;
+			XmlElement objParentSrch = null;
+			XmlElement objParentDisp = null;
+			XmlElement objNewElm = null;
+			string sFieldName = "";
+			int iFieldId = 0;
 
             objCache = new LocalCache(m_sConnStr, m_iClientId, configKeys, connectionStrings);
             objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='AdmTable']/level[@selected='1']");
@@ -922,44 +844,26 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objFldsToSrch.AppendChild(objNewElm);
         }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        /// <summary>        /// Set Parent SrchAttribute        /// </summary>        /// <param name="iLangCode"></param>        /// <param name="iCatId"></param>        /// <param name="p_objXmlDoc"></param>        /// <param name="sPageId"></param>        /// <param name="objSys"></param>        /// <param name="bUseMulAddresses"></param>		        public void SetParentSrchAttribute(int iLangCode, int iCatId, XmlDocument p_objXmlDoc, string sPageId, SysSettings objSys, bool bUseMulAddresses)
-        {
-            Dictionary<string, string> strDictResourceValues = new Dictionary<string, string>();
-            string sSQL = string.Empty;
-            string sTableName = "";
-            string sResourceVal = string.Empty;
-            int iFieldId = 0;
-            XmlElement objElm = null;
-            XmlElement objNewElm = null;
-            XmlElement objParentSrch = null;
-            XmlElement objParentDisp = null;
-            LocalCache objCache = null;
-            const string SearchKeyword = "srh";
-            int iTableId = 0;
-            XmlElement objAvlSrch = null;
-            XmlElement objAvlDisp = null;
-            string sFieldName = "";
-            Dictionary<string, string> strDictParams2n3 = new Dictionary<string, string>();
-            objAvlSrch = (XmlElement)p_objXmlDoc.SelectSingleNode("//FldsAvlSrch");
-            objAvlDisp = (XmlElement)p_objXmlDoc.SelectSingleNode("//FldsAvlDisp");
+		/// <summary>		/// Set Parent SrchAttribute		/// </summary>		/// <param name="iLangCode"></param>		/// <param name="iCatId"></param>		/// <param name="p_objXmlDoc"></param>		/// <param name="sPageId"></param>		/// <param name="objSys"></param>		/// <param name="bUseMulAddresses"></param>		        public void SetParentSrchAttribute(int iLangCode, int iCatId, XmlDocument p_objXmlDoc, string sPageId, SysSettings objSys,bool bUseMulAddresses)
+		{				
+			Dictionary<string, string> strDictResourceValues = new Dictionary<string, string>();            
+			string sSQL = string.Empty;            
+			string sTableName = "";
+			string sResourceVal = string.Empty;
+			int iFieldId = 0;
+			XmlElement objElm = null;
+			XmlElement objNewElm = null;
+			XmlElement objParentSrch = null;
+			XmlElement objParentDisp = null;                       
+			LocalCache objCache = null;
+			const string SearchKeyword = "srh";
+			int iTableId = 0;            
+			XmlElement objAvlSrch = null;
+			XmlElement objAvlDisp = null;			
+			string sFieldName = "";
+			Dictionary<string, string> strDictParams2n3 = new Dictionary<string, string>();
+			objAvlSrch = (XmlElement)p_objXmlDoc.SelectSingleNode("//FldsAvlSrch");
+			objAvlDisp = (XmlElement)p_objXmlDoc.SelectSingleNode("//FldsAvlDisp");            
 
             if (!strDictParams2n3.ContainsKey("PageId"))
                 strDictParams2n3.Add("PageId", sPageId);
@@ -1041,26 +945,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
             }
         }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         /// <summary>        /// Set ParentDispAttribute        /// </summary>        /// <param name="sSQL"></param>        /// <param name="iLangCode"></param>        /// <param name="iCatId"></param>        /// <param name="p_objXmlDoc"></param>        /// <param name="sPageId"></param>        /// <param name="objSys"></param>        /// <param name="bUseMulAddresses"></param>        public void SetParentDispAttribute(string sSQL, int iCatId, XmlDocument p_objXmlDoc, SysSettings objSys, bool bUseMulAddresses, Dictionary<string, string> strDictResourceValues)
         {
@@ -1485,24 +1369,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-
-
-
-
-
-
-
-
-
-
-
-
-        /// <summary>        /// Set FirstAccess Attributes        /// </summary>        /// <param name="iCatId"></param>        /// <param name="iViewId"></param>        /// <param name="p_objXmlDoc"></param>        public void SetFirstAccessAttributes(int iCatId, int iViewId, XmlDocument p_objXmlDoc)
-        {
-            XmlElement objPrevType = null;
-            XmlElement objCurrType = null;
-            XmlElement objFirstAccess = null;
-            XmlElement objElm = null;
+		/// <summary>		/// Set FirstAccess Attributes		/// </summary>		/// <param name="iCatId"></param>		/// <param name="iViewId"></param>		/// <param name="p_objXmlDoc"></param>		public void SetFirstAccessAttributes(int iCatId,int iViewId, XmlDocument p_objXmlDoc)
+		{
+			XmlElement objPrevType = null;
+			XmlElement objCurrType = null;
+			XmlElement objFirstAccess = null;
+			XmlElement objElm = null;
 
             objPrevType = (XmlElement)p_objXmlDoc.SelectSingleNode("//OriginalType");
             objCurrType = (XmlElement)p_objXmlDoc.SelectSingleNode("//Label2");
@@ -1531,39 +1403,27 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         }
 
-
-
-
-
-
-
-
-
-
-
-
-
-        /// <summary>        /// Set SelectedUsers Attributes        /// </summary>        /// <param name="iCatId"></param>        /// <param name="iViewId"></param>        /// <param name="p_objXmlDoc"></param>        public void SetSelectedUsersAttributes(int iCatId, int iViewId, XmlDocument p_objXmlDoc)
-        {
-            XmlElement objElm = null;
-            DbReader objRdr = null;
-            string sSQL = "";
-
-            if (!(iCatId == 20 && p_objXmlDoc.SelectSingleNode("//Label3").InnerText == "changed"))
-            {
-                sSQL = "SELECT * FROM SEARCH_VIEW_PERM WHERE VIEW_ID = " + iViewId + " AND USER_ID = 0 AND GROUP_ID = 0";
-                objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
-                if (objRdr.Read())
-                {
-                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//AllUsersSelected");
-                    if (objElm != null)
-                        objElm.InnerText = "1";
-                }
-                else
-                {
-                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SelectUsersSelected");
-                    if (objElm != null)
-                        objElm.InnerText = "1";
+		/// <summary>		/// Set SelectedUsers Attributes		/// </summary>		/// <param name="iCatId"></param>		/// <param name="iViewId"></param>		/// <param name="p_objXmlDoc"></param>		public void SetSelectedUsersAttributes(int iCatId, int iViewId, XmlDocument p_objXmlDoc)
+		{
+			XmlElement objElm = null;
+			DbReader objRdr = null;
+			string sSQL = "";
+						
+			if (!(iCatId == 20 && p_objXmlDoc.SelectSingleNode("//Label3").InnerText == "changed"))
+			{
+				sSQL = "SELECT * FROM SEARCH_VIEW_PERM WHERE VIEW_ID = " + iViewId + " AND USER_ID = 0 AND GROUP_ID = 0";
+				objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
+				if (objRdr.Read())
+				{
+					objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//AllUsersSelected");
+					if (objElm != null)
+						objElm.InnerText = "1";
+				}
+				else
+				{
+					objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SelectUsersSelected");
+					if (objElm != null)
+						objElm.InnerText = "1";
 
                     SetGroupsPermittedAttributes(p_objXmlDoc, iViewId);
 
@@ -1578,22 +1438,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         }
 
-
-
-
-
-
-
-
-
-
-
-        /// <summary>        /// Set GroupsPermitted Attributes        /// </summary>        /// <param name="p_objXmlDoc"></param>        /// <param name="iViewId"></param>        public void SetGroupsPermittedAttributes(XmlDocument p_objXmlDoc, int iViewId)
-        {
-            XmlElement objElm = null;
-            DbReader objRdr = null;
-            string sSQL = "";
-            XmlElement objRowTxt = null;
+		/// <summary>		/// Set GroupsPermitted Attributes		/// </summary>		/// <param name="p_objXmlDoc"></param>		/// <param name="iViewId"></param>		public void SetGroupsPermittedAttributes(XmlDocument p_objXmlDoc,int iViewId)
+		{
+			XmlElement objElm = null;
+			DbReader objRdr = null;
+			string sSQL = "";
+			XmlElement objRowTxt = null;
 
             sSQL = "SELECT * FROM SEARCH_VIEW_PERM WHERE VIEW_ID = " + iViewId;
             objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
@@ -1631,23 +1481,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objRdr.Dispose();
         }
 
-
-
-
-
-
-
-
-
-
-
-        /// <summary>        /// Append User And Group Attributes        /// </summary>        /// <param name="objElm"></param>        /// <param name="p_objXmlDoc"></param>        public void AppendUserGroupAttributes(XmlElement objElm, XmlDocument p_objXmlDoc)
-        {
-            string sCodeIds = "";
-            string[] arrCodes = { "" };
-            string[] arrAttributes = { "" };
-            string sTemp = "";
-            XmlElement objRowTxt = null;
+		/// <summary>		/// Append User And Group Attributes		/// </summary>		/// <param name="objElm"></param>		/// <param name="p_objXmlDoc"></param>		public void AppendUserGroupAttributes(XmlElement objElm, XmlDocument p_objXmlDoc)
+		{
+			string sCodeIds = "";
+			string[] arrCodes = { "" };
+			string[] arrAttributes = { "" };
+			string sTemp = "";
+			XmlElement objRowTxt = null;
 
             XmlElement objNewElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//UserGroupList");
             if (objNewElm != null)
