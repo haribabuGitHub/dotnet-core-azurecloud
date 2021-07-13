@@ -29,13 +29,13 @@ namespace Utilities.Infrastructure
 		/// <returns>Success -True or Failure -false in execution of the function</returns>
 		public bool Get(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut)
 		{
-            DCIBenefitCodeMapping objTransMapping = null;
-            DCIFinancialFieldsMapping objFieldsMapping = null;
+            DciBenefitCodeMapping objTransMapping = null;
+            DciFinancialFieldsMapping objFieldsMapping = null;
 			try
 			{
-                objTransMapping = new DCIBenefitCodeMapping(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);			
-				p_objXmlOut=objTransMapping.Get(p_objXmlIn,base.userLogin);
-                objFieldsMapping = new DCIFinancialFieldsMapping(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objTransMapping = new DciBenefitCodeMapping(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);			
+				p_objXmlOut=objTransMapping.Get(p_objXmlIn);
+                objFieldsMapping = new DciFinancialFieldsMapping(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objFieldsMapping.Get(p_objXmlOut, base.userLogin);
 
 				return true;
@@ -64,10 +64,10 @@ namespace Utilities.Infrastructure
 		/// <returns>Success -True or Failure -false in execution of the function</returns>
 		public bool DeleteBenefitsMapping(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut)
 		{
-            DCIBenefitCodeMapping objTransMapping = null;				
+            DciBenefitCodeMapping objTransMapping = null;				
 			try
 			{
-                objTransMapping = new DCIBenefitCodeMapping(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);			
+                objTransMapping = new DciBenefitCodeMapping(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);			
 				objTransMapping.DeleteBenefitsMapping(p_objXmlIn);
 				return true;
 			}
@@ -95,10 +95,10 @@ namespace Utilities.Infrastructure
 		/// <returns>Success -True or Failure -false in execution of the function</returns>
 		public bool SaveBenefits(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut)
 		{
-            DCIBenefitCodeMapping objTransMapping = null;				
+            DciBenefitCodeMapping objTransMapping = null;				
 			try
 			{
-                objTransMapping = new DCIBenefitCodeMapping(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);			
+                objTransMapping = new DciBenefitCodeMapping(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);			
 				objTransMapping.SaveBenefits(p_objXmlIn);
 				return true;
 			}
@@ -127,11 +127,11 @@ namespace Utilities.Infrastructure
         /// <returns></returns>
         public bool GetBenefitAmount(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-            DCIBenefitCodeMapping objTransMapping = null;	
+            DciBenefitCodeMapping objTransMapping = null;	
 			try
 			{
-                objTransMapping = new DCIBenefitCodeMapping(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);
-                p_objXmlOut = objTransMapping.GetBenefitAmount(p_objXmlIn, base.userLogin);
+                objTransMapping = new DciBenefitCodeMapping(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);
+                p_objXmlOut = objTransMapping.GetBenefitAmount(p_objXmlIn);
 				return true;
 			}
 			catch( RMAppException p_objException )
@@ -162,10 +162,10 @@ namespace Utilities.Infrastructure
         /// <returns>Success -True or Failure -false in execution of the function</returns>
         public bool GetDCIFieldsTransMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            DCIFinancialFieldsMapping objFieldsMapping = null;
+            DciFinancialFieldsMapping objFieldsMapping = null;
             try
             {
-                objFieldsMapping = new DCIFinancialFieldsMapping(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objFieldsMapping = new DciFinancialFieldsMapping(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objFieldsMapping.Get(p_objXmlIn, base.userLogin);
                 return true;
             }
@@ -198,11 +198,11 @@ namespace Utilities.Infrastructure
         /// <returns>Success -True or Failure -false in execution of the function</returns>
         public bool DeleteDCIFieldsTransMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            DCIFinancialFieldsMapping objFieldsMapping = null;
+            DciFinancialFieldsMapping objFieldsMapping = null;
             try
             {
 
-                objFieldsMapping = new DCIFinancialFieldsMapping(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objFieldsMapping = new DciFinancialFieldsMapping(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);
                 objFieldsMapping.Delete(p_objXmlIn);
                 return true;
 
@@ -236,11 +236,11 @@ namespace Utilities.Infrastructure
         /// <returns>Success -True or Failure -false in execution of the function</returns>
         public bool SaveDCIFieldsTransMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            DCIFinancialFieldsMapping objFieldsMapping = null;
+            DciFinancialFieldsMapping objFieldsMapping = null;
             try
             {
 
-                objFieldsMapping = new DCIFinancialFieldsMapping(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objFieldsMapping = new DciFinancialFieldsMapping(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);
                 objFieldsMapping.Save(p_objXmlIn);
                 return true;
 
