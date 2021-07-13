@@ -13,7 +13,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     public class PolicyCodeMapping
     {
-        readonly string m_sConnString = string.Empty;
+        readonly string m_sConnString;
         private readonly int m_iClientId = 0;
 
         /// <summary>
@@ -280,7 +280,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             
             finally
             {
-                objCache = null;
+                if (objCache != null)
+                    objCache.Dispose();
             }
         }
 
@@ -346,116 +347,100 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlElement objElemTemp = null;
             LocalCache objcache = null;
 
-            try
+            
+            objcache = new LocalCache(m_sConnString, m_iClientId, configKeys, connectionStrings);
+
+            using (DbReader objDbReader = DbFactory.GetDbReader(m_sConnString, sSql))
             {
-                objcache = new LocalCache(m_sConnString, m_iClientId, configKeys, connectionStrings);
+                objElemChild = p_objXmlDocument.CreateElement("RMCodes");
+                while (objDbReader.Read())
+                {
+                    objElemTemp = p_objXmlDocument.CreateElement("option");
+                    objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objDbReader.GetValue("CODE_ID")));
+                    objElemTemp.InnerText = Conversion.ConvertObjToStr(objDbReader.GetValue("CODE_DESC")) + " -  " + Conversion.ConvertObjToStr(objDbReader.GetValue("SHORT_CODE"));
+                    objElemChild.AppendChild(objElemTemp);
+                }
+                p_objXmlDocument.FirstChild.AppendChild(objElemChild);                
 
-                using (DbReader objDbReader = DbFactory.GetDbReader(m_sConnString, sSql))
+                if (multiParamStruct.sMultipleRelationship == "0")
                 {
-                    objElemChild = p_objXmlDocument.CreateElement("RMCodes");
-                    while (objDbReader.Read())
-                    {
-                        objElemTemp = p_objXmlDocument.CreateElement("option");
-                        objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objDbReader.GetValue("CODE_ID")));
-                        objElemTemp.InnerText = Conversion.ConvertObjToStr(objDbReader.GetValue("CODE_DESC")) + " -  " + Conversion.ConvertObjToStr(objDbReader.GetValue("SHORT_CODE"));
-                        objElemChild.AppendChild(objElemTemp);
-                    }
-                    p_objXmlDocument.FirstChild.AppendChild(objElemChild);
-                    objElemChild = null;
-
-                    if (multiParamStruct.sMultipleRelationship == "0")
-                    {
-                        sSql = GetCodeDetailsMultipleRelationshipWithZero(multiParamStruct);
-                    }
-                    else
-                    {
-                        sSql = GetCodeDetailsMultipleRelationshipWithNonZero(multiParamStruct);
-                    }
+                    sSql = GetCodeDetailsMultipleRelationshipWithZero(multiParamStruct);
                 }
-                using (DbReader objDbReader = DbFactory.GetDbReader(m_sConnString, sSql))
+                else
                 {
-                    objElemChild = p_objXmlDocument.CreateElement("PolSysCodes");
-                    while (objDbReader.Read())
-                    {
-                        objElemTemp = p_objXmlDocument.CreateElement("option");
-                        objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objDbReader.GetValue("CODE_ID")));
-                        objElemTemp.InnerText = Conversion.ConvertObjToStr(objDbReader.GetValue("CODE_DESC")) + " -  " + Conversion.ConvertObjToStr(objDbReader.GetValue("SHORT_CODE"));
-                        objElemChild.AppendChild(objElemTemp);
-                    }
-                    p_objXmlDocument.FirstChild.AppendChild(objElemChild);
+                    sSql = GetCodeDetailsMultipleRelationshipWithNonZero(multiParamStruct);
                 }
-                if (multiParamStruct.sCodeType == multiParamStruct.iStateTableId.ToString() && DbFactory.IsOracleDatabase(m_sConnString))
+            }
+            using (DbReader objDbReader = DbFactory.GetDbReader(m_sConnString, sSql))
+            {
+                objElemChild = p_objXmlDocument.CreateElement("PolSysCodes");
+                while (objDbReader.Read())
                 {
-                    sSql = "SELECT POLICY_CODE_MAPPING.ROW_ID,RMX_CODE_ID,PS_CODE_ID,STATES.STATE_NAME || ' (' || STATE_ID || ')' RM_CODE, PS.CODE_DESC || ' (' || PS.SHORT_CODE || ')' POL_SYS, CL.CODE_DESC CL_DESC, CLAIM_TYPE_CODE FROM POLICY_CODE_MAPPING,STATES,CODES_TEXT PS,CODES_TEXT CL WHERE RMX_TABLE_ID = " + multiParamStruct.sCodeType;
-                    sSql = sSql + " AND STATES.STATE_ROW_ID = RMX_CODE_ID AND PS.CODE_ID=PS_CODE_ID AND CL.CODE_ID = CLAIM_TYPE_CODE";
-                    sSql = sSql + " AND POLICY_CODE_MAPPING.POLICY_SYSTEM_ID =" + multiParamStruct.sPolicySystemID;
+                    objElemTemp = p_objXmlDocument.CreateElement("option");
+                    objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objDbReader.GetValue("CODE_ID")));
+                    objElemTemp.InnerText = Conversion.ConvertObjToStr(objDbReader.GetValue("CODE_DESC")) + " -  " + Conversion.ConvertObjToStr(objDbReader.GetValue("SHORT_CODE"));
+                    objElemChild.AppendChild(objElemTemp);
                 }
-                else if (multiParamStruct.sCodeType == multiParamStruct.iStateTableId.ToString() && !DbFactory.IsOracleDatabase(m_sConnString))
+                p_objXmlDocument.FirstChild.AppendChild(objElemChild);
+            }
+            if (multiParamStruct.sCodeType == multiParamStruct.iStateTableId.ToString() && DbFactory.IsOracleDatabase(m_sConnString))
+            {
+                sSql = "SELECT POLICY_CODE_MAPPING.ROW_ID,RMX_CODE_ID,PS_CODE_ID,STATES.STATE_NAME || ' (' || STATE_ID || ')' RM_CODE, PS.CODE_DESC || ' (' || PS.SHORT_CODE || ')' POL_SYS, CL.CODE_DESC CL_DESC, CLAIM_TYPE_CODE FROM POLICY_CODE_MAPPING,STATES,CODES_TEXT PS,CODES_TEXT CL WHERE RMX_TABLE_ID = " + multiParamStruct.sCodeType;
+                sSql = sSql + " AND STATES.STATE_ROW_ID = RMX_CODE_ID AND PS.CODE_ID=PS_CODE_ID AND CL.CODE_ID = CLAIM_TYPE_CODE";
+                sSql = sSql + " AND POLICY_CODE_MAPPING.POLICY_SYSTEM_ID =" + multiParamStruct.sPolicySystemID;
+            }
+            else if (multiParamStruct.sCodeType == multiParamStruct.iStateTableId.ToString() && !DbFactory.IsOracleDatabase(m_sConnString))
+            {
+                sSql = "SELECT POLICY_CODE_MAPPING.ROW_ID,RMX_CODE_ID,PS_CODE_ID,STATES.STATE_NAME + ' (' + STATE_ID + ')' RM_CODE,PS.CODE_DESC + ' (' + PS.SHORT_CODE + ')' POL_SYS, CL.CODE_DESC CL_DESC, CLAIM_TYPE_CODE FROM POLICY_CODE_MAPPING,STATES,CODES_TEXT PS, CODES_TEXT CL WHERE RMX_TABLE_ID = " + multiParamStruct.sCodeType;
+                sSql = sSql + " AND STATES.STATE_ROW_ID = RMX_CODE_ID AND PS.CODE_ID=PS_CODE_ID AND CL.CODE_ID = CLAIM_TYPE_CODE";
+                sSql = sSql + " AND POLICY_CODE_MAPPING.POLICY_SYSTEM_ID =" + multiParamStruct.sPolicySystemID;
+            }
+            else
+            {
+                if (multiParamStruct.sCodeType == objcache.GetTableId("ROLE_CODES").ToString())
                 {
-                    sSql = "SELECT POLICY_CODE_MAPPING.ROW_ID,RMX_CODE_ID,PS_CODE_ID,STATES.STATE_NAME + ' (' + STATE_ID + ')' RM_CODE,PS.CODE_DESC + ' (' + PS.SHORT_CODE + ')' POL_SYS, CL.CODE_DESC CL_DESC, CLAIM_TYPE_CODE FROM POLICY_CODE_MAPPING,STATES,CODES_TEXT PS, CODES_TEXT CL WHERE RMX_TABLE_ID = " + multiParamStruct.sCodeType;
-                    sSql = sSql + " AND STATES.STATE_ROW_ID = RMX_CODE_ID AND PS.CODE_ID=PS_CODE_ID AND CL.CODE_ID = CLAIM_TYPE_CODE";
+                    sSql = "SELECT POLICY_CODE_MAPPING.ROW_ID,RMX_CODE_ID,PS_CODE_ID,RM.TABLE_NAME RM_CODE,PS.CODE_DESC POL_SYS, CL.CODE_DESC CL_DESC, CLAIM_TYPE_CODE,RM.TABLE_NAME RM_SHORT_CODE,PS.SHORT_CODE PS_SHORT_CODE FROM POLICY_CODE_MAPPING,GLOSSARY_TEXT RM,CODES_TEXT PS, CODES_TEXT CL WHERE RMX_TABLE_ID = " + multiParamStruct.sCodeType;
+                    sSql = sSql + " AND RM.TABLE_ID = RMX_CODE_ID AND PS.CODE_ID=PS_CODE_ID AND CL.CODE_ID = CLAIM_TYPE_CODE";
                     sSql = sSql + " AND POLICY_CODE_MAPPING.POLICY_SYSTEM_ID =" + multiParamStruct.sPolicySystemID;
                 }
                 else
                 {
-                    if (multiParamStruct.sCodeType == objcache.GetTableId("ROLE_CODES").ToString())
-                    {
-                        sSql = "SELECT POLICY_CODE_MAPPING.ROW_ID,RMX_CODE_ID,PS_CODE_ID,RM.TABLE_NAME RM_CODE,PS.CODE_DESC POL_SYS, CL.CODE_DESC CL_DESC, CLAIM_TYPE_CODE,RM.TABLE_NAME RM_SHORT_CODE,PS.SHORT_CODE PS_SHORT_CODE FROM POLICY_CODE_MAPPING,GLOSSARY_TEXT RM,CODES_TEXT PS, CODES_TEXT CL WHERE RMX_TABLE_ID = " + multiParamStruct.sCodeType;
-                        sSql = sSql + " AND RM.TABLE_ID = RMX_CODE_ID AND PS.CODE_ID=PS_CODE_ID AND CL.CODE_ID = CLAIM_TYPE_CODE";
-                        sSql = sSql + " AND POLICY_CODE_MAPPING.POLICY_SYSTEM_ID =" + multiParamStruct.sPolicySystemID;
-                    }
-                    else
-                    {
-                        sSql = "SELECT POLICY_CODE_MAPPING.ROW_ID,RMX_CODE_ID,PS_CODE_ID,RM.CODE_DESC RM_CODE,PS.CODE_DESC POL_SYS, CL.CODE_DESC CL_DESC, CLAIM_TYPE_CODE,RM.SHORT_CODE RM_SHORT_CODE,PS.SHORT_CODE PS_SHORT_CODE FROM POLICY_CODE_MAPPING,CODES_TEXT RM,CODES_TEXT PS, CODES_TEXT CL WHERE RMX_TABLE_ID = " + multiParamStruct.sCodeType;
-                        sSql = sSql + " AND RM.CODE_ID = RMX_CODE_ID AND PS.CODE_ID=PS_CODE_ID AND CL.CODE_ID = CLAIM_TYPE_CODE";
-                        sSql = sSql + " AND POLICY_CODE_MAPPING.POLICY_SYSTEM_ID =" + multiParamStruct.sPolicySystemID;
-                    }
+                    sSql = "SELECT POLICY_CODE_MAPPING.ROW_ID,RMX_CODE_ID,PS_CODE_ID,RM.CODE_DESC RM_CODE,PS.CODE_DESC POL_SYS, CL.CODE_DESC CL_DESC, CLAIM_TYPE_CODE,RM.SHORT_CODE RM_SHORT_CODE,PS.SHORT_CODE PS_SHORT_CODE FROM POLICY_CODE_MAPPING,CODES_TEXT RM,CODES_TEXT PS, CODES_TEXT CL WHERE RMX_TABLE_ID = " + multiParamStruct.sCodeType;
+                    sSql = sSql + " AND RM.CODE_ID = RMX_CODE_ID AND PS.CODE_ID=PS_CODE_ID AND CL.CODE_ID = CLAIM_TYPE_CODE";
+                    sSql = sSql + " AND POLICY_CODE_MAPPING.POLICY_SYSTEM_ID =" + multiParamStruct.sPolicySystemID;
                 }
-
-                GetCodeDetailsInnerData(p_objXmlDocument, sSql, multiParamStruct);
             }
-           finally
-            {
-                 objElemChild = null;
-                 objElemTemp = null;
-                objcache = null;
-            }
+            GetCodeDetailsInnerData(p_objXmlDocument, sSql, multiParamStruct);            
         }
         private void GetCodeDetailsInnerData(XmlDocument p_objXmlDocument, string sSql, MultiParamStruct multiParamStruct)
         {
             XmlElement objElemTemp = null;
-
-            try
+                        
+            using (DbReader objDbReader = DbFactory.GetDbReader(m_sConnString, sSql))
             {
-                using (DbReader objDbReader = DbFactory.GetDbReader(m_sConnString, sSql))
+                string sKey = string.Empty;
+                while (objDbReader.Read())
                 {
-                    string sKey = string.Empty;
-                    while (objDbReader.Read())
+                    objElemTemp = p_objXmlDocument.CreateElement("MappedCodes");
+                    if (multiParamStruct.sCodeType == multiParamStruct.iStateTableId.ToString())
                     {
-                        objElemTemp = p_objXmlDocument.CreateElement("MappedCodes");
-                        if (multiParamStruct.sCodeType == multiParamStruct.iStateTableId.ToString())
-                        {
-                            objElemTemp.SetAttribute("RMCode", Conversion.ConvertObjToStr(objDbReader.GetValue("RM_CODE")));
-                            objElemTemp.SetAttribute("PolSysCode", Conversion.ConvertObjToStr(objDbReader.GetValue("POL_SYS")));
-                        }
-                        else
-                        {
-                            objElemTemp.SetAttribute("RMCode", Conversion.ConvertObjToStr(objDbReader.GetValue("RM_SHORT_CODE")) + " - " + Conversion.ConvertObjToStr(objDbReader.GetValue("RM_CODE")));
-                            objElemTemp.SetAttribute("PolSysCode", Conversion.ConvertObjToStr(objDbReader.GetValue("PS_SHORT_CODE")) + " - " + Conversion.ConvertObjToStr(objDbReader.GetValue("POL_SYS")));
-                        }
-
-                        objElemTemp.SetAttribute("RowId", Conversion.ConvertObjToStr(objDbReader.GetValue("ROW_ID")));
-                        objElemTemp.SetAttribute("ClaimCd", Conversion.ConvertObjToStr(objDbReader.GetValue("CL_DESC")));
-                        sKey = Conversion.ConvertObjToStr(objDbReader.GetValue("RMX_CODE_ID")) + Conversion.ConvertObjToStr(objDbReader.GetValue("CLAIM_TYPE_CODE"));
-                        objElemTemp.SetAttribute("Key", sKey);
-                        p_objXmlDocument.FirstChild.AppendChild(objElemTemp);
+                        objElemTemp.SetAttribute("RMCode", Conversion.ConvertObjToStr(objDbReader.GetValue("RM_CODE")));
+                        objElemTemp.SetAttribute("PolSysCode", Conversion.ConvertObjToStr(objDbReader.GetValue("POL_SYS")));
                     }
+                    else
+                    {
+                        objElemTemp.SetAttribute("RMCode", Conversion.ConvertObjToStr(objDbReader.GetValue("RM_SHORT_CODE")) + " - " + Conversion.ConvertObjToStr(objDbReader.GetValue("RM_CODE")));
+                        objElemTemp.SetAttribute("PolSysCode", Conversion.ConvertObjToStr(objDbReader.GetValue("PS_SHORT_CODE")) + " - " + Conversion.ConvertObjToStr(objDbReader.GetValue("POL_SYS")));
+                    }
+
+                    objElemTemp.SetAttribute("RowId", Conversion.ConvertObjToStr(objDbReader.GetValue("ROW_ID")));
+                    objElemTemp.SetAttribute("ClaimCd", Conversion.ConvertObjToStr(objDbReader.GetValue("CL_DESC")));
+                    sKey = Conversion.ConvertObjToStr(objDbReader.GetValue("RMX_CODE_ID")) + Conversion.ConvertObjToStr(objDbReader.GetValue("CLAIM_TYPE_CODE"));
+                    objElemTemp.SetAttribute("Key", sKey);
+                    p_objXmlDocument.FirstChild.AppendChild(objElemTemp);
                 }
             }
-           finally
-            {
-                objElemTemp = null;
-            }
+            
         }
 
         private string GetCodeDetailsMultipleRelationshipWithZero(MultiParamStruct multiParamStruct)
