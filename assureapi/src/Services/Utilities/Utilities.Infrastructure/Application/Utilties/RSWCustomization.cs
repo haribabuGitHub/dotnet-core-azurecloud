@@ -70,11 +70,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         }
         #endregion
-        private string[,] arrFields =
-        {
-         {"LOB_CODE","LOB_CODE"}
-        };
-
+        
         private XmlDocument GetReserveType(string p_sLobCode, string p_sClaimCode, bool bReserveByClaim)
         {
             XmlDocument objDOM = null;
@@ -243,15 +239,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objDOM.AppendChild(objElemParent);
                 return GetDocReserveByClaimFlag(bReserveByClaim, objDOM, p_sLobCode, sReserveTypeCode, p_sClaimCode);
             }
-            catch (RMAppException )
-            {
-                throw ;
-            }
-          
             finally
-            {
-                objElemParent = null;
-                objDOM = null;
+            {   
                 sSQL = null;
             }
         }
@@ -265,9 +254,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sClaimCode = string.Empty;
             string sSysSetCustom = string.Empty;
             string sDesc = string.Empty;
-
-            try
-            {
                 
                 XmlNodeList nodes = p_objXmlDocument.SelectNodes("//ReserveCustomized");
                 objNode = p_objXmlDocument.SelectSingleNode(".//LineOfBusiness");
@@ -303,18 +289,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 InserRSWCustomizationData(nodes, objNode1, sSysSetCustom, sClaimCode, sLOBCode);
                 bReturn = true;
 
-                return bReturn;
-            }
-            catch (Exception )
-            {
-                throw ;
-               
-            }
-            finally
-            {
-                 objNode = null;
-                 objNode1 = null;
-            }
+            return bReturn;
         }
         public XmlDocument GetLOB(XmlDocument p_objXmlDocument)
         {
@@ -386,52 +361,36 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objSql = new StringBuilder();
                     objSql.Append(" SELECT  * FROM RSW_RES_CUSTOMIZATION ");
                     objSql.Append(" WHERE RSW_CUTOM_ID =(Select MAX(RSW_CUTOM_ID) from RSW_RES_CUSTOMIZATION WHERE LOB_CODE=" + sLobCode + " )ORDER BY LAST_UPDATED_ON DESC");
-                    using(DbReader objReader = DbFactory.GetDbReader(m_sDSN, objSql.ToString()))
+                    using DbReader objReader = DbFactory.GetDbReader(m_sDSN, objSql.ToString());
+                    string[] CodeArr = { sLobCode, sCLaimTypeCode };
+                    if (objReader.Read())
                     {
-                        string[] CodeArr = { sLobCode , sCLaimTypeCode };
-                        if (objReader.Read())
-                        {
-                            CreateLobDocOnExistData(objDOM, sSysSetCustom, objReader, p_objXmlDocument, CodeArr);
-                        }
-                        else
-                        {
-                           CreateLobDocOnNotExistData(objDOM, sSysSetCustom,  p_objXmlDocument, CodeArr);
-                        }
+                        CreateLobDocOnExistData(objDOM, sSysSetCustom, objReader, p_objXmlDocument, CodeArr);
+                    }
+                    else
+                    {
+                        CreateLobDocOnNotExistData(objDOM, sSysSetCustom, p_objXmlDocument, CodeArr);
                     }
                 }
                 return objDOM;
             }
-            catch (RMAppException )
-            {
-                throw ;
-            }
-
             finally
-            {
-                objDOM = null;
-                objElemParent = null;
-                objElemChild = null;
-                objElemTemp = null;
-                objSql = null;
-                objNode = null;
+            {  
                 if (objCache != null)
                     objCache.Dispose();
-
-                objDs = null;
             }
 
         }
         private void DeleteRswCusmizationData(string sClaimCode, string sLOBCode)
         {
             StringBuilder sbSQL = new StringBuilder();
-            DbConnection objCon = null;
-            DbCommand objCmd = null;
-            try
+            DbConnection objCon;
+            DbCommand objCmd;
+            
+            using (objCon = DbFactory.GetDbConnection(m_sDSN))
             {
-                using (objCon = DbFactory.GetDbConnection(m_sDSN))
+                if (sClaimCode == "0")
                 {
-                    if (sClaimCode == "0")
-                    {
 
                         sbSQL.Append("DELETE FROM RSW_RES_CUSTOMIZATION WHERE  RESERVE_CLAIM_TYPE=-1 ");
                         sbSQL.Append("AND LOB_CODE=" + sLOBCode + " ");
@@ -485,27 +444,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         }
                     }
                 }
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-            finally
-            {
-                sbSQL = null;
-            }
+            
         }
         private void InserRSWCustomizationData(XmlNodeList nodes, XmlNode objNode1, string sSysSetCustom, string sClaimCode, string sLOBCode)
         {
-            using (DbConnection objCon = DbFactory.GetDbConnection(m_sDSN))
-            {
-                DbCommand objCmd = null;
-                int iRSWCustomId = 0;
-                int iRSWTransId = 0;
-                StringBuilder sbSQL = null;
-                try
-                {
-                    objCon.Open();
+            using DbConnection objCon = DbFactory.GetDbConnection(m_sDSN);
+            DbCommand objCmd = null;
+            int iRSWCustomId = 0;
+            int iRSWTransId = 0;
+            StringBuilder sbSQL = null;
+
+            objCon.Open();
 
                     sbSQL = new StringBuilder();
 
@@ -558,100 +507,69 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             objCmd.ExecuteNonQuery();
                         }
                     }
-                }
-                catch (Exception)
-                {
-                    throw;
-                }
-                finally
-                {
-                    sbSQL = null;
-                }
-            }
 
         }
 
         private string GetClaimCode(XmlNode objNode1, XmlNode objNode, string sClaimCode)
-        {
-            try
+        {            
+            switch (objNode1.InnerText)
             {
-                switch (objNode1.InnerText)
-                {
-                    case "-1":
-                        if (objNode != null)
+                case "-1":
+                    if (objNode != null)
+                    {
+                        foreach (XmlElement objElement in objNode)
                         {
-                            foreach (XmlElement objElement in objNode)
+                            if (objElement.Attributes["selected"] != null && objElement.Attributes["selected"].Value == "1")
                             {
-                                if (objElement.Attributes["selected"] != null && objElement.Attributes["selected"].Value == "1")
-                                {
-                                    sClaimCode = objElement.Attributes["value"].Value;
-                                }
+                                sClaimCode = objElement.Attributes["value"].Value;
                             }
                         }
-                        break;
-                    case "0":
-                        sClaimCode = "0";
-                        break;
+                    }
+                    break;
+                case "0":
+                    sClaimCode = "0";
+                    break;
 
-                }
-                return sClaimCode;
             }
-            catch (Exception)
-            {
-                throw;
-            }
+            return sClaimCode;                      
         }
 
         private string GetLobCodeOnAttributeSelected(XmlNode objNode)
-        {
-            try
+        {            
+            string sLOBCode = string.Empty;
+            foreach (XmlElement objElement in objNode)
             {
-                string sLOBCode = string.Empty;
-                foreach (XmlElement objElement in objNode)
+                if (objElement.Attributes["selected"] != null && objElement.Attributes["selected"].Value == "1")
                 {
-                    if (objElement.Attributes["selected"] != null && objElement.Attributes["selected"].Value == "1")
-                    {
-                        sLOBCode = objElement.Attributes["value"].Value;
-                    }
+                    sLOBCode = objElement.Attributes["value"].Value;
                 }
-                return sLOBCode;
             }
-            catch (Exception)
-            {
-                throw;
-            }
+            return sLOBCode;                       
         }
 
         private XmlDocument GetDocReserveByClaimFlag(bool bReserveByClaim, XmlDocument objDOM, string p_sLobCode, string sReserveTypeCode, string p_sClaimCode)
-        {
-            try
+        {            
+            switch (bReserveByClaim)
             {
-                switch (bReserveByClaim)
-                {
-                    case true:
-                        if (sReserveTypeCode != null)
-                            objDOM = GetDocReserveByClaimOnTrue(objDOM, p_sLobCode, sReserveTypeCode, p_sClaimCode);
-                        break;
-                    default:
-                        if (sReserveTypeCode != null)
-                            objDOM = GetDocReserveByClaimOnFalse(objDOM, p_sLobCode, sReserveTypeCode);
-                        break;
-                }
-                return objDOM;
+                case true:
+                    if (sReserveTypeCode != null)
+                        objDOM = GetDocReserveByClaimOnTrue(objDOM, p_sLobCode, sReserveTypeCode, p_sClaimCode);
+                    break;
+                default:
+                    if (sReserveTypeCode != null)
+                        objDOM = GetDocReserveByClaimOnFalse(objDOM, p_sLobCode, sReserveTypeCode);
+                    break;
             }
-            catch (RMAppException)
-            {
-                throw;
-            }
+            return objDOM;            
         }
 
 
         private XmlDocument GetDocReserveByClaimOnTrue(XmlDocument objDOM, string p_sLobCode, string sReserveTypeCode, string p_sClaimCode)
         {
-            XmlElement objElemTemp1 = null;
-            XmlElement objElemTemp = null;
-            DbReader objReader = null;
-            XmlElement objElemTemp2 = null;
+            XmlElement objElemTemp1;
+            XmlElement objElemTemp;
+            DbReader objReader;
+            XmlElement objElemTemp2;
             try
             {
                 sSQL = new StringBuilder();
@@ -721,28 +639,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 return objDOM;
             }
-
-            catch (RMAppException)
-            {
-                throw;
-            }
-
             finally
             {
-                sSQL = null;
-                objElemTemp1 = null;
-                objElemTemp = null;
-                objReader = null;
-                objElemTemp2 = null;
+                sSQL = null;                
             }
 
         }
         private XmlDocument GetDocReserveByClaimOnFalse(XmlDocument objDOM, string p_sLobCode, string sReserveTypeCode)
         {
-            XmlElement objElemTemp1 = null;
-            XmlElement objElemTemp = null;
-            DbReader objReader = null;
-            XmlElement objElemTemp2 = null;
+            XmlElement objElemTemp1;
+            XmlElement objElemTemp;
+            DbReader objReader;
+            XmlElement objElemTemp2;
             try
             {
 
@@ -813,17 +721,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 return objDOM;
             }
-
-            catch (RMAppException)
-            {
-                throw;
-            }
             finally
             {
-                sSQL = null;
-                objElemTemp1 = null;
-                objElemTemp = null;
-                objElemTemp2 = null;
+                sSQL = null;                
             }
         }
 
@@ -939,25 +839,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
 
                 objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
-            }
-            catch(RMAppException)
-            {
-                throw;
-            }
+            }            
             finally
-            {
-                 objElemParent = null;
-                 objElemTemp = null;
-                 objDs = null;
-                 objElemTempTypes = null;
+            {                    
                 if (objCache != null)
                 {
                     objCache.Dispose();
-                }
-                 objNode = null;
-                 objDocTemp = null;
-                 objDocTrans = null;
-                 objSql = null;
+                }                
             }
         }
 
@@ -1081,21 +969,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
 
                 objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
-            }
-            catch(RMAppException)
-            {
-                throw;
-            }
+            }            
             finally
             {
-                 objElemParent = null;
-                 objElemTemp = null;
-                 objDs = null;
-                 objElemTempTypes = null;
-                 objCache.Dispose();
-                 objNode = null;
-                 objDocTemp = null;
-                 objSql = null;
+                if (objCache != null)
+                {
+                    objCache.Dispose();
+                }                               
             }
            
         }
@@ -1103,19 +983,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private XmlElement GetElementTempData(string sCLaimTypeCode, DataSet objDs, ref string sTemp, XmlDocument objDOM)
         {
             
-            XmlElement objElemTempTypes = null;
+            XmlElement objElemTempTypes;
             XmlElement objElemTemp = objDOM.CreateElement("ClaimTypes");
-            try
+            
+            if (objDs.Tables[0] != null)
             {
-                if (objDs.Tables[0] != null)
+                for (int i = 0; i < objDs.Tables[0].Rows.Count; i++)
                 {
-                    for (int i = 0; i < objDs.Tables[0].Rows.Count; i++)
+                    DataRow dr = objDs.Tables[0].Rows[i];
+                    if ((i == 0) && (sTemp == ""))
                     {
-                        DataRow dr = objDs.Tables[0].Rows[i];
-                        if ((i == 0) && (sTemp == ""))
-                        {
-                            sTemp = sCLaimTypeCode == "" ? Conversion.ConvertObjToStr(dr[0]) : sCLaimTypeCode;
-                        }
+                        sTemp = sCLaimTypeCode == "" ? Conversion.ConvertObjToStr(dr[0]) : sCLaimTypeCode;
+                    }
 
                         objElemTempTypes = objDOM.CreateElement("Types");
                         objElemTempTypes.SetAttribute("value", Conversion.ConvertObjToStr(dr[0]));
@@ -1127,71 +1006,48 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objElemTemp.AppendChild(objElemTempTypes);
                     }
 
-                }
-                return objElemTemp;
             }
-            catch(RMAppException)
-            {
-                throw;
-            }
-            finally
-            {
-                objElemTempTypes = null;
-                objElemTemp = null;
-            }
-
+            return objElemTemp;
         }
 
         private string GetElementLobDataOnMatchCodeID(DataSet objDs, XmlDocument objDOM, XmlElement objElemTemp, string sLOB, string sLobCode)
         {
-            XmlElement objElemTempTypes = null;
-            try
+            XmlElement objElemTempTypes;
+            
+            foreach (DataRow dr in objDs.Tables[0].Rows)
             {
-                foreach (DataRow dr in objDs.Tables[0].Rows)
+                objElemTempTypes = objDOM.CreateElement("Types");
+                objElemTempTypes.SetAttribute("value", Conversion.ConvertObjToStr(dr["CODE_ID"]));
+                objElemTempTypes.InnerText = Conversion.ConvertObjToStr(dr["CODE_DESC"]);
+                objElemTemp.AppendChild(objElemTempTypes);
+                switch (sLOB)
                 {
-                    objElemTempTypes = objDOM.CreateElement("Types");
-                    objElemTempTypes.SetAttribute("value", Conversion.ConvertObjToStr(dr["CODE_ID"]));
-                    objElemTempTypes.InnerText = Conversion.ConvertObjToStr(dr["CODE_DESC"]);
-                    objElemTemp.AppendChild(objElemTempTypes);
-                    switch (sLOB)
-                    {
-                        case "":
-                            if (sLobCode.Trim().Equals(""))
-                                sLobCode = Conversion.ConvertObjToStr(dr["CODE_ID"]);
-                            break;
-                        default:
-                            if (sLobCode.Trim().Equals(""))
-                                sLobCode = sLOB;
-                            break;
-                    }
-                    if (sLobCode.Trim().Equals(Conversion.ConvertObjToStr(dr["CODE_ID"])))
-                    {
-                        objElemTempTypes.SetAttribute("selected", "1");
-                    }
-
+                    case "":
+                        if (sLobCode.Trim().Equals(""))
+                            sLobCode = Conversion.ConvertObjToStr(dr["CODE_ID"]);
+                        break;
+                    default:
+                        if (sLobCode.Trim().Equals(""))
+                            sLobCode = sLOB;
+                        break;
                 }
-                return sLobCode;
+                if (sLobCode.Trim().Equals(Conversion.ConvertObjToStr(dr["CODE_ID"])))
+                {
+                    objElemTempTypes.SetAttribute("selected", "1");
+                }
             }
-            catch(RMAppException)
-            {
-                throw;
-            }
-            finally
-            {
-                objElemTempTypes = null;
-            }
+            return sLobCode;
         }
 
         private string GetClaimTypeCodeLobCode(int iClaimId, ref string sLOB, string sCLaimTypeCode)
         {
             
             StringBuilder objSql = new StringBuilder();
-            try
+            
+            if (iClaimId != 0)
             {
-                if (iClaimId != 0)
-                {
-                    objSql.Append(" SELECT LINE_OF_BUS_CODE,CLAIM_TYPE_CODE FROM CLAIM ");
-                    objSql.Append(" WHERE CLAIM_ID=" + iClaimId + " ");
+                objSql.Append(" SELECT LINE_OF_BUS_CODE,CLAIM_TYPE_CODE FROM CLAIM ");
+                objSql.Append(" WHERE CLAIM_ID=" + iClaimId + " ");
 
                     using (DbReader objReaderLOB = DbFactory.GetDbReader(m_sDSN, objSql.ToString()))
                     {
@@ -1204,15 +1060,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 return sCLaimTypeCode;
             }
-            catch(RMAppException)
-            {
-                throw;
-            }
-            finally
-            {
-                objSql = null;
-            }
-        }
+        
     }
 
 }

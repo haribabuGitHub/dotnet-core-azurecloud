@@ -370,10 +370,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{
 				throw new RMAppException(Globalization.GetString("ReportAccessMgmt.Get.Error", m_iClientId), p_objEx);
 			}
-			finally
-            {
-				sboshaSql = null;
-			}
 		}
 	}
 }
