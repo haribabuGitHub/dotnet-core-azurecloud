@@ -1132,7 +1132,7 @@ namespace Utilities.Infrastructure.FileStorage
         /// <param name="p_sFileName">Name of the file to be retrieved from document store (A document storage relative path + filename) Examples are \README.DOC, \SMNET\README.DOC, \RDMS\LOSSENGINE\README.DOC, etc.</param>
         /// <param name="p_sOutputFileName">A UNC or DOS path + filename to write the file to</param>
         /// <returns>Complete UNC or DOS file path (path + filename) of the file requested</returns>
-        public async Task<string> RetrieveFile(string p_sFileName, string p_sOutputFileName, string p_sUserName)
+        public async Task<string> RetrieveFile(string p_sFileName, string p_sOutputFileName)
         {
             string sFNOnly = "";
             string sPathOnly = "";

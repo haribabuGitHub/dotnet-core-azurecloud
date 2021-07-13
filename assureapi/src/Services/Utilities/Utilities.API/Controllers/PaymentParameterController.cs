@@ -27,7 +27,7 @@ namespace Utilities.API.Controllers
     /// </summary>
     [Route("[controller]")]
     [ApiController]
-    public class PaymentParameterController : NonFDMBaseController
+    public class PaymentParameterController : NonFdmBaseController
     {
         /// <summary>
         /// logger.

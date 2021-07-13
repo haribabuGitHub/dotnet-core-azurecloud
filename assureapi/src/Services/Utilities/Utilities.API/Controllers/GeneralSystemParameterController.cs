@@ -32,7 +32,7 @@ namespace Utilities.API.Controllers
     [Route("[controller]")]
     [ApiController]
     [Authorize]
-    public class GeneralSystemParameterController : NonFDMBaseController
+    public class GeneralSystemParameterController : NonFdmBaseController
     {
         /// <summary>
         /// logger.

@@ -32,7 +32,7 @@ namespace UtilitiesAPI.Controllers
     /// </summary>
     [Route("[controller]")]
     [ApiController]
-    public class LocalizationController : NonFDMBaseController
+    public class LocalizationController : NonFdmBaseController
     {
         /// <summary>
         /// ILocalization Interface.

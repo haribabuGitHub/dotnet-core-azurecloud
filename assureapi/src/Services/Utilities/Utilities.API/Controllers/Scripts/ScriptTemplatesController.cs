@@ -20,7 +20,7 @@
     /// </summary>
     [Route("[controller]")]
     [ApiController]
-    public class ScriptTemplatesController : NonFDMBaseController
+    public class ScriptTemplatesController : NonFdmBaseController
     {
         /// <summary>
         /// scriptTemplate.

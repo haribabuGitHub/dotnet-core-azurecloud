@@ -343,7 +343,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         {
             if (orgHierarchyQueryParams.SelectedEntityId > 0)
             {
-                return await organisationHierarchy.GetOrgHierarchyListByLevel(localCache, systemSettings, isOracleDatabase, orgHierarchyQueryParams.SelectedEntityId, orgHierarchyQueryParams.SearchLookUp, orgHierarchyQueryParams.CityName, orgHierarchyQueryParams.StateId, orgHierarchyQueryParams.ZipCode, start, filterData, sortColumn, sortOrder, pageSize);
+                return organisationHierarchy.GetOrgHierarchyListByLevel(localCache, systemSettings, isOracleDatabase, orgHierarchyQueryParams.SelectedEntityId, orgHierarchyQueryParams.SearchLookUp, orgHierarchyQueryParams.CityName, orgHierarchyQueryParams.StateId, orgHierarchyQueryParams.ZipCode, start, filterData, sortColumn, sortOrder, pageSize);
             }
             else
             {
