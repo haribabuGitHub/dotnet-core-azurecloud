@@ -214,13 +214,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// Initialize
 		/// </summary>
-		protected void Initialize(){}
+		protected void Initialize()
+		{
+			//this is empty
+		}
 
 		/// <summary>
 		/// Initialize the field array. Add all obect Fields into the Field Collection from our Field List.
 		/// </summary>
 		/// <param name="p_sFields"></param>
-		protected virtual void InitFields(string[,] p_sFields)
+		private protected virtual void InitFields(string[,] p_sFields)
 		{ 
 			for(int i =0; i< p_sFields.GetLength(0);i++)
 			{
@@ -320,9 +323,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				}
 				Get();
 			}
-			catch(Exception e)
+			catch(Exception)
 			{
-				throw e;
+				throw;
 			}
 			finally
 			{
@@ -380,7 +383,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		{
 			DbConnection objConn = null;
 			DbReader objDbReader = null;
-			XmlNodeList objNodeList = null;
 			string sSQL = "";
 			try
 			{
@@ -390,10 +392,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			
 				if(m_sTableName != "" && m_sTableName != null) //In case no fields present apart from listbox or combo
 				{
-					if(m_lKeyFieldValue==0)
-						sSQL = String.Format("SELECT * FROM {0}", m_sTableName);
-					else
-						sSQL = String.Format("SELECT * FROM {0} WHERE {1} = {2}",m_sTableName,m_sKeyField,m_lKeyFieldValue);
+					sSQL = (m_lKeyFieldValue == 0) ? (String.Format("SELECT * FROM {0}", m_sTableName)) : (String.Format("SELECT * FROM {0} WHERE {1} = {2}", m_sTableName, m_sKeyField, m_lKeyFieldValue));
 
 					objConn = DbFactory.GetDbConnection(m_sConnString);
 					objConn.Open(); 
@@ -403,24 +402,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					{
 						if(objDbReader.Read())
 						{
-							foreach(string sName in m_FieldList.Keys)
+							foreach (string sName in m_FieldList.Keys)
 							{
-								objNodeList = m_objXmlDoc.GetElementsByTagName("control");
-								foreach(XmlElement objXmlElement in objNodeList)
-								{
-									if(objXmlElement.GetAttribute("name") == sName)
-									{
-										objXmlElement.InnerText = objDbReader[m_FieldList[sName].ToString()].ToString();
-										if(objXmlElement.GetAttribute("type").ToLower() == "checkbox")
-										{
-											if (objXmlElement.InnerText.Equals("-1") || objXmlElement.InnerText.Equals("1"))
-												objXmlElement.InnerText = "True";
-											else
-												objXmlElement.InnerText = "";
-										}
-										break;
-									}
-								}
+								GetXmlElement(sName, ref objDbReader);
 							}
 						}
 						objDbReader.Close();
@@ -433,19 +417,32 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			finally
 			{
-				if (objConn != null)
-				{
-					objConn.Dispose();
-					objConn=null;
-				}
-				if (objDbReader != null)
-				{
-					objDbReader.Dispose();
-					objDbReader = null;
-				}
-				objNodeList = null;
+				objConn = null;
+				objDbReader = null;
 			}
 		}
+
+		private void GetXmlElement(string sName, ref DbReader objDbReader)
+        {
+			XmlNodeList objNodeList = null;
+			try 
+			{
+				objNodeList = m_objXmlDoc.GetElementsByTagName("control");
+				foreach (XmlElement objXmlElement in objNodeList)
+				{
+					if (objXmlElement.GetAttribute("name") == sName)
+					{
+						objXmlElement.InnerText = objDbReader[m_FieldList[sName].ToString()].ToString();
+						if (objXmlElement.GetAttribute("type").ToLower() == "checkbox")
+						{
+							objXmlElement.InnerText = (objXmlElement.InnerText.Equals("-1") || objXmlElement.InnerText.Equals("1")) ? ("True") : ("");
+						}
+						break;
+					}
+				}
+			}
+			catch (Exception) { throw; }
+        }
 		
 		/// <summary>
 		/// Delete Method
@@ -462,8 +459,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				objConn = DbFactory.GetDbConnection(m_sConnString);
 				objConn.Open(); 
 				objConn.ExecuteNonQuery(String.Format("DELETE FROM {0} WHERE {1} = {2}",m_sTableName,m_sKeyField,m_lKeyFieldValue)); 
-				objConn.Dispose();
-
 				return true;
 			}
 			finally
@@ -498,7 +493,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					}
 				}
 
-				if(bFound == false)
+				if(!bFound)
 					return false;
 
 				bFound = false;
@@ -533,17 +528,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		private void LoadChildXml()
 		{ 
 			XmlNodeList objNodeList = null;
-			XmlElement objNewElm = null;
-			DataSet objDs = null;
-			XmlNodeList objNodLst = null;
-			XmlElement objLstRow = null;
-			XmlElement objRowTxt = null;
-			XmlElement objChildElm =null;
-			int iCount = 0;
-			string sSQL = "";
-			LocalCache objLocalCache = null;
-			string sShortCode = "";
-			string sCodeDesc = "";
 
 			try
 			{
@@ -556,71 +540,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 						{
 							if(objElm.GetAttribute("type") == "combobox")
 							{
-								string sValue = objElm.InnerText;
-								objElm.InnerText =""; 
-								sSQL = m_arrChild[i,1].ToString();  
-								objDs = DbFactory.GetDataSet(m_sConnString, sSQL,m_iClientId);
-								foreach(DataRow objRow in objDs.Tables[0].Rows)
-								{
-									string sDesc = objRow[1].ToString(); 
-									long lValue = Conversion.ConvertStrToLong(objRow[0].ToString());
-									if (lValue == 0)
-										sDesc ="None";							
-									objNewElm = XMLDoc.CreateElement("option");
-									objNewElm.SetAttribute("value", lValue.ToString());
-									objNewElm.InnerText = sDesc;
-									if ( sValue == lValue.ToString())
-										objNewElm.SetAttribute("selected", "1");
-									objElm.AppendChild(objNewElm);
-								}
-
-								if(objElm.GetAttribute("value") != null)
-									objElm.SetAttribute("value",sValue);  
+								LoadChildXmlCombobox(objElm, i);
 							}
 							else if(objElm.GetAttribute("type") == "radiolist")
-							{							
-								sSQL = m_arrChild[i,1].ToString();
-                                objDs = DbFactory.GetDataSet(m_sConnString, sSQL, m_iClientId); 
-
-								objNodLst  = objElm.GetElementsByTagName("rowhead");  
-								foreach(DataRow objRow in objDs.Tables[0].Rows )
-								{
-									objLstRow = m_objXmlDoc.CreateElement("listrow");
-
-									for(int j = 0 ; j< objNodLst.Count;j++)  
-									{
-											objChildElm = (XmlElement)objNodLst[j]; 
-											objRowTxt = m_objXmlDoc.CreateElement("rowtext");
-											objRowTxt.SetAttribute("type" , "label");
-											objRowTxt.SetAttribute("name" , objChildElm.GetAttribute("colname"));
-											objRowTxt.SetAttribute("title", objRow[m_FieldList[objChildElm.GetAttribute("colname")].ToString()].ToString());
-											objRowTxt.SetAttribute("value", objRow[m_FieldList[objChildElm.GetAttribute("colname")].ToString()].ToString());
-											objLstRow.AppendChild(objRowTxt);
-									}
-									objElm.AppendChild((XmlNode)objLstRow);
-								}
+							{
+								LoadChildXmlRadiolist(objElm, i);
 							}
 							else if(objElm.GetAttribute("type") == "codelist")
-							{							
-								iCount = 0;
-
-                                objLocalCache = new LocalCache(m_sConnString, m_iClientId, configKeys, connectionStrings);
-
-								sSQL = m_arrChild[i,1].ToString();
-                                objDs = DbFactory.GetDataSet(m_sConnString, sSQL, m_iClientId);
-					
-								foreach(DataRow objRow in objDs.Tables[0].Rows )
-								{
-                                    
-                                    if (objRow[iCount].ToString() == "0")
-                                        continue;
-									objRowTxt = m_objXmlDoc.CreateElement("Item");
-									objRowTxt.InnerText = objRow[iCount].ToString();
-									objRowTxt.SetAttribute("value", objRowTxt.InnerText);
-									objLocalCache.GetCodeInfo(Conversion.ConvertStrToInteger(objRowTxt.InnerText),ref sShortCode,ref sCodeDesc,this.LanguageCode); 
-									objRowTxt.InnerText = sShortCode + " " + sCodeDesc;
-									objElm.AppendChild(objRowTxt);
-								}
+							{
+								LoadChildXmlCodelist(objElm, i);
 							}
 						}
 					}
@@ -629,15 +557,106 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			finally
 			{
 				objNodeList = null;
-				objNewElm = null;
-				if (objDs != null)
-				{
-					objDs.Dispose();
-					objDs=null;
-				}
-                if (objLocalCache != null)
-                    objLocalCache.Dispose();
 			}
+		}
+
+		private void LoadChildXmlCombobox(XmlElement objElm, int i)
+		{
+			string sSQL = "";
+			DataSet objDs = null;
+			XmlElement objNewElm = null;
+			try 
+			{
+				string sValue = objElm.InnerText;
+				objElm.InnerText = "";
+				sSQL = m_arrChild[i, 1].ToString();
+				objDs = DbFactory.GetDataSet(m_sConnString, sSQL, m_iClientId);
+				foreach (DataRow objRow in objDs.Tables[0].Rows)
+				{
+					string sDesc = objRow[1].ToString();
+					long lValue = Conversion.ConvertStrToLong(objRow[0].ToString());
+					if (lValue == 0)
+						sDesc = "None";
+					objNewElm = XMLDoc.CreateElement("option");
+					objNewElm.SetAttribute("value", lValue.ToString());
+					objNewElm.InnerText = sDesc;
+					if (sValue == lValue.ToString())
+						objNewElm.SetAttribute("selected", "1");
+					objElm.AppendChild(objNewElm);
+				}
+
+				if (objElm.GetAttribute("value") != null)
+					objElm.SetAttribute("value", sValue);
+			}
+            catch (Exception) { throw; }
+		}
+
+		private void LoadChildXmlRadiolist(XmlElement objElm, int i)
+		{
+			string sSQL = "";
+			DataSet objDs = null;
+			XmlNodeList objNodLst = null;
+			XmlElement objLstRow = null;
+			XmlElement objChildElm = null;
+			XmlElement objRowTxt = null;
+			try 
+			{
+				sSQL = m_arrChild[i, 1].ToString();
+				objDs = DbFactory.GetDataSet(m_sConnString, sSQL, m_iClientId);
+
+				objNodLst = objElm.GetElementsByTagName("rowhead");
+				foreach (DataRow objRow in objDs.Tables[0].Rows)
+				{
+					objLstRow = m_objXmlDoc.CreateElement("listrow");
+
+					for (int j = 0; j < objNodLst.Count; j++)
+					{
+						objChildElm = (XmlElement)objNodLst[j];
+						objRowTxt = m_objXmlDoc.CreateElement("rowtext");
+						objRowTxt.SetAttribute("type", "label");
+						objRowTxt.SetAttribute("name", objChildElm.GetAttribute("colname"));
+						objRowTxt.SetAttribute("title", objRow[m_FieldList[objChildElm.GetAttribute("colname")].ToString()].ToString());
+						objRowTxt.SetAttribute("value", objRow[m_FieldList[objChildElm.GetAttribute("colname")].ToString()].ToString());
+						objLstRow.AppendChild(objRowTxt);
+					}
+					objElm.AppendChild((XmlNode)objLstRow);
+				}
+			}
+			catch (Exception) { throw; }
+		}
+
+		private void LoadChildXmlCodelist(XmlElement objElm, int i)
+		{
+			int iCount = 0;
+			LocalCache objLocalCache = null;
+			string sSQL = "";
+			DataSet objDs = null;
+			XmlElement objRowTxt = null;
+			string sShortCode = "";
+			string sCodeDesc = "";
+			try 
+			{
+				iCount = 0;
+
+				objLocalCache = new LocalCache(m_sConnString, m_iClientId, configKeys, connectionStrings);
+
+				sSQL = m_arrChild[i, 1].ToString();
+				objDs = DbFactory.GetDataSet(m_sConnString, sSQL, m_iClientId);
+
+				foreach (DataRow objRow in objDs.Tables[0].Rows)
+				{
+
+					if (objRow[iCount].ToString() == "0")
+						continue;
+					objRowTxt = m_objXmlDoc.CreateElement("Item");
+					objRowTxt.InnerText = objRow[iCount].ToString();
+					objRowTxt.SetAttribute("value", objRowTxt.InnerText);
+					objLocalCache.GetCodeInfo(Conversion.ConvertStrToInteger(objRowTxt.InnerText), ref sShortCode, ref sCodeDesc, this.LanguageCode);
+					objRowTxt.InnerText = sShortCode + " " + sCodeDesc;
+					objElm.AppendChild(objRowTxt);
+				}
+			}
+            catch (Exception) { throw; }
 		}
 	}
 }
