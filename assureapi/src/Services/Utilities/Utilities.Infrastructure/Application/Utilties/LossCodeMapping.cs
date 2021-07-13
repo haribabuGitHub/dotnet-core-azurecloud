@@ -30,7 +30,7 @@
 
     public class LossCodeMapping
     {
-        readonly string m_sConnString = string.Empty;
+        readonly string m_sConnString;
         private readonly string m_sUserName = string.Empty;
         private readonly string m_sDsnName = string.Empty;
         private readonly int m_iClientId = 0;
@@ -51,6 +51,17 @@
             DuplicateMappingExists = 1,
             ErrorOccured = 2
         };
+
+        private struct LosstypeStruct
+        {
+            public bool blnIsRMALossType;
+            public string sPSCodeID;
+            public string stablname;
+            public string sTableId;
+            public string sPolicyLOB;
+            public string sCvgTypeCode;
+        }
+
         private bool UsePolicyInterface
         {
             get
@@ -164,15 +175,8 @@
 
                 throw new RMAppException(Globalization.GetString("LossCodeMapping.GetCodeType.Error", m_iClientId), p_objEx);
             }
-            catch (Exception)
-            {
-                throw;
-            }
             finally
             {
-                objDOM = null;
-                objElemParent = null;
-                objElemTemp = null;
                 if (objCache != null)
                 {
                     objCache.Dispose();
@@ -304,50 +308,41 @@
             sbSQL.Append(" WHERE CODES.TABLE_ID = " + sTableId + " AND CODES_TEXT.LANGUAGE_CODE = 1033  AND CODES.DELETED_FLAG = 0 ");
             return sbSQL;
         }
+
+        
         public XmlDocument GetLossType(XmlDocument p_objXmlDocument, UserLogin objUser)
         {
-            string sTableId = string.Empty;
-
-            XmlElement objLossSysXMLEle = null;
-            bool blnIsRMALossType = false;
+            LosstypeStruct losstypeStruct;
             int iPolicySystemType = 0;
             string sPolicySystemID = "0";
-            string stablname = string.Empty;
-            string sPSCodeID = string.Empty;
-            string sPolicyLOB = string.Empty;
-            string sCvgTypeCode = string.Empty;
             bool success = false;
             LocalCache objCache = new LocalCache(m_sConnString, m_iClientId, localConfig, connectionStrings);
             try
             {
-
-                objLossSysXMLEle = (XmlElement)p_objXmlDocument.SelectSingleNode("//LossCodeMappingAdaptor");
-                blnIsRMALossType = Convert.ToBoolean(objLossSysXMLEle.GetElementsByTagName("IsRMALossType").Item(0).InnerText);
+                losstypeStruct = new LosstypeStruct();
+                XmlElement objLossSysXMLEle = (XmlElement)p_objXmlDocument.SelectSingleNode("//LossCodeMappingAdaptor");
+                losstypeStruct.blnIsRMALossType = Convert.ToBoolean(objLossSysXMLEle.GetElementsByTagName("IsRMALossType").Item(0).InnerText);
 
                 sPolicySystemID = objLossSysXMLEle.GetElementsByTagName("PolicySystemID").Item(0).InnerText;
                 iPolicySystemType = Conversion.CastToType<int>(objLossSysXMLEle.GetElementsByTagName("PolicySystemType").Item(0).InnerText, out success);
-                if (blnIsRMALossType)
+                if (losstypeStruct.blnIsRMALossType)
                 {
-                    sPolicyLOB = Convert.ToString(objLossSysXMLEle.GetElementsByTagName("PolicyLOB").Item(0).InnerText);
-                    sCvgTypeCode = Convert.ToString(objLossSysXMLEle.GetElementsByTagName("CvgTypeCode").Item(0).InnerText);
-                    sPSCodeID = Convert.ToString(objLossSysXMLEle.GetElementsByTagName("PSCodeID").Item(0).InnerText);
+                    losstypeStruct.sPolicyLOB = Convert.ToString(objLossSysXMLEle.GetElementsByTagName("PolicyLOB").Item(0).InnerText);
+                    losstypeStruct.sCvgTypeCode = Convert.ToString(objLossSysXMLEle.GetElementsByTagName("CvgTypeCode").Item(0).InnerText);
+                    losstypeStruct.sPSCodeID = Convert.ToString(objLossSysXMLEle.GetElementsByTagName("PSCodeID").Item(0).InnerText);
                 }
 
 
-                stablname = ((objLossSysXMLEle.GetElementsByTagName("PolicyLOB") != null) && (objCache.GetShortCode(objCache.GetRelatedCodeId(Conversion.ConvertStrToInteger(objLossSysXMLEle.GetElementsByTagName("PolicyLOB").Item(0).InnerText))) == "WL")) ? "DISABILITY_TYPE" : "LOSS_CODES";
-                sTableId = GetLossTypeTableIds(objCache, stablname, sPolicySystemID, blnIsRMALossType, iPolicySystemType);
+                losstypeStruct.stablname = ((objLossSysXMLEle.GetElementsByTagName("PolicyLOB") != null) && (objCache.GetShortCode(objCache.GetRelatedCodeId(Conversion.ConvertStrToInteger(objLossSysXMLEle.GetElementsByTagName("PolicyLOB").Item(0).InnerText))) == "WL")) ? "DISABILITY_TYPE" : "LOSS_CODES";
+                losstypeStruct.sTableId = GetLossTypeTableIds(objCache, losstypeStruct.stablname, sPolicySystemID, losstypeStruct.blnIsRMALossType, iPolicySystemType);
 
-                return GenerateLossTypeXML(blnIsRMALossType, UsePolicyInterface, sPSCodeID, stablname, sTableId, sPolicyLOB, sCvgTypeCode, sPolicySystemID, iPolicySystemType, objCache, objUser);
+                return GenerateLossTypeXML(losstypeStruct, UsePolicyInterface, sPolicySystemID, iPolicySystemType, objCache, objUser);
 
             }
             catch (RMAppException p_objEx)
             {
 
                 throw new RMAppException(Globalization.GetString("LossCodeMapping.GetCodeType.Error", m_iClientId), p_objEx);
-            }
-            catch (Exception)
-            {
-                throw;
             }
             finally
             {
@@ -375,39 +370,36 @@
 
             return sTableId;
         }
-        private XmlDocument GenerateLossTypeXML(bool blnIsRMALossType, bool UsePolicyInterface, string sPSCodeID, string stablname, string sTableId, string sPolicyLOB, string sCvgTypeCode, string sPolicySystemID, int ipolicysystemtype, LocalCache cache, UserLogin userLogin)
+        private XmlDocument GenerateLossTypeXML(LosstypeStruct losstypeStruct, bool UsePolicyInterface, string sPolicySystemID, int ipolicysystemtype, LocalCache cache, UserLogin userLogin)
         {
             XmlDocument objDOM = new XmlDocument();
             XmlElement objElemParent = objDOM.CreateElement("LossCodeMapping");
             objDOM.AppendChild(objElemParent);
             XmlElement objElemChild = objDOM.CreateElement("IsWorkersComp");
-            objElemChild.InnerText = string.Equals(stablname, "LOSS_CODES") ? "false" : "true";
+            objElemChild.InnerText = string.Equals(losstypeStruct.stablname, "LOSS_CODES") ? "false" : "true";
             objDOM.FirstChild.AppendChild(objElemChild);
 
-            StringBuilder sbSQL = GetLossTypeSQL(sPolicySystemID, blnIsRMALossType, sPSCodeID, sTableId, ipolicysystemtype, cache, userLogin);
-            if (blnIsRMALossType && UsePolicyInterface)
+            StringBuilder sbSQL = GetLossTypeSQL(sPolicySystemID, losstypeStruct.blnIsRMALossType, losstypeStruct.sPSCodeID, losstypeStruct.sTableId, ipolicysystemtype, cache, userLogin);
+            if (losstypeStruct.blnIsRMALossType && UsePolicyInterface)
             {
                 bool bFlag = false;
-                foreach (var item in sPSCodeID.Split(','))
+                foreach (var item in losstypeStruct.sPSCodeID.Split(','))
                 {
-                    bFlag = ShowRecords(sTableId, item, sPolicyLOB, sCvgTypeCode, sPolicySystemID);
+                    bFlag = ShowRecords(losstypeStruct.sTableId, item, losstypeStruct.sPolicyLOB, losstypeStruct.sCvgTypeCode, sPolicySystemID);
                 }
-                if (!string.IsNullOrEmpty(sPSCodeID) && bFlag)
-                    GetLossTypeXML(sbSQL, blnIsRMALossType, UsePolicyInterface, sPSCodeID, objDOM);
+                if (!string.IsNullOrEmpty(losstypeStruct.sPSCodeID) && bFlag)
+                    GetLossTypeXML(sbSQL, objDOM);
             }
             else
-                GetLossTypeXML(sbSQL, blnIsRMALossType, UsePolicyInterface, sPSCodeID, objDOM);
+                GetLossTypeXML(sbSQL, objDOM);
 
             return objDOM;
         }
 
-        private XmlDocument GetLossTypeXML(StringBuilder sbsql, bool blnIsRMALossType, bool UsePolicyInterface, string sPSCodeID, XmlDocument objDOM)
+        private void GetLossTypeXML(StringBuilder sbsql, XmlDocument objDOM)
         {
             XmlElement objElemChild = null;
             XmlElement objElemTemp = null;
-            try
-            {
-
                 using (DbReader objReader = DbFactory.ExecuteReader(m_sConnString, sbsql.ToString()))
                 {
                     objElemChild = objDOM.CreateElement("LossTypes");
@@ -454,12 +446,6 @@
                     }
                 }
                 objDOM.FirstChild.AppendChild(objElemChild);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-            return objDOM;
         }
         /// <summary>
         /// start
@@ -697,50 +683,39 @@
             bool bReturnValue = false;
             PolicySystemInterface objPolSystemInterface = null;
             int iPolSysCodeId = 0;
-            try
+            objPolSystemInterface = new PolicySystemInterface(m_sConnString, m_iClientId, localConfig, connectionStrings);
+            objCache = new LocalCache(m_sConnString, m_iClientId, localConfig, connectionStrings);
+            iPolSysCodeId = objPolSystemInterface.GetPSMappedCodeIDFromRMXCodeId(iLossCode, objCache.GetTableName(iTableId), "Policy Code mapping doesnot exists", iPolicySystemID.ToString());
+            if ((iPolSysCodeId == 0) || (iPolSysCodeId == iLossCode))
             {
-                objPolSystemInterface = new PolicySystemInterface(m_sConnString, m_iClientId, localConfig, connectionStrings);
-                objCache = new LocalCache(m_sConnString, m_iClientId, localConfig, connectionStrings);
-                iPolSysCodeId = objPolSystemInterface.GetPSMappedCodeIDFromRMXCodeId(iLossCode, objCache.GetTableName(iTableId), "Policy Code mapping doesnot exists", iPolicySystemID.ToString());
-                if ((iPolSysCodeId == 0) || (iPolSysCodeId == iLossCode))
-                {
-                    throw new Exception("Policy Code mapping for  code:-  " + objCache.GetShortCode(iLossCode) + "  doesnot exists");//change exception message
-                }
-                sbSQL = new StringBuilder();
-                dictParams = new Dictionary<string, string>();
-                sbSQL.Append(" SELECT COUNT(ROW_ID) FROM CVG_LOSS_LOB_MAPPING WHERE LOSS_CODE IN ( ");
-                sbSQL.Append(" SELECT RMX_CODE_ID FROM POLICY_CODE_MAPPING WHERE PS_CODE_ID IN(  ");
-                sbSQL.Append(" SELECT PS_CODE_ID FROM POLICY_CODE_MAPPING  ");
-                sbSQL.AppendFormat(" WHERE RMX_CODE_ID={0} ", "~RMXCODEID~");
-                sbSQL.AppendFormat(" AND POLICY_SYSTEM_ID={0} ", "~POLSYSID1~");
-                sbSQL.AppendFormat(" AND RMX_TABLE_ID={0} ", "~TABLEID~");
-                sbSQL.Append(" )) ");
-                sbSQL.AppendFormat(" AND POLICY_LOB={0} ", "~POLLOB~");
-                sbSQL.AppendFormat(" AND CVG_TYPE_CODE={0} ", "~CVGCODE~");
-                sbSQL.AppendFormat(" AND POLICY_SYSTEM_ID={0} ", "~POLSYSID2~");
-                dictParams.Add("RMXCODEID", iLossCode.ToString());
-                dictParams.Add("POLSYSID1", iPolicySystemID.ToString());
-                dictParams.Add("TABLEID", iTableId.ToString());
-                dictParams.Add("POLLOB", iPolicyLob.ToString());
-                dictParams.Add("CVGCODE", iCvgTypeCode.ToString());
-                dictParams.Add("POLSYSID2", iPolicySystemID.ToString());
-                iRecordCounts = Conversion.CastToType<int>(DbFactory.ExecuteScalar(m_sConnString, sbSQL.ToString(), dictParams).ToString(), out success);
-                if (iRecordCounts > 0)
-                    bReturnValue = true;
-                else
-                    bReturnValue = false;
+                throw new Exception("Policy Code mapping for  code:-  " + objCache.GetShortCode(iLossCode) + "  doesnot exists");//change exception message
             }
-            catch (Exception)
-            {
-                throw;
-            }
-            finally
-            {
-                dictParams = null;
-                sbSQL = null;
-            }
+            sbSQL = new StringBuilder();
+            dictParams = new Dictionary<string, string>();
+            sbSQL.Append(" SELECT COUNT(ROW_ID) FROM CVG_LOSS_LOB_MAPPING WHERE LOSS_CODE IN ( ");
+            sbSQL.Append(" SELECT RMX_CODE_ID FROM POLICY_CODE_MAPPING WHERE PS_CODE_ID IN(  ");
+            sbSQL.Append(" SELECT PS_CODE_ID FROM POLICY_CODE_MAPPING  ");
+            sbSQL.AppendFormat(" WHERE RMX_CODE_ID={0} ", "~RMXCODEID~");
+            sbSQL.AppendFormat(" AND POLICY_SYSTEM_ID={0} ", "~POLSYSID1~");
+            sbSQL.AppendFormat(" AND RMX_TABLE_ID={0} ", "~TABLEID~");
+            sbSQL.Append(" )) ");
+            sbSQL.AppendFormat(" AND POLICY_LOB={0} ", "~POLLOB~");
+            sbSQL.AppendFormat(" AND CVG_TYPE_CODE={0} ", "~CVGCODE~");
+            sbSQL.AppendFormat(" AND POLICY_SYSTEM_ID={0} ", "~POLSYSID2~");
+            dictParams.Add("RMXCODEID", iLossCode.ToString());
+            dictParams.Add("POLSYSID1", iPolicySystemID.ToString());
+            dictParams.Add("TABLEID", iTableId.ToString());
+            dictParams.Add("POLLOB", iPolicyLob.ToString());
+            dictParams.Add("CVGCODE", iCvgTypeCode.ToString());
+            dictParams.Add("POLSYSID2", iPolicySystemID.ToString());
+            iRecordCounts = Conversion.CastToType<int>(DbFactory.ExecuteScalar(m_sConnString, sbSQL.ToString(), dictParams).ToString(), out success);
+            if (iRecordCounts > 0)
+                bReturnValue = true;
+            else
+                bReturnValue = false;
             return bReturnValue;
         }
+        
 
         /// <summary>        
         /// to write pdf with logs
@@ -798,17 +773,12 @@
         {
             bool bTaskScheduled = false;
             string sSQL = string.Empty;
-            try
-            {
-                bTaskScheduled = true;
-                ScheduleTask(0, sReplicateToPolicySystemIds, iParentPolicySystemId, true);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            bTaskScheduled = true;
+            ScheduleTask(0, sReplicateToPolicySystemIds, iParentPolicySystemId, true);
+
             return bTaskScheduled;
         }
+        
         /// <summary>
 
         /// process the mapping defined for save
@@ -861,10 +831,6 @@
                 }
 
             }
-            catch (Exception)
-            {
-                throw;
-            }
             finally
             {
                 if (objCache != null)
@@ -885,7 +851,6 @@
                 case UtilitiesAdaptor.LossCodeMapping.ImportMaping.ErrorOccured:
                     objStr.AppendLine(" Error occured while saving  mapping  for Policy LOB :" + policylob + ",  Coverage type :" + coveragetype + " Loss code:" + losscode + " for Policy System " + policysystem);
                     objStr.AppendLine(" Error message :-");
-                    //objStr.AppendLine(sErrorMsg);
                     break;
             }
         }
@@ -925,67 +890,47 @@
             string xlsxFilePath = string.Empty;
             UserLogin objUserLogin = null;
             string sheetName = "rmALossCodeMapping";
-            BinaryWriter Writer = null;
             ITempFileInterface objFile = null;
-            FileStorageOutPut objOutPut = null;
+            
             RMConfigurator rmConfigurator = new RMConfigurator(localConfig);
             string sFilePath = rmConfigurator.TempPath + "\\LossCodeMappingImport";
             string sFileName = string.Empty;
-            try
-            {
-                objUserLogin = new UserLogin(m_sUserName, m_sDsnName, 0, localConfig, connectionStrings);
-                sFileName = "ImportFile_" + objUserLogin.UserId + "_" + DateTime.Now.ToString("yyyyMMddHHmmss") + ".xlsx";
-                xlsxFilePath = sFilePath + "\\" + sFileName;
-                byteArray = Convert.FromBase64String(sImportFileContent);
-                iCount = sPolicySystemIds.Split(',').Count();
-                objFile = TempFileStorageFactory.CreateInstance(StorageTypeEnumeration.TempStorageType.FileSystem);
-                Dictionary<string, string> parms = new Dictionary<string, string>();
-                parms.Add("filepath", sFilePath);
-                parms.Add("filename", sFileName);
-                objOutPut = objFile.Add(parms, byteArray);
-                oDataTable = new DataTable();
-                oDataTable = ExtractExcelSheetValuesToDataTable(xlsxFilePath, sheetName);
-                iImportThreshold = Conversion.ConvertObjToInt(RMConfigurationManager.GetNameValueSectionSettings("PolicyInterface", m_sConnString, m_iClientId, localConfig)["LossCodeMappingTaskManagerImportCount"], m_iClientId);
-                if ((oDataTable != null))
-                {
-                    if (((oDataTable.Rows.Count) * iCount) > iImportThreshold)
-                    {
-                        bTaskScheduled = true;
-                        ScheduleTask(SaveFileContent(byteArray, objUserLogin.UserId), sPolicySystemIds, 0, false);
 
-                    }
-                    else
-                    {
-                        sFileContent = SaveImportedMapping(sPolicySystemIds, oDataTable, false);
-                        bTaskScheduled = false;
-                    }
+            objUserLogin = new UserLogin(m_sUserName, m_sDsnName, 0, localConfig, connectionStrings);
+            sFileName = "ImportFile_" + objUserLogin.UserId + "_" + DateTime.Now.ToString("yyyyMMddHHmmss") + ".xlsx";
+            xlsxFilePath = sFilePath + "\\" + sFileName;
+            byteArray = Convert.FromBase64String(sImportFileContent);
+            iCount = sPolicySystemIds.Split(',').Count();
+            objFile = TempFileStorageFactory.CreateInstance(StorageTypeEnumeration.TempStorageType.FileSystem);
+            Dictionary<string, string> parms = new Dictionary<string, string>();
+            parms.Add("filepath", sFilePath);
+            parms.Add("filename", sFileName);
+            objFile.Add(parms, byteArray);
+            oDataTable = ExtractExcelSheetValuesToDataTable(xlsxFilePath, sheetName);
+            iImportThreshold = Conversion.ConvertObjToInt(RMConfigurationManager.GetNameValueSectionSettings("PolicyInterface", m_sConnString, m_iClientId, localConfig)["LossCodeMappingTaskManagerImportCount"], m_iClientId);
+            if ((oDataTable != null))
+            {
+                if (((oDataTable.Rows.Count) * iCount) > iImportThreshold)
+                {
+                    bTaskScheduled = true;
+                    ScheduleTask(SaveFileContent(byteArray, objUserLogin.UserId), sPolicySystemIds, 0, false);
 
                 }
-
-                if (File.Exists(xlsxFilePath))
-                    File.Delete(xlsxFilePath);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-            finally
-            {
-                objUserLogin = null;
-                oDataTable = null;
-                if (Writer != null)
+                else
                 {
-                    Writer.Flush();
-                    Writer.Close();
-                    Writer = null;
+                    sFileContent = SaveImportedMapping(sPolicySystemIds, oDataTable, false);
+                    bTaskScheduled = false;
                 }
-                objFile = null;
 
             }
+
+            if (File.Exists(xlsxFilePath))
+                File.Delete(xlsxFilePath);
             return bTaskScheduled;
-
-
         }
+
+
+        
         /// <summary>        
         /// save import file into database
         /// </summary>
@@ -1035,8 +980,6 @@
             ArrayList alDataTypes = null;
             string sReportFilePath = string.Empty;
             byte[] excelbytes = null;
-            string sReportTitle = "My Report";
-
             try
             {
 
@@ -1110,13 +1053,10 @@
         public bool AddNewMapping(XmlDocument p_objInputXMLDoc)
         {
             string sSQL = "";
-            DbConnection objCon = null;
             XmlElement objLossSysXMLEle = null;
             string sPolLob = string.Empty;
             string sCvgTypeCode = string.Empty;
             string sLossCode = string.Empty;
-
-            string sPolicySystemID = "0";
             bool ReturnFlag = true;
 
             try
@@ -1127,24 +1067,26 @@
                 sLossCode = objLossSysXMLEle.GetElementsByTagName("LossCode").Item(0).InnerText;
                 if (UsePolicyInterface)
                 {
-                    sPolicySystemID = objLossSysXMLEle.GetElementsByTagName("PolicySystemID").Item(0).InnerText;
+                    string sPolicySystemID = objLossSysXMLEle.GetElementsByTagName("PolicySystemID").Item(0).InnerText;
                     string[] arrsPolicySystemId = sPolicySystemID.Split(',');
-                    objCon = DbFactory.GetDbConnection(m_sConnString);
-                    objCon.Open();
-
-                    foreach (string item in arrsPolicySystemId)
+                    using (DbConnection objCon = DbFactory.GetDbConnection(m_sConnString))
                     {
-                        if (!CheckDuplicate(sPolLob, sCvgTypeCode, sLossCode, item))
-                        {
-                            //Insertion Logic
-                            sSQL = "INSERT INTO CVG_LOSS_LOB_MAPPING(ROW_ID,POLICY_LOB,CVG_TYPE_CODE,LOSS_CODE,POLICY_SYSTEM_ID)" +
-                                        "VALUES(" + Claims.Common.Utilities.GetNextUID(m_sConnString, "CVG_LOSS_LOB_MAPPING", m_iClientId) + "," + sPolLob + "," + sCvgTypeCode + "," + sLossCode + "," + item + ")";
+                        objCon.Open();
 
-                            objCon.ExecuteNonQuery(sSQL);
-                            ReturnFlag = true;
+                        foreach (string item in arrsPolicySystemId)
+                        {
+                            if (!CheckDuplicate(sPolLob, sCvgTypeCode, sLossCode, item))
+                            {
+                                //Insertion Logic
+                                sSQL = "INSERT INTO CVG_LOSS_LOB_MAPPING(ROW_ID,POLICY_LOB,CVG_TYPE_CODE,LOSS_CODE,POLICY_SYSTEM_ID)" +
+                                            "VALUES(" + Claims.Common.Utilities.GetNextUID(m_sConnString, "CVG_LOSS_LOB_MAPPING", m_iClientId) + "," + sPolLob + "," + sCvgTypeCode + "," + sLossCode + "," + item + ")";
+
+                                objCon.ExecuteNonQuery(sSQL);
+                                ReturnFlag = true;
+                            }
+                            else
+                                ReturnFlag = false;
                         }
-                        else
-                            ReturnFlag = false;
                     }
                 }
             }
@@ -1152,15 +1094,6 @@
             {
                 throw new RMAppException(Globalization.GetString("LossCodeMapping.Save.Error", m_iClientId), p_objRMExp);
 
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-            finally
-            {
-                if (objCon != null)
-                    objCon.Dispose();
             }
             return ReturnFlag;
         }
@@ -1170,7 +1103,7 @@
             bool success = false;
             int iBaseLangCode = Conversion.CastToType<int>(localConfig.GetValue<string>("RMABaseLangCodeWithCulture").Split('|')[0], out success);
 
-            bool isBaseLangCode = int.Equals(iUserLangCode, 0) || int.Equals(iBaseLangCode, iUserLangCode) ? true : false;
+            bool isBaseLangCode = int.Equals(iUserLangCode, 0) || int.Equals(iBaseLangCode, iUserLangCode);
 
 
             sbSQL.Append("SELECT  ");
@@ -1233,7 +1166,7 @@
             string sPolicyClaimLOB = "";
             XmlElement objElemTemp = null;
             string sLossCodeString = string.Empty;
-            string sPolicySystemID = "0";
+            string sPolicySystemID = null;
             int iCvgTypeCodeID = 0;
             string sCodeID = string.Empty;
 
@@ -1283,10 +1216,6 @@
             {
                 throw new RMAppException(Globalization.GetString("LossCodeMapping.Save.Error", m_iClientId), p_objRMExp);
 
-            }
-            catch (Exception)
-            {
-                throw;
             }
 
         }
