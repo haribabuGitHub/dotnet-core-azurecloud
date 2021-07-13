@@ -26,11 +26,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Private Variable for Client Id
         /// </summary>
-        private int m_iClientId = 0;
+        private readonly int m_iClientId = 0;
         /// <summary>
         /// Two dimensional array for the fields mapping
         /// </summary>
-        private string[,] arrFields = {
+        private readonly string[,] arrFields = {
 			//First Tab - System Settings
 			//General Parameters Tab
 			{"RowId","ROW_ID"},
@@ -112,21 +112,21 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
 
         private Hashtable arrSystemFields;
-        string umFilepath = AppDomain.CurrentDomain.BaseDirectory + "/umFile.txt";
+        readonly string umFilepath = AppDomain.CurrentDomain.BaseDirectory + "/umFile.txt";
         bool IsUseMaster = false;
-        private string strUserName = string.Empty;
-        private int intUserId = 0;
-        private int nativeLangCode = 0;
+        private readonly string strUserName = string.Empty;
+        private readonly int intUserId = 0;
+        private readonly int nativeLangCode = 0;
 
         /// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration configKeys;
+		private readonly IConfiguration configKeys;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
-        private ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
 
         /// <summary>
         /// Constructor accepting Connection String
@@ -176,21 +176,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         }
 
         #region System Parameter Modules Names
-        private const string USE_RULE_ENGINE_KEY = "USERULENGINE";
-        private const string USE_XYBION_DOC_INTERFACE_KEY = "USEXYBION";
         private const string USE_MASTER_KEY = "USEMASTER";
-        private const string USE_CDTIntegration_KEY = "UseCDTIntegration";
-        private const string CDTIntegrationURL_KEY = "CDTIntegrationURL";
-        private const string CANVAS_DOCUMENT_TYPE = "CanvasDocumentType";
-        private const string NOTE_TYPE_ID = "NoteType";
-        private const string USE_ENTITY_CLEANUP = "USEENTITYCLEANUP";
         #endregion
 
-        #region Line of Business variables
-
-        private const string USE_LC_LOB_KEY = "USELCLOB";
-        private const string USE_MUL_BODY_INJ_ILL_MAP = "MulBodyInjIllMapping";
-        #endregion
+       
 
         /// <summary>
         /// Initialize the variables
@@ -382,14 +371,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             arrSystemFields.Add("DocAttachEmailSubjectFormat", "DOC_ATT_EML_SUB_FMT");
             arrSystemFields.Add("DocAttachEmailBodyFormat", "DOC_ATT_EML_BDY_FMT");
 
-            //arrSystemFields.Add("ImportToolFileLocSelection", "IT_FILE_LOCATION");
-            //arrSystemFields.Add("ImportToolSharedLocation", "IT_SHARED_LOCATION");
-            //arrSystemFields.Add("ImportToolServer", "IT_SFTP_SERVER");
-            //arrSystemFields.Add("ImportToolUserId", "IT_SFTP_USER_ID");
-            //arrSystemFields.Add("ImportToolPassword", "IT_SFTP_PASSWORD");
-            //arrSystemFields.Add("ImportToolStagingConnectionStr", "IT_STAG_CONN");
-            //arrSystemFields.Add("ImportToolFolder", "IT_SFTP_FOLDER");
-            //arrSystemFields.Add("ImportToolStagingDatabase", "IT_STAG_DB");
 
             arrSystemFields.Add("UseCopart", "USE_COPART");
             arrSystemFields.Add("CopartThirdPartyInterface", "COPART_TP_IND");
@@ -402,6 +383,33 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             arrSystemFields.Add("UseWorkflow", "USE_WORKFLOW");
             arrSystemFields.Add("WorkflowUrl", "WORKFLOW_URL");
         }
+        public void GetTextData(string Data, XmlElement objElm)
+        {
+            if (objElm != null)
+            {
+                objElm.InnerText = Data;
+            }
+        }
+        public XmlElement BindSingleNodevalue(XmlDocument p_objXmlDocument, string query, string node, DbConnection objCon, int control, string sdata = default(string))
+        {
+            XmlElement objElm = null;
+            int iDbData = default(int);
+            iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString(query));
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode(node);
+            if (objElm != null)
+            {
+                switch (control)
+                {
+                    case 1:
+                       objElm.InnerText = iDbData.ToString();
+                        break;
+                    case 2:
+                        objElm.InnerText = (iDbData == -1) ? "True" : "";
+                        break;
+                }
+            }
+            return objElm;
+        }
 
         /// <summary>
         /// Get method returns the data
@@ -411,29 +419,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public XmlDocument Get(XmlDocument p_objXmlDocument)
         {
             XmlElement objElm = null;
-            XmlElement objTempElement = null;
-            DbConnection objCon = null;
-            XmlDocument objDocTemp = null;
-            XmlNode objNode = null;
             string strTemp = string.Empty;
-            int iDbData = 0;
-            int iMin = 0;
-            int iMax = 0;
-            int iRecmnd = 0;
-            int iFinHisEval = 0;
-            int iStateEval = 0;
-            int iOrderBankAccount = 0;
-            int iUseLegacyComments = 0;
-            bool blnIsTaskExist = false;
-            bool blnSuccess = false;
             string smtpserver = string.Empty;
-            TaskManager objTaskMgr = null;
-            XmlElement objLstRow = null;
-            XmlElement objRowTxt = null;
             string sValues = string.Empty;
-            int iLevelCount = 0;
-            SysSettings objSysSetting = null;
-            ColLobSettings objLobSettings = null;
             string smtpUserName = string.Empty;
             string smtpPassword = string.Empty;
             try
@@ -476,120 +464,71 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     objElm.InnerText = smtpserver;
                 }
-
+                SetXmlDocument(p_objXmlDocument,smtpUserName,smtpPassword);
+                return XMLDoc;
+            }
+            catch (RMAppException p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("SystemParameter.Get.GetErr", m_iClientId), p_objEx);
+            }
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("SystemParameter.Get.GetErr", m_iClientId), p_objEx);
+            }
+            finally
+            {
+                objElm = null;
+            }
+        }
+        private XmlDocument SetXmlDocument(XmlDocument p_objXmlDocument,string smtpUserName,string smtpPassword)
+        {
+            XmlElement objElm = null;
+            XmlElement objTempElement = null;
+            DbConnection objCon = null;
+            StringBuilder strSQLStmt = new StringBuilder();
+            int iDbData = default(int);
+            bool blnSuccess = default(bool);
+            TaskManager objTaskMgr = null;
+            bool blnIsTaskExist = default(bool);
+            try
+            {
                 using (objCon = DbFactory.GetDbConnection(ConnectString))
                 {
                     objCon.Open();
-                    if (objCon.DatabaseType.ToString() != Constants.DB_ORACLE)
-                    {
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='OracleCaseIns']");
-                        if (objElm != null)
-                        {
-                            objElm.SetAttribute("hideExceptOracle", "true");
-                            objElm.RemoveAttribute("title");
-                        }
-                    }
-                    else
-                    {
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='OracleCaseIns']");
-                        if (objElm != null)
-                        {
-                            objElm.SetAttribute("hideExceptOracle", "false");
-                        }
-                    }
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='OracleCaseIns']");
+                    SetOracleCaseInsValue(objElm, objCon);
+
 
                     objTempElement = p_objXmlDocument.CreateElement("USELCLOB");
                     objTempElement.InnerText = RMConfigurationManager.GetAppSetting(configKeys, "UseLCLOB", ConnectString, m_iClientId);
                     p_objXmlDocument.ChildNodes[0].AppendChild(objTempElement);
 
                     objTempElement = p_objXmlDocument.CreateElement("USECLOUDEMAILSETTTING");
-                    if ((!string.IsNullOrEmpty(smtpUserName)) && (!string.IsNullOrEmpty(smtpPassword)))
-                    {
-                        objTempElement.InnerText = "true";
-                    }
-                    else
-                    {
-                        objTempElement.InnerText = "false";
-                    }
+                    objTempElement.InnerText = ((!string.IsNullOrEmpty(smtpUserName)) && (!string.IsNullOrEmpty(smtpPassword))) ? "true" : "false";
                     p_objXmlDocument.ChildNodes[0].AppendChild(objTempElement);
-                    objElm = null;
-                    iFinHisEval = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT FIN_HIST_EVAL FROM SYS_PARMS WHERE ROW_ID=1"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/FinHis");
-                    if (objElm != null)
-                    {
-                        objElm.InnerText = iFinHisEval.ToString();
-                    }
-                    objElm = null;
-                    iStateEval = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STATE_EVAL FROM SYS_PARMS WHERE ROW_ID=1"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/State");
-                    if (objElm != null)
-                    {
-                        objElm.InnerText = iStateEval.ToString();
-                    }
-                    objElm = null;
-                    iOrderBankAccount = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT ORDER_BANK_ACC FROM SYS_PARMS WHERE ROW_ID=1"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/OrderBankAcct");
-                    if (objElm != null)
-                    {
-                        objElm.InnerText = iOrderBankAccount.ToString();
-                    }
 
-                    objElm = null;
-                    string data = objCon.ExecuteString("SELECT PREF_XML FROM USER_PREF_XML WHERE USER_ID = " + intUserId + "");
-                    if (data != null && data != "")
-                    {
-                        XmlDocument dataXmlDoc = new XmlDocument();
-                        dataXmlDoc.LoadXml(data);
-
-                        XmlElement dataElement = (XmlElement)dataXmlDoc.SelectSingleNode("setting");
-                        if (dataElement["IgnoreSSNChecking"] != null && dataElement["IgnoreSSNChecking"].InnerText != null)
-                        {
-                            iDbData = Conversion.ConvertStrToInteger(dataElement["IgnoreSSNChecking"].InnerText);
-                            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='IgnoreSSNChecking']");
-                            if (objElm != null)
-                            {
-                                if (iDbData == 1)
-                                    objElm.InnerText = "True";
-                                else
-                                    objElm.InnerText = "";
-                            }
-                        }
-                    }
-
-                    objElm = null;
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='CASE_MGT_FLAG'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseCaseMgmt']");
-                    if (objElm != null)
-                    {
-                        if (iDbData == -1)
-                            objElm.InnerText = "True";
-                        else
-                            objElm.InnerText = "";
-                    }
-
-                    objElm = null;
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_DCI_FIELDS'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseDCIReportingFields']");
-                    if (objElm != null)
-                    {
-                        if (iDbData == -1)
-                            objElm.InnerText = "True";
-                        else
-                            objElm.InnerText = "";
-                    }
-
-
-                    objElm = null;
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_CDTIntegration'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseCDTIntegration']");
-                    if (objElm != null)
-                    {
-                        if (iDbData == -1)
-                            objElm.InnerText = "True";
-                        else
-                            objElm.InnerText = "";
-                    }
-                    objElm = null;
+                    strSQLStmt.Append("SELECT FIN_HIST_EVAL FROM SYS_PARMS WHERE ROW_ID = 1");
+                    BindSingleNodevalue(p_objXmlDocument, strSQLStmt.ToString(), "//group/FinHis", objCon, 1);
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
+                    strSQLStmt.Append("SELECT STATE_EVAL FROM SYS_PARMS WHERE ROW_ID=1");
+                    BindSingleNodevalue(p_objXmlDocument, strSQLStmt.ToString(), "//group/State", objCon, 1);
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
+                    strSQLStmt.Append("SELECT ORDER_BANK_ACC FROM SYS_PARMS WHERE ROW_ID=1");
+                    BindSingleNodevalue(p_objXmlDocument, strSQLStmt.ToString(), "//group/OrderBankAcct", objCon, 1);
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
+                    SetSSNValue(p_objXmlDocument, objCon);
+                    strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='CASE_MGT_FLAG'");
+                    BindSingleNodevalue(p_objXmlDocument, strSQLStmt.ToString(), "//control[@name='UseCaseMgmt']", objCon, 2);
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
+                    strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_DCI_FIELDS'");
+                    BindSingleNodevalue(p_objXmlDocument, strSQLStmt.ToString(), "//systemcontrol[@name='UseDCIReportingFields']", objCon, 2);
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
+                    strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_CDTIntegration'");
+                    BindSingleNodevalue(p_objXmlDocument, strSQLStmt.ToString(), "//systemcontrol[@name='UseCDTIntegration']", objCon, 2);
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
+                    strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='CDTIntegrationURL'");
+                    BindSingleNodevalue(p_objXmlDocument, strSQLStmt.ToString(), "//systemcontrol[@name='CDTIntegrationURL']", objCon, 2);
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
                     string urlData = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='CDTIntegrationURL'");
                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='CDTIntegrationURL']");
                     if (objElm != null)
@@ -597,229 +536,34 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objElm.InnerText = urlData;
                     }
 
-                    objElm = null;
-                    string bodyFormatData = objCon.ExecuteString("SELECT STR_PARM_VALUE_LARGE_TEXT FROM PARMS_NAME_VALUE WHERE PARM_NAME='DOC_ATT_EML_BDY_FMT'");
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='DocAttachEmailBodyFormat']");
-                    if (objElm != null)
-                    {
+                    SetDocAttachEmailValue(p_objXmlDocument, objCon);
 
-                        if (!String.IsNullOrEmpty(bodyFormatData))
-                        {
-                            string formatString = bodyFormatData.Replace("&amp;", "&").Replace("&lt;", "<").Replace("&gt;", ">");
-                            objElm.InnerText = formatString;
-                        }
-                    }
-
-                    objElm = null;
-                    string subFormatData = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='DOC_ATT_EML_SUB_FMT'");
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='DocAttachEmailSubjectFormat']");
-                    if (objElm != null)
-                    {
-                        objElm.InnerText = subFormatData;
-                    }
+                    strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_DCI_FIELDS'");
+                    SetTokenIncidentData(p_objXmlDocument, objCon, "//systemcontrol[@name='UseToken']", strSQLStmt.ToString());
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
 
 
-                    objElm = null;
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_TOKEN'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseToken']");
-                    if (objElm != null)
-                    {
-                        switch (iDbData)
-                        {
-                            case 0:
-                                objElm.SetAttribute("value", "Off");
-                                objElm.InnerText = "0";
-                                break;
-                            case -1:
-                                objElm.SetAttribute("value", "Evaluation");
-                                objElm.InnerText = "-1";
-                                break;
-                            case -2:
-                                objElm.SetAttribute("value", "Licence");
-                                objElm.InnerText = "-2";
-                                break;
-                            default:
-                                objElm.SetAttribute("value", "Off");
-                                objElm.InnerText = "0";
-                                break;
-                        }
-                    }
 
-                    objElm = null;
-                    string datacollectiontemplates = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_DC_TEMPLATES'");
-                    string decryptedtemplatestring = RMCryptography.DecryptString(datacollectiontemplates);
-                    string templatevalue = decryptedtemplatestring.Split(':')[0];
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseDefaultTemplates']");
-                    if (objElm != null)
-                    {
+                    strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_INCIDENT_DATA'");
+                    SetTokenIncidentData(p_objXmlDocument, objCon, "//systemcontrol[@name='UseIncidentCollection']", strSQLStmt.ToString());
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
+                    SetProgNoteValue(p_objXmlDocument, objCon);
 
-                        if (!string.IsNullOrEmpty(templatevalue))
-                        {
-                            objElm.InnerText = templatevalue;
-                        }
-                        else
-                        {
-                            objElm.InnerText = "0";
-                        }
-                    }
+                    strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='ENH_NOTE_LMT_EXCEED'");
+                    BindSingleNodevalue(p_objXmlDocument, strSQLStmt.ToString(), "//group/RBAttachNotesToClaimAndEmail", objCon, 1);
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
 
-                    objElm = null;
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_INCIDENT_DATA'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseIncidentCollection']");
-                    if (objElm != null)
-                    {
-                        switch (iDbData)
-                        {
-                            case 0:
-                                objElm.SetAttribute("value", "Off");
-                                objElm.InnerText = "0";
-                                break;
-                            case -1:
-                                objElm.SetAttribute("value", "Evaluation");
-                                objElm.InnerText = "-1";
-                                break;
-                            case -2:
-                                objElm.SetAttribute("value", "Licence");
-                                objElm.InnerText = "-2";
-                                break;
-                            default:
-                                objElm.SetAttribute("value", "Off");
-                                objElm.InnerText = "0";
-                                break;
-                        }
-                    }
+                    strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='CANVAS_DOCUMENT_TYPE'");
+                    BindSingleNodevalue(p_objXmlDocument, strSQLStmt.ToString(), "//systemcontrol[@name='CanvasDocumentType']", objCon, 3, "0");
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
 
-                    objElm = null;
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='NOTE_TYPE_ID'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='NoteType']");
-                    if (objElm != null && iDbData == 0)
-                        objElm.InnerText = "";
+                    strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_TEMP_ACCESS_LINK'");
+                    SetTokenIncidentData(p_objXmlDocument, objCon, "//systemcontrol[@name='UseTempAccess']", strSQLStmt.ToString());
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
+                    strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='DOC_ATTCH_NTFY_OPT'");
+                    SetDocAttachNtfyOpt(p_objXmlDocument, objCon, "//group/DocumentAttachNotificationOption", strSQLStmt.ToString());
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
 
-                    objElm = null;
-                    string dataProgNote = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_PROGNOTE_OUTLK'");
-                    string decryptedstring = RMCryptography.DecryptString(dataProgNote);
-                    string value = decryptedstring.Split(':')[0];
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseProgressNotesUsingOutlook']");
-                    if (objElm != null)
-                    {
-                        if (!string.IsNullOrEmpty(value))
-                            objElm.InnerText = value;
-                        else
-                            objElm.InnerText = "0";
-                    }
-
-                    objElm = null;
-                    string dataDraftNote = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_DRFTNOTE_SETTNGS'");
-                    string draftdecryptedstring = RMCryptography.DecryptString(dataDraftNote);
-                    string draftvalue = draftdecryptedstring.Split(':')[0];
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseDraftNotes']");
-                    if (objElm != null)
-                    {
-                        if (!string.IsNullOrEmpty(draftvalue))
-                            objElm.InnerText = draftvalue;
-                        else
-                            objElm.InnerText = "0";
-                    }
-
-
-                    objElm = null;
-                    string dataAdjStatusTrack = string.Empty;
-                    dataAdjStatusTrack = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_ADJ_STATUS_TRACK'");
-                    string adjstatusdecryptedstring = RMCryptography.DecryptString(dataAdjStatusTrack);
-                    string adjstatusvalue = adjstatusdecryptedstring.Split(':')[0];
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseAdjusterStatusTracking']");
-                    if (objElm != null)
-                    {
-                        if (!string.IsNullOrEmpty(adjstatusvalue))
-                            objElm.InnerText = adjstatusvalue;
-                        else
-                            objElm.InnerText = "0";
-                    }
-
-                    objElm = null;
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='ENH_NOTE_LMT_EXCEED'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/RBAttachNotesToClaimAndEmail");
-                    if (objElm != null)
-                    {
-                        objElm.InnerText = iDbData.ToString();
-                    }
-
-                    objElm = null;
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='CANVAS_DOCUMENT_TYPE'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='CanvasDocumentType']");
-                    if (objElm != null)
-                    {
-                        if (iDbData > 0)
-                            objElm.InnerText = iDbData.ToString();
-                        else
-                            objElm.InnerText = "0";
-                    }
-
-                    objElm = null;
-                    string extendEvalDays = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='EVAL_EXPIRATION_TIME'");
-                    string decryptedDays = RMCryptography.DecryptString(extendEvalDays);
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='ExtendEvalMode']");
-                    if (objElm != null)
-                    {
-                        if (!string.IsNullOrEmpty(extendEvalDays))
-                            objElm.InnerText = decryptedDays;
-                        else
-                            objElm.InnerText = "60";
-                    }
-
-                    objElm = null;
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_TEMP_ACCESS_LINK'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseTempAccess']");
-                    if (objElm != null)
-                    {
-                        switch (iDbData)
-                        {
-                            case 0:
-                                objElm.SetAttribute("value", "Off");
-                                objElm.InnerText = "0";
-                                break;
-                            case -1:
-                                objElm.SetAttribute("value", "Evaluation");
-                                objElm.InnerText = "-1";
-                                break;
-                            case -2:
-                                objElm.SetAttribute("value", "Licence");
-                                objElm.InnerText = "-2";
-                                break;
-                            default:
-                                objElm.SetAttribute("value", "Off");
-                                objElm.InnerText = "0";
-                                break;
-                        }
-                    }
-
-                    objElm = null;
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='DOC_ATTCH_NTFY_OPT'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/DocumentAttachNotificationOption");
-                    if (objElm != null)
-                    {
-                        switch (iDbData)
-                        {
-                            case 0:
-                                objElm.SetAttribute("value", "None");
-                                objElm.InnerText = "0";
-                                break;
-                            case 1:
-                                objElm.SetAttribute("value", "Diary");
-                                objElm.InnerText = "1";
-                                break;
-                            case 2:
-                                objElm.SetAttribute("value", "E-Mail");
-                                objElm.InnerText = "2";
-                                break;
-                            case 3:
-                                objElm.SetAttribute("value", "Both");
-                                objElm.InnerText = "3";
-                                break;
-                        }
-                    }
-
-                    objElm = null;
                     iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='NOTIFY_ADJU_OPTION'"));
                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/NotifyAdjuterOption");
                     if (objElm != null)
@@ -838,110 +582,32 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         }
                     }
 
-                    objElm = null;
-                    int remainingCount = default(int);
-                    int totalCount = default(int);
-                    string encryptedCount = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='TEMP_ACCESS_COUNT'");
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TempAccessCount']");
-                    string decryptedValue = RMCryptography.DecryptString(encryptedCount);
-                    if (!string.IsNullOrEmpty(decryptedValue))
-                    {
-                        remainingCount = Conversion.ConvertStrToInteger(decryptedValue.Split(':')[0]);
-                        if (remainingCount >= 0)
-                            totalCount = Conversion.ConvertStrToInteger(decryptedValue.Split(':')[1]);
-                    }
-                    if (objElm != null)
-                    {
-                        if (iDbData == -2)
-                        {
-                            if (remainingCount < 0)
-                                objElm.InnerText = "-1:-1";
-                            else
-                                objElm.InnerText = remainingCount + ":" + totalCount;
-                        }
-                        else
-                            objElm.InnerText = "0:0";
-                    }
+                    strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='TEMP_ACCESS_COUNT'");
+                    SetTempAccessCount(p_objXmlDocument, objCon, "//systemcontrol[@name='TempAccessCount']", strSQLStmt.ToString(), iDbData);
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
+                    SetEvalValue(p_objXmlDocument, objCon);
 
-                    objElm = null;
-                    string evaluationDays = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='EVAL_EXPIRATION_TIME'");
-                    string tempEvalStartDate = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='EVALUATION_MODE_TIME'");
-                    string incidentEvalStartDate = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='EVAL_IC_MODE_TIME'");
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='tempAccessEval']");
-                    XmlElement objElm1 = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='incidentEval']");
-                    string decryptedEvaluationDays = RMCryptography.DecryptString(evaluationDays);
-                    string decryptedTempEvalStartDate = RMCryptography.DecryptString(tempEvalStartDate);
-                    string decryptedIncidentEvalStartDate = RMCryptography.DecryptString(incidentEvalStartDate);
-                    int tempAccessMode = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_TEMP_ACCESS_LINK'"));
-                    int incidentMode = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_INCIDENT_DATA'"));
+                    strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_ENTITY_CLEANUP'");
+                    BindSingleNodevalue(p_objXmlDocument, strSQLStmt.ToString(), "//systemcontrol[@name='UseEntityCleanUp']", objCon, 2);
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
 
-                    if (objElm != null && !string.IsNullOrEmpty(decryptedEvaluationDays) && !string.IsNullOrEmpty(decryptedTempEvalStartDate) && tempAccessMode == -1)
-                    {
-                        string tempAccessDate = Conversion.ToDate(decryptedTempEvalStartDate).AddDays(Conversion.ConvertStrToDouble(decryptedEvaluationDays)).ToShortDateString();
-                        objElm.InnerText = Conversion.GetUIDate(tempAccessDate, nativeLangCode.ToString(), m_iClientId, configKeys, connectionStrings);
-                    }
-                    else
-                        objElm.InnerText = " ";
-                    if (objElm1 != null && !string.IsNullOrEmpty(decryptedEvaluationDays) && !string.IsNullOrEmpty(decryptedIncidentEvalStartDate) && incidentMode == -1)
-                    {
-                        string dataCollectionDate = Conversion.ToDate(decryptedIncidentEvalStartDate).AddDays(Conversion.ConvertStrToDouble(decryptedEvaluationDays)).ToShortDateString();
-                        objElm1.InnerText = Conversion.GetUIDate(dataCollectionDate, nativeLangCode.ToString(), m_iClientId, configKeys, connectionStrings);
-                    }
-                    else
-                        objElm1.InnerText = " ";
+                    strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_CLUE_FIELDS'");
+                    BindSingleNodevalue(p_objXmlDocument, strSQLStmt.ToString(), "//systemcontrol[@name='UseCLUEReportingFields']", objCon, 2);
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
 
-                    objElm = null;
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_ENTITY_CLEANUP'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseEntityCleanUp']");
-                    if (objElm != null && iDbData == -1)
-                    {
-                        objElm.InnerText = "True";
-                    }
-                    else
-                        objElm.InnerText = "";
+                    strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_CLIENT_PROGRAM'");
+                    BindSingleNodevalue(p_objXmlDocument, strSQLStmt.ToString(), "//systemcontrol[@name='UseCLUEReportingFields']", objCon, 2);
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
 
-                    objElm = null;
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_CLUE_FIELDS'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseCLUEReportingFields']");
-                    if (objElm != null)
-                    {
-                        if (iDbData == -1)
-                            objElm.InnerText = "True";
-                        else
-                            objElm.InnerText = "";
-                    }
-                    objElm = null;
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_CLIENT_PROGRAM'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseClientProgram']");
-                    if (objElm != null)
-                    {
-                        if (iDbData == -1)
-                            objElm.InnerText = "True";
-                        else
-                            objElm.InnerText = "";
-                    }
-                    objElm = null;
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_CLAIM_DEL_TOOL'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseClaimDelTool']");
-                    if (objElm != null)
-                    {
-                        if (iDbData == -1)
-                            objElm.InnerText = "True";
-                        else
-                            objElm.InnerText = "";
-                    }
+                    strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_CLAIM_DEL_TOOL'");
+                    BindSingleNodevalue(p_objXmlDocument, strSQLStmt.ToString(), "//systemcontrol[@name='UseCLUEReportingFields']", objCon, 2);
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
 
-                    objElm = null;
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='ENB_CUSTOM_HIERARHCY'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='EnableCustomHierarchy']");
-                    if (objElm != null)
-                    {
-                        if (iDbData == -1)
-                            objElm.InnerText = "True";
-                        else
-                            objElm.InnerText = "";
-                    }
-                    objElm = null;
+                    strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='ENB_CUSTOM_HIERARHCY'");
+                    BindSingleNodevalue(p_objXmlDocument, strSQLStmt.ToString(), "//control[@name='EnableCustomHierarchy']", objCon, 2);
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
+
+
                     iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='CLAIM_LINK_LEVEL'"));
                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//form/SelectedClaimLink");
                     if (objElm != null)
@@ -949,15 +615,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objElm.InnerText = Convert.ToString(iDbData);
                     }
 
-                    objElm = null;
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='ADJ_AUTOASSIGN_FLAG'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/RBAutoAssignAdj");
-                    if (objElm != null)
-                    {
-                        objElm.InnerText = iDbData.ToString();
-                    }
+                    strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='ADJ_AUTOASSIGN_FLAG'");
+                    BindSingleNodevalue(p_objXmlDocument, strSQLStmt.ToString(), "//control[@name='EnableCustomHierarchy']", objCon, 1);
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
 
-                    objElm = null;
+
                     iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='RPT_DATE_AUTO_FLAG'"));
                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/RBAutoAssignClaimReported");
                     if (objElm != null)
@@ -965,147 +627,41 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objElm.InnerText = (iDbData == 1) ? (3).ToString() : iDbData.ToString();
                     }
 
-                    objElm = null;
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='TM_EMAIL_NOTI'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TaskManagerEmail']");
-                    if (objElm != null)
-                    {
-                        if (Conversion.ConvertStrToBool(objElm.InnerText))
-                        {
-                            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
-                            if (objElm != null)
-                            {
-                                if (iDbData == 0)
-                                    objElm.InnerText = "1";
-                                else
-                                    objElm.InnerText = "2";
-                            }
-                        }
-                        else
-                        {
-                            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
-                            if (objElm != null)
-                            {
-                                objElm.InnerText = "0";
-                            }
-                        }
+                    SetTaskManagerEmailDetails(p_objXmlDocument, objCon);
 
-                        GetTMUserNameList(ref p_objXmlDocument);
-                    }
-
-                    objElm = null;
                     string strUserList = string.Empty;
+                    strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='TASK_MGR_JOBFILES'");
+                    BindSingleNodevalue(p_objXmlDocument, strSQLStmt.ToString(), "//systemcontrol[@name='TaskMgrJobFiles']", objCon, 2);
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
+                    strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='SCRPT_EDI_FLAG'");
+                    BindSingleNodevalue(p_objXmlDocument, strSQLStmt.ToString(), "//control[@name='UseScriptEditor']", objCon, 2);
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
+                    strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='SCRPT_EDI_FLAG'");
+                    BindSingleNodevalue(p_objXmlDocument, strSQLStmt.ToString(), "//control[@name='UseScriptEditor']", objCon, 2);
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
 
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='TASK_MGR_JOBFILES'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TaskMgrJobFiles']");
-                    {
-                        if (iDbData == -1)
-                            objElm.InnerText = "True";
-                        else
-                            objElm.InnerText = "";
-                    }
-                    objElm = null;
+                    strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='PSO_REP_FLAG'");
+                    BindSingleNodevalue(p_objXmlDocument, strSQLStmt.ToString(), "//control[@name='UsePSOReportingSys']", objCon, 2);
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
 
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='SCRPT_EDI_FLAG'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseScriptEditor']");
-                    if (objElm != null)
-                    {
-                        if (iDbData == -1)
-                            objElm.InnerText = "True";
-                        else
-                            objElm.InnerText = "";
-                    }
+                    SetUserLimitValue(p_objXmlDocument, objCon);
 
-                    iDbData = Conversion.CastToType<int>(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='PSO_REP_FLAG'"), out blnSuccess);
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UsePSOReportingSys']");
-                    if (objElm != null)
-                    {
-                        if (iDbData == -1)
-                            objElm.InnerText = "True";
-                        else
-                            objElm.InnerText = "";
-                    }
+                    strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='CASE_MGT_FLAG'");
+                    BindSingleNodevalue(p_objXmlDocument, strSQLStmt.ToString(), "//control[@name='UseCaseMgmt']", objCon, 2);
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
 
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='CODES_USER_LIMIT'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='CodeList']");
-                    if (objElm != null)
-                    {
-                        if (iDbData > 0)
-                            objElm.InnerText = iDbData.ToString();
-                        else
-                            objElm.InnerText = "500";
+                    strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_CLAIM_DEL_TOOL'");
+                    BindSingleNodevalue(p_objXmlDocument, strSQLStmt.ToString(), "//control[@name='UseClaimDelTool']", objCon, 2);
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
 
-                        iMin = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='CODES_MIN_LIMIT'"));
-                        iMax = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='CODES_MAX_LIMIT'"));
-                        iRecmnd = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='CODES_RM_LIMIT'"));
-                        objElm.SetAttribute("tooltip", "Min : " + iMin + ", Max : " + iMax + ", Recommended : " + iRecmnd);
-                    }
+                    strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='QUALITY_MGT_FLAG'");
+                    BindSingleNodevalue(p_objXmlDocument, strSQLStmt.ToString(), "//control[@name='UseQualityMgt']", objCon, 2);
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
 
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='SRCH_USER_LIMIT'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='ResultLkpUp']");
-                    if (objElm != null)
-                    {
-                        if (iDbData > 0)
-                            objElm.InnerText = iDbData.ToString();
-                        else
-                            objElm.InnerText = "500";
+                    strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_ALL_TRANS_TYPES'");
+                    BindSingleNodevalue(p_objXmlDocument, strSQLStmt.ToString(), "//control[@name='UseAllTransTypes']", objCon, 2);
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
 
-                        iMin = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='SRCH_MIN_LIMIT'"));
-                        iMax = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='SRCH_MAX_LIMIT'"));
-                        iRecmnd = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='SRCH_RM_LIMIT'"));
-                        objElm.SetAttribute("tooltip", "Min : " + iMin + ", Max : " + iMax + ", Recommended : " + iRecmnd);
-                    }
-
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='ENH_USER_LIMIT'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='ResultEnhNot']");
-                    if (objElm != null)
-                    {
-                        if (iDbData > 0)
-                            objElm.InnerText = iDbData.ToString();
-                        else
-                            objElm.InnerText = "40";
-                    }
-
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='CASE_MGT_FLAG'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseCaseMgmt']");
-                    if (objElm != null)
-                    {
-                        if (iDbData == -1)
-                            objElm.InnerText = "True";
-                        else
-                            objElm.InnerText = "";
-                    }
-
-
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_CLAIM_DEL_TOOL'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseClaimDelTool']");
-                    if (objElm != null)
-                    {
-                        if (iDbData == -1)
-                            objElm.InnerText = "True";
-                        else
-                            objElm.InnerText = "";
-                    }
-
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='QUALITY_MGT_FLAG'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseQualityMgt']");
-                    if (objElm != null)
-                    {
-                        if (iDbData == -1)
-                            objElm.InnerText = "True";
-                        else
-                            objElm.InnerText = "";
-                    }
-
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_ALL_TRANS_TYPES'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseAllTransTypes']");
-                    if (objElm != null)
-                    {
-                        if (iDbData == -1)
-                            objElm.InnerText = "True";
-                        else
-                            objElm.InnerText = "";
-                    }
                     string sData;
                     sData = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='SSN_MASK_JURIS'");
                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='PrivacySettingsText']");
@@ -1114,23 +670,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objElm.InnerText = sData;
                     }
 
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='BRS_2ND_TBL'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='BRS2FeeTbl']");
-                    if (objElm != null)
-                    {
-                        if (iDbData == -1)
-                            objElm.InnerText = "True";
-                        else
-                            objElm.InnerText = "";
-                    }
+                    strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='BRS_2ND_TBL'");
+                    BindSingleNodevalue(p_objXmlDocument, strSQLStmt.ToString(), "//control[@name='BRS2FeeTbl']", objCon, 2);
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
 
-                    objElm = null;
-                    iUseLegacyComments = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT USE_LEGACY_COMMENTS FROM SYS_PARMS WHERE ROW_ID=1"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/hdUseLgcyComments");
-                    if (objElm != null)
-                    {
-                        objElm.InnerText = iUseLegacyComments.ToString();
-                    }
+                    strSQLStmt.Append("SELECT USE_LEGACY_COMMENTS FROM SYS_PARMS WHERE ROW_ID=1");
+                    BindSingleNodevalue(p_objXmlDocument, strSQLStmt.ToString(), "//group/hdUseLgcyComments", objCon, 2);
+                    strSQLStmt.Remove(0, strSQLStmt.Length);
+
                     iDbData = Conversion.CastToType<int>(objCon.ExecuteString("SELECT COUNT(USE_ENH_POL_FLAG) FROM SYS_PARMS_LOB WHERE LINE_OF_BUS_CODE IN('241','242','243','845') AND USE_ENH_POL_FLAG=-1"), out blnSuccess);
                     if (iDbData == 0)
                     {
@@ -1142,289 +689,24 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objTempElement = p_objXmlDocument.CreateElement("EnhPolicyStatus");
                     objTempElement.InnerText = Convert.ToString(iDbData);
                     p_objXmlDocument.ChildNodes[0].AppendChild(objTempElement);
-                    //p_objXmlDocument = LoadTandEBankAcc(p_objXmlDocument);
 
                     objTaskMgr = new TaskManager(m_iClientId, configKeys, connectionStrings);
                     objTaskMgr.GetTasksForTaskMgrDiary(null, out blnIsTaskExist);
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='RMXLSSEnable']");
-                    if (objElm != null && objElm.InnerText != "True")
-                    {
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='ShowLSSInvoice']");
-                        if (objElm != null)
-                        {
-                            objElm.InnerText = "";
-                        }
-                        XmlElement element = p_objXmlDocument.CreateElement("DisableControls");
-                        XmlElement element1 = p_objXmlDocument.CreateElement("Item");
-                        element1.InnerText = "ShowLSSInvoice";
-                        element.AppendChild(element1);
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//form");
-                        if (objElm != null)
-                            objElm.AppendChild(element);
-
-                    }
-
+                    SetLssValue(p_objXmlDocument);
                     GetPSOEventType(ref p_objXmlDocument);
+                    SetUserLimitValue1(p_objXmlDocument, objCon);
+                    SetPolicySystemCoverageValue(p_objXmlDocument, objCon);
+                    SetUserLimitValue3(p_objXmlDocument, objCon);
+                    SetTokenApiValue(p_objXmlDocument, objCon);
+                    SetupCustomHierarchy(p_objXmlDocument);
 
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='DOCLIST_USER_LIMIT'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='DocList']");
-                    if (objElm != null)
-                    {
-                        if (iDbData > 0)
-                            objElm.InnerText = iDbData.ToString();
-                        else
-                            objElm.InnerText = "20";
-                    }
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='DIARYLIST_USER_LIMIT'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='DiaryList']");
-                    if (objElm != null)
-                    {
-                        if (iDbData > 0)
-                            objElm.InnerText = iDbData.ToString();
-                        else
-                            objElm.InnerText = "10";
-                    }
-
-                    iDbData = objCon.ExecuteInt("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='ADJTRNSFR_GRID_LIMIT'");
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='AdjusterTransfer']");
-                    if (objElm != null)
-                    {
-                        if (iDbData > 0)
-                            objElm.InnerText = iDbData.ToString();
-                        else
-                            objElm.InnerText = "10";
-                    }
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='PAY_HISTORY_LIMIT'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='PaymentHistory']");
-                    if (objElm != null)
-                    {
-                        if (iDbData > 0)
-                            objElm.InnerText = iDbData.ToString();
-                        else
-                            objElm.InnerText = "10";
-                    }
-
-
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='RECENT_EVENTS_LIMIT'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='RecentEvents']");
-                    if (objElm != null)
-                    {
-                        if (iDbData > 0)
-                            objElm.InnerText = iDbData.ToString();
-                        else
-                            objElm.InnerText = "10";
-                    }
-
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='CLM_CON_NOTES_LIMIT'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='RecentNotesConversation']");
-                    if (objElm != null)
-                    {
-                        if (iDbData > 0)
-                            objElm.InnerText = iDbData.ToString();
-                        else
-                            objElm.InnerText = "1";
-                    }
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='CLM_CON_ATTCH_LIMIT'"));
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='RecentAttachmentsConversation']");
-                    if (objElm != null)
-                    {
-                        if (iDbData > 0)
-                            objElm.InnerText = iDbData.ToString();
-                        else
-                            objElm.InnerText = "1";
-                    }
-
-                    objElm = null;
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='POLICY_SYSTEM_UPDATE'"));
-                    if (iDbData == 0 || iDbData == 1)
-                    {
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/PolicySysUpdate");
-                        if (objElm != null)
-                        {
-                            objElm.InnerText = iDbData.ToString();
-                        }
-                    }
-                    objElm = null;
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='POLICY_CVG_TYPE'"));
-                    if (iDbData == 0 || iDbData == 1)
-                    {
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/PolicyCvgType");
-                        if (objElm != null)
-                        {
-                            objElm.InnerText = iDbData.ToString();
-                        }
-                    }
-
-                    objElm = null;
-                    iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='FAS_SYSTEM'"));
-                    if (iDbData == 0 || iDbData == 1)
-                    {
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/FASSystem");
-                        if (objElm != null)
-                        {
-                            objElm.InnerText = iDbData.ToString();
-                        }
-                    }
-
-                    objElm = null;
-                    iDbData = Conversion.CastToType<int>(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_ENTITY_ROLE'"), out blnSuccess);
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseEntityRole']");
-                    if (objElm != null)
-                    {
-                        if (iDbData == -1)
-                            objElm.InnerText = "True";
-                        else
-                            objElm.InnerText = "";
-                    }
-
-                    objElm = null;
-                    string tokenApiHit = string.Empty;
-                    string modeTokenApiHit = string.Empty;
-                    tokenApiHit = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='TOKEN_API_HIT'");
-                    if (!string.IsNullOrEmpty(tokenApiHit))
-                    {
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TokenApiHitCount']");
-
-                        if (objElm != null)
-                        {
-                            if (RMCryptography.DecryptString(tokenApiHit).Split(':').Last() == "-2")
-                            {
-                                if (RMCryptography.DecryptString(tokenApiHit).Split(':')[1] == "-1")
-                                    objElm.InnerText = "-1:-1";
-                                else
-                                    objElm.InnerText = RMCryptography.DecryptString(tokenApiHit).Split(':').First() + ":" + RMCryptography.DecryptString(tokenApiHit).Split(':')[1];
-
-                                modeTokenApiHit = "-2";
-                            }
-                            else
-                            {
-                                objElm.InnerText = RMCryptography.DecryptString(tokenApiHit).Split(':').First() + ":" + RMCryptography.DecryptString(tokenApiHit).Split(':')[1];
-                                modeTokenApiHit = "-1";
-                            }
-                        }
-                    }
-                    objElm = null;
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='ModeTokenApiHit']");
-                    if (objElm != null)
-                    {
-                        objElm.InnerText = modeTokenApiHit;
-                    }
-
-                    objElm = null;
-                    objLobSettings = new ColLobSettings(ConnectString, m_iClientId);
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='IsEnhancedPolicy']");
-                    if (objElm != null)
-                    {
-                        bool isEnhancedPolicyEnabled = objLobSettings[241].UseEnhPolFlag == -1 || objLobSettings[242].UseEnhPolFlag == -1 || objLobSettings[243].UseEnhPolFlag == -1 || objLobSettings[845].UseEnhPolFlag == -1 || objLobSettings[844].UseEnhPolFlag == -1 || objLobSettings[847].UseEnhPolFlag == -1 || objLobSettings[846].UseEnhPolFlag == -1;
-                        objElm.InnerText = Convert.ToString(isEnhancedPolicyEnabled);
-                    }
-
-                    objElm = null;
-                    XmlElement xCustomHierarchy = (XmlElement)p_objXmlDocument.SelectSingleNode("//form/CustomHierarchySetup");
-                    if (xCustomHierarchy != null)
-                    {
-                        xCustomHierarchy.ParentNode.RemoveChild(xCustomHierarchy);
-                    }
-                    objTempElement = (XmlElement)p_objXmlDocument.CreateElement("CustomHierarchySetup");
-                    StringBuilder sbSql = null;
-                    sbSql = new StringBuilder();
-                    sbSql.Append("SELECT TABLE_NAME,TABLE_ID  FROM GLOSSARY_TEXT WHERE TABLE_ID IN(SELECT TABLE_ID FROM GLOSSARY WHERE GLOSSARY_TYPE_CODE=11) ORDER BY TABLE_ID");
-
-                    objLstRow = p_objXmlDocument.CreateElement("listhead");
-
-                    objRowTxt = p_objXmlDocument.CreateElement("EditLevel");
-                    objRowTxt.SetAttribute("colname", "EditLevel");
-                    objRowTxt.InnerText = "Hierarchy Level";
-                    objLstRow.AppendChild(objRowTxt);
-
-                    objTempElement.AppendChild(objLstRow);
-                    p_objXmlDocument.ChildNodes[0].AppendChild(objTempElement);
-
-
-
-                    objRowTxt = p_objXmlDocument.CreateElement("Level");
-                    objRowTxt.InnerText = "Level";
-                    objLstRow.AppendChild(objRowTxt);
-
-                    objTempElement.AppendChild(objLstRow);
-                    p_objXmlDocument.ChildNodes[0].AppendChild(objTempElement);
-
-                    DbReader objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString());
-                    while (objRead.Read())
-                    {
-                        iLevelCount = iLevelCount + 1;
-                        objLstRow = p_objXmlDocument.CreateElement("listrow");
-                        objRowTxt = p_objXmlDocument.CreateElement("EditLevel");
-                        objRowTxt.InnerText = objRead.GetString("TABLE_NAME");
-                        objLstRow.AppendChild(objRowTxt);
-
-                        sValues = sValues + objRowTxt.InnerText + "|";
-                        objRowTxt = p_objXmlDocument.CreateElement("Level");
-                        objRowTxt.InnerText = Convert.ToString(iLevelCount);
-                        objLstRow.AppendChild(objRowTxt);
-
-                        sValues = sValues + objRowTxt.InnerText + "|" + Convert.ToString(objRead.GetInt32("TABLE_ID")) + "*";
-                        objTempElement.AppendChild(objLstRow);
-                    }
-
-
-                    objLstRow = p_objXmlDocument.CreateElement("listrow");
-                    objLstRow.SetAttribute("type", "new");
-                    objRowTxt = p_objXmlDocument.CreateElement("EditLevel");
-                    objRowTxt.InnerText = "";
-                    objLstRow.AppendChild(objRowTxt);
-                    p_objXmlDocument.ChildNodes[0].AppendChild(objTempElement);
-
-                    objRowTxt = p_objXmlDocument.CreateElement("Level");
-                    objRowTxt.InnerText = "";
-                    objLstRow.AppendChild(objRowTxt);
-                    p_objXmlDocument.ChildNodes[0].AppendChild(objTempElement);
-
-                    objRowTxt = p_objXmlDocument.CreateElement("RowId");
-                    objRowTxt.InnerText = "";
-                    objLstRow.AppendChild(objRowTxt);
-
-                    objTempElement.AppendChild(objLstRow);
-                    p_objXmlDocument.ChildNodes[0].AppendChild(objTempElement);
-
-
-
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//form/HierarchyLevelValues");
-                    objElm.InnerText = sValues.ToString();
-
-                    objSysSetting = new SysSettings(ConnectString, m_iClientId, configKeys, connectionStrings);
-                    XmlElement elem = p_objXmlDocument.CreateElement("IsFinancialkeyClaimType");
-                    if (Conversion.ConvertObjToBool(objSysSetting.FilterfinancialkeywithPolicyLOB, m_iClientId))
-                    {
-                        elem.InnerText = "False";
-                    }
-                    else
-                    {
-                        elem.InnerText = "True";
-                    }
-                    p_objXmlDocument.ChildNodes[0].AppendChild(elem);
-
-
-                    objElm = null;
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='IsMulticurrency']");
-                    if (objElm != null)
-                    {
-                        objElm.InnerText = Convert.ToString(objSysSetting.UseMultiCurrency);
-                    }
-
-                    objElm = null;
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='IsFinancialkeyPolicyType']");
-                    if (objElm != null)
-                    {
-                        objElm.InnerText = Convert.ToString(objSysSetting.FilterfinancialkeywithPolicyLOB);
-                    }
                 }
 
-                return XMLDoc;
+                return p_objXmlDocument;
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -1435,10 +717,601 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objElm = null;
                 objTempElement = null;
                 objTaskMgr = null;
-                objDocTemp = null;
-                objNode = null;
             }
         }
+
+        private XmlElement SetOracleCaseInsValue(XmlElement objElm, DbConnection objCon)
+        {
+            if (objElm != null)
+            {
+                if (objCon.DatabaseType.ToString() != Constants.DB_ORACLE)
+                {
+                    objElm.SetAttribute("hideExceptOracle", "true");
+                    objElm.RemoveAttribute("title");
+                }
+                else
+                {
+                    objElm.SetAttribute("hideExceptOracle", "false");
+                }
+            }
+            return objElm;
+        }
+
+        private XmlDocument SetProgNoteValue(XmlDocument p_objXmlDocument, DbConnection objCon)
+        {
+            XmlElement objElm = null;
+            int iDbData = default(int);
+            iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='NOTE_TYPE_ID'"));
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='NoteType']");
+            if (objElm != null && iDbData == 0)
+                objElm.InnerText = "";
+
+            string dataProgNote = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_PROGNOTE_OUTLK'");
+            string decryptedstring = RMCryptography.DecryptString(dataProgNote);
+            string value = decryptedstring.Split(':')[0];
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseProgressNotesUsingOutlook']");
+            objElm.InnerText = (!string.IsNullOrEmpty(value) && objElm != null) ? value : "0";
+
+            string dataDraftNote = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_DRFTNOTE_SETTNGS'");
+            string draftdecryptedstring = RMCryptography.DecryptString(dataDraftNote);
+            string draftvalue = draftdecryptedstring.Split(':')[0];
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseDraftNotes']");
+            objElm.InnerText = (!string.IsNullOrEmpty(draftvalue) && (objElm != null)) ? draftvalue : "0";
+            string dataAdjStatusTrack = string.Empty;
+            dataAdjStatusTrack = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_ADJ_STATUS_TRACK'");
+            string adjstatusdecryptedstring = RMCryptography.DecryptString(dataAdjStatusTrack);
+            string adjstatusvalue = adjstatusdecryptedstring.Split(':')[0];
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseAdjusterStatusTracking']");
+            objElm.InnerText = (!string.IsNullOrEmpty(adjstatusvalue) && objElm != null) ? adjstatusvalue : "0";
+
+            return p_objXmlDocument;
+        }
+
+        private XmlDocument SetDocAttachEmailValue(XmlDocument p_objXmlDocument, DbConnection objCon)
+        {
+            XmlElement objElm = null;
+            string bodyFormatData = objCon.ExecuteString("SELECT STR_PARM_VALUE_LARGE_TEXT FROM PARMS_NAME_VALUE WHERE PARM_NAME='DOC_ATT_EML_BDY_FMT'");
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='DocAttachEmailBodyFormat']");
+            if (!String.IsNullOrEmpty(bodyFormatData) && objElm != null)
+            {
+                string formatString = bodyFormatData.Replace("&amp;", "&").Replace("&lt;", "<").Replace("&gt;", ">");
+                objElm.InnerText = formatString;
+            }
+
+
+            string subFormatData = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='DOC_ATT_EML_SUB_FMT'");
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='DocAttachEmailSubjectFormat']");
+            if (objElm != null)
+            {
+                objElm.InnerText = subFormatData;
+            }
+            return p_objXmlDocument;
+        }
+
+        private XmlDocument SetupCustomHierarchy(XmlDocument p_objXmlDocument)
+        {
+            XmlElement objElm = null;
+            ColLobSettings objLobSettings = null;
+            XmlElement objLstRow = null;
+            XmlElement objRowTxt = null;
+            int iLevelCount = default(int);
+            string sValues = default(string);
+            SysSettings objSysSetting = null;
+            XmlElement objTempElement = null;
+            objLobSettings = new ColLobSettings(ConnectString, m_iClientId);
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='IsEnhancedPolicy']");
+            if (objElm != null)
+            {
+                bool isEnhancedPolicyEnabled = objLobSettings[241].UseEnhPolFlag == -1 || objLobSettings[242].UseEnhPolFlag == -1 || objLobSettings[243].UseEnhPolFlag == -1 || objLobSettings[845].UseEnhPolFlag == -1 || objLobSettings[844].UseEnhPolFlag == -1 || objLobSettings[847].UseEnhPolFlag == -1 || objLobSettings[846].UseEnhPolFlag == -1;
+                objElm.InnerText = Convert.ToString(isEnhancedPolicyEnabled);
+            }
+
+            XmlElement xCustomHierarchy = (XmlElement)p_objXmlDocument.SelectSingleNode("//form/CustomHierarchySetup");
+            if (xCustomHierarchy != null)
+            {
+                xCustomHierarchy.ParentNode.RemoveChild(xCustomHierarchy);
+            }
+            objTempElement = (XmlElement)p_objXmlDocument.CreateElement("CustomHierarchySetup");
+            StringBuilder sbSql = null;
+            sbSql = new StringBuilder();
+            sbSql.Append("SELECT TABLE_NAME,TABLE_ID  FROM GLOSSARY_TEXT WHERE TABLE_ID IN(SELECT TABLE_ID FROM GLOSSARY WHERE GLOSSARY_TYPE_CODE=11) ORDER BY TABLE_ID");
+
+            objLstRow = p_objXmlDocument.CreateElement("listhead");
+
+            objRowTxt = p_objXmlDocument.CreateElement("EditLevel");
+            objRowTxt.SetAttribute("colname", "EditLevel");
+            objRowTxt.InnerText = "Hierarchy Level";
+            objLstRow.AppendChild(objRowTxt);
+
+            objTempElement.AppendChild(objLstRow);
+            p_objXmlDocument.ChildNodes[0].AppendChild(objTempElement);
+
+
+
+            objRowTxt = p_objXmlDocument.CreateElement("Level");
+            objRowTxt.InnerText = "Level";
+            objLstRow.AppendChild(objRowTxt);
+
+            objTempElement.AppendChild(objLstRow);
+            p_objXmlDocument.ChildNodes[0].AppendChild(objTempElement);
+
+            DbReader objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString());
+            while (objRead.Read())
+            {
+                iLevelCount = iLevelCount + 1;
+                objLstRow = p_objXmlDocument.CreateElement("listrow");
+                objRowTxt = p_objXmlDocument.CreateElement("EditLevel");
+                objRowTxt.InnerText = objRead.GetString("TABLE_NAME");
+                objLstRow.AppendChild(objRowTxt);
+
+                sValues = sValues + objRowTxt.InnerText + "|";
+                objRowTxt = p_objXmlDocument.CreateElement("Level");
+                objRowTxt.InnerText = Convert.ToString(iLevelCount);
+                objLstRow.AppendChild(objRowTxt);
+
+                sValues = sValues + objRowTxt.InnerText + "|" + Convert.ToString(objRead.GetInt32("TABLE_ID")) + "*";
+                objTempElement.AppendChild(objLstRow);
+            }
+
+
+            objLstRow = p_objXmlDocument.CreateElement("listrow");
+            objLstRow.SetAttribute("type", "new");
+            objRowTxt = p_objXmlDocument.CreateElement("EditLevel");
+            objRowTxt.InnerText = "";
+            objLstRow.AppendChild(objRowTxt);
+            p_objXmlDocument.ChildNodes[0].AppendChild(objTempElement);
+
+            objRowTxt = p_objXmlDocument.CreateElement("Level");
+            objRowTxt.InnerText = "";
+            objLstRow.AppendChild(objRowTxt);
+            p_objXmlDocument.ChildNodes[0].AppendChild(objTempElement);
+
+            objRowTxt = p_objXmlDocument.CreateElement("RowId");
+            objRowTxt.InnerText = "";
+            objLstRow.AppendChild(objRowTxt);
+
+            objTempElement.AppendChild(objLstRow);
+            p_objXmlDocument.ChildNodes[0].AppendChild(objTempElement);
+
+
+
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//form/HierarchyLevelValues");
+            if (!string.IsNullOrEmpty(sValues))
+            {
+                objElm.InnerText = sValues.ToString();
+            }
+            objSysSetting = new SysSettings(ConnectString, m_iClientId, configKeys, connectionStrings);
+            XmlElement elem = p_objXmlDocument.CreateElement("IsFinancialkeyClaimType");
+            if (Conversion.ConvertObjToBool(objSysSetting.FilterfinancialkeywithPolicyLOB, m_iClientId))
+            {
+                elem.InnerText = "False";
+            }
+            else
+            {
+                elem.InnerText = "True";
+            }
+            p_objXmlDocument.ChildNodes[0].AppendChild(elem);
+
+
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='IsMulticurrency']");
+            if (objElm != null)
+            {
+                objElm.InnerText = Convert.ToString(objSysSetting.UseMultiCurrency);
+            }
+
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='IsFinancialkeyPolicyType']");
+            if (objElm != null)
+            {
+                objElm.InnerText = Convert.ToString(objSysSetting.FilterfinancialkeywithPolicyLOB);
+            }
+            return p_objXmlDocument;
+        }
+
+        private XmlDocument SetTokenApiValue(XmlDocument p_objXmlDocument, DbConnection objCon)
+        {
+            XmlElement objElm = null;
+            string tokenApiHit = default(string);
+            string modeTokenApiHit = string.Empty;
+            tokenApiHit = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='TOKEN_API_HIT'");
+            if (!string.IsNullOrEmpty(tokenApiHit))
+            {
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TokenApiHitCount']");
+
+                if (objElm != null)
+                {
+                    if (RMCryptography.DecryptString(tokenApiHit).Split(':').Last() == "-2")
+                    {
+                        if (RMCryptography.DecryptString(tokenApiHit).Split(':')[1] == "-1")
+                            objElm.InnerText = "-1:-1";
+                        else
+                            objElm.InnerText = RMCryptography.DecryptString(tokenApiHit).Split(':').First() + ":" + RMCryptography.DecryptString(tokenApiHit).Split(':')[1];
+
+                        modeTokenApiHit = "-2";
+                    }
+                    else
+                    {
+                        objElm.InnerText = RMCryptography.DecryptString(tokenApiHit).Split(':').First() + ":" + RMCryptography.DecryptString(tokenApiHit).Split(':')[1];
+                        modeTokenApiHit = "-1";
+                    }
+                }
+            }
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='ModeTokenApiHit']");
+            if (objElm != null)
+            {
+                objElm.InnerText = modeTokenApiHit;
+            }
+            return p_objXmlDocument;
+        }
+
+        private XmlDocument SetUserLimitValue3(XmlDocument p_objXmlDocument, DbConnection objCon)
+        {
+            XmlElement objElm = null;
+            int iDbData = default(int); 
+            bool blnSuccess = false;
+            iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='FAS_SYSTEM'"));
+            if (iDbData == 0 || iDbData == 1)
+            {
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/FASSystem");
+                if (objElm != null)
+                {
+                    objElm.InnerText = iDbData.ToString();
+                }
+            }
+
+            iDbData = Conversion.CastToType<int>(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_ENTITY_ROLE'"), out blnSuccess);
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseEntityRole']");
+            if (objElm != null)
+            {
+                objElm.InnerText = iDbData == -1 ? "True" : "";
+            }
+            return p_objXmlDocument;
+        }
+
+        private XmlDocument SetPolicySystemCoverageValue(XmlDocument p_objXmlDocument, DbConnection objCon)
+        {
+            XmlElement objElm = null;
+            int iDbData = default(int);
+            iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='POLICY_SYSTEM_UPDATE'"));
+            if (iDbData == 0 || iDbData == 1)
+            {
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/PolicySysUpdate");
+                if (objElm != null)
+                {
+                    objElm.InnerText = iDbData.ToString();
+                }
+            }
+            iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='POLICY_CVG_TYPE'"));
+            if (iDbData == 0 || iDbData == 1)
+            {
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/PolicyCvgType");
+                if (objElm != null)
+                {
+                    objElm.InnerText = iDbData.ToString();
+                }
+            }
+            return p_objXmlDocument;
+        }
+
+        private XmlDocument SetUserLimitValue1(XmlDocument p_objXmlDocument, DbConnection objCon)
+        {
+            XmlElement objElm = null;
+            int iDbData = default(int);
+            iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='DOCLIST_USER_LIMIT'"));
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='DocList']");
+            
+            if (objElm != null)
+            {
+                objElm.InnerText = SetLimitvalue(iDbData, "20"); 
+            }
+            iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='DIARYLIST_USER_LIMIT'"));
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='DiaryList']");
+            if (objElm != null)
+            {
+                objElm.InnerText = SetLimitvalue(iDbData, "10");
+            }
+
+            iDbData = objCon.ExecuteInt("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='ADJTRNSFR_GRID_LIMIT'");
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='AdjusterTransfer']");
+            if (objElm != null)
+            {
+                objElm.InnerText = SetLimitvalue(iDbData, "10");
+            }
+            iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='PAY_HISTORY_LIMIT'"));
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='PaymentHistory']");
+            if (objElm != null)
+            {
+                objElm.InnerText = SetLimitvalue(iDbData, "10");
+            }
+            iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='RECENT_EVENTS_LIMIT'"));
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='RecentEvents']");
+            if (objElm != null)
+            {
+                objElm.InnerText = SetLimitvalue(iDbData, "10");
+            }
+
+            iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='CLM_CON_NOTES_LIMIT'"));
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='RecentNotesConversation']");
+            if (objElm != null)
+            {
+                    objElm.InnerText = SetLimitvalue(iDbData, "1"); 
+            }
+            iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='CLM_CON_ATTCH_LIMIT'"));
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='RecentAttachmentsConversation']");
+            if (objElm != null)
+            {
+                    objElm.InnerText = SetLimitvalue(iDbData, "1");
+            }
+            return p_objXmlDocument;
+        }
+
+        private string SetLimitvalue(int iDbData, string dlimit)
+        {
+          String setLimitValue=  iDbData > 0 ? iDbData.ToString() : dlimit;
+          return setLimitValue;
+        }
+
+        private XmlDocument SetLssValue(XmlDocument p_objXmlDocument)
+        {
+            XmlElement objElm = null;
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='RMXLSSEnable']");
+            if (objElm != null && objElm.InnerText != "True")
+            {
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='ShowLSSInvoice']");
+                if (objElm != null)
+                {
+                    objElm.InnerText = "";
+                }
+                XmlElement element = p_objXmlDocument.CreateElement("DisableControls");
+                XmlElement element1 = p_objXmlDocument.CreateElement("Item");
+                element1.InnerText = "ShowLSSInvoice";
+                element.AppendChild(element1);
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//form");
+                if (objElm != null)
+                    objElm.AppendChild(element);
+            }
+            return p_objXmlDocument;
+        }
+
+        private XmlDocument SetUserLimitValue(XmlDocument p_objXmlDocument, DbConnection objCon)
+        {
+            XmlElement objElm = null;
+            int iDbData = default(int);
+            int iMin = default(int);
+            int iMax = default(int);
+            int iRecmnd = default(int);
+            iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='CODES_USER_LIMIT'"));
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='CodeList']");
+            if (objElm != null)
+            {
+                objElm.InnerText = iDbData > 0 ? iDbData.ToString() : "500";
+                iMin = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='CODES_MIN_LIMIT'"));
+                iMax = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='CODES_MAX_LIMIT'"));
+                iRecmnd = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='CODES_RM_LIMIT'"));
+                objElm.SetAttribute("tooltip", "Min : " + iMin + ", Max : " + iMax + ", Recommended : " + iRecmnd);
+            }
+
+            iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='SRCH_USER_LIMIT'"));
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='ResultLkpUp']");
+            if (objElm != null)
+            {
+                objElm.InnerText = iDbData > 0 ? iDbData.ToString() : "500";
+                iMin = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='SRCH_MIN_LIMIT'"));
+                iMax = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='SRCH_MAX_LIMIT'"));
+                iRecmnd = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='SRCH_RM_LIMIT'"));
+                objElm.SetAttribute("tooltip", "Min : " + iMin + ", Max : " + iMax + ", Recommended : " + iRecmnd);
+            }
+
+            iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='ENH_USER_LIMIT'"));
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='ResultEnhNot']");
+            if (objElm != null)
+            {
+                objElm.InnerText = iDbData > 0 ? iDbData.ToString() : "40";
+            }
+            return p_objXmlDocument;
+        }
+
+        private XmlDocument SetTaskManagerEmailDetails(XmlDocument p_objXmlDocument, DbConnection objCon)
+        {
+            XmlElement objElm = null;
+            int iDbData = 0;
+            iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='TM_EMAIL_NOTI'"));
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TaskManagerEmail']");
+            if (objElm != null)
+            {
+                if (Conversion.ConvertStrToBool(objElm.InnerText))
+                {
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
+                    if (objElm != null)
+                    {
+                        objElm.InnerText = (iDbData == 0) ? "1" : "2";
+                    }
+                }
+                else
+                {
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
+                    if (objElm != null)
+                    {
+                        objElm.InnerText = "0";
+                    }
+                }
+
+                GetTMUserNameList(ref p_objXmlDocument);
+            }
+            return p_objXmlDocument;
+        }
+
+        private XmlDocument SetEvalValue(XmlDocument p_objXmlDocument, DbConnection objCon)
+        {
+            XmlElement objElm = null;
+            string evaluationDays = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='EVAL_EXPIRATION_TIME'");
+            string tempEvalStartDate = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='EVALUATION_MODE_TIME'");
+            string incidentEvalStartDate = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='EVAL_IC_MODE_TIME'");
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='tempAccessEval']");
+            XmlElement objElm1 = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='incidentEval']");
+            string decryptedEvaluationDays = RMCryptography.DecryptString(evaluationDays);
+            string decryptedTempEvalStartDate = RMCryptography.DecryptString(tempEvalStartDate);
+            string decryptedIncidentEvalStartDate = RMCryptography.DecryptString(incidentEvalStartDate);
+            int tempAccessMode = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_TEMP_ACCESS_LINK'"));
+            int incidentMode = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_INCIDENT_DATA'"));
+
+            if (objElm != null && !string.IsNullOrEmpty(decryptedEvaluationDays) && !string.IsNullOrEmpty(decryptedTempEvalStartDate) && tempAccessMode == -1)
+            {
+                string tempAccessDate = Conversion.ToDate(decryptedTempEvalStartDate).AddDays(Conversion.ConvertStrToDouble(decryptedEvaluationDays)).ToShortDateString();
+                objElm.InnerText = Conversion.GetUIDate(tempAccessDate, nativeLangCode.ToString(), m_iClientId, configKeys, connectionStrings);
+            }
+            else if (objElm1 != null && !string.IsNullOrEmpty(decryptedEvaluationDays) && !string.IsNullOrEmpty(decryptedIncidentEvalStartDate) && incidentMode == -1)
+            {
+                string dataCollectionDate = Conversion.ToDate(decryptedIncidentEvalStartDate).AddDays(Conversion.ConvertStrToDouble(decryptedEvaluationDays)).ToShortDateString();
+                objElm1.InnerText = Conversion.GetUIDate(dataCollectionDate, nativeLangCode.ToString(), m_iClientId, configKeys, connectionStrings);
+            }
+            
+          
+            string extendEvalDays = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='EVAL_EXPIRATION_TIME'");
+            string decryptedDays = RMCryptography.DecryptString(extendEvalDays);
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='ExtendEvalMode']");
+            if (objElm != null)
+            {
+                if (!string.IsNullOrEmpty(extendEvalDays))
+                    objElm.InnerText = decryptedDays;
+                else
+                    objElm.InnerText = "60";
+            }
+
+            return p_objXmlDocument;
+
+        }
+
+        private void SetTempAccessCount(XmlDocument p_objXmlDocument, DbConnection objCon, string node, string strSQLStmt,int iDbData)
+        {
+            XmlElement objElm = null;
+            int remainingCount = default(int);
+            int totalCount = default(int);
+            string encryptedCount = objCon.ExecuteString(strSQLStmt);
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode(node);
+            string decryptedValue = RMCryptography.DecryptString(encryptedCount);
+            if (!string.IsNullOrEmpty(decryptedValue))
+            {
+                remainingCount = Conversion.ConvertStrToInteger(decryptedValue.Split(':')[0]);
+                if (remainingCount >= 0)
+                    totalCount = Conversion.ConvertStrToInteger(decryptedValue.Split(':')[1]);
+            }
+            if (objElm != null)
+            {
+                if (iDbData == -2)
+                {
+                     objElm.InnerText = (remainingCount < 0)? "-1:-1": remainingCount + ":" + totalCount;
+                }
+                else
+                    objElm.InnerText = "0:0";
+            }
+        }
+
+        private XmlDocument SetDocAttachNtfyOpt(XmlDocument p_objXmlDocument, DbConnection objCon, string node, string strSQLStmt)
+        {
+            XmlElement objElm = null;
+            int iDbData = default(int);
+            iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString(strSQLStmt));
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode(node);
+            if (objElm != null)
+            {
+                switch (iDbData)
+                {
+                    case 0:
+                        objElm.SetAttribute("value", "None");
+                        objElm.InnerText = "0";
+                        break;
+                    case 1:
+                        objElm.SetAttribute("value", "Diary");
+                        objElm.InnerText = "1";
+                        break;
+                    case 2:
+                        objElm.SetAttribute("value", "E-Mail");
+                        objElm.InnerText = "2";
+                        break;
+                    case 3:
+                        objElm.SetAttribute("value", "Both");
+                        objElm.InnerText = "3";
+                        break;
+                }
+            }
+
+            iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='NOTIFY_ADJU_OPTION'"));
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/NotifyAdjuterOption");
+            if (objElm != null)
+            {
+                switch (iDbData)
+                {
+                    case 1:
+                        objElm.SetAttribute("value", "Notify Current Adjuster");
+                        objElm.InnerText = "1";
+                        break;
+                    case 2:
+                        objElm.SetAttribute("value", "Notify All Adjusters");
+                        objElm.InnerText = "2";
+                        break;
+
+                }
+            }
+            return p_objXmlDocument;
+        }
+
+        private XmlDocument SetTokenIncidentData(XmlDocument p_objXmlDocument, DbConnection objCon,string node,string strSQLStmt)
+        {
+            XmlElement objElm = null;
+            int iDbData = default(int);
+            iDbData = Conversion.ConvertStrToInteger(objCon.ExecuteString(strSQLStmt));
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode(node);
+            if (objElm != null)
+            {
+                switch (iDbData)
+                {
+                    case -1:
+                        objElm.SetAttribute("value", "Evaluation");
+                        objElm.InnerText = "-1";
+                        break;
+                    case -2:
+                        objElm.SetAttribute("value", "Licence");
+                        objElm.InnerText = "-2";
+                        break;
+                    default:
+                        objElm.SetAttribute("value", "Off");
+                        objElm.InnerText = "0";
+                        break;
+                }
+            }
+            string datacollectiontemplates = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_DC_TEMPLATES'");
+            string decryptedtemplatestring = RMCryptography.DecryptString(datacollectiontemplates);
+            string templatevalue = decryptedtemplatestring.Split(':')[0];
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseDefaultTemplates']");
+            if (objElm != null)
+            {
+                objElm.InnerText = !string.IsNullOrEmpty(templatevalue) ? templatevalue : "0";
+            }
+            return p_objXmlDocument;
+        }
+
+        private XmlDocument SetSSNValue(XmlDocument p_objXmlDocument, DbConnection objCon)
+        {
+            XmlElement objElm = null;
+            int iDbData = default(int);
+            string data = objCon.ExecuteString("SELECT PREF_XML FROM USER_PREF_XML WHERE USER_ID = " + intUserId + "");
+            if (!string.IsNullOrEmpty(data))
+            {
+                XmlDocument dataXmlDoc = new XmlDocument();
+                dataXmlDoc.LoadXml(data);
+
+                XmlElement dataElement = (XmlElement)dataXmlDoc.SelectSingleNode("setting");
+                if (dataElement["IgnoreSSNChecking"] != null && dataElement["IgnoreSSNChecking"].InnerText != null)
+                {
+                    iDbData = Conversion.ConvertStrToInteger(dataElement["IgnoreSSNChecking"].InnerText);
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='IgnoreSSNChecking']");
+                    if(objElm != null)
+                        objElm.InnerText = iDbData == 1 ? "True" : "";
+                }
+            }
+            return p_objXmlDocument;
+        }
+
         public XmlDocument GetCustomHierarchyLists(XmlDocument p_objXmlDocument)
         {
             return p_objXmlDocument;
@@ -1478,9 +1351,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objElm.AppendChild(objNode);
                 }
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -1496,62 +1369,25 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>xml document with saved data</returns>
         public XmlDocument Save(XmlDocument p_objXmlDocument)
         {
-            DbConnection objCon = null;
             XmlElement objElm = null;
-            string sSQL = string.Empty;
-            string sParamValue = string.Empty;
-
-            StringBuilder strSQL = new StringBuilder();
-            Dictionary<string, object> dictParams = new Dictionary<string, object>();
-            DbCommand objCmd = null;
             SysSettings objSysSetting = null;
             string defaultTime = "0.0";
-            string defaultValues = "True";
             try
             {
                 objSysSetting = new SysSettings(ConnectString, m_iClientId, configKeys, connectionStrings);
                 XMLDoc = p_objXmlDocument;
 
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='EnhNoteTime']");
-                if (objElm != null && objElm.InnerText == string.Empty)
+                if (objElm != null && string.IsNullOrEmpty(objElm.InnerText))
                 {
                     objElm.InnerText = defaultTime;
                 }
-
-                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
-                if (objElm != null)
-                {
-                    if (string.IsNullOrEmpty(objElm.InnerText) || objElm.InnerText == "0")
-                        defaultValues = "False";
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TaskManagerEmail']");
-                    objElm.InnerText = defaultValues;
-                }
-
-                defaultValues = "True";
-                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/State");
-                if (objElm != null)
-                {
-                    if (string.IsNullOrEmpty(objElm.InnerText) || objElm.InnerText == "0")
-                        defaultValues = "False";
-                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='ShowJurisdiction']");
-                    objElm.InnerText = defaultValues;
-                }
-
+                objElm = SetDefaultVal(p_objXmlDocument);
+                
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='FileLocationSelection']");
                 if (objElm != null)
                 {
-                    switch (objElm.InnerText)
-                    {
-                        case "1":
-                            objElm.InnerText = "F";
-                            break;
-                        case "2":
-                            objElm.InnerText = "S";
-                            break;
-                        default:
-                            objElm.InnerText = "N";
-                            break;
-                    }
+                    objElm.InnerText = SetInnerValue(objElm.InnerText);
                 }
 
                 XmlNodeList xCheckControlCount = p_objXmlDocument.SelectNodes("//control");
@@ -1563,966 +1399,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     UseLegacyCommentsTrigger(p_objXmlDocument);
                     base.Save();
-
-                    if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='FASPassword']") != null)
-                    {
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='FASPassword']");
-                        if (!string.IsNullOrEmpty(objElm.InnerText))
-                        {
-                            if ((string.IsNullOrEmpty(objSysSetting.FASPassword))
-                                || (RMCryptography.EncryptString(objSysSetting.FASPassword) != objElm.InnerText))
-                            {
-                                objElm.InnerText = RMCryptography.EncryptString(objElm.InnerText);
-                            }
-                        }
-                    }
-                    if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='EnhNotesPDFReportEditingPassword']") != null)
-                    {
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='EnhNotesPDFReportEditingPassword']");
-                        if (!string.IsNullOrEmpty(objElm.InnerText))
-                        {
-                            if ((string.IsNullOrEmpty(objSysSetting.EnhNotesPDFReportEditingPassword))
-                                || (RMCryptography.EncryptString(objSysSetting.EnhNotesPDFReportEditingPassword) != objElm.InnerText))
-                            {
-                                objElm.InnerText = RMCryptography.EncryptString(objElm.InnerText);
-                            }
-                        }
-                    }
-
-                    if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TypeaheadLengthEnitity']") != null)
-                    {
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TypeaheadLengthEnitity']");
-                        if (!string.IsNullOrEmpty(objElm.InnerText))
-                        {
-                            objElm.InnerText = Conversion.ConvertObjToStr(Math.Truncate(Conversion.ConvertStrToDouble(objElm.InnerText)));
-                        }
-                    }
-
-                    if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TypeaheadLengthOthers']") != null)
-                    {
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TypeaheadLengthOthers']");
-                        if (!string.IsNullOrEmpty(objElm.InnerText))
-                        {
-                            objElm.InnerText = Conversion.ConvertObjToStr(Math.Truncate(Conversion.ConvertStrToDouble(objElm.InnerText)));
-                        }
-                    }
-
-                    objElm = null;
-                    if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='AutoPopulateDpt']") != null)
-                    {
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='AutoPopulateDpt']");
-                        if (!Conversion.ConvertStrToBool(objElm.InnerText))
-                        {
-                            XmlNode objNodeTemp = p_objXmlDocument.SelectSingleNode("//SystemSettings/group/displaycolumn/systemcontrol[@name ='AutoFillDpteid']");
-                            if (objNodeTemp != null && ((XmlElement)objNodeTemp).GetAttribute("codeid") == "")
-                            {
-                                ((XmlElement)objNodeTemp).SetAttribute("codeid", "0");
-                            }
-
-                        }
-
-                    }
-                    if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='XybionMBRPassword']") != null)
-                    {
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='XybionMBRPassword']");
-                        if (!string.IsNullOrEmpty(objElm.InnerText))
-                        {
-                            if ((string.IsNullOrEmpty(objSysSetting.XybionMBRPassword))
-                                || (RMCryptography.EncryptString(objSysSetting.XybionMBRPassword) != objElm.InnerText))
-                            {
-                                objElm.InnerText = RMCryptography.EncryptString(objElm.InnerText);
-                            }
-                        }
-                    }
-
-                    if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='XybionDocumentPassword']") != null)
-                    {
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='XybionDocumentPassword']");
-                        if (!string.IsNullOrEmpty(objElm.InnerText))
-                        {
-                            if ((string.IsNullOrEmpty(objSysSetting.XybionDocumentPassword))
-                                || (RMCryptography.EncryptString(objSysSetting.XybionDocumentPassword) != objElm.InnerText))
-                            {
-                                objElm.InnerText = RMCryptography.EncryptString(objElm.InnerText);
-                            }
-                        }
-                    }
-
-                    objElm = null;
-                    if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='ElasticSearchPWD']") != null)
-                    {
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='ElasticSearchPWD']");
-                        if (!string.IsNullOrEmpty(objElm.InnerText))
-                        {
-                            if ((string.IsNullOrEmpty(objSysSetting.ElasticSearchPWD))
-                                || (RMCryptography.EncryptString(objSysSetting.ElasticSearchPWD) != objElm.InnerText))
-                            {
-                                objElm.InnerText = RMCryptography.EncryptString(objElm.InnerText);
-                            }
-                        }
-                    }
-
+                    SetSystemSettingsVal(p_objXmlDocument, objSysSetting);
+                   
                     SaveSystemSettings(p_objXmlDocument);
-                    using (objCon = DbFactory.GetDbConnection(ConnectString))
-                    {
-                        objCon.Open();
-
-                        objCmd = objCon.CreateCommand();
-
-                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseCaseMgmt']");
-                        if (objElm != null)
-                        {
-                            if (Conversion.ConvertStrToBool(objElm.InnerText))
-                                objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'CASE_MGT_FLAG'");
-                            else
-                                objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'CASE_MGT_FLAG'");
-                        }
-
-                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE_LARGE_TEXT  = '";
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='DocAttachEmailBodyFormat']");
-                        if (objElm != null)
-                        {
-                            if (!String.IsNullOrEmpty(objElm.InnerText))
-                            {
-                                string formatString = objElm.InnerText.Replace("<", "&lt;").Replace(">", "&gt;");
-                                objCon.ExecuteNonQuery(sSQL + formatString + "' WHERE PARM_NAME = 'DOC_ATT_EML_BDY_FMT'");
-                            }
-                        }
-
-                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseDefaultTemplates']");
-                        int templatelength = 8;
-                        string templaterandomNumber = RMUTIL.GenerateRandomKey(templatelength);
-                        string templateencryptedRandomNumber = string.Empty;
-                        if (objElm != null)
-                        {
-                            if (Conversion.ConvertStrToBool(objElm.InnerText))
-                            {
-                                templateencryptedRandomNumber = RMCryptography.EncryptString("-1:" + templaterandomNumber);
-                                objCon.ExecuteNonQuery(sSQL + templateencryptedRandomNumber + "' WHERE PARM_NAME = 'USE_DC_TEMPLATES'");
-                            }
-                            else
-                            {
-                                templateencryptedRandomNumber = RMCryptography.EncryptString("0:" + templaterandomNumber);
-                                objCon.ExecuteNonQuery(sSQL + templateencryptedRandomNumber + "' WHERE PARM_NAME = 'USE_DC_TEMPLATES'");
-                                objCon.ExecuteNonQuery(sSQL + RMCryptography.EncryptString("0") + "' WHERE PARM_NAME = 'LICENSE_DC_TEMPLATES'");
-                            }
-
-                        }
-
-                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
-                        string sql = string.Empty;
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseTempAccess']");
-                        if (objElm != null)
-                        {
-                            switch (objElm.InnerXml)
-                            {
-                                case "0":
-                                    objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_TEMP_ACCESS_LINK'");
-                                    break;
-                                case "-1":
-                                    objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'USE_TEMP_ACCESS_LINK'");
-                                    string data = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='EVALUATION_MODE_TIME'");
-                                    if (string.IsNullOrEmpty(data))
-                                    {
-                                        string evaluationModeTime = RMCryptography.EncryptString(Claims.Common.Conversion.ToDbDateTime(DateTime.Now)).ToString();
-                                        sql = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '" + evaluationModeTime + "' WHERE PARM_NAME = 'EVALUATION_MODE_TIME'";
-                                        objCon.ExecuteNonQuery(sql);
-                                    }
-                                    break;
-                                case "-2":
-                                    objCon.ExecuteNonQuery(sSQL + "-2' WHERE PARM_NAME = 'USE_TEMP_ACCESS_LINK'");
-                                    break;
-                                default:
-                                    objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_TEMP_ACCESS_LINK'");
-                                    break;
-                            }
-                        }
-
-                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/DocumentAttachNotificationOption");
-                        if (objElm != null)
-                        {
-                            switch (objElm.InnerXml)
-                            {
-                                case "0":
-                                    objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'DOC_ATTCH_NTFY_OPT'");
-                                    break;
-                                case "1":
-                                    objCon.ExecuteNonQuery(sSQL + "1' WHERE PARM_NAME = 'DOC_ATTCH_NTFY_OPT'");
-                                    break;
-                                case "2":
-                                    objCon.ExecuteNonQuery(sSQL + "2' WHERE PARM_NAME = 'DOC_ATTCH_NTFY_OPT'");
-                                    break;
-                                case "3":
-                                    objCon.ExecuteNonQuery(sSQL + "3' WHERE PARM_NAME = 'DOC_ATTCH_NTFY_OPT'");
-                                    break;
-                            }
-                        }
-
-                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/NotifyAdjuterOption");
-                        if (objElm != null)
-                        {
-                            switch (objElm.InnerXml)
-                            {
-                                case "1":
-                                    objCon.ExecuteNonQuery(sSQL + "1' WHERE PARM_NAME = 'NOTIFY_ADJU_OPTION'");
-                                    break;
-                                case "2":
-                                    objCon.ExecuteNonQuery(sSQL + "2' WHERE PARM_NAME = 'NOTIFY_ADJU_OPTION'");
-                                    break;
-
-                            }
-                        }
-
-
-                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseToken']");
-                        if (objElm != null)
-                        {
-                            switch (objElm.InnerXml)
-                            {
-
-                                case "0":
-                                    objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_TOKEN'");
-                                    break;
-                                case "-1":
-                                    objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'USE_TOKEN'"); // EV
-                                    break;
-                                case "-2":
-                                    objCon.ExecuteNonQuery(sSQL + "-2' WHERE PARM_NAME = 'USE_TOKEN'"); // Lice
-                                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TokenApiHit']");
-                                    if (objElm != null)
-                                    {
-                                        long hitCount = Conversion.ConvertObjToInt64(objElm.InnerText, m_iClientId);
-                                        if (hitCount > 0 || hitCount == -1)
-                                        {
-                                            objElm.InnerText = "0";
-                                            string apiHitCount = this.UpdateApiHitCount(hitCount);
-                                            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TokenApiHitCount']");
-                                            if (objElm != null)
-                                            {
-                                                objElm.InnerText = apiHitCount;
-                                            }
-
-                                        }
-                                    }
-
-                                    break;
-                                default:
-                                    objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_TOKEN'");
-                                    break;
-
-                            }
-                        }
-
-                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
-                        string sql1 = string.Empty;
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseIncidentCollection']");
-                        if (objElm != null)
-                        {
-                            switch (objElm.InnerXml)
-                            {
-                                case "0":
-                                    objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_INCIDENT_DATA'");
-                                    break;
-                                case "-1":
-                                    objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'USE_INCIDENT_DATA'");
-                                    string data = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='EVAL_IC_MODE_TIME'");
-                                    if (string.IsNullOrEmpty(data))
-                                    {
-                                        string evaluationModeTime = RMCryptography.EncryptString(Claims.Common.Conversion.ToDbDateTime(DateTime.Now)).ToString();
-                                        sql1 = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '" + evaluationModeTime + "' WHERE PARM_NAME = 'EVAL_IC_MODE_TIME'";
-                                        objCon.ExecuteNonQuery(sql1);
-                                    }
-                                    break;
-                                case "-2":
-                                    objCon.ExecuteNonQuery(sSQL + "-2' WHERE PARM_NAME = 'USE_INCIDENT_DATA'");
-                                    break;
-                                default:
-                                    objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_INCIDENT_DATA'");
-                                    break;
-                            }
-                        }
-
-                        sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '";
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseDCIReportingFields']");
-                        if (objElm != null)
-                        {
-                            if (Conversion.ConvertStrToBool(objElm.InnerText))
-                                objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'USE_DCI_FIELDS'");
-                            else
-                                objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_DCI_FIELDS'");
-                        }
-
-                        sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '";
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseCLUEReportingFields']");
-                        if (objElm != null)
-                        {
-                            if (Conversion.ConvertStrToBool(objElm.InnerText))
-                                objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'USE_CLUE_FIELDS'");
-                            else
-                                objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_CLUE_FIELDS'");
-                        }
-
-                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseAdjusterStatusTracking']");
-                        int adjstatuslength = 8;
-                        string adjstatusrandomNumber = RMUTIL.GenerateRandomKey(adjstatuslength);
-                        string adjstatusencryptedRandomNumber = string.Empty;
-                        if (objElm != null)
-                        {
-                            if (Conversion.ConvertStrToBool(objElm.InnerText))
-                            {
-                                adjstatusencryptedRandomNumber = RMCryptography.EncryptString("-1:" + adjstatusrandomNumber);
-                                objCon.ExecuteNonQuery(sSQL + adjstatusencryptedRandomNumber + "' WHERE PARM_NAME = 'USE_ADJ_STATUS_TRACK'");
-                            }
-                            else
-                            {
-                                adjstatusencryptedRandomNumber = RMCryptography.EncryptString("0:");
-                                objCon.ExecuteNonQuery(sSQL + adjstatusencryptedRandomNumber + "' WHERE PARM_NAME = 'USE_ADJ_STATUS_TRACK'");
-                            }
-                        }
-
-                        sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '";
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseClientProgram']");
-                        if (objElm != null)
-                        {
-                            if (Conversion.ConvertStrToBool(objElm.InnerText))
-                                objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'USE_CLIENT_PROGRAM'");
-                            else
-                                objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_CLIENT_PROGRAM'");
-                        }
-
-                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseClaimDelTool']");
-                        if (objElm != null)
-                        {
-                            if (Conversion.ConvertStrToBool(objElm.InnerText))
-                                objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'USE_CLAIM_DEL_TOOL'");
-                            else
-                                objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_CLAIM_DEL_TOOL'");
-                        }
-                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE =";
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='NoteType']");
-                        string CodeId = string.Empty;
-
-                        if (objElm != null && !string.IsNullOrEmpty(objElm.InnerText))
-                        {
-                            CodeId = (objElm).GetAttribute("codeid");
-                            objCon.ExecuteNonQuery(sSQL + CodeId + " WHERE PARM_NAME = 'NOTE_TYPE_ID'");
-                        }
-
-                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseProgressNotesUsingOutlook']");
-                        int length = 8;
-                        string randomNumber = RMUTIL.GenerateRandomKey(length);
-                        string encryptedRandomNumber = string.Empty;
-                        if (objElm != null)
-                        {
-                            if (Conversion.ConvertStrToBool(objElm.InnerText))
-                            {
-                                encryptedRandomNumber = RMCryptography.EncryptString("-1:" + randomNumber);
-                                objCon.ExecuteNonQuery(sSQL + encryptedRandomNumber + "' WHERE PARM_NAME = 'USE_PROGNOTE_OUTLK'");
-                            }
-                            else
-                            {
-                                encryptedRandomNumber = RMCryptography.EncryptString("0:" + randomNumber);
-                                objCon.ExecuteNonQuery(sSQL + encryptedRandomNumber + "' WHERE PARM_NAME = 'USE_PROGNOTE_OUTLK'");
-                            }
-
-                        }
-
-                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseDraftNotes']");
-                        int draftlength = 8;
-                        string draftrandomNumber = RMUTIL.GenerateRandomKey(draftlength);
-                        string draftencryptedRandomNumber = string.Empty;
-                        if (objElm != null)
-                        {
-                            if (Conversion.ConvertStrToBool(objElm.InnerText))
-                            {
-                                draftencryptedRandomNumber = RMCryptography.EncryptString("-1:" + draftrandomNumber);
-                                objCon.ExecuteNonQuery(sSQL + draftencryptedRandomNumber + "' WHERE PARM_NAME = 'USE_DRFTNOTE_SETTNGS'");
-                            }
-                            else
-                            {
-                                draftencryptedRandomNumber = RMCryptography.EncryptString("0:" + draftrandomNumber);
-                                objCon.ExecuteNonQuery(sSQL + draftencryptedRandomNumber + "' WHERE PARM_NAME = 'USE_DRFTNOTE_SETTNGS'");
-                            }
-                        }
-
-                        sParamValue = (0).ToString();
-                        dictParams.Clear();
-                        strSQL.Clear();
-                        strSQL.Append("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = ");
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/RBAttachNotesToClaimAndEmail");
-                        if (objElm != null && !string.IsNullOrEmpty(objElm.InnerText))
-                        {
-                            strSQL.Append(string.Format(" {0} WHERE PARM_NAME = 'ENH_NOTE_LMT_EXCEED'", "~STR_PARM_VALUE~"));
-                            dictParams.Add("STR_PARM_VALUE", objElm.InnerText);
-
-                            objCmd.CommandText = strSQL.ToString();
-                            objCmd.Parameters.Clear();
-                            DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
-                        }
-                        dictParams.Clear();
-                        strSQL.Clear();
-                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='EnableCustomHierarchy']");
-                        if (objElm != null)
-                        {
-                            if (Conversion.ConvertStrToBool(objElm.InnerText))
-                                objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'ENB_CUSTOM_HIERARHCY'");
-                            else
-                                objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'ENB_CUSTOM_HIERARHCY'");
-                        }
-                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = ";
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//form/SelectedClaimLink");
-                        if (objElm != null)
-                        {
-
-                            objCon.ExecuteNonQuery(sSQL + objElm.InnerText + " WHERE PARM_NAME = 'CLAIM_LINK_LEVEL'");
-
-                        }
-                        sParamValue = (0).ToString();
-
-                        strSQL.Append("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = ");
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/RBAutoAssignAdj");
-                        if (objElm != null)
-                        {
-                            if (!string.IsNullOrEmpty(objElm.InnerText))
-                                sParamValue = objElm.InnerText;
-
-                            strSQL.Append(string.Format(" {0} WHERE PARM_NAME = 'ADJ_AUTOASSIGN_FLAG'", "~STR_PARM_VALUE~"));
-                            dictParams.Add("STR_PARM_VALUE", sParamValue);
-
-                            objCmd.CommandText = strSQL.ToString();
-                            objCmd.Parameters.Clear();
-                            DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
-                        }
-                        sParamValue = (0).ToString();
-                        dictParams.Clear();
-                        strSQL.Clear();
-                        strSQL.Append("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = ");
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/RBAutoAssignClaimReported");
-                        if (objElm != null && !string.IsNullOrEmpty(objElm.InnerText))
-                        {
-                            if (objElm.InnerText == (3).ToString())
-                            {
-                                objElm.InnerText = (1).ToString();
-                            }
-                            sParamValue = objElm.InnerText;
-
-                            strSQL.Append(string.Format(" {0} WHERE PARM_NAME = 'RPT_DATE_AUTO_FLAG'", "~STR_PARM_VALUE~"));
-                            dictParams.Add("STR_PARM_VALUE", sParamValue);
-
-                            objCmd.CommandText = strSQL.ToString();
-                            objCmd.Parameters.Clear();
-                            DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
-                        }
-                        sParamValue = (1).ToString();
-                        dictParams.Clear();
-                        strSQL.Clear();
-                        strSQL.Append("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = ");
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
-                        if (objElm != null)
-                        {
-                            if (!string.IsNullOrEmpty(objElm.InnerText))
-                            {
-                                if (objElm.InnerText == "1")
-                                    sParamValue = "0";
-                                else
-                                    sParamValue = "1";
-                            }
-                            else
-                            {
-                                sParamValue = "1";
-                            }
-                            strSQL.Append(string.Format(" {0} WHERE PARM_NAME = 'TM_EMAIL_NOTI'", "~STR_PARM_VALUE~"));
-                            dictParams.Add("STR_PARM_VALUE", sParamValue);
-
-                            objCmd.CommandText = strSQL.ToString();
-                            objCmd.Parameters.Clear();
-                            DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
-                        }
-
-
-
-                        sParamValue = (0).ToString();
-                        dictParams.Clear();
-                        strSQL.Clear();
-                        objCon.ExecuteNonQuery("DELETE FROM TM_EMAIL_NOTIFICATION_USERLIST");
-                        if ((XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification") != null)
-                        {
-                            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
-                            if (!string.IsNullOrEmpty(objElm.InnerText) && objElm.InnerText != "0")
-                            {
-
-                                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TMUserIdList']/UserGroup");
-                                if (objElm != null && p_objXmlDocument.SelectNodes("//systemcontrol[@name='TMUserIdList']/UserGroup/TMUserGroup").Count != 0)
-                                {
-                                    XmlNodeList nodes = p_objXmlDocument.SelectNodes("//systemcontrol[@name='TMUserIdList']/UserGroup/TMUserGroup");
-                                    string strUser = string.Empty;
-                                    DbWriter objWriter = null;
-                                    int iUserId = 0;
-                                    foreach (XmlNode node in nodes)
-                                    {
-                                        if (node != null && ((XmlElement)node).HasAttributes)
-                                        {
-                                            strUser = ((XmlElement)node).Attributes["value"].Value;
-                                            if (!string.IsNullOrEmpty(strUser))
-                                            {
-                                                objWriter = DbFactory.GetDbWriter(ConnectString);
-                                                objWriter.Tables.Add("TM_EMAIL_NOTIFICATION_USERLIST");
-                                                iUserId = Conversion.ConvertStrToInteger(strUser.Split("_")[1]);
-                                                objWriter.Fields.Add("USER_ID", iUserId);
-                                                if (strUser.ToUpper().StartsWith("G"))
-                                                    objWriter.Fields.Add("IS_GROUP", -1);
-                                                else
-                                                    objWriter.Fields.Add("IS_GROUP", 0);
-                                                objWriter.Execute();
-                                                objWriter = null;
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        sParamValue = (0).ToString();
-                        dictParams.Clear();
-                        strSQL.Clear();
-                        strSQL.Append("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = ");
-                        if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TaskMgrJobFiles']") != null)
-                        {
-                            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TaskMgrJobFiles']");
-                            sParamValue = Conversion.ConvertStrToBool(objElm.InnerText) ? "-1" : "0";
-                            strSQL.Append(string.Format(" {0} WHERE PARM_NAME = 'TASK_MGR_JOBFILES'", "~STR_PARM_VALUE~"));
-                            dictParams.Add("STR_PARM_VALUE", sParamValue);
-
-                            objCmd.CommandText = strSQL.ToString();
-                            objCmd.Parameters.Clear();
-                            DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
-                        }
-
-                        sParamValue = (0).ToString();
-                        dictParams.Clear();
-                        strSQL.Clear();
-                        strSQL = new StringBuilder();
-                        strSQL.Append("UPDATE SYS_PARMS SET FIN_HIST_EVAL = ");
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/FinHis");
-                        if (objElm != null)
-                        {
-                            strSQL.Append(string.Format(" {0} ", "~FIN_HIST_EVAL~"));
-                            dictParams.Clear();
-                            dictParams.Add("FIN_HIST_EVAL", objElm.InnerText);
-
-                            objCmd.CommandText = strSQL.ToString();
-                            objCmd.Parameters.Clear();
-                            DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
-                        }
-                        strSQL = new StringBuilder();
-                        strSQL.Append("UPDATE SYS_PARMS SET STATE_EVAL = ");
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/State");
-                        if (objElm != null)
-                        {
-                            strSQL.Append(string.Format(" {0} ", "~STATE_EVAL~"));
-                            dictParams.Clear();
-                            dictParams.Add("STATE_EVAL", objElm.InnerText);
-
-                            objCmd.CommandText = strSQL.ToString();
-                            objCmd.Parameters.Clear();
-                            DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
-                        }
-                        strSQL = new StringBuilder();
-                        strSQL.Append("UPDATE SYS_PARMS  SET ORDER_BANK_ACC = ");
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/OrderBankAcct");
-                        if (objElm != null)
-                        {
-                            strSQL.Append(string.Format(" {0} ", "~ORDER_BANK_ACC~"));
-                            dictParams.Clear();
-                            dictParams.Add("ORDER_BANK_ACC", objElm.InnerText);
-
-                            objCmd.CommandText = strSQL.ToString();
-                            objCmd.Parameters.Clear();
-                            DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
-                        }
-                        sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = ";
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseScriptEditor']");
-                        if (objElm != null)
-                        {
-                            if (Conversion.ConvertStrToBool(objElm.InnerText))
-                                objCon.ExecuteNonQuery(sSQL + "'-1' WHERE PARM_NAME = 'SCRPT_EDI_FLAG'");
-                            else
-                                objCon.ExecuteNonQuery(sSQL + "'0' WHERE PARM_NAME = 'SCRPT_EDI_FLAG'");
-                        }
-
-
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UsePSOReportingSys']");
-                        if (objElm != null)
-                        {
-                            if (Conversion.ConvertStrToBool(objElm.InnerText))
-                                objCon.ExecuteNonQuery(sSQL + "'-1' WHERE PARM_NAME = 'PSO_REP_FLAG'");
-                            else
-                                objCon.ExecuteNonQuery(sSQL + "'0' WHERE PARM_NAME = 'PSO_REP_FLAG'");
-                        }
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='CodeList']");
-                        if (objElm != null)
-                        {
-                            strSQL = new StringBuilder();
-                            strSQL.Append(string.Format(sSQL + " {0} WHERE PARM_NAME = 'CODES_USER_LIMIT'", "~STR_PARM_VALUE~"));
-                            dictParams.Clear();
-                            dictParams.Add("STR_PARM_VALUE", objElm.InnerText);
-
-                            objCmd.CommandText = strSQL.ToString();
-                            objCmd.Parameters.Clear();
-                            DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
-                        }
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='PrivacySettingsText']");
-                        if (objElm != null)
-                        {
-                            strSQL = new StringBuilder();
-                            strSQL.Append(string.Format(sSQL + " {0} WHERE PARM_NAME = 'SSN_MASK_JURIS'", "~STR_PARM_VALUE~"));
-                            dictParams.Clear();
-                            dictParams.Add("STR_PARM_VALUE", objElm.InnerText);
-
-                            objCmd.CommandText = strSQL.ToString();
-                            objCmd.Parameters.Clear();
-                            DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
-                        }
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='ResultLkpUp']");
-                        if (objElm != null)
-                        {
-                            strSQL = new StringBuilder();
-                            strSQL.Append(string.Format(sSQL + " {0} WHERE PARM_NAME = 'SRCH_USER_LIMIT'", "~STR_PARM_VALUE~"));
-                            dictParams.Clear();
-                            dictParams.Add("STR_PARM_VALUE", objElm.InnerText);
-
-                            objCmd.CommandText = strSQL.ToString();
-                            objCmd.Parameters.Clear();
-                            DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
-                        }
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='ResultEnhNot']");
-                        if (objElm != null)
-                        {
-                            strSQL = new StringBuilder();
-                            strSQL.Append(string.Format(sSQL + " {0} WHERE PARM_NAME = 'ENH_USER_LIMIT'", "~STR_PARM_VALUE~"));
-                            dictParams.Clear();
-                            dictParams.Add("STR_PARM_VALUE", objElm.InnerText);
-
-                            objCmd.CommandText = strSQL.ToString();
-                            objCmd.Parameters.Clear();
-                            DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
-                        }
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='DocList']");
-                        if (objElm != null)
-                        {
-                            strSQL = new StringBuilder();
-                            strSQL.Append(string.Format(sSQL + " {0} WHERE PARM_NAME = 'DOCLIST_USER_LIMIT'", "~STR_PARM_VALUE~"));
-                            dictParams.Clear();
-                            dictParams.Add("STR_PARM_VALUE", objElm.InnerText);
-
-                            objCmd.CommandText = strSQL.ToString();
-                            objCmd.Parameters.Clear();
-                            DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
-                        }
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='DiaryList']");
-                        if (objElm != null)
-                        {
-                            strSQL = new StringBuilder();
-                            strSQL.Append(string.Format(sSQL + " {0} WHERE PARM_NAME = 'DIARYLIST_USER_LIMIT'", "~STR_PARM_VALUE~"));
-                            dictParams.Clear();
-                            dictParams.Add("STR_PARM_VALUE", objElm.InnerText);
-
-                            objCmd.CommandText = strSQL.ToString();
-                            objCmd.Parameters.Clear();
-                            DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
-                        }
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='AdjusterTransfer']");
-                        if (objElm != null)
-                        {
-                            strSQL = new StringBuilder();
-                            strSQL.Append(string.Format(sSQL + " {0} WHERE PARM_NAME = 'ADJTRNSFR_GRID_LIMIT'", "~STR_PARM_VALUE~"));
-                            dictParams.Clear();
-                            dictParams.Add("STR_PARM_VALUE", objElm.InnerText);
-
-                            objCmd.CommandText = strSQL.ToString();
-                            objCmd.Parameters.Clear();
-                            DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
-                        }
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='PaymentHistory']");
-                        if (objElm != null)
-                        {
-                            strSQL = new StringBuilder();
-                            strSQL.Append(string.Format(sSQL + " {0} WHERE PARM_NAME = 'PAY_HISTORY_LIMIT'", "~STR_PARM_VALUE~"));
-                            dictParams.Clear();
-                            dictParams.Add("STR_PARM_VALUE", objElm.InnerText);
-
-                            objCmd.CommandText = strSQL.ToString();
-                            objCmd.Parameters.Clear();
-                            DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
-                        }
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='RecentEvents']");
-                        if (objElm != null)
-                        {
-                            strSQL = new StringBuilder();
-                            strSQL.Append(string.Format(sSQL + " {0} WHERE PARM_NAME = 'RECENT_EVENTS_LIMIT'", "~STR_PARM_VALUE~"));
-                            dictParams.Clear();
-                            dictParams.Add("STR_PARM_VALUE", objElm.InnerText);
-
-                            objCmd.CommandText = strSQL.ToString();
-                            objCmd.Parameters.Clear();
-                            DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
-                        }
-
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='RecentNotesConversation']");
-                        if (objElm != null)
-                        {
-                            strSQL = new StringBuilder();
-                            strSQL.Append(sSQL + " ~STR_PARM_VALUE~ WHERE PARM_NAME = 'CLM_CON_NOTES_LIMIT'");
-                            dictParams.Clear();
-                            dictParams.Add("STR_PARM_VALUE", objElm.InnerText);
-
-                            objCmd.CommandText = strSQL.ToString();
-                            objCmd.Parameters.Clear();
-                            DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
-                        }
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='RecentAttachmentsConversation']");
-                        if (objElm != null)
-                        {
-                            strSQL = new StringBuilder();
-                            strSQL.Append(sSQL + " ~STR_PARM_VALUE~ WHERE PARM_NAME = 'CLM_CON_ATTCH_LIMIT'");
-                            dictParams.Clear();
-                            dictParams.Add("STR_PARM_VALUE", objElm.InnerText);
-
-                            objCmd.CommandText = strSQL.ToString();
-                            objCmd.Parameters.Clear();
-                            DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
-                        }
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseQualityMgt']");
-                        if (objElm != null)
-                        {
-
-                            if (Conversion.ConvertStrToBool(objElm.InnerText))
-                                objCon.ExecuteNonQuery(sSQL + "'-1' WHERE PARM_NAME = 'QUALITY_MGT_FLAG'");
-                            else
-                                objCon.ExecuteNonQuery(sSQL + "'0' WHERE PARM_NAME = 'QUALITY_MGT_FLAG'");
-
-                        }
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseAllTransTypes']");
-                        if (objElm != null)
-                        {
-                            if (Conversion.ConvertStrToBool(objElm.InnerText))
-                                objCon.ExecuteNonQuery(sSQL + "'-1' WHERE PARM_NAME = 'USE_ALL_TRANS_TYPES'");
-                            else
-                                objCon.ExecuteNonQuery(sSQL + "'0' WHERE PARM_NAME = 'USE_ALL_TRANS_TYPES'");
-
-                        }
-
-
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='BRS2FeeTbl']");
-                        if (objElm != null)
-                        {
-                            if (Conversion.ConvertStrToBool(objElm.InnerText))
-                                objCon.ExecuteNonQuery(sSQL + "'-1' WHERE PARM_NAME = 'BRS_2ND_TBL'");
-                            else
-                                objCon.ExecuteNonQuery(sSQL + "'0' WHERE PARM_NAME = 'BRS_2ND_TBL'");
-
-                        }
-
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='PSOEventIdList']/PsoEvent");
-                        objCon.ExecuteNonQuery("DELETE from SYS_EVENT_TYPE_PSO");
-                        if (objElm != null && p_objXmlDocument.SelectNodes("//systemcontrol[@name='PSOEventIdList']/PsoEvent/EventId").Count != 0)
-                        {
-                            XmlNodeList nodes = p_objXmlDocument.SelectNodes("//systemcontrol[@name='PSOEventIdList']/PsoEvent/EventId");
-                            string strEventType = string.Empty;
-                            foreach (XmlNode node in nodes)
-                            {
-                                if (node != null && ((XmlElement)node).HasAttributes)
-                                {
-                                    strEventType = ((XmlElement)node).Attributes["value"].Value;
-                                    if (!string.IsNullOrEmpty(strEventType))
-                                    {
-                                        objCon.ExecuteNonQuery("INSERT INTO SYS_EVENT_TYPE_PSO(EVENT_TYPE_CODE,UPDATED_BY_USER,DTTM_RCD_LAST_UPD) VALUES('"
-                                            + strEventType + "','" + strUserName + "'," + Conversion.ToDbDateTime(DateTime.Now) + ")");
-                                    }
-                                }
-                            }
-                        }
-
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='MultiCovgPerClm']");
-                        if (objElm != null)
-                        {
-                            if (Conversion.ConvertStrToBool(objElm.InnerText))
-                            {
-                                objCon.ExecuteNonQuery("UPDATE SYS_PARMS_LOB SET USE_ENH_POL_FLAG = 0,USE_RSV_WK = 0 WHERE LINE_OF_BUS_CODE IN (241,242,243,845,847)");
-                                objCon.ExecuteNonQuery("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '0' WHERE PARM_NAME IN ('USE_DI_LOB','USE_PC_LOB','USE_VA_LOB')");
-                                objCon.ExecuteNonQuery("UPDATE SYS_PARMS SET AUTO_SELECT_POLICY = 0");
-                                objCon.ExecuteNonQuery("UPDATE SYS_PARMS SET ACC_LINK_FLAG = -1");
-                            }
-                            else
-                            {
-                                objCon.ExecuteNonQuery("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '0' WHERE PARM_NAME ='USE_POLICY_INTERFACE'");
-                            }
-
-                        }
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='AutoPopulateDpt']");
-                        if (objElm != null)
-                        {
-                            if (!Conversion.ConvertStrToBool(objElm.InnerText))
-                            {
-                                objCon.ExecuteNonQuery("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '0' WHERE PARM_NAME='AUTO_POPU_DPT_ID'");
-                            }
-                        }
-                        sParamValue = "0";
-                        sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '";
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/PolicySysUpdate");
-                        if (objElm != null && (objElm.InnerText == "1" || objElm.InnerText == "0"))
-                        {
-                            sParamValue = objElm.InnerText;
-                        }
-
-                        objCon.ExecuteNonQuery(sSQL + sParamValue + "' WHERE PARM_NAME = 'POLICY_SYSTEM_UPDATE'");
-
-                        sParamValue = "0";
-                        sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '";
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/PolicyCvgType");
-                        if (objElm != null && (objElm.InnerText == "1" || objElm.InnerText == "0"))
-                        {
-                            sParamValue = objElm.InnerText;
-                        }
-
-                        objCon.ExecuteNonQuery(sSQL + sParamValue + "' WHERE PARM_NAME = 'POLICY_CVG_TYPE'");
-
-                        sParamValue = "0";
-                        sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '";
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/FASSystem");
-                        if (objElm != null && (objElm.InnerText == "1" || objElm.InnerText == "0"))
-                        {
-                            sParamValue = objElm.InnerText;
-                        }
-
-                        objCon.ExecuteNonQuery(sSQL + sParamValue + "' WHERE PARM_NAME = 'FAS_SYSTEM'");
-
-
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='StrataWare']");
-                        if (objElm != null)
-                        {
-                            if (!Conversion.ConvertStrToBool(objElm.InnerText))
-                            {
-                                objCon.ExecuteNonQuery("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '0' WHERE PARM_NAME='EnableSingleuser'");
-                                objCon.ExecuteNonQuery("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '0' WHERE PARM_NAME='STRATAWARE_USER_ID'");
-                            }
-
-
-                        }
-                        objElm = null;
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='EnableSingleuser']");
-                        if (objElm != null)
-                        {
-                            if (!Conversion.ConvertStrToBool(objElm.InnerText))
-                            {
-                                objCon.ExecuteNonQuery("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '0' WHERE PARM_NAME='STRATAWARE_USER_ID'");
-                            }
-
-
-                        }
-
-                        objElm = null;
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/DocumentAttachNotificationOption");
-                        if (objElm != null)
-                        {
-                            if (objElm.InnerText == "0")
-                            {
-                                objCon.ExecuteNonQuery("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '0' WHERE PARM_NAME='DOC_ATT_NTY_DLT_USR'");
-                            }
-
-
-                        }
-
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseEntityRole']");
-                        if (objElm != null)
-                        {
-
-                            if (Conversion.ConvertStrToBool(objElm.InnerText))
-                                objCon.ExecuteNonQuery(sSQL + "'-1' WHERE PARM_NAME = 'USE_ENTITY_ROLE'");
-                            else
-                                objCon.ExecuteNonQuery(sSQL + "'0' WHERE PARM_NAME = 'USE_ENTITY_ROLE'");
-
-
-                        }
-                        objElm = null;
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name ='UseMultiCurrency']");
-                        if (objElm != null)
-                        {
-                            if (Conversion.ConvertStrToBool(objElm.InnerText))
-                            {
-                                objCon.ExecuteNonQuery("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '0' WHERE PARM_NAME='USE_BRS'");
-
-                            }
-                        }
-                        objElm = null;
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name ='BaseCurrencyType']");
-                        if (objElm != null)
-                            objElm.InnerText = UTILITY.GetCode(objElm.Attributes["codeid"].Value, ConnectString, m_iClientId, configKeys, connectionStrings);
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//form/HierarchyLevelValues");
-                        XmlElement objcustomehierarchyflag = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='EnableCustomHierarchy']");
-                        if (objElm != null && Conversion.ConvertStrToBool(objcustomehierarchyflag.InnerText))
-                        {
-                            string[] strLevels = objElm.InnerText.Split('|');
-                            strLevels = strLevels.Where(x => !string.IsNullOrWhiteSpace(x)).ToArray();
-                            string sColName = string.Empty;
-                            sSQL = "CREATE TABLE CUSTOM_HIERARCHY ( ";
-                            if (objCon.DatabaseType.ToString() == Constants.DB_SQLSRVR)
-                            {
-                                for (int i = 0; i < strLevels.Length - 1; i++)
-                                {
-                                    sColName = sColName + strLevels[i].Replace(" ", "_").ToUpper() + "_EID INT NULL" + ",";
-                                }
-                                sColName = sColName.TrimEnd(',');
-                            }
-                            else if (objCon.DatabaseType.ToString() == Constants.DB_ORACLE)
-                            {
-                                for (int i = 0; i < strLevels.Length - 1; i++)
-                                {
-
-                                    sColName = sColName + strLevels[i].Replace(" ", "_").ToUpper() + "_EID NUMBER(10,0) NULL" + ",";
-                                }
-                                sColName = sColName.TrimEnd(',');
-
-                            }
-                            sSQL = sSQL + sColName + " )";
-                            objCon.ExecuteNonQuery(sSQL);
-                            int iParentTableId = 0;
-                            for (int i = 0; i < strLevels.Length; i++)
-                            {
-
-                                if (i == 0)
-                                {
-                                    iParentTableId = UpdateGlossary(strLevels[i].Replace(" ", "_").ToUpper() + "_CH", strLevels[i], 11, 1033, 0, objCon);
-                                }
-                                else
-                                {
-                                    iParentTableId = UpdateGlossary(strLevels[i].Replace(" ", "_").ToUpper() + "_CH", strLevels[i], 11, 1033, iParentTableId, objCon);
-                                }
-
-                            }
-
-
-                        }
-                    }
+                    UpdateParamNameVal(p_objXmlDocument);
+              
                 }
 
                 DisableSSO();
                 objSysSetting.SaveSystemSettings();
                 return XMLDoc;
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -2532,6 +1422,1041 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 objElm = null;
             }
+        }
+
+        private XmlDocument SetSystemSettingsVal(XmlDocument p_objXmlDocument, SysSettings objSysSetting)
+        {
+            XmlElement objElm = null;
+            if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='FASPassword']") != null)
+            {
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='FASPassword']");
+                if (!string.IsNullOrEmpty(objElm.InnerText) && ((string.IsNullOrEmpty(objSysSetting.FASPassword))
+                        || (RMCryptography.EncryptString(objSysSetting.FASPassword) != objElm.InnerText)))
+                {
+                    objElm.InnerText = RMCryptography.EncryptString(objElm.InnerText);
+                }
+            }
+            if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='EnhNotesPDFReportEditingPassword']") != null)
+            {
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='EnhNotesPDFReportEditingPassword']");
+                if (!string.IsNullOrEmpty(objElm.InnerText) && ((string.IsNullOrEmpty(objSysSetting.EnhNotesPDFReportEditingPassword))
+                        || (RMCryptography.EncryptString(objSysSetting.EnhNotesPDFReportEditingPassword) != objElm.InnerText)))
+                {
+                    objElm.InnerText = RMCryptography.EncryptString(objElm.InnerText);
+                }
+            }
+
+            if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TypeaheadLengthEnitity']") != null)
+            {
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TypeaheadLengthEnitity']");
+                if (!string.IsNullOrEmpty(objElm.InnerText))
+                {
+                    objElm.InnerText = Conversion.ConvertObjToStr(Math.Truncate(Conversion.ConvertStrToDouble(objElm.InnerText)));
+                }
+            }
+
+            SetSystemSettingsVal1(p_objXmlDocument, objSysSetting);
+            return p_objXmlDocument;
+        }
+
+        private XmlDocument SetSystemSettingsVal1(XmlDocument p_objXmlDocument, SysSettings objSysSetting)
+        {
+            XmlElement objElm = null;
+
+            if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TypeaheadLengthOthers']") != null)
+            {
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TypeaheadLengthOthers']");
+                if (!string.IsNullOrEmpty(objElm.InnerText))
+                {
+                    objElm.InnerText = Conversion.ConvertObjToStr(Math.Truncate(Conversion.ConvertStrToDouble(objElm.InnerText)));
+                }
+            }
+            if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='AutoPopulateDpt']") != null)
+            {
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='AutoPopulateDpt']");
+                if (!Conversion.ConvertStrToBool(objElm.InnerText))
+                {
+                    XmlNode objNodeTemp = p_objXmlDocument.SelectSingleNode("//SystemSettings/group/displaycolumn/systemcontrol[@name ='AutoFillDpteid']");
+                    if (objNodeTemp != null && ((XmlElement)objNodeTemp).GetAttribute("codeid") == "")
+                    {
+                        ((XmlElement)objNodeTemp).SetAttribute("codeid", "0");
+                    }
+
+                }
+
+            }
+            if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='XybionMBRPassword']") != null)
+            {
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='XybionMBRPassword']");
+                if (!string.IsNullOrEmpty(objElm.InnerText) && ((string.IsNullOrEmpty(objSysSetting.XybionMBRPassword))
+                        || (RMCryptography.EncryptString(objSysSetting.XybionMBRPassword) != objElm.InnerText)))
+                {
+
+                    objElm.InnerText = RMCryptography.EncryptString(objElm.InnerText);
+                }
+            }
+
+            
+            SetSystemSettingsVal2(p_objXmlDocument, objSysSetting);
+            return p_objXmlDocument;
+        }
+
+        private void SetSystemSettingsVal2(XmlDocument p_objXmlDocument, SysSettings objSysSetting)
+        {
+            XmlElement objElm = null;
+            if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='XybionDocumentPassword']") != null)
+            {
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='XybionDocumentPassword']");
+                if (!string.IsNullOrEmpty(objElm.InnerText) && ((string.IsNullOrEmpty(objSysSetting.XybionDocumentPassword))
+                        || (RMCryptography.EncryptString(objSysSetting.XybionDocumentPassword) != objElm.InnerText)))
+                {
+                    objElm.InnerText = RMCryptography.EncryptString(objElm.InnerText);
+                }
+            }
+
+            if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='ElasticSearchPWD']") != null)
+            {
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='ElasticSearchPWD']");
+                if (!string.IsNullOrEmpty(objElm.InnerText) && ((string.IsNullOrEmpty(objSysSetting.ElasticSearchPWD))
+                        || (RMCryptography.EncryptString(objSysSetting.ElasticSearchPWD) != objElm.InnerText)))
+                {
+                    objElm.InnerText = RMCryptography.EncryptString(objElm.InnerText);
+                }
+            }
+        }
+
+        private XmlDocument UpdateParamNameVal(XmlDocument p_objXmlDocument)
+        {
+            DbConnection objCon = null;
+            DbCommand objCmd = null;
+            StringBuilder strSQL = new StringBuilder();
+            string sSQL = default(string);
+            XmlElement objElm = null;
+            Dictionary<string, object> dictParams = new Dictionary<string, object>();
+            using (objCon = DbFactory.GetDbConnection(ConnectString))
+            {
+                objCon.Open();
+
+                objCmd = objCon.CreateCommand();
+
+                sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseCaseMgmt']");
+                if (objElm != null && Conversion.ConvertStrToBool(objElm.InnerText))
+                        objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'CASE_MGT_FLAG'");
+                else
+                     objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'CASE_MGT_FLAG'");
+                sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE_LARGE_TEXT  = '";
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='DocAttachEmailBodyFormat']");
+                if (objElm != null && (!String.IsNullOrEmpty(objElm.InnerText)))
+                {
+                    string formatString = objElm.InnerText.Replace("<", "&lt;").Replace(">", "&gt;");
+                    objCon.ExecuteNonQuery(sSQL + formatString + "' WHERE PARM_NAME = 'DOC_ATT_EML_BDY_FMT'");
+                }
+
+                sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseDefaultTemplates']");
+                int templatelength = 8;
+                string templaterandomNumber = RMUTIL.GenerateRandomKey(templatelength);
+                string templateencryptedRandomNumber = string.Empty;
+
+                if (objElm != null && Conversion.ConvertStrToBool(objElm.InnerText))
+                {
+                    templateencryptedRandomNumber = RMCryptography.EncryptString("-1:" + templaterandomNumber);
+                    objCon.ExecuteNonQuery(sSQL + templateencryptedRandomNumber + "' WHERE PARM_NAME = 'USE_DC_TEMPLATES'");
+                }
+                else
+                {
+                    templateencryptedRandomNumber = RMCryptography.EncryptString("0:" + templaterandomNumber);
+                    objCon.ExecuteNonQuery(sSQL + templateencryptedRandomNumber + "' WHERE PARM_NAME = 'USE_DC_TEMPLATES'");
+                    objCon.ExecuteNonQuery(sSQL + RMCryptography.EncryptString("0") + "' WHERE PARM_NAME = 'LICENSE_DC_TEMPLATES'");
+                }
+
+                
+                UpdateParamNameVal1(p_objXmlDocument, objCon);
+                UpdateParamNameVal2(p_objXmlDocument, objCon);
+                UpdateParamNameVal3(p_objXmlDocument, objCon);
+                UpdateParamNameVal4(p_objXmlDocument, objCon);
+                dictParams.Clear();
+                strSQL.Clear();
+                UpdateParamNameVal5(p_objXmlDocument, objCon, dictParams, objCmd);
+                dictParams.Clear();
+                strSQL.Clear();
+                UpdateParamNameVal6(p_objXmlDocument,dictParams, objCmd);
+                dictParams.Clear();
+                strSQL.Clear();
+                UpdateParamNameVal7(p_objXmlDocument, objCon);
+                dictParams.Clear();
+                strSQL.Clear();
+                UpdateParamNameVal8(p_objXmlDocument, dictParams, objCmd);
+                UpdateParamNameVal9(p_objXmlDocument, objCon, dictParams, objCmd);
+                InsertSysEventType(p_objXmlDocument, objCon);
+
+                UpdateParamNameVal11(p_objXmlDocument, objCon);
+                UpdateParamNameVal12(p_objXmlDocument, objCon);
+                CreateCustomHierarchyLevel(p_objXmlDocument, objCon);
+
+                
+            }
+            return p_objXmlDocument;
+        }
+
+        private XmlDocument CreateCustomHierarchyLevel(XmlDocument p_objXmlDocument, DbConnection objCon)
+        {
+            StringBuilder strSQL = new StringBuilder();
+            XmlElement objElm = null;
+
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name ='BaseCurrencyType']");
+            if (objElm != null)
+                objElm.InnerText = UTILITY.GetCode(objElm.Attributes["codeid"].Value, ConnectString, m_iClientId, configKeys, connectionStrings);
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//form/HierarchyLevelValues");
+            XmlElement objcustomehierarchyflag = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='EnableCustomHierarchy']");
+            
+            if (objElm != null && Conversion.ConvertStrToBool(objcustomehierarchyflag.InnerText))
+            {
+                string[] strLevels = objElm.InnerText.Split('|');
+                strLevels = strLevels.Where(x => !string.IsNullOrWhiteSpace(x)).ToArray();
+                    CreateCustomHierarchy(objCon, strLevels);
+                    UpdateGlossaryCustomHierarchy(strLevels, objCon);
+            }
+            return p_objXmlDocument;
+        }
+
+        private void CreateCustomHierarchy(DbConnection objCon, string[] strLevels)
+        {
+            string sColName = default(string);
+            string sSQL = default(string);
+            sSQL = "CREATE TABLE CUSTOM_HIERARCHY ( ";
+            if (objCon.DatabaseType.ToString() == Constants.DB_SQLSRVR)
+            {
+                for (int i = 0; i < strLevels.Length - 1; i++)
+                {
+                    sColName = sColName + strLevels[i].Replace(" ", "_").ToUpper() + "_EID INT NULL" + ",";
+                }
+                if (!string.IsNullOrEmpty(sColName))
+                {
+                    sColName = sColName.TrimEnd(',');
+                }
+                
+            }
+            else if (objCon.DatabaseType.ToString() == Constants.DB_ORACLE)
+            {
+                for (int i = 0; i < strLevels.Length - 1; i++)
+                {
+                    sColName = sColName + strLevels[i].Replace(" ", "_").ToUpper() + "_EID NUMBER(10,0) NULL" + ",";
+                }
+                if (!string.IsNullOrEmpty(sColName))
+                {
+                    sColName = sColName.TrimEnd(',');
+                }
+            }
+            sSQL = sSQL + sColName + " )";
+            objCon.ExecuteNonQuery(sSQL);
+        }
+
+        private void UpdateGlossaryCustomHierarchy(string[] strLevels,DbConnection objCon)
+        {
+            int iParentTableId = 0;
+            for (int i = 0; i < strLevels.Length; i++)
+            {
+                iParentTableId = (i == 0) ? UpdateGlossary(strLevels[i].Replace(" ", "_").ToUpper() + "_CH", strLevels[i],  1033, 0, objCon) : UpdateGlossary(strLevels[i].Replace(" ", "_").ToUpper() + "_CH", strLevels[i],  1033, iParentTableId, objCon);
+            }
+        }
+
+        private void UpdateParamNameVal12(XmlDocument p_objXmlDocument, DbConnection objCon)
+        {
+            StringBuilder strSQL = new StringBuilder();
+            string sParamValue = default(string);
+            XmlElement objElm = null;
+            string sSQL = default(string);
+            sParamValue = "0";
+            sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '";
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/FASSystem");
+            if (objElm != null && (objElm.InnerText == "1" || objElm.InnerText == "0"))
+            {
+                sParamValue = objElm.InnerText;
+            }
+
+            objCon.ExecuteNonQuery(sSQL + sParamValue + "' WHERE PARM_NAME = 'FAS_SYSTEM'");
+
+
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='StrataWare']");
+            if (objElm != null && (!Conversion.ConvertStrToBool(objElm.InnerText)))
+            {
+                objCon.ExecuteNonQuery("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '0' WHERE PARM_NAME='EnableSingleuser'");
+                objCon.ExecuteNonQuery("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '0' WHERE PARM_NAME='STRATAWARE_USER_ID'");
+            }
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='EnableSingleuser']");
+            if (objElm != null && (!Conversion.ConvertStrToBool(objElm.InnerText)))
+            {
+                objCon.ExecuteNonQuery("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '0' WHERE PARM_NAME='STRATAWARE_USER_ID'");
+            }
+
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/DocumentAttachNotificationOption");
+            if (objElm != null && (objElm.InnerText == "0"))
+            {
+                objCon.ExecuteNonQuery("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '0' WHERE PARM_NAME='DOC_ATT_NTY_DLT_USR'");
+            }
+
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseEntityRole']");
+            if (objElm != null && Conversion.ConvertStrToBool(objElm.InnerText))
+                objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'USE_ENTITY_ROLE'");
+            else
+                objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_ENTITY_ROLE'");
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name ='UseMultiCurrency']");
+            if (objElm != null && (Conversion.ConvertStrToBool(objElm.InnerText)))
+            {
+                objCon.ExecuteNonQuery("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '0' WHERE PARM_NAME='USE_BRS'");
+            }
+        }
+
+        private void UpdateParamNameVal11(XmlDocument p_objXmlDocument, DbConnection objCon)
+        {
+            StringBuilder strSQL = new StringBuilder();
+            string sParamValue = default(string);
+            XmlElement objElm = null;
+            string sSQL = default(string);
+
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='MultiCovgPerClm']");
+
+            if (objElm != null && Conversion.ConvertStrToBool(objElm.InnerText))
+            {
+                objCon.ExecuteNonQuery("UPDATE SYS_PARMS_LOB SET USE_ENH_POL_FLAG = 0,USE_RSV_WK = 0 WHERE LINE_OF_BUS_CODE IN (241,242,243,845,847)");
+                objCon.ExecuteNonQuery("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '0' WHERE PARM_NAME IN ('USE_DI_LOB','USE_PC_LOB','USE_VA_LOB')");
+                objCon.ExecuteNonQuery("UPDATE SYS_PARMS SET AUTO_SELECT_POLICY = 0");
+                objCon.ExecuteNonQuery("UPDATE SYS_PARMS SET ACC_LINK_FLAG = -1");
+            }
+            else
+            {
+                objCon.ExecuteNonQuery("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '0' WHERE PARM_NAME ='USE_POLICY_INTERFACE'");
+            }
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='AutoPopulateDpt']");
+            if (objElm != null && (!Conversion.ConvertStrToBool(objElm.InnerText)))
+            {
+                objCon.ExecuteNonQuery("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '0' WHERE PARM_NAME='AUTO_POPU_DPT_ID'");
+            }
+            sParamValue = "0";
+            sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '";
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/PolicySysUpdate");
+            if (objElm != null && (objElm.InnerText == "1" || objElm.InnerText == "0"))
+            {
+                sParamValue = objElm.InnerText;
+            }
+
+            objCon.ExecuteNonQuery(sSQL + sParamValue + "' WHERE PARM_NAME = 'POLICY_SYSTEM_UPDATE'");
+
+            sParamValue = "0";
+            sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '";
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/PolicyCvgType");
+            if (objElm != null && (objElm.InnerText == "1" || objElm.InnerText == "0"))
+            {
+                sParamValue = objElm.InnerText;
+            }
+
+            objCon.ExecuteNonQuery(sSQL + sParamValue + "' WHERE PARM_NAME = 'POLICY_CVG_TYPE'");
+
+           
+        }
+
+        private void InsertSysEventType(XmlDocument p_objXmlDocument, DbConnection objCon)
+        {
+            XmlElement objElm = null;
+
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='PSOEventIdList']/PsoEvent");
+            objCon.ExecuteNonQuery("DELETE from SYS_EVENT_TYPE_PSO");
+            if (objElm != null && p_objXmlDocument.SelectNodes("//systemcontrol[@name='PSOEventIdList']/PsoEvent/EventId").Count != 0)
+            {
+                XmlNodeList nodes = p_objXmlDocument.SelectNodes("//systemcontrol[@name='PSOEventIdList']/PsoEvent/EventId");
+                string strEventType = string.Empty;
+                foreach (XmlNode node in nodes)
+                {
+                    if (node != null && ((XmlElement)node).HasAttributes)
+                    {
+                        strEventType = ((XmlElement)node).Attributes["value"].Value;
+                        if (!string.IsNullOrEmpty(strEventType))
+                        {
+                            objCon.ExecuteNonQuery("INSERT INTO SYS_EVENT_TYPE_PSO(EVENT_TYPE_CODE,UPDATED_BY_USER,DTTM_RCD_LAST_UPD) VALUES('"
+                                + strEventType + "','" + strUserName + "'," + Conversion.ToDbDateTime(DateTime.Now) + ")");
+                        }
+                    }
+                }
+            }
+        }
+
+        private XmlDocument UpdateParamNameVal9(XmlDocument p_objXmlDocument, DbConnection objCon, Dictionary<string, object> dictParams, DbCommand objCmd)
+        {
+            StringBuilder strSQL;
+            XmlElement objElm = null;
+            string sSQL = default(string);
+
+            sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = ";
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseScriptEditor']");
+            if (objElm != null && Conversion.ConvertStrToBool(objElm.InnerText))
+                objCon.ExecuteNonQuery(sSQL + "'-1' WHERE PARM_NAME = 'SCRPT_EDI_FLAG'");
+            else
+                objCon.ExecuteNonQuery(sSQL + "'0' WHERE PARM_NAME = 'SCRPT_EDI_FLAG'");
+
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UsePSOReportingSys']");
+
+            if (objElm != null && Conversion.ConvertStrToBool(objElm.InnerText))
+                objCon.ExecuteNonQuery(sSQL + "'-1' WHERE PARM_NAME = 'PSO_REP_FLAG'");
+            else
+                objCon.ExecuteNonQuery(sSQL + "'0' WHERE PARM_NAME = 'PSO_REP_FLAG'");
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='CodeList']");
+            if (objElm != null)
+            {
+                strSQL = new StringBuilder();
+                strSQL.Append(string.Format(sSQL + " {0} WHERE PARM_NAME = 'CODES_USER_LIMIT'", "~STR_PARM_VALUE~"));
+                dictParams.Clear();
+                dictParams.Add("STR_PARM_VALUE", objElm.InnerText);
+
+                objCmd.CommandText = strSQL.ToString();
+                objCmd.Parameters.Clear();
+                DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
+            }
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='PrivacySettingsText']");
+            if (objElm != null)
+            {
+                strSQL = new StringBuilder();
+                strSQL.Append(string.Format(sSQL + " {0} WHERE PARM_NAME = 'SSN_MASK_JURIS'", "~STR_PARM_VALUE~"));
+                dictParams.Clear();
+                dictParams.Add("STR_PARM_VALUE", objElm.InnerText);
+
+                objCmd.CommandText = strSQL.ToString();
+                objCmd.Parameters.Clear();
+                DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
+            }
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='ResultLkpUp']");
+            if (objElm != null)
+            {
+                strSQL = new StringBuilder();
+                strSQL.Append(string.Format(sSQL + " {0} WHERE PARM_NAME = 'SRCH_USER_LIMIT'", "~STR_PARM_VALUE~"));
+                dictParams.Clear();
+                dictParams.Add("STR_PARM_VALUE", objElm.InnerText);
+
+                objCmd.CommandText = strSQL.ToString();
+                objCmd.Parameters.Clear();
+                DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
+            }
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='ResultEnhNot']");
+            if (objElm != null)
+            {
+                strSQL = new StringBuilder();
+                strSQL.Append(string.Format(sSQL + " {0} WHERE PARM_NAME = 'ENH_USER_LIMIT'", "~STR_PARM_VALUE~"));
+                dictParams.Clear();
+                dictParams.Add("STR_PARM_VALUE", objElm.InnerText);
+
+                objCmd.CommandText = strSQL.ToString();
+                objCmd.Parameters.Clear();
+                DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
+            }
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='DocList']");
+            if (objElm != null)
+            {
+                strSQL = new StringBuilder();
+                strSQL.Append(string.Format(sSQL + " {0} WHERE PARM_NAME = 'DOCLIST_USER_LIMIT'", "~STR_PARM_VALUE~"));
+                dictParams.Clear();
+                dictParams.Add("STR_PARM_VALUE", objElm.InnerText);
+
+                objCmd.CommandText = strSQL.ToString();
+                objCmd.Parameters.Clear();
+                DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
+            }
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='DiaryList']");
+            if (objElm != null)
+            {
+                strSQL = new StringBuilder();
+                strSQL.Append(string.Format(sSQL + " {0} WHERE PARM_NAME = 'DIARYLIST_USER_LIMIT'", "~STR_PARM_VALUE~"));
+                dictParams.Clear();
+                dictParams.Add("STR_PARM_VALUE", objElm.InnerText);
+
+                objCmd.CommandText = strSQL.ToString();
+                objCmd.Parameters.Clear();
+                DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
+            }
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='AdjusterTransfer']");
+            if (objElm != null)
+            {
+                strSQL = new StringBuilder();
+                strSQL.Append(string.Format(sSQL + " {0} WHERE PARM_NAME = 'ADJTRNSFR_GRID_LIMIT'", "~STR_PARM_VALUE~"));
+                dictParams.Clear();
+                dictParams.Add("STR_PARM_VALUE", objElm.InnerText);
+
+                objCmd.CommandText = strSQL.ToString();
+                objCmd.Parameters.Clear();
+                DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
+            }
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='PaymentHistory']");
+            if (objElm != null)
+            {
+                strSQL = new StringBuilder();
+                strSQL.Append(string.Format(sSQL + " {0} WHERE PARM_NAME = 'PAY_HISTORY_LIMIT'", "~STR_PARM_VALUE~"));
+                dictParams.Clear();
+                dictParams.Add("STR_PARM_VALUE", objElm.InnerText);
+
+                objCmd.CommandText = strSQL.ToString();
+                objCmd.Parameters.Clear();
+                DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
+            }
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='RecentEvents']");
+            if (objElm != null)
+            {
+                strSQL = new StringBuilder();
+                strSQL.Append(string.Format(sSQL + " {0} WHERE PARM_NAME = 'RECENT_EVENTS_LIMIT'", "~STR_PARM_VALUE~"));
+                dictParams.Clear();
+                dictParams.Add("STR_PARM_VALUE", objElm.InnerText);
+
+                objCmd.CommandText = strSQL.ToString();
+                objCmd.Parameters.Clear();
+                DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
+            }
+
+            
+            
+            UpdateParamNameVal10(sSQL,p_objXmlDocument, objCon, dictParams, objCmd);
+            
+            return p_objXmlDocument;
+        }
+
+        private XmlDocument UpdateParamNameVal10(string sSQL, XmlDocument p_objXmlDocument, DbConnection objCon, Dictionary<string, object> dictParams, DbCommand objCmd)
+        {
+            XmlElement objElm = null;
+            StringBuilder strSQL;
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='RecentNotesConversation']");
+            if (objElm != null)
+            {
+                strSQL = new StringBuilder();
+                strSQL.Append(sSQL + " ~STR_PARM_VALUE~ WHERE PARM_NAME = 'CLM_CON_NOTES_LIMIT'");
+                dictParams.Clear();
+                dictParams.Add("STR_PARM_VALUE", objElm.InnerText);
+
+                objCmd.CommandText = strSQL.ToString();
+                objCmd.Parameters.Clear();
+                DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
+            }
+
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='RecentAttachmentsConversation']");
+            if (objElm != null)
+            {
+                strSQL = new StringBuilder();
+                strSQL.Append(sSQL + " ~STR_PARM_VALUE~ WHERE PARM_NAME = 'CLM_CON_ATTCH_LIMIT'");
+                dictParams.Clear();
+                dictParams.Add("STR_PARM_VALUE", objElm.InnerText);
+
+                objCmd.CommandText = strSQL.ToString();
+                objCmd.Parameters.Clear();
+                DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
+            }
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseQualityMgt']");
+            if (objElm != null && Conversion.ConvertStrToBool(objElm.InnerText))
+                objCon.ExecuteNonQuery(sSQL + "'-1' WHERE PARM_NAME = 'QUALITY_MGT_FLAG'");
+            else
+                objCon.ExecuteNonQuery(sSQL + "'0' WHERE PARM_NAME = 'QUALITY_MGT_FLAG'");
+
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseAllTransTypes']");
+            if (objElm != null && Conversion.ConvertStrToBool(objElm.InnerText))
+                objCon.ExecuteNonQuery(sSQL + "'-1' WHERE PARM_NAME = 'USE_ALL_TRANS_TYPES'");
+            else
+                objCon.ExecuteNonQuery(sSQL + "'0' WHERE PARM_NAME = 'USE_ALL_TRANS_TYPES'");
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='BRS2FeeTbl']");
+
+            if (objElm != null && Conversion.ConvertStrToBool(objElm.InnerText))
+                objCon.ExecuteNonQuery(sSQL + "'-1' WHERE PARM_NAME = 'BRS_2ND_TBL'");
+            else
+                objCon.ExecuteNonQuery(sSQL + "'0' WHERE PARM_NAME = 'BRS_2ND_TBL'");
+            return p_objXmlDocument;
+        }
+
+        private XmlDocument UpdateParamNameVal8(XmlDocument p_objXmlDocument,  Dictionary<string, object> dictParams, DbCommand objCmd)
+        {
+            StringBuilder strSQL = new StringBuilder();
+            string sParamValue = default(string);
+            XmlElement objElm = null;
+
+            strSQL.Append("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = ");
+            if ((XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TaskMgrJobFiles']") != null)
+            {
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TaskMgrJobFiles']");
+                sParamValue = Conversion.ConvertStrToBool(objElm.InnerText) ? "-1" : "0";
+                strSQL.Append(string.Format(" {0} WHERE PARM_NAME = 'TASK_MGR_JOBFILES'", "~STR_PARM_VALUE~"));
+                dictParams.Add("STR_PARM_VALUE", sParamValue);
+                objCmd.CommandText = strSQL.ToString();
+                objCmd.Parameters.Clear();
+                DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
+            }
+
+            dictParams.Clear();
+            strSQL.Clear();
+            strSQL = new StringBuilder();
+            strSQL.Append("UPDATE SYS_PARMS SET FIN_HIST_EVAL = ");
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/FinHis");
+            if (objElm != null)
+            {
+                strSQL.Append(string.Format(" {0} ", "~FIN_HIST_EVAL~"));
+                dictParams.Clear();
+                dictParams.Add("FIN_HIST_EVAL", objElm.InnerText);
+                objCmd.CommandText = strSQL.ToString();
+                objCmd.Parameters.Clear();
+                DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
+            }
+
+            strSQL = new StringBuilder();
+            strSQL.Append("UPDATE SYS_PARMS SET STATE_EVAL = ");
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/State");
+            if (objElm != null)
+            {
+                strSQL.Append(string.Format(" {0} ", "~STATE_EVAL~"));
+                dictParams.Clear();
+                dictParams.Add("STATE_EVAL", objElm.InnerText);
+
+                objCmd.CommandText = strSQL.ToString();
+                objCmd.Parameters.Clear();
+                DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
+            }
+            strSQL = new StringBuilder();
+            strSQL.Append("UPDATE SYS_PARMS  SET ORDER_BANK_ACC = ");
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/OrderBankAcct");
+            if (objElm != null)
+            {
+                strSQL.Append(string.Format(" {0} ", "~ORDER_BANK_ACC~"));
+                dictParams.Clear();
+                dictParams.Add("ORDER_BANK_ACC", objElm.InnerText);
+
+                objCmd.CommandText = strSQL.ToString();
+                objCmd.Parameters.Clear();
+                DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
+            }
+           
+            
+            return p_objXmlDocument;
+        }
+
+        private XmlDocument UpdateParamNameVal7(XmlDocument p_objXmlDocument, DbConnection objCon)
+        {
+            StringBuilder strSQL = new StringBuilder();
+            XmlElement objElm = null;
+
+            objCon.ExecuteNonQuery("DELETE FROM TM_EMAIL_NOTIFICATION_USERLIST");
+            if ((XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification") != null)
+            {
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
+                if (!string.IsNullOrEmpty(objElm.InnerText) && objElm.InnerText != "0")
+                {
+
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TMUserIdList']/UserGroup");
+                    if (objElm != null && p_objXmlDocument.SelectNodes("//systemcontrol[@name='TMUserIdList']/UserGroup/TMUserGroup").Count != 0)
+                    {
+                        XmlNodeList nodes = p_objXmlDocument.SelectNodes("//systemcontrol[@name='TMUserIdList']/UserGroup/TMUserGroup");
+                        
+                        foreach (XmlNode node in nodes)
+                        {
+                            SaveTMUserList(node);
+                        }
+                    }
+                }
+            }
+
+
+          
+           
+            return p_objXmlDocument;
+        }
+
+        private XmlNode SaveTMUserList(XmlNode node)
+        {
+            string strUser = default(string);
+            DbWriter objWriter = null;
+            int iUserId = 0;
+
+            if (node != null && ((XmlElement)node).HasAttributes)
+            {
+                strUser = ((XmlElement)node).Attributes["value"].Value;
+                if (!string.IsNullOrEmpty(strUser))
+                {
+                    objWriter = DbFactory.GetDbWriter(ConnectString);
+                    objWriter.Tables.Add("TM_EMAIL_NOTIFICATION_USERLIST");
+                    iUserId = Conversion.ConvertStrToInteger(strUser.Split("_")[1]);
+                    objWriter.Fields.Add("USER_ID", iUserId);
+                    if (strUser.ToUpper().StartsWith("G"))
+                        objWriter.Fields.Add("IS_GROUP", -1);
+                    else
+                        objWriter.Fields.Add("IS_GROUP", 0);
+                    objWriter.Execute();
+                }
+            }
+            return node;
+        }
+
+        private void UpdateParamNameVal6(XmlDocument p_objXmlDocument, Dictionary<string, object> dictParams, DbCommand objCmd)
+        {
+            StringBuilder strSQL = new StringBuilder();
+            string sParamValue = default(string);
+            XmlElement objElm = null;
+
+            strSQL.Append("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = ");
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
+            if (objElm != null)
+            {
+                sParamValue = (objElm.InnerText == "1" && !string.IsNullOrEmpty(objElm.InnerText)) ? "0" : "1";
+                strSQL.Append(string.Format(" {0} WHERE PARM_NAME = 'TM_EMAIL_NOTI'", "~STR_PARM_VALUE~"));
+                dictParams.Add("STR_PARM_VALUE", sParamValue);
+                objCmd.CommandText = strSQL.ToString();
+                objCmd.Parameters.Clear();
+                DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
+            }
+        }
+
+        private XmlDocument UpdateParamNameVal5(XmlDocument p_objXmlDocument, DbConnection objCon, Dictionary<string, object> dictParams, DbCommand objCmd)
+        {
+            StringBuilder strSQL = new StringBuilder();
+            string sParamValue = default(string);
+            XmlElement objElm = null;
+            string sSQL = default(string);
+
+
+            strSQL.Append("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = ");
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/RBAttachNotesToClaimAndEmail");
+            if (objElm != null && !string.IsNullOrEmpty(objElm.InnerText))
+            {
+                strSQL.Append(string.Format(" {0} WHERE PARM_NAME = 'ENH_NOTE_LMT_EXCEED'", "~STR_PARM_VALUE~"));
+                dictParams.Add("STR_PARM_VALUE", objElm.InnerText);
+                objCmd.CommandText = strSQL.ToString();
+                objCmd.Parameters.Clear();
+                DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
+            }
+            dictParams.Clear();
+            strSQL.Clear();
+            sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='EnableCustomHierarchy']");
+            if (objElm != null && Conversion.ConvertStrToBool(objElm.InnerText))
+                objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'ENB_CUSTOM_HIERARHCY'");
+            else
+                objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'ENB_CUSTOM_HIERARHCY'");
+            sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = ";
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//form/SelectedClaimLink");
+            if (objElm != null)
+            {
+                objCon.ExecuteNonQuery(sSQL + objElm.InnerText + " WHERE PARM_NAME = 'CLAIM_LINK_LEVEL'");
+            }
+
+            strSQL.Append("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = ");
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/RBAutoAssignAdj");
+            if (objElm != null && !string.IsNullOrEmpty(objElm.InnerText))
+            {
+                sParamValue = objElm.InnerText;
+                strSQL.Append(string.Format(" {0} WHERE PARM_NAME = 'ADJ_AUTOASSIGN_FLAG'", "~STR_PARM_VALUE~"));
+                dictParams.Add("STR_PARM_VALUE", sParamValue);
+                objCmd.CommandText = strSQL.ToString();
+                objCmd.Parameters.Clear();
+                DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
+            }
+            dictParams.Clear();
+            strSQL.Clear();
+            strSQL.Append("UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = ");
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/RBAutoAssignClaimReported");
+            if (objElm != null && !string.IsNullOrEmpty(objElm.InnerText))
+            {
+                if (objElm.InnerText == (3).ToString())
+                {
+                    objElm.InnerText = (1).ToString();
+                }
+                sParamValue = objElm.InnerText;
+                strSQL.Append(string.Format(" {0} WHERE PARM_NAME = 'RPT_DATE_AUTO_FLAG'", "~STR_PARM_VALUE~"));
+                dictParams.Add("STR_PARM_VALUE", sParamValue);
+                objCmd.CommandText = strSQL.ToString();
+                objCmd.Parameters.Clear();
+                DbFactory.ExecuteNonQuery(objCmd.Connection.ConnectionString, strSQL.ToString(), dictParams);
+            }
+           
+            return p_objXmlDocument;
+        }
+
+        private XmlDocument UpdateParamNameVal4(XmlDocument p_objXmlDocument, DbConnection objCon)
+        {
+            string sSQL = default(string);
+            XmlElement objElm = null;
+            sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '";
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseClientProgram']");
+            if (objElm != null && Conversion.ConvertStrToBool(objElm.InnerText))
+                objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'USE_CLIENT_PROGRAM'");
+            else
+                objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_CLIENT_PROGRAM'");
+
+            sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseClaimDelTool']");
+            if (objElm != null && Conversion.ConvertStrToBool(objElm.InnerText))
+                objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'USE_CLAIM_DEL_TOOL'");
+            else
+                objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_CLAIM_DEL_TOOL'");
+            sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE =";
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='NoteType']");
+            string CodeId = string.Empty;
+
+            if (objElm != null && !string.IsNullOrEmpty(objElm.InnerText))
+            {
+                CodeId = (objElm).GetAttribute("codeid");
+                objCon.ExecuteNonQuery(sSQL + CodeId + " WHERE PARM_NAME = 'NOTE_TYPE_ID'");
+            }
+
+            sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseProgressNotesUsingOutlook']");
+            int length = 8;
+            string randomNumber = RMUTIL.GenerateRandomKey(length);
+            string encryptedRandomNumber = string.Empty;
+
+            if (objElm != null && Conversion.ConvertStrToBool(objElm.InnerText))
+            {
+                encryptedRandomNumber = RMCryptography.EncryptString("-1:" + randomNumber);
+                objCon.ExecuteNonQuery(sSQL + encryptedRandomNumber + "' WHERE PARM_NAME = 'USE_PROGNOTE_OUTLK'");
+            }
+            else
+            {
+                encryptedRandomNumber = RMCryptography.EncryptString("0:" + randomNumber);
+                objCon.ExecuteNonQuery(sSQL + encryptedRandomNumber + "' WHERE PARM_NAME = 'USE_PROGNOTE_OUTLK'");
+            }
+
+            sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseDraftNotes']");
+            int draftlength = 8;
+            string draftrandomNumber = RMUTIL.GenerateRandomKey(draftlength);
+            string draftencryptedRandomNumber = string.Empty;
+
+            if (objElm != null && Conversion.ConvertStrToBool(objElm.InnerText))
+            {
+                draftencryptedRandomNumber = RMCryptography.EncryptString("-1:" + draftrandomNumber);
+                objCon.ExecuteNonQuery(sSQL + draftencryptedRandomNumber + "' WHERE PARM_NAME = 'USE_DRFTNOTE_SETTNGS'");
+            }
+            else
+            {
+                draftencryptedRandomNumber = RMCryptography.EncryptString("0:" + draftrandomNumber);
+                objCon.ExecuteNonQuery(sSQL + draftencryptedRandomNumber + "' WHERE PARM_NAME = 'USE_DRFTNOTE_SETTNGS'");
+            }
+            return p_objXmlDocument;
+
+        }
+
+        private XmlDocument UpdateParamNameVal3(XmlDocument p_objXmlDocument, DbConnection objCon)
+        {
+            string sSQL = default(string);
+            XmlElement objElm = null;
+            sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
+            string sql1 = string.Empty;
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseIncidentCollection']");
+            if (objElm != null)
+            {
+                switch (objElm.InnerXml)
+                {
+                    case "0":
+                        objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_INCIDENT_DATA'");
+                        break;
+                    case "-1":
+                        objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'USE_INCIDENT_DATA'");
+                        string data = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='EVAL_IC_MODE_TIME'");
+                        if (string.IsNullOrEmpty(data))
+                        {
+                            string evaluationModeTime = RMCryptography.EncryptString(Claims.Common.Conversion.ToDbDateTime(DateTime.Now)).ToString();
+                            sql1 = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '" + evaluationModeTime + "' WHERE PARM_NAME = 'EVAL_IC_MODE_TIME'";
+                            objCon.ExecuteNonQuery(sql1);
+                        }
+                        break;
+                    case "-2":
+                        objCon.ExecuteNonQuery(sSQL + "-2' WHERE PARM_NAME = 'USE_INCIDENT_DATA'");
+                        break;
+                    default:
+                        objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_INCIDENT_DATA'");
+                        break;
+                }
+            }
+
+            sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '";
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseDCIReportingFields']");
+            if (objElm != null && Conversion.ConvertStrToBool(objElm.InnerText))
+                    objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'USE_DCI_FIELDS'");
+                else
+                    objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_DCI_FIELDS'");
+
+            sSQL = "UPDATE PARMS_NAME_VALUE SET STR_PARM_VALUE = '";
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseCLUEReportingFields']");
+                if (objElm != null && Conversion.ConvertStrToBool(objElm.InnerText))
+                    objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'USE_CLUE_FIELDS'");
+                else
+                    objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_CLUE_FIELDS'");
+            sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseAdjusterStatusTracking']");
+            int adjstatuslength = 8;
+            string adjstatusrandomNumber = RMUTIL.GenerateRandomKey(adjstatuslength);
+            string adjstatusencryptedRandomNumber = string.Empty;
+            if (objElm != null && Conversion.ConvertStrToBool(objElm.InnerText))
+            {
+                adjstatusencryptedRandomNumber = RMCryptography.EncryptString("-1:" + adjstatusrandomNumber);
+                objCon.ExecuteNonQuery(sSQL + adjstatusencryptedRandomNumber + "' WHERE PARM_NAME = 'USE_ADJ_STATUS_TRACK'");
+            }
+            else
+            {
+                adjstatusencryptedRandomNumber = RMCryptography.EncryptString("0:");
+                objCon.ExecuteNonQuery(sSQL + adjstatusencryptedRandomNumber + "' WHERE PARM_NAME = 'USE_ADJ_STATUS_TRACK'");
+            }
+           
+            return p_objXmlDocument;
+        }
+
+        private XmlDocument UpdateParamNameVal2(XmlDocument p_objXmlDocument, DbConnection objCon)
+        {
+            string sSQL = default(string);
+            XmlElement objElm = null;
+            string apiHitCount = default(string);
+            sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseToken']");
+            if (objElm != null)
+            {
+                switch (objElm.InnerXml)
+                {
+
+                    case "0":
+                        objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_TOKEN'");
+                        break;
+                    case "-1":
+                        objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'USE_TOKEN'"); // EV
+                        break;
+                    case "-2":
+                        objCon.ExecuteNonQuery(sSQL + "-2' WHERE PARM_NAME = 'USE_TOKEN'"); // Lice
+                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TokenApiHit']");
+                        if (objElm != null)
+                        {
+                            long hitCount = Conversion.ConvertObjToInt64(objElm.InnerText, m_iClientId);
+                            if (hitCount > 0 || hitCount == -1)
+                            {
+                                objElm.InnerText = "0";
+                                apiHitCount = this.UpdateApiHitCount(hitCount);
+                                
+                            }
+                            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TokenApiHitCount']");
+                            if (objElm != null)
+                            {
+                                objElm.InnerText = apiHitCount;
+                            }
+                        }
+
+                        break;
+                    default:
+                        objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_TOKEN'");
+                        break;
+
+                }
+            }
+            return p_objXmlDocument;
+        }
+
+        private XmlDocument UpdateParamNameVal1(XmlDocument p_objXmlDocument, DbConnection objCon)
+        {
+            string sSQL = default(string);
+            XmlElement objElm = null;
+            sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
+            string sql = string.Empty;
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseTempAccess']");
+            if (objElm != null)
+            {
+                switch (objElm.InnerXml)
+                {
+                    case "0":
+                        objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_TEMP_ACCESS_LINK'");
+                        break;
+                    case "-1":
+                        objCon.ExecuteNonQuery(sSQL + "-1' WHERE PARM_NAME = 'USE_TEMP_ACCESS_LINK'");
+                        string data = objCon.ExecuteString("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='EVALUATION_MODE_TIME'");
+                        if (string.IsNullOrEmpty(data))
+                        {
+                            string evaluationModeTime = RMCryptography.EncryptString(Claims.Common.Conversion.ToDbDateTime(DateTime.Now)).ToString();
+                            sql = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '" + evaluationModeTime + "' WHERE PARM_NAME = 'EVALUATION_MODE_TIME'";
+                            objCon.ExecuteNonQuery(sql);
+                        }
+                        break;
+                    case "-2":
+                        objCon.ExecuteNonQuery(sSQL + "-2' WHERE PARM_NAME = 'USE_TEMP_ACCESS_LINK'");
+                        break;
+                    default:
+                        objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'USE_TEMP_ACCESS_LINK'");
+                        break;
+                }
+            }
+
+            sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/DocumentAttachNotificationOption");
+            if (objElm != null)
+            {
+                switch (objElm.InnerXml)
+                {
+                    case "0":
+                        objCon.ExecuteNonQuery(sSQL + "0' WHERE PARM_NAME = 'DOC_ATTCH_NTFY_OPT'");
+                        break;
+                    case "1":
+                        objCon.ExecuteNonQuery(sSQL + "1' WHERE PARM_NAME = 'DOC_ATTCH_NTFY_OPT'");
+                        break;
+                    case "2":
+                        objCon.ExecuteNonQuery(sSQL + "2' WHERE PARM_NAME = 'DOC_ATTCH_NTFY_OPT'");
+                        break;
+                    case "3":
+                        objCon.ExecuteNonQuery(sSQL + "3' WHERE PARM_NAME = 'DOC_ATTCH_NTFY_OPT'");
+                        break;
+                }
+            }
+            sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/NotifyAdjuterOption");
+            if (objElm != null)
+            {
+                switch (objElm.InnerXml)
+                {
+                    case "1":
+                        objCon.ExecuteNonQuery(sSQL + "1' WHERE PARM_NAME = 'NOTIFY_ADJU_OPTION'");
+                        break;
+                    case "2":
+                        objCon.ExecuteNonQuery(sSQL + "2' WHERE PARM_NAME = 'NOTIFY_ADJU_OPTION'");
+                        break;
+
+                }
+            }
+            return p_objXmlDocument;
+        }
+
+        private XmlElement SetDefaultVal(XmlDocument p_objXmlDocument)
+        {
+            string defaultValues = "True";
+            XmlElement objElm = null;
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/TMEmailNotification");
+            if (objElm != null)
+            {
+                if (string.IsNullOrEmpty(objElm.InnerText) || objElm.InnerText == "0")
+                    defaultValues = "False";
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TaskManagerEmail']");
+                objElm.InnerText = defaultValues;
+            }
+
+            defaultValues = "True";
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//group/State");
+            if (objElm != null)
+            {
+                if (string.IsNullOrEmpty(objElm.InnerText) || objElm.InnerText == "0")
+                    defaultValues = "False";
+                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='ShowJurisdiction']");
+                objElm.InnerText = defaultValues;
+            }
+            return objElm;
+        }
+
+        private string SetInnerValue(string innerText)
+        {
+            switch (innerText)
+            {
+                case "1":
+                    innerText = "F";
+                    break;
+                case "2":
+                    innerText = "S";
+                    break;
+                default:
+                    innerText = "N";
+                    break;
+            }
+            return innerText;
         }
 
         private void SaveDigital360Settings(XmlDocument p_objXmlDocument)
@@ -2549,53 +2474,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     if (objNode != null)
                     {
                         sControlType = ((XmlElement)objNode).GetAttribute("type").Trim().ToLower();
-                        switch (sControlType)
-                        {
-                            case "radio":
-                            case "combobox":
-                                sValue = ((XmlElement)objNode).GetAttribute("value").ToUpper() == "NULL" ? "null" : ((XmlElement)objNode).GetAttribute("value");
-                                break;
-                            case "checkbox":
-                                if (Conversion.ConvertStrToBool(objNode.InnerText))
-                                    sValue = "-1";
-                                else
-                                    sValue = "0";
-                                break;
-                            case "date":
-                                sValue = Conversion.GetDate(objNode.InnerText);
-                                break;
-                            case "time":
-                                sValue = Conversion.GetTime(objNode.InnerText);
-                                break;
-                            case "code":
-                                sValue = ((XmlElement)objNode).GetAttribute("codeid");
-                                break;
-                            case "orgh":
-                                sValue = ((XmlElement)objNode).GetAttribute("codeid");
-                                break;
-                            case "numeric":
-                                sValue = objNode.InnerText == "" ? "0" : objNode.InnerText;
-                                break;
-                            default:
-                                XmlNode node = objNode.Attributes["codeid"];
-                                if (node != null)
-                                {
-                                    sValue = node.Value;
-                                }
-                                else
-                                {
-                                    sValue = objNode.InnerText.ToUpper() == "NULL" ? "null" : objNode.InnerText;
-                                }
-                                break;
-                        }
+                        sValue =  GetDigital360NodeVal(objNode, sControlType);
+                        
                         objSettings.AssignSystemSettings(arrSystemFields[sPropertyName].ToString(), sValue);
                     }
                 }
                 objSettings.SaveSystemSettings();
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -2603,12 +2491,58 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
+        private string GetDigital360NodeVal(XmlNode objNode, string sControlType)
+        {
+            string sValue = default(string);
+            switch (sControlType)
+            {
+                case "radio":
+                case "combobox":
+                    sValue = ((XmlElement)objNode).GetAttribute("value").ToUpper() == "NULL" ? "null" : ((XmlElement)objNode).GetAttribute("value");
+                    break;
+                case "checkbox":
+                    if (Conversion.ConvertStrToBool(objNode.InnerText))
+                        sValue = "-1";
+                    else
+                        sValue = "0";
+                    break;
+                case "date":
+                    sValue = Conversion.GetDate(objNode.InnerText);
+                    break;
+                case "time":
+                    sValue = Conversion.GetTime(objNode.InnerText);
+                    break;
+                case "code":
+                    sValue = ((XmlElement)objNode).GetAttribute("codeid");
+                    break;
+                case "orgh":
+                    sValue = ((XmlElement)objNode).GetAttribute("codeid");
+                    break;
+                case "numeric":
+                    sValue = objNode.InnerText == "" ? "0" : objNode.InnerText;
+                    break;
+                default:
+                    XmlNode node = objNode.Attributes["codeid"];
+                    if (node != null)
+                    {
+                        sValue = node.Value;
+                    }
+                    else
+                    {
+                        sValue = objNode.InnerText.ToUpper() == "NULL" ? "null" : objNode.InnerText;
+                    }
+                    break;
+            }
+            return sValue;
+        }
+
         private void DisableSSO()
         {
             string m_sConnectionStrSecurity = connectionStrings.RMXSecurity;
-            string sQuery = "SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_SSO'";
+           StringBuilder sQuery = new StringBuilder();
+            sQuery.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_SSO'");
             bool isSSOLicenced = false;
-            using (DbReader reader = DbFactory.GetDbReader(ConnectString, sQuery))
+            using (DbReader reader = DbFactory.GetDbReader(ConnectString, sQuery.ToString()))
             {
                 if (reader.Read())
                 {
@@ -2617,9 +2551,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             if (!isSSOLicenced)
             {
-                sQuery = "";
-                sQuery = "UPDATE AUTH_PROVIDER SET ENABLED=0 WHERE AUTH_PROVIDER_TYPE_ID=3";
-                DbFactory.ExecuteNonQuery(m_sConnectionStrSecurity, sQuery);
+                sQuery.Remove(0, sQuery.Length);
+                sQuery.Append("UPDATE AUTH_PROVIDER SET ENABLED=0 WHERE AUTH_PROVIDER_TYPE_ID=3");
+                DbFactory.ExecuteNonQuery(m_sConnectionStrSecurity, sQuery.ToString());
             }
         }
 
@@ -2628,12 +2562,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         /// <param name="sSysTableName">System table Name</param>
         /// <param name="sUserTableName">User Table Name</param>
-        /// <param name="iGlossType">Glossary Type</param>
         /// <param name="iNLSCode">Language Code</param>
         /// <param name="lParentTableID">Parent table Id</param>
         /// <param name="objCon">Connection Object</param>
         /// <returns></returns>
-        private int UpdateGlossary(string sSysTableName, string sUserTableName, int iGlossType, int iNLSCode, int lParentTableID, DbConnection objCon)
+        private int UpdateGlossary(string sSysTableName, string sUserTableName,  int iNLSCode, int lParentTableID, DbConnection objCon)
         {
             string sSQL = string.Empty;
             int iTableID = 0;
@@ -2730,7 +2663,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             XmlNode objNode = null;
             string sControlType = string.Empty;
-            string sValue = string.Empty;
             Claims.Settings.SysSettings objSettings = new Claims.Settings.SysSettings(ConnectString, m_iClientId, configKeys, connectionStrings);
             try
             {
@@ -2745,41 +2677,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         }
 
                         sControlType = ((XmlElement)objNode).GetAttribute("type").Trim().ToLower();
-                        switch (sControlType)
-                        {
-                            case "radio":
-                            case "combobox":
-                                sValue = ((XmlElement)objNode).GetAttribute("value").ToUpper() == "NULL" ? "null" : ((XmlElement)objNode).GetAttribute("value");
-                                break;
-                            case "checkbox":
-                                if (Conversion.ConvertStrToBool(objNode.InnerText))
-                                    sValue = "-1";
-                                else
-                                    sValue = "0";
-                                break;
-                            case "date":
-                                sValue = Conversion.GetDate(objNode.InnerText);
-                                break;
-                            case "time":
-                                sValue = Conversion.GetTime(objNode.InnerText);
-                                break;
-                            case "code":
-                                sValue = ((XmlElement)objNode).GetAttribute("codeid");
-                                break;
-                            case "orgh":
-                                sValue = ((XmlElement)objNode).GetAttribute("codeid");
-
-                                break;
-
-                            case "numeric":
-                                sValue = objNode.InnerText == "" ? "0" : objNode.InnerText;
-                                break;
-                            default:
-
-                                sValue = objNode.InnerText.ToUpper() == "NULL" ? "null" : objNode.InnerText;
-                                break;
-                        }
-                        objSettings.AssignSystemSettings(arrSystemFields[sPropertyName].ToString(), sValue);
+                        objSettings.AssignSystemSettings(arrSystemFields[sPropertyName].ToString(), GetDigital360NodeVal(objNode, sControlType));
                     }
                     else
                     {
@@ -2788,9 +2686,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 objSettings.SaveSystemSettings();
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -2808,9 +2706,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 DbFactory.ExecuteNonQuery(this.ConnectString, sSql);
             }
 
-            catch (Exception ex)
+            catch (Exception)
             {
-                throw ex;
+                throw;
             }
         }
 
@@ -2833,10 +2731,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sPwd = RMCryptography.EncryptString(sPwd);
                     sPwdKey = objNode.InnerText;
                 }
-                if (File.Exists(umFilepath))
+                if (File.Exists(umFilepath) && (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
                 {
-                    if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
-                        IsUseMaster = true;
+                    IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSCM", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
                 {
@@ -2880,10 +2777,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sPwd = RMCryptography.EncryptString(sPwd);
                     sPwdKey = objNode.InnerText;
                 }
-                if (File.Exists(umFilepath))
+                if (File.Exists(umFilepath) && (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
                 {
-                    if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
-                        IsUseMaster = true;
+                    IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSSE", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
                 {
@@ -2926,10 +2822,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sPwd = RMCryptography.EncryptString(sPwd);
                     sPwdKey = objNode.InnerText;
                 }
-                if (File.Exists(umFilepath))
+                if (File.Exists(umFilepath) && (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
                 {
-                    if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
-                        IsUseMaster = true;
+                    IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSCPROG", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
                 {
@@ -2974,10 +2869,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sPwd = RMCryptography.EncryptString(sPwd);
                     sPwdKey = objNode.InnerText;
                 }
-                if (File.Exists(umFilepath))
+                if (File.Exists(umFilepath) && (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
                 {
-                    if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
-                        IsUseMaster = true;
+                    IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSCDT", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
                 {
@@ -3020,10 +2914,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sPwd = RMCryptography.EncryptString(sPwd);
                     sPwdKey = objNode.InnerText;
                 }
-                if (File.Exists(umFilepath))
+                if (File.Exists(umFilepath) && (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
                 {
-                    if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
-                        IsUseMaster = true;
+                    IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSCC", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
                 {
@@ -3067,10 +2960,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sPwd = RMCryptography.EncryptString(sPwd);
                     sPwdKey = objNode.InnerText;
                 }
-                if (File.Exists(umFilepath))
+                if (File.Exists(umFilepath) && (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
                 {
-                    if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
-                        IsUseMaster = true;
+                    IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSBRS", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
                 {
@@ -3113,10 +3005,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sPwd = RMCryptography.EncryptString(sPwd);
                     sPwdKey = objNode.InnerText;
                 }
-                if (File.Exists(umFilepath))
+                if (File.Exists(umFilepath) && (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
                 {
-                    if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
-                        IsUseMaster = true;
+                    IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYS" + sLOB, ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
                 {
@@ -3187,9 +3078,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sPwd = RMCryptography.EncryptString(sPwd);
                     sPwdKey = objNode.InnerText;
                 }
-                if (File.Exists(umFilepath))
+                if (File.Exists(umFilepath) && (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
                 {
-                    if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSEP", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
@@ -3273,9 +3163,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sPwdKey = objNode.InnerText;
                 }
 
-                if (File.Exists(umFilepath))
+                if (File.Exists(umFilepath) && (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
                 {
-                    if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSEP", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
@@ -3302,29 +3191,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        /// <summary>
-        /// Financial History Change
-        /// </summary>
-        /// <param name="p_objXmlDoc">Input xml document</param>
-        /// <returns>xml input</returns>
-        private XmlDocument FinHistChange(XmlDocument p_objXmlDoc)
-        {
-            DbConnection objCon = null;
-            try
-            {
-                using (objCon = DbFactory.GetDbConnection(base.ConnectString))
-                {
-                    objCon.Open();
-                    objCon.ExecuteNonQuery("UPDATE GLOSSARY SET DTTM_LAST_UPDATE = '00000000' WHERE SYSTEM_TABLE_NAME = 'FINANCIAL_HIST'");
-                }
-                return p_objXmlDoc;
-            }
-            catch (Exception p_objEx)
-            {
-                throw new RMAppException(Globalization.GetString("SystemParameter.FinHistChange.Err", m_iClientId), p_objEx);
-            }
-        }
-
+        
         /// <summary>
         /// Checks for the Use data collection templates password.
         /// </summary>
@@ -3371,7 +3238,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
                 }
 
-                DateTime updateDate = DateTime.MinValue;
+                DateTime updateDate;
                 DateTime.TryParseExact(licenseDate, "yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out updateDate);
 
                 if (!(DateTime.Now.Date >= updateDate.AddDays(-1) && DateTime.Now.Date < updateDate.AddDays(4)))
@@ -3453,7 +3320,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         inValidPasswd = true;
                     }
                 }
-                DateTime updateDate = DateTime.MinValue;
+                DateTime updateDate;
                 DateTime.TryParseExact(licenseDate, "yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out updateDate);
 
 
@@ -3612,9 +3479,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sPwd = RMCryptography.EncryptString(sPwd);
                     sPwdKey = objNode.InnerText;
                 }
-                if (File.Exists(umFilepath))
+                if (File.Exists(umFilepath) && (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
                 {
-                    if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSPSORS", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
@@ -3677,34 +3543,28 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                         using (objRdr = objDBCon.ExecuteReader(sSQL))
                         {
-                            if (objRdr.Read())
-                                iTriggerExist = -1;
-                            else
-                                iTriggerExist = 0;
+                            iTriggerExist = objRdr.Read() ? -1 : 0;
                         }
-                        if (iUseLegacyComments == 0 && iUseLgcyComments == -1)
+                        if (iUseLegacyComments == 0 && iUseLgcyComments == -1 && iTriggerExist == 0)
                         {
-                            if (iTriggerExist == 0)
-                            {
                                 RMConfigurator objRMConfig = new RMConfigurator(configKeys);
                                 if (objDBCon.DatabaseType.ToString() == Constants.DB_SQLSRVR)
                                 {
                                     string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, @"Claims\Comment_SQL_Trigger.sql");
-                                    ExcecuteScript(sPath, false, objDBCon);
+                                    ExcecuteScript(sPath,  objDBCon);
                                 }
                                 else if (objDBCon.DatabaseType.ToString() == Constants.DB_ORACLE)
                                 {
                                     string sPath = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, @"Claims\Comment_Oracle_Trigger.sql");
-                                    ExcecuteScript(sPath, false, objDBCon);
+                                    ExcecuteScript(sPath, objDBCon);
                                 }
-                            }
                         }
                     }
                 }
             }
-            catch (Exception p_objEx)
+            catch (Exception)
             {
-                throw p_objEx;
+                throw;
 
             }
             finally
@@ -3719,13 +3579,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 p_objConnection.ExecuteNonQuery(p_sSql);
             }
-            catch (Exception p_objExp)
+            catch (Exception)
             {
-                throw p_objExp;
+                throw;
             }
         }
 
-        private void ExcecuteScript(string p_sScriptFilePath, bool p_bIgnoreErrors, DbConnection p_objConn)
+        private void ExcecuteScript(string p_sScriptFilePath, DbConnection p_objConn)
         {
             string sContent;
             bool bIsProceed = false;
@@ -3736,10 +3596,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     while (true)
                     {
-                        if ((sContent = objReader.ReadLine()) != null)
+                        if ((sContent = objReader.ReadLine()) != null && sContent.Trim() != "")
                         {
-                            if (sContent.Trim() != "")
-                            {
+                            
                                 bIsProceed = true;
 
                                 if (sContent.ToUpper().Trim() != "GO" && sContent.ToUpper().Trim() != "/")
@@ -3749,24 +3608,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                     sSQL += " " + sContent;
                                 }
 
-                                if (bIsProceed)
-                                {
-                                    if (!p_bIgnoreErrors)
-                                        RunSql(sSQL, p_objConn);
-                                    else
-                                    {
-                                        try
-                                        {
-                                            RunSql(sSQL, p_objConn);
-
-                                        }
-                                        catch (Exception)
-                                        {
-                                        }
-                                    }
-                                    sSQL = "";
-                                }
+                            if (bIsProceed)
+                            {
+                                RunSql(sSQL, p_objConn);
+                                sSQL = "";
                             }
+                           
                         }
                         else
                             break;
@@ -3774,9 +3621,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objReader.Close();
                 }
             }
-            catch (Exception p_objExp)
+            catch (Exception)
             {
-                throw p_objExp;
+                throw;
             }
         }
 
@@ -3837,9 +3684,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
 
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                throw ex;
+                throw;
             }
         }
 
@@ -3893,9 +3740,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sPwd = RMCryptography.EncryptString(sPwd);
                     sPwdKey = objNode.InnerText;
                 }
-                if (File.Exists(umFilepath))
+                if (File.Exists(umFilepath) && (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
                 {
-                    if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSSSO", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
@@ -3940,9 +3786,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sPwd = RMCryptography.EncryptString(sPwd);
                     sPwdKey = objNode.InnerText;
                 }
-                if (File.Exists(umFilepath))
+                if (File.Exists(umFilepath) && (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
                 {
-                    if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSRE", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
@@ -4012,7 +3857,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
                 }
 
-                DateTime updateDate = DateTime.MinValue;
+                DateTime updateDate;
                 DateTime.TryParseExact(licensedate, "yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out updateDate);
 
                 if (!(DateTime.Now.Date >= updateDate.AddDays(-1) && DateTime.Now.Date <= updateDate.AddDays(3)))
@@ -4153,7 +3998,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         inValidPasswd = true;
                     }
                 }
-                DateTime updateDate = DateTime.MinValue;
+                DateTime updateDate;
                 DateTime.TryParseExact(licensedate, "yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out updateDate);
                 if (!(DateTime.Now.Date >= updateDate.AddDays(-1) && DateTime.Now.Date < updateDate.AddDays(4)))
                 {
@@ -4205,9 +4050,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sPwdKey = objNode.InnerText;
                 }
 
-                if (File.Exists(umFilepath))
+                if (File.Exists(umFilepath) && (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
                 {
-                    if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSMM", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
@@ -4297,9 +4141,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sPwd = RMCryptography.EncryptString(objNode.InnerText);
                     sPwdKey = objNode.InnerText;
                 }
-                if (File.Exists(umFilepath))
+                if (File.Exists(umFilepath) && (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
                 {
-                    if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSDS", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
@@ -4385,9 +4228,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sPwd = RMCryptography.EncryptString(objNode.InnerText);
                     sPwdKey = objNode.InnerText;
                 }
-                if (File.Exists(umFilepath))
+                if (File.Exists(umFilepath) && (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
                 {
-                    if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSODGMTG", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
@@ -4431,9 +4273,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sPwd = RMCryptography.EncryptString(objNode.InnerText);
                     sPwdKey = objNode.InnerText;
                 }
-                if (File.Exists(umFilepath))
+                if (File.Exists(umFilepath) && (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
                 {
-                    if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSODGRTW", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
@@ -4478,9 +4319,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sPwd = RMCryptography.EncryptString(objNode.InnerText);
                     sPwdKey = objNode.InnerText;
                 }
-                if (File.Exists(umFilepath))
+                if (File.Exists(umFilepath) && (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
                 {
-                    if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSXYBMBR", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
@@ -4524,9 +4364,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sPwd = RMCryptography.EncryptString(objNode.InnerText);
                     sPwdKey = objNode.InnerText;
                 }
-                if (File.Exists(umFilepath))
+                if (File.Exists(umFilepath) && (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
                 {
-                    if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSODGRC", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
@@ -4611,9 +4450,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sPwd = RMCryptography.EncryptString(objNode.InnerText);
                     sPwdKey = objNode.InnerText;
                 }
-                if (File.Exists(umFilepath))
+                if (File.Exists(umFilepath) && (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
                 {
-                    if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
                         IsUseMaster = true;
                 }
 
@@ -4662,26 +4500,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="encryptedLicense"></param>
-        /// <returns></returns>
-        private static string GetExactKey(string encryptedLicense)
-        {
-            string key = string.Empty;
-            for (int i = 1; i <= encryptedLicense.Length; i++)
-            {
-                key = key + encryptedLicense[i - 1];
-                if (i % 5 == 0 && i != encryptedLicense.Length)
-                    key = key + "-";
-
-            }
-            return key.ToUpper();
-
-        }
-
-        /// <summary>
+         /// <summary>
         /// Update Api Hit Count.
         /// </summary>
         /// <param name="hitCount">Hit Count.</param>
@@ -4813,9 +4632,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sPwd = RMCryptography.EncryptString(objNode.InnerText);
                     sPwdKey = objNode.InnerText;
                 }
-                if (File.Exists(umFilepath))
+                if (File.Exists(umFilepath) && (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
                 {
-                    if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSCOPART", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
@@ -4860,9 +4678,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sPwd = RMCryptography.EncryptString(objNode.InnerText);
                     sPwdKey = objNode.InnerText;
                 }
-                if (File.Exists(umFilepath))
+                if (File.Exists(umFilepath) && (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
                 {
-                    if (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY))
                         IsUseMaster = true;
                 }
                 if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSWORKFLOW", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
