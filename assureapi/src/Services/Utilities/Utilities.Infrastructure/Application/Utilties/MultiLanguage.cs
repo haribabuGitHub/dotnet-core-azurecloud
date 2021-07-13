@@ -39,12 +39,12 @@ namespace Claims.Application.RMUtilities
 
         public struct MultiParamStruct
         {
-            public string sRowId;
-            public bool isDefaultCountry;
-            public bool useGST;
-            public bool autocalcDescAdj;
-            public double dblGSTRate;
-            public int iGSTNLength;
+            public string sRowId { get; set; }
+            public bool isDefaultCountry { get; set; }
+            public bool useGST { get; set; }
+            public bool autocalcDescAdj { get; set; }
+            public double dblGSTRate { get; set; }
+            public int iGSTNLength { get; set; }
         }
 
         /// <summary>
@@ -496,7 +496,7 @@ namespace Claims.Application.RMUtilities
 
         }
 
-        private XmlDocument GetFormatListsData(XmlDocument p_objXmlDocument, XmlElement objElm, string countryId)
+        private void GetFormatListsData(XmlDocument p_objXmlDocument, XmlElement objElm, string countryId)
         {
             XmlElement objMaskLength;
             XmlElement objElmMaskDirection;
@@ -585,12 +585,11 @@ namespace Claims.Application.RMUtilities
                 {
                     xmlElement.InnerText = "False";
                 }
-                return p_objXmlDocument;
 
             }
         }
 
-        private XmlDocument GetLanguageFormatsXmlList(XmlDocument objXmlDocument, XmlElement objElement, int defaultCountry, string sql)
+        private void GetLanguageFormatsXmlList(XmlDocument objXmlDocument, XmlElement objElement, int defaultCountry, string sql)
         {
             string sCountryRowId = string.Empty;
             using (DbReader objRead = DbFactory.GetDbReader(this.connectString, sql))
@@ -629,16 +628,18 @@ namespace Claims.Application.RMUtilities
 
                 }
             }
-            return objXmlDocument;
         }
 
-        private XmlDocument GetLanguageFormatsInnerXmlList(XmlDocument objXmlDocument, XmlElement objElement, XmlElement objLstRow, int defaultCountry, string sCountryRowId)
+        private void GetLanguageFormatsInnerXmlList(XmlDocument objXmlDocument, XmlElement objElement, XmlElement objLstRow, int defaultCountry, string sCountryRowId)
         {
+            XmlElement objRowTxt = null;
+            XmlElement objRowTxt1 = null;
+            XmlElement objRowTxt2 = null;
             try
             {
-                XmlElement objRowTxt = objXmlDocument.CreateElement("SSNFormat");
-                XmlElement objRowTxt1 = objXmlDocument.CreateElement("MaskDirection");
-                XmlElement objRowTxt2 = objXmlDocument.CreateElement("MaskLength");
+                 objRowTxt = objXmlDocument.CreateElement("SSNFormat");
+                 objRowTxt1 = objXmlDocument.CreateElement("MaskDirection");
+                 objRowTxt2 = objXmlDocument.CreateElement("MaskLength");
                 string sSql = string.Format("SELECT SSN_FORMATDESC, MASK_LENGTH, MASK_DIRECTION FROM SSN_FORMAT WHERE COUNTRY_ID='{0}'", sCountryRowId);
                 string sSSNDesc = string.Empty;
                 string sMaskDirection = string.Empty;
@@ -723,23 +724,21 @@ namespace Claims.Application.RMUtilities
                 }
 
                 objElement.AppendChild(objLstRow);
-                return objXmlDocument;
             }
-            catch (Exception)
+            finally
             {
-                throw;
+                objRowTxt = null;
+                objRowTxt1 = null;
+                objRowTxt2 = null;
             }
+           
         }
 
-        private XmlDocument SaveXmlList(XmlDocument p_objXmlDocument)
+        private void SaveXmlList(XmlDocument p_objXmlDocument)
         {
             XmlElement objElm;
-            string[] sDataSeparator = { "," };
-            string[] sValue = { };
             string sTemp = string.Empty;
             string sLangId = string.Empty;
-            string maskDirection = string.Empty;
-            DbWriter objWriter;
             MultiParamStruct multiParamStruct;
 
             try
@@ -762,11 +761,13 @@ namespace Claims.Application.RMUtilities
                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='DefaultCountry']");
                     if (objElm != null && Conversion.ConvertStrToBool(objElm.InnerText))
                     {
-                        objWriter = DbFactory.GetDbWriter(this.connectString);
-                        objWriter.Tables.Add("PARMS_NAME_VALUE");
-                        objWriter.Fields.Add("STR_PARM_VALUE", multiParamStruct.sRowId);
-                        objWriter.Where.Add(" PARM_NAME='DEFAULT_COUNTRY'");
-                        objWriter.Execute();
+                        using (DbWriter objWriter = DbFactory.GetDbWriter(this.connectString))
+                        {
+                            objWriter.Tables.Add("PARMS_NAME_VALUE");
+                            objWriter.Fields.Add("STR_PARM_VALUE", multiParamStruct.sRowId);
+                            objWriter.Where.Add(" PARM_NAME='DEFAULT_COUNTRY'");
+                            objWriter.Execute();
+                        }
                         multiParamStruct.isDefaultCountry = true;
                     }
                     else if (objElm != null && !Conversion.ConvertStrToBool(objElm.InnerText) && (Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(this.connectString, " SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME = 'DEFAULT_COUNTRY'"), this.clientId) == Conversion.ConvertStrToInteger(multiParamStruct.sRowId)))
@@ -787,15 +788,14 @@ namespace Claims.Application.RMUtilities
                 }
 
                 SaveInnerXmlList(p_objXmlDocument, multiParamStruct);
-                return p_objXmlDocument;
             }
-            catch (Exception)
+            finally 
             {
-                throw;
+                objElm = null;
             }
         }
 
-        private XmlDocument SaveInnerXmlList(XmlDocument p_objXmlDocument, MultiParamStruct multiParamStruct)
+        private void SaveInnerXmlList(XmlDocument p_objXmlDocument, MultiParamStruct multiParamStruct)
         {
             XmlElement objElm;
             DbWriter dbr = null;
@@ -806,40 +806,44 @@ namespace Claims.Application.RMUtilities
                 sql = "SELECT * FROM PHONE_FORMAT WHERE COUNTRY_ID=" + multiParamStruct.sRowId;
                 using (DbReader objRead = DbFactory.GetDbReader(this.connectString, sql))
                 {
-                    dbr = DbFactory.GetDbWriter(this.connectString);
-                    dbr.Tables.Add("PHONE_FORMAT");
-                    if (objRead.Read())
+                    using ( dbr = DbFactory.GetDbWriter(this.connectString))
                     {
-                        dbr.Where.Add(string.Format("COUNTRY_ID={0}", multiParamStruct.sRowId));
+                        dbr.Tables.Add("PHONE_FORMAT");
+                        if (objRead.Read())
+                        {
+                            dbr.Where.Add(string.Format("COUNTRY_ID={0}", multiParamStruct.sRowId));
+                        }
+                        else
+                        {
+                            dbr.Fields.Add("COUNTRY_ID", multiParamStruct.sRowId);
+                        }
+                        dbr.Fields.Add("PHONE_FORMATDESC", sTemp);
+                        dbr.Execute();
+                        dbr.Reset(true);
                     }
-                    else
-                    {
-                        dbr.Fields.Add("COUNTRY_ID", multiParamStruct.sRowId);
-                    }
-                    dbr.Fields.Add("PHONE_FORMATDESC", sTemp);
-                    dbr.Execute();
-                    dbr.Reset(true);
                 }
                 if (multiParamStruct.isDefaultCountry)
                 {
                     sql = "SELECT * FROM PHONE_FORMAT WHERE COUNTRY_ID=-1";
                     using (DbReader objRead = DbFactory.GetDbReader(this.connectString, sql))
                     {
-                        dbr = DbFactory.GetDbWriter(this.connectString);
-                        dbr.Tables.Add("PHONE_FORMAT");
-
-                        if (objRead.Read())
+                        using (dbr = DbFactory.GetDbWriter(this.connectString))
                         {
-                            dbr.Where.Add("COUNTRY_ID=-1");
-                        }
-                        else
-                        {
-                            dbr.Fields.Add("COUNTRY_ID", "-1");
-                        }
+                            dbr.Tables.Add("PHONE_FORMAT");
 
-                        dbr.Fields.Add("PHONE_FORMATDESC", sTemp);
-                        dbr.Execute();
-                        dbr.Reset(true);
+                            if (objRead.Read())
+                            {
+                                dbr.Where.Add("COUNTRY_ID=-1");
+                            }
+                            else
+                            {
+                                dbr.Fields.Add("COUNTRY_ID", "-1");
+                            }
+
+                            dbr.Fields.Add("PHONE_FORMATDESC", sTemp);
+                            dbr.Execute();
+                            dbr.Reset(true);
+                        }
                     }
                 }
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='ZipCodeFormats']");
@@ -855,20 +859,15 @@ namespace Claims.Application.RMUtilities
                 }
 
                 SaveData(p_objXmlDocument, multiParamStruct);
-                return p_objXmlDocument;
             }
-            catch (Exception)
+            finally
             {
-                throw;
+                objElm = null;
             }
         }
 
-        private XmlDocument SaveData(XmlDocument p_objXmlDocument, MultiParamStruct multiParamStruct)
+        private void SaveData(XmlDocument p_objXmlDocument, MultiParamStruct multiParamStruct)
         {
-            bool useGST = false;
-            bool autocalcDescAdj = false;
-            double dblGSTRate = 0;
-            int iGSTNLength = 0;
             XmlElement objElm;
             DbWriter dbr = null;
             string sql;
@@ -915,34 +914,22 @@ namespace Claims.Application.RMUtilities
                 }
 
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseGST']");
-                if (objElm != null)
-                {
-                    useGST = Conversion.ConvertStrToBool(objElm.InnerText);
-                }
 
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='AutoCalcDescAdj']");
-                if (objElm != null)
-                {
-                    autocalcDescAdj = Conversion.ConvertStrToBool(objElm.InnerText);
-                }
 
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='GSTNLength']");
-                if (objElm != null)
-                {
-                    iGSTNLength = Conversion.ConvertStrToInteger(objElm.InnerText);
-                }
 
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='GSTRate']");
-                if (objElm != null)
-                {
-                    dblGSTRate = Conversion.ConvertStrToDouble(objElm.InnerText);
-                }
+                
                 SaveInnerData(multiParamStruct);
-                return p_objXmlDocument;
             }
-            catch (Exception)
+            finally
             {
-                throw;
+                objElm = null; 
+                if(dbr!=null)
+                {
+                    dbr.Dispose();
+                }
             }
 
         }
@@ -1013,10 +1000,12 @@ namespace Claims.Application.RMUtilities
                     dbr.Reset(true);
                 }
             }
-
-            catch (Exception)
+            finally
             {
-                throw;
+                if(dbr!=null)
+                {
+                    dbr.Dispose();
+                }
             }
 
         }

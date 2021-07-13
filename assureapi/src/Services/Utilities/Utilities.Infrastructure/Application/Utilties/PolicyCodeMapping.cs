@@ -84,11 +84,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 throw new RMAppException(Globalization.GetString("PolicyCodeMapping.Get.Error", m_iClientId), p_objEx);
             }
-            catch (Exception)
-            {
-                throw;
-
-            }
+           
             finally
             {
                 objDOM = null;
@@ -102,10 +98,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             XmlNode objElemParent = null;
             string sSql = null;
-            string sTableName = string.Empty;
             string sTableNmsuffix = string.Empty,
-            sTableNm = string.Empty,
-            sPolicySystemID = string.Empty;
+            sTableNm = string.Empty;
             string sMappingTablePrefix = string.Empty;
             MultiParamStruct multiParamStruct;
             try
@@ -197,10 +191,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 throw new RMAppException(Globalization.GetString("PolicyCodeMapping.Save.Error", m_iClientId), p_objRMExp);
 
             }
-            catch (Exception)
-            {
-                throw;
-            }
+            
             finally
             {
                 if (objCon != null)
@@ -253,7 +244,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sTableId = string.Empty;
             LocalCache objCache = new LocalCache(m_sConnString, m_iClientId, configKeys, connectionStrings);
             string sSql;
-            DbReader objDbReader = null;
             XmlDocument objDOM;
             XmlNode objElemParent, objElemChild;
             XmlElement objElemTemp;
@@ -269,37 +259,28 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sTableId = objCache.GetTableId("CLAIM_TYPE").ToString();
 
                 sSql = "SELECT CODE_DESC,CODES_TEXT.CODE_ID FROM CODES,CODES_TEXT,GLOSSARY WHERE GLOSSARY.TABLE_ID = " + sTableId + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG <> -1 ORDER BY CODE_DESC ";
-                objDbReader = DbFactory.GetDbReader(m_sConnString, sSql);
-                objDOM = new XmlDocument();
-                objElemParent = objDOM.CreateElement("PolicyCodeMapping");
-                objDOM.AppendChild(objElemParent);
-                objElemChild = objDOM.CreateElement("RMClaimTypes");
-                while (objDbReader.Read())
+                using (DbReader objDbReader = DbFactory.GetDbReader(m_sConnString, sSql))
                 {
-                    objElemTemp = objDOM.CreateElement("option");
-                    objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objDbReader.GetValue("CODE_ID")));
-                    objElemTemp.InnerText = Conversion.ConvertObjToStr(objDbReader.GetValue("CODE_DESC"));
-                    objElemChild.AppendChild(objElemTemp);
+                    objDOM = new XmlDocument();
+                    objElemParent = objDOM.CreateElement("PolicyCodeMapping");
+                    objDOM.AppendChild(objElemParent);
+                    objElemChild = objDOM.CreateElement("RMClaimTypes");
+                    while (objDbReader.Read())
+                    {
+                        objElemTemp = objDOM.CreateElement("option");
+                        objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objDbReader.GetValue("CODE_ID")));
+                        objElemTemp.InnerText = Conversion.ConvertObjToStr(objDbReader.GetValue("CODE_DESC"));
+                        objElemChild.AppendChild(objElemTemp);
+                    }
+                    objDOM.FirstChild.AppendChild(objElemChild);
+                    objDbReader.Close();
                 }
-                objDOM.FirstChild.AppendChild(objElemChild);
-                objDbReader.Close();
                 return objDOM;
             }
-            catch (Exception)
-            {
-                throw;
-            }
+            
             finally
             {
-                if (objCache != null)
-                {
-                    objCache = null;
-                }
-                if (objDbReader != null)
-                {
-                    objDbReader.Dispose();
-                    objDbReader = null;
-                }
+                objCache = null;
             }
         }
 
@@ -349,10 +330,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 GetCodeDetailsOtherData(p_objXmlDocument, sSql, multiParamStruct);
             }
-            catch (Exception)
-            {
-                throw;
-            }
+            
             finally
             {
                 if (objcache != null)
@@ -436,9 +414,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 GetCodeDetailsInnerData(p_objXmlDocument, sSql, multiParamStruct);
             }
-            catch (Exception)
+           finally
             {
-                throw;
+                 objElemChild = null;
+                 objElemTemp = null;
+                objcache = null;
             }
         }
         private void GetCodeDetailsInnerData(XmlDocument p_objXmlDocument, string sSql, MultiParamStruct multiParamStruct)
@@ -472,9 +452,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
                 }
             }
-            catch (Exception)
+           finally
             {
-                throw;
+                objElemTemp = null;
             }
         }
 
@@ -482,8 +462,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             string sSql = string.Empty;
 
-            try
-            {
                 if (multiParamStruct.sCodeType == multiParamStruct.iStateTableId.ToString())
                 {
                     if (DbFactory.IsOracleDatabase(m_sConnString))
@@ -511,20 +489,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         sSql = "SELECT CODE_DESC,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE GLOSSARY.TABLE_ID= " + multiParamStruct.sPSTableID + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG<> -1 ORDER BY CODE_DESC";
                     }
                 }
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-            return sSql;
+                return sSql;
+            
         }
 
         private string GetCodeDetailsMultipleRelationshipWithNonZero(MultiParamStruct multiParamStruct)
         {
             string sSql = string.Empty;
-            try
-            {
-                if (multiParamStruct.sCodeType == multiParamStruct.iStateTableId.ToString())
+              
+            if (multiParamStruct.sCodeType == multiParamStruct.iStateTableId.ToString())
                 {
                     if (DbFactory.IsOracleDatabase(m_sConnString))
                     {
@@ -539,11 +512,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     sSql = "SELECT CODE_DESC,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE GLOSSARY.TABLE_ID= " + multiParamStruct.sPSTableID + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG<> -1 ORDER BY CODE_DESC";
                 }
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            
             return sSql;
         }
 

@@ -1,11 +1,9 @@
 ﻿
 using System;
 using Microsoft.Extensions.Configuration;
-using System.Data;
 using System.Xml;
 using Claims.Db;
 using System.Text;
-using System.Globalization;
 using Claims.ExceptionTypes;
 using Claims.Common;
 using System.Collections.Generic;
@@ -22,12 +20,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     public class MultiCurrency
     {
         #region Private Functions
-        private readonly string m_sUserName = string.Empty;
+        private readonly string m_sUserName ;
 
         /// <summary>
         /// Connection String
         /// </summary>
-        private readonly string m_sConnectString = string.Empty;
+        private readonly string m_sConnectString ;
         private readonly int m_iClientId = 0;//sonali
 
         /// <summary>
@@ -189,10 +187,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("MultiCurrency.GetSelectedMultiCurrencyInfo.Error", m_iClientId), p_objEx);
             }
-            catch (Exception)
-            {
-                throw;
-            }
+            
         }
 
         /// <summary>
@@ -461,19 +456,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private void SaveValidateXMLData(XmlDocument p_objXmlDocument)
         {
-            string sRowId = string.Empty;
             string sSourceCurrencyId = string.Empty;
             string sDestinationCurrencyId = string.Empty;
             string sExchangeRate = string.Empty;
             XmlElement objElm = null;
-            string sInverseExchangeRate = string.Empty;
             Double dExchangeRate = 0;
             string sSQL = string.Empty;
             Dictionary<string, string> strDictParams = new Dictionary<string, string>();
             MultiParamStruct multiParamStruct;
-
-            try
-            {
+           
                 multiParamStruct = new MultiParamStruct();
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='CurrencyRowId']");
                 if (objElm != null)
@@ -513,11 +504,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 DbFactory.ExecuteNonQuery(m_sConnectString, sSQL, strDictParams);
 
                 SaveInverseSQlData(multiParamStruct, sSQL, strDictParams);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            
         }
 
         private string SaveSqlDataResultWithRowID(MultiParamStruct multiParamStruct, Dictionary<string, string> strDictParams)
@@ -527,11 +514,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sSQL = string.Empty;
             string sSQLHist = string.Empty;
             string sISQL = string.Empty;
-            StringBuilder sbSql = new StringBuilder();
-            StringBuilder sbSqlHist = new StringBuilder();
 
-            try
-            {
                 using (DbConnection objConn = DbFactory.GetDbConnection(m_sConnectString))
                 {
                     string sLastUpdatedDttm = Conversion.GetDateTime(DateTime.Now.ToString("yyyyMMddHHmmss"));
@@ -555,20 +538,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     if (multiParamStruct.sExchangeRateDate == "")
                     {
                         sSQL = string.Format("UPDATE CURRENCY_RATE SET SOURCE_CURRENCY_CODE = {0} , DESTINATION_CURRENCY_CODE = {1} , EXCHANGE_RATE = {2}, EFFECTIVE_DATE = {3}, DTTM_RCD_ADDED = {4}, UPDATED_BY_USER='{5}' WHERE CURR_ROW_ID = {6}", "~SourceCurrency~", "~DestinationCurrency~", multiParamStruct.sExchangeRate, sLastUpdated, sLastUpdatedDttm, m_sUserName, multiParamStruct.sRowId);
-                        if (!string.IsNullOrEmpty(multiParamStruct.sInverseRowId))
-                        {
-                            sISQL = string.Format("UPDATE CURRENCY_RATE SET DESTINATION_CURRENCY_CODE = {0} , SOURCE_CURRENCY_CODE = {1} , EXCHANGE_RATE = {2}, EFFECTIVE_DATE = {3}, DTTM_RCD_ADDED = {4}, UPDATED_BY_USER='{5}' WHERE SOURCE_CURRENCY_CODE = {1} AND DESTINATION_CURRENCY_CODE = {0}", " ~SourceCurrency~", "~DestinationCurrency~", multiParamStruct.sInverseExchangeRate, sLastUpdated, sLastUpdatedDttm, m_sUserName);
-                        }
+                        
                         sSQLHist = string.Format("INSERT INTO CURRENCY_RATE_HIST(ROW_ID,CR_SOURCE_CURRENCY_CODE,CR_DESTINATION_CURRENCY_CODE,CR_EXCHANGE_RATE,CR_CURR_ROW_ID,CR_EXCHANGE_RATE_DATE,CR_EFFECTIVE_DATE,CR_DTTM_RCD_ADDED,CR_ADDED_BY_USER,CR_UPDATED_BY_USER,DTTM_RCD_ADDED,ADDED_BY_USER) SELECT {0},{1},{2},'{3}',CURR_ROW_ID,EXCHANGE_RATE_DATE,'{4}','{5}','{6}','{6}','{5}','{6}' FROM CURRENCY_RATE where CURR_ROW_ID={7}", iNextUIDHist, "~SourceCurrency~", "~DestinationCurrency~", multiParamStruct.sExchangeRate, sLastUpdated, sLastUpdatedDttm, m_sUserName, multiParamStruct.sRowId);
                     }
                     else
                     {
                         sSQL = string.Format("UPDATE CURRENCY_RATE SET SOURCE_CURRENCY_CODE = {0} , DESTINATION_CURRENCY_CODE = {1} , EXCHANGE_RATE = {2}, EFFECTIVE_DATE = {3}, DTTM_RCD_ADDED = {4}, EXCHANGE_RATE_DATE={5}, UPDATED_BY_USER='{6}' WHERE CURR_ROW_ID = {7}", "~SourceCurrency~", "~DestinationCurrency~", multiParamStruct.sExchangeRate, sLastUpdated, sLastUpdatedDttm, multiParamStruct.sExchangeRateDate, m_sUserName, multiParamStruct.sRowId);
-                        if (!string.IsNullOrEmpty(multiParamStruct.sInverseRowId))
-                        {
-                            sISQL = string.Format("UPDATE CURRENCY_RATE SET DESTINATION_CURRENCY_CODE = {0} , SOURCE_CURRENCY_CODE = {1} , EXCHANGE_RATE = {2}, EFFECTIVE_DATE = {3}, DTTM_RCD_ADDED = {4}, EXCHANGE_RATE_DATE={5}, UPDATED_BY_USER='{6}' WHERE CURR_ROW_ID = {7}", "~SourceCurrency~", "~DestinationCurrency~", multiParamStruct.sInverseExchangeRate, sLastUpdated, sLastUpdatedDttm, multiParamStruct.sExchangeRateDate, m_sUserName, multiParamStruct.sInverseRowId);
-
-                        }
 
                         sSQLHist = string.Format("INSERT INTO CURRENCY_RATE_HIST(ROW_ID,CR_SOURCE_CURRENCY_CODE,CR_DESTINATION_CURRENCY_CODE,CR_EXCHANGE_RATE,CR_CURR_ROW_ID,CR_EXCHANGE_RATE_DATE,CR_EFFECTIVE_DATE,CR_DTTM_RCD_ADDED,CR_ADDED_BY_USER,CR_UPDATED_BY_USER,DTTM_RCD_ADDED,ADDED_BY_USER) SELECT {0},{1},{2},'{3}',CURR_ROW_ID,'{4}','{5}','{6}','{7}','{7}','{6}','{7}' FROM CURRENCY_RATE where CURR_ROW_ID={8}", iNextUIDHist, "~SourceCurrency~", "~DestinationCurrency~", multiParamStruct.sExchangeRate, multiParamStruct.sExchangeRateDate, sLastUpdated, sLastUpdatedDttm, m_sUserName, multiParamStruct.sRowId);//pkandhari 
                     }
@@ -576,11 +551,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     DbFactory.ExecuteNonQuery(m_sConnectString, sSQLHist, strDictParams);//nkalra5 RMA-49377
                 }
                 return sSQL;
-            }
-            catch (Exception)
-            {
-                throw;
-            }
         }
 
         private string SaveSqlDataResultWithNullRowID(MultiParamStruct multiParamStruct)
@@ -589,7 +559,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             int iNextUID = 0;
             string sSQL = string.Empty;
             string sSQLHist = string.Empty;
-            string sISQL = string.Empty;
             StringBuilder sbSql = new StringBuilder();
             StringBuilder sbSqlHist = new StringBuilder();
 
@@ -660,18 +629,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 return sSQL;
             }
-            catch (Exception)
+            finally
             {
-                throw;
+                sbSql = null;
+                sbSqlHist = null;
             }
         }
 
         private void SaveInverseSQlData(MultiParamStruct multiParamStruct, string sISQL, Dictionary<string, string> strDictParams)
         {
-            string sSQL = string.Empty;
             string sSQLHist = string.Empty;
-            StringBuilder sbSqlHist = new StringBuilder();
-            StringBuilder sbSql = new StringBuilder();
+            StringBuilder sbSqlHist = null;
             StringBuilder sISql = new StringBuilder();
             int iNextUID = 0;
             int iNextUIDHist = 0;
@@ -708,8 +676,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         sISql = sISql.Append(")");
                         sISQL = sISql.ToString();
 
-                        sSQLHist = string.Empty;
-                        sbSqlHist = null;
                         sbSqlHist = new StringBuilder();
 
                         iNextUIDHist = Claims.Common.Utilities.GetNextUID(m_sConnectString, "CURRENCY_RATE_HIST", m_iClientId);
@@ -752,9 +718,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     m_Cache.Remove(String.Format("{0}_{1}_{2}", multiParamStruct.sSourceCurrencyId, multiParamStruct.sDestinationCurrencyId, m_sConnectString));
                 }
             }
-            catch (Exception)
+           
+            finally
             {
-                throw;
+                sSQLHist = null;
+                m_Cache = null;
             }
 
         }

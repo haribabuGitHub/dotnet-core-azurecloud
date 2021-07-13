@@ -36,7 +36,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Connection String
         /// </summary>
-        private readonly string m_sConnectString = "";
+        private readonly string m_sConnectString ;
 
         /// <summary>
         /// Name of the Code Table for finding the code id 
@@ -46,7 +46,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Private variable to store user name
         /// </summary>
-        private readonly string m_sUserName = "";
+        private readonly string m_sUserName ;
 
         /// <summary>
         /// userLogin
@@ -322,9 +322,30 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 objPolOptions.UpdatedByUser = m_sUserName;
                 objPolOptions.DttmRcdLastUpd = Conversion.GetDateTime(DateTime.Now.ToString("yyyyMMddHHmmss"));
-                objPolOptions.RoundAmounts = objPolOptXMLEle.GetElementsByTagName("RoundAmounts").Item(0).InnerText == "True" ? true : false;
-                objPolOptions.UseYear = objPolOptXMLEle.GetElementsByTagName("UseYear").Item(0).InnerText == "True" ? true : false;
-                objPolOptions.AuditCancelledPolicy = objPolOptXMLEle.GetElementsByTagName("AuditPolicy").Item(0).InnerText == "True" ? true : false;
+                if (objPolOptXMLEle.GetElementsByTagName("RoundAmounts").Item(0).InnerText == "True")
+                {
+                    objPolOptions.RoundAmounts = true;
+                }
+                else
+                {
+                    objPolOptions.RoundAmounts=false;
+                }
+                if (objPolOptXMLEle.GetElementsByTagName("UseYear").Item(0).InnerText == "True")
+                {
+                    objPolOptions.UseYear = true;
+                }
+                else
+                {
+                    objPolOptions.UseYear = false;
+                }
+                if(objPolOptXMLEle.GetElementsByTagName("AuditPolicy").Item(0).InnerText == "True")
+                {
+                    objPolOptions.AuditCancelledPolicy = true;
+                }
+                else
+                {
+                    objPolOptions.AuditCancelledPolicy = false;
+                }
                 objPolOptions.Placement = Conversion.ConvertStrToInteger(objPolOptXMLEle.GetElementsByTagName("Placement").Item(0).Attributes["codeid"].Value);
 
                 dictParams.Add("TABLENAME", TABLENAME);
@@ -1627,7 +1648,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private void InnerRateSetUpList(XmlDocument objXMLDocument, ArrayList objArrayList, XmlElement objXMLElement)
         {
             int iCounter = 0;
-            string sSQL = string.Empty;
             XmlElement objXMLChildElement = null;
             LocalCache objLocalCache = null;
             string sApplicableLevel = string.Empty;
@@ -1831,7 +1851,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private void InnerDiscountSetUpList(XmlDocument objXMLDocument, ArrayList objArrayList, XmlElement objXMLElement)
         {
             SelectedDiscount objSelectedDiscount = null;
-            string sSQL = string.Empty;
             XmlElement objXMLChildElement = null;
             LocalCache objLocalCache = null;
             int iCounter = 0;
