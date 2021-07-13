@@ -37,7 +37,7 @@ namespace Claims.UtilitiesAPI.Controllers
     /// </summary>
     [Route("thirdpartysetup")]
     [ApiController]
-    public class ThirdPartySetupController : NonFDMBaseController
+    public class ThirdPartySetupController : NonFdmBaseController
     {
         /// <summary>
         /// AppSetting Keys.

@@ -27,7 +27,7 @@ namespace Utilities.API.Controllers
     /// </summary>
     [Route("lineofbusinesses")]
     [ApiController]
-    public class LOBParameterController : NonFDMBaseController
+    public class LOBParameterController : NonFdmBaseController
     {
         /// <summary>
         /// logger.

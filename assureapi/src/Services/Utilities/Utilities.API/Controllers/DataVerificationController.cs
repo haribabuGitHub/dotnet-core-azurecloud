@@ -1,4 +1,8 @@
-﻿namespace Utilities.API.Controllers
+﻿// <copyright file="DataVerificationController.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace Utilities.API.Controllers
 {
     using System;
     using System.Collections.Generic;
@@ -6,14 +10,12 @@
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
-    using Utilities.API.Handlers.AccessHandler;
-    using Utilities.Application;
     using Microsoft.AspNetCore.Authorization;
-    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Primitives;
+    using Utilities.API.Handlers.AccessHandler;
+    using Utilities.Application;
 
     /// <summary>
     /// ImportTool Controller.
@@ -24,29 +26,19 @@
     public class DataVerificationController : ControllerBase
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="DataVerificationController"/> class.
-        /// </summary>
-        /// <param name="connectionStringProvider">Connectionstring provider.</param>
-        /// <param name="logger">logger.</param>
-        /// <param name="configKeys">IConfiguration config.</param>
-        /// <param name="httpContextAccessor">IHttpContextAccessor.</param>
-        /// <param name="helper">IDataVerificationHelper.</param>
-        public DataVerificationController(
-            IConnectionStringProvider connectionStringProvider,
-            IConfiguration configKeys,
-            IHttpContextAccessor httpContextAccessor,
-            IDataVerificationHelper helper)
-        {
-            this.connectionStrings = connectionStringProvider.GetConnectionStrings();
-            this.configKeys = configKeys;
-            this.httpContextAccessor = httpContextAccessor;
-            this.dataVerificationHelper = helper;
-        }
-
-        /// <summary>
         /// IDataVerificationHelper.
         /// </summary>
         private readonly IDataVerificationHelper dataVerificationHelper;
+
+        /// <summary>
+        /// Connection String List.
+        /// </summary>
+        private readonly ConnectionStrings connectionStrings;
+
+        /// <summary>
+        /// AppSetting Keys.
+        /// </summary>
+        private readonly IConfiguration configKeys;
 
         /// <summary>
         /// The user login.
@@ -54,19 +46,9 @@
         private UserLogin userLogin;
 
         /// <summary>
-        /// Connection String List.
-        /// </summary>
-        private ConnectionStrings connectionStrings;
-
-        /// <summary>
         /// Client id.
         /// </summary>
         private int? clientId;
-
-        /// <summary>
-        /// AppSetting Keys.
-        /// </summary>
-        private IConfiguration configKeys;
 
         /// <summary>
         /// The username.
@@ -79,9 +61,22 @@
         private string dsnName;
 
         /// <summary>
-        /// IHttpContextAccessor.
+        /// Initializes a new instance of the <see cref="DataVerificationController"/> class.
         /// </summary>
-        private IHttpContextAccessor httpContextAccessor;
+        /// <param name="connectionStringProvider">Connectionstring provider.</param>
+        /// <param name="logger">logger.</param>
+        /// <param name="configKeys">IConfiguration config.</param>
+        /// <param name="httpContextAccessor">IHttpContextAccessor.</param>
+        /// <param name="helper">IDataVerificationHelper.</param>
+        public DataVerificationController(
+            IConnectionStringProvider connectionStringProvider,
+            IConfiguration configKeys,
+            IDataVerificationHelper helper)
+        {
+            this.connectionStrings = connectionStringProvider.GetConnectionStrings();
+            this.configKeys = configKeys;
+            this.dataVerificationHelper = helper;
+        }
 
         /// <summary>
         /// Gets the userlogin.
@@ -93,7 +88,7 @@
         {
             get
             {
-                if (object.ReferenceEquals(this.userLogin, null))
+                if (this.userLogin is null)
                 {
                     this.userLogin = this.Request.HttpContext.Items["UserLogin"] as UserLogin ?? new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStrings);
                 }
@@ -111,7 +106,15 @@
             {
                 if (!this.clientId.HasValue)
                 {
-                    this.clientId = this.configKeys.GetValue<bool>("CloudDeployed") ? (this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : default(int)) : default(int);
+                    if (this.configKeys.GetValue<bool>("CloudDeployed"))
+                    {
+                        this.clientId = this.Request.Headers.TryGetValue("clientId", out StringValues value) ?
+                        Convert.ToInt32(RMCryptography.DecryptString(value)) : default;
+                    }
+                    else
+                    {
+                        this.clientId = default;
+                    }
                 }
 
                 return this.clientId.Value;

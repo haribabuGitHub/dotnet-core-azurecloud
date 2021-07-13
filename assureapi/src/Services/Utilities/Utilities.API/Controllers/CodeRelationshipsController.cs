@@ -27,7 +27,7 @@ namespace Utilities.API.Controllers
         /// </summary>
     [Route("[controller]")]
     [ApiController]
-    public class CodeRelationshipsController : NonFDMBaseController
+    public class CodeRelationshipsController : NonFdmBaseController
     {
         /// <summary>
         /// logger.

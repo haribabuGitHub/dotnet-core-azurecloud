@@ -1,4 +1,8 @@
-﻿namespace Claims.CodesAPI.Helpers
+﻿// <copyright file="CodesListManager.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace Claims.CodesAPI.Helpers
 {
     using System;
     using System.Collections.Generic;
@@ -13,117 +17,83 @@
     using Claims.Security;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
-    using Conversion = Common.Conversion;
-    using RMConfigurationManager = Common.RMConfigurationManager;
-    using RMSessionManager = Common.RMSessionManager;
+    using Conversion = Claims.Common.Conversion;
+    using RMConfigurationManager = Claims.Common.RMConfigurationManager;
+    using RMSessionManager = Claims.Common.RMSessionManager;
 
+    /// <summary>
+    /// The code list manager.
+    /// </summary>
     public class CodesListManager : ICodesListManager
     {
-        private IConfiguration configuration;
-        private ConnectionStrings connectionStrings;
-        Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
-        private CodesHelper helper { get => new CodesHelper(this.m_sConnectionString, this.m_iClientId, this.m_userLogin.objUser.NlsCode, authToken); }
+        private readonly IConfiguration configuration;
+        private readonly ConnectionStrings connectionStrings;
+        readonly Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
+
+        /// <summary>
+        /// Max no of Codes displayed on one page. Used for Paging on the screen.
+        /// </summary>
+        private int maxCodesPerPage = 1;
+
+        private CodesHelper Helper { get => new CodesHelper(this.configuration, this.connectionStrings, this.m_sConnectionString, this.m_iClientId, this.m_userLogin.objUser.NlsCode, this.authToken); }
 
         public CodesListManager()
         {
             // default constructor is needed to inject dependency
         }
-        public CodesListManager(int p_iClientId, UserLogin oLogin, IConfiguration _configuration, ConnectionStrings connStrings, int maxRecordOnPage, string AuthToken)
+        public CodesListManager(int p_iClientId, UserLogin oLogin, IConfiguration configuration, ConnectionStrings connStrings, int maxRecordOnPage, string AuthToken)
         {
-            connectionStrings = connStrings;
-            m_sConnectionString = oLogin.objRiskmasterDatabase.ConnectionString;
-            m_iClientId = p_iClientId;
-            m_userLogin = oLogin;
-            MAX_CODES_PER_PAGE = maxRecordOnPage;
-            m_bIsOracle = DbFactory.IsOracleDatabase(m_sConnectionString);
-            configuration = _configuration;
-            m_sLanguageCode = oLogin.objUser.NlsCode.ToString();
-            authToken = AuthToken;
+            this.connectionStrings = connStrings;
+            this.m_sConnectionString = oLogin.objRiskmasterDatabase.ConnectionString;
+            this.m_iClientId = p_iClientId;
+            this.m_userLogin = oLogin;
+            this.maxCodesPerPage = maxRecordOnPage;
+            this.m_bIsOracle = DbFactory.IsOracleDatabase(m_sConnectionString);
+            this.configuration = configuration;
+            this.m_sLanguageCode = oLogin.objUser.NlsCode.ToString();
+            this.authToken = AuthToken;
         }
 
+        
         /// <summary>
-        /// Max no of Codes displayed on one page. Used for Paging on the screen.
+        /// The user login.
         /// </summary>
-        public int MAX_CODES_PER_PAGE = 1;
         protected UserLogin m_userLogin;
+        
         private string m_sConnectionString = string.Empty;
         private int m_iClientId = 0;
-        public int DedTransType = 0;
-        public bool DedTransTrue = false;
+        private int DedTransType = 0;
+        private bool DedTransTrue = false;
         private bool m_bIsSecurityDatabase = false;
         private bool m_bIsOracle = false;
-        private bool m_bIsOrgSec = false;
         private int m_userid = 0;
         private int iPolSystemId = 0;
-        private bool m_bIsMobileAdjuster = false;
         private string m_sLanguageCode = string.Empty;
-        private string m_DBId = "";
-        private bool m_CodesTable = false;
         private string eventDate = string.Empty;
         private const int Stop_Pay_Approval = 9706;
         private const int Stop_Pay_Initiation = 9705;
         private bool allCodes = false;
         private string authToken = string.Empty;
 
-        public bool CodesTable
-        {
-            get
-            {
-                return m_CodesTable;
-            }
-            set
-            {
-                m_CodesTable = value;
-            }
-        }
+        public bool CodesTable { get; set; } = false;
 
-        public string DBID
-        {
-            get
-            {
-                return m_DBId;
-            }
-            set
-            {
-                m_DBId = value;
-            }
-        }
+        public string DBID { get; set; } = "";
 
-        public bool OrgSec
-        {
-            get
-            {
-                return m_bIsOrgSec;
-            }
-            set
-            {
-                m_bIsOrgSec = value;
-            }
-        }
+        public bool OrgSec { get; set; } = false;
 
         public int userid
         {
             get
             {
-                return m_userid;
+                return this.m_userid;
             }
             set
             {
-                m_userid = value;
+                this.m_userid = value;
             }
         }
 
-        public bool bIsMobileAdjuster
-        {
-            get
-            {
-                return m_bIsMobileAdjuster;
-            }
-            set
-            {
-                m_bIsMobileAdjuster = value;
-            }
-        }
+        public bool bIsMobileAdjuster { get; set; } = false;
 
         public bool AllCodes
         {
@@ -136,7 +106,7 @@
                 allCodes = value;
                 if (allCodes)
                 {
-                    MAX_CODES_PER_PAGE = int.MaxValue;
+                    maxCodesPerPage = int.MaxValue;
                 }
             }
         }
@@ -229,7 +199,7 @@
 
                 objFinancialData.GetFinancialKeyForClaim(sessionClaimId, Conversion.ConvertStrToBool(sysSettings.FilterfinancialkeywithPolicyLOB.ToString()));
 
-                p_objRequest.PolicyDate = helper.GetPolicyDate(p_objRequest.SessionClaimId, sysSettings, p_objRequest.LOB, configuration, connectionStrings);
+                p_objRequest.PolicyDate = Helper.GetPolicyDate(p_objRequest.SessionClaimId, sysSettings, p_objRequest.LOB, configuration, connectionStrings);
 
                 this.SetFieldNameLob(ref p_objRequest, out iLOB);
 
@@ -239,7 +209,7 @@
 
                 lClaimantEid = this.SetClaimantEid(p_objRequest);
 
-                helper.GetOrgEid(p_lDeptEId, ref lFacEId, ref lLocEId, ref lDivEId, ref lRegEId, ref lOprEId, ref lComEId, ref lCliEId);
+                Helper.GetOrgEid(p_lDeptEId, ref lFacEId, ref lLocEId, ref lDivEId, ref lRegEId, ref lOprEId, ref lComEId, ref lCliEId);
 
                 if (p_sTableName.Equals(string.Empty))
                 {
@@ -248,7 +218,7 @@
 
                 querySQL = new StringBuilder();
                 string tmpTableName = string.Empty;
-                sInsParentEid = helper.GetParentEid(p_objRequest.InsuredEid);
+                sInsParentEid = Helper.GetParentEid(p_objRequest.InsuredEid);
                 this.SetTableName(ref p_sTableName, ref tmpTableName);
 
                 switch (p_sTableName.ToLower())
@@ -291,7 +261,7 @@
                         break;
                     case "trans_types":
                         this.sqlParameters.Clear();
-                        helper.GetFundSplitData(Conversion.ConvertStrToInteger(p_objRequest.TransId), p_objRequest);
+                        Helper.GetFundSplitData(Conversion.ConvertStrToInteger(p_objRequest.TransId), p_objRequest);
                         bIsFirstFinal = Conversion.CastToType<bool>(p_objRequest.IsFFPmt, out bConverted);
                         this.CodesTable = true;
                         querySQL.Append(" SELECT CODES.CODE_ID, CODES.SHORT_CODE, CODES_TEXT.CODE_DESC,C2.SHORT_CODE");
@@ -356,7 +326,7 @@
                         querySQL.Append("SELECT SSN_ROWID, SSN_FORMAT_DESC FROM SSN_FORMAT_LIST");
                         break;
                     default:
-                        helper.GetFundSplitData(Conversion.ConvertStrToInteger(p_objRequest.TransId), p_objRequest);
+                        Helper.GetFundSplitData(Conversion.ConvertStrToInteger(p_objRequest.TransId), p_objRequest);
                         bIsFirstFinal = Conversion.CastToType<bool>(p_objRequest.IsFFPmt, out bConverted);
                         this.CodesTable = true;
                         sLOBSQL = this.CodesTableLobQuery(p_objRequest, p_sTableName);
@@ -396,7 +366,7 @@
 
                         this.CodesTableDisabilityTypeQuery(p_objRequest, lClaimantEid, p_sTableName, objConn, bIsFirstFinal, querySQL);
 
-                        if (m_bIsOrgSec)
+                        if (OrgSec)
                         {
                             CodesHelper.GetExtraFilter(p_sTableName, querySQL, m_sConnectionString, m_userid);
                         }
@@ -417,18 +387,17 @@
 
                 if (this.CodesTable)
                 {
-                    if (helper.IsMultiLingual(this.configuration))
+                    if (Helper.IsMultiLingual(this.configuration))
                     {
-                        querySQL = CodesHelper.PrepareMultilingualQuery(querySQL.ToString(), p_sTableName, m_sLanguageCode, this.configuration, m_iClientId, this.authToken);
+                        querySQL = this.Helper.PrepareMultilingualQuery(querySQL.ToString(), p_sTableName, m_sLanguageCode, m_iClientId, this.authToken);
                         this.sqlParameters.Add("p_sTableName", p_sTableName);
                     }
                 }
 
-                objCodeList = helper.GetCodesList(sessionClaimId, querySQL.ToString(), p_lRecordCount, p_lPageNumber, p_sTableName,
-                                                    p_objRequest.TriggerDate, p_objRequest.FormName, p_objRequest.ShowCheckBox, p_objRequest.SortColumn, p_objRequest.SortOrder,
-                                                    objCache, bShowCodesInMultiplePages, MAX_CODES_PER_PAGE, iPolSystemId,
-                                                    bIsMobileAdjuster, m_bIsSecurityDatabase, this.CodesTable, this.sqlParameters, this.configuration,
-                                                    this.connectionStrings, p_objRequest.Parent, bOracleCaseInSensitive, m_bIsOracle);
+                objCodeList = this.Helper.GetCodesList(sessionClaimId, querySQL.ToString(), p_lPageNumber, p_sTableName, p_objRequest
+                                                    , bShowCodesInMultiplePages, maxCodesPerPage, iPolSystemId,
+                                                    bIsMobileAdjuster, m_bIsSecurityDatabase, this.CodesTable, this.sqlParameters, 
+                                                    bOracleCaseInSensitive, m_bIsOracle);
 
                 this.sqlParameters.Clear();
             }
@@ -466,7 +435,7 @@
         {
             if (!string.IsNullOrEmpty(p_objRequest.ClaimId) && Conversion.ConvertStrToInteger(p_objRequest.ClaimId) > 0)
             {
-                p_objRequest = helper.GetDetailsByID<CodeTypeRequestParam>(p_objRequest, p_objRequest.ClaimId);
+                p_objRequest = Helper.GetDetailsByID<CodeTypeRequestParam>(p_objRequest, p_objRequest.ClaimId);
             }
         }
 
@@ -936,7 +905,7 @@
         {
             if (string.IsNullOrEmpty(p_objRequest.ParentCodeID) && !(string.IsNullOrEmpty(p_objRequest.RcRowId)))
             {
-                p_objRequest.ParentCodeID = helper.GetResTypeCodeId(p_objRequest.RcRowId);
+                p_objRequest.ParentCodeID = Helper.GetResTypeCodeId(p_objRequest.RcRowId);
             }
 
             if ((p_objRequest.ParentCodeID != "") && (p_objRequest.ParentCodeID != null) && (p_objRequest.ParentCodeID != "0"))
@@ -1030,7 +999,7 @@
             this.sqlParameters.Clear();
             bool bOnlyRecovery = false;
 
-            helper.GetFundSplitData(Conversion.ConvertStrToInteger(p_objRequest.TransId), p_objRequest);
+            Helper.GetFundSplitData(Conversion.ConvertStrToInteger(p_objRequest.TransId), p_objRequest);
             bool bConverted = false;
             bool bIsFirstFinal = Conversion.CastToType<bool>(p_objRequest.IsFFPmt, out bConverted);
 
@@ -2197,7 +2166,7 @@
                 using (objConn = DbFactory.GetDbConnection(m_sConnectionString))
                 {
                     objConn.Open();
-                    using (DbReader objReader = helper.GetPolicyInfo(p_objRequest.PolicyId, objConn))
+                    using (DbReader objReader = Helper.GetPolicyInfo(p_objRequest.PolicyId, objConn))
                     {
                         if (objReader.Read())
                         {
@@ -2269,7 +2238,7 @@
                 {
                     if (!string.IsNullOrEmpty(p_objRequest.CovTypeCodeId))
                     {
-                        sCvgType = helper.GetCoverageType(p_objRequest.CovTypeCodeId).ToString();
+                        sCvgType = Helper.GetCoverageType(p_objRequest.CovTypeCodeId).ToString();
                     }
                 }
                 else
@@ -2298,7 +2267,7 @@
                 using (objConn = DbFactory.GetDbConnection(m_sConnectionString))
                 {
                     objConn.Open();
-                    using (DbReader objReader = helper.GetPolicyInfo(p_objRequest.PolicyId, objConn))
+                    using (DbReader objReader = Helper.GetPolicyInfo(p_objRequest.PolicyId, objConn))
                     {
                         if (objReader.Read())
                         {
@@ -2395,7 +2364,7 @@
             if (!string.IsNullOrEmpty(p_objRequest.DependentId))
             {
                 string pkey = string.Empty;
-                string parentCode = helper.CodeRelation(p_objRequest.DependentId, out pkey);
+                string parentCode = Helper.CodeRelation(p_objRequest.DependentId, out pkey);
                 querySQL.Append(" AND (CTR.PARENT_CODE IN(" + parentCode + ")  AND CTR.FORM_NAME = '" + p_objRequest.FormName + "' OR CTR.RELATION_ID IN(" + pkey + "))");
             }
         }
@@ -2486,7 +2455,7 @@
                 if (!string.IsNullOrEmpty(p_objRequest.DependentId))
                 {
                     string pkey = string.Empty;
-                    string parentCode = helper.CodeRelation(p_objRequest.DependentId, out pkey);
+                    string parentCode = Helper.CodeRelation(p_objRequest.DependentId, out pkey);
                     querySQL.Append(" AND (CTR.PARENT_CODE IN(" + parentCode + ")  AND CTR.FORM_NAME = '" + p_objRequest.FormName + "' OR CTR.RELATION_ID IN(" + pkey + "))");
                 }
             }

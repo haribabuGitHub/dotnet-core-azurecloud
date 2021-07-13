@@ -23,7 +23,7 @@
     /// </summary>
     [Route("[controller]")]
     [ApiController]
-    public class ScriptsController : NonFDMBaseController
+    public class ScriptsController : NonFdmBaseController
     {
         /// <summary>
         /// Script Editor Interface.

@@ -23,16 +23,15 @@ namespace Utilities.API.Helpers
     public class FormatThirdPartyMappings
     {
         /// <summary>
-        /// FormatProcessMappings.
+        /// Format process mappings.
         /// </summary>
-        /// <param name="xmlDocumentOut">xmlDocumentOut.</param>
-        /// <param name="tPAProcessCodeMapping">tPAProcessCodeMapping.</param>
+        /// <param name="xmlDocumentOut">The xml document.</param>
+        /// <param name="tPAProcessCodeMapping">Third party process code mapping.</param>
+        /// <param name="request">The request.</param>
+        /// <param name="contextAccessor">The context accessor.</param>
+        /// <param name="configuration">The configuration.</param>
         internal void FormatProcessMappings(XmlDocument xmlDocumentOut, ref TPAProcessCodeMapping tPAProcessCodeMapping, HttpRequest request, IHttpContextAccessor contextAccessor, IConfiguration configuration)
         {
-            string sRowId = string.Empty;
-            ProcessMappings mappings = null;
-            string sRMATable = string.Empty;
-            string sProcessTable = string.Empty;
             tPAProcessCodeMapping.ProcessMappings = new ProcessMappingsList();
             List<ProcessMappings> processMappings = new List<ProcessMappings>();
             XmlNodeList xmlNodeList = xmlDocumentOut.SelectNodes("//AvailableTableList/TableMapping");
@@ -40,10 +39,12 @@ namespace Utilities.API.Helpers
             {
                 foreach (XmlNode objNodes in xmlNodeList)
                 {
-                    mappings = new ProcessMappings();
-                    mappings.MapRowId = Conversion.ConvertStrToInteger(objNodes.Attributes["MapRowId"].Value);
-                    mappings.RMXTable = objNodes.Attributes["RMXTable"].Value.ToString();
-                    mappings.ThirdPartyTable = objNodes.Attributes["ThirdPartyTable"].Value.ToString();
+                    ProcessMappings mappings = new ProcessMappings
+                    {
+                        MapRowId = Conversion.ConvertStrToInteger(objNodes.Attributes["MapRowId"].Value),
+                        RMXTable = objNodes.Attributes["RMXTable"].Value.ToString(),
+                        ThirdPartyTable = objNodes.Attributes["ThirdPartyTable"].Value.ToString(),
+                    };
 
                     processMappings.Add(mappings);
                 }
@@ -63,16 +64,17 @@ namespace Utilities.API.Helpers
         internal void FormatTablesDetails(XmlDocument xmlDocumentOut, ref TPAProcessCodeMapping tPAProcessCodeMapping)
         {
             TableCodeMapping tpaInterfaces = xmlDocumentOut.OuterXml.DeserializeXML<TableCodeMapping>();
-            ComboItems item = null;
             tPAProcessCodeMapping.RMTables = new List<ComboItems>();
             tPAProcessCodeMapping.ProcessTables = new List<ComboItems>();
             if (tpaInterfaces != null && tpaInterfaces.SystemName != null && tpaInterfaces.SystemName.Option.Count > 0)
             {
                 for (int i = 0; i < tpaInterfaces.SystemName.Option.Count; i++)
                 {
-                    item = new ComboItems();
-                    item.Label = tpaInterfaces.SystemName.Option[i].Label;
-                    item.Value = tpaInterfaces.SystemName.Option[i].Value;
+                    ComboItems item = new ComboItems
+                    {
+                        Label = tpaInterfaces.SystemName.Option[i].Label,
+                        Value = tpaInterfaces.SystemName.Option[i].Value,
+                    };
                     tPAProcessCodeMapping.ProcessTables.Add(item);
                     tPAProcessCodeMapping.RMTables.Add(item);
                 }
@@ -109,15 +111,16 @@ namespace Utilities.API.Helpers
         internal void FormatProcessTypes(XmlDocument xmlDocumentOut, ref MappedCodesDetails thirdPartyProcess)
         {
             AvailableProcess tpaInterfaces = xmlDocumentOut.OuterXml.DeserializeXML<AvailableProcess>();
-            ComboItems item = null;
             thirdPartyProcess.ProcessNames = new List<ComboItems>();
             if (tpaInterfaces != null && tpaInterfaces.SystemName != null && tpaInterfaces.SystemName.Option.Count > 0)
             {
                 for (int i = 0; i < tpaInterfaces.SystemName.Option.Count; i++)
                 {
-                    item = new ComboItems();
-                    item.Label = tpaInterfaces.SystemName.Option[i].Label;
-                    item.Value = tpaInterfaces.SystemName.Option[i].Value;
+                    ComboItems item = new ComboItems
+                    {
+                        Label = tpaInterfaces.SystemName.Option[i].Label,
+                        Value = tpaInterfaces.SystemName.Option[i].Value,
+                    };
                     thirdPartyProcess.ProcessNames.Add(item);
                 }
             }
@@ -131,39 +134,17 @@ namespace Utilities.API.Helpers
         internal void FormatProcessList(XmlDocument xmlDocumentOut, ref MappedCodesDetails thirdPartyProcess)
         {
             thirdPartyProcess.AvailableProcess = new List<ProcessItems>();
-            ProcessItems processItems = null;
             XmlNodeList xmlNodeList = xmlDocumentOut.SelectNodes("//AvailableProcessList/ProcessType");
             if (xmlNodeList.Count > 0)
             {
                 foreach (XmlNode objNodes in xmlNodeList)
                 {
-                    processItems = new ProcessItems();
-                    processItems.Value = Conversion.ConvertStrToInteger(objNodes.Attributes["ProcessRowID"].Value.ToString());
-                    processItems.Label = objNodes.Attributes["ProcessName"].Value.ToString();
+                    ProcessItems processItems = new ProcessItems
+                    {
+                        Value = Conversion.ConvertStrToInteger(objNodes.Attributes["ProcessRowID"].Value.ToString()),
+                        Label = objNodes.Attributes["ProcessName"].Value.ToString(),
+                    };
                     thirdPartyProcess.AvailableProcess.Add(processItems);
-                }
-            }
-        }
-
-        /// <summary>
-        /// FormatCodeDetails.
-        /// </summary>
-        /// <param name="xmldoc">xmldoc.</param>
-        /// <param name="thirdPartyProcess">thirdPartyProcess.</param>
-        internal void FormatCodeDetails(XmlDocument xmldoc, ThirdPartyProcess thirdPartyProcess)
-        {
-            XmlNodeList xmlNodeList = xmldoc.SelectNodes("//MappedCodes");
-            thirdPartyProcess.MappedCodes = new List<MappedCode>();
-            MappedCode mappedCode = null;
-            if (xmlNodeList.Count > 0)
-            {
-                foreach (XmlNode objNodes in xmlNodeList)
-                {
-                    mappedCode.CBId = Conversion.ConvertStrToInteger(objNodes.Attributes["RowId"].Value.ToString());
-                    mappedCode.TpaSysCode = Conversion.ConvertStrToInteger(objNodes.Attributes["TPASysCode"].Value.ToString());
-                    mappedCode.RmCode = Conversion.ConvertStrToInteger(objNodes.Attributes["RMCode"].Value.ToString());
-                    thirdPartyProcess.ValidateKeyValue = thirdPartyProcess.ValidateKeyValue + "," + objNodes.Attributes["Key"].Value.ToString();
-                    thirdPartyProcess.MappedCodes.Add(mappedCode);
                 }
             }
         }
@@ -208,6 +189,7 @@ namespace Utilities.API.Helpers
             {
                 mappedCodesDetails.RMSelectedCodeId = mappedCodesDetails.RMCodes.Option.First().Value;
             }
+
             if (mappedCodesDetails.TPASysCodes != null && mappedCodesDetails.TPASysCodes.Option != null && mappedCodesDetails.TPASysCodes.Option.Count > 0)
             {
                 mappedCodesDetails.TPASysSelectedCodeId = mappedCodesDetails.TPASysCodes.Option.First().Value;
@@ -221,22 +203,19 @@ namespace Utilities.API.Helpers
         /// <param name="thirdPartyProcess">thirdPartyProcess.</param>
         internal void FormatTPASystem(XmlDocument xmlDocumentOut, ref MappedCodesDetails thirdPartyProcess)
         {
-            DataSet oDS = null;
-            oDS = new DataSet();
+            DataSet oDS = new DataSet();
             oDS.ReadXml(new StringReader(xmlDocumentOut.InnerXml));
-            ComboItems item = null;
             thirdPartyProcess.TPAImportNames = new List<ComboItems>();
-            if (oDS != null)
+            if (oDS is object && oDS.Tables["option"] != null)
             {
-                if (oDS.Tables["option"] != null)
+                for (int i = 0; i < oDS.Tables["option"].Rows.Count; i++)
                 {
-                    for (int i = 0; i < oDS.Tables["option"].Rows.Count; i++)
+                    ComboItems item = new ComboItems
                     {
-                        item = new ComboItems();
-                        item.Label = oDS.Tables["option"].Rows[i]["option_text"].ToString();
-                        item.Value = oDS.Tables["option"].Rows[i]["value"].ToString();
-                        thirdPartyProcess.TPAImportNames.Add(item);
-                    }
+                        Label = oDS.Tables["option"].Rows[i]["option_text"].ToString(),
+                        Value = oDS.Tables["option"].Rows[i]["value"].ToString(),
+                    };
+                    thirdPartyProcess.TPAImportNames.Add(item);
                 }
             }
         }
@@ -249,15 +228,16 @@ namespace Utilities.API.Helpers
         internal void FormatCodeTypes(XmlDocument xmlDocumentOut, ref MappedCodesDetails thirdPartyProcess)
         {
             ListTPACodeMapping tpaInterfaces = xmlDocumentOut.OuterXml.DeserializeXML<ListTPACodeMapping>();
-            ComboItems item = null;
             thirdPartyProcess.CodeType = new List<ComboItems>();
             if (tpaInterfaces != null && tpaInterfaces.CodeTypes != null && tpaInterfaces.CodeTypes.Option.Count > 0)
             {
                 for (int i = 0; i < tpaInterfaces.CodeTypes.Option.Count; i++)
                 {
-                    item = new ComboItems();
-                    item.Label = tpaInterfaces.CodeTypes.Option[i].Label;
-                    item.Value = tpaInterfaces.CodeTypes.Option[i].Value;
+                    ComboItems item = new ComboItems
+                    {
+                        Label = tpaInterfaces.CodeTypes.Option[i].Label,
+                        Value = tpaInterfaces.CodeTypes.Option[i].Value,
+                    };
                     thirdPartyProcess.CodeType.Add(item);
                 }
             }
@@ -271,15 +251,16 @@ namespace Utilities.API.Helpers
         internal void FormatRMCodeTypes(XmlDocument xmlDocumentOut, ref MappedCodesDetails mappedCodesDetails)
         {
             TPACodeMappingList tpaInterfaces = xmlDocumentOut.OuterXml.DeserializeXML<TPACodeMappingList>();
-            ComboItems item = null;
             mappedCodesDetails.RMCodeType = new List<ComboItems>();
             if (tpaInterfaces != null && tpaInterfaces.RMCodeTypes != null && tpaInterfaces.RMCodeTypes.Option.Count > 0)
             {
                 for (int i = 0; i < tpaInterfaces.RMCodeTypes.Option.Count; i++)
                 {
-                    item = new ComboItems();
-                    item.Label = tpaInterfaces.RMCodeTypes.Option[i].Label;
-                    item.Value = tpaInterfaces.RMCodeTypes.Option[i].Value;
+                    ComboItems item = new ComboItems
+                    {
+                        Label = tpaInterfaces.RMCodeTypes.Option[i].Label,
+                        Value = tpaInterfaces.RMCodeTypes.Option[i].Value,
+                    };
                     mappedCodesDetails.RMCodeType.Add(item);
                 }
             }
@@ -294,8 +275,10 @@ namespace Utilities.API.Helpers
         /// <param name="configuration">configuration.</param>
         internal void AssignSelectedValues(ref MappedCodesDetails mappedCodesDetails, HttpRequest request, IHttpContextAccessor contextAccessor, IConfiguration configuration)
         {
-            mappedCodesDetails.MappedCode = new MappedCodesList();
-            mappedCodesDetails.MappedCode.MappedCode = new List<MappedCodes>();
+            mappedCodesDetails.MappedCode = new MappedCodesList
+            {
+                MappedCode = new List<MappedCodes>(),
+            };
             mappedCodesDetails.MappedCode.MappedCode = mappedCodesDetails.MappedCodes;
             mappedCodesDetails.Links = new NavigationLinks();
             mappedCodesDetails.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(request), 0, mappedCodesDetails.MappedCodes.Count, contextAccessor, mappedCodesDetails.MappedCodes.Count, configuration);
@@ -308,8 +291,10 @@ namespace Utilities.API.Helpers
         /// <returns>AvailableProcessList.</returns>
         internal AvailableProcessList ProcessList(TpaInterfaces tpaInterfaces)
         {
-            AvailableProcessList availableProcessList = new AvailableProcessList();
-            availableProcessList.ProcessType = new List<ProcessType>();
+            AvailableProcessList availableProcessList = new AvailableProcessList
+            {
+                ProcessType = new List<ProcessType>(),
+            };
             if (tpaInterfaces != null && tpaInterfaces.AvailableProcessList != null && tpaInterfaces.AvailableProcessList.ProcessType.Count > 0)
             {
                 availableProcessList.ProcessType = tpaInterfaces.AvailableProcessList.ProcessType.OrderBy(x => x.ProcessName).ToList();

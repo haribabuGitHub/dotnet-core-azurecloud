@@ -30,7 +30,7 @@ namespace Utilities.API.Controllers
     /// </summary>
     [Route("supplementaltables")]
     [ApiController]
-    public class SupplementalsController : NonFDMBaseController
+    public class SupplementalsController : NonFdmBaseController
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="SupplementalsController"/> class.

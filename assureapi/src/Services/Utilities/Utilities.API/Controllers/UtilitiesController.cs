@@ -22,7 +22,7 @@
     /// </summary>
     [Route("[controller]")]
     [ApiController]
-    public class UtilitiesController : NonFDMBaseController
+    public class UtilitiesController : NonFdmBaseController
     {
         /// <summary>
         /// AppSetting Keys.

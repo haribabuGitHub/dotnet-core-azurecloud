@@ -31,19 +31,39 @@ namespace Claims.CodesAPI.Helpers
         /// <returns>string.</returns>
         internal const string DatafieldString = "AND CODES.IS_DATA_FIELD =-1";
         private readonly string connectionString;
+        private readonly IConfiguration configuration;
+        private readonly ConnectionStrings connectionStrings;
         private readonly int clientId;
         private readonly int langCode;
         private readonly string authToken;
+        private LocalCache localCache;
+
+        private LocalCache LocalCache
+        {
+            get
+            {
+                if (localCache is null)
+                {
+                    localCache = new LocalCache(this.connectionString, this.clientId, this.configuration, this.connectionStrings);
+                }
+
+                return localCache;
+            }
+        }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="CodesHelper"/> class.
         /// </summary>
+        /// <param name="configuration">The configuration.</param>
+        /// <param name="connectionStrings">ConnectionStrings.</param>
         /// <param name="connectionString">The connectionString.</param>
         /// <param name="clientId">The clientId.</param>
         /// <param name="langCode">The Lang Code.</param>
         /// <param name="authToken">The Auth Token.</param>
-        public CodesHelper(string connectionString, int clientId, int langCode, string authToken)
+        public CodesHelper(IConfiguration configuration, ConnectionStrings connectionStrings, string connectionString, int clientId, int langCode, string authToken)
         {
+            this.configuration = configuration;
+            this.connectionStrings = connectionStrings;
             this.connectionString = connectionString;
             this.clientId = clientId;
             this.langCode = langCode;
@@ -301,15 +321,14 @@ namespace Claims.CodesAPI.Helpers
         /// <param name="p_sSQL">query.</param>
         /// <param name="p_sTableName">table name.</param>
         /// <param name="m_sLanguageCode">language code.</param>
-        /// <param name="configuration">config.</param>
         /// <param name="clientId">client id.</param>
         /// <param name="authToken">auth token.</param>
         /// <returns>String builder object.</returns>
-        internal static StringBuilder PrepareMultilingualQuery(string p_sSQL, string p_sTableName, string m_sLanguageCode, IConfiguration configuration, int clientId, string authToken)
+        internal StringBuilder PrepareMultilingualQuery(string p_sSQL, string p_sTableName, string m_sLanguageCode, int clientId, string authToken)
         {
             Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
             StringBuilder sReturn = new StringBuilder();
-            string sBaseLangCode = RMConfigurationManager.GetAppSetting(configuration, "RMABaseLangCodeWithCulture", string.Empty, clientId, 0, authToken).ToString().Split('|')[0];
+            string sBaseLangCode = RMConfigurationManager.GetAppSetting(this.configuration, "RMABaseLangCodeWithCulture", string.Empty, clientId, 0, authToken).ToString().Split('|')[0];
             int iIndex = p_sSQL.IndexOf("ORDER BY");
             int iOrderIndex = -1;
             string sOrderByCmd = p_sSQL[iIndex..];
@@ -322,6 +341,7 @@ namespace Claims.CodesAPI.Helpers
             {
                 arrOrderByQueries = sOrderByCmd.Split(',');
                 int i = 1;
+                StringBuilder queryOrderBy = new StringBuilder();
                 foreach (string sQuery in arrOrderByQueries)
                 {
                     sOrderByQuery = sQuery.Replace("ORDER BY", string.Empty);
@@ -330,9 +350,11 @@ namespace Claims.CodesAPI.Helpers
                     sOrderByQuery = p_sSQL.Substring(iOrderIndex, sOrderByQuery.Length);
                     p_sSQL = p_sSQL.Remove(iOrderIndex, sOrderByQuery.Length);
                     p_sSQL = p_sSQL.Insert(iOrderIndex, sOrderByQuery + " CODE" + i);
-                    sOrderBy = sOrderBy + sQuery.Replace(sOrderByQuery, " CODE" + i) + ",";
+                    queryOrderBy.AppendFormat("{0},", sQuery.Replace(sOrderByQuery, " CODE" + i));
                     i++;
                 }
+
+                sOrderBy = queryOrderBy.ToString();
             }
 
             sReturn.Append(p_sSQL.Replace("1033", m_sLanguageCode.ToString()) + " UNION " + p_sSQL.Replace("1033", sBaseLangCode) + @" AND CODES.CODE_ID NOT IN (SELECT CODES.CODE_ID FROM CODES INNER JOIN CODES_TEXT
@@ -342,7 +364,7 @@ namespace Claims.CodesAPI.Helpers
                 string sComma = sOrderBy.Substring(sOrderBy.Length - 1, 1);
                 if (!string.IsNullOrEmpty(sComma))
                 {
-                    sOrderBy.Substring(0, sOrderBy.Length - 1);
+                    sReturn.Append(sOrderBy[0..^1]);
                 }
                 else
                 {
@@ -419,7 +441,7 @@ namespace Claims.CodesAPI.Helpers
             {
                 sLookupTemp = outLookupString;
                 sLookupCode = outLookupString.Substring(1, outLookupString.IndexOf("\",\"")).Replace("\"", string.Empty);
-                sLookupDesc = outLookupString[(outLookupString.IndexOf("\",\"") + 3)..].Replace("\"", string.Empty);
+                sLookupDesc = outLookupString[(outLookupString.IndexOf("\",\"") + 3) ..].Replace("\"", string.Empty);
                 outLookupString = sLookupCode;
                 outLookupString = outLookupString.Trim();
                 outLookupString = outLookupString.Replace("'", "''");
@@ -451,7 +473,7 @@ namespace Claims.CodesAPI.Helpers
                 }
                 else
                 {
-                    outLookupString = outLookupString + "%";
+                    outLookupString += "%";
                     if (outLookupString.StartsWith("*"))
                     {
                         outLookupString = outLookupString.Remove(0, 1);
@@ -502,7 +524,13 @@ namespace Claims.CodesAPI.Helpers
             {
                 if (p_bDescriptionSearch)
                 {
-                    CreateQueryWithDecSearch(p_sLookupString, escapeSequence, sLOBSQL, sLimitsSQL, bOracleCaseInSensitive, sSQL, m_bIsOracle, p_objRequest, sqlParameters);
+                    string likeClause = $"'{p_sLookupString}'{escapeSequence} {sLOBSQL}{sLimitsSQL}";
+                    if (!string.IsNullOrEmpty(sLOBSQL))
+                    {
+                        sqlParameters.Add("p_sLOB", p_objRequest.LOB);
+                    }
+
+                    CreateQueryWithDecSearch(likeClause, bOracleCaseInSensitive, sSQL, m_bIsOracle, p_objRequest, sqlParameters);
                 }
                 else
                 {
@@ -536,47 +564,39 @@ namespace Claims.CodesAPI.Helpers
         /// <param name="sqlParameters">parameters.</param>
         internal static void CreateQueryWithEscape(string p_sLookupString, string sLookupDesc, string escapeSequence, string sLOBSQL, string sLimitsSQL, bool bOracleCaseInSensitive, StringBuilder sSQL, CodeTypeRequestParam p_objRequest, Dictionary<string, object> sqlParameters)
         {
+            if (bOracleCaseInSensitive)
             {
-                if (bOracleCaseInSensitive)
+                sSQL.Append(" AND ((UPPER(CODES.SHORT_CODE) LIKE '" + p_sLookupString + "'" + escapeSequence + " AND UPPER(CODES_TEXT.CODE_DESC) LIKE '" + sLookupDesc + "' ) OR (UPPER(CODES.SHORT_CODE) LIKE '" + sLookupDesc + "' AND UPPER(CODES_TEXT.CODE_DESC) LIKE '" + p_sLookupString + "'" + escapeSequence + " ) ) " + sLOBSQL + sLimitsSQL + " AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ");
+                if (!string.IsNullOrEmpty(sLOBSQL))
                 {
-                    sSQL.Append(" AND ((UPPER(CODES.SHORT_CODE) LIKE '" + p_sLookupString + "'" + escapeSequence + " AND UPPER(CODES_TEXT.CODE_DESC) LIKE '" + sLookupDesc + "' ) OR (UPPER(CODES.SHORT_CODE) LIKE '" + sLookupDesc + "' AND UPPER(CODES_TEXT.CODE_DESC) LIKE '" + p_sLookupString + "'" + escapeSequence + " ) ) " + sLOBSQL + sLimitsSQL + " AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ");
-                    if (!string.IsNullOrEmpty(sLOBSQL))
-                    {
-                        sqlParameters.Add("p_sLOB", p_objRequest.LOB);
-                    }
-
-                    sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
+                    sqlParameters.Add("p_sLOB", p_objRequest.LOB);
                 }
-                else
+
+                sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
+            }
+            else
+            {
+                sSQL.Append(" AND ((CODES.SHORT_CODE LIKE '" + p_sLookupString + "'" + escapeSequence + " AND CODES_TEXT.CODE_DESC LIKE '" + sLookupDesc + "' ) OR (CODES.SHORT_CODE LIKE '" + sLookupDesc + "' AND CODES_TEXT.CODE_DESC LIKE '" + p_sLookupString + "'" + escapeSequence + " ) )  " + sLOBSQL + sLimitsSQL + " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
+                if (!string.IsNullOrEmpty(sLOBSQL))
                 {
-                    sSQL.Append(" AND ((CODES.SHORT_CODE LIKE '" + p_sLookupString + "'" + escapeSequence + " AND CODES_TEXT.CODE_DESC LIKE '" + sLookupDesc + "' ) OR (CODES.SHORT_CODE LIKE '" + sLookupDesc + "' AND CODES_TEXT.CODE_DESC LIKE '" + p_sLookupString + "'" + escapeSequence + " ) )  " + sLOBSQL + sLimitsSQL + " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
-                    if (!string.IsNullOrEmpty(sLOBSQL))
-                    {
-                        sqlParameters.Add("p_sLOB", p_objRequest.LOB);
-                    }
-
-                    sqlParameters.Add("p_sIndex", p_objRequest.Index);
+                    sqlParameters.Add("p_sLOB", p_objRequest.LOB);
                 }
+
+                sqlParameters.Add("p_sIndex", p_objRequest.Index);
             }
         }
 
         /// <summary>
         /// CreateQueryWithDecSearch.
         /// </summary>
-        /// <param name="p_sLookupString">Lookup String.</param>
-        /// <param name="escapeSequence">escape Sequence.</param>
-        /// <param name="sLOBSQL">LOB SQL.</param>
-        /// <param name="sLimitsSQL">Limits SQL.</param>
+        /// <param name="likeClause">Like Statement.</param>
         /// <param name="bOracleCaseInSensitive">Oracle Case InSensitive.</param>
         /// <param name="sSQL">query.</param>
         /// <param name="m_bIsOracle">IsOracle.</param>
         /// <param name="p_objRequest">reques.</param>
         /// <param name="sqlParameters">parameters.</param>
         internal static void CreateQueryWithDecSearch(
-            string p_sLookupString,
-            string escapeSequence,
-            string sLOBSQL,
-            string sLimitsSQL,
+            string likeClause,
             bool bOracleCaseInSensitive,
             StringBuilder sSQL,
             bool m_bIsOracle,
@@ -585,32 +605,17 @@ namespace Claims.CodesAPI.Helpers
         {
             if (bOracleCaseInSensitive)
             {
-                sSQL.Append(" AND UPPER(CODES.SHORT_CODE || ' ' ||CODES_TEXT.CODE_DESC) LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ");
-                if (!string.IsNullOrEmpty(sLOBSQL))
-                {
-                    sqlParameters.Add("p_sLOB", p_objRequest.LOB);
-                }
-
+                sSQL.Append(" AND UPPER(CODES.SHORT_CODE || ' ' ||CODES_TEXT.CODE_DESC) LIKE " + likeClause + " AND UPPER(CODES.SHORT_CODE) >= ~p_sIndexupper~ ");
                 sqlParameters.Add("p_sIndexupper", p_objRequest.Index.ToUpper());
             }
             else if (m_bIsOracle)
             {
-                sSQL.Append(" AND CODES.SHORT_CODE || ' ' || CODES_TEXT.CODE_DESC LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
-                if (!string.IsNullOrEmpty(sLOBSQL))
-                {
-                    sqlParameters.Add("p_sLOB", p_objRequest.LOB);
-                }
-
+                sSQL.Append(" AND CODES.SHORT_CODE || ' ' || CODES_TEXT.CODE_DESC LIKE " + likeClause + " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
                 sqlParameters.Add("p_sIndex", p_objRequest.Index);
             }
             else
             {
-                sSQL.Append(" AND CODES.SHORT_CODE + ' ' + CODES_TEXT.CODE_DESC LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
-                if (!string.IsNullOrEmpty(sLOBSQL))
-                {
-                    sqlParameters.Add("p_sLOB", p_objRequest.LOB);
-                }
-
+                sSQL.Append(" AND CODES.SHORT_CODE + ' ' + CODES_TEXT.CODE_DESC LIKE " + likeClause + "AND CODES.SHORT_CODE >= ~p_sIndex~ ");
                 sqlParameters.Add("p_sIndex", p_objRequest.Index);
             }
         }
@@ -627,7 +632,8 @@ namespace Claims.CodesAPI.Helpers
         /// <param name="sysSettings">sys Settings.</param>
         /// <param name="p_objRequest">p_obj Request.</param>
         /// <param name="sqlParameters">sql Parameters.</param>
-        internal static void OracleCaseQuery(string p_sLookupString,
+        internal static void OracleCaseQuery(
+            string p_sLookupString,
             string escapeSequence,
             string sLOBSQL,
             string sLimitsSQL,
@@ -679,27 +685,25 @@ namespace Claims.CodesAPI.Helpers
         /// <param name="sqlParameters">sql Parameters.</param>
         internal static void OracleCaseInsenstive(string p_sLookupString, string escapeSequence, string sLOBSQL, string sLimitsSQL, StringBuilder sSQL, SysSettings sysSettings, CodeTypeRequestParam p_objRequest, Dictionary<string, object> sqlParameters)
         {
+            if (sysSettings.SearchCodeDescription == 0)
             {
-                if (sysSettings.SearchCodeDescription == 0)
+                sSQL.Append(" AND CODES.SHORT_CODE LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
+                if (!string.IsNullOrEmpty(sLOBSQL))
                 {
-                    sSQL.Append(" AND CODES.SHORT_CODE LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND CODES.SHORT_CODE >= ~p_sIndex~ ");
-                    if (!string.IsNullOrEmpty(sLOBSQL))
-                    {
-                        sqlParameters.Add("p_sLOB", p_objRequest.LOB);
-                    }
-
-                    sqlParameters.Add("p_sIndex", p_objRequest.Index);
+                    sqlParameters.Add("p_sLOB", p_objRequest.LOB);
                 }
-                else
+
+                sqlParameters.Add("p_sIndex", p_objRequest.Index);
+            }
+            else
+            {
+                sSQL.Append(" AND ((CODES.SHORT_CODE LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND CODES.SHORT_CODE >= ~p_sIndex~ ) OR (CODES_TEXT.CODE_DESC LIKE '%" + p_sLookupString + "'" + escapeSequence + "))");
+                if (!string.IsNullOrEmpty(sLOBSQL))
                 {
-                    sSQL.Append(" AND ((CODES.SHORT_CODE LIKE '" + p_sLookupString + "'" + escapeSequence + " " + sLOBSQL + sLimitsSQL + " AND CODES.SHORT_CODE >= ~p_sIndex~ ) OR (CODES_TEXT.CODE_DESC LIKE '%" + p_sLookupString + "'" + escapeSequence + "))");
-                    if (!string.IsNullOrEmpty(sLOBSQL))
-                    {
-                        sqlParameters.Add("p_sLOB", p_objRequest.LOB);
-                    }
-
-                    sqlParameters.Add("p_sIndex", p_objRequest.Index);
+                    sqlParameters.Add("p_sLOB", p_objRequest.LOB);
                 }
+
+                sqlParameters.Add("p_sIndex", p_objRequest.Index);
             }
         }
 
@@ -953,7 +957,7 @@ namespace Claims.CodesAPI.Helpers
         /// </summary>
         /// <param name="policyCovId">policy Cov Id.</param>
         /// <param name="m_sConnectionString">Connection String.</param>
-        /// <returns></returns>
+        /// <returns>The loss code.</returns>
         private string GetLossCode(string policyCovId, string m_sConnectionString)
         {
             if (!string.IsNullOrEmpty(policyCovId) && Conversion.ConvertStrToInteger(policyCovId) > 0)
@@ -1088,12 +1092,10 @@ namespace Claims.CodesAPI.Helpers
         /// </summary>
         /// <param name="iClaimid">Claimid.</param>
         /// <param name="p_sSQL">sql.</param>
-        /// <param name="p_lRecordCount">Record Count.</param>
         /// <param name="p_lPageNumber">Page Number.</param>
         /// <param name="p_sTableName">Table Name.</param>
         /// <param name="p_sTriggerDate">Trigger Date.</param>
         /// <param name="p_sFormName">Form Name.</param>
-        /// <param name="p_sShowCheckBox">Show CheckBox.</param>
         /// <param name="p_sSortColumn">Sort Column.</param>
         /// <param name="p_sSortOrder">Sort Order.</param>
         /// <param name="p_ObjCache">Obj Cache.</param>
@@ -1113,15 +1115,9 @@ namespace Claims.CodesAPI.Helpers
         internal CodeListType GetCodesList(
             int iClaimid,
             string p_sSQL,
-            long p_lRecordCount,
             long p_lPageNumber,
             string p_sTableName,
-            string p_sTriggerDate,
-            string p_sFormName,
-            string p_sShowCheckBox,
-            string p_sSortColumn,
-            string p_sSortOrder,
-            LocalCache p_ObjCache,
+            CodeTypeRequestParam codeTypeRequestParam,
             bool p_bShowCodesInMultiplePages,
             int mAX_CODES_PER_PAGE,
             int iPolSystemId,
@@ -1129,25 +1125,24 @@ namespace Claims.CodesAPI.Helpers
             bool m_bIsSecurityDatabase,
             bool isCodesTable,
             Dictionary<string, object> sqlParameters,
-            IConfiguration configuration,
-            ConnectionStrings connectionStrings,
-            string parentCodefilter,
             bool bOracleCaseInSensitive,
             bool isOracleDb)
         {
-            long lPageCount = 0;
-            long lCounter = 0;
             CodeListType retCodes = null;
             DataTable dtCodes = null;
-            long pageCount = 0;
-            long lRecordCount = 0;
             try
             {
-                this.GetLocalCache(ref p_ObjCache, configuration, connectionStrings);
-                retCodes = new CodeListType();
-                retCodes.Codes = new List<CodeType>();
-                retCodes.Displayname = this.GetDisplayName(p_sTableName);
-                lRecordCount = this.LoadCodes(configuration, isCodesTable, p_sSQL, m_bIsSecurityDatabase, connectionStrings, sqlParameters, ref dtCodes);
+                string p_sTriggerDate = codeTypeRequestParam.TriggerDate;
+                string p_sFormName = codeTypeRequestParam.FormName;
+                string p_sSortColumn = codeTypeRequestParam.SortColumn;
+                string p_sSortOrder = codeTypeRequestParam.SortOrder;
+                string parentCodefilter = codeTypeRequestParam.Parent;
+                retCodes = new CodeListType
+                {
+                    Codes = new List<CodeType>(),
+                    Displayname = this.GetDisplayName(p_sTableName),
+                };
+                long lRecordCount = this.LoadCodes(isCodesTable, p_sSQL, m_bIsSecurityDatabase, sqlParameters, ref dtCodes);
 
                 if (lRecordCount == 0)
                 {
@@ -1155,11 +1150,10 @@ namespace Claims.CodesAPI.Helpers
                 }
 
                 p_sSortColumn = GetSortColumn(p_sSortColumn, p_sSQL, p_sTableName, bIsMobileAdjuster);
+                long lStartAt = default;
+                long lPageCount = !p_bShowCodesInMultiplePages ? default : this.GetPageCountStart(p_sTableName, p_sSortColumn, parentCodefilter, p_lPageNumber, mAX_CODES_PER_PAGE, lRecordCount, out lStartAt);
 
-                long lStartAt;
-                lPageCount = this.GetPageCountStart(p_bShowCodesInMultiplePages, p_sTableName, p_sSortColumn, parentCodefilter, p_lPageNumber, mAX_CODES_PER_PAGE, lRecordCount, out lStartAt);
-
-                lCounter = 0;
+                long lCounter = 0;
                 string sCodeId = string.Empty;
                 string sCodeDesc = string.Empty;
                 string sShortCode = string.Empty;
@@ -1171,18 +1165,16 @@ namespace Claims.CodesAPI.Helpers
                         break;
                     case "user_groups":
                     case "ssn_format_list":
+                    case "entity":
+                    case "orgh":
+                    case "customhierarchy":
                         this.UserGroups(dtCodes, lStartAt, p_sSortColumn, p_sSortOrder, p_bShowCodesInMultiplePages, mAX_CODES_PER_PAGE, ref retCodes);
                         break;
                     case "cust_rate":
                         this.CustRate(dtCodes, lStartAt, p_sSortColumn, p_sSortOrder, p_bShowCodesInMultiplePages, mAX_CODES_PER_PAGE, ref retCodes);
                         break;
-                    case "entity":
-                    case "orgh":
-                    case "customhierarchy":
-                        this.OrgOrEntity(dtCodes, lStartAt, p_sSortColumn, p_sSortOrder, p_bShowCodesInMultiplePages, mAX_CODES_PER_PAGE, ref retCodes);
-                        break;
                     case "states":
-                        this.StateCodes(dtCodes, lStartAt, p_sSortColumn, p_sSortOrder, p_bShowCodesInMultiplePages, mAX_CODES_PER_PAGE, parentCodefilter, p_ObjCache, iClaimid, bOracleCaseInSensitive, isOracleDb, p_lPageNumber, out lPageCount, out lRecordCount, ref retCodes);
+                        this.StateCodes(dtCodes, lStartAt, p_sSortColumn, p_sSortOrder, p_bShowCodesInMultiplePages, mAX_CODES_PER_PAGE, parentCodefilter, iClaimid, bOracleCaseInSensitive, isOracleDb, p_lPageNumber, out lPageCount, out lRecordCount, ref retCodes);
                         break;
                     case "coverage_group":
                         if (this.NotMobileAduCount(bIsMobileAdjuster, lCounter, mAX_CODES_PER_PAGE))
@@ -1205,7 +1197,7 @@ namespace Claims.CodesAPI.Helpers
 
                         break;
                     default:
-                        this.LineOfBusCodeSelfInsured(p_sFormName, lCounter, p_ObjCache, ref retCodes);
+                        this.LineOfBusCodeSelfInsured(p_sFormName, lCounter, ref retCodes);
 
                         for (int i = 0; i < dtCodes.Rows.Count; i++)
                         {
@@ -1214,7 +1206,7 @@ namespace Claims.CodesAPI.Helpers
                             dtCodes.Rows[i][1] = sCodeDesc;
                         }
 
-                        SortingAndPagingDefault(ref dtCodes, lStartAt, p_sSortOrder, p_bShowCodesInMultiplePages, mAX_CODES_PER_PAGE, p_sSortColumn, "short_code1", parentCodefilter);
+                        this.SortingAndPagingDefault(ref dtCodes, lStartAt, p_sSortOrder, p_bShowCodesInMultiplePages, mAX_CODES_PER_PAGE, p_sSortColumn, "short_code1", parentCodefilter);
                         for (int i = 0; i < dtCodes.Rows.Count; i++)
                         {
                             dynamic tmpcode = new CodeType();
@@ -1228,9 +1220,9 @@ namespace Claims.CodesAPI.Helpers
                             sParentCode = sParentCode.Replace((char)34, ' ');
                             tmpcode.Id = Conversion.ConvertStrToInteger(sCodeId);
                             tmpcode.Desc = sCodeDesc;
-                            this.BillReviewTranType(p_sFormName, p_sTableName, p_ObjCache, sCodeId, ref tmpcode);
+                            this.BillReviewTranType(p_sFormName, p_sTableName, sCodeId, ref tmpcode);
                             tmpcode.ParentShortCode = sParentCode;
-                            tmpcode.parentDesc = p_ObjCache.GetCodeDesc(p_ObjCache.GetRelatedCodeId(Conversion.ConvertStrToInteger(sCodeId)));
+                            tmpcode.parentDesc = this.LocalCache.GetCodeDesc(this.LocalCache.GetRelatedCodeId(Conversion.ConvertStrToInteger(sCodeId)));
                             tmpcode.ShortCode = sShortCode;
                             tmpcode.Parent = sParentCode + " " + tmpcode.parentDesc;
                             retCodes.Codes.Add(tmpcode);
@@ -1239,7 +1231,7 @@ namespace Claims.CodesAPI.Helpers
                         if (this.IsSortColumnWithFilter(parentCodefilter, p_sSortColumn))
                         {
                             this.StateCodeListWithFilter(bOracleCaseInSensitive, isOracleDb, parentCodefilter, ref retCodes);
-                            lStartAt = this.GetPageSize(p_lPageNumber, mAX_CODES_PER_PAGE, retCodes.Codes.Count, out pageCount);
+                            lStartAt = this.GetPageSize(p_lPageNumber, mAX_CODES_PER_PAGE, retCodes.Codes.Count, out long pageCount);
                             lPageCount = pageCount;
                             lRecordCount = retCodes.Codes.Count;
                             dtCodes = this.ToDataTable(retCodes.Codes);
@@ -1272,17 +1264,17 @@ namespace Claims.CodesAPI.Helpers
             }
             finally
             {
-                DisposeObjects(p_ObjCache);
+                this.DisposeObjects();
             }
 
             return retCodes;
         }
 
-        private void DisposeObjects(LocalCache p_ObjCache)
+        private void DisposeObjects()
         {
-            if (p_ObjCache != null)
+            if (this.localCache is object)
             {
-                p_ObjCache.Dispose();
+                this.localCache.Dispose();
             }
         }
 
@@ -1291,11 +1283,11 @@ namespace Claims.CodesAPI.Helpers
             return !bIsMobileAdjuster && lCounter >= mAX_CODES_PER_PAGE;
         }
 
-        private void BillReviewTranType(string p_sFormName, string p_sTableName, LocalCache p_ObjCache, string sCodeId, ref dynamic tmpcode)
+        private void BillReviewTranType(string p_sFormName, string p_sTableName, string sCodeId, ref dynamic tmpcode)
         {
             if (p_sFormName == "billreviewsystem" && p_sTableName.ToLower() == "trans_types")
             {
-                tmpcode.RelatedCodeId = p_ObjCache.GetRelatedCodeId(Conversion.ConvertStrToInteger(sCodeId));
+                tmpcode.RelatedCodeId = this.LocalCache.GetRelatedCodeId(Conversion.ConvertStrToInteger(sCodeId));
             }
         }
 
@@ -1318,38 +1310,16 @@ namespace Claims.CodesAPI.Helpers
             }
         }
 
-        private void GetLocalCache(ref LocalCache p_ObjCache, IConfiguration configuration, ConnectionStrings connectionStrings)
-        {
-            if (p_ObjCache == null)
-            {
-                p_ObjCache = new LocalCache(this.connectionString, this.clientId, configuration, connectionStrings);
-            }
-        }
+        
 
-        private long GetPageCountStart(bool p_bShowCodesInMultiplePages, string p_sTableName, string p_sSortColumn, string parentCodefilter, long p_lPageNumber, long mAX_CODES_PER_PAGE, long lRecordCount, out long lStartAt)
+        private long GetPageCountStart(string p_sTableName, string p_sSortColumn, string parentCodefilter, long p_lPageNumber, long mAX_CODES_PER_PAGE, long lRecordCount, out long lStartAt)
         {
-            long pageCount = 0;
             long lPageCount = 0;
             lStartAt = 0;
-            if (!p_bShowCodesInMultiplePages)
+            if (this.IsSortColumn(p_sSortColumn, p_sTableName.ToLower() == "states" ? "country_id" : "short_code1") && string.IsNullOrEmpty(parentCodefilter))
             {
-                lPageCount = default(long);
-            }
-            else
-            {
-                if (p_sTableName.ToLower() == "states")
-                {
-                    if (this.IsSortColumn(p_sSortColumn, "country_id") && string.IsNullOrEmpty(parentCodefilter))
-                    {
-                        lStartAt = this.GetPageSize(p_lPageNumber, mAX_CODES_PER_PAGE, lRecordCount, out pageCount);
-                        lPageCount = pageCount;
-                    }
-                }
-                else if (this.IsSortColumn(p_sSortColumn, "short_code1") && string.IsNullOrEmpty(parentCodefilter))
-                {
-                    lStartAt = this.GetPageSize(p_lPageNumber, mAX_CODES_PER_PAGE, lRecordCount, out pageCount);
-                    lPageCount = pageCount;
-                }
+                lStartAt = this.GetPageSize(p_lPageNumber, mAX_CODES_PER_PAGE, lRecordCount, out long pageCount);
+                lPageCount = pageCount;
             }
 
             return lPageCount;
@@ -1399,7 +1369,7 @@ namespace Claims.CodesAPI.Helpers
             }
         }
 
-        private void LineOfBusCodeSelfInsured(string p_sFormName, long lCounter, LocalCache p_ObjCache, ref CodeListType retCodes)
+        private void LineOfBusCodeSelfInsured(string p_sFormName, long lCounter, ref CodeListType retCodes)
         {
             if (p_sFormName == "LineOfBusCodeSelfInsured" && lCounter == 0)
             {
@@ -1413,15 +1383,14 @@ namespace Claims.CodesAPI.Helpers
                 tmpcode.Id = Conversion.ConvertStrToInteger(sCodeId);
                 tmpcode.Desc = sCodeDesc;
                 tmpcode.ParentShortCode = sParentCode;
-                tmpcode.parentDesc = p_ObjCache.GetCodeDesc(p_ObjCache.GetRelatedCodeId(Conversion.ConvertStrToInteger(sCodeId)));
+                tmpcode.parentDesc = this.LocalCache.GetCodeDesc(this.LocalCache.GetRelatedCodeId(Conversion.ConvertStrToInteger(sCodeId)));
                 tmpcode.ShortCode = sShortCode;
                 tmpcode.Parent = sParentCode + " " + tmpcode.parentDesc;
                 retCodes.Codes.Add(tmpcode);
             }
         }
 
-        private long LoadCodes(IConfiguration configuration, bool isCodesTable, string p_sSQL,
-                     bool m_bIsSecurityDatabase, ConnectionStrings connectionStrings, Dictionary<string, object> sqlParameters, ref DataTable dtCodes)
+        private long LoadCodes(bool isCodesTable, string p_sSQL, bool m_bIsSecurityDatabase,  Dictionary<string, object> sqlParameters, ref DataTable dtCodes)
         {
             DbCommand objCommand = null;
             string sCountSQL = string.Empty;
@@ -1436,9 +1405,9 @@ namespace Claims.CodesAPI.Helpers
             {
                 iStart = p_sSQL.IndexOf("FROM");
 
-                iLength = GetLenght(configuration, isCodesTable, p_sSQL, iStart);
+                iLength = this.GetLenght(configuration, isCodesTable, p_sSQL, iStart);
 
-                sCountSQL = CountSQL(iLength, iStart, p_sSQL);
+                sCountSQL = this.CountSQL(iLength, iStart, p_sSQL);
                 using (p_ObjConn = DbFactory.GetDbConnection(this.connectionString))
                 {
                     p_ObjConn.Open();
@@ -1476,13 +1445,17 @@ namespace Claims.CodesAPI.Helpers
                     using (objReader = DbFactory.ExecuteReader(p_ObjConn.ConnectionString, p_sSQL, sqlParameters))
                     {
                         dtCodes = new System.Data.DataTable();
-                        column = new System.Data.DataColumn();
-                        column.DataType = System.Type.GetType("System.Int32");
-                        column.ColumnName = "AutoID";
+                        column = new System.Data.DataColumn
+                        {
+                            DataType = System.Type.GetType("System.Int32"),
+                            ColumnName = "AutoID",
+                        };
                         dtCodes.Columns.Add(column);
-                        columnDesc = new System.Data.DataColumn();
-                        columnDesc.DataType = System.Type.GetType("System.String");
-                        columnDesc.ColumnName = "Description";
+                        columnDesc = new System.Data.DataColumn
+                        {
+                            DataType = System.Type.GetType("System.String"),
+                            ColumnName = "Description",
+                        };
                         dtCodes.Columns.Add(columnDesc);
                         dtCodes.Load(objReader);
                     }
@@ -1496,7 +1469,7 @@ namespace Claims.CodesAPI.Helpers
         {
             if (this.IsMultiLingual(configuration))
             {
-                return isCodesTable == true ? p_sSQL.IndexOf("UNION") - iStart : p_sSQL.IndexOf("ORDER BY") - iStart;
+                return isCodesTable ? p_sSQL.IndexOf("UNION") - iStart : p_sSQL.IndexOf("ORDER BY") - iStart;
             }
             else
             {
@@ -1506,7 +1479,7 @@ namespace Claims.CodesAPI.Helpers
 
         private string CountSQL(int iLength, int iStart, string p_sSQL)
         {
-            return iLength > 0 ? "SELECT COUNT(*) " + p_sSQL.Substring(iStart, iLength) : "SELECT COUNT(*) " + p_sSQL.Substring(iStart);
+            return iLength > 0 ? "SELECT COUNT(*) " + p_sSQL.Substring(iStart, iLength) : "SELECT COUNT(*) " + p_sSQL[iStart..];
         }
 
         private void SetPages(long lPageCount, long p_lPageNumber, ref CodeListType retCodes)
@@ -1553,19 +1526,16 @@ namespace Claims.CodesAPI.Helpers
             }
         }
 
-        private void RMSysUsers(DataTable dtCodes, long lStartAt, string p_sSortColumn, string p_sSortOrder,
-                    bool p_bShowCodesInMultiplePages, int mAX_CODES_PER_PAGE, ref CodeListType retCodes)
+        private void RMSysUsers(DataTable dtCodes, long lStartAt, string p_sSortColumn, string p_sSortOrder, bool p_bShowCodesInMultiplePages, int mAX_CODES_PER_PAGE, ref CodeListType retCodes)
         {
-            string sCodeDesc = string.Empty;
-            string sFirstName = string.Empty;
-            string sCodeId = string.Empty;
-            string sShortCode = string.Empty;
+            string sFirstName;
+            string sCodeDesc;
             for (int i = 0; i < dtCodes.Rows.Count; i++)
             {
                 sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][3]);
                 sFirstName = Conversion.ConvertObjToStr(dtCodes.Rows[i][4]);
 
-                if (!sFirstName.Equals(string.Empty))
+                if (!string.IsNullOrEmpty(sFirstName))
                 {
                     sCodeDesc = sFirstName + " " + sCodeDesc;
                 }
@@ -1577,11 +1547,11 @@ namespace Claims.CodesAPI.Helpers
             for (int i = 0; i < dtCodes.Rows.Count; i++)
             {
                 CodeType tmpcode = new CodeType();
-                sCodeId = Conversion.ConvertObjToStr(dtCodes.Rows[i][2]);
+                string sCodeId = Conversion.ConvertObjToStr(dtCodes.Rows[i][2]);
                 sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][3]);
                 sFirstName = Conversion.ConvertObjToStr(dtCodes.Rows[i][4]);
-                sShortCode = Conversion.ConvertObjToStr(dtCodes.Rows[i][5]);
-                if (!sFirstName.Equals(string.Empty))
+                string sShortCode = Conversion.ConvertObjToStr(dtCodes.Rows[i][5]);
+                if (!string.IsNullOrEmpty(sFirstName))
                 {
                     sCodeDesc = sFirstName + " " + sCodeDesc;
                 }
@@ -1594,12 +1564,10 @@ namespace Claims.CodesAPI.Helpers
             }
         }
 
-        private void UserGroups(DataTable dtCodes, long lStartAt, string p_sSortColumn, string p_sSortOrder,
-                    bool p_bShowCodesInMultiplePages, int mAX_CODES_PER_PAGE, ref CodeListType retCodes)
+        private void UserGroups(DataTable dtCodes, long lStartAt, string p_sSortColumn, string p_sSortOrder, bool p_bShowCodesInMultiplePages, int mAX_CODES_PER_PAGE, ref CodeListType retCodes)
         {
-            string sCodeDesc = string.Empty;
-            string sCodeId = string.Empty;
             string sShortCode = string.Empty;
+            string sCodeDesc;
             for (int i = 0; i < dtCodes.Rows.Count; i++)
             {
                 sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][3]);
@@ -1611,7 +1579,7 @@ namespace Claims.CodesAPI.Helpers
             for (int i = 0; i < dtCodes.Rows.Count; i++)
             {
                 CodeType tmpcode = new CodeType();
-                sCodeId = Conversion.ConvertObjToStr(dtCodes.Rows[i][2]);
+                string sCodeId = Conversion.ConvertObjToStr(dtCodes.Rows[i][2]);
                 sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][3]);
                 sCodeDesc = sCodeDesc.Replace((char)34, ' ');
                 tmpcode.Id = Conversion.ConvertStrToInteger(sCodeId);
@@ -1621,14 +1589,11 @@ namespace Claims.CodesAPI.Helpers
             }
         }
 
-        private void CustRate(DataTable dtCodes, long lStartAt, string p_sSortColumn, string p_sSortOrder,
-                    bool p_bShowCodesInMultiplePages, int mAX_CODES_PER_PAGE, ref CodeListType retCodes)
+        private void CustRate(DataTable dtCodes, long lStartAt, string p_sSortColumn, string p_sSortOrder, bool p_bShowCodesInMultiplePages, int mAX_CODES_PER_PAGE, ref CodeListType retCodes)
         {
-            string sCodeDesc = string.Empty;
-            string sCodeId = string.Empty;
-            string sEfDate = string.Empty;
-            string sExDate = string.Empty;
-            string sShortCode = string.Empty;
+            string sCodeDesc;
+            string sEfDate;
+            string sExDate;
             for (int i = 0; i < dtCodes.Rows.Count; i++)
             {
                 sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][5]);
@@ -1643,40 +1608,12 @@ namespace Claims.CodesAPI.Helpers
             for (int i = 0; i < dtCodes.Rows.Count; i++)
             {
                 CodeType tmpcode = new CodeType();
-                sCodeId = Conversion.ConvertObjToStr(dtCodes.Rows[i][2]);
-                sShortCode = Conversion.ConvertObjToStr(dtCodes.Rows[i][5]);
+                string sCodeId = Conversion.ConvertObjToStr(dtCodes.Rows[i][2]);
+                string sShortCode = Conversion.ConvertObjToStr(dtCodes.Rows[i][5]);
                 sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][5]);
                 sEfDate = Conversion.ConvertObjToStr(dtCodes.Rows[i][3]);
                 sExDate = Conversion.ConvertObjToStr(dtCodes.Rows[i][4]);
                 sCodeDesc = sCodeDesc.Replace((char)34, ' ') + " - Effective Date " + Conversion.GetDBDateFormat(sEfDate, "short date") + " Expiration Date " + Conversion.GetDBDateFormat(sExDate, "short date");
-                tmpcode.Id = Conversion.ConvertStrToInteger(sCodeId);
-                tmpcode.Desc = sCodeDesc;
-                tmpcode.ShortCode = sShortCode;
-                retCodes.Codes.Add(tmpcode);
-            }
-        }
-
-        private void OrgOrEntity(DataTable dtCodes, long lStartAt, string p_sSortColumn, string p_sSortOrder,
-                    bool p_bShowCodesInMultiplePages, int mAX_CODES_PER_PAGE, ref CodeListType retCodes)
-        {
-            string sCodeDesc = string.Empty;
-            string sFirstName = string.Empty;
-            string sCodeId = string.Empty;
-            string sShortCode = string.Empty;
-            for (int i = 0; i < dtCodes.Rows.Count; i++)
-            {
-                sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][3]);
-                sCodeDesc = sCodeDesc.Replace((char)34, ' ');
-                dtCodes.Rows[i][1] = sCodeDesc;
-            }
-
-            SortingAndPaging(ref dtCodes, lStartAt, p_sSortColumn, p_sSortOrder, p_bShowCodesInMultiplePages, mAX_CODES_PER_PAGE);
-            for (int i = 0; i < dtCodes.Rows.Count; i++)
-            {
-                CodeType tmpcode = new CodeType();
-                sCodeId = Conversion.ConvertObjToStr(dtCodes.Rows[i][2]);
-                sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][3]);
-                sCodeDesc = sCodeDesc.Replace((char)34, ' ');
                 tmpcode.Id = Conversion.ConvertStrToInteger(sCodeId);
                 tmpcode.Desc = sCodeDesc;
                 tmpcode.ShortCode = sShortCode;
@@ -1685,19 +1622,12 @@ namespace Claims.CodesAPI.Helpers
         }
 
         private void StateCodes(DataTable dtCodes, long lStartAt, string p_sSortColumn, string p_sSortOrder,
-                    bool p_bShowCodesInMultiplePages, int mAX_CODES_PER_PAGE, string parentCodefilter, LocalCache p_ObjCache, int iClaimid,
+                    bool p_bShowCodesInMultiplePages, int mAX_CODES_PER_PAGE, string parentCodefilter, int iClaimid,
                    bool bOracleCaseInSensitive, bool isOracleDb, long p_lPageNumber, out long lPageCount, out long lRecordCount, ref CodeListType retCodes)
         {
-            object oReserveStatus = null;
-            string sCodeDesc = string.Empty;
-            string sFirstName = string.Empty;
-            string sCodeId = string.Empty;
-            string sShortCode = string.Empty;
-            string sParentCode = string.Empty;
-            string sShortCodeStatus = string.Empty;
-            long pageCount = 0;
             lPageCount = 0;
             lRecordCount = 0;
+            string sCodeDesc;
             for (int i = 0; i < dtCodes.Rows.Count; i++)
             {
                 sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][4]);
@@ -1710,27 +1640,20 @@ namespace Claims.CodesAPI.Helpers
                 SortingAndPaging(ref dtCodes, lStartAt, p_sSortColumn, p_sSortOrder, p_bShowCodesInMultiplePages, mAX_CODES_PER_PAGE);
             }
 
-            int codeCountry = 0;
             for (int i = 0; i < dtCodes.Rows.Count; i++)
             {
                 CodeType tmpcode = new CodeType();
-                sCodeId = Conversion.ConvertObjToStr(dtCodes.Rows[i][2]);
-                sShortCode = Conversion.ConvertObjToStr(dtCodes.Rows[i][3]);
+                string sCodeId = Conversion.ConvertObjToStr(dtCodes.Rows[i][2]);
+                string sShortCode = Conversion.ConvertObjToStr(dtCodes.Rows[i][3]);
                 sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][4]);
                 sCodeDesc = sCodeDesc.Replace((char)34, ' ');
-                sParentCode = Conversion.ConvertObjToStr(dtCodes.Rows[i][5]);
+                string sParentCode = Conversion.ConvertObjToStr(dtCodes.Rows[i][5]);
                 tmpcode.Id = Conversion.ConvertStrToInteger(sCodeId);
                 tmpcode.Desc = sCodeDesc;
                 tmpcode.ParentShortCode = sParentCode.ToString();
-                codeCountry = p_ObjCache.GetCodeId(sParentCode, "COUNTRY");
-                tmpcode.parentDesc = p_ObjCache.GetCodeDesc(codeCountry);
-                oReserveStatus = DbFactory.ExecuteScalar(this.connectionString, "SELECT RES_STATUS_CODE FROM RESERVE_CURRENT WHERE CLAIM_ID=" + iClaimid + " AND RESERVE_TYPE_CODE=" + p_ObjCache.GetRelatedCodeId(Conversion.ConvertStrToInteger(sCodeId)));
-                if (oReserveStatus != null)
-                {
-                    oReserveStatus = Conversion.ConvertObjToStr(oReserveStatus);
-                    sShortCodeStatus = p_ObjCache.GetShortCode(Conversion.ConvertObjToInt(oReserveStatus, this.clientId));
-                }
-
+                int codeCountry = this.LocalCache.GetCodeId(sParentCode, "COUNTRY");
+                tmpcode.parentDesc = this.LocalCache.GetCodeDesc(codeCountry);
+                _ = DbFactory.ExecuteScalar(this.connectionString, "SELECT RES_STATUS_CODE FROM RESERVE_CURRENT WHERE CLAIM_ID=" + iClaimid + " AND RESERVE_TYPE_CODE=" + this.LocalCache.GetRelatedCodeId(Conversion.ConvertStrToInteger(sCodeId)));
                 tmpcode.Parent = tmpcode.ParentShortCode + " " + tmpcode.parentDesc;
                 tmpcode.ShortCode = sShortCode;
                 retCodes.Codes.Add(tmpcode);
@@ -1743,7 +1666,7 @@ namespace Claims.CodesAPI.Helpers
                     this.StateCodeList(bOracleCaseInSensitive, isOracleDb, parentCodefilter, ref retCodes);
                 }
 
-                lStartAt = this.GetPageSize(p_lPageNumber, mAX_CODES_PER_PAGE, retCodes.Codes.Count, out pageCount);
+                lStartAt = this.GetPageSize(p_lPageNumber, mAX_CODES_PER_PAGE, retCodes.Codes.Count, out long pageCount);
                 lPageCount = pageCount;
                 lRecordCount = retCodes.Codes.Count;
                 dtCodes = this.ToDataTable(retCodes.Codes);
@@ -1896,19 +1819,11 @@ namespace Claims.CodesAPI.Helpers
         internal int GetCoverageType(string sPolXCvgId)
         {
             int iReturn = 0;
-            int iPolXCvgId = 0;
-            try
+            int iPolXCvgId = Conversion.ConvertStrToInteger(sPolXCvgId.Split('#')[0]);
+            using DbReader objReader = DbFactory.GetDbReader(this.connectionString, "SELECT COVERAGE_TYPE_CODE FROM POLICY_X_CVG_TYPE WHERE POLCVG_ROW_ID =" + iPolXCvgId);
+            if (objReader.Read())
             {
-                iPolXCvgId = Conversion.ConvertStrToInteger(sPolXCvgId.Split('#')[0]);
-                using DbReader objReader = DbFactory.GetDbReader(this.connectionString, "SELECT COVERAGE_TYPE_CODE FROM POLICY_X_CVG_TYPE WHERE POLCVG_ROW_ID =" + iPolXCvgId);
-                if (objReader.Read())
-                {
-                    iReturn = Conversion.ConvertObjToInt(objReader.GetValue("COVERAGE_TYPE_CODE"), this.clientId);
-                }
-            }
-            catch (Exception)
-            {
-                throw;
+                iReturn = Conversion.ConvertObjToInt(objReader.GetValue("COVERAGE_TYPE_CODE"), this.clientId);
             }
 
             return iReturn;
@@ -2134,7 +2049,6 @@ namespace Claims.CodesAPI.Helpers
                 return string.Empty;
             }
 
-            string sSQL = string.Empty;
             string dateOfPolicy = string.Empty;
             DbReader objReader = null;
             bool bEnhPolicySystem = false;
@@ -2150,6 +2064,8 @@ namespace Claims.CodesAPI.Helpers
                         bEnhPolicySystem = true;
                     }
 
+
+                    string sSQL;
                     if (bEnhPolicySystem)
                     {
                         int iPolicyId = 0;

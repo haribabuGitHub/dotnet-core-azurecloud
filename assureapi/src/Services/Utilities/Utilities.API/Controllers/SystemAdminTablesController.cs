@@ -27,7 +27,7 @@ namespace Utilities.API.Controllers
     /// </summary>
     [Route("systemadmintables")]
     [ApiController]
-    public class SystemAdminTablesController : NonFDMBaseController
+    public class SystemAdminTablesController : NonFdmBaseController
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="SystemAdminTablesController"/> class.

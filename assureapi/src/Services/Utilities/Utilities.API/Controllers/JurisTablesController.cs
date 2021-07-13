@@ -27,7 +27,7 @@ namespace Utilities.API.Controllers
     /// </summary>
     [Route("juristables")]
     [ApiController]
-    public class JurisTablesController : NonFDMBaseController
+    public class JurisTablesController : NonFdmBaseController
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="JurisTablesController"/> class.

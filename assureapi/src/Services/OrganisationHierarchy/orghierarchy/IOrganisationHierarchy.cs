@@ -56,7 +56,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
         /// <param name="eventDate">The event date.</param>
         /// <param name="policyDate">The policy date.</param>
         /// <returns></returns>
-        public Task<List<OrgHierarchyElement>> GetOrgHierarchyChildren(IConfiguration configKeys, IHttpContextAccessor httpContextAccessor, IUrlHelper url, bool isFromLookup, string chkFilter, int iParentID = 0, int allowedLevel = -1, long rowId = 0, string tablename = "", string claimDate = "", string eventDate = "", string policyDate = "");
+        public List<OrgHierarchyElement> GetOrgHierarchyChildren(IConfiguration configKeys, IHttpContextAccessor httpContextAccessor, IUrlHelper url, bool isFromLookup, string chkFilter, int iParentID = 0, int allowedLevel = -1, long rowId = 0, string tablename = "", string claimDate = "", string eventDate = "", string policyDate = "");
 
         /// <summary>
         /// Gets the org hierarchy list by level.
@@ -74,7 +74,7 @@ namespace Claims.OrganisationHierarchyAPI.OrgHierarchy
         /// <param name="sortColumn">The sort column.</param>
         /// <param name="sortOrder">The sort order.</param>
         /// <returns></returns>
-        public Task<OrgHierarchyList> GetOrgHierarchyListByLevel(LocalCache localCache, SysSettings systemSettings, bool isOracleDatabase, long entityId, string p_sLookUp, string cityName, long stateId, string zipCode, int start, Dictionary<string, string> objFilterData, string sortColumn, string sortOrder, int pageSize);
+        public OrgHierarchyList GetOrgHierarchyListByLevel(LocalCache localCache, SysSettings systemSettings, bool isOracleDatabase, long entityId, string p_sLookUp, string cityName, long stateId, string zipCode, int start, Dictionary<string, string> objFilterData, string sortColumn, string sortOrder, int pageSize);
 
         /// <summary>
         /// Gets the org hierarchy grid view.
