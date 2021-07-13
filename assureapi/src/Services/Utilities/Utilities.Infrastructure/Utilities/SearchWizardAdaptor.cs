@@ -6,11 +6,15 @@ namespace Utilities.Infrastructure
     using Utilities.Infrastructure.UtilitiesAdaptor;
     using Claims.Common;
     using Claims.ExceptionTypes;
+    using Utilities.Infrastructure.Interfaces;
+    using Claims.Security;
+    using Microsoft.Extensions.Configuration;
+    using Claims.Models;
 
     /// <summary>
     /// This class is used to call the application layer component for RM Utilities	which implements the functionality of Search Wizard Form.
     /// </summary>
-    public class SearchWizardAdaptor : BusinessAdaptorBase
+    public class SearchWizardAdaptor : BusinessAdaptorBase, ISearchWizardAdaptor
     {
         #region Constructor
         /// <summary>
@@ -25,37 +29,37 @@ namespace Utilities.Infrastructure
         /// <summary>
         ///		This method is a wrapper to Riskmaster.Application.RMUtilities.SearchWizard.GetStep1() method.		
         /// </summary>
-        /// <param name="p_objXmlIn">Input XML document
+        /// <param name="xmlInput">Input XML document
         /// </param>
-        /// <param name="p_objXmlOut">XML containing the results
+        /// <param name="xmlOutput">XML containing the results
         ///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SearchWizard.xml
-        /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+        /// <param name="errorOutput">Collection of Errors/Messages</param>		
         /// <returns>True/False for success or failure of the function</returns>
-        public bool GetStep1(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        public bool GetStep1(XmlDocument xmlInput, ref XmlDocument xmlOutput, ref BusinessAdaptorErrors errorOutput, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            SearchWizard objSrchWzrd = null;
+            SearchWizard SearchWizardObject = null;
             XmlElement objElm = null;
             try
             {
-                objSrchWzrd = new SearchWizard(userLogin.LoginName, userLogin.objRiskmasterDatabase.DataSourceName, base.ClientId, configKeys, connectionStringKeys);
-                objElm = (XmlElement)p_objXmlIn.SelectSingleNode("//ViewID");
-                p_objXmlOut = objSrchWzrd.GetStep1(p_objXmlIn);
+                SearchWizardObject = new SearchWizard(userLogin.LoginName, userLogin.objRiskmasterDatabase.DataSourceName, clientId, configJson, ConnectionStringKeys);
+                objElm = (XmlElement)xmlInput.SelectSingleNode("//ViewID");
+                xmlOutput = SearchWizardObject.GetStep1(xmlInput);
                 return true;
             }
-            catch (RMAppException p_objException)
+            catch (RMAppException exceptionObject)
             {
-                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                errorOutput.Add(exceptionObject, BusinessAdaptorErrorType.Error);
                 return false;
             }
-            catch (Exception p_objException)
+            catch (Exception exceptionObject)
             {
-                p_objErrOut.Add(p_objException, Globalization.GetString("SearchWizardAdaptor.GetStep1.Error", base.ClientId),
+                errorOutput.Add(exceptionObject, Globalization.GetString("SearchWizardAdaptor.GetStep1.Error", clientId),
                     BusinessAdaptorErrorType.Error);
                 return false;
             }
             finally
             {
-                objSrchWzrd = null;
+                SearchWizardObject = null;
                 objElm = null;
             }
         }
@@ -63,148 +67,148 @@ namespace Utilities.Infrastructure
         /// <summary>
         ///		This method is a wrapper to Riskmaster.Application.RMUtilities.SearchWizard.GetStep2n3() method.		
         /// </summary>
-        /// <param name="p_objXmlIn">Input XML document
+        /// <param name="xmlInput">Input XML document
         /// </param>
-        /// <param name="p_objXmlOut">XML containing the results
+        /// <param name="xmlOutput">XML containing the results
         ///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SearchWizard.xml
-        /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+        /// <param name="errorOutput">Collection of Errors/Messages</param>		
         /// <returns>True/False for success or failure of the function</returns>
-        public bool GetStep2n3(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        public bool GetStep2n3(XmlDocument xmlInput, ref XmlDocument xmlOutput, ref BusinessAdaptorErrors errorOutput, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            SearchWizard objSrchWzrd = null;
+            SearchWizard SearchWizardObject = null;
             try
             {
 
-                objSrchWzrd = new SearchWizard(userLogin.LoginName,userLogin.objRiskmasterDatabase.DataSourceName, base.ClientId, configKeys, connectionStringKeys);
-                p_objXmlOut = objSrchWzrd.GetStep2n3(p_objXmlIn);
+                SearchWizardObject = new SearchWizard(userLogin.LoginName, userLogin.objRiskmasterDatabase.DataSourceName, clientId, configJson, ConnectionStringKeys);
+                xmlOutput = SearchWizardObject.GetStep2n3(xmlInput);
                 return true;
             }
-            catch (RMAppException p_objException)
+            catch (RMAppException exceptionObject)
             {
-                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                errorOutput.Add(exceptionObject, BusinessAdaptorErrorType.Error);
                 return false;
             }
-            catch (Exception p_objException)
+            catch (Exception exceptionObject)
             {
 
-                p_objErrOut.Add(p_objException, Globalization.GetString("SearchWizardAdaptor.GetStep2n3.Error", base.ClientId),
+                errorOutput.Add(exceptionObject, Globalization.GetString("SearchWizardAdaptor.GetStep2n3.Error", clientId),
                     BusinessAdaptorErrorType.Error);
                 return false;
             }
             finally
             {
-                objSrchWzrd = null;
+                SearchWizardObject = null;
             }
         }
 
         /// <summary>
         ///		This method is a wrapper to Riskmaster.Application.RMUtilities.SearchWizard.GetStep4() method.		
         /// </summary>
-        /// <param name="p_objXmlIn">Input XML document
+        /// <param name="xmlInput">Input XML document
         /// </param>
-        /// <param name="p_objXmlOut">XML containing the results
+        /// <param name="xmlOutput">XML containing the results
         ///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SearchWizard.xml
-        /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+        /// <param name="errorOutput">Collection of Errors/Messages</param>		
         /// <returns>True/False for success or failure of the function</returns>
-        public bool GetStep4(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        public bool GetStep4(XmlDocument xmlInput, ref XmlDocument xmlOutput, ref BusinessAdaptorErrors errorOutput, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            SearchWizard objSrchWzrd = null;
+            SearchWizard SearchWizardObject = null;
             try
             {
 
-                objSrchWzrd = new SearchWizard(userLogin.LoginName, userLogin.objRiskmasterDatabase.DataSourceName, base.ClientId, configKeys, connectionStringKeys);
-                p_objXmlOut = objSrchWzrd.GetStep4(p_objXmlIn);
+                SearchWizardObject = new SearchWizard(userLogin.LoginName, userLogin.objRiskmasterDatabase.DataSourceName, clientId, configJson, ConnectionStringKeys);
+                xmlOutput = SearchWizardObject.GetStep4(xmlInput);
                 return true;
             }
-            catch (RMAppException p_objException)
+            catch (RMAppException exceptionObject)
             {
-                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                errorOutput.Add(exceptionObject, BusinessAdaptorErrorType.Error);
                 return false;
             }
-            catch (Exception p_objException)
+            catch (Exception exceptionObject)
             {
 
-                p_objErrOut.Add(p_objException, Globalization.GetString("SearchWizardAdaptor.GetStep4.Error", base.ClientId),
+                errorOutput.Add(exceptionObject, Globalization.GetString("SearchWizardAdaptor.GetStep4.Error", clientId),
                     BusinessAdaptorErrorType.Error);
                 return false;
             }
             finally
             {
-                objSrchWzrd = null;
+                SearchWizardObject = null;
             }
         }
 
         /// <summary>
         ///		This method is a wrapper to Riskmaster.Application.RMUtilities.SearchWizard.GetAdmTrckStep() method.		
         /// </summary>
-        /// <param name="p_objXmlIn">Input XML document
+        /// <param name="xmlInput">Input XML document
         /// </param>
-        /// <param name="p_objXmlOut">XML containing the results
+        /// <param name="xmlOutput">XML containing the results
         ///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SearchWizard.xml
-        /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+        /// <param name="errorOutput">Collection of Errors/Messages</param>		
         /// <returns>True/False for success or failure of the function</returns>
-        public bool GetAdmTrckStep(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        public bool GetAdmTrckStep(XmlDocument xmlInput, ref XmlDocument xmlOutput, ref BusinessAdaptorErrors errorOutput, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            SearchWizard objSrchWzrd = null;
+            SearchWizard SearchWizardObject = null;
             try
             {
 
-                objSrchWzrd = new SearchWizard(userLogin.LoginName, userLogin.objRiskmasterDatabase.DataSourceName, base.ClientId, configKeys, connectionStringKeys);
-                p_objXmlOut = objSrchWzrd.GetAdmTrckStep(p_objXmlIn);
+                SearchWizardObject = new SearchWizard(userLogin.LoginName, userLogin.objRiskmasterDatabase.DataSourceName, clientId, configJson, ConnectionStringKeys);
+                xmlOutput = SearchWizardObject.GetAdmTrckStep(xmlInput);
                 return true;
             }
-            catch (RMAppException p_objException)
+            catch (RMAppException exceptionObject)
             {
-                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                errorOutput.Add(exceptionObject, BusinessAdaptorErrorType.Error);
                 return false;
             }
-            catch (Exception p_objException)
+            catch (Exception exceptionObject)
             {
 
-                p_objErrOut.Add(p_objException, Globalization.GetString("SearchWizardAdaptor.GetAdmTrckStep.Error", base.ClientId),
+                errorOutput.Add(exceptionObject, Globalization.GetString("SearchWizardAdaptor.GetAdmTrckStep.Error", clientId),
                     BusinessAdaptorErrorType.Error);
                 return false;
             }
             finally
             {
-                objSrchWzrd = null;
+                SearchWizardObject = null;
             }
         }
 
         /// <summary>
         ///		This method is a wrapper to Riskmaster.Application.RMUtilities.SearchWizard.Save() method.		
         /// </summary>
-        /// <param name="p_objXmlIn">Input XML document
+        /// <param name="xmlInput">Input XML document
         /// </param>
-        /// <param name="p_objXmlOut">XML containing the results
+        /// <param name="xmlOutput">XML containing the results
         ///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.SearchWizard.xml
-        /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+        /// <param name="errorOutput">Collection of Errors/Messages</param>		
         /// <returns>True/False for success or failure of the function</returns>
-        public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        public bool Save(XmlDocument xmlInput, ref XmlDocument xmlOutput, ref BusinessAdaptorErrors errorOutput, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            SearchWizard objSrchWzrd = null;
+            SearchWizard SearchWizardObject = null;
             try
             {
 
-                objSrchWzrd = new SearchWizard(userLogin.LoginName, userLogin.objRiskmasterDatabase.DataSourceName, base.ClientId, configKeys, connectionStringKeys);
-                p_objXmlOut = objSrchWzrd.Save(p_objXmlIn);
+                SearchWizardObject = new SearchWizard(userLogin.LoginName, userLogin.objRiskmasterDatabase.DataSourceName, clientId, configJson, ConnectionStringKeys);
+                xmlOutput = SearchWizardObject.Save(xmlInput);
                 return true;
             }
-            catch (RMAppException p_objException)
+            catch (RMAppException exceptionObject)
             {
-                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                errorOutput.Add(exceptionObject, BusinessAdaptorErrorType.Error);
                 return false;
             }
-            catch (Exception p_objException)
+            catch (Exception exceptionObject)
             {
 
-                p_objErrOut.Add(p_objException, Globalization.GetString("SearchWizardAdaptor.Save.Error", base.ClientId),
+                errorOutput.Add(exceptionObject, Globalization.GetString("SearchWizardAdaptor.Save.Error", clientId),
                     BusinessAdaptorErrorType.Error);
                 return false;
             }
             finally
             {
-                objSrchWzrd = null;
+                SearchWizardObject = null;
             }
         }
 

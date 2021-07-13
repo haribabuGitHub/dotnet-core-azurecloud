@@ -54,6 +54,8 @@ namespace Utilities.API
             services.AddTransient<IScriptService, ScriptService>();
             services.AddTransient<IScriptTemplate, ScriptTemplate>();
             services.AddTransient<IGlobal360, Global360Helper>();
+            services.AddTransient<IQueryDesignerAdaptor, QueryDesignerAdaptor>();
+            services.AddTransient<ISearchWizardAdaptor, SearchWizardAdaptor>();
             services.AddTransient<ISupplementalDataAdaptor, SupplementalDataAdaptor>();
             services.AddTransient<IAdministrativeTrackingAdaptor, AdministrativeTrackingAdaptor>();
             services.AddTransient<ITableManagerAdaptor, TableManagerAdaptor>();

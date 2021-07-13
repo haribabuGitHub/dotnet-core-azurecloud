@@ -2091,6 +2091,10 @@
     <item id="view" funcid="660001" />
     <item id="update" funcid="660002" />
   </juristables>
+  <querydesigner funcid="710000">
+    <item id="view" funcid="710001" />
+    <item id="update" funcid="710002" />
+  </querydesigner>
   <scripts funcid="690000">
     <item id="create" funcid="690002" />
     <item id="view" funcid="690001" />

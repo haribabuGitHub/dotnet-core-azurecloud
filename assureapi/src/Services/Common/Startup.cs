@@ -61,6 +61,8 @@ namespace Claims.CommonAPI
             services.AddTransient<IScriptModel, ScriptModel>();
             services.AddTransient<IScriptService, ScriptService>();
             services.AddTransient<IScriptTemplate, ScriptTemplate>();
+            services.AddTransient<IQueryDesignerAdaptor, QueryDesignerAdaptor>();
+            services.AddTransient<ISearchWizardAdaptor, SearchWizardAdaptor>();
             services.AddTransient<IGlobal360, Global360Helper>();
             services.AddTransient<ISupplementalDataAdaptor, SupplementalDataAdaptor>();
             services.AddTransient<IAdministrativeTrackingAdaptor, AdministrativeTrackingAdaptor>();
