@@ -68,8 +68,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         }
         private List<string> RequiredOnlyInPowerViewControls { get; set; }
         #region Private variables
-        private readonly string m_sConnString = "";
-        private readonly string m_sUserId = "";
+        private readonly string m_sConnString = string.Empty;
+        private readonly string m_sUserId =string.Empty;
         private readonly string m_sPassword = "";
         private readonly string m_sDSNName = "";
         private readonly string m_sDSNId = "";
@@ -192,7 +192,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         /// <param name="p_objTargetDoc">The View Xml</param>
         /// <returns></returns>
-        private bool RemoveAllControls(XmlDocument p_objTargetDoc )
+        private void RemoveAllControls(XmlDocument p_objTargetDoc )
         {
             XmlNodeList objXmlNodeList = null;
 
@@ -201,7 +201,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             try
             {
                 if (p_objTargetDoc == null)
-                    return false;
+                    return ;
 
 
 
@@ -228,8 +228,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
 
 
-                try
-                {
                     objXmlNodeList = p_objTargetDoc.GetElementsByTagName("displaycolumn");
                     if (objXmlNodeList != null)
                     {
@@ -240,11 +238,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             iNodeCount--;
                         }
                     }
-                }
-                catch (Exception)
-                {
-                    throw;
-                }
 
                 objXmlNodeList = p_objTargetDoc.GetElementsByTagName("group");
                 if (objXmlNodeList != null)
@@ -257,7 +250,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
                 }
 
-                return true;
             }
             finally
             {
@@ -1419,8 +1411,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             LobSettings objLOBSettings = null;
             XmlNode objNode = null;
             XmlAttribute objAttribute = null;
-            try
-            {
+            
                 switch (sFormName)
                 {
                     case "claimwc.xml":
@@ -1463,18 +1454,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         break;
 
                 }
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-            finally
-            {
-                objColLOBSettings = null;
-                objLOBSettings = null;
-                objNode = null;
-                objAttribute = null;
-            }
+            
         }
 
         private void UpdateEntityMaintNode(SysSettings objSys, XmlDocument objXMLlstFields)
@@ -1493,8 +1473,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private void RemoveXmlChildNode(XmlDocument objXMLForm, XmlDocument objXMLlstFields, bool bCaseMgt, bool isMedicalInfoNodeAdded)
         {
-            try
-            {
+            
                 if (bCaseMgt)
                 {
                     string[] GroupName = { "employmentinfowocasemgmt", "employeeeventdetail" };
@@ -1514,20 +1493,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
                     RemovebasedOnGroupControlType(objXMLForm, objXMLlstFields);
                 }
-            }
-            catch (Exception)
-            {
-                throw;
-
-            }
-
+            
         }
 
         private void RemoveChildOnType(XmlDocument objXMLForm, XmlDocument objXMLlstFields, string type, bool isMedicalInfoNodeAdded)
         {
             XmlNode oCM = null;
-            try
-            {
+            
                 if (isMedicalInfoNodeAdded)
                 {
                     oCM = objXMLForm.SelectSingleNode("//group[@name='medicalinfo']");
@@ -1550,46 +1522,27 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 oCM = objXMLlstFields.SelectSingleNode("//group[@name='" + type + "']");
                 if (oCM != null)
                     oCM.ParentNode.RemoveChild(oCM);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-            finally
-            {
-                oCM = null;
-            }
+           
         }
 
         private void RemovebasedOnGroupControlType(XmlDocument objXMLForm, XmlDocument objXMLlstFields)
         {
             XmlNode oCM = null;
-            try
-            {
+           
                 oCM = objXMLForm.SelectSingleNode("//group[@name='employeeeventdetail']//control[@name='empregularjobflag']");
                 if (oCM != null)
                     oCM.ParentNode.RemoveChild(oCM);
                 oCM = objXMLlstFields.SelectSingleNode("//group[@name='employeeeventdetail']//control[@name='empregularjobflag']");
                 if (oCM != null)
                     oCM.ParentNode.RemoveChild(oCM);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-            finally
-            {
-                oCM = null;
-            }
-
+           
         }
 
         private void AppendNodeAttribute(XmlDocument objXMLForm, XmlDocument objXMLlstFields, string sFormName, SysSettings objSys)
         {
             XmlAttribute objAttribute = null;
             XmlNode objNode = null;
-            try
-            {
+            
                 if ((sFormName == "event.xml" || sFormName == "claimgc.xml" || sFormName == "claimpc.xml" || sFormName == "claimva.xml" || sFormName == "claimvad.xml" || sFormName == "claimwc.xml" || sFormName == "claimwcd.xml" || sFormName == "claimdi.xml" || sFormName == "claimgcd.xml" || sFormName == "claimhc.xml") && objSys.AutoPopulateDpt != -1)
                 {
                     objNode = objXMLForm.SelectSingleNode("//control[@name='depteid']");
@@ -1622,19 +1575,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objNode.Attributes.Append(objAttribute);
                     }
                 }
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-            finally
-            {
-                objAttribute = null;
-                objNode = null;
-            }
+            
         }
 
-        private string GetPvTitle(XmlNodeList objXMLPVTitle, XmlElement objSelectElement)
+        private void GetPvTitle(XmlNodeList objXMLPVTitle, XmlElement objSelectElement)
         {
             string sPVTitle = string.Empty;
             foreach (XmlElement objElem in objXMLPVTitle)
@@ -1650,13 +1594,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             if (objSelectElement != null)
                 objSelectElement.SetAttribute("value", sPVTitle);
-            return sPVTitle;
         }
 
         private void UpdateChildNodeControl(XmlNode objElem, XmlElement objForm, XmlDocument p_objXMLDocument)
         {
-            try
-            {
+            
                 if (objElem.NodeType == XmlNodeType.Element && ((XmlElement)objElem).GetAttribute("type") != "id" && ((XmlElement)objElem).GetAttribute("type") != "hidden" && ((XmlElement)objElem).GetAttribute("type") != "javascript")
                 {
                     if (objElem.Name.ToLower() == "control")
@@ -1676,11 +1618,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         }
                     }
                 }
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            
         }
 
         private void ChildNodeControl(XmlNode objGroupChildNode, XmlElement objForm, XmlDocument p_objXMLDocument)
@@ -1778,8 +1716,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             StringBuilder sbSql = new StringBuilder();
             string sXml = string.Empty;
-            try
-            {
+                
                 sbSql.Append("SELECT VIEW_XML FROM NET_VIEW_FORMS WHERE VIEW_ID ="
                     + sViewId
                     + " AND LOWER(FORM_NAME)='"
@@ -1796,11 +1733,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
                 }
                 return sXml;
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            
         }
 
         private string GetExtendedFormsList()
@@ -1808,8 +1741,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             StringBuilder sbSql = new StringBuilder();
             string sExtendedFormsList = string.Empty;
-            try
-            {
+            
                 using (DbReader objReader = DbFactory.GetDbReader(m_netViewFormsConnString,
                      string.Concat("SELECT FORM_NAME FROM NET_VIEW_FORMS WHERE VIEW_ID = -1 and DATA_SOURCE_ID='"
                          , s_DataSourceId
@@ -1826,15 +1758,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 sExtendedFormsList = "|" + sbSql.ToString();
                 return sExtendedFormsList;
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-            finally
-            {
-                sbSql = null;
-            }
+            
         }
 
         private void UpdateChildNodesInsideFormLst(string sReset, XmlDocument p_objXMLDocument, XmlDocument objXMLlstFields, XmlDocument objXMLForm, SysSettings objSys, string sFormName)
@@ -2180,8 +2104,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private XmlDocument GetXMLlstFields(string xmlName, string sFormName, XmlDocument objXMLForm, string sExtendedFormsList, XmlElement objIgnoreScripting)
         {
             XmlDocument objXMLlstFields = new XmlDocument();
-            try
-            {
+            
                 if (sFormName.StartsWith("admintracking|"))
                 {
                     objXMLlstFields = GetDefaultAdmView(sFormName);
@@ -2207,22 +2130,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     LoadXmlListField(sExtendedFormsList, sFormName, objXMLlstFields, objIgnoreScripting, xmlName);
                 }
                 return objXMLlstFields;
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-            finally
-            {
-                objXMLlstFields = null;
-            }
-
+            
         }
 
         private void LoadXmlListField(string sExtendedFormsList, string sFormName, XmlDocument objXMLlstFields, XmlElement objIgnoreScripting, string xmlName)
         {
-            try
-            {
+            
                 int ViewId = sExtendedFormsList.ToLower().Contains(string.Concat("|", sFormName.ToLower(), "|"))
                                         ? Constants.Views.EXTENDED_SCREEN_VIEWID
                                         : Constants.Views.BASE_VIEWID;
@@ -2248,11 +2161,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                     }
                 }
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+         
         }
 
         private void UpdateSuppleDef(XmlDocument objXMLlstFields, string sExtendedFormsList, XmlElement objIgnoreScripting, string sFormName, string sExt)
@@ -2301,8 +2210,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlElement objXMLFormEle = null;
             string sFormTitle = string.Empty;
             XmlElement objXMLTitle = null;
-            try
-            {
+            
                 objXMLTitle = objXMLForm.SelectSingleNode("/form") as XmlElement;
                 string sKeyName = objXMLTitle.GetAttribute("name");
 
@@ -2348,17 +2256,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
 
                 return objXMLFormEle;
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-            finally
-            {
-                objXMLFormEle = null;
-                objXMLTitle = null;
-
-            }
+            
         }
 
         private void SetAttributeEle(XmlDocument p_objXMLDocument, XmlElement objXMLFormEle)
@@ -2373,12 +2271,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        private XmlElement GetParentxmlDataForm(ArrayStruct arrStructObj, XmlDocument objXMLlstFields, XmlDocument objXMLForm, XmlElement objXMLFormEle, XmlDocument objViewXML)
+        private void GetParentxmlDataForm(ArrayStruct arrStructObj, XmlDocument objXMLlstFields, XmlDocument objXMLForm, XmlElement objXMLFormEle, XmlDocument objViewXML)
         {
             XmlElement objXMLEle = null;
             XmlElement objXMLParentEle = null;
-            try
-            {
+            
 
                 arrStructObj.arrReadOnly = arrStructObj.sSelectedFieldReadOnly != null ? arrStructObj.sSelectedFieldReadOnly.Split('|') : arrStructObj.arrReadOnly;
                 foreach (Tuple<string, List<List<string>>> group in arrStructObj.groupLayout)
@@ -2396,26 +2293,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objXMLParentEle = objXMLParentEle.ParentNode as XmlElement;
                     }
                 }
-                return objXMLParentEle;
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-            finally
-            {
-                objXMLEle = null;
-                objXMLParentEle = null;
-            }
-
+            
         }
 
         private XmlElement SetAttributeXmlFile(XmlDocument objXMLlstFields, XmlDocument objXMLForm, XmlElement objXMLFormEle, ArrayStruct arrStructObj)
         {
             XmlElement objXMLEle = null;
             XmlElement objXMLControlEle = null;
-            try
-            {
+            
                 string sGroupName = arrStructObj.group.Item1;
                 int index = Array.IndexOf(arrStructObj.arrFields, sGroupName);
                 string sGroupTitle = arrStructObj.arrCaptions[index];
@@ -2446,24 +2331,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
 
                 return objXMLEle;
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-            finally
-            {
-                objXMLEle = null;
-                objXMLControlEle = null;
-
-            }
+            
         }
 
         private void SetXmlParentFile(XmlElement objXMLParentEle, XmlDocument objXMLlstFields, XmlDocument objXMLForm, XmlDocument objViewXML, ArrayStruct arrStructObj)
         {
             XmlElement objXMLEle = objXMLForm.CreateElement("displaycolumn");
-            try
-            {
+            
                 objXMLParentEle.AppendChild(objXMLEle);
                 objXMLParentEle = objXMLEle;
                 foreach (string control in arrStructObj.displayColumn)
@@ -2494,22 +2368,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         }
                     }
                 }
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-            finally
-            {
-                objXMLEle = null;
-            }
+            
         }
 
         private XmlElement UpdateXMLParentEle(XmlDocument objViewXML, ArrayStruct arrStructObj, XmlElement objXMLParentEle, XmlDocument objXMLlstFields, XmlDocument objXMLForm)
         {
             XmlElement objXMLEle = null;
-            try
-            {
+            
                 objXMLEle = CopyXMLElement((XmlElement)objXMLlstFields.SelectSingleNode("//control[@name='" + arrStructObj.control + "']"), objXMLForm);
 
                 if (object.ReferenceEquals(objXMLEle, null) && arrStructObj.control.StartsWith("singlerow"))
@@ -2534,15 +2399,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
                 }
                 return objXMLParentEle;
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-            finally
-            {
-                objXMLEle = null;
-            }
+            
         }
 
         private void UpdateNetViewForm(XmlDocument objXMLlstFields, XmlDocument objXMLForm, string sFormName, XmlDocument p_objXMLDocument, XmlDocument objViewXML)
@@ -2551,8 +2408,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlElement objElemForm = null;
             XmlNodeList objXmlNodeList = null;
 
-            try
-            {
+            
                 // Copy the Controls of Type Id from base xml to the view xml
                 objElemForm = (XmlElement)objXMLForm.GetElementsByTagName("form").Item(0);
                 objXmlNodeList = objXMLlstFields.SelectNodes("//control[@type='id']");
@@ -2587,7 +2443,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 if (sFormName.StartsWith("admintracking") && objXMLForm.SelectNodes("//control[@name='btnGoTo']").Count == 2)
                 {
-                    XmlNode objCtrl = XmlNodeRemoveChild(objXMLForm);
+                     XmlNodeRemoveChild(objXMLForm);
                 }
 
                 //Getting the selected buttons
@@ -2625,25 +2481,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                     }
                 }
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-            finally
-            {
-                objSelectElement = null;
-                objElemForm = null;
-                objXmlNodeList = null;
-            }
+            
         }
 
         private void SetxmlformSingalNodeAttribute(XmlDocument p_objXMLDocument, XmlDocument objXMLlstFields, XmlDocument objXMLForm, XmlDocument objViewXML, string sViewId)
         {
             XmlNodeList xCustomButtons = null;
             StringBuilder sbCustomButtonList = new StringBuilder();
-            try
-            {
+            
                 xCustomButtons = objXMLlstFields.SelectNodes("//toolbar/button[@type='customButton']");
                 foreach (XmlNode xCustomButton in xCustomButtons)
                 {
@@ -2671,17 +2516,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     ((XmlElement)objXMLForm.SelectSingleNode("//form")).SetAttribute("rightchildnvg", rightChildNvg.ToString());
                 };
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-            finally
-            {
-                xCustomButtons = null;
-                sbCustomButtonList = null;
-            }
-
+            
         }
 
         private void GetXmlFile(XmlDocument p_objXMLDocument, StringBuilder sbCustomButtonList, XmlDocument objXMLForm, XmlDocument objXMLlstFields)
@@ -2689,8 +2524,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlElement objXMLParentEle = null;
             XmlElement objXMLControlEle = null;
             XmlElement objXMLEle = null;
-            try
-            {
+            
                 string sSelectedToolBar = ((XmlElement)p_objXMLDocument.SelectSingleNode("//Toolbar")).InnerText;
                 string sSelectedToolBarCaption = ((XmlElement)p_objXMLDocument.SelectSingleNode("//ToolbarCaptions")).InnerText;
 
@@ -2718,26 +2552,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         }
                     }
                 }
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-            finally
-            {
-                objXMLParentEle = null;
-                objXMLControlEle = null;
-                objXMLEle = null;
-            }
-
+            
         }
 
 
-        private XmlNode XmlNodeRemoveChild(XmlDocument objXMLForm)
+        private void XmlNodeRemoveChild(XmlDocument objXMLForm)
         {
             XmlNode objCtrl = objXMLForm.SelectSingleNode("/form/control[@name='btnGoTo']");
-            try
-            {
                 if (objCtrl != null)
                 {
                     objCtrl.ParentNode.RemoveChild(objCtrl);
@@ -2747,24 +2568,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     objCtrl.ParentNode.RemoveChild(objCtrl);
                 }
-                return objCtrl;
-            }
-            catch (Exception)
-            {
-                throw;
-
-            }
-            finally
-            {
-                objCtrl = null;
-            }
+                  
         }
         private void GetSelectedButton(XmlDocument p_objXMLDocument, XmlDocument objXMLForm, XmlDocument objXMLlstFields)
         {
             XmlElement objXMLParentEle = null;
             XmlElement objXMLControlEle = null;
-            try
-            {
+            
                 bool buttonScript = false;
                 XmlElement objXMLEle = null;
                 bool isPrevbuttonScript = false;
@@ -2798,22 +2608,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         buttonScript = false;
                     }
                 }
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-            finally
-            {
-                objXMLParentEle = null;
-                objXMLControlEle = null;
-            }
+            
+            
         }
 
         private void GetButtonScriptFlag(ref bool buttonScript, XmlDocument objXMLForm, XmlElement objXMLParentEle, ref bool isPrevbuttonScript, XmlElement objXMLEle)
         {
-            try
-            {
                 if (!buttonScript)
                 {
                     if (objXMLForm.SelectNodes("//button").Count == 0 && objXMLForm.SelectNodes("//buttonscript").Count == 0)
@@ -2847,11 +2647,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
                     isPrevbuttonScript = true;
                 }
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            
         }
 
         #endregion
@@ -2860,12 +2656,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public XmlDocument Get(XmlDocument p_objXMLDocument)
         {
             XmlElement objSelectElement = null;
-            StringBuilder sbSql = null;
             string sViewId = "";
             string sFormName = "";
             string sXml = "";
             string sChecked = "";
-            string sPVTitle = "";
             XmlNode objNode = null;
             XmlDocument objXMLlstFields = null;
             XmlDocument objXMLForm = null;
@@ -2893,7 +2687,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 objIgnoreScripting = (XmlElement)p_objXMLDocument.SelectSingleNode("//form/group/IgnoreScripting");
 
-                sbSql = new StringBuilder();
                 objSelectElement = (XmlElement)p_objXMLDocument.SelectSingleNode("//PVFormEdit/FormName");
 
                 sFormName = objSelectElement.InnerText.Replace("%", "|");
@@ -2937,7 +2730,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 this.RequiredOnlyInPowerViewControls = requiredInPV.Cast<XmlElement>().Where(x => !baseRequiredNames.Contains(x.GetAttribute("name"))).Select(x => x.GetAttribute("name")).ToList();
 
                 objXMLPVTitle = objXMLForm.SelectNodes("//control[@pvtitle != '']");
-                sPVTitle = objXMLPVTitle != null ? GetPvTitle(objXMLPVTitle, objSelectElement) : sPVTitle;
+                GetPvTitle(objXMLPVTitle, objSelectElement);
 
                 UpdateInnerTextNodeValues(p_objXMLDocument, objXMLSysRequired, objXMLSysRequiredHidden, objSys, false);
 
@@ -3019,27 +2812,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("PVFormEdit.Get.Error", m_iClientId), p_objEx);
             }
-            finally
-            {
-                objSelectElement = null;
-                objNode = null;
-                objXMLlstFields = null;
-                objXMLForm = null;
-                objForm = null;
-                objXMLSysRequired = null;
-                objXMLSysRequiredHidden = null;
-            }
+           
         }
 
         public XmlDocument GetUX(XmlDocument p_objXMLDocument)
         {
             XmlElement objSelectElement = null;
-            StringBuilder sbSql = null;
             string sViewId = "";
             string sFormName = "";
             string sXml = "";
             string sChecked = "";
-            string sPVTitle = "";
             XmlNode objNode = null;
             XmlDocument objXMLlstFields = null;
             XmlDocument objXMLForm = null;
@@ -3064,7 +2846,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 objIgnoreScripting = (XmlElement)p_objXMLDocument.SelectSingleNode("//form/group/IgnoreScripting");
 
-                sbSql = new StringBuilder();
                 objSelectElement = (XmlElement)p_objXMLDocument.SelectSingleNode("//PVFormEdit/FormName");
 
                 sFormName = objSelectElement.InnerText.Replace("%", "|");
@@ -3103,7 +2884,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objXMLSysRequiredHidden = objXMLForm.SelectNodes("//control[@type='hidden']");
 
                 objXMLPVTitle = objXMLForm.SelectNodes("//control[@pvtitle != '']");
-                sPVTitle = objXMLPVTitle != null ? GetPvTitle(objXMLPVTitle, objSelectElement) : sPVTitle;
+                GetPvTitle(objXMLPVTitle, objSelectElement);
 
                 UpdateInnerTextNodeValues(p_objXMLDocument, objXMLSysRequired, objXMLSysRequiredHidden, objSys, false);
 
@@ -3184,17 +2965,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("PVFormEdit.Get.Error", m_iClientId), p_objEx);
             }
-            finally
-            {
-                objSelectElement = null;
-                sbSql = null;
-                objNode = null;
-                objXMLlstFields = null;
-                objXMLForm = null;
-                objForm = null;
-                objXMLSysRequired = null;
-                objXMLSysRequiredHidden = null;
-            }
+            
         }
 
         private void RemoveTbnodes(string sFormName, XmlNode objNode)
@@ -3249,8 +3020,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private int GetChildIndex(string[] nodes, XmlNode xNode, XmlNode RemNode, int RemChildIndex)
         {
-            try
-            {
+            
                 if (nodes.Contains<string>(xNode.Attributes["name"].Value))
                 {
                     RemChildIndex++;
@@ -3260,11 +3030,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     RemNode.RemoveChild(RemNode.ChildNodes[RemChildIndex]);
                 }
                 return RemChildIndex;
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+           
         }
 
         private void EditFieldList(string[] nodes, XmlNode objElem)
@@ -3364,7 +3130,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objXMLSysRequiredHidden = objXMLForm.SelectNodes("//control[@type='hidden']");
 
                 objXMLPVTitle = objXMLForm.SelectNodes("//control[@pvtitle != '']");
-                sPVTitle = objXMLPVTitle != null ? GetPvTitle(objXMLPVTitle, objSelectElement) : sPVTitle;
+                GetPvTitle(objXMLPVTitle, objSelectElement);
 
 
 
@@ -3519,7 +3285,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objXMLSysRequiredHidden = objXMLForm.SelectNodes("//control[@type='hidden']");
 
                 objXMLPVTitle = objXMLForm.SelectNodes("//control[@pvtitle != '']");
-                sPVTitle = objXMLPVTitle != null ? GetPvTitle(objXMLPVTitle, objSelectElement) : sPVTitle;
+                 GetPvTitle(objXMLPVTitle, objSelectElement);
 
 
 
@@ -3760,7 +3526,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="sFormName"></param>
         /// <param name="i"></param>
         /// <returns></returns>
-        private XmlElement SetXmlElementFromSave(XmlDocument p_objXMLDocument, ref XmlElement objXMLEle, ref XmlElement objXMLParentEle, XmlDocument objXMLForm, XmlDocument objXMLlstFields, ref XmlElement objXMLFormEle, bool bAdminTracking, string sFormName, int i)
+        private void SetXmlElementFromSave(XmlDocument p_objXMLDocument, ref XmlElement objXMLEle, ref XmlElement objXMLParentEle, XmlDocument objXMLForm, XmlDocument objXMLlstFields, ref XmlElement objXMLFormEle, bool bAdminTracking, string sFormName, int i)
         {
 
 
@@ -3842,9 +3608,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             }
 
-
-
-            return objXMLEle;
         }
         /// <summary>
         /// SetXmlele12
@@ -3997,32 +3760,25 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private void SetXmlele3(int i, ref XmlElement objXMLParentEle, XmlDocument objXMLForm)
         {
             XmlElement objXMLEle = null;
-            try
+            if ((iNewNode % 2) != 0)
             {
-                if ((iNewNode % 2) != 0)
+                if (objXMLParentEle.Name == "control")
+                    objXMLParentEle = (XmlElement)objXMLParentEle.ParentNode.ParentNode;
+                if (iNewNode != 1)
+                    objXMLParentEle = (XmlElement)objXMLParentEle.ParentNode;
+                if (objXMLParentEle.Name == "group")//dont create displaycolumn if no group. this is for admin tracking
                 {
-                    if (objXMLParentEle.Name == "control")
-                        objXMLParentEle = (XmlElement)objXMLParentEle.ParentNode.ParentNode;
-                    if (iNewNode != 1)
-                        objXMLParentEle = (XmlElement)objXMLParentEle.ParentNode;
-                    if (objXMLParentEle.Name == "group")//dont create displaycolumn if no group. this is for admin tracking
-                    {
-                        objXMLEle = objXMLForm.CreateElement("displaycolumn");
-                        objXMLParentEle.AppendChild(objXMLEle);
-                        objXMLParentEle = objXMLEle;
-                    }
+                    objXMLEle = objXMLForm.CreateElement("displaycolumn");
+                    objXMLParentEle.AppendChild(objXMLEle);
+                    objXMLParentEle = objXMLEle;
                 }
+            }
 
-                objXMLEle = objXMLForm.CreateElement("control");
-                objXMLEle.SetAttribute("name", "linebreak" + i.ToString());
-                objXMLEle.SetAttribute("type", "linebreak");
-                objXMLEle.SetAttribute("title", "");
-                objXMLParentEle.AppendChild(objXMLEle);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            objXMLEle = objXMLForm.CreateElement("control");
+            objXMLEle.SetAttribute("name", "linebreak" + i.ToString());
+            objXMLEle.SetAttribute("type", "linebreak");
+            objXMLEle.SetAttribute("title", "");
+            objXMLParentEle.AppendChild(objXMLEle);
         }
         /// <summary>
         /// SetXmlele4
@@ -4667,7 +4423,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string[] arrFields1 = sSelectedToolBar.Split('|');
             string[] arrsSelectedToolBarCaption = sSelectedToolBarCaption.Split('|');
 
-            XElement objLastButton = objUXView.Elements("form").Elements("internal").FirstOrDefault();
             if (arrFields.Length > 0 && arrCaptions.Length > 0)
             {
 
@@ -4903,7 +4658,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             StringBuilder sbSql = null;
             DbReader objReader = null;
             XmlElement objXMLFormEle = null;
-            XmlElement objXMLParentEle = null;
             XmlDocument objXMLForm = null;
             XmlDocument objXMLlstFields = null;
             XmlElement objSelectElement = null;
@@ -5011,16 +4765,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     arrCaptions = sSelectedFieldCaptions.Split('|');
                     arrHelps = sSelectedFieldHelp.Split('|');
 
-
-                    objXMLParentEle = objXMLFormEle;
-
                     arrStructObj.bAdminTracking = bAdminTracking;
                     arrStructObj.arrFields = arrFields;
                     arrStructObj.arrCaptions = arrCaptions;
                     arrStructObj.arrHelps = arrHelps;
                     arrStructObj.groupLayout = groupLayout;
                     arrStructObj.sSelectedFieldReadOnly = sSelectedFieldReadOnly;
-                    objXMLParentEle = GetParentxmlDataForm(arrStructObj, objXMLlstFields, objXMLForm, objXMLFormEle, objViewXML);
+                     GetParentxmlDataForm(arrStructObj, objXMLlstFields, objXMLForm, objXMLFormEle, objViewXML);
 
                     // Copy the Controls of Type Id from base xml to the view xml
                     UpdateNetViewForm(objXMLlstFields, objXMLForm, sFormName, p_objXMLDocument, objViewXML);
@@ -5030,14 +4781,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("PVFormEdit.Save.Error", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                sbSql = null;
-                objXMLParentEle = null;
-                objXMLForm = null;
-                objXMLlstFields = null;
-                objSelectElement = null;
             }
         }
 

@@ -201,10 +201,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 throw new IOException("An IO exception has occured in upgrading the screen " + pageName + e.Message, e);
 
             }
-            catch (Exception)
-            {
-                throw;
-            }
             finally
             {
                 if (sw != null)
@@ -286,10 +282,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (IOException e)
             {
                 throw new IOException("An IO exception has occured in upgrading the division " + divName + e.Message, e);
-            }
-            catch (Exception)
-            {
-                throw;
             }
             finally
             {
@@ -396,10 +388,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (IOException e)
             {
                 throw new IOException("An IO exception has occured in upgrading the division " + divName + e.Message, e);
-            }
-            catch (Exception)
-            {
-                throw;
             }
             finally
             {
@@ -516,13 +504,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     {
         public struct MultiparamStruct
         {
-            public string p_sConnString;
-            public string sJurisTableName;
-            public int p_iClientId;
-            public PowerViewMode CurrentMode;
-            public UpgradeSection CurrentUpgrade;
-            public IConfiguration appConfigKeys;
-            public ConnectionStrings conStr;
+            public string p_sConnString { get; set; }
+            public string sJurisTableName { get; set; }
+            public int p_iClientId { get; set; }
+            public PowerViewMode CurrentMode { get; set; }
+            public UpgradeSection CurrentUpgrade { get; set; }
+            public IConfiguration appConfigKeys { get; set; }
+            public ConnectionStrings conStr { get; set; }
 
         }
         /// <summary>
@@ -531,19 +519,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>XmlDocument containing form detials</returns>
         public static void UpgradeSupplementalFields(XmlDocument p_objXMLDocument, XmlDocument p_objXMLJuris, MultiparamStruct multiparamStruct)
         {
-            string suppObject = string.Empty;
-            string adminObject = string.Empty;
             string queryString = string.Empty;
             string url = string.Empty;
-            string sTableName = string.Empty, sLOBForPowerView = string.Empty;
-            try
-            {
+            string sTableName = string.Empty;
+          
                 //We do not want to execute this if the function is called from Jurisdictional
                 // As we do not have to update the claimwc.xml we do not have p_objXMLDocument in that case
                 if (multiparamStruct.CurrentMode != PowerViewMode.JURIS)
                 {
                     sTableName = ((XmlElement)p_objXMLDocument.GetElementsByTagName("form")[0]).GetAttribute("supp");
-                    sLOBForPowerView = ((XmlElement)p_objXMLDocument.GetElementsByTagName("form")[0]).GetAttribute("name");
 
                     if (sTableName == null)
                         return;
@@ -555,15 +539,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     queryString = "conStr=" + multiparamStruct.p_sConnString + "&clientId=" + multiparamStruct.p_iClientId + "&tableName=" + multiparamStruct.sJurisTableName + "&jurisXml=" + p_objXMLJuris.OuterXml;
                     url = "riskmasterapi/datamodel/jurisdata?" + queryString;
-                    var suppXml = UTILITY.GetDatamodel(multiparamStruct.appConfigKeys.GetValue<string>("BaseUrl") + url);
-                    suppObject = suppXml.ToString();
+                    UTILITY.GetDatamodel(multiparamStruct.appConfigKeys.GetValue<string>("BaseUrl") + url);
                 }
-            }
-
-            catch (Exception)
-            {
-                throw;
-            }
         }
 
         /// <summary>
@@ -680,12 +657,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private void FormNulldata(XmlDocument p_objInputXml, XmlNode oGAFieldNames)
         {
-            StringBuilder oSBGroupAssocNames = null;
-            XmlNodeList oGroupAssocNodeList = null;
-            try
-            {
-                oSBGroupAssocNames = new StringBuilder();
-                oGroupAssocNodeList = p_objInputXml.SelectNodes("//control[@GroupAssoc and starts-with(@name, 'supp_')]");
+            StringBuilder oSBGroupAssocNames = new StringBuilder();
+            XmlNodeList oGroupAssocNodeList = p_objInputXml.SelectNodes("//control[@GroupAssoc and starts-with(@name, 'supp_')]");
 
                 foreach (XmlNode oGAField in oGroupAssocNodeList)
                 {
@@ -717,67 +690,54 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 oGAFieldNames.Attributes["value"].Value = oSBGroupAssocNames.ToString();
             }
-            catch (Exception)
-            {
-                throw;
-            }
-            finally
-            {
-                oSBGroupAssocNames = null;
-                oGroupAssocNodeList = null;
-            }
-        }
+
+
 
         private void FormNotNullData(XmlDocument p_objInputXml, XmlNode oGAFieldNames, string sGAMappingFilePath, string sSuppTableName)
         {
-            try
+            XElement oSuppGA = XElement.Load(sGAMappingFilePath + "\\" + GroupAssocMapping);
+            XElement oFormGA = oSuppGA.XPathSelectElement(string.Format("//page[@supptablename='{0}']", sSuppTableName));
+            if (oFormGA == null)
+                return;
+
+            StringBuilder oSBGroupAssocNames = new StringBuilder();
+            XmlNodeList oGroupAssocNodeList = p_objInputXml.SelectNodes("//control[@GroupAssoc and starts-with(@name, 'supp_')]");
+            foreach (XmlNode oGAField in oGroupAssocNodeList)
             {
-                XElement oSuppGA = XElement.Load(sGAMappingFilePath + "\\" + GroupAssocMapping);
-                XElement oFormGA = oSuppGA.XPathSelectElement(string.Format("//page[@supptablename='{0}']", sSuppTableName));
-                if (oFormGA == null)
-                    return;
-
-                StringBuilder oSBGroupAssocNames = new StringBuilder();
-                XmlNodeList oGroupAssocNodeList = p_objInputXml.SelectNodes("//control[@GroupAssoc and starts-with(@name, 'supp_')]");
-                foreach (XmlNode oGAField in oGroupAssocNodeList)
+                if (!string.IsNullOrEmpty(Convert.ToString(oGAField.Attributes["GroupAssoc"])))
                 {
-                    if (!string.IsNullOrEmpty(Convert.ToString(oGAField.Attributes["GroupAssoc"])))
+                    string sGroupAssoc = oGAField.Attributes["GroupAssoc"].Value;
+
+                    if (oSBGroupAssocNames.Length > 0)
                     {
-                        string sGroupAssoc = oGAField.Attributes["GroupAssoc"].Value;
+                        oSBGroupAssocNames.Append("|");
+                    }
+                    oSBGroupAssocNames.Append(oGAField.Attributes["name"].Value);
 
-                        if (oSBGroupAssocNames.Length > 0)
+                    //replace attribute GroupAssoc with the control name
+                    string[] arGA = sGroupAssoc.Split(m_GAFieldValueDelimiter);
+                    string sFieldName = arGA[0];
+
+                    XElement oFieldElement = oFormGA.XPathSelectElement(string.Format("//page[@supptablename='{0}']/field[@name='{1}']", sSuppTableName, sFieldName));
+                    if (oFieldElement != null)
+                    {
+                        string sServerControlNames = oFieldElement.Attribute("servercontrolname").Value;
+                        string[] arServerControlNames = sServerControlNames.Split(m_GAServerControlNameDelimiter);
+                        string sGroupAssocValues = string.Empty;
+                        foreach (string sServerControlName in arServerControlNames)
                         {
-                            oSBGroupAssocNames.Append("|");
+                            sGroupAssocValues += m_GAFieldDelimiter;
+                            sGroupAssocValues += sServerControlName + m_GAFieldValueDelimiter + arGA[1];
                         }
-                        oSBGroupAssocNames.Append(oGAField.Attributes["name"].Value);
-
-                        //replace attribute GroupAssoc with the control name
-                        string[] arGA = sGroupAssoc.Split(m_GAFieldValueDelimiter);
-                        string sFieldName = arGA[0];
-
-                        XElement oFieldElement = oFormGA.XPathSelectElement(string.Format("//page[@supptablename='{0}']/field[@name='{1}']", sSuppTableName, sFieldName));
-                        if (oFieldElement != null)
-                        {
-                            string sServerControlNames = oFieldElement.Attribute("servercontrolname").Value;
-                            string[] arServerControlNames = sServerControlNames.Split(m_GAServerControlNameDelimiter);
-                            string sGroupAssocValues = string.Empty;
-                            foreach (string sServerControlName in arServerControlNames)
-                            {
-                                sGroupAssocValues += m_GAFieldDelimiter;
-                                sGroupAssocValues += sServerControlName + m_GAFieldValueDelimiter + arGA[1];
-                            }
-                            oGAField.Attributes["GroupAssoc"].Value = sGroupAssocValues;
-                        }
+                        oGAField.Attributes["GroupAssoc"].Value = sGroupAssocValues;
                     }
                 }
-                oGAFieldNames.Attributes["value"].Value = oSBGroupAssocNames.ToString();
             }
-            catch (Exception)
-            {
-                throw;
-            }
-
+            oGAFieldNames.Attributes["value"].Value = oSBGroupAssocNames.ToString();
         }
+            
+
+        
 
         private static void GetSupplementalFieldsData(XmlDocument p_objXMLDocument, XmlDocument p_objXMLJuris, MultiparamStruct multiparamStruct)
         {

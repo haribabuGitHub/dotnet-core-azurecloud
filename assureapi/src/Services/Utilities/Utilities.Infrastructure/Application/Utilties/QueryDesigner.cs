@@ -201,14 +201,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{
 				throw new RMAppException(Globalization.GetString("QueryDesigner.Get.GetErr",m_iClientId),p_objEx);
 			}
-			finally
-			{
-                objSearchNames = null;
-                objNewElm = null;
-                objRoot = null;
-                objElm = null;
-                strDictResourceValues = null;
-            }
+			
 		}
 
        

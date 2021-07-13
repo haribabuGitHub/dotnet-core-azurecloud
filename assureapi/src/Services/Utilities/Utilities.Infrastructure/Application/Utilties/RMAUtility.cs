@@ -729,8 +729,6 @@
         public Dictionary<string, string> GetMailSyncSetup()
         {
             Dictionary<string, string> objMailSyncSetupDetails = null;
-            try
-            {
                 HttpResponseMessage httpResponseMessage = HttpClientUtility.SendHttpRequest(GetBasePath(), "RiskmasterAPI/mailsyncsetup", "application/json", new HttpMethod("GET"), this.SessionId, this.ClientId.ToString()).Result;
                 if (httpResponseMessage.IsSuccessStatusCode)
                 {
@@ -747,11 +745,7 @@
                     }
                 }
 
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            
             return objMailSyncSetupDetails;
         }
 
