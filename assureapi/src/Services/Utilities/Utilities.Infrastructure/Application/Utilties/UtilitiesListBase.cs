@@ -160,14 +160,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// Initialize
 		/// </summary>
-		protected void Initialize(){}
+		protected void Initialize()
+        {
+            // Method intentionally left empty.
+        }
 
-		/// <summary>
-		/// Add all obect Fields into the Field Collection from our Field List.
-		/// </summary>
-		/// <param name="p_sFields">Fields Collection</param>
-		protected virtual void InitFields(string[,] p_sFields)
-		{ 
+        /// <summary>
+        /// Add all obect Fields into the Field Collection from our Field List.
+        /// </summary>
+        /// <param name="p_sFields">Fields Collection</param>
+       private protected virtual void InitFields(string[,] p_sFields)
+
+        { 
 			for(int i =0; i< p_sFields.GetLength(0);i++)
 			{
 				this.m_FieldList[p_sFields[i,0]] = p_sFields[i,1];
@@ -191,7 +195,24 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			return sFieldsToSelect;
 		}
+		private string getQuery()
+        {
+			string sSQL = "";
+			try
+            {
+				sSQL = String.Format("SELECT {0},{1} FROM {2}", m_sKeyField, FieldsToSelect(), m_sTableName);
+				if (m_sWhereClause != null && m_sWhereClause != "")
+					sSQL += " WHERE " + m_sWhereClause;
+				if (m_sOrderByClause != null && m_sOrderByClause != "")
+					sSQL += " ORDER BY " + m_sOrderByClause;
 
+				return sSQL;
+			}
+			catch(Exception)
+            {
+				throw;
+            }
+        }
 		/// <summary>
 		/// Base Get Implementation
 		/// </summary>
@@ -208,12 +229,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			
 			try
 			{
-				sSQL = String.Format("SELECT {0},{1} FROM {2}",m_sKeyField, FieldsToSelect() , m_sTableName);
-				if (m_sWhereClause !=null && m_sWhereClause !="")
-					sSQL += " WHERE " + m_sWhereClause;
-				if (m_sOrderByClause !=null && m_sOrderByClause !="")
-					sSQL += " ORDER BY " + m_sOrderByClause;
-                objDs = DbFactory.GetDataSet(m_sConnString, sSQL,m_iClientId); //Add by kuladeep for review defect.
+				sSQL=getQuery();
+
+				objDs = DbFactory.GetDataSet(m_sConnString, sSQL,m_iClientId); //Add by kuladeep for review defect.
 
 				objNode = m_objXmlDoc.SelectSingleNode("//" + m_sRadioName); 
 				objNodLst  =m_objXmlDoc.SelectSingleNode("//listhead").ChildNodes; 
@@ -221,10 +239,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				foreach(DataRow objRow in objDs.Tables[0].Rows )
 				{
 					objLstRow = m_objXmlDoc.CreateElement("listrow");
-					if( m_sKeyField.IndexOf('.') > 0)  
-						sColumnName = (m_sKeyField.ToString().Split('.'))[1].ToString();
-					else
-						sColumnName = m_sKeyField.ToString();
+					sColumnName= (m_sKeyField.IndexOf('.') >= 1)? (m_sKeyField.ToString().Split('.'))[1].ToString(): m_sKeyField.ToString();
 
 					objRowTxt = m_objXmlDoc.CreateElement("RowId");
 					objRowTxt.InnerText=objRow[sColumnName].ToString();
@@ -247,15 +262,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					}
 					objNode.AppendChild((XmlNode)objLstRow);
 				}
-				objDs.Dispose();
+				
 			}
 			finally
 			{
-				if (objDs != null)
-				{
+				
 					objDs.Dispose();
 					objDs=null;
-				}
+				
 				objLstRow = null;
 				objRowTxt = null;
 				objNode = null;
@@ -280,7 +294,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				objConn = DbFactory.GetDbConnection(m_sConnString);
 				objConn.Open(); 
 				objConn.ExecuteNonQuery(sSQL); 
-				objConn.Dispose();
+				
 				return true;
 			}
 			finally
