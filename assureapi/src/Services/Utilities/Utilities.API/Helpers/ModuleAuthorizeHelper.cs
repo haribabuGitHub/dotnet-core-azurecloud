@@ -64,6 +64,24 @@ namespace Utilities.API.Helpers
         }
 
         /// <summary>
+        /// Path.
+        /// </summary>
+        /// <param name="element">Element.</param>
+        /// <returns>Return Path.</returns>
+        internal string Path(XElement element)
+        {
+            List<string> nodeName = new List<string>();
+            XElement node = element;
+            while (node is object && node.Parent is object)
+            {
+                nodeName.Add(node.Name.LocalName.Equals("item") ? node.Attribute("id").Value : node.Name.LocalName);
+                node = node.Parent;
+            }
+
+            return string.Join("_", Enumerable.Reverse(nodeName));
+        }
+
+        /// <summary>
         /// Get Query.
         /// </summary>
         /// <param name="tableName">Table Name.</param>
@@ -159,130 +177,22 @@ namespace Utilities.API.Helpers
                     this.GetCaseManagementQuery(ref tableName, recordid, controllername, connstring, ref sql);
                     break;
                 case "cmxcmgrhist":
-                    if (controllername.Equals("notes") || controllername.Equals("attachment"))
-                    {
-                        ssql = "SELECT CLAIM_ID, PI_ROW_ID FROM CASE_MANAGEMENT JOIN CM_X_CMGR_HIST ON CM_X_CMGR_HIST.CASEMGT_ROW_ID = CASE_MANAGEMENT.CASEMGT_ROW_ID WHERE CM_X_CMGR_HIST.CMCMH_ROW_ID = " + recordid;
-                        using (DbReader reader = DbFactory.ExecuteReader(connstring, ssql))
-                        {
-                            if (reader.Read())
-                            {
-                                int claimid = reader.IsDBNull("CLAIM_ID") ? 0 : Convert.ToInt32(reader.GetValue("CLAIM_ID"));
-                                if (claimid > 0)
-                                {
-                                    sql = "SELECT LINE_OF_BUS_CODE FROM CLAIM JOIN CASE_MANAGEMENT ON CLAIM.CLAIM_ID = CASE_MANAGEMENT.CLAIM_ID JOIN CM_X_CMGR_HIST ON CM_X_CMGR_HIST.CASEMGT_ROW_ID = CASE_MANAGEMENT.CASEMGT_ROW_ID WHERE CM_X_CMGR_HIST.CMCMH_ROW_ID = ~RECORDID~";
-                                }
-                                else
-                                {
-                                    tableName = "event";
-                                }
-                            }
-                        }
-                    }
-
+                    this.GetCmxCmgrHist(ref tableName, recordid, controllername, connstring, ref sql);
                     break;
                 case "cmxtreatmentpln":
-                    if (controllername.Equals("notes") || controllername.Equals("attachment"))
-                    {
-                        ssql = "SELECT CM.CLAIM_ID, CM.PI_ROW_ID FROM CASE_MANAGEMENT CM, CM_X_TREATMENT_PLN CMTP WHERE CM.CASEMGT_ROW_ID = CMTP.CASEMGT_ROW_ID AND CMTP.CMTP_ROW_ID = " + recordid;
-                        using (DbReader reader = DbFactory.ExecuteReader(connstring, ssql))
-                        {
-                            if (reader.Read())
-                            {
-                                int claimid = reader.IsDBNull("CLAIM_ID") ? 0 : Convert.ToInt32(reader.GetValue("CLAIM_ID"));
-                                int pirowid = reader.IsDBNull("PI_ROW_ID") ? 0 : Convert.ToInt32(reader.GetValue("PI_ROW_ID"));
-                                if (claimid > 0)
-                                {
-                                    sql = "SELECT C.LINE_OF_BUS_CODE FROM CLAIM C, CASE_MANAGEMENT CM WHERE C.CLAIM_ID = CM.CLAIM_ID AND CM.CASEMGT_ROW_ID = ~RECORDID~";
-                                }
-                                else if (claimid == 0)
-                                {
-                                    sql = "SELECT C.LINE_OF_BUS_CODE from CLAIM C, PERSON_INVOLVED PEI where C.CLAIM_ID = PEI.PARENT_ROW_ID AND PEI.PI_ROW_ID =" + pirowid;
-                                }
-                                else
-                                {
-                                    tableName = "event_personsinvolved";
-                                }
-                            }
-                        }
-                    }
+                    this.GetCmxTreatmentPlan(ref tableName, recordid, controllername, connstring, ref sql);
 
                     break;
                 case "cmxmedicalcertificate":
-                    if (controllername.Equals("notes") || controllername.Equals("attachment"))
-                    {
-                        ssql = "SELECT CM.CLAIM_ID,CM.PI_ROW_ID FROM CASE_MANAGEMENT CM, CM_X_MED_CERT CMC WHERE CM.CASEMGT_ROW_ID = CMC.CASEMGT_ROW_ID AND CMC.MED_CERT_ID = " + recordid;
-                        using (DbReader reader = DbFactory.ExecuteReader(connstring, ssql))
-                        {
-                            if (reader.Read())
-                            {
-                                int claimid = reader.IsDBNull("CLAIM_ID") ? 0 : Convert.ToInt32(reader.GetValue("CLAIM_ID"));
-                                int pirowid = reader.IsDBNull("PI_ROW_ID") ? 0 : Convert.ToInt32(reader.GetValue("PI_ROW_ID"));
-                                if (claimid > 0)
-                                {
-                                    sql = "SELECT C.LINE_OF_BUS_CODE FROM CLAIM  C WHERE C.CLAIM_ID = " + claimid;
-                                }
-                                else if (claimid == 0)
-                                {
-                                    sql = "SELECT C.LINE_OF_BUS_CODE from CLAIM C, PERSON_INVOLVED PEI where C.CLAIM_ID = PEI.PARENT_ROW_ID AND PEI.PI_ROW_ID =" + pirowid;
-                                }
-                                else
-                                {
-                                    tableName = "event_personsinvolved";
-                                }
-                            }
-                        }
-                    }
+                    this.GetCmxMedicalCertificateQuery(ref tableName, recordid, controllername, connstring, ref sql);
 
                     break;
                 case "cmxmedmgtsavings":
-                    if (controllername.Equals("notes") || controllername.Equals("attachment"))
-                    {
-                        ssql = "SELECT CM.CLAIM_ID, CM.PI_ROW_ID FROM CASE_MANAGEMENT CM, CM_X_MEDMGTSAVINGS CMMS WHERE CM.CASEMGT_ROW_ID = CMMS.CASEMGT_ROW_ID AND CMMS.CMMS_ROW_ID = " + recordid;
-                        using (DbReader reader = DbFactory.ExecuteReader(connstring, ssql))
-                        {
-                            if (reader.Read())
-                            {
-                                int claimid = reader.IsDBNull("CLAIM_ID") ? 0 : Convert.ToInt32(reader.GetValue("CLAIM_ID"));
-                                int pirowid = reader.IsDBNull("PI_ROW_ID") ? 0 : Convert.ToInt32(reader.GetValue("PI_ROW_ID"));
-                                if (claimid > 0)
-                                {
-                                    sql = "SELECT C.LINE_OF_BUS_CODE FROM CLAIM C, CASE_MANAGEMENT CM WHERE C.CLAIM_ID = CM.CLAIM_ID AND CM.CASEMGT_ROW_ID = ~RECORDID~";
-                                }
-                                else if (claimid == 0)
-                                {
-                                    sql = "SELECT C.LINE_OF_BUS_CODE from CLAIM C, PERSON_INVOLVED PEI WHERE C.CLAIM_ID = PEI.PARENT_ROW_ID AND PEI.PI_ROW_ID = " + pirowid;
-                                }
-                                else
-                                {
-                                    tableName = "event_personsinvolved";
-                                }
-                            }
-                        }
-                    }
+                    this.GetCmxMedmgtSavingsQuery(ref tableName, recordid, controllername, connstring, ref sql);
 
                     break;
                 case "casemgrnotes":
-                    if (controllername.Equals("notes") || controllername.Equals("attachment"))
-                    {
-                        ssql = "SELECT CLAIM_ID,PI_ROW_ID FROM CASE_MANAGEMENT JOIN CM_X_CMGR_HIST ON CM_X_CMGR_HIST.CASEMGT_ROW_ID = CASE_MANAGEMENT.CASEMGT_ROW_ID JOIN CASE_MGR_NOTES ON CASE_MGR_NOTES.CASEMGR_ROW_ID = CM_X_CMGR_HIST.CMCMH_ROW_ID WHERE CASE_MGR_NOTES.CMGR_NOTES_ROW_ID=" + recordid;
-                        using (DbReader reader = DbFactory.ExecuteReader(connstring, ssql))
-                        {
-                            if (reader.Read())
-                            {
-                                int claimid = reader.IsDBNull("CLAIM_ID") ? 0 : Convert.ToInt32(reader.GetValue("CLAIM_ID"));
-                                int pirowid = reader.IsDBNull("PI_ROW_ID") ? 0 : Convert.ToInt32(reader.GetValue("PI_ROW_ID"));
-                                if (claimid > 0)
-                                {
-                                    sql = "SELECT LINE_OF_BUS_CODE FROM CLAIM JOIN CASE_MANAGEMENT ON CLAIM.CLAIM_ID = CASE_MANAGEMENT.CLAIM_ID JOIN CM_X_CMGR_HIST ON CM_X_CMGR_HIST.CASEMGT_ROW_ID = CASE_MANAGEMENT.CASEMGT_ROW_ID JOIN CASE_MGR_NOTES ON CASE_MGR_NOTES.CASEMGR_ROW_ID = CM_X_CMGR_HIST.CMCMH_ROW_ID WHERE CASE_MGR_NOTES.CMGR_NOTES_ROW_ID = ~RECORDID~";
-                                    tableName = "cmxcmgrhist_casemgrnotes";
-                                }
-                                else
-                                {
-                                    tableName = "event";
-                                }
-                            }
-                        }
-                    }
+                    this.GetCasemgrNotesQuery(ref tableName, recordid, controllername, connstring, ref sql);
 
                     break;
                 case "piemployee":
@@ -294,31 +204,27 @@ namespace Utilities.API.Helpers
                 case "pidriver":
                     {
                         ssql = "SELECT EVENT_ID,PARENT_TABLE_NAME,PARENT_ROW_ID FROM PERSON_INVOLVED WHERE PI_ROW_ID=" + recordid;
-                        using (DbReader objReader = DbFactory.ExecuteReader(connstring, ssql))
+                        using DbReader objReader = DbFactory.ExecuteReader(connstring, ssql);
+                        if (objReader.Read())
                         {
-                            if (objReader.Read())
+                            string parenttable = objReader.GetValue("PARENT_TABLE_NAME").ToString();
+                            switch (parenttable.ToUpper())
                             {
-                                string parenttable = objReader.GetValue("PARENT_TABLE_NAME").ToString();
-                                switch (parenttable.ToUpper())
-                                {
-                                    case "CLAIM":
-                                        sql = "SELECT LINE_OF_BUS_CODE FROM CLAIM, PERSON_INVOLVED WHERE PERSON_INVOLVED.PARENT_ROW_ID = CLAIM.CLAIM_ID AND PERSON_INVOLVED.PI_ROW_ID = ~RECORDID~";
-                                        tableName = "personsinvolved";
-                                        break;
-                                    case "POLICY":
-                                        tableName = "policy_personsinvolved";
+                                case "CLAIM":
+                                    sql = "SELECT LINE_OF_BUS_CODE FROM CLAIM, PERSON_INVOLVED WHERE PERSON_INVOLVED.PARENT_ROW_ID = CLAIM.CLAIM_ID AND PERSON_INVOLVED.PI_ROW_ID = ~RECORDID~";
+                                    tableName = "personsinvolved";
+                                    break;
+                                case "POLICY":
+                                    tableName = "policy_personsinvolved";
 
-                                        break;
-                                    case "CLAIM_X_LITIGATION":
-                                        sql = "SELECT LINE_OF_BUS_CODE FROM CLAIM, CLAIM_X_LITIGATION,PERSON_INVOLVED WHERE CLAIM_X_LITIGATION.CLAIM_ID = CLAIM.CLAIM_ID AND PERSON_INVOLVED.PARENT_ROW_ID = CLAIM_X_LITIGATION.LITIGATION_ROW_ID AND PERSON_INVOLVED.PI_ROW_ID = ~RECORDID~";
-                                        tableName = "litigation_personsinvolved";
-                                        break;
-                                    case "EVENT":
-                                    default:
-                                        tableName = "event_personsinvolved";
-
-                                        break;
-                                }
+                                    break;
+                                case "CLAIM_X_LITIGATION":
+                                    sql = "SELECT LINE_OF_BUS_CODE FROM CLAIM, CLAIM_X_LITIGATION,PERSON_INVOLVED WHERE CLAIM_X_LITIGATION.CLAIM_ID = CLAIM.CLAIM_ID AND PERSON_INVOLVED.PARENT_ROW_ID = CLAIM_X_LITIGATION.LITIGATION_ROW_ID AND PERSON_INVOLVED.PI_ROW_ID = ~RECORDID~";
+                                    tableName = "litigation_personsinvolved";
+                                    break;
+                                default:
+                                    tableName = "event_personsinvolved";
+                                    break;
                             }
                         }
                     }
@@ -338,24 +244,143 @@ namespace Utilities.API.Helpers
             return sql;
         }
 
+        private void GetCasemgrNotesQuery(ref string tableName, string recordid, string controllername, string connstring, ref string sql)
+        {
+            if (controllername.Equals("notes") || controllername.Equals("attachment"))
+            {
+                string ssql = "SELECT CLAIM_ID,PI_ROW_ID FROM CASE_MANAGEMENT JOIN CM_X_CMGR_HIST ON CM_X_CMGR_HIST.CASEMGT_ROW_ID = CASE_MANAGEMENT.CASEMGT_ROW_ID JOIN CASE_MGR_NOTES ON CASE_MGR_NOTES.CASEMGR_ROW_ID = CM_X_CMGR_HIST.CMCMH_ROW_ID WHERE CASE_MGR_NOTES.CMGR_NOTES_ROW_ID=" + recordid;
+                using DbReader reader = DbFactory.ExecuteReader(connstring, ssql);
+                if (reader.Read())
+                {
+                    int claimid = reader.IsDBNull("CLAIM_ID") ? 0 : Convert.ToInt32(reader.GetValue("CLAIM_ID"));
+                    if (claimid > 0)
+                    {
+                        sql = "SELECT LINE_OF_BUS_CODE FROM CLAIM JOIN CASE_MANAGEMENT ON CLAIM.CLAIM_ID = CASE_MANAGEMENT.CLAIM_ID JOIN CM_X_CMGR_HIST ON CM_X_CMGR_HIST.CASEMGT_ROW_ID = CASE_MANAGEMENT.CASEMGT_ROW_ID JOIN CASE_MGR_NOTES ON CASE_MGR_NOTES.CASEMGR_ROW_ID = CM_X_CMGR_HIST.CMCMH_ROW_ID WHERE CASE_MGR_NOTES.CMGR_NOTES_ROW_ID = ~RECORDID~";
+                        tableName = "cmxcmgrhist_casemgrnotes";
+                    }
+                    else
+                    {
+                        tableName = "event";
+                    }
+                }
+            }
+        }
+
+        private void GetCmxMedmgtSavingsQuery(ref string tableName, string recordid, string controllername, string connstring, ref string sql)
+        {
+            if (controllername.Equals("notes") || controllername.Equals("attachment"))
+            {
+                string ssql = "SELECT CM.CLAIM_ID, CM.PI_ROW_ID FROM CASE_MANAGEMENT CM, CM_X_MEDMGTSAVINGS CMMS WHERE CM.CASEMGT_ROW_ID = CMMS.CASEMGT_ROW_ID AND CMMS.CMMS_ROW_ID = " + recordid;
+                using DbReader reader = DbFactory.ExecuteReader(connstring, ssql);
+                if (reader.Read())
+                {
+                    int claimid = reader.IsDBNull("CLAIM_ID") ? 0 : Convert.ToInt32(reader.GetValue("CLAIM_ID"));
+                    int pirowid = reader.IsDBNull("PI_ROW_ID") ? 0 : Convert.ToInt32(reader.GetValue("PI_ROW_ID"));
+                    if (claimid > 0)
+                    {
+                        sql = "SELECT C.LINE_OF_BUS_CODE FROM CLAIM C, CASE_MANAGEMENT CM WHERE C.CLAIM_ID = CM.CLAIM_ID AND CM.CASEMGT_ROW_ID = ~RECORDID~";
+                    }
+                    else if (claimid == 0)
+                    {
+                        sql = "SELECT C.LINE_OF_BUS_CODE from CLAIM C, PERSON_INVOLVED PEI WHERE C.CLAIM_ID = PEI.PARENT_ROW_ID AND PEI.PI_ROW_ID = " + pirowid;
+                    }
+                    else
+                    {
+                        tableName = "event_personsinvolved";
+                    }
+                }
+            }
+        }
+
+        private void GetCmxMedicalCertificateQuery(ref string tableName, string recordid, string controllername, string connstring, ref string sql)
+        {
+            if (controllername.Equals("notes") || controllername.Equals("attachment"))
+            {
+                string ssql = "SELECT CM.CLAIM_ID,CM.PI_ROW_ID FROM CASE_MANAGEMENT CM, CM_X_MED_CERT CMC WHERE CM.CASEMGT_ROW_ID = CMC.CASEMGT_ROW_ID AND CMC.MED_CERT_ID = " + recordid;
+                using DbReader reader = DbFactory.ExecuteReader(connstring, ssql);
+                if (reader.Read())
+                {
+                    int claimid = reader.IsDBNull("CLAIM_ID") ? 0 : Convert.ToInt32(reader.GetValue("CLAIM_ID"));
+                    int pirowid = reader.IsDBNull("PI_ROW_ID") ? 0 : Convert.ToInt32(reader.GetValue("PI_ROW_ID"));
+                    if (claimid > 0)
+                    {
+                        sql = "SELECT C.LINE_OF_BUS_CODE FROM CLAIM  C WHERE C.CLAIM_ID = " + claimid;
+                    }
+                    else if (claimid == 0)
+                    {
+                        sql = "SELECT C.LINE_OF_BUS_CODE from CLAIM C, PERSON_INVOLVED PEI where C.CLAIM_ID = PEI.PARENT_ROW_ID AND PEI.PI_ROW_ID =" + pirowid;
+                    }
+                    else
+                    {
+                        tableName = "event_personsinvolved";
+                    }
+                }
+            }
+        }
+
+        private void GetCmxTreatmentPlan(ref string tableName, string recordid, string controllername, string connstring, ref string sql)
+        {
+            if (controllername.Equals("notes") || controllername.Equals("attachment"))
+            {
+                string ssql = "SELECT CM.CLAIM_ID, CM.PI_ROW_ID FROM CASE_MANAGEMENT CM, CM_X_TREATMENT_PLN CMTP WHERE CM.CASEMGT_ROW_ID = CMTP.CASEMGT_ROW_ID AND CMTP.CMTP_ROW_ID = " + recordid;
+                using DbReader reader = DbFactory.ExecuteReader(connstring, ssql);
+                if (reader.Read())
+                {
+                    int claimid = reader.IsDBNull("CLAIM_ID") ? 0 : Convert.ToInt32(reader.GetValue("CLAIM_ID"));
+                    int pirowid = reader.IsDBNull("PI_ROW_ID") ? 0 : Convert.ToInt32(reader.GetValue("PI_ROW_ID"));
+                    if (claimid > 0)
+                    {
+                        sql = "SELECT C.LINE_OF_BUS_CODE FROM CLAIM C, CASE_MANAGEMENT CM WHERE C.CLAIM_ID = CM.CLAIM_ID AND CM.CASEMGT_ROW_ID = ~RECORDID~";
+                    }
+                    else if (claimid == 0)
+                    {
+                        sql = "SELECT C.LINE_OF_BUS_CODE from CLAIM C, PERSON_INVOLVED PEI where C.CLAIM_ID = PEI.PARENT_ROW_ID AND PEI.PI_ROW_ID =" + pirowid;
+                    }
+                    else
+                    {
+                        tableName = "event_personsinvolved";
+                    }
+                }
+            }
+        }
+
+        private void GetCmxCmgrHist(ref string tableName, string recordid, string controllername, string connstring, ref string sql)
+        {
+            if (controllername.Equals("notes") || controllername.Equals("attachment"))
+            {
+                string ssql = "SELECT CLAIM_ID, PI_ROW_ID FROM CASE_MANAGEMENT JOIN CM_X_CMGR_HIST ON CM_X_CMGR_HIST.CASEMGT_ROW_ID = CASE_MANAGEMENT.CASEMGT_ROW_ID WHERE CM_X_CMGR_HIST.CMCMH_ROW_ID = " + recordid;
+                using DbReader reader = DbFactory.ExecuteReader(connstring, ssql);
+                if (reader.Read())
+                {
+                    int claimid = reader.IsDBNull("CLAIM_ID") ? 0 : Convert.ToInt32(reader.GetValue("CLAIM_ID"));
+                    if (claimid > 0)
+                    {
+                        sql = "SELECT LINE_OF_BUS_CODE FROM CLAIM JOIN CASE_MANAGEMENT ON CLAIM.CLAIM_ID = CASE_MANAGEMENT.CLAIM_ID JOIN CM_X_CMGR_HIST ON CM_X_CMGR_HIST.CASEMGT_ROW_ID = CASE_MANAGEMENT.CASEMGT_ROW_ID WHERE CM_X_CMGR_HIST.CMCMH_ROW_ID = ~RECORDID~";
+                    }
+                    else
+                    {
+                        tableName = "event";
+                    }
+                }
+            }
+        }
+
         private void GetCaseManagementQuery(ref string tableName, string recordid, string controllername, string connstring, ref string sql)
         {
             if (controllername.Equals("notes") || controllername.Equals("attachment"))
             {
                 string ssql = "SELECT CLAIM_ID,PI_ROW_ID FROM CASE_MANAGEMENT WHERE CASEMGT_ROW_ID = " + recordid;
-                using (DbReader reader = DbFactory.ExecuteReader(connstring, ssql))
+                using DbReader reader = DbFactory.ExecuteReader(connstring, ssql);
+                if (reader.Read())
                 {
-                    if (reader.Read())
+                    int claimid = reader.IsDBNull("CLAIM_ID") ? 0 : Convert.ToInt32(reader.GetValue("CLAIM_ID"));
+                    if (claimid > 0)
                     {
-                        int claimid = reader.IsDBNull("CLAIM_ID") ? 0 : Convert.ToInt32(reader.GetValue("CLAIM_ID"));
-                        if (claimid > 0)
-                        {
-                            sql = "SELECT LINE_OF_BUS_CODE FROM CLAIM, CASE_MANAGEMENT WHERE CLAIM.CLAIM_ID = CASE_MANAGEMENT.CLAIM_ID AND CASEMGT_ROW_ID = ~RECORDID~";
-                        }
-                        else
-                        {
-                            tableName = "event";
-                        }
+                        sql = "SELECT LINE_OF_BUS_CODE FROM CLAIM, CASE_MANAGEMENT WHERE CLAIM.CLAIM_ID = CASE_MANAGEMENT.CLAIM_ID AND CASEMGT_ROW_ID = ~RECORDID~";
+                    }
+                    else
+                    {
+                        tableName = "event";
                     }
                 }
             }
@@ -391,7 +416,6 @@ namespace Utilities.API.Helpers
                                     case "POLICY":
                                         tableName = "policy";
                                         break;
-                                    case "EVENT":
                                     default:
                                         tableName = "event";
                                         break;
@@ -420,24 +444,6 @@ namespace Utilities.API.Helpers
                         break;
                 }
             }
-        }
-
-        /// <summary>
-        /// Path.
-        /// </summary>
-        /// <param name="element">Element</param>
-        /// <returns>Return Path.</returns>
-        internal string Path(XElement element)
-        {
-            List<string> nodeName = new List<string>();
-            XElement node = element;
-            while (!object.ReferenceEquals(node, null) && !object.ReferenceEquals(node.Parent, null))
-            {
-                nodeName.Add(node.Name.LocalName.Equals("item") ? node.Attribute("id").Value : node.Name.LocalName);
-                node = node.Parent;
-            }
-
-            return string.Join("_", Enumerable.Reverse(nodeName));
         }
     }
 }
