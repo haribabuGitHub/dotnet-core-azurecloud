@@ -1182,18 +1182,7 @@ namespace Claims.CodesAPI.Helpers
                             break;
                         }
 
-                        for (int i = 0; i < dtCodes.Rows.Count; i++)
-                        {
-                            CodeType tmpcode = new CodeType();
-                            sCodeId = Conversion.ConvertObjToStr(dtCodes.Rows[i][2]);
-                            sShortCode = Conversion.ConvertObjToStr(dtCodes.Rows[i][3]);
-                            sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][4]);
-                            sCodeDesc = sCodeDesc.Replace((char)34, ' ');
-                            tmpcode.Id = Conversion.ConvertStrToInteger(sCodeId);
-                            tmpcode.Desc = sCodeDesc;
-                            tmpcode.ShortCode = sShortCode;
-                            retCodes.Codes.Add(tmpcode);
-                        }
+                        this.GetReturnCodes(retCodes, dtCodes, ref sCodeId, ref sCodeDesc, ref sShortCode);
 
                         break;
                     default:
@@ -1268,6 +1257,22 @@ namespace Claims.CodesAPI.Helpers
             }
 
             return retCodes;
+        }
+
+        private void GetReturnCodes(CodeListType retCodes, DataTable dtCodes, ref string sCodeId, ref string sCodeDesc, ref string sShortCode)
+        {
+            for (int i = 0; i < dtCodes.Rows.Count; i++)
+            {
+                CodeType tmpcode = new CodeType();
+                sCodeId = Conversion.ConvertObjToStr(dtCodes.Rows[i][2]);
+                sShortCode = Conversion.ConvertObjToStr(dtCodes.Rows[i][3]);
+                sCodeDesc = Conversion.ConvertObjToStr(dtCodes.Rows[i][4]);
+                sCodeDesc = sCodeDesc.Replace((char)34, ' ');
+                tmpcode.Id = Conversion.ConvertStrToInteger(sCodeId);
+                tmpcode.Desc = sCodeDesc;
+                tmpcode.ShortCode = sShortCode;
+                retCodes.Codes.Add(tmpcode);
+            }
         }
 
         private void DisposeObjects()
