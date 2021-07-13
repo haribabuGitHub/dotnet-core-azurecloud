@@ -14,7 +14,7 @@ using Utilities = Claims.Common.Utilities;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
-	public class DCIFinancialFieldsMapping:UtilityFormBase
+	public class DciFinancialFieldsMapping:UtilityFormBase
 	{
 
 		#region Private Variables
@@ -63,7 +63,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// Constructor
 		/// </summary>
 		/// <param name="p_sConnString">Connection string</param>
-		public DCIFinancialFieldsMapping(string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+		public DciFinancialFieldsMapping(string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
             : base(p_sConnString, p_iClientId)
 		{
 			try
@@ -90,7 +90,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// </summary>
 		/// <param name="p_sLoginName">Login Name</param>
 		/// <param name="p_sConnectionString">Connection String</param>
-        public DCIFinancialFieldsMapping(string p_sLoginName, string p_sConnectionString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public DciFinancialFieldsMapping(string p_sLoginName, string p_sConnectionString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
             : base(p_sConnectionString,p_iClientId) 
 		{	
 			try
