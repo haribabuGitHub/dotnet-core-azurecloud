@@ -61,6 +61,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 connectionStrings = ConnectionStringKeys;
                 this.Initialize();
             }
+            catch (RMAppException)
+            {
+                throw;
+            }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("FLMaxRateSetup.Constructor.Error", m_iClientId), p_objEx);
@@ -76,6 +80,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 base.InitFields(arrFields);
                 base.ChildArray = arrChilds;
                 base.Initialize();
+            }
+            catch (RMAppException)
+            {
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -146,6 +154,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 }
 
+            }
+            catch (RMAppException)
+            {
+                throw;
             }
             catch (Exception p_objEx)
             {
