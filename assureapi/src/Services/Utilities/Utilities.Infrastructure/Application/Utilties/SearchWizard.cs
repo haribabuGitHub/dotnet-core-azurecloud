@@ -524,9 +524,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objNewElm.SetAttribute("id", objRdr.GetInt32("FIELD_ID").ToString());
                     sFieldName = objRdr.GetString("FIELD_DESC").ToString();
                     sFieldName = sFieldName.Replace("_", " ");
-                    objNewElm.SetAttribute("name", sFieldName);
+                    objNewElm.SetAttribute("name", $"{sFieldName}-{sCatName}");
                     objNewElm.SetAttribute("suppflag", "0");
                     objNewElm.SetAttribute("querytype", objRdr.GetInt32("FIELD_TYPE").ToString());
+                    objNewElm.SetAttribute("tablename", sCatName);
+                    string fieldtext = $"{objRdr.GetInt32("FIELD_ID")}_{sFieldName}_0_{objRdr.GetInt32("FIELD_TYPE")}";
+                    objNewElm.SetAttribute("fieldtext", fieldtext);
                     objParentSrch.AppendChild(objNewElm);
                     objParentDisp.AppendChild(objNewElm);
                 }
@@ -546,9 +549,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objNewElm = p_objXmlDoc.CreateElement("DisplayField");
                         objNewElm.SetAttribute("id", iFieldId.ToString());
                         sFieldName = sFieldName.Replace("_", " ");
-                        objNewElm.SetAttribute("name", sFieldName);
+                        objNewElm.SetAttribute("name", $"{sFieldName}-{sCatName}");
+                        string fieldtext = $"{iFieldId}_{sFieldName}_-1_0";
+                        objNewElm.SetAttribute("fieldtext", fieldtext);
                         objNewElm.SetAttribute("suppflag", "-1");
-                        objNewElm.SetAttribute("querytype", "null");
+                        objNewElm.SetAttribute("querytype", "0");
+                        objNewElm.SetAttribute("tablename", sCatName);
                         objParentSrch.AppendChild(objNewElm);
                         objParentDisp.AppendChild(objNewElm);
                     }
@@ -613,9 +619,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 iFieldId = objRdrSupp.GetInt32("FIELD_ID");
                 objNewElm = p_objXmlDoc.CreateElement("DisplayField");
                 objNewElm.SetAttribute("id", iFieldId.ToString());
-                objNewElm.SetAttribute("name", sFieldName.ToString());
+                objNewElm.SetAttribute("name", $"{sFieldName}-{sTableName}");
                 objNewElm.SetAttribute("suppflag", "-1");
-                objNewElm.SetAttribute("querytype", "null");
+                objNewElm.SetAttribute("tablename", sTableName);
+                objNewElm.SetAttribute("querytype", "0");
+                string fieldtext = $"{iFieldId}_{sFieldName}_-1_0";
+                objNewElm.SetAttribute("fieldtext", fieldtext);
                 objParentSrch.AppendChild(objNewElm);
                 objParentDisp.AppendChild(objNewElm);
             }
@@ -824,7 +833,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             if (Convert.ToInt32(dCollectionFileds.FirstOrDefault(x => x.Key.Contains("SUPP_FIELD_FLAG")).Value) != -1)
                 objNewElm.SetAttribute("querytype", dCollectionFileds.FirstOrDefault(x => x.Key.Contains("QUERY_FIELD_TYPE")).Value.ToString());
             else
-                objNewElm.SetAttribute("querytype", "null");
+                objNewElm.SetAttribute("querytype", "0");
             objFldsToDisp.AppendChild(objNewElm);
         }
 
@@ -878,7 +887,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             if (Convert.ToInt32(dCollectionFileds.FirstOrDefault(x => x.Key.Contains("SUPP_FIELD_FLAG")).Value) != -1)
                 objNewElm.SetAttribute("querytype", dCollectionFileds.FirstOrDefault(x => x.Key.Contains("QUERY_FIELD_TYPE")).Value.ToString());
             else
-                objNewElm.SetAttribute("querytype", "null");
+                objNewElm.SetAttribute("querytype", "0");
             objFldsToSrch.AppendChild(objNewElm);
         }
 
@@ -974,10 +983,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objNewElm.SetAttribute("id", iFieldId.ToString());
 
                     strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(objRdrSupp.GetString("SUPP_TABLE_NAME"), "[^a-zA-Z0-9]+", "").Replace(" ", "") + Regex.Replace(sFieldName, "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
-                    objNewElm.SetAttribute("name", sResourceVal ?? sFieldName);
+                    objNewElm.SetAttribute("name", sResourceVal ?? $"{sFieldName}-{sTableName}");
 
                     objNewElm.SetAttribute("suppflag", "-1");
                     objNewElm.SetAttribute("querytype", objRdrSupp.GetInt32("FIELD_TYPE").ToString());
+                    objNewElm.SetAttribute("tablename", objRdrSupp.GetString("SUPP_TABLE_NAME"));
+                    string fieldtext = $"{iFieldId}_{sFieldName}_-1_{objRdrSupp.GetInt32("FIELD_TYPE")}";
+                    objNewElm.SetAttribute("fieldtext", fieldtext);
                     objParentSrch.AppendChild(objNewElm);
                     objParentDisp.AppendChild(objNewElm);
                 }
@@ -1094,9 +1106,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objNewElm.SetAttribute("id", iFieldId.ToString());
                 sFieldName = sFieldName.Replace("_", " ");
                 strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(sCatName, "[^a-zA-Z0-9]+", "").Replace(" ", "") + Regex.Replace(sFieldName, "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
-                objNewElm.SetAttribute("name", sResourceVal ?? sFieldName);
+                objNewElm.SetAttribute("name", sResourceVal ?? $"{sFieldName}-{sCatName}");
                 objNewElm.SetAttribute("suppflag", "-1");
-                objNewElm.SetAttribute("querytype", "null");
+                objNewElm.SetAttribute("querytype", "0");
+                objNewElm.SetAttribute("tablename", sCatName);
+                string fieldtext = $"{iFieldId}_{sFieldName}_-1_0";
+                objNewElm.SetAttribute("fieldtext", fieldtext);
 
                 if (!sMultiCurr.Contains(sFieldsCollection.FirstOrDefault(x => x.Key.Contains("FIELD_NAME")).Value.ToString()) || objChkDisplay.InnerText == Boolean.TrueString)
                 {
@@ -1231,9 +1246,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sFieldName = sFieldDesc;
                     sFieldName = sFieldName.Replace("_", " ");
                     strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(sCatName, "[^a-zA-Z0-9]+", "").Replace(" ", "") + Regex.Replace(sFieldName, "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
-                    objNewElm.SetAttribute("name", sResourceVal ?? sFieldName);
+                    objNewElm.SetAttribute("name", sResourceVal ?? $"{sFieldName}-{sCatName}");
                     objNewElm.SetAttribute("suppflag", "0");
                     objNewElm.SetAttribute("querytype", sFieldType);
+                    objNewElm.SetAttribute("tablename", sCatName);
+                    string fieldtext = $"{sFieldId}_{sFieldName}_0_{sFieldType}";
+                    
+                    objNewElm.SetAttribute("fieldtext", fieldtext);
                     objParentSrch.AppendChild(objNewElm);
                     objParentDisp.AppendChild(objNewElm);
                 }
@@ -1245,9 +1264,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sFieldName = sFieldDesc;
                     sFieldName = sFieldName.Replace("_", " ");
                     strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(sCatName, "[^a-zA-Z0-9]+", "").Replace(" ", "") + Regex.Replace(sFieldName, "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
-                    objNewElm.SetAttribute("name", sResourceVal ?? sFieldName);
+                    objNewElm.SetAttribute("name", sResourceVal ?? $"{sFieldName}-{sCatName}");
                     objNewElm.SetAttribute("suppflag", "0");
                     objNewElm.SetAttribute("querytype", sFieldType);
+                    objNewElm.SetAttribute("tablename", sCatName);
+                    string fieldtext = $"{sFieldId}_{sFieldName}_0_{sFieldType}";
+                    objNewElm.SetAttribute("fieldtext", fieldtext);
                     objParentSrch.AppendChild(objNewElm);
                     objParentDisp.AppendChild(objNewElm);
                 }
@@ -1259,10 +1281,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sFieldName = sFieldDesc;
                 sFieldName = sFieldName.Replace("_", " ");
                 strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(sCatName, "[^a-zA-Z0-9]+", "").Replace(" ", "") + Regex.Replace(sFieldName, "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
-                objNewElm.SetAttribute("name", sResourceVal ?? sFieldName);
+                objNewElm.SetAttribute("name", sResourceVal ?? $"{sFieldName}-{sCatName}");
                 objNewElm.SetAttribute("suppflag", "0");
                 objNewElm.SetAttribute("querytype", sFieldType);
+                objNewElm.SetAttribute("tablename", sCatName);
 
+                string fieldtext = $"{sFieldId}_{sFieldName}_0_{sFieldType}";
+                objNewElm.SetAttribute("fieldtext", fieldtext);
                 if (!sMultiCurr.Contains(sFieldsCollection.FirstOrDefault(x => x.Key.Contains("FIELD_NAME")).Value) || objChkDisplay.InnerText == Boolean.TrueString)
                 {
                     objParentSrch.AppendChild(objNewElm);

@@ -27,6 +27,7 @@ namespace Claims.CommonAPI
     using Serilog.Extensions.Logging;
     using Claims.CommonAPI.Infrastructure;
     using System;
+    using Utilities.Infrastructure.Interfaces;
 
     /// <summary>
     /// The startup class.

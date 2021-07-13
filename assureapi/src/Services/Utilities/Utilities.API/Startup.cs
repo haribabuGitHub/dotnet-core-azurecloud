@@ -19,6 +19,7 @@ namespace Utilities.API
     using Utilities.Infrastructure.Global360;
     using Utilities.API.Helpers.Scripts;
     using Utilities.API.Helpers.LocalizationSetup;
+    using Utilities.Infrastructure.Interfaces;
 
     /// <summary>
     /// The startup class.

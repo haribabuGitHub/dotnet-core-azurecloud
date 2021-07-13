@@ -212,8 +212,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <param name="p_objXmlDoc">Xml Input Structure</param>
 		/// <param name="p_iViewId">View Id to be deleted</param>
 		/// <returns>Xml Output structure</returns>
-		public XmlDocument Delete(XmlDocument p_objXmlDoc)
-		{
+		public void Delete(string viewId)
+        {
 			DbConnection objCon=null;
 			DbCommand objCmd=null;
 			DbTransaction objTran=null;
@@ -223,8 +223,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			string [] arrCodes = {""};
 			try
 			{	
-				objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//ViewID");
-				sCodeIds = objElm.InnerText;
+				sCodeIds = viewId;
 				if (sCodeIds.Trim() != "")
 				{
 					objCon=DbFactory.GetDbConnection(m_sConStr);
@@ -251,7 +250,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					}
 					objTran.Commit(); 
 				}				
-				return this.Get( p_objXmlDoc);
+				
 			}
 			catch(Exception p_objEx)
 			{

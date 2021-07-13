@@ -24,7 +24,7 @@ namespace Utilities.API.Controllers
     /// </summary>
     [Route("searchviews")]
     [ApiController]
-    public class QueryDesignerController : NonFDMBaseController
+    public class QueryDesignerController : NonFdmBaseController
     {
         /// <summary>
         /// logger.
