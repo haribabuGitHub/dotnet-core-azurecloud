@@ -59,8 +59,8 @@ namespace Utilities.Infrastructure
 		/// <returns>Success -True or Failure -false in execution of the function</returns>
 		public bool Get(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut)
 		{
-			XmlElement objElement=null;		
-			ExpRateParms objExpRateParms=null;	
+			XmlElement objElement;		
+			ExpRateParms objExpRateParms;	
 
 			try
 			{
@@ -72,7 +72,7 @@ namespace Utilities.Infrastructure
 					return false;
 				}
 
-                objExpRateParms = new ExpRateParms(userLogin, loginName, connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objExpRateParms = new ExpRateParms(userLogin, connectionString, base.ClientId, configKeys, connectionStringKeys);
 				p_objXmlOut=objExpRateParms.LoadData(p_objXmlIn);
 				return true;
 			}
@@ -85,10 +85,6 @@ namespace Utilities.Infrastructure
 			{
                 p_objErrOut.Add(p_objException, Globalization.GetString("ExpRateParmsAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objExpRateParms=null;
 			}
 		}
 
