@@ -70,11 +70,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         }
         #endregion
-        private string[,] arrFields =
-        {
-         {"LOB_CODE","LOB_CODE"}
-        };
-
+        
         private XmlDocument GetReserveType(string p_sLobCode, string p_sClaimCode, bool bReserveByClaim)
         {
             XmlDocument objDOM = null;
@@ -224,36 +220,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sCurrenDate = sCurrenDate + "0" + iDay.ToString();
             else
                 sCurrenDate = sCurrenDate + iDay.ToString();
-            try
-            {
-                XmlNode objNode = p_objXmlDocument.SelectSingleNode("//Reserves");
+            
+            XmlNode objNode = p_objXmlDocument.SelectSingleNode("//Reserves");
 
-                if (objNode != null)
+            if (objNode != null)
+            {
+
+                foreach (XmlElement objElement in objNode)
                 {
-
-                    foreach (XmlElement objElement in objNode)
-                    {
-                        sReserveTypeCode = objElement.Attributes["value"].Value != null ? sReserveTypeCode + "," + objElement.Attributes["value"].Value : sReserveTypeCode;
-                    }
-                    sReserveTypeCode = sReserveTypeCode != null ? sReserveTypeCode.Remove(0, 1) : sReserveTypeCode;
-                   
+                    sReserveTypeCode = objElement.Attributes["value"].Value != null ? sReserveTypeCode + "," + objElement.Attributes["value"].Value : sReserveTypeCode;
                 }
-                objDOM = new XmlDocument();
-                objElemParent = objDOM.CreateElement("ReservesNew");
-                objDOM.AppendChild(objElemParent);
-                return GetDocReserveByClaimFlag(bReserveByClaim, objDOM, p_sLobCode, sReserveTypeCode, p_sClaimCode);
+                sReserveTypeCode = sReserveTypeCode != null ? sReserveTypeCode.Remove(0, 1) : sReserveTypeCode;
+                   
             }
-            catch (RMAppException )
-            {
-                throw ;
-            }
-          
-            finally
-            {
-                objElemParent = null;
-                objDOM = null;
-                sSQL = null;
-            }
+            objDOM = new XmlDocument();
+            objElemParent = objDOM.CreateElement("ReservesNew");
+            objDOM.AppendChild(objElemParent);
+            return GetDocReserveByClaimFlag(bReserveByClaim, objDOM, p_sLobCode, sReserveTypeCode, p_sClaimCode);            
         }
         public bool Save(XmlDocument p_objXmlDocument)
         {
@@ -265,9 +248,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sClaimCode = string.Empty;
             string sSysSetCustom = string.Empty;
             string sDesc = string.Empty;
-
-            try
-            {
                 
                 XmlNodeList nodes = p_objXmlDocument.SelectNodes("//ReserveCustomized");
                 objNode = p_objXmlDocument.SelectSingleNode(".//LineOfBusiness");
@@ -303,18 +283,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 InserRSWCustomizationData(nodes, objNode1, sSysSetCustom, sClaimCode, sLOBCode);
                 bReturn = true;
 
-                return bReturn;
-            }
-            catch (Exception )
-            {
-                throw ;
-               
-            }
-            finally
-            {
-                 objNode = null;
-                 objNode1 = null;
-            }
+            return bReturn;
         }
         public XmlDocument GetLOB(XmlDocument p_objXmlDocument)
         {
@@ -386,58 +355,42 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objSql = new StringBuilder();
                     objSql.Append(" SELECT  * FROM RSW_RES_CUSTOMIZATION ");
                     objSql.Append(" WHERE RSW_CUTOM_ID =(Select MAX(RSW_CUTOM_ID) from RSW_RES_CUSTOMIZATION WHERE LOB_CODE=" + sLobCode + " )ORDER BY LAST_UPDATED_ON DESC");
-                    using(DbReader objReader = DbFactory.GetDbReader(m_sDSN, objSql.ToString()))
+                    using (DbReader objReader = DbFactory.GetDbReader(m_sDSN, objSql.ToString()))
                     {
-                        string[] CodeArr = { sLobCode , sCLaimTypeCode };
+                        string[] CodeArr = { sLobCode, sCLaimTypeCode };
                         if (objReader.Read())
                         {
                             CreateLobDocOnExistData(objDOM, sSysSetCustom, objReader, p_objXmlDocument, CodeArr);
                         }
                         else
                         {
-                           CreateLobDocOnNotExistData(objDOM, sSysSetCustom,  p_objXmlDocument, CodeArr);
+                            CreateLobDocOnNotExistData(objDOM, sSysSetCustom, p_objXmlDocument, CodeArr);
                         }
                     }
                 }
                 return objDOM;
             }
-            catch (RMAppException )
-            {
-                throw ;
-            }
-
             finally
-            {
-                objDOM = null;
-                objElemParent = null;
-                objElemChild = null;
-                objElemTemp = null;
-                objSql = null;
-                objNode = null;
+            {  
                 if (objCache != null)
                     objCache.Dispose();
-
-                objDs = null;
             }
 
         }
         private void DeleteRswCusmizationData(string sClaimCode, string sLOBCode)
         {
             StringBuilder sbSQL = new StringBuilder();
-            DbConnection objCon = null;
-            DbCommand objCmd = null;
-            try
+            
+            using (DbConnection objCon = DbFactory.GetDbConnection(m_sDSN))
             {
-                using (objCon = DbFactory.GetDbConnection(m_sDSN))
+                if (sClaimCode == "0")
                 {
-                    if (sClaimCode == "0")
-                    {
 
                         sbSQL.Append("DELETE FROM RSW_RES_CUSTOMIZATION WHERE  RESERVE_CLAIM_TYPE=-1 ");
                         sbSQL.Append("AND LOB_CODE=" + sLOBCode + " ");
 
                         objCon.Open();
-                        using (objCmd = objCon.CreateCommand())
+                        using (DbCommand objCmd = objCon.CreateCommand())
                         {
                             objCmd.CommandText = sbSQL.ToString();
                             sbSQL.Remove(0, sbSQL.Length);
@@ -445,7 +398,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         }
 
                         sbSQL.Append("DELETE FROM RSW_CUSTOM_TRANSTYPE WHERE RSW_CUTOM_ID IN (SELECT RSW_CUTOM_ID FROM RSW_RES_CUSTOMIZATION WHERE  RESERVE_CLAIM_TYPE=-1) ");
-                        using (objCmd = objCon.CreateCommand())
+                        using (DbCommand objCmd = objCon.CreateCommand())
                         {
                             objCmd.CommandText = sbSQL.ToString();
                             sbSQL.Remove(0, sbSQL.Length);
@@ -453,7 +406,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         }
                     }
                 }
-                using (objCon = DbFactory.GetDbConnection(m_sDSN))
+                using (DbConnection objCon = DbFactory.GetDbConnection(m_sDSN))
                 {
                     sbSQL.Append("SELECT RSW_CUTOM_ID, RESERVE_TYPE_CODE,LOB_CODE FROM RSW_RES_CUSTOMIZATION WHERE ");
                     sbSQL.Append(" LOB_CODE=" + sLOBCode + "  AND CLAIM_TYPE_CODE=" + sClaimCode + "");
@@ -467,7 +420,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             sbSQL.Append("DELETE FROM RSW_RES_CUSTOMIZATION WHERE  CLAIM_TYPE_CODE=" + sClaimCode + " ");
                             sbSQL.Append("AND LOB_CODE=" + sLOBCode + " ");
 
-                            using (objCmd = objCon.CreateCommand())
+                            using (DbCommand objCmd = objCon.CreateCommand())
                             {
                                 objCmd.CommandText = sbSQL.ToString();
                                 sbSQL.Remove(0, sbSQL.Length);
@@ -476,7 +429,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                             sbSQL.Append(" DELETE FROM RSW_CUSTOM_TRANSTYPE WHERE RSW_CUTOM_ID=" + Conversion.ConvertObjToInt(objReader.GetValue("RSW_CUTOM_ID"), m_iClientId) + "");
 
-                            using (objCmd = objCon.CreateCommand())
+                            using (DbCommand objCmd = objCon.CreateCommand())
                             {
                                 objCmd.CommandText = sbSQL.ToString();
                                 sbSQL.Remove(0, sbSQL.Length);
@@ -485,27 +438,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         }
                     }
                 }
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-            finally
-            {
-                sbSQL = null;
-            }
+            
         }
         private void InserRSWCustomizationData(XmlNodeList nodes, XmlNode objNode1, string sSysSetCustom, string sClaimCode, string sLOBCode)
         {
-            using (DbConnection objCon = DbFactory.GetDbConnection(m_sDSN))
-            {
-                DbCommand objCmd = null;
-                int iRSWCustomId = 0;
-                int iRSWTransId = 0;
-                StringBuilder sbSQL = null;
-                try
-                {
-                    objCon.Open();
+            using DbConnection objCon = DbFactory.GetDbConnection(m_sDSN);
+            DbCommand objCmd = null;
+            int iRSWCustomId = 0;
+            int iRSWTransId = 0;
+            StringBuilder sbSQL = null;
+
+            objCon.Open();
 
                     sbSQL = new StringBuilder();
 
@@ -558,191 +501,144 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             objCmd.ExecuteNonQuery();
                         }
                     }
-                }
-                catch (Exception)
-                {
-                    throw;
-                }
-                finally
-                {
-                    sbSQL = null;
-                }
-            }
 
         }
 
         private string GetClaimCode(XmlNode objNode1, XmlNode objNode, string sClaimCode)
-        {
-            try
+        {            
+            switch (objNode1.InnerText)
             {
-                switch (objNode1.InnerText)
-                {
-                    case "-1":
-                        if (objNode != null)
+                case "-1":
+                    if (objNode != null)
+                    {
+                        foreach (XmlElement objElement in objNode)
                         {
-                            foreach (XmlElement objElement in objNode)
+                            if (objElement.Attributes["selected"] != null && objElement.Attributes["selected"].Value == "1")
                             {
-                                if (objElement.Attributes["selected"] != null && objElement.Attributes["selected"].Value == "1")
-                                {
-                                    sClaimCode = objElement.Attributes["value"].Value;
-                                }
+                                sClaimCode = objElement.Attributes["value"].Value;
                             }
                         }
-                        break;
-                    case "0":
-                        sClaimCode = "0";
-                        break;
+                    }
+                    break;
+                case "0":
+                    sClaimCode = "0";
+                    break;
 
-                }
-                return sClaimCode;
             }
-            catch (Exception)
-            {
-                throw;
-            }
+            return sClaimCode;                      
         }
 
         private string GetLobCodeOnAttributeSelected(XmlNode objNode)
-        {
-            try
+        {            
+            string sLOBCode = string.Empty;
+            foreach (XmlElement objElement in objNode)
             {
-                string sLOBCode = string.Empty;
-                foreach (XmlElement objElement in objNode)
+                if (objElement.Attributes["selected"] != null && objElement.Attributes["selected"].Value == "1")
                 {
-                    if (objElement.Attributes["selected"] != null && objElement.Attributes["selected"].Value == "1")
-                    {
-                        sLOBCode = objElement.Attributes["value"].Value;
-                    }
+                    sLOBCode = objElement.Attributes["value"].Value;
                 }
-                return sLOBCode;
             }
-            catch (Exception)
-            {
-                throw;
-            }
+            return sLOBCode;                       
         }
 
         private XmlDocument GetDocReserveByClaimFlag(bool bReserveByClaim, XmlDocument objDOM, string p_sLobCode, string sReserveTypeCode, string p_sClaimCode)
-        {
-            try
+        {            
+            switch (bReserveByClaim)
             {
-                switch (bReserveByClaim)
-                {
-                    case true:
-                        if (sReserveTypeCode != null)
-                            objDOM = GetDocReserveByClaimOnTrue(objDOM, p_sLobCode, sReserveTypeCode, p_sClaimCode);
-                        break;
-                    default:
-                        if (sReserveTypeCode != null)
-                            objDOM = GetDocReserveByClaimOnFalse(objDOM, p_sLobCode, sReserveTypeCode);
-                        break;
-                }
-                return objDOM;
+                case true:
+                    if (sReserveTypeCode != null)
+                        objDOM = GetDocReserveByClaimOnTrue(objDOM, p_sLobCode, sReserveTypeCode, p_sClaimCode);
+                    break;
+                default:
+                    if (sReserveTypeCode != null)
+                        objDOM = GetDocReserveByClaimOnFalse(objDOM, p_sLobCode, sReserveTypeCode);
+                    break;
             }
-            catch (RMAppException)
-            {
-                throw;
-            }
+            return objDOM;            
         }
 
 
         private XmlDocument GetDocReserveByClaimOnTrue(XmlDocument objDOM, string p_sLobCode, string sReserveTypeCode, string p_sClaimCode)
         {
-            XmlElement objElemTemp1 = null;
-            XmlElement objElemTemp = null;
-            DbReader objReader = null;
-            XmlElement objElemTemp2 = null;
-            try
+            XmlElement objElemTemp1;
+            XmlElement objElemTemp;
+            DbReader objReader;
+            XmlElement objElemTemp2;
+            
+            sSQL = new StringBuilder();
+            sSQL.Append("SELECT RSW_RES_CUSTOMIZATION.RSW_CUTOM_ID,RSW_RES_CUSTOMIZATION.CLAIM_TYPE_CODE,RSW_RES_CUSTOMIZATION.RESERVE_TYPE_CODE,CODES_TEXT.SHORT_CODE, CODES_TEXT.CODE_DESC FROM RSW_RES_CUSTOMIZATION, CODES_TEXT, CODES ");
+            sSQL.Append(" WHERE RSW_RES_CUSTOMIZATION.RESERVE_TYPE_CODE = CODES_TEXT.CODE_ID AND CODES_TEXT.LANGUAGE_CODE = 1033 AND ");
+            sSQL.Append(" CODES_TEXT.CODE_ID = CODES.CODE_ID  AND CODES.DELETED_FLAG <> -1 AND RSW_RES_CUSTOMIZATION.LOB_CODE = " + p_sLobCode + "");
+            sSQL.Append(" AND  RSW_RES_CUSTOMIZATION.RESERVE_TYPE_CODE IN ( " + sReserveTypeCode + ") AND RSW_RES_CUSTOMIZATION.CLAIM_TYPE_CODE= " + p_sClaimCode + "  ORDER BY CODES_TEXT.CODE_DESC");
+
+            sSQL = CommonFunctions.PrepareMultilingualQuery(sSQL.ToString(), "RESERVE_TYPE", this.LanguageCode, configKeys);
+            using (DbReader objReader1 = DbFactory.GetDbReader(m_sDSN, sSQL.ToString()))
             {
-                sSQL = new StringBuilder();
-                sSQL.Append("SELECT RSW_RES_CUSTOMIZATION.RSW_CUTOM_ID,RSW_RES_CUSTOMIZATION.CLAIM_TYPE_CODE,RSW_RES_CUSTOMIZATION.RESERVE_TYPE_CODE,CODES_TEXT.SHORT_CODE, CODES_TEXT.CODE_DESC FROM RSW_RES_CUSTOMIZATION, CODES_TEXT, CODES ");
-                sSQL.Append(" WHERE RSW_RES_CUSTOMIZATION.RESERVE_TYPE_CODE = CODES_TEXT.CODE_ID AND CODES_TEXT.LANGUAGE_CODE = 1033 AND ");
-                sSQL.Append(" CODES_TEXT.CODE_ID = CODES.CODE_ID  AND CODES.DELETED_FLAG <> -1 AND RSW_RES_CUSTOMIZATION.LOB_CODE = " + p_sLobCode + "");
-                sSQL.Append(" AND  RSW_RES_CUSTOMIZATION.RESERVE_TYPE_CODE IN ( " + sReserveTypeCode + ") AND RSW_RES_CUSTOMIZATION.CLAIM_TYPE_CODE= " + p_sClaimCode + "  ORDER BY CODES_TEXT.CODE_DESC");
-
-                sSQL = CommonFunctions.PrepareMultilingualQuery(sSQL.ToString(), "RESERVE_TYPE", this.LanguageCode, configKeys);
-                using (DbReader objReader1 = DbFactory.GetDbReader(m_sDSN, sSQL.ToString()))
+                while (objReader1.Read())
                 {
-                    while (objReader1.Read())
+                    objElemTemp1 = objDOM.CreateElement("ReserveCustomized");
+
+                    objElemTemp1.SetAttribute("value", Conversion.ConvertObjToStr(objReader1.GetValue(2)));
+                    objElemTemp1.SetAttribute("Name", Conversion.ConvertObjToStr(objReader1.GetValue(4)));
+
+                    objDOM.FirstChild.AppendChild(objElemTemp1);
+
+                    sSQL = new StringBuilder();
+                    sSQL.Append("SELECT distinct CODE_DESC TransDesc,RSW_CUSTOM_TRANSTYPE.TRANS_TYPE_CODE TransId ,RSW_RES_CUSTOMIZATION.LOB_CODE LOBCODE from CODES,CODES_TEXT ,RSW_RES_CUSTOMIZATION,RSW_CUSTOM_TRANSTYPE ");
+                    sSQL.Append(" WHERE CODES_TEXT.CODE_ID = CODES.CODE_ID AND  RSW_CUSTOM_TRANSTYPE.TRANS_TYPE_CODE = CODES_TEXT.CODE_ID AND CODES_TEXT.LANGUAGE_CODE = 1033 AND CODES.RELATED_CODE_ID =RSW_RES_CUSTOMIZATION.RESERVE_TYPE_CODE AND");
+                    sSQL.Append(" RSW_RES_CUSTOMIZATION.RSW_CUTOM_ID=RSW_CUSTOM_TRANSTYPE.RSW_CUTOM_ID AND RSW_RES_CUSTOMIZATION.RSW_CUTOM_ID =" + Conversion.ConvertObjToInt(objReader1.GetValue("RSW_CUTOM_ID"), m_iClientId) + " AND CODES.DELETED_FLAG<>-1");
+                    sSQL.Append(" AND ((CODES.TRIGGER_DATE_FIELD IS NULL) ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE IS NULL) ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE<='" + sCurrenDate + "' AND CODES.EFF_END_DATE IS NULL) ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE>='" + sCurrenDate + "') ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE<='" + sCurrenDate + "' AND CODES.EFF_END_DATE>='" + sCurrenDate + "')) ");
+                    sSQL = CommonFunctions.PrepareMultilingualQuery(sSQL.ToString(), "TRANS_TYPES", this.LanguageCode, configKeys);
+                    using (objReader = DbFactory.GetDbReader(m_sDSN, sSQL.ToString()))
                     {
-                        objElemTemp1 = objDOM.CreateElement("ReserveCustomized");
-
-                        objElemTemp1.SetAttribute("value", Conversion.ConvertObjToStr(objReader1.GetValue(2)));
-                        objElemTemp1.SetAttribute("Name", Conversion.ConvertObjToStr(objReader1.GetValue(4)));
-
-                        objDOM.FirstChild.AppendChild(objElemTemp1);
-
-                        sSQL = new StringBuilder();
-                        sSQL.Append("SELECT distinct CODE_DESC TransDesc,RSW_CUSTOM_TRANSTYPE.TRANS_TYPE_CODE TransId ,RSW_RES_CUSTOMIZATION.LOB_CODE LOBCODE from CODES,CODES_TEXT ,RSW_RES_CUSTOMIZATION,RSW_CUSTOM_TRANSTYPE ");
-                        sSQL.Append(" WHERE CODES_TEXT.CODE_ID = CODES.CODE_ID AND  RSW_CUSTOM_TRANSTYPE.TRANS_TYPE_CODE = CODES_TEXT.CODE_ID AND CODES_TEXT.LANGUAGE_CODE = 1033 AND CODES.RELATED_CODE_ID =RSW_RES_CUSTOMIZATION.RESERVE_TYPE_CODE AND");
-                        sSQL.Append(" RSW_RES_CUSTOMIZATION.RSW_CUTOM_ID=RSW_CUSTOM_TRANSTYPE.RSW_CUTOM_ID AND RSW_RES_CUSTOMIZATION.RSW_CUTOM_ID =" + Conversion.ConvertObjToInt(objReader1.GetValue("RSW_CUTOM_ID"), m_iClientId) + " AND CODES.DELETED_FLAG<>-1");
-                        sSQL.Append(" AND ((CODES.TRIGGER_DATE_FIELD IS NULL) ");
-                        sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE IS NULL) ");
-                        sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE<='" + sCurrenDate + "' AND CODES.EFF_END_DATE IS NULL) ");
-                        sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE>='" + sCurrenDate + "') ");
-                        sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE<='" + sCurrenDate + "' AND CODES.EFF_END_DATE>='" + sCurrenDate + "')) ");
-                        sSQL = CommonFunctions.PrepareMultilingualQuery(sSQL.ToString(), "TRANS_TYPES", this.LanguageCode, configKeys);
-                        using (objReader = DbFactory.GetDbReader(m_sDSN, sSQL.ToString()))
+                        while (objReader.Read())
                         {
-                            while (objReader.Read())
-                            {
 
-                                objElemTemp = objDOM.CreateElement("TransCustomTypes");
-                                objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objReader.GetValue("TransId")));
+                            objElemTemp = objDOM.CreateElement("TransCustomTypes");
+                            objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objReader.GetValue("TransId")));
 
-                                objElemTemp.InnerText = objReader.GetString("TransDesc");
-                                objElemTemp1.AppendChild(objElemTemp);
-                            }
+                            objElemTemp.InnerText = objReader.GetString("TransDesc");
+                            objElemTemp1.AppendChild(objElemTemp);
                         }
-                        sSQL = new StringBuilder();
-                        sSQL.Append("SELECT CODE_DESC TransDesc,CODES.CODE_ID TransId from CODES,CODES_TEXT WHERE   CODES.CODE_ID = CODES_TEXT.CODE_ID AND CODES.RELATED_CODE_ID =" + Conversion.ConvertObjToInt(objReader1.GetValue("RESERVE_TYPE_CODE"), m_iClientId) + " AND ");
-                        sSQL.Append("  CODES.CODE_ID NOT IN (SELECT TRANS_TYPE_CODE FROM  RSW_CUSTOM_TRANSTYPE WHERE RSW_CUTOM_ID=" + Conversion.ConvertObjToInt(objReader1.GetValue("RSW_CUTOM_ID"), m_iClientId) + " ) AND  CODES.DELETED_FLAG<>-1 AND CODES_TEXT.LANGUAGE_CODE = 1033 ");
-                        sSQL.Append(" AND ((CODES.TRIGGER_DATE_FIELD IS NULL) ");
-                        sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE IS NULL) ");
-                        sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE<='" + sCurrenDate + "' AND CODES.EFF_END_DATE IS NULL) ");
-                        sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE>='" + sCurrenDate + "') ");
-                        sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE<='" + sCurrenDate + "' AND CODES.EFF_END_DATE>='" + sCurrenDate + "')) ");
+                    }
+                    sSQL = new StringBuilder();
+                    sSQL.Append("SELECT CODE_DESC TransDesc,CODES.CODE_ID TransId from CODES,CODES_TEXT WHERE   CODES.CODE_ID = CODES_TEXT.CODE_ID AND CODES.RELATED_CODE_ID =" + Conversion.ConvertObjToInt(objReader1.GetValue("RESERVE_TYPE_CODE"), m_iClientId) + " AND ");
+                    sSQL.Append("  CODES.CODE_ID NOT IN (SELECT TRANS_TYPE_CODE FROM  RSW_CUSTOM_TRANSTYPE WHERE RSW_CUTOM_ID=" + Conversion.ConvertObjToInt(objReader1.GetValue("RSW_CUTOM_ID"), m_iClientId) + " ) AND  CODES.DELETED_FLAG<>-1 AND CODES_TEXT.LANGUAGE_CODE = 1033 ");
+                    sSQL.Append(" AND ((CODES.TRIGGER_DATE_FIELD IS NULL) ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE IS NULL) ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE<='" + sCurrenDate + "' AND CODES.EFF_END_DATE IS NULL) ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE IS NULL AND CODES.EFF_END_DATE>='" + sCurrenDate + "') ");
+                    sSQL.Append(" OR (CODES.TRIGGER_DATE_FIELD='SYSTEM_DATE' AND CODES.EFF_START_DATE<='" + sCurrenDate + "' AND CODES.EFF_END_DATE>='" + sCurrenDate + "')) ");
 
-                        sSQL = CommonFunctions.PrepareMultilingualQuery(sSQL.ToString(), "TRANS_TYPES", this.LanguageCode, configKeys);
-                        using (objReader = DbFactory.GetDbReader(m_sDSN, sSQL.ToString()))
+                    sSQL = CommonFunctions.PrepareMultilingualQuery(sSQL.ToString(), "TRANS_TYPES", this.LanguageCode, configKeys);
+                    using (objReader = DbFactory.GetDbReader(m_sDSN, sSQL.ToString()))
+                    {
+                        while (objReader.Read())
                         {
-                            while (objReader.Read())
-                            {
 
-                                objElemTemp2 = objDOM.CreateElement("TransactionTypes");
-                                objElemTemp2.SetAttribute("value", Conversion.ConvertObjToStr(objReader.GetValue("TransId")));
+                            objElemTemp2 = objDOM.CreateElement("TransactionTypes");
+                            objElemTemp2.SetAttribute("value", Conversion.ConvertObjToStr(objReader.GetValue("TransId")));
 
-                                objElemTemp2.InnerText = objReader.GetString("TransDesc");
-                                objElemTemp1.AppendChild(objElemTemp2);
+                            objElemTemp2.InnerText = objReader.GetString("TransDesc");
+                            objElemTemp1.AppendChild(objElemTemp2);
 
-                            }
                         }
                     }
                 }
-                return objDOM;
             }
-
-            catch (RMAppException)
-            {
-                throw;
-            }
-
-            finally
-            {
-                sSQL = null;
-                objElemTemp1 = null;
-                objElemTemp = null;
-                objReader = null;
-                objElemTemp2 = null;
-            }
+            return objDOM;            
 
         }
         private XmlDocument GetDocReserveByClaimOnFalse(XmlDocument objDOM, string p_sLobCode, string sReserveTypeCode)
         {
-            XmlElement objElemTemp1 = null;
-            XmlElement objElemTemp = null;
-            DbReader objReader = null;
-            XmlElement objElemTemp2 = null;
+            XmlElement objElemTemp1;
+            XmlElement objElemTemp;
+            DbReader objReader;
+            XmlElement objElemTemp2;
             try
             {
 
@@ -813,17 +709,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 return objDOM;
             }
-
-            catch (RMAppException)
-            {
-                throw;
-            }
             finally
             {
-                sSQL = null;
-                objElemTemp1 = null;
-                objElemTemp = null;
-                objElemTemp2 = null;
+                sSQL = null;                
             }
         }
 
@@ -939,25 +827,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
 
                 objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
-            }
-            catch(RMAppException)
-            {
-                throw;
-            }
+            }            
             finally
-            {
-                 objElemParent = null;
-                 objElemTemp = null;
-                 objDs = null;
-                 objElemTempTypes = null;
+            {                    
                 if (objCache != null)
                 {
                     objCache.Dispose();
-                }
-                 objNode = null;
-                 objDocTemp = null;
-                 objDocTrans = null;
-                 objSql = null;
+                }                
             }
         }
 
@@ -1081,21 +957,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
 
                 objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
-            }
-            catch(RMAppException)
-            {
-                throw;
-            }
+            }            
             finally
             {
-                 objElemParent = null;
-                 objElemTemp = null;
-                 objDs = null;
-                 objElemTempTypes = null;
-                 objCache.Dispose();
-                 objNode = null;
-                 objDocTemp = null;
-                 objSql = null;
+                if (objCache != null)
+                {
+                    objCache.Dispose();
+                }                               
             }
            
         }
@@ -1103,19 +971,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private XmlElement GetElementTempData(string sCLaimTypeCode, DataSet objDs, ref string sTemp, XmlDocument objDOM)
         {
             
-            XmlElement objElemTempTypes = null;
+            XmlElement objElemTempTypes;
             XmlElement objElemTemp = objDOM.CreateElement("ClaimTypes");
-            try
+            
+            if (objDs.Tables[0] != null)
             {
-                if (objDs.Tables[0] != null)
+                for (int i = 0; i < objDs.Tables[0].Rows.Count; i++)
                 {
-                    for (int i = 0; i < objDs.Tables[0].Rows.Count; i++)
+                    DataRow dr = objDs.Tables[0].Rows[i];
+                    if ((i == 0) && (sTemp == ""))
                     {
-                        DataRow dr = objDs.Tables[0].Rows[i];
-                        if ((i == 0) && (sTemp == ""))
-                        {
-                            sTemp = sCLaimTypeCode == "" ? Conversion.ConvertObjToStr(dr[0]) : sCLaimTypeCode;
-                        }
+                        sTemp = sCLaimTypeCode == "" ? Conversion.ConvertObjToStr(dr[0]) : sCLaimTypeCode;
+                    }
 
                         objElemTempTypes = objDOM.CreateElement("Types");
                         objElemTempTypes.SetAttribute("value", Conversion.ConvertObjToStr(dr[0]));
@@ -1127,71 +994,48 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objElemTemp.AppendChild(objElemTempTypes);
                     }
 
-                }
-                return objElemTemp;
             }
-            catch(RMAppException)
-            {
-                throw;
-            }
-            finally
-            {
-                objElemTempTypes = null;
-                objElemTemp = null;
-            }
-
+            return objElemTemp;
         }
 
         private string GetElementLobDataOnMatchCodeID(DataSet objDs, XmlDocument objDOM, XmlElement objElemTemp, string sLOB, string sLobCode)
         {
-            XmlElement objElemTempTypes = null;
-            try
+            XmlElement objElemTempTypes;
+            
+            foreach (DataRow dr in objDs.Tables[0].Rows)
             {
-                foreach (DataRow dr in objDs.Tables[0].Rows)
+                objElemTempTypes = objDOM.CreateElement("Types");
+                objElemTempTypes.SetAttribute("value", Conversion.ConvertObjToStr(dr["CODE_ID"]));
+                objElemTempTypes.InnerText = Conversion.ConvertObjToStr(dr["CODE_DESC"]);
+                objElemTemp.AppendChild(objElemTempTypes);
+                switch (sLOB)
                 {
-                    objElemTempTypes = objDOM.CreateElement("Types");
-                    objElemTempTypes.SetAttribute("value", Conversion.ConvertObjToStr(dr["CODE_ID"]));
-                    objElemTempTypes.InnerText = Conversion.ConvertObjToStr(dr["CODE_DESC"]);
-                    objElemTemp.AppendChild(objElemTempTypes);
-                    switch (sLOB)
-                    {
-                        case "":
-                            if (sLobCode.Trim().Equals(""))
-                                sLobCode = Conversion.ConvertObjToStr(dr["CODE_ID"]);
-                            break;
-                        default:
-                            if (sLobCode.Trim().Equals(""))
-                                sLobCode = sLOB;
-                            break;
-                    }
-                    if (sLobCode.Trim().Equals(Conversion.ConvertObjToStr(dr["CODE_ID"])))
-                    {
-                        objElemTempTypes.SetAttribute("selected", "1");
-                    }
-
+                    case "":
+                        if (sLobCode.Trim().Equals(""))
+                            sLobCode = Conversion.ConvertObjToStr(dr["CODE_ID"]);
+                        break;
+                    default:
+                        if (sLobCode.Trim().Equals(""))
+                            sLobCode = sLOB;
+                        break;
                 }
-                return sLobCode;
+                if (sLobCode.Trim().Equals(Conversion.ConvertObjToStr(dr["CODE_ID"])))
+                {
+                    objElemTempTypes.SetAttribute("selected", "1");
+                }
             }
-            catch(RMAppException)
-            {
-                throw;
-            }
-            finally
-            {
-                objElemTempTypes = null;
-            }
+            return sLobCode;
         }
 
         private string GetClaimTypeCodeLobCode(int iClaimId, ref string sLOB, string sCLaimTypeCode)
         {
             
             StringBuilder objSql = new StringBuilder();
-            try
+            
+            if (iClaimId != 0)
             {
-                if (iClaimId != 0)
-                {
-                    objSql.Append(" SELECT LINE_OF_BUS_CODE,CLAIM_TYPE_CODE FROM CLAIM ");
-                    objSql.Append(" WHERE CLAIM_ID=" + iClaimId + " ");
+                objSql.Append(" SELECT LINE_OF_BUS_CODE,CLAIM_TYPE_CODE FROM CLAIM ");
+                objSql.Append(" WHERE CLAIM_ID=" + iClaimId + " ");
 
                     using (DbReader objReaderLOB = DbFactory.GetDbReader(m_sDSN, objSql.ToString()))
                     {
@@ -1204,15 +1048,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 return sCLaimTypeCode;
             }
-            catch(RMAppException)
-            {
-                throw;
-            }
-            finally
-            {
-                objSql = null;
-            }
-        }
+        
     }
 
 }

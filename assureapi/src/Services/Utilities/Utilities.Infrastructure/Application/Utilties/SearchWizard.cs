@@ -189,10 +189,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 using (DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL))
                 {
                     objLobSettings = new ColLobSettings(m_sConnStr, m_iClientId);
-                    multiParamStruct.bUseEnhPolForAL = objLobSettings[LOBFORVA].UseEnhPolFlag == -1 ? true : false;
-                    multiParamStruct.bUseEnhPolForGL = objLobSettings[LOBFORGC].UseEnhPolFlag == -1 ? true : false;
-                    multiParamStruct.bUseEnhPolForPC = objLobSettings[LOBFORPC].UseEnhPolFlag == -1 ? true : false;
-                    multiParamStruct.bUseEnhPolForWC = objLobSettings[LOBFORWC].UseEnhPolFlag == -1 ? true : false;
+                    multiParamStruct.bUseEnhPolForAL = objLobSettings[LOBFORVA].UseEnhPolFlag == -1;
+                    multiParamStruct.bUseEnhPolForGL = objLobSettings[LOBFORGC].UseEnhPolFlag == -1;
+                    multiParamStruct.bUseEnhPolForPC = objLobSettings[LOBFORPC].UseEnhPolFlag == -1;
+                    multiParamStruct.bUseEnhPolForWC = objLobSettings[LOBFORWC].UseEnhPolFlag == -1;
                     GetStep1SqlData(p_objXmlDoc, objElm, objRdr, strDictResourceValues, multiParamStruct);
 
                 }
@@ -707,16 +707,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("SearchWizard.Get.GetErr", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                objElm = null;
-                objSys = null;
-                objFldsToSrch = null;
-                objFldsToDisp = null;
-                objFirstAccessStep2 = null;
-                objFirstAccessStep3 = null;
-            }
+            }            
         }
 
         /// <summary>
@@ -2015,29 +2006,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlElement objNewElm = null;
             string sResourceVal = string.Empty;
 
-            try
-            {
-                sQl = @"SELECT GLOSSARY.TABLE_ID, GLOSSARY.SYSTEM_TABLE_NAME, GLOSSARY_TEXT.TABLE_NAME FROM GROUP_PERMISSIONS,GLOSSARY_TEXT,GLOSSARY WHERE GROUP_PERMISSIONS.FUNC_ID =  5000000 + GLOSSARY.TABLE_ID*20	AND	GLOSSARY.GLOSSARY_TYPE_CODE IN (468," + objCache.GetCodeId("12", "GLOSSARY_TYPES") + ") AND GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID AND GLOSSARY_TEXT.LANGUAGE_CODE=1033 AND GROUP_PERMISSIONS.GROUP_ID =" + m_iGroupId + " ORDER BY TABLE_NAME";
-				using DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sQl);
-				while (objRdr.Read())
-				{
-					objNewElm = p_objXmlDoc.CreateElement("level");
-					objNewElm.SetAttribute("id", objRdr.GetInt("TABLE_ID").ToString());
+            
+            sQl = @"SELECT GLOSSARY.TABLE_ID, GLOSSARY.SYSTEM_TABLE_NAME, GLOSSARY_TEXT.TABLE_NAME FROM GROUP_PERMISSIONS,GLOSSARY_TEXT,GLOSSARY WHERE GROUP_PERMISSIONS.FUNC_ID =  5000000 + GLOSSARY.TABLE_ID*20	AND	GLOSSARY.GLOSSARY_TYPE_CODE IN (468," + objCache.GetCodeId("12", "GLOSSARY_TYPES") + ") AND GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID AND GLOSSARY_TEXT.LANGUAGE_CODE=1033 AND GROUP_PERMISSIONS.GROUP_ID =" + m_iGroupId + " ORDER BY TABLE_NAME";
+			using DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sQl);
+			while (objRdr.Read())
+			{
+				objNewElm = p_objXmlDoc.CreateElement("level");
+				objNewElm.SetAttribute("id", objRdr.GetInt("TABLE_ID").ToString());
 
-					strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(objRdr.GetString("TABLE_NAME"), "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
-					objNewElm.SetAttribute("name", sResourceVal ?? objRdr.GetString("TABLE_NAME"));
-					objNewElm.SetAttribute("sysname", objRdr.GetString("SYSTEM_TABLE_NAME"));
-					if (objRdr.GetInt("TABLE_ID").ToString() == iTableId.ToString())
-						objNewElm.SetAttribute("selected", "1");
-					else
-						objNewElm.SetAttribute("selected", "0");
-					objElm.AppendChild(objNewElm);
-				}
-			}
-            catch (Exception)
-            {
-                throw;
-            }
+				strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(objRdr.GetString("TABLE_NAME"), "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
+				objNewElm.SetAttribute("name", sResourceVal ?? objRdr.GetString("TABLE_NAME"));
+				objNewElm.SetAttribute("sysname", objRdr.GetString("SYSTEM_TABLE_NAME"));
+				if (objRdr.GetInt("TABLE_ID").ToString() == iTableId.ToString())
+					objNewElm.SetAttribute("selected", "1");
+				else
+					objNewElm.SetAttribute("selected", "0");
+				objElm.AppendChild(objNewElm);
+			}			
         }
 
         private int GetStep1OldViewData(XmlDocument p_objXmlDoc, int iViewId)
@@ -2045,18 +2030,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             int iCatId = 0;
             string sSQL = "";
             XmlElement objElm = null;
-
-            try
+            
+            sSQL = "SELECT * FROM SEARCH_VIEW WHERE VIEW_ID = " + iViewId;
+            using (DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL))
             {
-                sSQL = "SELECT * FROM SEARCH_VIEW WHERE VIEW_ID = " + iViewId;
-                using (DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL))
+                if (objRdr.Read())
                 {
-                    if (objRdr.Read())
-                    {
-                        iCatId = objRdr.GetInt32("CAT_ID");
-                        objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='SearchName']");
-                        if (objElm != null)
-                            objElm.InnerText = objRdr.GetString("VIEW_NAME");
+                    iCatId = objRdr.GetInt32("CAT_ID");
+                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='SearchName']");
+                    if (objElm != null)
+                        objElm.InnerText = objRdr.GetString("VIEW_NAME");
 
                         objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='SearchDesc']");
                         if (objElm != null)
@@ -2072,11 +2055,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
 
                 return iCatId;
-            }
-            catch (Exception)
-            {
-                throw;
-            }
         }
 
         private void GetStep1OldSqlData(XmlDocument p_objXmlDoc, int iCatId)
@@ -2087,19 +2065,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             SysSettings objSys = null;
             string sSQL = "";
 
-            try
-            {
-                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='SearchType']");
-                sSQL = "SELECT CAT_ID,CAT_NAME FROM SEARCH_CAT ORDER BY CAT_ID";
-				using DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
-				objSys = new SysSettings(m_sConnStr, m_iClientId, configKeys, connectionStrings);
-				bUseEnhPol = Conversion.ConvertLongToBool(objSys.UseEnhPolFlag, m_iClientId);
-				while (objRdr.Read())
-				{
-					if (bUseEnhPol && (objRdr.GetInt32("CAT_ID").ToString() == (string)"6"))
-						continue;
-					if (!bUseEnhPol && (objRdr.GetInt32("CAT_ID").ToString() == (string)"21"))
-						continue;
+            
+            objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='SearchType']");
+            sSQL = "SELECT CAT_ID,CAT_NAME FROM SEARCH_CAT ORDER BY CAT_ID";
+			using DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
+			objSys = new SysSettings(m_sConnStr, m_iClientId, configKeys, connectionStrings);
+			bUseEnhPol = Conversion.ConvertLongToBool(objSys.UseEnhPolFlag, m_iClientId);
+			while (objRdr.Read())
+			{
+				if (bUseEnhPol && (objRdr.GetInt32("CAT_ID").ToString() == (string)"6"))
+					continue;
+				if (!bUseEnhPol && (objRdr.GetInt32("CAT_ID").ToString() == (string)"21"))
+					continue;
 
                         objNewElm = p_objXmlDoc.CreateElement("level");
                         objNewElm.SetAttribute("id", objRdr.GetInt32("CAT_ID").ToString());
@@ -2111,29 +2088,22 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objElm.AppendChild(objNewElm);
                 }
             }
-            catch (Exception)
-            {
-                throw;
-            }
-        }
 
         private int GetStep1ViewData(XmlDocument p_objXmlDoc, int iViewId)
         {
             int iCatId = 0;
             string sSQL = "";
             XmlElement objElm = null;
-
-            try
+            
+            sSQL = "SELECT * FROM SEARCH_VIEW WHERE VIEW_ID = " + iViewId;
+            using (DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL))
             {
-                sSQL = "SELECT * FROM SEARCH_VIEW WHERE VIEW_ID = " + iViewId;
-                using (DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL))
+                if (objRdr.Read())
                 {
-                    if (objRdr.Read())
-                    {
-                        iCatId = objRdr.GetInt32("CAT_ID");
-                        objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SearchName");
-                        if (objElm != null)
-                            objElm.InnerText = objRdr.GetString("VIEW_NAME");
+                    iCatId = objRdr.GetInt32("CAT_ID");
+                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SearchName");
+                    if (objElm != null)
+                        objElm.InnerText = objRdr.GetString("VIEW_NAME");
 
                         objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SearchDesc");
                         if (objElm != null)
@@ -2152,11 +2122,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
                 }
                 return iCatId;
-            }
-            catch (Exception)
-            {
-                throw;
-            }
         }
 
         private void GetStep1SqlData(XmlDocument p_objXmlDoc, XmlElement objElm,
@@ -2223,27 +2188,25 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private void SaveData(DbCommand objCommand, string[] arrCodes, int iViewId)
         {
             int iSeqNo = 0;
-            string sIsRequired = "0";
-            string sTemp = "";
-            string[] arrAttributes = { "" };
+            string sIsRequired;
+            string sTemp;
+            string[] arrAttributes;
 
-            try
+            
+            for (int i = 0; i < arrCodes.Length; i++)
             {
-                for (int i = 0; i < arrCodes.Length; i++)
+                sIsRequired = "0";
+                sTemp = arrCodes[i].Trim();
+                arrAttributes = new string[1];
+                if (sTemp.Contains("_"))
+                    arrAttributes = sTemp.Split('_');
+                else
+                    arrAttributes[0] = sTemp;
+                if (sTemp.Contains("^"))
                 {
-                    sIsRequired = "0";
-                    sTemp = arrCodes[i].Trim();
-                    arrAttributes = new string[1];
-                    if (sTemp.Contains("_"))
-                        arrAttributes = sTemp.Split('_');
-                    else
-                        arrAttributes[0] = sTemp;
-                    if (sTemp.Contains("^"))
-                    {
-                        sIsRequired = "-" + sTemp.Substring(0, 1);
-                        sTemp = sTemp.Substring(2);
-                        arrAttributes[0] = arrAttributes[0].Substring(2);
-                    }
+                    sIsRequired = "-" + sTemp.Substring(0, 1);                    
+                    arrAttributes[0] = arrAttributes[0].Substring(2);
+                }
 
                     int iFieldId = Conversion.ConvertStrToInteger(arrAttributes[0]);
                     int iSupFldFlg = Conversion.ConvertStrToInteger(arrAttributes[2]);
@@ -2261,11 +2224,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objCommand.ExecuteNonQuery();
                     }
                     iSeqNo++;
-                }
-            }
-            catch (Exception)
-            {
-                throw;
             }
         }
 
