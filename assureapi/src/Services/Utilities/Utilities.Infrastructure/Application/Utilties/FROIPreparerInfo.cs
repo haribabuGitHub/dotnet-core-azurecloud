@@ -106,6 +106,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				return xml;
 			
 			}
+			catch (RMAppException)
+            {
+                throw;
+            }
 			catch (Exception p_objEx)
 			{
 				throw new RMAppException(Globalization.GetString("FROIPreparerInfo.Get.Error", m_iClientId),p_objEx);
@@ -143,6 +147,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				else
 					return FroiOptions.iNoFROIOptions;
 			}
+			catch (RMAppException)
+            {
+                throw;
+            }
 			catch (Exception p_objEx)
 			{
 				throw new RMAppException(Globalization.GetString("JurisPreparerInfo.XMLExists.Error", m_iClientId), p_objEx);
@@ -241,6 +249,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				objCommand.CommandText=sSQL;
 				objCommand.ExecuteNonQuery();
 			}
+			catch (RMAppException)
+            {
+                throw;
+            }
 			catch (Exception p_objEx)
 			{
                 throw new RMAppException(Globalization.GetString("FROIPreparerInfo.Save.Error", m_iClientId), p_objEx);
