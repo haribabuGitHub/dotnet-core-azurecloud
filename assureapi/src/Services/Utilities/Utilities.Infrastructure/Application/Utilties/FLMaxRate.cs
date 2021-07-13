@@ -63,6 +63,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 m_sConnectionString = p_sConnString;
                 this.Initialize();
             }
+            catch (RMAppException)
+            {
+                throw;
+            }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("FLMaxRate.Constructor.Error", m_iClientId), p_objEx);
@@ -83,6 +87,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 m_iClientId = p_iClientId;
                 m_sConnectionString = p_sConnectionString;
                 this.Initialize();
+            }
+            catch (RMAppException)
+            {
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -116,6 +124,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sValue = objNode.InnerText;
                     ((XmlElement)objNode).SetAttribute("value", sValue);
                 }
+            }
+            catch (RMAppException)
+            {
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -163,6 +175,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 bool bReturnValue = true;
                 return bReturnValue;
             }
+            catch (RMAppException)
+            {
+                throw;
+            }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("FLMaxRate.Save.Error", m_iClientId), p_objEx);
@@ -182,6 +198,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 base.Initialize();
             }
 
+            catch (RMAppException)
+            {
+                throw;
+            }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("FLMaxRate.Initialize.Error", m_iClientId), p_objEx);
@@ -201,6 +221,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 base.Delete();
                 bool bReturnValue = true;
                 return bReturnValue;
+            }
+            catch (RMAppException)
+            {
+                throw;
             }
             catch (Exception p_objEx)
             {
