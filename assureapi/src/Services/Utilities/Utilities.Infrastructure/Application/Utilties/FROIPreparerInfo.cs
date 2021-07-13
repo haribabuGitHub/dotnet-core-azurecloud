@@ -50,6 +50,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				}
 				return p_objXmlDocument;
 			}
+			catch (RMAppException)
+            {
+                throw;
+            }
 			catch (Exception p_objEx)
 			{
                 throw new RMAppException(Globalization.GetString("FROIPreparerInfo.Get.Error", m_iClientId), p_objEx);
