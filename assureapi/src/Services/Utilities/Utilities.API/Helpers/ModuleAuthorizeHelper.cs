@@ -151,95 +151,12 @@ namespace Utilities.API.Helpers
                     }
 
                 case "demandoffer":
-                    {
-                        if (controllername.Equals("notes"))
-                        {
-                            sql = "SELECT PARENT_NAME FROM DEMAND_OFFER WHERE PARENT_ID =" + recordid;
-                            string parent = DbFactory.ExecuteScalar(connstring, sql).ToString();
-                            switch (parent.ToLower())
-                            {
-                                case "piemployee":
-                                case "pimedstaff":
-                                case "pipatient":
-                                case "piphysician":
-                                case "piwitness":
-                                case "piother":
-                                case "pidriver":
-                                    {
-                                        ssql = "SELECT EVENT_ID,PARENT_TABLE_NAME,PARENT_ROW_ID FROM PERSON_INVOLVED WHERE PI_ROW_ID=" + recordid;
-                                        using (DbReader objReader = DbFactory.ExecuteReader(connstring, ssql))
-                                        {
-                                            if (objReader.Read())
-                                            {
-                                                string parenttable = objReader.GetValue("PARENT_TABLE_NAME").ToString();
-                                                switch (parenttable.ToUpper())
-                                                {
-                                                    case "CLAIM":
-                                                        sql = "SELECT LINE_OF_BUS_CODE FROM CLAIM, PERSON_INVOLVED WHERE PERSON_INVOLVED.PARENT_ROW_ID = CLAIM.CLAIM_ID AND PERSON_INVOLVED.PI_ROW_ID = ~RECORDID~";
-
-                                                        break;
-                                                    case "POLICY":
-                                                        tableName = "policy";
-
-                                                        break;
-                                                    case "EVENT":
-                                                    default:
-                                                        tableName = "event";
-
-                                                        break;
-                                                }
-                                            }
-                                        }
-                                    }
-
-                                    break;
-                                case "claimant":
-                                    sql = "SELECT CL.LINE_OF_BUS_CODE FROM CLAIMANT CLM INNER JOIN CLAIM CL ON CLM.CLAIM_ID = CL.CLAIM_ID WHERE CLM.CLAIMANT_ROW_ID = ~RECORDID~";
-                                    break;
-                                case "unitxclaim":
-                                    sql = "SELECT LINE_OF_BUS_CODE FROM CLAIM, UNIT_X_CLAIM WHERE CLAIM.CLAIM_ID = UNIT_X_CLAIM.CLAIM_ID AND  UNIT_ROW_ID = ~RECORDID~";
-                                    break;
-                                case "claimxlitigation":
-                                    sql = "SELECT LINE_OF_BUS_CODE FROM CLAIM, CLAIM_X_LITIGATION WHERE CLAIM.CLAIM_ID = CLAIM_X_LITIGATION.CLAIM_ID AND  LITIGATION_ROW_ID = ~RECORDID~";
-                                    break;
-                                case "claimxpropertyloss":
-                                    sql = "SELECT LINE_OF_BUS_CODE FROM CLAIM, CLAIM_X_PROPERTYLOSS WHERE CLAIM.CLAIM_ID = CLAIM_X_PROPERTYLOSS.CLAIM_ID AND  ROW_ID = ~RECORDID~";
-                                    break;
-                                case "claimxsubrogation":
-                                    sql = "SELECT LINE_OF_BUS_CODE FROM CLAIM, CLAIM_X_SUBRO WHERE CLAIM.CLAIM_ID = CLAIM_X_SUBRO.CLAIM_ID AND  SUBROGATION_ROW_ID = ~RECORDID~";
-                                    break;
-                                case "claimxmediation":
-                                    sql = "SELECT LINE_OF_BUS_CODE FROM CLAIM, CLAIM_X_MEDIATION WHERE CLAIM.CLAIM_ID = CLAIM_X_MEDIATION.CLAIM_ID AND  MEDIATION_ROW_ID = ~RECORDID~";
-                                    break;
-                            }
-                        }
-                    }
-
+                    this.GetDemandOfferQuery(ref tableName, recordid, controllername, connstring, ref sql);
                     break;
                 case "casemanagement":
                 case "cmxaccommodation":
                 case "cmxvocrehab":
-                    if (controllername.Equals("notes") || controllername.Equals("attachment"))
-                    {
-                        ssql = "SELECT CLAIM_ID,PI_ROW_ID FROM CASE_MANAGEMENT WHERE CASEMGT_ROW_ID = " + recordid;
-                        using (DbReader reader = DbFactory.ExecuteReader(connstring, ssql))
-                        {
-                            if (reader.Read())
-                            {
-                                int claimid = reader.IsDBNull("CLAIM_ID") ? 0 : Convert.ToInt32(reader.GetValue("CLAIM_ID"));
-                                int pirowid = reader.IsDBNull("PI_ROW_ID") ? 0 : Convert.ToInt32(reader.GetValue("PI_ROW_ID"));
-                                if (claimid > 0)
-                                {
-                                    sql = "SELECT LINE_OF_BUS_CODE FROM CLAIM, CASE_MANAGEMENT WHERE CLAIM.CLAIM_ID = CASE_MANAGEMENT.CLAIM_ID AND CASEMGT_ROW_ID = ~RECORDID~";
-                                }
-                                else
-                                {
-                                    tableName = "event";
-                                }
-                            }
-                        }
-                    }
-
+                    this.GetCaseManagementQuery(ref tableName, recordid, controllername, connstring, ref sql);
                     break;
                 case "cmxcmgrhist":
                     if (controllername.Equals("notes") || controllername.Equals("attachment"))
@@ -250,7 +167,6 @@ namespace Utilities.API.Helpers
                             if (reader.Read())
                             {
                                 int claimid = reader.IsDBNull("CLAIM_ID") ? 0 : Convert.ToInt32(reader.GetValue("CLAIM_ID"));
-                                int pirowid = reader.IsDBNull("PI_ROW_ID") ? 0 : Convert.ToInt32(reader.GetValue("PI_ROW_ID"));
                                 if (claimid > 0)
                                 {
                                     sql = "SELECT LINE_OF_BUS_CODE FROM CLAIM JOIN CASE_MANAGEMENT ON CLAIM.CLAIM_ID = CASE_MANAGEMENT.CLAIM_ID JOIN CM_X_CMGR_HIST ON CM_X_CMGR_HIST.CASEMGT_ROW_ID = CASE_MANAGEMENT.CASEMGT_ROW_ID WHERE CM_X_CMGR_HIST.CMCMH_ROW_ID = ~RECORDID~";
@@ -420,6 +336,90 @@ namespace Utilities.API.Helpers
             }
 
             return sql;
+        }
+
+        private void GetCaseManagementQuery(ref string tableName, string recordid, string controllername, string connstring, ref string sql)
+        {
+            if (controllername.Equals("notes") || controllername.Equals("attachment"))
+            {
+                string ssql = "SELECT CLAIM_ID,PI_ROW_ID FROM CASE_MANAGEMENT WHERE CASEMGT_ROW_ID = " + recordid;
+                using (DbReader reader = DbFactory.ExecuteReader(connstring, ssql))
+                {
+                    if (reader.Read())
+                    {
+                        int claimid = reader.IsDBNull("CLAIM_ID") ? 0 : Convert.ToInt32(reader.GetValue("CLAIM_ID"));
+                        if (claimid > 0)
+                        {
+                            sql = "SELECT LINE_OF_BUS_CODE FROM CLAIM, CASE_MANAGEMENT WHERE CLAIM.CLAIM_ID = CASE_MANAGEMENT.CLAIM_ID AND CASEMGT_ROW_ID = ~RECORDID~";
+                        }
+                        else
+                        {
+                            tableName = "event";
+                        }
+                    }
+                }
+            }
+        }
+
+        private void GetDemandOfferQuery(ref string tableName, string recordid, string controllername, string connstring, ref string sql)
+        {
+            if (controllername.Equals("notes"))
+            {
+                sql = "SELECT PARENT_NAME FROM DEMAND_OFFER WHERE PARENT_ID =" + recordid;
+                string parent = DbFactory.ExecuteScalar(connstring, sql).ToString();
+                switch (parent.ToLower())
+                {
+                    case "piemployee":
+                    case "pimedstaff":
+                    case "pipatient":
+                    case "piphysician":
+                    case "piwitness":
+                    case "piother":
+                    case "pidriver":
+                        {
+                            string ssql = "SELECT EVENT_ID,PARENT_TABLE_NAME,PARENT_ROW_ID FROM PERSON_INVOLVED WHERE PI_ROW_ID=" + recordid;
+                            using DbReader objReader = DbFactory.ExecuteReader(connstring, ssql);
+                            if (objReader.Read())
+                            {
+                                string parenttable = objReader.GetValue("PARENT_TABLE_NAME").ToString();
+                                switch (parenttable.ToUpper())
+                                {
+                                    case "CLAIM":
+                                        sql = "SELECT LINE_OF_BUS_CODE FROM CLAIM, PERSON_INVOLVED WHERE PERSON_INVOLVED.PARENT_ROW_ID = CLAIM.CLAIM_ID AND PERSON_INVOLVED.PI_ROW_ID = ~RECORDID~";
+
+                                        break;
+                                    case "POLICY":
+                                        tableName = "policy";
+                                        break;
+                                    case "EVENT":
+                                    default:
+                                        tableName = "event";
+                                        break;
+                                }
+                            }
+                        }
+
+                        break;
+                    case "claimant":
+                        sql = "SELECT CL.LINE_OF_BUS_CODE FROM CLAIMANT CLM INNER JOIN CLAIM CL ON CLM.CLAIM_ID = CL.CLAIM_ID WHERE CLM.CLAIMANT_ROW_ID = ~RECORDID~";
+                        break;
+                    case "unitxclaim":
+                        sql = "SELECT LINE_OF_BUS_CODE FROM CLAIM, UNIT_X_CLAIM WHERE CLAIM.CLAIM_ID = UNIT_X_CLAIM.CLAIM_ID AND  UNIT_ROW_ID = ~RECORDID~";
+                        break;
+                    case "claimxlitigation":
+                        sql = "SELECT LINE_OF_BUS_CODE FROM CLAIM, CLAIM_X_LITIGATION WHERE CLAIM.CLAIM_ID = CLAIM_X_LITIGATION.CLAIM_ID AND  LITIGATION_ROW_ID = ~RECORDID~";
+                        break;
+                    case "claimxpropertyloss":
+                        sql = "SELECT LINE_OF_BUS_CODE FROM CLAIM, CLAIM_X_PROPERTYLOSS WHERE CLAIM.CLAIM_ID = CLAIM_X_PROPERTYLOSS.CLAIM_ID AND  ROW_ID = ~RECORDID~";
+                        break;
+                    case "claimxsubrogation":
+                        sql = "SELECT LINE_OF_BUS_CODE FROM CLAIM, CLAIM_X_SUBRO WHERE CLAIM.CLAIM_ID = CLAIM_X_SUBRO.CLAIM_ID AND  SUBROGATION_ROW_ID = ~RECORDID~";
+                        break;
+                    case "claimxmediation":
+                        sql = "SELECT LINE_OF_BUS_CODE FROM CLAIM, CLAIM_X_MEDIATION WHERE CLAIM.CLAIM_ID = CLAIM_X_MEDIATION.CLAIM_ID AND  MEDIATION_ROW_ID = ~RECORDID~";
+                        break;
+                }
+            }
         }
 
         /// <summary>
