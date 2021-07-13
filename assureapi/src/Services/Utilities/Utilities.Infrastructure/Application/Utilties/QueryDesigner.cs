@@ -217,9 +217,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			DbConnection objCon=null;
 			DbCommand objCmd=null;
 			DbTransaction objTran=null;
-
-			XmlElement objElm = null;
-			string sCodeIds = "";
+            string sCodeIds = "";
 			string [] arrCodes = {""};
 			try
 			{	
@@ -265,7 +263,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				    objTran.Dispose();
 				if(objCon!=null)
 					objCon.Dispose();
-                objElm = null;
+               
             }
 		}
 

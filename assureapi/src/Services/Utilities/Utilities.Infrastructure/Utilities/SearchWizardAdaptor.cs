@@ -37,8 +37,8 @@ namespace Utilities.Infrastructure
         /// <returns>True/False for success or failure of the function</returns>
         public bool GetStep1(XmlDocument xmlInput, ref XmlDocument xmlOutput, ref BusinessAdaptorErrors errorOutput, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            SearchWizard SearchWizardObject = null;
-            XmlElement objElm = null;
+            SearchWizard SearchWizardObject;
+            XmlElement objElm;
             try
             {
                 SearchWizardObject = new SearchWizard(userLogin.LoginName, userLogin.objRiskmasterDatabase.DataSourceName, clientId, configJson, ConnectionStringKeys);
@@ -57,11 +57,6 @@ namespace Utilities.Infrastructure
                     BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                SearchWizardObject = null;
-                objElm = null;
-            }
         }
 
         /// <summary>
@@ -75,7 +70,7 @@ namespace Utilities.Infrastructure
         /// <returns>True/False for success or failure of the function</returns>
         public bool GetStep2n3(XmlDocument xmlInput, ref XmlDocument xmlOutput, ref BusinessAdaptorErrors errorOutput, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            SearchWizard SearchWizardObject = null;
+            SearchWizard SearchWizardObject;
             try
             {
 
@@ -95,10 +90,6 @@ namespace Utilities.Infrastructure
                     BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                SearchWizardObject = null;
-            }
         }
 
         /// <summary>
@@ -112,7 +103,7 @@ namespace Utilities.Infrastructure
         /// <returns>True/False for success or failure of the function</returns>
         public bool GetStep4(XmlDocument xmlInput, ref XmlDocument xmlOutput, ref BusinessAdaptorErrors errorOutput, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            SearchWizard SearchWizardObject = null;
+            SearchWizard SearchWizardObject;
             try
             {
 
@@ -132,10 +123,6 @@ namespace Utilities.Infrastructure
                     BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                SearchWizardObject = null;
-            }
         }
 
         /// <summary>
@@ -149,11 +136,10 @@ namespace Utilities.Infrastructure
         /// <returns>True/False for success or failure of the function</returns>
         public bool GetAdmTrckStep(XmlDocument xmlInput, ref XmlDocument xmlOutput, ref BusinessAdaptorErrors errorOutput, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            SearchWizard SearchWizardObject = null;
             try
             {
 
-                SearchWizardObject = new SearchWizard(userLogin.LoginName, userLogin.objRiskmasterDatabase.DataSourceName, clientId, configJson, ConnectionStringKeys);
+                SearchWizard SearchWizardObject = new SearchWizard(userLogin.LoginName, userLogin.objRiskmasterDatabase.DataSourceName, clientId, configJson, ConnectionStringKeys);
                 xmlOutput = SearchWizardObject.GetAdmTrckStep(xmlInput);
                 return true;
             }
@@ -169,10 +155,6 @@ namespace Utilities.Infrastructure
                     BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                SearchWizardObject = null;
-            }
         }
 
         /// <summary>
@@ -186,7 +168,7 @@ namespace Utilities.Infrastructure
         /// <returns>True/False for success or failure of the function</returns>
         public bool Save(XmlDocument xmlInput, ref XmlDocument xmlOutput, ref BusinessAdaptorErrors errorOutput, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            SearchWizard SearchWizardObject = null;
+            SearchWizard SearchWizardObject;
             try
             {
 
@@ -205,10 +187,6 @@ namespace Utilities.Infrastructure
                 errorOutput.Add(exceptionObject, Globalization.GetString("SearchWizardAdaptor.Save.Error", clientId),
                     BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                SearchWizardObject = null;
             }
         }
 
