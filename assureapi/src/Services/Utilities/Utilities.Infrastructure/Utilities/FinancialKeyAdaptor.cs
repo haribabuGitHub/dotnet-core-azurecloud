@@ -75,9 +75,7 @@
             FinancialKeySetUp objFinancialKeySetUp = null;
             try
             {
-                objFinancialKeySetUp = new FinancialKeySetUp(connectionString, base.ClientId, userLogin.LoginName, configKeys, connectionStringKeys);
-
-                objFinancialKeySetUp.LanguageCode = m_userLogin.objUser.NlsCode;
+                objFinancialKeySetUp = new FinancialKeySetUp(connectionString, base.ClientId, userLogin.LoginName, configKeys, connectionStringKeys);                
                 objFinancialKeySetUp.GetFinancialKey(p_objXmlIn);
                 p_objXmlOut = p_objXmlIn;
                 return true;
@@ -106,8 +104,7 @@
             {
                 objFinancialKeySetUp = new FinancialKeySetUp(connectionString, base.ClientId, userLogin.LoginName, configKeys, connectionStringKeys);
 
-                objsettings = new SysSettings(connectionString, base.ClientId, configKeys, connectionStringKeys);
-                objFinancialKeySetUp.LanguageCode = m_userLogin.objUser.NlsCode;
+                objsettings = new SysSettings(connectionString, base.ClientId, configKeys, connectionStringKeys);               
 
                 if (objFinancialKeySetUp.GetFinancialKeyFilter())
                 {
@@ -151,14 +148,8 @@
             try
             {
                 objFinancialKeySetUp = new FinancialKeySetUp(connectionString, base.ClientId, userLogin.LoginName, configKeys, connectionStringKeys);
-
                
-                objFinancialKeySetUp.LanguageCode = m_userLogin.objUser.NlsCode;
-
-               
-                    objFinancialKeySetUp.GetLOB(p_objXmlIn, 0);
-
-               
+                objFinancialKeySetUp.GetLOB(p_objXmlIn, 0);              
 
               
                 p_objXmlOut = p_objXmlIn;
