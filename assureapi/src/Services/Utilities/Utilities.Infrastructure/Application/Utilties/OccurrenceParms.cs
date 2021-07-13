@@ -149,47 +149,43 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public bool Save(XmlDocument p_objXmlDocument)
         {
             string sSQL = "";
-            DbReader objDbReader = null;
-            DbConnection objConn = null;
             XmlElement objControlXMLElement = null;
             
             try
             {
                 sSQL = "DELETE FROM SYS_EVENT_CAT";
-                objConn = DbFactory.GetDbConnection(m_sConnectionString);
-                objConn.Open();
-                objConn.ExecuteNonQuery(sSQL);
-
-                objControlXMLElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='FallEventCateg']");
-                if (objControlXMLElement != null)
+                using (DbConnection objConn = DbFactory.GetDbConnection(m_sConnectionString))
                 {
-                    UpdateSysSettings(objControlXMLElement, (int)Constants.EVENT_CATEGORY_DISPLAY_ID.Fall, objConn);                   
-                }
-                objControlXMLElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='Medication']");
-                if (objControlXMLElement != null)
-                {
-                    UpdateSysSettings(objControlXMLElement, (int)Constants.EVENT_CATEGORY_DISPLAY_ID.Medication, objConn);                   
-                }
-                objControlXMLElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='Equipment']");
-                if (objControlXMLElement != null)
-                {
-                    UpdateSysSettings(objControlXMLElement, (int)Constants.EVENT_CATEGORY_DISPLAY_ID.Equipment, objConn);
-                }
+                    objConn.Open();
+                    objConn.ExecuteNonQuery(sSQL);
 
-                sSQL = "DELETE FROM SYS_SENT_EVENT";
-                objConn = DbFactory.GetDbConnection(m_sConnectionString);
-                objConn.Open();
-                objConn.ExecuteNonQuery(sSQL);
+                    objControlXMLElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='FallEventCateg']");
+                    if (objControlXMLElement != null)
+                    {
+                        UpdateSysSettings(objControlXMLElement, (int)Constants.EVENT_CATEGORY_DISPLAY_ID.Fall, objConn);
+                    }
+                    objControlXMLElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='Medication']");
+                    if (objControlXMLElement != null)
+                    {
+                        UpdateSysSettings(objControlXMLElement, (int)Constants.EVENT_CATEGORY_DISPLAY_ID.Medication, objConn);
+                    }
+                    objControlXMLElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='Equipment']");
+                    if (objControlXMLElement != null)
+                    {
+                        UpdateSysSettings(objControlXMLElement, (int)Constants.EVENT_CATEGORY_DISPLAY_ID.Equipment, objConn);
+                    }
 
-                objControlXMLElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='Sentinel']");
-                if (objControlXMLElement != null)
-                {
-                    UpdateSetttindSentinel(objControlXMLElement, objConn);                    
+                    sSQL = "DELETE FROM SYS_SENT_EVENT";
+                    objConn.ExecuteNonQuery(sSQL);
+
+
+                    objControlXMLElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='Sentinel']");
+                    if (objControlXMLElement != null)
+                    {
+                        UpdateSetttindSentinel(objControlXMLElement, objConn);
+                    }
+
                 }
-
-                if (objConn != null)
-                    objConn.Close();
-
 
                 SysSettings objSysSettings = new SysSettings(m_sConnectionString, m_iClientId, configKeys, connectionStrings);
           
@@ -212,14 +208,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("OccurrenceParms.Save.Err", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                if (objDbReader != null)
-                    objDbReader.Dispose();
-                if (objConn != null)
-                    objConn.Dispose();
-                objControlXMLElement = null;
             }
         }
         public void UpdateSysSettings(XmlElement objControlXMLElement,int constantValue, DbConnection objConn)

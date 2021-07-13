@@ -23,7 +23,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private string sFromDate = string.Empty;
         private string sToDate = string.Empty;
         private string sBatchOption = string.Empty;
-        private readonly string m_sConnstring = string.Empty;
+        private readonly string m_sConnstring;
         private Boolean bState = false;
         private Boolean bState2 = false;
         private int m_iClientId = 0;

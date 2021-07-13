@@ -791,7 +791,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     {
                         objXmlUX.LoadXml(viewXMLUX);
                     }
-                    XmlNode objNod = GetBodyNode(objXml, iNewViewId);
+                    GetBodyNode(objXml, iNewViewId);
                     XmlNode objNodUX = objXmlUX.SelectSingleNode("//form");                   
                     if (objNodUX != null)
                         ((XmlElement)objNodUX).SetAttribute("viewid", iNewViewId.ToString());
@@ -847,7 +847,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private void InsertDefaultViews(int p_iView)
         {
             StringBuilder sViewAspx = new StringBuilder("");
-            XmlNode objNod = null;
             DataSet objDs = null;            
             DbCommand objCmd = null;
             DbParameter objParam = null;
@@ -869,10 +868,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     List<string> uxViews = GetUxViewsFormList();
                     foreach (DataRow oRow in objDs.Tables[0].Rows)
                     {
-                        if (IsPvForm(Conversion.ConvertObjToStr(oRow["FORM_NAME"]), m_sConnString, m_iClientId, configKeys) != true)
+                        if (IsPvForm(Conversion.ConvertObjToStr(oRow["FORM_NAME"]), m_sConnString, m_iClientId, configKeys))
                         {
                             objView.LoadXml(Conversion.ConvertObjToStr(oRow["VIEW_XML"]));
-                            objNod = GetBodyNode(objView, p_iView);
+                            GetBodyNode(objView, p_iView);
 
                             objCmd = objCon.CreateCommand();
                             objParam = objCmd.CreateParameter();
@@ -912,7 +911,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        private XmlNode GetBodyNode(XmlDocument objView, int p_iView)
+        private void GetBodyNode(XmlDocument objView, int p_iView)
         {
             XmlNode objNod = objView.SelectSingleNode("//form");
             if (objNod == null)
@@ -923,7 +922,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             if (objNod != null)
                 ((XmlElement)objNod).SetAttribute("viewid", p_iView.ToString());
-            return objNod;
         }
 
         private string GetSQLforSelectNetViewForms(string s_DataSourceId)

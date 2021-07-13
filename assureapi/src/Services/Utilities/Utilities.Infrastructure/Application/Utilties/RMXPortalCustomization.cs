@@ -114,14 +114,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("CustomizeUserList.Get.Error",m_ClientId), p_objEx);
             }
-            finally
-            {
-                objDsUsers = null;
-                sbSql = null;
-                ideModuleGroup = null; ;
-                hstModuleGroups = null;
-
-            }
         }
 
 
