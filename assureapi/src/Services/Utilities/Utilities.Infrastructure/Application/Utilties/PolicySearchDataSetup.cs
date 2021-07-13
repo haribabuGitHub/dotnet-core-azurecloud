@@ -200,10 +200,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 return XMLDoc;
             }
-            catch (Exception)
-            {
-                throw;
-            }
+           
             finally
             {
                 objElm = null;
