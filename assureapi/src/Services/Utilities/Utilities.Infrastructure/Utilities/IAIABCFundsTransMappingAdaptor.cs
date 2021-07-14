@@ -32,10 +32,10 @@ namespace Utilities.Infrastructure
 		/// <returns>Success -True or Failure -false in execution of the function</returns>
 		public bool Get(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut)
 		{
-			IAIABCFundsTransMapping objTransMapping=null;	
+			IaiabcFundsTransMapping objTransMapping =null;	
 			try
 			{
-				objTransMapping=new IAIABCFundsTransMapping(userLogin.LoginName,connectionString,base.ClientId, configKeys, connectionStringKeys);		
+				objTransMapping=new IaiabcFundsTransMapping(userLogin.LoginName,connectionString,base.ClientId, configKeys, connectionStringKeys);		
 				p_objXmlOut=objTransMapping.Get(p_objXmlIn,base.userLogin);
 				return true;
 			}
@@ -66,11 +66,11 @@ namespace Utilities.Infrastructure
 		/// <returns>Success -True or Failure -false in execution of the function</returns>
 		public bool DeleteBenefitsMapping(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut)
 		{
-			IAIABCFundsTransMapping objTransMapping=null;				
+			IaiabcFundsTransMapping objTransMapping =null;				
 			try
 			{
 
-                objTransMapping = new IAIABCFundsTransMapping(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);			
+                objTransMapping = new IaiabcFundsTransMapping(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);			
 				objTransMapping.DeleteBenefitsMapping(p_objXmlIn);
 				return true;
 
@@ -102,11 +102,11 @@ namespace Utilities.Infrastructure
 		/// <returns>Success -True or Failure -false in execution of the function</returns>
 		public bool DeletePaidToDateMapping(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut)
 		{
-			IAIABCFundsTransMapping objTransMapping=null;				
+			IaiabcFundsTransMapping objTransMapping =null;				
 			try
 			{
 			
-				objTransMapping=new IAIABCFundsTransMapping(userLogin.LoginName,connectionString,base.ClientId, configKeys, connectionStringKeys);			
+				objTransMapping=new IaiabcFundsTransMapping(userLogin.LoginName,connectionString,base.ClientId, configKeys, connectionStringKeys);			
 				objTransMapping.DeletePaidToDateMapping(p_objXmlIn);
 				return true;
 
@@ -138,11 +138,11 @@ namespace Utilities.Infrastructure
 		/// <returns>Success -True or Failure -false in execution of the function</returns>
 		public bool SavePaidToDate(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut)
 		{
-			IAIABCFundsTransMapping objTransMapping=null;				
+			IaiabcFundsTransMapping objTransMapping =null;				
 			try
 			{
 
-                objTransMapping = new IAIABCFundsTransMapping(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);			
+                objTransMapping = new IaiabcFundsTransMapping(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);			
 				objTransMapping.SavePaidToDate(p_objXmlIn);
 				return true;
 
@@ -174,11 +174,11 @@ namespace Utilities.Infrastructure
 		/// <returns>Success -True or Failure -false in execution of the function</returns>
 		public bool SaveBenefits(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut)
 		{
-			IAIABCFundsTransMapping objTransMapping=null;				
+			IaiabcFundsTransMapping objTransMapping =null;				
 			try
 			{
 
-                objTransMapping = new IAIABCFundsTransMapping(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);			
+                objTransMapping = new IaiabcFundsTransMapping(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);			
 				objTransMapping.SaveBenefits(p_objXmlIn);
 				return true;
 
