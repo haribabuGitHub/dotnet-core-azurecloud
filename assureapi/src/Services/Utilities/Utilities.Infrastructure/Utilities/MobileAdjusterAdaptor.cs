@@ -10,27 +10,99 @@ namespace Utilities.Infrastructure
 
     public class MobileAdjusterAdaptor : BusinessAdaptorBase
     {
-       
+
         public MobileAdjusterAdaptor() { }
 
+        private void CreateElement(int iAdjusterEid, string sSQL, ref XmlDocument p_objXmlOut,  ref XmlElement objXmlElement)
+        {
+            XmlElement objAdjuster = null;
+            XmlElement objRowChild = null;
+            string sLastName = string.Empty;
+            string sFirstName = string.Empty;
+
+            int iRowId = 0;
+            objXmlElement = p_objXmlOut.CreateElement("Adjusters");
+            using (DbReader objReader = DbFactory.ExecuteReader(this.connectionString, sSQL))
+            {
+                if (objReader.Read())
+                {
+                    //adjuster row id
+                    iRowId = Conversion.ConvertObjToInt(objReader.GetValue("ADJ_ROW_ID"), base.ClientId);
+                    objAdjuster = p_objXmlOut.CreateElement("Adjuster");
+
+                    objRowChild = p_objXmlOut.CreateElement("AdjusterRowId");
+                    objRowChild.InnerText = iRowId + "";
+                    objAdjuster.AppendChild(objRowChild);
+
+                    //Entity Id
+                    iRowId = Conversion.ConvertObjToInt(objReader.GetValue("ADJUSTER_EID"), base.ClientId);
+                    objRowChild = p_objXmlOut.CreateElement("EntityId");
+                    objRowChild.InnerText = iRowId + "";
+                    objAdjuster.AppendChild(objRowChild);
+
+                    //Name of the Adjuster
+                    string sSQLEntity = "SELECT LAST_NAME,FIRST_NAME FROM ENTITY WHERE ENTITY_ID = " + iRowId;
+                    using (DbReader objReaderEntity = DbFactory.ExecuteReader(this.connectionString, sSQLEntity))
+                    {
+                        if (objReaderEntity.Read())
+                        {
+                            sLastName = Conversion.ConvertObjToStr(objReaderEntity.GetValue("LAST_NAME"));
+                            sFirstName = Conversion.ConvertObjToStr(objReaderEntity.GetValue("FIRST_NAME"));
+                            objRowChild = p_objXmlOut.CreateElement("PrimaryAdjusterName");
+                            objRowChild.InnerText = sLastName + " " + sFirstName;
+                            objAdjuster.AppendChild(objRowChild);
+
+                        }
+                    }
+
+                    if (iAdjusterEid != 0)
+                    {
+                        sSQLEntity = "SELECT DTTM_RCD_ADDED,DTTM_RCD_LAST_UPD,UPDATED_BY_USER, ADDED_BY_USER FROM ENTITY WHERE ENTITY_ID = " + iAdjusterEid;
+
+                        using (DbReader objReaderEntity = DbFactory.ExecuteReader(this.connectionString, sSQLEntity))
+                        {
+                            if (objReaderEntity.Read())
+                            {
+                                objRowChild = p_objXmlOut.CreateElement("DttmRcdAdded");
+                                objRowChild.InnerText = Conversion.ConvertObjToStr(objReaderEntity.GetValue("DTTM_RCD_ADDED"));
+                                objAdjuster.AppendChild(objRowChild);
+
+                                //Date and Time Record Last Updated
+                                objRowChild = p_objXmlOut.CreateElement("DttmRcdLastUpd");
+                                objRowChild.InnerText = Conversion.ConvertObjToStr(objReaderEntity.GetValue("DTTM_RCD_LAST_UPD"));
+                                objAdjuster.AppendChild(objRowChild);
+
+                                //Updated by User
+                                objRowChild = p_objXmlOut.CreateElement("UpdatedByUser");
+                                objRowChild.InnerText = Conversion.ConvertObjToStr(objReaderEntity.GetValue("UPDATED_BY_USER"));
+                                objAdjuster.AppendChild(objRowChild);
+
+                                //Added by user
+                                objRowChild = p_objXmlOut.CreateElement("AddedByUser");
+                                objRowChild.InnerText = Conversion.ConvertObjToStr(objReaderEntity.GetValue("ADDED_BY_USER"));
+                                objAdjuster.AppendChild(objRowChild);
+                            }
+                        }
+
+                        objXmlElement.AppendChild(objAdjuster);
+                    }
+                }
+
+            }
+        }
 
 
         public bool GetAdjusterRowId(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
             XmlNode objXmlNode = null;
             int iClaimId = 0;
-            bool bIsPrimaryAdjuster = false;
-            DbReader objReader = null;
-            DbReader objReaderEntity = null;
+            bool bIsPrimaryAdjuster = false;          
             XmlElement objXmlElement = null;
-            XmlElement objAdjuster = null;
-            XmlElement objRowChild = null;
+           
             string sClaimNumber = string.Empty;
-            string sLastName = string.Empty;
-            string sFirstName = string.Empty;
-            int iRowId = 0;
+           
             int iAdjusterEid = 0;
-            if (p_objXmlIn.SelectSingleNode("//caller") != null && ((p_objXmlIn.SelectSingleNode("//caller").InnerText.Equals("MobileAdjuster") || p_objXmlIn.SelectSingleNode("//caller").InnerText.Equals("MobilityAdjuster"))))
+            if (p_objXmlIn.SelectSingleNode("//caller") != null && (p_objXmlIn.SelectSingleNode("//caller").InnerText.Equals("MobileAdjuster") || p_objXmlIn.SelectSingleNode("//caller").InnerText.Equals("MobilityAdjuster")))
             {
                 objXmlNode = p_objXmlIn.SelectSingleNode("//ClaimNumber");
                 if (objXmlNode != null)
@@ -53,96 +125,43 @@ namespace Utilities.Infrastructure
                 {
                     bIsPrimaryAdjuster = Conversion.ConvertObjToBool(objXmlNode.InnerText, base.ClientId);
                 }
-                if (iClaimId != 0 && bIsPrimaryAdjuster == true)
+              bool result=  PrimaryAdjuster(bIsPrimaryAdjuster, iClaimId, iAdjusterEid,ref  p_objXmlOut, ref  objXmlElement, ref  p_objErrOut);
+                if (result == false)
+                    return false;
+            }
+            return true;
+        }
+
+        private bool PrimaryAdjuster(bool bIsPrimaryAdjuster, int iClaimId, int iAdjusterEid,ref XmlDocument p_objXmlOut, ref XmlElement objXmlElement, ref BusinessAdaptorErrors p_objErrOut)
+        {
+            if (iClaimId != 0 && bIsPrimaryAdjuster == true)
+            {
+                try
                 {
-                    try
-                    {
-                        string sSQL = "SELECT * FROM CLAIM_ADJUSTER WHERE CLAIM_ID = " + iClaimId + " AND CURRENT_ADJ_FLAG = -1";
+                    string sSQL = "SELECT * FROM CLAIM_ADJUSTER WHERE CLAIM_ID = " + iClaimId + " AND CURRENT_ADJ_FLAG = -1";
 
-                        objReader = DbFactory.ExecuteReader(this.connectionString, sSQL);
-                        objXmlElement = p_objXmlOut.CreateElement("Adjusters");
-                        if (objReader.Read())
-                        {
-                            //adjuster row id
-                            iRowId = Conversion.ConvertObjToInt(objReader.GetValue("ADJ_ROW_ID"), base.ClientId);
-                            objAdjuster = p_objXmlOut.CreateElement("Adjuster");
+                    CreateElement(iAdjusterEid, sSQL, ref p_objXmlOut, ref objXmlElement);
 
-                            objRowChild = p_objXmlOut.CreateElement("AdjusterRowId");
-                            objRowChild.InnerText = iRowId + "";
-                            objAdjuster.AppendChild(objRowChild);
+                    p_objXmlOut.AppendChild(objXmlElement);
 
-                            //Entity Id
-                            iRowId = Conversion.ConvertObjToInt(objReader.GetValue("ADJUSTER_EID"), base.ClientId);
-                            objRowChild = p_objXmlOut.CreateElement("EntityId");
-                            objRowChild.InnerText = iRowId + "";
-                            objAdjuster.AppendChild(objRowChild);
-
-                            //Name of the Adjuster
-                            string sSQLEntity = "SELECT LAST_NAME,FIRST_NAME FROM ENTITY WHERE ENTITY_ID = " + iRowId;
-
-                            objReaderEntity = DbFactory.ExecuteReader(this.connectionString, sSQLEntity);
-                            if (objReaderEntity.Read())
-                            {
-                                sLastName = Conversion.ConvertObjToStr(objReaderEntity.GetValue("LAST_NAME"));
-                                sFirstName = Conversion.ConvertObjToStr(objReaderEntity.GetValue("FIRST_NAME"));
-                                objRowChild = p_objXmlOut.CreateElement("PrimaryAdjusterName");
-                                objRowChild.InnerText = sLastName + " " + sFirstName;
-                                objAdjuster.AppendChild(objRowChild);
-
-                            }
-
-                            if (iAdjusterEid != 0)
-                            {
-                                sSQLEntity = "SELECT DTTM_RCD_ADDED,DTTM_RCD_LAST_UPD,UPDATED_BY_USER, ADDED_BY_USER FROM ENTITY WHERE ENTITY_ID = " + iAdjusterEid;
-                                objReaderEntity = DbFactory.ExecuteReader(this.connectionString, sSQLEntity);
-                                if (objReaderEntity.Read())
-                                {
-                                    objRowChild = p_objXmlOut.CreateElement("DttmRcdAdded");
-                                    objRowChild.InnerText = Conversion.ConvertObjToStr(objReaderEntity.GetValue("DTTM_RCD_ADDED"));
-                                    objAdjuster.AppendChild(objRowChild);
-
-                                    //Date and Time Record Last Updated
-                                    objRowChild = p_objXmlOut.CreateElement("DttmRcdLastUpd");
-                                    objRowChild.InnerText = Conversion.ConvertObjToStr(objReaderEntity.GetValue("DTTM_RCD_LAST_UPD"));
-                                    objAdjuster.AppendChild(objRowChild);
-
-                                    //Updated by User
-                                    objRowChild = p_objXmlOut.CreateElement("UpdatedByUser");
-                                    objRowChild.InnerText = Conversion.ConvertObjToStr(objReaderEntity.GetValue("UPDATED_BY_USER"));
-                                    objAdjuster.AppendChild(objRowChild);
-
-                                    //Added by user
-                                    objRowChild = p_objXmlOut.CreateElement("AddedByUser");
-                                    objRowChild.InnerText = Conversion.ConvertObjToStr(objReaderEntity.GetValue("ADDED_BY_USER"));
-                                    objAdjuster.AppendChild(objRowChild);
-                                }
-                                objXmlElement.AppendChild(objAdjuster);
-                            }
-                        }
-                        p_objXmlOut.AppendChild(objXmlElement);
-                        objReader.Close();
-                    }
-                    catch (RMAppException p_objException)
-                    {
-                        p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
-                        return false;
-                    }
-                    catch (Exception p_objException)
-                    {
-                        p_objErrOut.Add(p_objException, Globalization.GetString("MobileAdjusterAdaptor.GetAdjusterRowId.Error", base.ClientId), BusinessAdaptorErrorType.Error);
-                        return false;
-                    }
-                    finally
-                    {
-                        objReader = null;
-                        objReaderEntity = null;
-                        objXmlElement = null;
-                        objAdjuster = null;
-                        objRowChild = null;
-                        //
-
-                    }
                 }
+                catch (RMAppException p_objException)
+                {
+                    p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                    return false;
+                }
+                catch (Exception p_objException)
+                {
+                    p_objErrOut.Add(p_objException, Globalization.GetString("MobileAdjusterAdaptor.GetAdjusterRowId.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                    return false;
+                }
+                finally
+                {
+
+                    objXmlElement = null;
+
+                }
+               
             }
             return true;
         }
@@ -168,7 +187,7 @@ namespace Utilities.Infrastructure
                 }
                 catch (Exception)
                 {
-                   
+
                     return iClaimId;
                 }
 
