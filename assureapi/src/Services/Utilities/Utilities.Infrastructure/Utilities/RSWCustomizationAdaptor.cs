@@ -105,11 +105,11 @@
 	
         	public bool GetReserveType(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut)
 		{
-			LOCParms objParms=null;	
+			LocParms objParms=null;	
 			try
 			{
-                objParms = new LOCParms(connectionString, base.ClientId, configKeys, connectionStringKeys);
-				p_objXmlOut=objParms.GetReserveType(p_objXmlIn);
+                objParms = new LocParms(connectionString, base.ClientId, configKeys, connectionStringKeys);
+				p_objXmlOut=objParms.GetClaimReserveType(p_objXmlIn);
 				return true;
 
 			}

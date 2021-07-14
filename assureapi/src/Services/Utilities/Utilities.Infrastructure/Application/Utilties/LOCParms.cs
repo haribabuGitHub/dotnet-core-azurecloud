@@ -21,7 +21,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     /// <summary>
     /// Purpose : This class Creates, Edits, Fetches Line of business information.
     /// </summary>
-    public class LOCParms
+    public class LocParms
     {
         #region Private variables
         /// <summary>
@@ -150,7 +150,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// Default Constructor
         /// </summary>
         /// <param name="p_sConnectString">Connection string</param>
-        public LOCParms(string p_sConnectString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public LocParms(string p_sConnectString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
             localConfig = configJson;
             m_sDSN = p_sConnectString;
@@ -159,7 +159,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         }
 
         // Changes made for Audit table
-        public LOCParms(string p_sConnectString, string p_sUserName, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public LocParms(string p_sConnectString, string p_sUserName, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
             m_sDSN = p_sConnectString;
             m_sUserName = p_sUserName;
@@ -174,7 +174,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         /// <param name="p_objDOC">Xml containing the Parameters for the function</param>
         /// <returns>Xml containing the Reserve types</returns>
-        public XmlDocument GetReserveType(XmlDocument p_objDOC)
+        public XmlDocument GetClaimReserveType(XmlDocument p_objDOC)
         {
             XmlDocument objDOM;
             string sSQL;
@@ -239,7 +239,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception p_objEx)
             {
-                throw new RMAppException(Globalization.GetString("LOCParms.GetReserveType.Error", m_iClientId), p_objEx);
+                throw new RMAppException(Globalization.GetString("LOCParms.GetClaimReserveType.Error", m_iClientId), p_objEx);
             }
         }
 
