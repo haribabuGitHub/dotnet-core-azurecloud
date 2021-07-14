@@ -41,7 +41,7 @@ namespace Utilities.API.Controllers
         /// </summary>
         private readonly ConnectionStrings connectionStringKeys;
 
-        private readonly string pageId = "257";
+        private readonly string pageId = "255";
 
         /// <summary>
         /// Initializes a new instance of the <see cref="QueryDesignerController"/> class.
@@ -78,7 +78,7 @@ namespace Utilities.API.Controllers
         /// GetQueryDesignerList.
         /// </summary>
         /// <returns>List of Searches.</returns>
-        [Route("", Name = "QueryDesigner_view")]
+        [Route("", Name = "querydesigner_view")]
         [HttpGet]
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetQueryDesignerList()
@@ -176,7 +176,7 @@ namespace Utilities.API.Controllers
         /// </summary>
         /// <param name="searchStepInput">searchStepInput.</param>
         /// <returns>Save the Search.</returns>
-        [Route("", Name = "QueryDesigner_update2")]
+        [Route("", Name = "querydesigner_update")]
         [HttpPost]
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult SaveSearch([FromBody]SearchStepInput searchStepInput)
