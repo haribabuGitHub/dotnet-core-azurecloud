@@ -130,6 +130,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             public Tuple<string, List<List<string>>> group;
             public List<Tuple<string, List<List<string>>>> groupLayout;
             public string sSelectedFieldReadOnly;
+            public string sFormName;
+            public int index;
         }
 
         #region Constructor
@@ -3073,7 +3075,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sFormName = "";
             string sXml = "";
             string sChecked = "";
-            string sPVTitle = "";
             XmlNode objNode = null;
             XmlDocument objXMLlstFields = null;
             XmlDocument objXMLForm = null;
@@ -3229,7 +3230,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sFormName = "";
             string sXml = "";
             string sChecked = "";
-            string sPVTitle = "";
             XmlNode objNode = null;
             XmlDocument objXMLlstFields = null;
             XmlDocument objXMLForm = null;
@@ -3469,9 +3469,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     string[] arrFields = sSelectedFields.Split('|');
                     if (arrFields.Length > 0)
                     {
+                        ArrayStruct objArrayStruct = new ArrayStruct();
+                        objArrayStruct.bAdminTracking = bAdminTracking;
+                        objArrayStruct.sFormName = sFormName;
                         for (int i = 0; i < arrFields.Length; i++)
                         {
-                            SetXmlElementFromSave(p_objXMLDocument, ref objXMLEle, ref objXMLParentEle, objXMLForm, objXMLlstFields, ref objXMLFormEle, bAdminTracking, sFormName, i);
+                            objArrayStruct.index = i;
+                            SetXmlElementFromSave(p_objXMLDocument, ref objXMLEle, ref objXMLParentEle, objXMLForm, objXMLlstFields, ref objXMLFormEle, objArrayStruct);
                         }
                     }
                     SetobjXMLEle(p_objXMLDocument, objXMLlstFields, ref objXMLParentEle, objXMLForm, ref objXMLEle, sFormName);
@@ -3526,7 +3530,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="sFormName"></param>
         /// <param name="i"></param>
         /// <returns></returns>
-        private void SetXmlElementFromSave(XmlDocument p_objXMLDocument, ref XmlElement objXMLEle, ref XmlElement objXMLParentEle, XmlDocument objXMLForm, XmlDocument objXMLlstFields, ref XmlElement objXMLFormEle, bool bAdminTracking, string sFormName, int i)
+        private void SetXmlElementFromSave(XmlDocument p_objXMLDocument, ref XmlElement objXMLEle, ref XmlElement objXMLParentEle, XmlDocument objXMLForm, XmlDocument objXMLlstFields, ref XmlElement objXMLFormEle, ArrayStruct objArrStruct)
         {
 
 
@@ -3553,58 +3557,58 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
 
 
-            if (arrCaptions[i].ToString().Length > 4 && arrCaptions[i].ToString().Substring(0, 5).Equals("[*** "))
+            if (arrCaptions[objArrStruct.index].ToString().Length > 4 && arrCaptions[objArrStruct.index].ToString().Substring(0, 5).Equals("[*** "))
             {
-                objXMLEle = SetXmlele1(i, arrFields, arrCaptions, objXMLlstFields, objXMLForm, ref objXMLFormEle, bAdminTracking);
+                objXMLEle = SetXmlele1(objArrStruct.index, arrFields, arrCaptions, objXMLlstFields, objXMLForm, ref objXMLFormEle, objArrStruct.bAdminTracking);
                 iNewNode = 1;
             }
-            else if (arrCaptions[i].ToString().Length > 4 && arrCaptions[i].ToString().Substring(0, 5).Equals("[MS* "))
+            else if (arrCaptions[objArrStruct.index].ToString().Length > 4 && arrCaptions[objArrStruct.index].ToString().Substring(0, 5).Equals("[MS* "))
             {
 
-                objXMLEle = SetXmlele2(i, arrFields, arrCaptions, ref objXMLParentEle, objXMLForm);
+                objXMLEle = SetXmlele2(objArrStruct.index, arrFields, arrCaptions, ref objXMLParentEle, objXMLForm);
 
 
                 iNewNode = 1;
             }
 
-            else if (arrCaptions[i].ToString().Length > 4 && arrCaptions[i].ToString().Substring(0, 5).Equals("[LB* "))
+            else if (arrCaptions[objArrStruct.index].ToString().Length > 4 && arrCaptions[objArrStruct.index].ToString().Substring(0, 5).Equals("[LB* "))
             {
 
-                SetXmlele3(i, ref objXMLParentEle, objXMLForm);
+                SetXmlele3(objArrStruct.index, ref objXMLParentEle, objXMLForm);
 
                 iNewNode++;
             }
-            else if (arrCaptions[i].ToString().Length > 4 && arrCaptions[i].ToString().Substring(0, 5).Equals("[HS* "))
+            else if (arrCaptions[objArrStruct.index].ToString().Length > 4 && arrCaptions[objArrStruct.index].ToString().Substring(0, 5).Equals("[HS* "))
             {
 
 
-                SetXmlele4(i, ref objXMLParentEle, objXMLForm);
+                SetXmlele4(objArrStruct.index, ref objXMLParentEle, objXMLForm);
 
                 iNewNode++;
             }
-            else if (arrCaptions[i].ToString() == "[Hidden Control Group]")//handle controlgroup main
+            else if (arrCaptions[objArrStruct.index].ToString() == "[Hidden Control Group]")//handle controlgroup main
             {
                 iNewNode = 1;
-                SetXmlele5(i, ref objXMLParentEle, objXMLForm, objXMLlstFields, arrFields);
+                SetXmlele5(objArrStruct.index, ref objXMLParentEle, objXMLForm, objXMLlstFields, arrFields);
 
 
             }
-            else if (arrCaptions[i].ToString().IndexOf("+") == 0)//handle control group individual elements
+            else if (arrCaptions[objArrStruct.index].ToString().IndexOf("+") == 0)//handle control group individual elements
             {
-                objXMLControlEle = (XmlElement)objXMLlstFields.SelectSingleNode("//control[@name='" + objXMLParentEle.GetAttribute("name") + "']//control[@name='" + arrFields[i].ToString() + "']");
+                objXMLControlEle = (XmlElement)objXMLlstFields.SelectSingleNode("//control[@name='" + objXMLParentEle.GetAttribute("name") + "']//control[@name='" + arrFields[objArrStruct.index].ToString() + "']");
 
-                objXMLEle = (objXMLControlEle != null) ? SetXmlele6(i, ref objXMLParentEle, objXMLForm, objXMLControlEle, arrCaptions, arrHelps, arrReadOnly) : null;
+                objXMLEle = (objXMLControlEle != null) ? SetXmlele6(objArrStruct.index, ref objXMLParentEle, objXMLForm, objXMLControlEle, arrCaptions, arrHelps, arrReadOnly) : null;
             }
             else
             {
 
-                SetXmlele12(p_objXMLDocument, ref objXMLParentEle, objXMLForm, sFormName, objXMLlstFields, i, arrFields);
+                SetXmlele12(p_objXMLDocument, ref objXMLParentEle, objXMLForm, objArrStruct.sFormName, objXMLlstFields, objArrStruct.index, arrFields);
                 objXMLEle = CopyXMLElement(objXMLControlEle, objXMLForm);
 
 
                 objXMLParentEle.AppendChild(objXMLEle);
-                SetXmlele10(ref objXMLEle, arrCaptions, objXMLControlEle, i);
-                SetXmlele11(ref objXMLEle, arrCaptions, arrHelps, arrReadOnly, objXMLControlEle, i);
+                SetXmlele10(ref objXMLEle, arrCaptions, objXMLControlEle, objArrStruct.index);
+                SetXmlele11(ref objXMLEle, arrCaptions, arrHelps, arrReadOnly, objXMLControlEle, objArrStruct.index);
 
             }
 

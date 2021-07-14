@@ -92,7 +92,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		private float textHeight = 11;
 		private readonly float textWidthSingleChar = 5;
 		private readonly int m_iClientId = 0;
-		private readonly string fontFromFile = string.Empty;
+		private readonly string fontFromFile ;
 		#endregion
 
 		#region Constructor
