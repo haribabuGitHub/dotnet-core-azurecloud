@@ -561,9 +561,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sSQLHist = string.Empty;
             StringBuilder sbSql = new StringBuilder();
             StringBuilder sbSqlHist = new StringBuilder();
-
-            try
-            {
+            
                 using (DbConnection objConn = DbFactory.GetDbConnection(m_sConnectString))
                 {
                     iNextUID = Claims.Common.Utilities.GetNextUID(m_sConnectString, "CURRENCY_RATE", m_iClientId);
@@ -628,12 +626,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objConn.ExecuteNonQuery(sSQLHist);
                 }
                 return sSQL;
-            }
-            finally
-            {
-                sbSql = null;
-                sbSqlHist = null;
-            }
         }
 
         private void SaveInverseSQlData(MultiParamStruct multiParamStruct, string sISQL, Dictionary<string, string> strDictParams)
@@ -645,8 +637,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             int iNextUIDHist = 0;
             CommonFunctions.CacheTable m_Cache = null;
 
-            try
-            {
                 using (DbConnection objConn = DbFactory.GetDbConnection(m_sConnectString))
                 {
                     objConn.Open();
@@ -717,14 +707,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     m_Cache = new CommonFunctions.CacheTable(m_iClientId, configKeys);
                     m_Cache.Remove(String.Format("{0}_{1}_{2}", multiParamStruct.sSourceCurrencyId, multiParamStruct.sDestinationCurrencyId, m_sConnectString));
                 }
-            }
-           
-            finally
-            {
-                sSQLHist = null;
-                m_Cache = null;
-            }
-
         }
 
         #endregion Public Functions

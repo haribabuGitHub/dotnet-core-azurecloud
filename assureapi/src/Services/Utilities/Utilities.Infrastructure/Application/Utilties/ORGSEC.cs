@@ -1864,7 +1864,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         }
         public void CheckDuplicateUser(XmlDocument xmlDoc, int iGroupId)
         {
-            string sCurrentUserId = "";
+            StringBuilder sCurrentUserId = new StringBuilder();
             string sUserId = "";
             string sExistingUserId = "";
             string sSqlUserId = "";
@@ -1882,16 +1882,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     for (int iUserCount = 1; iUserCount < arrCurrentUser.Length; iUserCount += 2)
                     {
                         iNumNew = Conversion.ConvertStrToInteger(arrCurrentUser[iUserCount].ToString());
-                        sCurrentUserId = sCurrentUserId + (iNumNew + ",");
+                        sCurrentUserId.Append(iNumNew + ",");
                     }
                 }
             }
-            sCurrentUserId = sCurrentUserId.TrimEnd(',');
+             string  sPresentUserId = (Conversion.ConvertObjToStr(sCurrentUserId)).TrimEnd(',');
 
 
             sGroupIds = GetGroupIDs(iGroupId, groupids);
 
-            sSqlUserId = sGroupIds.Length > 0 ? "SELECT USER_ID FROM ORG_SECURITY_USER WHERE GROUP_ID NOT IN (" + sGroupIds + ") AND USER_ID IN (" + sCurrentUserId + ")" : "SELECT USER_ID FROM ORG_SECURITY_USER WHERE GROUP_ID<>" + iGroupId + "AND USER_ID IN (" + sCurrentUserId + ")";
+            sSqlUserId = sGroupIds.Length > 0 ? "SELECT USER_ID FROM ORG_SECURITY_USER WHERE GROUP_ID NOT IN (" + sGroupIds + ") AND USER_ID IN (" + sPresentUserId + ")" : "SELECT USER_ID FROM ORG_SECURITY_USER WHERE GROUP_ID<>" + iGroupId + "AND USER_ID IN (" + sPresentUserId + ")";
             using (DbReader objReaderExistingUser = DbFactory.GetDbReader(m_sConnString, sSqlUserId))
             {
                 while (objReaderExistingUser.Read())
@@ -2001,8 +2001,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 else
                 {
-                    iPos1 = sMainDSN.IndexOf("UID=");
-                    iPos2 = sMainDSN.IndexOf("PWD=");
                     sSql = "SELECT USER_ID FROM USER_USERS";
                 }
 

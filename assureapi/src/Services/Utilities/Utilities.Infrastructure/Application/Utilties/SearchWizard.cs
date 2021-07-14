@@ -2039,20 +2039,24 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     iCatId = objRdr.GetInt32("CAT_ID");
                     objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='SearchName']");
                     if (objElm != null)
+                    {
                         objElm.InnerText = objRdr.GetString("VIEW_NAME");
+                    }
 
-                        objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='SearchDesc']");
+                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='SearchDesc']");
+                    if (objElm != null)
+                    {
+                        objElm.InnerText = objRdr.GetString("VIEW_DESC");
+                    }
+
+                    if (objRdr.GetString("VIEW_AT_TABLE") != "")
+                    {
+                        objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='AdmTable']");
                         if (objElm != null)
-                            objElm.InnerText = objRdr.GetString("VIEW_DESC");
-
-                        if (objRdr.GetString("VIEW_AT_TABLE") != "")
-                        {
-                            objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='AdmTable']");
-                            if (objElm != null)
-                                objElm.SetAttribute("sysname", objRdr.GetString("VIEW_AT_TABLE"));
-                        }
+                            objElm.SetAttribute("sysname", objRdr.GetString("VIEW_AT_TABLE"));
                     }
                 }
+            }
 
                 return iCatId;
         }
@@ -2103,24 +2107,30 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     iCatId = objRdr.GetInt32("CAT_ID");
                     objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SearchName");
                     if (objElm != null)
+                    {
                         objElm.InnerText = objRdr.GetString("VIEW_NAME");
+                    }
 
-                        objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SearchDesc");
+                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SearchDesc");
+                    if (objElm != null)
+                    {
+                        objElm.InnerText = objRdr.GetString("VIEW_DESC");
+                    }
+
+                    if (objRdr.GetString("VIEW_AT_TABLE") != "")
+                    {
+                        objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//AdmTable");
                         if (objElm != null)
-                            objElm.InnerText = objRdr.GetString("VIEW_DESC");
+                            objElm.SetAttribute("sysname", objRdr.GetString("VIEW_AT_TABLE"));
+                    }
 
-                        if (objRdr.GetString("VIEW_AT_TABLE") != "")
-                        {
-                            objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//AdmTable");
-                            if (objElm != null)
-                                objElm.SetAttribute("sysname", objRdr.GetString("VIEW_AT_TABLE"));
-                        }
-
-                        objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//DefaultChkboxValue");
-                        if (objElm != null)
-                            objElm.InnerText = objRdr.GetBoolean("CHECKBOX_FLAG").ToString();
+                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//DefaultChkboxValue");
+                    if (objElm != null)
+                    {
+                        objElm.InnerText = objRdr.GetBoolean("CHECKBOX_FLAG").ToString();
                     }
                 }
+            }
                 return iCatId;
         }
 
