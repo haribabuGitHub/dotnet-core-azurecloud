@@ -1,0 +1,49 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label id="lbl_taskManagerDiary" [text]="resources | resource: 'lblTskMgrAutoDiary'">
+      </dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" id="taskManagerDiary" ariaLabelledBy="lbl_taskManagerDiary"
+          formControlName="taskManagerDiary">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+
+      <dxc-label #lbl_tmEmailNotification id="lbl_tmEmailNotification"
+        [text]="resources | resource: 'lblSndTskMgrEmail'" infotooltip="true"
+        [infotooltiptext]="resources | resource: 'ttlSndTskMgrEmail'"></dxc-label>
+      <div>
+        <dxc-select [customHandler]="false"  labelPosition="after" id="tmEmailNotification" ariaLabelledBy="lbl_tmEmailNotification"
+          formControlName="tmEmailNotification" (onChange)="taskManagerEmailOptionsChange($event)">
+          <dxc-select-option *ngFor="let taskManagerEmail of taskManagerEmailOptions" value="{{taskManagerEmail.value}}"
+            label="{{taskManagerEmail.label}}">
+          </dxc-select-option>
+        </dxc-select>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_tmEmailUsersList" [text]="resources | resource: 'lblUsers2SendMail'"></dxc-label>
+      <div>
+        <dxc-user-lookup [label]="resources | resource: 'lblUsers2SendMail'"
+          [userlookupoptions]="[userLookupOptions.MyUsers, userLookupOptions.Users, userLookupOptions.Groups]"
+          id="tmEmailUsersList" ariaLabelledBy="lbl_tmEmailUsersList" [mode]="lookupMode.GRID"
+          [removeiconarialabel]="resources | resource: 'lblRemoveBtn'" [gridmode]="GridModeValues.MODAl"
+          [lookuptype]="lookupType.MULTI" [myusergridrequest]="myUserGridRequest" [usergridrequest]="userGridRequest"
+          [groupgridrequest]="groupGridRequest" [lookupresourcerequest]="lookupResourceRequest"
+          [usergridstaterequest]="userGridStateRequest" [groupgridstaterequest]="groupGridStateRequest"
+          [resourcerequest]="resourceRequest" formControlName="tmEmailUsersList">
+        </dxc-user-lookup>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_taskMgrJobFiles" [text]="resources | resource: 'lblJobFiles'"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" id="taskMgrJobFiles" ariaLabelledBy="lbl_taskMgrJobFiles"
+          formControlName="taskMgrJobFiles">
+        </dxc-checkbox>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,38 @@
+import { OnInit, EventEmitter, SimpleChanges, OnChanges, AfterViewInit } from "@angular/core";
+import { CssUtils } from "../utils";
+import { BehaviorSubject } from "rxjs";
+import { DxcAccordionIconComponent } from "./dxc-accordion-icon/dxc-accordion-icon.component";
+import { QueryList, ChangeDetectorRef, ElementRef } from "@angular/core";
+export declare class DxcAccordionComponent implements OnInit, OnChanges, AfterViewInit {
+    private cssUtils;
+    private cdRef;
+    private elementRef;
+    mode: string;
+    label: string;
+    iconSrc: string;
+    assistiveText: string;
+    get disabled(): boolean;
+    set disabled(value: boolean);
+    private _disabled;
+    onClick: EventEmitter<any>;
+    margin: any;
+    padding: any;
+    get isExpanded(): boolean;
+    set isExpanded(value: boolean);
+    private _isExpanded;
+    get tabIndexValue(): number;
+    set tabIndexValue(value: number);
+    private _tabIndexValue;
+    className: any;
+    _matExpansionPanel: any;
+    renderedIsExpanded: boolean;
+    dxcAccordionIcon: QueryList<DxcAccordionIconComponent>;
+    defaultInputs: BehaviorSubject<any>;
+    constructor(cssUtils: CssUtils, cdRef: ChangeDetectorRef, elementRef: ElementRef);
+    getElement(): ElementRef<any>;
+    ngAfterViewInit(): void;
+    ngOnInit(): void;
+    ngOnChanges(changes: SimpleChanges): void;
+    onClickHandler($event: any): void;
+    getDynamicStyle(inputs: any): string;
+}

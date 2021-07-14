@@ -1,0 +1,32 @@
+import { OnInit, EventEmitter, SimpleChanges, ChangeDetectorRef } from "@angular/core";
+import { BehaviorSubject } from "rxjs";
+import { CssUtils } from "../utils";
+import { ToggleGroupService } from "./services/toggleGroup.service";
+export declare class DxcToggleGroupComponent implements OnInit {
+    private utils;
+    private service;
+    private cdRef;
+    get multiple(): boolean;
+    set multiple(value: boolean);
+    private _multiple;
+    get disabled(): boolean;
+    set disabled(value: boolean);
+    private _disabled;
+    get tabIndexValue(): number;
+    set tabIndexValue(value: number);
+    private _tabIndexValue;
+    margin: any;
+    value: any;
+    onChange: EventEmitter<any>;
+    selectedOptions: any[];
+    styledDxcToggleGroup: any;
+    defaultInputs: BehaviorSubject<any>;
+    constructor(utils: CssUtils, service: ToggleGroupService, cdRef: ChangeDetectorRef);
+    ngOnInit(): void;
+    ngAfterViewInit(): void;
+    ngOnChanges(changes: SimpleChanges): void;
+    getSelectedByValue(): void;
+    valueChanged(newSelected: any): void;
+    disabledStyles(): string;
+    setDxcToggleGroupDynamicStyle(inputs: any): string;
+}

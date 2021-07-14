@@ -1,0 +1,25 @@
+<div class="menu" style="opacity: 1;">
+  <div class="main-menu default-transition">
+    <div class="scroll ps ps--active-y">
+        <dxc-accordion [label]="accord.title" (onClick)="workInProgress($event, accord)" *ngFor="let accord of leftAccordList" [isExpanded]="accord.active">
+          <ul class="list-unstyled" *ngIf="workScreen && workScreen.length > 0">
+            <li [ngClass]="{'highlightsectionBorder': workScreen.dirty}" class="item mb-1"
+              *ngFor="let workScreen of workScreen; let i = index;" [matTooltip]="workScreen.title"
+              [class.highlightsection]="workScreen?.screenId === currentselectionId" (click)="selected(workScreen)">
+              <a href="javascript:void(0);" target="_self" routerlinkactive="active"
+                class="active px-0 d-inline-block w-100 text-left deleteIconPostion" *ngIf="workScreen.title !== ''">
+                <i class="mdi mdi-close-circle active " routerlinkactive="active"
+                  (click)="closeScreen(workScreen)">
+                </i> 
+                <span class="menu-links pl-2 "
+                [ngClass]="{'activeScreen': workScreen.dirty}">{{workScreen.title}}</span>
+              </a>
+            </li>
+          </ul>
+          <div *ngIf="!workScreen || (workScreen && workScreen.length <= 0)" class="text-center p-1">
+            No active window
+          </div>
+        </dxc-accordion>
+    </div>
+  </div>
+</div>

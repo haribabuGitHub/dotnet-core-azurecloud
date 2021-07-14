@@ -1,0 +1,36 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label #lbl_rmxVPEnable [text]="resources | resource: 'lblEnblViewpostInf'" id="lbl_rmxVPEnable" infotooltip="true" [infotooltiptext]="resources | resource: 'ttlEnblViewpostInf'" >
+      </dxc-label>
+      <div>
+        <dxc-checkbox id="rmxVPEnable" labelPosition="after" ariaLabelledBy="lbl_rmxVPEnable"
+          formControlName="rmxVPEnable">
+        </dxc-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label id="lbl_vpapiurl" [text]="resources | resource: 'lblVPAPIURL'"
+        [required]="this.parentFormGroup.get('rmxVPEnable').value">
+      </dxc-label>
+      <div>
+        <dxc-input-text id="vpapiurl" labelPosition="after" ariaLabelledBy="lbl_vpapiurl"
+          formControlName="vpapiurl">
+        </dxc-input-text>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_vpAuthToken" [text]="resources | resource: 'lblVPAuthToken'"
+        [required]="this.parentFormGroup.get('rmxVPEnable').value">
+      </dxc-label>
+
+      <div>
+        <dxc-input-text id="vpAuthToken" labelPosition="after" ariaLabelledBy="lbl_vpAuthToken"
+          formControlName="vpAuthToken">
+        </dxc-input-text>
+      </div>
+    </div>
+  </div>
+</div>

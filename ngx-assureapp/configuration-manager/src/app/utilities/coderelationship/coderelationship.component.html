@@ -1,0 +1,94 @@
+<dxc-modal-form [formName]="claimsForm" novalidate>
+  <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0" [markjsHighlight]="searchTerm" [scrollToFirstMarked]="true">
+    <div class="header">
+      <div class="pl-2 d-inline-block" id="header1" role="heading" tabindex="0">
+        <!-- <h5>{{lblheader}}</h5> -->
+      </div>
+      <div class="text-right float-right">
+        <dxc-toolbar [toolBarList]="toolbarList" (onClick)="savecoderelationdata()"
+          (searchClick)="searchClick($event)">
+        </dxc-toolbar>
+      </div>
+    </div>
+    <div class="form-group" [formGroup]="claimsForm">
+      <div class="mat-tab-body-wrapper">
+        <div class="mat-tab-body ng-tns-c66-0 mat-tab-body-active ng-star-inserted" role="tabpanel"
+          id="mat-tab-content-0-0" aria-labelledby="mat-tab-label-0-0">
+          <div class="mat-tab-body-content ng-trigger ng-trigger-translateTab" style="transform: none;">
+            <div _ngcontent-ckb-c6="" class="card-body card-body-display card-body-main-content ng-star-inserted">
+              <div class="col-md-2 col-sm-12 col-xs-12 mb-4">
+                <div class="card h-100 dd-cr-wdh">
+
+                  <dxc-label [text]="lbl_RelationshipType" tabindex="0" id="lbl_RelationshipType">
+                  </dxc-label>
+                  <dxc-select [customHandler]="false" id="relationshipType" [matTooltip]="selectedRelationship" margin="small" size="fitContent"
+                    (onChange)='onRelationshipTypeChange($event)' formControlName="relationshipType">
+                    <dxc-select-option *ngFor="let relationshipType of relationshipTypeList"
+                      value="{{relationshipType.value}}" label="{{relationshipType.label}}">
+                    </dxc-select-option>
+                  </dxc-select>
+                  <dxc-label tabindex="0" [text]="lbl_relationshipSubType" id="lbl_RelationshipSubType">
+                  </dxc-label>
+                  <dxc-select [customHandler]="false"  id="relationshipSubType" [matTooltip]="selectedSubRelationship" margin="small" size="fitContent"
+                    (onChange)='onRelationshipSubTypeChange($event)' formControlName="relationshipSubType">
+                    <dxc-select-option *ngFor="let relationshipSubType of relationshipSubTypeList"
+                      value="{{relationshipSubType.value}}" label="{{relationshipSubType.label}}">
+                    </dxc-select-option>
+                  </dxc-select>
+                  <dxc-label tabindex="0" [text]="mappingTo" id="lbl_RelRelationshipSubType">
+                  </dxc-label>
+                  <dxc-select [customHandler]="false"  id="claimTypeCode" margin="small" size="fitContent" [matTooltip]="selectedClaimType"
+                    (onChange)='onselectedClaimTypeCodeChange($event)' formControlName="selectedClaimTypeCode">
+                    <dxc-select-option *ngFor="let claimTypeCode of claimTypeCodeList"
+                      value="{{claimTypeCode.value}}" label="{{claimTypeCode.label}}">
+                    </dxc-select-option>
+                  </dxc-select>
+                </div>
+              </div>
+              <div class="col-md-10 col-xl-10 mb-4">
+                <div class="card card-content-align">
+                  <div class="card-body">
+                    <dxc-sub-heading [heading]="mappingTo" [relation]='selectedClaimType'
+                      [relationicon]='headicon' [subheading]='mappingWith'>
+                    </dxc-sub-heading>
+                    <div _ngcontent-deo-c60="" class="row">
+                      <div _ngcontent-deo-c60="" class="col-md-6">
+                        <dxc-label text="{{lblavailable}}:" id="lbl_Available"></dxc-label>
+                        <div class="btn-group buttons w-100">
+                          <button type="button" [attr.aria-label]="ttmoveall+lblavailable+mappingWith" tabindex="0"
+                            class="btn moveall btn-outline-secondary btn-movetorel" title="{{ttmoveall}}"
+                            (click)="moveAllToRelated()">&#62;&#62;</button> </div>
+                        <select attr.aria-labelledby="lbl_Available" formControlName="selectedAvilableCodes"
+                          multiple="multiple" (keydown.enter)="MoveIntoRelated()"
+                          (keydown.arrowright)="MoveIntoRelated()" id="bootstrap-duallistbox-nonselected-list_1"
+                          name="_helper1" class="coderel-avilitm">
+                          <option class="pl-2 pt-2" *ngFor="let avl of availableLossComponentsList"
+                            (click)="movetoRelated(avl)" [value]="avl.id">
+                            {{avl.desc}}</option>
+                        </select>
+                      </div>
+                      <div _ngcontent-deo-c60="" class="col-md-6">
+                        <dxc-label text="{{lblrelated}}:" id="lbl_Related"></dxc-label>
+                        <div class="btn-group buttons w-100">
+                          <button type="button" tabindex="0" [attr.aria-label]="ttmoveall+lblrelated+mappingWith"
+                            class="btn moveall btn-outline-secondary btn-movetorel" (click)="moveAllToAvailable()"
+                            title="{{ttmoveall}}">&#60;&#60;</button> </div>
+                        <select role="combobox" attr.aria-labelledby="lbl_Related"
+                          formControlName="selectedRelatedCodes" multiple="multiple"
+                          (keydown.enter)="MoveIntoAvailable()" (keydown.arrowleft)="MoveIntoAvailable()"
+                          id="bootstrap-duallistbox-nonselected-list_2" name="_helper2" class="coderel-avilitm">
+                          <option class="pl-2 pt-2" *ngFor="let related of relatedLossComponentsList"
+                            (click)="movetoAvalable(related)" [value]="related.id">{{related.desc}}</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</dxc-modal-form>

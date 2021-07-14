@@ -1,0 +1,74 @@
+<dxc-modal-form [formName]="claimsForm">
+    <div class="content_wrapper container-fluid form-conatiner" [markjsHighlight]="searchTerm"
+        [markjsConfig]="searchConfig" [scrollToFirstMarked]="true">
+        <div class="row">
+            <div id="header1" tabindex="" class="col-12 float-left" role="heading"
+                [attr.aria-label]="resources | resource: 'lblLocalization'">
+                <!-- <h5>{{resources | resource: 'lblLocalization'}}</h5> -->
+                <div class="float-right position-relative srch-pos col-4 float-left">
+                    <dxc-toolbar [toolBarList]="toolbarList" (searchClick)="searchClick($event)">
+                    </dxc-toolbar>
+                    <div class="loc-setuphead col-md-3" [formGroup]="claimsForm">
+                        <mat-icon class="globe-icon">language</mat-icon>
+                        <dxc-select [customHandler]="false"  (onChange)="loadLangResource($event)" sizes="fitContent" margin="small" formControlName="selectedLanguage" id="languageList"
+                            arialabelledby="lbl_languageList">
+                            <dxc-select-option *ngFor="let language of languageList"
+                            value="{{language.value}}" label="{{language.label}}">
+                          </dxc-select-option>
+                        </dxc-select>
+                        <a target="_self" (click)="changedisplay()">
+                            <mat-icon class="d-xs-block d-sm-block d-md-none mr-10 mob-icon-globle">keyboard_arrow_down</mat-icon>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-body card-body-display card-body-main-content">
+            <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content" [class.device-section]="hideSection"
+                [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
+                [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
+                <div class="card h-100 card-body-padding">
+                    <dxc-list [currentselection]="currentSelectionSection" [list]="localizationSetupList"
+                        sortorder="none" (selectEvent)="selectedSection($event)">
+                    </dxc-list>
+                </div>
+            </div>
+            <div class="col-md-9 col-xl-9 mb-4 card-body-right-content">
+                <div class="card sys-content-section card-content-align h-100">
+                    <div class="card-body">
+                        <ng-container *ngIf="selectedSectionName === 'globalizationSetting'">
+                            <app-globalization-setting-section [resources]="resources" [onLoad]="isFormDataLoaded"
+                                [parentFormGroup]="claimsForm" [updatePermission]="isUpdatePermission">
+                            </app-globalization-setting-section>
+                        </ng-container>
+                        <ng-container *ngIf="selectedSectionName === 'globalResources'">
+                            <app-global-message-section [resources]="resources" #sectionwithcrudgrid
+                                [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"
+                                [updatePermission]="isUpdatePermission"></app-global-message-section>
+                        </ng-container>
+                        <ng-container *ngIf="selectedSectionName === 'menuResources'">
+                            <app-menu-item-section [resources]="resources" #sectionwithcrudgrid
+                                [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"
+                                [updatePermission]="isUpdatePermission"></app-menu-item-section>
+                        </ng-container>
+                        <ng-container *ngIf="selectedSectionName === 'pageSpecificResources'">
+                            <app-local-message-section [resources]="resources" #sectionwithcrudgrid
+                                [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"
+                                [updatePermission]="isUpdatePermission"></app-local-message-section>
+                        </ng-container>
+                        <ng-container *ngIf="selectedSectionName === 'regionalSetting'">
+                            <app-regional-setting-section [resources]="resources" #sectionwithcrudgrid
+                                [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"
+                                [updatePermission]="isUpdatePermission"></app-regional-setting-section>
+                        </ng-container>
+                        <ng-container *ngIf="selectedSectionName === 'searchResources'">
+                            <app-search-message-section [resources]="resources" #sectionwithcrudgrid
+                                [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm"
+                                [updatePermission]="isUpdatePermission"></app-search-message-section>
+                        </ng-container>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</dxc-modal-form>

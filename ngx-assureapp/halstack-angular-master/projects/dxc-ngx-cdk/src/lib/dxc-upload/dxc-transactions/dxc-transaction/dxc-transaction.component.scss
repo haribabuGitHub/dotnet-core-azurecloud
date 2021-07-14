@@ -1,0 +1,35 @@
+:host {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+  height: 30px;
+  max-width: 95%;
+  label {
+    font-family: var(--fontFamily);
+    letter-spacing: 0.49px;
+    font-size: 16px;
+  }
+  .fileStatus {
+    margin-left: 16px;
+    display: flex;
+    align-items: center;
+  }
+  .previewIcon {
+    margin-right: 16px;
+    fill: var(--upload-accentColor);
+  }
+  .errorIcon {
+    svg {
+      fill: var(--upload-errorColor);
+    }
+  }
+  .fileName {
+    text-overflow: ellipsis;
+    max-width: 75%;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .fileName.errorLabel {
+    color: var(--upload-errorColor);
+  }
+}

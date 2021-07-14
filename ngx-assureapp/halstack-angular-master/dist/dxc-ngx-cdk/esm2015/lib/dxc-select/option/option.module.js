@@ -1,0 +1,24 @@
+/**
+ * @license
+ * Copyright Google LLC All Rights Reserved.
+ *
+ * Use of this source code is governed by an MIT-style license that can be
+ * found in the LICENSE file at https://angular.io/license
+ */
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { MatRippleModule } from '../ripple/index';
+import { MatCommonModule } from '../common-behaviors/common-module';
+import { DxcSelectOption } from './option';
+import { DxcCheckboxModule } from '../../dxc-checkbox/dxc-checkbox.module';
+import { DxcOptionIconComponent } from './dxc-option-icon/dxc-option-icon.component';
+export class DxcOptionModule {
+}
+DxcOptionModule.decorators = [
+    { type: NgModule, args: [{
+                imports: [MatRippleModule, CommonModule, MatCommonModule, DxcCheckboxModule],
+                exports: [DxcSelectOption, DxcOptionIconComponent],
+                declarations: [DxcSelectOption, DxcOptionIconComponent]
+            },] }
+];
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoib3B0aW9uLm1vZHVsZS5qcyIsInNvdXJjZVJvb3QiOiJDOi9Qcm9qZWN0L0Fzc3VyZUNsYWltc0Rldi9Bc3N1cmVDbGFpbXNEZXYvbmd4LWFzc3VyZWFwcC9oYWxzdGFjay1hbmd1bGFyLW1hc3Rlci9wcm9qZWN0cy9keGMtbmd4LWNkay9zcmMvIiwic291cmNlcyI6WyJsaWIvZHhjLXNlbGVjdC9vcHRpb24vb3B0aW9uLm1vZHVsZS50cyJdLCJuYW1lcyI6W10sIm1hcHBpbmdzIjoiQUFBQTs7Ozs7O0dBTUc7QUFFSCxPQUFPLEVBQUUsUUFBUSxFQUFFLE1BQU0sZUFBZSxDQUFDO0FBQ3pDLE9BQU8sRUFBRSxZQUFZLEVBQUUsTUFBTSxpQkFBaUIsQ0FBQztBQUMvQyxPQUFPLEVBQUUsZUFBZSxFQUFFLE1BQU0saUJBQWlCLENBQUM7QUFDbEQsT0FBTyxFQUFFLGVBQWUsRUFBRSxNQUFNLG1DQUFtQyxDQUFDO0FBQ3BFLE9BQU8sRUFBRSxlQUFlLEVBQUUsTUFBTSxVQUFVLENBQUM7QUFDM0MsT0FBTyxFQUFFLGlCQUFpQixFQUFFLE1BQU0sd0NBQXdDLENBQUM7QUFDM0UsT0FBTyxFQUFFLHNCQUFzQixFQUFFLE1BQU0sNkNBQTZDLENBQUM7QUFRckYsTUFBTSxPQUFPLGVBQWU7OztZQUwzQixRQUFRLFNBQUM7Z0JBQ1IsT0FBTyxFQUFFLENBQUMsZUFBZSxFQUFFLFlBQVksRUFBRSxlQUFlLEVBQUUsaUJBQWlCLENBQUM7Z0JBQzVFLE9BQU8sRUFBRSxDQUFDLGVBQWUsRUFBRSxzQkFBc0IsQ0FBQztnQkFDbEQsWUFBWSxFQUFFLENBQUMsZUFBZSxFQUFFLHNCQUFzQixDQUFDO2FBQ3hEIiwic291cmNlc0NvbnRlbnQiOlsiLyoqXHJcbiAqIEBsaWNlbnNlXHJcbiAqIENvcHlyaWdodCBHb29nbGUgTExDIEFsbCBSaWdodHMgUmVzZXJ2ZWQuXHJcbiAqXHJcbiAqIFVzZSBvZiB0aGlzIHNvdXJjZSBjb2RlIGlzIGdvdmVybmVkIGJ5IGFuIE1JVC1zdHlsZSBsaWNlbnNlIHRoYXQgY2FuIGJlXHJcbiAqIGZvdW5kIGluIHRoZSBMSUNFTlNFIGZpbGUgYXQgaHR0cHM6Ly9hbmd1bGFyLmlvL2xpY2Vuc2VcclxuICovXHJcblxyXG5pbXBvcnQgeyBOZ01vZHVsZSB9IGZyb20gJ0Bhbmd1bGFyL2NvcmUnO1xyXG5pbXBvcnQgeyBDb21tb25Nb2R1bGUgfSBmcm9tICdAYW5ndWxhci9jb21tb24nO1xyXG5pbXBvcnQgeyBNYXRSaXBwbGVNb2R1bGUgfSBmcm9tICcuLi9yaXBwbGUvaW5kZXgnO1xyXG5pbXBvcnQgeyBNYXRDb21tb25Nb2R1bGUgfSBmcm9tICcuLi9jb21tb24tYmVoYXZpb3JzL2NvbW1vbi1tb2R1bGUnO1xyXG5pbXBvcnQgeyBEeGNTZWxlY3RPcHRpb24gfSBmcm9tICcuL29wdGlvbic7XHJcbmltcG9ydCB7IER4Y0NoZWNrYm94TW9kdWxlIH0gZnJvbSAnLi4vLi4vZHhjLWNoZWNrYm94L2R4Yy1jaGVja2JveC5tb2R1bGUnO1xyXG5pbXBvcnQgeyBEeGNPcHRpb25JY29uQ29tcG9uZW50IH0gZnJvbSAnLi9keGMtb3B0aW9uLWljb24vZHhjLW9wdGlvbi1pY29uLmNvbXBvbmVudCc7XHJcblxyXG5cclxuQE5nTW9kdWxlKHtcclxuICBpbXBvcnRzOiBbTWF0UmlwcGxlTW9kdWxlLCBDb21tb25Nb2R1bGUsIE1hdENvbW1vbk1vZHVsZSwgRHhjQ2hlY2tib3hNb2R1bGVdLFxyXG4gIGV4cG9ydHM6IFtEeGNTZWxlY3RPcHRpb24sIER4Y09wdGlvbkljb25Db21wb25lbnRdLFxyXG4gIGRlY2xhcmF0aW9uczogW0R4Y1NlbGVjdE9wdGlvbiwgRHhjT3B0aW9uSWNvbkNvbXBvbmVudF1cclxufSlcclxuZXhwb3J0IGNsYXNzIER4Y09wdGlvbk1vZHVsZSB7IH1cclxuXHJcbiJdfQ==

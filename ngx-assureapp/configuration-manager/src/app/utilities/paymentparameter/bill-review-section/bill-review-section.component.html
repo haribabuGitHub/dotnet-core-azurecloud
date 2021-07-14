@@ -1,0 +1,33 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblEnblBillReviewFee'" id="lbl_billReviewFee"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" (onChange)="onChange()" formControlName="billReviewFee" id="billReviewFee"
+          ariaLabelledBy="lbl_billReviewFee">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblOrgLvl4BillReview'" id="lbl_orgBillRevFee"></dxc-label>
+      <div>
+        <dxc-select [customHandler]="false"  sizes="fitContent" margin="small" formControlName="orgBillRevFee" id="orgBillRevFee"
+          ariaLabelledBy="lbl_orgBillRevFee">
+          <dxc-select-option *ngFor="let orgBillReviewFee of orgBillReviewFeeList" value="{{orgBillReviewFee.value}}"
+            label="{{orgBillReviewFee.label}}">
+          </dxc-select-option>
+        </dxc-select>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblOrgEntityName'" id="lbl_orgBillLevelEntityId"></dxc-label>
+      <div>
+        <dxc-orghlookup id="autoFillDpteid" [orghLevelSearchDisabled]="true" [disableDefaultLevel]="true"
+          ariaLabelledBy="lbl_autoFillDpteid" [treerequest]="treeSourceRequest"
+          [gridStateRequest]="gridOrghStateRequest" [lookuptype]="lookupType.SINGLE" [topnode]="topNode"
+          formControlName="orgBillLevelEntityId" [resourcerequest]="orghResource" [allowTreeView]="false">
+        </dxc-orghlookup>
+      </div>
+    </div>
+  </div>
+</div>

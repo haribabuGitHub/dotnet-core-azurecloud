@@ -1,0 +1,11 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+        <div class="col-md-12">
+            <dxc-crud-table  #crudgridcomponent  dataNodeName="regionalFormatList" formControlName="messageList" [editRequest]="resourceEditRequest"
+                [columns]="columns" [isPopupVisible]="true" (formControlUpdater) = "formControlUpdater($event)" [parentForm]="parentFormGroup"
+                 [editableColumns]="editableColumnsArray" [searchable]="true" [label]="resources | resource: 'lblRegionalSetting'" [notification]=""
+                uniqueIdentifier="rowId" [sourceRequest]="regionalFormatGet" [resource]="message" [isEditRequired]="updatePermission" [requiredField]="">
+            </dxc-crud-table>
+        </div>
+    </div> 
+</div>

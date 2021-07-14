@@ -1,0 +1,112 @@
+:host {
+  .alert {
+    display: flex;
+  }
+  .alert.modal {
+    width: 100%;
+    height: 100%;
+    justify-content: center;
+    align-items: center;
+    top: 0;
+    left: 0;
+    position: fixed;
+    z-index: 1000;
+    .container {
+      max-height: 50vh;
+      height: auto;
+      .contentContainer.content {
+        display: block;
+        font: 14px var(--fontFamily);
+        padding: 4px 53px 20px;
+        overflow: auto;
+        height: calc(100% - 48px - 24px);
+        ::ng-deep {
+          span {
+            display: block;
+          }
+        }
+      }
+    }
+  }
+  .backOverlay {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    position: fixed;
+    opacity: 1;
+    background-color: transparent;
+    transition: opacity 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+  }
+  .backVisible {
+    background-color: var(--alert-overlayColor);
+    opacity: 0.8;
+  }
+  .container {
+    outline: none;
+    opacity: 1;
+    transition: opacity 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+    box-shadow: rgba(0, 0, 0, 0.2) 0px 1px 3px;
+    border-radius: 4px;
+    z-index: 1;
+    .alertHeader {
+      max-height: 100%;
+      position: relative;
+      color: rgba(0, 0, 0, 0.87);
+      transition: box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+      display: flex;
+      align-items: center;
+      .inlineContainer {
+        padding-right: 12px;
+        display: flex;
+        flex-grow: 1;
+        overflow: hidden;
+        align-items: center;
+      }
+      .headerLabel {
+        display: flex;
+        align-items: center;
+        .icon {
+          padding: 14px 12px;
+          display: inline-flex;
+          border-top-left-radius: 4px;
+          border-bottom-left-radius: 4px;
+        }
+        .mainLabel {
+          padding: 0px 10px 0px 0px;
+          font: Bold 12px var(--fontFamily);
+          font-weight: bold;
+        }
+      }
+      .closeIcon {
+        display: flex;
+        justify-content: flex-end;
+
+        svg {
+          cursor: pointer;
+          width: 20px;
+          height: 20px;
+        }
+      }
+      .spacer {
+        font: 12px var(--fontFamily);
+        font-weight: bolder;
+        margin-right: 10px;
+      }
+      .inlineText {
+        font: 12px var(--fontFamily);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+    }
+    .contentContainer:not(.content) {
+      display: none;
+    }
+    .content {
+      display: block;
+      font: 12px var(--fontFamily);
+      padding: 4px 53px 20px;
+    }
+  }
+}

@@ -1,0 +1,65 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label id="lbl_evPrefix" [text]="resources | resource: 'lblEvtNumPrefix'"></dxc-label>
+      <div>
+        <dxc-input-text id="evPrefix" ariaLabelledBy="lbl_evPrefix" formControlName="evPrefix"
+          maxLength="3">
+        </dxc-input-text>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_evCaptionLevel" [text]="resources | resource: 'lblOrgEvtCap'"></dxc-label>
+      <div>
+        <dxc-select [customHandler]="false"  id="evCaptionLevel" ariaLabelledBy="lbl_evCaptionLevel" sizes="fitContent"
+          margin="small" formControlName="evCaptionLevel">
+          <dxc-select-option *ngFor="let orghLvl of orghLevel"
+          value="{{orghLvl.value}}" label="{{orghLvl.label}}">
+        </dxc-select-option>
+        </dxc-select>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_evIncludeYearFlag" [text]="resources | resource: 'lblInclYrInEvtNum'">
+      </dxc-label>
+      <div>
+        <dxc-checkbox id="evIncludeYearFlag" ariaLabelledBy="lbl_evIncludeYearFlag"
+          labelPosition="after" formControlName="evIncludeYearFlag">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_useQualityMgt" [text]="resources | resource: 'lblUseQltyMgmt4Evts'">
+      </dxc-label>
+      <div>
+        <dxc-checkbox id="useQualityMgt" ariaLabelledBy="lbl_useQualityMgt" labelPosition="after"
+          formControlName="useQualityMgt">
+        </dxc-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label id="lbl_usePSOReportingSys" [text]="resources | resource: 'lblUsePSORepSys'">
+      </dxc-label>
+      <div>
+        <dxc-checkbox id="usePSOReportingSys" ariaLabelledBy="lbl_usePSOReportingSys"
+          labelPosition="after" formControlName="usePSOReportingSys">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_psoEventTypes" [text]="resources | resource: 'lblExcludeEvtTypeInPSO'">
+      </dxc-label>
+      <div>
+        <dxc-code-lookup id="psoEventTypes" ariaLabelledBy="lbl_psoEventTypes"
+          [label]="resources | resource: 'lblExcludeEvtTypeInPSO'" [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblRemoveBtn'" [gridmode]="GridModeValues.MODAl"
+          [lookuptype]="lookupType.MULTI" [sourcerequest]="eventTypeRequest" [gridstaterequest]="gridStateRequest"
+          [resourcerequest]="resourceRequest" formControlName="psoEventTypes">
+        </dxc-code-lookup>
+      </div>
+    </div>
+  </div>
+</div>
+<dxc-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true" [name]="moduleName"
+  (onClose)="closeClick($event)"></dxc-activationcode>

@@ -1,0 +1,89 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label #lbl_useSupAppReserves infotooltip="true"
+        [infotooltiptext]="resources | resource: 'infoSupervisoryApproval'"
+        [text]="resources | resource: 'lblSupervisoryApproval'" id="lbl_useSupAppReserves"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useSupAppReserves"
+          id="useSupAppReserves" ariaLabelledBy="lbl_useSupAppReserves" formControlName="useSupAppReserves">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblUseCurrAdjSupChain'" id="lbl_useCurrAdjReserves"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useCurrAdjReserves"
+          id="useCurrAdjReserves" ariaLabelledBy="lbl_useCurrAdjReserves">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblAccessGrpApprove'" id="lbl_accessGroupApproveReserve"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" (onChange)="onChange()" id="accessGroupApproveReserve"
+          ariaLabelledBy="lbl_accessGroupApproveReserve" formControlName="accessGroupApproveReserve">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblNotifyImmSuperVsr'" id="lbl_notifySupReserves"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" (onChange)="onChange()" formControlName="notifySupReserves"
+          id="notifySupReserves" ariaLabelledBy="lbl_notifySupReserves">
+        </dxc-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblDaysHoursApp'" id="lbl_daysToApproveReserves"></dxc-label>
+      <div>
+        <dxc-number formControlName="daysToApproveReserves" min="0" max="99999"
+          (onBlur)="onNumberChange('daysToApproveReserves',this.parentFormGroup.get('daysToApproveReserves').value)"
+          id="daysToApproveReserves" ariaLabelledBy="lbl_daysToApproveReserves">
+        </dxc-number>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblTimeInterval'" id="lbl_timeFrameApproveRes"></dxc-label>
+      <div>
+        <dxc-select [customHandler]="false"  sizes="fitContent" margin="small" formControlName="timeFrameApproveRes"
+          id="timeFrameApproveRes" ariaLabelledBy="lbl_timeFrameApproveRes">
+          <dxc-select-option *ngFor="let timeFrame of timeFrameList" value="{{timeFrame.value}}"
+            label="{{timeFrame.label}}">
+          </dxc-select-option>
+        </dxc-select>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblZeroEscalation'" id="lbl_zeroEscalationReserves"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" (onChange)="onChange()" formControlName="zeroEscalationReserves"
+          id="zeroEscalationReserves" ariaLabelledBy="lbl_zeroEscalationReserves">
+        </dxc-checkbox>
+      </div>
+    </div>
+  </div>
+
+  <dxc-sub-heading [heading]="resources | resource: 'lblHoldOnFundTrans'">
+  </dxc-sub-heading>
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblUseHoldReserve'" id="lbl_useHoldReserve"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" (onChange)="onChange()" id="useHoldReserve"
+          ariaLabelledBy="lbl_useHoldReserve" formControlName="useHoldReserve">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblUseHoldIncurredLimits'" id="lbl_useHoldIncurredLimits"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useHoldIncurredLimits"
+          id="useHoldIncurredLimits" ariaLabelledBy="lbl_useHoldIncurredLimits">
+        </dxc-checkbox>
+      </div>
+    </div>
+  </div>
+</div>

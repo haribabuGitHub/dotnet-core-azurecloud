@@ -1,0 +1,16 @@
+import { NgModule } from "@angular/core";
+import { CommonModule } from "@angular/common";
+import { MatIconModule } from '@angular/material/icon';
+import { DxcPaginatorComponent } from "./dxc-paginator.component";
+import { DxcButtonModule } from "../dxc-button/dxc-button.module";
+import { DxcSelectModule } from "../dxc-select/select-module";
+export class DxcPaginatorModule {
+}
+DxcPaginatorModule.decorators = [
+    { type: NgModule, args: [{
+                declarations: [DxcPaginatorComponent],
+                imports: [CommonModule, DxcButtonModule, DxcSelectModule, MatIconModule],
+                exports: [DxcPaginatorComponent],
+            },] }
+];
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZHhjLXBhZ2luYXRvci5tb2R1bGUuanMiLCJzb3VyY2VSb290IjoiQzovUHJvamVjdC9Bc3N1cmVDbGFpbXNEZXYvQXNzdXJlQ2xhaW1zRGV2L25neC1hc3N1cmVhcHAvaGFsc3RhY2stYW5ndWxhci1tYXN0ZXIvcHJvamVjdHMvZHhjLW5neC1jZGsvc3JjLyIsInNvdXJjZXMiOlsibGliL2R4Yy1wYWdpbmF0b3IvZHhjLXBhZ2luYXRvci5tb2R1bGUudHMiXSwibmFtZXMiOltdLCJtYXBwaW5ncyI6IkFBQUEsT0FBTyxFQUFFLFFBQVEsRUFBRSxNQUFNLGVBQWUsQ0FBQztBQUN6QyxPQUFPLEVBQUUsWUFBWSxFQUFFLE1BQU0saUJBQWlCLENBQUM7QUFDL0MsT0FBTyxFQUFFLGFBQWEsRUFBRSxNQUFNLHdCQUF3QixDQUFDO0FBQ3ZELE9BQU8sRUFBRSxxQkFBcUIsRUFBRSxNQUFNLDJCQUEyQixDQUFDO0FBQ2xFLE9BQU8sRUFBRSxlQUFlLEVBQUUsTUFBTSxpQ0FBaUMsQ0FBQztBQUNsRSxPQUFPLEVBQUUsZUFBZSxFQUFFLE1BQU0sNkJBQTZCLENBQUM7QUFPOUQsTUFBTSxPQUFPLGtCQUFrQjs7O1lBTDlCLFFBQVEsU0FBQztnQkFDUixZQUFZLEVBQUUsQ0FBQyxxQkFBcUIsQ0FBQztnQkFDckMsT0FBTyxFQUFFLENBQUMsWUFBWSxFQUFFLGVBQWUsRUFBRSxlQUFlLEVBQUUsYUFBYSxDQUFDO2dCQUN4RSxPQUFPLEVBQUUsQ0FBQyxxQkFBcUIsQ0FBQzthQUNqQyIsInNvdXJjZXNDb250ZW50IjpbImltcG9ydCB7IE5nTW9kdWxlIH0gZnJvbSBcIkBhbmd1bGFyL2NvcmVcIjtcclxuaW1wb3J0IHsgQ29tbW9uTW9kdWxlIH0gZnJvbSBcIkBhbmd1bGFyL2NvbW1vblwiO1xyXG5pbXBvcnQgeyBNYXRJY29uTW9kdWxlIH0gZnJvbSAnQGFuZ3VsYXIvbWF0ZXJpYWwvaWNvbic7XHJcbmltcG9ydCB7IER4Y1BhZ2luYXRvckNvbXBvbmVudCB9IGZyb20gXCIuL2R4Yy1wYWdpbmF0b3IuY29tcG9uZW50XCI7XHJcbmltcG9ydCB7IER4Y0J1dHRvbk1vZHVsZSB9IGZyb20gXCIuLi9keGMtYnV0dG9uL2R4Yy1idXR0b24ubW9kdWxlXCI7XHJcbmltcG9ydCB7IER4Y1NlbGVjdE1vZHVsZSB9IGZyb20gXCIuLi9keGMtc2VsZWN0L3NlbGVjdC1tb2R1bGVcIjtcclxuXHJcbkBOZ01vZHVsZSh7XHJcbiAgZGVjbGFyYXRpb25zOiBbRHhjUGFnaW5hdG9yQ29tcG9uZW50XSxcclxuICBpbXBvcnRzOiBbQ29tbW9uTW9kdWxlLCBEeGNCdXR0b25Nb2R1bGUsIER4Y1NlbGVjdE1vZHVsZSwgTWF0SWNvbk1vZHVsZV0sXHJcbiAgZXhwb3J0czogW0R4Y1BhZ2luYXRvckNvbXBvbmVudF0sXHJcbn0pXHJcbmV4cG9ydCBjbGFzcyBEeGNQYWdpbmF0b3JNb2R1bGUge31cclxuIl19

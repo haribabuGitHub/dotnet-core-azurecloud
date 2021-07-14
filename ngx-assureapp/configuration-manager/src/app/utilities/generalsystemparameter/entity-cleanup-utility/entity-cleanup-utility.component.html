@@ -1,0 +1,22 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+<div class="row">
+  <div class="col-md-4">
+    <dxc-label #lbl_useEntityCleanUp id="lbl_useEntityCleanUp" [text]="resources | resource: 'lblUseEntityCleanupTool'" infotooltip="true" [infotooltiptext]="resources | resource: 'ttlUseEntityCleanupTool'"></dxc-label>
+    <div>
+      <dxc-checkbox id="useEntityCleanUp" ariaLabelledBy="lbl_useEntityCleanUp" labelPosition="after"
+        formControlName="useEntityCleanUp">
+      </dxc-checkbox>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <dxc-label id="lbl_changePayeeName" [text]="resources | resource: 'lblChangePayeeName'"></dxc-label>
+    <div>
+      <dxc-checkbox id="changePayeeName" ariaLabelledBy="lbl_changePayeeName" labelPosition="after"
+        formControlName="changePayeeName">
+      </dxc-checkbox>
+    </div>
+  </div>
+</div>
+</div>
+<dxc-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true" [name]="moduleName"
+  (onClose)="closeClick($event)"></dxc-activationcode>

@@ -1,0 +1,41 @@
+<div class="form-group" [formGroup]="parentFormGroup" style="margin-bottom: 21%">
+    <div class="row">
+        <div *ngIf="!showMenu" class="col-md-8">
+            <dxc-label class="float-left" [text]="resources | resource: 'msgPageHeader'" id="lbl_pageCategoryList">
+            </dxc-label>
+            <div class="float-left">
+                <dxc-select [customHandler]="false"  sizes="fitContent" margin="small" (onChange)="getLocalResources($event)"
+                    formControlName="selectedPageCategoryList" id="pageCategoryList"
+                    arialabelledby="lbl_pageCategoryList">
+                    <dxc-select-option *ngFor="let pageCategory of pageCategoryList"
+                    value="{{pageCategory.value}}" label="{{pageCategory.label}}">
+                  </dxc-select-option>
+                </dxc-select>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <dxc-label class="float-left" [text]="resources | resource: 'lblSelectType'" id="lbl_resourceTypeList"></dxc-label>
+            <div class="float-left">
+                <dxc-select [customHandler]="false"   sizes="fitContent" margin="small" (onChange)="loadLocalTypeResources($event)"
+                   formControlName="selectedLocalResourceTypeList" id="localResourceTypeList"
+                    arialabelledby="lbl_localResourceTypeList">
+                    <dxc-select-option *ngFor="let localResourceType of localResourceTypeList"
+                    value="{{localResourceType.value}}" label="{{localResourceType.label}}">
+                  </dxc-select-option>
+                </dxc-select>
+            </div>
+        </div>
+       
+    </div>
+    <dxc-sub-heading [heading]="resources | resource: 'subhdListOfResources'">
+    </dxc-sub-heading>
+    <div class="row">
+        <div class="col-md-12">
+            <dxc-crud-table formControlName="messageList" [parentForm]="parentFormGroup" [editRequest]="resourceEditRequest"
+                [columns]="['resourceValue']" [editableColumns]="upsertMessageFields" [searchable]="true" 
+                [notification]="" uniqueIdentifier="resourceId" [resource]="message" (formControlUpdater) = "formControlUpdater($event)"
+                [isEditRequired]="updatePermission" [requiredField]="[resourceValue]">
+            </dxc-crud-table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,27 @@
+.editor-button-container {
+  display: flex;
+  justify-content: center;
+}
+
+button {
+  margin: 8px 8px 8px 8px;
+}
+
+.mat-dxc {
+  background-color: #333;
+}
+
+hr {
+  width: 100px;
+  margin-top: 0rem;
+  margin-bottom: 0rem;
+}
+.mat-flat-button, .mat-raised-button, .mat-fab, .mat-mini-fab {
+  background: var(--transparent) !important;
+}
+.hint-key {
+  color:var(--card-subtitle-color) !important;
+}
+.mat-hint {
+  color:var(--text-color) !important;
+}

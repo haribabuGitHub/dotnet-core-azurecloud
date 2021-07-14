@@ -1,0 +1,42 @@
+<dxc-dialog  ariaLabelledBy="lblActivationCode" [isCloseVisible]="isCloseVisible" (onCloseClick)="closememoDialog()">
+  <div class="modal-content" style="position: inherit;">
+    <div class="modal-header">
+      <dxc-label id="lblActivationCode" [text]="memoresources.lblSetMemoHght.description"></dxc-label>
+    
+    </div>
+    <form [formGroup]="memoHeightForm">
+      <div class="modal-body">
+
+
+        <div class="row">
+          <div class="col-md-4">
+            <dxc-label [text]="memoresources.heightLabel.description" id="lbl_memoHeightvalue"></dxc-label>
+
+            <div class="memoHeightinput">
+
+              <dxc-number
+                (onBlur)="onChange('memoHeightvalue',this.memoHeightForm.get('memoHeightvalue').value)" id="memoHeightvalue"
+                ariaLabelledBy="lbl_memoHeightvalue" min="1" max="800" formControlName="memoHeightvalue">
+
+              </dxc-number>
+              <div class="memoPreviewtext">px</div>
+            </div>
+
+          </div>
+
+
+          <div class="col-md-4">
+            <dxc-label [text]="memoresources.priviewHeightLabel.description" id="lbl_memoheightText"></dxc-label>
+
+            <div>
+              <div id="preview" [ngStyle]="{ 'height': memoheightCss}" class="memoHeightpreview"></div>
+
+            </div>
+          </div>
+
+
+        </div>
+      </div>
+    </form>
+  </div>
+</dxc-dialog>

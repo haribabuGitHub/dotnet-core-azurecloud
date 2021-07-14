@@ -1,0 +1,78 @@
+import { NgModule } from '@angular/core';
+import { Routes, RouterModule } from '@angular/router';
+import { UtilitiesComponent } from './utilities.component';
+
+const routes: Routes = [{
+  path: '', component: UtilitiesComponent,
+  children: [
+    {
+      path: 'systemparameter', data: { title: 'generalsystemparm' },
+      loadChildren: () => import('./generalsystemparameter/generalsystemparameter.module').then(m => m.GeneralsystemparameterModule)
+    },
+    {
+      path: 'paymentparameter', data: { title: 'paymentsetupparm' },
+      loadChildren: () => import('./paymentparameter/paymentparameter.module').then(m => m.PaymentparameterModule)
+    },
+    {
+      path: 'lineofbusiness', data: { title: 'lobparameter' },
+      loadChildren: () => import('./lobparametersetup/lobparametersetup.module')
+        .then(m => m.LobparametersetupModule)
+    },
+    {
+      path: 'coderelationship', data: { title: 'coderelationshipparm' },
+      loadChildren: () => import('./coderelationship/coderelationship.module')
+        .then(m => m.CoderelationshipModule)
+    },
+    {
+      path: 'supplementaldata', data: { title: 'supplementaldata', tabletype: '6' },
+      loadChildren: () => import('./supplementaldata/supplemental.module').then(m => m.SupplementalModule)
+    },
+    {
+      path: 'juristables', data: { title: 'jurisdictional', tabletype: '9' },
+      loadChildren: () => import('./supplementaldata/juristables.module').then(m => m.JuristablesModule)
+    },
+    {
+      path: 'admintables', data: { title: 'administrative', tabletype: '8' },
+      loadChildren: () => import('./supplementaldata/admintables.module').then(m => m.Admintables)
+    },
+    {
+      path: 'systemadmintables', data: { title: 'sadministrative', tabletype: '8' },
+      loadChildren: () => import('./supplementaldata/systemadmintables.module').then(m => m.SystemAdmintables)
+    },
+    {
+      path: 'global360', data: { title: 'global360parm' },
+      loadChildren: () => import('./global360/global360.module').then(m => m.Global360Module)
+    },
+    {
+      path: 'scripteditor', data: { title: 'scripteditor' },
+      loadChildren: () => import('./script-editor/script-editor.module').then(m => m.ScriptEditorModule)
+    },
+    {
+      path: 'localization', data: { title: 'localizationsetup' },
+      loadChildren: () => import('./localization/localization.module').then(m => m.LocalizationModule)
+    },
+    {
+      path: '', data: { title: 'thirdpartysetup' },
+      loadChildren: () => import('./third-party-setup/third-party-setup.module').then(m => m.ThirdPartySetupModule)
+    },
+    {
+      path: 'autofroiaccordsetup', data: { title: 'autofroiaccordsetup' },
+      loadChildren: () => import('./auto-from-accord/auto-from-accord.module').then(m => m.AutoFroiAccordModule)
+    },
+    {
+      path: 'flmaxrate', data: { title: 'flmaxrateparm' },
+      loadChildren: () => import('./flmaxrate/flmaxrate.module').then(m => m.FlmaxrateModule)
+    },
+	{
+      path: 'querydesigner', data: { title: 'querydesignerparm' },
+      loadChildren: () => import('./querydesigner/querydesigner.module')
+        .then(m => m.QuerydesignerModule)
+    }
+  ]
+}];
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule]
+})
+export class UtilitiesRoutingModule { }

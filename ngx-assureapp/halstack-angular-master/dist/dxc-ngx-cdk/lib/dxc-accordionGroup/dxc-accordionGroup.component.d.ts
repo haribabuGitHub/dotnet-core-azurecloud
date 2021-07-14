@@ -1,0 +1,34 @@
+import { OnInit, OnChanges, EventEmitter } from "@angular/core";
+import { CssUtils } from "../utils";
+import { QueryList, SimpleChanges } from "@angular/core";
+import { BehaviorSubject } from "rxjs";
+import { DxcAccordionComponent } from "../dxc-accordion/dxc-accordion.component";
+import { AccordionService } from "./services/accordionService.service";
+import { ChangeDetectorRef } from "@angular/core";
+export declare class DxcAccordionGroupComponent implements OnChanges, OnInit {
+    private cssUtils;
+    private accordionService;
+    private cdRef;
+    margin: any;
+    get indexActive(): any;
+    set indexActive(value: any);
+    private _indexActive;
+    get disabled(): boolean;
+    set disabled(value: boolean);
+    private _disabled;
+    onActiveChange: EventEmitter<any>;
+    className: any;
+    dxcAccordion: QueryList<DxcAccordionComponent>;
+    accordionContent: string;
+    defaultInputs: BehaviorSubject<any>;
+    constructor(cssUtils: CssUtils, accordionService: AccordionService, cdRef: ChangeDetectorRef);
+    ngOnChanges(changes: SimpleChanges): void;
+    ngOnInit(): void;
+    ngAfterContentInit(): void;
+    setClassNamesAccordions(): void;
+    uncontrolledAccordionGroup(): void;
+    controlledAccordionGroup(): void;
+    private setIsExpanded;
+    private setDisabledAccordion;
+    getDynamicStyle(inputs: any): string;
+}

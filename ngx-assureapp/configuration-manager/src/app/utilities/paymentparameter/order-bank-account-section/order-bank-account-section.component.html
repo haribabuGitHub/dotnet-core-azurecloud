@@ -1,0 +1,15 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-4">
+      <dxc-label [text]="resources | resource: 'lblOrderBankAccts'" id="lbl_orderBankAcct"></dxc-label>
+      <div>
+        <dxc-select [customHandler]="false"  sizes="fitContent" margin="small" formControlName="orderBankAcct"
+          id="orderBankAcct" ariaLabelledBy="lbl_orderBankAcct">
+          <dxc-select-option *ngFor="let orderBankAccount of orderBankAccountList" value="{{orderBankAccount.value}}"
+            label="{{orderBankAccount.label}}">
+          </dxc-select-option>
+        </dxc-select>
+      </div>
+    </div>
+  </div>
+</div>

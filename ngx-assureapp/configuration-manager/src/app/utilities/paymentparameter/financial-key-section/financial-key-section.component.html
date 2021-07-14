@@ -1,0 +1,42 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="list-item-heading mb-3 truncate">{{resources | resource: 'filterTypeText'}}</div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-3">
+      <div>
+        <dxc-select [customHandler]="false"  sizes="fitContent" [disabled]="financialKeyListData.length > 0" margin="small"
+          formControlName="filterfinancialkeywithPolicyLOB" id="filterfinancialkeywithPolicyLOB">
+          <dxc-select-option *ngFor="let financialKeyFilter of financialKeyFilterList"
+            value="{{financialKeyFilter.value}}" label="{{financialKeyFilter.label}}">
+          </dxc-select-option>
+        </dxc-select>
+      </div>
+    </div>
+    <div class="col-md-3" *ngIf="financialKeyListData.length < 1">
+      <div>
+         <dxc-button mode="secondary" size="small" [title]="resources | resource: 'toolTipSave'" (click)="saveSetting($event)">
+          <dxc-button-icon>
+            <span class="icon-dxc-wrapper">
+              <mat-icon class="mat-icon material-icons">save</mat-icon>
+            </span>
+          </dxc-button-icon>
+        </dxc-button>
+      </div>
+    </div>
+  </div>
+  <div class="row" *ngIf="showFinancialGrid">
+    <div class="col-md-12">
+      <dxc-crud-table #crudgridcomponent formControlName="financialKeyList" [sourceRequest]="fkSourceRquest"
+        [createRequest]="fkCreateRequest" [editRequest]="fkCreateRequest" [deleteRequest]="fkDeleteRequest"
+        [columns]="columns" [editableColumns]="upsertFields" isAddRequired="true"
+        dataNodeName="financialKeys" [searchable]="true" [notification]="" [maxChar]="23" uniqueIdentifier="rowId"
+        (customColumnRenderer)="customColumnRenderer($event)" (formControlUpdater)="formControlUpdater($event)"
+        [resource]="message" [parentForm]="parentFormGroup" [isDeleteRequired]="true" [isEditRequired]="true"
+        [requiredField]="columns">
+      </dxc-crud-table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,22 @@
+import { Injectable } from "@angular/core";
+/**
+ * Provides a default serialization mechanism while
+ */
+export class DefaultSerializer {
+    /**
+     * @inheritdoc
+     */
+    serialize(value) {
+        return JSON.stringify(value);
+    }
+    /**
+     * @inheritdoc
+     */
+    deserialize(storedValue) {
+        return JSON.parse(storedValue);
+    }
+}
+DefaultSerializer.decorators = [
+    { type: Injectable }
+];
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiZGVmYXVsdC1zZXJpYWxpemVyLmpzIiwic291cmNlUm9vdCI6IkM6L1Byb2plY3QvQXNzdXJlQ2xhaW1zRGV2L0Fzc3VyZUNsYWltc0Rldi9uZ3gtYXNzdXJlYXBwL2hhbHN0YWNrLWFuZ3VsYXItbWFzdGVyL3Byb2plY3RzL2R4Yy1uZ3gtY2RrL3NyYy8iLCJzb3VyY2VzIjpbImxpYi9oZWxwZXJzL2xvY2Fsc3RvcmFnZS9kZWZhdWx0LXNlcmlhbGl6ZXIudHMiXSwibmFtZXMiOltdLCJtYXBwaW5ncyI6IkFBQ0EsT0FBTyxFQUFFLFVBQVUsRUFBRSxNQUFNLGVBQWUsQ0FBQztBQUUzQzs7R0FFRztBQUVILE1BQU0sT0FBTyxpQkFBaUI7SUFDMUI7O09BRUc7SUFDSSxTQUFTLENBQUMsS0FBVTtRQUN2QixPQUFPLElBQUksQ0FBQyxTQUFTLENBQUMsS0FBSyxDQUFDLENBQUM7SUFDakMsQ0FBQztJQUVEOztPQUVHO0lBQ0ksV0FBVyxDQUFDLFdBQW1CO1FBQ2xDLE9BQU8sSUFBSSxDQUFDLEtBQUssQ0FBQyxXQUFXLENBQUMsQ0FBQztJQUNuQyxDQUFDOzs7WUFkSixVQUFVIiwic291cmNlc0NvbnRlbnQiOlsiaW1wb3J0IHsgU3RvcmFnZVNlcmlhbGl6ZXIgfSBmcm9tICcuLi8uLi9tb2RlbHMvbG9jYWxzdG9yYWdlL3N0b3JhZ2Utc2VyaWFsaXplcic7XHJcbmltcG9ydCB7IEluamVjdGFibGUgfSBmcm9tIFwiQGFuZ3VsYXIvY29yZVwiO1xyXG5cclxuLyoqXHJcbiAqIFByb3ZpZGVzIGEgZGVmYXVsdCBzZXJpYWxpemF0aW9uIG1lY2hhbmlzbSB3aGlsZVxyXG4gKi9cclxuQEluamVjdGFibGUoKVxyXG5leHBvcnQgY2xhc3MgRGVmYXVsdFNlcmlhbGl6ZXIgaW1wbGVtZW50cyBTdG9yYWdlU2VyaWFsaXplciB7XHJcbiAgICAvKipcclxuICAgICAqIEBpbmhlcml0ZG9jXHJcbiAgICAgKi9cclxuICAgIHB1YmxpYyBzZXJpYWxpemUodmFsdWU6IGFueSk6IHN0cmluZyB7XHJcbiAgICAgICAgcmV0dXJuIEpTT04uc3RyaW5naWZ5KHZhbHVlKTtcclxuICAgIH1cclxuXHJcbiAgICAvKipcclxuICAgICAqIEBpbmhlcml0ZG9jXHJcbiAgICAgKi9cclxuICAgIHB1YmxpYyBkZXNlcmlhbGl6ZShzdG9yZWRWYWx1ZTogc3RyaW5nKTogYW55IHtcclxuICAgICAgICByZXR1cm4gSlNPTi5wYXJzZShzdG9yZWRWYWx1ZSk7XHJcbiAgICB9XHJcbn0iXX0=

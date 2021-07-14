@@ -1,0 +1,74 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label id="lbl_autoNumberVeh" [text]="resources | resource: 'lblAutoNumVeh'"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" id="autoNumberVeh" ariaLabelledBy="lbl_autoNumberVeh"
+          formControlName="autoNumberVeh">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_physicianSearchFlag" [text]="resources | resource: 'lblInclPhyMednEmp'"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" id="physicianSearchFlag" ariaLabelledBy="lbl_physicianSearchFlag"
+          formControlName="physicianSearchFlag">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_orgTimeZoneLevel" [text]="resources | resource: 'lblOrgLvl4TimeZone'"></dxc-label>
+      <div>
+        <dxc-select [customHandler]="false"  sizes="fitContent" margin="small" id="orgTimeZoneLevel" ariaLabelledBy="lbl_orgTimeZoneLevel"
+          formControlName="orgTimeZoneLevel">
+          <dxc-select-option *ngFor="let orghLvl of orghLevel" value="{{orghLvl.value}}" label="{{orghLvl.label}}">
+          </dxc-select-option>
+        </dxc-select>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_autoNumPin" [text]="resources | resource: 'lblAutoNumPropId'"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" id="autoNumPin" ariaLabelledBy="lbl_autoNumPin"
+          formControlName="autoNumPin">
+        </dxc-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label #lbl_useMultipleAddresses id="lbl_useMultipleAddresses"
+        [text]="resources | resource: 'lblEnblMultAdd4Entity'" infotooltip="true"
+        [infotooltiptext]="resources | resource: 'ttlEnblMultAdd4Entity'"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" id="useMultipleAddresses" ariaLabelledBy="lbl_useMultipleAddresses"
+          formControlName="useMultipleAddresses">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_addModifyAddress" [text]="resources | resource: 'lblEnblAddModfyAdd'"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" id="addModifyAddress" ariaLabelledBy="lbl_addModifyAddress"
+          formControlName="addModifyAddress">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_mulBodyInjIllMapping" [text]="resources | resource: 'lblUseMultiBodyParts'"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" id="mulBodyInjIllMapping" ariaLabelledBy="lbl_mulBodyInjIllMapping"
+          formControlName="mulBodyInjIllMapping">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_filterEntityByDate" [text]="resources | resource: 'lblFltrEntityByEffDate'"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" id="filterEntityByDate" ariaLabelledBy="lbl_filterEntityByDate"
+          formControlName="filterEntityByDate">
+        </dxc-checkbox>
+      </div>
+    </div>
+  </div>
+</div>

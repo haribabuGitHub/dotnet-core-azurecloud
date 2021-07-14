@@ -1,0 +1,25 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+        <div class="col-md-4">
+            <dxc-label #lbl_rollUpChecks infotooltip="true" [infotooltiptext]="resources | resource: 'infoRollUpChecks'" [text]="resources | resource: 'lblRollUpChks'" id="lbl_rollUpChecks"></dxc-label>
+            <div>
+                <dxc-checkbox id="rollUpChecks" ariaLabelledBy="lbl_rollUpChecks" labelPosition="after" (onChange)="onChange()" formControlName="rollUpChecks">
+                </dxc-checkbox>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <dxc-label [text]="resources | resource: 'lblUseStopPayRollupChecks'" id="lbl_useStopPayRollupChecks"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useStopPayRollupChecks" id="useStopPayRollupChecks" ariaLabelledBy="lbl_useStopPayRollupChecks">
+                </dxc-checkbox>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <dxc-label [text]="resources | resource: 'lblShowcheckmemoofrolledupchecks'" id="lbl_showcheckmemoofrolledupchecks"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" (onChange)="onChange()" formControlName="showcheckmemoofrolledupchecks" id="showcheckmemoofrolledupchecks" ariaLabelledBy="lbl_showcheckmemoofrolledupchecks">
+                </dxc-checkbox>
+            </div>
+        </div>
+    </div>
+</div>

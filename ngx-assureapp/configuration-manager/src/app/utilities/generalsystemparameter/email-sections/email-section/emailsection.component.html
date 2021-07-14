@@ -1,0 +1,28 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-4">
+      <dxc-label id="lbl_useOutlook" [text]="resources | resource: 'lblUseOutlk4Mails'"></dxc-label>
+      <div>
+        <dxc-checkbox id="useOutlook" ariaLabelledBy="lbl_useOutlook" labelPosition="after"
+          formControlName="useOutlook">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-label id="lbl_smtpSvr" [text]="resources | resource: 'lblSMTPMailSrvr'"></dxc-label>
+      <div>
+        <dxc-input-text type="text" id="smtpSvr" ariaLabelledBy="lbl_smtpSvr" formControlName="smtpSvr">
+        </dxc-input-text>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-label id="lbl_fileSizeLimitForOutlook" [text]="resources | resource: 'lblSizeLmt4OtlkMailFile'"></dxc-label>
+      <div>
+        <dxc-number id="fileSizeLimitForOutlook" (onBlur)="onChange('fileSizeLimitForOutlook',
+        this.parentFormGroup.get('fileSizeLimitForOutlook').value)" ariaLabelledBy="lbl_fileSizeLimitForOutlook"
+          formControlName="fileSizeLimitForOutlook" min="1" max="35">
+          </dxc-number>
+      </div>
+    </div>
+  </div>
+</div>

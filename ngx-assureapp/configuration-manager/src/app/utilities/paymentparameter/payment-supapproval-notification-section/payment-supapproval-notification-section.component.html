@@ -1,0 +1,41 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-label [text]="resources | resource: 'lblDisableDiaryNotify2SuperVsr'" id="lbl_diaryToManager"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" formControlName="diaryToManager" id="diaryToManager" ariaLabelledBy="lbl_diaryToManager">
+                </dxc-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label [text]="resources | resource: 'lblDisableEmailNotify2SuperVsr'" id="lbl_disableEmailNotifyForPayment"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" formControlName="disableEmailNotifyForPayment" id="disableEmailNotifyForPayment" ariaLabelledBy="lbl_disableEmailNotifyForPayment">
+                </dxc-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label [text]="resources | resource: 'lblEnableCRDiary'" id="lbl_enableCRDiary"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" formControlName="enableCRDiary" id="enableCRDiary" ariaLabelledBy="lbl_enableCRDiary">
+                </dxc-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label [text]="resources | resource: 'lblEnableCREmail'" id="lbl_enableCREmail"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" formControlName="enableCREmail" id="enableCREmail" ariaLabelledBy="lbl_enableCREmail">
+                </dxc-checkbox>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-label [text]="resources | resource: 'lblDisableDiaryNotifyForUnapprovedEntity'" id="lbl_disableDiaryNotifyForUnapprovedEntity"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" formControlName="disableDiaryNotifyForUnapprovedEntity" id="disableDiaryNotifyForUnapprovedEntity" ariaLabelledBy="lbl_disableDiaryNotifyForUnapprovedEntity">
+                </dxc-checkbox>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,28 @@
+<div class="theme-colors default-transition shown">
+  <div class="container px-0 py-0">
+    <span class="float-right">
+      <dxc-switch [checked]="isDarkThemeOn" (onChange)="themeChange($event)"></dxc-switch>
+    </span>
+    <div class="theme-colors default-transition float-left shown">
+      <div class="px-2 py-0">
+        <p class="text-muted mb-2">Color Palette</p>
+        <div class="d-flex flex-row justify-content-between mb-3 theme-palette pr-3">
+          <span [ngClass]="{ active: colors.active}" *ngFor="let colors of themeColors"
+            (click)="changeThemeColor(colors.color)"
+            [ngStyle]="{'background-color': colors.color, 'border-color': colors.color}" class="theme-color">
+            <i>
+              <mat-icon aria-hidden="true" class="mat-icon material-icons mat-icon-no-color notranslate" role="img">
+                check</mat-icon>
+            </i>
+          </span>
+        </div>
+        <!-- <p class="text-muted mb-2">Dark Theme</p>
+      <div class="d-flex flex-row justify-content-between">
+        <span (click)="changeTheme('#008ecc')" class="theme-color theme-color-cyan"></span>
+        <span (click)="changeTheme('#c379e8')" class="theme-color theme-color-purple"></span>
+        <span (click)="changeTheme('#ed7117')" class="theme-color theme-color-orange"></span>
+        <span (click)="changeTheme('#788192')" class="theme-color theme-color-gray"></span>
+        <span (click)="changeTheme('#009688')" class="theme-color theme-color-teal active"></span>
+      </div> -->
+      </div>
+    </div>

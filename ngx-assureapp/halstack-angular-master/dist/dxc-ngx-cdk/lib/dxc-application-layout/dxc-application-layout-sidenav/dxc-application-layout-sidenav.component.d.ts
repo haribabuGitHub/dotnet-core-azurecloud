@@ -1,0 +1,30 @@
+import { OnInit, SimpleChanges, ElementRef, OnChanges } from "@angular/core";
+import { BehaviorSubject } from "rxjs";
+import { CssUtils } from "../../utils";
+import { SidenavService } from "./services/sidenav.service";
+export declare class DxcApplicationLayoutSidenavComponent implements OnInit, OnChanges {
+    private utils;
+    private sidenavService;
+    sidenavStyles: any;
+    mode: string;
+    padding: any;
+    get displayArrow(): boolean;
+    set displayArrow(value: boolean);
+    _displayArrow: boolean;
+    firstClick: boolean;
+    innerWidth: any;
+    isResponsive: boolean;
+    isShown: boolean;
+    defaultInputs: BehaviorSubject<any>;
+    sidenav: ElementRef;
+    sidenavArrow: any;
+    constructor(utils: CssUtils, sidenavService: SidenavService);
+    onResize(event: any): void;
+    ngOnInit(): void;
+    arrowClicked(): void;
+    arrowKey($event: any): void;
+    ngOnChanges(changes: SimpleChanges): void;
+    updateState(): void;
+    updateCss(): void;
+    getDynamicStyle(inputs: any): string;
+}

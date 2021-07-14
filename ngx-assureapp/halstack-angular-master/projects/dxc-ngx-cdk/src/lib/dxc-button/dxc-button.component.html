@@ -1,0 +1,15 @@
+<button
+  disableRipple
+  mat-button
+  [disabled]="disabled"
+  (click)="onClickHandler($event)"
+  [tabindex]="disabled ? -1 : tabIndexValue"
+  [type]="type"
+>
+  <img
+    src="{{ iconSrc }}"
+    *ngIf="iconSrc"
+  />
+  <ng-content select="dxc-button-icon"></ng-content>
+  <span *ngIf="label">{{ label }}</span>
+</button>

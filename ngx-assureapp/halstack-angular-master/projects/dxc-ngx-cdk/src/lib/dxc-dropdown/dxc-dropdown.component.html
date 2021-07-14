@@ -1,0 +1,37 @@
+<button
+  disableRipple
+  #dropdownButton
+  mat-button
+  (menuClosed)="isMenuOpened()"
+  (menuOpened)="isMenuOpened()"
+  [matMenuTriggerFor]="menu"
+  [class]="triggerStyles"
+  #menuTrigger="matMenuTrigger"
+  (mouseenter)="buttonEnter(menuTrigger)"
+  (mouseleave)="buttonLeave(menuTrigger, dropdownButton)"
+  (click)="updateCss()"
+  [tabindex]="tabIndexValue"
+>
+  <div class="buttonContent">
+    <ng-content select="dxc-dropdown-icon"></ng-content>
+    <span class="menu-buttom-label" *ngIf="label">{{ label }}</span>
+  </div>
+
+  <div class="mat-select-arrow-wrapper" *ngIf="!caretHidden">
+    <div class="dxc-arrow arrow-{{ arrowClass }}"></div>
+  </div>
+</button>
+
+<mat-menu
+  disableRipple
+  #menu="matMenu"
+  [class]="menuOptions"
+  [hasBackdrop]="false"
+>
+  <span
+    (mouseenter)="menuenter()"
+    (mouseleave)="menuLeave(menuTrigger, dropdownButton)"
+  >
+    <ng-content></ng-content>
+  </span>
+</mat-menu>

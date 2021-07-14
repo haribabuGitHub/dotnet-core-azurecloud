@@ -1,0 +1,114 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label id="lbl_codeList" [text]="resources | resource: 'lblCodeList'"></dxc-label>
+      <div>
+        <dxc-number id="codeList" ariaLabelledBy="lbl_codeList"
+         (onBlur)="onChange('codeList',this.parentFormGroup.get('codeList').value)" formControlName="codeList" min="10" max="10000">
+        </dxc-number>
+      </div>
+    </div>
+    <div class="col-md-3">
+
+      <dxc-label id="lbl_resultEnhNot" [text]="resources | resource: 'lblEnhancedNotes'"></dxc-label>
+
+      <div>
+        <dxc-number id="resultEnhNot" ariaLabelledBy="lbl_resultEnhNot"
+        (onBlur)="onChange('resultEnhNot',this.parentFormGroup.get('resultEnhNot').value)"  formControlName="resultEnhNot" min="10" max="100">
+        </dxc-number>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_resultLkpUp" [text]="resources | resource: 'lblSrchRsltnLkups'"></dxc-label>
+      <div>
+        <dxc-number id="resultLkpUp" ariaLabelledBy="lbl_resultLkpUp"
+        (onBlur)="onChange('resultLkpUp',this.parentFormGroup.get('resultLkpUp').value)"  formControlName="resultLkpUp" min="10" max="10000">
+        </dxc-number>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_resultQuickLkpUp" [text]="resources | resource: 'lblQuickLkUps'"></dxc-label>
+      <div>
+        <dxc-number id="resultQuickLkpUp" ariaLabelledBy="lbl_resultQuickLkpUp"
+        (onBlur)="onChange('resultQuickLkpUp',this.parentFormGroup.get('resultQuickLkpUp').value)" formControlName="resultQuickLkpUp" min="10" max="10000">
+        </dxc-number>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-3">
+
+      <dxc-label id="lbl_resultPayeeCheckReview" [text]="resources | resource: 'lblPayeeChkReview'">
+      </dxc-label>
+      <div>
+        <dxc-number id="resultPayeeCheckReview" ariaLabelledBy="lbl_resultPayeeCheckReview"
+        (onBlur)="onChange('resultPayeeCheckReview',this.parentFormGroup.get('resultPayeeCheckReview').value)" formControlName="resultPayeeCheckReview" min="10" max="150">
+        </dxc-number>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_docList" [text]="resources | resource: 'lblDocAttachList'"></dxc-label>
+      <div>
+        <dxc-number id="docList" ariaLabelledBy="lbl_docList"
+        (onBlur)="onChange('docList',this.parentFormGroup.get('docList').value)"  formControlName="docList" min="10" max="1000">
+        </dxc-number>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_paymentHistory" [text]="resources | resource: 'lblPaymentHistLmt'">
+      </dxc-label>
+
+      <div>
+        <dxc-number id="paymentHistory" ariaLabelledBy="lbl_paymentHistory"
+        (onBlur)="onChange('paymentHistory',this.parentFormGroup.get('paymentHistory').value)"  formControlName="paymentHistory" min="10" max="10000">
+        </dxc-number>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_diaryList" [text]="resources | resource: 'lblDiaryList'"></dxc-label>
+      <div>
+        <dxc-number id="diaryList" ariaLabelledBy="lbl_diaryList"
+        (onBlur)="onChange('diaryList',this.parentFormGroup.get('diaryList').value)"  formControlName="diaryList" min="10" max="10000">
+        </dxc-number>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label id="lbl_recentAttachmentsConversation" [text]="resources | resource: 'lblRcntConvAttachLmt'">
+      </dxc-label>
+      <div>
+        <dxc-number id="recentAttachmentsConversation"
+          ariaLabelledBy="lbl_recentAttachmentsConversation"
+         (onBlur)="onChange('recentAttachmentsConversation',this.parentFormGroup.get('recentAttachmentsConversation').value)" formControlName="recentAttachmentsConversation" min="1" max="5">
+        </dxc-number>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_recentEvents" [text]="resources | resource: 'lblRecentEvtsLmt'"></dxc-label>
+      <div>
+        <dxc-number id="recentEvents" ariaLabelledBy="lbl_recentEvents"
+        (onBlur)="onChange('recentEvents',this.parentFormGroup.get('recentEvents').value)"  formControlName="recentEvents" min="10" max="50">
+        </dxc-number>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_adjusterTransfer" [text]="resources | resource: 'lblAdjTransfer'">
+      </dxc-label>
+      <div>
+        <dxc-number id="adjusterTransfer" ariaLabelledBy="lbl_adjusterTransfer"
+        (onBlur)="onChange('adjusterTransfer',this.parentFormGroup.get('adjusterTransfer').value)"  formControlName="adjusterTransfer" min="10" max="10000">
+        </dxc-number>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_recentNotesConversation" [text]="resources | resource: 'lblRcntConvEnchNoteLmt'">
+      </dxc-label>
+      <div>
+        <dxc-number id="recentNotesConversation" ariaLabelledBy="lbl_recentNotesConversation"
+        (onBlur)="onChange('recentNotesConversation',this.parentFormGroup.get('recentNotesConversation').value)" formControlName="recentNotesConversation" min="1" max="5">
+        </dxc-number>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,36 @@
+import { OnChanges, QueryList, SimpleChanges } from "@angular/core";
+import { DxcTabComponent } from "./dxc-tab/dxc-tab.component";
+import { MatTabGroup } from "@angular/material/tabs";
+import { BehaviorSubject } from "rxjs";
+import { CssUtils } from "../utils";
+import { ElementRef, ChangeDetectorRef } from "@angular/core";
+import { TabService } from "./services/tab.service";
+import { MatRipple } from "@angular/material/core";
+export declare class DxcTabsComponent implements OnChanges {
+    private utils;
+    private _element;
+    private cdRef;
+    private service;
+    className: any;
+    allTabWithLabelAndIcon: boolean;
+    margin: any;
+    iconPosition: string;
+    get activeTabIndex(): number;
+    set activeTabIndex(value: number);
+    private _activeTabIndex;
+    renderedActiveTabIndex: number;
+    ripple: MatRipple;
+    tabGroup: MatTabGroup;
+    protected tabs: QueryList<DxcTabComponent>;
+    defaultInputs: BehaviorSubject<any>;
+    constructor(utils: CssUtils, _element: ElementRef, cdRef: ChangeDetectorRef, service: TabService);
+    ngOnChanges(changes: SimpleChanges): void;
+    ngOnInit(): void;
+    onSelectedTabChangeHandler($event: any): void;
+    setActiveTab(): void;
+    ngAfterViewInit(): void;
+    private generateTabs;
+    setEventListeners(): void;
+    insertUnderline(): void;
+    getDynamicStyle(inputs: any): string;
+}

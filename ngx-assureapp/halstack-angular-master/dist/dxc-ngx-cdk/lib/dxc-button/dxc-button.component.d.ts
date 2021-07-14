@@ -1,0 +1,44 @@
+import { EventEmitter, SimpleChanges, QueryList, ChangeDetectorRef } from "@angular/core";
+import { BehaviorSubject } from "rxjs";
+import { CssUtils } from "../utils";
+import { DxcButtonIconComponent } from "./dxc-button-icon/dxc-button-icon.component";
+export declare class DxcButtonComponent {
+    private utils;
+    private cdRef;
+    mode: string;
+    get disabled(): boolean;
+    set disabled(value: boolean);
+    private _disabled;
+    label: string;
+    iconSrc: string;
+    iconPosition: string;
+    margin: any;
+    size: string;
+    border: boolean;
+    type: string;
+    get tabIndexValue(): number;
+    set tabIndexValue(value: number);
+    private _tabIndexValue;
+    onClick: EventEmitter<any>;
+    className: any;
+    dxcButtonIcon: QueryList<DxcButtonIconComponent>;
+    defaultInputs: BehaviorSubject<any>;
+    constructor(utils: CssUtils, cdRef: ChangeDetectorRef);
+    ngAfterViewChecked(): void;
+    ngOnChanges(changes: SimpleChanges): void;
+    ngOnInit(): void;
+    onClickHandler($event: any): void;
+    sizes: {
+        small: string;
+        medium: string;
+        large: string;
+        fillParent: string;
+        fitContent: string;
+    };
+    setPadding(size: any): string;
+    getDynamicStyle(inputs: any): string;
+    getModeStyle(): string;
+    getPrimaryStyle(): string;
+    getSecondaryStyle(): string;
+    getTextStyle(): string;
+}

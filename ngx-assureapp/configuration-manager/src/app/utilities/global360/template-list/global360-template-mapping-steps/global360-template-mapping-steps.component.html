@@ -1,0 +1,49 @@
+<dxc-modal-form [formName]="templateMappingForm">
+  <div class="form-group" [formGroup]="templateMappingForm">
+
+    <div class="row">
+      <div class="col-md-12">
+        <div id="hdrTempMapping" class="d-inline-block pl-2" role="heading"
+          [attr.aria-label]="resources | resource: 'hdrTemplateMapping'">
+          <h5>{{resources | resource: 'hdrTemplateMapping'}}</h5>
+        </div>
+        <div class="pr-4 text-right float-right mb-2">
+           <dxc-button mode="secondary" size="small" *ngIf="!isViewMode" [title]="resources | resource: 'savett'" (onClick)="onSaveButtonClick()">
+            <dxc-button-icon>
+              <span class="icon-dxc-wrapper">
+                <mat-icon class="mat-icon material-icons">save</mat-icon>
+              </span>
+            </dxc-button-icon>
+          </dxc-button>
+           <dxc-button mode="secondary" size="small" class="back-screen" *ngIf="isViewMode" [title]="resources | resource: 'lblPreviousPage'"
+            (onClick)="backScreen()">
+            <dxc-button-icon>
+              <span class="icon-dxc-wrapper">
+                <mat-icon class="mat-icon material-icons">keyboard_backspace</mat-icon>
+              </span>
+            </dxc-button-icon>
+          </dxc-button>
+        </div>
+      </div>
+      <div class="col-12  mb-4 card-body-right-content">
+        <div class="card  claims-content-section card-content-align sys-content-main">
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-12">
+                <dxc-crud-table #crudgridcomponent formControlName="crudGridList" [columns]="gridColumns"
+                  [editableColumns]="gridEditableColumns" [isAddRequired]="!isViewMode" [searchable]="true"
+                  [data]="gridData" [notification]="" [maxChar]="55" uniqueIdentifier="rowId"
+                  (formControlUpdater)="formControlUpdater($event)"
+                  (customColumnRenderer)="customColumnRenderer($event)" [resource]="gridResource"
+                  [parentForm]="templateMappingForm" [isDeleteRequired]="!isViewMode" [isEditRequired]="!isViewMode">
+                </dxc-crud-table>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</dxc-modal-form>

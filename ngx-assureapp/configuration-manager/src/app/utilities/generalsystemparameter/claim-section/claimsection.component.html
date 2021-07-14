@@ -1,0 +1,202 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblAutoSelPolicy'" id="lbl_autoSelectPolicy"></dxc-label>
+      <div>
+        <dxc-checkbox id="autoSelectPolicy" ariaLabelledBy="lbl_autoSelectPolicy" labelPosition="after"
+           formControlName="autoSelectPolicy">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_addAdjAsPI" [text]="resources | resource: 'lblAddAdjAsPI'"></dxc-label>
+      <div>
+        <dxc-checkbox id="addAdjAsPI" ariaLabelledBy="lbl_addAdjAsPI" labelPosition="after"
+           formControlName="addAdjAsPI">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_useClaimantName" [text]="resources | resource: 'lblDsplyClmantName'">
+      </dxc-label>
+      <div>
+        <dxc-checkbox id="useClaimantName" ariaLabelledBy="lbl_useClaimantName" labelPosition="after"
+           formControlName="useClaimantName">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_addClaimantPI" [text]="resources | resource: 'lblAddClmantAsPI'">
+      </dxc-label>
+      <div>
+        <dxc-checkbox id="addClaimantPI" ariaLabelledBy="lbl_addClaimantPI" labelPosition="after"
+           formControlName="addClaimantPI">
+        </dxc-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label #lbl_autoPopulateDpt id="lbl_autoPopulateDpt" [text]="resources | resource: 'lblAutoPopDept'"
+        infotooltip="true" [infotooltiptext]="resources | resource: 'ttlAutoPopDept'">
+      </dxc-label>
+      <div>
+        <dxc-checkbox id="autoPopulateDpt" ariaLabelledBy="lbl_autoPopulateDpt" labelPosition="after"
+          (onChange)="onChange($event, 'autoPopulateDpt')" formControlName="autoPopulateDpt">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_autoFillDpteid" [text]="resources | resource: 'lblDept4AutoPopulate'"
+        [required]="this.parentFormGroup.get('autoPopulateDpt').value">
+      </dxc-label>
+      <div>
+        <dxc-orghlookup id="autoFillDpteid" [removeiconarialabel]="resources | resource: 'lblRemoveBtn'"
+          ariaLabelledBy="lbl_autoFillDpteid" [label]="resources | resource: 'lblDept4AutoPopulate'"
+          [treerequest]="treeSourceRequest" [gridStateRequest]="gridOrghStateRequest" [lookuptype]="lookupType.SINGLE"
+          [topnode]="topNode" formControlName="autoFillDpteid" [resourcerequest]="orghResource">
+        </dxc-orghlookup>
+
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_brS2FeeTbl" [text]="resources | resource: 'lblBRS2FeeTab'"></dxc-label>
+      <div>
+        <dxc-checkbox id="brS2FeeTbl" ariaLabelledBy="lbl_brS2FeeTbl" labelPosition="after"
+           formControlName="brS2FeeTbl">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_useFlWCMaxRate" [text]="resources | resource: 'lblUseFLWCMaxRt'">
+      </dxc-label>
+      <div>
+        <dxc-checkbox id="useFlWCMaxRate" ariaLabelledBy="lbl_useFlWCMaxRate" labelPosition="after"
+           formControlName="useFlWCMaxRate">
+        </dxc-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label id="lbl_autoFROIACORDFlag" [text]="resources | resource: 'lblAutoFroiAcord'">
+      </dxc-label>
+      <div>
+        <dxc-checkbox id="autoFROIACORDFlag" ariaLabelledBy="lbl_autoFROIACORDFlag" labelPosition="after"
+           formControlName="autoFROIACORDFlag">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_defaultDept" [text]="resources | resource: 'lblDefEmpDept'"></dxc-label>
+      <div>
+        <dxc-checkbox id="defaultDept" ariaLabelledBy="lbl_defaultDept" labelPosition="after"
+           formControlName="defaultDept">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_unitStat" [text]="resources | resource: 'lblUseUnitStat'"></dxc-label>
+      <div>
+        <dxc-checkbox id="unitStat" ariaLabelledBy="lbl_unitStat" labelPosition="after"
+          formControlName="unitStat">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_defaultTime" [text]="resources | resource: 'lblDefTime'"></dxc-label>
+      <div>
+        <dxc-checkbox id="defaultTime" ariaLabelledBy="lbl_defaultTime" labelPosition="after"
+           formControlName="defaultTime">
+        </dxc-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label id="lbl_rbAutoAssignClaimReported" [text]="resources | resource: 'lblAutoPopClmDteRep'">
+      </dxc-label>
+      <div>
+        <dxc-select [customHandler]="false"  id="rbAutoAssignClaimReported" ariaLabelledBy="lbl_rbAutoAssignClaimReported"
+          sizes="fitContent" margin="small"
+          formControlName="rbAutoAssignClaimReported">
+          <dxc-select-option *ngFor="let autoPopulateClaimDateRpts of autoPopulateClaimDateRptOption"
+                      value="{{autoPopulateClaimDateRpts.value}}" label="{{autoPopulateClaimDateRpts.label}}">
+                    </dxc-select-option>
+        </dxc-select>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_rbAutoAssignAdj" [text]="resources | resource: 'lblAutoAssgnAdj'">
+      </dxc-label>
+      <div>
+        <dxc-select [customHandler]="false"  id="rbAutoAssignAdj" ariaLabelledBy="lbl_rbAutoAssignAdj" sizes="fitContent" margin="small"
+          formControlName="rbAutoAssignAdj">
+          <dxc-select-option *ngFor="let assignAdjusters of assignAdjusterOption"
+                      value="{{assignAdjusters.value}}" label="{{assignAdjusters.label}}">
+                    </dxc-select-option>
+        </dxc-select>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_prioritizeAdj"
+                        [text]="resources | resource: 'lblprioritizeAdj'" infotooltip="true"
+                        [infotooltiptext]="resources | resource: 'ttlprioritizeAdj'">
+      </dxc-label>
+      <div>
+        <dxc-checkbox id="prioritizeAdj" ariaLabelledBy="lbl_prioritizeAdj" labelPosition="after"
+                             formControlName="prioritizeAdj">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label #lbl_claimantProcFlag id="lbl_claimantProcFlag"
+        [text]="resources | resource: 'lblUseClmtProcessg'" infotooltip="true"
+        [infotooltiptext]="resources | resource: 'ttlUseClmtProcessg'">
+      </dxc-label>
+      <div>
+        <dxc-checkbox id="claimantProcFlag" ariaLabelledBy="lbl_claimantProcFlag" labelPosition="after" 
+          formControlName="claimantProcFlag" (onChange)="onChange($event, 'claimantProcFlag')">
+        </dxc-checkbox>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label id="lbl_cpUrl" [text]="resources | resource: 'lblClaimantProcessingURL'">
+      </dxc-label>
+      <div>
+        <dxc-input-text id="cpUrl" ariaLabelledBy="lbl_cpUrl" formControlName="cpUrl">
+        </dxc-input-text>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_cpUserID" [text]="resources | resource: 'lblClaimantProcessingUID'">
+      </dxc-label>
+      <div>
+        <dxc-input-text id="cpUserID" ariaLabelledBy="lbl_cpUserID" formControlName="cpUserID">
+        </dxc-input-text>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_cpPass" [text]="resources | resource: 'lblClaimantProcessingPassword'">
+      </dxc-label>
+      <div>
+        <dxc-input-text id="cpPass" [isMasked]="'true'" ariaLabelledBy="lbl_cpPass" formControlName="cpPass">
+        </dxc-input-text>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblUseEventPIAtClaimLevel'" id="lbl_useEventPIAtClaimLevel">
+      </dxc-label>
+      <div>
+        <dxc-checkbox id="useEventPIAtClaimLevel" ariaLabelledBy="lbl_useEventPIAtClaimLevel"
+          labelPosition="after" formControlName="useEventPIAtClaimLevel">
+        </dxc-checkbox>
+      </div>
+    </div>
+  </div>
+</div>

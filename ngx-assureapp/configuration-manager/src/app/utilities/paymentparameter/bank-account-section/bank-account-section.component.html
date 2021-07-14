@@ -1,0 +1,58 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblAccOwner4Funds'" id="lbl_accOwnrFnds"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" (onChange)="onChange()" formControlName="accOwnrFnds" id="accOwnrFnds"
+          ariaLabelledBy="lbl_accOwnrFnds">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label #lbl_subBankAcc infotooltip="true" [infotooltiptext]="resources | resource: 'infoSubBankAcc'"
+        [text]="resources | resource: 'lblUseSubBnkAcc'" id="lbl_subBankAcc"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" (onChange)="onChange()" formControlName="subBankAcc" id="subBankAcc"
+          ariaLabelledBy="lbl_subBankAcc">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblAssgnChkStck2SubAcc'" id="lbl_assignSubAcc"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" (onChange)="onChange()" formControlName="assignSubAcc" id="assignSubAcc"
+          ariaLabelledBy="lbl_assignSubAcc">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblChkSbAccDepBal'" id="lbl_accDepositBal"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" (onChange)="onChange()" formControlName="accDepositBal" id="accDepositBal"
+          ariaLabelledBy="lbl_accDepositBal">
+        </dxc-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblOrderBankAccts'" id="lbl_orderBankAcct"></dxc-label>
+      <div>
+        <dxc-select [customHandler]="false"  sizes="fitContent" margin="small" formControlName="orderBankAcct" id="orderBankAcct"
+          ariaLabelledBy="lbl_orderBankAcct">
+          <dxc-select-option *ngFor="let orderBankAccount of orderBankAccountList" value="{{orderBankAccount.value}}"
+            label="{{orderBankAccount.label}}">
+          </dxc-select-option>
+        </dxc-select>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblMastBnkAcc'" id="lbl_useMasterBankAcc"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useMasterBankAcc"
+          id="useMasterBankAcc" ariaLabelledBy="lbl_useMasterBankAcc">
+        </dxc-checkbox>
+      </div>
+    </div>
+  </div>
+</div>

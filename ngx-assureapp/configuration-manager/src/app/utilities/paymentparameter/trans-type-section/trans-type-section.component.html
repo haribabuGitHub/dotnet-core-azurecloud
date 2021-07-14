@@ -1,0 +1,11 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-label [text]="resources | resource: 'lblUseResFilter'" id="lbl_useResFilter"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" (onChange)="onChange()" formControlName="useResFilter" id="useResFilter" ariaLabelledBy="lbl_useResFilter">
+                </dxc-checkbox>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,14 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+        <div class="col-md-12">
+            <div>
+                <dxc-crud-table #crudgridcomponent dataNodeName="deductibleReserves" formControlName="deductibleReserveMappingList"  [columns]="['reserveType','deductibleReserveType', 'reserveSubType', 'transactionType']" 
+                    [editableColumns]="upsertFields" isAddRequired="true" (formControlUpdater) = "formControlUpdater($event)"
+                    [searchable]="true" [notification]="" [maxChar]="23" uniqueIdentifier="mappingRowId" [resource]="message"
+                    [isDeleteRequired]="true" [requiredField]="['reserveType','deductibleReserveType', 'transactionType']" [createRequest]="deductibleMappingCreateRequest"
+                    [deleteRequest]="deductibleMappingDeleteRequest" [parentForm]="parentFormGroup" [sourceRequest]="deductibleMappingGetRequest"> 
+                </dxc-crud-table>
+            </div>
+        </div>
+    </div>
+</div>

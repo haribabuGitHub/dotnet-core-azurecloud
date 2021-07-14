@@ -1,0 +1,50 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+        <div class="col-md-11">
+            <dxc-label class="float-left" [text]="resources | resource: 'lblSelectType'" id="lbl_resourceTypeList"></dxc-label>
+            <div class="float-left">
+                <dxc-select [customHandler]="false"   sizes="fitContent" margin="small" (onChange)="loadMenuTypeResources($event)"
+                    formControlName="selectedMenuResourceType" id="resourceTypeList"
+                    arialabelledby="lbl_resourceTypeList">
+                    <dxc-select-option *ngFor="let menuResourceType of menuResourceTypeList"
+                    value="{{menuResourceType.value}}" label="{{menuResourceType.label}}">
+                  </dxc-select-option>
+                </dxc-select>
+            </div>
+        </div>
+        <div class="col-md-1" *ngIf="updatePermission && this.selectedMenuType == 11">
+            <dxc-toolbar [allowSearch]='false' [toolBarList]="toolbarList" (onClick)="saveMenuResource()">
+        </dxc-toolbar>
+        </div>
+    </div>
+    <dxc-sub-heading [heading]="resources | resource: 'subhdMenu'">
+    </dxc-sub-heading>
+    <br>
+    <div class="row" *ngIf="this.selectedMenuType == 11">
+        <div class="col-md-12" style="border: outset;">
+            <div>
+                <dxc-textarea class="textarea-height" id="menuResource" formControlName="menuResource" [attr.aria-disabled]="false"
+                autosizeMaxRows="1000" autosizeMinRows="50" textareaAutosize="true" [numRows]="1000">
+                </dxc-textarea>
+            </div>
+        </div>
+    </div>
+    <div class="row" *ngIf="this.selectedMenuType == 12">
+        <div class="col-md-6">
+            <dxc-crud-table formControlName="uxMdiMenuList" (action)="gridEventHandler($event)" [parentForm]="parentFormGroup"
+            [editRequest]="resourceEditRequest" [columns]="['resourceValue']" (formControlUpdater) = "formControlUpdater($event)"
+            [editableColumns]="upsertRootsFields" [searchable]="true" [notification]=""
+            uniqueIdentifier="resourceKey"  [resource]="uxRootsHeader"
+            [isEditRequired]="updatePermission" [requiredField]="">
+        </dxc-crud-table>
+        </div>
+        <div class="col-md-6">
+            <dxc-crud-table formControlName="uxMdiChildMenuList"  [parentForm]="parentFormGroup"
+            [editRequest]="resourceEditRequest" [columns]="['resourceValue']"
+            [editableColumns]="upsertMenuFields" [searchable]="true" [notification]="" (formControlUpdater) = "formControlUpdater($event)"
+            uniqueIdentifier="resourceKey"  [resource]="listOfMenu"
+            [isEditRequired]="updatePermission" [requiredField]="">
+        </dxc-crud-table>
+        </div>
+    </div>
+</div>

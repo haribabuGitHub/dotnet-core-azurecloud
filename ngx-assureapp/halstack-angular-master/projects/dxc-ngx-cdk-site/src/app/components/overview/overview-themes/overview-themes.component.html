@@ -1,0 +1,50 @@
+<div class="section">
+  <dxc-heading [level]="3" weight="normal" text="Custom Themes"></dxc-heading>
+  <p>
+    If the colors of a component's theme do not match your wishes or
+    requirements, you can modify them in order to customize the component. The
+    ThemeModule, ThemeService and the directive
+    <code>theme</code> are all provided by the CDK and they need to be inserted
+    in your app module and HTML component, as in the example below.
+  </p>
+  <p>
+    ThemeService is the service that will be registering your custom theme in
+    your app and ThemeModule is the module that allows this service to work.
+  </p>
+  <p>Please follow the next steps to add your own theme:</p>
+  <ol>
+    <li>Provide ThemeService and import ThemeModule in your app module.</li>
+    <li>
+      To create your theme object, you should declare the theme inputs for each
+      component, which are documented in the themes guidelines. Values for the
+      theme inputs must be in color HEX codes.
+    </li>
+    <li>
+      Inject ThemeService and register your theme in app.component.ts. This will
+      be done with the help of the exported
+      <code>register(theme: Theme)</code> function.
+    </li>
+    <li>Include the directive <code>theme</code> in your HTML component.</li>
+  </ol>
+  <p>Check out the example:</p>
+  <div class="overview-viewer-source">
+    <mat-tab-group animationDuration="1000ms">
+      <mat-tab label="Module TS">
+        <app-code-playground [code]="tsModuleCode" type="TS">
+        </app-code-playground>
+      </mat-tab>
+      <mat-tab label="Component TS">
+        <app-code-playground [code]="tsAppCode" type="TS">
+        </app-code-playground>
+      </mat-tab>
+      <mat-tab label="HTML">
+        <app-code-playground [code]="htmlCode" type="HTML">
+        </app-code-playground>
+      </mat-tab>
+      <mat-tab label="Theme Properties TS">
+        <app-code-playground [code]="tsThemeCode" type="CONSOLE">
+        </app-code-playground>
+      </mat-tab>
+    </mat-tab-group>
+  </div>
+</div>
