@@ -459,9 +459,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 SetXmlDocument(p_objXmlDocument,smtpUserName,smtpPassword);
                 return XMLDoc;
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw new RMAppException(Globalization.GetString("SystemParameter.Get.GetErr", m_iClientId), p_objEx);
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -490,7 +490,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     p_objXmlDocument.ChildNodes[0].AppendChild(objTempElement);
 
                     objTempElement = p_objXmlDocument.CreateElement("USECLOUDEMAILSETTTING");
-                    objTempElement.InnerText = ((!string.IsNullOrEmpty(smtpUserName)) && (!string.IsNullOrEmpty(smtpPassword))) ? "true" : "false";
+                    objTempElement.InnerText = (!string.IsNullOrEmpty(smtpUserName) && !string.IsNullOrEmpty(smtpPassword)) ? "true" : "false";
                     p_objXmlDocument.ChildNodes[0].AppendChild(objTempElement);
 
                     strSQLStmt.Append("SELECT FIN_HIST_EVAL FROM SYS_PARMS WHERE ROW_ID = 1");
