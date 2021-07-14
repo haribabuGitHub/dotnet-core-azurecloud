@@ -17,7 +17,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     /// Summary description for ActivityLogAdaptor.
     /// </summary>
 
-    public class LSSInterfaceLog
+    public class LssInterfaceLog
 	{
 		private readonly string m_sConnectionString;
         private readonly int m_iClientId = 0;
@@ -32,7 +32,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         private readonly ConnectionStrings connectionStrings;
 
-        public LSSInterfaceLog(string p_sConnectionString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public LssInterfaceLog(string p_sConnectionString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
 		{
 			m_sConnectionString = p_sConnectionString;
             m_iClientId = p_iClientId;
