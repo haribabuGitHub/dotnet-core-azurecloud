@@ -1,20 +1,10 @@
 using Claims.Common;
 using Claims.Db;
 using Claims.ExceptionTypes;
-using Claims.Security;
-using Claims.Settings;
 using System;
 using Microsoft.Extensions.Configuration;
-using System.Collections;
 using System.Collections.Generic;
-using System.Data;
-using System.IO;
-using System.Linq;
 using System.Text;
-using System.Xml;
-using System.Xml.Linq;
-using System.Xml.XPath;
-using System.Xml.Xsl;
 using Claims.Models;
 using Claims.Cache;
 namespace Utilities.Infrastructure
@@ -75,41 +65,6 @@ namespace Utilities.Infrastructure
             CreateTable(systemTableName, userTableName, tableType, systemTableName + "_ID", 7, 0, allowSoftDelete);
         }
         /// <summary>
-        /// Returns query for creating table in the Database
-        /// </summary>
-        /// <param name="systemTableName">System Table Name</param>
-        /// <param name="userTableName">User Table Name</param>
-        /// <param name="tableType">Table Type. Admin Tracking=8, supplemental= 6, jurisdictional=9</param>
-        /// <param name="fieldName">Field Name</param>
-        /// <param name="fieldType">Field Type</param>
-        /// <param name="fieldSize">Field Size</param>
-        public string queryForCreateTable(ref DbConnection objCon, string systemTableName, string fieldName, int fieldType, int fieldSize, bool allowSoftDelete = false)
-        {
-            string sqlCommand = string.Empty;
-            // Make the create table query
-            switch (objCon.DatabaseType)
-            {
-                case eDatabaseType.DBMS_IS_ACCESS:
-
-                    sqlCommand = allowSoftDelete ? "CREATE TABLE " + systemTableName + " (" + fieldName + " " + TypeMap(objCon, fieldType, fieldSize) + ", DELETED_FLAG " + TypeMap(objCon, fieldType, fieldSize) +
-                        ")" : "CREATE TABLE " + systemTableName + " (" +
-                        fieldName + " " + TypeMap(objCon, fieldType, fieldSize) + ")";
-
-                    break;
-
-                case eDatabaseType.DBMS_IS_SQLSRVR:
-                case eDatabaseType.DBMS_IS_ORACLE:
-                    sqlCommand = allowSoftDelete ? "CREATE TABLE " + systemTableName + " (" +
-                        fieldName + " " + TypeMap(objCon, fieldType, fieldSize) +
-                        " NOT NULL, DELETED_FLAG " + TypeMap(objCon, fieldType, fieldSize) + ")" : "CREATE TABLE " + systemTableName + " (" +
-                        fieldName + " " + TypeMap(objCon, fieldType, fieldSize) +
-                        " NOT NULL)";
-
-                    break;
-            }
-            return sqlCommand;
-        }
-        /// <summary>
         /// Function taken from Utilities bAddTable
         /// Creates table in the Database
         /// </summary>
@@ -155,7 +110,7 @@ namespace Utilities.Infrastructure
                     }
                     else
                     {
-                        sqlCommand = queryForCreateTable(ref objCon, systemTableName, fieldName, fieldType, fieldSize, allowSoftDelete);
+                        sqlCommand = QueryForCreateTable(ref objCon, systemTableName, fieldName, fieldType, fieldSize, allowSoftDelete);
                         objTrans = objCon.BeginTransaction();
                         objCmd.Transaction = objTrans;
                         objCmd.CommandText = sqlCommand;
@@ -269,6 +224,42 @@ namespace Utilities.Infrastructure
                 throw new RMAppException(Globalization.GetString("ADMForms.CreateTable.DataErr", this.clientId), objException);
             }
         }
+        /// <summary>
+        /// Returns query for creating table in the Database
+        /// </summary>
+        /// <param name="systemTableName">System Table Name</param>
+        /// <param name="userTableName">User Table Name</param>
+        /// <param name="tableType">Table Type. Admin Tracking=8, supplemental= 6, jurisdictional=9</param>
+        /// <param name="fieldName">Field Name</param>
+        /// <param name="fieldType">Field Type</param>
+        /// <param name="fieldSize">Field Size</param>
+        public string QueryForCreateTable(ref DbConnection objCon, string systemTableName, string fieldName, int fieldType, int fieldSize, bool allowSoftDelete = false)
+        {
+            string sqlCommand = string.Empty;
+            // Make the create table query
+            switch (objCon.DatabaseType)
+            {
+                case eDatabaseType.DBMS_IS_ACCESS:
+
+                    sqlCommand = allowSoftDelete ? "CREATE TABLE " + systemTableName + " (" + fieldName + " " + TypeMap(objCon, fieldType, fieldSize) + ", DELETED_FLAG " + TypeMap(objCon, fieldType, fieldSize) +
+                        ")" : "CREATE TABLE " + systemTableName + " (" +
+                        fieldName + " " + TypeMap(objCon, fieldType, fieldSize) + ")";
+
+                    break;
+
+                case eDatabaseType.DBMS_IS_SQLSRVR:
+                case eDatabaseType.DBMS_IS_ORACLE:
+                    sqlCommand = allowSoftDelete ? "CREATE TABLE " + systemTableName + " (" +
+                        fieldName + " " + TypeMap(objCon, fieldType, fieldSize) +
+                        " NOT NULL, DELETED_FLAG " + TypeMap(objCon, fieldType, fieldSize) + ")" : "CREATE TABLE " + systemTableName + " (" +
+                        fieldName + " " + TypeMap(objCon, fieldType, fieldSize) +
+                        " NOT NULL)";
+
+                    break;
+            }
+            return sqlCommand;
+        }
+
 
         /// <summary>
         /// Creates Index on Primary Key

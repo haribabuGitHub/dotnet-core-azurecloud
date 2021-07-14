@@ -5,7 +5,6 @@ using Claims.Models;
 using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections.Generic;
-using System.Text;
 using System.Xml;
 using Utilities.Infrastructure.Application.Utilties.Helpers;
 
@@ -15,7 +14,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     {
         private readonly string connString = string.Empty;
         private readonly int clientId = 0;
-       
+
 
         /// <summary>
         /// IConfiguration Service.
@@ -142,10 +141,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("TPACodeMapping.GetTPASystem.Error", this.clientId), p_objEx);
             }
-            catch (Exception )
-            {
-                throw ;
-            }
+
             finally
             {
                 objDOM = null;
@@ -200,9 +196,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 return p_objXmlDocument;
             }
-            catch (RMAppException )
+            catch (RMAppException)
             {
-                throw ;
+                throw;
             }
             catch (Exception p_objExp)
             {
@@ -210,10 +206,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             finally
             {
-                if (objElm != null)
-                {
-                    objElm = null;
-                }
+
+                objElm = null;
+
             }
         }
 
@@ -231,10 +226,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string processTableName = string.Empty;
             string rmTableName = string.Empty;
             string processId = string.Empty;
-            string lossCode = string.Empty;
-            string reserveType = string.Empty;
-            string reserveAmount = string.Empty;
-            string coverageLossLOBID = string.Empty;
             int mapCount = 0;
             int rowId = 0;
             sError = string.Empty;
@@ -283,9 +274,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 return true;
             }
-            catch (RMAppException )
+            catch (RMAppException)
             {
-                throw ;
+                throw;
             }
             catch (Exception p_objExp)
             {
@@ -293,10 +284,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             finally
             {
-                if (objTPASysXMLEle != null)
-                {
-                    objTPASysXMLEle = null;
-                }
+
+                objTPASysXMLEle = null;
+
             }
         }
 
