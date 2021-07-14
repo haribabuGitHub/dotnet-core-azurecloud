@@ -14,17 +14,7 @@ namespace Utilities.Application.Models.QueryDesigner
     [JsonObject(IsReference = true)]
     public class SearchItem
     {
-
-        /// <summary>
-        /// Gets or sets title.
-        /// </summary>
-        public string Title { get; set; }
-
-        /// <summary>
-        /// Gets or sets Visible.
-        /// </summary>
-        public string Visible { get; set; }
-
+        
         /// <summary>
         /// Gets or sets Search Name.
         /// </summary>
@@ -44,17 +34,7 @@ namespace Utilities.Application.Models.QueryDesigner
         /// Gets or sets CategoryId.
         /// </summary>
         public string CatId { get; set; }
-
-        /// <summary>
-        /// Gets or sets Href URL.
-        /// </summary>
-        public string Href { get; set; }
-
-        /// <summary>
-        /// Gets or sets Icon Name.
-        /// </summary>
-        public string IconName { get; set; }
-
+        
         /// <summary>
         /// Gets or sets List of SubMenu.
         /// </summary>
