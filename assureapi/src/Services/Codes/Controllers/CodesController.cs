@@ -105,11 +105,11 @@ namespace Claims.CodesAPI.Controllers
                     if (this.configKeys.GetValue<bool>("CloudDeployed"))
                     {
                         this.clientId = this.Request.Headers.TryGetValue("clientId", out StringValues value) ?
-                        Convert.ToInt32(RMCryptography.DecryptString(value)) : default;
+                        Convert.ToInt32(RMCryptography.DecryptString(value)) : 0;
                     }
                     else
                     {
-                        this.clientId = default;
+                        this.clientId = default(int);
                     }
                 }
 
