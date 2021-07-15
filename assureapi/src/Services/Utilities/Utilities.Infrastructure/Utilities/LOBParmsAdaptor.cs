@@ -30,10 +30,10 @@ namespace Utilities.Infrastructure
         /// <returns>Success -True or Failure -false in execution of the function</returns>
         public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            LOCParms objParms = null;
+			LocParms objParms=null;	
             try
             {
-                objParms = new LOCParms(connectionString, base.ClientId, configKeys, connectionStringKeys);
+				objParms=new LocParms(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 objParms.LanguageCode = base.userLogin.objUser.NlsCode;
                 p_objXmlOut = objParms.Get(p_objXmlIn);
                 return true;
@@ -62,10 +62,10 @@ namespace Utilities.Infrastructure
         /// <returns>Success -True or Failure -false in execution of the function</returns>
         public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            LOCParms objParms = null;
+			LocParms objParms=null;	
             try
             {
-                objParms = new LOCParms(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
+                objParms = new LocParms(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
                 bool bValidate = false;
 
                 bValidate = Validate(p_objXmlIn, ref p_objErrOut);
@@ -174,10 +174,10 @@ namespace Utilities.Infrastructure
         /// <returns>Success -True or Failure -false in execution of the function</returns>
         public bool UpdateSysClaimTypeReserve(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            LOCParms objParms = null;
+			LocParms objParms=null;	
             try
             {
-                objParms = new LOCParms(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
+                objParms = new LocParms(connectionString,userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
                 objParms.UpdateSysClaimTypeReserve(p_objXmlIn);
                 return true;
             }
@@ -204,10 +204,10 @@ namespace Utilities.Infrastructure
         /// <returns>Success -True or Failure -false in execution of the function</returns>
         public bool SaveDupNoOfDays(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            LOCParms objParms = null;
+			LocParms objParms=null;	
             try
             {
-                objParms = new LOCParms(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
+                objParms = new LocParms(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objParms.SaveDupNoOfDays(p_objXmlIn);
                 return true;
             }
@@ -232,10 +232,10 @@ namespace Utilities.Infrastructure
         /// <returns></returns>
         public bool SaveDupPolNoOfDays(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            LOCParms objParms = null;
+            LocParms objParms = null;
             try
             {
-                objParms = new LOCParms(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
+                objParms = new LocParms(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
                 bool bReturnStatus = objParms.SaveDupPolNoOfDays(p_objXmlIn);
                 return true;
             }
@@ -263,11 +263,11 @@ namespace Utilities.Infrastructure
         /// <returns>Success -True or Failure -false in execution of the function</returns>
         public bool GetReserveType(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            LOCParms objParms = null;
+			LocParms objParms=null;	
             try
             {
-                objParms = new LOCParms(connectionString, base.ClientId, configKeys, connectionStringKeys);
-                p_objXmlOut = objParms.GetReserveType(p_objXmlIn);
+				objParms=new LocParms(connectionString, base.ClientId, configKeys, connectionStringKeys);
+				p_objXmlOut=objParms.GetClaimReserveType(p_objXmlIn);
                 return true;
 
             }
@@ -284,11 +284,11 @@ namespace Utilities.Infrastructure
         }
         public bool SaveDedReserveMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            LOCParms objDedReserveMapping = null;
+            LocParms objDedReserveMapping = null;
 
             try
             {
-                objDedReserveMapping = new LOCParms(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
+                objDedReserveMapping = new LocParms(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
                 objDedReserveMapping.SaveDedReserveMapping(p_objXmlIn);
                 return true;
             }
@@ -307,10 +307,10 @@ namespace Utilities.Infrastructure
         public bool DeleteDedReserveMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
 
-            LOCParms objDedReserveMapping = null;
+            LocParms objDedReserveMapping = null;		
             try
             {
-                objDedReserveMapping = new LOCParms(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
+                objDedReserveMapping = new LocParms(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objDedReserveMapping.DeleteDedReserveMapping(p_objXmlIn);
                 return true;
             }
@@ -328,12 +328,12 @@ namespace Utilities.Infrastructure
 
         public bool GetDedResMappingDetails(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            LOCParms objParms = null;
+            LocParms objParms = null;
             string sLobCode = "";
             try
             {
                 sLobCode = p_objXmlIn.SelectSingleNode("//LineOfBusiness").InnerText;
-                objParms = new LOCParms(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objParms = new LocParms(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objParms.GetDedResMappingDetails(sLobCode);
                 return true;
 
@@ -352,10 +352,10 @@ namespace Utilities.Infrastructure
 
         public bool GetDedReserveType(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            LOCParms objParms = null;
+            LocParms objParms = null;
             try
             {
-                objParms = new LOCParms(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objParms = new LocParms(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objParms.GetDedReserveType(p_objXmlIn);
                 return true;
             }

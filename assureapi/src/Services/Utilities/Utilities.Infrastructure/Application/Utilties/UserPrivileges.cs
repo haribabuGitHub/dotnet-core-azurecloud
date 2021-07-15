@@ -477,7 +477,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             int iCounter = 0;
             string strCodeID = string.Empty;
             string sResTypeValue = string.Empty;
-            LOCParms objLOCparms;
+            LocParms objLOCparms;
             XmlDocument objXMLDom = null;
             
             try
@@ -743,7 +743,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             LobSettings lsettings = cLobSettings[Convert.ToInt32(sLOB)];
                             if (lsettings.ResByClmType)
                             {
-                                objLOCparms = new LOCParms(m_sConnStr, m_iClientId, configKeys, connectionStrings);
+                                objLOCparms = new LocParms(m_sConnStr, m_iClientId, configKeys, connectionStrings);
                                 objXMLDom = objLOCparms.GetReserveType(sLOB, sClaimType, true, ref strCodeID);
                                 if (objXMLDom != null)
                                 {
