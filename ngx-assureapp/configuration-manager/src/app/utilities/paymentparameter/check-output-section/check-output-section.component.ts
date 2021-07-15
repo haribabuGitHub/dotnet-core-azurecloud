@@ -4,10 +4,10 @@ import { List } from 'immutable';
 import { PaymentParameterService } from '../helper.service';
 import { IDropdownProperties, IFieldsBaseProperties, EFieldsType, EAction,
   IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode,
-  baseCodesPath, baseResourcePath, baseGridStatePath } from 'dxc-ngx-cdk';
+  baseCodesPath, baseResourcePath, baseGridStatePath } from '@dxc-technology/halstack-angular';
 import { Subscription} from 'rxjs'
 
-import { DxcCrudTableComponent } from 'dxc-ngx-cdk';
+import { DxcCrudTableComponent } from '@dxc-technology/halstack-angular';
 
 const ResourceRequest: IRequest = {
   url: '',

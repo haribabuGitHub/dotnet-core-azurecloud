@@ -7,7 +7,7 @@ import { MatTabGroup, MatTabHeader, MatTab } from '@angular/material/tabs';
 
 //import { GlobalSearchService } from './../../core/services/global-search.service';
 import { PaymentParameterService } from './helper.service';
-import { MessageService, DxcResizeService, ConfigurationsetupService, DxcConfirmationDialogService } from 'dxc-ngx-cdk';
+import { MessageService, DxcResizeService, ConfigurationsetupService, DxcConfirmationDialogService } from '@dxc-technology/halstack-angular';
 
 enum Tab {
   check,

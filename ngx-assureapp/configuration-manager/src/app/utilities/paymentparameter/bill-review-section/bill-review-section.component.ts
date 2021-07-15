@@ -3,7 +3,7 @@ import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
 import { HttpParams } from '@angular/common/http';
 
-import { IRequest, EMethod, ELookupType } from 'dxc-ngx-cdk';
+import { IRequest, EMethod, ELookupType } from '@dxc-technology/halstack-angular';
 import { PaymentParameterService } from '../helper.service';
 
 @Component({

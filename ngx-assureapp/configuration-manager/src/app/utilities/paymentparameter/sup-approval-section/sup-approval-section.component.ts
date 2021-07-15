@@ -4,7 +4,7 @@ import { List } from 'immutable';
 import { Subscription} from 'rxjs'
 
 import { PaymentParameterService } from '../helper.service';
-import { DxcLabelComponent } from 'dxc-ngx-cdk';
+import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
 
 @Component({
   selector: 'app-sup-approval-section',

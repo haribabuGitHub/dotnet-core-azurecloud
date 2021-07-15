@@ -7,7 +7,7 @@ import { MatCardModule } from '@angular/material/card';
 import { FormsModule } from '@angular/forms';
 import {
   DxcSearchModule, DxcSortModule
-} from 'dxc-ngx-cdk';
+} from '@dxc-technology/halstack-angular';
 
 @NgModule({
   declarations: [MenuConfigurationComponent],

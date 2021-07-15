@@ -1,6 +1,6 @@
 import { Router, ActivatedRoute } from '@angular/router';
 import { delay } from 'rxjs/operators';
-import { DxcResizeService, scriptEditorRoute, DxcConfirmationDialogService, ConfigurationsetupService, MessageService } from 'dxc-ngx-cdk';
+import { DxcResizeService, scriptEditorRoute, DxcConfirmationDialogService, ConfigurationsetupService, MessageService } from '@dxc-technology/halstack-angular';
 import { FormGroup, FormBuilder } from '@angular/forms';
 import { ScriptEditorHelper } from './script-editor-helper';
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
@@ -194,7 +194,7 @@ export class ScriptEditorComponent implements OnInit {
 
     let script = this.scripts.filter((x: any) => x.type === this.currentScriptType.id
       && x.name === this.currentModelType.value);
-    let scriptJS = fromJS(script);
+    let scriptJS = fromJS(script) as List<any>;
     if (scriptJS && scriptJS.count() > 0) {
       let message = this.resources.selectselectionconf
         .description.replace("#scriptmodel#", this.currentModelType.label)

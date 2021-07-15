@@ -9,7 +9,7 @@ import { APP_INITIALIZER, NgModule } from '@angular/core';
 import { AppComponent } from './app.component';
 import { ToastrModule } from 'ngx-toastr';
 import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
-import { DxcCommonModule, DxcSpinnerModule, DxcSizeDetectorModule, DxcResizeService, DxcDateModule, DxcConfirmationDialogModule, DxcLocalStorageModule, ThemeModule, ThemeService } from 'dxc-ngx-cdk';
+import { DxcCommonModule, DxcSpinnerModule, DxcSizeDetectorModule, DxcResizeService, DxcDateModule, DxcConfirmationDialogModule, DxcLocalStorageModule, ThemeModule, ThemeService } from '@dxc-technology/halstack-angular';
 import { MatDialogModule } from '@angular/material/dialog';
 export function startupServiceFactory(startupService: AppInitializer) {
   return (): Promise<any> => {

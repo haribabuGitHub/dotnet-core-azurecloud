@@ -2,7 +2,7 @@ import { Component, OnInit, Input, OnChanges, SimpleChanges,ViewChild } from '@a
 import { FormGroup } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import {LobparametersetupService} from './../helper.service';
-import { DxcLabelComponent } from 'dxc-ngx-cdk';
+import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
 
 @Component({
   selector: 'app-automailmerge-printing-section',

@@ -1,6 +1,6 @@
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input } from '@angular/core';
-import { DxcActivationCode } from 'dxc-ngx-cdk';
+import { DxcActivationCode } from '@dxc-technology/halstack-angular';
 
 @Component({
   selector: 'app-script-editor-section',

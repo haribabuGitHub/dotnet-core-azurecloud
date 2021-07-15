@@ -1,8 +1,8 @@
 import { GeneralsystemparameterService } from './../helper.service';
-import {tpacodemappingURL, tpacodemappingdeleteURL, IRequest, EMethod } from 'dxc-ngx-cdk';
+import {tpacodemappingURL, tpacodemappingdeleteURL, IRequest, EMethod } from '@dxc-technology/halstack-angular';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, ViewChild } from '@angular/core';
-import { DxcLabelComponent } from 'dxc-ngx-cdk';
+import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
 
 const TPAReq: IRequest = {
   url: '',

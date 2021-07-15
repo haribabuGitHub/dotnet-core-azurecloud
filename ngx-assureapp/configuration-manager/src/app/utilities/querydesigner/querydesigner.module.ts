@@ -24,7 +24,7 @@ import {
 
   DxcSelectModule, DxcSubHeadingModule, DxcTextEditorModule,
   DxcToolbarModule
-} from 'dxc-ngx-cdk';
+} from '@dxc-technology/halstack-angular';
 import { NgxMarkjsModule } from 'ngx-markjs';
 import { QueryDesignerComponent } from './querydesigner.component';
 import { QueryDesignerRoutes } from './querydesigner.routing';

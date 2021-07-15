@@ -2,7 +2,7 @@ import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Subscription} from 'rxjs'
 
-import { DxcLabelComponent } from 'dxc-ngx-cdk';
+import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
 
 @Component({
   selector: 'app-roll-up-section',

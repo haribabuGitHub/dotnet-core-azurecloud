@@ -1,4 +1,4 @@
-import { ConfigurationsetupService, EMethod, DxcConfirmationDialogService, LocalStorageService,IRequest } from 'dxc-ngx-cdk';
+import { ConfigurationsetupService, EMethod, DxcConfirmationDialogService, LocalStorageService,IRequest } from '@dxc-technology/halstack-angular';
 import { MessageService } from './../../../message.service';
 import { ScriptEditor, ScriptType } from './../script-editor.component';
 import { FormGroup, FormBuilder } from '@angular/forms';
@@ -121,7 +121,7 @@ export class EditorComponent implements OnInit {
   expandTemplate = (templateSection: ScriptType) => {
     let isDirty = this.editorForm.dirty;
     this.editorRef.formatCode();
-    this.scriptTypeTemplates = fromJS(this.scriptTemplates.filter((x) => parseInt(x.scriptType) == templateSection.id));
+    this.scriptTypeTemplates = fromJS(this.scriptTemplates.filter((x) => parseInt(x.scriptType) == templateSection.id)) as List<Template>;
     if (this.scriptTypeTemplates && this.scriptTypeTemplates.count() > 0) {
       this.isTemplateExpanded = true;
     } else {
@@ -141,16 +141,15 @@ export class EditorComponent implements OnInit {
     this.currentHelpSection = helpSection;
     if (helpSection.type == 7) {
       this.helper.getModelProperty(this.scriptModel).subscribe((response: any) => {
-        this.helpModelTemplates = fromJS(response._embedded.property);
+        this.helpModelTemplates = fromJS(response._embedded.property) as List<ScriptModelDetail>;
       })
     } else {
       this.helper.getScriptHelp(helpSection).subscribe((response: any) => {
-        this.helpTemplates = fromJS(response._embedded.helps);
+        this.helpTemplates = fromJS(response._embedded.helps) as List<ScriptEditorModelDetail>;;
       })
     }
   }
-
-
+  
   closeTemplateDialog = () => {
     this.isTemplateExpanded = false;
   }
@@ -169,7 +168,7 @@ export class EditorComponent implements OnInit {
       return;
     }
     this.helper.getModelProperty(event.toString()).subscribe((response: any) => {
-      this.helpModelTemplates = fromJS(response._embedded.property);
+      this.helpModelTemplates = fromJS(response._embedded.property) as List<ScriptModelDetail>;
     })
   }
 

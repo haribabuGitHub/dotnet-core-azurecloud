@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FlmaxrateComponent } from './flmaxrate.component';
 import { FLMaxRateSetupRoutes } from './flmaxrate-routing.module';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import {DxcCrudTableModule,DxcModalFormModule,DxcTextareaModule} from 'dxc-ngx-cdk';
+import {DxcCrudTableModule,DxcModalFormModule,DxcTextareaModule} from '@dxc-technology/halstack-angular';
 
 
 

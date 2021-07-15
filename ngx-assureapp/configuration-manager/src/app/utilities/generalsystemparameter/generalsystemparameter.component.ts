@@ -1,6 +1,6 @@
 import { MatTabGroup, MatTabHeader, MatTab } from '@angular/material/tabs';
 import { MessageService } from './../../message.service';
-import { DxcResizeService, DxcConfirmationDialogService, ConfigurationsetupService } from 'dxc-ngx-cdk';
+import { DxcResizeService, DxcConfirmationDialogService, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { List } from 'immutable';
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';

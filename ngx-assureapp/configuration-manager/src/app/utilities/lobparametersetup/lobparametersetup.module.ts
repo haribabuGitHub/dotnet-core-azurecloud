@@ -19,7 +19,7 @@ import {
   DxcModalFormModule, DxcNumberModule, DxcResourceModule, DxcSearchModule,
   DxcTextEditorModule, DxcInputTextModule,
   DxcTimeModule, DxcToolbarModule
-} from 'dxc-ngx-cdk';
+} from '@dxc-technology/halstack-angular';
 
 
 import { LobparametersetupComponent } from './lobparametersetup.component';

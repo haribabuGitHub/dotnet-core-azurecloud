@@ -1,7 +1,7 @@
 import { GeneralsystemparameterService } from './../helper.service';
 import { FormGroup, Validators, AbstractControl } from '@angular/forms';
 import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
-import { DxcActivationCode } from 'dxc-ngx-cdk';
+import { DxcActivationCode } from '@dxc-technology/halstack-angular';
 
 @Component({
   selector: 'app-mediainterface-section',

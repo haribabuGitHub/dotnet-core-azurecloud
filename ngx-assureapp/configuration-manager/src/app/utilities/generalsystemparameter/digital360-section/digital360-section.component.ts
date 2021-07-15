@@ -1,10 +1,10 @@
-import { IRequest, EMethod, Mode, GridMode, ELookupType, baseCodesPath } from 'dxc-ngx-cdk';
+import { IRequest, EMethod, Mode, GridMode, ELookupType, baseCodesPath } from '@dxc-technology/halstack-angular';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
 import { GeneralsystemparameterService } from '../helper.service';
 import { List } from 'immutable';
-import { DxcLabelComponent } from 'dxc-ngx-cdk';
+import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
 
 
 const resourceRequest: IRequest = {

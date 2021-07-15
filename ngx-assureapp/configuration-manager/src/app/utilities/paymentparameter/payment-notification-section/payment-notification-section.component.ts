@@ -3,8 +3,8 @@ import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
 
 import { IDropdownProperties, IFieldsBaseProperties, EFieldsType, IUserLookupProperties,
-  ELookupType, Mode, GridMode, EUserLookupOptions, EAction } from 'dxc-ngx-cdk';
-  import { DxcCrudTableComponent } from 'dxc-ngx-cdk';
+  ELookupType, Mode, GridMode, EUserLookupOptions, EAction } from '@dxc-technology/halstack-angular';
+  import { DxcCrudTableComponent } from '@dxc-technology/halstack-angular';
 
 
 @Component({

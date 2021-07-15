@@ -6,7 +6,7 @@ import { MatTabGroup } from '@angular/material/tabs';
 import {
   baseCodesPath, ResourceRequestService, baseResourcePath,
   baseGridStatePath, IRequest, EMethod, MessageService
-} from 'dxc-ngx-cdk';
+} from '@dxc-technology/halstack-angular';
 import { HttpParams } from '@angular/common/http';
 
 const utilitiesResourcePageId = 575;

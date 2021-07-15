@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
 import { Global360DataService } from './helper.service'
-import { IRequest, EMethod } from 'dxc-ngx-cdk';
+import { IRequest, EMethod } from '@dxc-technology/halstack-angular';
 import { Subscription } from 'rxjs';
 
 const ResourceRequest: IRequest = {

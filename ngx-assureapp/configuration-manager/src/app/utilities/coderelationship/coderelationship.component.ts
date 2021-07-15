@@ -4,7 +4,7 @@ import { FormBuilder, FormGroup, Validators, FormControl } from "@angular/forms"
 import { List } from 'immutable';
 import { MessageService } from './../../message.service';
 import { Observable, Subscription } from 'rxjs';
-import { DxcConfirmationDialogService } from 'dxc-ngx-cdk';
+import { DxcConfirmationDialogService } from '@dxc-technology/halstack-angular';
 import { MatTabGroup } from '@angular/material/tabs';
 import { MatTabHeader } from '@angular/material/tabs';
 import { MatTab } from '@angular/material/tabs/tab';

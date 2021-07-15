@@ -2,7 +2,7 @@ import { GeneralsystemparameterService } from './../helper.service';
 import { List } from 'immutable';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild } from '@angular/core';
-import { DxcActivationCode, DxcLabelComponent } from 'dxc-ngx-cdk';
+import { DxcActivationCode, DxcLabelComponent } from '@dxc-technology/halstack-angular';
 
 @Component({
   selector: 'app-data-colection-section',

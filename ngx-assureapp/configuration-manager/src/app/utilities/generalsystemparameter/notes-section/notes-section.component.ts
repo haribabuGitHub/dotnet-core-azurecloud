@@ -1,12 +1,12 @@
-import { IRequest, EMethod, Mode, GridMode, ELookupType, baseCodesPath } from 'dxc-ngx-cdk';
+import { IRequest, EMethod, Mode, GridMode, ELookupType, baseCodesPath } from '@dxc-technology/halstack-angular';
 import { List } from 'immutable';
 import { GeneralsystemparameterService } from './../helper.service';
 import { FormGroup } from '@angular/forms';
 import { HttpParams } from '@angular/common/http';
 import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild } from '@angular/core';
-import { DxcActivationCode } from 'dxc-ngx-cdk';
+import { DxcActivationCode } from '@dxc-technology/halstack-angular';
 
-import { DxcLabelComponent } from 'dxc-ngx-cdk';
+import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
 const NoteTypeRequest: IRequest = {
   url: '',
   methodtype: EMethod.GET

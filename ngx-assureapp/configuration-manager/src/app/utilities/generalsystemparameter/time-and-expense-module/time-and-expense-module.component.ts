@@ -1,7 +1,7 @@
 import { GeneralsystemparameterService } from './../helper.service';
 import { List } from 'immutable';
 import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
-import { DxcActivationCode } from 'dxc-ngx-cdk';
+import { DxcActivationCode } from '@dxc-technology/halstack-angular';
 import { FormGroup } from '@angular/forms';
 
 @Component({

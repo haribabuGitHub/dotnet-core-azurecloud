@@ -1,8 +1,8 @@
 import { HttpParams } from '@angular/common/http';
 import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { IRequest,MessageService, EMethod, baseCodesPath, ELookupType, Mode, GridMode, ICodeLookupProperties, EFieldsType, IFieldsBaseProperties, EAction, IDropdownProperties, deductibleMappingURL, deductibleMappingDeleteURL, ConfigurationsetupService } from 'dxc-ngx-cdk';
-import { DxcCrudTableComponent } from 'dxc-ngx-cdk';
+import { IRequest,MessageService, EMethod, baseCodesPath, ELookupType, Mode, GridMode, ICodeLookupProperties, EFieldsType, IFieldsBaseProperties, EAction, IDropdownProperties, deductibleMappingURL, deductibleMappingDeleteURL, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
+import { DxcCrudTableComponent } from '@dxc-technology/halstack-angular';
 import { List } from 'immutable';
 import { Subscription } from 'rxjs';
 import { LobparametersetupService } from '../helper.service';

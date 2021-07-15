@@ -2,8 +2,8 @@ import { MessageService } from './../../../message.service';
 import { Component, OnInit, Input, OnChanges, SimpleChanges,ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { LobparametersetupService } from './../helper.service';
-import { IRequest, EMethod, baseCodesPath, ELookupType, Mode, GridMode, EAction } from 'dxc-ngx-cdk';
-import { DxcLabelComponent } from 'dxc-ngx-cdk';
+import { IRequest, EMethod, baseCodesPath, ELookupType, Mode, GridMode, EAction } from '@dxc-technology/halstack-angular';
+import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
 import { Subscription } from 'rxjs';
 import { HttpParams } from '@angular/common/http';
 

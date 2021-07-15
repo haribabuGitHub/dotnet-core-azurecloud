@@ -3,7 +3,7 @@
         <div *ngIf="!showMenu" class="col-md-8">
             <dxc-label class="float-left" [text]="resources | resource: 'msgPageHeader'" id="lbl_pageCategoryList">
             </dxc-label>
-            <div class="float-left">
+            <div class="float-left col-md-3">
                 <dxc-select [customHandler]="false"  sizes="fitContent" margin="small" (onChange)="getLocalResources($event)"
                     formControlName="selectedPageCategoryList" id="pageCategoryList"
                     arialabelledby="lbl_pageCategoryList">
@@ -15,7 +15,7 @@
         </div>
         <div class="col-md-4">
             <dxc-label class="float-left" [text]="resources | resource: 'lblSelectType'" id="lbl_resourceTypeList"></dxc-label>
-            <div class="float-left">
+            <div class="float-left col-md-7">
                 <dxc-select [customHandler]="false"   sizes="fitContent" margin="small" (onChange)="loadLocalTypeResources($event)"
                    formControlName="selectedLocalResourceTypeList" id="localResourceTypeList"
                     arialabelledby="lbl_localResourceTypeList">

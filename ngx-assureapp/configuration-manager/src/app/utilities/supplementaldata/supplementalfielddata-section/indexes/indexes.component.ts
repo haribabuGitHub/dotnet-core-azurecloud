@@ -1,11 +1,11 @@
 import { Router, ActivatedRoute } from '@angular/router';
-import { indexListUrl, indexCreateUrl, MessageService, IRequest, EMethod, IFieldsBaseProperties, EFieldsType, EAction, IDropdownProperties, ITextInputProperties, DefaultColumnSize } from 'dxc-ngx-cdk';
+import { indexListUrl, indexCreateUrl, MessageService, IRequest, EMethod, IFieldsBaseProperties, EFieldsType, EAction, IDropdownProperties, ITextInputProperties, DefaultColumnSize } from '@dxc-technology/halstack-angular';
 import { SupplementalDataService } from './../../helper.service';
 import { FormGroup, FormBuilder } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, OnChanges, ChangeDetectorRef, ViewChild } from '@angular/core';
 import { List } from 'immutable';
 import { Subscription } from 'rxjs';
-import { DxcCrudTableComponent } from 'dxc-ngx-cdk';
+import { DxcCrudTableComponent } from '@dxc-technology/halstack-angular';
 
 let reqdata = {
   IndexName: '',

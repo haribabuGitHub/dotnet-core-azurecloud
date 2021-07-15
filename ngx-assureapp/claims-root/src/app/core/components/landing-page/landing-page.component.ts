@@ -1,4 +1,4 @@
-import { ConfigurationsetupService } from 'dxc-ngx-cdk';
+import { ConfigurationsetupService } from '@dxc-technology/halstack-angular';
 import { Component, OnInit } from '@angular/core';
 
 @Component({

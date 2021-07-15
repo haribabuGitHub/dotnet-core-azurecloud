@@ -17,7 +17,7 @@ import {
   DxcModalFormModule, DxcNumberModule, DxcResourceModule, DxcSearchModule,
   DxcTextEditorModule, DxcInputTextModule,
   DxcTimeModule, DxcToolbarModule, DxcSubHeadingModule
-} from 'dxc-ngx-cdk';
+} from '@dxc-technology/halstack-angular';
 
 import { AutoFroiAccordRoutingModule } from './auto-froi-accord-routing.module';
 import { AutoFroiAccordSetupComponent } from './auto-froi-accord-setup/auto-froi-accord-setup.component';

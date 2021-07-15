@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup } from "@angular/forms";
-import { ConfigurationsetupService, DxcConfirmationDialogService, DxcResizeService, MessageService } from 'dxc-ngx-cdk';
+import { ConfigurationsetupService, DxcConfirmationDialogService, DxcResizeService, MessageService } from '@dxc-technology/halstack-angular';
 import { delay, take } from 'rxjs/operators';
 import { QueryDesignerService } from './helper.service';
 

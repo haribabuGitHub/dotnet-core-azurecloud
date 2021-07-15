@@ -4,11 +4,11 @@ import {
   IDropdownProperties, IFieldsBaseProperties, EFieldsType, EAction,
   IRequest, EMethod, ELookupType, Mode, GridMode,
   DxcConfirmationDialogService, MessageService
-} from 'dxc-ngx-cdk';
+} from '@dxc-technology/halstack-angular';
 import { FormBuilder, FormGroup, Validators, FormControl } from "@angular/forms";
 import { List } from 'immutable';
 import { ActivatedRoute, Router } from '@angular/router'
-import { DxcCrudTableComponent } from 'dxc-ngx-cdk';
+import { DxcCrudTableComponent } from '@dxc-technology/halstack-angular';
 import { Subscription } from 'rxjs';
 
 

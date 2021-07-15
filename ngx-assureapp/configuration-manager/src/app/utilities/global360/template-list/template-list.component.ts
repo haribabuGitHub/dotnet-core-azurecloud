@@ -1,6 +1,6 @@
 import { Component, OnInit ,Output ,EventEmitter, Input} from '@angular/core';
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
-import { ConfigurationsetupService, DxcConfirmationDialogService, MessageService } from 'dxc-ngx-cdk';
+import { ConfigurationsetupService, DxcConfirmationDialogService, MessageService } from '@dxc-technology/halstack-angular';
 import { Global360DataService } from './../helper.service';
 import {​​​​​​​​ Router,ActivatedRoute}​​​​​​​​ from'@angular/router';
 

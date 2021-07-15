@@ -3,8 +3,8 @@ import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild } from '@angular/core';
 import { pairwise, startWith } from 'rxjs/operators'
 import { Subscription} from 'rxjs'
-import { DxcConfirmationDialogService, ConfigurationsetupService } from 'dxc-ngx-cdk';
-import { DxcLabelComponent } from 'dxc-ngx-cdk';
+import { DxcConfirmationDialogService, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
+import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
 
 
 @Component({

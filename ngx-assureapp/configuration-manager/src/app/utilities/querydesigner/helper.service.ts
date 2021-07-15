@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { IRequest, EMethod, ResourceRequestService, baseResourcePath, baseGridStatePath } from 'dxc-ngx-cdk';
+import { IRequest, EMethod, ResourceRequestService, baseResourcePath, baseGridStatePath } from '@dxc-technology/halstack-angular';
 import { Observable } from 'rxjs';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { List } from 'immutable';

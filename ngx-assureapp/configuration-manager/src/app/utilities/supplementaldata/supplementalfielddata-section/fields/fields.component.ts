@@ -1,12 +1,12 @@
 import { Router, ActivatedRoute } from '@angular/router';
-import { fieldListUrl, fieldCreateUrl, MessageService, IRequest, EMethod, IFieldsBaseProperties, EFieldsType, ICheckboxProperties, ITextAreaInputProperties, ICodeLookupProperties, EAction, IOrghLookupProperties, IDropdownProperties, ITextInputProperties, ELookupType, Mode, GridMode, baseCodesPath, supplementalfieldsURL, baseGridStatePath, DefaultColumnSize } from 'dxc-ngx-cdk';
+import { fieldListUrl, fieldCreateUrl, MessageService, IRequest, EMethod, IFieldsBaseProperties, EFieldsType, ICheckboxProperties, ITextAreaInputProperties, ICodeLookupProperties, EAction, IOrghLookupProperties, IDropdownProperties, ITextInputProperties, ELookupType, Mode, GridMode, baseCodesPath, supplementalfieldsURL, baseGridStatePath, DefaultColumnSize } from '@dxc-technology/halstack-angular';
 import { SupplementalDataService } from './../../helper.service';
 import { FormBuilder, FormGroup, FormControl, ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, OnChanges, ChangeDetectorRef, AfterViewInit, ViewChild } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
 import { List } from 'immutable';
 import { Subscription } from 'rxjs';
-import { DxcCrudTableComponent } from 'dxc-ngx-cdk';
+import { DxcCrudTableComponent } from '@dxc-technology/halstack-angular';
 
 const CodeRequest: IRequest = {
   url: '',

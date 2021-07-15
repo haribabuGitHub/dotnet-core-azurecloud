@@ -2,8 +2,8 @@ import { Component, OnInit, Input, ChangeDetectorRef, ViewChild } from '@angular
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Global360DataService } from './../../helper.service';
 import { MessageService } from './../../../../message.service';
-import { IFieldsBaseProperties, EFieldsType, EAction, IDropdownOption, ICodes } from 'dxc-ngx-cdk';
-import { DxcCrudTableComponent } from 'dxc-ngx-cdk';
+import { IFieldsBaseProperties, EFieldsType, EAction, IDropdownOption, ICodes } from '@dxc-technology/halstack-angular';
+import { DxcCrudTableComponent } from '@dxc-technology/halstack-angular';
 import { List } from 'immutable';
 import { HttpClient } from '@angular/common/http';
 import { GridMapping, TemplateMapping } from '../../models/template-mapping.model';

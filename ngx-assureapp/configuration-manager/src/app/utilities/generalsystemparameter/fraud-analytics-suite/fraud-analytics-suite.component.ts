@@ -1,10 +1,10 @@
-import { DxcLabelComponent } from 'dxc-ngx-cdk';
+import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
 import { List } from 'immutable';
 import { GeneralsystemparameterService } from './../helper.service';
 import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild }
  from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { DxcActivationCode } from 'dxc-ngx-cdk';
+import { DxcActivationCode } from '@dxc-technology/halstack-angular';
 
 @Component({
   selector: 'app-fraud-analytics-suite',

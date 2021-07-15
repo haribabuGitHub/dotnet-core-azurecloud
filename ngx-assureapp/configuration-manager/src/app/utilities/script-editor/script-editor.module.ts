@@ -12,7 +12,7 @@ import {
   DxcButtonModule, DxcCodeEditorModule, DxcDateModule, DxcDialogModule, DxcInputTextModule,
   DxcLabelModule, DxcListModule, DxcModalFormModule, DxcSearchModule,
   DxcToolbarModule, DxcResourceModule, DxcSelectModule, DxcListSearchModule, DxcSubHeadingModule
-} from 'dxc-ngx-cdk';
+} from '@dxc-technology/halstack-angular';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';

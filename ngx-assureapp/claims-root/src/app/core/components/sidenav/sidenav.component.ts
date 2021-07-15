@@ -1,7 +1,7 @@
 import { IRoute } from '../../../services/route-navigation.service';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { RouteNavigationService } from '../../../services/route-navigation.service';
-import { DxcConfirmationDialogService, ConfigurationsetupService, MessageService } from 'dxc-ngx-cdk';
+import { DxcConfirmationDialogService, ConfigurationsetupService, MessageService } from '@dxc-technology/halstack-angular';
 import { Router } from '@angular/router';
 import { interval } from 'rxjs';
 @Component({

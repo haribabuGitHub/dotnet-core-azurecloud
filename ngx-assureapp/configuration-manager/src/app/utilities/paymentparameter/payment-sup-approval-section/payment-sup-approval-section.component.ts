@@ -4,8 +4,8 @@ import { List } from 'immutable';
 import { Subscription} from 'rxjs'
 
 import { PaymentParameterService } from '../helper.service';
-import { IRequest, EMethod, ELookupType, Mode, GridMode, baseCodesPath, baseResourcePath, baseGridStatePath } from 'dxc-ngx-cdk';
-import { DxcLabelComponent } from 'dxc-ngx-cdk';
+import { IRequest, EMethod, ELookupType, Mode, GridMode, baseCodesPath, baseResourcePath, baseGridStatePath } from '@dxc-technology/halstack-angular';
+import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
 
 const ResourceRequest: IRequest = {
   url: '',

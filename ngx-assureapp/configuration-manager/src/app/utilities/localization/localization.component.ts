@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { ConfigurationsetupService, DxcConfirmationDialogService, EMethod, IRequest, MessageService, DxcResizeService } from 'dxc-ngx-cdk';
+import { ConfigurationsetupService, DxcConfirmationDialogService, EMethod, IRequest, MessageService, DxcResizeService } from '@dxc-technology/halstack-angular';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { List } from 'immutable';
 import { delay } from 'rxjs/operators';

@@ -7,7 +7,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { NgModule, APP_INITIALIZER } from '@angular/core';
 import { AppComponent } from './app.component';
 import { CookieService } from 'ngx-cookie-service';
-import { DxcCommonModule, DxcLocalStorageModule, DxcConfirmationDialogModule, ThemeModule, ThemeService} from 'dxc-ngx-cdk';
+import { DxcCommonModule, DxcLocalStorageModule, DxcConfirmationDialogModule, ThemeModule, ThemeService} from '@dxc-technology/halstack-angular';
 import { HttpClientModule } from '@angular/common/http';
 import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
 

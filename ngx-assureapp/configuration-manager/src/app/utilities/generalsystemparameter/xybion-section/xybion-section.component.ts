@@ -1,11 +1,11 @@
-import { IRequest, EMethod, Mode, GridMode, ELookupType } from 'dxc-ngx-cdk';
+import { IRequest, EMethod, Mode, GridMode, ELookupType } from '@dxc-technology/halstack-angular';
 import { GeneralsystemparameterService } from './../helper.service';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
-import { DxcActivationCode } from 'dxc-ngx-cdk';
+import { DxcActivationCode } from '@dxc-technology/halstack-angular';
 
-import { DxcLabelComponent } from 'dxc-ngx-cdk';
+import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
 
 const gridRequest: IRequest = {
   url: '/RiskmasterAPI/codes/list',

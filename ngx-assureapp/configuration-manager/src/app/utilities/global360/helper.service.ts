@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { IRequest, EMethod, ResourceRequestService, baseResourcePath, IDropdownOption, IDropdownProperties, EFieldsType, ITextInputProperties, ICodeLookupProperties, ELookupType, Mode, GridMode, baseCodesPath, ICheckboxProperties, IOrghLookupProperties, DefaultColumnSize } from 'dxc-ngx-cdk';
+import { IRequest, EMethod, ResourceRequestService, baseResourcePath, IDropdownOption, IDropdownProperties, EFieldsType, ITextInputProperties, ICodeLookupProperties, ELookupType, Mode, GridMode, baseCodesPath, ICheckboxProperties, IOrghLookupProperties, DefaultColumnSize } from '@dxc-technology/halstack-angular';
 import { Observable } from 'rxjs';
 import { FormBuilder, FormGroup, FormControl, Validators } from '@angular/forms';
 

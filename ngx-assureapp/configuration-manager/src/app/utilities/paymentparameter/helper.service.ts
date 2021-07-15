@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { List } from 'immutable';
-import { IRequest, EMethod, baseResourcePath, ResourceRequestService } from 'dxc-ngx-cdk';
+import { IRequest, EMethod, baseResourcePath, ResourceRequestService } from '@dxc-technology/halstack-angular';
 import { Observable } from 'rxjs';
 import { FormBuilder, FormGroup } from '@angular/forms';
 const paymentParametersResourcePageId = 576;

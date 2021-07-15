@@ -1,4 +1,4 @@
-import { ConfigurationsetupService, LocalStorageService, ThemeService } from 'dxc-ngx-cdk';
+import { ConfigurationsetupService, LocalStorageService, ThemeService } from '@dxc-technology/halstack-angular';
 import { AppService } from './app.service';
 import { Component, OnInit, Inject } from '@angular/core';
 import { darkTheme, lightTheme } from '../assets/themesProperties';

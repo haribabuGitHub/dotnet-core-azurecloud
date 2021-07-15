@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { MessageService as Toaster } from 'dxc-ngx-cdk';
+import { MessageService as Toaster } from '@dxc-technology/halstack-angular';
 
 @Injectable({
   providedIn: 'root'

@@ -8,7 +8,7 @@ import {
   ResourceRequestService,
   IRequest, EMethod, ConfigurationsetupService,
   baseCodesPath, baseResourcePath, baseGridStatePath
-} from 'dxc-ngx-cdk';
+} from '@dxc-technology/halstack-angular';
 
 const utilitiesResourcePageId = 574;
 

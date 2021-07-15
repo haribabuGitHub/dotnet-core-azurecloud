@@ -6,7 +6,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { baseGroupsPath, baseUsersPath, ConfigurationsetupService, DxcConfirmationDialogService, ELookupType, EMethod, EUserLookupOptions,IFieldsBaseProperties,
   EAction,
-  DxcCrudTableComponent, GridMode, IRequest, Mode } from 'dxc-ngx-cdk';
+  DxcCrudTableComponent, GridMode, IRequest, Mode } from '@dxc-technology/halstack-angular';
 import { List } from 'immutable';
 import { Subscription } from 'rxjs';
 import { take } from 'rxjs/operators';

@@ -4,8 +4,8 @@ import { FormGroup } from '@angular/forms';
 import { IRequest, EMethod, IDropdownProperties, ICheckboxProperties, ICodeLookupProperties, IFieldsBaseProperties, 
   EFieldsType, EAction, ELookupType, Mode, GridMode,
   financialkeydeleteURL, financialkeyURL, financialkeyControlDataURL, financiallistURL, baseCodesPath, financialKeySetingURL,
-  MessageService, ConfigurationsetupService } from 'dxc-ngx-cdk';
-import { DxcCrudTableComponent } from 'dxc-ngx-cdk';
+  MessageService, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
+import { DxcCrudTableComponent } from '@dxc-technology/halstack-angular';
 import { List } from 'immutable';
 import { Subscription} from 'rxjs'
 import { PaymentParameterService } from '../helper.service';

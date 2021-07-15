@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormControl } from "@angular/forms";
-import { DxcConfirmationDialogService, MessageService } from 'dxc-ngx-cdk';
+import { DxcConfirmationDialogService, MessageService } from '@dxc-technology/halstack-angular';
 import { MatTabGroup, MatTabHeader, MatTab } from '@angular/material/tabs';
 import { AutoFroiAccordDataService } from '../helper.service';
 

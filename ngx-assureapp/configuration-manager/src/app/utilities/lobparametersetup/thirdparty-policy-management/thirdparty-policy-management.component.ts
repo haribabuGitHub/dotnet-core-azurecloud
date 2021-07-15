@@ -1,6 +1,6 @@
 import { Component, OnInit, Input} from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { DxcActivationCode } from 'dxc-ngx-cdk';
+import { DxcActivationCode } from '@dxc-technology/halstack-angular';
 
 import { Subscription } from 'rxjs';
 

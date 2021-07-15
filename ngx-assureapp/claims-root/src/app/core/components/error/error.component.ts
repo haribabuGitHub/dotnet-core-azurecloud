@@ -14,7 +14,7 @@ export interface Fruit {
 }
 
 import { IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode }
-  from 'dxc-ngx-cdk';
+  from '@dxc-technology/halstack-angular';
 import { List } from 'immutable';
 
 const EventTypeRequest: IRequest = {

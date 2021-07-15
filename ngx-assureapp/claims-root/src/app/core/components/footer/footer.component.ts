@@ -1,4 +1,4 @@
-import { ConfigurationsetupService, LocalStorageService } from 'dxc-ngx-cdk';
+import { ConfigurationsetupService, LocalStorageService } from '@dxc-technology/halstack-angular';
 import { Component, OnInit } from '@angular/core';
 
 @Component({

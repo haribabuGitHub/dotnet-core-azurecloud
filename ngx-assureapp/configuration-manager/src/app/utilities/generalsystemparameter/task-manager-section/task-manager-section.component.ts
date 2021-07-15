@@ -2,7 +2,7 @@ import { FormGroup } from '@angular/forms';
 import { GeneralsystemparameterService } from './../helper.service';
 import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
-import { baseUsersPath, baseGroupsPath, ConfigurationsetupService, LocalStorageService, DxcLabelComponent, IRequest, EMethod, ELookupType, Mode, GridMode, EUserLookupOptions } from 'dxc-ngx-cdk';
+import { baseUsersPath, baseGroupsPath, ConfigurationsetupService, LocalStorageService, DxcLabelComponent, IRequest, EMethod, ELookupType, Mode, GridMode, EUserLookupOptions } from '@dxc-technology/halstack-angular';
 
 const UserGridRequest: IRequest = {
   url: '',

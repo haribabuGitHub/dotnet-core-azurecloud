@@ -23,7 +23,7 @@ import {
   DxcSizeDetectorModule,
   DxcResizeService,
   DxcButtonModule, DxcSwitchModule, DxcAccordionGroupModule, DxcAccordionModule
-} from 'dxc-ngx-cdk';
+} from '@dxc-technology/halstack-angular';
 import { MainComponent } from './components/main/main.component';
 import { FooterComponent } from './components/footer/footer.component';
 import { HeaderComponent } from './components/header/header.component';

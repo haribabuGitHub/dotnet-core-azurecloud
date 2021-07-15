@@ -3,7 +3,7 @@ import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
 import { IRequest, EMethod, ELookupType, Mode, baseCodesPath, GridMode,
   DxcActivationCode }
- from 'dxc-ngx-cdk';
+ from '@dxc-technology/halstack-angular';
 
 const EventTypeRequest: IRequest = {
   url: '',

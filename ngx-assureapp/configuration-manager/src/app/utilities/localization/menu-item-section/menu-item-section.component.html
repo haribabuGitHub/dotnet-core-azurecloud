@@ -2,7 +2,7 @@
     <div class="row">
         <div class="col-md-11">
             <dxc-label class="float-left" [text]="resources | resource: 'lblSelectType'" id="lbl_resourceTypeList"></dxc-label>
-            <div class="float-left">
+            <div class="float-left col-md-3">
                 <dxc-select [customHandler]="false"   sizes="fitContent" margin="small" (onChange)="loadMenuTypeResources($event)"
                     formControlName="selectedMenuResourceType" id="resourceTypeList"
                     arialabelledby="lbl_resourceTypeList">

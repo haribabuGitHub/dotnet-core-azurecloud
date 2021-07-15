@@ -1,5 +1,5 @@
 import { Router, ActivatedRoute } from '@angular/router';
-import { MessageService, DxcConfirmationDialogService, ConfigurationsetupService } from 'dxc-ngx-cdk';
+import { MessageService, DxcConfirmationDialogService, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
 import { SupplementalDataService } from './../../helper.service';
 import { FormGroup, FormBuilder } from '@angular/forms';
 

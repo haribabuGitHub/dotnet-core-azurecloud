@@ -5,10 +5,10 @@ import { List } from 'immutable';
 import {
   IRequest, EMethod, ELookupType, Mode, baseUsersPath, baseGroupsPath,
   GridMode, EUserLookupOptions, LocalStorageService
-} from 'dxc-ngx-cdk';
+} from '@dxc-technology/halstack-angular';
 import { HttpParams } from '@angular/common/http';
 import { Subscription } from 'rxjs';
-import { DxcLabelComponent } from 'dxc-ngx-cdk';
+import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
 
 
 const resourceRequest: IRequest = {

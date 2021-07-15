@@ -11,7 +11,7 @@ import {
   DxcButtonModule, DxcDialogModule, DxcInputTextModule, DxcCrudTableModule,
   DxcLabelModule, DxcSearchModule, DxcModalFormModule,
   DxcToolbarModule, DxcResourceModule, DxcSelectModule
-} from 'dxc-ngx-cdk';
+} from '@dxc-technology/halstack-angular';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';

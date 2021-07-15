@@ -3,7 +3,7 @@ import { RouteNavigationService } from '../../../services/route-navigation.servi
 import { MainService } from './main.service';
 import { CoreEvent } from './../../enums/core-event.enum';
 import { SharedService } from './../../services/shared.service';
-import { DxcResizeService, SCREEN_SIZE, ConfigurationsetupService } from 'dxc-ngx-cdk';
+import { DxcResizeService, SCREEN_SIZE, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
 import { MatSidenav } from '@angular/material/sidenav';
 import { Component, OnInit, HostBinding, ViewChild } from '@angular/core';
 import { Router, ActivatedRoute, Event, NavigationEnd, NavigationStart } from '@angular/router';

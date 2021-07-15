@@ -11,7 +11,7 @@ import {​​​​​​​​ Router,ActivatedRoute}​​​​​​​​ 
 import {
   IRequest, EMethod, baseResourcePath,
   ConfigurationsetupService, DxcConfirmationDialogService
-} from 'dxc-ngx-cdk';
+} from '@dxc-technology/halstack-angular';
 import { isNullOrUndefined } from 'util';
 import { DomSanitizer,SafeUrl } from '@angular/platform-browser';
 

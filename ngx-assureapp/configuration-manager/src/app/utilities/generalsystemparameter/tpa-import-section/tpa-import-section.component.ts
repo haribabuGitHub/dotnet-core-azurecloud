@@ -1,11 +1,11 @@
 import { GeneralsystemparameterService } from './../helper.service';
 import { IRequest, EMethod, tpacodemappingURL, tpacodemappingdeleteURL, EFieldsType, IFieldsBaseProperties,
-  ITextInputProperties, EAction, MessageService, ConfigurationsetupService, DefaultColumnSize } from 'dxc-ngx-cdk';
+  ITextInputProperties, EAction, MessageService, ConfigurationsetupService, DefaultColumnSize } from '@dxc-technology/halstack-angular';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { List } from 'immutable';
 import { Subscription} from 'rxjs'
-import { DxcCrudTableComponent } from 'dxc-ngx-cdk';
+import { DxcCrudTableComponent } from '@dxc-technology/halstack-angular';
 // <!-- Need Changes-->
 const TPAReq: IRequest = {
   url: '',

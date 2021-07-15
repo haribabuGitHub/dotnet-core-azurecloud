@@ -2,7 +2,7 @@ import { List } from 'immutable';
 import { FormGroup, FormBuilder, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
-import { ResourceRequestService, MessageService, IRequest, EMethod, baseCodesPath, baseResourcePath, baseGridStatePath } from 'dxc-ngx-cdk';
+import { ResourceRequestService, MessageService, IRequest, EMethod, baseCodesPath, baseResourcePath, baseGridStatePath } from '@dxc-technology/halstack-angular';
 
 const suppResourcePageId = 126;
 const adminTableResourcePageId = 192;

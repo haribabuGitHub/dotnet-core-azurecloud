@@ -5,12 +5,10 @@
             <div id="header1" tabindex="" class="col-12 float-left" role="heading"
                 [attr.aria-label]="resources | resource: 'lblLocalization'">
                 <!-- <h5>{{resources | resource: 'lblLocalization'}}</h5> -->
-                <div class="float-right position-relative srch-pos col-4 float-left">
-                    <dxc-toolbar [toolBarList]="toolbarList" (searchClick)="searchClick($event)">
-                    </dxc-toolbar>
-                    <div class="loc-setuphead col-md-3" [formGroup]="claimsForm">
+                <div class="container col-md-12 position-relative srch-pos">
+                    <div class="loc-setuphead col-md-3 float-right" [formGroup]="claimsForm">
                         <mat-icon class="globe-icon">language</mat-icon>
-                        <dxc-select [customHandler]="false"  (onChange)="loadLangResource($event)" sizes="fitContent" margin="small" formControlName="selectedLanguage" id="languageList"
+                        <dxc-select [customHandler]="false" (onChange)="loadLangResource($event)" sizes="fitContent" margin="small" formControlName="selectedLanguage" id="languageList"
                             arialabelledby="lbl_languageList">
                             <dxc-select-option *ngFor="let language of languageList"
                             value="{{language.value}}" label="{{language.label}}">
@@ -20,6 +18,8 @@
                             <mat-icon class="d-xs-block d-sm-block d-md-none mr-10 mob-icon-globle">keyboard_arrow_down</mat-icon>
                         </a>
                     </div>
+                    <dxc-toolbar [toolBarList]="toolbarList" class="d-inline float-right" (searchClick)="searchClick($event)">
+                    </dxc-toolbar>
                 </div>
             </div>
         </div>

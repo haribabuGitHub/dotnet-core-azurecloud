@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, SimpleChanges} from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
-import { IRequest, EMethod, ITextInputProperties, IFieldsBaseProperties, EFieldsType, EAction, MessageService, DxcConfirmationDialogService } from 'dxc-ngx-cdk';
+import { IRequest, EMethod, ITextInputProperties, IFieldsBaseProperties, EFieldsType, EAction, MessageService, DxcConfirmationDialogService } from '@dxc-technology/halstack-angular';
 import { LocalizationService } from './../helper.service';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';

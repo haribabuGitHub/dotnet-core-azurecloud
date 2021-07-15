@@ -3,7 +3,7 @@ import { List } from 'immutable';
 import { FormGroup } from '@angular/forms';
 import { PaymentParameterService } from '../helper.service';
 import { IRequest, EMethod, baseCodesPath, baseResourcePath, baseGridStatePath,
-  ELookupType, Mode, GridMode } from 'dxc-ngx-cdk';
+  ELookupType, Mode, GridMode } from '@dxc-technology/halstack-angular';
 
 const ResourceRequest: IRequest = {
   url: '',

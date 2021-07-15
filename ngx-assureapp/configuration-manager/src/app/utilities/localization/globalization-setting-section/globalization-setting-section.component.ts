@@ -1,8 +1,8 @@
 import { HttpParams } from '@angular/common/http';
 import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { IRequest, EMethod, Mode, GridMode, ELookupType, baseCodesPath, MessageService } from 'dxc-ngx-cdk';
-import { DxcLabelComponent } from 'dxc-ngx-cdk';
+import { IRequest, EMethod, Mode, GridMode, ELookupType, baseCodesPath, MessageService } from '@dxc-technology/halstack-angular';
+import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { LocalizationService } from './../helper.service';

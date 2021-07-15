@@ -1,4 +1,4 @@
-import { ConfigurationsetupService, MessageService } from 'dxc-ngx-cdk';
+import { ConfigurationsetupService, MessageService } from '@dxc-technology/halstack-angular';
 import { Subscription } from 'rxjs';
 import { Router, ActivatedRoute, Event, NavigationEnd } from '@angular/router';
 import { RouteNavigationService, ClaimsModule } from '../../../services/route-navigation.service';

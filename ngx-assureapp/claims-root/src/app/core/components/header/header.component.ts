@@ -3,7 +3,7 @@ import { SharedService } from './../../services/shared.service';
 import { HeaderService } from './header.service';
 import { List } from 'immutable';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { DxcConfirmationDialogService, MessageService, ConfigurationsetupService, LocalStorageService } from 'dxc-ngx-cdk';
+import { DxcConfirmationDialogService, MessageService, ConfigurationsetupService, LocalStorageService } from '@dxc-technology/halstack-angular';
 import { Router } from '@angular/router';
 import { CoreEvent } from '../../enums/core-event.enum';
 

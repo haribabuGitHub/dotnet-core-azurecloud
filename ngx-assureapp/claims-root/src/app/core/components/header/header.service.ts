@@ -1,5 +1,5 @@
 import { ResourceRequestService } from './../../services/service-request.service';
-import { IRequest, EMethod, LocalStorageService } from 'dxc-ngx-cdk';
+import { IRequest, EMethod, LocalStorageService } from '@dxc-technology/halstack-angular';
 import { of, Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
 

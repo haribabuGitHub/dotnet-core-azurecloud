@@ -4,7 +4,7 @@ import { LocalizationService } from './../helper.service';
 import { List } from 'immutable';
 import { Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
-import { DxcConfirmationDialogService, EAction, EFieldsType, EMethod, IFieldsBaseProperties, IRequest, ITextInputProperties, MessageService } from 'dxc-ngx-cdk';
+import { DxcConfirmationDialogService, EAction, EFieldsType, EMethod, IFieldsBaseProperties, IRequest, ITextInputProperties, MessageService } from '@dxc-technology/halstack-angular';
 
 const resEditReq: IRequest = {
   url: '',

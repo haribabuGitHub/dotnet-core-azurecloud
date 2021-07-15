@@ -26,7 +26,7 @@ import {
   DxcSubHeadingModule,
   DxcModalFormModule,
   DxcActivationCodeModule
-} from 'dxc-ngx-cdk';
+} from '@dxc-technology/halstack-angular';
 import { UtilitiesRoutingModule } from './utilities-routing.module';
 import { UtilitiesComponent } from './utilities.component';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';

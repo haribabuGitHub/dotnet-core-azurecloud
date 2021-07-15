@@ -74,7 +74,7 @@ import {
   DxcLabelModule, DxcResourceModule, DxcSearchModule, DxcTextEditorModule, DxcListSearchModule,
   DxcInputTextModule,
   DxcToolbarModule, DxcModalFormModule, DxcListModule, DxcLookupModule, DxcNumberModule, DxcTimeModule, DxcCrudTableModule
-} from 'dxc-ngx-cdk';
+} from '@dxc-technology/halstack-angular';
 import { WorkflowSectionComponent } from './workflow-section/workflow-section.component';
 
 @NgModule({

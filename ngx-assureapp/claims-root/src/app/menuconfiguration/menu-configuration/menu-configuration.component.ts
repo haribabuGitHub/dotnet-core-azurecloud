@@ -1,5 +1,5 @@
 import { List } from 'immutable';
-import { DxcResizeService } from 'dxc-ngx-cdk';
+import { DxcResizeService } from '@dxc-technology/halstack-angular';
 import { Router } from '@angular/router';
 import { RouteNavigationService, IRoute, ClaimsModule } from './../../services/route-navigation.service';
 import { Component, OnInit, Output, EventEmitter, ViewChild, ElementRef, HostListener } from '@angular/core';

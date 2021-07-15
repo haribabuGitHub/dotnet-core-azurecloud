@@ -1,6 +1,6 @@
 import { Component, Inject } from '@angular/core';
 import { darkTheme, lightTheme } from '../assets/themesProperties';
-import { ThemeService, LocalStorageService, ConfigurationsetupService } from 'dxc-ngx-cdk';
+import { ThemeService, LocalStorageService, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
 import * as Color from "color";
 import rgbHex from "rgb-hex";
 

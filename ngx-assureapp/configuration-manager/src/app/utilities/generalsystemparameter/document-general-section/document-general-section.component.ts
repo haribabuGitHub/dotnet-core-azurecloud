@@ -2,8 +2,8 @@ import { GeneralsystemparameterService } from './../helper.service';
 import { List } from 'immutable';
 import { FormGroup, Validators, AbstractControl } from '@angular/forms';
 import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
-import { IRequest, EMethod, baseCodesPath, ELookupType, Mode, GridMode } from 'dxc-ngx-cdk';
-import { DxcActivationCode } from 'dxc-ngx-cdk';
+import { IRequest, EMethod, baseCodesPath, ELookupType, Mode, GridMode } from '@dxc-technology/halstack-angular';
+import { DxcActivationCode } from '@dxc-technology/halstack-angular';
 
 const CodeGridRequest: IRequest = {
   url: '',

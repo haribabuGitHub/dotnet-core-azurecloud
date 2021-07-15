@@ -1,7 +1,7 @@
 import { CoreEvent } from './../../enums/core-event.enum';
 import { SharedService } from './../../services/shared.service';
 import { GlobalSearchService } from './../../services/global-search.service';
-import { DxcConfirmationDialogService, ConfigurationsetupService, MessageService } from 'dxc-ngx-cdk';
+import { DxcConfirmationDialogService, ConfigurationsetupService, MessageService } from '@dxc-technology/halstack-angular';
 import { Component, OnInit, SkipSelf, Input, OnDestroy, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { Location } from '@angular/common';
 

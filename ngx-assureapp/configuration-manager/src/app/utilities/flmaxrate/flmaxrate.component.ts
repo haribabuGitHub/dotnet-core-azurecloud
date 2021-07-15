@@ -10,7 +10,7 @@ import {
   DefaultColumnSize,
   flmaxrateURL,
   flmaxrateUpdateandDeleteURL,
-} from 'dxc-ngx-cdk';
+} from '@dxc-technology/halstack-angular';
 import {
   FLMaxRateService
 } from './helper.service'

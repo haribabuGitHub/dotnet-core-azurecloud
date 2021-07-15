@@ -1,6 +1,6 @@
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, ViewChild } from '@angular/core';
-import { DxcLabelComponent, DxcActivationCode } from 'dxc-ngx-cdk';
+import { DxcLabelComponent, DxcActivationCode } from '@dxc-technology/halstack-angular';
 
 @Component({
   selector: 'app-entity-cleanup-utility',

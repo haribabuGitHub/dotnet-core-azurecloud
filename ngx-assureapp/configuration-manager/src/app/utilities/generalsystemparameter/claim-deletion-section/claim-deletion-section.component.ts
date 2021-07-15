@@ -2,7 +2,7 @@ import { MessageService } from './../../../message.service';
 import { HttpParams } from '@angular/common/http';
 import { FormGroup, FormBuilder } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, ViewChild } from '@angular/core';
-import { DxcActivationCode } from 'dxc-ngx-cdk';
+import { DxcActivationCode } from '@dxc-technology/halstack-angular';
 
 import { GeneralsystemparameterService } from './../helper.service';
 import {
@@ -10,9 +10,9 @@ import {
   GridMode, EUserLookupOptions,
   baseUsersPath, baseGroupsPath,
   DxcConfirmationDialogService, ConfigurationsetupService
-} from 'dxc-ngx-cdk';
+} from '@dxc-technology/halstack-angular';
 import { List } from 'immutable';
-import { DxcLabelComponent } from 'dxc-ngx-cdk';
+import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
 
 
 const UserGridRequest: IRequest = {

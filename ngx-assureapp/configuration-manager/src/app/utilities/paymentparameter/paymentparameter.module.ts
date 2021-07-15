@@ -20,7 +20,7 @@ import {
   DxcModalFormModule, DxcNumberModule, DxcResourceModule, DxcSearchModule,
   DxcTextEditorModule, DxcInputTextModule,
   DxcTimeModule, DxcToolbarModule, DxcSubHeadingModule
-} from 'dxc-ngx-cdk';
+} from '@dxc-technology/halstack-angular';
 
 import { CheckSetupSectionComponent } from '../paymentparameter/check-setup-section/check-setup-section.component';
 import { PrinterSectionComponent } from '../paymentparameter/printer-section/printer-section.component';

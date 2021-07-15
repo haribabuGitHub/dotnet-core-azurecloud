@@ -5,9 +5,9 @@ import { Subscription } from 'rxjs'
 import {
   IRequest, EMethod, IDateProperties, ITextAreaInputProperties, IFieldsBaseProperties, EFieldsType, ConfigurationsetupService,
   scheduledateURL, scheduledatedeleteURL, EAction, MessageService, DefaultColumnSize
-} from 'dxc-ngx-cdk';
+} from '@dxc-technology/halstack-angular';
 import { PaymentParameterService } from './../helper.service';
-import { DxcCrudTableComponent } from 'dxc-ngx-cdk';
+import { DxcCrudTableComponent } from '@dxc-technology/halstack-angular';
 
 const sdSourceReq: IRequest = {
   url: '',

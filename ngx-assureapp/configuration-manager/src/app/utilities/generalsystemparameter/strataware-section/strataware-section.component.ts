@@ -3,11 +3,11 @@ import { List } from 'immutable';
 import {
   IRequest, EMethod, ELookupType, Mode, baseUsersPath, baseGroupsPath,
   GridMode, EUserLookupOptions, ConfigurationsetupService, LocalStorageService
-} from 'dxc-ngx-cdk';
+} from '@dxc-technology/halstack-angular';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { GeneralsystemparameterService } from '../helper.service';
-import { DxcLabelComponent } from 'dxc-ngx-cdk';
+import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
 
 
 const resourceRequest: IRequest = {

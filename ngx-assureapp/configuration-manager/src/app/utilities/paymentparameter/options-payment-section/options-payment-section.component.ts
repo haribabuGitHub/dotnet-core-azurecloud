@@ -5,7 +5,7 @@ import { Subscription} from 'rxjs'
 import {
   baseCodesPath, baseResourcePath, baseGridStatePath,
   IRequest, EMethod, ELookupType, Mode, GridMode, DxcConfirmationDialogService
-} from 'dxc-ngx-cdk';
+} from '@dxc-technology/halstack-angular';
 import { PaymentParameterService } from '../helper.service';
 
 const ResourceRequest: IRequest = {

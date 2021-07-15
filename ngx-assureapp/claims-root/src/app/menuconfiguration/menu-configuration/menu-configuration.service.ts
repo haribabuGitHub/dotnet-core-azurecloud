@@ -1,4 +1,4 @@
-import { EMethod, IRequest, ResourceRequestService } from 'dxc-ngx-cdk';
+import { EMethod, IRequest, ResourceRequestService } from '@dxc-technology/halstack-angular';
 import { Injectable } from '@angular/core';
 
 @Injectable({

@@ -3,8 +3,8 @@ import { FormGroup } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { pairwise, startWith } from 'rxjs/operators';
 import {LobparametersetupService} from './../helper.service';
-import { DxcLabelComponent } from 'dxc-ngx-cdk';
-import { DxcConfirmationDialogService, ConfigurationsetupService } from 'dxc-ngx-cdk';
+import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
+import { DxcConfirmationDialogService, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
 
 @Component({
   selector: 'app-claim-options-section',

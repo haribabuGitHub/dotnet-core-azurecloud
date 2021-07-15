@@ -3,7 +3,7 @@ import { ThirdPartySetupDataService } from '../helper.service'
 import { FormBuilder, FormGroup, Validators, FormControl } from "@angular/forms";
 import { List } from 'immutable';
 import { MessageService } from '../../../message.service';
-import { IRequest, EMethod, DxcConfirmationDialogService } from 'dxc-ngx-cdk';
+import { IRequest, EMethod, DxcConfirmationDialogService } from '@dxc-technology/halstack-angular';
 import { MatTabGroup } from '@angular/material/tabs';
 import { Subscription } from 'rxjs';
 

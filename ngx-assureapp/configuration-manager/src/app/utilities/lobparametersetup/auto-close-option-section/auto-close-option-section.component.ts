@@ -4,7 +4,7 @@ import { LobparametersetupService } from './../helper.service';
 import {
   baseCodesPath, IRequest,
   EMethod, ELookupType, Mode, GridMode
-} from 'dxc-ngx-cdk';
+} from '@dxc-technology/halstack-angular';
 import { HttpParams } from '@angular/common/http';
 
 const AutoCloseTransTypeRequest: IRequest = {

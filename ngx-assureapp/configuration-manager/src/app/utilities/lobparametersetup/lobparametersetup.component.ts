@@ -1,4 +1,4 @@
-import { MessageService, DxcResizeService, ConfigurationsetupService, DxcConfirmationDialogService } from 'dxc-ngx-cdk';
+import { MessageService, DxcResizeService, ConfigurationsetupService, DxcConfirmationDialogService } from '@dxc-technology/halstack-angular';
 import { MatTabGroup, MatTabHeader, MatTab } from '@angular/material/tabs';
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { List } from 'immutable';

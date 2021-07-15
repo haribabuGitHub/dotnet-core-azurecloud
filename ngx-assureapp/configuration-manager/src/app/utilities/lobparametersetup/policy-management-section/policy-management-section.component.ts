@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, OnChanges, SimpleChanges , ViewChild} from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import {LobparametersetupService} from './../helper.service';
-import { DxcLabelComponent } from 'dxc-ngx-cdk';
+import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
 import { Subscription } from 'rxjs';
 
 @Component({

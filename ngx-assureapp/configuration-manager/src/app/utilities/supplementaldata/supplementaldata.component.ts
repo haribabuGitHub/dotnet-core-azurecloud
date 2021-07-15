@@ -1,4 +1,4 @@
-import { MessageService, DxcResizeService } from 'dxc-ngx-cdk';
+import { MessageService, DxcResizeService } from '@dxc-technology/halstack-angular';
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { List } from 'immutable';
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';

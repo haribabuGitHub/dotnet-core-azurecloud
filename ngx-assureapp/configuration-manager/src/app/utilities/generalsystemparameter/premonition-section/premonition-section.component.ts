@@ -1,7 +1,7 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { GeneralsystemparameterService } from './../helper.service';
 import { FormGroup } from '@angular/forms';
-import { IRequest, EMethod } from 'dxc-ngx-cdk';
+import { IRequest, EMethod } from '@dxc-technology/halstack-angular';
 
 const resourceRequest: IRequest = {
   url: '/RiskmasterAPI/resources/pages/9122',

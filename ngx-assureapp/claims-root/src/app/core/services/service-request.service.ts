@@ -1,7 +1,7 @@
-import { IConfig } from 'dxc-ngx-cdk';
+import { IConfig } from '@dxc-technology/halstack-angular';
 import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
-import { HttpcallService, ConfigurationsetupService, IRequest, EMethod, ServiceRequest } from 'dxc-ngx-cdk';
+import { HttpcallService, ConfigurationsetupService, IRequest, EMethod, ServiceRequest } from '@dxc-technology/halstack-angular';
 
 @Injectable({
   providedIn: 'root'

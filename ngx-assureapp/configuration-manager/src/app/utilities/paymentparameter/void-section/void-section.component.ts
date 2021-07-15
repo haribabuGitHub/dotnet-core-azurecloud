@@ -2,7 +2,7 @@ import { Component, OnInit, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Subscription} from 'rxjs'
 
-import { DxcConfirmationDialogService } from 'dxc-ngx-cdk';
+import { DxcConfirmationDialogService } from '@dxc-technology/halstack-angular';
 
 @Component({
   selector: 'app-void-section',

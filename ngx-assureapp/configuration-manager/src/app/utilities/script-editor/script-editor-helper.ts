@@ -6,7 +6,7 @@ import {
   ResourceRequestService, EMethod, scriptEditorRoute, scriptServiceRoute, scriptModelsRoute, scriptEditorTemplateRoute,
   IRequest,
   baseResourcePath
-} from 'dxc-ngx-cdk';
+} from '@dxc-technology/halstack-angular';
 import { Injectable } from '@angular/core';
 import { METHODS } from 'http';
 import { HttpParams } from '@angular/common/http';

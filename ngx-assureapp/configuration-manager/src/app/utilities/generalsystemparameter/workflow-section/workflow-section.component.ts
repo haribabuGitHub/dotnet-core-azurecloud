@@ -1,8 +1,8 @@
-import { IRequest, EMethod, Mode, GridMode, ELookupType } from 'dxc-ngx-cdk';
+import { IRequest, EMethod, Mode, GridMode, ELookupType } from '@dxc-technology/halstack-angular';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { GeneralsystemparameterService } from '../helper.service';
-import { DxcLabelComponent, DxcActivationCode } from 'dxc-ngx-cdk';
+import { DxcLabelComponent, DxcActivationCode } from '@dxc-technology/halstack-angular';
 import { Subscription } from 'rxjs';
 
 const resourceRequest: IRequest = {

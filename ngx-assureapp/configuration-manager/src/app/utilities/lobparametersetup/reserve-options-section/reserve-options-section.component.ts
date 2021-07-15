@@ -3,9 +3,9 @@ import { FormGroup } from '@angular/forms';
 import { pairwise, startWith } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
 import { LobparametersetupService } from './../helper.service';
-import { DxcConfirmationDialogService, ConfigurationsetupService } from 'dxc-ngx-cdk';
-import { IRequest, EMethod, baseCodesPath, ELookupType, Mode, GridMode } from 'dxc-ngx-cdk';
-import { DxcLabelComponent } from 'dxc-ngx-cdk';
+import { DxcConfirmationDialogService, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
+import { IRequest, EMethod, baseCodesPath, ELookupType, Mode, GridMode } from '@dxc-technology/halstack-angular';
+import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
 import { HttpParams } from '@angular/common/http';
 
 const MedicalReserveTypeRequest: IRequest = {

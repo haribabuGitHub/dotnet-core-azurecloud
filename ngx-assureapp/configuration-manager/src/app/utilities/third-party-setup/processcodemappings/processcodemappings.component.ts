@@ -3,11 +3,11 @@ import { ThirdPartySetupDataService } from '../helper.service'
 import {
   IDropdownProperties, IFieldsBaseProperties, EFieldsType,
   IRequest, EMethod, IResource, ELookupType, Mode, GridMode, EAction, DxcConfirmationDialogService, MessageService
-} from 'dxc-ngx-cdk';
+} from '@dxc-technology/halstack-angular';
 import { FormBuilder, FormGroup } from "@angular/forms";
 import { List } from 'immutable';
 import { ActivatedRoute, Router } from '@angular/router'
-import { DxcCrudTableComponent } from 'dxc-ngx-cdk';
+import { DxcCrudTableComponent } from '@dxc-technology/halstack-angular';
 import { Subscription } from 'rxjs';
 
 const TPSReq: IRequest = {
