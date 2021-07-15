@@ -17,14 +17,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// User ID
 		/// </summary>
-		private int m_iUserId = 0;
+
 
 		/// <summary>
 		/// DSN ID
 		/// </summary>
-		private int m_iDSNId = 0;
 
-        private int m_iClientId = 0;
+
+
+
+		private int m_iClientId = 0;
 
 		/// <summary>
 		/// String array for Base Class field mapping
@@ -117,8 +119,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			try
 			{
                 m_iClientId = p_iClientId;
-				m_iUserId = p_iUserId;
-				m_iDSNId = p_iDSNId; 
 				this.DsnId=p_iDSNId;
 				ConnectString = p_sConnectionString;
 				configKeys = configJson;
@@ -141,8 +141,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             try
             {
                 m_iClientId = p_iClientId;
-                m_iUserId = p_iUserId;
-                m_iDSNId = p_iDSNId;
                 this.DsnId = p_iDSNId;
                 ConnectString = p_sConnectionString;
 				configKeys = configJson;
@@ -183,54 +181,27 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             StringBuilder sbLOBSelection2 = null; 
             XmlNode objXmlNode = null;
             try
-			{
-				XMLDoc = p_objXmlDocument;
-				base.Get();
-              
+            {
+                XMLDoc = p_objXmlDocument;
+                base.Get();
+
                 objSettings = new SysSettings(ConnectString, m_iClientId, configKeys, connectionStrings);
-                sbLOBSelection = new StringBuilder();
-                if (!objSettings.UseGCLOB)
-                {
-                    sbLOBSelection.Append("GC");
-                }
-                if (!objSettings.UseVALOB )
-                {
-                    sbLOBSelection.Append("*VA");
-                }
-                if (!objSettings.UseWCLOB)
-                {
-                    sbLOBSelection.Append("*WC");
-                }
-                if (!objSettings.UseDILOB )
-                {
-                    sbLOBSelection.Append("*DI");
-                }
-                if (!objSettings.UsePCLOB )
-                {
-                    sbLOBSelection.Append("*PC");
-                }
-				
-                if (!objSettings.UseHCLOB)
-                {
-                    sbLOBSelection.Append("*HC");
-                }
-                if (!objSettings.UseLCLOB)
-                {
-                    sbLOBSelection.Append("*LC");
-                }
-				
-                objXmlNode = p_objXmlDocument.SelectSingleNode("//LOBsDeselectedInGenSysParms");
-                if (objXmlNode != null)
-                {
-                    objXmlNode.InnerText  = sbLOBSelection.ToString();
-                }
-                
-                sbLOBSelection2 = new StringBuilder();
+
+				LOBSelection(objSettings,out sbLOBSelection);
+
+
+				objXmlNode = p_objXmlDocument.SelectSingleNode("//LOBsDeselectedInGenSysParms");
+				if (objXmlNode != null)
+				{
+					objXmlNode.InnerText = sbLOBSelection.ToString();
+				}
+
+				sbLOBSelection2 = new StringBuilder();
                 if (objSettings.UseGCLOB)
                 {
                     sbLOBSelection2.Append("GC");
                 }
-                if (objSettings.UseVALOB )
+                if (objSettings.UseVALOB)
                 {
                     sbLOBSelection2.Append("*VA");
                 }
@@ -238,16 +209,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     sbLOBSelection2.Append("*WC");
                 }
-                if (objSettings.UseDILOB )
+                if (objSettings.UseDILOB)
                 {
                     sbLOBSelection2.Append("*DI");
                 }
-                if (objSettings.UsePCLOB )
+                if (objSettings.UsePCLOB)
                 {
                     sbLOBSelection2.Append("*PC");
                 }
-				
-				if (objSettings.UseHCLOB)
+
+                if (objSettings.UseHCLOB)
                 {
                     sbLOBSelection2.Append("*HC");
                 }
@@ -255,22 +226,56 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     sbLOBSelection2.Append("*LC");
                 }
-				
+
                 objXmlNode = p_objXmlDocument.SelectSingleNode("//LOBselectedInGenSysParms");
-                if (objXmlNode != null)
-                {
-                    objXmlNode.InnerText = sbLOBSelection2.ToString();
-                }
-               
+				if (objXmlNode != null)
+				{
+					objXmlNode.InnerText = sbLOBSelection2.ToString();
+				}
+
 				return p_objXmlDocument;
-			}
-			catch(RMAppException p_objRMExp)
+            }
+            catch (RMAppException p_objRMExp)
 			{
 				throw p_objRMExp;
 			}
 			catch(Exception p_objExp)
 			{
 				throw new RMAppException(Globalization.GetString("TopLevelApproval.Get.Error", m_iClientId), p_objExp);   
+			}
+		}
+
+		private static void LOBSelection(SysSettings objSettings,out StringBuilder sbLOBSelection)
+		{
+			sbLOBSelection = new StringBuilder();
+			if (!objSettings.UseGCLOB)
+			{
+				sbLOBSelection.Append("GC");
+			}
+			if (!objSettings.UseVALOB)
+			{
+				sbLOBSelection.Append("*VA");
+			}
+			if (!objSettings.UseWCLOB)
+			{
+				sbLOBSelection.Append("*WC");
+			}
+			if (!objSettings.UseDILOB)
+			{
+				sbLOBSelection.Append("*DI");
+			}
+			if (!objSettings.UsePCLOB)
+			{
+				sbLOBSelection.Append("*PC");
+			}
+
+			if (!objSettings.UseHCLOB)
+			{
+				sbLOBSelection.Append("*HC");
+			}
+			if (!objSettings.UseLCLOB)
+			{
+				sbLOBSelection.Append("*LC");
 			}
 		}
 
