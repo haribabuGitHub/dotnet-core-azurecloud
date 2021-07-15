@@ -80,7 +80,7 @@ namespace Utilities.Infrastructure
 					arrsFileNameParts = sFileName.Split("\\".ToCharArray());
 					foreach(string sFName in arrsFileNameParts)
 					{
-						if (sFName.IndexOf('.') > 0)
+						if (sFName.IndexOf('.') >= 1)
 						{
 							sFileName = sFName;
 						}
