@@ -18,8 +18,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     /// </summary>
     public class ClaimTypeVsAcordFormSetup
 	{
-		#region Input/Output Xml
-		/*
+        #region Input/Output Xml
+        /*
 		 <ClaimTypeVsAcordFormSetup>
 			<control name="ACORDForm" type="combobox" title="ACORD Form">
 				<option value="">
@@ -45,81 +45,44 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			</control>
 		</ClaimTypeVsAcordFormSetup>
 		*/
-		#endregion
+        #endregion
 
-		#region Private variables
-		/// <summary>
-		/// DSN id
-		/// </summary>
-		private string m_sDSN="";
+        #region Private variables
+        /// <summary>
+        /// DSN id
+        /// </summary>
+        private readonly string m_sDSN;
 		/// <summary>
 		/// Login id
 		/// </summary>
-		private string m_sLoginId="";
-        /// <summary>
-        /// Language Code
-        /// </summary>
-        private int m_iLangCode = 0;
-
-        private int m_iClientId = 0;
+		private readonly string m_sLoginId;
+        private readonly int m_iClientId = 0;
 
 		/// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration localConfig;
+		private readonly IConfiguration localConfig;
 
 		/// <summary>
 		/// Connection String List property
 		/// </summary>
-		private ConnectionStrings connectionStrings;
+		private readonly ConnectionStrings connectionStrings;
 		#endregion
 
-		#region Properties
-		/// <summary>
-		/// Connection string
-		/// </summary>
-		public string DSN
-		{
-			set
-			{
-				m_sDSN=value;
-			}	
-
-		}
-		/// <summary>
-		/// User id
-		/// </summary>
-		public string LoginId
-		{
-			set
-			{
-				m_sLoginId=value;
-			}	
-
-		}
-        
+		#region Properties	
+		
         /// <summary>
         /// Aman ML Change
         /// Language Code
         /// </summary>
-        public int LanguageCode
-        {
-            get
-            {
-                return m_iLangCode;
-            }
-            set
-            {
-                m_iLangCode = value;
-            }           
-        }
-		#endregion
+        public int LanguageCode { get; set; }
+        #endregion
 
-		#region Constructor
-		/// <summary>
-		/// Default Constructor
-		/// </summary>
-		public ClaimTypeVsAcordFormSetup(IConfiguration configJson, ConnectionStrings ConnectionStringKeys) { 
+        #region Constructor
+        /// <summary>
+        /// Default Constructor
+        /// </summary>
+        public ClaimTypeVsAcordFormSetup(IConfiguration configJson, ConnectionStrings ConnectionStringKeys) { 
 			localConfig = configJson;
 			connectionStrings = ConnectionStringKeys;
 		}
@@ -138,29 +101,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		}
 		#endregion 
 
-		#region Private Functions
-		private string GetValue(XmlDocument p_objXmlDocument,string p_sValue)
-		{
-			XmlNode objNode=null;
-			objNode=p_objXmlDocument.SelectSingleNode("//control[@name='"+p_sValue+"']");
-			if (objNode!=null)
-			{
-				if (objNode.InnerText!=null)
-				{
-					return objNode.InnerText;
-				}
-				else
-				{
-					return "";
-				}
-			}
-			else
-			{
-				return "";
-			}
-		}
-		#endregion
-
 		#region Functions
 		
 		/// <summary>
@@ -170,16 +110,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>Xml containing the data to be populated on screen</returns>
 		public XmlDocument Get()
 		{
-			XmlElement objElement=null;
-			XmlNode objNode=null;
+			XmlElement objElement;
+			XmlNode objNode;
 			DbReader objRead=null;
-			XmlElement objRowTxt=null;
-			XmlElement objLstRow=null;
+			XmlElement objRowTxt;
+			XmlElement objLstRow;
 			XmlDocument objXmlDocument=null;
-			string sClaimType="";
+			string sClaimType;
 			LocalCache objCache=null;
-			StringBuilder sbSql=null;
-			StringBuilder sbTemp=null;
+			StringBuilder sbSql;
+			StringBuilder sbTemp;
 			try
 			{
 				objXmlDocument=new XmlDocument();
@@ -192,8 +132,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				objXmlDocument.LoadXml(sbTemp.ToString());
 				objNode=objXmlDocument.SelectSingleNode("//control[@name='ACORDForm']"); 
 				objElement=objXmlDocument.CreateElement("option");
-				objElement.SetAttribute("value","");
-				objElement.InnerText="";
+				objElement.SetAttribute("value", string.Empty);
+				objElement.InnerText=string.Empty;
 				objNode.AppendChild(objElement);
 				sbSql=new StringBuilder();
 				sbSql.Append(" SELECT FORM_TITLE,FORM_ID,PRIMARY_FORM_FLAG ");
@@ -216,8 +156,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				}
 				objNode=objXmlDocument.SelectSingleNode("//control[@name='ClaimType']"); 
 				objElement=objXmlDocument.CreateElement("option");
-				objElement.SetAttribute("value","");
-				objElement.InnerText="";
+				objElement.SetAttribute("value", string.Empty);
+				objElement.InnerText=string.Empty;
 				objNode.AppendChild(objElement);
                 objCache = new LocalCache(m_sDSN, m_iClientId, localConfig, connectionStrings);
 				sClaimType=objCache.GetTableId("CLAIM_TYPE").ToString();				
@@ -289,28 +229,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					objRead.Close();
 				}
 			}
-			catch(RMAppException p_objEx)
+			catch(RMAppException)
 			{
-				throw p_objEx;
+				throw;
 			}
 			catch (Exception p_objEx)
 			{
 				throw new RMAppException(Globalization.GetString("ClaimTypeVsAcordFormSetup.Get.Error", m_iClientId),p_objEx);
 			}
 			finally
-			{
-				objElement=null;
-				objNode=null;
+			{				
                 if (objRead != null)
                     objRead.Dispose();
 
 				if (objCache!=null)
 				{
 					objCache.Dispose();
-				}
-				objCache=null;
-				sbSql=null;
-				sbTemp=null;
+				}				
 			}
 			return objXmlDocument;
 		}
@@ -323,13 +258,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		public bool DeleteMapping(XmlDocument p_objXmlDocument)
 		{
 			ArrayList arrlstSql=null;
-			string sSQL="";
-			bool bReturnValue=false;
-			string sAcordId="";
-			string sTemp="";
-			string sClaimTypeId="";
-			string[] arrValues=null;
-			XmlNode objTempNode=null;
+			string sSQL;
+			bool bReturnValue;
+			string sAcordId;
+			string sTemp;
+			string sClaimTypeId;
+			string[] arrValues= null;
+			XmlNode objTempNode;
 			try
 			{
                 objTempNode = p_objXmlDocument.SelectSingleNode("//ACORDFormSel");
@@ -340,31 +275,29 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					{
 						arrValues=objTempNode.InnerText.Split(" ".ToCharArray());
 					}
-					for (int i=0;i<arrValues.Length;i++)
+					if (arrValues!= null)
 					{
-						sTemp=arrValues[i];
-						sAcordId=arrValues[i].Split("_".ToCharArray())[0];
-						sClaimTypeId=arrValues[i].Split("_".ToCharArray())[1];
-						sSQL="DELETE FROM CLAIM_ACCORD_MAPPI WHERE ACORD_FORM_ID="+sAcordId+" AND CLAIM_TYPE_CODE="+sClaimTypeId;
-						arrlstSql.Add(sSQL);
+						for (int i = 0; i < arrValues.Length; i++)
+						{
+							sTemp = arrValues[i];
+							sAcordId = arrValues[i].Split("_".ToCharArray())[0];
+							sClaimTypeId = arrValues[i].Split("_".ToCharArray())[1];
+							sSQL = "DELETE FROM CLAIM_ACCORD_MAPPI WHERE ACORD_FORM_ID=" + sAcordId + " AND CLAIM_TYPE_CODE=" + sClaimTypeId;
+							arrlstSql.Add(sSQL);
+						}
 					}
 				}
                 UTILITY.Save(arrlstSql, m_sDSN, m_iClientId);
 				bReturnValue=true;
 			}
-			catch(RMAppException p_objEx)
+			catch(RMAppException)
 			{
-				throw p_objEx;
+				throw;
 			}
 			catch (Exception p_objEx)
 			{
                 throw new RMAppException(Globalization.GetString("ClaimTypeVsAcordFormSetup.DeleteMapping.Error", m_iClientId), p_objEx);
-			}
-			finally
-			{
-				arrlstSql=null;
-				objTempNode=null;
-			}
+			}			
 			return bReturnValue;
 		}
 		
@@ -376,15 +309,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		public bool Save(XmlDocument p_objXmlDocument)
 		{
 			DbReader objRead=null;
-			string sAcordId="";
-			string sDate="";
-			string sClaimTypeId="";
+			string sAcordId;			
+			string sClaimTypeId;
 			DbConnection objConn = null;
 			DbTransaction objTran=null;
-			DbCommand objCommand=null;
-			ArrayList arrlstSql=null;
-			bool bReturnVal=false;
-			string sSQL="";
+			DbCommand objCommand;
+			ArrayList arrlstSql;
+			bool bReturnVal=false;			
 			try
 			{
 				arrlstSql=new ArrayList();               
@@ -411,9 +342,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 bReturnVal = true;
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
 			{
-				throw p_objEx;
+				throw;
 			}
 			catch (Exception p_objEx)
 			{
@@ -434,19 +365,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 if (objTran != null)
                     objTran.Dispose();
-
-				objCommand=null;
-				arrlstSql=null;
 			}
 			return bReturnVal;
 		}
 
         private ArrayList GetQuery(string sAcordId, string sClaimTypeId)
         {
-			string sSQL = string.Empty;
-			string sDate = string.Empty;
+			string sSQL;
+			string sDate;
 			ArrayList arrlstSql = new ArrayList();
-			DbReader objRead = null;
+			DbReader objRead;
 
 			try
             {
@@ -470,11 +398,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				}			
 
 			}
-            catch (Exception ex)
-            {
-
-                throw ex;
-            }
+			catch (RMAppException p_objRMExp)
+			{
+				RMAppException p_objRMExp1 = p_objRMExp;
+				throw p_objRMExp1;
+			}
 
 			return arrlstSql;
 		}
