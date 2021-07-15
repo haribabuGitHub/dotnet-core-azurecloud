@@ -101,23 +101,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// User name
         /// </summary>
-        private string m_sUserName = "";
+        private readonly string m_sUserName = "";
 
         /// <summary>
         /// user's Language Code
         /// </summary>
         private int m_iLangCode = 0;
-        private int m_iClientId = 0;
+        private readonly int m_iClientId = 0;
 
         /// <summary>
         /// IConfiguration Service
         /// </summary>
-        private IConfiguration configKeys;
+        private readonly IConfiguration configKeys;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
-        private ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
         #endregion
 
         #region Constructor
@@ -138,9 +138,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 connectionStrings = ConnectionStringKeys;
                 this.Initialize();
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -173,9 +173,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 base.Initialize();
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -236,7 +236,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objCache = new LocalCache(base.ConnectString, m_iClientId, configKeys, connectionStrings);
                     sTransId = Conversion.ConvertObjToStr(objCache.GetTableId(sTemp.Split('^')[1] + "_AGENCY_FUNCTION"));
                     sRowId = sTemp.Split('^')[0];
-                    objCache.Dispose();
                 }
 
                 sDate = "'" + Conversion.ToDbDateTime(DateTime.Now) + "'";
@@ -272,9 +271,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objRead.Close();
                 }
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -316,7 +315,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objCache = new LocalCache(base.ConnectString, m_iClientId, configKeys, connectionStrings);
                     sTransId = Conversion.ConvertObjToStr(objCache.GetTableId(sTemp.Split('^')[1] + "_AGENCY_FUNCTION"));
                     sRowId = sTemp.Split('^')[0];
-                    objCache.Dispose();
+
                 }
 
                 sDate = "'" + Conversion.ToDbDateTime(DateTime.Now) + "'";
@@ -330,9 +329,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 alSQL.Add(sbSql.ToString());
                 UTILITY.Save(alSQL, base.ConnectString, m_iClientId);
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -376,7 +375,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objCache = new LocalCache(base.ConnectString, m_iClientId, configKeys, connectionStrings);
                     sTransId = Conversion.ConvertObjToStr(objCache.GetTableId(sTemp.Split('^')[1] + "_AGENCY_FUNCTION"));
                     sRowId = sTemp.Split('^')[0];
-                    objCache.Dispose();
                 }
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='OfficeFunction']");
                 sOfficeId = GetValue(p_objXmlDocument, "OfficeFunction");
@@ -406,9 +404,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 UTILITY.Save(alSQL, base.ConnectString, m_iClientId);
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -449,7 +447,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objCache = new LocalCache(base.ConnectString, m_iClientId, configKeys, connectionStrings);
                     sTransId = Conversion.ConvertObjToStr(objCache.GetTableId(sTemp.Split('^')[1] + "_AGENCY_FUNCTION"));
                     sRowId = sTemp.Split('^')[0];
-                    objCache.Dispose();
+
                 }
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='OfficeFunction']");
                 sOfficeId = GetValue(p_objXmlDocument, "OfficeFunction");
@@ -466,9 +464,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 alSQL.Add(sbSql.ToString());
                 UTILITY.Save(alSQL, base.ConnectString, m_iClientId);
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -551,9 +549,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 return objDoc;
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -561,7 +559,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             finally
             {
-                if (!objRead.IsClosed)
+                if (objRead != null && !objRead.IsClosed)
                 {
                     objRead.Close();
                 }
@@ -574,6 +572,172 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             }
         }
+        private void SqlResult(string sTransId, XmlDocument p_objXmlDocument, int iInLoop, XmlNode objNode, LocalCache objCache)
+        {
+            DbReader objRead = null;
+            XmlElement objElement = null;
+            if (!sTransId.Trim().Equals(""))
+            {
+                StringBuilder sbSql = new StringBuilder();
+                sbSql.Append(" SELECT DISTINCT CODES.CODE_ID, CODES.SHORT_CODE, ");
+                sbSql.Append(" CODES_TEXT.CODE_DESC FROM CODES, CODES_TEXT WHERE CODES.CODE_ID = CODES_TEXT.CODE_ID  ");
+                sbSql.Append(" AND CODES.TABLE_ID = " + sTransId);
+                sbSql.Append(" AND CODES_TEXT.LANGUAGE_CODE =1033");
+                sbSql = CommonFunctions.PrepareMultilingualQuery(sbSql.ToString(), objCache.GetTableName(Conversion.ConvertStrToInteger(sTransId)), this.LanguageCode, configKeys);
+                objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString());
+                while (objRead.Read())
+                {
+                    objElement = p_objXmlDocument.CreateElement("option");
+                    objElement.SetAttribute("value", Conversion.ConvertObjToStr(objRead.GetValue(0)));
+                    objElement.InnerText = Conversion.ConvertObjToStr(objRead.GetValue(1) + "  " + Conversion.ConvertObjToStr(objRead.GetValue(2)));
+                    objNode.AppendChild(objElement);
+                    iInLoop = 1;
+                }
+                if (!objRead.IsClosed)
+                {
+                    objRead.Close();
+                }
+                if (iInLoop == 0)
+                {
+                    objElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='NoOfficeSelected']");
+                    objElement.SetAttribute("NoOffice", Globalization.GetString("WorkCompAgentServiceArea.NoOfficeFunction.Error", m_iClientId));
+                }
+            }
+        }
+        private void SqlResultPostal(XmlDocument p_objXmlDocument, string sRowId, string sOffice, string sTemp, SortedList slPostalCodes)
+        {
+            XmlElement objElement = null;
+            XmlElement objLstRow = null;
+            StringBuilder sbSql = new StringBuilder();           
+                sbSql.Append(" SELECT ZIP_CODE FROM WCP_AGNCY_SERV_ZIP WHERE STATE_ROW_ID =  " + sRowId);
+                sbSql.Append(" AND FUNCTION_CODE_ID = " + sOffice);
+                sbSql.Append(" ORDER BY ZIP_CODE ASC");
+                using (DbReader objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
+                {
+                    while (objRead.Read())
+                    {
+
+                        slPostalCodes.Remove(Conversion.ConvertObjToStr(objRead.GetValue("ZIP_CODE")));
+
+                    }
+                }
+                objElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='JurisdictionalTableName']");
+                if (!sTemp.Trim().Equals(""))
+                {
+                    IDictionaryEnumerator objEnum = slPostalCodes.GetEnumerator();
+                    while (objEnum.MoveNext())
+                    {
+                        objLstRow = p_objXmlDocument.CreateElement("option");
+                        objLstRow.InnerText = Conversion.ConvertObjToStr(objEnum.Value.ToString());
+                        objLstRow.SetAttribute("value", objEnum.Value.ToString());
+                        objElement.AppendChild(objLstRow);
+                    }
+                }  
+        }
+        private void SqlResultset(XmlDocument p_objXmlDocument, string sAgents, string sRowId, string sOffice, string sTemp)
+        {
+
+            DbReader objRead = null;
+            XmlElement objElement = null;
+            SortedList slPostalCodes = null;
+            XmlElement objLstRow = null;
+            XmlNode objNode = null;
+            StringBuilder sbSql;
+            try
+            {
+                if (!sAgents.Trim().Equals(""))
+                {
+                    sbSql = new StringBuilder();
+                    sbSql.Append(" SELECT DISTINCT * FROM WCP_STATE_AGENCY WHERE STATE_ROW_ID =  " + sRowId);
+                    sbSql.Append(" AND FUNCTION_CODE_ID = " + sOffice);
+                    sbSql.Append(" AND AGENCY_ID = " + sAgents);
+                    using (objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
+                    {
+                        if (objRead.Read())
+                        {
+                            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='BusinessName']");
+                            objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("LAST_NAME"));
+                            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Address1']");
+                            objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("ADDR1"));
+                            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Address2']");
+                            objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("ADDR2"));
+
+
+                            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Address3']");
+                            objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("ADDR3"));
+                            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Address4']");
+                            objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("ADDR4"));
+
+                            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='City']");
+                            objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("CITY"));
+                            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='PostCode']");
+                            objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("ZIP_CODE"));
+                            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Contact']");
+                            objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("CONTACT"));
+                            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ContactPhone']");
+                            objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("PHONE"));
+                            objNode = p_objXmlDocument.SelectSingleNode("//control[@name='State']");
+                            objNode.InnerText = sTemp.Split('^')[2];
+
+                        }
+                    }
+
+
+                    slPostalCodes = new SortedList();
+                    sbSql = new StringBuilder();
+                    sbSql.Append(" SELECT DISTINCT * FROM POSTAL_CODES ");
+                    sbSql.Append(" WHERE JURIS_ROW_ID = " + sRowId);
+                    sbSql.Append(" AND DELETED_FLAG = 0");
+                    sbSql.Append(" ORDER BY POSTAL_CODE");
+                    using (objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
+                    {
+                        while (objRead.Read())
+                        {
+                            try
+                            {
+                                slPostalCodes.Add(Conversion.ConvertObjToStr(objRead.GetValue("POSTAL_CODE")), Conversion.ConvertObjToStr(objRead.GetValue("POSTAL_CODE")));
+                            }
+                            catch
+                            {
+                                continue;
+                            }
+                        }
+                    }
+
+
+                    objElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='ServiceAreaTableName']");
+                    sbSql = new StringBuilder();
+                    sbSql.Append(" SELECT * FROM WCP_AGNCY_SERV_ZIP WHERE STATE_ROW_ID =  " + sRowId);
+                    sbSql.Append(" AND FUNCTION_CODE_ID = " + sOffice);
+                    sbSql.Append(" AND AGENCY_ID = " + sAgents);
+                    sbSql.Append(" ORDER BY ZIP_CODE ASC");
+                    using (objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
+                    {
+                        while (objRead.Read())
+                        {
+                            objLstRow = p_objXmlDocument.CreateElement("option");
+                            objLstRow.SetAttribute("value", Conversion.ConvertObjToStr(objRead.GetValue("ZIP_CODE")));
+                            objLstRow.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("ZIP_CODE"));
+                            objElement.AppendChild(objLstRow);
+                        }
+                    }
+
+                    SqlResultPostal(p_objXmlDocument, sRowId, sOffice, sTemp, slPostalCodes);
+
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+
+            }
+            finally
+            {
+                objLstRow = null;
+                slPostalCodes = null;
+            }
+
+        }
 
         /// <summary>
         /// Function Gets data to populate Screen
@@ -582,11 +746,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>Xml containing the data to be populated on screen</returns>
         public XmlDocument Get(XmlDocument p_objXmlDocument)
         {
-            DbReader objRead = null;
+
             XmlNode objNode = null;
             XmlNodeList objNodeList = null;
             XmlElement objElement = null;
-            XmlElement objLstRow = null;
+
             StringBuilder sbSql = null;
             string sTransId = "";
             string sRowId = "";
@@ -595,7 +759,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sAgents = "";
             int iInLoop = 0;
             LocalCache objCache = null;
-            SortedList slPostalCodes = null;
+
             try
             {
                 XMLDoc = p_objXmlDocument;
@@ -625,17 +789,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Jurisdictions']");
                 sbSql = new StringBuilder();
                 sbSql.Append(" SELECT STATE_ROW_ID,STATE_ID,STATE_NAME FROM STATES WHERE STATE_ROW_ID > 0 ORDER BY STATE_ID ASC ");
-                objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString());
-                while (objRead.Read())
+                using (DbReader objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
                 {
-                    objElement = p_objXmlDocument.CreateElement("option");
-                    objElement.SetAttribute("value", Conversion.ConvertObjToStr(objRead.GetValue("STATE_ROW_ID")));
-                    objElement.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("STATE_ID") + "-" + Conversion.ConvertObjToStr(objRead.GetValue("STATE_NAME")));
-                    objNode.AppendChild(objElement);
-                }
-                if (!objRead.IsClosed)
-                {
-                    objRead.Close();
+                    while (objRead.Read())
+                    {
+                        objElement = p_objXmlDocument.CreateElement("option");
+                        objElement.SetAttribute("value", Conversion.ConvertObjToStr(objRead.GetValue("STATE_ROW_ID")));
+                        objElement.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("STATE_ID") + "-" + Conversion.ConvertObjToStr(objRead.GetValue("STATE_NAME")));
+                        objNode.AppendChild(objElement);
+                    }
                 }
 
                 objNodeList = objNode.SelectNodes("//option");
@@ -660,33 +822,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objElement.InnerText = "";
                 iInLoop = 0;
                 objNode.AppendChild(objElement);
-                if (!sTransId.Trim().Equals(""))
-                {
-                    sbSql = new StringBuilder();
-                    sbSql.Append(" SELECT DISTINCT CODES.CODE_ID, CODES.SHORT_CODE, ");
-                    sbSql.Append(" CODES_TEXT.CODE_DESC FROM CODES, CODES_TEXT WHERE CODES.CODE_ID = CODES_TEXT.CODE_ID  ");
-                    sbSql.Append(" AND CODES.TABLE_ID = " + sTransId);
-                    sbSql.Append(" AND CODES_TEXT.LANGUAGE_CODE =1033");
-                    sbSql = CommonFunctions.PrepareMultilingualQuery(sbSql.ToString(), objCache.GetTableName(Conversion.ConvertStrToInteger(sTransId)), this.LanguageCode, configKeys);
-                    objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString());
-                    while (objRead.Read())
-                    {
-                        objElement = p_objXmlDocument.CreateElement("option");
-                        objElement.SetAttribute("value", Conversion.ConvertObjToStr(objRead.GetValue(0)));
-                        objElement.InnerText = Conversion.ConvertObjToStr(objRead.GetValue(1) + "  " + Conversion.ConvertObjToStr(objRead.GetValue(2)));
-                        objNode.AppendChild(objElement);
-                        iInLoop = 1;
-                    }
-                    if (!objRead.IsClosed)
-                    {
-                        objRead.Close();
-                    }
-                    if (iInLoop == 0)
-                    {
-                        objElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='NoOfficeSelected']");
-                        objElement.SetAttribute("NoOffice", Globalization.GetString("WorkCompAgentServiceArea.NoOfficeFunction.Error", m_iClientId));
-                    }
-                }
+                SqlResult(sTransId, p_objXmlDocument, iInLoop, objNode, objCache);
 
 
                 if ((!sOffice.Trim().Equals("")))
@@ -706,18 +842,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sbSql.Append(" SELECT DISTINCT AGENCY_ID ,LAST_NAME FROM WCP_STATE_AGENCY  ");
                     sbSql.Append(" WHERE STATE_ROW_ID = " + sRowId + " AND FUNCTION_CODE_ID = " + sOffice);
                     sbSql.Append(" AND DELETED_FLAG = 0 ORDER BY LAST_NAME ");
-                    objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString());
-                    while (objRead.Read())
+                    using (DbReader objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
                     {
-                        objElement = p_objXmlDocument.CreateElement("option");
-                        objElement.SetAttribute("value", Conversion.ConvertObjToStr(objRead.GetValue(0)));
-                        objElement.InnerText = Conversion.ConvertObjToStr(objRead.GetValue(1));
-                        objNode.AppendChild(objElement);
+                        while (objRead.Read())
+                        {
+                            objElement = p_objXmlDocument.CreateElement("option");
+                            objElement.SetAttribute("value", Conversion.ConvertObjToStr(objRead.GetValue(0)));
+                            objElement.InnerText = Conversion.ConvertObjToStr(objRead.GetValue(1));
+                            objNode.AppendChild(objElement);
+                        }
                     }
-                    if (!objRead.IsClosed)
-                    {
-                        objRead.Close();
-                    }
+
                 }
                 if ((!sAgents.Trim().Equals("")))
                 {
@@ -725,124 +860,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objElement = (XmlElement)objNode.SelectSingleNode("./option[@value='" + sAgents + "']");
                     objElement.SetAttribute("selected", "1");
                 }
-                if (!sAgents.Trim().Equals(""))
-                {
-                    sbSql = new StringBuilder();
-                    sbSql.Append(" SELECT DISTINCT * FROM WCP_STATE_AGENCY WHERE STATE_ROW_ID =  " + sRowId);
-                    sbSql.Append(" AND FUNCTION_CODE_ID = " + sOffice);
-                    sbSql.Append(" AND AGENCY_ID = " + sAgents);
-                    objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString());
-                    if (objRead.Read())
-                    {
-                        objNode = p_objXmlDocument.SelectSingleNode("//control[@name='BusinessName']");
-                        objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("LAST_NAME"));
-                        objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Address1']");
-                        objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("ADDR1"));
-                        objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Address2']");
-                        objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("ADDR2"));
 
-
-                        objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Address3']");
-                        objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("ADDR3"));
-                        objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Address4']");
-                        objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("ADDR4"));
-
-                        objNode = p_objXmlDocument.SelectSingleNode("//control[@name='City']");
-                        objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("CITY"));
-                        objNode = p_objXmlDocument.SelectSingleNode("//control[@name='PostCode']");
-                        objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("ZIP_CODE"));
-                        objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Contact']");
-                        objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("CONTACT"));
-                        objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ContactPhone']");
-                        objNode.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("PHONE"));
-                        objNode = p_objXmlDocument.SelectSingleNode("//control[@name='State']");
-                        objNode.InnerText = sTemp.Split('^')[2];
-
-                    }
-                    if (!objRead.IsClosed)
-                    {
-                        objRead.Close();
-                    }
-
-                    slPostalCodes = new SortedList();
-                    sbSql = new StringBuilder();
-                    sbSql.Append(" SELECT DISTINCT * FROM POSTAL_CODES ");
-                    sbSql.Append(" WHERE JURIS_ROW_ID = " + sRowId);
-                    sbSql.Append(" AND DELETED_FLAG = 0");
-                    sbSql.Append(" ORDER BY POSTAL_CODE");
-                    objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString());
-                    while (objRead.Read())
-                    {
-                        try
-                        {
-                            slPostalCodes.Add(Conversion.ConvertObjToStr(objRead.GetValue("POSTAL_CODE")), Conversion.ConvertObjToStr(objRead.GetValue("POSTAL_CODE")));
-                        }
-                        catch
-                        {
-                            continue;
-                        }
-                    }
-                    if (!objRead.IsClosed)
-                    {
-                        objRead.Close();
-                    }
-                    objElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='ServiceAreaTableName']");
-                    sbSql = new StringBuilder();
-                    sbSql.Append(" SELECT * FROM WCP_AGNCY_SERV_ZIP WHERE STATE_ROW_ID =  " + sRowId);
-                    sbSql.Append(" AND FUNCTION_CODE_ID = " + sOffice);
-                    sbSql.Append(" AND AGENCY_ID = " + sAgents);
-                    sbSql.Append(" ORDER BY ZIP_CODE ASC");
-                    objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString());
-                    while (objRead.Read())
-                    {
-                        objLstRow = p_objXmlDocument.CreateElement("option");
-                        objLstRow.SetAttribute("value", Conversion.ConvertObjToStr(objRead.GetValue("ZIP_CODE")));
-                        objLstRow.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("ZIP_CODE"));
-                        objElement.AppendChild(objLstRow);
-                    }
-                    if (!objRead.IsClosed)
-                    {
-                        objRead.Close();
-                    }
-                    sbSql = new StringBuilder();
-                    sbSql.Append(" SELECT ZIP_CODE FROM WCP_AGNCY_SERV_ZIP WHERE STATE_ROW_ID =  " + sRowId);
-                    sbSql.Append(" AND FUNCTION_CODE_ID = " + sOffice);
-                    sbSql.Append(" ORDER BY ZIP_CODE ASC");
-                    objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString());
-                    while (objRead.Read())
-                    {
-                        try
-                        {
-                            slPostalCodes.Remove(Conversion.ConvertObjToStr(objRead.GetValue("ZIP_CODE")));
-                        }
-                        catch
-                        {
-                        }
-                    }
-                    if (!objRead.IsClosed)
-                    {
-                        objRead.Close();
-                    }
-                    objElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='JurisdictionalTableName']");
-                    sbSql = new StringBuilder();
-                    if (!sTemp.Trim().Equals(""))
-                    {
-                        IDictionaryEnumerator objEnum = slPostalCodes.GetEnumerator();
-                        while (objEnum.MoveNext())
-                        {
-                            objLstRow = p_objXmlDocument.CreateElement("option");
-                            objLstRow.InnerText = Conversion.ConvertObjToStr(objEnum.Value.ToString());
-                            objLstRow.SetAttribute("value", objEnum.Value.ToString());
-                            objElement.AppendChild(objLstRow);
-                        }
-                    }
-
-                }
-
+                SqlResultset(p_objXmlDocument, sAgents, sRowId, sOffice, sTemp);
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -850,23 +873,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             finally
             {
-                if (objRead != null)
-                {
-                    objRead.Close();
-                }
-                objRead = null;
                 objNode = null;
                 objNodeList = null;
                 objElement = null;
-                objLstRow = null;
                 sbSql = null;
                 if (objCache != null)
                     objCache.Dispose();
                 objCache = null;
-                slPostalCodes = null;
             }
             return XMLDoc;
         }
+
+
+
+
 
         /// <summary>
         /// Function Saves Worker Compensation Agent Service Area data
@@ -980,9 +1000,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 base.Save(objQuery);
                 bReturn = true;
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
