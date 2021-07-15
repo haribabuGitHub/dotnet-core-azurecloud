@@ -1407,6 +1407,15 @@ input[type=search] {
   background-color: var(--icon_border_color) !important;
   color: var(--search_font_color) !important;
 }
+  .mat-expansion-panel-header {
+    border-bottom: none !important;
+  }
+  .mat-expansion-panel-spacing {
+    border-bottom: none !important;
+  }
+  .mat-expansion-panel-body div {
+    font-size: .78rem;
+}
 
 ::ng-deep.mat-button-focus-overlay {
   background-color: var(--transparent-color) !important;

@@ -1,5 +1,5 @@
  <dxc-modal-form [formName]="claimsForm" novalidate>
-   <div class="content_wrapper container-fluid form-conatiner" [markjsHighlight]="searchTerm" [scrollToFirstMarked]="true">
+   <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0" [markjsHighlight]="searchTerm" [scrollToFirstMarked]="true">
      <div class="header">
        <div id="header1" tabindex="" class="pl-2 d-inline-block" role="heading"
         [attr.aria-label]="resources | resource: 'hrdSearchView'">
@@ -95,7 +95,7 @@
                                      </h3>
                                   
                                      <div class="row-section" *ngIf="!showWizard">
-                                       <div class="row ml-0">
+                                       <div class="row ml-0 mt-1">
 
 
                                          <mat-card class="example-card matcard-list mx-2"
@@ -148,11 +148,25 @@
 
                                    </div>
                                  </article>
+                                 <div class="mat-tab-body-wrapper">
+                                  <div class="mat-tab-body ng-tns-c66-0 mat-tab-body-active ng-star-inserted" role="tabpanel"
+                                    id="mat-tab-content-0-0" aria-labelledby="mat-tab-label-0-0">
+                                    <div class="mat-tab-body-content ng-trigger ng-trigger-translateTab supplemental-card-body">
+                                      <div class="col-12  mb-4 card-body-right-content">
+                                        <div class="card  claims-content-section card-content-align sys-content-main">
+                        
+                                          <div class="card-body">
                                  <ng-container *ngIf="showWizard">
 
                                    <app-querydesignerwizard [searchId]=searchId class="wizard-width">
                                    </app-querydesignerwizard>
                                  </ng-container>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
                                </div>
                              </div>
                            </div>

@@ -81,6 +81,10 @@ body.background main .container {
 .btn-link-list {
   text-decoration: initial !important;
   display: inline-block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: 100%;
 }
 
 .mat-tab-group.mat-primary .mat-ink-bar,
@@ -862,8 +866,9 @@ a {
 .mat-form-field-infix {
   padding-top: 0px !important;
   height: 32px !important;
-  padding-bottom: 7px;
+  padding-bottom: 1px !important;
   border-top: unset;
+  line-height: 3.25;
 }
 
 .jstree-anchor {
@@ -1011,12 +1016,13 @@ input[type=search] {
 ::-webkit-scrollbar-track { 
   -webkit-border-radius: 8px;
   border-radius: 8px;
+  background-color: var(--icon_border_color) !important;
 }
 
 ::-webkit-scrollbar-thumb {
   -webkit-border-radius: 8px;
   border-radius: 8px;
-  background: #6d6d6d;
+  background: var(--tab-underline-color) !important;
 }
 
 .mat-tab-group-scroll {
@@ -1290,8 +1296,8 @@ dxc-claims-datepicker .mat-form-field-appearance-standard .mat-form-field-wrappe
   overflow-y: auto;
 }
 
-.mat-card {
-  border: 2px solid #ddd5d5 !important;
+.example-card {
+  box-shadow: 0 9px 15px rgba(0,0,0,.01),0 1px 17px rgba(0,0,0,.25)!important;
 }
 
 .mat-select {
@@ -1507,7 +1513,6 @@ tr.example-element-row:not(.example-expanded-row):hover {
 }
 
 .mat-card {
-  border: 2px solid var(--card-border-color) !important;
   background: var(--card-bg-color)
 }
 
@@ -1883,9 +1888,6 @@ button span.mat-button-wrapper mat-icon {
 .card-body dxc-number {
   width: 100%;
 }
-::-webkit-scrollbar-track {
-  background-color: var(--ag-header-background-color) !important;
-}
 .ag-theme-balham .ag-checkbox-input-wrapper.ag-checked::after {
   color: var(--ag-balham-active-color) !important;
   }
@@ -1908,7 +1910,7 @@ color: var(--text-color) !important;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  padding: 7px 0px 7px 17px !important;
+  padding: 7px 9px 7px 9px !important;
   margin-bottom: 0rem !important;
 }
 dxc-paginator .labels-container {
