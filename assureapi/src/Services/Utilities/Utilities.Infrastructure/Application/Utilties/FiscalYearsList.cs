@@ -137,6 +137,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 m_MessageSettings = RMConfigurationSettings.GetRMMessages(ConnectString, m_iClientId, configJson);
 				this.Initialize(); 
 			}
+            catch(RMAppException)
+            {
+                throw;
+            }
 			catch (Exception p_objEx)
 			{
 				throw new RMAppException(Globalization.GetString("FiscalYearsList.Constructor.Error",m_iClientId),p_objEx);
@@ -181,7 +185,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{
 				base.Initialize();
 			}
-			catch (Exception p_objEx)
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception p_objEx)
 			{
                 throw new RMAppException(Globalization.GetString("FiscalYearsList.Initialize.Error", m_iClientId), p_objEx);//sonali
 			}
@@ -244,6 +252,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 arrlstSql.Add(sbSQL.ToString());
                 UTILITY.Save(arrlstSql, m_sDSN.ToString(), dictParams, m_iClientId);
                 bReturnValue = true;
+            }
+            catch (RMAppException)
+            {
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -394,6 +406,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     objRead.Close();
                 }
+            }
+            catch (RMAppException)
+            {
+                throw;
             }
             catch (Exception p_objEx)
 			{
@@ -576,7 +592,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					objRead.Close();
 				}
 			}
-			catch (Exception p_objEx)
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception p_objEx)
 			{
                 throw new RMAppException(Globalization.GetString("FiscalYearsList.GetLobOrg.Error", m_iClientId), p_objEx);				
 			}
@@ -709,7 +729,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 File.Delete(sPath);
 				return objMemoryStream;
 			}
-			catch(Exception p_objExp)
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception p_objExp)
 			{
                 throw new RMAppException(Globalization.GetString("FiscalYearsList.PrintFiscalYearList.Error", m_iClientId), p_objExp);   
 			}
@@ -775,6 +799,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 arrlstSql.Clear();
                 bReturnValue = true;
             }
+            catch (RMAppException)
+            {
+                throw;
+            }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("FiscalYearsList.DeleteFiscalYear.Error", m_iClientId), p_objEx);			
@@ -818,6 +846,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     objRead.Close();
                 }
+            }
+            catch (RMAppException)
+            {
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -908,7 +940,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				objPrintWrapper.PageLimit = dBodyHeight;
 				objPrintWrapper.CurrentY=40;
 			}
-			catch(Exception p_objExp)
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception p_objExp)
 			{
                 throw new RMAppException(Globalization.GetString("FiscalYearsList.CreateHeader.Error", m_iClientId), p_objExp);   
 			}
