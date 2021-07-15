@@ -227,7 +227,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private string FieldsToSelect()
         {
             string sFieldsToSelect = "";
-
             foreach (string key in m_FieldList.Keys)
             {
                 if (m_FieldList[key].ToString() != m_sKeyField)   // don't include key field again since it is automatically included. Oracle doesn't like it appearing twice.
@@ -250,43 +249,34 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlNodeList objNodLst = null;
             string sColumnName = string.Empty;
             LocalCache objCache = null;
-
             System.Text.StringBuilder sbSQL = null;
-
             try
             {
                 objCache = new LocalCache(this.ConnectString, m_iClientId, localConfig, connectionStrings);
-
                 sbSQL = new System.Text.StringBuilder();
                 sbSQL.Append(String.Format("SELECT {0},{1} FROM {2}", m_sKeyField, FieldsToSelect(), m_sTableName));
                 if (m_sWhereClause != null && m_sWhereClause != "")
                 {
                     sbSQL.Append(string.Format(" WHERE {0}", m_sWhereClause));
                 }
-
                 if (string.IsNullOrEmpty(m_sOrderByClause) && m_sTableName == "WPA_AUTO_SET")
                 {
                     m_sOrderByClause = "AUTO_NAME";
                 }
-
                 if (m_sOrderByClause != null && m_sOrderByClause != "")
                 {
                     sbSQL.Append(string.Format(" ORDER BY {0}", m_sOrderByClause));
                 }
-
                 objDs = DbFactory.ExecuteDataSet(m_sConnString, sbSQL.ToString(), dictParams, m_iClientId);
                 objNode = m_objXmlDoc.SelectSingleNode("//*[name()='" + m_sRadioName + "']");
                 objNodLst = objNode.ChildNodes.Item(0).ChildNodes;
-
                 foreach (DataRow objRow in objDs.Tables[0].Rows)
                 {
                     objLstRow = m_objXmlDoc.CreateElement("listrow");
-
                     for (int i = 0; i < objNodLst.Count - 1; i++)
                     {
                         objRowTxt = GetObjRowTxt(ref objNodLst, ref objRowTxt, ref objCache, ref objLstRow, objRow, i);
                     }
-
                     sColumnName = (m_sKeyField.IndexOf('.') >= 0) ? ((m_sKeyField.ToString().Split('.'))[1].ToString()) : (m_sKeyField.ToString());
                     objRowTxt = m_objXmlDoc.CreateElement("RowId");
                     objRowTxt.InnerText = objRow[sColumnName].ToString();
@@ -318,39 +308,35 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlElement objElm = null;
             string sShortCode = "";
             string sShortDesc = "";
-            try
+            objElm = (XmlElement)objNodLst[i];
+            objRowTxt = m_objXmlDoc.CreateElement(objNodLst[i].Name);
+            if (m_FieldList.ContainsField(objElm.Name))
             {
-                objElm = (XmlElement)objNodLst[i];
-                objRowTxt = m_objXmlDoc.CreateElement(objNodLst[i].Name);
-                if (m_FieldList.ContainsField(objElm.Name))
+                if (objNodLst[i].Attributes["type"] != null)
                 {
-                    if (objNodLst[i].Attributes["type"] != null)
+                    if (objNodLst[i].Attributes["type"].Value.ToLower() == "date")
                     {
-                        if (objNodLst[i].Attributes["type"].Value.ToLower() == "date")
-                        {
-                            objRowTxt.InnerText = objRow[m_FieldList[objElm.Name].ToString()].ToString();
-                            objRowTxt.InnerText = UTILITY.FormatDate(objRowTxt.InnerText, false, m_oUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
-                        }
-                        else if (objNodLst[i].Attributes["type"].Value.ToLower() == "code")
-                        {
-                            objCache.GetCodeInfo(Conversion.ConvertStrToInteger(objRow[m_FieldList[objElm.Name].ToString()].ToString()), ref sShortCode, ref sShortDesc);
-                            objRowTxt.InnerText = sShortCode + " " + sShortDesc;
-                            objRowTxt.SetAttribute("codeid", objRow[m_FieldList[objElm.Name].ToString()].ToString());
-                        }
-                        else if (objNodLst[i].Attributes["type"].Value.ToLower() == "bool")
-                        {
-                            objRowTxt.InnerText = objRow[m_FieldList[objElm.Name].ToString()].ToString();
-                            objRowTxt.InnerText = (objRowTxt.InnerText == "-1") ? ("Yes") : ("No");
-                        }
-                        else
-                            objRowTxt.InnerText = objRow[m_FieldList[objElm.Name].ToString()].ToString();
+                        objRowTxt.InnerText = objRow[m_FieldList[objElm.Name].ToString()].ToString();
+                        objRowTxt.InnerText = UTILITY.FormatDate(objRowTxt.InnerText, false, m_oUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
+                    }
+                    else if (objNodLst[i].Attributes["type"].Value.ToLower() == "code")
+                    {
+                        objCache.GetCodeInfo(Conversion.ConvertStrToInteger(objRow[m_FieldList[objElm.Name].ToString()].ToString()), ref sShortCode, ref sShortDesc);
+                        objRowTxt.InnerText = sShortCode + " " + sShortDesc;
+                        objRowTxt.SetAttribute("codeid", objRow[m_FieldList[objElm.Name].ToString()].ToString());
+                    }
+                    else if (objNodLst[i].Attributes["type"].Value.ToLower() == "bool")
+                    {
+                        objRowTxt.InnerText = objRow[m_FieldList[objElm.Name].ToString()].ToString();
+                        objRowTxt.InnerText = (objRowTxt.InnerText == "-1") ? ("Yes") : ("No");
                     }
                     else
                         objRowTxt.InnerText = objRow[m_FieldList[objElm.Name].ToString()].ToString();
                 }
-                objLstRow.AppendChild(objRowTxt);
+                else
+                    objRowTxt.InnerText = objRow[m_FieldList[objElm.Name].ToString()].ToString();
             }
-            catch (Exception) { throw; }
+            objLstRow.AppendChild(objRowTxt);
             return objRowTxt;
         }
 

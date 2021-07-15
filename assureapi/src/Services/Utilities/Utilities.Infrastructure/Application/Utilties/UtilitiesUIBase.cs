@@ -348,25 +348,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         protected virtual void Save()
         {
             XmlNodeList objXmlNodeList = null;
-
             DbConnection objConn = null;
-
             DbWriter writer = null;
-
-
             try
             {
+                if (!ValidateXml())
+                    throw new Exception("Unable to validate the Input XML");
+
                 objXmlNodeList = m_objXmlDoc.GetElementsByTagName("control");
-
                 m_lKeyFieldValue = GetKeyFieldValue();
-
                 objConn = DbFactory.GetDbConnection(m_sConnString);
                 writer = DbFactory.GetDbWriter(objConn);
                 writer.Tables.Add(this.m_sTableName);
-
                 if (m_lKeyFieldValue > 0)
                 {
-
                     foreach (XmlElement objXmlElement in objXmlNodeList)
                     {
                         if (m_FieldList[objXmlElement.GetAttribute("name")] != null && m_FieldList[objXmlElement.GetAttribute("name")].ToString() != m_sKeyField)
@@ -374,11 +369,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             SaveControlType(objXmlElement, ref writer);
                         }
                     }
-
                     WhereClause = string.Format("{0}={1}", this.m_sKeyField, m_lKeyFieldValue);
-
                     WhereClause = (m_sWhereClause != "") ? (WhereClause + " AND " + m_sWhereClause) : (WhereClause);
-
                     writer.Where.Add(WhereClause);
                 }
                 else
@@ -403,56 +395,48 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sControlType = "";
             string sFieldValue = "";
             string sFieldName = "";
-            try
+            sControlType = objXmlElement.GetAttribute("type").Trim().ToLower();
+            switch (sControlType)
             {
-                sControlType = objXmlElement.GetAttribute("type").Trim().ToLower();
-                switch (sControlType)
-                {
-                    case "combobox":
-                        sFieldValue = objXmlElement.GetAttribute("value").ToUpper() == "NULL" ? "null" : objXmlElement.GetAttribute("value");
-                        break;
-                    case "checkbox":
-                        sFieldValue = objXmlElement.InnerText.ToLower() == "true" ? "1" : "0";
-                        break;
-                    case "date":
-                        sFieldValue = SaveControlTypeDate(objXmlElement);
-                        break;
-                    case "time":
-                        sFieldValue = Conversion.GetTime(objXmlElement.InnerText);
-                        break;
-                    case "code":
-                        sFieldValue = objXmlElement.GetAttribute("codeid").ToUpper() == "NULL" ? "null" : objXmlElement.GetAttribute("codeid");
-                        break;
-                    case "orgh":
-                        sFieldValue = objXmlElement.GetAttribute("codeid");
-                        break;
-                    default:
-                        sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : objXmlElement.InnerText;
-                        break;
+                case "combobox":
+                    sFieldValue = objXmlElement.GetAttribute("value").ToUpper() == "NULL" ? "null" : objXmlElement.GetAttribute("value");
+                    break;
+                case "checkbox":
+                    sFieldValue = objXmlElement.InnerText.ToLower() == "true" ? "1" : "0";
+                    break;
+                case "date":
+                    sFieldValue = SaveControlTypeDate(objXmlElement);
+                    break;
+                case "time":
+                    sFieldValue = Conversion.GetTime(objXmlElement.InnerText);
+                    break;
+                case "code":
+                    sFieldValue = objXmlElement.GetAttribute("codeid").ToUpper() == "NULL" ? "null" : objXmlElement.GetAttribute("codeid");
+                    break;
+                case "orgh":
+                    sFieldValue = objXmlElement.GetAttribute("codeid");
+                    break;
+                default:
+                    sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : objXmlElement.InnerText;
+                    break;
 
-                }
-
-                sFieldName = this.m_FieldList[objXmlElement.GetAttribute("name")].ToString();
-                writer.Fields.Add(sFieldName, sFieldValue);
             }
-            catch (Exception) { throw; }
+
+            sFieldName = this.m_FieldList[objXmlElement.GetAttribute("name")].ToString();
+            writer.Fields.Add(sFieldName, sFieldValue);
         }
 
         private string SaveControlTypeDate(XmlElement objXmlElement)
         {
             string sFieldValue = "";
-            try
+            if (this.m_sTableName == "SYS_PARMS")
             {
-                if (this.m_sTableName == "SYS_PARMS")
-                {
-                    sFieldValue = (objXmlElement.InnerText.ToUpper() == "NULL" || objXmlElement.InnerText.ToUpper() == "") ? null : UTILITY.FormatDate(objXmlElement.InnerText, true, mUserlogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
-                }
-                else
-                {
-                    sFieldValue = (objXmlElement.InnerText.ToUpper() == "NULL" || objXmlElement.InnerText.ToUpper() == "") ? null : UTILITY.FormatDate(objXmlElement.InnerText, true);
-                }
+                sFieldValue = (objXmlElement.InnerText.ToUpper() == "NULL" || objXmlElement.InnerText.ToUpper() == "") ? null : UTILITY.FormatDate(objXmlElement.InnerText, true, mUserlogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
             }
-            catch (Exception) { throw; }
+            else
+            {
+                sFieldValue = (objXmlElement.InnerText.ToUpper() == "NULL" || objXmlElement.InnerText.ToUpper() == "") ? null : UTILITY.FormatDate(objXmlElement.InnerText, true);
+            }
             return sFieldValue;
         }
 
@@ -461,73 +445,52 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sControlType = "";
             string sFieldName = "";
             string sFieldValue = "";
-            try
+            m_lKeyFieldValue = Claims.Common.Utilities.GetNextUID(m_sConnString, m_sTableName, m_iClientId);
+            foreach (XmlElement objXmlElement in objXmlNodeList)
             {
-                m_lKeyFieldValue = Claims.Common.Utilities.GetNextUID(m_sConnString, m_sTableName, m_iClientId);
-                foreach (XmlElement objXmlElement in objXmlNodeList)
+                if (m_FieldList[objXmlElement.GetAttribute("name")] != null && m_FieldList[objXmlElement.GetAttribute("name")].ToString() == m_sKeyField)
                 {
-                    if (m_FieldList[objXmlElement.GetAttribute("name")] != null && m_FieldList[objXmlElement.GetAttribute("name")].ToString() == m_sKeyField)
-                    {
-                        sFieldName = Convert.ToString(this.m_FieldList[objXmlElement.GetAttribute("name")]);
-                        sFieldValue = Convert.ToString(m_lKeyFieldValue);
-                        writer.Fields.Add(sFieldName, sFieldValue);
-                    }
-                    else if (m_FieldList[objXmlElement.GetAttribute("name")] != null && objXmlElement.InnerText.Trim() != string.Empty)
-                    {
-                        sControlType = objXmlElement.GetAttribute("type").Trim().ToLower();
-                        sFieldValue = SavesControlType(ref sControlType, ref sFieldValue, objXmlElement);
-                        sFieldName = this.m_FieldList[objXmlElement.GetAttribute("name")].ToString();
-                        writer.Fields.Add(sFieldName, sFieldValue);
-                    }
+                    sFieldName = Convert.ToString(this.m_FieldList[objXmlElement.GetAttribute("name")]);
+                    sFieldValue = Convert.ToString(m_lKeyFieldValue);
+                    writer.Fields.Add(sFieldName, sFieldValue);
+                }
+                else if (m_FieldList[objXmlElement.GetAttribute("name")] != null && objXmlElement.InnerText.Trim() != string.Empty)
+                {
+                    sControlType = objXmlElement.GetAttribute("type").Trim().ToLower();
+                    sFieldValue = SavesControlType(ref sControlType, ref sFieldValue, objXmlElement);
+                    sFieldName = this.m_FieldList[objXmlElement.GetAttribute("name")].ToString();
+                    writer.Fields.Add(sFieldName, sFieldValue);
                 }
             }
-            catch (Exception) { throw; }
         }
 
         private string SavesControlType(ref string sControlType, ref string sFieldValue, XmlElement objXmlElement)
         {
-            try
+            switch (sControlType)
             {
-                switch (sControlType)
-                {
-                    case "radio":
-                    case "combobox":
-
-                        sFieldValue = Convert.ToString(m_lKeyFieldValue);
-
-                        break;
-                    case "checkbox":
-                        sFieldValue = (objXmlElement.InnerText.ToLower().Trim().Equals("true")) ? ("1") : ("0");
-
-                        break;
-                    case "date":
-
-                        sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : UTILITY.FormatDate(objXmlElement.InnerText, true);
-
-                        break;
-                    case "time":
-
-                        sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : Conversion.GetTime(objXmlElement.InnerText);
-
-                        break;
-                    case "code":
-
-                        sFieldValue = objXmlElement.GetAttribute("codeid").ToUpper() == "NULL" ? "null" : objXmlElement.GetAttribute("codeid");
-
-                        break;
-                    case "orgh":
-
-                        sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : objXmlElement.GetAttribute("codeid");
-
-                        break;
-                    default:
-
-                        sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : objXmlElement.InnerText;
-
-                        break;
-                }
+                case "radio":
+                case "combobox":
+                    sFieldValue = Convert.ToString(m_lKeyFieldValue);
+                    break;
+                case "checkbox":
+                    sFieldValue = (objXmlElement.InnerText.ToLower().Trim().Equals("true")) ? ("1") : ("0");
+                    break;
+                case "date":
+                    sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : UTILITY.FormatDate(objXmlElement.InnerText, true);
+                    break;
+                case "time":
+                    sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : Conversion.GetTime(objXmlElement.InnerText);
+                    break;
+                case "code":
+                    sFieldValue = objXmlElement.GetAttribute("codeid").ToUpper() == "NULL" ? "null" : objXmlElement.GetAttribute("codeid");
+                    break;
+                case "orgh":
+                    sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : objXmlElement.GetAttribute("codeid");
+                    break;
+                default:
+                    sFieldValue = objXmlElement.InnerText.ToUpper() == "NULL" ? "null" : objXmlElement.InnerText;
+                    break;
             }
-            catch (Exception) { throw; }
             return sFieldValue;
         }
 
@@ -548,26 +511,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </param>
         protected virtual void Get(bool bIsString)
         {
-
             DbReader objDbReader = null;
             XmlNodeList objNodeList = null;
             string sValue = "";
             LocalCache objLocalCache = null;
             string sShortCode = string.Empty;
             string sDesc = string.Empty;
-
-
             StringBuilder sbSql = new StringBuilder();
-
             try
             {
                 GetsSQL(bIsString, ref sbSql);
-
                 objDbReader = DbFactory.ExecuteReader(m_sConnString, sbSql.ToString(), this.dictParams);
                 this.dictParams.Clear();
-
                 objLocalCache = new LocalCache(m_sConnString, m_iClientId, localConfig, connectionStrings);
-
                 if (objDbReader != null && objDbReader.Read())
                 {
                     foreach (string sName in m_FieldList.Keys)
@@ -581,7 +537,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
                     objDbReader.Close();
                 }
-
                 LoadChildXml();
             }
             finally
@@ -602,108 +557,94 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private void GetsSQL(bool bIsString, ref StringBuilder sbSql)
         {
-            string sSQL = "";
-            try
+            if (bIsString)
             {
-                if (bIsString)
-                {
-                    GetStringKeyFieldValue();
-                    sbSql.Append(string.Format("SELECT * FROM {0} WHERE {1} = {2}", m_sTableName, m_sKeyField, "~m_sKeyFieldValue~"));
+                GetStringKeyFieldValue();
+                sbSql.Append(string.Format("SELECT * FROM {0} WHERE {1} = {2}", m_sTableName, m_sKeyField, "~m_sKeyFieldValue~"));
 
-                    this.dictParams.Add("m_sKeyFieldValue", m_sKeyFieldValue);
-                }
-                else
+                this.dictParams.Add("m_sKeyFieldValue", m_sKeyFieldValue);
+            }
+            else
+            {
+                if (m_lKeyFieldValue == 0)
                 {
-                    if (m_lKeyFieldValue == 0)
+                    m_lKeyFieldValue = GetKeyFieldValue();
+                    //For situation where the key field is a string column
+                    if (m_sKeyFieldValue != "" && (Conversion.ConvertStrToInteger(m_sKeyFieldValue) == 0))
                     {
-                        m_lKeyFieldValue = GetKeyFieldValue();
-                        //For situation where the key field is a string column
-                        if (m_sKeyFieldValue != "" && (Conversion.ConvertStrToInteger(m_sKeyFieldValue) == 0))
-                        {
 
-                            sbSql.Append(string.Format("SELECT * FROM {0} WHERE {1} = {2}", m_sTableName, m_sKeyField, "~m_sKeyFieldValue~"));
-                            this.dictParams.Add("m_sKeyFieldValue", m_sKeyFieldValue);
-                        }
-                        else
-                        {
-                            sbSql.Append(string.Format("SELECT * FROM {0}", m_sTableName));
-                        }
+                        sbSql.Append(string.Format("SELECT * FROM {0} WHERE {1} = {2}", m_sTableName, m_sKeyField, "~m_sKeyFieldValue~"));
+                        this.dictParams.Add("m_sKeyFieldValue", m_sKeyFieldValue);
                     }
                     else
                     {
-                        sbSql.Append(string.Format("SELECT * FROM {0} WHERE {1} = {2}", m_sTableName, m_sKeyField, "~m_lKeyFieldValue~"));
-                        this.dictParams.Add("m_lKeyFieldValue", m_lKeyFieldValue);
+                        sbSql.Append(string.Format("SELECT * FROM {0}", m_sTableName));
                     }
                 }
-
-                if (m_sWhereClause != "")
+                else
                 {
-                    sSQL = (sSQL.IndexOf("WHERE") >= 0) ? (sSQL + " AND " + m_sWhereClause) : (sSQL + " WHERE " + m_sWhereClause);
+                    sbSql.Append(string.Format("SELECT * FROM {0} WHERE {1} = {2}", m_sTableName, m_sKeyField, "~m_lKeyFieldValue~"));
+                    this.dictParams.Add("m_lKeyFieldValue", m_lKeyFieldValue);
                 }
             }
-            catch (Exception) { throw; }
         }
 
         private void GetControlType(XmlElement objXmlElement, string sName, string sValue, ref LocalCache objLocalCache)
         {
             string sControlType = "";
             XmlElement multiItemElement = null;
-            try
+            if (objXmlElement.GetAttribute("name") == sName)
             {
-                if (objXmlElement.GetAttribute("name") == sName)
+                sControlType = objXmlElement.GetAttribute("type").ToLower();
+                switch (sControlType)
                 {
-                    sControlType = objXmlElement.GetAttribute("type").ToLower();
-                    switch (sControlType)
-                    {
-                        case "checkbox":
-                            objXmlElement.InnerText = (sValue.Equals("-1") || sValue.Equals("1")) ? ("True") : ("");
-                            break;
-                        case "code":
-                            objXmlElement.SetAttribute("codeid", sValue);
-                            if (objXmlElement.GetAttribute("codetable") != null)
-                            {
-                                objXmlElement.InnerText = (objXmlElement.GetAttribute("codetable").Trim().ToUpper() == "STATES") ? (UTILITY.GetState(sValue, m_sConnString, m_iClientId, localConfig, connectionStrings)) : (UTILITY.GetCode(sValue, m_sConnString, m_iClientId, localConfig, connectionStrings));
-                            }
-                            break;
-                        case "state":
-                            objXmlElement.SetAttribute("codeid", sValue);
-                            objXmlElement.InnerText = UTILITY.GetState(sValue, m_sConnString, m_iClientId, localConfig, connectionStrings);
-                            break;
-                        case "date":
-                            objXmlElement.InnerText = Conversion.GetUIDate(sValue, mUserlogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
-                            break;
-                        //Radio button and combo are same except appearance
-                        case "radio":
-                        case "combobox":
-                            objXmlElement.SetAttribute("value", sValue);
-                            break;
-                        case "time":
-                            objXmlElement.InnerText = Conversion.GetDBTimeFormat(sValue, "t");
-                            break;
-                        case "orgh":
-                            objXmlElement.SetAttribute("codeid", sValue);
-                            objXmlElement.InnerText = UTILITY.GetOrg(sValue, m_sConnString, m_iClientId, localConfig, connectionStrings);
-                            break;
-                        case "orglist":
-                            XmlElement objNew = null;
-                            objXmlElement.InnerXml = "";
-                            objXmlElement.SetAttribute("orgid", sValue);
-                            objNew = m_objXmlDoc.CreateElement("option");
-                            objNew.SetAttribute("value", sValue);
-                            objNew.InnerText = UTILITY.GetOrg(sValue, m_sConnString, m_iClientId, localConfig, connectionStrings);
-                            objXmlElement.AppendChild(objNew);
-                            break;
-                        case "multicode":
-                            multiItemElement = objXmlElement;
-                            UTILITY.GetXmlMultiCodeInfo(ref multiItemElement, ref m_objXmlDoc, sValue, ref objLocalCache, m_iClientId);
-                            break;
-                        default:
-                            objXmlElement.InnerText = sValue;
-                            break;
-                    }
+                    case "checkbox":
+                        objXmlElement.InnerText = (sValue.Equals("-1") || sValue.Equals("1")) ? ("True") : ("");
+                        break;
+                    case "code":
+                        objXmlElement.SetAttribute("codeid", sValue);
+                        if (objXmlElement.GetAttribute("codetable") != null)
+                        {
+                            objXmlElement.InnerText = (objXmlElement.GetAttribute("codetable").Trim().ToUpper() == "STATES") ? (UTILITY.GetState(sValue, m_sConnString, m_iClientId, localConfig, connectionStrings)) : (UTILITY.GetCode(sValue, m_sConnString, m_iClientId, localConfig, connectionStrings));
+                        }
+                        break;
+                    case "state":
+                        objXmlElement.SetAttribute("codeid", sValue);
+                        objXmlElement.InnerText = UTILITY.GetState(sValue, m_sConnString, m_iClientId, localConfig, connectionStrings);
+                        break;
+                    case "date":
+                        objXmlElement.InnerText = Conversion.GetUIDate(sValue, mUserlogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
+                        break;
+                    //Radio button and combo are same except appearance
+                    case "radio":
+                    case "combobox":
+                        objXmlElement.SetAttribute("value", sValue);
+                        break;
+                    case "time":
+                        objXmlElement.InnerText = Conversion.GetDBTimeFormat(sValue, "t");
+                        break;
+                    case "orgh":
+                        objXmlElement.SetAttribute("codeid", sValue);
+                        objXmlElement.InnerText = UTILITY.GetOrg(sValue, m_sConnString, m_iClientId, localConfig, connectionStrings);
+                        break;
+                    case "orglist":
+                        XmlElement objNew = null;
+                        objXmlElement.InnerXml = "";
+                        objXmlElement.SetAttribute("orgid", sValue);
+                        objNew = m_objXmlDoc.CreateElement("option");
+                        objNew.SetAttribute("value", sValue);
+                        objNew.InnerText = UTILITY.GetOrg(sValue, m_sConnString, m_iClientId, localConfig, connectionStrings);
+                        objXmlElement.AppendChild(objNew);
+                        break;
+                    case "multicode":
+                        multiItemElement = objXmlElement;
+                        UTILITY.GetXmlMultiCodeInfo(ref multiItemElement, ref m_objXmlDoc, sValue, ref objLocalCache, m_iClientId);
+                        break;
+                    default:
+                        objXmlElement.InnerText = sValue;
+                        break;
                 }
             }
-            catch (Exception) { throw; }
         }
 
         /// <summary>
@@ -794,7 +735,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         break;
                     }
                 }
-
                 return lKeyFieldValue;
             }
             finally
@@ -810,7 +750,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private string GetStringKeyFieldValue()
         {
             string sKeyFieldValue = string.Empty;
-
             XmlElement objXmlElement = (XmlElement)m_objXmlDoc.SelectSingleNode(string.Format("//control[@name='{0}']", m_sKeyTag));
             if (objXmlElement != null)
             {
@@ -837,18 +776,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlElement objNewElm = null;
             DataSet objDs = null;
             string sSQL = "";
-
             try
             {
                 for (int i = 0; i < m_arrChild.GetLength(0); i++)
                 {
                     objNodeList = m_objXmlDoc.GetElementsByTagName("control");
-
                     foreach (XmlElement objElm in objNodeList)
                     {
                         if (objElm.GetAttribute("name") == m_arrChild[i, 0])
                         {
-
                             objElm.SetAttribute("value", objElm.InnerText);
                             objElm.InnerText = "";
                             sSQL = String.Format("SELECT {0} , {1} FROM {2} WHERE {3}", m_arrChild[i, 1], m_arrChild[i, 2], m_arrChild[i, 3], m_arrChild[i, 4]);
