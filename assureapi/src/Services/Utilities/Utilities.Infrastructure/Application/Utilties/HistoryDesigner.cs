@@ -257,6 +257,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 SaveColumns(p_objDocIn);
                 UpdateChangeFlagOfTables(p_objDocIn);
             }
+            catch (RMAppException)
+            {
+                throw;
+            }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("HistoryDesigner.Save.Error", m_iClientId), p_objEx);
@@ -308,7 +312,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 #endregion
 
-            }            
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("HistoryDesigner.SaveTables.Error", m_iClientId), p_objEx);
@@ -379,6 +387,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     RemoveColumns(sColumnIds);
                 }
+            }
+            catch (RMAppException)
+            {
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -453,7 +465,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     UpdateTables(sTableIds, "");
                 }
-            }         
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("HistoryDesigner.UpdateChangeFlagOfTables.Error", m_iClientId), p_objEx);
@@ -492,7 +508,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         RemoveColumns(string.Join(",", (String[])arrColumns.ToArray(typeof(string))));
                     }
                 }
-            }            
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("HistoryDesigner.AddOrRemovePrimaryColumns.Error", m_iClientId), p_objEx);
