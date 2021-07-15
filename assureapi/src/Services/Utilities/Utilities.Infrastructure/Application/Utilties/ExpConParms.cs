@@ -156,10 +156,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
 				return p_objInputXMLDoc;
 			}
-			catch(RMAppException p_objRMExp)
+			catch(RMAppException)
 			{
-				RMAppException p_objRMExp1 = p_objRMExp;
-				throw p_objRMExp1;
+				throw;
 			}
 			catch(Exception p_objExp)
 			{
@@ -224,10 +223,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				else
 					return false;
 			}
-			catch(RMAppException p_objRMExp)
+			catch(RMAppException)
 			{
-				RMAppException p_objRMExp1 = p_objRMExp;
-				throw p_objRMExp1;
+				throw;
 			}
 			catch(Exception p_objExp)
 			{
@@ -259,10 +257,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 return true;
             }
-            catch (RMAppException p_objRMExp)
+            catch (RMAppException)
             {
-				RMAppException p_objRMExp1 = p_objRMExp;
-				throw p_objRMExp1;
+				throw;
             }
             catch (Exception p_objExp)
             {
@@ -321,11 +318,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				}
 				return true;
 			}
-			catch(RMAppException p_objRMExp)
-			{
-				RMAppException p_objRMExp1 = p_objRMExp;
-				throw p_objRMExp1;
-			}
+
             finally
             {
                 if (objDBReader != null)
@@ -418,14 +411,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
 		public void EffectiveDateCheck(string sLOB,string sState,string sExpConRowId,string sEffectiveDate)
 		{
-			DbReader objDBReader ;
-			DbReader objTempDBReader ;
 			bool bIsReaderHasRows = false;
 
 			string sSQL = "SELECT EXP_CON_ROWID FROM " + TABLENAME + " WHERE LINE_OF_BUSINESS = " +
 						sLOB + " AND STATE = " + sState + " AND EXPIRATION_DATE IS NULL ";
 
-			objDBReader = DbFactory.GetDbReader(m_sConnectString, sSQL);
+			using DbReader objDBReader = DbFactory.GetDbReader(m_sConnectString, sSQL);
 
 			while (objDBReader.Read())
 			{
@@ -439,26 +430,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 						" LINE_OF_BUSINESS = " + sLOB + " AND STATE = " + sState +
 						" AND EXPIRATION_DATE >= '" + Conversion.GetDate(sEffectiveDate) + "'";
 
-					objTempDBReader = DbFactory.GetDbReader(m_sConnectString, sSQL);
+					using DbReader objTempDBReader = DbFactory.GetDbReader(m_sConnectString, sSQL);
 					if (objTempDBReader.Read() && Conversion.ConvertObjToInt(objTempDBReader.GetValue(0), m_iClientId) > 0)
 						throw new RMAppException(Globalization.GetString("ExpConParms.Validate.AlreadyExists", m_iClientId));
-					objTempDBReader.Close();
 				}
 			}
-			objDBReader.Close();
 
 			if (!bIsReaderHasRows)
 			{
 				sSQL = "SELECT EXP_CON_ROWID FROM " + TABLENAME + " WHERE LINE_OF_BUSINESS = " + sLOB +
 					" AND STATE = " + sState + " AND EXPIRATION_DATE >= '" + Conversion.GetDate(sEffectiveDate) + "'";
 
-				objTempDBReader = DbFactory.GetDbReader(m_sConnectString, sSQL);
+				using DbReader objTempDBReader = DbFactory.GetDbReader(m_sConnectString, sSQL);
 				while (objTempDBReader.Read())
 				{
 					if (objTempDBReader["EXP_CON_ROWID"].ToString() != sExpConRowId)
 						throw new RMAppException(Globalization.GetString("ExpConParms.Validate.AlreadyExists", m_iClientId));
 				}
-				objTempDBReader.Close();
 			}
 		}
 
