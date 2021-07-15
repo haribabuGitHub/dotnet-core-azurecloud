@@ -395,7 +395,7 @@ namespace Utilities.Infrastructure.Global360
             return claimsRecord;
         }
 
-        private ClaimsRecord CreateRecord(MultiParamStruct multiparam,string meetinghref, HttpRequest request, ClaimsRecord claimsRecord, int mappingrowid , bool importedrecorted)
+        private ClaimsRecord CreateRecord(MultiParamStruct multiparam, string meetinghref, HttpRequest request, ClaimsRecord claimsRecord, int mappingrowid, bool importedrecorted)
         {
             ExpandoObject rowObj = null;
             bool btemplatefound = false;
@@ -406,7 +406,7 @@ namespace Utilities.Infrastructure.Global360
 
             if (meetingResponse.Data.RequestForEvidence != null)
             {
-               
+
                 Requestforevidence(multiparam, multiparam.localCache, meetingResponse, out rowObj, ref parentname, ref btemplatefound);
 
                 if (!btemplatefound)
@@ -431,7 +431,7 @@ namespace Utilities.Infrastructure.Global360
                             return claimsRecord;
                         }
 
-                        claimsRecord = RecordIdentifier( multiparam,  parentname,  meetinghref,  rmAobject,  importedrecorted,  mappingrowid,  uri);
+                        claimsRecord = RecordIdentifier(multiparam, parentname, meetinghref, rmAobject, importedrecorted, mappingrowid, uri);
 
 
 
@@ -452,11 +452,11 @@ namespace Utilities.Infrastructure.Global360
         public ClaimsRecord CreateRecordFrmGlobal360(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string meetinghref, HttpRequest request)
         {
 
-            LocalCache localCach = null;          
+            LocalCache localCach = null;
             int mappingrowid = 0;
             bool importedrecorted = false;
             string recordname = string.Empty;
-            ClaimsRecord claimsRecord = null;           
+            ClaimsRecord claimsRecord = null;
             bool dummymeeting = false;
             int importedtableid = 0;
             MultiParamStruct multiparam = new MultiParamStruct();
@@ -493,7 +493,7 @@ namespace Utilities.Infrastructure.Global360
                 }
 
                 claimsRecord = CreateRecord(multiparam, meetinghref, request, claimsRecord, mappingrowid, importedrecorted);
-   
+
 
 
 
@@ -613,47 +613,39 @@ namespace Utilities.Infrastructure.Global360
 
         private void AddChildProperty(ExpandoObject expando, string propertyName, string sparentPropertyName, object propertyValue, bool isupplemental)
         {
-            try
+
+            var expandoDict = expando as IDictionary<string, object>;
+
+            if (!isupplemental)
             {
-                var expandoDict = expando as IDictionary<string, object>;
+                AddChildProperty(propertyName, sparentPropertyName, propertyValue, isupplemental, ref expandoDict);
+            }
 
-                if (!isupplemental)
+            else
+            {
+                dynamic tmpSupplemental = new ExpandoObject();
+                tmpSupplemental.FieldName = propertyName;
+                tmpSupplemental.Value = propertyValue;
+                if (expandoDict.ContainsKey("supplementals"))
                 {
-                    AddChildProperty(propertyName, sparentPropertyName, propertyValue, isupplemental, ref expandoDict);
+                    List<dynamic> objlistDic = expandoDict["supplementals"] as List<dynamic>;
+                    objlistDic.Add(tmpSupplemental);
+                    expandoDict["supplementals"] = objlistDic;
                 }
-
                 else
                 {
-                    dynamic tmpSupplemental = new ExpandoObject();
-                    tmpSupplemental.FieldName = propertyName;
-                    tmpSupplemental.Value = propertyValue;
-                    if (expandoDict.ContainsKey("supplementals"))
+                    if (!string.IsNullOrEmpty(propertyName))
                     {
-                        List<dynamic> objlistDic = expandoDict["supplementals"] as List<dynamic>;
-                        objlistDic.Add(tmpSupplemental);
-                        expandoDict["supplementals"] = objlistDic;
+                        List<dynamic> objList = null;
+                        objList = new List<dynamic>();
+                        objList.Add(tmpSupplemental);
+                        expandoDict.Add("supplementals", objList);
                     }
                     else
-                    {
-                        if (!string.IsNullOrEmpty(propertyName))
-                        {
-                            List<dynamic> objList = null;
-                            objList = new List<dynamic>();
-                            objList.Add(tmpSupplemental);
-                            expandoDict.Add("supplementals", objList);
-                        }
-                        else
-                            expandoDict.Add(sparentPropertyName, tmpSupplemental);
-                    }
+                        expandoDict.Add(sparentPropertyName, tmpSupplemental);
                 }
             }
-            catch (Exception)
-            {
-                throw;
-            }
         }
-
-
 
         private void CreatermAInputObject(MultiParamStruct multiparam, int templateid, Dictionary<string, string> objtemplatesteps, LocalCache localCache, ExpandoObject rowObj)
         {
@@ -1696,18 +1688,10 @@ namespace Utilities.Infrastructure.Global360
 
         private int GetCodeIdfromDesc(string codedesc, int tableid, UserLogin userLogin)
         {
-
-            try
-            {
-                int CodeId = 0;
-                string SQL = String.Format(@"SELECT CODES.CODE_ID  FROM CODES_TEXT INNER JOIN CODES ON CODES.CODE_ID=CODES_TEXT.CODE_ID WHERE CODES.TABLE_ID={0} AND UPPER(CODES_TEXT.CODE_DESC) = '{1}'", tableid, codedesc.ToUpper().TrimEnd().TrimStart());
-                CodeId = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, SQL), userLogin.ClientId);
-                return CodeId;
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            int CodeId = 0;
+            string SQL = String.Format(@"SELECT CODES.CODE_ID  FROM CODES_TEXT INNER JOIN CODES ON CODES.CODE_ID=CODES_TEXT.CODE_ID WHERE CODES.TABLE_ID={0} AND UPPER(CODES_TEXT.CODE_DESC) = '{1}'", tableid, codedesc.ToUpper().TrimEnd().TrimStart());
+            CodeId = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, SQL), userLogin.ClientId);
+            return CodeId;
         }
 
         private Link GetTemplateLink(IUrlHelper Url, int templateid, IConfiguration configuration, bool https)
