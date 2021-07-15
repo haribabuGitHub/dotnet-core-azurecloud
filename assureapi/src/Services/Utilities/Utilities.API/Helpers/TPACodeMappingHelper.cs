@@ -216,46 +216,7 @@ namespace Utilities.API.Helpers
                     }
                 }
 
-                sql = "SELECT * FROM CLAIMS_DEL_USERS WHERE CLAIMS_DEL_USERS.DATA_SOURCE_ID = ~DSNId~";
-                using (objReader = DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, sql, dictParams))
-                {
-                    if (objReader != null)
-                    {
-                        while (objReader.Read())
-                        {
-                            objItem = new ExpandoObject() as IDictionary<string, object>;
-                            objUserGroup = new UserGroup();
-                            objUserGroup.Id = objReader.GetInt32("MEMBER_ID");
-
-                            if (objReader.GetBoolean("ISGROUP"))
-                            {
-                                objUserGroup.Type = "Group";
-                                if (objHashUsers.ContainsKey("g" + objReader["MEMBER_ID"].ToString()))
-                                {
-                                    objUserGroup.Name = objHashUsers["g" + objReader["MEMBER_ID"].ToString()].ToString();
-                                }
-                                else
-                                {
-                                    objUserGroup.Name = string.Empty;
-                                }
-                            }
-                            else
-                            {
-                                objUserGroup.Type = "User";
-                                if (objHashUsers.ContainsKey("u" + objReader["MEMBER_ID"].ToString()))
-                                {
-                                    objUserGroup.Name = objHashUsers["u" + objReader["MEMBER_ID"].ToString()].ToString();
-                                }
-                                else
-                                {
-                                    objUserGroup.Name = string.Empty;
-                                }
-                            }
-
-                            objClaimDeletion.SelectedUserList.Add(objUserGroup);
-                        }
-                    }
-                }
+                AddListItems(userLogin, objHashUsers, dictParams, ref objClaimDeletion);
 
                 return objClaimDeletion;
             }
@@ -277,6 +238,54 @@ namespace Utilities.API.Helpers
                 if (objHashUsers != null)
                 {
                     objHashUsers.Clear();
+                }
+            }
+        }
+
+        /// <summary>
+        /// AddListItems.
+        /// </summary>
+        /// <param name="userLogin">user Login.</param>
+        /// <param name="objHashUsers">Hash User.</param>
+        /// <param name="dictParams">dict Params.</param>
+        /// <param name="objClaimDeletion">Claim Deletion.</param>
+        private static void AddListItems(UserLogin userLogin, Hashtable objHashUsers , Dictionary<string, object> dictParams, ref ClaimDeletion objClaimDeletion)
+        {
+            DbReader objReader = null;
+            UserGroup objUserGroup;
+            dynamic objItem = null;
+            string sql = "SELECT * FROM CLAIMS_DEL_USERS WHERE CLAIMS_DEL_USERS.DATA_SOURCE_ID = ~DSNId~";
+            using (objReader = DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, sql, dictParams))
+            {
+                if (objReader != null)
+                {
+                    while (objReader.Read())
+                    {
+                        objItem = new ExpandoObject() as IDictionary<string, object>;
+                        objUserGroup = new UserGroup();
+                        objUserGroup.Id = objReader.GetInt32("MEMBER_ID");
+
+                        if (objReader.GetBoolean("ISGROUP"))
+                        {
+                            objUserGroup.Type = "Group";
+                            objUserGroup.Name = string.Empty;
+                            if (objHashUsers.ContainsKey("g" + objReader["MEMBER_ID"].ToString()))
+                            {
+                                objUserGroup.Name = objHashUsers["g" + objReader["MEMBER_ID"].ToString()].ToString();
+                            }
+                        }
+                        else
+                        {
+                            objUserGroup.Type = "User";
+                            objUserGroup.Name = string.Empty;
+                            if (objHashUsers.ContainsKey("u" + objReader["MEMBER_ID"].ToString()))
+                            {
+                                objUserGroup.Name = objHashUsers["u" + objReader["MEMBER_ID"].ToString()].ToString();
+                            }
+                        }
+
+                        objClaimDeletion.SelectedUserList.Add(objUserGroup);
+                    }
                 }
             }
         }

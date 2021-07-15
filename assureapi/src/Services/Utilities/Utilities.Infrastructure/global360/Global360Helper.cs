@@ -1238,7 +1238,7 @@ namespace Utilities.Infrastructure.Global360
                 SysSettings sysSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings);
                 client.BaseAddress = new Uri(sysSettings.Digital360Url + apiurl);
                 client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                //client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("SV1", sysSettings.Digital360Token);
+                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("SV1", sysSettings.Digital360Token);
                 string urlParameters = string.Empty;
                 HttpResponseMessage response = null;
                 string jsonOutput = string.Empty;

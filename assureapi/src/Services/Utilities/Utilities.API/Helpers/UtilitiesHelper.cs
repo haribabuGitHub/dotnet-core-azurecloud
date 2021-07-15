@@ -516,89 +516,44 @@ namespace Utilities.API.Helpers
                         {
                             validFlag = true;
                         }
-
                         break;
 
                     case "casemanagement":
-                        if (settings.CaseMgmtFlag.Equals(0))
-                        {
-                            validFlag = true;
-                        }
-
+                        validFlag = CheckSettings(settings.CaseMgmtFlag.Equals(0));
                         break;
 
                     case "brs":
-                        if (!settings.UseBillReview)
-                        {
-                            validFlag = true;
-                        }
-
+                        validFlag = CheckSettings(settings.UseBillReview);
                         break;
                     case "fnolreserve":
-                        if (!settings.FNOLReserve)
-                        {
-                            validFlag = true;
-                        }
-
+                        validFlag = CheckSettings(settings.FNOLReserve);
                         break;
                     case "claimdi":
                     case "nonoccparameter":
-                        if (!settings.UseDILOB)
-                        {
-                            validFlag = true;
-                        }
-
+                        validFlag = CheckSettings(settings.UseDILOB);
                         break;
                     case "claimlc":
                     case "lifeclaimparameter":
-                        if (!settings.UseLCLOB)
-                        {
-                            validFlag = true;
-                        }
-
+                        validFlag = CheckSettings(settings.UseLCLOB);
                         break;
                     case "claimpc":
                     case "propertyclaimparameter":
-                        if (!settings.UsePCLOB)
-                        {
-                            validFlag = true;
-                        }
-
+                        validFlag = CheckSettings(settings.UsePCLOB);
                         break;
                     case "vehicleclaimparameter":
-                        if (!settings.UseVALOB)
-                        {
-                            validFlag = true;
-                        }
-
+                        validFlag = CheckSettings(settings.UseVALOB);
                         break;
                     case "workercompparameter":
-                        if (!settings.UseWCLOB)
-                        {
-                            validFlag = true;
-                        }
-
+                        validFlag = CheckSettings(settings.UseWCLOB);
                         break;
                     case "generalclaimparameter":
-                        if (!settings.UseGCLOB)
-                        {
-                            validFlag = true;
-                        }
-
+                        validFlag = CheckSettings(settings.UseGCLOB);
                         break;
                     case "healthclaimparameter":
-                        if (!settings.UseHCLOB)
-                        {
-                            validFlag = true;
-                        }
-
+                        validFlag = CheckSettings(settings.UseHCLOB);
                         break;
                     case "policy":
-                        if (!settings.UsePolicyInterface)
-                        {
-                            validFlag = true;
-                        }
-
+                        validFlag = CheckSettings(settings.UsePolicyInterface);
                         break;
                     case "reserveworksheet":
 
@@ -607,6 +562,16 @@ namespace Utilities.API.Helpers
             }
 
             return validFlag;
+        }
+
+        private static bool CheckSettings(bool settingEnabled)
+        {
+            if (!settingEnabled)
+            {
+                return true;
+            }
+
+            return false;
         }
 
         /// <summary>

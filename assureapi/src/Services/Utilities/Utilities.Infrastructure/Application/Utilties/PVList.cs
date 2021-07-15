@@ -18,23 +18,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	public class PVList
 	{
 		#region Private variables
-        private string m_netViewFormsConnString = "";
-        private string s_DataSourceId = "";
-		private string m_sConnectionString="";
+        private readonly string m_netViewFormsConnString = "";
+        private readonly string s_DataSourceId = "";
         private int m_iClientId = 0; 
 		#endregion
 
 		#region Properties
-		public string ConnectionString
-		{
-			set
-			{
-				m_sConnectionString=value;
-			}	
-
-		}
-
-        
         public int ClientId
         {
             get
@@ -53,10 +42,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// Constructor, initializes the variables to the default value
 		/// </summary>
-		/// <param name="p_sConnectionString">Connection string</param>
-        public PVList(string p_sConnectionString, string p_sDSNId, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys) 
+        public PVList(string p_sDSNId, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys) 
 		{
-			m_sConnectionString = p_sConnectionString;
             m_iClientId = p_iClientId; 
 			m_netViewFormsConnString = ConnectionStringKeys.ViewDataSource;
 
@@ -106,9 +93,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				}
 				return p_objXMLDocument;
 			}
-			catch(RMAppException p_objEx)
+			catch(RMAppException)
 			{
-				throw p_objEx;
+				throw;
 			}
 			catch (Exception p_objEx)
 			{
@@ -124,7 +111,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
                     objReader.Dispose();
                 }
-				p_objXMLDocument=null;
 				sbSql=null;
 				objSelectElement=null;
 				objRowTxt=null;

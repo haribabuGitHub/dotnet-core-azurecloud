@@ -16,7 +16,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	/// </summary>
 	public class RateRangeList : CollectionBase
 	{
-        private string m_sConnectString = string.Empty;
+        private readonly string m_sConnectString = string.Empty;
 		private int m_iRateRowid = 0;
 		private bool m_bDataChanged = false;
 
@@ -27,18 +27,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
 		private const string TABLE_NAME = "SYS_POL_RANGE";
 
-        private Boolean bIsSucess = false;
-        private int m_iClientId = 0;
+        
+        private readonly int m_iClientId = 0;
 
 		/// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration configKeys;
+		private readonly IConfiguration configKeys;
 
 		/// <summary>
 		/// Connection String List property
 		/// </summary>
-		private ConnectionStrings connectionStrings;
+		private readonly ConnectionStrings connectionStrings;
 
 		public RateRangeList(string p_sConnectString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
 		{
@@ -188,6 +188,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			RateRange objRateRange = null;
             int iRateRange = 0;
             LocalCache objLocalCache=null;
+			Boolean bIsSucess;
 
 			try
 			{

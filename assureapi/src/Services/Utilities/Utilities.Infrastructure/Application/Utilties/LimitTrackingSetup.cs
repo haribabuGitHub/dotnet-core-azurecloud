@@ -1,7 +1,6 @@
 ﻿using Claims.Common;
 using Claims.Db;
 using Claims.ExceptionTypes;
-using Claims.Security;
 using System;
 using Microsoft.Extensions.Configuration;
 using System.Collections;
@@ -15,18 +14,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     public   class LimitTrackingSetup
     {
-      string m_sConnstr = string.Empty;
-      int m_iClientId = 0;
+        readonly string m_sConnstr;
+        readonly int m_iClientId = 0;
 
         /// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration localConfig;
+		private readonly IConfiguration localConfig;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
-        private ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
 
         public LimitTrackingSetup(string p_sConnstr,int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
       {
@@ -37,12 +36,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         }
         public XmlDocument LoadData(XmlDocument p_inXML)
         {
-            string sSQL = string.Empty;
+            string sSQL;
             LocalCache objCache = null;
             XmlElement objElement = null;
-            XmlNode objNode = null;
-            XmlNode objApproverNode = null;
-            XmlAttribute objAttribute = null;
+            XmlNode objNode;
+            XmlNode objApproverNode;
+            XmlAttribute objAttribute;
 
             string sLimitUserIdStr = string.Empty;
             string sLimitUserStr = string.Empty;
@@ -55,9 +54,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string GroupNames = string.Empty;
 
 
-            int iUserGroupId = 0;
-            string sUserGroupName = string.Empty;
-            // string iUserId = 0;
+            int iUserGroupId;
+            string sUserGroupName = string.Empty;           
             bool bIsGroup = false;
             XmlNode objTempNode = null;
             try
@@ -80,129 +78,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         sUserGroupName = string.Empty;
                         iUserGroupId = 0;
 
-                        if (Conversion.ConvertObjToInt(objRdr.GetValue("GROUP_ID"), m_iClientId) > 0)
-                        {
-                            iUserGroupId = Conversion.ConvertObjToInt(objRdr.GetValue("GROUP_ID"), m_iClientId);
-                            sUserGroupName = GetGroupName(iUserGroupId);
-                            bIsGroup = true;
-                            if (string.IsNullOrEmpty(GroupNames))
-                            {
-                                GroupNames = sUserGroupName;
-                                GroupIds = iUserGroupId.ToString();
-                            }
-                            else
-                            {
-                                GroupNames = GroupNames + ',' + sUserGroupName;
-                                GroupIds = GroupIds + ',' + iUserGroupId.ToString();
-                            }
-                        }
-                        else if (Conversion.ConvertObjToInt(objRdr.GetValue("USER_ID"), m_iClientId) > 0)
-                        {
-                            iUserGroupId = Conversion.ConvertObjToInt(objRdr.GetValue("USER_ID"), m_iClientId);
-                            sUserGroupName = GetUserName(iUserGroupId);
-                            bIsGroup = false;
-                            if (string.IsNullOrEmpty(UserNames))
-                            {
-                                UserNames = sUserGroupName;
-                                UserIds = iUserGroupId.ToString();
-                            }
-                            else
-                            {
-                                UserNames = UserNames + ',' + sUserGroupName;
-                                UserIds = UserIds + ',' + iUserGroupId.ToString();
-                            }
-                        }
+                        iUserGroupId = this.GetGroupNameAndUserName(ref UserIds, ref GroupIds, ref UserNames, ref GroupNames, ref sUserGroupName, ref bIsGroup, objRdr);
 
                         objNode = p_inXML.SelectSingleNode("//PolicyLimit");
-
-                        if (string.IsNullOrEmpty(sLimitUserIdStr))
-                        {
-                            if (bIsGroup)
-                            {
-                                sLimitUserIdStr = "G" + iUserGroupId.ToString();
-                            }
-                            else
-                            {
-                                sLimitUserIdStr = "U" + iUserGroupId.ToString();
-                            }
-                        }
-                        else
-                        {
-                            if (bIsGroup)
-                            {
-                                sLimitUserIdStr = sLimitUserIdStr + " G" + iUserGroupId.ToString();
-                            }
-                            else
-                            {
-                                sLimitUserIdStr = sLimitUserIdStr + " U" + iUserGroupId.ToString();
-                            }
-
-                        }
-                        if (string.IsNullOrEmpty(sLimitUserStr))
-                        {
-                            sLimitUserStr = sUserGroupName;
-                        }
-                        else
-                        {
-                            sLimitUserStr = sLimitUserStr + " " + sUserGroupName;
-                        }
-
-                        if (!bIsGroup)
-                        {
-                            if (string.IsNullOrEmpty(shdnLimitUserStr))
-                            {
-                                shdnLimitUserStr = "U" + iUserGroupId.ToString();
-                            }
-                            else
-                            {
-                                shdnLimitUserStr = shdnLimitUserStr + ",U" + iUserGroupId;
-                            }
-                        }
-                        else
-                        {
-                            if (string.IsNullOrEmpty(shdnLimitGroupStr))
-                            {
-                                shdnLimitGroupStr = "G" + iUserGroupId.ToString();
-                            }
-                            else
-                            {
-                                shdnLimitGroupStr = shdnLimitGroupStr + ",G" + iUserGroupId;
-                            }
-
-
-                        }
+                        this.GetLimitUserIdAndGroupId(ref sLimitUserIdStr, ref sLimitUserStr, ref shdnLimitUserStr, ref shdnLimitGroupStr, iUserGroupId, sUserGroupName, bIsGroup);
 
                         objApproverNode = objNode.SelectSingleNode("ApproverList");
                         objElement = p_inXML.CreateElement("Option");
                         objAttribute = p_inXML.CreateAttribute("DisplayName");
-                        
+
                         objAttribute.Value = sUserGroupName;
                         objElement.Attributes.Append(objAttribute);
                         objAttribute = null;
 
-                        if (bIsGroup)
-                        {
-                            objAttribute = p_inXML.CreateAttribute("GROUP_ID");
-                            objAttribute.Value = "G" + iUserGroupId.ToString();
-                            objElement.Attributes.Append(objAttribute);
-                            objAttribute = null;
-
-                            objAttribute = p_inXML.CreateAttribute("USER_ID");
-                            objAttribute.Value = "0";
-                            objElement.Attributes.Append(objAttribute);
-                        }
-                        else
-                        {
-                            objAttribute = p_inXML.CreateAttribute("GROUP_ID");
-                            objAttribute.Value = "0";
-                            objElement.Attributes.Append(objAttribute);
-                            objAttribute = null;
-
-                            objAttribute = p_inXML.CreateAttribute("USER_ID");
-                            objAttribute.Value = "U" + iUserGroupId.ToString();
-
-                            objElement.Attributes.Append(objAttribute);
-                        }
+                        this.GetGroupAndUserAttribute(p_inXML, ref objElement, iUserGroupId, bIsGroup);
 
                         objApproverNode.AppendChild(objElement);
                         objElement = null;
@@ -257,9 +146,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
 
             }
-            catch (RMAppException rmexp)
+            catch (RMAppException)
             {
-                throw rmexp;
+                throw;
             }
             catch (Exception e)
             {
@@ -274,9 +163,100 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             return p_inXML;
         }
-      private string GetGroupName(int iGroupID)
+
+        private void GetGroupAndUserAttribute(XmlDocument p_inXML, ref XmlElement objElement, int iUserGroupId, bool bIsGroup)
+        {
+            XmlAttribute objAttribute;
+            if (bIsGroup)
+            {
+                objAttribute = p_inXML.CreateAttribute("GROUP_ID");
+                objAttribute.Value = "G" + iUserGroupId.ToString();
+                objElement.Attributes.Append(objAttribute);           
+
+                objAttribute = p_inXML.CreateAttribute("USER_ID");
+                objAttribute.Value = "0";
+                objElement.Attributes.Append(objAttribute);
+            }
+            else
+            {
+                objAttribute = p_inXML.CreateAttribute("GROUP_ID");
+                objAttribute.Value = "0";
+                objElement.Attributes.Append(objAttribute);               
+
+                objAttribute = p_inXML.CreateAttribute("USER_ID");
+                objAttribute.Value = "U" + iUserGroupId.ToString();
+
+                objElement.Attributes.Append(objAttribute);
+            }
+           
+        }
+
+        private void GetLimitUserIdAndGroupId(ref string sLimitUserIdStr, ref string sLimitUserStr, ref string shdnLimitUserStr, ref string shdnLimitGroupStr, int iUserGroupId, string sUserGroupName, bool bIsGroup)
+        {
+            if (string.IsNullOrEmpty(sLimitUserIdStr))
+            {
+                sLimitUserIdStr = bIsGroup ? "G" + iUserGroupId.ToString() : "U" + iUserGroupId.ToString();
+            }
+            else
+            {
+                sLimitUserIdStr = bIsGroup ? sLimitUserIdStr + " G" + iUserGroupId.ToString() : sLimitUserIdStr + " U" + iUserGroupId.ToString();
+            }
+
+            sLimitUserStr = string.IsNullOrEmpty(sLimitUserStr) ? sUserGroupName : sLimitUserStr + " " + sUserGroupName;
+
+            if (!bIsGroup)
+            {
+                shdnLimitUserStr = string.IsNullOrEmpty(shdnLimitUserStr) ? "U" + iUserGroupId.ToString() : shdnLimitUserStr + ",U" + iUserGroupId;
+            }
+            else
+            {
+                shdnLimitGroupStr = string.IsNullOrEmpty(shdnLimitGroupStr) ? "G" + iUserGroupId.ToString() : shdnLimitGroupStr + ",G" + iUserGroupId;
+
+            }
+        }
+
+        private int GetGroupNameAndUserName(ref string UserIds, ref string GroupIds, ref string UserNames, ref string GroupNames, ref string sUserGroupName, ref bool bIsGroup, DbReader objRdr)
+        {
+            int iUserGroupId=0;
+            if (Conversion.ConvertObjToInt(objRdr.GetValue("GROUP_ID"), m_iClientId) > 0)
+            {
+                iUserGroupId = Conversion.ConvertObjToInt(objRdr.GetValue("GROUP_ID"), m_iClientId);
+                sUserGroupName = GetGroupName(iUserGroupId);
+                bIsGroup = true;
+                if (string.IsNullOrEmpty(GroupNames))
+                {
+                    GroupNames = sUserGroupName;
+                    GroupIds = iUserGroupId.ToString();
+                }
+                else
+                {
+                    GroupNames = GroupNames + ',' + sUserGroupName;
+                    GroupIds = GroupIds + ',' + iUserGroupId.ToString();
+                }
+            }
+            else if (Conversion.ConvertObjToInt(objRdr.GetValue("USER_ID"), m_iClientId) > 0)
+            {
+                iUserGroupId = Conversion.ConvertObjToInt(objRdr.GetValue("USER_ID"), m_iClientId);
+                sUserGroupName = GetUserName(iUserGroupId);
+                bIsGroup = false;
+                if (string.IsNullOrEmpty(UserNames))
+                {
+                    UserNames = sUserGroupName;
+                    UserIds = iUserGroupId.ToString();
+                }
+                else
+                {
+                    UserNames = UserNames + ',' + sUserGroupName;
+                    UserIds = UserIds + ',' + iUserGroupId.ToString();
+                }
+            }
+
+            return iUserGroupId;
+        }
+
+        private string GetGroupName(int iGroupID)
       {
-          string sUserName = string.Empty;
+          string sUserName;
 
           try
           {
@@ -291,7 +271,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
       private string GetUserName(int iUserId)
       {
-          string sUserName = string.Empty;
+          string sUserName;
 
           try
           {
@@ -306,135 +286,142 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
       public void SaveData(XmlDocument p_objXMlDoc)
       {
-          string sSQL = string.Empty;
+          string sSQL;
           LocalCache objCache = null;
           DbConnection objConn = null;
-          DbWriter objWriter = null;
+          DbWriter objWriter;
           ArrayList objPolicyLimitIds = new ArrayList();
           try
-          {
+            {
 
 
-              objWriter = DbFactory.GetDbWriter(m_sConnstr);
+                objWriter = DbFactory.GetDbWriter(m_sConnstr);
 
-              objWriter.Tables.Add("PARMS_NAME_VALUE");
+                objWriter.Tables.Add("PARMS_NAME_VALUE");
 
-              if ((p_objXMlDoc.SelectSingleNode("//PolicyLimitExceeded") != null) && (string.Equals(p_objXMlDoc.SelectSingleNode("//PolicyLimitExceeded").InnerText, "True", StringComparison.InvariantCultureIgnoreCase)))
-              {
+                if ((p_objXMlDoc.SelectSingleNode("//PolicyLimitExceeded") != null) && (string.Equals(p_objXMlDoc.SelectSingleNode("//PolicyLimitExceeded").InnerText, "True", StringComparison.InvariantCultureIgnoreCase)))
+                {
 
-                  objWriter.Fields.Add("STR_PARM_VALUE","-1");
-              }
-              else
-              {
-                  objWriter.Fields.Add("STR_PARM_VALUE", "0");
-              }
-              objWriter.Where.Add(" PARM_NAME='CHECK_POLICY_LIMIT'");
+                    objWriter.Fields.Add("STR_PARM_VALUE", "-1");
+                }
+                else
+                {
+                    objWriter.Fields.Add("STR_PARM_VALUE", "0");
+                }
+                objWriter.Where.Add(" PARM_NAME='CHECK_POLICY_LIMIT'");
 
-              objWriter.Execute();
-              objWriter = null;
-
-
-
-              sSQL = "DELETE FROM LIMIT_TRACKING_SETUP";
+                objWriter.Execute();
+                objWriter = null;
 
 
-              objConn = DbFactory.GetDbConnection(m_sConnstr);
-              objConn.Open();
 
-              objConn.ExecuteNonQuery(sSQL);
-              objConn.Close();
+                sSQL = "DELETE FROM LIMIT_TRACKING_SETUP";
 
-              objCache = new LocalCache(m_sConnstr, m_iClientId, localConfig, connectionStrings);
 
-              foreach (XmlNode objNode in p_objXMlDoc.SelectNodes("//GroupIds"))
-              {
+                objConn = DbFactory.GetDbConnection(m_sConnstr);
+                objConn.Open();
 
-                  foreach (string sGroupId in objNode.InnerText.Split(','))
-                  {
-                      if (string.IsNullOrEmpty(sGroupId))
-                      {
-                          continue;
-                      }
-                      objWriter = DbFactory.GetDbWriter(m_sConnstr);
+                objConn.ExecuteNonQuery(sSQL);
+                objConn.Close();
 
-                      objWriter.Tables.Add("LIMIT_TRACKING_SETUP");
+                objCache = new LocalCache(m_sConnstr, m_iClientId, localConfig, connectionStrings);
 
-                     
-                              if (objPolicyLimitIds.Contains(sGroupId.Substring(1)))
-                              {
-                                  continue;
-                              }
-                              else
-                              {
-                                  objPolicyLimitIds.Add(sGroupId.Substring(1));
-                              }
-                              objWriter.Fields.Add("LIMIT_TYPE_CODE", objCache.GetCodeId("COVOL", "LIMIT_TYPE"));
-                          
+                AddGroupsLimitTrackingSetup(p_objXMlDoc, objCache, objPolicyLimitIds);
+                objPolicyLimitIds = new ArrayList();
 
-                          objWriter.Fields.Add("GROUP_ID", sGroupId.Substring(1));
-                          objWriter.Fields.Add("USER_ID", "0");
-                          objWriter.Fields.Add("ROW_ID", Claims.Common.Utilities.GetNextUID(m_sConnstr, "LIMIT_TRACKING_SETUP", m_iClientId));
-
-                      objWriter.Execute();
-                      objWriter = null;
-                  }
-              }
-               objPolicyLimitIds = new ArrayList();
-
-              
-
-              foreach (XmlNode objNode in p_objXMlDoc.SelectNodes("//UserIds"))
-              {
-                  foreach (string sUserid in objNode.InnerText.Split(','))
-                  {
-                      if (string.IsNullOrEmpty(sUserid))
-                      {
-                          continue;
-                      }
-
-                      objWriter = DbFactory.GetDbWriter(m_sConnstr);
-
-                      objWriter.Tables.Add("LIMIT_TRACKING_SETUP");
-
-                   
-                              if (objPolicyLimitIds.Contains(sUserid.Substring(1)))
-                              {
-                                  continue;
-                              }
-                              else
-                              {
-                                  objPolicyLimitIds.Add(sUserid.Substring(1));
-                              }
-                              objWriter.Fields.Add("LIMIT_TYPE_CODE", objCache.GetCodeId("COVOL", "LIMIT_TYPE"));
-                          
-
-                          objWriter.Fields.Add("GROUP_ID", "0");
-                          objWriter.Fields.Add("USER_ID", sUserid.Substring(1));
-                          objWriter.Fields.Add("ROW_ID", Claims.Common.Utilities.GetNextUID(m_sConnstr, "LIMIT_TRACKING_SETUP",m_iClientId));
-                      objWriter.Execute();
-                      objWriter = null;
-                  }
-              }
-          }
-          catch (Exception e)
+                AddUsersLimitTrackingSetup(p_objXMlDoc, objCache, objPolicyLimitIds);
+            }
+            catch (Exception e)
           {
               throw new RMAppException(Globalization.GetString("LimitTrackingSetup.SaveData", m_iClientId), e);//sonali
           }
           finally
-          {
-              objWriter = null;
+          {             
               if (objCache != null)
               {
-                  objCache.Dispose();
-                  objCache = null;
+                  objCache.Dispose();                  
               }
               if (objConn != null)
               {
 
-                  objConn.Dispose();
-                  objConn = null;
+                  objConn.Dispose();                 
               }
           }
       }
+
+        private void  AddUsersLimitTrackingSetup(XmlDocument p_objXMlDoc, LocalCache objCache, ArrayList objPolicyLimitIds)
+        {
+            DbWriter objWriter;
+            foreach (XmlNode objNode in p_objXMlDoc.SelectNodes("//UserIds"))
+            {
+                foreach (string sUserid in objNode.InnerText.Split(','))
+                {
+                    if (string.IsNullOrEmpty(sUserid))
+                    {
+                        continue;
+                    }
+
+                    objWriter = DbFactory.GetDbWriter(m_sConnstr);
+
+                    objWriter.Tables.Add("LIMIT_TRACKING_SETUP");
+
+                    if (objPolicyLimitIds.Contains(sUserid.Substring(1)))
+                    {
+                        continue;
+                    }
+                    else
+                    {
+                        objPolicyLimitIds.Add(sUserid.Substring(1));
+                    }
+                    objWriter.Fields.Add("LIMIT_TYPE_CODE", objCache.GetCodeId("COVOL", "LIMIT_TYPE"));
+
+                    objWriter.Fields.Add("GROUP_ID", "0");
+                    objWriter.Fields.Add("USER_ID", sUserid.Substring(1));
+                    objWriter.Fields.Add("ROW_ID", Claims.Common.Utilities.GetNextUID(m_sConnstr, "LIMIT_TRACKING_SETUP", m_iClientId));
+                    objWriter.Execute();                   
+                }
+            }
+           
+        }
+
+        private void AddGroupsLimitTrackingSetup(XmlDocument p_objXMlDoc, LocalCache objCache, ArrayList objPolicyLimitIds)
+        {
+            DbWriter objWriter;
+
+            foreach (XmlNode objNode in p_objXMlDoc.SelectNodes("//GroupIds"))
+            {
+
+                foreach (string sGroupId in objNode.InnerText.Split(','))
+                {
+                    if (string.IsNullOrEmpty(sGroupId))
+                    {
+                        continue;
+                    }
+                    objWriter = DbFactory.GetDbWriter(m_sConnstr);
+
+                    objWriter.Tables.Add("LIMIT_TRACKING_SETUP");
+
+
+                    if (objPolicyLimitIds.Contains(sGroupId.Substring(1)))
+                    {
+                        continue;
+                    }
+                    else
+                    {
+                        objPolicyLimitIds.Add(sGroupId.Substring(1));
+                    }
+                    objWriter.Fields.Add("LIMIT_TYPE_CODE", objCache.GetCodeId("COVOL", "LIMIT_TYPE"));
+
+
+                    objWriter.Fields.Add("GROUP_ID", sGroupId.Substring(1));
+                    objWriter.Fields.Add("USER_ID", "0");
+                    objWriter.Fields.Add("ROW_ID", Claims.Common.Utilities.GetNextUID(m_sConnstr, "LIMIT_TRACKING_SETUP", m_iClientId));
+
+                    objWriter.Execute();                   
+                }
+            }
+
+           
+        }
     }
 }

@@ -18,28 +18,28 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Database fields mapping string array
         /// </summary>
-        private string[,] arrFields = {
+        private readonly string[,] arrFields = {
 			{"NonAvailGrid", "ROW_ID"},
             {"AdjusterEID","ENTITY_ID"},
 			{"StartDateTime","ENTITY_NON_AVL_START"},
 			{"EndDateTime","ENTITY_NON_AVL_END"}
           };
         
-        private string DsnName = "";
-        private string m_Password = "";
-        private string m_UserName = "";
-        private int m_iClientId = 0;
-        private string m_LangCode = string.Empty;
+        private readonly string DsnName = "";
+        private readonly string m_Password = "";
+        private readonly string m_UserName = "";
+        private readonly int m_iClientId = 0;
+        private readonly string m_LangCode = string.Empty;
 
         /// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration configKeys;
+		private readonly IConfiguration configKeys;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
-        private ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
         
         /// <summary>
         /// Default constructor with connection string
@@ -96,54 +96,32 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             XmlElement objElm;
             string sSQL = "";
-            DbConnection objConn = null;
-            DbReader objDbReader = null;
-
-            string sValue = "";
+            string sValueStartDate = "";
+            string sValueEndDate = "";
             string strRowID = string.Empty;
             try
             {
                 XMLDoc = p_objXmlDocument;
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='RowID']");
-                if (objElm != null)
-                    strRowID = objElm.InnerText;
-                if (strRowID != "")
-                {
-                    
-                    sSQL = String.Format("SELECT * FROM ENTITY_NON_AVL WHERE ROW_ID = {0}","~ROW_ID~");
 
+                if (objElm != null && objElm.InnerText != "")
+                {
+                    strRowID = objElm.InnerText;
+                    sSQL = String.Format("SELECT * FROM ENTITY_NON_AVL WHERE ROW_ID = {0}", "~ROW_ID~");
                     Dictionary<string, object> dictParams = new Dictionary<string, object>();
                     dictParams.Add("ROW_ID", strRowID);
 
-                    objConn = DbFactory.GetDbConnection(ConnectString);
-                    objConn.Open();
-                    objDbReader = DbFactory.ExecuteReader(ConnectString, sSQL, dictParams);
-
-                    if (objDbReader != null)
+                    using (DbReader objDbReader = DbFactory.ExecuteReader(ConnectString, sSQL, dictParams))
                     {
                         if (objDbReader.Read())
                         {
-                            sValue = objDbReader["ENTITY_NON_AVL_START"].ToString();
-                            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='sDate']");
-                            if (objElm != null)
-                                objElm.InnerText = Conversion.ToDate(sValue.Substring(0, 8).ToString()).ToShortDateString();
-                            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='sTime']");
-                            if (objElm != null)
-                                objElm.InnerText = Conversion.GetTime(sValue.Substring(8).ToString()).ToString();
-
-                            sValue = objDbReader["ENTITY_NON_AVL_END"].ToString();
-                            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='eDate']");
-                            if (objElm != null)
-                                objElm.InnerText = Conversion.ToDate(sValue.Substring(0, 8).ToString()).ToShortDateString();
-                            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='eTime']");
-                            if (objElm != null)
-                                objElm.InnerText = Conversion.GetTime(sValue.Substring(8).ToString()).ToString();
+                            sValueStartDate = objDbReader["ENTITY_NON_AVL_START"].ToString();
+                            sValueEndDate = objDbReader["ENTITY_NON_AVL_END"].ToString();
+                            
+                            SetDateTimeElement(p_objXmlDocument, sValueStartDate, sValueEndDate);
                         }
-                        objDbReader.Close();
                     }
-                    objConn.Dispose();
-
-                }
+                }                
                 return p_objXmlDocument;
             }
             catch (Exception p_objEx)
@@ -152,19 +130,33 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             finally
             {
-                objElm = null;
-                if (objDbReader != null)
-                {
-                    objDbReader.Close();
-                    objDbReader.Dispose();
-                }
-                if (objConn != null)
-                {
-                    objConn.Dispose();
-                    objConn = null;
-                }
+                objElm = null; 
             }
 
+        }
+
+        /// <summary>
+        /// Set Date Time Attribute Values
+        /// </summary>
+        /// <param name="p_objXmlDocument"></param>
+        /// <param name="sValueStartDate"></param>
+        /// <param name="sValueEndDate"></param>
+        public void SetDateTimeElement(XmlDocument p_objXmlDocument,string sValueStartDate, string sValueEndDate)
+        {
+            XmlElement objElm;
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='sDate']");
+            if (objElm != null)
+                objElm.InnerText = Conversion.ToDate(sValueStartDate.Substring(0, 8).ToString()).ToShortDateString();
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='sTime']");
+            if (objElm != null)
+                objElm.InnerText = Conversion.GetTime(sValueStartDate.Substring(8).ToString()).ToString();
+
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='eDate']");
+            if (objElm != null)
+                objElm.InnerText = Conversion.ToDate(sValueEndDate.Substring(0, 8).ToString()).ToShortDateString();
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='eTime']");
+            if (objElm != null)
+                objElm.InnerText = Conversion.GetTime(sValueEndDate.Substring(8).ToString()).ToString();
         }
 
         /// <summary>

@@ -15,6 +15,7 @@ namespace Claims.CodesAPI.Helpers
     using Claims.Db;
     using Claims.Models;
     using Claims.Security;
+    using Codes.API.Models;
     using Ganss.XSS;
     using Microsoft.AspNetCore.Http;
 
@@ -69,12 +70,11 @@ namespace Claims.CodesAPI.Helpers
         /// </summary>
         /// <param name="requestParams">requestParams.</param>
         /// <param name="searchCodeDesc">SearchCodeDesc.</param>
-        /// <param name="clientId">clientId.</param>
-        /// <param name="userLogin">userLogin.</param>
-        /// <param name="oracleCaseIns">oracleCaseIns.</param>
-        /// <param name="isStateTable">isStateTable.</param>
+        /// <param name="userLogin">user Login.</param>
+        /// <param name="oracleCaseIns">oracle CaseIns.</param>
+        /// <param name="isStateTable">isState Table.</param>
         /// <returns>string.</returns>
-        internal static string GetLookupFilter(Dictionary<string, string> requestParams, int searchCodeDesc, int clientId, UserLogin userLogin, int oracleCaseIns, bool isStateTable = false)
+        internal static string GetLookupFilter(Dictionary<string, string> requestParams, int searchCodeDesc, UserLogin userLogin, int oracleCaseIns, bool isStateTable = false)
         {
             string sFieldName = string.Empty;
             string filters = string.Empty;
@@ -84,79 +84,26 @@ namespace Claims.CodesAPI.Helpers
             string filterString = "shortcode,desc";
             List<string> filterColumns = new List<string>();
             filterColumns = filterString.Split(",").ToList();
-            string sShortCode = "CODES.SHORT_CODE";
-            string sDesc = "CODES_TEXT.CODE_DESC";
-            string sParentDesc = "C2.SHORT_CODE";
+            FilterParams filterParams = new FilterParams();
+
+            filterParams.ShortCode = "CODES.SHORT_CODE";
+            filterParams.Desc = "CODES_TEXT.CODE_DESC";
+            filterParams.ParentDesc = "C2.SHORT_CODE";
             string escapeSequence = string.Empty;
             sFieldName = requestParams.ContainsKey("sFieldName") ? requestParams.Where(x => x.Key.Contains("sFieldName")).FirstOrDefault().Value : "";
-            if (string.Equals(sFieldName, "DesignatedRecipient"))
-            {
-                sShortCode = "G.SYSTEM_TABLE_NAME";
-                sDesc = "GT.TABLE_NAME";
-            }
+            FilterParam(sFieldName, isStateTable, ref filterParams);
 
-            if (isStateTable)
-            {
-                sShortCode = "STATE_ID";
-                sDesc = " STATE_NAME ";
-                sParentDesc = "COUNTRY_ID";
-            }
-
-            sShortCode = bOracleCaseInSensitive ? " UPPER(" + sShortCode + ") " : " " + sShortCode + " ";
-            sDesc = bOracleCaseInSensitive ? " UPPER(" + sDesc + ") " : " " + sDesc + " ";
-            sParentDesc = bOracleCaseInSensitive ? " UPPER(" + sParentDesc + ") " : " " + sParentDesc + " ";
+            filterParams.ShortCode = bOracleCaseInSensitive ? " UPPER(" + filterParams.ShortCode + ") " : " " + filterParams.ShortCode + " ";
+            filterParams.Desc = bOracleCaseInSensitive ? " UPPER(" + filterParams.Desc + ") " : " " + filterParams.Desc + " ";
+            filterParams.ParentDesc = bOracleCaseInSensitive ? " UPPER(" + filterParams.ParentDesc + ") " : " " + filterParams.ParentDesc + " ";
             string sQuickLookupValue = requestParams.ContainsKey("qklookupvalue") ? requestParams.Where(x => x.Key.Contains("qklookupvalue")).FirstOrDefault().Value : string.Empty;
             if (!string.IsNullOrEmpty(sQuickLookupValue))
             {
-                sQuickLookupValue = bOracleCaseInSensitive ? WebUtility.HtmlDecode(sQuickLookupValue).ToUpper() : WebUtility.HtmlDecode(sQuickLookupValue);
-
-                if (sQuickLookupValue.StartsWith("*"))
-                {
-                    sQuickLookupValue = sQuickLookupValue.Remove(0, 1);
-                }
-
-                if (sQuickLookupValue.Contains("_"))
-                {
-                    escapeSequence = " ESCAPE '/'";
-                    sQuickLookupValue = sQuickLookupValue.Insert(sQuickLookupValue.IndexOf("_"), "/");
-                }
-
-                if (Conversion.ConvertStrToBool(searchCodeDesc.ToString()))
-                {
-                    filters = sShortCode + " LIKE '%" + sQuickLookupValue.ToUpper() + "%'" + escapeSequence;
-                    filters += " OR " + sDesc + " LIKE '%" + sQuickLookupValue + "%'" + escapeSequence;
-                }
-                else
-                {
-                    filters = sShortCode + " LIKE '" + sQuickLookupValue + "%'" + escapeSequence;
-                }
+                sQuickLookupValue = QuickLookupValueFilter(sQuickLookupValue, bOracleCaseInSensitive, escapeSequence, filterParams.ShortCode, searchCodeDesc, filterParams.Desc, out filters);
             }
             else
             {
-                int count = 0;
-                string filtervalue = string.Empty;
-
-                foreach (var filterPair in filterColumns)
-                {
-                    if (requestParams.Any(x => x.Key.ToLower() == filterPair))
-                    {
-                        string key = requestParams.Where(x => x.Key.ToLower() == filterPair).FirstOrDefault().Key;
-                        string value = requestParams.Where(x => x.Key.ToLower() == filterPair).FirstOrDefault().Value;
-                        if (count > 0 && !string.IsNullOrEmpty(key) && !string.IsNullOrEmpty(value))
-                        {
-                            filters += "AND ";
-                        }
-
-                        if (!string.IsNullOrEmpty(key) && !string.IsNullOrEmpty(value))
-                        {
-                            filtervalue = bOracleCaseInSensitive ? WebUtility.HtmlDecode(value).ToUpper() : WebUtility.HtmlDecode(value);
-                            string columnName = key.ToLower() == "shortcode" ? sShortCode : key.ToLower() == "desc" ? sDesc : key.ToLower() == "parentcode" ? sParentDesc : string.Empty;
-                            filters = " " + filters + columnName + " LIKE '%" + filtervalue + "%' ";
-                        }
-
-                        count = count + 1;
-                    }
-                }
+                filters = SetFilter(filters, filterColumns, requestParams, bOracleCaseInSensitive, filterParams);
             }
 
             if (!string.IsNullOrEmpty(filters))
@@ -165,6 +112,116 @@ namespace Claims.CodesAPI.Helpers
             }
 
             return filters;
+        }
+
+        private static string SetFilter(string filters, List<string> filterColumns, Dictionary<string, string> requestParams, bool bOracleCaseInSensitive, FilterParams filterParams)
+        {
+            int count = 0;
+            string filtervalue = string.Empty;
+            foreach (var filterPair in filterColumns)
+            {
+                if (requestParams.Any(x => x.Key.ToLower() == filterPair))
+                {
+                    string key = requestParams.Where(x => x.Key.ToLower() == filterPair).FirstOrDefault().Key;
+                    string value = requestParams.Where(x => x.Key.ToLower() == filterPair).FirstOrDefault().Value;
+                    if (count > 0 && !string.IsNullOrEmpty(key) && !string.IsNullOrEmpty(value))
+                    {
+                        filters += "AND ";
+                    }
+
+                    if (!string.IsNullOrEmpty(key) && !string.IsNullOrEmpty(value))
+                    {
+                        filtervalue = bOracleCaseInSensitive ? WebUtility.HtmlDecode(value).ToUpper() : WebUtility.HtmlDecode(value);
+                        string columnName = GetColumnName(key, filterParams);
+                        filters = " " + filters + columnName + " LIKE '%" + filtervalue + "%' ";
+                    }
+                }
+
+                count = count + 1;
+            }
+            return filters;
+        }
+
+        /// <summary>
+        /// Get Column Name.
+        /// </summary>
+        /// <param name="key">key.</param>
+        /// <param name="filterParams">Param.</param>
+        /// <returns>string.</returns>
+        private static string GetColumnName(string key, FilterParams filterParams)
+        {
+            switch (key.ToLower())
+            {
+                case "shortcode":
+                    return filterParams.ShortCode;
+                case "desc":
+                    return filterParams.Desc;
+                case "parentcode":
+                    return filterParams.ParentDesc;
+                default:
+                    return string.Empty;
+            }
+        }
+
+        /// <summary>
+        /// FilterParam.
+        /// </summary>
+        /// <param name="sFieldName">Field Name.</param>
+        /// <param name="isStateTable">is State Table.</param>
+        /// <param name="filterParams">filter Params.</param>
+        private static void FilterParam(string sFieldName, bool isStateTable, ref FilterParams filterParams)
+        {
+            if (string.Equals(sFieldName, "DesignatedRecipient"))
+            {
+                filterParams.ShortCode = "G.SYSTEM_TABLE_NAME";
+                filterParams.Desc = "GT.TABLE_NAME";
+            }
+
+            if (isStateTable)
+            {
+                filterParams.ShortCode = "STATE_ID";
+                filterParams.Desc = " STATE_NAME ";
+                filterParams.ParentDesc = "COUNTRY_ID";
+            }
+        }
+
+        /// <summary>
+        /// QuickLookupValueFilter.
+        /// </summary>
+        /// <param name="quickLookupTxt">quick LookupTxt.</param>
+        /// <param name="bOracleCaseInSensitive">Oracle Case InSensitive.</param>
+        /// <param name="escapeSequence">escape Sequence.</param>
+        /// <param name="sShortCode">Short Code.</param>
+        /// <param name="searchCodeDesc">search CodeDesc.</param>
+        /// <param name="sDesc"></param>
+        /// <param name="filters">the filters.</param>
+        /// <returns>string.</returns>
+        private static string QuickLookupValueFilter(string quickLookupTxt, bool bOracleCaseInSensitive, string escapeSequence, string sShortCode, int searchCodeDesc, string sDesc, out string filters)
+        {
+            string quickLookupValue = bOracleCaseInSensitive ? WebUtility.HtmlDecode(quickLookupTxt).ToUpper() : WebUtility.HtmlDecode(quickLookupTxt);
+
+            if (quickLookupValue.StartsWith("*"))
+            {
+                quickLookupValue = quickLookupValue.Remove(0, 1);
+            }
+
+            if (quickLookupValue.Contains("_"))
+            {
+                escapeSequence = " ESCAPE '/'";
+                quickLookupValue = quickLookupValue.Insert(quickLookupValue.IndexOf("_"), "/");
+            }
+
+            if (Conversion.ConvertStrToBool(searchCodeDesc.ToString()))
+            {
+                filters = sShortCode + " LIKE '%" + quickLookupValue.ToUpper() + "%'" + escapeSequence;
+                filters += " OR " + sDesc + " LIKE '%" + quickLookupValue + "%'" + escapeSequence;
+            }
+            else
+            {
+                filters = sShortCode + " LIKE '" + quickLookupValue + "%'" + escapeSequence;
+            }
+
+            return quickLookupValue;
         }
 
         /// <summary>

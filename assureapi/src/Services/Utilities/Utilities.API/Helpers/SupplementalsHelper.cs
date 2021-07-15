@@ -91,7 +91,7 @@ namespace Utilities.API.Helpers
             {
                 foreach (XmlElement objElement in xmlNode)
                 {
-                    objListItem = new CodeType() { ShortCode= string.Empty, Desc = objElement.InnerText, Id = Conversion.ConvertStrToInteger(objElement.GetAttribute("value")) };
+                    objListItem = new CodeType() { ShortCode = string.Empty, Desc = objElement.InnerText, Id = Conversion.ConvertStrToInteger(objElement.GetAttribute("value")) };
                     codeFileList.Add(objListItem);
                 }
             }
@@ -150,7 +150,7 @@ namespace Utilities.API.Helpers
                 };
             }
 
-          
+
             if (businessAdaptorErrors.Count > 0)
             {
                 throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
@@ -265,7 +265,6 @@ namespace Utilities.API.Helpers
                 response = xmlDocumentOut.OuterXml.DeserializeXML<SupplementalsDataFieldsResponse>();
                 string trackXml = string.Empty;
                 string enhanceXml = string.Empty;
-                XmlNode objNode = null;
                 xmlServiceDoc.LoadXml(xmlDocumentOut.OuterXml);
                 xmlTrackNode = xmlServiceDoc.SelectSingleNode("form/internal[@name ='TrackPolFlag']");
                 if (xmlTrackNode != null)
@@ -273,32 +272,25 @@ namespace Utilities.API.Helpers
                     trackXml = xmlTrackNode.InnerText;
                 }
 
-                objNode = xmlServiceDoc.SelectSingleNode("form/internal[@name ='UseMultiCurrency']");
-                if (objNode != null)
-                {
-                    response.UseMultiCurrency = Conversion.ConvertStrToBool(objNode.InnerText);
-                }
+                AssignValues(xmlServiceDoc, ref response);
 
-                objNode = null;
-
-                objNode = xmlServiceDoc.SelectSingleNode("form/internal[@name ='UseIncidentCollection']");
-                if (objNode != null)
+                switch (editMode)
                 {
-                    response.UseIncidentCollection = Conversion.ConvertStrToInteger(objNode.InnerText);
-                }
-
-                response.SourceField = SupplementalsHelper.FillSourceFieldCombo(xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='SourceField']"));
-                if (editMode)
-                {
-                    SupplementalsHelper.FillDataToControl(xmlServiceDoc, response);
-                    if (suppmentalsFieldsInput.FieldTypeValue == "41")
-                    {
-                        XmlNode xAdminComboValues = xmlServiceDoc.SelectSingleNode("//control [@name='CodeFileId']");
-                        if (xAdminComboValues != null)
+                    case true:
+                        SupplementalsHelper.FillDataToControl(xmlServiceDoc, response);
+                        switch (suppmentalsFieldsInput.FieldTypeValue)
                         {
-                            response.AdminTables = SupplementalsHelper.FillAdminTablesCombo(xAdminComboValues);
+                            case "41":
+                                XmlNode xAdminComboValues = xmlServiceDoc.SelectSingleNode("//control [@name='CodeFileId']");
+                                if (xAdminComboValues != null)
+                                {
+                                    response.AdminTables = SupplementalsHelper.FillAdminTablesCombo(xAdminComboValues);
+                                }
+
+                                break;
                         }
-                    }
+
+                        break;
                 }
 
                 response.FieldType = RequestParmaHelper.GetFieldTypes();
@@ -310,6 +302,25 @@ namespace Utilities.API.Helpers
             }
 
             return response;
+        }
+
+        private static void AssignValues(XmlDocument xmlServiceDoc, ref SupplementalsDataFieldsResponse response)
+        {
+            XmlNode objNode = null;
+            objNode = xmlServiceDoc.SelectSingleNode("form/internal[@name ='UseMultiCurrency']");
+            if (objNode != null)
+            {
+                response.UseMultiCurrency = Conversion.ConvertStrToBool(objNode.InnerText);
+            }
+
+            objNode = xmlServiceDoc.SelectSingleNode("form/internal[@name ='UseIncidentCollection']");
+            if (objNode != null)
+            {
+                response.UseIncidentCollection = Conversion.ConvertStrToInteger(objNode.InnerText);
+            }
+
+            response.SourceField = SupplementalsHelper.FillSourceFieldCombo(xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='SourceField']"));
+
         }
 
         internal static List<ListItem> GetAdministrativeTableDisplayFields(UserLogin objUserLogin, int ClientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ITableManagerAdaptor tableManagerAdaptor, string userTableName, string sysTableName)
@@ -450,7 +461,7 @@ namespace Utilities.API.Helpers
             new UtilitiesHelper().ClearSysSettings(objUserLogin.ClientId, configKeys, authToken, "riskmasterapi/menuconfiguration/configurations/supplementaldefinition");
             var filePath = Path.Combine(Directory.GetCurrentDirectory(), supplementalXml, "SupplementalUpgradeList.xml");
             XmlDocument xmlTemplate = RequestParmaHelper.InputForPVUpgradeSupplementals(tablename, tableId, filePath);
-            bool isSuccess = tableManagerAdaptor.SaveFieldPowerview(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, ClientId, configKeys, connectionStringKeys,  authToken);
+            bool isSuccess = tableManagerAdaptor.SaveFieldPowerview(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, ClientId, configKeys, connectionStringKeys, authToken);
             if (businessAdaptorErrors.Count > 0)
             {
                 throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
@@ -558,12 +569,12 @@ namespace Utilities.API.Helpers
             tableManagerAdaptor.GetGridInformation(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, ClientId, configKeys, connectionStringKeys);
             if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
             {
-               
+
                 supplementalDoc.LoadXml(xmlDocumentOut.OuterXml);
                 objRequest.Codes = FillGridData((XmlElement)supplementalDoc.SelectSingleNode("XMLCol/SupplementalFieldList"));
             }
 
-           
+
 
             response.MinimumColumns = Conversion.ConvertStrToInteger(supplementalDoc.SelectSingleNode("XMLCol/MinCols").InnerText);
             response.MaximumColumns = Conversion.ConvertStrToInteger(supplementalDoc.SelectSingleNode("XMLCol/MaxCols").InnerText);
@@ -830,93 +841,7 @@ namespace Utilities.API.Helpers
             XmlNode objXmlNode;
             if (xmlServiceDoc != null)
             {
-                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='RowId']");
-                response.RowId = objXmlSourceElement.InnerXml;
-
-                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='DeleteFlag']");
-                if (objXmlSourceElement != null && objXmlSourceElement.InnerXml.ToLower() == "-1")
-                {
-                    response.DeleteFlag = true;
-                }
-                else
-                {
-                    response.DeleteFlag = false;
-                }
-
-                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='UserPrompt']");
-                response.UserPrompt = objXmlSourceElement.InnerXml;
-
-                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='SysFieldName']");
-                response.SysFieldName = objXmlSourceElement.InnerXml;
-
-                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='RequiredFlag']");
-                if (objXmlSourceElement != null && objXmlSourceElement.InnerXml.ToLower() == "true")
-                {
-                    response.RequiredFlag = true;
-                }
-                else
-                {
-                    response.RequiredFlag = false;
-                }
-
-                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='FASReportableflag']");
-
-                if (objXmlSourceElement != null && objXmlSourceElement.InnerXml.ToLower() == "true")
-                {
-                    response.FASReportableflag = "True";
-                }
-                else
-                {
-                    response.FASReportableflag = "False";
-                }
-
-                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/control[@name ='hdnHistoryTracking']");
-                if (objXmlSourceElement != null)
-                {
-                    response.HdnHistTrack = objXmlSourceElement.InnerXml;
-                }
-
-                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/internal[@name ='DttmLastUpdtd']");
-                if (objXmlSourceElement != null)
-                {
-                    response.HdnDttmLastUpdtd = objXmlSourceElement.InnerXml;
-                }
-
-                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='chkBoxSearchable']");
-
-                if (objXmlSourceElement != null && objXmlSourceElement.InnerXml.ToLower() == "true")
-                {
-                    response.ChkBoxSearchable = true;
-                }
-                else
-                {
-                    response.ChkBoxSearchable = false;
-                }
-
-                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='LookupFlag']");
-
-                if (objXmlSourceElement != null && objXmlSourceElement.InnerXml.ToLower() == "true")
-                {
-                    response.LookupFlag = true;
-                }
-                else
-                {
-                    response.LookupFlag = false;
-                }
-
-                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn//control[@id ='free-form']");
-                response.RBFreeform = objXmlSourceElement.GetAttribute("value");
-
-                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn//control[@name ='IsPattern']");
-                response.IsPattern = objXmlSourceElement.InnerXml;
-                if (objXmlSourceElement != null && objXmlSourceElement.InnerXml == "0")
-                {
-                    response.IsFreeform = true;
-                }
-                else
-                {
-                    response.IsFreeform = false;
-                }
+                AssingDataFields(xmlServiceDoc, ref response);
 
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn//control[@id ='patterned']");
                 response.Patterned = objXmlSourceElement.GetAttribute("value");
@@ -966,13 +891,10 @@ namespace Utilities.API.Helpers
                 response.SelectedCodeFileId = objXmlSourceElement.GetAttribute("value");
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='MultiSelect']");
                 response.MultiSelectValue = objXmlSourceElement.InnerXml;
+                response.MultiSelect = false;
                 if (response.MultiSelectValue.ToLower() == "-1" || response.MultiSelectValue.ToLower() == "true")
                 {
                     response.MultiSelect = true;
-                }
-                else
-                {
-                    response.MultiSelect = false;
                 }
 
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='ddUsersGroups']");
@@ -980,13 +902,10 @@ namespace Utilities.API.Helpers
 
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='chkhtmltextconfig']");
                 response.ChkhtmltextconfigValue = objXmlSourceElement.InnerXml;
+                response.ChkHtmlTextConfig = false;
                 if (response.ChkhtmltextconfigValue.Equals("-1") || response.ChkhtmltextconfigValue.ToLower() == "true")
                 {
                     response.ChkHtmlTextConfig = true;
-                }
-                else
-                {
-                    response.ChkHtmlTextConfig = false;
                 }
 
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='LineOfBusinessSuppGrid']");
@@ -997,24 +916,11 @@ namespace Utilities.API.Helpers
                 response.DisplayLOBValue = objXmlSourceElement.GetAttribute("value");
 
                 objXmlNode = xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='GAList']");
+
                 if (((XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='GAList']")).GetAttribute("type") == "codelist")
                 {
-                    response.GAListbtn = true;
-                    response.OrgControls = false;
-                    response.EntLookup = false;
-                    ListItem objListItem = null;
-                    Codes codeListItem = null;
-                    foreach (XmlElement objElement in objXmlNode)
-                    {
-                        objListItem = new ListItem() { Text = objElement.InnerXml, Value = objElement.GetAttribute("value") };
-                        response.MultiCodeLookup.Add(objListItem);
-                    }
+                    SetMultiLookupValues(objXmlNode, ref response);
 
-                    foreach (XmlElement objElement in objXmlNode)
-                    {
-                        codeListItem = new Codes() { Desc = objElement.InnerXml, Id = Conversion.ConvertStrToInteger(objElement.GetAttribute("value")) };
-                        response.MultiCodeLookupValues.Add(codeListItem);
-                    }
                 }
                 else if (((XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='GAList']")).GetAttribute("type") == "eidlookup" ||
                     ((XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='GAList']")).GetAttribute("type") == "entitylookup")
@@ -1032,31 +938,124 @@ namespace Utilities.API.Helpers
                 }
                 else
                 {
-                    response.OrgControls = true;
-                    response.GAListbtn = false;
-                    response.EntLookup = false;
-                    ListItem objListItem = null;
-                    foreach (XmlElement objElement in objXmlNode)
-                    {
-                        objListItem = new ListItem() { Text = objElement.InnerXml, Value = objElement.GetAttribute("value") };
-                        response.GAList.Add(objListItem);
-                        response.GAListHidden = response.GAListHidden + objElement.GetAttribute("value") + " ";
-                    }
-
-                    Codes codeListItem = null;
-
-
-                    foreach (XmlElement objElement in objXmlNode)
-                    {
-                        codeListItem = new Codes() { Desc = objElement.InnerXml, Id = Conversion.ConvertStrToInteger(objElement.GetAttribute("value")) };
-                        response.MultiCodeLookupValues.Add(codeListItem);
-                    }
+                    EnableDisableButtons(objXmlNode, ref response);
                 }
 
                 response.GAListHidden = response.GAListHidden.Trim();
             }
 
             return response;
+        }
+
+        private static void SetMultiLookupValues(XmlNode objXmlNode, ref SupplementalsDataFieldsResponse response)
+        {
+            response.GAListbtn = true;
+            response.OrgControls = false;
+            response.EntLookup = false;
+            ListItem objListItem = null;
+            Codes codeListItem = null;
+            foreach (XmlElement objElement in objXmlNode)
+            {
+                objListItem = new ListItem() { Text = objElement.InnerXml, Value = objElement.GetAttribute("value") };
+                response.MultiCodeLookup.Add(objListItem);
+            }
+
+            foreach (XmlElement objElement in objXmlNode)
+            {
+                codeListItem = new Codes() { Desc = objElement.InnerXml, Id = Conversion.ConvertStrToInteger(objElement.GetAttribute("value")) };
+                response.MultiCodeLookupValues.Add(codeListItem);
+            }
+        }
+
+        private static void EnableDisableButtons(XmlNode objXmlNode, ref SupplementalsDataFieldsResponse response)
+        {
+            response.OrgControls = true;
+            response.GAListbtn = false;
+            response.EntLookup = false;
+            ListItem objListItem = null;
+            foreach (XmlElement objElement in objXmlNode)
+            {
+                objListItem = new ListItem() { Text = objElement.InnerXml, Value = objElement.GetAttribute("value") };
+                response.GAList.Add(objListItem);
+                response.GAListHidden = response.GAListHidden + objElement.GetAttribute("value") + " ";
+            }
+
+            Codes codeListItem = null;
+            foreach (XmlElement objElement in objXmlNode)
+            {
+                codeListItem = new Codes() { Desc = objElement.InnerXml, Id = Conversion.ConvertStrToInteger(objElement.GetAttribute("value")) };
+                response.MultiCodeLookupValues.Add(codeListItem);
+            }
+        }
+
+        private static void AssingDataFields(XmlDocument xmlServiceDoc, ref SupplementalsDataFieldsResponse response)
+        {
+            XmlElement objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='RowId']");
+            response.RowId = objXmlSourceElement.InnerXml;
+
+            objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='DeleteFlag']");
+            response.DeleteFlag = false;
+            if (objXmlSourceElement != null && objXmlSourceElement.InnerXml.ToLower() == "-1")
+            {
+                response.DeleteFlag = true;
+            }
+
+            objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='UserPrompt']");
+            response.UserPrompt = objXmlSourceElement.InnerXml;
+
+            objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='SysFieldName']");
+            response.SysFieldName = objXmlSourceElement.InnerXml;
+
+            objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='RequiredFlag']");
+            response.RequiredFlag = false;
+            if (objXmlSourceElement != null && objXmlSourceElement.InnerXml.ToLower() == "true")
+            {
+                response.RequiredFlag = true;
+            }
+
+            objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='FASReportableflag']");
+            response.FASReportableflag = "False";
+            if (objXmlSourceElement != null && objXmlSourceElement.InnerXml.ToLower() == "true")
+            {
+                response.FASReportableflag = "True";
+            }
+
+            objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/control[@name ='hdnHistoryTracking']");
+            if (objXmlSourceElement != null)
+            {
+                response.HdnHistTrack = objXmlSourceElement.InnerXml;
+            }
+
+            objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/internal[@name ='DttmLastUpdtd']");
+            if (objXmlSourceElement != null)
+            {
+                response.HdnDttmLastUpdtd = objXmlSourceElement.InnerXml;
+            }
+
+            objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='chkBoxSearchable']");
+            response.ChkBoxSearchable = false;
+            if (objXmlSourceElement != null && objXmlSourceElement.InnerXml.ToLower() == "true")
+            {
+                response.ChkBoxSearchable = true;
+            }
+
+            objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='LookupFlag']");
+            response.LookupFlag = false;
+            if (objXmlSourceElement != null && objXmlSourceElement.InnerXml.ToLower() == "true")
+            {
+                response.LookupFlag = true;
+            }
+
+            objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn//control[@id ='free-form']");
+            response.RBFreeform = objXmlSourceElement.GetAttribute("value");
+
+            objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn//control[@name ='IsPattern']");
+            response.IsPattern = objXmlSourceElement.InnerXml;
+            response.IsFreeform = false;
+            if (objXmlSourceElement != null && objXmlSourceElement.InnerXml == "0")
+            {
+                response.IsFreeform = true;
+            }
         }
 
         /// <summary>
@@ -1076,81 +1075,15 @@ namespace Utilities.API.Helpers
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='RowId']");
                 suppmentalsFieldsInput.RowId = Convert.ToInt32(objXmlSourceElement.InnerText);
 
-                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='DeleteFlag']");
-                if (objXmlSourceElement != null && objXmlSourceElement.InnerText.ToLower() == "-1")
-                {
-                    suppmentalsFieldsInput.DeleteFlag = true;
-                }
-                else
-                {
-                    suppmentalsFieldsInput.DeleteFlag = false;
-                }
-
-                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='UserPrompt']");
-                suppmentalsFieldsInput.UserPrompt = objXmlSourceElement.InnerText;
-
-                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='SysFieldName']");
-                suppmentalsFieldsInput.SysFieldName = objXmlSourceElement.InnerText;
-
-                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='RequiredFlag']");
-                if (objXmlSourceElement != null && objXmlSourceElement.InnerText.ToLower() == "true")
-                {
-                    suppmentalsFieldsInput.Required = true;
-                }
-                else
-                {
-                    suppmentalsFieldsInput.Required = false;
-                }
-
-                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='FASReportableflag']");
-
-                if (objXmlSourceElement != null && objXmlSourceElement.InnerText.ToLower() == "true")
-                {
-                    suppmentalsFieldsInput.FASReportableflag = true;
-                }
-                else
-                {
-                    suppmentalsFieldsInput.FASReportableflag = false;
-                }
-
-                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/internal[@name ='DttmLastUpdtd']");
-                if (objXmlSourceElement != null)
-                {
-                    suppmentalsFieldsInput.DttmLastUpdtd = objXmlSourceElement.InnerText;
-                }
-
-                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='chkBoxSearchable']");
-
-                if (objXmlSourceElement != null && objXmlSourceElement.InnerText.ToLower() == "true")
-                {
-                    suppmentalsFieldsInput.ChkBoxSearchable = true;
-                }
-                else
-                {
-                    suppmentalsFieldsInput.ChkBoxSearchable = false;
-                }
-
-                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='LookupFlag']");
-
-                if (objXmlSourceElement != null && objXmlSourceElement.InnerText.ToLower() == "true")
-                {
-                    suppmentalsFieldsInput.LookupFlag = true;
-                }
-                else
-                {
-                    suppmentalsFieldsInput.LookupFlag = false;
-                }
+                AssignAdaptorValues(xmlServiceDoc, ref suppmentalsFieldsInput);
 
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn//control[@id ='free-form']");
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn//control[@name ='IsPattern']");
                 var isPattern = objXmlSourceElement.InnerText;
+                suppmentalsFieldsInput.FreeForm = 0;
                 if (objXmlSourceElement != null && objXmlSourceElement.InnerText == "0")
                 {
                     suppmentalsFieldsInput.FreeForm = -1;
-                }
-                else
-                {
-                    suppmentalsFieldsInput.FreeForm = 0;
                 }
 
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn//control[@id ='patterned']");
@@ -1196,13 +1129,10 @@ namespace Utilities.API.Helpers
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='MultiSelect']");
 
                 suppmentalsFieldsInput.MultiSelectValue = objXmlSourceElement.InnerText;
+                suppmentalsFieldsInput.MultiSelect = false;
                 if (suppmentalsFieldsInput.MultiSelectValue.ToLower() == "-1" || suppmentalsFieldsInput.MultiSelectValue.ToLower() == "true")
                 {
                     suppmentalsFieldsInput.MultiSelect = true;
-                }
-                else
-                {
-                    suppmentalsFieldsInput.MultiSelect = false;
                 }
 
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='ddUsersGroups']");
@@ -1213,19 +1143,72 @@ namespace Utilities.API.Helpers
 
                 objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='chkhtmltextconfig']");
                 var chkhtmltextconfigValue = objXmlSourceElement.InnerText;
+                suppmentalsFieldsInput.ChkHtmlTextConfig = false;
                 if (chkhtmltextconfigValue.Equals("-1") || chkhtmltextconfigValue.ToLower() == "true")
                 {
                     suppmentalsFieldsInput.ChkHtmlTextConfig = true;
-                }
-                else
-                {
-                    suppmentalsFieldsInput.ChkHtmlTextConfig = false;
                 }
             }
 
             return suppmentalsFieldsInput;
         }
+
+        /// <summary>
+        /// AssignAdaptorValues.
+        /// </summary>
+        /// <param name="xmlServiceDoc">xmlService Doc.</param>
+        /// <param name="suppmentalsFieldsInput">suppmentals Fields Input</param>
+        private static void AssignAdaptorValues(XmlDocument xmlServiceDoc, ref SuppmentalsFieldsInput suppmentalsFieldsInput)
+        {
+            XmlElement objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='DeleteFlag']");
+            suppmentalsFieldsInput.DeleteFlag = false;
+            if (objXmlSourceElement != null && objXmlSourceElement.InnerText.ToLower() == "-1")
+            {
+                suppmentalsFieldsInput.DeleteFlag = true;
+            }
+
+            objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='UserPrompt']");
+            suppmentalsFieldsInput.UserPrompt = objXmlSourceElement.InnerText;
+
+            objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='SysFieldName']");
+            suppmentalsFieldsInput.SysFieldName = objXmlSourceElement.InnerText;
+
+            objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='RequiredFlag']");
+            suppmentalsFieldsInput.Required = false;
+            if (objXmlSourceElement != null && objXmlSourceElement.InnerText.ToLower() == "true")
+            {
+                suppmentalsFieldsInput.Required = true;
+            }
+
+            objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='FASReportableflag']");
+            suppmentalsFieldsInput.FASReportableflag = false;
+            if (objXmlSourceElement != null && objXmlSourceElement.InnerText.ToLower() == "true")
+            {
+                suppmentalsFieldsInput.FASReportableflag = true;
+            }
+
+            objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/internal[@name ='DttmLastUpdtd']");
+            if (objXmlSourceElement != null)
+            {
+                suppmentalsFieldsInput.DttmLastUpdtd = objXmlSourceElement.InnerText;
+            }
+
+            objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='chkBoxSearchable']");
+            suppmentalsFieldsInput.ChkBoxSearchable = false;
+            if (objXmlSourceElement != null && objXmlSourceElement.InnerText.ToLower() == "true")
+            {
+                suppmentalsFieldsInput.ChkBoxSearchable = true;
+            }
+
+            objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='LookupFlag']");
+            suppmentalsFieldsInput.LookupFlag = false;
+            if (objXmlSourceElement != null && objXmlSourceElement.InnerText.ToLower() == "true")
+            {
+                suppmentalsFieldsInput.LookupFlag = true;
+            }
+        }
     }
+
     public class NavigationItems : NavigationLinks
     {
         /// <summary>

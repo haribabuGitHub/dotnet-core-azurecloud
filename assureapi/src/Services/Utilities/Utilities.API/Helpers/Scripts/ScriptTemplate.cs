@@ -1,17 +1,17 @@
-﻿
+﻿// <copyright file="ScriptTemplate.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
 namespace Utilities.API.Helpers.Scripts
 {
-    using System;
     using System.Collections.Generic;
-    using System.Linq;
     using System.Text;
     using Claims.Db;
     using Claims.Security;
-    using Utilities.Application.Models.Scripts;
-    using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Utilities.Application;
+    using Utilities.Application.Models.Scripts;
 
     /// <summary>
     /// Script Template.
@@ -26,17 +26,20 @@ namespace Utilities.API.Helpers.Scripts
         /// <summary>
         /// hostingEnv.
         /// </summary>
-        private readonly IWebHostEnvironment hostingEnv;
 
         /// <summary>
         /// httpcontextaccessor.
         /// </summary>
         private readonly IHttpContextAccessor httpcontextaccessor;
 
-        public ScriptTemplate(IConfiguration configKeys, IWebHostEnvironment env, IHttpContextAccessor httpcontextaccessor)
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ScriptTemplate"/> class.
+        /// </summary>
+        /// <param name="configKeys">Config Keys.</param>
+        /// <param name="httpcontextaccessor">Context accessor.</param>
+        public ScriptTemplate(IConfiguration configKeys, IHttpContextAccessor httpcontextaccessor)
         {
             this.configKeys = configKeys;
-            this.hostingEnv = env;
             this.httpcontextaccessor = httpcontextaccessor;
         }
 
@@ -47,40 +50,37 @@ namespace Utilities.API.Helpers.Scripts
         /// <returns>GetScriptTemplates.</returns>
         public ScriptTemplateList GetScriptTemplates(UserLogin userLogin)
         {
-            ScriptTemplateList templateList = null;
             StringBuilder sql = new StringBuilder();
-            try
-            {
-                templateList = new ScriptTemplateList();
-                templateList.Embedded = new ScriptTemplateEditorList();
-                templateList.Embedded.List = new List<Utilities.Application.Models.Scripts.ScriptTemplate>();
-                sql.Append("SELECT TEMPLATE_ID, NAME, DESCRIPTION, BODY, SCRIPT_TYPE, FORM_TYPE, SCRIPT_NAME FROM SCRIPT_TEMPLATE");
-                DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, sql.ToString());
-                using (DbReader reader = DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, sql.ToString()))
-                {
-                    while (reader.Read())
-                    {
-                        Utilities.Application.Models.Scripts.ScriptTemplate template = new Utilities.Application.Models.Scripts.ScriptTemplate();
-                        template.TemplateId = reader.GetInt32("TEMPLATE_ID");
-                        template.TemplateName = reader.GetString("NAME");
-                        template.TemplateDescription = reader.GetString("DESCRIPTION");
-                        template.Template = reader.GetString("BODY");
-                        template.ScriptType = reader.GetInt32("SCRIPT_TYPE");
-                        template.ScriptTitle = reader.GetString("SCRIPT_NAME");
-                        template.FormName = reader.GetString("FORM_TYPE");
-                        template.IconName = this.GetIconName(template.ScriptType);
-                        templateList.Embedded.List.Add(template);
-                    }
-                }
+            ScriptTemplateList templateList;
 
-                Dictionary<string, string> requestParams = new Dictionary<string, string>();
-                templateList.Links = Utility.GetNavigationLinks(requestParams, 0, templateList.Embedded.List.Count(),
-                this.httpcontextaccessor, templateList.Embedded.List.Count(), this.configKeys);
-            }
-            catch (Exception ex)
+            templateList = new ScriptTemplateList
             {
-                throw ex;
+                Embedded = new ScriptTemplateEditorList(),
+            };
+            templateList.Embedded.List = new List<Utilities.Application.Models.Scripts.ScriptTemplate>();
+            sql.Append("SELECT TEMPLATE_ID, NAME, DESCRIPTION, BODY, SCRIPT_TYPE, FORM_TYPE, SCRIPT_NAME FROM SCRIPT_TEMPLATE");
+            DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, sql.ToString());
+            using (DbReader reader = DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, sql.ToString()))
+            {
+                while (reader.Read())
+                {
+                    Utilities.Application.Models.Scripts.ScriptTemplate template = new Utilities.Application.Models.Scripts.ScriptTemplate
+                    {
+                        TemplateId = reader.GetInt32("TEMPLATE_ID"),
+                        TemplateName = reader.GetString("NAME"),
+                        TemplateDescription = reader.GetString("DESCRIPTION"),
+                        Template = reader.GetString("BODY"),
+                        ScriptType = reader.GetInt32("SCRIPT_TYPE"),
+                        ScriptTitle = reader.GetString("SCRIPT_NAME"),
+                        FormName = reader.GetString("FORM_TYPE"),
+                    };
+                    template.IconName = this.GetIconName(template.ScriptType);
+                    templateList.Embedded.List.Add(template);
+                }
             }
+
+            Dictionary<string, string> requestParams = new Dictionary<string, string>();
+            templateList.Links = Utility.GetNavigationLinks(requestParams, 0, templateList.Embedded.List.Count, this.httpcontextaccessor, templateList.Embedded.List.Count, this.configKeys);
 
             return templateList;
         }

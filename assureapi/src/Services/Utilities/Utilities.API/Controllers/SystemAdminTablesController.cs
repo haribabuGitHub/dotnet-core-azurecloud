@@ -27,7 +27,7 @@ namespace Utilities.API.Controllers
     /// </summary>
     [Route("systemadmintables")]
     [ApiController]
-    public class SystemAdminTablesController : NonFDMBaseController
+    public class SystemAdminTablesController : NonFdmBaseController
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="SystemAdminTablesController"/> class.
@@ -46,7 +46,6 @@ namespace Utilities.API.Controllers
             this.administrativeTrackingAdaptor = administrativeTrackingAdaptor ?? throw new ArgumentNullException(nameof(administrativeTrackingAdaptor));
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
-            this.httpContextAccessor = httpContextAccessor;
         }
 
         /// <summary>
@@ -64,7 +63,6 @@ namespace Utilities.API.Controllers
         /// </summary>
         private UserLogin userLogin = null;
 
-        private readonly IHttpContextAccessor httpContextAccessor;
         private readonly IConfiguration configKeys;
 
         /// <summary>
@@ -75,7 +73,7 @@ namespace Utilities.API.Controllers
         private string userName;
         private string userDsn;
 
-        private int ClientId
+        private new int ClientId
         {
             get
             {
@@ -94,7 +92,7 @@ namespace Utilities.API.Controllers
         /// <value>
         /// The user login.
         /// </value>
-        private UserLogin UserLogin
+        private new UserLogin UserLogin
         {
             get
             {
@@ -108,7 +106,7 @@ namespace Utilities.API.Controllers
             }
         }
 
-        private string UserName
+        private new string UserName
         {
             get
             {

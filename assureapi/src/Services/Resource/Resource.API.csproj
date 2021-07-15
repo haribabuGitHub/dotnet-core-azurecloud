@@ -5,6 +5,7 @@
     <UserSecretsId>336bb74d-8bf0-465c-bfec-60f0f1db36c7</UserSecretsId>
     <DockerfileContext>..\..</DockerfileContext>
     <DockerComposeProjectPath>..\..\docker-compose.dcproj</DockerComposeProjectPath>
+    <CodeAnalysisRuleSet>..\..\.sonarlint\cfmanagercsharp.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="Handlers\**" />
@@ -16,6 +17,9 @@
     <Compile Remove="ConnectionStringProvider.cs" />
     <Compile Remove="MTConnectionStringProvider.cs" />
     <Compile Remove="ServiceConfiguration.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <AdditionalFiles Include="..\..\.sonarlint\cfmanager\CSharp\SonarLint.xml" Link="SonarLint.xml" />
   </ItemGroup>
 
   <ItemGroup>

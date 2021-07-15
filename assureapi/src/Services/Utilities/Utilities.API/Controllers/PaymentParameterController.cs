@@ -27,7 +27,7 @@ namespace Utilities.API.Controllers
     /// </summary>
     [Route("[controller]")]
     [ApiController]
-    public class PaymentParameterController : NonFDMBaseController
+    public class PaymentParameterController : NonFdmBaseController
     {
         /// <summary>
         /// logger.
@@ -48,11 +48,6 @@ namespace Utilities.API.Controllers
         /// Connection String List.
         /// </summary>
         private readonly IHttpContextAccessor httpContextAccessor;
-
-        /// <summary>
-        /// The file provider.
-        /// </summary>
-        private readonly IFileProvider fileProvider;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="PaymentParameterController"/> class.
@@ -77,7 +72,6 @@ namespace Utilities.API.Controllers
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.logger = logger;
-            this.fileProvider = fileProvider;
             this.httpContextAccessor = httpContextAccessor;
         }
 

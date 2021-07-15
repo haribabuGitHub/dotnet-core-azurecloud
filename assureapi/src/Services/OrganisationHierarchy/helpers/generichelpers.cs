@@ -4,12 +4,22 @@
 namespace Claims.OrganisationHierarchyAPI.Helpers
 {
     using System;
+    using System.Collections;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Threading.Tasks;
+    using Claims.Cache;
     using Claims.Common;
+    using Claims.Models;
     using Claims.OrganisationHierarchyAPI.Models;
+    using Claims.OrganisationHierarchyAPI.OrgHierarchy;
+    using Claims.Security;
+    using Claims.Settings;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.Primitives;
+    using OrganisationHierarchy.API.models;
 
     /// <summary>
     /// GenericHelpers class.
@@ -42,7 +52,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             string allowedLevelCode,
             long rootLoadToLevel,
             long rootClientId,
-            IUrlHelper url, 
+            IUrlHelper url,
             IConfiguration configKeys,
             string format,
             bool isHttps,
@@ -67,15 +77,18 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         EntityTableId = c.EntityTableId,
                         SystemTableName = c.SystemTableName,
                         Code = c.Code,
-                        State = new NodeState
+                        State = new NodeState()
                         {
-                            Disabled = (isLookup && !string.IsNullOrEmpty(allowedLevelCode) && !allowedLevelCode.Equals(c.Code, StringComparison.InvariantCultureIgnoreCase)) ? true : false,
-                            Opened = rootLoadToLevel > 0 ? (rootLoadToLevel == rootClientId && c.EntityTableId < nodeCatTableId) : c.EntityTableId < nodeCatTableId,
+                            Disabled = GetStateTree(isLookup, allowedLevelCode, c.Code),
+                            Opened = GetTreeOpend(rootLoadToLevel, rootClientId, nodeCatTableId, c.EntityTableId),
                         },
                         Level = c.Level,
                         Format = DataFormat.TREE.ToString(),
-                        Links = !c.SystemTableName.Equals("DEPARTMENT") ? GetChildLink(configKeys, url, Convert.ToInt32(c.Id), isHttps) : new ChildLink(),
-                        Embedded = new OrganisationHierarchyDataChildren() { Items = c.SystemTableName.Equals("DEPARTMENT") ? null : c.EntityTableId >= nodeCatTableId ? c.Embedded.Items : collection.GenerateTree(id_selector, parent_id_selector, nodeCatTableId, isLookup, allowedLevelCode, rootLoadToLevel, rootClientId, url, configKeys, format, isHttps, id_selector(c)) },
+                        Links = GetTreeLink(c.SystemTableName, configKeys, url, isHttps, c.Id),
+                        Embedded = new OrganisationHierarchyDataChildren()
+                        {
+                            Items = c.SystemTableName.Equals("DEPARTMENT") ? null : c.EntityTableId >= nodeCatTableId ? c.Embedded.Items : collection.GenerateTree(id_selector, parent_id_selector, nodeCatTableId, isLookup, allowedLevelCode, rootLoadToLevel, rootClientId, url, configKeys, format, isHttps, id_selector(c))
+                        },
                     };
                 }
                 else
@@ -92,16 +105,55 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         Code = c.Code,
                         State = new NodeState
                         {
-                            Disabled = (isLookup && !string.IsNullOrEmpty(allowedLevelCode) && !allowedLevelCode.Equals(c.Code, StringComparison.InvariantCultureIgnoreCase)) ? true : false,
-                            Opened = rootLoadToLevel > 0 ? (rootLoadToLevel == rootClientId && c.EntityTableId < nodeCatTableId) : c.EntityTableId < nodeCatTableId,
+                            Disabled = GetStateTree(isLookup, allowedLevelCode, c.Code),
+                            Opened = GetTreeOpend(rootLoadToLevel, rootClientId, nodeCatTableId, c.EntityTableId),
                         },
                         Level = c.Level,
                         Format = DataFormat.UX.ToString(),
-                        Links = !c.SystemTableName.Equals("DEPARTMENT") ? GetChildLink(configKeys, url, Convert.ToInt32(c.Id), isHttps) : new ChildLink(),
-                        Children = c.SystemTableName.Equals("DEPARTMENT") ? null : c.EntityTableId >= nodeCatTableId ? c.Children : collection.GenerateTree(id_selector, parent_id_selector, nodeCatTableId, isLookup, allowedLevelCode, rootLoadToLevel, rootClientId, url, configKeys, format, isHttps, id_selector(c)),
+                        Links = GetTreeLink(c.SystemTableName, configKeys, url, isHttps, c.Id),
+                        Children = GetOrghChildren(c.SystemTableName, c.EntityTableId, nodeCatTableId, c.Children, collection, id_selector, parent_id_selector, isLookup, allowedLevelCode, rootLoadToLevel, rootClientId, url, configKeys, format, isHttps, c),
                     };
                 }
             }
+        }
+        /// <summary>
+        /// GetOrghChildren.
+        /// </summary>
+        /// <param name="systemTableName"></param>
+        /// <param name="entityTableId"></param>
+        /// <param name="nodeCatTableId"></param>
+        /// <param name="children"></param>
+        /// <param name="collection"></param>
+        /// <param name="id_selector"></param>
+        /// <param name="parent_id_selector"></param>
+        /// <param name="isLookup"></param>
+        /// <param name="allowedLevelCode"></param>
+        /// <param name="rootLoadToLevel"></param>
+        /// <param name="rootClientId"></param>
+        /// <param name="url"></param>
+        /// <param name="configKeys"></param>
+        /// <param name="format"></param>
+        /// <param name="isHttps"></param>
+        /// <param name="c"></param>
+        /// <returns>Dynamic OrgElement.</returns>
+        private static dynamic GetOrghChildren(string systemTableName, int entityTableId, int nodeCatTableId, dynamic children, IEnumerable<OrgHierarchyElement> collection, Func<OrgHierarchyElement, long> id_selector, Func<OrgHierarchyElement, long> parent_id_selector, bool isLookup, string allowedLevelCode, long rootLoadToLevel, long rootClientId, IUrlHelper url, IConfiguration configKeys, string format, bool isHttps, OrgHierarchyElement c)
+        {
+            return systemTableName.Equals("DEPARTMENT") ? null : entityTableId >= nodeCatTableId ? children : collection.GenerateTree(id_selector, parent_id_selector, nodeCatTableId, isLookup, allowedLevelCode, rootLoadToLevel, rootClientId, url, configKeys, format, isHttps, id_selector(c));
+        }
+
+        private static ChildLink GetTreeLink(string systemTableName, IConfiguration configKeys, IUrlHelper url, bool isHttps, long id)
+        {
+            return !systemTableName.Equals("DEPARTMENT") ? GetChildLink(configKeys, url, Convert.ToInt32(id), isHttps) : new ChildLink();
+        }
+
+        private static bool GetStateTree(bool isLookup, string allowedLevelCode, string code)
+        {
+            return (isLookup && !string.IsNullOrEmpty(allowedLevelCode) && !allowedLevelCode.Equals(code, StringComparison.InvariantCultureIgnoreCase)) ? true : false;
+        }
+
+        private static bool GetTreeOpend(long rootLoadToLevel, long rootClientId, int nodeCatTableId, int entityTableId)
+        {
+            return rootLoadToLevel > 0 ? (rootLoadToLevel == rootClientId && entityTableId < nodeCatTableId) : entityTableId < nodeCatTableId;
         }
 
         /// <summary>
@@ -219,6 +271,87 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             linkInfo.Href = CommonFunctions.FormatHref(url.Link("OrganisationHierarchyChildren", new { entityid = parentId }), configKeys, isHttpsScheme);
             childLink.Children = linkInfo;
             return childLink;
+        }
+
+        internal static int GetRecordStartingNumber(Dictionary<string, string> requestParams, string startNumber, out int start)
+        {
+            int pageSize = requestParams.ContainsKey("_num") == true ? Convert.ToInt32(requestParams["_num"]) : 10;
+            if (startNumber == string.Empty)
+            {
+                start = (startNumber != string.Empty ? Convert.ToInt32(startNumber) : 0) + 1;
+            }
+            else
+            {
+                if (pageSize == 1)
+                {
+                    int startPage = Convert.ToInt32(startNumber);
+                    start = startPage - 1;
+                }
+                else
+                {
+                    start = Convert.ToInt32(startNumber) / pageSize == 0 ? 1 : (Convert.ToInt32(startNumber) / pageSize) + 1;
+                }
+            }
+
+            return pageSize;
+        }
+
+        /// <summary>
+        /// GetQyeryParameters.
+        /// </summary>
+        /// <param name="request">Request,</param>
+        /// <param name="orgHierarchySettings">org Hierarchy Settings.</param>
+        internal static OrgHierarchyQueryParams GetQueryParameters(HttpRequest request, Hashtable orgHierarchySettings, ref OrgHierarchyQueryParams orgHierarchyQueryParams)
+        {
+            bool effectivedatefilter = request.Query.TryGetValue("effdatefilter", out StringValues chkFilter) ? Convert.ToBoolean(chkFilter) : default(bool);
+            orgHierarchyQueryParams = new OrgHierarchyQueryParams()
+            {
+                Format = request.Query.TryGetValue("format", out StringValues sformat) ? Convert.ToString(sformat) : string.Empty,
+                DefaultLevel = request.Query.TryGetValue("defaultlevel", out StringValues defLevel) ? Convert.ToString(defLevel) : string.Empty,
+                AllowedLevel = request.Query.TryGetValue("allowedlevel", out StringValues levelAllowed) ? Convert.ToString(levelAllowed) : string.Empty,
+                SearchLevel = request.Query.TryGetValue("searchlevel", out StringValues searchlevel) ? Convert.ToString(searchlevel) : string.Empty,
+                Isfromlookup = request.Query.TryGetValue("isfromlookup", out StringValues isFromLookup) ? Convert.ToBoolean(isFromLookup) : false,
+                MaximumNumberItem = !string.IsNullOrEmpty(orgHierarchySettings["Maximum_Number_Item"].ToString()) ? Convert.ToInt64(orgHierarchySettings["Maximum_Number_Item"].ToString()) : 3500,
+                SelectedEntityId = request.Query.TryGetValue("selectedentityid", out StringValues entityIdentifier) ? Convert.ToInt64(entityIdentifier) : default(long),
+                StateId = request.Query.TryGetValue("stateid", out StringValues stateIdentifier) ? Convert.ToInt64(stateIdentifier) : default(long),
+                CityName = request.Query.TryGetValue("cityname", out StringValues cityname) ? Convert.ToString(cityname) : string.Empty,
+                SearchLookUp = request.Query.TryGetValue("lookupstring", out StringValues sLookup) ? Convert.ToString(sLookup) : string.Empty,
+                ZipCode = request.Query.TryGetValue("zipcode", out StringValues zipcode) ? Convert.ToString(zipcode) : string.Empty,
+                Effdatefilter = effectivedatefilter ? "1" : "0",
+            };
+            return orgHierarchyQueryParams;
+        }
+
+        /// <summary>
+        /// FormatTreeResponse.
+        /// </summary>
+        /// <param name="httpContextAccessor">http Context Accessor.</param>
+        /// <param name="configKeys">config Keys.</param>
+        /// <param name="objOrgHierarchyHelper"Organization Helper.</param>
+        /// <param name="objOrganizationHierarchy"Organization Hierarchy.</param>
+        internal static void FormatTreeResponse(IHttpContextAccessor httpContextAccessor, IConfiguration configKeys, ref OrgHierarchyHelper objOrgHierarchyHelper, ref OrganisationHierarchyTree objOrganizationHierarchy)
+        {
+            if (objOrganizationHierarchy == null)
+            {
+                objOrganizationHierarchy = objOrgHierarchyHelper.NoDataFoundResponse(httpContextAccessor, configKeys);
+            }
+        }
+
+        internal static async Task<OrgHierarchyList> OrgHierarchyListData(OrgHierarchyQueryParams orgHierarchyQueryParams, IOrganisationHierarchy organisationHierarchy, UserLogin userLogin,
+            int start, Dictionary<string, string> filterData, string sortColumn, string sortOrder, int pageSize, IConfiguration configKeys, ConnectionStrings connectionStringKeys,
+            LocalCache localCache, SysSettings systemSettings, bool isOracleDatabase)
+        {
+            if (orgHierarchyQueryParams.SelectedEntityId > 0)
+            {
+                return organisationHierarchy.GetOrgHierarchyListByLevel(localCache, systemSettings, isOracleDatabase, orgHierarchyQueryParams.SelectedEntityId, orgHierarchyQueryParams.SearchLookUp, orgHierarchyQueryParams.CityName, orgHierarchyQueryParams.StateId, orgHierarchyQueryParams.ZipCode, start, filterData, sortColumn, sortOrder, pageSize);
+            }
+            else
+            {
+                OrgHierarchyHelper objOrgHierarchyHelper = new OrgHierarchyHelper(userLogin);
+                orgHierarchyQueryParams.DefaultLevel = string.IsNullOrEmpty(orgHierarchyQueryParams.DefaultLevel) ? "C" : orgHierarchyQueryParams.DefaultLevel;
+                int sortingOrder = Convert.ToInt32(objOrgHierarchyHelper.MapSortOrder(sortColumn, sortOrder));
+                return await organisationHierarchy.GetOrgHierarchyGridView(configKeys, connectionStringKeys, localCache, systemSettings, isOracleDatabase, orgHierarchyQueryParams.DefaultLevel, orgHierarchyQueryParams.SearchLookUp, orgHierarchyQueryParams.CityName, orgHierarchyQueryParams.StateId, orgHierarchyQueryParams.ZipCode, 0, start, sortingOrder, filterData, pageSize);
+            }
         }
     }
 }

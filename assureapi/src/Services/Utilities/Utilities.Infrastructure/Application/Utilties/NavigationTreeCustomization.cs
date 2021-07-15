@@ -15,20 +15,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	/// </summary>
     public class NavigationTreeCustomization
     {
-        string m_connectionString = "";
-        private Hashtable CustomOptions;
-        SysSettings objSysSettings = null;
-        private int m_iClientId = 0;
+        readonly string m_connectionString = "";
+        private readonly Hashtable CustomOptions;
+        private readonly int m_iClientId = 0;
 
         /// <summary>
         /// IConfiguration Service
         /// </summary>
-        private IConfiguration configKeys;
+        private readonly IConfiguration configKeys;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
-        private ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
 
         /// <summary>
         /// Default constructor
@@ -36,7 +35,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="p_sConnString">Connection string parameter</param>
         public NavigationTreeCustomization(string p_sConnString, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            objSysSettings = new SysSettings(p_sConnString, m_iClientId, configJson, ConnectionStringKeys);
             CustomOptions = new Hashtable();
             m_connectionString = p_sConnString;
             configKeys = configJson;
@@ -50,7 +48,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public NavigationTreeCustomization(string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
             m_iClientId = p_iClientId;
-            objSysSettings = new SysSettings(p_sConnString, m_iClientId, configJson, ConnectionStringKeys);
             CustomOptions = new Hashtable();
             m_connectionString = p_sConnString;
             configKeys = configJson;
@@ -85,28 +82,22 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         while (rdr.Read())
                         {
                             XElm = XDoc.Root.Element(CustomOptions[rdr["PARM_NAME"]].ToString());
-                            if (XElm != null)
+                            if (!string.IsNullOrEmpty(Convert.ToString(XElm)) && (rdr["STR_PARM_VALUE"].ToString() == (-1).ToString() || rdr["STR_PARM_VALUE"].ToString() == (0).ToString()))
                             {
-                                if (rdr["STR_PARM_VALUE"].ToString() == (-1).ToString() || rdr["STR_PARM_VALUE"].ToString() == (0).ToString())
-                                {
-                                    XElm.Value = rdr["STR_PARM_VALUE"].ToString();
-                                }
+                                XElm.Value = rdr["STR_PARM_VALUE"].ToString();
                             }
                         }
-                   }
-                   
+                    }
+
                 }
               
                 return XDoc;
             }
-			catch(Exception p_objEx)
-			{
-                throw new RMAppException(Globalization.GetString("NavigationTreeCustomization.GetCustomization.Err", m_iClientId), p_objEx); 
-			}
-			finally
-			{
-			}
-		}
+            catch (Exception p_objEx)
+            {
+                throw new RMAppException(Globalization.GetString("NavigationTreeCustomization.GetCustomization.Err", m_iClientId), p_objEx);
+            }
+        }
 
 		/// <summary>
 		/// Saves the Auto Assign Adjuster Customization to the database
@@ -127,19 +118,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     {
                         XElm = XDoc.Root.Element(entry.Value.ToString());
 
-                        if (XElm != null)
+                        if (!string.IsNullOrEmpty(Convert.ToString(XElm)) && (XElm.Value == (-1).ToString() || XElm.Value == (0).ToString()))
                         {
-                            if (XElm.Value == (-1).ToString() || XElm.Value == (0).ToString())
+                            sSQL += " WHEN '" + entry.Key.ToString() + "' THEN '" + XElm.Value + "'";
+                            if (sInClause == String.Empty)
                             {
-                                sSQL += " WHEN '" + entry.Key.ToString() + "' THEN '" + XElm.Value + "'";
-                                if (sInClause == String.Empty)
-                                {
-                                    sInClause = "('" + entry.Key.ToString() + "'";
-                                }
-                                else
-                                {
-                                    sInClause += ",'" + entry.Key.ToString() + "'";
-                                }
+                                sInClause = "('" + entry.Key.ToString() + "'";
+                            }
+                            else
+                            {
+                                sInClause += ",'" + entry.Key.ToString() + "'";
                             }
                         }
                     }

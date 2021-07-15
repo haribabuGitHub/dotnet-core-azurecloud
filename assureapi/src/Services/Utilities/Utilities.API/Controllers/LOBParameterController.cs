@@ -27,7 +27,7 @@ namespace Utilities.API.Controllers
     /// </summary>
     [Route("lineofbusinesses")]
     [ApiController]
-    public class LOBParameterController : NonFDMBaseController
+    public class LOBParameterController : NonFdmBaseController
     {
         /// <summary>
         /// logger.
@@ -48,11 +48,6 @@ namespace Utilities.API.Controllers
         /// the httpContextAccessor.
         /// </summary>
         private readonly IHttpContextAccessor httpContextAccessor;
-
-        /// <summary>
-        /// The file provider.
-        /// </summary>
-        private readonly IFileProvider fileProvider;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="LOBParameterController"/> class.
@@ -77,7 +72,6 @@ namespace Utilities.API.Controllers
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.httpContextAccessor = httpContextAccessor;
-            this.fileProvider = fileProvider;
             this.logger = logger;
         }
 

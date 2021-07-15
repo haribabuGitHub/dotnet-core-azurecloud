@@ -22,25 +22,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// Private variable for Connection String
 		/// </summary>
-		string m_sConStr="";
+	    readonly string m_sConStr="";
 
-        string m_sViewConnString = string.Empty;
+        readonly string m_sViewConnString = string.Empty;
 
         /// <summary>
         /// Client ID for multi-tenant environment, cloud
         /// </summary>
-        private int m_iClientId = 0;
+        private readonly int m_iClientId = 0;
 
         /// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration configKeys;
+		private readonly IConfiguration configKeys;
 
-        /// <summary>
-        /// Connection String List property
-        /// </summary>
-        private ConnectionStrings connectionStrings;
-        
         /// <summary>
         /// Default Constructor
         /// </summary>
@@ -51,7 +46,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			m_sConStr=p_sConnStr;
             m_iClientId = p_iClientId;
             configKeys = configJson;
-            connectionStrings = ConnectionStringKeys;
             ConfigurationInfo objConf = new ConfigurationInfo(configJson, ConnectionStringKeys);
             m_sViewConnString = objConf.GetViewConnectionString(m_iClientId);
 		}
@@ -71,20 +65,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sSQL = "SELECT * FROM SYS_PARMS";
                 objReader = DbFactory.GetDbReader(m_sConStr, sSQL);
 
-                if (objReader != null)
+
+                if (objReader.Read())
                 {
-                    if (objReader.Read())
-                    {
-                        iResult = objReader.GetInt("ORACLE_CASE_INS");
-                        objReader.Close();
-                        if (iResult == 1 || iResult == -1)
-                            return true;
-                    }
+                    iResult = objReader.GetInt("ORACLE_CASE_INS");
+                    objReader.Close();
+                    if (iResult == 1 || iResult == -1)
+                        return true;
+
                 }
             }
-            catch (RMAppException p_objExp)
+            catch (RMAppException)
             {
-                throw p_objExp;
+                throw;
             }
             catch (Exception p_objException)
             {
@@ -114,12 +107,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			string sSQL="";
 			DbReader objRdr=null;
 			XmlElement objNewElm=null;
-			XmlElement objCatNod=null;
 			XmlElement objRoot=null;
             XmlElement objSearchNames = null;
-            int iPrevCatId = 0;
-            int iCurCatId = 0;
-            DbConnection objDbconn = null;
             bool bCaseInSens = false;
             string sLangCode = string.Empty;
             const string SearchKeyword = "srh";
@@ -137,100 +126,74 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sPageId = objElm.InnerText;
 
                 sSQL = string.Format("SELECT RESOURCE_KEY, RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE PAGE_ID='{0}' AND LANGUAGE_ID={1}",sPageId, Convert.ToInt32(iLangCode));
-                objRdr = DbFactory.ExecuteReader(m_sViewConnString, sSQL.ToString());
-                while (objRdr.Read())
+                using (objRdr = DbFactory.ExecuteReader(m_sViewConnString, sSQL.ToString()))
                 {
-                    strDictResourceValues.Add(Conversion.ConvertObjToStr(objRdr.GetValue(0)), Conversion.ConvertObjToStr(objRdr.GetValue(1)));
+                    while (objRdr.Read())
+                    {
+                        strDictResourceValues.Add(Conversion.ConvertObjToStr(objRdr.GetValue(0)), Conversion.ConvertObjToStr(objRdr.GetValue(1)));
+                    }
                 }
-                objRdr.Close();
                 objSearchNames = p_objXmlDoc.CreateElement("SearchNames");
 				objRoot = (XmlElement)p_objXmlDoc.SelectSingleNode("//SearchView");
                 sSQL = "SELECT DISTINCT SEARCH_CAT.CAT_ID,SEARCH_CAT.CAT_NAME FROM SEARCH_CAT ,SEARCH_VIEW WHERE SEARCH_CAT.CAT_ID = SEARCH_VIEW.CAT_ID ORDER BY SEARCH_CAT.CAT_ID";
-                objRdr=DbFactory.GetDbReader(m_sConStr, sSQL);
-				while(objRdr.Read())
-				{
-					objNewElm=p_objXmlDoc.CreateElement("SearchCategory");
-					objNewElm.SetAttribute("CatId",objRdr.GetInt32("CAT_ID").ToString());
-                    strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(objRdr.GetString("CAT_NAME").ToString(), "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
-                    objNewElm.SetAttribute("CatName", sResourceVal != null ? sResourceVal : objRdr.GetString("CAT_NAME").ToString());
-					objRoot.AppendChild(objNewElm);
-				}
-				objRdr.Close();
- 
-                objDbconn=DbFactory.GetDbConnection(m_sConStr);
-                objDbconn.Open();                                            
-                if (objDbconn.DatabaseType.ToString() == Constants.DB_ORACLE)
+                using (objRdr = DbFactory.GetDbReader(m_sConStr, sSQL))
                 {
-                    bCaseInSens = IsCaseInSensitveSearch();
-                    objDbconn.Close();
-                    objDbconn.Dispose();
-                    if (!bCaseInSens)
+                    while (objRdr.Read())
                     {
-                        sSQL = "SELECT CAT_ID,VIEW_ID,VIEW_NAME FROM SEARCH_VIEW ORDER BY VIEW_NAME";
-                    }
-                    else
-                    {
-                        sSQL = "SELECT CAT_ID,VIEW_ID,VIEW_NAME FROM SEARCH_VIEW ORDER BY UPPER(VIEW_NAME)";
+                        objNewElm = p_objXmlDoc.CreateElement("SearchCategory");
+                        objNewElm.SetAttribute("CatId", objRdr.GetInt32("CAT_ID").ToString());
+                        strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(objRdr.GetString("CAT_NAME").ToString(), "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
+                        objNewElm.SetAttribute("CatName", sResourceVal != null ? sResourceVal : objRdr.GetString("CAT_NAME").ToString());
+                        objRoot.AppendChild(objNewElm);
                     }
                 }
-                else
+
+                using (DbConnection objDbconn = DbFactory.GetDbConnection(m_sConStr))
                 {
-                    sSQL = "SELECT CAT_ID,VIEW_ID,VIEW_NAME FROM SEARCH_VIEW ORDER BY VIEW_NAME";
+                    objDbconn.Open();
+                    if (objDbconn.DatabaseType.ToString() == Constants.DB_ORACLE)
+                    {
+                        bCaseInSens = IsCaseInSensitveSearch();
+                        sSQL = !bCaseInSens ? "SELECT CAT_ID,VIEW_ID,VIEW_NAME FROM SEARCH_VIEW ORDER BY VIEW_NAME" : "SELECT CAT_ID,VIEW_ID,VIEW_NAME FROM SEARCH_VIEW ORDER BY UPPER(VIEW_NAME)";
+                    }
+                    else
+                        sSQL = "SELECT CAT_ID,VIEW_ID,VIEW_NAME FROM SEARCH_VIEW ORDER BY VIEW_NAME";
                 }
 
                 bool bMobileSearchOnUI = false;
                 bool.TryParse(RMConfigurationManager.GetAppSetting(configKeys, "DisplayMobileSearchOnUI", m_sConStr, m_iClientId).ToString(), out bMobileSearchOnUI);
                 bool bMobilityWindowsSearchOnUI = false;
                 bool.TryParse(RMConfigurationManager.GetAppSetting(configKeys, "DisplayMobileWindowsSearchOnUI", m_sConStr, m_iClientId).ToString(), out bMobilityWindowsSearchOnUI);
-
-                if (!bMobileSearchOnUI && !bMobilityWindowsSearchOnUI)
+                int iIndexOfOrder=0;
+                switch (bMobileSearchOnUI)
                 {
-                    int iIndexOfOrder = sSQL.IndexOf("ORDER BY");
-                    sSQL = sSQL.Insert(iIndexOfOrder, "WHERE VIEW_ID > -100 ");
-                }
-                else if ((!bMobilityWindowsSearchOnUI && bMobileSearchOnUI) || (bMobilityWindowsSearchOnUI && bMobileSearchOnUI))
-                {
-                    int iIndexOfOrder = sSQL.IndexOf("ORDER BY");
-                    sSQL = sSQL.Insert(iIndexOfOrder, "WHERE VIEW_ID > -1000 ");
-                }
-                else if (!bMobileSearchOnUI && bMobilityWindowsSearchOnUI)
-                {
-                    int iIndexOfOrder = sSQL.IndexOf("ORDER BY");
-                    sSQL = sSQL.Insert(iIndexOfOrder, "WHERE (VIEW_ID <= -1000 OR VIEW_ID > -100)  ");
-                }
-
-                objRdr=DbFactory.GetDbReader(m_sConStr, sSQL);
-              
-				while(objRdr.Read()) 
-				{
-					objCatNod = (XmlElement)p_objXmlDoc.SelectSingleNode("//SearchCategory[@CatId='" + objRdr.GetInt32("CAT_ID") +"']");
-					if(objCatNod!=null)
-					{
-						objNewElm = p_objXmlDoc.CreateElement("Search");
-						objNewElm.SetAttribute("SearchId",objRdr.GetInt32("VIEW_ID").ToString());
-						objNewElm.SetAttribute("SearchName",objRdr.GetString("VIEW_NAME"));
-						objCatNod.AppendChild(objNewElm);
-                        iCurCatId = objRdr.GetInt32("CAT_ID");
-                        if (iCurCatId != iPrevCatId)
+                    case false:
+                        switch(bMobilityWindowsSearchOnUI)
                         {
-                            if (objSearchNames.InnerText == string.Empty)
-                            {
-                                objSearchNames.InnerText = objRdr.GetInt32("CAT_ID").ToString() + "*~~(^)~~*" +
-                                                           objNewElm.Attributes["SearchName"].Value;
-                            }
-                            else
-                            {
-                                objSearchNames.InnerText = objSearchNames.InnerText + "*~~(;)~~*" + objRdr.GetInt32("CAT_ID").ToString() + "*~~(^)~~*" +
-                                                           objNewElm.Attributes["SearchName"].Value;
-                            }
+                            case false:
+                                 iIndexOfOrder = sSQL.IndexOf("ORDER BY");
+                                sSQL = sSQL.Insert(iIndexOfOrder, "WHERE VIEW_ID > -100 ");
+                                break;
+                            case true:
+                                 iIndexOfOrder = sSQL.IndexOf("ORDER BY");
+                                sSQL = sSQL.Insert(iIndexOfOrder, "WHERE (VIEW_ID <= -1000 OR VIEW_ID > -100)  ");
+                                break;
                         }
-                        else
+                        break;
+                    case true:
+                        switch (bMobilityWindowsSearchOnUI)
                         {
-                            objSearchNames.InnerText = objSearchNames.InnerText + "*~~(!)~~*" + objNewElm.Attributes["SearchName"].Value;
+                            case false:
+                            case true:
+                                 iIndexOfOrder = sSQL.IndexOf("ORDER BY");
+                                sSQL = sSQL.Insert(iIndexOfOrder, "WHERE VIEW_ID > -1000 ");
+                                break;
                         }
-                        iPrevCatId = iCurCatId;
-					}
-				}
+                        break;
+                }
+
+                GetSearchName(sSQL,p_objXmlDoc,objSearchNames);
+                
                 p_objXmlDoc.DocumentElement.AppendChild(objSearchNames);
 				return p_objXmlDoc;
 			}
@@ -238,25 +201,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{
 				throw new RMAppException(Globalization.GetString("QueryDesigner.Get.GetErr",m_iClientId),p_objEx);
 			}
-			finally
-			{
-				if(objRdr!=null)
-				{
-					objRdr.Dispose();
-				}				
-				objNewElm=null;
-				objCatNod=null;
-                objRoot = null;
-                if (objElm != null)
-                {
-                    objElm = null;
-                }
-                if (strDictResourceValues != null)
-                {
-                    strDictResourceValues = null;
-                }
-			}
+			
 		}
+
+       
 
 		/// <summary>
 		/// Deleting a search view
@@ -287,7 +235,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					objCmd.CommandType= CommandType.Text;  
 
 					arrCodes = new string[1];
-					if(sCodeIds.IndexOf(" ") > 0)
+					if(sCodeIds.IndexOf(" ") >= 0)
 						arrCodes = sCodeIds.Split(' ');
 					else
 						arrCodes[0] = sCodeIds;
@@ -321,5 +269,54 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objElm = null;
             }
 		}
-	}
+
+        private void GetSearchName(string sSQL, XmlDocument p_objXmlDoc, XmlElement objSearchNames)
+        {
+            using (DbReader objRdr = DbFactory.GetDbReader(m_sConStr, sSQL))
+            {
+                int iPrevCatId = 0;
+                int iCurCatId = 0;
+                XmlElement objCatNod = null;
+                XmlElement objNewElm = null;
+
+                try
+                {
+                    while (objRdr.Read())
+                    {
+                        objCatNod = (XmlElement)p_objXmlDoc.SelectSingleNode("//SearchCategory[@CatId='" + objRdr.GetInt32("CAT_ID") + "']");
+                        if (objCatNod != null)
+                        {
+                            objNewElm = p_objXmlDoc.CreateElement("Search");
+                            objNewElm.SetAttribute("SearchId", objRdr.GetInt32("VIEW_ID").ToString());
+                            objNewElm.SetAttribute("SearchName", objRdr.GetString("VIEW_NAME"));
+                            objCatNod.AppendChild(objNewElm);
+                            iCurCatId = objRdr.GetInt32("CAT_ID");
+                            if (iCurCatId != iPrevCatId)
+                            {
+                                objSearchNames.InnerText = objSearchNames.InnerText == string.Empty ? objRdr.GetInt32("CAT_ID").ToString() + "*~~(^)~~*" +
+                                                               objNewElm.Attributes["SearchName"].Value : objSearchNames.InnerText + "*~~(;)~~*" + objRdr.GetInt32("CAT_ID").ToString() + "*~~(^)~~*" +
+                                                               objNewElm.Attributes["SearchName"].Value;
+                            }
+                            else
+                            {
+                                objSearchNames.InnerText = objSearchNames.InnerText + "*~~(!)~~*" + objNewElm.Attributes["SearchName"].Value;
+                            }
+                            iPrevCatId = iCurCatId;
+                        }
+                    }
+                }
+                catch (Exception p_objEx)
+                {
+                    throw new RMAppException(Globalization.GetString("QueryDesigner.Get.GetErr", m_iClientId), p_objEx);
+                }
+
+                finally
+                {
+                    objNewElm = null;
+                    objCatNod = null;
+                }
+            }
+
+        }
+    }
 }

@@ -37,13 +37,8 @@ namespace Claims.UtilitiesAPI.Controllers
     /// </summary>
     [Route("thirdpartysetup")]
     [ApiController]
-    public class ThirdPartySetupController : NonFDMBaseController
+    public class ThirdPartySetupController : NonFdmBaseController
     {
-        /// <summary>
-        /// logger.
-        /// </summary>
-        private readonly ILogger<ThirdPartySetupController> logger;
-
         /// <summary>
         /// AppSetting Keys.
         /// </summary>
@@ -66,7 +61,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <summary>
         /// The ClientId.
         /// </summary>
-        private int ClientId
+        private new int ClientId
         {
             get
             {
@@ -82,7 +77,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <summary>
         /// The UserName.
         /// </summary>
-        private string UserName
+        private new string UserName
         {
             get
             {
@@ -147,7 +142,6 @@ namespace Claims.UtilitiesAPI.Controllers
             this.tPACodeMapping = tPACodeMapping;
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
-            this.logger = logger;
             this.httpContextAccessor = httpContextAccessor;
             this.ProcessCodeMappingAdaptor = processCodeMapping;
         }

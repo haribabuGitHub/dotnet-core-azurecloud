@@ -52,7 +52,6 @@
         /// <summary>
         /// Mail Sync type
         /// </summary>
-        private enum MailSyncType { extentions = 0, mailforwording = 1, both = 2 };
 
         /// <summary>
         /// A property to get or set  mail setting information
@@ -102,12 +101,12 @@
         /// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration configKeys;
+		private readonly IConfiguration configKeys;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
-        private ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
 
         #endregion
 
@@ -158,7 +157,7 @@
                 document.Add("Subject", subject);
                 string sFileIdentifier = (filename + "$^$" + lFileSize.ToString() + Conversion.ToDbDateTime(DateTime.Now));
                 bool verifyMailResult = VerifyMail(claim, subjectDetails, ref document, mailSetupInfo);
-                if (verifyMailResult == false)
+                if (!verifyMailResult)
                 {
                     return verifyMailResult;
                 }
@@ -175,7 +174,6 @@
                 else
                 {
                     CommonFunctions.DebugModeLog(message: "\t Transferring " + filename + " to rmA.", inSameLine: true, bIsDebugMode: this.IsDebugMode);
-                    //CommonFunctions.RunConsoleLoader("Uploading....");
                     Task<HttpResponseMessage> uploadTask = Task.Run(() =>
                         HttpClientUtility.SendHttpMultipartContentRequest(GetBasePath(), "RiskmasterAPI/upload", sFileIdentifier, this.SessionId, this.ClientId.ToString(),
                         this.DSN, fileContent, filename, lFileSize, this.UserName)
@@ -183,7 +181,6 @@
                     uploadTask.Wait();
                     result = uploadTask.Result;
                 }
-
                 if (result.IsSuccessStatusCode)
                 {
                     string sFileName = JsonConvert.DeserializeObject<string>(result.Content.ReadAsStringAsync().Result);
@@ -193,74 +190,79 @@
                     {
                         bIsUploadCompleted = true;
                         Dictionary<string, string> uploadResult = JsonConvert.DeserializeObject<Dictionary<string, string>>(httpResponseMessage.Content.ReadAsStringAsync().Result);
-                        if (uploadResult != null)
-                        {
-                            if (uploadResult.ContainsKey("type"))
+
+                        if (uploadResult != null && uploadResult.ContainsKey("type") && uploadResult["type"] == "2")
+                        {   
+                            string sMessage = uploadResult["type"];                            
+                            bIsUploadCompleted = false;
+                            HttpStatusCode code = HttpStatusCode.BadRequest;
+                            var content = new { Message = sMessage };
+                            oFailureResult = new HttpResponseMessage(code)
                             {
-                                string sMessage = uploadResult["type"];
-                                if (sMessage == "2")
-                                {
-                                    bIsUploadCompleted = false;
-                                    HttpStatusCode code = HttpStatusCode.BadRequest;
-                                    var content = new { Message = sMessage };
-                                    oFailureResult = new HttpResponseMessage(code)
-                                    {
-                                        ReasonPhrase = sMessage,
-                                        RequestMessage = new HttpRequestMessage(HttpMethod.Post, (GetBasePath() + "/RiskmasterAPI/attachments")),
-                                        //todo
-                                        //Content = new ObjectContent(content.GetType(), content, new JsonMediaTypeFormatter())
-                                    };
-                                }
-                            }
+                                ReasonPhrase = sMessage,
+                                RequestMessage = new HttpRequestMessage(HttpMethod.Post, (GetBasePath() + "/RiskmasterAPI/attachments"))
+                            };
                         }
                         if (bIsUploadCompleted)
                         {
-                        string sdocumentType = string.Empty;
-                        string sdocumentTypeInfo = string.Empty;
-                        if (document.TryGetValue("AttachTable", out sdocumentType))
-                        {
-                            document.TryGetValue("AttachDocInfo", out sdocumentTypeInfo);
-                            if (sdocumentType.ToLower() == "claim")
-                            {
-                                claimDetails += ((string.IsNullOrEmpty(claimDetails) ? "" : ",") + sdocumentTypeInfo);
-                            }
-                            else if (sdocumentType.ToLower() == "event")
-                            {
-                                eventDetails += ((string.IsNullOrEmpty(eventDetails) ? "" : ",") + sdocumentTypeInfo);
-                            }
+                            GetClaimEventDetails(document, ref claimDetails, ref eventDetails);                            
+                            oFailureResult = httpResponseMessage;
                         }
-                        oFailureResult = httpResponseMessage;
-                    }
-                }
-                else
-                {
-                    oFailureResult = result;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                CallErrorHandler(ex);
-            }
-            finally
-            {
-                if (bIsUploadCompleted)
-                {
-                    CommonFunctions.DebugModeLog("\t STATUS : Successfully Completed.", false, ConsoleColor.Green, bIsDebugMode: this.IsDebugMode);
-                }
-                else
-                {
-                    if (oFailureResult != null)
+                     }
+                    else
                     {
-                        CommonFunctions.DebugModeLog("\t STATUS : Failed.", false, ConsoleColor.Red, bIsDebugMode: this.IsDebugMode);
-                        string Message = oFailureResult.Content.ReadAsStringAsync().Result;
-                        CommonFunctions.DebugModeLog("\n\t ( Failure Reason : " + Message + ") \n", false, ConsoleColor.DarkRed, bIsDebugMode: this.IsDebugMode);
+                      oFailureResult = result;
                     }
+             }
+         }
+        catch (Exception ex)
+        {
+            CallErrorHandler(ex);
+        }
+        finally
+        {
+             SetDebugModeLog(bIsUploadCompleted, oFailureResult);
+        }
+        return bIsUploadCompleted;
+     }
+        /// <summary>
+        /// Get Claim And Event Details
+        /// </summary>
+        /// <returns></returns>
+        public void GetClaimEventDetails(Dictionary<string, string> document, ref string claimDetails, ref string eventDetails) {
+            string sdocumentType = string.Empty;
+            string sdocumentTypeInfo = string.Empty;
+            if (document.TryGetValue("AttachTable", out sdocumentType))
+            {
+                document.TryGetValue("AttachDocInfo", out sdocumentTypeInfo);
+                if (sdocumentType.ToLower() == "claim")
+                {
+                    claimDetails += ((string.IsNullOrEmpty(claimDetails) ? "" : ",") + sdocumentTypeInfo);
+                }
+                else if (sdocumentType.ToLower() == "event")
+                {
+                    eventDetails += ((string.IsNullOrEmpty(eventDetails) ? "" : ",") + sdocumentTypeInfo);
                 }
             }
-            return bIsUploadCompleted;
         }
-
+        /// <summary>
+        /// Set DebugModeLog
+        /// </summary>
+        /// <param name="bIsUploadCompleted"></param>
+        /// <param name="oFailureResult"></param>
+        public void SetDebugModeLog(bool bIsUploadCompleted, HttpResponseMessage oFailureResult)
+        {
+            if (bIsUploadCompleted)
+            {
+                CommonFunctions.DebugModeLog("\t STATUS : Successfully Completed.", false, ConsoleColor.Green, bIsDebugMode: this.IsDebugMode);
+            }
+            else if (oFailureResult != null)
+            {
+                CommonFunctions.DebugModeLog("\t STATUS : Failed.", false, ConsoleColor.Red, bIsDebugMode: this.IsDebugMode);
+                string Message = oFailureResult.Content.ReadAsStringAsync().Result;
+                CommonFunctions.DebugModeLog("\n\t ( Failure Reason : " + Message + ") \n", false, ConsoleColor.DarkRed, bIsDebugMode: this.IsDebugMode);
+            }
+        }
         /// <summary>
         /// 
         /// </summary>
@@ -278,86 +280,57 @@
             string claimSubjectStartWith = "";
             string evevntSubjectStartWith = "";
             string patternSeperator = "";
-            if (extensionsSyncType && !mailForwardingSyncType)
+            if (extensionsSyncType && !mailForwardingSyncType && claim != "")
             {
-                if (claim != "")
-                {
-                    try
-                    {
-                        patternSeperator = ">>";
-                        type = claim.Split(new string[] { patternSeperator }, StringSplitOptions.None)[0];
-                        subjectDetails = claim;
-                        claimSubjectStartWith = "clm";
-                        evevntSubjectStartWith = "evt";
-                        returnResult = AttachMailInfo(type, claimSubjectStartWith, evevntSubjectStartWith, subjectDetails, patternSeperator, ref document);
-                    }
-                    catch
-                    {
-                        returnResult = false;
-                    }
-                }
+                patternSeperator = ">>";
+                type = claim.Split(new string[] { patternSeperator }, StringSplitOptions.None)[0];
+                subjectDetails = claim;
+                claimSubjectStartWith = "clm";
+                evevntSubjectStartWith = "evt";
+                returnResult = AttachMailInfo(type, claimSubjectStartWith, evevntSubjectStartWith, subjectDetails, patternSeperator, ref document);                                
             }
-            else if (!extensionsSyncType && mailForwardingSyncType)
-            {
-                if (!string.IsNullOrEmpty(subjectDetails))
-                {
-                    string subjectPattern = mailSetupInfo["pattern"];
-                    patternSeperator = mailSetupInfo["patternSeperator"];
-                    try
-                    {
-                        claimSubjectStartWith = mailSetupInfo["claimPattern"];
-                        evevntSubjectStartWith = mailSetupInfo["eventPattern"];
-                        type = subjectDetails.Split(new string[] { patternSeperator }, StringSplitOptions.None)[0];
-                        returnResult = AttachMailInfo(type, claimSubjectStartWith, evevntSubjectStartWith, subjectDetails, patternSeperator, ref document);
-                    }
-                    catch
-                    {
-                        returnResult = false;
-                    }
-                }
+            else if (!extensionsSyncType && mailForwardingSyncType && !string.IsNullOrEmpty(subjectDetails))
+            {   
+                string subjectPattern = mailSetupInfo["pattern"];
+                patternSeperator = mailSetupInfo["patternSeperator"];                
+                claimSubjectStartWith = mailSetupInfo["claimPattern"];
+                evevntSubjectStartWith = mailSetupInfo["eventPattern"];
+                type = subjectDetails.Split(new string[] { patternSeperator }, StringSplitOptions.None)[0];
+                returnResult = AttachMailInfo(type, claimSubjectStartWith, evevntSubjectStartWith, subjectDetails, patternSeperator, ref document);
+                                
             }
-            else if (extensionsSyncType && mailForwardingSyncType)
+            else if (extensionsSyncType && mailForwardingSyncType && claim != "")
             {
                 bool foundInHead = false;
-                string orignalSubjectDetails = subjectDetails;
-                if (claim != "")
+                string orignalSubjectDetails = subjectDetails;                
+                try
                 {
-                    try
+                    patternSeperator = ">>";
+                    type = claim.Split(new string[] { patternSeperator }, StringSplitOptions.None)[0];
+                    subjectDetails = claim;
+                    claimSubjectStartWith = "clm";
+                    evevntSubjectStartWith = "evt";
+                    foundInHead = AttachMailInfo(type, claimSubjectStartWith, evevntSubjectStartWith, subjectDetails, patternSeperator, ref document);
+                    returnResult = foundInHead;
+                    if (!foundInHead)
                     {
-                        patternSeperator = ">>";
-                        type = claim.Split(new string[] { patternSeperator }, StringSplitOptions.None)[0];
-                        subjectDetails = claim;
-                        claimSubjectStartWith = "clm";
-                        evevntSubjectStartWith = "evt";
-                        foundInHead = AttachMailInfo(type, claimSubjectStartWith, evevntSubjectStartWith, subjectDetails, patternSeperator, ref document);
-                        returnResult = foundInHead;
-                        if (!foundInHead)
-                        {
-                            subjectDetails = orignalSubjectDetails;
-                        }
-                    }
-                    catch
-                    {
-                        returnResult = false;
                         subjectDetails = orignalSubjectDetails;
                     }
-                }
-
+                 }
+                 catch
+                 {
+                    returnResult = false;
+                    subjectDetails = orignalSubjectDetails;
+                 }
                 if (!foundInHead && !string.IsNullOrEmpty(subjectDetails))
                 {
                     string subjectPattern = mailSetupInfo["pattern"];
                     patternSeperator = mailSetupInfo["patternSeperator"];
-                    try
-                    {
-                        claimSubjectStartWith = mailSetupInfo["claimPattern"];
-                        evevntSubjectStartWith = mailSetupInfo["eventPattern"];
-                        type = subjectDetails.Split(new string[] { patternSeperator }, StringSplitOptions.None)[0]; ;
-                        returnResult = AttachMailInfo(type, claimSubjectStartWith, evevntSubjectStartWith, subjectDetails, patternSeperator, ref document);
-                    }
-                    catch
-                    {
-                        returnResult = false;
-                    }
+                    claimSubjectStartWith = mailSetupInfo["claimPattern"];
+                    evevntSubjectStartWith = mailSetupInfo["eventPattern"];
+                    type = subjectDetails.Split(new string[] { patternSeperator }, StringSplitOptions.None)[0]; ;
+                    returnResult = AttachMailInfo(type, claimSubjectStartWith, evevntSubjectStartWith, subjectDetails, patternSeperator, ref document);
+                    
                 }
             }
             return returnResult;
@@ -452,40 +425,9 @@
                         httpResponseMessage = HttpClientUtility.SendHttpRequest(GetBasePath(), "RMService/Authenticate/dsn", "application/json", new HttpMethod("POST"), this.SessionId, this.ClientId.ToString(), inputJson).Result;
                         if (httpResponseMessage.IsSuccessStatusCode)
                         {
-                            CommonFunctions.DebugModeLog(message: "DSN information accessed.", bIsDebugMode: this.IsDebugMode);
-                            bool isDsnExist = false;
+                            CommonFunctions.DebugModeLog(message: "DSN information accessed.", bIsDebugMode: this.IsDebugMode);                            
                             List<Dictionary<string, string>> DSNList = JsonConvert.DeserializeObject<List<Dictionary<string, string>>>(httpResponseMessage.Content.ReadAsStringAsync().Result);
-                            for (int i = 0; i < DSNList.Count; i++)
-                            {
-                                string Key = DSNList[i]["Key"];
-                                if (Key.ToLower() == DSN.ToLower())
-                                {
-                                    this.DSNId = DSNList[i]["Value"];
-                                    isDsnExist = true;
-                                    break;
-                                }
-                            }
-                            if (isDsnExist)
-                            {
-                                oAuthData.Add("DsnId", this.DSNId);
-                                inputJson = JsonConvert.SerializeObject(requestData);
-                                CommonFunctions.DebugModeLog(message: "Createing JWT token.", bIsDebugMode: this.IsDebugMode);
-                                httpResponseMessage = HttpClientUtility.SendHttpRequest(GetBasePath(), "RMService/Authenticate/session", "application/json", new HttpMethod("POST"), this.SessionId, this.ClientId.ToString(), inputJson).Result;
-                                if (httpResponseMessage.IsSuccessStatusCode)
-                                {
-                                    CommonFunctions.DebugModeLog(message: "JWT token created successfully.", bIsDebugMode: this.IsDebugMode);
-                                    this.SessionId = JsonConvert.DeserializeObject<string>(httpResponseMessage.Content.ReadAsStringAsync().Result);
-                                    returnResult = true;
-                                }
-                                else
-                                {
-                                    CallErrorHandler(new Exception("Session can not created."));
-                                }
-                            }
-                            else
-                            {
-                                CallErrorHandler(new Exception("DSN does not exist."));
-                            }
+                            returnResult = SetUserSession(DSNList, oAuthData, requestData);                            
                         }
                         else
                         {
@@ -517,11 +459,55 @@
             }
             return returnResult;
         }
-
         /// <summary>
-        /// Get gmail sync setup information
+        /// Set User Session
         /// </summary>
-        /// <returns>return true if  sync setup information exist else false.</returns>
+        /// <param name=""></param>
+        /// <param name=""></param>
+        /// <param name=""></param>
+        /// <returns></returns>
+        public bool SetUserSession(List<Dictionary<string, string>> DSNList, Dictionary<string, string> oAuthData, Dictionary<string, Dictionary<string, string>>  requestData)
+        {
+            bool isDsnExist = false;
+            bool returnResult = false;
+
+            for (int i = 0; i < DSNList.Count; i++)
+            {
+                string Key = DSNList[i]["Key"];
+                if (Key.ToLower() == DSN.ToLower())
+                {
+                    this.DSNId = DSNList[i]["Value"];
+                    isDsnExist = true;
+                    break;
+                }
+            }
+            if (isDsnExist)
+            {
+                oAuthData.Add("DsnId", this.DSNId);
+                string inputJson = JsonConvert.SerializeObject(requestData);
+                CommonFunctions.DebugModeLog(message: "Createing JWT token.", bIsDebugMode: this.IsDebugMode);
+                HttpResponseMessage httpResponseMessage = HttpClientUtility.SendHttpRequest(GetBasePath(), "RMService/Authenticate/session", "application/json", new HttpMethod("POST"), this.SessionId, this.ClientId.ToString(), inputJson).Result;
+                if (httpResponseMessage.IsSuccessStatusCode)
+                {
+                    CommonFunctions.DebugModeLog(message: "JWT token created successfully.", bIsDebugMode: this.IsDebugMode);
+                    this.SessionId = JsonConvert.DeserializeObject<string>(httpResponseMessage.Content.ReadAsStringAsync().Result);
+                    returnResult = true;
+                }
+                else
+                {
+                    CallErrorHandler(new Exception("Session can not created."));
+                }
+            }
+            else
+            {
+                CallErrorHandler(new Exception("DSN does not exist."));
+            }
+            return returnResult;
+        }
+            /// <summary>
+            /// Get gmail sync setup information
+            /// </summary>
+            /// <returns>return true if  sync setup information exist else false.</returns>
         public async Task<bool> GetGmailSetup()
         {
             bool returnResult = false;
@@ -659,8 +645,7 @@
                     }
                     objDocument.Add("PsId", sPsId.ToString());
                 }
-                else
-                if (sAttachmentFor.ToLower() == "event")
+                else if (sAttachmentFor.ToLower() == "event")
                 {
                     string sEventSQL = "SELECT EVENT_ID FROM EVENT WHERE EVENT_NUMBER='" + sDocumentNumber + "'";
 
@@ -744,8 +729,6 @@
         public Dictionary<string, string> GetMailSyncSetup()
         {
             Dictionary<string, string> objMailSyncSetupDetails = null;
-            try
-            {
                 HttpResponseMessage httpResponseMessage = HttpClientUtility.SendHttpRequest(GetBasePath(), "RiskmasterAPI/mailsyncsetup", "application/json", new HttpMethod("GET"), this.SessionId, this.ClientId.ToString()).Result;
                 if (httpResponseMessage.IsSuccessStatusCode)
                 {
@@ -762,22 +745,11 @@
                     }
                 }
 
-            }
-            catch (Exception p_objException)
-            {
-                throw p_objException;
-            }
+            
             return objMailSyncSetupDetails;
         }
 
-        private string ConvertSyncTypeToBool(int syncType, MailSyncType convertFor)
-        {
-            if (syncType == (int)convertFor || syncType == (int)MailSyncType.both)
-            {
-                return "true";
-            }
-            return "false";
-        }
+    
         #endregion
     }
 }

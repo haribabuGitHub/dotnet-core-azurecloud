@@ -30,7 +30,7 @@ namespace Utilities.API.Controllers
     /// </summary>
     [Route("supplementaltables")]
     [ApiController]
-    public class SupplementalsController : NonFDMBaseController
+    public class SupplementalsController : NonFdmBaseController
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="SupplementalsController"/> class.
@@ -92,7 +92,7 @@ namespace Utilities.API.Controllers
         private string userName;
         private string userDsn;
 
-        private int ClientId
+        private new int ClientId
         {
             get
             {
@@ -111,7 +111,7 @@ namespace Utilities.API.Controllers
         /// <value>
         /// The user login.
         /// </value>
-        private UserLogin UserLogin
+        private new UserLogin UserLogin
         {
             get
             {
@@ -125,7 +125,7 @@ namespace Utilities.API.Controllers
             }
         }
 
-        private string UserName
+        private new string UserName
         {
             get
             {
@@ -150,6 +150,7 @@ namespace Utilities.API.Controllers
                 return this.userDsn;
             }
         }
+
         /// <summary>
         /// GetSupplementals.
         /// </summary>

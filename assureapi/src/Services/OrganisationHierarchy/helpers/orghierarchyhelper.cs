@@ -20,8 +20,9 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.Primitives;
     using Newtonsoft.Json;
-    using Conversion = Common.Conversion;
+    using Conversion = Claims.Common.Conversion;
 
     /// <summary>
     /// OrgHierarchy Helper class.
@@ -450,21 +451,39 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             // fill out the sorting pair(sort column and sort order)
             foreach (var sortPair in request.Query.Where(x => x.Key.Contains("_sort")))
             {
-                if (!string.IsNullOrEmpty(sortPair.Value.ToString()))
-                {
-                    if (sortPair.Value.ToString().StartsWith("-"))
-                    {
-                        sortColumn = sortPair.Value.ToString().Substring(1, sortPair.Value.ToString().Length - 1);
-                        sortOrder = "Desc";
-                    }
-                    else
-                    {
-                        sortColumn = sortPair.Value.ToString().Substring(1, sortPair.Value.ToString().Length - 1);
-                        sortOrder = "Asc";
-                    }
-                }
+                sortOrder = SortColumnOrder(sortPair, out sortColumn);
             }
 
+            SortColumnOnGrid(gridState, ref sortColumn, ref sortOrder);
+        }
+
+        /// <summary>
+        /// SortColumnOrder.
+        /// </summary>
+        /// <param name="sortPair">sort Pair.</param>
+        /// <param name="sortColumn">sort Column.</param>
+        /// <returns>string.</returns>
+        public static string SortColumnOrder(KeyValuePair<string, StringValues> sortPair, out string sortColumn)
+        {
+            if (!string.IsNullOrEmpty(sortPair.Value.ToString()))
+            {
+                if (sortPair.Value.ToString().StartsWith("-"))
+                {
+                    sortColumn = sortPair.Value.ToString().Substring(1, sortPair.Value.ToString().Length - 1);
+                    return "Desc";
+                }
+                else
+                {
+                    sortColumn = sortPair.Value.ToString().Substring(1, sortPair.Value.ToString().Length - 1);
+                    return "Asc";
+                }
+            }
+            sortColumn = string.Empty;
+            return string.Empty;
+        }
+
+        public static void SortColumnOnGrid(string gridState, ref string sortColumn, ref string sortOrder)
+        {
             if (string.IsNullOrEmpty(sortColumn) && !string.IsNullOrEmpty(gridState))
             {
                 State model = JsonConvert.DeserializeObject<State>(gridState);
@@ -1536,219 +1555,22 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             {
                 if (entityId != 0)
                 {
-                    if (!string.IsNullOrEmpty(searchCriteria))
-                    {
-                        if (!isCaseSensitive)
-                        {
-                            if (entityId != 1012)
-                            {
-                                this.sSQL = "SELECT ENTITY_ID,ENTITY_TABLE_ID,ABBREVIATION,LAST_NAME,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE ENTITY_TABLE_ID=" + entityId + " AND DELETED_FLAG = 0  AND (ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA1~" + ")"; // ORDER BY ABBREVIATION";
-                                if (recordId > 0)
-                                {
-                                    this.sSQL = this.sSQL + " AND ENTITY_ID = " + recordId;
-                                }
-                            }
-                            else
-                            {
-                                this.sSQL = "SELECT A.*,B.ENTITY_TABLE_ID,B.ABBREVIATION,B.LAST_NAME,B.ENTITY_ID,B.ADDR1,B.ADDR2,B.CITY,B.STATE_ID,B.COUNTRY_CODE,B.ZIP_CODE,B.DELETED_FLAG, B.EFFECTIVE_DATE, B.EXPIRATION_DATE, B.ADDED_BY_USER, B.UPDATED_BY_USER, B.DTTM_RCD_ADDED, B.DTTM_RCD_LAST_UPD FROM ORG_HIERARCHY A INNER JOIN ENTITY B ON A.DEPARTMENT_EID = B.ENTITY_ID WHERE B.ENTITY_TABLE_ID=" + entityId + " AND B.DELETED_FLAG = 0  AND (B.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR B.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA1~" + ")"; // ORDER BY B.ABBREVIATION";
-
-                                if (recordId > 0)
-                                {
-                                    this.sSQL = this.sSQL + " AND ENTITY_ID = " + recordId;
-                                }
-                            }
-
-                            queryParamenters.Add("SEARCHCRITERIA", searchCriteria);
-                            queryParamenters.Add("SEARCHCRITERIA1", searchCriteria);
-                        }
-                        else
-                        {
-                            if (entityId != 1012)
-                            {
-                                this.sSQL = "SELECT ENTITY_ID,ENTITY_TABLE_ID,ABBREVIATION,LAST_NAME,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE ENTITY_TABLE_ID=" + entityId + " AND DELETED_FLAG = 0  AND (UPPER(ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA1~" + ")"; // ORDER BY ABBREVIATION";
-                                if (recordId > 0)
-                                {
-                                    this.sSQL = this.sSQL + " AND ENTITY_ID = " + recordId;
-                                }
-                            }
-                            else
-                            {
-                                this.sSQL = "SELECT A.*,B.ENTITY_TABLE_ID,B.ABBREVIATION,B.LAST_NAME,B.ENTITY_ID,B.ADDR1,B.ADDR2,B.CITY,B.STATE_ID,B.COUNTRY_CODE,B.ZIP_CODE,B.DELETED_FLAG, B.EFFECTIVE_DATE, B.EXPIRATION_DATE, B.ADDED_BY_USER, B.UPDATED_BY_USER, B.DTTM_RCD_ADDED, B.DTTM_RCD_LAST_UPD FROM ORG_HIERARCHY A INNER JOIN ENTITY B ON A.DEPARTMENT_EID = B.ENTITY_ID WHERE B.ENTITY_TABLE_ID=" + entityId + " AND B.DELETED_FLAG = 0  AND (UPPER(B.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(B.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA1~" + ")"; // ORDER BY B.ABBREVIATION";
-                                if (recordId > 0)
-                                {
-                                    this.sSQL = this.sSQL + " AND ENTITY_ID = " + recordId;
-                                }
-                            }
-
-                            queryParamenters.Add("SEARCHCRITERIA", searchCriteria.ToUpper());
-                            queryParamenters.Add("SEARCHCRITERIA1", searchCriteria.ToUpper());
-                        }
-                    }
-                    else
-                    {
-                        int levelId;
-                        if (entityId != 1012)
-                        {
-                            switch (entityId)
-                            {
-                                case 1005:
-                                    this.sSQL = "SELECT ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE ENTITY_TABLE_ID=" + entityId + " AND DELETED_FLAG = 0 ";
-                                    break;
-                                case 1006:
-                                    this.sSQL = "SELECT ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG=0" + "AND ENTITY_TABLE_ID IN (";
-                                    levelId = this.GetListLevel(entityId);
-                                    for (int count = 0; count < levelId; count++)
-                                    {
-                                        this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : ")) T ");
-                                    }
-
-                                    this.sSQL = this.sSQL + "WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (";
-
-                                    for (int count = 0; count < levelId; count++)
-                                    {
-                                        this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : "))");
-                                    }
-
-                                    break;
-                                case 1007:
-                                    this.sSQL = "SELECT ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 " + "AND ENTITY_TABLE_ID IN (";
-                                    levelId = this.GetListLevel(entityId);
-                                    for (int count = 0; count < levelId; count++)
-                                    {
-                                        this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : ")) T ");
-                                    }
-
-                                    this.sSQL = this.sSQL + "WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (";
-
-                                    for (int count = 0; count < levelId; count++)
-                                    {
-                                        this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : "))) T1 ");
-                                    }
-
-                                    this.sSQL = this.sSQL + "WHERE T1.PARENT_EID IN (SELECT  ENTITY_ID FROM (SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE ENTITY_TABLE_ID IN (1005,1006)AND DELETED_FLAG = 0 ) t where t.PARENT_EID in (SELECT ENTITY_ID FROM ENTITY WHERE ENTITY_TABLE_ID IN (1005,1006) AND DELETED_FLAG = 0 ))";
-                                    break;
-                                case 1008:
-                                    this.sSQL = "SELECT ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 " + "AND ENTITY_TABLE_ID IN (";
-                                    levelId = this.GetListLevel(entityId);
-                                    for (int count = 0; count < levelId; count++)
-                                    {
-                                        this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : ")) T ");
-                                    }
-
-                                    this.sSQL = this.sSQL + "WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (";
-
-                                    for (int count = 0; count < levelId; count++)
-                                    {
-                                        this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : "))) T1 ");
-                                    }
-
-                                    this.sSQL = this.sSQL + "WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM ( SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007) )  T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007))) T1  WHERE T1.PARENT_EID IN  (SELECT  ENTITY_ID FROM  (SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY  WHERE ENTITY_TABLE_ID IN (1005,1006)AND DELETED_FLAG = 0 ) t where t.PARENT_EID in  (SELECT ENTITY_ID FROM ENTITY WHERE ENTITY_TABLE_ID IN (1005,1006) AND DELETED_FLAG = 0 )))";
-                                    break;
-                                case 1009:
-                                    this.sSQL = "SELECT ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 " + "AND ENTITY_TABLE_ID IN (";
-                                    levelId = this.GetListLevel(entityId);
-                                    for (int count = 0; count < levelId; count++)
-                                    {
-                                        this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : ")) T ");
-                                    }
-
-                                    this.sSQL = this.sSQL + "WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (";
-
-                                    for (int count = 0; count < levelId; count++)
-                                    {
-                                        this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : "))) T1 ");
-                                    }
-
-                                    this.sSQL = this.sSQL + "WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008)) T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008))) T1 WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM ( SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007) )  T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007))) T1  WHERE T1.PARENT_EID IN  (SELECT  ENTITY_ID FROM  (SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY  WHERE ENTITY_TABLE_ID IN (1005,1006)AND DELETED_FLAG = 0 ) t where t.PARENT_EID in  (SELECT ENTITY_ID FROM ENTITY WHERE ENTITY_TABLE_ID IN (1005,1006) AND DELETED_FLAG = 0 ))))";
-                                    break;
-                                case 1010:
-                                    this.sSQL = "SELECT ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 " + "AND ENTITY_TABLE_ID IN (";
-                                    levelId = this.GetListLevel(entityId);
-                                    for (int count = 0; count < levelId; count++)
-                                    {
-                                        this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : ")) T ");
-                                    }
-
-                                    this.sSQL = this.sSQL + "WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (";
-
-                                    for (int count = 0; count < levelId; count++)
-                                    {
-                                        this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : "))) T1 ");
-                                    }
-
-                                    this.sSQL = this.sSQL + "WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008,1009)) T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008,1009))) T1 WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008)) T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008))) T1 WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM ( SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007) )  T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007))) T1  WHERE T1.PARENT_EID IN  (SELECT  ENTITY_ID FROM  (SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY  WHERE ENTITY_TABLE_ID IN (1005,1006)AND DELETED_FLAG = 0 ) t where t.PARENT_EID in  (SELECT ENTITY_ID FROM ENTITY WHERE ENTITY_TABLE_ID IN (1005,1006) AND DELETED_FLAG = 0 )))))";
-                                    break;
-                                case 1011:
-                                    this.sSQL = "SELECT ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 " + "AND ENTITY_TABLE_ID IN (";
-                                    levelId = this.GetListLevel(entityId);
-                                    for (int count = 0; count < levelId; count++)
-                                    {
-                                        this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : ")) T ");
-                                    }
-
-                                    this.sSQL = this.sSQL + "WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (";
-
-                                    for (int count = 0; count < levelId; count++)
-                                    {
-                                        this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : "))) T1 ");
-                                    }
-
-                                    this.sSQL = this.sSQL + "WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008,1009,1010)) T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008,1009,1010))) T1 WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008,1009)) T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008,1009))) T1 WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008)) T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008))) T1 WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM ( SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007) )  T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007))) T1  WHERE T1.PARENT_EID IN  (SELECT  ENTITY_ID FROM  (SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY  WHERE ENTITY_TABLE_ID IN (1005,1006)AND DELETED_FLAG = 0 ) t where t.PARENT_EID in  (SELECT ENTITY_ID FROM ENTITY WHERE ENTITY_TABLE_ID IN (1005,1006) AND DELETED_FLAG = 0 ))))))";
-                                    break;
-                                default:
-                                    this.sSQL = "SELECT ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE ENTITY_TABLE_ID=" + entityId + " AND DELETED_FLAG = 0 ";
-                                    break;
-                            }// end switch case
-
-                            if (recordId > 0)
-                            {
-                                this.sSQL = this.sSQL + " AND ENTITY_ID = " + recordId;
-                            }
-                        }
-                        else
-                        {
-                            if (recordId > 0)
-                            {
-                                this.sSQL = "SELECT A.*,B.ABBREVIATION,B.LAST_NAME,B.ENTITY_ID,B.ENTITY_TABLE_ID,B.ADDR1,B.ADDR2,B.CITY,B.STATE_ID,B.COUNTRY_CODE,B.ZIP_CODE,B.DELETED_FLAG, B.EFFECTIVE_DATE, B.EXPIRATION_DATE, B.ADDED_BY_USER, B.UPDATED_BY_USER, B.DTTM_RCD_ADDED, B.DTTM_RCD_LAST_UPD FROM ORG_HIERARCHY A INNER JOIN ENTITY B ON A.DEPARTMENT_EID = B.ENTITY_ID WHERE B.ENTITY_TABLE_ID=" + entityId + " AND (B.DELETED_FLAG = 0 OR B.DELETED_FLAG IS NULL)"; // ORDER BY B.ABBREVIATION";RMA-26345
-                                this.sSQL = this.sSQL + "AND DEPARTMENT_EID=" + recordId;
-                            }
-                            else
-                            {
-                                this.sSQL = "SELECT ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 " + "AND ENTITY_TABLE_ID IN (";
-                                levelId = this.GetListLevel(entityId);
-                                for (int count = 0; count < levelId; count++)
-                                {
-                                    this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : ")) T ");
-                                }
-
-                                this.sSQL = this.sSQL + "WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (";
-
-                                for (int count = 0; count < levelId; count++)
-                                {
-                                    this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : "))) T1 ");
-                                }
-
-                                this.sSQL = this.sSQL + "WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008,1009,1010,1011)) T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008,1009,1010,1011))) T1 WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008,1009,1010)) T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008,1009,1010))) T1 WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008,1009)) T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008,1009))) T1 WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008)) T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008))) T1 WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM ( SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007) )  T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007))) T1  WHERE T1.PARENT_EID IN  (SELECT  ENTITY_ID FROM  (SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY  WHERE ENTITY_TABLE_ID IN (1005,1006)AND DELETED_FLAG = 0 ) t where t.PARENT_EID in  (SELECT ENTITY_ID FROM ENTITY WHERE ENTITY_TABLE_ID IN (1005,1006) AND DELETED_FLAG = 0 )))))))";
-                            }
-                        }
-                    }
+                    EntityIdQuery(searchCriteria, isCaseSensitive, entityId, recordId, operatorExpresion, ref queryParamenters);
                 }
 
                 // If user has selected "ALL" option
                 else
                 {
+                    if (!isCaseSensitive)
                     {
-                        if (!isCaseSensitive)
-                        {
-                            this.sSQL = "SELECT A.*,B.ABBREVIATION,B.LAST_NAME,B.ENTITY_ID,B.ENTITY_TABLE_ID,B.ADDR1,B.ADDR2,B.CITY,B.STATE_ID,B.COUNTRY_CODE,B.ZIP_CODE,B.DELETED_FLAG, B.EFFECTIVE_DATE, B.EXPIRATION_DATE, B.ADDED_BY_USER, B.UPDATED_BY_USER, B.DTTM_RCD_ADDED, B.DTTM_RCD_LAST_UPD FROM ORG_HIERARCHY A INNER JOIN ENTITY B ON A.DEPARTMENT_EID = B.ENTITY_ID WHERE B.ENTITY_TABLE_ID=1012 AND (B.DELETED_FLAG = 0 OR B.DELETED_FLAG IS NULL) AND (B.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR B.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA1~" + ")";
-                            queryParamenters.Add("SEARCHCRITERIA", searchCriteria);
-                        }
-                        else
-                        {
-                            this.sSQL = "SELECT A.*,B.ABBREVIATION,B.LAST_NAME,B.ENTITY_ID,B.ENTITY_TABLE_ID,B.ADDR1,B.ADDR2,B.CITY,B.STATE_ID,B.COUNTRY_CODE,B.ZIP_CODE,B.DELETED_FLAG, B.EFFECTIVE_DATE, B.EXPIRATION_DATE, B.ADDED_BY_USER, B.UPDATED_BY_USER, B.DTTM_RCD_ADDED, B.DTTM_RCD_LAST_UPD FROM ORG_HIERARCHY A INNER JOIN ENTITY B ON A.DEPARTMENT_EID = B.ENTITY_ID WHERE B.ENTITY_TABLE_ID=1012 AND (B.DELETED_FLAG = 0 OR B.DELETED_FLAG IS NULL) AND (UPPER(B.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(B.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA1~" + ")";
-                            queryParamenters.Add("SEARCHCRITERIA", searchCriteria.ToUpper());
-                            queryParamenters.Add("SEARCHCRITERIA1", searchCriteria.ToUpper());
-                        }
+                        this.sSQL = "SELECT A.*,B.ABBREVIATION,B.LAST_NAME,B.ENTITY_ID,B.ENTITY_TABLE_ID,B.ADDR1,B.ADDR2,B.CITY,B.STATE_ID,B.COUNTRY_CODE,B.ZIP_CODE,B.DELETED_FLAG, B.EFFECTIVE_DATE, B.EXPIRATION_DATE, B.ADDED_BY_USER, B.UPDATED_BY_USER, B.DTTM_RCD_ADDED, B.DTTM_RCD_LAST_UPD FROM ORG_HIERARCHY A INNER JOIN ENTITY B ON A.DEPARTMENT_EID = B.ENTITY_ID WHERE B.ENTITY_TABLE_ID=1012 AND (B.DELETED_FLAG = 0 OR B.DELETED_FLAG IS NULL) AND (B.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR B.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA1~" + ")";
+                        queryParamenters.Add("SEARCHCRITERIA", searchCriteria);
+                    }
+                    else
+                    {
+                        this.sSQL = "SELECT A.*,B.ABBREVIATION,B.LAST_NAME,B.ENTITY_ID,B.ENTITY_TABLE_ID,B.ADDR1,B.ADDR2,B.CITY,B.STATE_ID,B.COUNTRY_CODE,B.ZIP_CODE,B.DELETED_FLAG, B.EFFECTIVE_DATE, B.EXPIRATION_DATE, B.ADDED_BY_USER, B.UPDATED_BY_USER, B.DTTM_RCD_ADDED, B.DTTM_RCD_LAST_UPD FROM ORG_HIERARCHY A INNER JOIN ENTITY B ON A.DEPARTMENT_EID = B.ENTITY_ID WHERE B.ENTITY_TABLE_ID=1012 AND (B.DELETED_FLAG = 0 OR B.DELETED_FLAG IS NULL) AND (UPPER(B.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(B.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA1~" + ")";
+                        queryParamenters.Add("SEARCHCRITERIA", searchCriteria.ToUpper());
+                        queryParamenters.Add("SEARCHCRITERIA1", searchCriteria.ToUpper());
                     }
                 }
 
@@ -1774,6 +1596,257 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             }
 
             return this.sSQL;
+        }
+
+        private void EntityIdQuery(string searchCriteria, bool isCaseSensitive, int entityId, long recordId, string operatorExpresion, ref Dictionary<string, object> queryParamenters)
+        {
+            if (!string.IsNullOrEmpty(searchCriteria))
+            {
+                CaseInsensitiveQuerySearchCriteria(searchCriteria, isCaseSensitive, entityId, recordId, operatorExpresion, ref queryParamenters);
+            }
+            else
+            {
+                int levelId;
+                if (entityId != 1012)
+                {
+                    switch (entityId)
+                    {
+                        case 1005:
+                            this.sSQL = "SELECT ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE ENTITY_TABLE_ID=" + entityId + " AND DELETED_FLAG = 0 ";
+                            break;
+                        case 1006:
+                            Enity1005(entityId);
+                            break;
+                        case 1007:
+                            Entity1007(entityId);
+                            break;
+                        case 1008:
+                            Entity1008(entityId);
+                            break;
+                        case 1009:
+                            Entity1009(entityId);
+                            break;
+                        case 1010:
+                            Entity1010(entityId);
+                            break;
+                        case 1011:
+                            Entity1011(entityId);
+                            break;
+                        default:
+                            this.sSQL = "SELECT ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE ENTITY_TABLE_ID=" + entityId + " AND DELETED_FLAG = 0 ";
+                            break;
+                    }// end switch case
+
+                    if (recordId > 0)
+                    {
+                        this.sSQL = this.sSQL + " AND ENTITY_ID = " + recordId;
+                    }
+                }
+                else
+                {
+                    AppendRecordId(recordId, entityId);
+
+                }
+            }
+        }
+
+        private void AppendRecordId(long recordId, long entityId)
+        {
+            if (recordId > 0)
+            {
+                this.sSQL = "SELECT A.*,B.ABBREVIATION,B.LAST_NAME,B.ENTITY_ID,B.ENTITY_TABLE_ID,B.ADDR1,B.ADDR2,B.CITY,B.STATE_ID,B.COUNTRY_CODE,B.ZIP_CODE,B.DELETED_FLAG, B.EFFECTIVE_DATE, B.EXPIRATION_DATE, B.ADDED_BY_USER, B.UPDATED_BY_USER, B.DTTM_RCD_ADDED, B.DTTM_RCD_LAST_UPD FROM ORG_HIERARCHY A INNER JOIN ENTITY B ON A.DEPARTMENT_EID = B.ENTITY_ID WHERE B.ENTITY_TABLE_ID=" + entityId + " AND (B.DELETED_FLAG = 0 OR B.DELETED_FLAG IS NULL)"; // ORDER BY B.ABBREVIATION";RMA-26345
+                this.sSQL = this.sSQL + "AND DEPARTMENT_EID=" + recordId;
+            }
+            else
+            {
+                this.sSQL = "SELECT ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 " + "AND ENTITY_TABLE_ID IN (";
+                int levelId = this.GetListLevel(entityId);
+                for (int count = 0; count < levelId; count++)
+                {
+                    this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : ")) T ");
+                }
+
+                this.sSQL = this.sSQL + "WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (";
+
+                for (int count = 0; count < levelId; count++)
+                {
+                    this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : "))) T1 ");
+                }
+
+                this.sSQL = this.sSQL + "WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008,1009,1010,1011)) T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008,1009,1010,1011))) T1 WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008,1009,1010)) T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008,1009,1010))) T1 WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008,1009)) T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008,1009))) T1 WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008)) T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008))) T1 WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM ( SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007) )  T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007))) T1  WHERE T1.PARENT_EID IN  (SELECT  ENTITY_ID FROM  (SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY  WHERE ENTITY_TABLE_ID IN (1005,1006)AND DELETED_FLAG = 0 ) t where t.PARENT_EID in  (SELECT ENTITY_ID FROM ENTITY WHERE ENTITY_TABLE_ID IN (1005,1006) AND DELETED_FLAG = 0 )))))))";
+            }
+        }
+
+        private void Enity1005(int entityId)
+        {
+            this.sSQL = "SELECT ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG=0" + " AND ENTITY_TABLE_ID IN (";
+            int levelId = this.GetListLevel(entityId);
+            for (int count = 0; count < levelId; count++)
+            {
+                this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : ")) T ");
+            }
+
+            this.sSQL = this.sSQL + "WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (";
+
+            for (int count = 0; count < levelId; count++)
+            {
+                this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : "))");
+            }
+        }
+
+        private void Entity1007(int entityId)
+        {
+            this.sSQL = "SELECT ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 " + "AND ENTITY_TABLE_ID IN (";
+            int levelId = this.GetListLevel(entityId);
+            for (int count = 0; count < levelId; count++)
+            {
+                this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : ")) T ");
+            }
+
+            this.sSQL = this.sSQL + "WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (";
+
+            for (int count = 0; count < levelId; count++)
+            {
+                this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : "))) T1 ");
+            }
+
+            this.sSQL = this.sSQL + "WHERE T1.PARENT_EID IN (SELECT  ENTITY_ID FROM (SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE ENTITY_TABLE_ID IN (1005,1006)AND DELETED_FLAG = 0 ) t where t.PARENT_EID in (SELECT ENTITY_ID FROM ENTITY WHERE ENTITY_TABLE_ID IN (1005,1006) AND DELETED_FLAG = 0 ))";
+
+        }
+
+        private void Entity1008(int entityId)
+        {
+            this.sSQL = "SELECT ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 " + "AND ENTITY_TABLE_ID IN (";
+            int levelId = this.GetListLevel(entityId);
+            for (int count = 0; count < levelId; count++)
+            {
+                this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : ")) T ");
+            }
+
+            this.sSQL = this.sSQL + "WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (";
+
+            for (int count = 0; count < levelId; count++)
+            {
+                this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : "))) T1 ");
+            }
+
+            this.sSQL = this.sSQL + "WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM ( SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007) )  T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007))) T1  WHERE T1.PARENT_EID IN  (SELECT  ENTITY_ID FROM  (SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY  WHERE ENTITY_TABLE_ID IN (1005,1006)AND DELETED_FLAG = 0 ) t where t.PARENT_EID in  (SELECT ENTITY_ID FROM ENTITY WHERE ENTITY_TABLE_ID IN (1005,1006) AND DELETED_FLAG = 0 )))";
+
+        }
+
+        private void Entity1009(int entityId)
+        {
+            this.sSQL = "SELECT ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 " + "AND ENTITY_TABLE_ID IN (";
+            int levelId = this.GetListLevel(entityId);
+            for (int count = 0; count < levelId; count++)
+            {
+                this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : ")) T ");
+            }
+
+            this.sSQL = this.sSQL + "WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (";
+
+            for (int count = 0; count < levelId; count++)
+            {
+                this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : "))) T1 ");
+            }
+
+            this.sSQL = this.sSQL + "WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008)) T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008))) T1 WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM ( SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007) )  T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007))) T1  WHERE T1.PARENT_EID IN  (SELECT  ENTITY_ID FROM  (SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY  WHERE ENTITY_TABLE_ID IN (1005,1006)AND DELETED_FLAG = 0 ) t where t.PARENT_EID in  (SELECT ENTITY_ID FROM ENTITY WHERE ENTITY_TABLE_ID IN (1005,1006) AND DELETED_FLAG = 0 ))))";
+
+        }
+
+        private void Entity1010(int entityId)
+        {
+            this.sSQL = "SELECT ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 " + "AND ENTITY_TABLE_ID IN (";
+            int levelId = this.GetListLevel(entityId);
+            for (int count = 0; count < levelId; count++)
+            {
+                this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : ")) T ");
+            }
+
+            this.sSQL = this.sSQL + "WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (";
+
+            for (int count = 0; count < levelId; count++)
+            {
+                this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : "))) T1 ");
+            }
+
+            this.sSQL = this.sSQL + "WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008,1009)) T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008,1009))) T1 WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008)) T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008))) T1 WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM ( SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007) )  T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007))) T1  WHERE T1.PARENT_EID IN  (SELECT  ENTITY_ID FROM  (SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY  WHERE ENTITY_TABLE_ID IN (1005,1006)AND DELETED_FLAG = 0 ) t where t.PARENT_EID in  (SELECT ENTITY_ID FROM ENTITY WHERE ENTITY_TABLE_ID IN (1005,1006) AND DELETED_FLAG = 0 )))))";
+        }
+
+        private void Entity1011(int entityId)
+        {
+            this.sSQL = "SELECT ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 " + "AND ENTITY_TABLE_ID IN (";
+            int levelId = this.GetListLevel(entityId);
+            for (int count = 0; count < levelId; count++)
+            {
+                this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : ")) T ");
+            }
+
+            this.sSQL = this.sSQL + "WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (";
+
+            for (int count = 0; count < levelId; count++)
+            {
+                this.sSQL = this.sSQL + this.arrTableEntId[count] + (count != levelId - 1 ? "," : "))) T1 ");
+            }
+
+            this.sSQL = this.sSQL + "WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008,1009,1010)) T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008,1009,1010))) T1 WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008,1009)) T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008,1009))) T1 WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM (SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008)) T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007,1008))) T1 WHERE T1.PARENT_EID IN (SELECT ENTITY_ID FROM ( SELECT PARENT_EID, ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ( SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE DELETED_FLAG= 0 AND ENTITY_TABLE_ID IN (1005,1006,1007) )  T WHERE T.PARENT_EID IN (SELECT ENTITY_ID FROM ENTITY WHERE DELETED_FLAG = 0 AND ENTITY_TABLE_ID IN (1005,1006,1007))) T1  WHERE T1.PARENT_EID IN  (SELECT  ENTITY_ID FROM  (SELECT ENTITY_ID,PARENT_EID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY  WHERE ENTITY_TABLE_ID IN (1005,1006)AND DELETED_FLAG = 0 ) t where t.PARENT_EID in  (SELECT ENTITY_ID FROM ENTITY WHERE ENTITY_TABLE_ID IN (1005,1006) AND DELETED_FLAG = 0 ))))))";
+        }
+
+        private void CaseInsensitiveQuerySearchCriteria(string searchCriteria, bool isCaseSensitive, int entityId, long recordId, string operatorExpresion, ref Dictionary<string, object> queryParamenters)
+        {
+            if (!isCaseSensitive)
+            {
+                if (entityId != 1012)
+                {
+                    this.sSQL = "SELECT ENTITY_ID,ENTITY_TABLE_ID,ABBREVIATION,LAST_NAME,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE ENTITY_TABLE_ID=" + entityId + " AND DELETED_FLAG = 0  AND (ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA1~" + ")"; // ORDER BY ABBREVIATION";
+                    AddRecordId(recordId);
+                }
+                else
+                {
+                    this.sSQL = "SELECT A.*,B.ENTITY_TABLE_ID,B.ABBREVIATION,B.LAST_NAME,B.ENTITY_ID,B.ADDR1,B.ADDR2,B.CITY,B.STATE_ID,B.COUNTRY_CODE,B.ZIP_CODE,B.DELETED_FLAG, B.EFFECTIVE_DATE, B.EXPIRATION_DATE, B.ADDED_BY_USER, B.UPDATED_BY_USER, B.DTTM_RCD_ADDED, B.DTTM_RCD_LAST_UPD FROM ORG_HIERARCHY A INNER JOIN ENTITY B ON A.DEPARTMENT_EID = B.ENTITY_ID WHERE B.ENTITY_TABLE_ID=" + entityId + " AND B.DELETED_FLAG = 0  AND (B.ABBREVIATION " + operatorExpresion + "~SEARCHCRITERIA~" + " OR B.LAST_NAME " + operatorExpresion + "~SEARCHCRITERIA1~" + ")"; // ORDER BY B.ABBREVIATION";
+                    AddRecordId(recordId);
+                }
+
+                queryParamenters.Add("SEARCHCRITERIA", searchCriteria);
+                queryParamenters.Add("SEARCHCRITERIA1", searchCriteria);
+            }
+            else
+            {
+                CaseInsensitiveQuery(searchCriteria, isCaseSensitive, entityId, recordId, operatorExpresion, ref queryParamenters);
+            }
+        }
+
+        public void AddRecordId(long recordId)
+        {
+            if (recordId > 0)
+            {
+                this.sSQL = this.sSQL + " AND ENTITY_ID = " + recordId;
+            }
+        }
+
+        public void CaseInsensitiveQuery(string searchCriteria, bool isCaseSensitive, int entityId, long recordId, string operatorExpresion, ref Dictionary<string, object> queryParamenters)
+        {
+            {
+                if (entityId != 1012)
+                {
+                    this.sSQL = "SELECT ENTITY_ID,ENTITY_TABLE_ID,ABBREVIATION,LAST_NAME,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE ENTITY_TABLE_ID=" + entityId + " AND DELETED_FLAG = 0  AND (UPPER(ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA1~" + ")"; // ORDER BY ABBREVIATION";
+                    if (recordId > 0)
+                    {
+                        this.sSQL = this.sSQL + " AND ENTITY_ID = " + recordId;
+                    }
+                }
+                else
+                {
+                    this.sSQL = "SELECT A.*,B.ENTITY_TABLE_ID,B.ABBREVIATION,B.LAST_NAME,B.ENTITY_ID,B.ADDR1,B.ADDR2,B.CITY,B.STATE_ID,B.COUNTRY_CODE,B.ZIP_CODE,B.DELETED_FLAG, B.EFFECTIVE_DATE, B.EXPIRATION_DATE, B.ADDED_BY_USER, B.UPDATED_BY_USER, B.DTTM_RCD_ADDED, B.DTTM_RCD_LAST_UPD FROM ORG_HIERARCHY A INNER JOIN ENTITY B ON A.DEPARTMENT_EID = B.ENTITY_ID WHERE B.ENTITY_TABLE_ID=" + entityId + " AND B.DELETED_FLAG = 0  AND (UPPER(B.ABBREVIATION) " + operatorExpresion + "~SEARCHCRITERIA~" + " OR UPPER(B.LAST_NAME) " + operatorExpresion + "~SEARCHCRITERIA1~" + ")"; // ORDER BY B.ABBREVIATION";
+                    if (recordId > 0)
+                    {
+                        this.sSQL = this.sSQL + " AND ENTITY_ID = " + recordId;
+                    }
+                }
+
+                queryParamenters.Add("SEARCHCRITERIA", searchCriteria.ToUpper());
+                queryParamenters.Add("SEARCHCRITERIA1", searchCriteria.ToUpper());
+            }
         }
 
         /// <summary>
@@ -2311,236 +2384,297 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <summary>
         /// Method to add filter criteria.
         /// </summary>
-        /// <param name="filterData">filter data.</param>
-        /// <returns>the string value.</returns>
+        /// <param name="m_sConnectionString"></param>
+        /// <param name="clientId"></param>
+        /// <param name="isOracleDatabase"></param>
+        /// <param name="systemSettings"></param>
+        /// <param name="filterData"></param>
+        /// <returns></returns>
         internal string GetFilterCriteria(string m_sConnectionString, int clientId, bool isOracleDatabase, SysSettings systemSettings, Dictionary<string, string> filterData)
         {
-            string sSql = string.Empty;
-            string sIds = string.Empty;
-            DbReader odbreader = null;
             int caseSensitive = 0;
             caseSensitive = systemSettings.OracleCaseIns;
-            if (object.ReferenceEquals(filterData, null))
-            {
-                return string.Empty;
-            }
-
-            if (filterData.Count.Equals(default(int)))
+            if (object.ReferenceEquals(filterData, null) || filterData.Count.Equals(default(int)))
             {
                 return string.Empty;
             }
 
             if (isOracleDatabase && caseSensitive != 0)
             {
-                return string.Format(" AND {0}", string.Join(" AND ", filterData.Select(item =>
-                {
-                    if (string.Compare(item.Key.ToUpper(), "ABBREVIATION", true) == 0)
-                    {
-                        return string.Format(" UPPER(ABBREVIATION) LIKE '%{0}%' ", item.Value.ToUpper());
-                    }
-                    else if (string.Compare(item.Key.ToUpper(), "NAME", true) == 0)
-                    {
-                        return string.Format(" ( UPPER(ABBREVIATION) LIKE '%{0}%' OR UPPER(LAST_NAME) LIKE '%{1}%' ) ", item.Value.ToUpper(), item.Value.ToUpper());
-                    }
-                    else if (string.Compare(item.Key.ToUpper(), "LEVEL", true) == 0)
-                    {
-                        odbreader = null;
-                        sSql = string.Format(@"SELECT TABLE_ID FROM GLOSSARY WHERE TABLE_ID BETWEEN 1005 AND 1012 AND Upper(SYSTEM_TABLE_NAME) LIKE '{0}'", item.Value.ToUpper());
-                        odbreader = DbFactory.ExecuteReader(m_sConnectionString, sSql);
-                        while (odbreader.Read())
-                        {
-                            sIds = sIds + odbreader["TABLE_ID"].ToString() + ",";
-                        }
-
-                        sIds = sIds.TrimEnd(',');
-                        sIds = "(" + sIds + ")";
-                        return string.Format(" UPPER(ENTITY_TABLE_ID) IN {0} ", sIds.ToUpper());
-                    }
-                    else if (string.Compare(item.Key.ToUpper(), "ADDRESS1", true) == 0 || string.Compare(item.Key.ToUpper(), "ADDR1", true) == 0)
-                    {
-                        return string.Format(" UPPER(ADDR1) LIKE '%{0}%' ", item.Value.ToUpper());
-                    }
-                    else if (string.Compare(item.Key.ToUpper(), "ADDRESS2", true) == 0 || string.Compare(item.Key.ToUpper(), "ADDR2", true) == 0)
-                    {
-                        return string.Format(" UPPER(ADDR2) LIKE '%{0}%' ", item.Value.ToUpper());
-                    }
-                    else if (string.Compare(item.Key.ToUpper(), "CITY", true) == 0)
-                    {
-                        return string.Format(" UPPER(CITY) LIKE '%{0}%' ", item.Value.ToUpper());
-                    }
-                    else if (string.Compare(item.Key.ToUpper(), "STATE", true) == 0)
-                    {
-                        sSql = string.Format(@"SELECT STATE_ROW_ID FROM STATES WHERE UPPER(STATE_ID) LIKE '%{0}%' OR UPPER(STATE_NAME) LIKE '%{1}%'", item.Value.ToUpper(), item.Value.ToUpper());
-                        odbreader = DbFactory.ExecuteReader(m_sConnectionString, sSql);
-                        while (odbreader.Read())
-                        {
-                            sIds = sIds + odbreader["STATE_ROW_ID"].ToString() + ",";
-                        }
-
-                        sIds = sIds.TrimEnd(',');
-                        if (!string.IsNullOrEmpty(sIds))
-                        {
-                            sIds = "(" + sIds + ")";
-                            return string.Format(" UPPER(STATE_ID) IN {0} ", sIds.ToUpper());
-                        }
-
-                        return " UPPER(STATE_ID) = -1 ";
-                    }
-                    else if (string.Compare(item.Key.ToUpper(), "ZIP", true) == 0)
-                    {
-                        return string.Format(" UPPER(ZIP_CODE) LIKE '%{0}%' ", item.Value.ToUpper());
-                    }
-                    else if (string.Compare(item.Key.ToUpper(), "COUNTRY", true) == 0)
-                    {
-                        sSql = string.Format(@"SELECT CODE_ID FROM CODES_TEXT WHERE UPPER(SHORT_CODE) LIKE '%{0}%' OR UPPER(CODE_DESC) LIKE '%{1}%'", item.Value.ToUpper(), item.Value.ToUpper());
-                        odbreader = DbFactory.ExecuteReader(m_sConnectionString, sSql);
-                        while (odbreader.Read())
-                        {
-                            sIds = sIds + odbreader["TABLE_ID"].ToString() + ",";
-                        }
-
-                        sIds = sIds.TrimEnd(',');
-                        sIds = "(" + sIds + ")";
-                        return string.Format(" UPPER(COUNTRY_CODE) IN {0} ", sIds.ToUpper());
-                    }
-                    else if (string.Compare(item.Key.ToUpper(), "ISACTIVE", true) == 0)
-                    {
-                        if (string.Compare(item.Value.ToUpper(), "YES", true) > 0)
-                        {
-                            return string.Format(" (DELETED_FLAG = {0} OR DELETED_FLAG IS NULL) ", 0);
-                        }
-                        else
-                        {
-                            return string.Format(" DELETED_FLAG = {0} ", -1);
-                        }
-                    }
-                    else if (string.Compare(item.Key.ToUpper(), "UPDATEDBYUSER", true) == 0)
-                    {
-                        return string.Format(" UPPER(UPDATED_BY_USER) LIKE '%{0}%' ", item.Value.ToUpper());
-                    }
-                    else if (string.Compare(item.Key.ToUpper(), "ADDEDBYUSER", true) == 0)
-                    {
-                        return string.Format(" UPPER(ADDED_BY_USER) LIKE '%{0}%' ", item.Value.ToUpper());
-                    }
-                    else if (string.Compare(item.Key.ToUpper(), "UPDATEDATE", true) == 0)
-                    {
-                        return string.Format(" UPPER(DTTM_RCD_LAST_UPD) LIKE '%{0}%' ", DateTime.ParseExact(item.Value, "MM/dd/yyyy", System.Globalization.CultureInfo.InvariantCulture).ToString("yyyyMMdd"));
-                    }
-                    else if (string.Compare(item.Key.ToUpper(), "ADDDATE", true) == 0)
-                    {
-                        return string.Format(" UPPER(DTTM_RCD_ADDED) LIKE '%{0}%' ", DateTime.ParseExact(item.Value, "MM/dd/yyyy", System.Globalization.CultureInfo.InvariantCulture).ToString("yyyyMMdd"));
-                    }
-                    else
-                    {
-                        return string.Format(" UPPER({0}) LIKE '%{1}%'", item.Key, item.Value.ToUpper());
-                    }
-                })));
+                return CaseSensitiveQueryData(m_sConnectionString, filterData);
             }
             else
             {
-                return string.Format(" AND {0}", string.Join(" AND ", filterData.Select(item =>
-                {
-                    if (string.Compare(item.Key.ToUpper(), "ABBREVIATION", true) == 0)
-                    {
-                        return string.Format(" UPPER(ABBREVIATION) LIKE '%{0}%' ", item.Value.ToUpper());
-                    }
-                    else if (string.Compare(item.Key.ToUpper(), "NAME", true) == 0)
-                    {
-                        return string.Format(" ( UPPER(ABBREVIATION) LIKE '%{0}%' OR UPPER(LAST_NAME) LIKE '%{1}%' ) ", item.Value.ToUpper(), item.Value.ToUpper());
-                    }
-                    else if (string.Compare(item.Key.ToUpper(), "LEVEL", true) == 0)
-                    {
-                        string stableIds = string.Empty;
-                        odbreader = null;
-                        sSql = string.Format(@"SELECT TABLE_ID FROM GLOSSARY WHERE TABLE_ID BETWEEN 1005 AND 1012 AND Upper(SYSTEM_TABLE_NAME) LIKE '{0}'", item.Value.ToUpper());
-                        odbreader = DbFactory.ExecuteReader(m_sConnectionString, sSql);
-                        while (odbreader.Read())
-                        {
-                            sIds = sIds + odbreader["TABLE_ID"].ToString() + ",";
-                        }
-
-                        sIds = sIds.TrimEnd(',');
-                        return string.Format(" UPPER(ENTITY_TABLE_ID) LIKE '%{0}%' ", stableIds.ToUpper());
-                    }
-                    else if (string.Compare(item.Key.ToUpper(), "ADDRESS1", true) == 0 || string.Compare(item.Key.ToUpper(), "ADDR1", true) == 0)
-                    {
-                        return string.Format(" UPPER(ADDR1) LIKE '%{0}%' ", item.Value.ToUpper());
-                    }
-                    else if (string.Compare(item.Key.ToUpper(), "ADDRESS2", true) == 0 || string.Compare(item.Key.ToUpper(), "ADDR2", true) == 0)
-                    {
-                        return string.Format(" UPPER(ADDR2) LIKE '%{0}%' ", item.Value.ToUpper());
-                    }
-                    else if (string.Compare(item.Key.ToUpper(), "CITY", true) == 0)
-                    {
-                        return string.Format(" UPPER(CITY) LIKE '%{0}%' ", item.Value.ToUpper());
-                    }
-                    else if (string.Compare(item.Key.ToUpper(), "STATE", true) == 0)
-                    {
-                        sSql = string.Format(@"SELECT STATE_ROW_ID FROM STATES WHERE UPPER(STATE_ID) LIKE '%{0}%' OR UPPER(STATE_NAME) LIKE '%{1}%'", item.Value.ToUpper(), item.Value.ToUpper());
-                        odbreader = DbFactory.ExecuteReader(m_sConnectionString, sSql);
-                        while (odbreader.Read())
-                        {
-                            sIds = sIds + odbreader["STATE_ROW_ID"].ToString() + ",";
-                        }
-
-                        sIds = sIds.TrimEnd(',');
-                        if (!string.IsNullOrEmpty(sIds))
-                        {
-                            sIds = "(" + sIds + ")";
-                            return string.Format(" UPPER(STATE_ID) IN {0} ", sIds.ToUpper());
-                        }
-
-                        return " UPPER(STATE_ID) = -1 ";
-                    }
-                    else if (string.Compare(item.Key.ToUpper(), "ZIP", true) == 0)
-                    {
-                        return string.Format(" UPPER(ZIP_CODE) LIKE '%{0}%' ", item.Value.ToUpper());
-                    }
-                    else if (string.Compare(item.Key.ToUpper(), "COUNTRY", true) == 0)
-                    {
-                        sSql = string.Format(@"SELECT CODE_ID FROM CODES_TEXT WHERE UPPER(SHORT_CODE) LIKE '%{0}%' OR UPPER(CODE_DESC) LIKE '%{1}%'", item.Value.ToUpper(), item.Value.ToUpper());
-                        odbreader = DbFactory.ExecuteReader(m_sConnectionString, sSql);
-                        while (odbreader.Read())
-                        {
-                            sIds = sIds + odbreader["TABLE_ID"].ToString() + ",";
-                        }
-
-                        sIds = sIds.TrimEnd(',');
-                        return string.Format(" UPPER(COUNTRY_CODE) LIKE '%{0}%' ", sIds.ToUpper());
-                    }
-                    else if (string.Compare(item.Key.ToUpper(), "ISACTIVE", true) == 0)
-                    {
-                        if (string.Compare(item.Value.ToUpper(), "YES", true) > 0)
-                        {
-                            return string.Format(" (DELETED_FLAG LIKE '%{0}%' OR DELETED_FLAG IS NULL)", 0);
-                        }
-                        else
-                        {
-                            return string.Format(" DELETED_FLAG LIKE '%{0}%' ", -1);
-                        }
-                    }
-                    else if (string.Compare(item.Key.ToUpper(), "UPDATEDBYUSER", true) == 0)
-                    {
-                        return string.Format(" UPPER(UPDATED_BY_USER) LIKE '%{0}%' ", item.Value.ToUpper());
-                    }
-                    else if (string.Compare(item.Key.ToUpper(), "ADDEDBYUSER", true) == 0)
-                    {
-                        return string.Format(" UPPER(ADDED_BY_USER) LIKE '%{0}%' ", item.Value.ToUpper());
-                    }
-                    else if (string.Compare(item.Key.ToUpper(), "UPDATEDATE", true) == 0)
-                    {
-                        return string.Format(" UPPER(DTTM_RCD_LAST_UPD) LIKE '%{0}%' ", DateTime.ParseExact(item.Value, "MM/dd/yyyy", System.Globalization.CultureInfo.InvariantCulture).ToString("yyyyMMdd"));
-                    }
-                    else if (string.Compare(item.Key.ToUpper(), "ADDDATE", true) == 0)
-                    {
-                        return string.Format(" UPPER(DTTM_RCD_ADDED) LIKE '%{0}%' ", DateTime.ParseExact(item.Value, "MM/dd/yyyy", System.Globalization.CultureInfo.InvariantCulture).ToString("yyyyMMdd"));
-                    }
-                    else
-                    {
-                        return string.Format("{0} LIKE '%{1}%'", item.Key, item.Value);
-                    }
-                })));
+                return this.GetFilter(m_sConnectionString, filterData);
             }
+        }
+
+        private string CaseSensitiveQueryData(string m_sConnectionString, Dictionary<string, string> filterData)
+        {
+            string sSql = string.Empty;
+            string sIds = string.Empty;
+            DbReader odbreader = null;
+            int caseSensitive = 0;
+            return string.Format(" AND {0}", string.Join(" AND ", filterData.Select(item =>
+            {
+                if (string.Compare(item.Key.ToUpper(), "ABBREVIATION", true) == 0)
+                {
+                    return string.Format(" UPPER(ABBREVIATION) LIKE '%{0}%' ", item.Value.ToUpper());
+                }
+                else if (string.Compare(item.Key.ToUpper(), "NAME", true) == 0)
+                {
+                    return string.Format(" ( UPPER(ABBREVIATION) LIKE '%{0}%' OR UPPER(LAST_NAME) LIKE '%{1}%' ) ", item.Value.ToUpper(), item.Value.ToUpper());
+                }
+                else if (string.Compare(item.Key.ToUpper(), "LEVEL", true) == 0)
+                {
+                    odbreader = null;
+                    sSql = string.Format(@"SELECT TABLE_ID FROM GLOSSARY WHERE TABLE_ID BETWEEN 1005 AND 1012 AND Upper(SYSTEM_TABLE_NAME) LIKE '{0}'", item.Value.ToUpper());
+                    odbreader = DbFactory.ExecuteReader(m_sConnectionString, sSql);
+                    while (odbreader.Read())
+                    {
+                        sIds = sIds + odbreader["TABLE_ID"].ToString() + ",";
+                    }
+
+                    sIds = sIds.TrimEnd(',');
+                    sIds = "(" + sIds + ")";
+                    return string.Format(" UPPER(ENTITY_TABLE_ID) IN {0} ", sIds.ToUpper());
+                }
+                else if (string.Compare(item.Key.ToUpper(), "ADDRESS1", true) == 0 || string.Compare(item.Key.ToUpper(), "ADDR1", true) == 0)
+                {
+                    return string.Format(" UPPER(ADDR1) LIKE '%{0}%' ", item.Value.ToUpper());
+                }
+                else if (string.Compare(item.Key.ToUpper(), "ADDRESS2", true) == 0 || string.Compare(item.Key.ToUpper(), "ADDR2", true) == 0)
+                {
+                    return string.Format(" UPPER(ADDR2) LIKE '%{0}%' ", item.Value.ToUpper());
+                }
+                else if (string.Compare(item.Key.ToUpper(), "CITY", true) == 0)
+                {
+                    return string.Format(" UPPER(CITY) LIKE '%{0}%' ", item.Value.ToUpper());
+                }
+                return AdditonalFieldQuery(m_sConnectionString, item);
+            })));
+        }
+
+        private string AdditonalFieldQuery(string m_sConnectionString, KeyValuePair<string, string> item)
+        {
+            string sSql = string.Empty;
+            string sIds = string.Empty;
+            DbReader odbreader = null;
+            int caseSensitive = 0;
+            if (string.Compare(item.Key.ToUpper(), "ZIP", true) == 0)
+            {
+                return string.Format(" UPPER(ZIP_CODE) LIKE '%{0}%' ", item.Value.ToUpper());
+            }
+            else if (string.Compare(item.Key.ToUpper(), "STATE", true) == 0)
+            {
+                sSql = string.Format(@"SELECT STATE_ROW_ID FROM STATES WHERE UPPER(STATE_ID) LIKE '%{0}%' OR UPPER(STATE_NAME) LIKE '%{1}%'", item.Value.ToUpper(), item.Value.ToUpper());
+                odbreader = DbFactory.ExecuteReader(m_sConnectionString, sSql);
+                while (odbreader.Read())
+                {
+                    sIds = sIds + odbreader["STATE_ROW_ID"].ToString() + ",";
+                }
+
+                sIds = sIds.TrimEnd(',');
+                return AppendStateId(sIds);
+            }
+            else if (string.Compare(item.Key.ToUpper(), "COUNTRY", true) == 0)
+            {
+                sSql = string.Format(@"SELECT CODE_ID FROM CODES_TEXT WHERE UPPER(SHORT_CODE) LIKE '%{0}%' OR UPPER(CODE_DESC) LIKE '%{1}%'", item.Value.ToUpper(), item.Value.ToUpper());
+                odbreader = DbFactory.ExecuteReader(m_sConnectionString, sSql);
+                while (odbreader.Read())
+                {
+                    sIds = sIds + odbreader["TABLE_ID"].ToString() + ",";
+                }
+
+                sIds = sIds.TrimEnd(',');
+                sIds = "(" + sIds + ")";
+                return string.Format(" UPPER(COUNTRY_CODE) IN {0} ", sIds.ToUpper());
+            }
+            else if (string.Compare(item.Key.ToUpper(), "ISACTIVE", true) == 0)
+            {
+                return AppendDeletedFlag(item);
+            }
+            else if (string.Compare(item.Key.ToUpper(), "UPDATEDBYUSER", true) == 0)
+            {
+                return string.Format(" UPPER(UPDATED_BY_USER) LIKE '%{0}%' ", item.Value.ToUpper());
+            }
+            else if (string.Compare(item.Key.ToUpper(), "ADDEDBYUSER", true) == 0)
+            {
+                return string.Format(" UPPER(ADDED_BY_USER) LIKE '%{0}%' ", item.Value.ToUpper());
+            }
+            else if (string.Compare(item.Key.ToUpper(), "UPDATEDATE", true) == 0)
+            {
+                return string.Format(" UPPER(DTTM_RCD_LAST_UPD) LIKE '%{0}%' ", DateTime.ParseExact(item.Value, "MM/dd/yyyy", System.Globalization.CultureInfo.InvariantCulture).ToString("yyyyMMdd"));
+            }
+            else if (string.Compare(item.Key.ToUpper(), "ADDDATE", true) == 0)
+            {
+                return string.Format(" UPPER(DTTM_RCD_ADDED) LIKE '%{0}%' ", DateTime.ParseExact(item.Value, "MM/dd/yyyy", System.Globalization.CultureInfo.InvariantCulture).ToString("yyyyMMdd"));
+            }
+            else
+            {
+                return string.Format(" UPPER({0}) LIKE '%{1}%'", item.Key, item.Value.ToUpper());
+            }
+        }
+
+        private string AppendDeletedFlag(KeyValuePair<string,string> item)
+        {
+            if (string.Compare(item.Value.ToUpper(), "YES", true) > 0)
+            {
+                return string.Format(" (DELETED_FLAG = {0} OR DELETED_FLAG IS NULL) ", 0);
+            }
+            else
+            {
+                return string.Format(" DELETED_FLAG = {0} ", -1);
+            }
+        }
+
+        private string AppendStateId(string sIds)
+        {
+            if (!string.IsNullOrEmpty(sIds))
+            {
+                sIds = "(" + sIds + ")";
+                return string.Format(" UPPER(STATE_ID) IN {0} ", sIds.ToUpper());
+            }
+
+            return " UPPER(STATE_ID) = -1 ";
+        }
+
+        private string GetFilter(string m_sConnectionString, Dictionary<string, string> filterData)
+        {
+            DbReader odbreader = null;
+            string sSql = string.Empty;
+            string sIds = string.Empty;
+            return string.Format(" AND {0}", string.Join(" AND ", filterData.Select(item =>
+            {
+                if (string.Compare(item.Key.ToUpper(), "ABBREVIATION", true) == 0)
+                {
+                    return string.Format(" UPPER(ABBREVIATION) LIKE '%{0}%' ", item.Value.ToUpper());
+                }
+                else if (string.Compare(item.Key.ToUpper(), "NAME", true) == 0)
+                {
+                    return string.Format(" ( UPPER(ABBREVIATION) LIKE '%{0}%' OR UPPER(LAST_NAME) LIKE '%{1}%' ) ", item.Value.ToUpper(), item.Value.ToUpper());
+                }
+                else if (string.Compare(item.Key.ToUpper(), "LEVEL", true) == 0)
+                {
+                    return this.LevelQuery(m_sConnectionString, item);
+                }
+                else if (string.Compare(item.Key.ToUpper(), "ADDRESS1", true) == 0 || string.Compare(item.Key.ToUpper(), "ADDR1", true) == 0)
+                {
+                    return string.Format(" UPPER(ADDR1) LIKE '%{0}%' ", item.Value.ToUpper());
+                }
+                else if (string.Compare(item.Key.ToUpper(), "ADDRESS2", true) == 0 || string.Compare(item.Key.ToUpper(), "ADDR2", true) == 0)
+                {
+                    return string.Format(" UPPER(ADDR2) LIKE '%{0}%' ", item.Value.ToUpper());
+                }
+                else if (string.Compare(item.Key.ToUpper(), "CITY", true) == 0)
+                {
+                    return string.Format(" UPPER(CITY) LIKE '%{0}%' ", item.Value.ToUpper());
+                }
+                else if (string.Compare(item.Key.ToUpper(), "STATE", true) == 0)
+                {
+                    sSql = string.Format(@"SELECT STATE_ROW_ID FROM STATES WHERE UPPER(STATE_ID) LIKE '%{0}%' OR UPPER(STATE_NAME) LIKE '%{1}%'", item.Value.ToUpper(), item.Value.ToUpper());
+                    odbreader = DbFactory.ExecuteReader(m_sConnectionString, sSql);
+                    return StateQuery(odbreader);
+                }
+                else if (string.Compare(item.Key.ToUpper(), "ZIP", true) == 0)
+                {
+                    return string.Format(" UPPER(ZIP_CODE) LIKE '%{0}%' ", item.Value.ToUpper());
+                }
+                else if (string.Compare(item.Key.ToUpper(), "COUNTRY", true) == 0)
+                {
+                    sSql = string.Format(@"SELECT CODE_ID FROM CODES_TEXT WHERE UPPER(SHORT_CODE) LIKE '%{0}%' OR UPPER(CODE_DESC) LIKE '%{1}%'", item.Value.ToUpper(), item.Value.ToUpper());
+                    odbreader = DbFactory.ExecuteReader(m_sConnectionString, sSql);
+                    return CountryQuery(odbreader);
+                }
+                else if (string.Compare(item.Key.ToUpper(), "ISACTIVE", true) == 0)
+                {
+                    return DeletedFlagQuery(item);
+                }
+                else if (string.Compare(item.Key.ToUpper(), "UPDATEDBYUSER", true) == 0)
+                {
+                    return string.Format(" UPPER(UPDATED_BY_USER) LIKE '%{0}%' ", item.Value.ToUpper());
+                }
+                else if (string.Compare(item.Key.ToUpper(), "ADDEDBYUSER", true) == 0)
+                {
+                    return string.Format(" UPPER(ADDED_BY_USER) LIKE '%{0}%' ", item.Value.ToUpper());
+                }
+
+                return DatesQuery(item);
+            })));
+        }
+
+        public string DatesQuery(KeyValuePair<string, string> item)
+        {
+            if (string.Compare(item.Key.ToUpper(), "UPDATEDATE", true) == 0)
+            {
+                return string.Format(" UPPER(DTTM_RCD_LAST_UPD) LIKE '%{0}%' ", DateTime.ParseExact(item.Value, "MM/dd/yyyy", System.Globalization.CultureInfo.InvariantCulture).ToString("yyyyMMdd"));
+            }
+            else if (string.Compare(item.Key.ToUpper(), "ADDDATE", true) == 0)
+            {
+                return string.Format(" UPPER(DTTM_RCD_ADDED) LIKE '%{0}%' ", DateTime.ParseExact(item.Value, "MM/dd/yyyy", System.Globalization.CultureInfo.InvariantCulture).ToString("yyyyMMdd"));
+            }
+            else
+            {
+                return string.Format("{0} LIKE '%{1}%'", item.Key, item.Value);
+            }
+        }
+
+        private string DeletedFlagQuery(KeyValuePair<string, string> item)
+        {
+            if (string.Compare(item.Value.ToUpper(), "YES", true) > 0)
+            {
+                return string.Format(" (DELETED_FLAG LIKE '%{0}%' OR DELETED_FLAG IS NULL)", 0);
+            }
+            else
+            {
+                return string.Format(" DELETED_FLAG LIKE '%{0}%' ", -1);
+            }
+        }
+
+        private string CountryQuery(DbReader odbreader)
+        {
+            string sIds = string.Empty;
+            while (odbreader.Read())
+            {
+                sIds = sIds + odbreader["TABLE_ID"].ToString() + ",";
+            }
+
+            sIds = sIds.TrimEnd(',');
+            return string.Format(" UPPER(COUNTRY_CODE) LIKE '%{0}%' ", sIds.ToUpper());
+        }
+
+        private string StateQuery(DbReader odbreader)
+        {
+            string sIds = string.Empty;
+            while (odbreader.Read())
+            {
+                sIds = sIds + odbreader["STATE_ROW_ID"].ToString() + ",";
+            }
+
+            sIds = sIds.TrimEnd(',');
+            if (!string.IsNullOrEmpty(sIds))
+            {
+                sIds = "(" + sIds + ")";
+                return string.Format(" UPPER(STATE_ID) IN {0} ", sIds.ToUpper());
+            }
+
+            return " UPPER(STATE_ID) = -1 ";
+        }
+
+        private string LevelQuery(string m_sConnectionString, KeyValuePair<string, string> item)
+        {
+            string stableIds = string.Empty;
+            string sIds = string.Empty;
+            string sSql = string.Format(@"SELECT TABLE_ID FROM GLOSSARY WHERE TABLE_ID BETWEEN 1005 AND 1012 AND Upper(SYSTEM_TABLE_NAME) LIKE '{0}'", item.Value.ToUpper());
+            DbReader odbreader = DbFactory.ExecuteReader(m_sConnectionString, sSql);
+            while (odbreader.Read())
+            {
+                sIds = sIds + odbreader["TABLE_ID"].ToString() + ",";
+            }
+
+            sIds = sIds.TrimEnd(',');
+
+            return string.Format(" UPPER(ENTITY_TABLE_ID) LIKE '%{0}%' ", stableIds.ToUpper());
         }
 
         /// <summary>
@@ -2580,14 +2714,14 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="entityId">entity id.</param>
         /// <param name="objCache">the objCache.</param>
         /// <returns>the object of OrgHierarchyList.</returns>
-        internal async Task<OrgHierarchyList> GetGridJSONbyName(string s_sql, string p_sNodcat, long entityId, LocalCache objCache)
+        internal OrgHierarchyList GetGridJSONbyName(string s_sql, string p_sNodcat, long entityId, LocalCache objCache)
         {
             OrgHierarchyList objReturn = new OrgHierarchyList();
             try
             {
-                using (System.Data.Common.DbDataReader oDbReader = await DbFactory.ExecuteReaderAsync(this.connectionString, s_sql))
+                using (DbReader oDbReader = DbFactory.ExecuteReader(this.connectionString, s_sql))
                 {
-                    if (oDbReader == null || !oDbReader.HasRows)
+                    if (oDbReader == null)
                     {
                         // to show the error message, no data found
                         p_sNodcat = string.Empty; // to get records by saved selected node in user pref xml
@@ -2598,7 +2732,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     }
                     else
                     {
-                        while (await oDbReader.ReadAsync())
+                        while (oDbReader.Read())
                         {
                             switch (p_sNodcat)
                             {
@@ -2766,175 +2900,106 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             switch (sortId)
             {
                 case 1:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                        ? " ORDER BY UPPER(ENTITY_ID) ASC"
-                        : " ORDER BY ENTITY_ID ASC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ENTITY_ID) ASC", " ORDER BY ENTITY_ID ASC");
                     break;
                 case 2:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                        ? " ORDER BY UPPER(ENTITY_TABLE_ID) ASC"
-                        : " ORDER BY ENTITY_TABLE_ID ASC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ENTITY_TABLE_ID) ASC", " ORDER BY ENTITY_TABLE_ID ASC");
                     break;
                 case 3:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                        ? " ORDER BY UPPER(ABBREVIATION) ASC"
-                        : " ORDER BY ABBREVIATION ASC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ABBREVIATION) ASC", " ORDER BY ABBREVIATION ASC");
                     break;
                 case 4:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                      ? " ORDER BY UPPER(ABBREVIATION) ASC, UPPER(LAST_NAME) ASC"
-                      : " ORDER BY ABBREVIATION ASC, LAST_NAME ASC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ABBREVIATION) ASC, UPPER(LAST_NAME) ASC", " ORDER BY ABBREVIATION ASC, LAST_NAME ASC");
                     break;
                 case 5:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                       ? " ORDER BY UPPER(ADDR1) ASC"
-                       : " ORDER BY ADDR1 ASC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ADDR1) ASC", " ORDER BY ADDR1 ASC");
                     break;
                 case 6:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                       ? " ORDER BY UPPER(ADDR2) ASC"
-                       : " ORDER BY ADDR2 ASC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ADDR2) ASC", " ORDER BY ADDR2 ASC");
                     break;
                 case 7:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                      ? " ORDER BY UPPER(CITY) ASC"
-                      : " ORDER BY CITY ASC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(CITY) ASC", " ORDER BY CITY ASC");
                     break;
                 case 8:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                      ? " ORDER BY UPPER(STATE_ID) ASC"
-                      : " ORDER BY STATE_ID ASC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(STATE_ID) ASC", " ORDER BY STATE_ID ASC");
                     break;
                 case 9:
-
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                      ? " ORDER BY UPPER(ZIP_CODE) ASC"
-                      : " ORDER BY ZIP_CODE ASC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ZIP_CODE) ASC", " ORDER BY ZIP_CODE ASC");
                     break;
                 case 10:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                      ? " ORDER BY UPPER(COUNTRY_CODE) ASC"
-                      : " ORDER BY COUNTRY_CODE ASC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(COUNTRY_CODE) ASC", " ORDER BY COUNTRY_CODE ASC");
                     break;
                 case 11:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                      ? " ORDER BY UPPER(DELETED_FLAG) ASC"
-                      : " ORDER BY DELETED_FLAG ASC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(DELETED_FLAG) ASC", " ORDER BY DELETED_FLAG ASC");
                     break;
                 case 12:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                      ? " ORDER BY UPPER(EFFECTIVE_DATE) ASC"
-                      : " ORDER BY EFFECTIVE_DATE ASC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(EFFECTIVE_DATE) ASC", " ORDER BY EFFECTIVE_DATE ASC");
                     break;
                 case 13:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                      ? " ORDER BY UPPER(EXPIRATION_DATE) ASC"
-                      : " ORDER BY EXPIRATION_DATE ASC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(EXPIRATION_DATE) ASC", " ORDER BY EXPIRATION_DATE ASC");
                     break;
                 case 14:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                      ? " ORDER BY UPPER(ADDED_BY_USER) ASC"
-                      : " ORDER BY ADDED_BY_USER ASC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ADDED_BY_USER) ASC", " ORDER BY ADDED_BY_USER ASC");
                     break;
                 case 15:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                      ? " ORDER BY UPPER(UPDATED_BY_USER) ASC"
-                      : " ORDER BY UPDATED_BY_USER ASC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(UPDATED_BY_USER) ASC", " ORDER BY UPDATED_BY_USER ASC");
                     break;
                 case 16:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                      ? " ORDER BY UPPER(DTTM_RCD_ADDED) ASC"
-                      : " ORDER BY DTTM_RCD_ADDED ASC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(DTTM_RCD_ADDED) ASC", " ORDER BY DTTM_RCD_ADDED ASC");
                     break;
                 case 17:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                      ? " ORDER BY UPPER(DTTM_RCD_LAST_UPD) ASC"
-                      : " ORDER BY DTTM_RCD_LAST_UPD ASC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(DTTM_RCD_LAST_UPD) ASC", " ORDER BY DTTM_RCD_LAST_UPD ASC");
                     break;
                 case 18:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                      ? " ORDER BY UPPER(ENTITY_ID) DESC"
-                      : " ORDER BY ENTITY_ID DESC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ENTITY_ID) DESC", " ORDER BY ENTITY_ID DESC");
                     break;
                 case 19:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                      ? " ORDER BY UPPER(ENTITY_TABLE_ID) DESC"
-                      : " ORDER BY ENTITY_TABLE_ID DESC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ENTITY_TABLE_ID) DESC", " ORDER BY ENTITY_TABLE_ID DESC");
                     break;
                 case 20:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                      ? " ORDER BY UPPER(ABBREVIATION) DESC"
-                      : " ORDER BY ABBREVIATION DESC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ABBREVIATION) DESC", " ORDER BY ABBREVIATION DESC");
                     break;
                 case 21:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                      ? " ORDER BY UPPER(ABBREVIATION) DESC, UPPER(LAST_NAME) DESC"
-                      : " ORDER BY ABBREVIATION DESC, LAST_NAME DESC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ABBREVIATION) DESC, UPPER(LAST_NAME) DESC", " ORDER BY ABBREVIATION DESC, LAST_NAME DESC");
                     break;
                 case 22:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                      ? " ORDER BY UPPER(ADDR1) DESC"
-                      : " ORDER BY ADDR1 DESC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ADDR1) DESC", " ORDER BY ADDR1 DESC");
                     break;
                 case 23:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                      ? " ORDER BY UPPER(ADDR2) DESC"
-                      : " ORDER BY ADDR2 DESC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ADDR2) DESC", " ORDER BY ADDR2 DESC");
                     break;
                 case 24:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                      ? " ORDER BY UPPER(CITY) DESC"
-                      : " ORDER BY CITY DESC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(CITY) DESC", " ORDER BY CITY DESC");
                     break;
                 case 25:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                      ? " ORDER BY UPPER(STATE_ID) DESC"
-                      : " ORDER BY STATE_ID DESC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(STATE_ID) DESC", " ORDER BY STATE_ID DESC");
                     break;
                 case 26:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                      ? " ORDER BY UPPER(ZIP_CODE) DESC"
-                      : " ORDER BY ZIP_CODE DESC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ZIP_CODE) DESC", " ORDER BY ZIP_CODE DESC");
                     break;
                 case 27:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                      ? " ORDER BY UPPER(COUNTRY_CODE) DESC"
-                      : " ORDER BY COUNTRY_CODE DESC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(COUNTRY_CODE) DESC", " ORDER BY COUNTRY_CODE DESC");
                     break;
                 case 28:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                      ? " ORDER BY UPPER(DELETED_FLAG) DESC"
-                      : " ORDER BY DELETED_FLAG DESC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(DELETED_FLAG) DESC", " ORDER BY DELETED_FLAG DESC");
                     break;
                 case 29:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                      ? " ORDER BY UPPER(EFFECTIVE_DATE) DESC"
-                      : " ORDER BY EFFECTIVE_DATE DESC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(EFFECTIVE_DATE) DESC", " ORDER BY EFFECTIVE_DATE DESC");
                     break;
                 case 30:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                      ? " ORDER BY UPPER(EXPIRATION_DATE) DESC"
-                      : " ORDER BY EXPIRATION_DATE DESC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(EXPIRATION_DATE) DESC", " ORDER BY EXPIRATION_DATE DESC");
                     break;
                 case 31:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                      ? " ORDER BY UPPER(ADDED_BY_USER) DESC"
-                      : " ORDER BY ADDED_BY_USER DESC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(ADDED_BY_USER) DESC", " ORDER BY ADDED_BY_USER DESC");
                     break;
                 case 32:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                      ? " ORDER BY UPPER(UPDATED_BY_USER) DESC"
-                      : " ORDER BY UPDATED_BY_USER DESC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(UPDATED_BY_USER) DESC", " ORDER BY UPDATED_BY_USER DESC");
                     break;
                 case 33:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                      ? " ORDER BY UPPER(DTTM_RCD_ADDED) DESC"
-                      : " ORDER BY DTTM_RCD_ADDED DESC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(DTTM_RCD_ADDED) DESC", " ORDER BY DTTM_RCD_ADDED DESC");
                     break;
                 case 34:
-                    returnValue = systemSettings.OracleCaseIns != default(int)
-                      ? " ORDER BY UPPER(DTTM_RCD_LAST_UPD) DESC"
-                      : " ORDER BY DTTM_RCD_LAST_UPD DESC";
+                    returnValue = this.GetSortOrder(systemSettings.OracleCaseIns != default(int), " ORDER BY UPPER(DTTM_RCD_LAST_UPD) DESC", " ORDER BY DTTM_RCD_LAST_UPD DESC");
                     break;
                 default:
                     returnValue = " ORDER BY ABBREVIATION ASC ";
@@ -2944,6 +3009,15 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             return returnValue;
         }
 
+        private string GetSortOrder(bool oracleCaseIns, string upperCaseQuery, string normalQuery)
+        {
+            if (oracleCaseIns)
+            {
+                return upperCaseQuery;
+            }
+
+            return normalQuery;
+        }
         /// <summary>
         /// Used to Set Effective Date.
         /// </summary>
@@ -2960,65 +3034,14 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 {
                     case EVENT:
                         sSql = "SELECT DATE_OF_EVENT FROM EVENT WHERE EVENT_ID= ~p_lRowId1~";
-
-                        if (string.IsNullOrEmpty(this.eventDate))
-                        {
-                            dictParams.Add("p_lRowId1", p_lRowId);
-                            using (objReader = DbFactory.ExecuteReader(this.connectionString, sSql, dictParams))
-                            {
-                                dictParams.Clear();
-
-                                if (objReader != null)
-                                {
-                                    if (objReader.Read())
-                                    {
-                                        this.eventDate = Convert.ToString(objReader.GetValue("date_of_event"));
-                                    }
-                                }
-                            }
-                        }
-
+                        SetEventDate(sSql, p_lRowId);
                         break;
 
                     case POLICYENH:
-                        if (string.IsNullOrEmpty(this.policyDate))
-                        {
-                            sSql = "SELECT EFFECTIVE_DATE FROM POLICY_X_TERM_ENH WHERE POLICY_ID= ~p_lRowId2~ ORDER BY TERM_ID DESC";
-                            dictParams.Add("p_lRowId2", p_lRowId);
-                            using (objReader = DbFactory.ExecuteReader(this.connectionString, sSql, dictParams))
-                            {
-                                dictParams.Clear();
-
-                                if (objReader != null)
-                                {
-                                    if (objReader.Read())
-                                    {
-                                        this.policyDate = Convert.ToString(objReader.GetValue("EFFECTIVE_DATE"));
-                                    }
-                                }
-                            }
-                        }
-
+                        SetEnhPolicyDate(p_lRowId);
                         break;
                     case POLICY:
-                        if (string.IsNullOrEmpty(this.policyDate))
-                        {
-                            sSql = "SELECT EFFECTIVE_DATE FROM POLICY WHERE POLICY_ID= ~p_lRowId3~";
-                            dictParams.Add("p_lRowId3", p_lRowId);
-                            using (objReader = DbFactory.ExecuteReader(this.connectionString, sSql, dictParams))
-                            {
-                                dictParams.Clear();
-
-                                if (objReader != null)
-                                {
-                                    if (objReader.Read())
-                                    {
-                                        this.policyDate = Convert.ToString(objReader.GetValue("EFFECTIVE_DATE"));
-                                    }
-                                }
-                            }
-                        }
-
+                        SetPolicyDate(p_lRowId);
                         break;
 
                     case CLAIM:
@@ -3056,6 +3079,74 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             catch (Exception ex)
             {
                 throw ex;
+            }
+        }
+
+        private void SetEventDate(string sSql, long p_lRowId)
+        {
+            Dictionary<string, object> dictParams = new Dictionary<string, object>();
+            DbReader objReader;
+            if (string.IsNullOrEmpty(this.eventDate))
+            {
+                dictParams.Add("p_lRowId1", p_lRowId);
+                using (objReader = DbFactory.ExecuteReader(this.connectionString, sSql, dictParams))
+                {
+                    dictParams.Clear();
+
+                    if (objReader != null)
+                    {
+                        if (objReader.Read())
+                        {
+                            this.eventDate = Convert.ToString(objReader.GetValue("date_of_event"));
+                        }
+                    }
+                }
+            }
+        }
+
+        private void SetEnhPolicyDate(long p_lRowId)
+        {
+            if (string.IsNullOrEmpty(this.policyDate))
+            {
+                Dictionary<string, object> dictParams = new Dictionary<string, object>();
+                DbReader objReader;
+                string sSql = "SELECT EFFECTIVE_DATE FROM POLICY_X_TERM_ENH WHERE POLICY_ID= ~p_lRowId2~ ORDER BY TERM_ID DESC";
+                dictParams.Add("p_lRowId2", p_lRowId);
+                using (objReader = DbFactory.ExecuteReader(this.connectionString, sSql, dictParams))
+                {
+                    dictParams.Clear();
+
+                    if (objReader != null)
+                    {
+                        if (objReader.Read())
+                        {
+                            this.policyDate = Convert.ToString(objReader.GetValue("EFFECTIVE_DATE"));
+                        }
+                    }
+                }
+            }
+        }
+
+        private void SetPolicyDate(long p_lRowId)
+        {
+            if (string.IsNullOrEmpty(this.policyDate))
+            {
+                Dictionary<string, object> dictParams = new Dictionary<string, object>();
+                DbReader objReader;
+                string sSql = "SELECT EFFECTIVE_DATE FROM POLICY WHERE POLICY_ID= ~p_lRowId3~";
+                dictParams.Add("p_lRowId3", p_lRowId);
+                using (objReader = DbFactory.ExecuteReader(this.connectionString, sSql, dictParams))
+                {
+                    dictParams.Clear();
+
+                    if (objReader != null)
+                    {
+                        if (objReader.Read())
+                        {
+                            this.policyDate = Convert.ToString(objReader.GetValue("EFFECTIVE_DATE"));
+                        }
+                    }
+                }
             }
         }
 
@@ -3305,14 +3396,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 {
                     if (!string.IsNullOrEmpty(p_tableName) && string.Compare(p_tableName, "nothing", true) != 0)
                     {
-                        if (p_lRowId != 0)
-                        {
-                            this.SetEffectiveDate(p_tableName, p_lRowId);
-                        }
-                        else
-                        {
-                            this.systemDate = Conversion.GetDate(DateTime.Now.ToShortDateString());
-                        }
+                        this.SetDates(p_lRowId, p_tableName);
                     }
 
                     if (!string.IsNullOrEmpty(this.sNodCat))
@@ -3385,14 +3469,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 {
                     if (!string.IsNullOrEmpty(p_tableName) && string.Compare(p_tableName, "nothing", true) != 0)
                     {
-                        if (p_lRowId != 0)
-                        {
-                            this.SetEffectiveDate(p_tableName, p_lRowId);
-                        }
-                        else
-                        {
-                            this.systemDate = Conversion.GetDate(DateTime.Now.ToShortDateString());
-                        }
+                        this.SetDates(p_lRowId, p_tableName);
                     }
 
                     if (!string.IsNullOrEmpty(this.sNodCat))
@@ -3432,6 +3509,23 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             }
 
             return objOrg;
+        }
+
+        /// <summary>
+        /// Set Dates.
+        /// </summary>
+        /// <param name="p_lRowId">Row Id.</param>
+        /// <param name="p_tableName">table Name.</param>
+        internal void SetDates(long p_lRowId, string p_tableName)
+        {
+            if (p_lRowId != 0)
+            {
+                this.SetEffectiveDate(p_tableName, p_lRowId);
+            }
+            else
+            {
+                this.systemDate = Conversion.GetDate(DateTime.Now.ToShortDateString());
+            }
         }
 
         /// <summary>
@@ -3553,49 +3647,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
 
                 if (string.IsNullOrEmpty(this.sNodCat))
                 {
-                    // coming from database
-                    if (!string.IsNullOrEmpty(sXml))
-                    {
-                        objElem = (XmlElement)objPrefXml.SelectSingleNode("//OrgViewNet");
-                        if (objElem != null)
-                        {
-                            nodeCat = this.sNodCat = objElem.GetAttribute("vid");
-                            if (string.IsNullOrWhiteSpace(this.sFilter) || string.Compare(this.sFilter, "0", true) == 0)
-                            {
-                                this.sFilter = objElem.GetAttribute("filter");
-                            }
-
-                            iPrefXml = 1;
-                        }
-
-                        if (!string.IsNullOrEmpty(this.sFilter))
-                        {
-                            objElem = (XmlElement)objPrefXml.SelectSingleNode("//OrgViewNet");
-                            if (objElem != null)
-                            {
-                                objElem.SetAttribute("filter", this.sFilter);
-                            }
-                            else
-                            {
-                                objElem = (XmlElement)objPrefXml.SelectSingleNode("setting");
-                                objNewElem = (XmlElement)objPrefXml.ImportNode(this.GetNewElement("OrgViewNet"), true);
-                                objNewElem.SetAttribute("vid", this.sNodCat);
-                                objNewElem.SetAttribute("filter", this.sFilter);
-                                objElem.AppendChild(objNewElem);
-                            }
-
-                            sXml = objPrefXml.InnerXml;
-                            if (!bLoadLevel)
-                            {
-                                this.UpdateUserPrefXML(this.connectionString, this.userId, sXml);
-                            }
-                        }
-
-                        if (string.IsNullOrEmpty(this.sNodCat))
-                        {
-                            nodeCat = this.sNodCat = "C";
-                        }
-                    }
+                    iPrefXml = SetOrgPrefrence(sXml, objElem, objPrefXml, bLoadLevel, out nodeCat);
                 }
                 else
                 {
@@ -3606,11 +3658,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         objElem = (XmlElement)objPrefXml.SelectSingleNode("//OrgViewNet");
                         if (objElem != null)
                         {
-                            if (this.sFilter == string.Empty)
-                            {
-                                this.sFilter = objElem.GetAttribute("filter");
-                            }
-
+                            SetFilterLocal(objElem);
                             objElem.SetAttribute("vid", this.sNodCat);
                             objElem.SetAttribute("filter", this.sFilter);
                         }
@@ -3624,17 +3672,11 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         }
 
                         sXml = objPrefXml.InnerXml;
-                        if (!bLoadLevel)
-                        {
-                            this.UpdateUserPrefXML(this.connectionString, this.userId, sXml);
-                        }
+                        UserPrefOnLoadLevel(bLoadLevel, true, sXml);
                     }
                     else
                     {
-                        if (!bLoadLevel)
-                        {
-                            this.InsertUserPrefXML(this.connectionString, sXml, this.userId);
-                        }
+                        UserPrefOnLoadLevel(bLoadLevel, false, sXml);
                     }
                 }
             }
@@ -3644,6 +3686,54 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             }
 
             nodeCat = this.sNodCat;
+            return iPrefXml;
+        }
+
+        private int SetOrgPrefrence(string sXml, XmlElement objElem, XmlDocument objPrefXml, bool bLoadLevel, out string nodeCat)
+        {
+            int iPrefXml = 0;
+            nodeCat = string.Empty;
+            XmlElement objNewElem = null;
+            if (!string.IsNullOrEmpty(sXml))
+            {
+                objElem = (XmlElement)objPrefXml.SelectSingleNode("//OrgViewNet");
+                if (objElem != null)
+                {
+                    nodeCat = this.sNodCat = objElem.GetAttribute("vid");
+                    SetFilterLocal(objElem);
+
+                    iPrefXml = 1;
+                }
+
+                if (!string.IsNullOrEmpty(this.sFilter))
+                {
+                    objElem = (XmlElement)objPrefXml.SelectSingleNode("//OrgViewNet");
+                    if (objElem != null)
+                    {
+                        objElem.SetAttribute("filter", this.sFilter);
+                    }
+                    else
+                    {
+                        objElem = (XmlElement)objPrefXml.SelectSingleNode("setting");
+                        objNewElem = (XmlElement)objPrefXml.ImportNode(this.GetNewElement("OrgViewNet"), true);
+                        objNewElem.SetAttribute("vid", this.sNodCat);
+                        objNewElem.SetAttribute("filter", this.sFilter);
+                        objElem.AppendChild(objNewElem);
+                    }
+
+                    sXml = objPrefXml.InnerXml;
+                    if (!bLoadLevel)
+                    {
+                        this.UpdateUserPrefXML(this.connectionString, this.userId, sXml);
+                    }
+                }
+
+                if (string.IsNullOrEmpty(this.sNodCat))
+                {
+                    nodeCat = this.sNodCat = "C";
+                }
+            }
+
             return iPrefXml;
         }
 
@@ -3664,10 +3754,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             try
             {
                 objPrefXml = new XmlDocument();
-                if (this.isError == false)
-                {
-                    this.sNodCat = nodeCategory;
-                }
+                SetNodeValue(nodeCategory);
 
                 sXml = this.GetUserPrefXml(this.connectionString, this.userId);
                 if (!string.IsNullOrEmpty(sXml))
@@ -3687,48 +3774,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 if (string.IsNullOrEmpty(this.sNodCat))
                 {
                     // coming from database
-                    if (!string.IsNullOrEmpty(sXml))
-                    {
-                        objElem = (XmlElement)objPrefXml.SelectSingleNode("//OrgViewNet");
-                        if (objElem != null)
-                        {
-                            this.sNodCat = objElem.GetAttribute("vid");
-                            if (string.IsNullOrWhiteSpace(this.sFilter) || string.Compare(this.sFilter, "0", true) == 0)
-                            {
-                                this.sFilter = objElem.GetAttribute("filter");
-                            }
-
-                            iPrefXml = 1;
-                        }
-
-                        if (!string.IsNullOrEmpty(this.sFilter))
-                        {
-                            objElem = (XmlElement)objPrefXml.SelectSingleNode("//OrgViewNet");
-                            if (objElem != null)
-                            {
-                                objElem.SetAttribute("filter", this.sFilter);
-                            }
-                            else
-                            {
-                                objElem = (XmlElement)objPrefXml.SelectSingleNode("setting");
-                                objNewElem = (XmlElement)objPrefXml.ImportNode(this.GetNewElement("OrgViewNet"), true);
-                                objNewElem.SetAttribute("vid", this.sNodCat);
-                                objNewElem.SetAttribute("filter", this.sFilter);
-                                objElem.AppendChild(objNewElem);
-                            }
-
-                            sXml = objPrefXml.InnerXml;
-                            if (!bLoadLevel)
-                            {
-                                this.UpdateUserPrefXML(this.connectionString, this.userId, sXml);
-                            }
-                        }
-
-                        if (string.IsNullOrEmpty(this.sNodCat))
-                        {
-                            this.sNodCat = "C";
-                        }
-                    }
+                    iPrefXml = SetReturnValue(sXml, objPrefXml, bLoadLevel);
                 }
                 else
                 {
@@ -3738,10 +3784,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         objElem = (XmlElement)objPrefXml.SelectSingleNode("//OrgViewNet");
                         if (objElem != null)
                         {
-                            if (this.sFilter == string.Empty)
-                            {
-                                this.sFilter = objElem.GetAttribute("filter");
-                            }
+                            SetFilterLocal(objElem);
 
                             objElem.SetAttribute("vid", this.sNodCat);
                             objElem.SetAttribute("filter", this.sFilter);
@@ -3756,17 +3799,12 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         }
 
                         sXml = objPrefXml.InnerXml;
-                        if (!bLoadLevel)
-                        {
-                            this.UpdateUserPrefXML(this.connectionString, this.userId, sXml);
-                        }
+
+                        UserPrefOnLoadLevel(bLoadLevel, true, sXml);
                     }
                     else
                     {
-                        if (!bLoadLevel)
-                        {
-                            this.InsertUserPrefXML(this.connectionString, sXml, this.userId);
-                        }
+                        UserPrefOnLoadLevel(bLoadLevel, false, sXml);
                     }
                 }
             }
@@ -3776,6 +3814,81 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             }
 
             return iPrefXml;
+        }
+
+        private void UserPrefOnLoadLevel(bool isLoadLevel, bool isUpdate, string sXml)
+        {
+            if (!isLoadLevel && isUpdate)
+            {
+                this.UpdateUserPrefXML(this.connectionString, this.userId, sXml);
+            }
+            else
+            {
+                this.InsertUserPrefXML(this.connectionString, sXml, this.userId);
+            }
+        }
+
+        private int SetReturnValue(string sXml, XmlDocument objPrefXml, bool bLoadLevel)
+        {
+            int iPrefXml = 0;
+            XmlElement objNewElem = null;
+            if (!string.IsNullOrEmpty(sXml))
+            {
+                XmlElement objElem = (XmlElement)objPrefXml.SelectSingleNode("//OrgViewNet");
+                if (objElem != null)
+                {
+                    this.sNodCat = objElem.GetAttribute("vid");
+                    SetFilterLocal(objElem);
+
+                    iPrefXml = 1;
+                }
+
+                if (!string.IsNullOrEmpty(this.sFilter))
+                {
+                    objElem = (XmlElement)objPrefXml.SelectSingleNode("//OrgViewNet");
+                    if (objElem != null)
+                    {
+                        objElem.SetAttribute("filter", this.sFilter);
+                    }
+                    else
+                    {
+                        objElem = (XmlElement)objPrefXml.SelectSingleNode("setting");
+                        objNewElem = (XmlElement)objPrefXml.ImportNode(this.GetNewElement("OrgViewNet"), true);
+                        objNewElem.SetAttribute("vid", this.sNodCat);
+                        objNewElem.SetAttribute("filter", this.sFilter);
+                        objElem.AppendChild(objNewElem);
+                    }
+
+                    sXml = objPrefXml.InnerXml;
+                    if (!bLoadLevel)
+                    {
+                        this.UpdateUserPrefXML(this.connectionString, this.userId, sXml);
+                    }
+                }
+
+                if (string.IsNullOrEmpty(this.sNodCat))
+                {
+                    this.sNodCat = "C";
+                }
+            }
+
+            return iPrefXml;
+        }
+
+        private void SetFilterLocal(XmlElement objElem)
+        {
+            if (string.IsNullOrWhiteSpace(this.sFilter) || string.Compare(this.sFilter, "0", true) == 0)
+            {
+                this.sFilter = objElem.GetAttribute("filter");
+            }
+        }
+
+        private void SetNodeValue(string nodeCategory)
+        {
+            if (this.isError == false)
+            {
+                this.sNodCat = nodeCategory;
+            }
         }
 
         /// <summary>
@@ -3998,22 +4111,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                                         OrgHierarchyElement objFacility = this.GetFacilityJSON(format, configKeys, urlHelper, isHttps, ref iNodeCount, lFacilityId, oDbReader, objLocation, isLookup, allowedLevel, this.clientId);
 
                                         lDepartmentId = Convert.ToInt64(oDbReader["DTID"]);
-                                        if (lDepartmentId != lDepartment || lDepartmentId == 0)
-                                        {
-                                            OrgHierarchyElement objDepartment = new OrgHierarchyElement();
-                                            objDepartment.Text = (oDbReader["DT_NAME"].ToString() != string.Empty && oDbReader["DT_NAME"].ToString() != null) ?
-                                                                      oDbReader["DT_AB"].ToString() + "-" + oDbReader["DT_NAME"].ToString() : NOENTITY;
-                                            objFacility.LastName = string.IsNullOrEmpty(oDbReader["DT_NAME"].ToString()) ? string.Empty : oDbReader["DT_NAME"].ToString();
-                                            objFacility.Abbreviation = string.IsNullOrEmpty(oDbReader["DT_AB"].ToString()) ? string.Empty : oDbReader["DT_AB"].ToString();
-                                            objDepartment.Code = "DT";
-                                            objDepartment.Id = Conversion.ConvertObjToInt64(oDbReader["DTID"].ToString(), this.clientId);
-                                            objDepartment.Embedded.Items = null;
-                                            objDepartment.State = new NodeState();
-                                            objDepartment.Children = null;
-                                            iNodeCount = iNodeCount + 1;
-                                            objFacility.Children.Add(objDepartment);
-                                            objFacility.Embedded.Items.Add(objDepartment);
-                                        }
+                                        iNodeCount = GetDepartmentData(lDepartmentId, lDepartment, oDbReader, ref objFacility, iNodeCount);
 
                                         objOrg.Selectedlevel = p_sNodcat;
                                     }
@@ -4041,6 +4139,28 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             {
                 throw ex;
             }
+        }
+
+        private int GetDepartmentData(long lDepartmentId, long lDepartment, System.Data.Common.DbDataReader oDbReader, ref OrgHierarchyElement objFacility, int iNodeCount)
+        {
+            if (lDepartmentId != lDepartment || lDepartmentId == 0)
+            {
+                OrgHierarchyElement objDepartment = new OrgHierarchyElement();
+                objDepartment.Text = (oDbReader["DT_NAME"].ToString() != string.Empty && oDbReader["DT_NAME"].ToString() != null) ?
+                                          oDbReader["DT_AB"].ToString() + "-" + oDbReader["DT_NAME"].ToString() : NOENTITY;
+                objFacility.LastName = string.IsNullOrEmpty(oDbReader["DT_NAME"].ToString()) ? string.Empty : oDbReader["DT_NAME"].ToString();
+                objFacility.Abbreviation = string.IsNullOrEmpty(oDbReader["DT_AB"].ToString()) ? string.Empty : oDbReader["DT_AB"].ToString();
+                objDepartment.Code = "DT";
+                objDepartment.Id = Conversion.ConvertObjToInt64(oDbReader["DTID"].ToString(), this.clientId);
+                objDepartment.Embedded.Items = null;
+                objDepartment.State = new NodeState();
+                objDepartment.Children = null;
+                objFacility.Children.Add(objDepartment);
+                objFacility.Embedded.Items.Add(objDepartment);
+                return iNodeCount + 1;
+            }
+
+            return iNodeCount;
         }
 
         /// <summary>
@@ -4224,19 +4344,30 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 objFacility.Links = GenericHelpers.GetChildLink(configKeys, urlHelper, Convert.ToInt32(objFacility.Id), isHttps);
                 objFacility.State.Disabled = (isLookup && !string.IsNullOrEmpty(allowedLevel) && !allowedLevel.Equals("F")) ? true : false;
                 iNodeCount = iNodeCount + 1;
-                if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
-                {
-                    objFacility.Format = DataFormat.TREE.ToString();
-                    objLocation.Embedded.Items.Add(objFacility);
-                }
-                else
-                {
-                    objFacility.Format = DataFormat.UX.ToString();
-                    objLocation.Children.Add(objFacility);
-                }
+                FormatBy(format, ref objFacility, ref objLocation);
             }
 
             return objFacility;
+        }
+
+        /// <summary>
+        /// Format By.
+        /// </summary>
+        /// <param name="format">The Format.</param>
+        /// <param name="objFacility">Facility.</param>
+        /// <param name="objLocation">Location.</param>
+        private static void FormatBy(string format, ref OrgHierarchyElement objFacility, ref OrgHierarchyElement objLocation)
+        {
+            if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
+            {
+                objFacility.Format = DataFormat.TREE.ToString();
+                objLocation.Embedded.Items.Add(objFacility);
+            }
+            else
+            {
+                objFacility.Format = DataFormat.UX.ToString();
+                objLocation.Children.Add(objFacility);
+            }
         }
 
         /// <summary>
@@ -4276,16 +4407,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 objLocation.Links = GenericHelpers.GetChildLink(configKeys, urlHelper, Convert.ToInt32(objLocation.Id), isHttps);
                 objLocation.State.Disabled = (isLookup && !string.IsNullOrEmpty(allowedLevel) && !allowedLevel.Equals("L")) ? true : false;
                 iNodeCount = iNodeCount + 1;
-                if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
-                {
-                    objLocation.Format = DataFormat.TREE.ToString();
-                    objDivision.Embedded.Items.Add(objLocation);
-                }
-                else
-                {
-                    objLocation.Format = DataFormat.UX.ToString();
-                    objDivision.Children.Add(objLocation);
-                }
+                FormatBy(format, ref objLocation, ref objDivision);
             }
 
             return objLocation;
@@ -4328,16 +4450,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 objDivision.Links = GenericHelpers.GetChildLink(configKeys, urlHelper, Convert.ToInt32(objDivision.Id), isHttps);
                 objDivision.State.Disabled = (isLookup && !string.IsNullOrEmpty(allowedLevel) && !allowedLevel.Equals("D")) ? true : false;
                 iNodeCount = iNodeCount + 1;
-                if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
-                {
-                    objDivision.Format = DataFormat.TREE.ToString();
-                    objRegion.Embedded.Items.Add(objDivision);
-                }
-                else
-                {
-                    objDivision.Format = DataFormat.UX.ToString();
-                    objRegion.Children.Add(objDivision);
-                }
+                FormatBy(format, ref objDivision, ref objRegion);
             }
 
             return objDivision;
@@ -4380,16 +4493,8 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 objRegion.State.Disabled = (isLookup && !string.IsNullOrEmpty(allowedLevel) && !allowedLevel.Equals("R")) ? true : false;
                 iNodeCount = iNodeCount + 1;
                 objRegion.Links = GenericHelpers.GetChildLink(configKeys, urlHelper, Convert.ToInt32(objRegion.Id), isHttps);
-                if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
-                {
-                    objRegion.Format = DataFormat.TREE.ToString();
-                    objOperation.Embedded.Items.Add(objRegion);
-                }
-                else
-                {
-                    objRegion.Format = DataFormat.UX.ToString();
-                    objOperation.Children.Add(objRegion);
-                }
+                FormatBy(format, ref objRegion, ref objOperation);
+
             }
 
             return objRegion;
@@ -4432,16 +4537,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 objOperation.Embedded.Items = new List<OrgHierarchyElement>();
                 objOperation.Children = new List<OrgHierarchyElement>();
                 objOperation.Links = GenericHelpers.GetChildLink(configKeys, urlHelper, Convert.ToInt32(objOperation.Id), isHttps);
-                if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
-                {
-                    objOperation.Format = DataFormat.TREE.ToString();
-                    objCompany.Embedded.Items.Add(objOperation);
-                }
-                else
-                {
-                    objOperation.Format = DataFormat.UX.ToString();
-                    objCompany.Children.Add(objOperation);
-                }
+                FormatBy(format, ref objOperation, ref objCompany);
             }
 
             return objOperation;
@@ -4484,16 +4580,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 objCompany.Children = new List<OrgHierarchyElement>();
                 objCompany.Links = GenericHelpers.GetChildLink(configKeys, urlHelper, Convert.ToInt32(objCompany.Id), isHttps);
                 iNodeCount = iNodeCount + 1;
-                if (string.IsNullOrEmpty(format) || format.Equals("tree", StringComparison.InvariantCultureIgnoreCase))
-                {
-                    objCompany.Format = DataFormat.TREE.ToString();
-                    objClient.Embedded.Items.Add(objCompany);
-                }
-                else
-                {
-                    objCompany.Format = DataFormat.UX.ToString();
-                    objClient.Children.Add(objCompany);
-                }
+                FormatBy(format, ref objCompany, ref objClient);
             }
 
             return objCompany;
@@ -4580,7 +4667,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="oDbReader">Data reader.</param>
         /// <param name="objCache">Local Cache object.</param>
         /// <returns>List of client.</returns>
-        private OrganisationHierarchyListView AddClientData(System.Data.Common.DbDataReader oDbReader, LocalCache objCache)
+        private OrganisationHierarchyListView AddClientData(DbReader oDbReader, LocalCache objCache)
         {
             bool isNull = false;
             OrganisationHierarchyListView objChild = new OrganisationHierarchyListView();
@@ -4614,7 +4701,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="oDbReader">Data reader.</param>
         /// <param name="objCache">Local Cache object.</param>
         /// <returns>List of company.</returns>
-        private OrganisationHierarchyListView AddCompanyData(System.Data.Common.DbDataReader oDbReader, LocalCache objCache)
+        private OrganisationHierarchyListView AddCompanyData(DbReader oDbReader, LocalCache objCache)
         {
             bool isNull = false;
             OrganisationHierarchyListView objChild = new OrganisationHierarchyListView();
@@ -4648,7 +4735,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="oDbReader">Data reader.</param>
         /// <param name="objCache">Local Cache object.</param>
         /// <returns>List of Opeartion.</returns>
-        private OrganisationHierarchyListView AddOperationData(System.Data.Common.DbDataReader oDbReader, LocalCache objCache)
+        private OrganisationHierarchyListView AddOperationData(DbReader oDbReader, LocalCache objCache)
         {
             bool isNull = false;
             OrganisationHierarchyListView objChild = new OrganisationHierarchyListView();
@@ -4682,7 +4769,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="oDbReader">Data reader.</param>
         /// <param name="objCache">Local Cache object.</param>
         /// <returns>List of region.</returns>
-        private OrganisationHierarchyListView AddRegionData(System.Data.Common.DbDataReader oDbReader, LocalCache objCache)
+        private OrganisationHierarchyListView AddRegionData(DbReader oDbReader, LocalCache objCache)
         {
             OrganisationHierarchyListView objChild = new OrganisationHierarchyListView();
             string tmp = string.Empty;
@@ -4716,7 +4803,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="oDbReader">Data reader.</param>
         /// <param name="objCache">Local Cache object.</param>
         /// <returns>List of divison.</returns>
-        private OrganisationHierarchyListView AddDivisonData(System.Data.Common.DbDataReader oDbReader, LocalCache objCache)
+        private OrganisationHierarchyListView AddDivisonData(DbReader oDbReader, LocalCache objCache)
         {
             OrganisationHierarchyListView objChild = new OrganisationHierarchyListView();
             string tmp = string.Empty;
@@ -4750,7 +4837,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="oDbReader">Data reader.</param>
         /// <param name="objCache">Local Cache object.</param>
         /// <returns>List of location.</returns>
-        private OrganisationHierarchyListView AddLocationData(System.Data.Common.DbDataReader oDbReader, LocalCache objCache)
+        private OrganisationHierarchyListView AddLocationData(DbReader oDbReader, LocalCache objCache)
         {
             bool isnull = false;
             OrganisationHierarchyListView objChild = new OrganisationHierarchyListView();
@@ -4786,7 +4873,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="oDbReader">Data reader.</param>
         /// <param name="objCache">Local Cache object.</param>
         /// <returns>List of facility.</returns>
-        private OrganisationHierarchyListView AddFacilityData(System.Data.Common.DbDataReader oDbReader, LocalCache objCache)
+        private OrganisationHierarchyListView AddFacilityData(DbReader oDbReader, LocalCache objCache)
         {
             bool isnull = false;
             OrganisationHierarchyListView objChild = new OrganisationHierarchyListView();
@@ -4822,7 +4909,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         /// <param name="oDbReader">Data reader.</param>
         /// <param name="objCache">Local Cache object.</param>
         /// <returns>List of department.</returns>
-        private OrganisationHierarchyListView AddDepartmentData(System.Data.Common.DbDataReader oDbReader, LocalCache objCache)
+        private OrganisationHierarchyListView AddDepartmentData(DbReader oDbReader, LocalCache objCache)
         {
             bool isnull = false;
             OrganisationHierarchyListView objChild = new OrganisationHierarchyListView();
@@ -4881,6 +4968,17 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     return 1;
             }
         }
+
+        /// <summary>
+        /// AddAdditionalFilter.
+        /// </summary>
+        /// <param name="queryParamenters"></param>
+        /// <param name="cityName"></param>
+        /// <param name="stateId"></param>
+        /// <param name="zipCode"></param>
+        /// <param name="p_sLevel"></param>
+        /// <param name="p_isCaseSensitive"></param>
+        /// <returns>AddAdditionalFilter string.</returns>
         private string AddAdditionalFilter(Dictionary<string, object> queryParamenters, string cityName, long stateId, string zipCode, string p_sLevel, bool p_isCaseSensitive)
         {
             string sSQL = string.Empty;
@@ -4911,29 +5009,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                     }
                 }
 
-                if (zipCode.Trim() != string.Empty)
-                {
-                    if (zipCode.IndexOf("*", 0) > -1)
-                    {
-                        operatorExpresion = "LIKE ";
-                        zipCode = zipCode.Replace("*", "%").Replace("%%", "%");
-                    }
-                    else
-                    {
-                        operatorExpresion = "=";
-                    }
-
-                    if (p_isCaseSensitive == false)
-                    {
-                        sSQL = sSQL + " AND *.ZIP_CODE " + operatorExpresion + "~ZIPCODE~";
-                        queryParamenters.Add("ZIPCODE", zipCode);
-                    }
-                    else
-                    {
-                        sSQL = sSQL + " AND UPPER(*.ZIP_CODE) " + operatorExpresion + "~ZIPCODE~";
-                        queryParamenters.Add("ZIPCODE", zipCode.ToUpper());
-                    }
-                }
+                sSQL = AppendZipCode(zipCode, operatorExpresion, p_isCaseSensitive, sSQL, queryParamenters);
 
                 if (stateId > 0)
                 {
@@ -4980,6 +5056,44 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
         }
 
         /// <summary>
+        /// Append Zip Code.
+        /// </summary>
+        /// <param name="zip Code."></param>
+        /// <param name="operatorExpresion">operator Expresion.</param>
+        /// <param name="p_isCaseSensitive">Is Case Sensitive.</param>
+        /// <param name="sSQL">Query.</param>
+        /// <param name="queryParamenters">Query Paramenters.</param>
+        /// <returns>Zip Query.</returns>
+        private static string AppendZipCode(string zipCode, string operatorExpresion, bool p_isCaseSensitive, string sSQL, Dictionary<string, object> queryParamenters)
+        {
+            if (zipCode.Trim() != string.Empty)
+            {
+                if (zipCode.IndexOf("*", 0) > -1)
+                {
+                    operatorExpresion = "LIKE ";
+                    zipCode = zipCode.Replace("*", "%").Replace("%%", "%");
+                }
+                else
+                {
+                    operatorExpresion = "=";
+                }
+
+                if (p_isCaseSensitive == false)
+                {
+                    sSQL = sSQL + " AND *.ZIP_CODE " + operatorExpresion + "~ZIPCODE~";
+                    queryParamenters.Add("ZIPCODE", zipCode);
+                }
+                else
+                {
+                    sSQL = sSQL + " AND UPPER(*.ZIP_CODE) " + operatorExpresion + "~ZIPCODE~";
+                    queryParamenters.Add("ZIPCODE", zipCode.ToUpper());
+                }
+            }
+
+            return sSQL;
+        }
+
+        /// <summary>
         /// Adds filter clause to the main search query.
         /// </summary>
         /// <param name="cityName">City Filter.</param>
@@ -5006,14 +5120,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         operatorExpresion = "=";
                     }
 
-                    if (p_isCaseSensitive == false)
-                    {
-                        sSQL = " AND *.CITY " + operatorExpresion + "'" + cityName + "'";
-                    }
-                    else
-                    {
-                        sSQL = " AND UPPER(*.CITY) " + operatorExpresion + "'" + cityName.ToUpper() + "'";
-                    }
+                    sSQL = p_isCaseSensitive == false ? " AND *.CITY " + operatorExpresion + "'" + cityName + "'" : " AND UPPER(*.CITY) " + operatorExpresion + "'" + cityName.ToUpper() + "'";
                 }
 
                 if (zipCode.Trim() != string.Empty)
@@ -5028,14 +5135,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                         operatorExpresion = "=";
                     }
 
-                    if (p_isCaseSensitive == false)
-                    {
-                        sSQL = sSQL + " AND *.ZIP_CODE " + operatorExpresion + "'" + zipCode + "'";
-                    }
-                    else
-                    {
-                        sSQL = sSQL + " AND UPPER(*.ZIP_CODE) " + operatorExpresion + "'" + zipCode.ToUpper() + "'";
-                    }
+                    sSQL = p_isCaseSensitive == false ? sSQL + " AND *.ZIP_CODE " + operatorExpresion + "'" + zipCode + "'" : sSQL + " AND UPPER(*.ZIP_CODE) " + operatorExpresion + "'" + zipCode.ToUpper() + "'";
                 }
 
                 if (stateId > 0)
@@ -5342,7 +5442,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             navigationLinks.Last = new Last() { Href = string.Empty };
             navigationLinks.Next = new Next() { Href = string.Empty };
             navigationLinks.Prev = new Prev() { Href = string.Empty };
-            navigationLinks.Self = new Self() { Href = self};
+            navigationLinks.Self = new Self() { Href = self };
             return navigationLinks;
         }
 

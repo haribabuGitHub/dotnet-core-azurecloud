@@ -24,16 +24,6 @@ namespace Utilities.Infrastructure.AdminTracking
         /// </summary>
         private string m_sUser = "";
 
-        /// <summary>
-        /// Private variable for Password
-        /// </summary>
-        private string m_sPwd = "";
-
-        /// <summary>
-		/// Parameters collection to hold key/value
-		/// </summary>
-		private Hashtable m_objParms = null;
-
         private int m_iClientId = 0;
 
         /// <summary>
@@ -50,12 +40,9 @@ namespace Utilities.Infrastructure.AdminTracking
         {
             m_sDsn = p_sDsn;
             m_sUser = p_sUser;
-            m_sPwd = p_sPwd;
             m_iClientId = p_iClientId;
-            m_objParms = new Hashtable();
             configKeys = configJson;
             connectionStrings = ConnectionStringKeys;
-
         }
 
         public XmlDocument GetADMTables()

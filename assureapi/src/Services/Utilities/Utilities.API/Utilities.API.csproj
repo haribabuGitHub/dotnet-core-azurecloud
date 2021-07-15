@@ -7,6 +7,7 @@
     <UserSecretsId>b97914e5-7b77-4b98-b2b8-982942ecc985</UserSecretsId>
     <DockerfileContext>..\..\..</DockerfileContext>
     <DockerComposeProjectPath>..\..\docker-compose.dcproj</DockerComposeProjectPath>
+    <CodeAnalysisRuleSet>..\..\..\.sonarlint\cfmanagercsharp.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
 
   <ItemGroup>
@@ -35,6 +36,10 @@
     <None Remove="App_Data\SecurityPermissions.xml" />
     <None Remove="App_Data\SupplementalUpgradeList.xml" />
     <None Remove="App_Data\UXMDIMenu.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="..\..\..\.sonarlint\cfmanager\CSharp\SonarLint.xml" Link="SonarLint.xml" />
   </ItemGroup>
 
   <ItemGroup>

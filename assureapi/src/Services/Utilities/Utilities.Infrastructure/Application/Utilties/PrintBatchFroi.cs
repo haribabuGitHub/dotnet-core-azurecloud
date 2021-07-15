@@ -17,28 +17,26 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     /// </summary>
     public class PrintBatchFroi : UtilitiesBase
     {
-        static long m_lHighLevel;
-        static long m_lLowLevel;
-        static long m_lExcludeClosedClaims;
-        static string sFromDate = string.Empty;
-        static string sToDate = string.Empty;
-        static string sBatchOption = string.Empty;
-        static string m_sConnstring = string.Empty;
-        static Boolean bState = false;
-        static Boolean bState2 = false;
-        static string m_strPDFOutputPath = string.Empty;
-        private DbConnection m_objDbConnection = null;
+        private long m_lHighLevel;
+        private long m_lLowLevel;
+        private long m_lExcludeClosedClaims;
+        private string sFromDate = string.Empty;
+        private string sToDate = string.Empty;
+        private string sBatchOption = string.Empty;
+        private readonly string m_sConnstring;
+        private Boolean bState = false;
+        private Boolean bState2 = false;
         private int m_iClientId = 0;
 
         /// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration configKeys;
+		private readonly IConfiguration configKeys;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
-        private ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
 
         /// <summary>
         /// Default Constructor with Connection String
@@ -51,19 +49,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             m_sConnstring = p_sConnString;
             configKeys = configJson;
             connectionStrings = ConnectionStringKeys;
-            this.Initialize(m_sConnstring, m_iClientId);
+            this.Initialize( m_iClientId);
         }
 
         /// <summary>
         /// Initialize the properties and variables
         /// </summary>
-        private void Initialize(string p_sConnString, int p_iClientId)
+        private void Initialize(int p_iClientId)
         {
             m_iClientId = p_iClientId;
-            m_sConnstring = p_sConnString;
             base.Initialize();
-            m_objDbConnection = DbFactory.GetDbConnection(m_sConnstring);
-            m_objDbConnection.Open();
+          
         }
 
         /// <summary>
@@ -76,7 +72,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sSQL = "";
             DbReader objDbReader = null;
             XmlElement objControlXMLElement = null;
-            XmlElement objLstRow = null;
             XmlElement objRowTxt = null;
             SysSettings objsettings = null;
             XmlNode objXmlNodeState1 = null;
@@ -124,7 +119,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     {
                         while (objDbReader.Read())
                         {
-                            objLstRow = p_objXmlDocument.CreateElement("Option");
+                            XmlElement objLstRow = p_objXmlDocument.CreateElement("Option");
                             objRowTxt = p_objXmlDocument.CreateElement("RowId");
                             objRowTxt.InnerText = string.Format("{0:00000}", objDbReader["CLAIM_ID"]);
                             objLstRow.AppendChild(objRowTxt);
@@ -197,7 +192,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sSortColumnFroi = string.Empty;
             string sSortColumnAcord = string.Empty;
             string sDate = string.Empty;
-            DbReader objDbReader = null;
+            
             try
             {
 
@@ -220,20 +215,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sSQL = "SELECT DOCUMENT_ID,DOCUMENT_FILENAME,CREATE_DATE FROM  DOCUMENT WHERE DOCUMENT_FILENAME LIKE '%FROI_FINAL_%' AND UPLOAD_STATUS=-1 ORDER BY " + sSortColumnFroi + " " + sSortFroi;
 
                 }
-                using (objDbReader = DbFactory.GetDbReader(m_sConnstring, sSQL))
+                using (DbReader objDbReader = DbFactory.GetDbReader(m_sConnstring, sSQL))
                 {
-                    if (objDbReader != null)
-                    {
                         while (objDbReader.Read())
                         {
                             strFileName = objDbReader.GetString("DOCUMENT_FILENAME");
                             iDocId = objDbReader.GetInt32("DOCUMENT_ID");
                             sDate = objDbReader.GetString("CREATE_DATE");
                             sDate = Conversion.GetDBDTTMFormat(sDate, "d", "t");
-                            if (strFileName.Contains("FROI_FINAL"))
-                                strArray = strFileName.Split('_');
-                            else
-                                continue;
+                        if (!strFileName.Contains("FROI_FINAL"))
+                            continue;    
+                          
+                        strArray = strFileName.Split('_');
                           
                             sBatchId = strArray[3];
 
@@ -254,7 +247,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
 
                         }
-                    }
                 }
                 if (sSortColumnAcord == null || sSortColumnAcord == "")
                 {
@@ -266,22 +258,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sSQL = "SELECT DOCUMENT_ID,DOCUMENT_FILENAME,CREATE_DATE FROM  DOCUMENT WHERE DOCUMENT_FILENAME LIKE '%ACORD_FINAL_%' AND UPLOAD_STATUS=-1 ORDER BY " + sSortColumnAcord + " " + sSortAcord;
 
                 }
-                using (objDbReader = DbFactory.GetDbReader(m_sConnstring, sSQL))
+                using (DbReader objDbReader = DbFactory.GetDbReader(m_sConnstring, sSQL))
                 {
-                    if (objDbReader != null)
-                    {
                         while (objDbReader.Read())
                         {
                             strFileName = objDbReader.GetString("DOCUMENT_FILENAME");
                             iDocId = objDbReader.GetInt32("DOCUMENT_ID");
                             sDate = objDbReader.GetString("CREATE_DATE");
                             sDate = Conversion.GetDBDTTMFormat(sDate, "d", "t");
-                            if (strFileName.Contains("ACORD_FINAL"))
-                                strArray = strFileName.Split('_');
-                            else
+                            if (!strFileName.Contains("ACORD_FINAL"))
                                 continue;
-                           
-                            sBatchId = strArray[3];
+
+                        strArray = strFileName.Split('_');
+                        sBatchId = strArray[3];
 
                            
                                 iSNo4Acord = iSNo4Acord + 1;
@@ -300,13 +289,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
 
                         }
-                    }
                 }
     
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException )
             {
-                throw p_objEx;
+                throw ;
             }
             catch (Exception p_objEx)
             {
@@ -437,7 +425,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
 
 
-        private static string LoadSQL_Acord(int p_iClientId, IConfiguration appConfigKeys, ConnectionStrings conStr)
+        private  string LoadSQL_Acord(int p_iClientId, IConfiguration appConfigKeys, ConnectionStrings conStr)
         {
 
             string sTmp = string.Empty;
@@ -572,7 +560,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         }
 
 
-        private static string LoadSQL_Froi(int p_iClientId, IConfiguration appConfigKeys, ConnectionStrings conStr)
+        private  string LoadSQL_Froi(int p_iClientId, IConfiguration appConfigKeys, ConnectionStrings conStr)
         {
 
             string sTmp = string.Empty;
@@ -704,7 +692,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         }
 
-        private static string sGetOrgHierarchyLevel(long lLevel, int p_iClientId)
+        private  string sGetOrgHierarchyLevel(long lLevel, int p_iClientId)
         {
 
             string sSQL = "";
@@ -752,7 +740,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         }
 
 
-        private static string ClaimSelectOptionsSQL(string sHistoryTable)
+        private  string ClaimSelectOptionsSQL(string sHistoryTable)
         {
             string SQL = string.Empty;
 
@@ -823,28 +811,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sSQL = "";
             int iClaimId = 0;
             string sJuris = string.Empty;
-           
             string sSelected = string.Empty;
+            DbConnection m_objDbConnection = null;
             string[] arrSelected;
-            DbReader objDbReader = null;
-
             try
             {
                
                 sSelected = p_objXmlDocument.SelectSingleNode("//SelectedRowId").InnerText;
-
-
                 sSQL = "SELECT MAX(BATCH_ID) FROM BATCH_PRINT";
-                using (objDbReader = DbFactory.GetDbReader(m_sConnstring, sSQL))
+                using (DbReader objDbReader = DbFactory.GetDbReader(m_sConnstring, sSQL))
                 {
-                    if (objDbReader != null)
-                    {
                         if (objDbReader.Read())
                             iBatchId = Conversion.ConvertStrToInteger(objDbReader[0].ToString()) + 1;
                         else
                             iBatchId = 1;
-
-                    }
                 }
 
 
@@ -853,20 +833,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     arrSelected = sSelected.Split(' ');
                     if (arrSelected.Length > 0)
                     {
+                        m_objDbConnection = DbFactory.GetDbConnection(m_sConnstring);
+                        m_objDbConnection.Open();
                         for (int i = 0; i < arrSelected.Length; i++)
                         {
                             iClaimId = Conversion.ConvertStrToInteger(arrSelected[i].ToString());
                             sSQL = "SELECT STATES.STATE_ID FROM CLAIM,STATES WHERE CLAIM_ID= " + iClaimId + " AND CLAIM.FILING_STATE_ID = STATES.STATE_ROW_ID";
-                            using (objDbReader = DbFactory.GetDbReader(m_sConnstring, sSQL))
+                            using (DbReader objDbReader = DbFactory.GetDbReader(m_sConnstring, sSQL))
                             {
-                                if (objDbReader != null)
-                                {
                                     if (objDbReader.Read())
                                         sJuris = objDbReader.GetString("STATE_ID");
                                     else
                                         sJuris = "";
-
-                                }
                             }
                             sSQL = "INSERT INTO BATCH_PRINT(BATCH_ID,CLAIM_ID,JURISDICTION,PRINTED_STATUS) VALUES (" + iBatchId + "," + iClaimId + ",'" + sJuris + "',0)";
                             m_objDbConnection.ExecuteNonQuery(sSQL);
@@ -887,8 +865,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             finally
             {
-                if (objDbReader != null)
-                    objDbReader.Close();
                 if (m_objDbConnection != null)
                     m_objDbConnection.Dispose();
             }
@@ -911,6 +887,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             DbReader objDbReader = null;
             int iLen = 0;
             int iForm_id = 0;
+            DbConnection m_objDbConnection = null;
             try
             {
                 sSelected = p_objXmlDocument.SelectSingleNode("//SelectedRowId").InnerText;
@@ -933,6 +910,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (sSelected.Trim() != "")
                 {
                     arrSelected = sSelected.Split(' ');
+                    m_objDbConnection = DbFactory.GetDbConnection(m_sConnstring);
+                    m_objDbConnection.Open();
                     if (arrSelected.Length > 0)
                     {
                         for (int i = 0; i < arrSelected.Length; i++)
@@ -952,7 +931,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
 
                 XMLDoc = p_objXmlDocument;
-                //Save();
                 return p_objXmlDocument;
             }
             catch (Exception p_objEx)

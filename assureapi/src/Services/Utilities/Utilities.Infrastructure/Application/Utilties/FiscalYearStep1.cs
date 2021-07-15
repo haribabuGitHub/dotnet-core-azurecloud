@@ -73,44 +73,38 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		#endregion
 
 		#region private variables
-		private string m_sDSN="";
+		private string m_sDSN;
         private int iLangCode= 1033;
 		private const string sTab="                        ";
-        private int m_iClientId = 0;
-        UserLogin m_objUserLogin = null;
+        private readonly int m_iClientId = 0;
+        readonly UserLogin m_objUserLogin = null;
 
 		/// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration localConfig;
+		private readonly IConfiguration localConfig;
 
 		/// <summary>
 		/// Connection String List property
 		/// </summary>
-		private ConnectionStrings connectionStrings;
+		private readonly ConnectionStrings connectionStrings;
 
-		#endregion
-
-		#region Properties
-		public string DSN
-		{
-			set
-			{
-				m_sDSN=value;
-			}	
-
-		}
-        public int LanguageCode
+        #endregion
+        
+        #region Properties
+        public void SetDSN(string value)
         {
-            set
-            {
-                iLangCode = value;
-            }
+            m_sDSN = value;
         }
-		#endregion
 
-		#region Constructor
-		public FiscalYearWizard(string p_sConnectString, int p_iClientId, UserLogin p_objUserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public void SetLanguageCode(int value)
+        {
+            iLangCode = value;
+        }
+        #endregion
+
+        #region Constructor
+        public FiscalYearWizard(string p_sConnectString, int p_iClientId, UserLogin p_objUserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
 		{
 			m_sDSN=p_sConnectString;
             m_iClientId = p_iClientId;
@@ -123,8 +117,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		#region Private Functions
 		private string GetAttributeValue(XmlDocument p_objXmlDocument,string p_sValue,string p_sAttName)
 		{
-			XmlNode objNode=null;
-			objNode=p_objXmlDocument.SelectSingleNode("//"+p_sValue);
+			XmlNode objNode =p_objXmlDocument.SelectSingleNode("//"+p_sValue);
 			if (objNode!=null)
 			{
 				if (objNode.Attributes[p_sAttName]!=null)
@@ -143,8 +136,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		}
 		private string GetValue(XmlDocument p_objXmlDocument,string p_sValue)
 		{
-			XmlNode objNode=null;
-			objNode=p_objXmlDocument.SelectSingleNode("//"+p_sValue);
+			XmlNode objNode =p_objXmlDocument.SelectSingleNode("//"+p_sValue);
 			if (objNode!=null)
 			{
 				if (objNode.InnerText!=null)
@@ -171,91 +163,78 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>Xml containg Quaters data</returns>
 		public XmlDocument BuildQuaters(XmlDocument p_objDOC)
 		{
-			XmlNode objNode=null;
-            XmlNode objFiscalYear = null; 
-			XmlDocument objDOM=null;
-			XmlElement objElemParent=null;
-			XmlElement objElemChild=null;
+			XmlNode objNode;
+            XmlNode objFiscalYear; 
+			XmlDocument objDOM;
+			XmlElement objElemParent;
+			XmlElement objElemChild;
 			string sFYStart="";
-			string sFYEnd="";
-			string sTempDate="";
             bool bOverlapFlag = false;
-            string sSql = string.Empty;
             DbReader objReader = null;
-            string sLob = string.Empty;
-            string sOrgId = string.Empty;
             string sSqlAnd = string.Empty;
-            string sFiscalYear = string.Empty;
-            string sCountryCode = string.Empty;
             StringBuilder strSQL = new StringBuilder();
-            Dictionary<string, object> dictParams = new Dictionary<string, object>();
-            
-
+            Dictionary<string, object> dictParams = new Dictionary<string, object>();           
 			try
-			{
-                
+			{               
 				objDOM =new XmlDocument();
 				objElemParent = objDOM.CreateElement("FiscalYearWizard");
 				objDOM.AppendChild(objElemParent);
 				objElemChild=objDOM.CreateElement("FiscalYearStart");
 				objNode=p_objDOC.SelectSingleNode("//FiscalYearStart");
 
-				if (objNode!=null)
+				if (objNode != null && objNode.InnerText != null)
 				{
-					if (objNode.InnerText !=null)
-					{
-                        sFYStart = objNode.InnerText;
-                 					    
-						objElemChild.InnerText=sFYStart;
-						objDOM.FirstChild.AppendChild(objElemChild);
-						objElemChild=objDOM.CreateElement("FiscalYearEnd");
-                        sFYEnd = Conversion.GetUIDate(GetDateInDBFormat(sFYStart, m_objUserLogin.objUser.NlsCode.ToString(), 1, 0, -1, m_iClientId), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
-                        objElemChild.InnerText=sFYEnd;
-						sTempDate = sFYStart;
-						objDOM.FirstChild.AppendChild(objElemChild);
+					sFYStart = objNode.InnerText;
 
-						objElemChild=objDOM.CreateElement("FiscalQ1Start");
-						objElemChild.InnerText=sTempDate;
-						objDOM.FirstChild.AppendChild(objElemChild);
+					objElemChild.InnerText = sFYStart;
+					objDOM.FirstChild.AppendChild(objElemChild);
+					objElemChild = objDOM.CreateElement("FiscalYearEnd");
+					string sFYEnd = Conversion.GetUIDate(GetDateInDBFormat(sFYStart, m_objUserLogin.objUser.NlsCode.ToString(), 1, 0, -1, m_iClientId), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
+					objElemChild.InnerText = sFYEnd;
+					string sTempDate = sFYStart;
+					objDOM.FirstChild.AppendChild(objElemChild);
 
-						objElemChild=objDOM.CreateElement("FiscalQ1End");
-                        sTempDate = Conversion.GetUIDate(GetDateInDBFormat(sTempDate, m_objUserLogin.objUser.NlsCode.ToString(), 0, 3, -1, m_iClientId), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
-                        objElemChild.InnerText=sTempDate;
-						objDOM.FirstChild.AppendChild(objElemChild);
+					objElemChild = objDOM.CreateElement("FiscalQ1Start");
+					objElemChild.InnerText = sTempDate;
+					objDOM.FirstChild.AppendChild(objElemChild);
 
-						objElemChild=objDOM.CreateElement("FiscalQ2Start");
-                        sTempDate = Conversion.GetUIDate(GetDateInDBFormat(sTempDate, m_objUserLogin.objUser.NlsCode.ToString(), 0, 0, 1, m_iClientId), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
-                        objElemChild.InnerText=sTempDate;
-						objDOM.FirstChild.AppendChild(objElemChild);
+					objElemChild = objDOM.CreateElement("FiscalQ1End");
+					sTempDate = Conversion.GetUIDate(GetDateInDBFormat(sTempDate, m_objUserLogin.objUser.NlsCode.ToString(), 0, 3, -1, m_iClientId), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
+					objElemChild.InnerText = sTempDate;
+					objDOM.FirstChild.AppendChild(objElemChild);
 
-						objElemChild=objDOM.CreateElement("FiscalQ2End");
-                        sTempDate = Conversion.GetUIDate(GetDateInDBFormat(sTempDate, m_objUserLogin.objUser.NlsCode.ToString(), 0, 3, -1, m_iClientId), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
-                        objElemChild.InnerText=sTempDate;
-						objDOM.FirstChild.AppendChild(objElemChild);
+					objElemChild = objDOM.CreateElement("FiscalQ2Start");
+					sTempDate = Conversion.GetUIDate(GetDateInDBFormat(sTempDate, m_objUserLogin.objUser.NlsCode.ToString(), 0, 0, 1, m_iClientId), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
+					objElemChild.InnerText = sTempDate;
+					objDOM.FirstChild.AppendChild(objElemChild);
 
-						objElemChild=objDOM.CreateElement("FiscalQ3Start");
-                        sTempDate = Conversion.GetUIDate(GetDateInDBFormat(sTempDate, m_objUserLogin.objUser.NlsCode.ToString(), 0, 0, 1, m_iClientId), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
-                        objElemChild.InnerText=sTempDate;
-						objDOM.FirstChild.AppendChild(objElemChild);
+					objElemChild = objDOM.CreateElement("FiscalQ2End");
+					sTempDate = Conversion.GetUIDate(GetDateInDBFormat(sTempDate, m_objUserLogin.objUser.NlsCode.ToString(), 0, 3, -1, m_iClientId), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
+					objElemChild.InnerText = sTempDate;
+					objDOM.FirstChild.AppendChild(objElemChild);
 
-						objElemChild=objDOM.CreateElement("FiscalQ3End");
-                        
-                        sTempDate = Conversion.GetUIDate(GetDateInDBFormat(sTempDate, m_objUserLogin.objUser.NlsCode.ToString(), 0, 3, -1, m_iClientId), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
-                        objElemChild.InnerText=sTempDate;
-						objDOM.FirstChild.AppendChild(objElemChild);
+					objElemChild = objDOM.CreateElement("FiscalQ3Start");
+					sTempDate = Conversion.GetUIDate(GetDateInDBFormat(sTempDate, m_objUserLogin.objUser.NlsCode.ToString(), 0, 0, 1, m_iClientId), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
+					objElemChild.InnerText = sTempDate;
+					objDOM.FirstChild.AppendChild(objElemChild);
 
-						objElemChild=objDOM.CreateElement("FiscalQ4Start");
-                        
-                        sTempDate = Conversion.GetUIDate(GetDateInDBFormat(sTempDate, m_objUserLogin.objUser.NlsCode.ToString(), 0, 0, 1, m_iClientId), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
-                        objElemChild.InnerText=sTempDate;
-						objDOM.FirstChild.AppendChild(objElemChild);
+					objElemChild = objDOM.CreateElement("FiscalQ3End");
 
-						objElemChild=objDOM.CreateElement("FiscalQ4End");
-                        
-                        sTempDate = Conversion.GetUIDate(GetDateInDBFormat(sTempDate, m_objUserLogin.objUser.NlsCode.ToString(), 0, 3, -1, m_iClientId), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
-                        objElemChild.InnerText=sTempDate;
-						objDOM.FirstChild.AppendChild(objElemChild);
-					}
+					sTempDate = Conversion.GetUIDate(GetDateInDBFormat(sTempDate, m_objUserLogin.objUser.NlsCode.ToString(), 0, 3, -1, m_iClientId), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
+					objElemChild.InnerText = sTempDate;
+					objDOM.FirstChild.AppendChild(objElemChild);
+
+					objElemChild = objDOM.CreateElement("FiscalQ4Start");
+
+					sTempDate = Conversion.GetUIDate(GetDateInDBFormat(sTempDate, m_objUserLogin.objUser.NlsCode.ToString(), 0, 0, 1, m_iClientId), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
+					objElemChild.InnerText = sTempDate;
+					objDOM.FirstChild.AppendChild(objElemChild);
+
+					objElemChild = objDOM.CreateElement("FiscalQ4End");
+
+					sTempDate = Conversion.GetUIDate(GetDateInDBFormat(sTempDate, m_objUserLogin.objUser.NlsCode.ToString(), 0, 3, -1, m_iClientId), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
+					objElemChild.InnerText = sTempDate;
+					objDOM.FirstChild.AppendChild(objElemChild);
 				}
 
 
@@ -267,7 +246,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 dictParams.Add("OR_FY_START_DATE1", GetDateInDBFormat(sFYStart, m_objUserLogin.objUser.NlsCode.ToString(), 1, 0, -1, m_iClientId));
 
                 objNode = p_objDOC.SelectSingleNode("//LineOfBusinessCode");
-                sLob = objNode.InnerText;
+                string sLob = objNode.InnerText;
                 if (!sLob.Equals("0"))
                 {
                     
@@ -279,12 +258,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     sSqlAnd = "  AND (LINE_OF_BUS_CODE = 0 OR LINE_OF_BUS_CODE IS NULL)";
                 }
-                sCountryCode = GetValue(p_objDOC, "CountryCode");
+                string sCountryCode = GetValue(p_objDOC, "CountryCode");
 
                 strSQL.Append(" AND COUNTRY_CODE = " + sCountryCode);
 
                 objNode = p_objDOC.SelectSingleNode("//OrganizationCode");
-                sOrgId = objNode.InnerText;
+                string sOrgId = objNode.InnerText;
                 if (!sOrgId.Equals("0"))
                 {
                     
@@ -294,7 +273,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 else
                 {
-                    sSqlAnd = sSqlAnd + "  AND (ORG_EID = 0 OR ORG_EID IS NULL)";
+                    sSqlAnd = string.Join("  AND (ORG_EID = 0 OR ORG_EID IS NULL)", sSqlAnd);
                 }
                 objNode = p_objDOC.SelectSingleNode("//Call");               
                 if (objNode != null && objNode.InnerText == "0")
@@ -302,7 +281,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objFiscalYear = p_objDOC.SelectSingleNode("//FiscalYear");
                     if (objFiscalYear != null)
                     {
-                        sFiscalYear = objFiscalYear.InnerText;
+                        string sFiscalYear = objFiscalYear.InnerText;
                         strSQL.Append(string.Format(" AND FISCAL_YEAR <> {0}", "~FISCAL_YEAR~"));
                         dictParams.Add("FISCAL_YEAR", sFiscalYear);
                     }
@@ -312,8 +291,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {                   
                         bOverlapFlag = true;
                 }
-
-                objReader.Dispose();
 
                 objNode = p_objDOC.SelectSingleNode("//OverlapFlag");
                 if (objNode != null)
@@ -326,21 +303,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				return objDOM;
 
 			}
-			catch(RMAppException p_objEx)
-			{
-				throw p_objEx;
-			}
 			catch (Exception p_objEx)
 			{
 				throw new RMAppException(Globalization.GetString("FiscalYearWizard.BuildQuaters.Error",m_iClientId),p_objEx);
 			}
 			finally
 			{
-				objNode=null;
-                objFiscalYear = null;
-				objDOM=null;
-				objElemParent=null;
-				objElemChild=null;
                 if (objReader != null)
                 {
                     objReader.Dispose();
@@ -355,324 +323,92 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>Xml Containing data to populate screen</returns>
 		public XmlDocument Get(XmlDocument p_objDOC)
 		{
-			XmlNode objNode=null;
-			XmlDocument objDOM=null;
-			XmlElement objElemParent=null;
-			XmlElement objElemChild=null;
+			XmlDocument objDOM;
 			LocalCache objCache=null;
-			SortedList objList=null;
 			StringBuilder sbSQL=null;
-			string sSQL="";
+			string sSQL;
 			string sFiscalYear=null;
-			string sWeekDay="";
+			string sWeekDay;
 			string sOrgId="";
 			string sLobId="";
 			bool bIsNew=false;
-			XmlElement objTemp=null;
-			DbReader objReader=null;
-
-            
+			DbReader objReader=null;           
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
-            
-
 			try
-			{
-				objDOM =new XmlDocument();
-				objNode=p_objDOC.SelectSingleNode("//Call");
-				if (objNode!=null)
-				{
-					if (objNode.InnerText!=null)
-					{
-						if (objNode.InnerText.Equals("1"))
-						{
-							bIsNew=true;
-						}
-					}
-				}
-				objElemParent = objDOM.CreateElement("FiscalYearWizard");
-				objDOM.AppendChild(objElemParent);
-				objElemChild=objDOM.CreateElement("LineOfBusiness");
-				objNode=p_objDOC.SelectSingleNode("//LineOfBusiness");
-				if (objNode!=null)
-				{
-					sLobId=GetValue(p_objDOC,"LineOfBusiness");
-					objElemChild.SetAttribute("value",sLobId);	
-					if (!sLobId.Trim().Equals("0")&& !sLobId.Equals(""))
-					{
-                        objCache = new LocalCache(m_sDSN, m_iClientId, localConfig, connectionStrings);
-                        objElemChild.InnerText = objCache.GetCodeDesc(Conversion.ConvertObjToInt(sLobId, m_iClientId));
-						objCache.Dispose();
-					}
-					else
-					{
-						objElemChild.InnerText=CommonFunctions.FilterBusinessMessage(Globalization.GetString("FiscalYearsList.Get.AllLOB",m_iClientId),this.iLangCode.ToString(), localConfig);
-					}
-					
-				}
+            {
+                objDOM = new XmlDocument();
+                XmlNode objNode = p_objDOC.SelectSingleNode("//Call");
+                if (objNode != null && objNode.InnerText != null && objNode.InnerText.Equals("1"))
+                {
+                    bIsNew = true;
+                }
+                XmlElement objElemParent = objDOM.CreateElement("FiscalYearWizard");
+                objDOM.AppendChild(objElemParent);
+                XmlElement objElemChild = objDOM.CreateElement("LineOfBusiness");
+                objNode = p_objDOC.SelectSingleNode("//LineOfBusiness");
+                GetLOBDetails(p_objDOC, ref sLobId, objNode, objElemChild);
 
-				objDOM.FirstChild.AppendChild(objElemChild);
-				objElemChild=objDOM.CreateElement("Organization");
-				objNode=p_objDOC.SelectSingleNode("//Organization");
-				if (objNode!=null)
-				{
-					sOrgId=GetValue(p_objDOC,"Organization");
-					objElemChild.SetAttribute("value",sOrgId);	
-					if (!sOrgId.Trim().Equals("0")&& !sOrgId.Equals(""))
-					{
-                        objElemChild.InnerText = UTILITY.GetOrg(sOrgId, m_sDSN, m_iClientId, localConfig,connectionStrings).Split(new char[] { ' ' })[1];
-					}
-					else
-					{
-                        objElemChild.InnerText = CommonFunctions.FilterBusinessMessage(Globalization.GetString("FiscalYearsList.Get.AllORG", m_iClientId), this.iLangCode.ToString(), localConfig);
-					}
-					
-				}
-				objDOM.FirstChild.AppendChild(objElemChild);
-				objElemChild=objDOM.CreateElement("FiscalYear");
-				objNode=p_objDOC.SelectSingleNode("//FiscalYear");
-				if (objNode!=null)
-				{
-					sFiscalYear=GetValue(p_objDOC,"FiscalYear");
-					objElemChild.InnerText=sFiscalYear;
-				}
-				objDOM.FirstChild.AppendChild(objElemChild);
-				if (!bIsNew)
-				{
-					sbSQL=new StringBuilder();
-				
-					if (!sLobId.Equals("0") && !sLobId.Equals(""))
-					{
-                        
-                        sbSQL.Append(string.Format("  WHERE LINE_OF_BUS_CODE = {0}", "~LINE_OF_BUS_CODE~"));
-                        dictParams.Add("LINE_OF_BUS_CODE", sLobId);
-                        
-					}
-					else
-					{
-						sbSQL.Append("  WHERE (LINE_OF_BUS_CODE = 0 OR LINE_OF_BUS_CODE IS NULL)");
-					}
-					if (!sOrgId.Equals("0") && !sOrgId.Equals(""))
-					{
-                        
-                        sbSQL.Append(string.Format(" AND ORG_EID = {0}", "~ORG_EID~"));
-                        dictParams.Add("ORG_EID", sOrgId);
-					}
-					else
-					{
-						sbSQL.Append("  AND (ORG_EID = 0 OR ORG_EID IS NULL)");
-					}
-					if (!sFiscalYear.Equals(""))
-					{
-                        
-                        sbSQL.Append(string.Format(" AND FISCAL_YEAR = {0}", "~FISCAL_YEAR~"));
-                        dictParams.Add("FISCAL_YEAR", sFiscalYear);
-                        
-					}
+                objDOM.FirstChild.AppendChild(objElemChild);
+                objElemChild = objDOM.CreateElement("Organization");
+                objNode = p_objDOC.SelectSingleNode("//Organization");
+                if (objNode != null)
+                {
+                    sOrgId = GetValue(p_objDOC, "Organization");
+                    objElemChild.SetAttribute("value", sOrgId);
+                    objElemChild.InnerText = (!sOrgId.Trim().Equals("0") && !string.IsNullOrEmpty(sOrgId)) ? UTILITY.GetOrg(sOrgId, m_sDSN, m_iClientId, localConfig, connectionStrings).Split(new char[] { ' ' })[1] : CommonFunctions.FilterBusinessMessage(Globalization.GetString("FiscalYearsList.Get.AllORG", m_iClientId), this.iLangCode.ToString(), localConfig);
+                }
+                objDOM.FirstChild.AppendChild(objElemChild);
+                objElemChild = objDOM.CreateElement("FiscalYear");
+                objNode = p_objDOC.SelectSingleNode("//FiscalYear");
+                if (objNode != null)
+                {
+                    sFiscalYear = GetValue(p_objDOC, "FiscalYear");
+                    objElemChild.InnerText = sFiscalYear;
+                }
+                objDOM.FirstChild.AppendChild(objElemChild);
+                if (!bIsNew)
+                {
+                    sbSQL = new StringBuilder();
+                    sSQL = BuildQueryDetails(sbSQL, sFiscalYear, sOrgId, sLobId, dictParams);
 
-					sSQL=" SELECT * FROM FISCAL_YEAR "+sbSQL.ToString();
-                    
-                    
-                    objReader = DbFactory.ExecuteReader(m_sDSN, sSQL, dictParams);
-                    
-					if (objReader.Read())
-					{
-						objElemChild=objDOM.CreateElement("FiscalYearStart");
-						
-                        objElemChild.InnerText = Conversion.GetUIDate(Conversion.ConvertObjToStr(objReader.GetValue("FY_START_DATE")),m_objUserLogin.objUser.NlsCode.ToString(),m_iClientId, localConfig, connectionStrings);
-                        objDOM.FirstChild.AppendChild(objElemChild);
-						objElemChild=objDOM.CreateElement("FiscalYearEnd");
-                        objElemChild.InnerText = Conversion.GetUIDate(Conversion.ConvertObjToStr(objReader.GetValue("FY_END_DATE")), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
-                        objDOM.FirstChild.AppendChild(objElemChild);
-						objElemChild=objDOM.CreateElement("FiscalQ1Start");
-                        objElemChild.InnerText = Conversion.GetUIDate(Conversion.ConvertObjToStr(objReader.GetValue("QTR1_START_DATE")), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
-                        objDOM.FirstChild.AppendChild(objElemChild);
-						objElemChild=objDOM.CreateElement("FiscalQ1End");
-                        objElemChild.InnerText = Conversion.GetUIDate(Conversion.ConvertObjToStr(objReader.GetValue("QTR1_END_DATE")), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
-                        objDOM.FirstChild.AppendChild(objElemChild);
-						objElemChild=objDOM.CreateElement("FiscalQ2Start");
-                        objElemChild.InnerText = Conversion.GetUIDate(Conversion.ConvertObjToStr(objReader.GetValue("QTR2_START_DATE")), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
-                        objDOM.FirstChild.AppendChild(objElemChild);
-						objElemChild=objDOM.CreateElement("FiscalQ2End");
-                        objElemChild.InnerText = Conversion.GetUIDate(Conversion.ConvertObjToStr(objReader.GetValue("QTR2_END_DATE")), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
-                        objDOM.FirstChild.AppendChild(objElemChild);
-						objElemChild=objDOM.CreateElement("FiscalQ3Start");
-                        objElemChild.InnerText = Conversion.GetUIDate(Conversion.ConvertObjToStr(objReader.GetValue("QTR3_START_DATE")), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
-                        objDOM.FirstChild.AppendChild(objElemChild);
-						objElemChild=objDOM.CreateElement("FiscalQ3End");
-                        objElemChild.InnerText = Conversion.GetUIDate(Conversion.ConvertObjToStr(objReader.GetValue("QTR3_END_DATE")), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
-                        objDOM.FirstChild.AppendChild(objElemChild);
-						objElemChild=objDOM.CreateElement("FiscalQ4Start");
-                        objElemChild.InnerText = Conversion.GetUIDate(Conversion.ConvertObjToStr(objReader.GetValue("QTR4_START_DATE")), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
-                        objDOM.FirstChild.AppendChild(objElemChild);
-						objElemChild=objDOM.CreateElement("FiscalQ4End");
-                        objElemChild.InnerText = Conversion.GetUIDate(Conversion.ConvertObjToStr(objReader.GetValue("QTR4_END_DATE")), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
-                        objDOM.FirstChild.AppendChild(objElemChild);
-						objElemChild=objDOM.CreateElement("NoOfPeriods");
-						objElemChild.InnerText=Conversion.ConvertObjToStr(objReader.GetValue("NUM_PERIODS"));
-						objDOM.FirstChild.AppendChild(objElemChild);
-						objElemChild=objDOM.CreateElement("FiscalWeekDay");
-						objElemChild.InnerText=Conversion.ConvertObjToStr(objReader.GetValue("WEEK_END_DAY"));
-						sWeekDay=objElemChild.InnerText;
-						objDOM.FirstChild.AppendChild(objElemChild);
-					}
-					else
-					{
-						objElemChild=objDOM.CreateElement("FiscalYear");
-						objElemChild.InnerText="";
-						objDOM.FirstChild.AppendChild(objElemChild);
-						objElemChild=objDOM.CreateElement("FiscalYearStart");
-						objElemChild.InnerText="";
-						objDOM.FirstChild.AppendChild(objElemChild);
-						objElemChild=objDOM.CreateElement("FiscalYearEnd");
-						objElemChild.InnerText="";
-						objDOM.FirstChild.AppendChild(objElemChild);
-						objElemChild=objDOM.CreateElement("FiscalQ1Start");
-						objElemChild.InnerText="";
-						objDOM.FirstChild.AppendChild(objElemChild);
-						objElemChild=objDOM.CreateElement("FiscalQ1End");
-						objElemChild.InnerText="";
-						objDOM.FirstChild.AppendChild(objElemChild);
-						objElemChild=objDOM.CreateElement("FiscalQ2Start");
-						objElemChild.InnerText="";
-						objDOM.FirstChild.AppendChild(objElemChild);
-						objElemChild=objDOM.CreateElement("FiscalQ2End");
-						objElemChild.InnerText="";
-						objDOM.FirstChild.AppendChild(objElemChild);
-						objElemChild=objDOM.CreateElement("FiscalQ3Start");
-						objElemChild.InnerText="";
-						objDOM.FirstChild.AppendChild(objElemChild);
-						objElemChild=objDOM.CreateElement("FiscalQ3End");
-						objElemChild.InnerText="";
-						objDOM.FirstChild.AppendChild(objElemChild);
-						objElemChild=objDOM.CreateElement("FiscalQ4Start");
-						objElemChild.InnerText="";
-						objDOM.FirstChild.AppendChild(objElemChild);
-						objElemChild=objDOM.CreateElement("FiscalQ4End");
-						objElemChild.InnerText="";
-						objDOM.FirstChild.AppendChild(objElemChild);
-						objElemChild=objDOM.CreateElement("NoOfPeriods");
-						objElemChild.InnerText="0";
-						objDOM.FirstChild.AppendChild(objElemChild);
-						objElemChild=objDOM.CreateElement("FiscalWeekDay");
-						objElemChild.InnerText="";
-						sWeekDay=objElemChild.InnerText;
-						objDOM.FirstChild.AppendChild(objElemChild);
-					}
-					if (!objReader.IsClosed)
-					{
-						objReader.Close();
-					}
-				}
-				else
-				{
-					objElemChild=objDOM.CreateElement("FiscalYear");
-					objElemChild.InnerText="";
-					objDOM.FirstChild.AppendChild(objElemChild);
-					objElemChild=objDOM.CreateElement("FiscalYearStart");
-					objElemChild.InnerText="";
-					objDOM.FirstChild.AppendChild(objElemChild);
-					objElemChild=objDOM.CreateElement("FiscalYearEnd");
-					objElemChild.InnerText="";
-					objDOM.FirstChild.AppendChild(objElemChild);
-					objElemChild=objDOM.CreateElement("FiscalQ1Start");
-					objElemChild.InnerText="";
-					objDOM.FirstChild.AppendChild(objElemChild);
-					objElemChild=objDOM.CreateElement("FiscalQ1End");
-					objElemChild.InnerText="";
-					objDOM.FirstChild.AppendChild(objElemChild);
-					objElemChild=objDOM.CreateElement("FiscalQ2Start");
-					objElemChild.InnerText="";
-					objDOM.FirstChild.AppendChild(objElemChild);
-					objElemChild=objDOM.CreateElement("FiscalQ2End");
-					objElemChild.InnerText="";
-					objDOM.FirstChild.AppendChild(objElemChild);
-					objElemChild=objDOM.CreateElement("FiscalQ3Start");
-					objElemChild.InnerText="";
-					objDOM.FirstChild.AppendChild(objElemChild);
-					objElemChild=objDOM.CreateElement("FiscalQ3End");
-					objElemChild.InnerText="";
-					objDOM.FirstChild.AppendChild(objElemChild);
-					objElemChild=objDOM.CreateElement("FiscalQ4Start");
-					objElemChild.InnerText="";
-					objDOM.FirstChild.AppendChild(objElemChild);
-					objElemChild=objDOM.CreateElement("FiscalQ4End");
-					objElemChild.InnerText="";
-					objDOM.FirstChild.AppendChild(objElemChild);
-					objElemChild=objDOM.CreateElement("NoOfPeriods");
-					objElemChild.InnerText="0";
-					objDOM.FirstChild.AppendChild(objElemChild);
-					objElemChild=objDOM.CreateElement("FiscalWeekDay");
-					objElemChild.InnerText="";
-					sWeekDay=objElemChild.InnerText;
-					objDOM.FirstChild.AppendChild(objElemChild);
-				}
-				objList=new SortedList();
-				objList.Add("0","Sunday");
-				objList.Add("1","Monday");
-				objList.Add("2","Tuesday");
-				objList.Add("3","Wednesday");
-				objList.Add("4","Thursday");
-				objList.Add("5","Friday");
-				objList.Add("6","Saturday");
-				objElemParent=objDOM.CreateElement("option");
-				IDictionaryEnumerator objEnum=objList.GetEnumerator();
-				while (objEnum.MoveNext())
-				{
-					objElemChild=objDOM.CreateElement("option");
-					objElemChild.SetAttribute("value",objEnum.Key.ToString());
-					objElemChild.InnerText=objEnum.Value.ToString();
-					if (sWeekDay.Trim().Equals(objEnum.Key.ToString()))
-					{
-						objElemChild.SetAttribute("selected","1");
-					}
-					objElemParent.AppendChild(objElemChild);
-				}
-				objDOM.FirstChild.AppendChild(objElemParent);
-				objElemParent=objDOM.CreateElement("FiscalPeriods");
-				if (!bIsNew)
-				{
-					sSQL="SELECT * FROM FISCAL_YEAR_PERIOD "+sbSQL.ToString();
-
-                    
                     objReader = DbFactory.ExecuteReader(m_sDSN, sSQL, dictParams);
 
-					while(objReader.Read())
-					{
-						string sTempPeriod="";
-						string sTempStart="";
-						string sTempEnd="";
-						objElemChild=objDOM.CreateElement("Period");
-						objTemp=objDOM.CreateElement("PeriodNumber");
-						sTempPeriod=Conversion.ConvertObjToStr(objReader.GetValue("PERIOD_NUMBER"));
-						objTemp.InnerText=Conversion.ConvertObjToStr(objReader.GetValue("PERIOD_NUMBER"));
-						objElemChild.AppendChild(objTemp);
-						objTemp=objDOM.CreateElement("StartDate");
-                        sTempStart = Conversion.GetUIDate(Conversion.ConvertObjToStr(objReader.GetValue("PERIOD_START_DATE")),m_objUserLogin.objUser.NlsCode.ToString(),m_iClientId, localConfig, connectionStrings);
-                        objTemp.InnerText = Conversion.GetUIDate(Conversion.ConvertObjToStr(objReader.GetValue("PERIOD_START_DATE")), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
-                        objElemChild.AppendChild(objTemp);
-						objTemp=objDOM.CreateElement("EndDate");
-                        sTempEnd = Conversion.GetUIDate(Conversion.ConvertObjToStr(objReader.GetValue("PERIOD_END_DATE")), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
-                        objTemp.InnerText = Conversion.GetUIDate(Conversion.ConvertObjToStr(objReader.GetValue("PERIOD_END_DATE")), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
-                        objElemChild.AppendChild(objTemp);
-						objTemp=objDOM.CreateElement("Summary");
-						objTemp.SetAttribute("value",sTempPeriod+"**"+sTempStart+"**"+sTempEnd);
-						objTemp.InnerText="Period #"+sTempPeriod+sTab+sTempStart+sTab+sTempEnd;
-						objElemChild.AppendChild(objTemp);
-						objElemParent.AppendChild(objElemChild);
-					}
-					if (!objReader.IsClosed)
-					{
-						objReader.Close();
-					}
-				}
-				objDOM.FirstChild.AppendChild(objElemParent);
-				return objDOM;
-			}
-			catch(RMAppException p_objEx)
-			{
-				throw p_objEx;
-			}
-			catch (Exception p_objEx)
+                    BindFiscalYearDetails(objDOM, out sWeekDay, objReader, out objElemChild);
+                }
+                else
+                {
+                    ClearFiscalYearData(objDOM, out sWeekDay, out objElemChild);
+                }
+                SortedList objList = new SortedList
+                {
+                    { "0", "Sunday" },
+                    { "1", "Monday" },
+                    { "2", "Tuesday" },
+                    { "3", "Wednesday" },
+                    { "4", "Thursday" },
+                    { "5", "Friday" },
+                    { "6", "Saturday" }
+                };
+                objElemParent = objDOM.CreateElement("option");
+                IDictionaryEnumerator objEnum = objList.GetEnumerator();
+                while (objEnum.MoveNext())
+                {
+                    objElemChild = objDOM.CreateElement("option");
+                    objElemChild.SetAttribute("value", objEnum.Key.ToString());
+                    objElemChild.InnerText = objEnum.Value.ToString();
+                    if (sWeekDay.Trim().Equals(objEnum.Key.ToString()))
+                    {
+                        objElemChild.SetAttribute("selected", "1");
+                    }
+                    objElemParent.AppendChild(objElemChild);
+                }
+                objDOM.FirstChild.AppendChild(objElemParent);
+                objElemParent = objDOM.CreateElement("FiscalPeriods");
+                BindPeriodDetails(objDOM, sbSQL, bIsNew, ref objReader, dictParams, objElemParent, ref objElemChild);
+                objDOM.FirstChild.AppendChild(objElemParent);
+                return objDOM;
+            }
+            catch (Exception p_objEx)
 			{
 				throw new RMAppException(Globalization.GetString("FiscalYearWizard.Get.Error",m_iClientId),p_objEx);
 			}
@@ -686,176 +422,312 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     objCache.Dispose();
                 }
-				sbSQL=null; 
-				objReader=null;
-				objList=null;
-				objNode=null;
-                objDOM = null;
-                objElemParent = null;
-                objElemChild = null;
              }
 		}
 
-		/// <summary>
-		/// Builds FiscalPeriods data
-		/// </summary>
-		/// <param name="p_objDOC">Xml containg information to build FiscalPeriods data</param>
-		/// <returns>Xml containg FiscalPeriods data</returns>
-		public XmlDocument BuildPeriods(XmlDocument p_objDOC)
+        private void GetLOBDetails(XmlDocument p_objDOC, ref string sLobId, XmlNode objNode, XmlElement objElemChild)
+        {
+            LocalCache objCache;
+
+            if (objNode != null)
+            {
+                sLobId = GetValue(p_objDOC, "LineOfBusiness");
+                objElemChild.SetAttribute("value", sLobId);
+                if (!sLobId.Trim().Equals("0") && !string.IsNullOrEmpty(sLobId))
+                {
+                    objCache = new LocalCache(m_sDSN, m_iClientId, localConfig, connectionStrings);
+                    objElemChild.InnerText = objCache.GetCodeDesc(Conversion.ConvertObjToInt(sLobId, m_iClientId));
+                    objCache.Dispose();
+                }
+                else
+                {
+                    objElemChild.InnerText = CommonFunctions.FilterBusinessMessage(Globalization.GetString("FiscalYearsList.Get.AllLOB", m_iClientId), this.iLangCode.ToString(), localConfig);
+                }
+            }
+        }
+
+        private string BuildQueryDetails(StringBuilder sbSQL, string sFiscalYear, string sOrgId, string sLobId, Dictionary<string, object> dictParams)
+        {
+            string sSQL;
+            if (!sLobId.Equals("0") && !string.IsNullOrEmpty(sLobId))
+            {
+                sbSQL.Append(string.Format("  WHERE LINE_OF_BUS_CODE = {0}", "~LINE_OF_BUS_CODE~"));
+                dictParams.Add("LINE_OF_BUS_CODE", sLobId);
+            }
+            else
+            {
+                sbSQL.Append("  WHERE (LINE_OF_BUS_CODE = 0 OR LINE_OF_BUS_CODE IS NULL)");
+            }
+            if (!sOrgId.Equals("0") && !string.IsNullOrEmpty(sOrgId))
+            {
+
+                sbSQL.Append(string.Format(" AND ORG_EID = {0}", "~ORG_EID~"));
+                dictParams.Add("ORG_EID", sOrgId);
+            }
+            else
+            {
+                sbSQL.Append("  AND (ORG_EID = 0 OR ORG_EID IS NULL)");
+            }
+            if (!string.IsNullOrEmpty(sFiscalYear))
+            {
+
+                sbSQL.Append(string.Format(" AND FISCAL_YEAR = {0}", "~FISCAL_YEAR~"));
+                dictParams.Add("FISCAL_YEAR", sFiscalYear);
+            }
+
+            sSQL = " SELECT * FROM FISCAL_YEAR " + sbSQL.ToString();
+            return sSQL;
+        }
+
+        private void BindPeriodDetails(XmlDocument objDOM, StringBuilder sbSQL, bool bIsNew, ref DbReader objReader, Dictionary<string, object> dictParams, XmlElement objElemParent, ref XmlElement objElemChild)
+        {
+            string sSQL;
+            if (!bIsNew)
+            {
+                sSQL = "SELECT * FROM FISCAL_YEAR_PERIOD " + sbSQL.ToString();
+
+                objReader = DbFactory.ExecuteReader(m_sDSN, sSQL, dictParams);
+
+                while (objReader.Read())
+                {
+                    string sTempPeriod;
+                    string sTempStart;
+                    string sTempEnd;
+                    objElemChild = objDOM.CreateElement("Period");
+                    XmlElement objTemp = objDOM.CreateElement("PeriodNumber");
+                    sTempPeriod = Conversion.ConvertObjToStr(objReader.GetValue("PERIOD_NUMBER"));
+                    objTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("PERIOD_NUMBER"));
+                    objElemChild.AppendChild(objTemp);
+                    objTemp = objDOM.CreateElement("StartDate");
+                    sTempStart = Conversion.GetUIDate(Conversion.ConvertObjToStr(objReader.GetValue("PERIOD_START_DATE")), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
+                    objTemp.InnerText = Conversion.GetUIDate(Conversion.ConvertObjToStr(objReader.GetValue("PERIOD_START_DATE")), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
+                    objElemChild.AppendChild(objTemp);
+                    objTemp = objDOM.CreateElement("EndDate");
+                    sTempEnd = Conversion.GetUIDate(Conversion.ConvertObjToStr(objReader.GetValue("PERIOD_END_DATE")), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
+                    objTemp.InnerText = Conversion.GetUIDate(Conversion.ConvertObjToStr(objReader.GetValue("PERIOD_END_DATE")), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
+                    objElemChild.AppendChild(objTemp);
+                    objTemp = objDOM.CreateElement("Summary");
+                    objTemp.SetAttribute("value", sTempPeriod + "**" + sTempStart + "**" + sTempEnd);
+                    objTemp.InnerText = "Period #" + sTempPeriod + sTab + sTempStart + sTab + sTempEnd;
+                    objElemChild.AppendChild(objTemp);
+                    objElemParent.AppendChild(objElemChild);
+                }
+                if (!objReader.IsClosed)
+                {
+                    objReader.Close();
+                }
+            }
+        }
+
+        private void BindFiscalYearDetails(XmlDocument objDOM, out string sWeekDay, DbReader objReader, out XmlElement objElemChild)
+        {
+            if (objReader.Read())
+            {
+                objElemChild = objDOM.CreateElement("FiscalYearStart");
+
+                objElemChild.InnerText = Conversion.GetUIDate(Conversion.ConvertObjToStr(objReader.GetValue("FY_START_DATE")), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
+                objDOM.FirstChild.AppendChild(objElemChild);
+                objElemChild = objDOM.CreateElement("FiscalYearEnd");
+                objElemChild.InnerText = Conversion.GetUIDate(Conversion.ConvertObjToStr(objReader.GetValue("FY_END_DATE")), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
+                objDOM.FirstChild.AppendChild(objElemChild);
+                objElemChild = objDOM.CreateElement("FiscalQ1Start");
+                objElemChild.InnerText = Conversion.GetUIDate(Conversion.ConvertObjToStr(objReader.GetValue("QTR1_START_DATE")), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
+                objDOM.FirstChild.AppendChild(objElemChild);
+                objElemChild = objDOM.CreateElement("FiscalQ1End");
+                objElemChild.InnerText = Conversion.GetUIDate(Conversion.ConvertObjToStr(objReader.GetValue("QTR1_END_DATE")), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
+                objDOM.FirstChild.AppendChild(objElemChild);
+                objElemChild = objDOM.CreateElement("FiscalQ2Start");
+                objElemChild.InnerText = Conversion.GetUIDate(Conversion.ConvertObjToStr(objReader.GetValue("QTR2_START_DATE")), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
+                objDOM.FirstChild.AppendChild(objElemChild);
+                objElemChild = objDOM.CreateElement("FiscalQ2End");
+                objElemChild.InnerText = Conversion.GetUIDate(Conversion.ConvertObjToStr(objReader.GetValue("QTR2_END_DATE")), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
+                objDOM.FirstChild.AppendChild(objElemChild);
+                objElemChild = objDOM.CreateElement("FiscalQ3Start");
+                objElemChild.InnerText = Conversion.GetUIDate(Conversion.ConvertObjToStr(objReader.GetValue("QTR3_START_DATE")), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
+                objDOM.FirstChild.AppendChild(objElemChild);
+                objElemChild = objDOM.CreateElement("FiscalQ3End");
+                objElemChild.InnerText = Conversion.GetUIDate(Conversion.ConvertObjToStr(objReader.GetValue("QTR3_END_DATE")), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
+                objDOM.FirstChild.AppendChild(objElemChild);
+                objElemChild = objDOM.CreateElement("FiscalQ4Start");
+                objElemChild.InnerText = Conversion.GetUIDate(Conversion.ConvertObjToStr(objReader.GetValue("QTR4_START_DATE")), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
+                objDOM.FirstChild.AppendChild(objElemChild);
+                objElemChild = objDOM.CreateElement("FiscalQ4End");
+                objElemChild.InnerText = Conversion.GetUIDate(Conversion.ConvertObjToStr(objReader.GetValue("QTR4_END_DATE")), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
+                objDOM.FirstChild.AppendChild(objElemChild);
+                objElemChild = objDOM.CreateElement("NoOfPeriods");
+                objElemChild.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("NUM_PERIODS"));
+                objDOM.FirstChild.AppendChild(objElemChild);
+                objElemChild = objDOM.CreateElement("FiscalWeekDay");
+                objElemChild.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("WEEK_END_DAY"));
+                sWeekDay = objElemChild.InnerText;
+                objDOM.FirstChild.AppendChild(objElemChild);
+            }
+            else
+            {
+                ClearFiscalYearData(objDOM, out sWeekDay, out objElemChild);
+            }
+            if (!objReader.IsClosed)
+            {
+                objReader.Close();
+            }
+        }
+
+        private static void ClearFiscalYearData(XmlDocument objDOM, out string sWeekDay, out XmlElement objElemChild)
+        {
+            objElemChild = objDOM.CreateElement("FiscalYear");
+            objElemChild.InnerText = "";
+            objDOM.FirstChild.AppendChild(objElemChild);
+            objElemChild = objDOM.CreateElement("FiscalYearStart");
+            objElemChild.InnerText = "";
+            objDOM.FirstChild.AppendChild(objElemChild);
+            objElemChild = objDOM.CreateElement("FiscalYearEnd");
+            objElemChild.InnerText = "";
+            objDOM.FirstChild.AppendChild(objElemChild);
+            objElemChild = objDOM.CreateElement("FiscalQ1Start");
+            objElemChild.InnerText = "";
+            objDOM.FirstChild.AppendChild(objElemChild);
+            objElemChild = objDOM.CreateElement("FiscalQ1End");
+            objElemChild.InnerText = "";
+            objDOM.FirstChild.AppendChild(objElemChild);
+            objElemChild = objDOM.CreateElement("FiscalQ2Start");
+            objElemChild.InnerText = "";
+            objDOM.FirstChild.AppendChild(objElemChild);
+            objElemChild = objDOM.CreateElement("FiscalQ2End");
+            objElemChild.InnerText = "";
+            objDOM.FirstChild.AppendChild(objElemChild);
+            objElemChild = objDOM.CreateElement("FiscalQ3Start");
+            objElemChild.InnerText = "";
+            objDOM.FirstChild.AppendChild(objElemChild);
+            objElemChild = objDOM.CreateElement("FiscalQ3End");
+            objElemChild.InnerText = "";
+            objDOM.FirstChild.AppendChild(objElemChild);
+            objElemChild = objDOM.CreateElement("FiscalQ4Start");
+            objElemChild.InnerText = "";
+            objDOM.FirstChild.AppendChild(objElemChild);
+            objElemChild = objDOM.CreateElement("FiscalQ4End");
+            objElemChild.InnerText = "";
+            objDOM.FirstChild.AppendChild(objElemChild);
+            objElemChild = objDOM.CreateElement("NoOfPeriods");
+            objElemChild.InnerText = "0";
+            objDOM.FirstChild.AppendChild(objElemChild);
+            objElemChild = objDOM.CreateElement("FiscalWeekDay");
+            objElemChild.InnerText = "";
+            sWeekDay = objElemChild.InnerText;
+            objDOM.FirstChild.AppendChild(objElemChild);
+        }
+
+        /// <summary>
+        /// Builds FiscalPeriods data
+        /// </summary>
+        /// <param name="p_objDOC">Xml containg information to build FiscalPeriods data</param>
+        /// <returns>Xml containg FiscalPeriods data</returns>
+        public XmlDocument BuildPeriods(XmlDocument p_objDOC)
 		{
-			XmlNode objNode=null;
-			XmlDocument objDOM=null;
-			string sPeriods="";
-			int iPeriods=0;
-			string sTmpDate="";
-			string sTmpPrev="";
-			string sTmpEnd="";
+			XmlDocument objDOM;
+			int iPeriods=0;			
 			string sFYStart="";
 			string sFYEnd="";
-			XmlElement objElemParent=null;
-			XmlElement objElemChild=null;
-			XmlElement objElemTemp=null;
 			try
-			{
-				objNode=p_objDOC.SelectSingleNode(".//NoOfPeriods");
-				if (objNode!=null)
-				{
-					if (objNode.InnerText!=null)
-					{
-						sPeriods=objNode.InnerText;
-					}
-					if (sPeriods.Trim()!="")
-					{
-						iPeriods=Conversion.ConvertStrToInteger(sPeriods);
-					}
-				}
-				objNode=p_objDOC.SelectSingleNode(".//FiscalYearStart");
-				if (objNode!=null)
-				{
-					if (objNode.InnerText!=null)
-					{
-						sFYStart=objNode.InnerText;
-					}
-				}
-				objNode=p_objDOC.SelectSingleNode(".//FiscalYearEnd");
-				if (objNode!=null)
-				{
-					if (objNode.InnerText!=null)
-					{
-						sFYEnd=objNode.InnerText;
-					}
-				}
-				objDOM=new XmlDocument();
-				objElemParent = objDOM.CreateElement("FiscalYearWizard");
-				objDOM.AppendChild(objElemParent);
-				objElemChild=objDOM.CreateElement("FiscalPeriods");
-				objDOM.FirstChild.AppendChild(objElemChild);
-				for (int i=1;i<=iPeriods;i++)
-				{
-					switch(iPeriods)
-					{
-						case 1:
-						case 2:
-						case 3:
-						case 4:
-						case 6:
-						case 12:
-							if (i==1)
-							{
-								sTmpDate=sFYStart;
-							}
-							else
-							{
-                                sTmpDate = Conversion.GetUIDate(GetDateInDBFormat(sTmpPrev, m_objUserLogin.objUser.NlsCode.ToString(), 0, (12 / iPeriods), 0, m_iClientId), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
-                            }
-							sTmpPrev=sTmpDate;
-							objElemParent=objDOM.CreateElement("Period");
-							objElemTemp=objDOM.CreateElement("PeriodNumber");
-							objElemTemp.InnerText=i.ToString();
-							objElemParent.AppendChild(objElemTemp);
-							objElemTemp=objDOM.CreateElement("StartDate");
-							objElemTemp.InnerText=sTmpDate;
-							objElemParent.AppendChild(objElemTemp);
-							objElemTemp=objDOM.CreateElement("EndDate");
-                            objElemTemp.InnerText = Conversion.GetUIDate(GetDateInDBFormat(sTmpPrev, m_objUserLogin.objUser.NlsCode.ToString(), 0, (12 / iPeriods), -1, m_iClientId), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
-                            objElemParent.AppendChild(objElemTemp);
-							objElemTemp=objDOM.CreateElement("Summary");
-                            objElemTemp.SetAttribute("value", i.ToString() + "**" + sTmpDate + "**" + Conversion.GetUIDate(GetDateInDBFormat(sTmpPrev, m_objUserLogin.objUser.NlsCode.ToString(), 0, (12 / iPeriods), -1, m_iClientId), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings));
-                            objElemTemp.InnerText = "Period #" + i.ToString() + sTab + sTmpDate + sTab + Conversion.GetUIDate(GetDateInDBFormat(sTmpPrev, m_objUserLogin.objUser.NlsCode.ToString(), 0, (12 / iPeriods), -1, m_iClientId), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
-                            objElemParent.AppendChild(objElemTemp);	
-							objDOM.FirstChild.FirstChild.AppendChild(objElemParent);
-							break;
-						default:
-							if (i==1)
-							{
-								sTmpDate=sFYStart;
-							}
-							else
-							{
-								sTmpDate="";
-							}
-							if (i==iPeriods)
-							{
-								sTmpEnd=sFYEnd;
-							}
-							else
-							{
-								sTmpEnd="";
-							}
-							objElemParent=objDOM.CreateElement("Period");
-							objElemTemp=objDOM.CreateElement("PeriodNumber");
-							objElemTemp.InnerText=i.ToString();
-							objElemParent.AppendChild(objElemTemp);
-							objElemTemp=objDOM.CreateElement("StartDate");
-							objElemTemp.InnerText=sTmpDate;
-							objElemParent.AppendChild(objElemTemp);
-							objElemTemp=objDOM.CreateElement("EndDate");
-							objElemTemp.InnerText=sTmpEnd;
-							objElemParent.AppendChild(objElemTemp);
-							objElemTemp=objDOM.CreateElement("Summary");
-							objElemTemp.SetAttribute("value",i.ToString()+"**"+sTmpDate+"**"+sTmpEnd);
-							objElemTemp.InnerText="Period #"+i.ToString()+sTab+sTmpDate+sTab+sTmpEnd;
-							objElemParent.AppendChild(objElemTemp);	
-							objDOM.FirstChild.FirstChild.AppendChild(objElemParent);
-							break;
-					}
-				}
-				objElemChild=objDOM.CreateElement("FiscalYearEnd");
+            {
+                XmlNode objNode = p_objDOC.SelectSingleNode(".//NoOfPeriods");
+                if (objNode != null && objNode.InnerText != null)
+                {
+                    string sPeriods = objNode.InnerText;
+                    if (sPeriods.Trim() != "")
+                    {
+                        iPeriods = Conversion.ConvertStrToInteger(sPeriods);
+                    }
+                }
+                objNode = p_objDOC.SelectSingleNode(".//FiscalYearStart");
+                if (objNode != null && objNode.InnerText != null)
+                {
+                    sFYStart = objNode.InnerText;
+                }
+                objNode = p_objDOC.SelectSingleNode(".//FiscalYearEnd");
+                if (objNode != null && objNode.InnerText != null)
+                {
+                    sFYEnd = objNode.InnerText;
+                }
+                objDOM = new XmlDocument();
+                XmlElement objElemParent = objDOM.CreateElement("FiscalYearWizard");
+                objDOM.AppendChild(objElemParent);
+                XmlElement objElemChild = objDOM.CreateElement("FiscalPeriods");
+                objDOM.FirstChild.AppendChild(objElemChild);
+                GetPeriodDetails(objDOM, iPeriods, sFYStart, sFYEnd, ref objElemParent);
+                objElemChild = objDOM.CreateElement("FiscalYearEnd");
                 objElemChild.InnerText = Conversion.GetUIDate(GetDateInDBFormat(sFYStart, m_objUserLogin.objUser.NlsCode.ToString(), 1, 0, -1, m_iClientId), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
                 objDOM.FirstChild.AppendChild(objElemChild);
-				return objDOM;
-
-			}
-			catch(RMAppException p_objEx)
-			{
-				throw p_objEx;
-			}
-			catch (Exception p_objEx)
+                return objDOM;
+            }
+            catch (Exception p_objEx)
 			{
 				throw new RMAppException(Globalization.GetString("FiscalYearWizard.BuildPeriods.Error",m_iClientId),p_objEx);
 			}
-			finally
-			{
-				objNode=null;
-				objDOM=null;
-				objElemParent=null;
-				objElemChild=null;
-				objElemTemp=null;
-			}
 		}
 
-		/// <summary>
-		/// Save the Fiscal data
-		/// </summary>
-		/// <param name="p_objDOC">Fiscal Data to be Saved</param>
-		/// <param name="p_sError">Error while updating data</param>
-		/// <returns>True/False</returns>
-		public bool Save(XmlDocument p_objDOC)
+        private void GetPeriodDetails(XmlDocument objDOM, int iPeriods, string sFYStart, string sFYEnd, ref XmlElement objElemParent)
+        {
+			string sTmpPrev = "";
+			for (int i = 1; i <= iPeriods; i++)
+            {
+                switch (iPeriods)
+                {
+                    case 1:
+                    case 2:
+                    case 3:
+                    case 4:
+                    case 6:
+                    case 12:
+                        string sTmpDate = (i == 1) ? sFYStart : Conversion.GetUIDate(GetDateInDBFormat(sTmpPrev, m_objUserLogin.objUser.NlsCode.ToString(), 0, (12 / iPeriods), 0, m_iClientId), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
+                        sTmpPrev = sTmpDate;
+                        objElemParent = objDOM.CreateElement("Period");
+                        XmlElement objElemTemp = objDOM.CreateElement("PeriodNumber");
+                        objElemTemp.InnerText = i.ToString();
+                        objElemParent.AppendChild(objElemTemp);
+                        objElemTemp = objDOM.CreateElement("StartDate");
+                        objElemTemp.InnerText = sTmpDate;
+                        objElemParent.AppendChild(objElemTemp);
+                        objElemTemp = objDOM.CreateElement("EndDate");
+                        objElemTemp.InnerText = Conversion.GetUIDate(GetDateInDBFormat(sTmpPrev, m_objUserLogin.objUser.NlsCode.ToString(), 0, (12 / iPeriods), -1, m_iClientId), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
+                        objElemParent.AppendChild(objElemTemp);
+                        objElemTemp = objDOM.CreateElement("Summary");
+                        objElemTemp.SetAttribute("value", i.ToString() + "**" + sTmpDate + "**" + Conversion.GetUIDate(GetDateInDBFormat(sTmpPrev, m_objUserLogin.objUser.NlsCode.ToString(), 0, (12 / iPeriods), -1, m_iClientId), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings));
+                        objElemTemp.InnerText = "Period #" + i.ToString() + sTab + sTmpDate + sTab + Conversion.GetUIDate(GetDateInDBFormat(sTmpPrev, m_objUserLogin.objUser.NlsCode.ToString(), 0, (12 / iPeriods), -1, m_iClientId), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings);
+                        objElemParent.AppendChild(objElemTemp);
+                        objDOM.FirstChild.FirstChild.AppendChild(objElemParent);
+                        break;
+                    default:
+                        sTmpDate = (i == 1) ? sFYStart : "";
+                        string sTmpEnd = (i == iPeriods) ? sFYEnd : "";
+                        objElemParent = objDOM.CreateElement("Period");
+                        objElemTemp = objDOM.CreateElement("PeriodNumber");
+                        objElemTemp.InnerText = i.ToString();
+                        objElemParent.AppendChild(objElemTemp);
+                        objElemTemp = objDOM.CreateElement("StartDate");
+                        objElemTemp.InnerText = sTmpDate;
+                        objElemParent.AppendChild(objElemTemp);
+                        objElemTemp = objDOM.CreateElement("EndDate");
+                        objElemTemp.InnerText = sTmpEnd;
+                        objElemParent.AppendChild(objElemTemp);
+                        objElemTemp = objDOM.CreateElement("Summary");
+                        objElemTemp.SetAttribute("value", i.ToString() + "**" + sTmpDate + "**" + sTmpEnd);
+                        objElemTemp.InnerText = "Period #" + i.ToString() + sTab + sTmpDate + sTab + sTmpEnd;
+                        objElemParent.AppendChild(objElemTemp);
+                        objDOM.FirstChild.FirstChild.AppendChild(objElemParent);
+                        break;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Save the Fiscal data
+        /// </summary>
+        /// <param name="p_objDOC">Fiscal Data to be Saved</param>
+        /// <param name="p_sError">Error while updating data</param>
+        /// <returns>True/False</returns>
+        public bool Save(XmlDocument p_objDOC)
 		{
-			StringBuilder sbSQL=null; 
-			int iCnt=0; 
-			string sdtFYStart=""; 
-			string sdtFYEnd=""; 
+			StringBuilder sbSQL; 
 			string sdtQ1Start=""; 
 			string sdtQ1End=""; 
 			string sdtQ2Start=""; 
@@ -864,156 +736,54 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			string sdtQ3End=""; 
 			string sdtQ4Start=""; 
 			string sdtQ4End=""; 
-			string sPeriods="";
-			string sWeekDay="";
-			string sFiscalYear="";
-			string sdtPerStart="";
-			string sdtPerEnd="";
-			string sLobCode="";
-			string sOrgId="";
 			DbReader objReader=null;
-			XmlNode objNode=null;
-			XmlNodeList objNodeList=null;
-			bool bReturnValue=false;
-            string sCountryCode = string.Empty;
-            
+			XmlNode objNode;
+			XmlNodeList objNodeList;
+			bool bReturnValue;                       
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
-            DbCommand objCmd = null;
+            DbCommand objCmd;
             DbConnection objCon = null;
-            DbTransaction objTrans = null;
-            
-
+            DbTransaction objTrans = null;            
 			try
-			{
-				sbSQL=new StringBuilder();
-				sLobCode=GetAttributeValue(p_objDOC,"LineOfBusiness","value");
-				sOrgId=GetAttributeValue(p_objDOC,"Organization","value");
-                sCountryCode = GetAttributeValue(p_objDOC, "Country", "value");
-                sFiscalYear =GetValue(p_objDOC,"FiscalYear");
-				string sPreviousFiscalYear = GetValue(p_objDOC, "PreviousFiscalYear");
-				sdtFYStart = Conversion.GetDate(Conversion.GetDateInServerFormat(GetValue(p_objDOC, "FiscalYearStart"), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings));
-                sdtFYEnd = Conversion.GetDate(Conversion.GetDateInServerFormat(GetValue(p_objDOC, "FiscalYearEnd"), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings));
-                objNode =p_objDOC.SelectSingleNode(".//FiscalQ1Start");
-				if (objNode!=null)
-				{
-					if (objNode.InnerText!=null)
-					{
-                      
-                        sdtQ1Start= Conversion.GetDate(Conversion.GetDateInServerFormat(objNode.InnerText, m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings));
+            {
+                sbSQL = new StringBuilder();
+                string sLobCode = GetAttributeValue(p_objDOC, "LineOfBusiness", "value");
+                string sOrgId = GetAttributeValue(p_objDOC, "Organization", "value");
+                string sCountryCode = GetAttributeValue(p_objDOC, "Country", "value");
+                string sFiscalYear = GetValue(p_objDOC, "FiscalYear");
+                string sPreviousFiscalYear = GetValue(p_objDOC, "PreviousFiscalYear");
+                string sdtFYStart = Conversion.GetDate(Conversion.GetDateInServerFormat(GetValue(p_objDOC, "FiscalYearStart"), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings));
+                string sdtFYEnd = Conversion.GetDate(Conversion.GetDateInServerFormat(GetValue(p_objDOC, "FiscalYearEnd"), m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings));
+                objNode = p_objDOC.SelectSingleNode(".//FiscalQ1Start");
+                sdtQ1Start = BindQuarter(sdtQ1Start, objNode);
+                objNode = p_objDOC.SelectSingleNode(".//FiscalQ2Start");
+                sdtQ2Start = BindQuarter(sdtQ2Start, objNode);
+                objNode = p_objDOC.SelectSingleNode(".//FiscalQ3Start");
+				sdtQ3Start = BindQuarter(sdtQ3Start, objNode);
+				objNode = p_objDOC.SelectSingleNode(".//FiscalQ4Start");
+				sdtQ4Start = BindQuarter(sdtQ4Start, objNode);
+				objNode = p_objDOC.SelectSingleNode(".//FiscalQ1End");
+				sdtQ1End = BindQuarter(sdtQ1End, objNode);
+				objNode = p_objDOC.SelectSingleNode(".//FiscalQ2End");
+				sdtQ2End = BindQuarter(sdtQ2End, objNode);
+				objNode = p_objDOC.SelectSingleNode(".//FiscalQ3End");
+				sdtQ3End = BindQuarter(sdtQ3End, objNode);
+				objNode = p_objDOC.SelectSingleNode(".//FiscalQ4End");
+				sdtQ4End = BindQuarter(sdtQ4End, objNode);
+				string sPeriods = GetValue(p_objDOC, "NoOfPeriods");
+                string sWeekDay = GetValue(p_objDOC, "FiscalWeekDay");
 
-                    }
-					else
-					{
-						sdtQ1Start="null";
-					}
-				}
-				objNode=p_objDOC.SelectSingleNode(".//FiscalQ2Start");
-				if (objNode!=null)
-				{
-					if (objNode.InnerText!=null)
-					{
-                      
-                        sdtQ2Start = Conversion.GetDate(Conversion.GetDateInServerFormat(objNode.InnerText, m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings));
-                    }
-					else
-					{
-						sdtQ2Start="null";
-					}
-				}
-				objNode=p_objDOC.SelectSingleNode(".//FiscalQ3Start");
-				if (objNode!=null)
-				{
-					if (objNode.InnerText!=null)
-					{
-                        
-                        sdtQ3Start = Conversion.GetDate(Conversion.GetDateInServerFormat(objNode.InnerText, m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings));
-                    }
-					else
-					{
-						sdtQ3Start="null";
-					}
-				}
-				objNode=p_objDOC.SelectSingleNode(".//FiscalQ4Start");
-				if (objNode!=null)
-				{
-					if (objNode.InnerText!=null)
-					{
-                       
-                        sdtQ4Start = Conversion.GetDate(Conversion.GetDateInServerFormat(objNode.InnerText, m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings));
-                    }
-					else
-					{
-						sdtQ4Start="null";
-					}
-				}
-				objNode=p_objDOC.SelectSingleNode(".//FiscalQ1End");
-				if (objNode!=null)
-				{
-					if (objNode.InnerText!=null)
-					{
-                        sdtQ1End = Conversion.GetDate(Conversion.GetDateInServerFormat(objNode.InnerText, m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings));
-                    }
-					else
-					{
-						sdtQ1End="null";
-					}
-				}
-				objNode=p_objDOC.SelectSingleNode(".//FiscalQ2End");
-				if (objNode!=null)
-				{
-					if (objNode.InnerText!=null)
-					{
-                      
-                        sdtQ2End = Conversion.GetDate(Conversion.GetDateInServerFormat(objNode.InnerText, m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings));
-                    }
-					else
-					{
-						sdtQ2End="null";
-					}
-				}
-				objNode=p_objDOC.SelectSingleNode(".//FiscalQ3End");
-				if (objNode!=null)
-				{
-					if (objNode.InnerText!=null)
-					{
-                     
-                        sdtQ3End = Conversion.GetDate(Conversion.GetDateInServerFormat(objNode.InnerText, m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings));
-                    }
-					else
-					{
-						sdtQ3End="null";
-					}
-				}
-				objNode=p_objDOC.SelectSingleNode(".//FiscalQ4End");
-				if (objNode!=null)
-				{
-					if (objNode.InnerText!=null)
-					{
-                      
-                        sdtQ4End = Conversion.GetDate(Conversion.GetDateInServerFormat(objNode.InnerText, m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings));
-                    }
-					else
-					{
-						sdtQ4End="null";
-					}
-				}
-				sPeriods=GetValue(p_objDOC,"NoOfPeriods");
-				sWeekDay= GetValue(p_objDOC,"FiscalWeekDay");
-
-                
                 objCon = DbFactory.GetDbConnection(m_sDSN);
                 objCon.Open();
                 objTrans = objCon.BeginTransaction();
                 objCmd = objCon.CreateCommand();
                 objCmd.Transaction = objTrans;
-                
 
-				sbSQL=new StringBuilder();
+                sbSQL = new StringBuilder();
 
-                
-                sbSQL.Append(string.Format("DELETE FROM FISCAL_YEAR WHERE FISCAL_YEAR = {0}","~FISCAL_YEAR~"));
+                sbSQL.Append(string.Format("DELETE FROM FISCAL_YEAR WHERE FISCAL_YEAR = {0}", "~FISCAL_YEAR~"));
                 sbSQL.Append(string.Format(" AND LINE_OF_BUS_CODE = {0}", "~LINE_OF_BUS_CODE~"));
-                sbSQL.Append(string.Format(" AND ORG_EID = {0}","~ORG_EID~"));
+                sbSQL.Append(string.Format(" AND ORG_EID = {0}", "~ORG_EID~"));
                 sbSQL.Append(string.Format(" AND COUNTRY_CODE = {0}", "~COUNTRY_CODE~"));
                 dictParams.Add("FISCAL_YEAR", !string.IsNullOrEmpty(sPreviousFiscalYear) ? sPreviousFiscalYear : sFiscalYear);
                 dictParams.Add("LINE_OF_BUS_CODE", sLobCode);
@@ -1043,7 +813,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sbSQL.Append(" QTR3_START_DATE, QTR3_END_DATE, QTR4_START_DATE, QTR4_END_DATE,");
                 sbSQL.Append("  NUM_PERIODS, WEEK_END_DAY, LINE_OF_BUS_CODE, ORG_EID,COUNTRY_CODE)");
                 sbSQL.Append(string.Format(" VALUES ( {0}, {1}, {2},", "~FISCAL_YEAR_INSERT~", "~FY_START_DATE~", "~FY_END_DATE~"));
-                sbSQL.Append(string.Format(" {0}, {1}, {2}, {3},", "~QTR1_START_DATE~", "~QTR1_END_DATE~", "~QTR2_START_DATE~","~QTR2_END_DATE~"));
+                sbSQL.Append(string.Format(" {0}, {1}, {2}, {3},", "~QTR1_START_DATE~", "~QTR1_END_DATE~", "~QTR2_START_DATE~", "~QTR2_END_DATE~"));
                 sbSQL.Append(string.Format(" {0}, {1}, {2}, {3},", "~QTR3_START_DATE~", "~QTR3_END_DATE~", "~QTR4_START_DATE~", "~QTR4_END_DATE~"));
                 sbSQL.Append(string.Format(" {0}, {1}, {2}, {3} ,{4})", "~NUM_PERIODS~", "~WEEK_END_DAY~", "~LINE_OF_BUS_CODE_INSERT~", "~ORG_EID_INSERT~", "~COUNTRY_INSERT~"));
                 dictParams.Clear();
@@ -1067,50 +837,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objCmd.CommandText = sbSQL.ToString();
                 DbFactory.ExecuteNonQuery(objCmd, dictParams);
                 objCmd.Parameters.Clear();
-				objNodeList=p_objDOC.SelectNodes("//FiscalPeriods/Period");
-				iCnt=1;
-				foreach(XmlNode objTempNode in objNodeList)
-				{
-					sdtPerStart="";
-					sdtPerEnd="";
-					sbSQL=new StringBuilder();
-					objNode=objTempNode.SelectSingleNode(".//StartDate");
-					if (objNode!=null)
-					{
-						if (objNode.InnerText !=null)
-						{
-							sdtPerStart=objNode.InnerText;
-							if (!sdtPerStart.Trim().Equals(""))
-							{
-                                
-                                sdtPerStart = Conversion.GetDate(Conversion.GetDateInServerFormat(sdtPerStart, m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings));
-                            }
-							else
-							{
-								sdtPerStart="null";
-							}
-						}
-					}
-					objNode=objTempNode.SelectSingleNode(".//EndDate");
-					if (objNode!=null)
-					{
-						if (objNode.InnerText !=null)
-						{
-							sdtPerEnd=objNode.InnerText;
-							if (!sdtPerEnd.Trim().Equals(""))
-							{
-                                
-                                sdtPerEnd = Conversion.GetDate(Conversion.GetDateInServerFormat(sdtPerEnd, m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings));
-                            }
-							else
-							{
-								sdtPerEnd="null";
-							}
-						}
-					}
-
-                    
+                objNodeList = p_objDOC.SelectNodes("//FiscalPeriods/Period");
+                int iCnt = 1;
+                foreach (XmlNode objTempNode in objNodeList)
+                {
+                    string sdtPerStart = "";
+                    string sdtPerEnd = "";
                     sbSQL = new StringBuilder();
+                    objNode = objTempNode.SelectSingleNode(".//StartDate");
+                    sdtPerStart = BindPeriod(sdtPerStart, objNode);
+                    objNode = objTempNode.SelectSingleNode(".//EndDate");
+					sdtPerEnd = BindPeriod(sdtPerEnd, objNode);
+
+					sbSQL = new StringBuilder();
                     sbSQL.Append("INSERT INTO FISCAL_YEAR_PERIOD(FISCAL_YEAR, PERIOD_NUMBER, PERIOD_START_DATE,");
                     sbSQL.Append(" PERIOD_END_DATE, LINE_OF_BUS_CODE, ORG_EID,COUNTRY_CODE)");
                     sbSQL.Append(string.Format(" VALUES ( {0}, {1}, {2}, ", "~FISCAL_YEAR_" + iCnt.ToString() + "~", "~PERIOD_NUMBER_" + iCnt.ToString() + "~", "~PERIOD_START_DATE_" + iCnt.ToString() + "~"));
@@ -1124,41 +863,25 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     dictParams.Add("ORG_EID_" + iCnt.ToString(), sOrgId);
                     dictParams.Add("COUNTRY_" + iCnt.ToString(), sCountryCode);
 
-                    
                     objCmd.CommandText = sbSQL.ToString();
                     DbFactory.ExecuteNonQuery(objCmd, dictParams);
                     objCmd.Parameters.Clear();
-					iCnt++;
-				}
+                    iCnt++;
+                }
 
-                
                 objCmd.Transaction.Commit();
-				bReturnValue=true;
-				return bReturnValue;
-			}
-			catch(RMAppException p_objEx)
+                bReturnValue = true;
+                return bReturnValue;
+            }
+            catch (Exception p_objEx)
 			{
-                if (objCmd.Transaction != null)
-                {
-                    objCmd.Transaction.Rollback();
-                }
-				throw p_objEx;
-			}
-			catch (Exception p_objEx)
-			{
-                if (objCmd.Transaction != null)
-                {
-                    objCmd.Transaction.Rollback();
-                }
 				throw new RMAppException(Globalization.GetString("FiscalYearWizard.Save.Error",m_iClientId),p_objEx);
 			}
 			finally
 			{
-                objCmd = null;
                 if (objCon != null)
                 {
                     objCon.Dispose();
-                    objCon = null;
                 }
                 if (objTrans != null)
                 {
@@ -1168,11 +891,43 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				{
 					objReader.Dispose();
 				}
-				sbSQL=null; 
-				objNode=null;
-				objNodeList=null;
 			}
 		}
+
+        private string BindPeriod(string sdtPer, XmlNode objNode)
+        {
+            if (objNode != null && objNode.InnerText != null)
+            {
+				sdtPer = objNode.InnerText;
+                if (!sdtPer.Trim().Equals(""))
+                {
+					sdtPer = Conversion.GetDate(Conversion.GetDateInServerFormat(sdtPer, m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings));
+                }
+                else
+                {
+					sdtPer = "null";
+                }
+            }
+
+            return sdtPer;
+        }
+
+        private string BindQuarter(string sdtQStart, XmlNode objNode)
+        {
+            if (objNode != null)
+            {
+                if (objNode.InnerText != null)
+                {
+                    sdtQStart = Conversion.GetDate(Conversion.GetDateInServerFormat(objNode.InnerText, m_objUserLogin.objUser.NlsCode.ToString(), m_iClientId, localConfig, connectionStrings));
+                }
+                else
+                {
+                    sdtQStart = "null";
+                }
+            }
+            return sdtQStart;
+        }
+
         /// <summary>
         /// Get DB Date in yyyyMMdd format from UI Date.
         /// </summary>
@@ -1186,24 +941,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private string GetDateInDBFormat(string dateString,string langCode,int year,int month,int days,int clientId)
         {            
             DateTime date;
-            string date1 = string.Empty;
-            string date2 = string.Empty;
-            string newdate = "";
-            if (string.IsNullOrEmpty(dateString))
+			string newdate;
+
+			if (string.IsNullOrEmpty(dateString))
             {
                 return string.Empty;
             }
             try
             {
-                date1 = Conversion.GetDateInServerFormat(dateString, langCode, clientId, localConfig, connectionStrings);
+                string date1 = Conversion.GetDateInServerFormat(dateString, langCode, clientId, localConfig, connectionStrings);
                 date = DateTime.Parse(date1);
-                date2 = date.AddYears(year).AddMonths(month).AddDays(days).ToString(); ;
+                string date2 = date.AddYears(year).AddMonths(month).AddDays(days).ToString(); 
                 newdate = Conversion.GetDate(date2);                
             }
-            catch(Exception ex)
+            catch(Exception p_objEx)
             {
-                throw ex;                
-            }
+				throw new RMAppException(Globalization.GetString("FiscalYearWizard.GetDateInDBFormat.Error", m_iClientId), p_objEx);
+			}
             return newdate;            
         }
         #endregion

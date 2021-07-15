@@ -27,7 +27,7 @@ namespace Utilities.API.Controllers
     /// </summary>
     [Route("juristables")]
     [ApiController]
-    public class JurisTablesController : NonFDMBaseController
+    public class JurisTablesController : NonFdmBaseController
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="JurisTablesController"/> class.
@@ -46,7 +46,6 @@ namespace Utilities.API.Controllers
             this.jurisdictionalDataAdaptor = jurisdictionalDataAdaptor ?? throw new ArgumentNullException(nameof(jurisdictionalDataAdaptor));
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
-            this.httpContextAccessor = httpContextAccessor;
         }
 
         /// <summary>
@@ -65,7 +64,6 @@ namespace Utilities.API.Controllers
         /// </summary>
         private UserLogin userLogin = null;
 
-        private readonly IHttpContextAccessor httpContextAccessor;
         private readonly IConfiguration configKeys;
 
         /// <summary>
@@ -76,7 +74,7 @@ namespace Utilities.API.Controllers
         private string userName;
         private string userDsn;
 
-        private int ClientId
+        private new int ClientId
         {
             get
             {
@@ -95,7 +93,7 @@ namespace Utilities.API.Controllers
         /// <value>
         /// The user login.
         /// </value>
-        private UserLogin UserLogin
+        private new UserLogin UserLogin
         {
             get
             {
@@ -109,7 +107,7 @@ namespace Utilities.API.Controllers
             }
         }
 
-        private string UserName
+        private new string UserName
         {
             get
             {

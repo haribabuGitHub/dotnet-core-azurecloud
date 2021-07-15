@@ -32,7 +32,7 @@ namespace Utilities.API.Controllers
     [Route("[controller]")]
     [ApiController]
     [Authorize]
-    public class GeneralSystemParameterController : NonFDMBaseController
+    public class GeneralSystemParameterController : NonFdmBaseController
     {
         /// <summary>
         /// logger.
@@ -53,11 +53,6 @@ namespace Utilities.API.Controllers
         /// Connection string list.
         /// </summary>
         private ConnectionStrings connectionStringKeys;
-
-        /// <summary>
-        /// The file provider.
-        /// </summary>
-        private readonly IFileProvider fileProvider;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="GeneralSystemParameterController"/> class.
@@ -82,7 +77,6 @@ namespace Utilities.API.Controllers
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.logger = logger;
-            this.fileProvider = fileProvider;
             this.httpContextAccessor = httpContextAccessor;
         }
 

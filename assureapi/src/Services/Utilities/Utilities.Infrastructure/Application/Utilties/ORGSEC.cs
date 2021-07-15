@@ -28,20 +28,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     ///Purpose :   This class is responsible for Business Entity Security Setup module
     /// </summary>
     public class ORGSEC : IDisposable
-    {  
-        private int m_iLangCode=0;
-        private int m_iClientId = 0;
+    {
+        private int m_iLangCode = 0;
+        private readonly int m_iClientId = 0;
 
 
         /// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration configKeys;
+		private readonly IConfiguration configKeys;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
-        private ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
 
         public ORGSEC(UserLogin p_objUserLogin, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
 		{
@@ -71,44 +71,35 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 m_iLangCode = value;
             }
         }
-        
+
 
         public void Dispose()
         {
             if (m_objDbConnection != null)
                 m_objDbConnection.Dispose();
-            if(m_objAdminDbConnection!=null)
+            if (m_objAdminDbConnection != null)
                 m_objAdminDbConnection.Dispose();
         }
 
-        #region private class constant variables
+        
         private const string VIEW_TABLES = "CLAIM|CLAIMANT|EMPLOYEE|ENTITY|EVENT|FUNDS|PERSON_INVOLVED|RESERVE_CURRENT|RESERVE_HISTORY|";
-		private const string BES_SYSTEMFILEPATH = "BES_SystemFilePath";
-		private const string BES_DEFFILENAME = "BES_DefFileName";
-		private const string BES_CREATETRIGGER_ORACLE = "BES_CreateTrigger_Oracle";
-		private const string BES_CREATETRIGGER_SQLSERVER = "BES_CreateTrigger_SQLSERVER";
-		private const string BES_CREATETRIGGER_DB2 = "BES_CreateTrigger_DB2";
-		private const string BES_DROPTRIGGER_SQLSERVER = "BES_DROPTrigger_SQLSERVER";
-		private const string BES_COMPLEX_PASSWORD = "R1$km@5ter";
-        #endregion
-
-        #region private class variables
-
+        private const string BES_SYSTEMFILEPATH = "BES_SystemFilePath";
+        private const string BES_COMPLEX_PASSWORD = "R1$km@5ter";
+        
         private string m_sConnString = "";
 		private string m_sAdminConnString = "";
         private string sExistingUserName = string.Empty;
         private string sExistingGroupName = string.Empty;
         private bool m_bMultipleUser = false;
         private bool m_bMultipleGroups = false;
-		private int m_iUserId = 0;
-		private string m_sDSNId = "";
-		private string m_sDBOUserId = "";
-		private string m_sDBOPwd = "";
-		private string m_sSecurityDSN = "";
-		private string m_sDataBaseName = "";
+        private int m_iUserId = 0;
+        private string m_sDSNId = "";
+        private string m_sDBOUserId = "";
+        private string m_sDBOPwd = "";
+        private string m_sSecurityDSN = "";
         private string m_sOraBESRole = "";
-        private string m_sCheckDefer = "";
-        private string m_sUserLogin = ""; 
+        private readonly string m_sCheckDefer = "";
+        private string m_sUserLogin = "";
         private bool m_bShowOnlyRole = false;
 		private bool m_bIsAdmin = false;
 		private bool m_bIsBrokerSupport = false;
@@ -122,22 +113,25 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private DbTransaction m_objAdminDbTrans = null;
         private DbCommand m_objAdminDbCommand = null;
         private DbTransaction m_objDbTrans = null;
-		private UserLogin m_objUserLogin = null;
-		private bool bIsOrgSecEnabled = false;
-		private bool bIsOrgSecAdmin = false;
-		private ArrayList arDeptList = null;
-		private ArrayList arParentList = null;
+        private UserLogin m_objUserLogin = null;
+        private ArrayList arDeptList = null;
+        private ArrayList arParentList = null;
         private string m_sOveridingPassWord = string.Empty;
         private string m_sOverideFlag = "0";
         private string m_sRestrictDiariesFlag = "0";
         private Hashtable m_MessageSettings = null;
-        NameValueCollection m_BESSettings = new NameValueCollection();
+        readonly NameValueCollection m_BESSettings = new NameValueCollection();
         private string sBESSynSetting = "FALSE";
+        private int m_iGroupID = 0;
+        private string m_sTemp = "";
+        private string m_sBrokers = "";
+        private string m_sInsurers = "";
+        private string m_sAdjTypes = "";
+        private string m_sNoteTypes = "";
+        private string m_sClaimType = "";
 
 
-        #endregion
-
-        #region "Properties"
+        
         /// <summary>
 		/// Read/Write property for IsAdmin
 		/// </summary>
@@ -265,12 +259,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				m_bIsAllOrgEntities = value;
 			}
 		}
-		#endregion
-
-		private void Initialize()
-		{
-			DbReader objDbReader = null;
-            DataSet objDataSet = null;
+		
+        private void Initialize()
+        {
             string sSQL = string.Empty;
 
 			try
@@ -290,70 +281,36 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 
 
-				m_stDataBaseType = m_objDbConnection.DatabaseType;
-				m_sDataBaseName = m_objDbConnection.Database; 			 
+                m_stDataBaseType = m_objDbConnection.DatabaseType;
 
-				bIsOrgSecEnabled = m_objUserLogin.objRiskmasterDatabase.OrgSecFlag;
-				bIsOrgSecAdmin = m_objUserLogin.IsOrgSecAdmin;
-				m_iUserId = m_objUserLogin.UserId; 
-				m_sDSNId = m_objUserLogin.DatabaseId.ToString();
-				m_sSecurityDSN = connectionStrings.RMXSecurity;   
-                m_sUserLogin = m_objUserLogin.LoginName; 
-				m_sDBOUserId = m_objUserLogin.objRiskmasterDatabase.RMUserId;
-				m_sDBOPwd = m_objUserLogin.objRiskmasterDatabase.RMPassword;
+
+                m_iUserId = m_objUserLogin.UserId;
+                m_sDSNId = m_objUserLogin.DatabaseId.ToString();
+                m_sSecurityDSN = connectionStrings.RMXSecurity;
+                m_sUserLogin = m_objUserLogin.LoginName;
+                m_sDBOUserId = m_objUserLogin.objRiskmasterDatabase.RMUserId;
+                m_sDBOPwd = m_objUserLogin.objRiskmasterDatabase.RMPassword;
                 sBESSynSetting = RMConfigurationManager.GetAppSetting(configKeys, "BESSetupSynchronously", m_sConnString, m_iClientId);
                 m_MessageSettings = RMConfigurationSettings.GetRMMessages(m_sConnString, m_iClientId, configKeys);
 
-				if(m_stDataBaseType == eDatabaseType.DBMS_IS_ORACLE)
-				{
-					sSQL = "SELECT * FROM ORG_SECURITY WHERE 0=1";
-                    objDataSet = null;
-                    objDataSet = DbFactory.GetDataSet(m_sConnString, sSQL, m_iClientId);
-                    if (objDataSet.Tables[0]!= null)
-					{
-                      XmlDocument  objXml = new XmlDocument();
-                      string strContent = RMSessionManager.GetCustomContent(m_iClientId, configKeys, connectionStrings);
-                      if (! string.IsNullOrEmpty(strContent))
-                        {
-                            objXml.LoadXml(strContent);
-                          XmlNode  objXmlNode = objXml.SelectSingleNode("//SpecialSettings/ViewOnlyBES");
-                            if (objXmlNode != null)
-                            {
-                                if (objXmlNode.InnerText == "-1")
-                                {
-                                    if (UTILITY.IsFieldExists(objDataSet, "GROUP_BROKERS", m_iClientId))
-                                        m_bIsBrokerSupport = true;
-                                    if (UTILITY.IsFieldExists(objDataSet, "GROUP_INSURERS", m_iClientId))
-                                        m_bIsInsurerSupport = true;
-                                }
-                                else
-                                {
-                                    m_bIsBrokerSupport = false;
-                                    m_bIsInsurerSupport = false;
-                                }
-                            }
-                        }
-					}
-				}
+                if (m_stDataBaseType == eDatabaseType.DBMS_IS_ORACLE)
+                {
+                    SetInnerSupport();
+
+                }
 
                 if(m_stDataBaseType == eDatabaseType.DBMS_IS_SQLSRVR)
                 {
                     sSQL = "SELECT USE_BROKER_BES FROM SYS_PARMS";
-                    objDbReader = DbFactory.GetDbReader(m_sConnString, sSQL);
-                    if (objDbReader != null)
+                    using (DbReader objDbReader = DbFactory.GetDbReader(m_sConnString, sSQL))
                     {
-                        if (objDbReader.Read())
+                        if (objDbReader != null && objDbReader.Read())
                         {
                             string sValue = "";
                             sValue = objDbReader[0].ToString();
-                            if (sValue =="-1") 
-                                g_bBoeingBrokerSupport = true;
-                            else
-                                g_bBoeingBrokerSupport = false;
+                            g_bBoeingBrokerSupport = sValue == "-1";
                         }
                     }
-                    if (objDbReader != null)
-                        objDbReader.Close();
                 }
                 
 				arDeptList = new ArrayList();
@@ -362,27 +319,53 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			catch(Exception p_objExp)
 			{
                 throw new RMAppException(Globalization.GetString("ORGSEC.Initialize.Error", m_iClientId), p_objExp);
-			}
-			finally
-			{   
-				if(m_objUserLogin != null)
-					m_objUserLogin = null;
-                if (objDataSet != null)
-                    objDataSet.Dispose();
-			}
-		}
+            }
+            finally
+            {
+                if (m_objUserLogin != null)
+                    m_objUserLogin = null;
 
-		/// <summary>
-		/// Creates Default Views.
-		/// </summary>
-		public bool LoadOrgSet(XmlDocument p_objXMLDocument)
+            }
+        }
+        /// <summary>
+        /// SetInnerSupport
+        /// </summary>
+        private void SetInnerSupport()
         {
-            #region local variables
+            string sSQL = string.Empty;
+            sSQL = "SELECT * FROM ORG_SECURITY WHERE 0=1";
+            using (DataSet objDataSet = DbFactory.GetDataSet(m_sConnString, sSQL, m_iClientId))
+            {
+                if (objDataSet.Tables[0] != null)
+                {
+                    XmlDocument objXml = new XmlDocument();
+                    string strContent = RMSessionManager.GetCustomContent(m_iClientId, configKeys, connectionStrings);
+                    if (!string.IsNullOrEmpty(strContent))
+                    {
+                        objXml.LoadXml(strContent);
+                        XmlNode objXmlNode = objXml.SelectSingleNode("//SpecialSettings/ViewOnlyBES");
+                        if (objXmlNode != null && objXmlNode.InnerText == "-1")
+                        {
+                            if (UTILITY.IsFieldExists(objDataSet, "GROUP_BROKERS", m_iClientId))
+                                m_bIsBrokerSupport = true;
+                            if (UTILITY.IsFieldExists(objDataSet, "GROUP_INSURERS", m_iClientId))
+                                m_bIsInsurerSupport = true;
+                        }
+                    }
+                }
+            }
+
+        }
+
+        /// <summary>
+        /// Creates Default Views.
+        /// </summary>
+        public bool LoadOrgSet(XmlDocument p_objXMLDocument)
+        {
 			DbReader objDbReader = null;
 			ArrayList arrDeferredIndexes = null;
 			DbConnection objDbConnection = null;
             string sConfRec = string.Empty; 
-            #endregion
             try
 			{
                 if (p_objXMLDocument.SelectSingleNode("//ConfRec") != null)
@@ -502,132 +485,98 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 		}
 
-		/// <summary>
-		/// Saves the Default Group defination for the GroupId
-		/// </summary>
-		/// <param name="p_iGroupId">The group Id of the group to be Saved</param>
-		/// <returns>True for success & False for failure</returns>
-		private void SaveDefaultGroupDef()
+        /// <summary>
+        /// Saves the Default Group defination for the GroupId
+        /// </summary>
+        /// <returns>True for success & False for failure</returns>
+        private void SaveDefaultGroupDef()
         {
-            #region local variables
-            string sSQL = "";
-			int iGroupId = 0;
-			string sGroupName = "";
-			string sEncript1 = "";
-			string sEncript2 = "";
-			DbConnection objDbConn = null;
-			LocalCache objLocalCache = null;
-			DbReader objDbReader = null;
-			bool bIsGroupNameExist = false;
+            int iGroupId = 0;
+            bool bIsGroupNameExist = false;
             List<int> lstGroupIds = new List<int>();
-            #endregion
 
-            try
-			{
-                sGroupName = m_BESSettings["BES_DefaultGroupName"].ToString();
+                string sGroupName = m_BESSettings["BES_DefaultGroupName"].ToString();
 
-				sSQL = "SELECT * FROM ORG_SECURITY WHERE GROUP_NAME='" + sGroupName + "'";
-				objDbReader = DbFactory.GetDbReader(m_sConnString,sSQL);
-				if(objDbReader != null)
-				{
-					if(objDbReader.Read())
-						bIsGroupNameExist = true;
-                    if (bIsGroupNameExist)
-                        iGroupId = objDbReader.GetInt32("GROUP_ID");
-				}
-				if(objDbReader != null)
-					objDbReader.Close();
-
-                objLocalCache = new LocalCache(m_sConnString, m_iClientId, configKeys, connectionStrings);
-                if (!bIsGroupNameExist)
+                string sSQL = "SELECT * FROM ORG_SECURITY WHERE GROUP_NAME='" + sGroupName + "'";
+                using (DbReader objDbReader = DbFactory.GetDbReader(m_sConnString, sSQL))
                 {
-                    if (m_stDataBaseType == eDatabaseType.DBMS_IS_ORACLE || m_stDataBaseType == eDatabaseType.DBMS_IS_SQLSRVR)
+                    if (objDbReader != null && objDbReader.Read())
                     {
-                        sSQL = "SELECT MAX(GROUP_ID) FROM USER_ORGSEC";
-                        objDbReader = DbFactory.GetDbReader(m_sSecurityDSN, sSQL);
-                        if (objDbReader != null)
+                        bIsGroupNameExist = true;
+                            iGroupId = objDbReader.GetInt32("GROUP_ID");
+                    }
+                }
+
+                if (!bIsGroupNameExist && (m_stDataBaseType == eDatabaseType.DBMS_IS_ORACLE || m_stDataBaseType == eDatabaseType.DBMS_IS_SQLSRVR))
+                {
+                    sSQL = "SELECT MAX(GROUP_ID) FROM USER_ORGSEC";
+                    using (DbReader objDbReader = DbFactory.GetDbReader(m_sSecurityDSN, sSQL))
+                    {
+                        if (objDbReader.Read())
                         {
-                            if (objDbReader.Read())
-                                iGroupId = Conversion.ConvertStrToInteger(objDbReader[0].ToString()) + 1;
-                            else
-                                iGroupId = 1;
-                            if (objDbReader != null)
-                                objDbReader.Close();
+                            iGroupId = Conversion.ConvertStrToInteger(objDbReader[0].ToString()) + 1;
                         }
+
+                        else iGroupId = 1;
                     }
-                }
-				if(!bIsGroupNameExist)  
-				{
-					sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_DEPT,GROUP_ENTITIES,DELETED_FLAG) VALUES(" + iGroupId + "," + 
-						Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ",0,'" + "<ALL>" + "',0)";
-					RunSql(sSQL, m_objDbConnection);
-                    sSQL = "INSERT INTO GROUP_MAP (SUPER_GROUP_ID,GROUP_ID,DELETED_FLAG) VALUES(" + iGroupId + "," + iGroupId + ",0)";
-                    RunSql(sSQL, m_objDbConnection);
-				}
 
-                try
+                }
+
+
+                ExecuteSql(iGroupId, sGroupName, bIsGroupNameExist);
+
+
+
+
+
+                lstGroupIds.Add(iGroupId);
+
+                m_bIsAllOrgEntities = true;
+                switch (m_stDataBaseType)
                 {
-                    sSQL = "INSERT INTO ORG_SECURITY_USER (GROUP_ID,USER_ID) VALUES (" + iGroupId + "," + m_iUserId + ")";
-                    RunSql(sSQL, m_objDbConnection);
-                }
-                catch (Exception ex)
-                {
-                    if (ex.Message.Contains("PK_ORG_SECURITY_USER"))
-                    {
-                        return;
-                    }
-                    else
-                    {
-                        throw ex;
-                    }
-                }
+                    case eDatabaseType.DBMS_IS_SQLSRVR:
+                        BuildEntityMap_SQLSybase(iGroupId, lstGroupIds, false, true, "NEW");
+                        break;
+                    case eDatabaseType.DBMS_IS_SYBASE:
+                        BuildEntityMap_SQLSybase(iGroupId, lstGroupIds, false, true, "NEW");
+                        break;
+                    case eDatabaseType.DBMS_IS_ORACLE:
+                        BuildEntityMap_Oracle(iGroupId, lstGroupIds, false, true, "NEW");
+                        break;
+                    case eDatabaseType.DBMS_IS_DB2:
+                        BuildEntityMap_DB2(iGroupId, true, "NEW");
+                        break;
 
-				if(m_stDataBaseType == eDatabaseType.DBMS_IS_ORACLE)
-				{
-					sEncript1 = RMCryptography.EncryptString("DBO");
-					sEncript2 = RMCryptography.EncryptString("DBO");
-				}
-				else
-				{
-					sEncript1 = RMCryptography.EncryptString(m_sDBOPwd);
-					sEncript2 = RMCryptography.EncryptString(m_sDBOUserId);
-				}
-
-				objDbConn = DbFactory.GetDbConnection(m_sSecurityDSN);
-				objDbConn.Open();
-                sSQL = "INSERT INTO USER_ORGSEC (DSN_ID, USER_ID, DB_UID, DB_PWD, GROUP_ID, UPDATED_BY_USER, DTTM_RCD_LAST_UPD) VALUES (" + m_sDSNId + "," + m_iUserId + 
-                    ",'" + sEncript2 + "'," + Claims.Common.Utilities.FormatSqlFieldValue(sEncript1) + "," + iGroupId + ",'" + m_sUserLogin + "'," + Conversion.ToDbDateTime(DateTime.Now) + ")";
-				RunSql(sSQL,objDbConn);
-                lstGroupIds.Add(iGroupId); 
-				if(objDbConn != null)
-					objDbConn.Close();
-
-				m_bIsAllOrgEntities = true;
-                if (m_stDataBaseType == eDatabaseType.DBMS_IS_SQLSRVR || m_stDataBaseType == eDatabaseType.DBMS_IS_SYBASE)
-                {
-                    BuildEntityMap_SQLSybase(iGroupId, "", "", lstGroupIds, false,true,"NEW");
                 }
-                else if (m_stDataBaseType == eDatabaseType.DBMS_IS_ORACLE)
-                {
-                    BuildEntityMap_Oracle(iGroupId, "", "", "", lstGroupIds, false, true, "NEW");
-                }
-                else if (m_stDataBaseType == eDatabaseType.DBMS_IS_DB2)
-                {
-                    BuildEntityMap_DB2(iGroupId, "", "", "", lstGroupIds, true, "NEW");
-                }
-			}
-			finally
-			{
-				if(objLocalCache != null)
-					objLocalCache.Dispose();
+        }
+        /// <summary>
+        /// ExecuteSql
+        /// </summary>
+        /// <param name="iGroupId"></param>
+        /// <param name="sGroupName"></param>
+        private void ExecuteSql(int iGroupId, string sGroupName, bool bIsGroupNameExist)
+        {
+            string sSQL = "";
+            if (!bIsGroupNameExist)
+            {
+                sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_DEPT,GROUP_ENTITIES,DELETED_FLAG) VALUES(" + iGroupId + "," +
+                           Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ",0,'" + "<ALL>" + "',0)";
+                RunSql(sSQL, m_objDbConnection);
+                sSQL = "INSERT INTO GROUP_MAP (SUPER_GROUP_ID,GROUP_ID,DELETED_FLAG) VALUES(" + iGroupId + "," + iGroupId + ",0)";
+                RunSql(sSQL, m_objDbConnection);
+            }
+            sSQL = "INSERT INTO ORG_SECURITY_USER (GROUP_ID,USER_ID) VALUES (" + iGroupId + "," + m_iUserId + ")";
+            RunSql(sSQL, m_objDbConnection);
 
-				if(objDbReader != null)
-					objDbReader.Dispose();
+            string sEncript1 = m_stDataBaseType == eDatabaseType.DBMS_IS_ORACLE ? RMCryptography.EncryptString("DBO") : RMCryptography.EncryptString(m_sDBOPwd);
+            string sEncript2 = m_stDataBaseType == eDatabaseType.DBMS_IS_ORACLE ? RMCryptography.EncryptString("DBO") : RMCryptography.EncryptString(m_sDBOUserId);
 
-				if(objDbConn != null)
-					objDbConn.Dispose();
-			}
-		}
+
+            sSQL = "INSERT INTO USER_ORGSEC (DSN_ID, USER_ID, DB_UID, DB_PWD, GROUP_ID, UPDATED_BY_USER, DTTM_RCD_LAST_UPD) VALUES (" + m_sDSNId + "," + m_iUserId +
+                ",'" + sEncript2 + "'," + Claims.Common.Utilities.FormatSqlFieldValue(sEncript1) + "," + iGroupId + ",'" + m_sUserLogin + "'," + Conversion.ToDbDateTime(DateTime.Now) + ")";
+            RunSql(sSQL, m_objDbConnection);
+
+        }
 
         /// <summary>
         /// In order to meet the r5 needs
@@ -636,104 +585,36 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns></returns>
         public XmlDocument LoadGroupDef(XmlDocument p_objXMLDocument)
         {
-            #region local variables
             string sSQL = "";
-            DbReader objDbReader = null;
             int iGroupId = 0;
             XmlNodeList objXmlNodeList = null;
-            XmlElement objSelectElement = null;
-            XmlElement objLstRow = null;
-            XmlElement objRowTxt = null;
-            XmlNodeList objNodLst = null;
-            XmlElement objChildElm = null;
-            string sTemp = "";
-            string sGroupEntity = "";
-            int iPos = 0;
-            int iEId = 0;
-            LocalCache objLocalCache = null;
-            string sAbbr = "";
-            string sName = "";
-            Hashtable objHashtable = null;
-            string sFname = "";
-            string sLname = "";
-            string sListItemsValues = "";
+
+
+
             string sTempTitle = "";
-            XmlDocument objXml = null;               
-            XmlNode objViewEnhanceBES = null; 
-            DbReader objRdr = null;                   
+            XmlDocument objXml = null;
+            XmlNode objViewEnhanceBES = null;
             string sValue = String.Empty, strContent = string.Empty;
             StringBuilder sGroupIds = new StringBuilder(); 
             int iConfRec = 0;
-            #endregion
-
+            
             try
             {
-                objLocalCache = new LocalCache(m_sConnString, m_iClientId, configKeys, connectionStrings);
 
-                iConfRec = Conversion.ConvertStrToInteger(((XmlElement)p_objXMLDocument.SelectSingleNode("//ConfRec")).InnerText); 
-                if (p_objXMLDocument != null)
-                {
-                    objXmlNodeList = p_objXMLDocument.SelectSingleNode("BESGroup").ChildNodes;
-                }
-                #region Boeing
+                iConfRec = Conversion.ConvertStrToInteger(((XmlElement)p_objXMLDocument.SelectSingleNode("//ConfRec")).InnerText);
+
+                objXmlNodeList = p_objXMLDocument.SelectSingleNode("BESGroup").ChildNodes;
+
                 
-                if (g_bBoeingBrokerSupport == true)
-                    ((XmlElement)p_objXMLDocument.SelectSingleNode("//UseBrokerBes")).InnerText = "1";
-                else
-                    ((XmlElement)p_objXMLDocument.SelectSingleNode("//UseBrokerBes")).InnerText = "0";
-                #endregion
+                ((XmlElement)p_objXMLDocument.SelectSingleNode("//UseBrokerBes")).InnerText = g_bBoeingBrokerSupport ? "1" : "0";
+
+                
                 iGroupId = Conversion.ConvertStrToInteger(((XmlElement)p_objXMLDocument.SelectSingleNode("//RowId")).InnerText);
 
                 if (iGroupId == 0)
                 {
-                    if (iConfRec == 0)
-                    {
-                        sSQL = "SELECT MAX(GROUP_ID) FROM USER_ORGSEC";
-                        objDbReader = DbFactory.GetDbReader(m_sSecurityDSN, sSQL);
-                        if (objDbReader != null)
-                        {
-                            if (objDbReader.Read())
-                                iGroupId = Conversion.ConvertStrToInteger(objDbReader[0].ToString()) + 1;
-                            else
-                                iGroupId = 1;
+                    p_objXMLDocument = LoadGroupDefiGroupId0(p_objXMLDocument);
 
-                        }
-                        if (objDbReader != null)
-                            objDbReader.Close();
-
-                        ((XmlElement)p_objXMLDocument.SelectSingleNode("//RowId")).InnerText = iGroupId.ToString();
-                        ((XmlElement)p_objXMLDocument.SelectSingleNode("//labGroupName")).InnerText = FormatBESUserName(Conversion.ConvertStrToInteger(m_sDSNId), m_sConnString, iGroupId);
-
-                    }
-                    sTempTitle = p_objXMLDocument.SelectSingleNode("//SelectOrgEntitiesGroupTitle").InnerText;
-                    p_objXMLDocument.SelectSingleNode("//SelectOrgEntitiesGroupTitle").InnerText = "New Security Group" + sTempTitle;
-                    sTempTitle = p_objXMLDocument.SelectSingleNode("//SelectAdjusterGroupTitle").InnerText;
-                    p_objXMLDocument.SelectSingleNode("//SelectAdjusterGroupTitle").InnerText = "New Security Group" + sTempTitle;
-                    sTempTitle = p_objXMLDocument.SelectSingleNode("//SelectBrokerInsurerDefGroupTitle").InnerText;
-                    p_objXMLDocument.SelectSingleNode("//SelectBrokerInsurerDefGroupTitle").InnerText = "New Security Group" + sTempTitle;
-                    sTempTitle = p_objXMLDocument.SelectSingleNode("//SelectUserAssigGroupTitle").InnerText;
-                    p_objXMLDocument.SelectSingleNode("//SelectUserAssigGroupTitle").InnerText = "New Security Group" + sTempTitle;
-                    sTempTitle = p_objXMLDocument.SelectSingleNode("//DB2LoginAccountInfoGroupTitle").InnerText;
-                    p_objXMLDocument.SelectSingleNode("//DB2LoginAccountInfoGroupTitle").InnerText = "New Security Group" + sTempTitle;
-
-                    ((XmlElement)p_objXMLDocument.SelectSingleNode("//BrokerSupport")).InnerText = Conversion.ConvertBoolToInt(m_bIsBrokerSupport, m_iClientId).ToString();
-                    ((XmlElement)p_objXMLDocument.SelectSingleNode("//InsurerSupport")).InnerText = Conversion.ConvertBoolToInt(m_bIsInsurerSupport, m_iClientId).ToString();
-                    ((XmlElement)p_objXMLDocument.SelectSingleNode("//DBType")).InnerText = Conversion.ConvertObjToInt(m_stDataBaseType, m_iClientId).ToString();
-
-                    objXml = new XmlDocument();
-                    strContent = RMSessionManager.GetCustomContent(m_iClientId, configKeys, connectionStrings);
-                    if (!string.IsNullOrEmpty(strContent))
-                    {
-                        objXml.LoadXml(strContent);
-                        objViewEnhanceBES = objXml.SelectSingleNode("//SpecialSettings/EnhanceBES");
-                        if (objViewEnhanceBES != null)
-                        {
-                            if (objViewEnhanceBES.InnerText == "-1")
-                            {
-                                ((XmlElement)p_objXMLDocument.SelectSingleNode("//ViewEnhanceBES")).InnerText = "yes";
-                            }
-                        }
-                    }
                     return p_objXMLDocument;
                 }
                 else
@@ -759,383 +640,369 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     GetBESOraRole = oOracleRole.InnerText;
                 }
-                objHashtable = new Hashtable();
 
                 sSQL = "SELECT * FROM ORG_SECURITY WHERE GROUP_ID = " + iGroupId;
-                objDbReader = DbFactory.GetDbReader(m_sConnString, sSQL);
-                if (objDbReader != null)
+                using (DbReader objDbReader = DbFactory.GetDbReader(m_sConnString, sSQL))
                 {
-                    if (objDbReader.Read())
+                    LoadGroupDefXmlElement(objDbReader, objXmlNodeList, p_objXMLDocument);
+
+                }
+
+                sSQL = "SELECT GROUP_ID FROM GROUP_MAP WHERE SUPER_GROUP_ID = " + iGroupId;
+                using (DbReader objDbReader = DbFactory.GetDbReader(m_sConnString, sSQL))
+                {
+
+                    while (objDbReader.Read())
                     {
-                        foreach (XmlElement objXmlElement in objXmlNodeList)
+                        sGroupIds = sGroupIds.Length > 0 ? sGroupIds.Append(", " + objDbReader[0].ToString()) : sGroupIds.Append(objDbReader[0].ToString());
+                    }
+
+                }
+
+
+                LoadGroupDef2(sGroupIds, p_objXMLDocument, iConfRec);
+
+                objXml = new XmlDocument();
+                strContent = RMSessionManager.GetCustomContent(m_iClientId, configKeys, connectionStrings);
+                if (!string.IsNullOrEmpty(strContent))
+                {
+                    objXml.LoadXml(strContent);
+
+                    objViewEnhanceBES = objXml.SelectSingleNode("//SpecialSettings/EnhanceBES");
+                    if (objViewEnhanceBES != null && objViewEnhanceBES.InnerText == "-1")
+                    {
+                        ((XmlElement)p_objXMLDocument.SelectSingleNode("//ViewEnhanceBES")).InnerText = "yes";
+                    }
+                }
+
+                return p_objXMLDocument;
+            }
+            catch (Exception p_objExp)
+            {
+                throw new RMAppException(Globalization.GetString("ORGSEC.LoadGroupDef.Error", m_iClientId), p_objExp);
+            }
+            finally
+            {
+
+                if (m_objDbConnection != null)
+                    m_objDbConnection.Dispose();
+
+            }
+        }
+        /// <summary>
+        /// LoadGroupDef2
+        /// </summary>
+        /// <param name="sGroupIds"></param>
+        /// <param name="p_objXMLDocument"></param>
+        /// <param name="iConfRec"></param>
+        /// <returns></returns>
+        public XmlDocument LoadGroupDef2(StringBuilder sGroupIds, XmlDocument p_objXMLDocument, int iConfRec)
+        {
+            XmlElement objSelectElement = null;
+            XmlElement objLstRow = null;
+            XmlElement objRowTxt = null;
+            XmlNodeList objNodLst = null;
+            XmlElement objChildElm = null;
+            string sListItemsValues = "";
+            
+                string sSQL = "SELECT * FROM ORG_SECURITY_USER WHERE GROUP_ID IN (" + sGroupIds + ")";
+                using (DbReader objDbReader = DbFactory.GetDbReader(m_sConnString, sSQL))
+                {
+                    if (objDbReader != null)
+                    {
+                        objSelectElement = (XmlElement)p_objXMLDocument.SelectSingleNode("//Users");
+                        objNodLst = objSelectElement.GetElementsByTagName("rowhead");
+                        objLstRow = p_objXMLDocument.CreateElement("listrow");
+
+                        sListItemsValues = "";
+                        while (objDbReader.Read())
                         {
-                            if (!objHashtable.ContainsKey(objXmlElement.Name))
+                            for (int j = 0; j < objNodLst.Count; j++)
                             {
-                                objHashtable.Add(objXmlElement.Name, objXmlElement.Name);
+                                objChildElm = (XmlElement)objNodLst[j];
 
-                                switch (objXmlElement.Name.ToLower())
-                                {
-                                    
-                                    #region "Case restrictdiaries_flag"
-                                    case "restrictdiariesflag":
-                                        string sRestrictDiariesFlag = objDbReader["RESTRICTDIARIES_FLAG"].ToString().Trim();
-                                        if (sRestrictDiariesFlag.Equals("1"))
-                                            objXmlElement.InnerText = "1";
-                                        else
-                                            objXmlElement.InnerText = "0";
-                                        break;
-                                    #endregion
-                                    
-                                    #region "Case groupname"
-                                    case "groupname":
-                                        objXmlElement.InnerText = objDbReader["GROUP_NAME"].ToString();
-                                        break;
-                                    #endregion
+                                objRowTxt = p_objXMLDocument.CreateElement("rowtext");
+                                objRowTxt.SetAttribute("type", "label");
+                                objRowTxt.SetAttribute("name", objChildElm.GetAttribute("colname"));
+                                objRowTxt.SetAttribute("value", objDbReader["USER_ID"].ToString());
+                                objRowTxt.SetAttribute("title", UTILITY.GetUser(Conversion.ConvertStrToInteger(objDbReader["USER_ID"].ToString()), m_sDSNId, m_sSecurityDSN, m_iClientId));
 
-                                    #region "Case optorgentities"
-                                    case "optorgentitiesvalue": //optorgentities"
-                                        if (objDbReader["GROUP_ENTITIES"].ToString().Trim() == "<ALL>")
-                                            p_objXMLDocument.SelectSingleNode("//optOrgEntitiesValue").InnerText = "1";
-                                        else
-                                        {
-                                            p_objXMLDocument.SelectSingleNode("//optOrgEntitiesValue").InnerText = "0";
+                                sListItemsValues = sListItemsValues + objRowTxt.GetAttribute("title") + "|" + objRowTxt.GetAttribute("value") + "|";
 
-                                            sTemp = objDbReader["GROUP_ENTITIES"].ToString();
+                                objLstRow.AppendChild(objRowTxt);
+                            }
+                        }
+                        objSelectElement.AppendChild((XmlNode)objLstRow);
+                        if (sListItemsValues != "" && sListItemsValues.IndexOf("|") != -1)
+                        {
+                            sListItemsValues = sListItemsValues.Substring(0, sListItemsValues.Length - 1);
+                        }
+                        ((XmlElement)p_objXMLDocument.SelectSingleNode("//UserListItems")).InnerText = sListItemsValues;
+                    }
+                }
 
-                                            objSelectElement = (XmlElement)p_objXMLDocument.SelectSingleNode("//SelEntities");
-                                            objNodLst = objSelectElement.GetElementsByTagName("rowhead");
-                                            objLstRow = p_objXMLDocument.CreateElement("listrow");
+                if (m_stDataBaseType == eDatabaseType.DBMS_IS_ORACLE && iConfRec == 0)
+                {
 
-                                            sListItemsValues = "";
-                                            while (sTemp != "")
-                                            {
-                                                iPos = sTemp.IndexOf(",");
-                                                if (iPos == -1)
-                                                    iEId = Conversion.ConvertStrToInteger(sTemp);
-                                                else
-                                                    iEId = Conversion.ConvertStrToInteger(sTemp.Substring(0, iPos));
-                                                sGroupEntity = "[" + Utilities.GetOrgTableName(objLocalCache.GetOrgTableId(iEId)) + "]";
 
-                                                for (int j = 0; j < objNodLst.Count; j++)
-                                                {
-                                                    objChildElm = (XmlElement)objNodLst[j];
+                    sSQL = "SELECT * FROM USER_ORGSEC WHERE DSN_ID = " + m_sDSNId + " AND GROUP_ID IN (" + sGroupIds + ")";
+                    using (DbReader objDbReader = DbFactory.GetDbReader(m_sSecurityDSN, sSQL))
+                    {
+                        if (objDbReader != null && objDbReader.Read())
+                        {
 
-                                                    objRowTxt = p_objXMLDocument.CreateElement("rowtext");
-                                                    objRowTxt.SetAttribute("type", "label");
-                                                    objRowTxt.SetAttribute("name", objChildElm.GetAttribute("colname"));
-                                                    objRowTxt.SetAttribute("value", iEId.ToString());
-                                                    objLocalCache.GetOrgInfo(iEId, ref sAbbr, ref sName);
-                                                    objRowTxt.SetAttribute("title", sGroupEntity + " " + sName);
+                            ((XmlElement)p_objXMLDocument.SelectSingleNode("//PassWord")).InnerText = RMCryptography.DecryptString(objDbReader["DB_PWD"].ToString());
+                            ((XmlElement)p_objXMLDocument.SelectSingleNode("//UserId")).InnerText = RMCryptography.DecryptString(objDbReader["DB_UID"].ToString());
 
-                                                    sListItemsValues = sListItemsValues + objRowTxt.GetAttribute("title") + "|" + objRowTxt.GetAttribute("value") + "|";
-                                                    objLstRow.AppendChild(objRowTxt);
-                                                }
-                                                if (iPos == -1)
-                                                    sTemp = "";
-                                                else
-                                                    sTemp = sTemp.Substring(iPos + 1);
-                                            }
-                                            objSelectElement.AppendChild((XmlNode)objLstRow);
-                                            if (sListItemsValues != "")
-                                            {
-                                                if (sListItemsValues.IndexOf("|") != -1)
-                                                    sListItemsValues = sListItemsValues.Substring(0, sListItemsValues.Length - 1);
-                                            }
-                                            ((XmlElement)p_objXMLDocument.SelectSingleNode("//SelEntitiesListItems")).InnerText = sListItemsValues;
-                                        }
-                                        break;
-                                    #endregion
+                        }
+                    }
+                }
+            
 
-                                    #region "Case optbrokers"
-                                    case "optbrokersvalue": //optbrokers
-                                        if (m_stDataBaseType == eDatabaseType.DBMS_IS_ORACLE)
-                                        {
-                                            if (m_bIsBrokerSupport)
-                                            {
-                                                sTemp = objDbReader["GROUP_BROKERS"].ToString();
-                                                if (sTemp != "")
-                                                {
-                                                    p_objXMLDocument.SelectSingleNode("//optBrokersValue").InnerText = "2";
+            return p_objXMLDocument;
+        }
+        public XmlDocument LoadGroupDefXmlElement(DbReader objDbReader, XmlNodeList objXmlNodeList, XmlDocument p_objXMLDocument)
+        {
+            Hashtable objHashtable = null;
+            objHashtable = new Hashtable();
 
-                                                    objSelectElement = (XmlElement)p_objXMLDocument.SelectSingleNode("//Brokers");
-                                                    objNodLst = objSelectElement.GetElementsByTagName("rowhead");
-                                                    objLstRow = p_objXMLDocument.CreateElement("listrow");
+            if (objDbReader.Read())
+            {
+                foreach (XmlElement objXmlElement in objXmlNodeList)
+                {
+                    if (!objHashtable.ContainsKey(objXmlElement.Name))
+                    {
+                        objHashtable.Add(objXmlElement.Name, objXmlElement.Name);
 
-                                                    while (sTemp != "")
-                                                    {
-                                                        iPos = sTemp.IndexOf(",");
-                                                        if (iPos == -1)
-                                                            iEId = Conversion.ConvertStrToInteger(sTemp);
-                                                        else
-                                                            iEId = Conversion.ConvertStrToInteger(sTemp.Substring(0, iPos));
+                        switch (objXmlElement.Name.ToLower())
+                        {
 
-                                                        if (iEId != 0)
-                                                        {
-                                                            for (int j = 0; j < objNodLst.Count; j++)
-                                                            {
-                                                                objChildElm = (XmlElement)objNodLst[j];
+                            case "restrictdiariesflag":
+                                string sRestrictDiariesFlag = objDbReader["RESTRICTDIARIES_FLAG"].ToString().Trim();
+                                objXmlElement.InnerText = sRestrictDiariesFlag.Equals("1") ? "1" : "0";
+                                break;
+                            
+                            case "groupname":
+                                objXmlElement.InnerText = objDbReader["GROUP_NAME"].ToString();
+                                break;
+                            
+                            case "optorgentitiesvalue": //optorgentities"
 
-                                                                objRowTxt = p_objXMLDocument.CreateElement("rowtext");
-                                                                objRowTxt.SetAttribute("type", "label");
-                                                                objRowTxt.SetAttribute("name", objChildElm.GetAttribute("colname"));
-                                                                objRowTxt.SetAttribute("value", iEId.ToString());
-                                                                objLocalCache.GetEntityInfo(iEId, ref sFname, ref sLname);
-                                                                objRowTxt.SetAttribute("title", sFname + ", " + sLname);
-                                                                objLstRow.AppendChild(objRowTxt);
-                                                            }
-                                                        }
-                                                        if (iPos == -1)
-                                                            sTemp = "";
-                                                        else
-                                                            sTemp = sTemp.Substring(iPos + 1);
-                                                    }
-                                                    objSelectElement.AppendChild((XmlNode)objLstRow);
-                                                }
-                                                else
-                                                    p_objXMLDocument.SelectSingleNode("//optBrokersValue").InnerText =  "1";
-                                            }
+                              
+                                    p_objXMLDocument = CaseOptorgentitiesvalue(p_objXMLDocument, objDbReader);
+                                break;
+                            
+                            case "optbrokersvalue": //optbrokers
+                               
+                                p_objXMLDocument= Caseoptbrokersvalue(p_objXMLDocument, objDbReader);
+                                break;
+                            
+                            
+                            case "optadjtexttypesvalue":   //optadjtexttypes
+                                p_objXMLDocument = CaseOptadjtexttypesvalue(p_objXMLDocument, objDbReader);
+                                break;
 
-                                            if (m_bIsInsurerSupport)
-                                            {
-                                                sTemp = objDbReader["GROUP_INSURERS"].ToString();
-                                                if (sTemp != "")
-                                                {
-                                                    p_objXMLDocument.SelectSingleNode("//optInsurersValue").InnerText = "2";
+                            case "optenhnotetypesvalue":   //optEnhNoteTypesValue
+                               
+                                p_objXMLDocument= CaseOptenhnotetypesvalue(p_objXMLDocument,objDbReader);
+                                break;
 
-                                                    objSelectElement = (XmlElement)p_objXMLDocument.SelectSingleNode("//Insurers");
-                                                    objNodLst = objSelectElement.GetElementsByTagName("rowhead");
-                                                    objLstRow = p_objXMLDocument.CreateElement("listrow");
+                            case "optclaimtypesvalue":   //optEnhNoteTypesValue
+                                p_objXMLDocument = CaseOptclaimtypesvalue(p_objXMLDocument, objDbReader);
+                                break;
 
-                                                    while (sTemp != "")
-                                                    {
-                                                        iPos = sTemp.IndexOf(",");
-                                                        if (iPos == -1)
-                                                            iEId = Conversion.ConvertStrToInteger(sTemp);
-                                                        else
-                                                            iEId = Conversion.ConvertStrToInteger(sTemp.Substring(0, iPos));
+                        }
+                    }
+                }
+            }
+            return p_objXMLDocument;
+        }
+        private XmlDocument Caseoptbrokersvalue(XmlDocument p_objXMLDocument, DbReader objDbReader)
+        {
 
-                                                        if (iEId != 0)
-                                                        {
-                                                            for (int j = 0; j < objNodLst.Count; j++)
-                                                            {
-                                                                objChildElm = (XmlElement)objNodLst[j];
+            XmlElement objSelectElement = null;
+            XmlElement objLstRow = null;
+            XmlNodeList objNodLst = null;
+            if (m_stDataBaseType == eDatabaseType.DBMS_IS_ORACLE)
+            {
+                if (m_bIsBrokerSupport)
+                {
+                    m_sTemp = objDbReader["GROUP_BROKERS"].ToString();
+                    if (m_sTemp != "")
+                    {
+                        p_objXMLDocument.SelectSingleNode("//optBrokersValue").InnerText = "2";
 
-                                                                objRowTxt = p_objXMLDocument.CreateElement("rowtext");
-                                                                objRowTxt.SetAttribute("type", "label");
-                                                                objRowTxt.SetAttribute("name", objChildElm.GetAttribute("colname"));
-                                                                objRowTxt.SetAttribute("value", iEId.ToString());
-                                                                objLocalCache.GetEntityInfo(iEId, ref sFname, ref sLname);
-                                                                objRowTxt.SetAttribute("title", sFname + ", " + sLname);
-                                                                objLstRow.AppendChild(objRowTxt);
-                                                            }
-                                                        }
-                                                        if (iPos == -1)
-                                                            sTemp = "";
-                                                        else
-                                                            sTemp = sTemp.Substring(iPos + 1);
-                                                    }
-                                                    objSelectElement.AppendChild((XmlNode)objLstRow);
-                                                }
-                                                else
-                                                    p_objXMLDocument.SelectSingleNode("//optInsurersValue").InnerText = "1";
-                                            }
-                                        }
-                                        if (m_stDataBaseType == eDatabaseType.DBMS_IS_SQLSRVR)// Boeing Broker Support
-                                        {
-                                            if (g_bBoeingBrokerSupport)
-                                            {
-                                                sTemp = objDbReader["GROUP_BROKERS"].ToString();
-                                                if (sTemp != "")
-                                                {
-                                                    p_objXMLDocument.SelectSingleNode("//optBrokersValue").InnerText = "2";
+                        objSelectElement = (XmlElement)p_objXMLDocument.SelectSingleNode("//Brokers");
+                        objNodLst = objSelectElement.GetElementsByTagName("rowhead");
+                        objLstRow = p_objXMLDocument.CreateElement("listrow");
+
+
+                        objLstRow = SetListRowCaseoptbrokersvalue(p_objXMLDocument,objNodLst, objLstRow);
+                        objSelectElement.AppendChild((XmlNode)objLstRow);
+                    }
+                    else
+                        p_objXMLDocument.SelectSingleNode("//optBrokersValue").InnerText = "1";
+                }
+
+                if (m_bIsInsurerSupport)
+                {
+                    m_sTemp = objDbReader["GROUP_INSURERS"].ToString();
+                    if (m_sTemp != "")
+                    {
+                        p_objXMLDocument.SelectSingleNode("//optInsurersValue").InnerText = "2";
+
+                        objSelectElement = (XmlElement)p_objXMLDocument.SelectSingleNode("//Insurers");
+                        objNodLst = objSelectElement.GetElementsByTagName("rowhead");
+                        objLstRow = p_objXMLDocument.CreateElement("listrow");
+                        objLstRow = SetListRowCaseoptbrokersvalue(p_objXMLDocument, objNodLst, objLstRow);
+
+                        objSelectElement.AppendChild((XmlNode)objLstRow);
+                    }
+                    else
+                        p_objXMLDocument.SelectSingleNode("//optInsurersValue").InnerText = "1";
+                }
+            }
+            if (m_stDataBaseType == eDatabaseType.DBMS_IS_SQLSRVR && g_bBoeingBrokerSupport)// Boeing Broker Support
+            {
+
+                m_sTemp = objDbReader["GROUP_BROKERS"].ToString();
+                p_objXMLDocument = SetXmlDocument(p_objXMLDocument);
+
+
+
+            }
+            return p_objXMLDocument;
+        }
+        private XmlDocument SetXmlDocument(XmlDocument p_objXMLDocument)
+        {
+            XmlElement objSelectElement = null;
+            XmlElement objLstRow = null;
+            XmlNodeList objNodLst = null;
+            if (m_sTemp != "")
+            {
+                p_objXMLDocument.SelectSingleNode("//optBrokersValue").InnerText = "2";
 
                                                     objSelectElement = (XmlElement)p_objXMLDocument.SelectSingleNode("//Brokers");
                                                     objNodLst = objSelectElement.GetElementsByTagName("rowhead");
                                                     objLstRow = p_objXMLDocument.CreateElement("listrow");
 
-                                                    while (sTemp != "")
-                                                    {
-                                                        iPos = sTemp.IndexOf(",");
-                                                        if (iPos == -1)
-                                                            iEId = Conversion.ConvertStrToInteger(sTemp);
-                                                        else
-                                                            iEId = Conversion.ConvertStrToInteger(sTemp.Substring(0, iPos));
+                objLstRow = SetListRowCaseoptbrokersvalue(p_objXMLDocument, objNodLst, objLstRow);
+                objSelectElement.AppendChild((XmlNode)objLstRow);
+            }
+            else
+                p_objXMLDocument.SelectSingleNode("//optBrokersValue").InnerText = "1";
+            return p_objXMLDocument;
+        }
+        private XmlElement SetListRowCaseoptbrokersvalue(XmlDocument p_objXMLDocument, XmlNodeList objNodLst, XmlElement objLstRow)
+        {
+            XmlElement objRowTxt = null;
+            XmlElement objChildElm = null;
+            int iPos = 0;
+            int iEId = 0;
+            string sFname = "";
+            string sLname = "";
+            LocalCache objLocalCache = null;
+            objLocalCache = new LocalCache(m_sConnString, m_iClientId, configKeys, connectionStrings);
 
-                                                        if (iEId != 0)
-                                                        {
-                                                            for (int j = 0; j < objNodLst.Count; j++)
-                                                            {
-                                                                objChildElm = (XmlElement)objNodLst[j];
+            while (m_sTemp != "")
+            {
+                iPos = m_sTemp.IndexOf(",");
+                iEId = iPos == -1 ? Conversion.ConvertStrToInteger(m_sTemp) : Conversion.ConvertStrToInteger(m_sTemp.Substring(0, iPos));
+                if (iEId != 0)
+                {
+                    for (int j = 0; j < objNodLst.Count; j++)
+                    {
+                        objChildElm = (XmlElement)objNodLst[j];
 
-                                                                objRowTxt = p_objXMLDocument.CreateElement("rowtext");
-                                                                objRowTxt.SetAttribute("type", "label");
-                                                                objRowTxt.SetAttribute("name", objChildElm.GetAttribute("colname"));
-                                                                objRowTxt.SetAttribute("value", iEId.ToString());
-                                                                objLocalCache.GetEntityInfo(iEId, ref sFname, ref sLname);
-                                                                objRowTxt.SetAttribute("title", sFname + ", " + sLname);
-                                                                objLstRow.AppendChild(objRowTxt);
-                                                            }
-                                                        }
-                                                        if (iPos == -1)
-                                                            sTemp = "";
-                                                        else
-                                                            sTemp = sTemp.Substring(iPos + 1);
-                                                    }
-                                                    objSelectElement.AppendChild((XmlNode)objLstRow);
-                                                }
-                                                else
-                                                    p_objXMLDocument.SelectSingleNode("//optBrokersValue").InnerText = "1";
-                                            }
-                                        }
-                                        break;
-                                    #endregion
+                        objRowTxt = p_objXMLDocument.CreateElement("rowtext");
+                        objRowTxt.SetAttribute("type", "label");
+                        objRowTxt.SetAttribute("name", objChildElm.GetAttribute("colname"));
+                        objRowTxt.SetAttribute("value", iEId.ToString());
+                        objLocalCache.GetEntityInfo(iEId, ref sFname, ref sLname);
+                        objRowTxt.SetAttribute("title", sFname + ", " + sLname);
+                        objLstRow.AppendChild(objRowTxt);
+                    }
+                }
 
-                                    #region "Case optadjtexttypes"
-                                    case "optadjtexttypesvalue":   //optadjtexttypes
-                                        try
-                                        {
-                                            sTemp = objDbReader["GROUP_ADJ_TEXT_TYPES"].ToString();
-                                            if (sTemp != "")
-                                            {
-                                                if (sTemp.Substring(0, 1) == "-")
-                                                {
-                                                    p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue").InnerText = "3";
-                                                    sTemp = sTemp.Substring(1);
-                                                }
-                                                else
-                                                    p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue").InnerText = "2";
+                m_sTemp = iPos == -1 ? string.Empty : m_sTemp.Substring(iPos + 1);
+            }
+            return objLstRow;
+        }
+        private XmlDocument CaseOptenhnotetypesvalue(XmlDocument p_objXMLDocument, DbReader objDbReader)
+        {
+            XmlElement objSelectElement = null;
+            XmlElement objLstRow = null;
+            XmlNodeList objNodLst = null;
+            LocalCache objLocalCache = null;
+            string sListItemsValues = "";
+            try
+            {
+                objLocalCache = new LocalCache(m_sConnString, m_iClientId, configKeys, connectionStrings);
 
-                                                objSelectElement = (XmlElement)p_objXMLDocument.SelectSingleNode("//AdjTextTypes");
-                                                objNodLst = objSelectElement.GetElementsByTagName("rowhead");
-                                                objLstRow = p_objXMLDocument.CreateElement("listrow");
+                m_sTemp = objDbReader["GROUP_ENH_NOTES_TYPES"].ToString();
+                if (m_sTemp != string.Empty)
+                {
+                    if (m_sTemp.Substring(0, 1) == "-")
+                    {
+                        p_objXMLDocument.SelectSingleNode("//optEnhNoteTypesValue").InnerText = "3";
+                        m_sTemp = m_sTemp.Substring(1);
+                    }
+                    else
+                        p_objXMLDocument.SelectSingleNode("//optEnhNoteTypesValue").InnerText = "2";
 
-                                                sListItemsValues = "";
-                                                while (sTemp != "")
-                                                {
-                                                    iPos = sTemp.IndexOf(",");
-                                                    if (iPos == -1)
-                                                        iEId = Conversion.ConvertStrToInteger(sTemp);
-                                                    else
-                                                        iEId = Conversion.ConvertStrToInteger(sTemp.Substring(0, iPos));
+                    objSelectElement = (XmlElement)p_objXMLDocument.SelectSingleNode("//EnhNoteTypes");
+                    objNodLst = objSelectElement.GetElementsByTagName("rowhead");
+                    objLstRow = p_objXMLDocument.CreateElement("listrow");
 
-                                                    if (iEId != 0)
-                                                    {
-                                                        for (int j = 0; j < objNodLst.Count; j++)
-                                                        {
-                                                            objChildElm = (XmlElement)objNodLst[j];
+                    sListItemsValues = string.Empty;
+                    objLstRow = SetListRowCaseOptenhnotetypesvalue(objNodLst, p_objXMLDocument, objLstRow, ref sListItemsValues);
 
-                                                            objRowTxt = p_objXMLDocument.CreateElement("rowtext");
-                                                            objRowTxt.SetAttribute("type", "label");
-                                                            objRowTxt.SetAttribute("name", objChildElm.GetAttribute("colname"));
-                                                            objRowTxt.SetAttribute("value", iEId.ToString());
-                                                            objRowTxt.SetAttribute("title", objLocalCache.GetShortCode(iEId) + " - " + objLocalCache.GetCodeDesc(iEId,this.LanguageCode)); 
+                    objSelectElement.AppendChild((XmlNode)objLstRow);
+                    if (sListItemsValues != string.Empty && sListItemsValues.IndexOf("|") != -1)
+                    {
+                        sListItemsValues = sListItemsValues.Substring(0, sListItemsValues.Length - 1);
+                    }
+                    ((XmlElement)p_objXMLDocument.SelectSingleNode("//NotesListItems")).InnerText = sListItemsValues;
+                }
+                else
+                    p_objXMLDocument.SelectSingleNode("//optEnhNoteTypesValue").InnerText = "1";
+            }
+            catch (Exception)
+            {
+                p_objXMLDocument.SelectSingleNode("//optEnhNoteTypesValue").InnerText = "1";
+            }
+            return p_objXMLDocument;
+        }
 
-                                                            sListItemsValues = sListItemsValues + objRowTxt.GetAttribute("title") + "|" + objRowTxt.GetAttribute("value") + "|";
+        private XmlDocument CaseOptclaimtypesvalue(XmlDocument p_objXMLDocument, DbReader objDbReader)
+        {
 
-                                                            objLstRow.AppendChild(objRowTxt);
-                                                        }
-                                                    }
-                                                    if (iPos == -1)
-                                                        sTemp = "";
-                                                    else
-                                                        sTemp = sTemp.Substring(iPos + 1);
-                                                }
-                                                objSelectElement.AppendChild((XmlNode)objLstRow);
-                                                if (sListItemsValues != "")
-                                                {
-                                                    if (sListItemsValues.IndexOf("|") != -1)
-                                                        sListItemsValues = sListItemsValues.Substring(0, sListItemsValues.Length - 1);
-                                                }
-                                                ((XmlElement)p_objXMLDocument.SelectSingleNode("//AdjusterListItems")).InnerText = sListItemsValues;
-                                            }
-                                            else
-                                                p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue").InnerText = "1";
-                                        }
-                                        catch (Exception)
-                                        {
-                                            p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue").InnerText = "1";
-                                        }
+            XmlElement objSelectElement = null;
+            XmlElement objLstRow = null;
+            XmlElement objRowTxt = null;
+            XmlNodeList objNodLst = null;
+            XmlElement objChildElm = null;
+            LocalCache objLocalCache = null;
+            string tempValues = string.Empty;
+            string tempClaimType = string.Empty;
 
-                                        break;
+            try
+            {
+              
+                objLocalCache = new LocalCache(m_sConnString, m_iClientId, configKeys, connectionStrings);
 
-                                    #endregion
-                                    #region "Case optEnhNoteTypesValue"
-                                    case "optenhnotetypesvalue":   //optEnhNoteTypesValue
-                                        try
-                                        {
-                                            sTemp = objDbReader["GROUP_ENH_NOTES_TYPES"].ToString();
-                                            if (sTemp !=string.Empty)
-                                            {
-                                                if (sTemp.Substring(0, 1) == "-")
-                                                {
-                                                    p_objXMLDocument.SelectSingleNode("//optEnhNoteTypesValue").InnerText = "3";
-                                                    sTemp = sTemp.Substring(1);
-                                                }
-                                                else
-                                                    p_objXMLDocument.SelectSingleNode("//optEnhNoteTypesValue").InnerText = "2";
-
-                                                objSelectElement = (XmlElement)p_objXMLDocument.SelectSingleNode("//EnhNoteTypes");
-                                                objNodLst = objSelectElement.GetElementsByTagName("rowhead");
-                                                objLstRow = p_objXMLDocument.CreateElement("listrow");
-
-                                                sListItemsValues = string.Empty;
-                                                while (sTemp != string.Empty)
-                                                {
-                                                    iPos = sTemp.IndexOf(",");
-                                                    iEId = iPos == -1 ? Conversion.ConvertStrToInteger(sTemp) : Conversion.ConvertStrToInteger(sTemp.Substring(0, iPos));                                                  
-                                                    if (iEId != 0)
-                                                    {
-                                                        for (int j = 0; j < objNodLst.Count; j++)
-                                                        {
-                                                            objChildElm = (XmlElement)objNodLst[j];
-                                                            objRowTxt = p_objXMLDocument.CreateElement("rowtext");
-                                                            objRowTxt.SetAttribute("type", "label");
-                                                            objRowTxt.SetAttribute("name", objChildElm.GetAttribute("colname"));
-                                                            objRowTxt.SetAttribute("value", iEId.ToString());
-                                                            objRowTxt.SetAttribute("title", string.Format("{0}-{1}", objLocalCache.GetShortCode(iEId), objLocalCache.GetCodeDesc(iEId, this.LanguageCode)));//tmalhotra3 ML Changes
-                                                            sListItemsValues = string.Format("{0}{1}|{2}|", sListItemsValues, objRowTxt.GetAttribute("title"), objRowTxt.GetAttribute("value"));
-                                                            objLstRow.AppendChild(objRowTxt);
-                                                        }
-                                                    }
-                                                    sTemp = iPos == -1?string.Empty: sTemp.Substring(iPos + 1);                                                    
-                                                }
-                                                objSelectElement.AppendChild((XmlNode)objLstRow);
-                                                if (sListItemsValues != string.Empty)
-                                                {
-                                                    if (sListItemsValues.IndexOf("|") != -1)
-                                                        sListItemsValues = sListItemsValues.Substring(0, sListItemsValues.Length - 1);
-                                                }
-                                                ((XmlElement)p_objXMLDocument.SelectSingleNode("//NotesListItems")).InnerText = sListItemsValues;
-                                            }
-                                            else
-                                                p_objXMLDocument.SelectSingleNode("//optEnhNoteTypesValue").InnerText = "1";
-                                        }
-                                        catch (Exception)
-                                        {
-                                            p_objXMLDocument.SelectSingleNode("//optEnhNoteTypesValue").InnerText = "1";
-                                        }
-
-                                        break;
-
-                                    #endregion
-                                    #region "Case optClaimTypesValue"
-                                    case "optclaimtypesvalue":   //optEnhNoteTypesValue
-                                        try
-                                        {
-                                            string tempValues = string.Empty;
-                                            string tempClaimType = string.Empty;
-                                            tempClaimType = objDbReader["GROUP_CLAIM_TYPES"].ToString();
-                                            if (!string.IsNullOrEmpty(tempClaimType))
-                                            {
-                                                if (tempClaimType.Substring(0, 1) == "-")
-                                                {
-                                                    p_objXMLDocument.SelectSingleNode("//optClaimTypesValue").InnerText = "3";
-                                                    tempClaimType = tempClaimType.Substring(1);
-                                                }
-                                                else
-                                                {
-                                                    p_objXMLDocument.SelectSingleNode("//optClaimTypesValue").InnerText = "2";
-                                                }
+                tempClaimType = objDbReader["GROUP_CLAIM_TYPES"].ToString();
+                if (!string.IsNullOrEmpty(tempClaimType))
+                {
+                    if (tempClaimType.Substring(0, 1) == "-")
+                    {
+                        p_objXMLDocument.SelectSingleNode("//optClaimTypesValue").InnerText = "3";
+                        tempClaimType = tempClaimType.Substring(1);
+                    }
+                    else
+                    {
+                        p_objXMLDocument.SelectSingleNode("//optClaimTypesValue").InnerText = "2";
+                    }
 
                                                 objSelectElement = (XmlElement)p_objXMLDocument.SelectSingleNode("//ClaimTypes");
                                                 objNodLst = objSelectElement.GetElementsByTagName("rowhead");
@@ -1149,161 +1016,283 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                                         {
                                                             objChildElm = (XmlElement)objNodLst[j];
 
-                                                            objRowTxt = p_objXMLDocument.CreateElement("rowtext");
-                                                            objRowTxt.SetAttribute("type", "label");
-                                                            objRowTxt.SetAttribute("name", objChildElm.GetAttribute("colname"));
-                                                            objRowTxt.SetAttribute("value", i.ToString());
-                                                            objRowTxt.SetAttribute("title", string.Format("{0} - {1}", objLocalCache.GetShortCode(i), objLocalCache.GetCodeDesc(i, this.LanguageCode)));
-                                                            tempValues = string.Format("{0}{1}|{2}|", tempValues, objRowTxt.GetAttribute("title"), objRowTxt.GetAttribute("value"));
-                                                            objLstRow.AppendChild(objRowTxt);
-                                                        }
-                                                     
-
-
-                                                        
-                                                }                                                
-                                                objSelectElement.AppendChild((XmlNode)objLstRow);
-                                                if (tempValues != string.Empty)
-                                                {
-                                                    if (tempValues.IndexOf("|") != -1)
-                                                        tempValues = tempValues.Substring(0, tempValues.Length - 1);
-                                                }
-                                                ((XmlElement)p_objXMLDocument.SelectSingleNode("//ClaimTypeListItems")).InnerText = tempValues;
-                                            }
-                                            else
-                                            {
-                                                p_objXMLDocument.SelectSingleNode("//optClaimTypesValue").InnerText = "1";
-                                            }
-                                        }
-                                        catch (Exception)
-                                        {
-                                            p_objXMLDocument.SelectSingleNode("//optClaimTypesValue").InnerText = "1";
-                                        }
-
-                                        break;
-
-                                    #endregion
-                                }
-                            }
-                        }
-                    }
-                    if (objDbReader != null)
-                        objDbReader.Close();
-                }
-
-                sSQL = "SELECT GROUP_ID FROM GROUP_MAP WHERE SUPER_GROUP_ID = " + iGroupId;
-                using (objDbReader = DbFactory.GetDbReader(m_sConnString, sSQL))
-                {
-                    if (objDbReader != null)
-                    {
-                        while (objDbReader.Read())
-                        {
-                            if (sGroupIds.Length > 0)
-                                sGroupIds.Append(", " + objDbReader[0].ToString());
-                            else
-                                sGroupIds.Append(objDbReader[0].ToString());
-                        }
-                    }
-                }
-                sSQL = "SELECT * FROM ORG_SECURITY_USER WHERE GROUP_ID IN (" + sGroupIds + ")";
-                objDbReader = DbFactory.GetDbReader(m_sConnString, sSQL);
-                if (objDbReader != null)
-                {
-                    objSelectElement = (XmlElement)p_objXMLDocument.SelectSingleNode("//Users");
-                    objNodLst = objSelectElement.GetElementsByTagName("rowhead");
-                    objLstRow = p_objXMLDocument.CreateElement("listrow");
-
-                    sListItemsValues = "";
-                    while (objDbReader.Read())
-                    {
-                        for (int j = 0; j < objNodLst.Count; j++)
-                        {
-                            objChildElm = (XmlElement)objNodLst[j];
-
                             objRowTxt = p_objXMLDocument.CreateElement("rowtext");
                             objRowTxt.SetAttribute("type", "label");
                             objRowTxt.SetAttribute("name", objChildElm.GetAttribute("colname"));
-                            objRowTxt.SetAttribute("value", objDbReader["USER_ID"].ToString());
-                            objRowTxt.SetAttribute("title", UTILITY.GetUser(Conversion.ConvertStrToInteger(objDbReader["USER_ID"].ToString()), m_sDSNId, m_sSecurityDSN, m_iClientId));
-
-                            sListItemsValues = sListItemsValues + objRowTxt.GetAttribute("title") + "|" + objRowTxt.GetAttribute("value") + "|";
-
+                            objRowTxt.SetAttribute("value", i.ToString());
+                            objRowTxt.SetAttribute("title", string.Format("{0} - {1}", objLocalCache.GetShortCode(i), objLocalCache.GetCodeDesc(i, this.LanguageCode)));
+                            tempValues = string.Format("{0}{1}|{2}|", tempValues, objRowTxt.GetAttribute("title"), objRowTxt.GetAttribute("value"));
                             objLstRow.AppendChild(objRowTxt);
                         }
                     }
                     objSelectElement.AppendChild((XmlNode)objLstRow);
-                    if (sListItemsValues != "")
+                    if (tempValues != string.Empty && tempValues.IndexOf("|") != -1)
                     {
-                        if (sListItemsValues.IndexOf("|") != -1)
-                            sListItemsValues = sListItemsValues.Substring(0, sListItemsValues.Length - 1);
+                        tempValues = tempValues.Substring(0, tempValues.Length - 1);
                     }
-                    ((XmlElement)p_objXMLDocument.SelectSingleNode("//UserListItems")).InnerText = sListItemsValues;
-
+                    ((XmlElement)p_objXMLDocument.SelectSingleNode("//ClaimTypeListItems")).InnerText = tempValues;
                 }
-                if (objDbReader != null)
-                    objDbReader.Close();
-
-
-                
-                if (m_stDataBaseType == eDatabaseType.DBMS_IS_ORACLE && iConfRec == 0)
+                else
                 {
-                    
-
-                    sSQL = "SELECT * FROM USER_ORGSEC WHERE DSN_ID = " + m_sDSNId + " AND GROUP_ID IN (" + sGroupIds + ")";
-                    objDbReader = DbFactory.GetDbReader(m_sSecurityDSN, sSQL);
-                    if (objDbReader != null)
-                    {
-                        if (objDbReader.Read())
-                        {
-                            ((XmlElement)p_objXMLDocument.SelectSingleNode("//PassWord")).InnerText = RMCryptography.DecryptString(objDbReader["DB_PWD"].ToString());
-                            ((XmlElement)p_objXMLDocument.SelectSingleNode("//UserId")).InnerText = RMCryptography.DecryptString(objDbReader["DB_UID"].ToString());
-                        }
-                    }
-                    if (objDbReader != null)
-                        objDbReader.Close();
+                    p_objXMLDocument.SelectSingleNode("//optClaimTypesValue").InnerText = "1";
                 }
-                
-                objXml = new XmlDocument();
-                strContent = RMSessionManager.GetCustomContent(m_iClientId, configKeys, connectionStrings);
-                if (! string.IsNullOrEmpty(strContent))
-                {
-                    objXml.LoadXml(strContent);
-                    
-                    objViewEnhanceBES = objXml.SelectSingleNode("//SpecialSettings/EnhanceBES");
-                    if (objViewEnhanceBES != null)
-                    {
-                        if (objViewEnhanceBES.InnerText == "-1")
-                        {
-                            ((XmlElement)p_objXMLDocument.SelectSingleNode("//ViewEnhanceBES")).InnerText = "yes";
-                        }
-                    }
-                }
-                
-                return p_objXMLDocument;
             }
-            catch (Exception p_objExp)
+            catch (Exception)
             {
-                throw new RMAppException(Globalization.GetString("ORGSEC.LoadGroupDef.Error", m_iClientId), p_objExp);
+                p_objXMLDocument.SelectSingleNode("//optClaimTypesValue").InnerText = "1";
             }
-            finally
+
+            return p_objXMLDocument;
+        }
+        private XmlElement SetListrowCaseOptorgentitiesvalue(XmlNodeList objNodLst, XmlDocument p_objXMLDocument, XmlElement objLstRow, ref string sListItemsValues)
+        {
+            XmlElement objChildElm = null;
+            LocalCache objLocalCache = null;
+            XmlElement objRowTxt = null;
+
+            int iPos = 0;
+            int iEId = 0;
+            string sGroupEntity = "";
+            string sAbbr = "";
+            string sName = "";
+
+             objLocalCache = new LocalCache(m_sConnString, m_iClientId, configKeys, connectionStrings);
+
+            while (m_sTemp != "")
             {
-                if (objLocalCache != null)
+                iPos = m_sTemp.IndexOf(",");
+                iEId = iPos == -1 ? Conversion.ConvertStrToInteger(m_sTemp) : Conversion.ConvertStrToInteger(m_sTemp.Substring(0, iPos));
+                sGroupEntity = "[" + Utilities.GetOrgTableName(objLocalCache.GetOrgTableId(iEId)) + "]";
+
+                for (int j = 0; j < objNodLst.Count; j++)
                 {
-                    objLocalCache.Dispose();
+                    objChildElm = (XmlElement)objNodLst[j];
+
+                    objRowTxt = p_objXMLDocument.CreateElement("rowtext");
+                    objRowTxt.SetAttribute("type", "label");
+                    objRowTxt.SetAttribute("name", objChildElm.GetAttribute("colname"));
+                    objRowTxt.SetAttribute("value", iEId.ToString());
+                    objLocalCache.GetOrgInfo(iEId, ref sAbbr, ref sName);
+                    objRowTxt.SetAttribute("title", sGroupEntity + " " + sName);
+
+                    sListItemsValues = sListItemsValues + objRowTxt.GetAttribute("title") + "|" + objRowTxt.GetAttribute("value") + "|";
+                    objLstRow.AppendChild(objRowTxt);
                 }
-                if (m_objDbConnection != null)
-                    m_objDbConnection.Dispose();
-                if (objDbReader != null)
+
+                m_sTemp = iPos == -1 ? string.Empty : m_sTemp.Substring(iPos + 1);
+            }
+            return objLstRow;
+        }
+
+        private XmlElement SetListRowCaseOptenhnotetypesvalue(XmlNodeList objNodLst, XmlDocument p_objXMLDocument, XmlElement objLstRow, ref string sListItemsValues)
+        {
+            XmlElement objChildElm = null;
+            LocalCache objLocalCache = null;
+            XmlElement objRowTxt = null;
+
+            int iPos = 0;
+            int iEId = 0;
+            objLocalCache = new LocalCache(m_sConnString, m_iClientId, configKeys, connectionStrings);
+
+            while (m_sTemp != string.Empty)
+            {
+                iPos = m_sTemp.IndexOf(",");
+                iEId = iPos == -1 ? Conversion.ConvertStrToInteger(m_sTemp) : Conversion.ConvertStrToInteger(m_sTemp.Substring(0, iPos));
+                if (iEId != 0)
                 {
-                    objDbReader.Close();
-                    objDbReader.Dispose();
+                    for (int j = 0; j < objNodLst.Count; j++)
+                    {
+                        objChildElm = (XmlElement)objNodLst[j];
+                        objRowTxt = p_objXMLDocument.CreateElement("rowtext");
+                        objRowTxt.SetAttribute("type", "label");
+                        objRowTxt.SetAttribute("name", objChildElm.GetAttribute("colname"));
+                        objRowTxt.SetAttribute("value", iEId.ToString());
+                        objRowTxt.SetAttribute("title", string.Format("{0}-{1}", objLocalCache.GetShortCode(iEId), objLocalCache.GetCodeDesc(iEId, this.LanguageCode)));//tmalhotra3 ML Changes
+                        sListItemsValues = string.Format("{0}{1}|{2}|", sListItemsValues, objRowTxt.GetAttribute("title"), objRowTxt.GetAttribute("value"));
+                        objLstRow.AppendChild(objRowTxt);
+                    }
                 }
-                if (objRdr != null)
+                m_sTemp = iPos == -1 ? string.Empty : m_sTemp.Substring(iPos + 1);
+            }
+            return objLstRow;
+        }
+
+        private XmlElement SetListRow(XmlNodeList objNodLst, XmlDocument p_objXMLDocument, XmlElement objLstRow,ref string sListItemsValues)
+        {
+            XmlElement objChildElm = null;
+            LocalCache objLocalCache = null;
+            XmlElement objRowTxt = null;
+
+            int iPos = 0;
+            int iEId = 0;
+            objLocalCache = new LocalCache(m_sConnString, m_iClientId, configKeys, connectionStrings);
+
+            while (m_sTemp != "")
+            {
+                iPos = m_sTemp.IndexOf(",");
+                iEId = iPos == -1 ? Conversion.ConvertStrToInteger(m_sTemp) : Conversion.ConvertStrToInteger(m_sTemp.Substring(0, iPos));
+                if (iEId != 0)
                 {
-                    objRdr.Close();
-                    objRdr.Dispose();
+                    for (int j = 0; j < objNodLst.Count; j++)
+                    {
+                        objChildElm = (XmlElement)objNodLst[j];
+
+                        objRowTxt = p_objXMLDocument.CreateElement("rowtext");
+                        objRowTxt.SetAttribute("type", "label");
+                        objRowTxt.SetAttribute("name", objChildElm.GetAttribute("colname"));
+                        objRowTxt.SetAttribute("value", iEId.ToString());
+                        objRowTxt.SetAttribute("title", objLocalCache.GetShortCode(iEId) + " - " + objLocalCache.GetCodeDesc(iEId, this.LanguageCode));
+
+                            sListItemsValues = sListItemsValues + objRowTxt.GetAttribute("title") + "|" + objRowTxt.GetAttribute("value") + "|";
+
+                        objLstRow.AppendChild(objRowTxt);
+                    }
+                }
+                m_sTemp = iPos == -1 ? string.Empty : m_sTemp.Substring(iPos + 1);
+            }
+            return objLstRow;
+        }
+        private XmlDocument CaseOptadjtexttypesvalue(XmlDocument p_objXMLDocument, DbReader objDbReader)
+        {
+            XmlElement objSelectElement = null;
+            XmlElement objLstRow = null;
+            XmlNodeList objNodLst = null;
+                    
+            string sListItemsValues = "";
+            try
+            {
+
+                m_sTemp = objDbReader["GROUP_ADJ_TEXT_TYPES"].ToString();
+                if (m_sTemp != "")
+                {
+                    if (m_sTemp.Substring(0, 1) == "-")
+                    {
+                        p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue").InnerText = "3";
+                        m_sTemp = m_sTemp.Substring(1);
+                    }
+                    else
+                        p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue").InnerText = "2";
+
+                    objSelectElement = (XmlElement)p_objXMLDocument.SelectSingleNode("//AdjTextTypes");
+                    objNodLst = objSelectElement.GetElementsByTagName("rowhead");
+                    objLstRow = p_objXMLDocument.CreateElement("listrow");
+
+                    sListItemsValues = "";
+                    objLstRow = SetListRow(objNodLst, p_objXMLDocument, objLstRow, ref sListItemsValues);
+                 
+                    objSelectElement.AppendChild((XmlNode)objLstRow);
+                    if (sListItemsValues != "" && sListItemsValues.IndexOf("|") != -1)
+                    {
+                        sListItemsValues = sListItemsValues.Substring(0, sListItemsValues.Length - 1);
+                    }
+                    ((XmlElement)p_objXMLDocument.SelectSingleNode("//AdjusterListItems")).InnerText = sListItemsValues;
+                }
+                else
+                    p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue").InnerText = "1";
+            }
+            catch (Exception)
+            {
+                p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue").InnerText = "1";
+            }
+            return p_objXMLDocument;
+        }
+
+        private XmlDocument CaseOptorgentitiesvalue(XmlDocument p_objXMLDocument, DbReader objDbReader)
+        {
+            XmlElement objSelectElement = null;
+            XmlElement objLstRow = null;
+            XmlNodeList objNodLst = null;
+            string sListItemsValues = "";
+
+
+
+            if (objDbReader["GROUP_ENTITIES"].ToString().Trim() == "<ALL>")
+                p_objXMLDocument.SelectSingleNode("//optOrgEntitiesValue").InnerText = "1";
+            else
+            {
+                p_objXMLDocument.SelectSingleNode("//optOrgEntitiesValue").InnerText = "0";
+
+                m_sTemp = objDbReader["GROUP_ENTITIES"].ToString();
+
+                objSelectElement = (XmlElement)p_objXMLDocument.SelectSingleNode("//SelEntities");
+                objNodLst = objSelectElement.GetElementsByTagName("rowhead");
+                objLstRow = p_objXMLDocument.CreateElement("listrow");
+                      
+                objLstRow = SetListrowCaseOptorgentitiesvalue(objNodLst, p_objXMLDocument, objLstRow, ref sListItemsValues);
+
+                objSelectElement.AppendChild((XmlNode)objLstRow);
+                if (sListItemsValues != "" && sListItemsValues.IndexOf("|") != -1)
+                {
+
+                    sListItemsValues = sListItemsValues.Substring(0, sListItemsValues.Length - 1);
+                }
+                ((XmlElement)p_objXMLDocument.SelectSingleNode("//SelEntitiesListItems")).InnerText = sListItemsValues;
+            }
+            return p_objXMLDocument;
+        }
+
+        /// <summary>
+        /// Load GroupDef if iGroupId 0
+        /// </summary>
+        /// <param name="p_objXMLDocument"></param>
+        /// <param name="sTempTitle"></param>
+        /// <returns></returns>
+        public XmlDocument LoadGroupDefiGroupId0(XmlDocument p_objXMLDocument)
+        {
+            string sSQL = "";
+            int iGroupId = 0;
+            int iConfRec = 0;
+            string strContent = "";
+            XmlNode objViewEnhanceBES = null;
+            XmlDocument objXml = null;
+            string sTempTitle = "";
+
+            if (iConfRec == 0)
+            {
+                sSQL = "SELECT MAX(GROUP_ID) FROM USER_ORGSEC";
+                using (DbReader objDbReader = DbFactory.GetDbReader(m_sSecurityDSN, sSQL))
+                {
+
+                    iGroupId = objDbReader != null && objDbReader.Read() ? Conversion.ConvertStrToInteger(objDbReader[0].ToString()) + 1 : 1;
+
+                }
+
+                        ((XmlElement)p_objXMLDocument.SelectSingleNode("//RowId")).InnerText = iGroupId.ToString();
+                ((XmlElement)p_objXMLDocument.SelectSingleNode("//labGroupName")).InnerText = FormatBESUserName(Conversion.ConvertStrToInteger(m_sDSNId), m_sConnString, iGroupId);
+
+            }
+            sTempTitle = p_objXMLDocument.SelectSingleNode("//SelectOrgEntitiesGroupTitle").InnerText;
+            p_objXMLDocument.SelectSingleNode("//SelectOrgEntitiesGroupTitle").InnerText = "New Security Group" + sTempTitle;
+            sTempTitle = p_objXMLDocument.SelectSingleNode("//SelectAdjusterGroupTitle").InnerText;
+            p_objXMLDocument.SelectSingleNode("//SelectAdjusterGroupTitle").InnerText = "New Security Group" + sTempTitle;
+            sTempTitle = p_objXMLDocument.SelectSingleNode("//SelectBrokerInsurerDefGroupTitle").InnerText;
+            p_objXMLDocument.SelectSingleNode("//SelectBrokerInsurerDefGroupTitle").InnerText = "New Security Group" + sTempTitle;
+            sTempTitle = p_objXMLDocument.SelectSingleNode("//SelectUserAssigGroupTitle").InnerText;
+            p_objXMLDocument.SelectSingleNode("//SelectUserAssigGroupTitle").InnerText = "New Security Group" + sTempTitle;
+            sTempTitle = p_objXMLDocument.SelectSingleNode("//DB2LoginAccountInfoGroupTitle").InnerText;
+            p_objXMLDocument.SelectSingleNode("//DB2LoginAccountInfoGroupTitle").InnerText = "New Security Group" + sTempTitle;
+
+            ((XmlElement)p_objXMLDocument.SelectSingleNode("//BrokerSupport")).InnerText = Conversion.ConvertBoolToInt(m_bIsBrokerSupport, m_iClientId).ToString();
+            ((XmlElement)p_objXMLDocument.SelectSingleNode("//InsurerSupport")).InnerText = Conversion.ConvertBoolToInt(m_bIsInsurerSupport, m_iClientId).ToString();
+            ((XmlElement)p_objXMLDocument.SelectSingleNode("//DBType")).InnerText = Conversion.ConvertObjToInt(m_stDataBaseType, m_iClientId).ToString();
+
+            objXml = new XmlDocument();
+            strContent = RMSessionManager.GetCustomContent(m_iClientId, configKeys, connectionStrings);
+            if (!string.IsNullOrEmpty(strContent))
+            {
+                objXml.LoadXml(strContent);
+                objViewEnhanceBES = objXml.SelectSingleNode("//SpecialSettings/EnhanceBES");
+                if (objViewEnhanceBES != null && objViewEnhanceBES.InnerText == "-1")
+                {
+
+                    ((XmlElement)p_objXMLDocument.SelectSingleNode("//ViewEnhanceBES")).InnerText = "yes";
+
                 }
             }
+
+            return p_objXMLDocument;
+
+
         }
 
 		
@@ -1314,29 +1303,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns></returns>
         public XmlDocument SaveGroupDef(XmlDocument p_objXMLDocument)
         {
-            #region local variable
             string sSQL = "";
-            int iGroupId = 0;
-            string sTemp = "";
-            int iNum = 0;
-            string sBrokers = "";
-            string sInsurers = "";
-            string sAdjTypes = "";
-            string sNoteTypes = string.Empty;
-            string sClaimType = string.Empty;
-            string sGroupName = "";
-            string sEncript1 = "";
-            string sEncript2 = "";
-            string[] arrFields;
+            
             string sListText = "";
-            string sEncriptUser = "";
-            DbConnection objDbConn = null;
             LocalCache objLocalCache = null;
-            DbReader objDbReader = null;
-            int iConfRec = 0; 
-            int iSuperGroupId = 0; 
-            List<int> lstGroupIds = new List<int>();  
-            #endregion
+            int iConfRec = 0;
+            int iSuperGroupId = 0;
+            List<int> lstGroupIds = new List<int>();
+            string[] arrFields;
 
             try
             {
@@ -1349,319 +1323,492 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (m_stDataBaseType == eDatabaseType.DBMS_IS_ORACLE || m_stDataBaseType == eDatabaseType.DBMS_IS_SQLSRVR)
                 {
                     sSQL = "SELECT MAX(GROUP_ID) FROM USER_ORGSEC";
-                    objDbReader = DbFactory.GetDbReader(m_sSecurityDSN, sSQL);
-                    if (objDbReader != null)
+                    using (DbReader objDbReader = DbFactory.GetDbReader(m_sSecurityDSN, sSQL))
                     {
-                        if (objDbReader.Read())
-                            iGroupId = Conversion.ConvertStrToInteger(objDbReader[0].ToString()) + 1;
-                        else
-                            iGroupId = 1;
+                        m_iGroupID = objDbReader != null && objDbReader.Read() ? Conversion.ConvertStrToInteger(objDbReader[0].ToString()) + 1 : 1;
 
                     }
-                    if (objDbReader != null)
-                        objDbReader.Close();
                 }
-                iSuperGroupId = iGroupId;
+                iSuperGroupId = m_iGroupID;
                 if (m_stDataBaseType == eDatabaseType.DBMS_IS_ORACLE)
                 {
-                    if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optBrokersValue")).InnerText == "2")
-                    {
-                        sListText = p_objXMLDocument.SelectSingleNode("//BrokersListItems").InnerText;
-                        if (sListText.Trim() != "")
-                        {
-                            arrFields = sListText.Split('|');
-                            if (arrFields.Length > 0)
-                            {
-                                for (int i = 0; i < arrFields.Length; i++)
-                                {
-                                    if ((i % 2) > 0)
-                                    {
-                                        iNum = Conversion.ConvertStrToInteger(arrFields[i].ToString());
-                                        if (sBrokers != "")
-                                            sBrokers += ",";
-                                        sBrokers += iNum.ToString();
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optInsurersValue")).InnerText == "2")
-                    {
-                        sListText = p_objXMLDocument.SelectSingleNode("//InsurersListItems").InnerText;
-                        if (sListText.Trim() != "")
-                        {
-                            arrFields = sListText.Split('|');
-                            if (arrFields.Length > 0)
-                            {
-                                for (int i = 0; i < arrFields.Length; i++)
-                                {
-                                    if ((i % 2) > 0)
-                                    {
-                                        iNum = Conversion.ConvertStrToInteger(arrFields[i].ToString());
-                                        if (sInsurers != "")
-                                            sInsurers += ",";
-                                        sInsurers += iNum.ToString();
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                if (m_stDataBaseType == eDatabaseType.DBMS_IS_SQLSRVR && g_bBoeingBrokerSupport==true )
-                {
-                    if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optBrokersValue")).InnerText == "2")
-                    {
-                        sListText = p_objXMLDocument.SelectSingleNode("//BrokersListItems").InnerText;
-                        if (sListText.Trim() != "")
-                        {
-                            arrFields = sListText.Split('|');
-                            if (arrFields.Length > 0)
-                            {
-                                for (int i = 0; i < arrFields.Length; i++)
-                                {
-                                    if ((i % 2) > 0)
-                                    {
-                                        iNum = Conversion.ConvertStrToInteger(arrFields[i].ToString());
-                                        if (sBrokers != "")
-                                            sBrokers += ",";
-                                        sBrokers += iNum.ToString();
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue")).InnerText == "2" || ((XmlElement)p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue")).InnerText == "3")
-                {
-                    sListText = p_objXMLDocument.SelectSingleNode("//AdjusterListItems").InnerText;
-                    if (sListText.Trim() != "")
-                    {
-                        arrFields = sListText.Split('|');
-                        if (arrFields.Length > 0)
-                        {
-                            for (int i = 0; i < arrFields.Length; i++)
-                            {
-                                if ((i % 2) > 0)
-                                {
-                                    iNum = Conversion.ConvertStrToInteger(arrFields[i].ToString());
-                                    if (sAdjTypes != "")
-                                        sAdjTypes += ",";
-                                    sAdjTypes += iNum.ToString();
-                                }
-                            }
-                        }
-                    }
-                    if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue")).InnerText == "3")
-                        sAdjTypes = "-" + sAdjTypes;
+                    SetBrokerInsurerList(p_objXMLDocument);
+                    
                 }
 
-                if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optEnhNoteTypesValue")).InnerText == "2" || ((XmlElement)p_objXMLDocument.SelectSingleNode("//optEnhNoteTypesValue")).InnerText == "3")
-                {
-                    sListText = p_objXMLDocument.SelectSingleNode("//NotesListItems").InnerText;
-                    if (sListText.Trim() != "")
-                    {
-                        arrFields = sListText.Split('|');
-                        if (arrFields.Length > 0)
-                        {
-                            for (int i = 0; i < arrFields.Length; i++)
-                            {
-                                if ((i % 2) > 0)
-                                {
-                                    iNum = Conversion.ConvertStrToInteger(arrFields[i].ToString());
-                                    if (sNoteTypes != "")
-                                        sNoteTypes += ",";
-                                    sNoteTypes += iNum.ToString();
-                                }
-                            }
-                        }
-                    }
-                    if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optEnhNoteTypesValue")).InnerText == "3")
-                        sNoteTypes = "-" + sNoteTypes;
-                }
-                if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optClaimTypesValue")).InnerText == "2" || ((XmlElement)p_objXMLDocument.SelectSingleNode("//optClaimTypesValue")).InnerText == "3")
-                {
-                    sListText = p_objXMLDocument.SelectSingleNode("//ClaimTypeListItems").InnerText;
-                    if (sListText.Trim() != "")
-                    {
-                        arrFields = sListText.Split('|');
-                        if (arrFields.Length > 0)
-                        {
-                            for (int i = 0; i < arrFields.Length; i++)
-                            {
-                                if ((i % 2) > 0)
-                                {
-                                    iNum = Conversion.ConvertStrToInteger(arrFields[i].ToString());
-                                    if (sClaimType != "")
-                                        sClaimType += ",";
-                                    sClaimType += iNum.ToString();
-                                }
-                            }
-                        }
-                    }
-                    if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optClaimTypesValue")).InnerText == "3")
-                        sClaimType = "-" + sClaimType;
-                }
 
-                bool bError = CheckDuplicateUser(p_objXMLDocument, iGroupId);
-                if (!bError)
-                {
-                    if (m_bMultipleUser == true)
-                    {
-                        throw new RMAppException("Users  '" + sExistingUserName + "'  Already Exist  in Groups(s)  '" + sExistingGroupName + "'");
-                    }
-                    else
-                        throw new RMAppException("User  '" + sExistingUserName + "'  Already Exists  in Group(s)  '" + sExistingGroupName + "'");
-                }
 
-               
-                if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optOrgEntitiesValue")).InnerText == "1")
-                {
-                    bError = CheckAllEntitiesGroup(iGroupId);
-                    if (!bError)
-                    {
-                        if (m_bMultipleGroups)
-                        {
-                            throw new RMAppException("There are already Groups '" + sExistingGroupName + "' with All Organizational Entities selected. Use Selected Organizational Entities and Save the Group.");
-                        }
-                        else
-                        {
-                            throw new RMAppException("There is already a Group '" + sExistingGroupName + "' with All Organizational Entities selected. Use Selected Organizational Entities and Save the Group.");
-                        }
-                    }
-                }
-
-                if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optOrgEntitiesValue")).InnerText == "1")
-                {
-                    sTemp = "<ALL>";
-                    m_bIsAllOrgEntities = true;
-                }
-                else
-                {
-                    sTemp = "";
-                    sListText = p_objXMLDocument.SelectSingleNode("//SelEntitiesListItems").InnerText;
-                    if (sListText.Trim() != "")
-                    {
-                        arrFields = sListText.Split('|');
-                        if (arrFields.Length > 0)
-                        {
-                            for (int i = 0; i < arrFields.Length; i++)
-                            {
-                                if ((i % 2) > 0)
-                                {
-                                    iNum = Conversion.ConvertStrToInteger(arrFields[i].ToString());
-                                    if (sBESSynSetting.ToUpper() != "FALSE") //Deb : MITS 29215
-                                     EnumDepts(iNum, m_objDbConnection);
-                                    if (sTemp != "")
-                                        sTemp += ",";
-                                    sTemp += iNum.ToString();
-                                }
-                            }
-                        }
-                    }
-                    m_bIsAllOrgEntities = false;
-                }
-
-                sGroupName = ((XmlElement)p_objXMLDocument.SelectSingleNode("//GroupName")).InnerText;
-
+                SaveGroupDef2(p_objXMLDocument);
                 if (m_stDataBaseType == eDatabaseType.DBMS_IS_ORACLE)
                 {
-                    if (m_bIsInsurerSupport && m_bIsBrokerSupport)
-                    {
-                        if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue")).InnerText == "2" || ((XmlElement)p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue")).InnerText == "3")
-                        {
-                           
-                            sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_DEPT,GROUP_BROKERS,GROUP_INSURERS," +
-                                "GROUP_ADJ_TEXT_TYPES,GROUP_ENTITIES,DELETED_FLAG,GROUP_ENH_NOTES_TYPES,GROUP_CLAIM_TYPES,RESTRICTDIARIES_FLAG) VALUES(" + iGroupId + "," +
-                                Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ",0,'" + sBrokers + "','" +
-                                sInsurers + "'," + Claims.Common.Utilities.FormatSqlFieldValue(sAdjTypes) + ",'" + sTemp + "',0" + "," + Claims.Common.Utilities.FormatSqlFieldValue(sNoteTypes) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sClaimType) + "," + m_sRestrictDiariesFlag + ")";
-                        }
-                        else
-                        {
-                            
-                            sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_DEPT,GROUP_BROKERS,GROUP_INSURERS," +
-                                "GROUP_ENTITIES,DELETED_FLAG,GROUP_ENH_NOTES_TYPES,GROUP_CLAIM_TYPES,RESTRICTDIARIES_FLAG) VALUES(" + iGroupId + "," +
-                                Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ",0,'" + sBrokers + "','" +
-                                sInsurers + "','" + sTemp + "',0" + "," + Claims.Common.Utilities.FormatSqlFieldValue(sNoteTypes) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sClaimType) + "," + m_sRestrictDiariesFlag + ")";
-                        }
-                    }
-                    else
-                    {
-                        if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue")).InnerText == "2" || ((XmlElement)p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue")).InnerText == "3")
-                        {
-                            
-                            sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_DEPT,GROUP_ADJ_TEXT_TYPES," +
-                                "GROUP_ENTITIES,DELETED_FLAG,GROUP_ENH_NOTES_TYPES,GROUP_CLAIM_TYPES,RESTRICTDIARIES_FLAG) VALUES(" + iGroupId + "," + Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) +
-                                ",0," + Claims.Common.Utilities.FormatSqlFieldValue(sAdjTypes) + ",'" + sTemp + "',0" + "," + Claims.Common.Utilities.FormatSqlFieldValue(sNoteTypes) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sClaimType) + "," + m_sRestrictDiariesFlag + ")";
-                        }
-                        else
-                        {
-                            
-                            sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_DEPT,GROUP_ENTITIES,DELETED_FLAG,GROUP_ENH_NOTES_TYPES,GROUP_CLAIM_TYPES,RESTRICTDIARIES_FLAG) VALUES("
-                                + iGroupId + "," + Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ",0,'" + sTemp + "',0" + "," + Claims.Common.Utilities.FormatSqlFieldValue(sNoteTypes) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sClaimType) + "," + m_sRestrictDiariesFlag + ")";
-                        }
-                    }
+                   
+                    sSQL = InsertORGSECURITYSaveGroupDef(p_objXMLDocument);
+
 
                 }
                 else
                 {//Boeing Broker Support
-                    if (g_bBoeingBrokerSupport)
-                    {
-                        if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue")).InnerText == "2" || ((XmlElement)p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue")).InnerText == "3")
-                        {
-                            
-                            sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_DEPT,GROUP_BROKERS," +
-                                "GROUP_ADJ_TEXT_TYPES,GROUP_ENTITIES,GROUP_INSURERS,DELETED_FLAG,GROUP_ENH_NOTES_TYPES,GROUP_CLAIM_TYPES,RESTRICTDIARIES_FLAG) VALUES(" + iGroupId + "," +
-                                Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ",0,'" + sBrokers + "'" +
-                                 "," + Claims.Common.Utilities.FormatSqlFieldValue(sAdjTypes) + ",'" + sTemp + "','" + sInsurers + "',0" + "," + Claims.Common.Utilities.FormatSqlFieldValue(sNoteTypes) + "," + m_sRestrictDiariesFlag + ")";
-                        }
-                        else
-                        {
-                            
-                            sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_DEPT,GROUP_BROKERS," +
-                                "GROUP_ENTITIES,GROUP_INSURERS,DELETED_FLAG,GROUP_ENH_NOTES_TYPES,GROUP_CLAIM_TYPES,RESTRICTDIARIES_FLAG) VALUES(" + iGroupId + "," +
-                                Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ",0,'" + sBrokers + "',"
-                                 + "'" + sTemp + "','" + sInsurers + "',0" + "," + Claims.Common.Utilities.FormatSqlFieldValue(sNoteTypes) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sClaimType) + "," + m_sRestrictDiariesFlag + ")";
-                        }
-                    }
-                    else
-                    {
-                        if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue")).InnerText == "2" || ((XmlElement)p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue")).InnerText == "3")
-                        {
-                            
-                            sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_DEPT,GROUP_ADJ_TEXT_TYPES," +
-                                "GROUP_ENTITIES,GROUP_INSURERS,DELETED_FLAG,GROUP_ENH_NOTES_TYPES,GROUP_CLAIM_TYPES,RESTRICTDIARIES_FLAG) VALUES(" + iGroupId + "," + Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) +
-                                ",0," + Claims.Common.Utilities.FormatSqlFieldValue(sAdjTypes) + ",'" + sTemp + "','" + sInsurers + "',0" + "," + Claims.Common.Utilities.FormatSqlFieldValue(sNoteTypes) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sClaimType) + "," + m_sRestrictDiariesFlag + ")";
-                        }
-                        else
-                        {
-                            
-                            sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_DEPT,GROUP_ENTITIES,GROUP_INSURERS,DELETED_FLAG,GROUP_ENH_NOTES_TYPES,GROUP_CLAIM_TYPES,RESTRICTDIARIES_FLAG) VALUES("
-                                + iGroupId + "," + Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ",0,'" + sTemp + "','" + sInsurers + "',0" + "," + Claims.Common.Utilities.FormatSqlFieldValue(sNoteTypes) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sClaimType) + "," + m_sRestrictDiariesFlag + ")";
-                        }
-                    }
-                    
+                    sSQL= InsertORGSECURITYSave2GroupDef(p_objXMLDocument);
                 }
                 RunSql(sSQL, m_objDbConnection);
 
                 //build user list
                 sListText = p_objXMLDocument.SelectSingleNode("//UserListItems").InnerText;
 
-                objDbConn = DbFactory.GetDbConnection(m_sSecurityDSN);
-                objDbConn.Open();
-                bool bInserted = false; 
+
+                bool bInserted = false;
                 if (sListText.Trim() != "")
                 {
                     arrFields = sListText.Split('|');
+
                     if (arrFields.Length > 0)
                     {
-                        for (int i = 0; i < arrFields.Length; i++)
+                        lstGroupIds = ListGroupIds(iConfRec, bInserted, iSuperGroupId, arrFields);
+                    }
+                }
+
+                BuildEntityMap_All(iSuperGroupId, lstGroupIds, true,true, "NEW");
+
+
+
+                return p_objXMLDocument;
+            }
+            catch (RMAppException)
+            {
+                throw;
+            }
+            catch (Exception p_objExp)
+            {
+                throw new RMAppException(Globalization.GetString("ORGSEC.SaveGroupDef.Error", m_iClientId), p_objExp);
+            }
+            finally
+            {
+                if (objLocalCache != null)
+                    objLocalCache.Dispose();
+                if (m_objDbConnection != null)
+                    m_objDbConnection.Dispose();
+            }
+        }
+        private void SaveGroupDef2(XmlDocument p_objXMLDocument)
+        {
+            string sListText = "";
+            if (m_stDataBaseType == eDatabaseType.DBMS_IS_SQLSRVR && g_bBoeingBrokerSupport == true && (((XmlElement)p_objXMLDocument.SelectSingleNode("//optBrokersValue")).InnerText == "2"))
+            {
+                sListText = p_objXMLDocument.SelectSingleNode("//BrokersListItems").InnerText;
+                if (sListText.Trim() != "")
+                {
+                    SetBrokers(sListText);
+
+                }
+
+            }
+            if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue")).InnerText == "2" || ((XmlElement)p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue")).InnerText == "3")
+            {
+                SetAdjTypesList(p_objXMLDocument);
+
+            }
+
+            if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optEnhNoteTypesValue")).InnerText == "2" || ((XmlElement)p_objXMLDocument.SelectSingleNode("//optEnhNoteTypesValue")).InnerText == "3")
+            {
+                SetNoteTypesList(p_objXMLDocument);
+            }
+            if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optClaimTypesValue")).InnerText == "2" || ((XmlElement)p_objXMLDocument.SelectSingleNode("//optClaimTypesValue")).InnerText == "3")
+            {
+                SetClaimTypeList(p_objXMLDocument);
+
+
+            }
+
+            CheckDuplicateUser(p_objXMLDocument, m_iGroupID);
+
+
+            if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optOrgEntitiesValue")).InnerText == "1")
+            {
+                CheckAllEntitiesGroup(m_iGroupID);
+
+            }
+
+            if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optOrgEntitiesValue")).InnerText == "1")
+            {
+                m_sTemp = "<ALL>";
+                m_bIsAllOrgEntities = true;
+            }
+            else
+            {
+                sListText = p_objXMLDocument.SelectSingleNode("//SelEntitiesListItems").InnerText;
+                if (sListText.Trim() != "")
+                {
+
+                    SetTemp(sListText);
+                }
+            }
+        }
+        private void BuildEntityMap_All(int iSuperGroupId, List<int> lstGroupIds, bool bSetUpdatedFlag,  bool bEntitiessChanged, string sStatus)
+        {
+            bool bChkDefer = false;
+            if (bEntitiessChanged)
+                bSetUpdatedFlag = true;
+            if (m_stDataBaseType == eDatabaseType.DBMS_IS_SQLSRVR || m_stDataBaseType == eDatabaseType.DBMS_IS_SYBASE)
+                BuildEntityMap_SQLSybase(iSuperGroupId, lstGroupIds, bSetUpdatedFlag, bEntitiessChanged, sStatus);
+            else if (m_stDataBaseType == eDatabaseType.DBMS_IS_ORACLE)
+                BuildEntityMap_Oracle(iSuperGroupId, lstGroupIds, bSetUpdatedFlag, bEntitiessChanged, sStatus);
+            else if (m_stDataBaseType == eDatabaseType.DBMS_IS_DB2)
+                BuildEntityMap_DB2(iSuperGroupId, bEntitiessChanged, sStatus);
+
+            if (m_sCheckDefer == "1")
+                bChkDefer = true;
+            if (bChkDefer)
+            {
+
+                if (m_objAdminDbCommand != m_objDbCommand)
+                {
+                    m_objDbTrans.Commit();
+                    m_objAdminDbTrans.Commit();
+                }
+                else
+                    m_objDbTrans.Commit();
+            }
+
+
+        }
+        private void  SetBrokerInsurerList(XmlDocument p_objXMLDocument)
+        {
+            string sListText = "";
+            if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optBrokersValue")).InnerText == "2")
+            {
+                sListText = p_objXMLDocument.SelectSingleNode("//BrokersListItems").InnerText;
+                if (sListText.Trim() != "")
+                {
+                    SetBrokers(sListText);
+
+                }
+            }
+
+            if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optInsurersValue")).InnerText == "2")
+            {
+                sListText = p_objXMLDocument.SelectSingleNode("//InsurersListItems").InnerText;
+                if (sListText.Trim() != "")
+                {
+                    SetInsurers(sListText);
+
+                }
+            }
+        }
+        private List<int> ListGroupIds(int iConfRec,bool bInserted,int iSuperGroupId, string[] arrFields)
+        {
+
+            string sSQL = "";
+            List<int> lstGroupIds = new List<int>();
+                for (int i = 0; i < arrFields.Length; i++)
+                {
+                    if ((i % 2) > 0)
+                    {
+                        InsertGroupMapSaveGroupDef(arrFields, i, m_iGroupID);
+                        if (iConfRec != 0 || (iConfRec == 0 && !bInserted))
                         {
-                            if ((i % 2) > 0)
-                            {
-                                iNum = Conversion.ConvertStrToInteger(arrFields[i].ToString());
-                                sSQL = "INSERT INTO ORG_SECURITY_USER (GROUP_ID,USER_ID) VALUES(" + iGroupId + "," + iNum + ")";
-                                RunSql(sSQL, m_objDbConnection);
+                            sSQL = "INSERT INTO GROUP_MAP (SUPER_GROUP_ID,GROUP_ID,DELETED_FLAG) VALUES(" + iSuperGroupId + "," + m_iGroupID + ",0)";
+                            RunSql(sSQL, m_objDbConnection);
+                            bInserted = true;
+                            lstGroupIds.Add(m_iGroupID);
+                        }
+                        if (iConfRec != 0)
+                            m_iGroupID++;
+
+                    }
+                }
+            
+            return lstGroupIds;
+        }
+
+        private void SetInsurers(string sListText)
+        {
+            string[] arrFields;
+            int iNum = 0;
+            arrFields = sListText.Split('|');
+            StringBuilder stringBuilder = new StringBuilder();
+            stringBuilder.Append(m_sInsurers);
+            if (arrFields.Length > 0)
+            {
+                for (int i = 0; i < arrFields.Length; i++)
+                {
+                    if ((i % 2) > 0)
+                    {
+                        iNum = Conversion.ConvertStrToInteger(arrFields[i].ToString());
+                        if (stringBuilder.ToString() != "")
+                            stringBuilder.Append( ",");
+                        stringBuilder.Append( iNum.ToString());
+                    }
+                }
+            }
+
+            m_sInsurers = stringBuilder.ToString();
+        }
+        private void SetBrokers(string sListText)
+        {
+            string[] arrFields;
+            int iNum = 0;
+            arrFields = sListText.Split('|');
+            StringBuilder stringBuilder = new StringBuilder();
+            stringBuilder.Append(m_sBrokers);
+            if (arrFields.Length > 0)
+            {
+                for (int i = 0; i < arrFields.Length; i++)
+                {
+                    if ((i % 2) > 0)
+                    {
+                        iNum = Conversion.ConvertStrToInteger(arrFields[i].ToString());
+                        if (stringBuilder.ToString() != "")
+                            stringBuilder.Append( ",");
+                        stringBuilder.Append( iNum.ToString());
+                    }
+                }
+            }
+
+            m_sBrokers = stringBuilder.ToString();
+        }
+
+        private void SetNoteTypes(string sListText)
+        {
+            string[] arrFields;
+            int iNum = 0;
+            arrFields = sListText.Split('|');
+            StringBuilder stringBuilder = new StringBuilder();
+            stringBuilder.Append(m_sNoteTypes);
+            if (arrFields.Length > 0)
+            {
+                for (int i = 0; i < arrFields.Length; i++)
+                {
+                    if ((i % 2) > 0)
+                    {
+                        iNum = Conversion.ConvertStrToInteger(arrFields[i].ToString());
+                        if (m_sNoteTypes.ToString() != "")
+                            stringBuilder.Append(",");
+                        stringBuilder.Append(iNum.ToString());
+                    }
+                }
+            }
+
+            m_sNoteTypes = stringBuilder.ToString();
+        }
+        private void SetNoteTypesList(XmlDocument p_objXMLDocument)
+        {
+            string sListText = "";
+
+            sListText = p_objXMLDocument.SelectSingleNode("//NotesListItems").InnerText;
+            if (sListText.Trim() != "")
+            {
+                SetNoteTypes(sListText);
+
+
+            }
+            if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optEnhNoteTypesValue")).InnerText == "3")
+                m_sNoteTypes = "-" + m_sNoteTypes;
+        }
+        private void SetClaimTypeList(XmlDocument p_objXMLDocument)
+        {
+            string sListText = "";
+
+            sListText = p_objXMLDocument.SelectSingleNode("//ClaimTypeListItems").InnerText;
+            if (sListText.Trim() != "")
+            {
+                SetClaimType(sListText);
+            }
+            if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optClaimTypesValue")).InnerText == "3")
+                m_sClaimType = "-" + m_sClaimType;
+        }
+
+        private void SetAdjTypesList( XmlDocument p_objXMLDocument)
+        {
+            string sListText = "";
+            sListText = p_objXMLDocument.SelectSingleNode("//AdjusterListItems").InnerText;
+            if (sListText.Trim() != "")
+            {
+                SetAdjTypes(sListText);
+
+            }
+            if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue")).InnerText == "3")
+                m_sAdjTypes = "-" + m_sAdjTypes;
+        }
+        private void SetAdjTypes(string sListText)
+        {
+            string[] arrFields;
+            int iNum = 0;
+            arrFields = sListText.Split('|');
+            StringBuilder stringBuilder = new StringBuilder();
+            stringBuilder.Append(m_sAdjTypes);
+            if (arrFields.Length > 0)
+            {
+                for (int i = 0; i < arrFields.Length; i++)
+                {
+                    if ((i % 2) > 0)
+                    {
+                        iNum = Conversion.ConvertStrToInteger(arrFields[i].ToString());
+                        if (stringBuilder.ToString() != "")
+                            stringBuilder.Append(",");
+                        stringBuilder.Append( iNum.ToString());
+                    }
+                }
+            }
+
+            m_sAdjTypes = stringBuilder.ToString();
+        }
+
+        private void UpdateTmp(string[] arrFields, StringBuilder stringBuilder, List<int> listentities)
+        {
+            int iNum = 0;
+            for (int i = 0; i < arrFields.Length; i++)
+            {
+                if ((i % 2) > 0)
+                {
+                    iNum = Conversion.ConvertStrToInteger(arrFields[i].ToString());
+                    if (sBESSynSetting.ToUpper() != "FALSE") //Deb : MITS 29215
+                        EnumDepts(iNum, m_objDbConnection);
+                    if (stringBuilder.ToString() != "")
+                        stringBuilder.Append(",");
+                    stringBuilder.Append(iNum.ToString());
+                    if (listentities != null)
+                    {
+                        listentities.Add(iNum);
+                    }
+                }
+            }
+        }
+
+
+        private void SetTemp(string sListText, List<int> listentities = null)
+        {
+            string[] arrFields;
+            StringBuilder stringBuilder = new StringBuilder();
+            stringBuilder.Append(m_sTemp);
+
+            arrFields = sListText.Split('|');
+            if (arrFields.Length > 0)
+            {
+                UpdateTmp(arrFields, stringBuilder, listentities);
+            }
+            m_sTemp = stringBuilder.ToString();
+            m_bIsAllOrgEntities = false;
+        }
+        private void SetClaimType(string sListText)
+        {
+            string[] arrFields;
+            int iNum = 0;
+            arrFields = sListText.Split('|');
+            StringBuilder stringBuilder = new StringBuilder();
+            stringBuilder.Append(m_sClaimType);
+            if (arrFields.Length > 0)
+            {
+                for (int i = 0; i < arrFields.Length; i++)
+                {
+                    if ((i % 2) > 0)
+                    {
+                        iNum = Conversion.ConvertStrToInteger(arrFields[i].ToString());
+                        if (stringBuilder.ToString() != "")
+                            stringBuilder.Append(",");
+                        stringBuilder.Append( iNum.ToString());
+                    }
+                }
+            }
+
+            m_sClaimType = stringBuilder.ToString();
+        }
+
+        private string InsertORGSECURITYSaveGroupDef(XmlDocument p_objXMLDocument)
+        {
+            string sSQL = "";
+            string sGroupName = ((XmlElement)p_objXMLDocument.SelectSingleNode("//GroupName")).InnerText;
+            if (m_bIsInsurerSupport && m_bIsBrokerSupport)
+            {
+                if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue")).InnerText == "2" || ((XmlElement)p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue")).InnerText == "3")
+                {
+
+                    sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_DEPT,GROUP_BROKERS,GROUP_INSURERS," +
+                        "GROUP_ADJ_TEXT_TYPES,GROUP_ENTITIES,DELETED_FLAG,GROUP_ENH_NOTES_TYPES,GROUP_CLAIM_TYPES,RESTRICTDIARIES_FLAG) VALUES(" + m_iGroupID + "," +
+                        Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ",0,'" + m_sBrokers + "','" +
+                        m_sInsurers + "'," + Claims.Common.Utilities.FormatSqlFieldValue(m_sAdjTypes) + ",'" + m_sTemp + "',0" + "," + Claims.Common.Utilities.FormatSqlFieldValue(m_sNoteTypes) + "," + Claims.Common.Utilities.FormatSqlFieldValue(m_sClaimType) + "," + m_sRestrictDiariesFlag + ")";
+                }
+                else
+                {
+
+                    sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_DEPT,GROUP_BROKERS,GROUP_INSURERS," +
+                        "GROUP_ENTITIES,DELETED_FLAG,GROUP_ENH_NOTES_TYPES,GROUP_CLAIM_TYPES,RESTRICTDIARIES_FLAG) VALUES(" + m_iGroupID + "," +
+                        Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ",0,'" + m_sBrokers + "','" +
+                        m_sInsurers + "','" + m_sTemp + "',0" + "," + Claims.Common.Utilities.FormatSqlFieldValue(m_sNoteTypes) + "," + Claims.Common.Utilities.FormatSqlFieldValue(m_sClaimType) + "," + m_sRestrictDiariesFlag + ")";
+                }
+            }
+            else
+            {
+                if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue")).InnerText == "2" || ((XmlElement)p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue")).InnerText == "3")
+                {
+
+                    sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_DEPT,GROUP_ADJ_TEXT_TYPES," +
+                        "GROUP_ENTITIES,DELETED_FLAG,GROUP_ENH_NOTES_TYPES,GROUP_CLAIM_TYPES,RESTRICTDIARIES_FLAG) VALUES(" + m_iGroupID + "," + Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) +
+                        ",0," + Claims.Common.Utilities.FormatSqlFieldValue(m_sAdjTypes) + ",'" + m_sTemp + "',0" + "," + Claims.Common.Utilities.FormatSqlFieldValue(m_sNoteTypes) + "," + Claims.Common.Utilities.FormatSqlFieldValue(m_sClaimType) + "," + m_sRestrictDiariesFlag + ")";
+                }
+                else
+                {
+
+                    sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_DEPT,GROUP_ENTITIES,DELETED_FLAG,GROUP_ENH_NOTES_TYPES,GROUP_CLAIM_TYPES,RESTRICTDIARIES_FLAG) VALUES("
+                        + m_iGroupID + "," + Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ",0,'" + m_sTemp + "',0" + "," + Claims.Common.Utilities.FormatSqlFieldValue(m_sNoteTypes) + "," + Claims.Common.Utilities.FormatSqlFieldValue(m_sClaimType) + "," + m_sRestrictDiariesFlag + ")";
+                }
+            }
+
+            return sSQL;
+        }
+
+        private string InsertORGSECURITYSave2GroupDef(XmlDocument p_objXMLDocument)
+        {
+            string sSQL = "";
+            string sGroupName = ((XmlElement)p_objXMLDocument.SelectSingleNode("//GroupName")).InnerText;
+
+            if (g_bBoeingBrokerSupport)
+            {
+                if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue")).InnerText == "2" || ((XmlElement)p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue")).InnerText == "3")
+                {
+
+                    sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_DEPT,GROUP_BROKERS," +
+                        "GROUP_ADJ_TEXT_TYPES,GROUP_ENTITIES,GROUP_INSURERS,DELETED_FLAG,GROUP_ENH_NOTES_TYPES,GROUP_CLAIM_TYPES,RESTRICTDIARIES_FLAG) VALUES(" + m_iGroupID + "," +
+                        Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ",0,'" + m_sBrokers + "'" +
+                         "," + Claims.Common.Utilities.FormatSqlFieldValue(m_sAdjTypes) + ",'" + m_sTemp + "','" + m_sInsurers + "',0" + "," + Claims.Common.Utilities.FormatSqlFieldValue(m_sNoteTypes) + "," + m_sRestrictDiariesFlag + ")";
+                }
+                else
+                {
+
+                    sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_DEPT,GROUP_BROKERS," +
+                        "GROUP_ENTITIES,GROUP_INSURERS,DELETED_FLAG,GROUP_ENH_NOTES_TYPES,GROUP_CLAIM_TYPES,RESTRICTDIARIES_FLAG) VALUES(" + m_iGroupID + "," +
+                        Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ",0,'" + m_sBrokers + "',"
+                         + "'" + m_sTemp + "','" + m_sInsurers + "',0" + "," + Claims.Common.Utilities.FormatSqlFieldValue(m_sNoteTypes) + "," + Claims.Common.Utilities.FormatSqlFieldValue(m_sClaimType) + "," + m_sRestrictDiariesFlag + ")";
+                }
+            }
+            else
+            {
+                if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue")).InnerText == "2" || ((XmlElement)p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue")).InnerText == "3")
+                {
+
+                    sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_DEPT,GROUP_ADJ_TEXT_TYPES," +
+                        "GROUP_ENTITIES,GROUP_INSURERS,DELETED_FLAG,GROUP_ENH_NOTES_TYPES,GROUP_CLAIM_TYPES,RESTRICTDIARIES_FLAG) VALUES(" + m_iGroupID + "," + Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) +
+                        ",0," + Claims.Common.Utilities.FormatSqlFieldValue(m_sAdjTypes) + ",'" + m_sTemp + "','" + m_sInsurers + "',0" + "," + Claims.Common.Utilities.FormatSqlFieldValue(m_sNoteTypes) + "," + Claims.Common.Utilities.FormatSqlFieldValue(m_sClaimType) + "," + m_sRestrictDiariesFlag + ")";
+                }
+                else
+                {
+
+                    sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_DEPT,GROUP_ENTITIES,GROUP_INSURERS,DELETED_FLAG,GROUP_ENH_NOTES_TYPES,GROUP_CLAIM_TYPES,RESTRICTDIARIES_FLAG) VALUES("
+                        + m_iGroupID + "," + Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ",0,'" + m_sTemp + "','" + m_sInsurers + "',0" + "," + Claims.Common.Utilities.FormatSqlFieldValue(m_sNoteTypes) + "," + Claims.Common.Utilities.FormatSqlFieldValue(m_sClaimType) + "," + m_sRestrictDiariesFlag + ")";
+                }
+            }
+            return sSQL;
+        }
+        private void InsertGroupMapSaveGroupDef(string[] arrFields,int i, int iGroupId)
+
+        {
+            string sSQL = "";
+            int iNum = 0;
+            string sEncript1 = "";
+            string sEncript2 = "";
+            string sEncriptUser = "";
+            iNum = Conversion.ConvertStrToInteger(arrFields[i].ToString());
+            sSQL = "INSERT INTO ORG_SECURITY_USER (GROUP_ID,USER_ID) VALUES(" + m_iGroupID + "," + iNum + ")";
+            RunSql(sSQL, m_objDbConnection);
 
                                 if (m_bIsAllOrgEntities)
                                 {
@@ -1681,201 +1828,131 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                                     sEncriptUser = FormatBESUserName(Conversion.ConvertStrToInteger(m_sDSNId), m_sConnString, iGroupId);
 
-                                  sEncript2 = RMCryptography.EncryptString(sEncriptUser);
-                                    if ((m_stDataBaseType == eDatabaseType.DBMS_IS_SQLSRVR))
-                                        sEncript1 = RMCryptography.EncryptString(BES_COMPLEX_PASSWORD + string.Format("{0:00000}", iGroupId));
-                                    else
-                                        sEncript1 = sEncript2;
-                                }
-                                if (m_sOverideFlag == "0" || m_sOverideFlag == "")
-                                {
-                                    sSQL = "INSERT INTO USER_ORGSEC (DSN_ID, USER_ID, DB_UID, DB_PWD, GROUP_ID, UPDATED_BY_USER, DTTM_RCD_LAST_UPD,PWD_CHANGED_FLAG) VALUES (" + m_sDSNId + "," + iNum + "," + Claims.Common.Utilities.FormatSqlFieldValue(sEncript2) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sEncript1) + "," + iGroupId + ",'" + m_sUserLogin + "'," + Conversion.ToDbDateTime(DateTime.Now) + ",0)";
-                                }
-                                else
-                                {
-                                    sEncript1 = RMCryptography.EncryptString(m_sOveridingPassWord);
-                                    
-                                    sSQL = "INSERT INTO USER_ORGSEC (DSN_ID, USER_ID, DB_UID, DB_PWD, GROUP_ID, UPDATED_BY_USER, DTTM_RCD_LAST_UPD,PWD_CHANGED_FLAG) VALUES (" + m_sDSNId + "," + iNum + "," + Claims.Common.Utilities.FormatSqlFieldValue(sEncript2) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sEncript1) + "," + iGroupId + ",'" + m_sUserLogin + "'," + Conversion.ToDbDateTime(DateTime.Now) + ",-1)";
-                                }
-                                
-                                RunSql(sSQL, objDbConn);
-                                if (iConfRec != 0 || (iConfRec == 0 && !bInserted))
-                                {
-                                    sSQL = "INSERT INTO GROUP_MAP (SUPER_GROUP_ID,GROUP_ID,DELETED_FLAG) VALUES(" + iSuperGroupId + "," + iGroupId + ",0)";
-                                    RunSql(sSQL, m_objDbConnection);
-                                    bInserted = true;
-                                    lstGroupIds.Add(iGroupId);
-                                }
-                                if (iConfRec != 0)
-                                    iGroupId++;
-                                
-                            }
-                        }
-                    }
-                }
-                if (objDbConn != null)
-                    objDbConn.Close();
-
-                if (m_stDataBaseType == eDatabaseType.DBMS_IS_SQLSRVR || m_stDataBaseType == eDatabaseType.DBMS_IS_SYBASE)
-                    BuildEntityMap_SQLSybase(iSuperGroupId, sAdjTypes, sBrokers, lstGroupIds, true, true, "NEW");
-                else if (m_stDataBaseType == eDatabaseType.DBMS_IS_ORACLE)
-                    BuildEntityMap_Oracle(iSuperGroupId, sBrokers, sInsurers, sAdjTypes, lstGroupIds, true, true, "NEW");
-                else if (m_stDataBaseType == eDatabaseType.DBMS_IS_DB2)
-                    BuildEntityMap_DB2(iSuperGroupId, sBrokers, sInsurers, sAdjTypes, lstGroupIds, true, "NEW");
-
-                return p_objXMLDocument;
+                sEncript2 = RMCryptography.EncryptString(sEncriptUser);
+                if ((m_stDataBaseType == eDatabaseType.DBMS_IS_SQLSRVR))
+                    sEncript1 = RMCryptography.EncryptString(BES_COMPLEX_PASSWORD + string.Format("{0:00000}", iGroupId));
+                else
+                    sEncript1 = sEncript2;
             }
-            catch (RMAppException p_objRMExp)
+            if (m_sOverideFlag == "0" || m_sOverideFlag == "")
             {
-                throw p_objRMExp;
+                sSQL = "INSERT INTO USER_ORGSEC (DSN_ID, USER_ID, DB_UID, DB_PWD, GROUP_ID, UPDATED_BY_USER, DTTM_RCD_LAST_UPD,PWD_CHANGED_FLAG) VALUES (" + m_sDSNId + "," + iNum + "," + Claims.Common.Utilities.FormatSqlFieldValue(sEncript2) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sEncript1) + "," + iGroupId + ",'" + m_sUserLogin + "'," + Conversion.ToDbDateTime(DateTime.Now) + ",0)";
             }
-            catch (Exception p_objExp)
+            else
             {
-                throw new RMAppException(Globalization.GetString("ORGSEC.SaveGroupDef.Error",m_iClientId), p_objExp);
-            }
-            finally
-            {
-                if (objLocalCache != null)
-                    objLocalCache.Dispose();
-                if (m_objDbConnection != null)
-                    m_objDbConnection.Dispose();
+                sEncript1 = RMCryptography.EncryptString(m_sOveridingPassWord);
 
-                if (objDbConn != null)
-                    objDbConn.Dispose();
-                if (objDbReader != null)
-                {
-                    objDbReader.Close();
-                    objDbReader.Dispose();
-                }
+                sSQL = "INSERT INTO USER_ORGSEC (DSN_ID, USER_ID, DB_UID, DB_PWD, GROUP_ID, UPDATED_BY_USER, DTTM_RCD_LAST_UPD,PWD_CHANGED_FLAG) VALUES (" + m_sDSNId + "," + iNum + "," + Claims.Common.Utilities.FormatSqlFieldValue(sEncript2) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sEncript1) + "," + iGroupId + ",'" + m_sUserLogin + "'," + Conversion.ToDbDateTime(DateTime.Now) + ",-1)";
             }
+
+            RunSql(sSQL, m_objDbConnection);
         }
-
-		
-        public bool CheckDuplicateUser(XmlDocument xmlDoc, int iGroupId)
+		private StringBuilder GetGroupIDs(int iGroupId,List<int> lstGroupIds)
         {
-            #region local variables
-            string sListTextNew = "";
-            string sCurrentUserId = "";
+            string sSQL = "";
+            StringBuilder sGroupIds = new StringBuilder();
+            sSQL = "SELECT GROUP_ID FROM GROUP_MAP WHERE SUPER_GROUP_ID = " + iGroupId;
+            using (DbReader objDbReader = DbFactory.GetDbReader(m_sConnString, sSQL))
+            {
+                while (objDbReader.Read())
+                {
+                    lstGroupIds.Add(Conversion.ConvertObjToInt( objDbReader[0],m_iClientId));
+                    sGroupIds = sGroupIds.Length > 0 ? sGroupIds.Append(", " + objDbReader[0].ToString()) : sGroupIds.Append(objDbReader[0].ToString());
+                }
+            }
+            return sGroupIds;
+        }
+        public void CheckDuplicateUser(XmlDocument xmlDoc, int iGroupId)
+        {
+            StringBuilder sCurrentUserId = new StringBuilder();
             string sUserId = "";
             string sExistingUserId = "";
             string sSqlUserId = "";
+            string[] arrCurrentUser;
+            int iNumNew = 0;          
+            string sSQL = string.Empty;
+            StringBuilder sGroupIds = null ;
+            List<int> groupids = new List<int>();
+            string sListTextNew = xmlDoc.SelectSingleNode("//UserListItems").InnerText;
+            if (sListTextNew.Trim() != "")
+            {
+                arrCurrentUser = sListTextNew.Split('|');
+                if (arrCurrentUser.Length > 0)
+                {
+                    for (int iUserCount = 1; iUserCount < arrCurrentUser.Length; iUserCount += 2)
+                    {
+                        iNumNew = Conversion.ConvertStrToInteger(arrCurrentUser[iUserCount].ToString());
+                        sCurrentUserId.Append(iNumNew + ",");
+                    }
+                }
+            }
+             string  sPresentUserId = (Conversion.ConvertObjToStr(sCurrentUserId)).TrimEnd(',');
+
+
+            sGroupIds = GetGroupIDs(iGroupId, groupids);
+
+            sSqlUserId = sGroupIds.Length > 0 ? "SELECT USER_ID FROM ORG_SECURITY_USER WHERE GROUP_ID NOT IN (" + sGroupIds + ") AND USER_ID IN (" + sPresentUserId + ")" : "SELECT USER_ID FROM ORG_SECURITY_USER WHERE GROUP_ID<>" + iGroupId + "AND USER_ID IN (" + sPresentUserId + ")";
+            using (DbReader objReaderExistingUser = DbFactory.GetDbReader(m_sConnString, sSqlUserId))
+            {
+                while (objReaderExistingUser.Read())
+                {
+                    sUserId = objReaderExistingUser.GetInt32("USER_ID").ToString();
+                    sExistingUserId = sExistingUserId + sUserId + ",";
+                }
+            }
+            sExistingUserId = sExistingUserId.TrimEnd(',');
+            if (sExistingUserId != "")
+            {
+                SetsExistingGroupName();
+                if (m_bMultipleUser == true)
+
+                    throw new RMAppException("Users  '" + sExistingUserName + "'  Already Exist  in Groups(s)  '" + sExistingGroupName + "'");
+
+                else
+                    throw new RMAppException("User  '" + sExistingUserName + "'  Already Exists  in Group(s)  '" + sExistingGroupName + "'");
+
+            }
+
+
+        }
+        private void SetsExistingGroupName()
+        {
+            string sExistingUserId = "";
             string sSqlUsername = "";
             string sExistingUser = "";
             string sExistingGroup = "";
             string sSqlGroup = "";
-            string[] arrCurrentUser;
             int iExistingUserCount = 0;
-            int iNumNew = 0;
 
-            DbReader objReaderExistingUser = null;
-            DbReader objReaderExistingUserName = null;
-            DbReader objReaderExistingGroup = null;
+                sSqlUsername = "SELECT FIRST_NAME,LAST_NAME FROM USER_TABLE WHERE USER_ID IN (" + sExistingUserId + ")";
+                using (DbReader objReaderExistingUserName = DbFactory.GetDbReader(m_sSecurityDSN, sSqlUsername))
+                {
+                    while (objReaderExistingUserName.Read())
+                    {
+                        sExistingUser = objReaderExistingUserName.GetString("FIRST_NAME") + " " + objReaderExistingUserName.GetString("LAST_NAME");
+                        sExistingUserName = sExistingUserName + sExistingUser + ",";
+                        iExistingUserCount = iExistingUserCount + 1;
+                    }
+                    sExistingUserName = sExistingUserName.TrimEnd(',');
+                }
+                if (iExistingUserCount > 1)
+                {
+                    m_bMultipleUser = true;
+                }
+                sSqlGroup = "SELECT GROUP_NAME FROM ORG_SECURITY WHERE GROUP_ID IN (SELECT GROUP_ID FROM ORG_SECURITY_USER WHERE USER_ID IN (" + sExistingUserId + "))";
+                using (DbReader objReaderExistingGroup = DbFactory.GetDbReader(m_sConnString, sSqlGroup))
+                {
+                    while (objReaderExistingGroup.Read())
+                    {
+                        sExistingGroup = objReaderExistingGroup.GetString("GROUP_NAME");
+                        sExistingGroupName = sExistingGroupName + sExistingGroup + ",";
+                    }
+                    sExistingGroupName = sExistingGroupName.TrimEnd(',');
+                }
             
-            string sSQL = string.Empty;
-            DbReader objDbReader = null;
-            StringBuilder sGroupIds = new StringBuilder();
-            
-            #endregion
-
-            try
-            {
-                sListTextNew = xmlDoc.SelectSingleNode("//UserListItems").InnerText;
-                if (sListTextNew.Trim() != "")
-                {
-                    arrCurrentUser = sListTextNew.Split('|');
-                    if (arrCurrentUser.Length > 0)
-                    {
-                        for (int iUserCount = 1; iUserCount < arrCurrentUser.Length; iUserCount += 2)
-                        {
-                            iNumNew = Conversion.ConvertStrToInteger(arrCurrentUser[iUserCount].ToString());
-                            sCurrentUserId = sCurrentUserId + (string)(iNumNew + ",");
-                        }
-                    }
-                }
-                sCurrentUserId = sCurrentUserId.TrimEnd(',');
-
-                
-                sSQL = "SELECT GROUP_ID FROM GROUP_MAP WHERE SUPER_GROUP_ID = " + iGroupId;
-                using (objDbReader = DbFactory.GetDbReader(m_sConnString, sSQL))
-                {
-                    if (objDbReader != null)
-                    {
-                        while (objDbReader.Read())
-                        {
-                            if (sGroupIds.Length > 0)
-                                sGroupIds.Append(", " + objDbReader[0].ToString());
-                            else
-                                sGroupIds.Append(objDbReader[0].ToString());
-                        }
-                    }
-                }
-                if(sGroupIds.Length > 0)
-                 sSqlUserId = "SELECT USER_ID FROM ORG_SECURITY_USER WHERE GROUP_ID NOT IN (" + sGroupIds + ") AND USER_ID IN (" + sCurrentUserId + ")";
-                else
-                 sSqlUserId = "SELECT USER_ID FROM ORG_SECURITY_USER WHERE GROUP_ID<>" + iGroupId + "AND USER_ID IN (" + sCurrentUserId + ")";
-                
-                
-                objReaderExistingUser = DbFactory.GetDbReader(m_sConnString, sSqlUserId);
-                if (objReaderExistingUser != null)
-                {
-                    while (objReaderExistingUser.Read())
-                    {
-                        sUserId = objReaderExistingUser.GetInt32("USER_ID").ToString();
-                        sExistingUserId = sExistingUserId + sUserId + ",";
-                    }
-                    objReaderExistingUser.Close();
-                }
-                sExistingUserId = sExistingUserId.TrimEnd(',');
-                if (sExistingUserId != "")
-                {
-                    sSqlUsername = "SELECT FIRST_NAME,LAST_NAME FROM USER_TABLE WHERE USER_ID IN (" + sExistingUserId + ")";
-                    objReaderExistingUserName = DbFactory.GetDbReader(m_sSecurityDSN, sSqlUsername);
-                    if (objReaderExistingUserName != null)
-                    {
-                        while (objReaderExistingUserName.Read())
-                        {
-                            sExistingUser = objReaderExistingUserName.GetString("FIRST_NAME") + " " + objReaderExistingUserName.GetString("LAST_NAME");
-                            sExistingUserName = sExistingUserName + sExistingUser + ",";
-                            iExistingUserCount = iExistingUserCount + 1;
-                        }
-                        sExistingUserName = sExistingUserName.TrimEnd(',');
-                        objReaderExistingUserName.Close();
-                    }
-                    if (iExistingUserCount > 1)
-                        m_bMultipleUser = true;
-                    sSqlGroup = "SELECT GROUP_NAME FROM ORG_SECURITY WHERE GROUP_ID IN (SELECT GROUP_ID FROM ORG_SECURITY_USER WHERE USER_ID IN (" + sExistingUserId + "))";
-                    objReaderExistingGroup = DbFactory.GetDbReader(m_sConnString, sSqlGroup);
-                    if (objReaderExistingGroup != null)
-                    {
-                        while (objReaderExistingGroup.Read())
-                        {
-                            sExistingGroup = objReaderExistingGroup.GetString("GROUP_NAME");
-                            sExistingGroupName = sExistingGroupName + sExistingGroup + ",";
-                        }
-                        sExistingGroupName = sExistingGroupName.TrimEnd(',');
-                        objReaderExistingGroup.Close();
-                    }
-                    return false;
-                }
-            }
-            catch{}
-            finally
-            {
-                if (objReaderExistingUserName != null)
-                    objReaderExistingUserName.Dispose();
-
-                if (objReaderExistingUser != null)
-                    objReaderExistingUser.Dispose();
-                if (objReaderExistingGroup != null)
-                    objReaderExistingGroup.Dispose();
-                if (objDbReader != null)
-                    objDbReader.Dispose();
-            }
-
-            return true;
         }
 
-        private bool CheckAllEntitiesGroup(int p_iGroupId)
+        private void CheckAllEntitiesGroup(int p_iGroupId)
         {
             string sSql = string.Empty;
             int iExistingGroupCount = 0;
@@ -1897,66 +1974,53 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
                 }
              }
-             if (!String.IsNullOrEmpty(sExistingGroupName))
-             {
-                 return false;
-             }
-            return true;
+            if (m_bMultipleGroups)
+            {
+                throw new RMAppException("There are already Groups '" + sExistingGroupName + "' with All Organizational Entities selected. Use Selected Organizational Entities and Save the Group.");
+            }
+            else
+            {
+                throw new RMAppException("There is already a Group '" + sExistingGroupName + "' with All Organizational Entities selected. Use Selected Organizational Entities and Save the Group.");
+            }
         }
         public string FormatBESUserName(int iDSNId, String sMainDSN ,int iGroupID )
         {
-            string sMainDbName = "";
+
             string sSql = "";
            
             string sUserName = "";
             int iDbId = 0;
             int iPos1 = 0;
             int iPos2 = 0;
-            DbReader objReader = null;
-            try
-            {
+            
                 if ((m_stDataBaseType == eDatabaseType.DBMS_IS_SQLSRVR))
                 {
                     iPos1 = sMainDSN.IndexOf("Database=");
                     iPos2 = sMainDSN.IndexOf("UID=");
-                    sMainDbName = sMainDSN.Substring(iPos1 + 9, iPos2 - iPos1 - 10);
-                    sSql = "SELECT DATABASE_ID FROM SYS.DATABASES WHERE NAME='" + sMainDbName+"'";
+                    sSql = "SELECT DATABASE_ID FROM SYS.DATABASES WHERE NAME='" + sMainDSN.Substring(iPos1 + 9, iPos2 - iPos1 - 10) + "'";
                 }
                 else
                 {
-                    iPos1 = sMainDSN.IndexOf("UID=");
-                    iPos2 = sMainDSN.IndexOf("PWD=");
-                    sMainDbName = sMainDSN.Substring(iPos1 + 4, iPos2 - iPos1 - 5);
                     sSql = "SELECT USER_ID FROM USER_USERS";
                 }
 
-                objReader = DbFactory.GetDbReader(m_sConnString, sSql);
-                if (objReader != null)
-                {
-                    while (objReader.Read())
+                using (DbReader objReader = DbFactory.GetDbReader(m_sConnString, sSql))
                     {
-                        if (m_stDataBaseType == eDatabaseType.DBMS_IS_SQLSRVR)
+                        while (objReader.Read())
                         {
-                            iDbId = objReader.GetInt32("DATABASE_ID");
+                            if (m_stDataBaseType == eDatabaseType.DBMS_IS_SQLSRVR)
+                            {
+                                iDbId = objReader.GetInt32("DATABASE_ID");
+                            }
+                            else
+                            {
+                                iDbId = objReader.GetInt32("USER_ID");
+                            }
                         }
-                        else
-                        {
-                            iDbId = objReader.GetInt32("USER_ID");
-                        }
+                        objReader.Close();
                     }
-                    objReader.Close();
-                }
                 sUserName = "BES" + string.Format("{0:0000}", iDbId) + string.Format("{0:0000}", iDSNId) + string.Format("{0:00000}", iGroupID);
 
-            }
-            catch { }
-
-            finally
-            {
-                if (objReader != null)
-                    objReader.Dispose();
-
-            }
 
             return sUserName;
         }
@@ -1971,645 +2035,86 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns></returns>
         public XmlDocument UpdateGroupDef(XmlDocument p_objXMLDocument)
         {
-            #region local variables
-            string sSQL = "";
-            int iGroupId = 0;
-            string sTemp = "";
-            int iNum = 0;
-            string sBrokers = "";
-            string sInsurers = "";
-            string sAdjTypes = "";
-            string sNoteTypes = string.Empty;
-            string sClaimType = string.Empty;
-            string sGroupName = "";
-            string sEncript1 = "";
-            string sEncript2 = "";
-            string sEncriptUser = "";
-            DbConnection objDbConn = null;
-            DbTransaction objTrans = null;         
-            DbCommand objCommand = null;           
+            int iGroupId = 0;            
 
-            LocalCache objLocalCache = null;
-            bool bIsTransaction = false;
-            string sListText = "";
-            string[] arrFields;
-            bool bChkDefer = false;      
             StringBuilder sGroupIds = new StringBuilder(); 
-            DbReader objDbReader = null; 
+           
             int iSuperGroupId = 0; 
             int iConfRec = 0; 
             List<int> lstGroupIds = new List<int>(); 
             bool bUsersChanged = false;
-            List<int> lstExistingUsers = new List<int>();
-            List<int> lstUpdatedUsers = new List<int>();
+         
             bool bEntitiessChanged = false;
-            #endregion
-
+            
             try
             {
-                objLocalCache = new LocalCache(m_sConnString, m_iClientId, configKeys, connectionStrings);
 
                 iGroupId = Conversion.ConvertStrToInteger(((XmlElement)p_objXMLDocument.SelectSingleNode("//RowId")).InnerText);
                 iConfRec = Conversion.ConvertStrToInteger(((XmlElement)p_objXMLDocument.SelectSingleNode("//ConfRec")).InnerText);
                 m_sOveridingPassWord = ((XmlElement)p_objXMLDocument.SelectSingleNode("//PassWord")).InnerText;
                 m_sOverideFlag = ((XmlElement)p_objXMLDocument.SelectSingleNode("//OveridePassFlag")).InnerText;
                 m_sRestrictDiariesFlag = ((XmlElement)p_objXMLDocument.SelectSingleNode("//RestrictDiariesFlag")).InnerText;
-                if (m_sCheckDefer == "1")
-                    bChkDefer = true;
-                if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optOrgEntitiesValue")).InnerText == "1")
-                {
-                    bool bError = CheckAllEntitiesGroup(iGroupId);
-                    if (!bError)
-                    {
-                        if (m_bMultipleGroups)
-                        {
-                            throw new RMAppException("There are already Groups '" + sExistingGroupName + "' with All Organizational Entities selected. Use Selected Organizational Entities and Save the Group.");
-                        }
-                        else
-                        {
-                            throw new RMAppException("There is already a Group '" + sExistingGroupName + "' with All Organizational Entities selected. Use Selected Organizational Entities and Save the Group.");
-                        }
-                    }
-                }
-                XmlNode objIgnoreDuplicateUser = p_objXMLDocument.SelectSingleNode("//IgnoreDuplicateUser");
-                if (objIgnoreDuplicateUser == null)
-                {
-                    bool bError = CheckDuplicateUser(p_objXMLDocument, iGroupId);
-                    if (!bError)
-                    {
-                        if (m_bMultipleUser == true)
-                        {
-                            throw new RMAppException("Users  '" + sExistingUserName + "'  Already Exist  in Groups(s)  '" + sExistingGroupName + "'");
-                        }
-                        else
-                            throw new RMAppException("User  '" + sExistingUserName + "'  Already Exists  in Group(s)  '" + sExistingGroupName + "'");
-                    }
-                }
 
-                sSQL = "SELECT GROUP_ID FROM GROUP_MAP WHERE SUPER_GROUP_ID = " + iGroupId; 
-                using (objDbReader = DbFactory.GetDbReader(m_sConnString, sSQL))
-                {
-                    if (objDbReader != null)
-                    {
-                        while (objDbReader.Read())
-                        {
-                            lstGroupIds.Add(objDbReader.GetInt(0));
-                            if (sGroupIds.Length > 0)
-                                sGroupIds.Append(", " + objDbReader[0].ToString());
-                            else
-                                sGroupIds.Append(objDbReader[0].ToString());
-                        }
-                    }
-                }
-
+                sGroupIds = CheckUserEntites(p_objXMLDocument, iGroupId, lstGroupIds);
                 if (iConfRec != 0)
                 {
-                    sSQL = "SELECT USER_ID FROM ORG_SECURITY_USER WHERE GROUP_ID IN (" + sGroupIds + ")";
-                    using (objDbReader = DbFactory.GetDbReader(m_sConnString, sSQL))
-                    {
-                        if (objDbReader != null)
-                        {
-                            while (objDbReader.Read())
-                            {
-                                lstExistingUsers.Add(objDbReader.GetInt(0)); //Add existing users in list
-                            }
-                        }
-                        if (lstExistingUsers.Count > 0)
-                            lstExistingUsers.Sort();
-                    }
-                    sListText = p_objXMLDocument.SelectSingleNode("//UserListItems").InnerText; //Fetch User Ids which are entered during update
-                    if (sListText.Trim() != "")  //Compare existing users with new ones
-                    {
-                        arrFields = sListText.Split('|');
-                        for (int i = 0; i < arrFields.Length; i++)
-                        {
-                            if (i % 2 > 0) //arrFields contains UserName and UserId alternatively. Fetch only UserIds.
-                            {
-                                lstUpdatedUsers.Add(Conversion.ConvertStrToInteger(arrFields[i]));
-                            }
-                        }
-                        if (lstUpdatedUsers.Count > 0)
-                            lstUpdatedUsers.Sort();
-                    }
+                    bUsersChanged = SetUsersChanged(sGroupIds, p_objXMLDocument);
 
-                    if (lstExistingUsers.Count != lstUpdatedUsers.Count)
-                    {
-                        bUsersChanged = true;
-                    }
-                    else
-                    {
-                        if (lstExistingUsers.Count != 0 && lstUpdatedUsers.Count != 0)
-                        {
-                            for (int i = 0; i < lstExistingUsers.Count; i++)
-                            {
-                                if (lstExistingUsers[i] != lstUpdatedUsers[i])
-                                {
-                                    bUsersChanged = true;
-                                    break;
-                                }
-                            }
-                        }
-                        else
-                            bUsersChanged = false;
-                    }
                 }
                 if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optOrgEntitiesValue")).InnerText == "1")
                 {
-                    sTemp = "<ALL>";
+                    m_sTemp = "<ALL>";
                     m_bIsAllOrgEntities = true;
                 }
                 else
                 {
-                    List<int> lstExistingEntities = new List<int>();
-                    List<int> lstUpdatedEntities = new List<int>();
-                    StringBuilder sExistingEnt = new StringBuilder();
-                    sSQL = "SELECT GROUP_ENTITIES FROM ORG_SECURITY WHERE GROUP_ID IN (" + sGroupIds + ")";
-                    using (objDbReader = DbFactory.GetDbReader(m_sConnString, sSQL))
-                    {
-                        if (objDbReader != null)
-                        {
-                            while (objDbReader.Read())
-                            {
-                                if (sExistingEnt.Length > 0)
-                                    sExistingEnt.Append(", " + objDbReader[0].ToString());
-                                else
-                                    sExistingEnt.Append(objDbReader[0].ToString());
-                            }
-                        }
-                        
-                    }
-                    foreach (string sEid in sExistingEnt.ToString().Split(','))
-                    {
-                        lstExistingEntities.Add(int.Parse(sEid));
-                    }
-                    if (lstExistingEntities.Count > 0)
-                        lstExistingEntities.Sort();
-                    sTemp = "";
-                    sListText = p_objXMLDocument.SelectSingleNode("//SelEntitiesListItems").InnerText;
-                    if (sListText.Trim() != "")
-                    {
-                        arrFields = sListText.Split('|');
-                        if (arrFields.Length > 0)
-                        {
-                            for (int i = 0; i < arrFields.Length; i++)
-                            {
-                                if ((i % 2) > 0)
-                                {
-                                    iNum = Conversion.ConvertStrToInteger(arrFields[i].ToString());
-                                    lstUpdatedEntities.Add(iNum);
-                                    if (sTemp != "")
-                                        sTemp += ",";
-                                    sTemp += iNum.ToString();
-                                }
-                            }
-                        }
-                        if (lstUpdatedEntities.Count > 0)
-                            lstUpdatedEntities.Sort();
-                    }
-                    if (lstExistingEntities.Count != lstUpdatedEntities.Count)
-                    {
-                        bEntitiessChanged = true;
-                    }
-                    else
-                    {
-                        if (lstExistingEntities.Count != 0 && lstUpdatedEntities.Count != 0)
-                        {
-                            for (int i = 0; i < lstExistingEntities.Count; i++)
-                            {
-                                if (lstExistingEntities[i] != lstUpdatedEntities[i])
-                                {
-                                    bEntitiessChanged = true;
-                                    break;
-                                }
-                            }
-                        }
-                        else
-                            bEntitiessChanged = false;
-                    }
+                    bEntitiessChanged = SetEntitiessChanged(sGroupIds, p_objXMLDocument);
                 }
                 if (iConfRec != 0 && bUsersChanged) //Do this only if users are also updated
                 {
                     lstGroupIds.Clear(); //lstGroupIds will be filled with new GroupIds in the later section of code
-                    sSQL = "UPDATE GROUP_MAP SET DELETED_FLAG = -1 WHERE SUPER_GROUP_ID = " + iGroupId;
-                    m_objDbCommand.CommandText = sSQL;
-                    m_objDbCommand.ExecuteNonQuery();
+                                         //Write entity selection info
                 }
-
-                //GROUP_ID in ORG_SECURITY is  Super Group Id i.e. actual BES Group ID 
-                if (iConfRec != 0 && bUsersChanged) //Do this only if users are also updated
-                {
-                    sSQL = "DELETE FROM ORG_SECURITY WHERE GROUP_ID = " + iGroupId;
-                    m_objDbCommand.CommandText = sSQL;
-                    m_objDbCommand.ExecuteNonQuery();
-                }
-                sSQL = "DELETE FROM ORG_SECURITY_USER WHERE GROUP_ID IN (" + sGroupIds + ")";
-                m_objDbCommand.CommandText = sSQL;
-                m_objDbCommand.ExecuteNonQuery();
-                if (iConfRec != 0 && bUsersChanged)  // Regenerate Group_Id only if users are changed and Conf_Flag is ON
-                {
-                    sSQL = "SELECT MAX(GROUP_ID) FROM USER_ORGSEC";
-                    using (objDbReader = DbFactory.GetDbReader(m_sSecurityDSN, sSQL))
-                    {
-                        if (objDbReader != null)
-                        {
-                            if (objDbReader.Read())
-                                iGroupId = Conversion.ConvertStrToInteger(objDbReader[0].ToString()) + 1;
-
-                        }
-                    }
-                }
-
-                objDbConn = DbFactory.GetDbConnection(m_sSecurityDSN);
-                objDbConn.Open();
-                objCommand = objDbConn.CreateCommand();
-                if (bChkDefer)
-                {
-                    objTrans = objDbConn.BeginTransaction();
-                    objCommand.Transaction = objTrans;
-                    bIsTransaction = true;
-                }
-                //GROUP_ID in USER_ORGSEC is  User Level Group Id
-                sSQL = "DELETE FROM USER_ORGSEC WHERE GROUP_ID IN (" + sGroupIds + ") AND DSN_ID = " + m_sDSNId;
-                objCommand.CommandText = sSQL;
-                objCommand.ExecuteNonQuery(); 
-               
-                //Write entity selection info
-                if (bEntitiessChanged) 
-                {
-                    if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optOrgEntitiesValue")).InnerText == "1")
-                    {
-                        sTemp = "<ALL>";
-                        m_bIsAllOrgEntities = true;
-                    }
-                    else
-                    {
-                        sTemp = "";
-                        sListText = p_objXMLDocument.SelectSingleNode("//SelEntitiesListItems").InnerText;
-                        if (sListText.Trim() != "")
-                        {
-                            arrFields = sListText.Split('|');
-                            if (arrFields.Length > 0)
-                            {
-                                for (int i = 0; i < arrFields.Length; i++)
-                                {
-                                    if ((i % 2) > 0)
-                                    {
-                                        iNum = Conversion.ConvertStrToInteger(arrFields[i].ToString());
-                                        if (sBESSynSetting.ToUpper() != "FALSE") //Deb : MITS 29215
-                                         EnumDepts(iNum, m_objDbConnection);
-                                        if (sTemp != "")
-                                            sTemp += ",";
-                                        sTemp += iNum.ToString();
-                                       
-                                    }
-                                }
-                            }
-                        }
-                        m_bIsAllOrgEntities = false;
-                    }
-                }
-                //Write out policy brokers & insurers IFF selected and dbms is oracle
-                if (m_stDataBaseType == eDatabaseType.DBMS_IS_ORACLE)
-                {
-                    if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optBrokersValue")).InnerText == "2")
-                    {
-                        sListText = p_objXMLDocument.SelectSingleNode("//BrokersListItems").InnerText;
-                        if (sListText.Trim() != "")
-                        {
-                            arrFields = sListText.Split('|');
-                            if (arrFields.Length > 0)
-                            {
-                                for (int i = 0; i < arrFields.Length; i++)
-                                {
-                                    if ((i % 2) > 0)
-                                    {
-                                        iNum = Conversion.ConvertStrToInteger(arrFields[i].ToString());
-                                        if (sBrokers != "")
-                                            sBrokers += ",";
-                                        sBrokers += iNum.ToString();
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optInsurersValue")).InnerText == "2")
-                    {
-                        sListText = p_objXMLDocument.SelectSingleNode("//InsurersListItems").InnerText;
-                        if (sListText.Trim() != "")
-                        {
-                            arrFields = sListText.Split('|');
-                            if (arrFields.Length > 0)
-                            {
-                                for (int i = 0; i < arrFields.Length; i++)
-                                {
-                                    if ((i % 2) > 0)
-                                    {
-                                        iNum = Conversion.ConvertStrToInteger(arrFields[i].ToString());
-                                        if (sInsurers != "")
-                                            sInsurers += ",";
-                                        sInsurers += iNum.ToString();
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                //Boeing broker Support
-                if (m_stDataBaseType == eDatabaseType.DBMS_IS_SQLSRVR && g_bBoeingBrokerSupport == true)
-                {
-                    if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optBrokersValue")).InnerText == "2")
-                    {
-                        sListText = p_objXMLDocument.SelectSingleNode("//BrokersListItems").InnerText;
-                        if (sListText.Trim() != "")
-                        {
-                            arrFields = sListText.Split('|');
-                            if (arrFields.Length > 0)
-                            {
-                                for (int i = 0; i < arrFields.Length; i++)
-                                {
-                                    if ((i % 2) > 0)
-                                    {
-                                        iNum = Conversion.ConvertStrToInteger(arrFields[i].ToString());
-                                        if (sBrokers != "")
-                                            sBrokers += ",";
-                                        sBrokers += iNum.ToString();
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+                iGroupId=   GetGroupID(iConfRec, bUsersChanged, sGroupIds);
+                
 
                 //Write out adjuster text types
-                if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue")).InnerText == "2" || ((XmlElement)p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue")).InnerText == "3")
-                {
-                    sListText = p_objXMLDocument.SelectSingleNode("//AdjusterListItems").InnerText;
-                    if (sListText.Trim() != "")
-                    {
-                        arrFields = sListText.Split('|');
-                        if (arrFields.Length > 0)
-                        {
-                            for (int i = 0; i < arrFields.Length; i++)
-                            {
-                                if ((i % 2) > 0)
-                                {
-                                    iNum = Conversion.ConvertStrToInteger(arrFields[i].ToString());
-                                    if (sAdjTypes != "")
-                                        sAdjTypes += ",";
-                                    sAdjTypes += iNum.ToString();
-                                }
-                            }
-                        }
-                    }
-                    if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue")).InnerText == "3")
-                        sAdjTypes = "-" + sAdjTypes;
-                }
-                if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optEnhNoteTypesValue")).InnerText == "2" || ((XmlElement)p_objXMLDocument.SelectSingleNode("//optEnhNoteTypesValue")).InnerText == "3")
-                {
-                    sListText = p_objXMLDocument.SelectSingleNode("//NotesListItems").InnerText;
-                    if (sListText.Trim() != "")
-                    {
-                        arrFields = sListText.Split('|');
-                        if (arrFields.Length > 0)
-                        {
-                            for (int i = 0; i < arrFields.Length; i++)
-                            {
-                                if ((i % 2) > 0)
-                                {
-                                    iNum = Conversion.ConvertStrToInteger(arrFields[i].ToString());
-                                    if (sNoteTypes != "")
-                                        sNoteTypes += ",";
-                                    sNoteTypes += iNum.ToString();
-                                }
-                            }
-                        }
-                    }
-                    if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optEnhNoteTypesValue")).InnerText == "3")
-                        sNoteTypes = "-" + sNoteTypes;
-                }
-
-               
-                if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optClaimTypesValue")).InnerText == "2" || ((XmlElement)p_objXMLDocument.SelectSingleNode("//optClaimTypesValue")).InnerText == "3")
-                {
-                    sListText = p_objXMLDocument.SelectSingleNode("//ClaimTypeListItems").InnerText;
-                    if (sListText.Trim() != "")
-                    {
-                        arrFields = sListText.Split('|');
-                        if (arrFields.Length > 0)
-                        {
-                            for (int i = 0; i < arrFields.Length; i++)
-                            {
-                                if ((i % 2) > 0)
-                                {
-                                    iNum = Conversion.ConvertStrToInteger(arrFields[i].ToString());
-                                    if (sClaimType != "")
-                                        sClaimType += ",";
-                                    sClaimType += iNum.ToString();
-                                }
-                            }
-                        }
-                    }
-                    if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optClaimTypesValue")).InnerText == "3")
-                        sClaimType = "-" + sClaimType;
-                }
-
-                if (g_bBoeingBrokerSupport)
-                {
-                    sGroupName = ((XmlElement)p_objXMLDocument.SelectSingleNode("//GroupName")).InnerText;
-                    if (iConfRec != 0 && bUsersChanged)  // Group_Id was changed if users are changed and Conf_Flag is ON
-                    {
-                        
-                        sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_ENTITIES,GROUP_DEPT,GROUP_ADJ_TEXT_TYPES," +
-                                " DELETED_FLAG,GROUP_ENH_NOTES_TYPES ,GROUP_CLAIM_TYPES, RESTRICTDIARIES_FLAG ";
-                        if (sBrokers != "")
-                            sSQL += ",GROUP_BROKERS";
-                        if (sInsurers != "")
-                            sSQL += ",GROUP_INSURERS";
-                        sSQL += ") VALUES (" + iGroupId + "," + Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ",'" + sTemp + "'," +
-                                " 0," + Claims.Common.Utilities.FormatSqlFieldValue(sAdjTypes) + ",0," + Claims.Common.Utilities.FormatSqlFieldValue(sNoteTypes) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sClaimType) + "," + Claims.Common.Utilities.FormatSqlFieldValue(m_sRestrictDiariesFlag);
-                        if (sBrokers != "")
-                            sSQL += ",'" + sBrokers + "'";
-                        if (sInsurers != "")
-                            sSQL += ",'" + sInsurers + "'";
-                        sSQL += ")";
-                    }
-                    else
-                    {
-                    
-                        sSQL = "UPDATE ORG_SECURITY SET GROUP_NAME = " + Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ", GROUP_DEPT = 0, GROUP_ENTITIES = '" + sTemp + "'";
-                        if (sBrokers != "")
-                            sSQL += ", GROUP_BROKERS = '" + sBrokers + "'";
-                        if (sInsurers != "")
-                            sSQL += ", GROUP_INSURERS = '" + sInsurers + "'";
-                        sSQL += ", GROUP_ADJ_TEXT_TYPES = " + Claims.Common.Utilities.FormatSqlFieldValue(sAdjTypes);
-                        sSQL += ", GROUP_ENH_NOTES_TYPES = " + Claims.Common.Utilities.FormatSqlFieldValue(sNoteTypes);
-                        sSQL += ", GROUP_CLAIM_TYPES = " + Claims.Common.Utilities.FormatSqlFieldValue(sClaimType);
-                        sSQL += ", RESTRICTDIARIES_FLAG = " + Claims.Common.Utilities.FormatSqlFieldValue(m_sRestrictDiariesFlag);
-                        sSQL += " WHERE GROUP_ID = " + iGroupId;
-                    }
-                }
-                else
-                {
-                    
-                    sGroupName = ((XmlElement)p_objXMLDocument.SelectSingleNode("//GroupName")).InnerText;
-                    if (iConfRec != 0 && bUsersChanged)  // Group_Id was changed if users are changed and Conf_Flag is ON
-                    {
-                        sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_ENTITIES,GROUP_DEPT,GROUP_ADJ_TEXT_TYPES," +
-                                " DELETED_FLAG,GROUP_ENH_NOTES_TYPES ,GROUP_CLAIM_TYPES, RESTRICTDIARIES_FLAG";
-                        if (m_bIsInsurerSupport && m_bIsBrokerSupport)
-                            sSQL += ",GROUP_BROKERS,GROUP_INSURERS";
-                        sSQL += ") VALUES (" + iGroupId + "," + Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ",'" + sTemp + "'," +
-                                " 0," + Claims.Common.Utilities.FormatSqlFieldValue(sAdjTypes) + ",0," + Claims.Common.Utilities.FormatSqlFieldValue(sNoteTypes) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sClaimType) + "," + Claims.Common.Utilities.FormatSqlFieldValue(m_sRestrictDiariesFlag);
-                        if (m_bIsInsurerSupport && m_bIsBrokerSupport)
-                            sSQL += ",'" + sBrokers + "','" + sInsurers + "'";
-                        sSQL += ")";
-                    }
-                    else
-                    {
-                        
-                        sSQL = "UPDATE ORG_SECURITY SET GROUP_NAME = " + Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ", GROUP_DEPT = 0, GROUP_ENTITIES = '" + sTemp + "'";
-                        
-                        if (m_bIsInsurerSupport && m_bIsBrokerSupport)
-                        {
-                            sSQL += ", GROUP_BROKERS = '" + sBrokers + "'";
-
-                            sSQL += ", GROUP_INSURERS = '" + sInsurers + "'";
-                        }
-                        
-                        sSQL += ", GROUP_ADJ_TEXT_TYPES = " + Claims.Common.Utilities.FormatSqlFieldValue(sAdjTypes);
-                        sSQL += ", GROUP_ENH_NOTES_TYPES = " + Claims.Common.Utilities.FormatSqlFieldValue(sNoteTypes);
-                        sSQL += ", GROUP_CLAIM_TYPES = " + Claims.Common.Utilities.FormatSqlFieldValue(sClaimType);
-                        sSQL += ", RESTRICTDIARIES_FLAG = " + Claims.Common.Utilities.FormatSqlFieldValue(m_sRestrictDiariesFlag);
-                        sSQL += " WHERE GROUP_ID = " + iGroupId;
-                    }
-                }
+                SetValusUpdateGroupDef(p_objXMLDocument,iConfRec,bUsersChanged,iGroupId, bEntitiessChanged);
                 iSuperGroupId = iGroupId;
-                m_objDbCommand.CommandText = sSQL;
-                m_objDbCommand.ExecuteNonQuery();
 
-                sListText = p_objXMLDocument.SelectSingleNode("//UserListItems").InnerText;
-                if (sListText.Trim() != "")
-                {
-                    arrFields = sListText.Split('|');
-                    if (arrFields.Length > 0)
-                    {
-                        for (int i = 0; i < arrFields.Length; i++)
-                        {
-                            if ((i % 2) > 0)
-                            {
-                                iNum = Conversion.ConvertStrToInteger(arrFields[i].ToString());
-                                sSQL = "INSERT INTO ORG_SECURITY_USER (GROUP_ID,USER_ID) VALUES(" + iGroupId + "," + iNum + ")";
-                                m_objDbCommand.CommandText = sSQL;
-                                m_objDbCommand.ExecuteNonQuery();
 
-                                if (m_bIsAllOrgEntities)
-                                {
-                                    if (m_stDataBaseType == eDatabaseType.DBMS_IS_ORACLE)
-                                    {
-                                        sEncript1 = RMCryptography.EncryptString("DBO");
-                                        sEncript2 = RMCryptography.EncryptString("DBO");
-                                    }
-                                    else
-                                    {
-                                        sEncript1 = RMCryptography.EncryptString(m_sDBOPwd);
-                                        sEncript2 = RMCryptography.EncryptString(m_sDBOUserId);
-                                    }
-                                }
-                                else
-                                {
-
-                                    sEncriptUser = FormatBESUserName(Conversion.ConvertStrToInteger(m_sDSNId), m_sConnString, iGroupId);
-                                    sEncript2 = RMCryptography.EncryptString(sEncriptUser);
-                                    if ((m_stDataBaseType == eDatabaseType.DBMS_IS_SQLSRVR))
-                                       sEncript1 = RMCryptography.EncryptString(BES_COMPLEX_PASSWORD + string.Format("{0:00000}", iGroupId));
-                                    else
-                                        sEncript1 = sEncript2;
-                                }
-
-                                if (m_sOverideFlag == "0" || m_sOverideFlag == "")
-                                {
-                                    
-                                    sSQL = "INSERT INTO USER_ORGSEC (DSN_ID, USER_ID, DB_UID, DB_PWD, GROUP_ID, UPDATED_BY_USER, DTTM_RCD_LAST_UPD,PWD_CHANGED_FLAG) VALUES (" + m_sDSNId + "," + iNum + "," + Claims.Common.Utilities.FormatSqlFieldValue(sEncript2) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sEncript1) + "," + iGroupId + ",'" + m_sUserLogin + "'," + Conversion.ToDbDateTime(DateTime.Now) + ",0)";
-                                }
-                                else
-                                {
-                                    sEncript1 = RMCryptography.EncryptString(m_sOveridingPassWord);
-                                    
-                                    sSQL = "INSERT INTO USER_ORGSEC (DSN_ID, USER_ID, DB_UID, DB_PWD, GROUP_ID, UPDATED_BY_USER, DTTM_RCD_LAST_UPD,PWD_CHANGED_FLAG) VALUES (" + m_sDSNId + "," + iNum + "," + Claims.Common.Utilities.FormatSqlFieldValue(sEncript2) + "," + Claims.Common.Utilities.FormatSqlFieldValue(sEncript1) + "," + iGroupId + ",'" + m_sUserLogin + "'," + Conversion.ToDbDateTime(DateTime.Now) + ",-1)";
-                                }
-                                objCommand.CommandText = sSQL;
-                                objCommand.ExecuteNonQuery();
-                                if(iConfRec != 0 && bUsersChanged)
-                                {
-                                    sSQL = "INSERT INTO GROUP_MAP (SUPER_GROUP_ID,GROUP_ID,DELETED_FLAG) VALUES(" + iSuperGroupId + "," + iGroupId + ",0)";
-                                    m_objDbCommand.CommandText = sSQL;
-                                    m_objDbCommand.ExecuteNonQuery();
-                                    lstGroupIds.Add(iGroupId);
-                                }
-                                if(iConfRec != 0)
-                                    iGroupId++;
-                        }
-                    }
-                }
-                }
+                lstGroupIds= SetListGroupIds(p_objXMLDocument,iConfRec, bUsersChanged, iSuperGroupId);
+               
                 bool bSetUpdatedFlag = false;
                 if (iConfRec != 0 && bUsersChanged)
                     bSetUpdatedFlag = true;
-                if (bEntitiessChanged) 
-                    bSetUpdatedFlag = true;
-                if ((m_stDataBaseType == eDatabaseType.DBMS_IS_SQLSRVR || m_stDataBaseType == eDatabaseType.DBMS_IS_SYBASE)) 
-                    BuildEntityMap_SQLSybase(iSuperGroupId, sAdjTypes, sBrokers, lstGroupIds, bSetUpdatedFlag, bEntitiessChanged,"UPDATE");
-                else if (m_stDataBaseType == eDatabaseType.DBMS_IS_ORACLE) 
-                    BuildEntityMap_Oracle(iSuperGroupId, sBrokers, sInsurers, sAdjTypes, lstGroupIds, bSetUpdatedFlag, bEntitiessChanged,"UPDATE");
-                else if (m_stDataBaseType == eDatabaseType.DBMS_IS_DB2) 
-                    BuildEntityMap_DB2(iSuperGroupId, sBrokers, sInsurers, sAdjTypes, lstGroupIds, bEntitiessChanged,"UPDATE");
+              
+                BuildEntityMap_All(iSuperGroupId, lstGroupIds, bSetUpdatedFlag, bEntitiessChanged, "UPDATE");
+                
 
                 arDeptList = null;
 
-                if (bChkDefer)
-                {
-                    objTrans.Commit();
-
-                    if (m_objAdminDbCommand != m_objDbCommand)
-                    {
-                        m_objDbTrans.Commit();
-                        m_objAdminDbTrans.Commit();
-                    }
-                    else
-                        m_objDbTrans.Commit();
-                }
-
-                if (objDbConn != null)
-                    objDbConn.Close();
-
+               
+ 
                 return p_objXMLDocument;
             }
-            catch (RMAppException p_objRMExp)
-            {
-                throw p_objRMExp;
-            }
+            
             catch (Exception p_objExp)
             {
                 m_objDbTrans.Rollback();
                 m_objDbConnection.Close();
-                if (bIsTransaction)
-                objTrans.Rollback();
-                objDbConn.Close();
+              
                 m_objAdminDbTrans.Rollback();
                 m_objAdminDbConnection.Close();
                 throw new RMAppException(Globalization.GetString("ORGSEC.UpdateGroupDef.Error",m_iClientId), p_objExp);
             }
             finally
             {
-                objCommand = null;
-                if (objLocalCache != null)
-                    objLocalCache.Dispose();
+                
                 if (m_objDbConnection != null)
                     m_objDbConnection.Dispose();
 
-                if (objDbConn != null)
-                    objDbConn.Dispose();
+               
                 if (objAdminDbConnection != null)
                     objAdminDbConnection.Dispose();
                 if (m_objAdminDbCommand != null)
@@ -2620,17 +2125,363 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     m_objDbTrans.Dispose();
                 if (m_objAdminDbTrans != null)
                     m_objAdminDbTrans.Dispose();
-                if (objDbReader != null)  
-                    objDbReader.Dispose();
+                
             }
         }
-		
-		/// <summary>
-		/// Deletes the Group defination
-		/// </summary>
-		/// <param name="p_iGroupId">The group Id of the group to be deleted</param>
-		/// <returns>True for success & False for failure</returns>
-		public bool DeleteGroupDef(int p_iGroupId)
+        private List<int> SetListGroupIds(XmlDocument p_objXMLDocument, int iConfRec, bool bUsersChanged, int iSuperGroupId)
+        {
+            List<int> lstGroupIds = new List<int>() ;
+            string sListText = "";
+            string[] arrFields;
+            sListText = p_objXMLDocument.SelectSingleNode("//UserListItems").InnerText;
+            if (sListText.Trim() != "")
+            {
+                arrFields = sListText.Split('|');
+                if (arrFields.Length > 0)
+                {
+                    lstGroupIds = ListGroupIds(iConfRec, bUsersChanged, iSuperGroupId, arrFields);
+
+                }
+            }
+            return lstGroupIds;
+
+        }
+        private void SetValusUpdateGroupDef(XmlDocument p_objXMLDocument, int iConfRec, bool bUsersChanged, int iGroupId, bool bEntitiessChanged)
+        {
+            string sListText = "";
+            if (bEntitiessChanged)
+            {
+                SetbAllOrgEntities(p_objXMLDocument);
+
+            }
+            //Write out policy brokers & insurers IFF selected and dbms is oracle
+            if (m_stDataBaseType == eDatabaseType.DBMS_IS_ORACLE)
+            {
+                SetBrokerInsurerList(p_objXMLDocument);
+            }
+            //Boeing broker Support
+            if (m_stDataBaseType == eDatabaseType.DBMS_IS_SQLSRVR && g_bBoeingBrokerSupport && (((XmlElement)p_objXMLDocument.SelectSingleNode("//optBrokersValue")).InnerText == "2"))
+            {
+                sListText = p_objXMLDocument.SelectSingleNode("//BrokersListItems").InnerText;
+                if (sListText.Trim() != "")
+                {
+                    SetBrokers(sListText);
+                }
+
+            }
+            if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue")).InnerText == "2" || ((XmlElement)p_objXMLDocument.SelectSingleNode("//optAdjTextTypesValue")).InnerText == "3")
+            {
+                SetAdjTypesList(p_objXMLDocument);
+
+            }
+            if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optEnhNoteTypesValue")).InnerText == "2" || ((XmlElement)p_objXMLDocument.SelectSingleNode("//optEnhNoteTypesValue")).InnerText == "3")
+            {
+                SetNoteTypesList(p_objXMLDocument);
+
+            }
+
+
+            if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optClaimTypesValue")).InnerText == "2" || ((XmlElement)p_objXMLDocument.SelectSingleNode("//optClaimTypesValue")).InnerText == "3")
+            {
+                SetClaimTypeList(p_objXMLDocument);
+            }
+
+            if (g_bBoeingBrokerSupport)
+            {
+                BoeingBrokerSupportTrue(p_objXMLDocument, iConfRec, bUsersChanged, iGroupId);
+
+            }
+            else
+            {
+                BoeingBrokerSupportFalse(p_objXMLDocument, iConfRec, bUsersChanged, iGroupId);
+
+
+            }
+        }
+        private StringBuilder CheckUserEntites(XmlDocument p_objXMLDocument, int iGroupId, List<int> lstGroupIds)
+        {
+            StringBuilder sGroupIds;
+
+
+            if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optOrgEntitiesValue")).InnerText == "1")
+            {
+                CheckAllEntitiesGroup(iGroupId);
+
+            }
+            XmlNode objIgnoreDuplicateUser = p_objXMLDocument.SelectSingleNode("//IgnoreDuplicateUser");
+            if (objIgnoreDuplicateUser == null)
+            {
+                CheckDuplicateUser(p_objXMLDocument, iGroupId);
+
+            }
+
+
+            sGroupIds = GetGroupIDs(iGroupId, lstGroupIds);
+
+
+            return sGroupIds;
+        }
+        private int GetGroupID(int iConfRec, bool bUsersChanged, StringBuilder sGroupIds)
+        {
+            int iGroupId = 0;
+            string sSQL = "";
+            if (iConfRec != 0 && bUsersChanged) //Do this only if users are also updated
+            {
+                sSQL = "UPDATE GROUP_MAP SET DELETED_FLAG = -1 WHERE SUPER_GROUP_ID = " + iGroupId;
+                RunSql(sSQL, m_objDbConnection);
+
+            }
+
+            //GROUP_ID in ORG_SECURITY is  Super Group Id i.e. actual BES Group ID 
+            if (iConfRec != 0 && bUsersChanged) //Do this only if users are also updated
+            {
+                sSQL = "DELETE FROM ORG_SECURITY WHERE GROUP_ID = " + iGroupId;
+                RunSql(sSQL, m_objDbConnection);
+
+            }
+            sSQL = "DELETE FROM ORG_SECURITY_USER WHERE GROUP_ID IN (" + sGroupIds + ")";
+            RunSql(sSQL, m_objDbConnection);
+
+            if (iConfRec != 0 && bUsersChanged)  // Regenerate Group_Id only if users are changed and Conf_Flag is ON
+            {
+                sSQL = "SELECT MAX(GROUP_ID) FROM USER_ORGSEC";
+                using (DbReader objDbReader = DbFactory.GetDbReader(m_sSecurityDSN, sSQL))
+                {
+                    if (objDbReader != null && objDbReader.Read())
+                    {
+
+                        iGroupId = Conversion.ConvertStrToInteger(objDbReader[0].ToString()) + 1;
+
+                    }
+                }
+            }
+
+
+
+            //GROUP_ID in USER_ORGSEC is  User Level Group Id
+            sSQL = "DELETE FROM USER_ORGSEC WHERE GROUP_ID IN (" + sGroupIds + ") AND DSN_ID = " + m_sDSNId;
+            RunSql(sSQL, m_objDbConnection);
+            return iGroupId;
+
+        }
+        private void BoeingBrokerSupportTrue(XmlDocument p_objXMLDocument, int iConfRec, bool bUsersChanged, int iGroupId)
+        {
+            string sGroupName = "";
+            string sSQL = "";
+            sGroupName = ((XmlElement)p_objXMLDocument.SelectSingleNode("//GroupName")).InnerText;
+            if (iConfRec != 0 && bUsersChanged)  // Group_Id was changed if users are changed and Conf_Flag is ON
+            {
+
+                sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_ENTITIES,GROUP_DEPT,GROUP_ADJ_TEXT_TYPES," +
+                        " DELETED_FLAG,GROUP_ENH_NOTES_TYPES ,GROUP_CLAIM_TYPES, RESTRICTDIARIES_FLAG ";
+                if (m_sBrokers != "")
+                    sSQL += ",GROUP_BROKERS";
+                if (m_sInsurers != "")
+                    sSQL += ",GROUP_INSURERS";
+                sSQL += ") VALUES (" + iGroupId + "," + Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ",'" + m_sTemp + "'," +
+                        " 0," + Claims.Common.Utilities.FormatSqlFieldValue(m_sAdjTypes) + ",0," + Claims.Common.Utilities.FormatSqlFieldValue(m_sNoteTypes) + "," + Claims.Common.Utilities.FormatSqlFieldValue(m_sClaimType) + "," + Claims.Common.Utilities.FormatSqlFieldValue(m_sRestrictDiariesFlag);
+                if (m_sBrokers != "")
+                    sSQL += ",'" + m_sBrokers + "' )";
+                if (m_sInsurers != "")
+                    sSQL += ",'" + m_sInsurers + "' )";
+            }
+            else
+            {
+
+                sSQL = "UPDATE ORG_SECURITY SET GROUP_NAME = " + Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ", GROUP_DEPT = 0, GROUP_ENTITIES = '" + m_sTemp + "'";
+                if (m_sBrokers != "")
+                    sSQL += ", GROUP_BROKERS = '" + m_sBrokers + "'";
+                if (m_sInsurers != "")
+                    sSQL += ", GROUP_INSURERS = '" + m_sInsurers + "'";
+                sSQL += ", GROUP_ADJ_TEXT_TYPES = " + Claims.Common.Utilities.FormatSqlFieldValue(m_sAdjTypes);
+                sSQL += ", GROUP_ENH_NOTES_TYPES = " + Claims.Common.Utilities.FormatSqlFieldValue(m_sNoteTypes);
+                sSQL += ", GROUP_CLAIM_TYPES = " + Claims.Common.Utilities.FormatSqlFieldValue(m_sClaimType);
+                sSQL += ", RESTRICTDIARIES_FLAG = " + Claims.Common.Utilities.FormatSqlFieldValue(m_sRestrictDiariesFlag);
+                sSQL += " WHERE GROUP_ID = " + iGroupId;
+            }
+            RunSql(sSQL, m_objDbConnection);
+        }
+        private void BoeingBrokerSupportFalse(XmlDocument p_objXMLDocument, int iConfRec, bool bUsersChanged, int iGroupId)
+        {
+            string sGroupName = "";
+            string sSQL = "";
+            sGroupName = ((XmlElement)p_objXMLDocument.SelectSingleNode("//GroupName")).InnerText;
+            if (iConfRec != 0 && bUsersChanged)  // Group_Id was changed if users are changed and Conf_Flag is ON
+            {
+                sSQL = "INSERT INTO ORG_SECURITY (GROUP_ID,GROUP_NAME,GROUP_ENTITIES,GROUP_DEPT,GROUP_ADJ_TEXT_TYPES," +
+                        " DELETED_FLAG,GROUP_ENH_NOTES_TYPES ,GROUP_CLAIM_TYPES, RESTRICTDIARIES_FLAG";
+                if (m_bIsInsurerSupport && m_bIsBrokerSupport)
+                    sSQL += ",GROUP_BROKERS,GROUP_INSURERS";
+                sSQL += ") VALUES (" + iGroupId + "," + Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ",'" + m_sTemp + "'," +
+                        " 0," + Claims.Common.Utilities.FormatSqlFieldValue(m_sAdjTypes) + ",0," + Claims.Common.Utilities.FormatSqlFieldValue(m_sNoteTypes) + "," + Claims.Common.Utilities.FormatSqlFieldValue(m_sClaimType) + "," + Claims.Common.Utilities.FormatSqlFieldValue(m_sRestrictDiariesFlag);
+                if (m_bIsInsurerSupport && m_bIsBrokerSupport)
+                    sSQL += ",'" + m_sBrokers + "','" + m_sInsurers + "'";
+                sSQL += ")";
+            }
+            else
+            {
+
+                sSQL = "UPDATE ORG_SECURITY SET GROUP_NAME = " + Claims.Common.Utilities.FormatSqlFieldValue(sGroupName) + ", GROUP_DEPT = 0, GROUP_ENTITIES = '" + m_sTemp + "'";
+
+                if (m_bIsInsurerSupport && m_bIsBrokerSupport)
+                {
+                    sSQL += ", GROUP_BROKERS = '" + m_sBrokers + "'";
+
+                    sSQL += ", GROUP_INSURERS = '" + m_sInsurers + "'";
+                }
+
+                sSQL += ", GROUP_ADJ_TEXT_TYPES = " + Claims.Common.Utilities.FormatSqlFieldValue(m_sAdjTypes);
+                sSQL += ", GROUP_ENH_NOTES_TYPES = " + Claims.Common.Utilities.FormatSqlFieldValue(m_sNoteTypes);
+                sSQL += ", GROUP_CLAIM_TYPES = " + Claims.Common.Utilities.FormatSqlFieldValue(m_sClaimType);
+                sSQL += ", RESTRICTDIARIES_FLAG = " + Claims.Common.Utilities.FormatSqlFieldValue(m_sRestrictDiariesFlag);
+                sSQL += " WHERE GROUP_ID = " + iGroupId;
+            }
+
+            RunSql(sSQL, m_objDbConnection);
+        }
+
+        public bool SetEntitiessChanged(StringBuilder sGroupIds, XmlDocument p_objXMLDocument)
+        {
+            string sSQL = "";
+            bool bEntitiessChanged = false;
+            string sListText = "";
+            List<int> lstExistingEntities = new List<int>();
+            List<int> lstUpdatedEntities = new List<int>();
+            StringBuilder sExistingEnt = new StringBuilder();
+            m_sTemp = "";
+
+            sSQL = "SELECT GROUP_ENTITIES FROM ORG_SECURITY WHERE GROUP_ID IN (" + sGroupIds + ")";
+            using (DbReader objDbReader = DbFactory.GetDbReader(m_sConnString, sSQL))
+            {
+                while (objDbReader.Read())
+                {
+                    sExistingEnt = sExistingEnt.Length > 0 ? sExistingEnt.Append(", " + objDbReader[0].ToString()) : sExistingEnt.Append(objDbReader[0].ToString());
+
+                }
+            }
+            foreach (string sEid in sExistingEnt.ToString().Split(','))
+            {
+                lstExistingEntities.Add(int.Parse(sEid));
+            }
+            if (lstExistingEntities.Count > 0)
+                lstExistingEntities.Sort();
+            sListText = p_objXMLDocument.SelectSingleNode("//SelEntitiesListItems").InnerText;
+            if (sListText.Trim() != "")
+            {
+                SetTemp(sListText,lstUpdatedEntities);
+                if (lstUpdatedEntities.Count > 0)
+                    lstUpdatedEntities.Sort();
+            }
+            if (lstExistingEntities.Count != lstUpdatedEntities.Count)
+            {
+                bEntitiessChanged = true;
+            }
+            else
+            {
+                bEntitiessChanged = SetUsersChanged2(bEntitiessChanged, lstExistingEntities, lstUpdatedEntities);
+                             
+            }
+            return bEntitiessChanged;
+        }
+
+        private bool SetUsersChanged(StringBuilder sGroupIds,XmlDocument p_objXMLDocument)
+        {
+            bool bUsersChanged = false;
+            string sSQL = "";
+            string sListText = "";
+            string[] arrFields;
+            List<int> lstExistingUsers = new List<int>();
+            List<int> lstUpdatedUsers = new List<int>();
+
+            sSQL = "SELECT USER_ID FROM ORG_SECURITY_USER WHERE GROUP_ID IN (" + sGroupIds + ")";
+            using (DbReader objDbReader = DbFactory.GetDbReader(m_sConnString, sSQL))
+            {
+
+                while (objDbReader.Read())
+                {
+                    lstExistingUsers.Add(objDbReader.GetInt(0)); //Add existing users in list
+                }
+
+                if (lstExistingUsers.Count > 0)
+                    lstExistingUsers.Sort();
+            }
+            sListText = p_objXMLDocument.SelectSingleNode("//UserListItems").InnerText; //Fetch User Ids which are entered during update
+            if (sListText.Trim() != "")  //Compare existing users with new ones
+            {
+                arrFields = sListText.Split('|');
+                for (int i = 0; i < arrFields.Length; i++)
+                {
+                    if (i % 2 > 0) //arrFields contains UserName and UserId alternatively. Fetch only UserIds.
+                    {
+                        lstUpdatedUsers.Add(Conversion.ConvertStrToInteger(arrFields[i]));
+                    }
+                }
+                if (lstUpdatedUsers.Count > 0)
+                    lstUpdatedUsers.Sort();
+            }
+
+            if (lstExistingUsers.Count != lstUpdatedUsers.Count)
+            {
+                bUsersChanged = true;
+            }
+            else
+            {
+                bUsersChanged= SetUsersChanged2(bUsersChanged,lstExistingUsers,lstUpdatedUsers);
+
+            }
+            return bUsersChanged;
+        }
+        private bool SetUsersChanged2(bool bUsersChanged, List<int> lstExistingUsers, List<int> lstUpdatedUsers)
+        {
+            if (lstExistingUsers.Count != 0 && lstUpdatedUsers.Count != 0)
+            {
+                for (int i = 0; i < lstExistingUsers.Count; i++)
+                {
+                    if (lstExistingUsers[i] != lstUpdatedUsers[i])
+                    {
+                        bUsersChanged = true;
+                        break;
+                    }
+                }
+            }
+            return bUsersChanged;
+
+
+
+
+
+        }
+        private void SetbAllOrgEntities(XmlDocument p_objXMLDocument)
+        {
+            string sListText = "";
+            string[] arrFields;
+            if (((XmlElement)p_objXMLDocument.SelectSingleNode("//optOrgEntitiesValue")).InnerText == "1")
+            {
+                m_sTemp = "<ALL>";
+                m_bIsAllOrgEntities = true;
+            }
+            else
+            {
+                m_sTemp = "";
+                sListText = p_objXMLDocument.SelectSingleNode("//SelEntitiesListItems").InnerText;
+                if (sListText.Trim() != "")
+                {
+                    arrFields = sListText.Split('|');
+                    if (arrFields.Length > 0)
+                    {
+                        SetTemp(sListText);
+                    }
+                }
+                m_bIsAllOrgEntities = false;
+            }
+        }
+
+        /// <summary>
+        /// Deletes the Group defination
+        /// </summary>
+        /// <param name="p_iGroupId">The group Id of the group to be deleted</param>
+        /// <returns>True for success & False for failure</returns>
+        public bool DeleteGroupDef(int p_iGroupId)
 		{
 			DbConnection objDbConn = null;
             DbReader objReader = null;  
@@ -2691,8 +2542,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		public bool DisableOrgSec(XmlDocument p_objXMLDocument)
 		{
 			string sSQL = "";
-			DbReader objDbReader = null;
-			DbConnection objDbConn = null;
 			try
 			{
 				if(((XmlElement)p_objXMLDocument.SelectSingleNode("//Document/DisableBESFlag")).InnerText == "1")
@@ -2713,20 +2562,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     
 				}
 					
-				objDbConn = DbFactory.GetDbConnection(m_sSecurityDSN);
-				objDbConn.Open();
+				
 				
                 sSQL = "UPDATE DATA_SOURCE_TABLE SET ORGSEC_FLAG = 0 ,CONF_FLAG = 0, DEF_BES_FLAG = 0 WHERE DSNID = " + m_sDSNId;
-				RunSql(sSQL,objDbConn);
+				RunSql(sSQL,m_objDbConnection);
 
                 if (((XmlElement)p_objXMLDocument.SelectSingleNode("//Document/DisableBESFlag")).InnerText == "1")
                 {
                     sSQL = "DELETE FROM USER_ORGSEC WHERE DSN_ID=" + m_sDSNId;
-                    RunSql(sSQL, objDbConn);
+                    RunSql(sSQL, m_objDbConnection);
                 }
 
-				if(objDbConn != null) 
-					objDbConn.Close();
+				
 			
 				return true;
 			}
@@ -2737,15 +2584,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			finally
 			{
 				if(m_objDbConnection != null)
-					m_objDbConnection.Dispose();
-                if(objDbReader!=null)
-                {
-                    objDbReader.Close();
-                    objDbReader.Dispose();
-                }
-
-				if(objDbConn != null)
-					objDbConn.Dispose(); 
+					m_objDbConnection.Dispose();               				
 			}
 		}
 
@@ -2755,21 +2594,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>True for success & False for failure</returns>
 		public MemoryStream PrintOrgSec()
         {
-            #region local variables
             PrintWrapper objPrintWrapper = null;
-			LocalCache objLocalCache = null;
 			MemoryStream objMemoryStream = null;
 			string sTitle = "";
-			string sSQL = "";
-			DbReader objDbReader = null;
-			DbReader objTempDbReader = null;
-			bool bFirst = false;
-			string sGroupName = "";
 			int iPos = 0;
-			string sTemp = "";
-			string sAbbr="";
-			string sLname="";
-			string sCompanyName = "";
+            string sCompanyName = "";
 			string sPath="";
 			float dBorderWidth = 0;
 			float dMarginWidth = 0;
@@ -2780,14 +2609,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			string sDate = "";
 			string sFooterText = "";
 			float dBodyHeight = 0;
-            string m_sGroupUser = "";
-            #endregion
-
+            
             try
 			{
                 RMConfigurator objRMConfig = new RMConfigurator(configKeys);
                 sPath = objRMConfig.TempPath;
-                sPath = sPath + Path.GetFileName(Path.GetTempFileName()).Replace(".tmp", ".pdf");
+                sPath = sPath + Path.GetFileName(Path.GetRandomFileName()).Replace(".tmp", ".pdf");
 
                 using (FileStream objFileStream = new FileStream(sPath, FileMode.Create))
                 {
@@ -2795,14 +2622,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objPrintWrapper.StartDoc(false);
                     objPrintWrapper.SetFontGlyphFactor(1.2f);
                 
-                    objLocalCache = new LocalCache(m_sConnString, m_iClientId, configKeys, connectionStrings);
                     sDate = DateTime.Now.ToShortDateString();
                     sCompanyName = UTILITY.GetClientInfo(m_sConnString, m_iClientId, configKeys, connectionStrings);
                     iPos = sCompanyName.IndexOf("\\r");
-                    if (iPos != -1)
-                        sCompanyName = sCompanyName.Substring(0, iPos);
-                    else
-                        sCompanyName = "";
+                    
+                    sCompanyName = iPos != -1 ? sCompanyName.Substring(0, iPos) : string.Empty;
 
                     //PrintBorder
                     dBorderWidth = 0;
@@ -2861,18 +2685,47 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                     objPrintWrapper.CurrentY += objPrintWrapper.GetTextHeight();
 
-                    sSQL = "SELECT * FROM ORG_SECURITY";
-                    objDbReader = DbFactory.GetDbReader(m_sConnString, sSQL);
-                    if (objDbReader != null)
+                    PrintOrgSec1(objPrintWrapper, objFileStream);
+                   
+
+                    objMemoryStream = new MemoryStream();
+                    objMemoryStream.SetLength(objFileStream.Length);
+                    objFileStream.Read(objMemoryStream.GetBuffer(), 0, (int)objFileStream.Length);
+                }
+                File.Delete(sPath);
+                return objMemoryStream;
+			}
+			catch(Exception p_objExp)
+			{
+                throw new RMAppException(Globalization.GetString("ORGSEC.PrintOrgSec.Error", m_iClientId), p_objExp);
+			}
+		}
+
+        private void PrintOrgSec1(PrintWrapper objPrintWrapper, FileStream objFileStream)
+        {
+            string sSQL = "";
+            string sGroupName = "";           
+            string sCompanyName = "";
+            float dMarginWidth = 0;
+            float dPageWidth = 0;
+            float dPageHeight = 0;
+            float dClientWidth = 0;
+            string sDate = "";
+            string sFooterText = "";
+            float dBodyHeight = 0;
+            string m_sGroupUser = "";
+            
+            sSQL = "SELECT * FROM ORG_SECURITY";
+            using (DbReader objDbReader = DbFactory.GetDbReader(m_sConnString, sSQL))
+            {
+                while (objDbReader.Read())
+                {
+                    if (objPrintWrapper.CurrentY > dBodyHeight)
                     {
-                        while (objDbReader.Read())
-                        {
-                            if (objPrintWrapper.CurrentY > dBodyHeight)
-                            {
-                                objPrintWrapper.NewPage();
-                                objPrintWrapper.SetFont("Arial", 10);
-                                objPrintWrapper.SetFontBold(true);
-                                objPrintWrapper.DrawRectangle(dMarginWidth, dMarginWidth, dPageWidth, dPageHeight);
+                        objPrintWrapper.NewPage();
+                        objPrintWrapper.SetFont("Arial", 10);
+                        objPrintWrapper.SetFontBold(true);
+                        objPrintWrapper.DrawRectangle(dMarginWidth, dMarginWidth, dPageWidth, dPageHeight);
 
                                 //print header
                                 objPrintWrapper.PrintLine(dMarginWidth, dMarginWidth + 25, dPageWidth + dMarginWidth, dMarginWidth + 25);
@@ -2919,38 +2772,69 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             objPrintWrapper.PrintText("Group Entities : ", true);
                             objPrintWrapper.SetFontBold(false);
 
-                            sGroupName = objDbReader["GROUP_ENTITIES"].ToString();
-                            bFirst = true;
-                            while (sGroupName != "")
-                            {
-                                iPos = sGroupName.IndexOf(",");
-                                if (iPos == -1)
-                                    sTemp = sGroupName;
-                                else
-                                    sTemp = sGroupName.Substring(0, iPos);
-                                objLocalCache.GetOrgInfo(Conversion.ConvertStrToInteger(sTemp), ref sAbbr, ref sLname);
-                                sTemp = sLname;
-                                if (sTemp != "")
-                                {
-                                    if (objPrintWrapper.GetTextWidth(sTemp) > (dPageWidth - objPrintWrapper.CurrentX))
-                                    {
-                                        objPrintWrapper.PrintText(",", true);
-                                        objPrintWrapper.CurrentY += objPrintWrapper.GetTextHeight();
-                                        objPrintWrapper.CurrentX = 15;
-                                        bFirst = true;
-                                    }
-                                    if (!bFirst)
-                                    {
-                                        objPrintWrapper.PrintText(",", true);
-                                    }
-                                    objPrintWrapper.PrintText(sTemp, true);
-                                    bFirst = false;
-                                }
-                                if (iPos == -1)
-                                    sGroupName = "";
-                                else
-                                    sGroupName = sGroupName.Substring(iPos + 1);
-                            }
+                    sGroupName = objDbReader["GROUP_ENTITIES"].ToString();
+
+                    objPrintWrapper = PrintOrgSec3(objPrintWrapper, sGroupName, dPageWidth);
+
+                   
+                    objPrintWrapper= PrintOrgSec2(objPrintWrapper, m_sGroupUser,dMarginWidth,dPageWidth, objDbReader["GROUP_ID"].ToString());
+                }
+            }
+
+            objPrintWrapper.EndDoc();
+            objPrintWrapper.Save(objFileStream);
+        }
+        private PrintWrapper PrintOrgSec3(PrintWrapper objPrintWrapper, string sGroupName, double dPageWidth)
+        {
+            LocalCache objLocalCache = null;
+            bool bFirst = true;
+            int iPos = 0;
+            string sTemp = "";
+            string sAbbr = "";
+            string sLname = "";
+            objLocalCache = new LocalCache(m_sConnString, m_iClientId, configKeys, connectionStrings);
+
+            while (sGroupName != "")
+            {
+                iPos = sGroupName.IndexOf(",");
+
+                sTemp = iPos == -1 ? sGroupName : sGroupName.Substring(0, iPos);
+                objLocalCache.GetOrgInfo(Conversion.ConvertStrToInteger(sTemp), ref sAbbr, ref sLname);
+                sTemp = sLname;
+                if (sTemp != "")
+                {
+                    if (objPrintWrapper.GetTextWidth(sTemp) > (dPageWidth - objPrintWrapper.CurrentX))
+                    {
+                        objPrintWrapper.PrintText(",", true);
+                        objPrintWrapper.CurrentY += objPrintWrapper.GetTextHeight();
+                        objPrintWrapper.CurrentX = 15;
+                        bFirst = true;
+                    }
+                    if (!bFirst)
+                    {
+                        objPrintWrapper.PrintText(",", true);
+                    }
+                    objPrintWrapper.PrintText(sTemp, true);
+                    bFirst = false;
+                }
+
+                sGroupName = iPos == -1 ? string.Empty : sGroupName.Substring(iPos + 1);
+            }
+            return objPrintWrapper;
+        }
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="objPrintWrapper"></param>
+        /// <param name="m_sGroupUser"></param>
+        /// <param name="dMarginWidth"></param>
+        /// <param name="dPageWidth"></param>
+        /// <param name="sGroupID"></param>
+        /// <returns></returns>
+       private PrintWrapper PrintOrgSec2(PrintWrapper objPrintWrapper, string m_sGroupUser, double dMarginWidth, double dPageWidth, string sGroupID)
+        {
+            string sSQL = "";
+            bool bFirst = false;
 
                             objPrintWrapper.CurrentY += objPrintWrapper.GetTextHeight();
                             objPrintWrapper.CurrentX = 15;
@@ -2958,56 +2842,36 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             objPrintWrapper.PrintText("Group Users : ", true);
                             objPrintWrapper.SetFontBold(false);
 
-                            sSQL = "SELECT ORG_SECURITY_USER.* FROM ORG_SECURITY_USER INNER JOIN GROUP_MAP ON " +
-                                    " ORG_SECURITY_USER.GROUP_ID = GROUP_MAP.GROUP_ID WHERE GROUP_MAP.SUPER_GROUP_ID = " + objDbReader["GROUP_ID"].ToString();
-                            objTempDbReader = DbFactory.GetDbReader(m_sConnString, sSQL);
+            sSQL = "SELECT ORG_SECURITY_USER.* FROM ORG_SECURITY_USER INNER JOIN GROUP_MAP ON " +
+                        " ORG_SECURITY_USER.GROUP_ID = GROUP_MAP.GROUP_ID WHERE GROUP_MAP.SUPER_GROUP_ID = " + sGroupID;
+            using (DbReader objTempDbReader = DbFactory.GetDbReader(m_sConnString, sSQL))
+            {
+                bFirst = true;
+
+                while (objTempDbReader.Read())
+                {
+                    UTILITY.GetUser(Conversion.ConvertStrToInteger(objTempDbReader["USER_ID"].ToString()), m_sDSNId, m_sSecurityDSN, m_iClientId, ref m_sGroupUser);
+                    if (m_sGroupUser != "")
+                    {
+                        if (objPrintWrapper.CurrentX + objPrintWrapper.GetTextWidth(m_sGroupUser) >= objPrintWrapper.PageWidth - 10)
+                        {
+                            objPrintWrapper.PrintText(",", true);
+                            objPrintWrapper.CurrentY += objPrintWrapper.GetTextHeight();
+                            objPrintWrapper.CurrentX = 15;
                             bFirst = true;
-                            if (objTempDbReader != null)
-                            {
-                                while (objTempDbReader.Read())
-                                {
-                                    UTILITY.GetUser(Conversion.ConvertStrToInteger(objTempDbReader["USER_ID"].ToString()), m_sDSNId, m_sSecurityDSN, m_iClientId, ref m_sGroupUser);
-                                    if (m_sGroupUser != "")
-                                    {
-                                        if (objPrintWrapper.CurrentX + objPrintWrapper.GetTextWidth(m_sGroupUser) >= objPrintWrapper.PageWidth - 10)
-                                        {
-                                            objPrintWrapper.PrintText(",", true);
-                                            objPrintWrapper.CurrentY += objPrintWrapper.GetTextHeight();
-                                            objPrintWrapper.CurrentX = 15;
-                                            bFirst = true;
-                                        }
-                                        if (!bFirst)
-                                            objPrintWrapper.PrintText(", ", true);
-                                        objPrintWrapper.PrintText(m_sGroupUser, true);
-                                        bFirst = false;
-                                    }
-                                }
-                                objPrintWrapper.CurrentY += objPrintWrapper.GetTextHeight() + 10;
-                                objPrintWrapper.PrintLine(dMarginWidth, objPrintWrapper.CurrentY, dPageWidth + dMarginWidth, objPrintWrapper.CurrentY);
-
-                                if (objTempDbReader != null)
-                                    objTempDbReader.Close();
-                            }
                         }
-                        if (objDbReader != null)
-                            objDbReader.Close();
+                        if (!bFirst)
+                            objPrintWrapper.PrintText(", ", true);
+                        objPrintWrapper.PrintText(m_sGroupUser, true);
+                        bFirst = false;
                     }
-
-                    objPrintWrapper.EndDoc();
-                    objPrintWrapper.Save(objFileStream);
-
-                    objMemoryStream = new MemoryStream();
-                    objMemoryStream.SetLength(objFileStream.Length);
-                    objFileStream.Read(objMemoryStream.GetBuffer(), 0, (int)objFileStream.Length);
                 }
-                File.Delete(sPath);
-                return objMemoryStream;
-			}
-			catch(Exception p_objExp)
-			{
-                throw new RMAppException(Globalization.GetString("ORGSEC.PrintOrgSec.Error", m_iClientId), p_objExp);
-			}
-		}
+                objPrintWrapper.CurrentY += objPrintWrapper.GetTextHeight() + 10;
+                objPrintWrapper.PrintLine(dMarginWidth, objPrintWrapper.CurrentY, dPageWidth + dMarginWidth, objPrintWrapper.CurrentY);
+
+            }
+            return objPrintWrapper;
+        }
 
         /// <summary>
         /// Checks whether setup is running for first time or not
@@ -3061,9 +2925,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 return iConfRec;
             }
-            catch (RMAppException p_objRMExp)
+            catch (RMAppException)
             {
-                throw p_objRMExp;
+                throw;
             }
             catch (Exception p_objExp)
             {
@@ -3071,437 +2935,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-		/// <summary>
-		/// Checks the User for database access permissions. For SQL Server it 
-		/// checks for dbo rola and for Oracle it checks for DBA role 
-		/// </summary>
-		/// <returns>True if User is dbo/DBA else otherwise</returns>
-		private bool LoginAdmin(XmlDocument p_objXMLDocument)
-		{
-			DbReader objDbReader = null;
-            string sSQL = string.Empty;
-            string sOraBESRole = string.Empty;
-            XmlDocument objXml = null;               
-            XmlNode objViewEnhanceBES = null; 
-            DbReader objRdr = null;                   
-            string strDbConnString = string.Empty;
-            const string DB_OWNER_ROLE = "db_owner";
+		
 
-            try
-            {
-                if (m_stDataBaseType == eDatabaseType.DBMS_IS_SQLSRVR || m_stDataBaseType == eDatabaseType.DBMS_IS_SYBASE)
-                {
-                    if (string.IsNullOrEmpty(m_sAdminConnString))
-                    {
-                        m_sConnString = m_sConnString + "pooling=False;";
-                        strDbConnString = m_sConnString;
-                    }
-                    else
-                    {
-                        m_sAdminConnString = m_sAdminConnString + "pooling=False;";
-                        strDbConnString = m_sAdminConnString;
-                    }
-                    if (UTILITY.IsSQLRoleMember(strDbConnString, DB_OWNER_ROLE))
-                    {
-                        m_bIsAdmin = true;
-                        if (!string.IsNullOrEmpty(m_sAdminConnString))
-                        {
-                            UTILITY.GetUIdPwdFromConString(m_sAdminConnString, ref m_sDBOUserId, ref m_sDBOPwd);
-                            m_sConnString = m_sAdminConnString;
-                            if (m_objDbConnection.State == ConnectionState.Open)
-                            {
-                                m_objDbConnection.Close();
-                                m_objDbConnection.ConnectionString = m_sAdminConnString;
-                                m_objDbConnection.Open();
-                            }
-                        }
-                    }
-                    else
-                    {
-                        m_bIsAdmin = false;
-                    }
-                }
-                else if (m_stDataBaseType == eDatabaseType.DBMS_IS_ORACLE)
-                {
-                    if (bIsOrgSecEnabled && !bIsOrgSecAdmin)
-                        throw new RMAppException(Globalization.GetString("ORGSEC.LoginAdmin.AccessError", m_iClientId));
-
-                    sSQL = "SELECT USERNAME,GRANTED_ROLE FROM USER_ROLE_PRIVS WHERE GRANTED_ROLE = 'DBA'";
-                    if (m_sAdminConnString != "")
-                        objDbReader = DbFactory.GetDbReader(m_sAdminConnString, sSQL);
-                    else
-                        objDbReader = DbFactory.GetDbReader(m_sConnString, sSQL);
-                    if (objDbReader != null)
-                    {
-                        if (objDbReader.Read())
-                        {
-                            if (objDbReader["USERNAME"].ToString().Trim().Length > 0)
-                            {
-                                UTILITY.GetUIdPwdFromConString(m_sConnString, ref m_sDBOUserId, ref m_sDBOPwd);
-                                if (m_sAdminConnString == "")
-                                {
-                                    m_sAdminConnString = m_sConnString;
-                                }
-                                m_bIsAdmin = true;
-                                m_objAdminDbConnection = DbFactory.GetDbConnection(m_sAdminConnString);
-                                m_objAdminDbConnection.Open();
-                            }
-                        }
-                        else
-                            m_bIsAdmin = false;
-                        if(objDbReader!= null)
-                            objDbReader.Close(); 
-                    }
-
-                    objXml = new XmlDocument();
-                    string strContent = RMSessionManager.GetCustomContent(m_iClientId, configKeys, connectionStrings);
-                    if (!string.IsNullOrEmpty(strContent))
-                    {
-                        objXml.LoadXml(strContent);
-                        objViewEnhanceBES = objXml.SelectSingleNode("//SpecialSettings/EnhanceBES");
-                        if (objViewEnhanceBES != null)
-                        {
-                            if (objViewEnhanceBES.InnerText == "-1")
-                            {
-                                if (p_objXMLDocument.SelectSingleNode("//OracleRole") != null)
-                                {
-                                    sOraBESRole = ((XmlElement)p_objXMLDocument.SelectSingleNode("//OracleRole")).InnerText.Trim(); ;
-                                    if (sOraBESRole != "")
-                                    {
-                                        sSQL = "SELECT distinct(GRANTED_ROLE) FROM DBA_ROLE_PRIVS WHERE GRANTED_ROLE = '" + sOraBESRole.ToUpper() + "'";
-                                        if (m_sAdminConnString != "")
-                                            objDbReader = DbFactory.GetDbReader(m_sAdminConnString, sSQL);
-                                        else
-                                            objDbReader = DbFactory.GetDbReader(m_sConnString, sSQL);
-                                        if (objDbReader != null)
-                                        {
-                                            if (!objDbReader.Read())
-                                            {
-                                                m_bIsAdmin = false;
-                                                throw new RMAppException(Globalization.GetString("ORGSEC.LoginAdmin.NoOracleRole", m_iClientId));
-                                            }
-                                        }
-                                    }
-                                    else if (sOraBESRole == "" && m_bIsAdmin == true)
-                                    {
-                                        m_bIsAdmin = false;
-                                        m_bShowOnlyRole = true;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if (objDbReader != null)
-                    objDbReader.Close();
-
-                return m_bIsAdmin;
-            }
-            catch (Exception p_objExp)
-            {
-                throw new RMAppException(Globalization.GetString("ORGSEC.LoginAdmin.Error", m_iClientId) + " " + p_objExp.Message, p_objExp);
-            }
-            finally
-            {
-                if(objDbReader!=null)
-                    objDbReader.Dispose();
-                if (objRdr != null)
-                    objRdr.Dispose();
-            }
-		}
-
-		/// <summary>
-		/// Update Security fields of base tables with dept. codes
-		/// </summary>
-		private bool BulkUpdateSecDepts()
-		{
-			string sSQL = "";
-			DbReader objDbReader = null;
-
-			int iMinId = 0;
-			int iMaxId = 0;
-			int iLoopCount = 0;
-
-			sSQL = "SELECT MIN(EVENT_ID),MAX(EVENT_ID) FROM EVENT";
-			objDbReader = DbFactory.GetDbReader(m_sConnString,sSQL);
-			if(objDbReader != null)
-			{
-				if(objDbReader.Read())
-				{
-					if(objDbReader[0] != null)
-						iMinId = Conversion.ConvertStrToInteger(objDbReader[0].ToString());
-
-					if(objDbReader[1] != null)
-						iMaxId = Conversion.ConvertStrToInteger(objDbReader[1].ToString());
-				}
-				if(objDbReader != null)
-					objDbReader.Close();
-			}
-			for(iLoopCount = iMinId; iLoopCount <= iMaxId; iLoopCount = iLoopCount + 5000)
-			{
-				sSQL = "UPDATE EVENT SET SEC_DEPT_EID = DEPT_EID WHERE EVENT_ID BETWEEN " + iLoopCount  + " AND " + (iLoopCount + 4999);
-				RunSql(sSQL, m_objDbConnection);  
-			}
-
-			sSQL = "SELECT MIN(PI_ROW_ID),MAX(PI_ROW_ID) FROM PERSON_INVOLVED";
-			objDbReader = DbFactory.GetDbReader(m_sConnString,sSQL);
-			if(objDbReader != null)
-			{
-				if(objDbReader.Read())
-				{
-					if(objDbReader[0] != null)
-						iMinId = Conversion.ConvertStrToInteger(objDbReader[0].ToString());
-
-					if(objDbReader[1] != null)
-						iMaxId = Conversion.ConvertStrToInteger(objDbReader[1].ToString());
-				}
-				if(objDbReader != null)
-					objDbReader.Close();
-			}
-			for(iLoopCount = iMinId; iLoopCount <= iMaxId; iLoopCount = iLoopCount + 5000)
-			{
-				if(m_stDataBaseType == eDatabaseType.DBMS_IS_SQLSRVR || m_stDataBaseType == eDatabaseType.DBMS_IS_SYBASE)
-					sSQL = "UPDATE PERSON_INVOLVED SET PERSON_INVOLVED.SEC_DEPT_EID = EVENT.DEPT_EID FROM " + 
-						"PERSON_INVOLVED,EVENT WHERE PI_ROW_ID BETWEEN " + iLoopCount + " AND " + 
-						(iLoopCount + 4999) + " AND EVENT.EVENT_ID = PERSON_INVOLVED.EVENT_ID";
-				else
-					sSQL = "UPDATE PERSON_INVOLVED SET SEC_DEPT_EID = (SELECT DEPT_EID FROM EVENT WHERE EVENT.EVENT_ID " + 
-						"= PERSON_INVOLVED.EVENT_ID) WHERE PI_ROW_ID BETWEEN " + iLoopCount + " AND " + (iLoopCount + 4999);
-					
-				RunSql(sSQL, m_objDbConnection);  
-			}
-				
-			sSQL = "SELECT MIN(ENTITY_ID),MAX(ENTITY_ID) FROM ENTITY";
-			objDbReader = DbFactory.GetDbReader(m_sConnString,sSQL);
-			if(objDbReader != null)
-			{
-				if(objDbReader.Read())
-				{
-					if(objDbReader[0] != null)
-						iMinId = Conversion.ConvertStrToInteger(objDbReader[0].ToString());
-
-					if(objDbReader[1] != null)
-						iMaxId = Conversion.ConvertStrToInteger(objDbReader[1].ToString());
-				}
-				if(objDbReader != null)
-					objDbReader.Close();
-			}
-			for(iLoopCount = iMinId; iLoopCount <= iMaxId; iLoopCount = iLoopCount + 5000)
-			{
-				sSQL = "UPDATE ENTITY SET SEC_DEPT_EID = 0 WHERE ENTITY_ID BETWEEN " + iLoopCount  + " AND " + (iLoopCount + 4999);
-				RunSql(sSQL, m_objDbConnection);  
-			}
-
-			for(iLoopCount = 1005; iLoopCount <= 1012; iLoopCount++)
-			{
-				sSQL = "UPDATE ENTITY SET SEC_DEPT_EID = ENTITY_ID WHERE ENTITY_TABLE_ID = " + iLoopCount;
-				RunSql(sSQL, m_objDbConnection);  
-			}
-
-			sSQL = "SELECT MIN(EMPLOYEE_EID),MAX(EMPLOYEE_EID) FROM EMPLOYEE";
-			objDbReader = DbFactory.GetDbReader(m_sConnString,sSQL);
-			if(objDbReader != null)
-			{
-				if(objDbReader.Read())
-				{
-					if(objDbReader[0] != null)
-						iMinId = Conversion.ConvertStrToInteger(objDbReader[0].ToString());
-
-					if(objDbReader[1] != null)
-						iMaxId = Conversion.ConvertStrToInteger(objDbReader[1].ToString());
-				}
-				if(objDbReader != null)
-					objDbReader.Close();
-			}
-			for(iLoopCount = iMinId; iLoopCount <= iMaxId; iLoopCount = iLoopCount + 5000)
-			{
-				sSQL = "UPDATE EMPLOYEE SET SEC_DEPT_EID = DEPT_ASSIGNED_EID WHERE EMPLOYEE_EID BETWEEN " + iLoopCount + " AND " + (iLoopCount + 4999);
-				RunSql(sSQL, m_objDbConnection);  
-			}
-			
-			sSQL = "SELECT MIN(CLAIM_ID),MAX(CLAIM_ID) FROM CLAIM";
-			objDbReader = DbFactory.GetDbReader(m_sConnString,sSQL);
-			if(objDbReader != null)
-			{
-				if(objDbReader.Read())
-				{
-					if(objDbReader[0] != null)
-						iMinId = Conversion.ConvertStrToInteger(objDbReader[0].ToString());
-
-					if(objDbReader[1] != null)
-						iMaxId = Conversion.ConvertStrToInteger(objDbReader[1].ToString());
-				}
-				if(objDbReader != null)
-					objDbReader.Close();
-			}
-			for(iLoopCount = iMinId; iLoopCount <= iMaxId; iLoopCount = iLoopCount + 5000)
-			{
-				if(m_stDataBaseType == eDatabaseType.DBMS_IS_SQLSRVR || m_stDataBaseType == eDatabaseType.DBMS_IS_SYBASE)
-					sSQL = "UPDATE CLAIM SET CLAIM.SEC_DEPT_EID = EVENT.DEPT_EID FROM CLAIM,EVENT WHERE " + 
-						"CLAIM_ID BETWEEN " + iLoopCount + " AND " + (iLoopCount + 4999) + " AND EVENT.EVENT_ID = CLAIM.EVENT_ID";
-				else
-					sSQL = "UPDATE CLAIM SET SEC_DEPT_EID = (SELECT DEPT_EID FROM EVENT WHERE EVENT.EVENT_ID =" + 
-						" CLAIM.EVENT_ID) WHERE CLAIM_ID BETWEEN " + iLoopCount + " AND " + (iLoopCount + 4999);
-					
-				RunSql(sSQL, m_objDbConnection);  
-			}
-				
-			sSQL = "SELECT MIN(CLAIMANT_ROW_ID),MAX(CLAIMANT_ROW_ID) FROM CLAIMANT";
-			objDbReader = DbFactory.GetDbReader(m_sConnString,sSQL);
-			if(objDbReader != null)
-			{
-				if(objDbReader.Read())
-				{
-					if(objDbReader[0] != null)
-						iMinId = Conversion.ConvertStrToInteger(objDbReader[0].ToString());
-
-					if(objDbReader[1] != null)
-						iMaxId = Conversion.ConvertStrToInteger(objDbReader[1].ToString());
-				}
-				if(objDbReader != null)
-					objDbReader.Close();
-			}
-			for(iLoopCount = iMinId; iLoopCount <= iMaxId; iLoopCount = iLoopCount + 5000)
-			{
-				if(m_stDataBaseType == eDatabaseType.DBMS_IS_SQLSRVR || m_stDataBaseType == eDatabaseType.DBMS_IS_SYBASE)
-					sSQL = "UPDATE CLAIMANT SET CLAIMANT.SEC_DEPT_EID = CLAIM.SEC_DEPT_EID FROM CLAIMANT,CLAIM WHERE " + 
-						"CLAIMANT_ROW_ID BETWEEN " + iLoopCount + " AND " + (iLoopCount + 4999) + " AND CLAIMANT.CLAIM_ID = CLAIM.CLAIM_ID";
-				else
-					sSQL = "UPDATE CLAIMANT SET SEC_DEPT_EID = (SELECT SEC_DEPT_EID FROM CLAIM WHERE CLAIM.CLAIM_ID = " + 
-						"CLAIMANT.CLAIM_ID) WHERE CLAIMANT_ROW_ID BETWEEN " + iLoopCount + " AND " + (iLoopCount + 4999);
-					
-				RunSql(sSQL, m_objDbConnection);  
-			}
-
-			sSQL = "SELECT MIN(TRANS_ID),MAX(TRANS_ID) FROM FUNDS";
-			objDbReader = DbFactory.GetDbReader(m_sConnString,sSQL);
-			if(objDbReader != null)
-			{
-				if(objDbReader.Read())
-				{
-					if(objDbReader[0] != null)
-						iMinId = Conversion.ConvertStrToInteger(objDbReader[0].ToString());
-
-					if(objDbReader[1] != null)
-						iMaxId = Conversion.ConvertStrToInteger(objDbReader[1].ToString());
-				}
-				if(objDbReader != null)
-					objDbReader.Close();
-			}
-			for(iLoopCount = iMinId; iLoopCount <= iMaxId; iLoopCount = iLoopCount + 5000)
-			{
-				if(m_stDataBaseType == eDatabaseType.DBMS_IS_SQLSRVR || m_stDataBaseType == eDatabaseType.DBMS_IS_SYBASE)
-					sSQL = "UPDATE FUNDS SET FUNDS.SEC_DEPT_EID = CLAIM.SEC_DEPT_EID FROM FUNDS,CLAIM WHERE FUNDS.CLAIM_ID " + 
-						"= CLAIM.CLAIM_ID AND FUNDS.TRANS_ID BETWEEN " + iLoopCount + " AND " + (iLoopCount + 4999);
-				else
-					sSQL = "UPDATE FUNDS SET SEC_DEPT_EID = (SELECT SEC_DEPT_EID FROM CLAIM WHERE CLAIM.CLAIM_ID = " + 
-						"FUNDS.CLAIM_ID) WHERE TRANS_ID BETWEEN " + iLoopCount + " AND " + (iLoopCount + 4999);
-					
-				RunSql(sSQL, m_objDbConnection);  
-			}
-
-			sSQL = "SELECT MIN(RC_ROW_ID),MAX(RC_ROW_ID) FROM RESERVE_CURRENT";
-			objDbReader = DbFactory.GetDbReader(m_sConnString,sSQL);
-			if(objDbReader != null)
-			{
-				if(objDbReader.Read())
-				{
-					if(objDbReader[0] != null)
-						iMinId = Conversion.ConvertStrToInteger(objDbReader[0].ToString());
-
-					if(objDbReader[1] != null)
-						iMaxId = Conversion.ConvertStrToInteger(objDbReader[1].ToString());
-				}
-				if(objDbReader != null)
-					objDbReader.Close();
-			}
-			for(iLoopCount = iMinId; iLoopCount <= iMaxId; iLoopCount = iLoopCount + 5000)
-			{
-				sSQL = "UPDATE RESERVE_CURRENT SET SEC_DEPT_EID = (SELECT SEC_DEPT_EID FROM CLAIM WHERE CLAIM.CLAIM_ID = RESERVE_CURRENT.CLAIM_ID) WHERE RC_ROW_ID BETWEEN " + iLoopCount + " AND " + (iLoopCount + 4999);
-				RunSql(sSQL, m_objDbConnection);  
-			}
-
-			sSQL = "SELECT MIN(RSV_ROW_ID),MAX(RSV_ROW_ID) FROM RESERVE_HISTORY";
-			objDbReader = DbFactory.GetDbReader(m_sConnString,sSQL);
-			if(objDbReader != null)
-			{
-				if(objDbReader.Read())
-				{
-					if(objDbReader[0] != null)
-						iMinId = Conversion.ConvertStrToInteger(objDbReader[0].ToString());
-
-					if(objDbReader[1] != null)
-						iMaxId = Conversion.ConvertStrToInteger(objDbReader[1].ToString());
-				}
-				if(objDbReader != null)
-					objDbReader.Close();
-			}
-			for(iLoopCount = iMinId; iLoopCount <= iMaxId; iLoopCount = iLoopCount + 5000)
-			{
-				sSQL = "UPDATE RESERVE_HISTORY SET SEC_DEPT_EID = (SELECT SEC_DEPT_EID FROM CLAIM WHERE CLAIM.CLAIM_ID = " + 
-					"RESERVE_HISTORY.CLAIM_ID) WHERE RSV_ROW_ID BETWEEN " + iLoopCount + " AND " + (iLoopCount + 4999);
-				RunSql(sSQL, m_objDbConnection);  
-			}
-
-			return true;
-		}
-
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="p_sScriptFilePath"></param>
-        /// <param name="p_bIgnoreErrors"></param>
-        /// <returns></returns>
-		private bool ExcecuteScript(string p_sScriptFilePath, bool p_bIgnoreErrors)
-		{
-			string sContent;
-			bool bIsProceed = false;
-			string sSQL = "";
-
-			System.IO.StreamReader objReader = System.IO.File.OpenText(p_sScriptFilePath);
-			while(true)
-			{
-				if( (sContent = objReader.ReadLine()) != null)
-				{
-					if(sContent.Trim() != "")
-					{
-						bIsProceed = true;
-
-						if(sContent.ToUpper().Trim() != "GO" && sContent.ToUpper().Trim() != "/")
-						{
-							bIsProceed = false;
-								
-							sSQL += " " + sContent; 
-						}
-
-						if(bIsProceed)
-						{
-							if(!p_bIgnoreErrors)
-								RunSql(sSQL, m_objDbConnection);
-							else
-							{
-								try
-								{
-									RunSql(sSQL, m_objDbConnection);
-
-								}
-								catch(Exception)
-								{
-								}
-							}
-							sSQL = "";
-						}
-					}
-				}
-				else
-					break;
-			}
-				
-			objReader.Close();
-			return true;
-		}
-
+	
 		/// <summary>
 		/// Deletes the Group defination information for SQL SERVER & SYBASE
 		/// </summary>
@@ -3583,27 +3019,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// </summary>
 		/// <param name="p_iGroupId">The group Id of the group whose info to be deleted</param>
 		/// <param name="p_sAdjTextTypes"></param>
-        private void BuildEntityMap_SQLSybase(int p_iGroupId, string p_sAdjTextTypes, string sBrokers, List<int> p_lstGroupIds, bool p_bSetUpdatedFlag, bool p_bEntitiessChanged,string p_sStatus)
+        private void BuildEntityMap_SQLSybase(int p_iGroupId, List<int> p_lstGroupIds, bool p_bSetUpdatedFlag, bool p_bEntitiessChanged,string p_sStatus)
         {
-            #region local variables
-            string sTables = "";
-			string sSQL = "";
-			string sEntry = "";
-			string sPrevEntry = "";
-            string sEncriptUser = "";
             string sWhereEnhPol = string.Empty;
             StringBuilder sGroupIds = new StringBuilder(); 
-            #endregion
-
-            DbCommand objCommand = m_objDbConnection.CreateCommand();
-			objCommand.CommandType = CommandType.Text;    
-
-            sTables = VIEW_TABLES + "POLICY|"; 
-            sTables = VIEW_TABLES + "POLICY_ENH|";
- 
-			if(p_sAdjTextTypes != "")
-				sTables = sTables + "ADJUST_DATED_TEXT|";
-
+            
             foreach (int iGroupId in p_lstGroupIds)
             {
                 if (sGroupIds.Length > 0)
@@ -3616,121 +3036,220 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 RunSql("INSERT INTO ENTITY_MAP(ENTITY_ID,GROUP_ID) VALUES (0," + p_iGroupId + ")", m_objDbConnection);
 
-                if (!m_bIsAllOrgEntities)
-                {
-                    for (int i = 0; i < arDeptList.Count; i++)
-                    {
-                        if (Conversion.ConvertStrToInteger(arDeptList[i].ToString()) != 0)
-                        {
-                            sSQL = "INSERT INTO ENTITY_MAP (ENTITY_ID,GROUP_ID) VALUES (" + arDeptList[i] + "," + p_iGroupId + ")";
-                            RunSql(sSQL, m_objDbConnection);
-                        }
-                    }
-                    for (int i = 0; i < arParentList.Count; i++)
-                    {
-                        sEntry = Conversion.ConvertObjToStr(arParentList[i]);
-                        if (sEntry != "0,0" && sEntry != sPrevEntry)
-                        {
-                            sSQL = "INSERT INTO ENTITY_MAP (ENTITY_ID,GROUP_ID) VALUES (" +
-                                sEntry.Substring(0, sEntry.IndexOf(",")) + "," + p_iGroupId + ")";
-                            RunSql(sSQL, m_objDbConnection);
-                        }
-                        sPrevEntry = sEntry;
-                    }
-                }
-
-                foreach (int iUserGroupId in p_lstGroupIds)
-                {
-                    if (m_bIsAllOrgEntities)
-                    {
-                        sSQL = "INSERT INTO ENTITY_MAP_USER (USER_NAME,GROUP_ID,DEPT_EID) VALUES ('" + m_sDBOUserId + "', " + iUserGroupId + ",0)";
-                    }
-                    else
-                    {
-                        sEncriptUser = FormatBESUserName(Conversion.ConvertStrToInteger(m_sDSNId), m_sConnString, iUserGroupId);
-                        sSQL = "INSERT INTO ENTITY_MAP_USER (USER_NAME,GROUP_ID,DEPT_EID) VALUES ('" + sEncriptUser + "', " + iUserGroupId + ",0)";
-                    }
-
-                    try
-                    {
-                        RunSql(sSQL, m_objDbConnection);
-                    }
-                    catch (Exception)
-                    {
-                        throw;
-                    }
-                    if (!m_bIsAllOrgEntities)
-                    {
-                        if ((p_bSetUpdatedFlag || m_sOverideFlag.Trim() == "1") && (sBESSynSetting.ToUpper() == "FALSE" || p_sStatus == "NEW"))
-                        {
-                            sSQL = "UPDATE GROUP_MAP SET UPDATED_FLAG=-1,STATUS_FLAG=0 WHERE DELETED_FLAG=0 AND SUPER_GROUP_ID=" + p_iGroupId + " AND GROUP_ID=" + iUserGroupId;
-                            RunSql(sSQL, m_objDbConnection);
-                        }
-                    }
-                    else
-                    {
-                        break;
-                    }
-                }
+                InsertBuildEntityMap_SQLSybase2( p_iGroupId);
+             
+                InsertBuildEntityMap_SQLSybase(p_iGroupId, p_lstGroupIds,p_sStatus,p_bSetUpdatedFlag);
+          
             }
             
             if (!m_bIsAllOrgEntities)
             {
-                sSQL = string.Empty;
-                if ((p_bSetUpdatedFlag || m_sOverideFlag.Trim() == "1") && (sBESSynSetting.ToUpper() == "FALSE" || p_sStatus == "NEW")) 
+                UpdateBuildEntityMap_SQLSybase(p_iGroupId, p_sStatus, sBESSynSetting, p_bSetUpdatedFlag);
+               
+            }
+            
+		}
+        /// <summary>
+        /// InsertBuildEntityMap_SQLSybase
+        /// </summary>
+        /// <param name="p_iGroupId"></param>
+        /// <param name="p_lstGroupIds"></param>
+        /// <param name="p_sStatus"></param>
+        /// <param name="p_bSetUpdatedFlag"></param>
+        private void InsertBuildEntityMap_SQLSybase(int p_iGroupId, List<int> p_lstGroupIds, string p_sStatus, bool p_bSetUpdatedFlag)
+        {
+            string sSQL = "";
+  
+
+            foreach (int iUserGroupId in p_lstGroupIds)
+            {
+                if (m_bIsAllOrgEntities)
                 {
-                    sSQL = "UPDATE GROUP_MAP SET UPDATED_FLAG=-1,STATUS_FLAG=0 WHERE DELETED_FLAG=0 AND SUPER_GROUP_ID=" + p_iGroupId;
+                    sSQL = "INSERT INTO ENTITY_MAP_USER (USER_NAME,GROUP_ID,DEPT_EID) VALUES ('" + m_sDBOUserId + "', " + iUserGroupId + ",0)";
+                }
+                else
+                {
+                    string sEncriptUser = FormatBESUserName(Conversion.ConvertStrToInteger(m_sDSNId), m_sConnString, iUserGroupId);
+                    sSQL = "INSERT INTO ENTITY_MAP_USER (USER_NAME,GROUP_ID,DEPT_EID) VALUES ('" + sEncriptUser + "', " + iUserGroupId + ",0)";
                 }
 
-                try
+               
+                    RunSql(sSQL, m_objDbConnection);
+               
+                if (!m_bIsAllOrgEntities)
                 {
-                    if (!string.IsNullOrEmpty(sSQL))
+                    if ((p_bSetUpdatedFlag || m_sOverideFlag.Trim() == "1") && (sBESSynSetting.ToUpper() == "FALSE" || p_sStatus == "NEW"))
                     {
+                        sSQL = "UPDATE GROUP_MAP SET UPDATED_FLAG=-1,STATUS_FLAG=0 WHERE DELETED_FLAG=0 AND SUPER_GROUP_ID=" + p_iGroupId + " AND GROUP_ID=" + iUserGroupId;
                         RunSql(sSQL, m_objDbConnection);
                     }
                 }
-                catch (Exception)
+                else
                 {
-                    throw; 
+                    break;
                 }
             }
-            
-		}	
+        }
+        /// <summary>
+        /// InsertBuildEntityMap_SQLSybase2
+        /// </summary>
+        /// <param name="arDeptList"></param>
+        /// <param name="p_iGroupId"></param>
+        private void InsertBuildEntityMap_SQLSybase2(int p_iGroupId)
+        {
+            string sEntry = "";
+            string sPrevEntry = "";
+            string sSQL = "";
+            if (!m_bIsAllOrgEntities)
+            {
 
-		/// <summary>
-		/// BuildEntityMap for DB2
-		/// </summary>
-		/// <param name="p_iGroupId">Group Id</param>
-		/// <param name="p_sAdjTextTypes"></param>
-        private void BuildEntityMap_DB2(int p_iGroupId, string p_sBrokers, string p_sInsurers, string p_sAdjTextTypes, List<int> lstGroupIds, bool p_bEntitiessChanged, string p_sStatus)
-		{
-			string sTables = "";
-			string sSQL = "";
-			string sEntry = "";
-			string sPrevEntry = "";
-			string sGroupId = "";
-			string sTableName = "";
-			string sSchema = "";
-			DbReader objDbReader = null;
-			DbReader objTempDbReader = null;
-			LocalCache objLocalCache = null;
 
-			string sOrgWhere = "";
-			string sBrokerWhere = "";
-			string sInsurerWhere = "";
-
-            sTables = VIEW_TABLES + "POLICY|POLICY_ENH";
- 
-			try
-			{
-				if(p_sAdjTextTypes != "")
-					sTables = sTables + "ADJUST_DATED_TEXT|";
-
-                if ((sBESSynSetting.ToUpper() != "FALSE" || p_sStatus == "NEW") && p_bEntitiessChanged)
-                    DropBESGroup_DB2(p_iGroupId);
-                if ((sBESSynSetting.ToUpper() != "FALSE" || p_sStatus == "NEW") && p_bEntitiessChanged)
+                for (int i = 0; i < arDeptList.Count; i++)
                 {
-                    RunSql("INSERT INTO ENTITY_MAP(ENTITY_ID,GROUP_ID) VALUES (0," + p_iGroupId + ")", m_objDbConnection);
+                    if (Conversion.ConvertStrToInteger(arDeptList[i].ToString()) != 0)
+                    {
+                        sSQL = "INSERT INTO ENTITY_MAP (ENTITY_ID,GROUP_ID) VALUES (" + arDeptList[i] + "," + p_iGroupId + ")";
+                        RunSql(sSQL, m_objDbConnection);
+                    }
+                }
+                for (int i = 0; i < arParentList.Count; i++)
+                {
+                    sEntry = Conversion.ConvertObjToStr(arParentList[i]);
+                    if (sEntry != "0,0" && sEntry != sPrevEntry)
+                    {
+                        sSQL = "INSERT INTO ENTITY_MAP (ENTITY_ID,GROUP_ID) VALUES (" +
+                            sEntry.Substring(0, sEntry.IndexOf(",")) + "," + p_iGroupId + ")";
+                        RunSql(sSQL, m_objDbConnection);
+                    }
+                    sPrevEntry = sEntry;
+                }
+            }
+        }
+
+        /// <summary>
+        /// UpdateBuildEntityMap_SQLSybase
+        /// </summary>
+        /// <param name="p_iGroupId"></param>
+        /// <param name="p_sStatus"></param>
+        /// <param name="sBESSynSetting"></param>
+        /// <param name="p_bSetUpdatedFlag"></param>
+        private void UpdateBuildEntityMap_SQLSybase(int p_iGroupId, string p_sStatus, string sBESSynSetting, bool p_bSetUpdatedFlag)
+        {
+          string  sSQL = string.Empty;
+            if ((p_bSetUpdatedFlag || m_sOverideFlag.Trim() == "1") && (sBESSynSetting.ToUpper() == "FALSE" || p_sStatus == "NEW"))
+            {
+                sSQL = "UPDATE GROUP_MAP SET UPDATED_FLAG=-1,STATUS_FLAG=0 WHERE DELETED_FLAG=0 AND SUPER_GROUP_ID=" + p_iGroupId;
+            }
+            if (!string.IsNullOrEmpty(sSQL))
+            {
+                RunSql(sSQL, m_objDbConnection);
+            }
+        }
+        /// <summary>
+        /// BuildEntityMap for DB2
+        /// </summary>
+        /// <param name="p_iGroupId">Group Id</param>
+        /// <param name="p_sAdjTextTypes"></param>
+        private void BuildEntityMap_DB2(int p_iGroupId, bool p_bEntitiessChanged, string p_sStatus)
+		{
+			string sSQL = "";
+			
+			string sGroupId = "";
+            string sSchema = "";
+            string sBrokerWhere = "";
+            string sTables = VIEW_TABLES + "POLICY|POLICY_ENH";
+	
+
+                if ((sBESSynSetting.ToUpper() != "FALSE" || p_sStatus == "NEW") && p_bEntitiessChanged)
+                { 
+                    DropBESGroup_DB2(p_iGroupId);
+                
+                    InsertBuildEntityMap_DB2(p_iGroupId);
+
+
+                }
+				if(!m_bIsAllOrgEntities)
+				{
+                    if (m_sAdjTypes != "")
+                        sTables = sTables + "ADJUST_DATED_TEXT|";
+
+                    sSQL = "SELECT TABSCHEMA FROM SYSCAT.TABLES WHERE TABNAME = 'SYS_PARMS' AND TYPE = 'T'";
+                    using (DbReader objDbReader = DbFactory.GetDbReader(m_sConnString, sSQL))
+                    {
+                        if (objDbReader.Read())
+                        {
+
+                            sSchema = objDbReader["TABSCHEMA"].ToString().ToUpper();
+
+                        }
+                    }
+                    BuildEntityMapCreateView2_DB2(sSchema, sGroupId, sTables);
+          
+                    if (m_bIsBrokerSupport && m_sBrokers != "")
+                        sBrokerWhere = " AND SEC_BROKER_EID IN (" + m_sBrokers + ",0)";
+                    BuildEntityMapCreateView_DB2(m_bIsBrokerSupport, m_sBrokers, sGroupId, p_iGroupId, m_sInsurers, sSchema, sBrokerWhere);
+                    if (m_sAdjTypes != "")
+                    {
+                        BuildEntityMapCreateView3_DB2(sGroupId, sSchema);
+                    }
+                }
+			
+		}	
+        private void BuildEntityMapCreateView3_DB2(string sGroupId, string sSchema)
+        {
+            string sSQL = "";
+            
+                sSQL = "CREATE VIEW sg" + sGroupId + ".ADJUST_DATED_TEXT AS SELECT ADJUST_DATED_TEXT.* FROM "
+                                + sSchema + ".ADJUST_DATED_TEXT WHERE ";
+                if (m_sAdjTypes.Substring(0, 1) == "-")
+                    sSQL = sSQL + " TEXT_TYPE_CODE NOT IN (" + m_sAdjTypes.Substring(1) + ")";
+                else
+                    sSQL = sSQL + " TEXT_TYPE_CODE IN (" + m_sAdjTypes + ")";
+                CreateView(sSQL, m_objDbConnection);
+                CreateView("GRANT ALL ON sg" + sGroupId + ".ADJUST_DATED_TEXT TO USER sg" + sGroupId, m_objDbConnection);
+
+        }
+        private void BuildEntityMapCreateView2_DB2(string sSchema, string sGroupId, string sTables)
+        {
+            string sSQL = "";
+            string sTableName = "";
+            
+                sSQL = "SELECT TABNAME FROM SYSCAT.TABLES WHERE TABSCHEMA = '" + sSchema + "' AND TYPE = 'T' ORDER BY TABNAME";
+                using (DbReader objDbReader = DbFactory.GetDbReader(m_sConnString, sSQL))
+                {
+                    while (objDbReader.Read())
+                    {
+                        sTableName = objDbReader["TABNAME"].ToString().ToUpper();
+                        sSQL = "GRANT ALL ON " + sSchema + "." + sTableName + " TO USER sg" + sGroupId;
+                        RunSql(sSQL, m_objDbConnection);
+
+                        if (sTables.IndexOf(sTableName + "|") == -1 && sTableName.Substring(0, 2).ToLower() == "s_" && sTableName.Substring(0, 2).ToLower() == "m_")
+                        {
+                            sSQL = "SELECT TABNAME FROM SYSCAT.TABLES WHERE TABSCHEMA = 'SG" + sGroupId + "' AND TYPE = 'A' AND TABNAME = '" + sTableName + "'";
+                            using (DbReader objTempDbReader = DbFactory.GetDbReader(sSQL, m_sConnString))
+                            {
+                                if (objTempDbReader.Read())
+                                {
+
+                                    sSQL = "CREATE ALIAS sg" + sGroupId + "." + sTableName + " FOR " + sSchema + "." + sTableName;
+                                    RunSql(sSQL, m_objDbConnection);
+                                    sSQL = "GRANT ALL ON sg" + sGroupId + "." + sTableName + " TO USER sg" + sGroupId;
+                                    CreateView(sSQL, m_objDbConnection);
+                                }
+                            }
+                        }
+                    }
+
+                }
+        }
+        private void InsertBuildEntityMap_DB2(int p_iGroupId)
+        {
+            string sSQL = "";
+            string sEntry = "";
+            string sPrevEntry = "";
+            string sGroupId = "";
+            
+                RunSql("INSERT INTO ENTITY_MAP(ENTITY_ID,GROUP_ID) VALUES (0," + p_iGroupId + ")", m_objDbConnection);
 
                     if (!m_bIsAllOrgEntities)
                     {
@@ -3757,71 +3276,39 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                     sGroupId = string.Format("{0:00000}", p_iGroupId);
 
-                    if (m_bIsAllOrgEntities)
-                        sSQL = "INSERT INTO ENTITY_MAP_USER (USER_NAME,GROUP_ID,DEPT_EID) VALUES ('DBO', " + p_iGroupId + ",0)";
-                    else
-                        sSQL = "INSERT INTO ENTITY_MAP_USER (USER_NAME,GROUP_ID,DEPT_EID) VALUES ('sg" + sGroupId + "', " + p_iGroupId + ",0)";
-                    try
-                    {
-                        RunSql(sSQL, m_objDbConnection);
-                    }
-                    catch (Exception) { }
-                }
-				if(!m_bIsAllOrgEntities)
-				{
-					sSQL = "SELECT TABSCHEMA FROM SYSCAT.TABLES WHERE TABNAME = 'SYS_PARMS' AND TYPE = 'T'";
-					objDbReader = DbFactory.GetDbReader(m_sConnString,sSQL);
-					if(objDbReader != null)
-					{
-						if(objDbReader.Read())
-						{
-							sSchema = objDbReader["TABSCHEMA"].ToString().ToUpper();
-						}
-						if(objDbReader != null)
-							objDbReader.Close();
-					}
+                sSQL = m_bIsAllOrgEntities ? "INSERT INTO ENTITY_MAP_USER (USER_NAME,GROUP_ID,DEPT_EID) VALUES ('DBO', " + p_iGroupId + ",0)" : "INSERT INTO ENTITY_MAP_USER (USER_NAME,GROUP_ID,DEPT_EID) VALUES ('sg" + sGroupId + "', " + p_iGroupId + ",0)";
+                RunSql(sSQL, m_objDbConnection);
+    
+        }
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="m_bIsBrokerSupport"></param>
+        /// <param name="p_sBrokers"></param>
+        /// <param name="sGroupId"></param>
+        /// <param name="p_iGroupId"></param>
+        /// <param name="p_sInsurers"></param>
+        /// <param name="sBrokerWhere"></param>
+        /// <param name="sInsurerWhere"></param>
+        public void BuildEntityMapCreateView_DB2(bool m_bIsBrokerSupport,string p_sBrokers, string sGroupId, int p_iGroupId,string p_sInsurers, string sSchema,string sBrokerWhere)
+        {
+          
+            string sSQL = "";
+            LocalCache objLocalCache = null;
+            string sInsurerWhere = "";
 
-					sSQL = "SELECT TABNAME FROM SYSCAT.TABLES WHERE TABSCHEMA = '" + sSchema + "' AND TYPE = 'T' ORDER BY TABNAME";
-					objDbReader = DbFactory.GetDbReader(m_sConnString,sSQL);
-					if(objDbReader != null)
-					{
-						while(objDbReader.Read())
-						{
-							sTableName = objDbReader["TABNAME"].ToString().ToUpper();
-							sSQL = "GRANT ALL ON " + sSchema + "." + sTableName + " TO USER sg" + sGroupId;
-							RunSql(sSQL, m_objDbConnection);  
-
-							if(sTables.IndexOf(sTableName + "|") == -1 && sTableName.Substring(0,2).ToLower() == "s_" && sTableName.Substring(0,2).ToLower() == "m_")
-							{
-								sSQL = "SELECT TABNAME FROM SYSCAT.TABLES WHERE TABSCHEMA = 'SG" + sGroupId + "' AND TYPE = 'A' AND TABNAME = '" + sTableName + "'";
-								objTempDbReader = DbFactory.GetDbReader(sSQL,m_sConnString);
-								if(objTempDbReader != null)
-								{
-									if(objTempDbReader.Read())
-									{
-										sSQL = "CREATE ALIAS sg" + sGroupId + "." + sTableName + " FOR " + sSchema + "." + sTableName;
-										RunSql(sSQL, m_objDbConnection);
-										sSQL = "GRANT ALL ON sg" + sGroupId + "." + sTableName + " TO USER sg" + sGroupId;
-										CreateView(sSQL, m_objDbConnection);  
-									}
-									if(objTempDbReader != null)
-										objTempDbReader.Close();
-								}	
-							}
-						}
-						if(objDbReader != null)
-							objDbReader.Close();
-					}
-
-					sOrgWhere = "SEC_DEPT_EID IN (SELECT EM.ENTITY_ID FROM ENTITY_MAP EM WHERE EM.GROUP_ID = " + p_iGroupId + ")";
-					if(m_bIsBrokerSupport && p_sBrokers != "")
-						sBrokerWhere = " AND SEC_BROKER_EID IN (" + p_sBrokers + ",0)";
-					if(m_bIsInsurerSupport && p_sInsurers != "")
-						sInsurerWhere = " AND SEC_INSURER_EID IN (" + p_sInsurers + ",0)";
-
-					CreateView("CREATE VIEW sg" + sGroupId + ".CLAIM AS SELECT CLAIM.* FROM " + 
-						sSchema + ".CLAIM WHERE " + sOrgWhere + sBrokerWhere + sInsurerWhere,m_objDbConnection);
-					CreateView("GRANT ALL ON sg" + sGroupId + ".CLAIM TO USER sg" + sGroupId,m_objDbConnection);
+            try
+            {
+               
+               
+                
+                if (m_bIsInsurerSupport && p_sInsurers != "")
+                    sInsurerWhere = " AND SEC_INSURER_EID IN (" + p_sInsurers + ",0)";
+                string sOrgWhere = "SEC_DEPT_EID IN (SELECT EM.ENTITY_ID FROM ENTITY_MAP EM WHERE EM.GROUP_ID = " + p_iGroupId + ")";
+                
+                CreateView("CREATE VIEW sg" + sGroupId + ".CLAIM AS SELECT CLAIM.* FROM " +
+                    sSchema + ".CLAIM WHERE " + sOrgWhere + sBrokerWhere + sInsurerWhere, m_objDbConnection);
+                CreateView("GRANT ALL ON sg" + sGroupId + ".CLAIM TO USER sg" + sGroupId, m_objDbConnection);
 
 					CreateView("CREATE VIEW sg" + sGroupId + ".CLAIMANT AS SELECT CLAIMANT.* FROM " + 
 						sSchema + ".CLAIMANT WHERE " + sOrgWhere + sBrokerWhere + sInsurerWhere,m_objDbConnection);
@@ -3861,114 +3348,43 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					CreateView(sSQL, m_objDbConnection); 
 					CreateView("GRANT ALL ON sg" + sGroupId + ".POLICY TO USER sg" + sGroupId,m_objDbConnection);
 
-                    objLocalCache = new LocalCache(m_sConnString, m_iClientId, configKeys, connectionStrings);
-                    sSQL = "CREATE VIEW sg" + sGroupId + ".POLICY_ENH AS SELECT POLICY_ENH.* FROM " + sSchema + ".POLICY_ENH " +
-                        "WHERE POLICY_ID IN (SELECT PXII.POLICY_ID FROM " + sSchema + ".POLICY_X_INSURED PXII," +
-                        sSchema + ".ENTITY_MAP EMI WHERE PXII.INSURED_EID = EMI.ENTITY_ID AND EMI.GROUP_ID = " + p_iGroupId + ")";
-                    if (m_bIsBrokerSupport && p_sBrokers != "")
-                        sSQL += " AND BROKER_EID IN (" + p_sBrokers + ",0)";
-                    if (m_bIsInsurerSupport && p_sInsurers != "")
-                        sSQL += " AND INSURER_EID IN (" + p_sBrokers + ",0)";
-                    CreateView(sSQL, m_objDbConnection);
-                    CreateView("GRANT ALL ON sg" + sGroupId + ".POLICY_ENH TO USER sg" + sGroupId, m_objDbConnection);
+                sSQL = "CREATE VIEW sg" + sGroupId + ".POLICY_ENH AS SELECT POLICY_ENH.* FROM " + sSchema + ".POLICY_ENH " +
+                    "WHERE POLICY_ID IN (SELECT PXII.POLICY_ID FROM " + sSchema + ".POLICY_X_INSURED PXII," +
+                    sSchema + ".ENTITY_MAP EMI WHERE PXII.INSURED_EID = EMI.ENTITY_ID AND EMI.GROUP_ID = " + p_iGroupId + ")";
+                if (m_bIsBrokerSupport && p_sBrokers != "")
+                    sSQL += " AND BROKER_EID IN (" + p_sBrokers + ",0)";
+                if (m_bIsInsurerSupport && p_sInsurers != "")
+                    sSQL += " AND INSURER_EID IN (" + p_sBrokers + ",0)";
+                CreateView(sSQL, m_objDbConnection);
+                CreateView("GRANT ALL ON sg" + sGroupId + ".POLICY_ENH TO USER sg" + sGroupId, m_objDbConnection);
 
-                    objLocalCache = new LocalCache(m_sConnString, m_iClientId, configKeys, connectionStrings);
-					sSQL = "CREATE VIEW sg" + sGroupId + ".ENTITY AS SELECT ENTITY.* FROM " + sSchema + ".ENTITY " + 
-						"WHERE " +sOrgWhere;
-					if(m_bIsBrokerSupport && p_sBrokers != "")
-						sSQL += " AND (ENTITY.ENTITY_TABLE_ID <> " + objLocalCache.GetTableId("BROKER") + " OR ENTITY.ENTITY_ID IN (" + p_sBrokers + "))";
-					if(m_bIsInsurerSupport && p_sInsurers != "")
-						sSQL += " AND (ENTITY.ENTITY_TABLE_ID <> " + objLocalCache.GetTableId("INSURERS") + " OR ENTITY.ENTITY_ID IN (" + p_sInsurers + "))";
-					CreateView(sSQL, m_objDbConnection); 
-					CreateView("GRANT ALL ON sg" + sGroupId + ".ENTITY TO USER sg" + sGroupId,m_objDbConnection);
-
-					if(p_sAdjTextTypes != "")
-					{
-						sSQL = "CREATE VIEW sg" + sGroupId + ".ADJUST_DATED_TEXT AS SELECT ADJUST_DATED_TEXT.* FROM " 
-							+ sSchema + ".ADJUST_DATED_TEXT WHERE ";
-						if(p_sAdjTextTypes.Substring(0,1) == "-")
-							sSQL = sSQL + " TEXT_TYPE_CODE NOT IN (" + p_sAdjTextTypes.Substring(1)  + ")";
-						else
-							sSQL = sSQL + " TEXT_TYPE_CODE IN (" + p_sAdjTextTypes + ")";
-						CreateView(sSQL, m_objDbConnection);
-						CreateView("GRANT ALL ON sg" + sGroupId + ".ADJUST_DATED_TEXT TO USER sg" + sGroupId,m_objDbConnection);
-
-					}
-				}
-			}
-			finally
-			{ 
-				if(objDbReader != null)
-					objDbReader.Dispose();
-
-				if(objTempDbReader != null)
-					objTempDbReader.Dispose();
-
-				if(objLocalCache != null)
-					objLocalCache.Dispose();
-			}
-		}	
-
+                objLocalCache = new LocalCache(m_sConnString, m_iClientId, configKeys, connectionStrings);
+                sSQL = "CREATE VIEW sg" + sGroupId + ".ENTITY AS SELECT ENTITY.* FROM " + sSchema + ".ENTITY " +
+                    "WHERE " + sOrgWhere;
+                if (m_bIsBrokerSupport && p_sBrokers != "")
+                    sSQL += " AND (ENTITY.ENTITY_TABLE_ID <> " + objLocalCache.GetTableId("BROKER") + " OR ENTITY.ENTITY_ID IN (" + p_sBrokers + "))";
+                if (m_bIsInsurerSupport && p_sInsurers != "")
+                    sSQL += " AND (ENTITY.ENTITY_TABLE_ID <> " + objLocalCache.GetTableId("INSURERS") + " OR ENTITY.ENTITY_ID IN (" + p_sInsurers + "))";
+                CreateView(sSQL, m_objDbConnection);
+                CreateView("GRANT ALL ON sg" + sGroupId + ".ENTITY TO USER sg" + sGroupId, m_objDbConnection);
+            }
+            finally
+            {
+                if (objLocalCache != null)
+                    objLocalCache.Dispose();
+            }
+           
+        }
 		/// <summary>
 		/// BuildEntityMap for Oracle
 		/// </summary>
 		/// <param name="p_iGroupId">Group Id</param>
 		/// <param name="p_sAdjTextTypes"></param>
-        private void BuildEntityMap_Oracle(int p_iGroupId, string p_sBrokers, string p_sInsurers, string p_sAdjTextTypes, List<int> p_lstGroupIds, bool p_bSetUpdatedFlag, bool p_bEntitiessChanged, string p_sStatus)
+        private void BuildEntityMap_Oracle(int p_iGroupId, List<int> p_lstGroupIds, bool p_bSetUpdatedFlag, bool p_bEntitiessChanged, string p_sStatus)
 		{
-			string sTables = "";
 			string sSQL = "";
-			string sEntry = "";
-			string sPrevEntry = "";
-            string sEncriptUser = "";
-			DbReader objDbReader = null;
-			DbReader objTempDbReader = null;
-            DbReader objRdr = null;                   
-			LocalCache objLocalCache = null;
-            XmlDocument objXml = null;               
-            XmlNode objXmlNode = null; 
-			string sDBO = "";
-            bool bViewOnlyBesForOracle = false; 
-            bool bEnhanceBesForOracle = false; 
+           
             StringBuilder sGroupIds = new StringBuilder();
-
-            try
-            {
-                objXml = new XmlDocument();
-                string strContent = RMSessionManager.GetCustomContent(m_iClientId, configKeys, connectionStrings);
-                if (!string.IsNullOrEmpty(strContent))
-                {
-                    objXml.LoadXml(strContent);
-                    objXmlNode = objXml.SelectSingleNode("//SpecialSettings/ViewOnlyBES");
-                    if (objXmlNode != null)
-                    {
-                        if (objXmlNode.InnerText == "-1")
-                        {
-                            bViewOnlyBesForOracle = true;
-                        }
-                    }
-                    objXmlNode = objXml.SelectSingleNode("//SpecialSettings/EnhanceBES");
-                    if (objXmlNode != null)
-                    {
-                        if (objXmlNode.InnerText == "-1")
-                        {
-                            bEnhanceBesForOracle = true;
-                        }
-                    }
-                }
-                sDBO = m_sDBOUserId;
-                if (bViewOnlyBesForOracle)
-                    sTables = VIEW_TABLES + "FINANCIAL_HIST|POLICY|POLICY_ENH|";
-                else
-                    sTables = VIEW_TABLES + "POLICY|POLICY_ENH|";
-
-                if (!bEnhanceBesForOracle)
-                {
-                    if (p_sAdjTextTypes != "")
-                        sTables = sTables + "ADJUST_DATED_TEXT|";
-                }
-                else
-                    sTables = sTables + "ADJUST_DATED_TEXT|";
 
                 foreach (int iGroupId in p_lstGroupIds)
                 {
@@ -3976,88 +3392,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         sGroupIds.Append(",");
                     sGroupIds.Append(iGroupId.ToString());
                 }
-                if ((sBESSynSetting.ToUpper() != "FALSE" || p_sStatus == "NEW") && p_bEntitiessChanged)
-                    DropBESGroup_Oracle(p_iGroupId, sGroupIds);
-                if ((sBESSynSetting.ToUpper() != "FALSE" || p_sStatus == "NEW") && p_bEntitiessChanged)
-                {
-                    if (m_sCheckDefer != "1")                        
-                    {
+                BuildEntityMap_OracleQuery(p_iGroupId, p_lstGroupIds, p_bSetUpdatedFlag, p_bEntitiessChanged, p_sStatus, sGroupIds);
 
-                        m_objDbCommand.CommandText = "INSERT INTO ENTITY_MAP(ENTITY_ID,GROUP_ID) VALUES (0," + p_iGroupId + ")";
-                        m_objDbCommand.ExecuteNonQuery();
-
-                        if (!m_bIsAllOrgEntities)
-                        {
-                            for (int i = 0; i < arDeptList.Count; i++)
-                            {
-                                if (Conversion.ConvertStrToInteger(arDeptList[i].ToString()) != 0)
-                                {
-                                    sSQL = "INSERT INTO ENTITY_MAP (ENTITY_ID,GROUP_ID) VALUES (" + arDeptList[i] + "," + p_iGroupId + ")";
-                                    m_objDbCommand.CommandText = sSQL;
-                                    m_objDbCommand.ExecuteNonQuery();
-                                }
-                            }
-                            for (int i = 0; i < arParentList.Count; i++)
-                            {
-                                sEntry = Conversion.ConvertObjToStr(arParentList[i]);
-                                if (sEntry != "0,0" && sEntry != sPrevEntry)
-                                {
-                                    sSQL = "INSERT INTO ENTITY_MAP (ENTITY_ID,GROUP_ID) VALUES (" +
-                                        sEntry.Substring(0, sEntry.IndexOf(",")) + "," + p_iGroupId + ")";
-                                    m_objDbCommand.CommandText = sSQL;
-                                    m_objDbCommand.ExecuteNonQuery();
-                                }
-                                sPrevEntry = sEntry;
-                            }
-                        }
-                    }
-
-                    foreach (int iUserGroupId in p_lstGroupIds)
-                    {
-                        if (m_bIsAllOrgEntities)
-                            sSQL = "INSERT INTO ENTITY_MAP_USER (USER_NAME,GROUP_ID,DEPT_EID) VALUES ('" + sDBO + "', " + iUserGroupId + ",0)";
-                        else
-                        {
-                            sEncriptUser = FormatBESUserName(Conversion.ConvertStrToInteger(m_sDSNId), m_sConnString, iUserGroupId);
-                            sSQL = "INSERT INTO ENTITY_MAP_USER (USER_NAME,GROUP_ID,DEPT_EID) VALUES ('" + sEncriptUser + "', " + iUserGroupId + ",0)";
-                        }
-                        try
-                        {
-                            m_objDbCommand.CommandText = sSQL;
-                            m_objDbCommand.ExecuteNonQuery();
-
-                        }
-                        catch (Exception) { }
-                        if (!m_bIsAllOrgEntities)
-                        {
-                            if ((p_bSetUpdatedFlag || m_sOverideFlag.Trim() == "1") && (sBESSynSetting.ToUpper() == "FALSE" || p_sStatus == "NEW")) 
-                            {
-                                sSQL = "UPDATE GROUP_MAP SET UPDATED_FLAG=-1,STATUS_FLAG=0 WHERE DELETED_FLAG=0 AND SUPER_GROUP_ID=" + p_iGroupId + " AND GROUP_ID=" + iUserGroupId;
-                                RunSql(sSQL, m_objDbConnection);
-                            }
-                        }
-                    }
-                }
-            }
-
-            finally
-            {
-                if (objDbReader != null)
-                    objDbReader.Close();
-
-                if (objTempDbReader != null)
-                    objTempDbReader.Dispose();
-
-                if (objLocalCache != null)
-                    objLocalCache.Dispose();
-                if (objRdr != null)
-                    objRdr.Dispose();
-                objXml = null;
-                objXml = null;
-                objXmlNode = null;
-                bViewOnlyBesForOracle = false;
-                bEnhanceBesForOracle = false;
-            }
             if (!m_bIsAllOrgEntities)
             {
                 sSQL = string.Empty;
@@ -4066,28 +3402,96 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     
                     sSQL = "UPDATE GROUP_MAP SET UPDATED_FLAG=-1,STATUS_FLAG=0 WHERE DELETED_FLAG=0 AND SUPER_GROUP_ID=" + p_iGroupId;
                 }
-                
-                try
+                if (!string.IsNullOrEmpty(sSQL))
                 {
-                    if (!string.IsNullOrEmpty(sSQL))
-                    {
-                        m_objDbCommand.CommandText = sSQL;
-                        m_objDbCommand.ExecuteNonQuery();
-                    }
-                }
-                catch (Exception)
-                {
-                    throw; 
+                    RunSql(sSQL, m_objDbConnection);
                 }
             }
 		}
+        /// <summary>
+        /// BuildEntityMap_OracleQuery
+        /// </summary>
+        private void BuildEntityMap_OracleQuery(int p_iGroupId, List<int> p_lstGroupIds, bool p_bSetUpdatedFlag, bool p_bEntitiessChanged, string p_sStatus, StringBuilder sGroupIds)
+        {
+           
+           
+            if ((sBESSynSetting.ToUpper() != "FALSE" || p_sStatus == "NEW") && p_bEntitiessChanged)
+                DropBESGroup_Oracle(p_iGroupId, sGroupIds);
+            if ((sBESSynSetting.ToUpper() != "FALSE" || p_sStatus == "NEW") && p_bEntitiessChanged && m_sCheckDefer != "1")
+            {
+                m_objDbCommand.CommandText = "INSERT INTO ENTITY_MAP(ENTITY_ID,GROUP_ID) VALUES (0," + p_iGroupId + ")";
+                RunSql(m_objDbCommand.CommandText, m_objDbConnection);
 
-		/// <summary>
-		/// Returns the new connection string with DBA role.
-		/// </summary>
-		/// <param name="p_objXMLDocument">XML Doc</param>
-		/// <returns>connection String</returns>
-		public string GetNewConnString(XmlDocument p_objXMLDocument)
+
+                if (!m_bIsAllOrgEntities)
+                {
+                    InsertENTITY_MAP(p_iGroupId);
+                }
+            }
+            InsertENTITYMAPUSER(p_lstGroupIds, p_bSetUpdatedFlag,p_sStatus,p_iGroupId);
+            
+
+        }
+        public void InsertENTITY_MAP(int p_iGroupId)
+        {
+            string sSQL = "";
+            string sEntry = "";
+            string sPrevEntry = "";
+            for (int i = 0; i < arDeptList.Count; i++)
+            {
+                if (Conversion.ConvertStrToInteger(arDeptList[i].ToString()) != 0)
+                {
+                    sSQL = "INSERT INTO ENTITY_MAP (ENTITY_ID,GROUP_ID) VALUES (" + arDeptList[i] + "," + p_iGroupId + ")";
+                    RunSql(sSQL, m_objDbConnection);
+                }
+            }
+            for (int i = 0; i < arParentList.Count; i++)
+            {
+                sEntry = Conversion.ConvertObjToStr(arParentList[i]);
+                if (sEntry != "0,0" && sEntry != sPrevEntry)
+                {
+                    sSQL = "INSERT INTO ENTITY_MAP (ENTITY_ID,GROUP_ID) VALUES (" +
+                        sEntry.Substring(0, sEntry.IndexOf(",")) + "," + p_iGroupId + ")";
+                    RunSql(sSQL, m_objDbConnection);
+                }
+                sPrevEntry = sEntry;
+            }
+        }
+        /// <summary>
+        /// InsertENTITYMAPUSER
+        /// </summary>
+        /// <param name="p_lstGroupIds"></param>
+        /// <param name=""></param>
+        private void InsertENTITYMAPUSER(List<int> p_lstGroupIds,bool p_bSetUpdatedFlag,string p_sStatus, int p_iGroupId)
+        {
+            string sSQL = "";
+            foreach (int iUserGroupId in p_lstGroupIds)
+            {
+                if (m_bIsAllOrgEntities)
+                    sSQL = "INSERT INTO ENTITY_MAP_USER (USER_NAME,GROUP_ID,DEPT_EID) VALUES ('" + m_sDBOUserId + "', " + iUserGroupId + ",0)";
+                else
+                {
+                    string sEncriptUser = FormatBESUserName(Conversion.ConvertStrToInteger(m_sDSNId), m_sConnString, iUserGroupId);
+                    sSQL = "INSERT INTO ENTITY_MAP_USER (USER_NAME,GROUP_ID,DEPT_EID) VALUES ('" + sEncriptUser + "', " + iUserGroupId + ",0)";
+                }
+
+                RunSql(sSQL, m_objDbConnection);
+
+
+
+                if (!m_bIsAllOrgEntities && ((p_bSetUpdatedFlag || m_sOverideFlag.Trim() == "1") && (sBESSynSetting.ToUpper() == "FALSE" || p_sStatus == "NEW")))
+                {
+                    sSQL = "UPDATE GROUP_MAP SET UPDATED_FLAG=-1,STATUS_FLAG=0 WHERE DELETED_FLAG=0 AND SUPER_GROUP_ID=" + p_iGroupId + " AND GROUP_ID=" + iUserGroupId;
+                    RunSql(sSQL, m_objDbConnection);
+                }
+            }
+        }
+        /// <summary>
+        /// Returns the new connection string with DBA role.
+        /// </summary>
+        /// <param name="p_objXMLDocument">XML Doc</param>
+        /// <returns>connection String</returns>
+        public string GetNewConnString(XmlDocument p_objXMLDocument)
 		{
 			int iPos = 0;
 			string sUserId = "";
@@ -4121,152 +3525,28 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
 		private void DropView(string p_sSql, DbConnection p_objConnection)
 		{
-			try
-			{
 				p_objConnection.ExecuteNonQuery(p_sSql); 
-			}
-			catch{}
-		}
-
-        private void DropOraView(string p_sSql, DbCommand p_objCommand)
-        {
-            try
-            {
-                p_objCommand.CommandText = p_sSql;
-                p_objCommand.ExecuteNonQuery();
-            }
-            catch { }
         }
-
-		private void DropIndex(string p_sSql, DbConnection p_objConnection)
-		{
-			try
-			{
-				p_objConnection.ExecuteNonQuery(p_sSql); 
-			}
-			catch{}
-		}
-
-		private void CreateIndex(string p_sSql, DbConnection p_objConnection)
-		{
-			try
-			{
-				p_objConnection.ExecuteNonQuery(p_sSql); 
-			}
-			catch{}
-		}
 
 		private void CreateView(string p_sSql, DbConnection p_objConnection)
 		{
-			try
-			{
 				p_objConnection.ExecuteNonQuery(p_sSql); 
-			}
-			catch{}
 		}
-
-        private void CreateOraView(string p_sSql, DbCommand p_objCommand)
+ 
+        private void RunSql(string p_sSql, DbConnection p_objConnection)
         {
             try
             {
-                p_objCommand.CommandText = p_sSql;
-                p_objCommand.ExecuteNonQuery();
+                p_objConnection.ExecuteNonQuery(p_sSql);
             }
-            catch(Exception) {}
+            catch (Exception ex)
+            {
+                if (!ex.Message.Contains("PK_ORG_SECURITY_USER"))
+                {
+                    throw;
+                }
+            }
         }
-
-		private void DropTrigger(string p_sSql, DbConnection p_objConnection)
-		{
-			try
-			{
-				p_objConnection.ExecuteNonQuery(p_sSql); 
-			}
-			catch{}
-		}
-
-		private void DropUserAccount(string p_sSPName, string p_sParams, DbConnection p_objDbConnection)
-		{
-			DbCommand objCommand = null;
-			DbParameter objParms = null;
-
-			try
-			{
-				objCommand = p_objDbConnection.CreateCommand(); 
-				objCommand.CommandType = System.Data.CommandType.StoredProcedure;
-				objCommand.CommandText = p_sSPName;
-
-				objParms =  objCommand.CreateParameter();
-				objParms.Value = p_sParams;
-				objParms.ParameterName = "@name_in_db";
-				objParms.Direction = System.Data.ParameterDirection.Input;
-				    
-				objCommand.Parameters.Add(objParms);  
-				objCommand.CommandTimeout=5;
-				objCommand.ExecuteNonQuery();
-			}
-			finally
-			{
-				if(objParms != null)
-					objParms = null;
-
-				if(objCommand != null)
-					objCommand = null;
-			}
-		}
-
-		private void DropUserAccount(string p_sSql, string p_sConnectionString)
-		{
-			try
-			{
-                DbFactory.GetDataSet(p_sConnectionString, p_sSql, m_iClientId);
-			}
-			catch{}
-		}
-
-		private void AddUserAccount(string p_sSql, string p_sConnectionString)
-		{
-			try
-			{
-                DbFactory.GetDataSet(p_sConnectionString, p_sSql, m_iClientId);
-			}
-			catch(Exception p_objExp)
-			{
-				string sExp = p_objExp.Message; 
-			}
-		}
-
-		private void DropUserAccount(string p_sSql, DbConnection p_objConnection)
-		{
-			try
-			{
-				p_objConnection.ExecuteNonQuery(p_sSql);
-			}
-			catch{}
-		}
-
-		private void AddUserAccount(string p_sSql, DbConnection p_objConnection)
-		{
-			try
-			{
-				p_objConnection.ExecuteNonQuery(p_sSql);
-			}
-			catch(Exception p_objExp)
-			{
-				string sExp = p_objExp.Message; 
-			}
-		}
-
-		private void RunSql(string p_sSql, DbConnection p_objConnection)
-		{
-			try
-			{
-				p_objConnection.ExecuteNonQuery(p_sSql);  
-			}
-			catch(Exception p_objExp)
-			{
-				throw p_objExp;
-			}
-		}
 
         private void EnumDepts(int p_iEntityId, DbConnection p_objDbConnection)
         {
@@ -4275,65 +3555,47 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             int iDeptId = 0;
             int iEntityId = 0;
             int iParentId = 0;
-            DbReader objDBReader = null;
             string sAbbr = "";
             string sName = "";
-            LocalCache objLocalCache = null;
             string sConnString = "";
-            DbConnection objDbConnection = null;
 
-            try
-            {
-                objLocalCache = new LocalCache(m_sConnString, m_iClientId, configKeys, connectionStrings);
-                iTableId = objLocalCache.GetOrgTableId(p_iEntityId);
-                objLocalCache.Dispose();
-                sConnString = p_objDbConnection.ConnectionString;
-                objDbConnection = DbFactory.GetDbConnection(sConnString);
-                objDbConnection.Open();
-                if (arDeptList.IndexOf(p_iEntityId) < 0)
-                    arDeptList.Add(p_iEntityId);
-                sOrgTableName = Conversion.EntityTableIdToOrgTableName(iTableId);
-                int iClientID = Conversion.ConvertObjToInt(objDbConnection.ExecuteScalar(String.Format("SELECT CLIENT_EID FROM ORG_HIERARCHY WHERE {0}_EID={1}", sOrgTableName, p_iEntityId)), m_iClientId);
-                objDBReader = objDbConnection.ExecuteReader(String.Format("SELECT DEPARTMENT_EID FROM ORG_HIERARCHY WHERE {0}_EID={1}", sOrgTableName, p_iEntityId));
-                if (objDBReader != null)
+                using (LocalCache objLocalCache = new LocalCache(m_sConnString, m_iClientId, configKeys, connectionStrings))
                 {
-                    while (objDBReader.Read())
+                    iTableId = objLocalCache.GetOrgTableId(p_iEntityId);
+
+                    sConnString = p_objDbConnection.ConnectionString;
+                    using (DbConnection objDbConnection = DbFactory.GetDbConnection(sConnString))
                     {
-                        iDeptId = Conversion.ConvertObjToInt(objDBReader["DEPARTMENT_EID"].ToString(), m_iClientId);
-                        if (arDeptList.IndexOf(iDeptId) < 0)
-                            arDeptList.Add(iDeptId);
-                        iEntityId = iDeptId;
-                        while (iEntityId != iClientID && iEntityId != 0)
+                        objDbConnection.Open();
+                        if (arDeptList.IndexOf(p_iEntityId) < 0)
+                            arDeptList.Add(p_iEntityId);
+                        sOrgTableName = Conversion.EntityTableIdToOrgTableName(iTableId);
+                        int iClientID = Conversion.ConvertObjToInt(objDbConnection.ExecuteScalar(String.Format("SELECT CLIENT_EID FROM ORG_HIERARCHY WHERE {0}_EID={1}", sOrgTableName, p_iEntityId)), m_iClientId);
+                        using (DbReader objDBReader = objDbConnection.ExecuteReader(String.Format("SELECT DEPARTMENT_EID FROM ORG_HIERARCHY WHERE {0}_EID={1}", sOrgTableName, p_iEntityId)))
                         {
-                            objLocalCache = new LocalCache(m_sConnString, m_iClientId, configKeys, connectionStrings);
-                            iTableId = objLocalCache.GetOrgTableId(iEntityId);
-                            objLocalCache.GetParentOrgInfo(iDeptId, iTableId - 1, ref sAbbr, ref sName, ref iParentId);
-                            if (arDeptList.IndexOf(iParentId) < 0)
-                                arDeptList.Add(iParentId);
-                            iEntityId = iParentId;
-                            objLocalCache.Dispose();
+
+                            while (objDBReader.Read())
+                            {
+                                iDeptId = Conversion.ConvertObjToInt(objDBReader["DEPARTMENT_EID"].ToString(), m_iClientId);
+                                if (arDeptList.IndexOf(iDeptId) < 0)
+                                    arDeptList.Add(iDeptId);
+                                iEntityId = iDeptId;
+                                while (iEntityId != iClientID && iEntityId != 0)
+                                {
+                                    iTableId = objLocalCache.GetOrgTableId(iEntityId);
+                                    objLocalCache.GetParentOrgInfo(iDeptId, iTableId - 1, ref sAbbr, ref sName, ref iParentId);
+                                    if (arDeptList.IndexOf(iParentId) < 0)
+                                        arDeptList.Add(iParentId);
+                                    iEntityId = iParentId;
+
+                                }
+                            }
+
                         }
+
                     }
                 }
-                
             }
-            catch (Exception e)
-            {
-                throw (e);
-            }
-            finally
-            {
-                if (objDBReader != null)
-                {
-                    objDBReader.Dispose();
-                    objDBReader = null;
-                }
-                if (objDbConnection != null)
-                    objDbConnection.Dispose();
-
-                if (objLocalCache != null)
-                    objLocalCache.Dispose();
-            }
+           
         }
 	}
-}
