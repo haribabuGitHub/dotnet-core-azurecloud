@@ -18,7 +18,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	/// <summary>
 	///Purpose :   This class Creates, Edits, Fetches Funds Transactions Mapping.
 	/// </summary>
-	public class IAIABCFundsTransMapping:UtilityFormBase
+	public class IaiabcFundsTransMapping : UtilityFormBase
 	{
 		#region Input/Output Xml
 		/*
@@ -95,7 +95,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// String Array for Base Class fields
 		/// </summary>
-		private string[,] arrFields=
+		private readonly string[,] arrFields=
 		{
 			{"IAIABCBenefitType", "DN_CODE_ID"},
 			{"IAIABCTransactionType", "TRANS_CODE_ID"},
@@ -108,27 +108,26 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// Field Mapping with SQL queries
 		/// </summary>
-		private string[,] arrChilds = {
-			//{"XMLTag", "Query"}
+		private readonly string[,] arrChilds = {
 			{"IAIABCBenefitsList","SELECT TRANS_CODE_ID, DN_CODE_ID,IA_ROW_ID FROM IAIABC_FUNDS_MAPPI WHERE DN_NUMBER = '85'"},
 			{"IAIABCPaidToDateList","SELECT TRANS_CODE_ID, DN_CODE_ID,IA_ROW_ID FROM IAIABC_FUNDS_MAPPI WHERE DN_NUMBER = '95'"}
 									};
 		/// <summary>
 		/// User name
 		/// </summary>
-		private string m_sUserName="";
+		private readonly string m_sUserName;
 		
-        private int m_iClientId = 0;
+        private readonly int m_iClientId = 0;
 
 		/// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration localConfig;
+		private readonly IConfiguration localConfig;
 
 		/// <summary>
 		/// Connection String List property
 		/// </summary>
-		private ConnectionStrings connectionStrings;
+		private readonly ConnectionStrings connectionStrings;
 
 		#endregion
 
@@ -138,7 +137,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// Constructor
 		/// </summary>
 		/// <param name="p_sConnString">Connection string</param>
-		public IAIABCFundsTransMapping(string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+		public IaiabcFundsTransMapping(string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
             : base(p_sConnString, p_iClientId)
 		{
 			try
@@ -148,10 +147,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				connectionStrings = ConnectionStringKeys;
 				localConfig = configJson;
 				this.Initialize(); 
-			}
-			catch(RMAppException p_objEx)
-			{
-				throw p_objEx;
 			}
 			catch (Exception p_objEx)
 			{
@@ -164,7 +159,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// </summary>
 		/// <param name="p_sLoginName">Login Name</param>
 		/// <param name="p_sConnectionString">Connection String</param>
-        public IAIABCFundsTransMapping(string p_sLoginName, string p_sConnectionString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public IaiabcFundsTransMapping(string p_sLoginName, string p_sConnectionString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
             : base(p_sConnectionString, p_iClientId) 
 		{	
 			try
@@ -175,10 +170,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				localConfig = configJson;
 				connectionStrings = ConnectionStringKeys;
 				this.Initialize(); 
-			}
-			catch(RMAppException p_objEx)
-			{
-				throw p_objEx;
 			}
 			catch (Exception p_objEx)
 			{
@@ -201,10 +192,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				InitFields(arrFields);
 				base.ChildArray = arrChilds;	
 			}
-			catch(RMAppException p_objEx)
-			{
-				throw p_objEx;
-			}
 			catch (Exception p_objEx)
 			{
 				throw new RMAppException(Globalization.GetString("IAIABCFundsTransMapping.Initialize.Error",m_iClientId),p_objEx);
@@ -221,259 +208,98 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>Xml containing the data to be populated on screen</returns>
 		public XmlDocument Get(XmlDocument p_objXmlDocument,UserLogin objUser)
 		{
-			XmlNodeList objNodLst=null;
-			XmlElement objElement=null;
-			XmlNode objNode=null;
-			string sValue="";
+			XmlNodeList objNodLst;
+			XmlNode objNode;			
 			LocalCache objCache=null;
 			string sShortCode="";
 			string sShortDesc="";
-			string sTransType="";
-			string sTableId="";
-			string sValue1="";
+            string sValue1 ="";
 			string sValue2="";
-			string sMastReserType="";
-			DbReader objRead=null;
-			XmlNodeList objNodTmpLst =null;
-			StringBuilder sbSql=null;
+			DbReader objRead=null;			
+			StringBuilder sbSql;
+			XmlElement objElement;
 			try
-			{
-				XMLDoc = p_objXmlDocument;
-				Get();
-				objCache = new LocalCache(base.ConnectString, m_iClientId, localConfig, connectionStrings);
-				sTransType=objCache.GetTableId("TRANS_TYPES").ToString();
-				sMastReserType=objCache.GetTableId("MASTER_RESERVE").ToString();
-				
-				objCache.Dispose();
-				sbSql=new StringBuilder();
-				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TransactionTypeBenefits']");
-				sbSql.Append(" SELECT CODES.CODE_ID,CODES.SHORT_CODE,CODES_TEXT.CODE_DESC FROM CODES,CODES_TEXT ");
-				sbSql.Append(" WHERE CODES.TABLE_ID ="+sTransType);
-				sbSql.Append(" AND CODES.CODE_ID = CODES_TEXT.CODE_ID");
-				sbSql.Append(" AND CODES.RELATED_CODE_ID IN");
-				sbSql.Append(" (SELECT RESERVE_TYPE_CODE FROM SYS_LOB_RESERVES,CODES");
-				sbSql.Append(" WHERE RESERVE_TYPE_CODE = CODE_ID");
-				sbSql.Append(" AND RELATED_CODE_ID IN (SELECT CODE_ID FROM CODES WHERE TABLE_ID ="+sMastReserType+")");
-				sbSql.Append(" AND SYS_LOB_RESERVES.LINE_OF_BUS_CODE = 243)");
-				sbSql.Append(" AND CODES.DELETED_FLAG = 0 AND CODES_TEXT.LANGUAGE_CODE = 1033");
-				sbSql.Append(" ORDER BY CODES.SHORT_CODE, CODES_TEXT.CODE_DESC");
-               
-                sbSql = CommonFunctions.PrepareMultilingualQuery(sbSql.ToString(), "TRANS_TYPES", objUser.objUser.NlsCode, localConfig);
-               
-				objRead=DbFactory.GetDbReader(base.ConnectString,sbSql.ToString());
-				while (objRead.Read())
-				{
-					objElement=XMLDoc.CreateElement("option");
-					objElement.SetAttribute("value",Conversion.ConvertObjToStr(objRead.GetValue(0)));
-					objElement.InnerText=Conversion.ConvertObjToStr(objRead.GetValue(1)).Trim()+" "
-						+Conversion.ConvertObjToStr(objRead.GetValue(2)).Trim();
-					objNode.AppendChild(objElement);
-				}
-				if (!objRead.IsClosed)
-				{
-					objRead.Close();
-				}
-				sbSql=new StringBuilder();
-				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TransactionTypePaidToDate']");
-				sbSql.Append(" SELECT CODES.CODE_ID,CODES.SHORT_CODE,CODES_TEXT.CODE_DESC FROM CODES,CODES_TEXT ");
-				sbSql.Append(" WHERE CODES.TABLE_ID ="+sTransType);
-				sbSql.Append(" AND CODES.CODE_ID = CODES_TEXT.CODE_ID");
-				sbSql.Append(" AND CODES.RELATED_CODE_ID IN");
-				sbSql.Append(" (SELECT RESERVE_TYPE_CODE FROM SYS_LOB_RESERVES,CODES");
-				sbSql.Append(" WHERE RESERVE_TYPE_CODE = CODE_ID");
-				sbSql.Append(" AND RELATED_CODE_ID IN (SELECT CODE_ID FROM CODES WHERE TABLE_ID ="+sMastReserType+")");
-				sbSql.Append(" AND SYS_LOB_RESERVES.LINE_OF_BUS_CODE = 243)");
-				sbSql.Append(" AND CODES.DELETED_FLAG = 0  AND CODES_TEXT.LANGUAGE_CODE = 1033"); 
-				sbSql.Append(" ORDER BY CODES.SHORT_CODE, CODES_TEXT.CODE_DESC");
-               
-                sbSql = CommonFunctions.PrepareMultilingualQuery(sbSql.ToString(), "TRANS_TYPES", objUser.objUser.NlsCode, localConfig);
-               
-				objRead=DbFactory.GetDbReader(base.ConnectString,sbSql.ToString());
-				while (objRead.Read())
-				{
-					objElement=XMLDoc.CreateElement("option");
-					objElement.SetAttribute("value",Conversion.ConvertObjToStr(objRead.GetValue(0)));
-					objElement.InnerText=Conversion.ConvertObjToStr(objRead.GetValue(1)).Trim()+" "
-						+Conversion.ConvertObjToStr(objRead.GetValue(2)).Trim();
-					objNode.AppendChild(objElement);
-				}
-				if (!objRead.IsClosed)
-				{
-					objRead.Close();
-				}
-				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='IAIABCBenefits']");
+            {
+                XMLDoc = p_objXmlDocument;
+                Get();
                 objCache = new LocalCache(base.ConnectString, m_iClientId, localConfig, connectionStrings);
-				sTableId=objCache.GetTableId("IAIABC_PAY_DN85").ToString();
-				objCache.Dispose();
-				sbSql=new StringBuilder();
-				sbSql.Append(" SELECT CODES.CODE_ID, CODES.SHORT_CODE FROM CODES");
-				sbSql.Append(" WHERE CODES.TABLE_ID ="+sTableId);
-				sbSql.Append(" ORDER BY CODES.SHORT_CODE");
-				objRead=DbFactory.GetDbReader(base.ConnectString,sbSql.ToString());
-				while (objRead.Read())
-				{
-					objElement=XMLDoc.CreateElement("option");
-					objElement.SetAttribute("value",Conversion.ConvertObjToStr(objRead.GetValue("CODE_ID")));
-					objElement.InnerText=Conversion.ConvertObjToStr(objRead.GetValue("SHORT_CODE")).Trim();
-					objNode.AppendChild(objElement);
-				}
-				if (!objRead.IsClosed)
-				{
-					objRead.Close();
-				}
-				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='IAIABCPaidToDate']");
+                string sTransType = objCache.GetTableId("TRANS_TYPES").ToString();
+                string sMastReserType = objCache.GetTableId("MASTER_RESERVE").ToString();
+
+                objCache.Dispose();
+
+                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TransactionTypeBenefits']");
+                GetCodesTextDetails(objUser, objNode, sTransType, sMastReserType);
+
+                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TransactionTypePaidToDate']");
+                GetCodesTextDetails(objUser, objNode, sTransType, sMastReserType);
+
+                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='IAIABCBenefits']");
                 objCache = new LocalCache(base.ConnectString, m_iClientId, localConfig, connectionStrings);
-				sTableId=objCache.GetTableId("IAIABC_PTD_DN95").ToString();
-				objCache.Dispose();
-				sbSql=new StringBuilder();
-				sbSql.Append(" SELECT CODES.CODE_ID, CODES.SHORT_CODE FROM CODES");
-				sbSql.Append(" WHERE CODES.TABLE_ID ="+sTableId);
-				sbSql.Append(" ORDER BY CODES.SHORT_CODE");
-				objRead=DbFactory.GetDbReader(base.ConnectString,sbSql.ToString());
-				while (objRead.Read())
-				{
-					objElement=XMLDoc.CreateElement("option");
-					objElement.SetAttribute("value",Conversion.ConvertObjToStr(objRead.GetValue("CODE_ID")));
-					objElement.InnerText=Conversion.ConvertObjToStr(objRead.GetValue("SHORT_CODE")).Trim();
-					objNode.AppendChild(objElement);
-				}
-				if (!objRead.IsClosed)
-				{
-					objRead.Close();
-				}
-				
-				objNode=p_objXmlDocument.SelectSingleNode("//control[@name='TransactionTypeBenefits']"); 
-				objElement=p_objXmlDocument.CreateElement("option");
-				objElement.SetAttribute("value","");
-				objElement.InnerText="";
-				if (objNode.FirstChild!=null)
-				objNode.InsertBefore((XmlNode)objElement,objNode.FirstChild);
+                string sTableId = objCache.GetTableId("IAIABC_PAY_DN85").ToString();
+                objCache.Dispose();
+                sbSql = new StringBuilder();
+                GetCodesDetails(objNode, out objRead, out sbSql, sTableId);
 
-				objNode=p_objXmlDocument.SelectSingleNode("//control[@name='TransactionTypePaidToDate']"); 
-				objElement=p_objXmlDocument.CreateElement("option");
-				objElement.SetAttribute("value","");
-				objElement.InnerText="";
-				if (objNode.FirstChild!=null)
-				objNode.InsertBefore((XmlNode)objElement,objNode.FirstChild);
-
-				objNode=p_objXmlDocument.SelectSingleNode("//control[@name='IAIABCBenefits']"); 
-				objElement=p_objXmlDocument.CreateElement("option");
-				objElement.SetAttribute("value","");
-				objElement.InnerText="";
-				if (objNode.FirstChild!=null)
-				objNode.InsertBefore((XmlNode)objElement,objNode.FirstChild);
-
-				objNode=p_objXmlDocument.SelectSingleNode("//control[@name='IAIABCPaidToDate']"); 
-				objElement=p_objXmlDocument.CreateElement("option");
-				objElement.SetAttribute("value","");
-				objElement.InnerText="";
-				if (objNode.FirstChild!=null)
-				objNode.InsertBefore((XmlNode)objElement,objNode.FirstChild);
-							
-				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='IAIABCBenefits']");  
-				objNodLst=objNode.ChildNodes;
+                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='IAIABCPaidToDate']");
                 objCache = new LocalCache(base.ConnectString, m_iClientId, localConfig, connectionStrings);
-				foreach(XmlNode objTemp in objNodLst)
-				{
-				
-					if (objTemp.NodeType==XmlNodeType.Element)
-					{
-						sValue=objTemp.Attributes["value"].Value;
-						objCache.GetCodeInfo(Conversion.ConvertStrToInteger(sValue),ref sShortCode,ref sShortDesc);
-						objTemp.InnerText=sShortCode+" "+sShortDesc;
-					}
-				}
-				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='IAIABCPaidToDate']");  
-				objNodLst=objNode.ChildNodes;
-				foreach(XmlNode objTemp in objNodLst)
-				{
-					if (objTemp.NodeType==XmlNodeType.Element)
-					{
-						sValue=objTemp.Attributes["value"].Value;
-						objCache.GetCodeInfo(Conversion.ConvertStrToInteger(sValue),ref sShortCode,ref sShortDesc);
-						objTemp.InnerText=sShortCode+" "+sShortDesc;
-					}
-				}
-				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='IAIABCBenefitsList']");  
-				objNodLst=objNode.SelectNodes("./listrow/rowtext[@name!='BenefitsRowId']");
-				foreach(XmlNode objTemp in objNodLst)
-				{
-					if (objTemp.NodeType==XmlNodeType.Element)
-					{
-						sValue=objTemp.Attributes["title"].Value;
-						objTemp.InnerText=sValue;
-						objCache.GetCodeInfo(Conversion.ConvertStrToInteger(sValue),ref sShortCode,ref sShortDesc);
-						objTemp.Attributes["title"].Value=sShortCode+" "+sShortDesc;
-					}
-				}
-				
-				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='IAIABCPaidToDateList']");  
-				objNodLst=objNode.SelectNodes("./listrow/rowtext[@name!='PaidToDatRowId']");
-				foreach(XmlNode objTemp in objNodLst)
-				{
-					if (objTemp.NodeType==XmlNodeType.Element)
-					{
-						sValue=objTemp.Attributes["title"].Value;
-						objTemp.InnerText=sValue;
-						objCache.GetCodeInfo(Conversion.ConvertStrToInteger(sValue),ref sShortCode,ref sShortDesc);
-						objTemp.Attributes["title"].Value=sShortCode+" "+sShortDesc;
-					}
-				}
-				objNodLst = p_objXmlDocument.SelectNodes("//control[@name='IAIABCBenefitsList']/listrow");  
-				foreach(XmlNode objTemp in objNodLst)
-				{
-					objNodTmpLst = objTemp.SelectNodes("./rowtext");
-					foreach(XmlNode objTmp in objNodTmpLst)
-					{
-						if (objTmp.NodeType==XmlNodeType.Element)
-						{
-							if (objTmp.Attributes["name"].Name!="BenefitsRowId")
-							{
-								sValue1=sValue1+objTmp.InnerText+"|";
-							}
-						}
-					}
-					sValue1=sValue1+"**";
-				}
-				objNode=p_objXmlDocument.SelectSingleNode("//form/group");
-				objElement=p_objXmlDocument.CreateElement("BenefitListValues");
-				objElement.InnerText=sValue1;
-				objNode.AppendChild(objElement);
-				objNodLst = p_objXmlDocument.SelectNodes("//control[@name='IAIABCPaidToDateList']/listrow");  
-				foreach(XmlNode objTemp in objNodLst)
-				{
-					objNodTmpLst = objTemp.SelectNodes("./rowtext");
-					foreach(XmlNode objTmp in objNodTmpLst)
-					{
-						if (objTmp.NodeType==XmlNodeType.Element)
-						{
-							if (objTmp.Attributes["name"].Name!="PaidToDatRowId")
-							{
-								sValue2=sValue2+objTmp.InnerText+"|";
-							}
-						}
-					}
-					sValue2=sValue2+"**";
-				}
-				objNode=p_objXmlDocument.SelectSingleNode("//form/group");
-				objElement=p_objXmlDocument.CreateElement("PaidToDateListValues");
-				objElement.InnerText=sValue2;
-				objNode.AppendChild(objElement);
-				objCache.Dispose(); 
-			}
-			catch(RMAppException p_objEx)
+                sTableId = objCache.GetTableId("IAIABC_PTD_DN95").ToString();
+                objCache.Dispose();
+                sbSql = new StringBuilder();
+                GetCodesDetails(objNode, out objRead, out sbSql, sTableId);
+
+                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TransactionTypeBenefits']");
+                objElement = GetNodeInformation(p_objXmlDocument, objNode);
+
+                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TransactionTypePaidToDate']");
+                objElement = GetNodeInformation(p_objXmlDocument, objNode);
+
+                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='IAIABCBenefits']");
+                objElement = GetNodeInformation(p_objXmlDocument, objNode);
+
+                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='IAIABCPaidToDate']");
+                objElement = GetNodeInformation(p_objXmlDocument, objNode);
+
+                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='IAIABCBenefits']");
+                objNodLst = objNode.ChildNodes;
+                objCache = new LocalCache(base.ConnectString, m_iClientId, localConfig, connectionStrings);
+                BindShortCodeDescription(objNodLst, objCache, ref sShortCode, ref sShortDesc);
+
+                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='IAIABCPaidToDate']");
+                objNodLst = objNode.ChildNodes;
+                BindShortCodeDescription(objNodLst, objCache, ref sShortCode, ref sShortDesc);
+
+                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='IAIABCBenefitsList']");
+                objNodLst = objNode.SelectNodes("./listrow/rowtext[@name!='BenefitsRowId']");
+                BindShortCode(objNodLst, objCache, ref sShortCode, ref sShortDesc);
+
+                objNode = p_objXmlDocument.SelectSingleNode("//control[@name='IAIABCPaidToDateList']");
+                objNodLst = objNode.SelectNodes("./listrow/rowtext[@name!='PaidToDatRowId']");
+                BindShortCode(objNodLst, objCache, ref sShortCode, ref sShortDesc);
+
+                objNodLst = p_objXmlDocument.SelectNodes("//control[@name='IAIABCBenefitsList']/listrow");
+				string field1 = "BenefitsRowId";
+				GetKeyValue(objNodLst, ref sValue1, field1);
+
+                objNode = p_objXmlDocument.SelectSingleNode("//form/group");
+                objElement = p_objXmlDocument.CreateElement("BenefitListValues");
+                objElement.InnerText = sValue1;
+                objNode.AppendChild(objElement);
+                objNodLst = p_objXmlDocument.SelectNodes("//control[@name='IAIABCPaidToDateList']/listrow");
+				string field2 = "PaidToDatRowId";
+				GetKeyValue(objNodLst, ref sValue2, field2);
+		
+                objNode = p_objXmlDocument.SelectSingleNode("//form/group");
+                objElement = p_objXmlDocument.CreateElement("PaidToDateListValues");
+                objElement.InnerText = sValue2;
+                objNode.AppendChild(objElement);
+            }
+            catch (Exception p_objEx)
 			{
-				throw p_objEx;
-			}
-			catch (Exception p_objEx)
-			{
-					throw new RMAppException(Globalization.GetString("IAIABCFundsTransMapping.Get.Error",m_iClientId),p_objEx);
+				throw new RMAppException(Globalization.GetString("IAIABCFundsTransMapping.Get.Error",m_iClientId),p_objEx);
 			}
 			finally
 			{
-				objNodLst=null;
-				objElement=null;
-				objNode=null;
 				if (objCache != null)
                 {
                     objCache.Dispose();
@@ -481,29 +307,135 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				if (objRead!=null)
 				{
 					objRead.Dispose();
-				}
-                objNodTmpLst = null;
-                sbSql = null;
-				
+				}				
 			}
-				return XMLDoc;
+			return XMLDoc;
 		}
-		
-		/// <summary>
-		/// Deletes Paid to Date Mapping information
-		/// </summary>
-		/// <param name="p_objXmlDocument">Xml containing the Parameters for the function</param>
-		/// <returns>True/False</returns>
-		public bool DeletePaidToDateMapping(XmlDocument p_objXmlDocument)
+
+        private void GetKeyValue(XmlNodeList objNodLst, ref string sValue, string fieldName)
+        {
+			XmlNodeList objNodTmpLst;
+			foreach (XmlNode objTemp in objNodLst)
+            {
+                objNodTmpLst = objTemp.SelectNodes("./rowtext");
+                foreach (XmlNode objTmp in objNodTmpLst)
+                {
+                    if (objTmp.NodeType == XmlNodeType.Element && objTmp.Attributes["name"].Name != fieldName)
+                    {
+						sValue = string.Join("|", objTmp.InnerText, sValue);
+                    }
+                }
+				sValue = string.Join("**", sValue);
+            }
+        }
+
+        private static void BindShortCode(XmlNodeList objNodLst, LocalCache objCache, ref string sShortCode, ref string sShortDesc)
+        {
+            foreach (XmlNode objTemp in objNodLst)
+            {
+                if (objTemp.NodeType == XmlNodeType.Element)
+                {
+                    string sValue = objTemp.Attributes["title"].Value;
+                    objTemp.InnerText = sValue;
+                    objCache.GetCodeInfo(Conversion.ConvertStrToInteger(sValue), ref sShortCode, ref sShortDesc);
+                    objTemp.Attributes["title"].Value = sShortCode + " " + sShortDesc;
+                }
+            }
+        }
+
+        private void BindShortCodeDescription(XmlNodeList objNodLst, LocalCache objCache, ref string sShortCode, ref string sShortDesc)
+        {
+            foreach (XmlNode objTemp in objNodLst)
+            {
+
+                if (objTemp.NodeType == XmlNodeType.Element)
+                {
+                    string sValue = objTemp.Attributes["value"].Value;
+                    objCache.GetCodeInfo(Conversion.ConvertStrToInteger(sValue), ref sShortCode, ref sShortDesc);
+                    objTemp.InnerText = sShortCode + " " + sShortDesc;
+                }
+            }
+        }
+
+        private static XmlElement GetNodeInformation(XmlDocument p_objXmlDocument, XmlNode objNode)
+        {
+            XmlElement objElement = p_objXmlDocument.CreateElement("option");
+            objElement.SetAttribute("value", "");
+            objElement.InnerText = "";
+            if (objNode.FirstChild != null)
+                objNode.InsertBefore((XmlNode)objElement, objNode.FirstChild);
+            return objElement;
+        }
+
+        private void GetCodesDetails(XmlNode objNode, out DbReader objRead, out StringBuilder sbSql, string sTableId)
+        {
+			sbSql = new StringBuilder();
+			XmlElement objElement;
+            sbSql.Append(" SELECT CODES.CODE_ID, CODES.SHORT_CODE FROM CODES");
+            sbSql.Append(" WHERE CODES.TABLE_ID =" + sTableId);
+            sbSql.Append(" ORDER BY CODES.SHORT_CODE");
+            objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString());
+            while (objRead.Read())
+            {
+                objElement = XMLDoc.CreateElement("option");
+                objElement.SetAttribute("value", Conversion.ConvertObjToStr(objRead.GetValue("CODE_ID")));
+                objElement.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("SHORT_CODE")).Trim();
+                objNode.AppendChild(objElement);
+            }
+            if (!objRead.IsClosed)
+            {
+                objRead.Close();
+            }
+        }
+
+        private void GetCodesTextDetails(UserLogin objUser, XmlNode objNode, string sTransType, string sMastReserType)
+        {
+            DbReader objRead;
+			XmlElement objElement;
+			StringBuilder sbSql = new StringBuilder();
+
+			sbSql.Append(" SELECT CODES.CODE_ID,CODES.SHORT_CODE,CODES_TEXT.CODE_DESC FROM CODES,CODES_TEXT ");
+            sbSql.Append(" WHERE CODES.TABLE_ID =" + sTransType);
+            sbSql.Append(" AND CODES.CODE_ID = CODES_TEXT.CODE_ID");
+            sbSql.Append(" AND CODES.RELATED_CODE_ID IN");
+            sbSql.Append(" (SELECT RESERVE_TYPE_CODE FROM SYS_LOB_RESERVES,CODES");
+            sbSql.Append(" WHERE RESERVE_TYPE_CODE = CODE_ID");
+            sbSql.Append(" AND RELATED_CODE_ID IN (SELECT CODE_ID FROM CODES WHERE TABLE_ID =" + sMastReserType + ")");
+            sbSql.Append(" AND SYS_LOB_RESERVES.LINE_OF_BUS_CODE = 243)");
+            sbSql.Append(" AND CODES.DELETED_FLAG = 0 AND CODES_TEXT.LANGUAGE_CODE = 1033");
+            sbSql.Append(" ORDER BY CODES.SHORT_CODE, CODES_TEXT.CODE_DESC");
+
+            sbSql = CommonFunctions.PrepareMultilingualQuery(sbSql.ToString(), "TRANS_TYPES", objUser.objUser.NlsCode, localConfig);
+
+            objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString());
+            while (objRead.Read())
+            {
+                objElement = XMLDoc.CreateElement("option");
+                objElement.SetAttribute("value", Conversion.ConvertObjToStr(objRead.GetValue(0)));
+                objElement.InnerText = Conversion.ConvertObjToStr(objRead.GetValue(1)).Trim() + " "
+                    + Conversion.ConvertObjToStr(objRead.GetValue(2)).Trim();
+                objNode.AppendChild(objElement);
+            }
+            if (!objRead.IsClosed)
+            {
+                objRead.Close();
+            }
+        }
+
+        /// <summary>
+        /// Deletes Paid to Date Mapping information
+        /// </summary>
+        /// <param name="p_objXmlDocument">Xml containing the Parameters for the function</param>
+        /// <returns>True/False</returns>
+        public bool DeletePaidToDateMapping(XmlDocument p_objXmlDocument)
 		{
-			ArrayList arrlstSql=null;
-			string sSQL="";
-			bool bReturnValue=false;
-			XmlNode objNode=null;
+			ArrayList arrlstSql;
+			string sSQL;
+			bool bReturnValue;
 			string[] arrValues=null;
 			try
 			{
-				objNode=p_objXmlDocument.SelectSingleNode("//control[@name='IAIABCPaidToDateList']"); 
+				XmlNode objNode = p_objXmlDocument.SelectSingleNode("//control[@name='IAIABCPaidToDateList']"); 
 				if (objNode.InnerText!=null)
 				{
 					arrValues=objNode.InnerText.Split(" ".ToCharArray());
@@ -523,19 +455,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 UTILITY.Save(arrlstSql, base.ConnectString, m_iClientId);
 				bReturnValue=true;
 			}
-			catch(RMAppException p_objEx)
-			{
-				throw p_objEx;
-			}
 			catch (Exception p_objEx)
 			{
 				throw new RMAppException(Globalization.GetString("IAIABCFundsTransMapping.DeletePaidToDateMapping.Error",m_iClientId),p_objEx);
-			}
-			finally
-			{
-				arrlstSql=null;
-				objNode=null;
-				arrValues=null;
 			}
 			return bReturnValue;
 		}
@@ -547,14 +469,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>True/False</returns>
 		public bool DeleteBenefitsMapping(XmlDocument p_objXmlDocument)
 		{
-			ArrayList arrlstSql=null;
-			string sSQL="";
-			bool bReturnValue=false;
-			XmlNode objNode=null;
+			ArrayList arrlstSql;
+			string sSQL;
+			bool bReturnValue;
 			string[] arrValues=null;
 			try
 			{
-				objNode=p_objXmlDocument.SelectSingleNode("//control[@name='IAIABCBenefitsList']"); 
+				XmlNode objNode =p_objXmlDocument.SelectSingleNode("//control[@name='IAIABCBenefitsList']"); 
 				if (objNode.InnerText!=null)
 				{
 					arrValues=objNode.InnerText.Split(" ".ToCharArray());
@@ -574,26 +495,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 UTILITY.Save(arrlstSql, base.ConnectString, m_iClientId);
 				bReturnValue=true;
 			}
-			catch(RMAppException p_objEx)
-			{
-				throw p_objEx;
-			}
 			catch (Exception p_objEx)
 			{
 				throw new RMAppException(Globalization.GetString("IAIABCFundsTransMapping.DeleteBenefitsMapping.Error",m_iClientId),p_objEx);//sonail
-			}
-			finally
-			{
-				arrlstSql=null;
-				objNode=null;
-				arrValues=null;
 			}
 			return bReturnValue;
 		}
 		private string GetValue(XmlDocument p_objXmlDocument,string p_sValue)
 		{
-			XmlNode objNode=null;
-			objNode=p_objXmlDocument.SelectSingleNode("//control[@name='"+p_sValue+"']");
+			XmlNode objNode = p_objXmlDocument.SelectSingleNode("//control[@name='"+p_sValue+"']");
 			if (objNode!=null)
 			{
 				if (objNode.InnerText!=null)
@@ -618,25 +528,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>True/False</returns>
 		public bool SaveBenefits(XmlDocument p_objXmlDocument)
 		{
-			ArrayList objQuery=null;
-			string sValue1="";
-			string sValue2="";
-			string sQuery="";
-			string sDate="";
+			ArrayList objQuery;
 			DbReader objRead=null;
-			string sInsertQuery="";
-			int iNextId=0;
 			bool bReturnValue=false;
 			string sUser=m_sUserName;
 			try
 			{
 				XMLDoc = p_objXmlDocument;
 				objQuery=new ArrayList();
-				sValue1=GetValue(p_objXmlDocument,"IAIABCBenefits");
-				sValue2=GetValue(p_objXmlDocument,"TransactionTypeBenefits");
+				string sValue1=GetValue(p_objXmlDocument,"IAIABCBenefits");
+				string sValue2=GetValue(p_objXmlDocument,"TransactionTypeBenefits");
 				if (sValue1!="" && sValue2!="")
 				{
-					sQuery="SELECT IA_ROW_ID FROM IAIABC_FUNDS_MAPPI WHERE DN_NUMBER=85 AND TRANS_CODE_ID='"+sValue1+"' AND DN_CODE_ID='"+sValue2+"'";
+					string sQuery="SELECT IA_ROW_ID FROM IAIABC_FUNDS_MAPPI WHERE DN_NUMBER=85 AND TRANS_CODE_ID='"+sValue1+"' AND DN_CODE_ID='"+sValue2+"'";
 					objRead=DbFactory.GetDbReader(base.ConnectString,sQuery);
 					if (objRead.Read())
 					{
@@ -647,18 +551,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					{
 						objRead.Close();
 					}
-                    iNextId = Claims.Common.Utilities.GetNextUID(base.ConnectString, "IAIABC_FUNDS_MAPPI", m_iClientId);
-					sDate="'"+Conversion.ToDbDateTime(DateTime.Now)+"'";
-					sInsertQuery="INSERT INTO IAIABC_FUNDS_MAPPI (IA_ROW_ID,DN_NUMBER,TRANS_CODE_ID,DN_CODE_ID,DTTM_RCD_ADDED,ADDED_BY_USER,DTTM_RCD_LAST_UPD,UPDATED_BY_USER) VALUES ("+iNextId.ToString()
+                    int iNextId = Claims.Common.Utilities.GetNextUID(base.ConnectString, "IAIABC_FUNDS_MAPPI", m_iClientId);
+					string sDate="'"+Conversion.ToDbDateTime(DateTime.Now)+"'";
+					string sInsertQuery="INSERT INTO IAIABC_FUNDS_MAPPI (IA_ROW_ID,DN_NUMBER,TRANS_CODE_ID,DN_CODE_ID,DTTM_RCD_ADDED,ADDED_BY_USER,DTTM_RCD_LAST_UPD,UPDATED_BY_USER) VALUES ("+iNextId.ToString()
 						+",85,"+sValue2+","+sValue1+","+sDate+",'"+sUser+"',"+sDate+",'"+sUser+"')";
 					objQuery.Add(sInsertQuery);
 				}
 				base.Save(objQuery);
 				bReturnValue=true;
-			}
-			catch(RMAppException p_objEx)
-			{
-				throw p_objEx;
 			}
 			catch (Exception p_objEx)
 			{
@@ -666,12 +566,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			finally
 			{
-				objQuery=null;
 				if (objRead!=null)
 				{
 					objRead.Dispose();
-				}
-				
+				}				
 			}
 			return bReturnValue;
 			
@@ -684,25 +582,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>True/False</returns>
 		public bool SavePaidToDate(XmlDocument p_objXmlDocument)
 		{
-			ArrayList objQuery=null;;
-			string sValue1="";
-			string sValue2="";
-			string sQuery="";
-			string sDate="";
+			ArrayList objQuery;
 			DbReader objRead=null;
-			string sInsertQuery="";
-			int iNextId=0;
 			bool bReturnValue=false;
 			string sUser=m_sUserName;
 			try
 			{
 				XMLDoc = p_objXmlDocument;
 				objQuery=new ArrayList();
-				sValue1=GetValue(p_objXmlDocument,"IAIABCPaidToDate");
-				sValue2=GetValue(p_objXmlDocument,"TransactionTypePaidToDate");
+				string sValue1=GetValue(p_objXmlDocument,"IAIABCPaidToDate");
+				string sValue2=GetValue(p_objXmlDocument,"TransactionTypePaidToDate");
 				if (sValue1!="" && sValue2!="")
 				{
-					sQuery="SELECT IA_ROW_ID FROM IAIABC_FUNDS_MAPPI WHERE DN_NUMBER=95 AND TRANS_CODE_ID='"+sValue1+"' AND DN_CODE_ID='"+sValue2+"'";
+					string sQuery="SELECT IA_ROW_ID FROM IAIABC_FUNDS_MAPPI WHERE DN_NUMBER=95 AND TRANS_CODE_ID='"+sValue1+"' AND DN_CODE_ID='"+sValue2+"'";
 					objRead=DbFactory.GetDbReader(base.ConnectString,sQuery);
 					if (objRead.Read())
 					{
@@ -713,18 +605,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					{
 						objRead.Close();
 					}
-                    iNextId = Claims.Common.Utilities.GetNextUID(base.ConnectString, "IAIABC_FUNDS_MAPPI", m_iClientId);
-					sDate="'"+Conversion.ToDbDateTime(DateTime.Now)+"'";
-					sInsertQuery="INSERT INTO IAIABC_FUNDS_MAPPI (IA_ROW_ID,DN_NUMBER,TRANS_CODE_ID,DN_CODE_ID,DTTM_RCD_ADDED,ADDED_BY_USER,DTTM_RCD_LAST_UPD,UPDATED_BY_USER) VALUES ("+iNextId.ToString()
+                    int iNextId = Claims.Common.Utilities.GetNextUID(base.ConnectString, "IAIABC_FUNDS_MAPPI", m_iClientId);
+					string sDate="'"+Conversion.ToDbDateTime(DateTime.Now)+"'";
+					string sInsertQuery="INSERT INTO IAIABC_FUNDS_MAPPI (IA_ROW_ID,DN_NUMBER,TRANS_CODE_ID,DN_CODE_ID,DTTM_RCD_ADDED,ADDED_BY_USER,DTTM_RCD_LAST_UPD,UPDATED_BY_USER) VALUES ("+iNextId.ToString()
 						+",95,"+sValue2+","+sValue1+","+sDate+",'"+sUser+"',"+sDate+",'"+sUser+"')";
 					objQuery.Add(sInsertQuery);
 				}
 				base.Save(objQuery);
 				bReturnValue=true;
-			}
-			catch(RMAppException p_objEx)
-			{
-				throw p_objEx;
 			}
 			catch (Exception p_objEx)
 			{
@@ -732,12 +620,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			finally
 			{
-				objQuery=null;
 				if (objRead!=null)
 				{
 					objRead.Dispose();
-				}
-				
+				}			
 			}
 			return bReturnValue;
 			
