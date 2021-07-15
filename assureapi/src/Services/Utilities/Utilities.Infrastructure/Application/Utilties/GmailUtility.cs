@@ -9,6 +9,7 @@
     using System.Threading;
     using System.Threading.Tasks;
     using Claims.Common;
+    using Claims.ExceptionTypes;
     using Claims.Security.Encryption;
     using Google.Apis.Auth.OAuth2;
     using Google.Apis.Gmail.v1;
@@ -102,8 +103,7 @@
                     }
                     else
                     {
-                        Exception exception = new Exception("Base path not defined.");
-                        throw exception;
+                        throw new RMAppException("Base path not defined.");
                     }
                     credPath = credPath + @"\userdata\GmailSync\credentials\" + ("Client_" + RMCryptography.EncryptString(clientId) + "_" + DSNId);
                     if (!Directory.Exists(credPath))
@@ -135,8 +135,7 @@
                     }
                     else
                     {
-                        Exception exception = new Exception("Permission on Gmail account is required, please run the GmailSync.exe directly and login to gmail.");
-                        throw exception;
+                        throw new RMAppException("Permission on Gmail account is required, please run the GmailSync.exe directly and login to gmail.");
                     }
                 }
                 catch (Exception ex)
