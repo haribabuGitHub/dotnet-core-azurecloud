@@ -2,10 +2,11 @@ using System;
 using System.Data;
 using System.Xml;
 using Claims.Db;
-using System.Text;
-using System.Globalization;
 using Claims.ExceptionTypes;
 using Claims.Common;
+using System.Text;
+using System.Collections.Generic;
+
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
 	/// <summary>
@@ -13,7 +14,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	/// </summary>
 	public class JurisPreparerInfo
 	{
-        private int m_iClientId = 0;
+        private readonly int m_iClientId = 0;
 		public JurisPreparerInfo(string userId,string connectionString, int p_iClientId)
 		{
 			m_userId=userId;
@@ -26,11 +27,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			iNoFieldData,iNoJurisOptions,iJurisOptions,iNoRecord //14/3 added for no records found case
 		}
 
-		private string m_userId;
-		private string m_connectionString;
-		private int iSkipPrompt;
+		private readonly string m_userId;
+		private readonly string m_connectionString;
+		public int ISkipPrompt
+        {
+			get;
+			set;
+        }
 
-		public XmlDocument Get(XmlDocument p_objXmlDocument)
+        public XmlDocument Get(XmlDocument p_objXmlDocument)
 		{
 			
 			try
@@ -46,31 +51,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				}
 				return p_objXmlDocument;
 			}
-			catch(RMAppException p_objEx)
-			{
-				throw p_objEx;
-			}
 			catch (Exception p_objEx)
 			{
                 throw new RMAppException(Globalization.GetString("JurisPreparerInfo.Get.Error", m_iClientId), p_objEx);
-			}
-			finally
-			{
-				
 			}
 		}
 
 		private XmlDocument GetUserPref()
 		{
 			XmlDocument xml  = new XmlDocument();
-			XmlNode node  =null;
 			try
 			{
 				string sTemp;
-				iSkipPrompt = 0;
-				string sName = string.Empty;
-				string sTitle = string.Empty;
-				string sPhone = string.Empty;
+				ISkipPrompt = 0;
 				string sXMLText = string.Empty;
 				switch (XMLExists(ref sXMLText))
 				{
@@ -82,15 +75,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					{
 						xml = new XmlDocument();
 						xml.LoadXml( sXMLText );
-						node = xml.SelectSingleNode("//JurisOptions");
+					    XmlNode node = xml.SelectSingleNode("//JurisOptions");
 						sTemp =	node.Attributes.GetNamedItem("skipprompt").InnerText.Trim();
 						if( sTemp == "")
 						{
-							iSkipPrompt = -2;
+								ISkipPrompt = -2;
 						}
 						else
 						{
-							iSkipPrompt = Conversion.ConvertStrToInteger( node.Attributes.GetNamedItem("skipprompt").InnerText);
+								ISkipPrompt = Conversion.ConvertStrToInteger( node.Attributes.GetNamedItem("skipprompt").InnerText);
 						}
 						break;
 					}
@@ -106,39 +99,33 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				return xml;
 			
 			}
-			catch(RMAppException p_objEx)
-			{
-				throw p_objEx;
-			}
 			catch (Exception p_objEx)
 			{
 				throw new RMAppException(Globalization.GetString("JurisPreparerInfo.Get.Error", m_iClientId),p_objEx);
-			}
-			finally
-			{
-				xml  =null;
-				node  =null;
 			}
 		}
 
 		private JurisPreparerInfo.JurisOptions XMLExists(ref string sXMLText)
 		{
-			string sSQL;
-			sSQL = "SELECT PREF_XML FROM USER_PREF_XML WHERE USER_ID = " + m_userId;
-			DbReader objReader=null;
+			StringBuilder strSQL = new StringBuilder();
+			Dictionary<string, object> dictParams = new Dictionary<string, object>();
 			bool bRecords = false;
 			try
 			{
-				objReader = DbFactory.GetDbReader(m_connectionString,sSQL);				
-				while( objReader.Read() )
+				strSQL.Append("SELECT PREF_XML FROM USER_PREF_XML WHERE USER_ID = ~USER_ID~");
+				dictParams.Add("USER_ID", m_userId);
+				using (DbReader objReader = DbFactory.ExecuteReader(m_connectionString, strSQL.ToString(), dictParams))
 				{
-					bRecords = true;
-					sXMLText += objReader.GetValue(0).ToString();
+					if (objReader != null && objReader.Read())
+					{
+						bRecords = true;
+						sXMLText += objReader.GetValue(0).ToString();
+					}
 				}
 				
 				if (!bRecords) return JurisOptions.iNoRecord;
 
-				if ( sXMLText == "" )
+				if (sXMLText == "" )
 				{
 					return JurisOptions.iNoFieldData;
 				}
@@ -150,70 +137,48 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				else
 					return JurisOptions.iNoJurisOptions;
 			}
-			catch( RMAppException p_objException )
+			catch (Exception p_objEx)
 			{
-				throw p_objException;
-			}
-			catch(Exception p_objException)
-			{			
-				throw p_objException;
-			}
-			finally
-			{
-                if (objReader != null)
-                {
-                    objReader.Dispose();
-                }
+				throw new RMAppException(Globalization.GetString("JurisPreparerInfo.XMLExists.Error", m_iClientId), p_objEx);
 			}
 		}
 	
 		public bool Save(XmlDocument p_objXmlDocument)
 		{
-			XmlNode objNode=null;
 			string sName = string.Empty;
 			string sTitle = string.Empty;
 			string sPhone = string.Empty;
-			string sRememberInfo = string.Empty;
-			string sXMLText = string.Empty;
-			
+			string sRememberInfo = string.Empty;		
 			string sSQL="";
-			DbConnection objConn = null;																				
-			DbCommand objCommand=null;
-            DbParameter objParam = null;                   
+			DbConnection objConn = null;																				               
 			try
 			{
-				objNode=p_objXmlDocument.SelectSingleNode("//JurisPreparer/preparerName"); 
-				if (objNode!=null)
+				XmlNode objNode = p_objXmlDocument.SelectSingleNode("//JurisPreparer/preparerName"); 
+				if (objNode != null && objNode.InnerText != null)
 				{
-					if (objNode.InnerText!=null)
-						sName=objNode.InnerText;
-						
+					sName = objNode.InnerText;
 				}
 				objNode=p_objXmlDocument.SelectSingleNode("//JurisPreparer/preparerTitle"); 
-				if (objNode!=null)
+				if (objNode != null && objNode.InnerText != null)
 				{
-					if (objNode.InnerText!=null)
-						sTitle=objNode.InnerText;
-						
+					sTitle = objNode.InnerText;
 				}
 				objNode = p_objXmlDocument.SelectSingleNode("//JurisPreparer/preparerPhone");  
-				if (objNode!=null)
+				if (objNode != null && objNode.InnerText != null) 
 				{
-					if (objNode.InnerText!=null)
-						sPhone=objNode.InnerText;
+					sPhone = objNode.InnerText;
 				}
 				objNode = p_objXmlDocument.SelectSingleNode("//JurisPreparer/rememberInfo");  
-				if (objNode!=null)
+				if (objNode != null && objNode.InnerText != null)
 				{
-					if (objNode.InnerText!=null)
-						sRememberInfo=objNode.InnerText;
+					sRememberInfo = objNode.InnerText;
 				}
 				XmlDocument xml = new XmlDocument();
                 objConn = DbFactory.GetDbConnection(m_connectionString);
                 objConn.Open();
-                objCommand = objConn.CreateCommand();
-                
-                objParam = objCommand.CreateParameter();
+				DbCommand objCommand = objConn.CreateCommand();
+
+				DbParameter objParam = objCommand.CreateParameter();
                 objParam.Direction = ParameterDirection.Input;
                 objParam.ParameterName = "XML";
                 objParam.SourceColumn = "PREF_XML";
@@ -275,21 +240,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objCommand.CommandText=sSQL;
 				objCommand.ExecuteNonQuery();
 			}
-			catch(RMAppException p_objEx)
-			{
-				throw p_objEx;
-			}
 			catch (Exception p_objEx)
 			{
                 throw new RMAppException(Globalization.GetString("JurisPreparerInfo.Save.Error", m_iClientId), p_objEx);
 			}
 			finally
 			{
-				objNode=null;
                 if(objConn != null)
-				    objConn.Dispose(); 
-				objCommand=null;
-                objParam = null;  
+				    objConn.Dispose();  
 			}
 			return true;
 
