@@ -15,8 +15,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	///Purpose :   This class Creates, Edits, Fetches Early Pay Discount information.
 	/// </summary>
 	public class EarlyPayDiscounts:UtilitiesUIBase
-	{
-		UserLogin m_oUserLogin = null;
+	{	
 		#region Constructor
 		/// <summary>
 		/// Constructor
@@ -33,9 +32,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 m_iClientId = p_iClientId;
 				this.Initialize(); 
 			}
-			catch(RMAppException p_objEx)
+			catch(RMAppException)
 			{
-				throw p_objEx;
+				throw;
 			}
 			catch (Exception p_objEx)
 			{
@@ -59,9 +58,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				ConnectString = p_sConnectionString;
 				this.Initialize(); 
 			}
-			catch(RMAppException p_objEx)
+			catch(RMAppException)
 			{
-				throw p_objEx;
+				throw;
 			}
 			catch (Exception p_objEx)
 			{
@@ -75,16 +74,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			: base(p_oUserLogin, p_sConnectionString, p_iClientId, configJson, ConnectionStringKeys)
         {
             try
-            {
-                m_oUserLogin = p_oUserLogin;
+            {                
                 m_sUserName = p_sLoginName;
                 m_iClientId = p_iClientId;
                 ConnectString = p_sConnectionString;
                 this.Initialize();
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -97,7 +95,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// String Array for Base Class fields
 		/// </summary>
-		private string[,] arrFields=
+		private readonly string[,] arrFields=
 			{
 			{"RowId","EARLY_DISCOUNT_ROWID"},
 			{"UseEarlyPayDiscount", "IN_USE_FLAG"},
@@ -113,13 +111,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// User name
 		/// </summary>
-		private string m_sUserName="";
+		private readonly string m_sUserName="";
 		/// <summary>
 		/// Xml document object
 		/// </summary>
 		private XmlDocument m_objXMLDocument = null;
 
-        private int m_iClientId = 0;
+        private readonly int m_iClientId = 0;
 		#endregion
 
 		#region Private Functions
@@ -135,9 +133,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				InitFields(arrFields);
 				base.Initialize();
 			}
-			catch(RMAppException p_objEx)
+			catch(RMAppException)
 			{
-				throw p_objEx;
+				throw;
 			}
 			catch (Exception p_objEx)
 			{
@@ -147,18 +145,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		private void FillXML()
 		{
 			string sBillingRuleRowid = "";
-			XmlNodeList objNodeList = null;
-			string sNodename = string.Empty;
-			XmlElement objNode=null;
+			XmlNodeList objNodeList;
+			string sNodename;
+			XmlElement objNode;
 			try
 			{
 				objNode=((XmlElement)m_objXMLDocument.SelectSingleNode("//control[@name='RowId']"));
-				if (objNode!=null)
-				{
-					if (objNode.InnerText!=null)
-					{
-						sBillingRuleRowid = objNode.InnerText;
-					}
+				if (objNode!=null && (objNode.InnerText != null))
+				{					
+				   sBillingRuleRowid = objNode.InnerText;					
 				}
 
 				sBillingRuleRowid=sBillingRuleRowid.Trim();
@@ -188,19 +183,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					}
 				}
 			}
-			catch(RMAppException p_objEx)
+			catch(RMAppException)
 			{
-				throw p_objEx;
+				throw;
 			}
 			catch (Exception p_objEx)
 			{
                 throw new RMAppException(Globalization.GetString("EarlyPayDiscounts.FillXML.Error", m_iClientId), p_objEx);
-			}
-			finally
-			{
-				objNodeList = null;
-				objNode=null;
-			}
+			}			
 		}
 		#endregion
 
@@ -230,9 +220,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				return XMLDoc;
 				
 			}
-			catch(RMAppException p_objEx)
+			catch(RMAppException)
 			{
-				throw p_objEx;
+				throw;
 			}
 			catch (Exception p_objEx)
 			{
@@ -248,12 +238,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>True/False</returns>
 		public bool Save(XmlDocument p_objXmlDocument)
 		{
-			bool bReturnValue=false;
-			string sLob="";
-			string sRowid="";
-            string sUseEPD = "";
+			bool bReturnValue;
+			string sLob;
+			string sRowid;
+            string sUseEPD;
 			DbReader objDBReader=null;
-			string sSQL="";
+			string sSQL;
             Dictionary<string, string> strDictParams = new Dictionary<string, string>();//nkalra5 RMA-49377
 
 			try
@@ -269,11 +259,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     " WHERE IN_USE_FLAG = 1 and LINE_OF_BUSINESS =~LOB~";
 
 				objDBReader = DbFactory.ExecuteReader(base.ConnectString,sSQL,strDictParams);
-				if(objDBReader.Read())
-				{
-					if( Conversion.ConvertObjToInt(objDBReader["EARLY_DISCOUNT_ROWID"], m_iClientId) != Conversion.ConvertStrToInteger(sRowid))
-                        throw new RMAppException(Globalization.GetString("EarlyPayDiscounts.ValidateXMLData.AlreadyExists", m_iClientId));
-				}
+			
+				if(objDBReader.Read() && Conversion.ConvertObjToInt(objDBReader["EARLY_DISCOUNT_ROWID"], m_iClientId) != Conversion.ConvertStrToInteger(sRowid))
+                    throw new RMAppException(Globalization.GetString("EarlyPayDiscounts.ValidateXMLData.AlreadyExists", m_iClientId));
+				
 				objDBReader.Close();
                 sUseEPD = m_objXMLDocument.SelectSingleNode("//control[@name='UseEarlyPayDiscount']").InnerText;
                 if (sUseEPD == "")
@@ -282,9 +271,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				bReturnValue=true;
 				return bReturnValue;
 			}
-			catch(RMAppException p_objEx)
+			catch(RMAppException)
 			{
-				throw p_objEx;
+				throw;
 			}
 			catch (Exception p_objEx)
 			{
@@ -293,8 +282,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			finally
 			{
 				if (objDBReader!=null)
-					objDBReader.Dispose();
-                strDictParams = null;
+					objDBReader.Dispose();               
 			}
 			
 		} 
@@ -306,7 +294,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>True/False</returns>
 		public bool Delete(XmlDocument p_objXmlDocument)
 		{
-			bool bReturnValue=false;
+			bool bReturnValue;
 			try
 			{
 				XMLDoc=p_objXmlDocument;
@@ -314,9 +302,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				bReturnValue=true;
 				return bReturnValue;
 			}
-			catch(RMAppException p_objEx)
+			catch(RMAppException)
 			{
-				throw p_objEx;
+				throw;
 			}
 			catch (Exception p_objEx)
 			{
