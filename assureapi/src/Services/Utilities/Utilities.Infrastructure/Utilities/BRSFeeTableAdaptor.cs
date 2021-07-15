@@ -33,10 +33,10 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			BRSFeeTable objBRSFee=null; 			
+			BrsFeeTable objBRSFee=null; 			
 			try
 			{
-                objBRSFee = new BRSFeeTable(connectionString, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
+                objBRSFee = new BrsFeeTable(connectionString, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
 				
 				p_objXmlOut=objBRSFee.Get(p_objXmlIn);
 				return true;
@@ -66,11 +66,11 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool Delete(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			BRSFeeTable objBRSFee=null; 			
+			BrsFeeTable objBRSFee=null; 			
 			try
 			{
                 //objBRSFee = new BRSFeeTable(connectionString, base.ClientId);
-                objBRSFee = new BRSFeeTable(connectionString, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
+                objBRSFee = new BrsFeeTable(connectionString, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
 				
 				p_objXmlOut=objBRSFee.Delete(p_objXmlIn);
 				return true;
