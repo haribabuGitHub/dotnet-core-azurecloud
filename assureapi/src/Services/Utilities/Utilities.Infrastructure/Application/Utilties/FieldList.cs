@@ -18,7 +18,7 @@
         /// <summary>
         /// Private database field mapping string array
         /// </summary>
-        private string[,] arrayFields = {
+        private readonly string[,] arrayFields = {
             {"RowId","FIELD_ID"},
             {"SeqNo","SEQ_NUM"},
             { "SysFieldName","SYS_FIELD_NAME"},
@@ -39,18 +39,18 @@
             { "chkBoxSearchable", "IS_SEARCHABLE"}
                                       };
 
-        private string userName = string.Empty;
-        private int clientId = 0;
+        private readonly string userName = string.Empty;
+        private readonly int clientId = 0;
 
         /// <summary>
 		/// IConfiguration Service
 		/// </summary>
-        private IConfiguration configKeys;
+        private readonly IConfiguration configKeys;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
-        private ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
 
         /// <summary>
         /// Default Constructor with Connection String
@@ -96,37 +96,15 @@
         /// <returns>xml structure and data</returns>
         public XmlDocument Get(XmlDocument objXmlDocument)
         {
-            XmlNode objNode = null;
-            XmlNodeList objNodeList = null;
-            string sysTableName = string.Empty;
-            string tableType = string.Empty;
-            string assocField = string.Empty;
-            string sourceField = string.Empty;
-            string sqlCommand = string.Empty;
-            string tempValue = string.Empty;
+            XmlNodeList objNodeList;
+            string sysTableName;
             int sequenceNo = 0;
-            int codeId = 0;
-            LocalCache objCache = null;
-            DbReader objReader = null;
+            LocalCache objCache;
             try
             {
                 XMLDoc = objXmlDocument;
-                objNode = objXmlDocument.SelectSingleNode("//TableType");
-                if (objNode != null)
-                {
-                    tableType = objNode.InnerText;
-                }
+                sysTableName = GetTableName(objXmlDocument, out string tableType);
 
-                objNode = objXmlDocument.SelectSingleNode("//SysTableName");
-                if (objNode != null)
-                {
-                    sysTableName = objNode.InnerText;
-                }
-
-                base.WhereClause = base.WhereClause + string.Format(" AND SUPP_TABLE_NAME = {0}", "~sysTableName~");
-                base.dictParams.Add("sysTableName", sysTableName);
-                base.Get();
-                base.dictParams.Clear();
                 objNodeList = objXmlDocument.SelectNodes("//listrow//DisplaySeq");
 
                 foreach (XmlNode objNodes in objNodeList)
@@ -137,161 +115,9 @@
 
                 using (objCache = new LocalCache(this.ConnectString, this.clientId, this.configKeys, this.connectionStrings))
                 {
-                    objNodeList = objXmlDocument.SelectNodes("//listrow//FieldType");
-                    foreach (XmlNode objNodes in objNodeList)
-                    {
-                        ((XmlElement)objNodes).SetAttribute("value", objNodes.InnerText);
-                        ((XmlElement)objNodes).SetAttribute("label", objNodes.InnerText);
-                        if (objNodes.InnerText == "6" || objNodes.InnerText == "8")
-                        {
-                            objNodes.InnerText = TypeToName(objNodes.InnerText) + " =>> (" + objCache.GetTableName(Conversion.ConvertStrToInteger(objNodes.NextSibling.InnerText)) + ")";
-                        }
-                        else
-                        {
-                            objNodes.InnerText = TypeToName(objNodes.InnerText);
-                        }
-                    }
+                    objXmlDocument = GetUpdatedXML(objXmlDocument, objCache);
 
-                    objNodeList = objXmlDocument.SelectNodes("//listrow//Size");
-                    foreach (XmlNode objNodes in objNodeList)
-                    {
-                        if (((XmlElement)objNodes.PreviousSibling.PreviousSibling).GetAttribute("value") != "0")
-                        {
-                            objNodes.InnerText = "N/A";
-                        }
-                    }
-
-                    objNodeList = objXmlDocument.SelectNodes("//listrow//Required");
-                    foreach (XmlNode objNodes in objNodeList)
-                    {
-                        if (objNodes != null)
-                        {
-                            objNodes.InnerText = objNodes.InnerText == "Yes" ? "True" : "False";
-                        }
-                    }
-
-                    objNodeList = objXmlDocument.SelectNodes("//listrow//FASReportable");
-                    foreach (XmlNode objNodes in objNodeList)
-                    {
-                        if (objNodes != null)
-                        {
-                            objNodes.InnerText = objNodes.InnerText == "Yes" ? "True" : "False";
-                        }
-                    }
-
-                    objNodeList = objXmlDocument.SelectNodes("//listrow//Delete");
-                    foreach (XmlNode objNodes in objNodeList)
-                    {
-                        if (objNodes != null)
-                        {
-                            objNodes.InnerText = objNodes.InnerText == "Yes" ? "True" : "False";
-                        }
-                    }
-
-                    if (tableType == "6" || tableType == "9" || tableType == "8")
-                    {
-                        objNodeList = objXmlDocument.SelectNodes("//listrow//GrpAssoFlag");
-                        foreach (XmlNode objNodes in objNodeList)
-                        {
-                            if (objNodes.InnerText == "-1")
-                            {
-                                assocField = string.Empty;
-                                sourceField = objNodes.NextSibling.InnerText;
-                                sqlCommand = "SELECT * FROM SUPP_ASSOC WHERE FIELD_ID = " + objNodes.ParentNode.SelectSingleNode("RowId").InnerText;
-                                using (objReader = DbFactory.GetDbReader(this.ConnectString, sqlCommand))
-                                {
-                                    while (objReader.Read())
-                                    {
-                                        codeId = objReader.GetInt32("ASSOC_CODE_ID");
-                                        if (tableType == "9")
-                                        {
-                                            tempValue = objCache.GetStateCode(codeId);
-                                        }
-                                        else
-                                        {
-                                            string firstName = string.Empty;
-                                            string lastName = string.Empty;
-                                            int eId, stateName, stateId, stateRowId;
-                                            eId = sourceField.Length > 4 ? 4 : sourceField.Length;
-                                            stateName = sourceField.Length > 6 ? 6 : sourceField.Length;
-                                            stateId = sourceField.Length > 8 ? 8 : sourceField.Length;
-                                            stateRowId = sourceField.Length > 12 ? 12 : sourceField.Length;
-                                            if (sourceField.IndexOf("_EID") != -1)
-                                            {
-                                                objCache.GetEntityInfo(codeId, ref firstName, ref lastName);
-                                                tempValue = lastName + " " + firstName;
-                                            }
-                                            else if ((sourceField.Substring(sourceField.Length - stateName, stateName) == "_STATE") ||
-                                                (sourceField.Substring(sourceField.Length - stateId, stateId) == "STATE_ID") ||
-                                                (sourceField.Substring(sourceField.Length - stateRowId, stateRowId) == "STATE_ROW_ID"))
-                                            {
-                                                tempValue = UTILITY.GetState(codeId.ToString(), this.ConnectString, this.clientId, this.configKeys, this.connectionStrings);
-                                            }
-                                            else
-                                            {
-                                                if (sysTableName == "ENTITY_SUPP")
-                                                {
-                                                    if (sourceField.Contains("ENTITY.ENTITY_TABLE_ID"))
-                                                    {
-                                                        objCache.GetCodeInfoForEntity(codeId, ref firstName, ref lastName);
-                                                    }
-                                                    else
-                                                    {
-                                                        objCache.GetCodeInfo(codeId, ref firstName, ref lastName);
-                                                    }
-                                                }
-                                                else if (string.Compare(sysTableName, "PI_SUPP", true) == 0)
-                                                {
-                                                    if (sourceField.Contains("ENTITY.ENTITY_TABLE_ID"))
-                                                    {
-                                                        objCache.GetCodeInfoForEntity(codeId, ref firstName, ref lastName);
-                                                    }
-                                                    else
-                                                    {
-                                                        objCache.GetCodeInfo(codeId, ref firstName, ref lastName);
-                                                    }
-                                                }
-                                                else
-                                                {
-                                                    objCache.GetCodeInfo(codeId, ref firstName, ref lastName);
-                                                }
-
-                                                tempValue = firstName + " " + lastName;
-                                            }
-                                        }
-
-                                        if (assocField == string.Empty)
-                                        {
-                                            assocField = tempValue;
-                                        }
-                                        else
-                                        {
-                                            if (tableType == "6")
-                                            {
-                                                assocField = assocField + "," + tempValue;
-                                            }
-                                            else
-                                            {
-                                                assocField = assocField + "-" + tempValue;
-                                            }
-                                        }
-                                    }
-                                }
-
-                                objReader.Close();
-                                if (tableType == "6")
-                                {
-                                    assocField = sourceField + "=" + assocField;
-                                }
-                                else if (tableType.Equals("8"))
-                                {
-                                    assocField = string.Format("{0}.{1}={2}", sysTableName, sourceField, assocField);
-                                }
-
-                                objNodes.NextSibling.NextSibling.InnerText = assocField;
-                            }
-                        }
-                    }
+                    objXmlDocument = CheckTableTypeDocuments(objXmlDocument, tableType, objCache, sysTableName);
                 }
 
                 return objXmlDocument;
@@ -302,20 +128,264 @@
             }
         }
 
+        private XmlDocument CheckTableTypeDocuments(XmlDocument objXmlDocument,string tableType ,LocalCache objCache, string sysTableName)
+        {
+            string assocField ;
+            string sourceField ;
+            string sqlCommand ;
+            string tempValue ;
+            int codeId ;
+            DbReader objReader;
+
+            if (tableType == "6" || tableType == "9" || tableType == "8")
+            {
+                XmlNodeList objNodeList = objXmlDocument.SelectNodes("//listrow//GrpAssoFlag");
+                foreach (XmlNode objNodes in objNodeList)
+                {
+                    if (objNodes.InnerText == "-1")
+                    {
+                        assocField = string.Empty;
+                        sourceField = objNodes.NextSibling.InnerText;
+                        sqlCommand = "SELECT * FROM SUPP_ASSOC WHERE FIELD_ID = " + objNodes.ParentNode.SelectSingleNode("RowId").InnerText;
+                        using (objReader = DbFactory.GetDbReader(this.ConnectString, sqlCommand))
+                        {
+                            while (objReader.Read())
+                            {
+                                codeId = objReader.GetInt32("ASSOC_CODE_ID");
+                                tempValue = TempValue(tableType, objCache, sysTableName, sourceField, codeId);
+
+                                assocField = GetAssoCiatedField(tableType, assocField, tempValue);
+                            }
+                        }
+
+                        objReader.Close();
+                        assocField = NewMethod(tableType, sysTableName, assocField, sourceField);
+
+                        objNodes.NextSibling.NextSibling.InnerText = assocField;
+                    }
+                }
+            }
+            return objXmlDocument;
+        }
+
+        private string TempValue(string tableType, LocalCache objCache, string sysTableName, string sourceField, int codeId)
+        {
+            string tempValue;
+            if (tableType == "9")
+            {
+                tempValue = objCache.GetStateCode(codeId);
+            }
+            else
+            {
+                tempValue = GetTempValue(objCache, sysTableName, sourceField, codeId);
+            }
+
+            return tempValue;
+        }
+
+        private  string NewMethod(string tableType, string sysTableName, string assocField, string sourceField)
+        {
+            if (tableType == "6")
+            {
+                assocField = sourceField + "=" + assocField;
+            }
+            else if (tableType.Equals("8"))
+            {
+                assocField = string.Format("{0}.{1}={2}", sysTableName, sourceField, assocField);
+            }
+
+            return assocField;
+        }
+
+        private  string GetAssoCiatedField(string tableType, string assocField, string tempValue)
+        {
+            if (assocField == string.Empty)
+            {
+                assocField = tempValue;
+            }
+            else
+            {
+                if (tableType == "6")
+                {
+                    assocField = assocField + "," + tempValue;
+                }
+                else
+                {
+                    assocField = assocField + "-" + tempValue;
+                }
+            }
+
+            return assocField;
+        }
+
+        private string GetTempValue(LocalCache objCache, string sysTableName, string sourceField, int codeId)
+        {
+            string tempValue;
+            string firstName = string.Empty;
+            string lastName = string.Empty;
+            int stateName, stateId, stateRowId;
+            stateName = sourceField.Length > 6 ? 6 : sourceField.Length;
+            stateId = sourceField.Length > 8 ? 8 : sourceField.Length;
+            stateRowId = sourceField.Length > 12 ? 12 : sourceField.Length;
+            if (sourceField.IndexOf("_EID") != -1)
+            {
+                objCache.GetEntityInfo(codeId, ref firstName, ref lastName);
+                tempValue = lastName + " " + firstName;
+            }
+            else if ((sourceField.Substring(sourceField.Length - stateName, stateName) == "_STATE") ||
+                (sourceField.Substring(sourceField.Length - stateId, stateId) == "STATE_ID") ||
+                (sourceField.Substring(sourceField.Length - stateRowId, stateRowId) == "STATE_ROW_ID"))
+            {
+                tempValue = UTILITY.GetState(codeId.ToString(), this.ConnectString, this.clientId, this.configKeys, this.connectionStrings);
+            }
+            else
+            {
+                GetFirstLastname(objCache, sysTableName, sourceField, codeId, ref firstName, ref lastName);
+
+                tempValue = firstName + " " + lastName;
+            }
+
+            return tempValue;
+        }
+
+        private  void GetFirstLastname(LocalCache objCache, string sysTableName, string sourceField, int codeId, ref string firstName, ref string lastName)
+        {
+            if (sysTableName == "ENTITY_SUPP")
+            {
+                if (sourceField.Contains("ENTITY.ENTITY_TABLE_ID"))
+                {
+                    objCache.GetCodeInfoForEntity(codeId, ref firstName, ref lastName);
+                }
+                else
+                {
+                    objCache.GetCodeInfo(codeId, ref firstName, ref lastName);
+                }
+            }
+            else if (string.Compare(sysTableName, "PI_SUPP", true) == 0)
+            {
+                if (sourceField.Contains("ENTITY.ENTITY_TABLE_ID"))
+                {
+                    objCache.GetCodeInfoForEntity(codeId, ref firstName, ref lastName);
+                }
+                else
+                {
+                    objCache.GetCodeInfo(codeId, ref firstName, ref lastName);
+                }
+            }
+            else
+            {
+                objCache.GetCodeInfo(codeId, ref firstName, ref lastName);
+            }
+        }
+
+        private XmlDocument GetUpdatedXML(XmlDocument objXmlDocument, LocalCache objCache)
+        {
+            XmlNodeList objNodeList;
+            objXmlDocument = GetFieldTypeList(objXmlDocument, objCache);
+            objXmlDocument = GetListRow(objXmlDocument);
+
+            objNodeList = objXmlDocument.SelectNodes("//listrow//FASReportable");
+            foreach (XmlNode objNodes in objNodeList)
+            {
+                if (objNodes != null)
+                {
+                    objNodes.InnerText = objNodes.InnerText == "Yes" ? "True" : "False";
+                }
+            }
+
+            objNodeList = objXmlDocument.SelectNodes("//listrow//Delete");
+            foreach (XmlNode objNodes in objNodeList)
+            {
+                if (objNodes != null)
+                {
+                    objNodes.InnerText = objNodes.InnerText == "Yes" ? "True" : "False";
+                }
+            }
+
+            return objXmlDocument;
+        }
+
+        private XmlDocument GetListRow(XmlDocument objXmlDocument)
+        {
+            XmlNodeList objNodeList = objXmlDocument.SelectNodes("//listrow//Size");
+            foreach (XmlNode objNodes in objNodeList)
+            {
+                if (((XmlElement)objNodes.PreviousSibling.PreviousSibling).GetAttribute("value") != "0")
+                {
+                    objNodes.InnerText = "N/A";
+                }
+            }
+
+            objNodeList = objXmlDocument.SelectNodes("//listrow//Required");
+            foreach (XmlNode objNodes in objNodeList)
+            {
+                if (objNodes != null)
+                {
+                    objNodes.InnerText = objNodes.InnerText == "Yes" ? "True" : "False";
+                }
+            }
+
+            return objXmlDocument;
+        }
+
+        private XmlDocument GetFieldTypeList(XmlDocument objXmlDocument, LocalCache objCache)
+        {
+            XmlNodeList objNodeList = objXmlDocument.SelectNodes("//listrow//FieldType");
+            foreach (XmlNode objNodes in objNodeList)
+            {
+                ((XmlElement)objNodes).SetAttribute("value", objNodes.InnerText);
+                ((XmlElement)objNodes).SetAttribute("label", objNodes.InnerText);
+                if (objNodes.InnerText == "6" || objNodes.InnerText == "8")
+                {
+                    objNodes.InnerText = TypeToName(objNodes.InnerText) + " =>> (" + objCache.GetTableName(Conversion.ConvertStrToInteger(objNodes.NextSibling.InnerText)) + ")";
+                }
+                else
+                {
+                    objNodes.InnerText = TypeToName(objNodes.InnerText);
+                }
+            }
+
+            return objXmlDocument;
+        }
+
+        private string GetTableName(XmlDocument objXmlDocument , out string tableType )
+        {
+            string sysTableName=string.Empty;
+            string TableType = string.Empty;
+            XmlNode objNode = objXmlDocument.SelectSingleNode("//TableType");
+            if (objNode != null)
+            {
+                TableType = objNode.InnerText;
+            }
+
+            objNode = objXmlDocument.SelectSingleNode("//SysTableName");
+            if (objNode != null)
+            {
+                sysTableName = objNode.InnerText;
+            }
+
+            base.WhereClause += string.Format(" AND SUPP_TABLE_NAME = {0}", "~sysTableName~");
+            base.dictParams.Add("sysTableName", sysTableName);
+            base.Get();
+            base.dictParams.Clear();
+            tableType = TableType;
+            return sysTableName;
+        }
+
         public XmlDocument SwapField(XmlDocument objXmlDoc)
         {
-            XmlNode objNode = null;
+            XmlNode objNode;
             int fieldId1 = 0;
             int seqNo1 = 0;
             int fieldId2 = 0;
             int seqNo2 = 0;
-            DbCommand objCmd = null;
-            DbConnection objCon = null;
-            DbTransaction objTrans = null;
+            DbCommand objCmd=null;
+            DbConnection objCon ;
+            DbTransaction objTrans;
             try
             {
-                using (objCon = DbFactory.GetDbConnection(this.ConnectString))
-                {
+                    objCon = DbFactory.GetDbConnection(this.ConnectString);
+                
                     objCon.Open();
                     objCmd = objCon.CreateCommand();
                     objTrans = objCon.BeginTransaction();
@@ -358,88 +428,55 @@
                     objCmd.ExecuteNonQuery();
 
                     objCmd.Transaction.Commit();
-                }
+                
 
                 return objXmlDoc;
             }
             catch (Exception objException)
-            {
-                if (objCmd.Transaction != null)
+            {   if (objCmd != null)
                 {
                     objCmd.Transaction.Rollback();
                 }
-
                 throw new RMAppException(Globalization.GetString("FieldList.SwapField.Err", this.clientId), objException);
             }
         }
 
         internal static string TypeToName(string fieldType)
         {
-            switch (fieldType)
+            return fieldType switch
             {
-                case "0":
-                    return "String";
-                case "1":
-                    return "Number";
-                case "2":
-                    return "Currency";
-                case "3":
-                    return "Date";
-                case "4":
-                    return "Time";
-                case "5":
-                    return "Multi Text/Codes";
-                case "6":
-                    return "Code";
-                case "7":
-                    return "Primary Record Index";
-                case "8":
-                    return "Entity";
-                case "9":
-                    return "State";
-                case "10":
-                    return "Claim Number Lookup";
-                case "11":
-                    return "Free Text";
-                case "12":
-                    return "Event Number Lookup";
-                case "13":
-                    return "Vehicle Lookup";
-                case "14":
-                    return "Multi-Code";
-                case "15":
-                    return "Multi-State";
-                case "16":
-                    return "Multi-Entity";
-                case "17":
-                    return "Grid";
-                case "18":
-                    return "Policy Tracking Lookup";
-                case "19":
-                    return "Policy Management Lookup";
-                case "25":
-                    return "HTML Text";
-                case "31":
-                    return "checkbox";
-                case "22":
-                    return "User Lookup";
-                case "23":
-                    return "Hyperlink";
-                case "26":
-                    return "Supplemental History Grid";
-                case "35":
-                    return "Attachment Data Collection";
-                case "36":
-                    return "Person Involved Data Collection";
-                case "40":
-                    return "Notes Data Collection";
-                case "41":
-                    return "Admin Tracking Lookup";
-                case "42":
-                    return "Email";
-                default:
-                    return "<unknown>";
-            }
+                "0" => "String",
+                "1" => "Number",
+                "2" => "Currency",
+                "3" => "Date",
+                "4" => "Time",
+                "5" => "Multi Text/Codes",
+                "6" => "Code",
+                "7" => "Primary Record Index",
+                "8" => "Entity",
+                "9" => "State",
+                "10" => "Claim Number Lookup",
+                "11" => "Free Text",
+                "12" => "Event Number Lookup",
+                "13" => "Vehicle Lookup",
+                "14" => "Multi-Code",
+                "15" => "Multi-State",
+                "16" => "Multi-Entity",
+                "17" => "Grid",
+                "18" => "Policy Tracking Lookup",
+                "19" => "Policy Management Lookup",
+                "25" => "HTML Text",
+                "31" => "checkbox",
+                "22" => "User Lookup",
+                "23" => "Hyperlink",
+                "26" => "Supplemental History Grid",
+                "35" => "Attachment Data Collection",
+                "36" => "Person Involved Data Collection",
+                "40" => "Notes Data Collection",
+                "41" => "Admin Tracking Lookup",
+                "42" => "Email",
+                _ => "<unknown>",
+            };
         }
     }
 }
