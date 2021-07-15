@@ -29,7 +29,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         new private void Initialize()
         {
             TableName = "CHECK_OPTIONS";
-            KeyField = "";
+            KeyField = string.Empty;
             try
             {
                 base.InitFields(arrFields);
@@ -309,7 +309,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             int SCH_DATE_AUTOCHECK = 0;
             int SCH_DATE_NONOCC_PMT = 0;
             int SCH_DATE_COMBINED_PMT = 0;
-            string WEEKEND_SCHEDULE = "";
+            string WEEKEND_SCHEDULE = string.Empty;
             int maxPayees;
             int disableHoldForReserve = 0;
             int disableHoldForIncurredLimit = 0;
@@ -412,7 +412,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
                     else
                     {
-                        objNode.InnerText = "";
+                        objNode.InnerText = string.Empty;
                     }
 
                     objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DefaultDistributionType']");
@@ -928,7 +928,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				}
 				else
 				{
-					objRowTxt.InnerText="";
+					objRowTxt.InnerText= string.Empty;
 				}
 				
 				objLstRow.AppendChild(objRowTxt);
@@ -1007,7 +1007,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     dictParams.Clear();
                     deletedIds = XMLDoc.SelectSingleNode("//form/DeletedIds").InnerText;
                     ArrayList arrlstSql = null;
-                    string sSQL = "";
+                    string sSQL = string.Empty;
                     if (!string.IsNullOrEmpty(deletedIds))
                     {
                         sSQL = "DELETE FROM PAY_NOTIFY_USERS WHERE RECORD_ID IN ({0})";                       
@@ -1940,12 +1940,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             finally
             {               
                 if (objCache != null)
-                {
+                {                    
                     objCache.Dispose();
                 }
 
                 if (objConn != null)
                 {
+                    objConn.Close();
                     objConn.Dispose();                    
                 }
             }
@@ -2599,13 +2600,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objElement != null)
                 {
 
-                    objElement.InnerText = "";
+                    objElement.InnerText = string.Empty;
                 }
                 objElement = (XmlElement)XMLDoc.SelectSingleNode("//control[@name='LssCollectionOnHold']");
                 if (objElement != null)
                 {
 
-                    objElement.InnerText = "";
+                    objElement.InnerText = string.Empty;
                 }
 
                 objElement = (XmlElement)this.XMLDoc.SelectSingleNode("//control[@name='PolicylevelAccountforLSSpayments']");
@@ -2617,7 +2618,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objElement = (XmlElement)XMLDoc.SelectSingleNode("//control[@name='ShowLSSInvoice']");
                 if (objElement != null)
                 {
-                    objElement.InnerText = "";
+                    objElement.InnerText = string.Empty;
                 }
 
                 XmlElement element = p_objXmlDocument.CreateElement("DisableControls");
@@ -2670,7 +2671,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             else
             {
-                objNode.InnerText = "";
+                objNode.InnerText = string.Empty;
             }
 
             objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DisableEmailNotifyForSuperVsr']");
@@ -2680,7 +2681,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             else
             {
-                objNode.InnerText = "";
+                objNode.InnerText = string.Empty;
             }
         }
 
@@ -2693,7 +2694,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             else
             {
-                objNode.InnerText = "";
+                objNode.InnerText = string.Empty;
             }
             objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DisableDiaryNotifyForUnapprovedEntity']");
             if (disableDiaryNotifyForUnapprovedEntity == -1 || disableDiaryNotifyForUnapprovedEntity == 1)
@@ -2702,7 +2703,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             else
             {
-                objNode.InnerText = "";
+                objNode.InnerText = string.Empty;
             }
             objNode = p_objXmlDocument.SelectSingleNode("//control[@name='EnableCRDiary']");
             if (enableCRDiary == -1 || enableCRDiary == 1)
@@ -2711,7 +2712,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             else
             {
-                objNode.InnerText = "";
+                objNode.InnerText = string.Empty;
             }
             objNode = p_objXmlDocument.SelectSingleNode("//control[@name='EnableCREmail']");
             if (enableCREmail == -1 || enableCREmail == 1)
@@ -2720,7 +2721,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             else
             {
-                objNode.InnerText = "";
+                objNode.InnerText = string.Empty;
             }
 
 
@@ -2731,7 +2732,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             else
             {
-                objNode.InnerText = "";
+                objNode.InnerText = string.Empty;
             }
         }
 
@@ -2744,7 +2745,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             else
             {
-                objNode.InnerText = "";
+                objNode.InnerText = string.Empty;
             }
 
             objNode = p_objXmlDocument.SelectSingleNode("//control[@name='SupervisoryApproval']");
@@ -2754,7 +2755,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             else
             {
-                objNode.InnerText = "";
+                objNode.InnerText = string.Empty;
             }
 
             objNode = p_objXmlDocument.SelectSingleNode("//control[@name='AccessGrpApprove']");
@@ -2764,7 +2765,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             else
             {
-                objNode.InnerText = "";
+                objNode.InnerText = string.Empty;
             }
             objNode = p_objXmlDocument.SelectSingleNode("//control[@name='AccessGrpApproveReserve']");
             if (accessGrpApproveReserve == -1 || accessGrpApproveReserve == 1)
@@ -2773,7 +2774,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             else
             {
-                objNode.InnerText = "";
+                objNode.InnerText = string.Empty;
             }
         }
     }
