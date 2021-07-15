@@ -17,10 +17,10 @@ namespace Claims.BusinessAdaptor
 		public LSSInterfaceLogAdaptor(){}
 		public bool Search(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut)
 		{
-			LSSInterfaceLog objLSSInterfaceLog = null;
+			LssInterfaceLog objLSSInterfaceLog = null;
 			try
 			{
-                objLSSInterfaceLog = new LSSInterfaceLog(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objLSSInterfaceLog = new LssInterfaceLog(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 objLSSInterfaceLog.LanguageCode = base.userLogin.objUser.NlsCode;
 				p_objXmlOut = objLSSInterfaceLog.Search(p_objXmlIn);
 				return true;
@@ -51,10 +51,10 @@ namespace Claims.BusinessAdaptor
         /// <returns></returns>
         public bool Resend(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            LSSInterfaceLog objLSSInterfaceLog = null;
+            LssInterfaceLog objLSSInterfaceLog = null;
             try
             {
-                objLSSInterfaceLog = new LSSInterfaceLog(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objLSSInterfaceLog = new LssInterfaceLog(connectionString, base.ClientId, configKeys, connectionStringKeys);
                 objLSSInterfaceLog.LanguageCode = base.userLogin.objUser.NlsCode; 
                 p_objXmlOut = objLSSInterfaceLog.Resend(p_objXmlIn);
                 return true;
