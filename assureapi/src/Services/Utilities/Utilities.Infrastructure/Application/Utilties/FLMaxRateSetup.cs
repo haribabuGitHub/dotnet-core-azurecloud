@@ -16,12 +16,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     /// </summary>
     public class FLMaxRateSetup : UtilityFormBase
     {
-        int m_iClientId = 0;
+        readonly int m_iClientId = 0;
         #region Private Variables
         /// <summary>
         /// Fields mapping with Database fields
         /// </summary>
-        private string[,] arrFields = {
+        private readonly string[,] arrFields = {
 			{"Year", "MAX_YEAR_TEXT"},
 			{"MaxRate","MAX_RATE_AMT"},
             {"MaxRateId","MAX_WC_RATE_ID"}
@@ -29,20 +29,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Field mapping SQL queries
         /// </summary>
-        //{"XMLTag", "Table Name", "Key Field", "Value Field", "Where Clause"}
-        private string[,] arrChilds = {
+        private readonly string[,] arrChilds = {
 			{"SysFLMaxRate" , "SELECT MAX_WC_RATE_ID,MAX_YEAR_TEXT,MAX_RATE_AMT FROM WC_MAX_RATE_CALC"}
 									  };
 
         /// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration localConfig;
+		private readonly IConfiguration localConfig;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
-        private ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
         #endregion
 
         #region Constructor
@@ -62,9 +61,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 connectionStrings = ConnectionStringKeys;
                 this.Initialize();
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -82,9 +81,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 base.ChildArray = arrChilds;
                 base.Initialize();
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -104,26 +103,22 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             LocalCache objCache = null;
             XMLDoc = p_objXmlDocument;
             DbReader objRead = null;
-            XmlElement objParent = null;
             XmlElement objElement = null;
-            StringBuilder sbSql = null;
-            XmlElement objLstRow = null;
-            XmlElement objRowTxt = null;
             DbReader objReadTemp = null;
             try
             {
                 base.Get();
                 objCache = new LocalCache(base.ConnectString, m_iClientId, localConfig, connectionStrings);
-                objParent = (XmlElement)p_objXmlDocument.SelectSingleNode("//form/group[1]");
-                objElement = (XmlElement)p_objXmlDocument.CreateElement("FLMaxRates");
+                XmlElement objParent = (XmlElement)p_objXmlDocument.SelectSingleNode("//form/group[1]");
+                objElement = p_objXmlDocument.CreateElement("FLMaxRates");
                 objParent.AppendChild(objElement);
-                sbSql = new StringBuilder();
+                StringBuilder sbSql = new StringBuilder();
                 sbSql.Append(" SELECT MAX_WC_RATE_ID,MAX_YEAR_TEXT,MAX_RATE_AMT FROM WC_MAX_RATE_CALC ORDER BY MAX_YEAR_TEXT");
 
 
-                objLstRow = p_objXmlDocument.CreateElement("listhead");
+                XmlElement objLstRow = p_objXmlDocument.CreateElement("listhead");
 
-                objRowTxt = p_objXmlDocument.CreateElement("rowhead");
+                XmlElement objRowTxt = p_objXmlDocument.CreateElement("rowhead");
                 objRowTxt.SetAttribute("colname", "Year");
                 objRowTxt.SetAttribute("width", "10");
                 objRowTxt.InnerText = "Year";
@@ -159,11 +154,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 }
 
-                objCache.Dispose();
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -173,7 +167,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 if (objCache != null)
                     objCache.Dispose();
-                objCache = null;
                 if (objRead != null)
                 {
                     objRead.Close();
@@ -185,8 +178,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objReadTemp.Close();
                     objReadTemp.Dispose();
                 }
-                objRead = null;
-
             }
             return p_objXmlDocument;
         }
