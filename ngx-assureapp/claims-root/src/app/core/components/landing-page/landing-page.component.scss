@@ -21,11 +21,11 @@
   @include media('screen','>=largetablet') {
     .nc-hero-slider__caption--transparent-background {
       color: var(--landing_textcolor);
-      background-color: transparent;
+      background-color: var(--transparent);
       }
   }
     .nc-hero-slider__caption {
-      background-color:transparent;    
+      background-color:var(--transparent);   
       position: relative;
       min-height: 243px;
       width: 300px;
@@ -37,14 +37,14 @@
     position: absolute;
     height: 450px;
     width: 309.162px;
-    background-color: transparent;    
+    background-color: var(--transparent);   
     border: 0;
   } 
   
   
   @include media('screen','>=largetablet') {
     .nc-hero-slider__caption--transparent-background {      
-      background-color: transparent;
+      background-color: var(--transparent);
       }
   }
   
