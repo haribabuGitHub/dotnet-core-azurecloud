@@ -15,18 +15,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	/// </summary>
 	public class BillingRuleList
 	{
-		private string m_sDSN="";
-        int m_iClientId = 0;
+		private readonly string m_sDSN;
+        private readonly int m_iClientId = 0;
 
 		/// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration localConfig;
+		private readonly IConfiguration localConfig;
 
 		/// <summary>
 		/// Connection String List property
 		/// </summary>
-		private ConnectionStrings connectionStrings;
+		private readonly ConnectionStrings connectionStrings;
 
 		
 		/// <summary>
@@ -50,11 +50,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		public XmlDocument Get()
 		{
 			LocalCache objCache=null;
-			string sSQL="";
+			string sSQL;
 			DbReader objRead=null; 
-			XmlElement objLstRow=null;
-			XmlDocument objDOC=null;
-			XmlElement objElement=null;
+			XmlElement objLstRow;
+			XmlDocument objDOC;
+			XmlElement objElement;
 			
 			try
 			{
@@ -71,9 +71,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					objLstRow.InnerText=objCache.GetCodeDesc(Conversion.ConvertStrToInteger(Conversion.ConvertObjToStr(objRead.GetValue("BILLING_RULE_CODE"))));
 					objElement.AppendChild(objLstRow);
 				}
-                objDOC.AppendChild(objElement);
-				if (objCache!=null)
-					objCache.Dispose();
+                objDOC.AppendChild(objElement);				
 				if (objRead!=null)
 					objRead.Close();
 				return objDOC; 
@@ -88,10 +86,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objCache != null)
                     objCache.Dispose();
 				if(objRead!=null)
-			    	objRead.Dispose(); 
-				objLstRow=null;
-				objDOC=null;
-				objElement=null;
+			    	objRead.Dispose(); 				
 			}
 		}
 	}
