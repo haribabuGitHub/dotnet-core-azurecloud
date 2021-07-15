@@ -13,7 +13,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	/// <summary>
 	///Purpose :   BRS Fee Table List Form 
 	/// </summary>
-	public class BrsFeeTable:UtilitiesUIListBase  
+	public class BrsFeeTable : UtilitiesUIListBase
 	{
 		/// <summary>
 		/// String array for database field mapping
@@ -29,17 +29,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{"HiddenUserTableName","USER_TABLE_NAME"}
 			};
 
-        readonly int m_iClientId = 0;
+		readonly int m_iClientId = 0;
 		/// <summary>
 		/// Default constructor with connection string
 		/// </summary>		
 		public BrsFeeTable(string p_sConnString, int p_iClientId, UserLogin p_UserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
-            : base(p_sConnString, p_iClientId,p_UserLogin, configJson, ConnectionStringKeys)
-        {
-            ConnectString = p_sConnString;
-            m_iClientId = p_iClientId;
-            this.Initialize();
-        }
+			: base(p_sConnString, p_iClientId, p_UserLogin, configJson, ConnectionStringKeys)
+		{
+			ConnectString = p_sConnString;
+			m_iClientId = p_iClientId;
+			this.Initialize();
+		}
 
 		/// <summary>
 		/// Initialize private variables and properties
@@ -62,48 +62,42 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>Xml document with data and structure</returns>
 		public XmlDocument Get(XmlDocument p_objXmlDocument)
 		{
-			DbConnection objConn=null;
             XmlNodeList objNodLst;
             try
 			{
 				XMLDoc = p_objXmlDocument;
-                base.WhereClause = "TABLE_ID > 0";
+				base.WhereClause = "TABLE_ID > 0";
 				base.Get();
 				objNodLst = p_objXmlDocument.SelectNodes("//listrow//CalcType");
-				foreach(XmlElement objElm in objNodLst)
+				foreach (XmlElement objElm in objNodLst)
 				{
-						objElm.InnerText = UTILITY.BRSDatabaseType[Conversion.ConvertStrToInteger(objElm.InnerText)];
+					objElm.InnerText = UTILITY.BRSDatabaseType[Conversion.ConvertStrToInteger(objElm.InnerText)];
 
 				}
 
-				objConn=DbFactory.GetDbConnection(ConnectString);
-				objConn.Open(); 
-				objNodLst = p_objXmlDocument.SelectNodes("//listrow//BrsModCount");
-				foreach(XmlElement objElm in objNodLst)
-				{
-					objElm.InnerText = objConn.ExecuteScalar("SELECT COUNT(*) FROM BRS_MOD_VALUES WHERE FEETABLE_ID = " + objElm.ParentNode.FirstChild.InnerText).ToString();
-				}
+                using (DbConnection objConn = DbFactory.GetDbConnection(ConnectString))
+                {
+                    objConn.Open();
+                    objNodLst = p_objXmlDocument.SelectNodes("//listrow//BrsModCount");
+                    foreach (XmlElement objElm in objNodLst)
+                    {
+                        objElm.InnerText = objConn.ExecuteScalar("SELECT COUNT(*) FROM BRS_MOD_VALUES WHERE FEETABLE_ID = " + objElm.ParentNode.FirstChild.InnerText).ToString();
+                    }
 
-				objNodLst = p_objXmlDocument.SelectNodes("//listrow//OdbcCount");
-				foreach(XmlElement objElm in objNodLst)
-				{
-					objElm.InnerText = objConn.ExecuteInt("SELECT COUNT(*) FROM FEE_TABLES WHERE ODBC_NAME = " + objElm.ParentNode.SelectSingleNode("//OdbcName").ToString()).ToString() ;
-				}
-				return p_objXmlDocument;
+                    objNodLst = p_objXmlDocument.SelectNodes("//listrow//OdbcCount");
+                    foreach (XmlElement objElm in objNodLst)
+                    {
+                        objElm.InnerText = objConn.ExecuteInt("SELECT COUNT(*) FROM FEE_TABLES WHERE ODBC_NAME = " + objElm.ParentNode.SelectSingleNode("//OdbcName").ToString()).ToString();
+                    }
+                }
+                return p_objXmlDocument;
 			}
-			catch(Exception p_objEx)
+			catch (Exception p_objEx)
 			{
-                throw new RMAppException(Globalization.GetString("BRSFeeTable.Get.Err", m_iClientId), p_objEx);
-			}
-			finally
-			{
-                if (objConn!=null)
-				{
-					objConn.Dispose();
-				}
+				throw new RMAppException(Globalization.GetString("BRSFeeTable.Get.Err", m_iClientId), p_objEx);
 			}
 		}
-		
+
 		/// <summary>
 		/// Deletes a record from the fee table list
 		/// </summary>
@@ -111,63 +105,54 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>Xml document without the deleted record</returns>
 		public XmlDocument Delete(XmlDocument p_objXmlDoc)
 		{
-            string sSQL;
+			string sSQL;
 			string sTableName;
-			string sODBCFeeTable="";
-			string sFeeTablePath="";
+			string sODBCFeeTable = "";
+			string sFeeTablePath = "";
 			XmlElement objNod;
-			DbReader objRdr=null;
-			DbConnection objCon=null;			
 			try
 			{
 				XMLDoc = p_objXmlDoc;
 				objNod = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='UserTableName']");
-				if(objNod==null)
-					throw new RMAppException(Globalization.GetString("BRSFeeTable.Delete.NoDelete", m_iClientId));
-				
-				sTableName = objNod.InnerText; 
-
-				sSQL = "SELECT ODBC_NAME, DB_PATH FROM BRS_FEESCHD, FEE_TABLES WHERE USER_TABLE_NAME = '" + 
-					  sTableName + "' AND ODBC_NAME = FEESCHD_NAME";
-
-				objRdr = DbFactory.GetDbReader( ConnectString,sSQL);
-				if(objRdr.Read())
+				if (objNod is null)
 				{
-					sODBCFeeTable = objRdr.GetString("ODBC_NAME");
-					sFeeTablePath = objRdr.GetString("DB_PATH");
+					throw new RMAppException(Globalization.GetString("BRSFeeTable.Delete.NoDelete", m_iClientId));
 				}
-				objRdr.Dispose();
+
+				sTableName = objNod.InnerText;
+
+				sSQL = "SELECT ODBC_NAME, DB_PATH FROM BRS_FEESCHD, FEE_TABLES WHERE USER_TABLE_NAME = '" +
+					  sTableName + "' AND ODBC_NAME = FEESCHD_NAME";
+				using (DbReader objRdr = DbFactory.GetDbReader(ConnectString, sSQL))
+				{
+					if (objRdr.Read())
+					{
+						sODBCFeeTable = objRdr.GetString("ODBC_NAME");
+						sFeeTablePath = objRdr.GetString("DB_PATH");
+					}
+				}
+
 				objNod = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='RowId']");
-				base.KeyFieldValue = objNod.InnerText; 
+				base.KeyFieldValue = objNod.InnerText;
 				base.Delete();
 				sSQL = "DELETE FROM BRS_FEESCHD WHERE FEESCHD_NAME = '" + sODBCFeeTable + "'";
-				objCon = DbFactory.GetDbConnection(ConnectString);
-				objCon.Open(); 
-				objCon.ExecuteNonQuery(sSQL);
+				using (DbConnection objCon = DbFactory.GetDbConnection(ConnectString))
+				{
+					objCon.Open();
+					objCon.ExecuteNonQuery(sSQL);
+				}
+
 				if (File.Exists(sFeeTablePath))
+				{
 					File.Delete(sFeeTablePath);
+				}
+
 				return p_objXmlDoc;
 			}
-			catch(Exception p_objEx)
+			catch (Exception p_objEx)
 			{
-                throw new RMAppException(Globalization.GetString("BRSFeeTable.Delete.Err", m_iClientId), p_objEx);
-			}
-			finally
-			{
-                if (objRdr!=null)
-                {
-                    GetObjRdr(objRdr).Dispose();
-                }
-                if (objCon!=null)
-				{
-					objCon.Dispose();
-				}
+				throw new RMAppException(Globalization.GetString("BRSFeeTable.Delete.Err", m_iClientId), p_objEx);
 			}
 		}
-
-        private static DbReader GetObjRdr(DbReader objRdr)
-        {
-            return objRdr;
-        }
-    }
+	}
 }
