@@ -483,38 +483,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         }
 
-        private void CreateElementobj(ref XmlDocument p_objXmlDoc)
+        private void CreateElementobjSec(ref XmlDocument p_objXmlDoc)
         {
             XmlElement objElm = null;
-            CreateElementActivities(ref p_objXmlDoc);
-
-            objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SendDiariesTo/UserCreated");
-            if (objElm != null)
-            {
-                objElm.InnerText = (objInfoSet.SendCreate.ToString() == "1" || objInfoSet.SendCreate.ToString() == "-1") ? "1" : "0";
-
-            }
-
-            objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//UserModified");
-            if (objElm != null)
-            {
-                objElm.InnerText = (objInfoSet.SendUpdate.ToString() == "1" || objInfoSet.SendUpdate.ToString() == "-1") ? "1" : "0";
-
-            }
-
-            objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SendDiariesTo/AdjAssig");
-            if (objElm != null)
-            {
-                objElm.InnerText = (objInfoSet.SendAdj.ToString() == "1" || objInfoSet.SendAdj.ToString() == "-1") ? "1" : "0";
-            }
-
-            objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SendDiariesTo/AdjAssigSupervisor");
-            if (objElm != null)
-            {
-                objElm.InnerText = (objInfoSet.SendAdjSupervisor.ToString() == "1" || objInfoSet.SendAdjSupervisor.ToString() == "-1") ? "1" : "0";
-
-            }
-
             objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//NotificationDays");
             if (objElm != null)
                 objElm.InnerText = objInfoSet.NotifyDays.ToString();
@@ -546,6 +517,41 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//DiaryDate");
             if (objElm != null)
                 objElm.InnerText = Conversion.GetUIDate(objInfoSet.ProcessDate, objUserLogin.objUser.NlsCode.ToString(), m_iClientId, configKeys, connectionStrings);
+            objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SendDiariesTo/AdjAssigSupervisor");
+            if (objElm != null)
+            {
+                objElm.InnerText = (objInfoSet.SendAdjSupervisor.ToString() == "1" || objInfoSet.SendAdjSupervisor.ToString() == "-1") ? "1" : "0";
+
+            }
+        }
+
+
+        private void CreateElementobj(ref XmlDocument p_objXmlDoc)
+        {
+            XmlElement objElm = null;
+            CreateElementActivities(ref p_objXmlDoc);
+
+            objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SendDiariesTo/UserCreated");
+            if (objElm != null)
+            {
+                objElm.InnerText = (objInfoSet.SendCreate.ToString() == "1" || objInfoSet.SendCreate.ToString() == "-1") ? "1" : "0";
+
+            }
+
+            objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//UserModified");
+            if (objElm != null)
+            {
+                objElm.InnerText = (objInfoSet.SendUpdate.ToString() == "1" || objInfoSet.SendUpdate.ToString() == "-1") ? "1" : "0";
+
+            }
+
+            objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SendDiariesTo/AdjAssig");
+            if (objElm != null)
+            {
+                objElm.InnerText = (objInfoSet.SendAdj.ToString() == "1" || objInfoSet.SendAdj.ToString() == "-1") ? "1" : "0";
+            }
+               
+              CreateElementobjSec(ref p_objXmlDoc);
         }
 
         private void CreateSelFltrs(ref XmlDocument p_objXmlDoc)
