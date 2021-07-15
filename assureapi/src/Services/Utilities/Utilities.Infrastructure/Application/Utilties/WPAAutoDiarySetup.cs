@@ -581,13 +581,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private void CreateElement(ref XmlDocument p_objXmlDoc, int iDefId)
         {
-            XmlElement objElm = null ;
+            XmlElement objElm = null;
             string sTempName = string.Empty;
             try
             {
                 if (iDefId > 0)
                 {
-                  
+
                     CreateSelFltrs(ref p_objXmlDoc);
 
                     CreateElementobj(ref p_objXmlDoc);
@@ -622,7 +622,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (Exception)
             {
                 throw;
-            }           
+            }
         }
 
         private void SaveobjElements(MultiParamsStruct multiparameters, ref XmlDocument p_objXmlDoc)
@@ -1534,7 +1534,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private void FillSuppCombo(ref XmlDocument p_objXmlDoc)
         {
-            DbReader objRdr = null;
             string sSQL = string.Empty;
             XmlElement objSuppField = null;
             XmlElement objNewElm = null;
@@ -1550,20 +1549,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objNewElm.SetAttribute("id", "0");
                 objNewElm.InnerText = string.Empty;
                 objSuppField.AppendChild(objNewElm);
-
-                objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
-                if (objRdr != null)
+                using (DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL))
                 {
-                    while (objRdr.Read())
+                    if (objRdr != null)
                     {
-                        objNewElm = p_objXmlDoc.CreateElement("level");
-                        objNewElm.SetAttribute("id", objRdr.GetInt32("CODE_FILE_ID").ToString());
-                        objNewElm.InnerText = "EVENT_SUPP." + objRdr.GetString("SYS_FIELD_NAME");
-                        if (objNewElm.InnerText == objInfoSet.SendSuppFieldName)
-                            objSuppField.SetAttribute("selectedid", objRdr.GetInt32("CODE_FILE_ID").ToString());
-                        objSuppField.AppendChild(objNewElm);
+                        while (objRdr.Read())
+                        {
+                            objNewElm = p_objXmlDoc.CreateElement("level");
+                            objNewElm.SetAttribute("id", objRdr.GetInt32("CODE_FILE_ID").ToString());
+                            objNewElm.InnerText = "EVENT_SUPP." + objRdr.GetString("SYS_FIELD_NAME");
+                            if (objNewElm.InnerText == objInfoSet.SendSuppFieldName)
+                                objSuppField.SetAttribute("selectedid", objRdr.GetInt32("CODE_FILE_ID").ToString());
+                            objSuppField.AppendChild(objNewElm);
+                        }
                     }
-                    objRdr.Close();
                 }
             }
             catch (RMAppException)
@@ -1576,11 +1575,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             finally
             {
-                if (objRdr != null)
-                {
-                    objRdr.Dispose();
-                    objRdr = null;
-                }
                 objSuppField = null;
                 objNewElm = null;
             }
