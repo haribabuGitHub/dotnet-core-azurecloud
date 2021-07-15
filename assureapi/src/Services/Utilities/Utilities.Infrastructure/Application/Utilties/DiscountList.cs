@@ -13,12 +13,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	/// </summary>
 	public class DiscountList:UtilitiesUIListBase
 	{
-        private int m_iClientId = 0;
+        private readonly int m_iClientId = 0;
 
 		/// <summary>
 		/// String array for Discount List field mapping
 		/// </summary>
-		private string[,] arrFields = {
+		private readonly string[,] arrFields = {
 			{"DiscountName","DISCOUNT_NAME"},
 			{"State","STATE_ID"},
 			{"EffectiveDate","EFFECTIVE_DATE"},
@@ -26,10 +26,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {"UseVolumeDiscount","USE_VOLUME_DISCOUNT"}
 									  };
 
-        /// <summary>
-        /// userLogin
-        /// </summary>
-        UserLogin m_oUserLogin = null;
 
 		/// <summary>
 		/// Default Constructor for Discount List
@@ -38,7 +34,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public DiscountList(string p_sConnString, int p_iClientId, UserLogin p_oUserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
             : base(p_sConnString, p_iClientId, p_oUserLogin, configJson, ConnectionStringKeys)//mgarg31:RMA-50991
 		{
-            m_oUserLogin = p_oUserLogin;
 			ConnectString = p_sConnString;
             m_iClientId = p_iClientId;
 			this.Initialize(); 
@@ -63,13 +58,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>Xml document with data and the form structure</returns>
 		public XmlDocument Get(XmlDocument p_objXmlDocument)
 		{
-			string sLOB = string.Empty;
-			string sState = string.Empty;
-
-			try
-			{
-				sLOB = p_objXmlDocument.SelectSingleNode("//LOBCode").InnerText; 
-				sState = p_objXmlDocument.SelectSingleNode("//StateCode").InnerText;
+            try
+            {
+                string sLOB = p_objXmlDocument.SelectSingleNode("//LOBCode").InnerText;
+                string sState = p_objXmlDocument.SelectSingleNode("//StateCode").InnerText;
                 if (!dictParams.ContainsKey("StateCode"))
                     dictParams.Add("StateCode", sState);
                 base.WhereClause = " (LINE_OF_BUSINESS =" + sLOB + " OR LINE_OF_BUSINESS = 0) AND STATE = ~StateCode~ AND DISCOUNT_ROWID NOT IN (SELECT DISTINCT DISCOUNT_ROWID FROM SYS_POL_SEL_DISC WHERE IS_RATE_SETUP = 0)";
