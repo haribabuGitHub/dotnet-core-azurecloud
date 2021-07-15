@@ -311,7 +311,7 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                 AllowedLevel = request.Query.TryGetValue("allowedlevel", out StringValues levelAllowed) ? Convert.ToString(levelAllowed) : string.Empty,
                 SearchLevel = request.Query.TryGetValue("searchlevel", out StringValues searchlevel) ? Convert.ToString(searchlevel) : string.Empty,
                 Isfromlookup = request.Query.TryGetValue("isfromlookup", out StringValues isFromLookup) ? Convert.ToBoolean(isFromLookup) : false,
-                MaximumNumberItem = !string.IsNullOrEmpty(orgHierarchySettings["Maximum_Number_Item"].ToString()) ? Convert.ToInt64(orgHierarchySettings["Maximum_Number_Item"].ToString()) : 3500,
+                MaximumNumberItem = !string.IsNullOrEmpty(orgHierarchySettings["Maximum_Number_Item"]?.ToString()) ? Convert.ToInt64(orgHierarchySettings["Maximum_Number_Item"].ToString()) : 3500,
                 SelectedEntityId = request.Query.TryGetValue("selectedentityid", out StringValues entityIdentifier) ? Convert.ToInt64(entityIdentifier) : default(long),
                 StateId = request.Query.TryGetValue("stateid", out StringValues stateIdentifier) ? Convert.ToInt64(stateIdentifier) : default(long),
                 CityName = request.Query.TryGetValue("cityname", out StringValues cityname) ? Convert.ToString(cityname) : string.Empty,
