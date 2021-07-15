@@ -131,8 +131,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private string GetLogingName(string p_sUserId)
         {
             StringBuilder sbSQL = null;
-            string sReturn = "";
-            DbReader objReader = null;
+            string sReturn = "";           
             try
             {
                 sbSQL = new StringBuilder();
@@ -140,19 +139,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sbSQL.Append(" FROM USER_DETAILS_TABLE");
                 sbSQL.Append(" WHERE USER_DETAILS_TABLE.DSNID =" + m_sDsnId);
                 sbSQL.Append(" AND USER_DETAILS_TABLE.USER_ID = " + p_sUserId);
-                objReader = DbFactory.GetDbReader(m_sSecureDSN, sbSQL.ToString());
-                if (objReader.Read())
+                using (DbReader objReader = DbFactory.GetDbReader(m_sSecureDSN, sbSQL.ToString()))
                 {
-                    sReturn = Conversion.ConvertObjToStr(objReader.GetValue("LOGIN_NAME"));
-                }
-                else
-                {
-                    sReturn = "";
-                }
-                if (!objReader.IsClosed)
-                {
-                    objReader.Close();
-                }
+                    if (objReader.Read())
+                    {
+                        sReturn = Conversion.ConvertObjToStr(objReader.GetValue("LOGIN_NAME"));
+                    }
+                    else
+                    {
+                        sReturn = "";
+                    }
+                }               
             }
             catch (RMAppException)
             {
@@ -162,15 +159,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("WPAUtil.GetLogingName.Error", m_iClientId), p_objEx);
             }
-            finally
-            {
-                sbSQL = null;
-                if (!objReader.IsClosed)
-                {
-                    objReader.Close();
-                }
-                objReader = null;
-            }
+           
             return sReturn;
         }
         private string CreateTransferDiarySQL(XmlDocument p_objDOC)
@@ -232,13 +221,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("WPAUtil.CreateTransferDiarySQL.Error", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                sbTemp = null;
-                objDOM = null;
-                objNode = null;
-            }
+            }           
+
             return sSQL;
 
         }
@@ -256,15 +240,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             try
             {
                 objDOM = p_objDOC;
-                sSQL = CreatePurgeSwitch(p_iDiaryStatus, objDOM);
-                sWhere = CreatePurgeSwitchWhereClause(p_iDiaryStatus);
+                CreatePurgeSwitch(p_iDiaryStatus, out sSQL, objDOM, sStatus);
+                CreatePurgeSwitchSec(p_iDiaryStatus, out sWhere);
 
                 sbTemp = new StringBuilder();
                 objNode = objDOM.SelectSingleNode("//WPAUtil/Purge/User");
                 if (objNode.InnerText != null)
                     arrSelectedUsers = objNode.InnerText.Split(' ');
 
-                sbTemp = CreatePurgearrSelectedUsers(arrSelectedUsers);
+                CreatePurgearrSelectedUsers(arrSelectedUsers, sbTemp);
                 if (!sbTemp.ToString().Equals(""))
                 {
                     sWhere = sWhere + " AND " + "(" + sbTemp.ToString() + ")";
@@ -297,19 +281,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("WPAUtil.CreatePurgeDiarySQL.Error", m_iClientId), p_objEx);
             }
-            finally
-            {
-                sbTemp = null;
-                objDOM = null;
-                objNode = null;
-            }
+           
             return sSQL;
 
         }
 
-        private StringBuilder CreatePurgearrSelectedUsers(string[] arrSelectedUsers)
+        private StringBuilder CreatePurgearrSelectedUsers(string[]  arrSelectedUsers, StringBuilder sbTemp)
         {
-            StringBuilder sbTemp = new StringBuilder();
             if (arrSelectedUsers != null)
             {
                 for (int i = 0; i < arrSelectedUsers.Length; i++)
@@ -327,11 +305,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             return sbTemp;
         }
 
-        private string CreatePurgeSwitch(int p_iDiaryStatus, XmlDocument objDOM)
+        private string CreatePurgeSwitch(int p_iDiaryStatus, out string sSQL, XmlDocument objDOM, string sStatus)
         {
             XmlNode objNode = null;
-            string sSQL = "";
-            string sStatus = "";
+            sSQL = "";
             switch (p_iDiaryStatus)
             {
                 case 1://open
@@ -353,9 +330,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             return sSQL;
         }
-        private string CreatePurgeSwitchWhereClause(int p_iDiaryStatus)
+        private string CreatePurgeSwitchSec(int p_iDiaryStatus, out string sWhere)
         {
-            string sWhere = "";
+            sWhere = "";
             switch (p_iDiaryStatus)
             {
                 case 1://open
@@ -373,8 +350,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlDocument objDOM = null;
             XmlElement objElemChild = null;
             XmlElement objElemParent = null;
-            XmlElement objElemTemp = null;
-            DbReader objReader = null;
+            XmlElement objElemTemp = null;            
             string sName = "";
             string sFName = "";
             string sLName = "";
@@ -391,29 +367,28 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sbSQL.Append(" FROM USER_DETAILS_TABLE,USER_TABLE");
                 sbSQL.Append(" WHERE USER_DETAILS_TABLE.DSNID =" + m_sDsnId);
                 sbSQL.Append(" AND USER_DETAILS_TABLE.USER_ID = USER_TABLE.USER_ID");
-                objReader = DbFactory.GetDbReader(m_sSecureDSN, sbSQL.ToString());
-                while (objReader.Read())
+                using (DbReader objReader = DbFactory.GetDbReader(m_sSecureDSN, sbSQL.ToString()))
                 {
-                    sName = "";
-                    sFName = Conversion.ConvertObjToStr(objReader.GetValue("FIRST_NAME")).Trim();
-                    sLName = Conversion.ConvertObjToStr(objReader.GetValue("LAST_NAME")).Trim();
-                    if (sFName.Equals(""))
+                    while (objReader.Read())
                     {
-                        sName = sLName;
+                        sName = "";
+                        sFName = Conversion.ConvertObjToStr(objReader.GetValue("FIRST_NAME")).Trim();
+                        sLName = Conversion.ConvertObjToStr(objReader.GetValue("LAST_NAME")).Trim();
+                        if (sFName.Equals(""))
+                        {
+                            sName = sLName;
+                        }
+                        else
+                        {
+                            sName = sFName + " " + sLName;
+                        }
+                        objElemTemp = objDOM.CreateElement("User");
+                        objElemTemp.SetAttribute("userid", Conversion.ConvertObjToStr(objReader.GetValue("USER_ID")));
+                        objElemTemp.InnerText = sName;
+                        objDOM.FirstChild.FirstChild.AppendChild(objElemTemp);
                     }
-                    else
-                    {
-                        sName = sFName + " " + sLName;
-                    }
-                    objElemTemp = objDOM.CreateElement("User");
-                    objElemTemp.SetAttribute("userid", Conversion.ConvertObjToStr(objReader.GetValue("USER_ID")));
-                    objElemTemp.InnerText = sName;
-                    objDOM.FirstChild.FirstChild.AppendChild(objElemTemp);
                 }
-                if (!objReader.IsClosed)
-                {
-                    objReader.Close();
-                }
+                
                 return objDOM;
             }
             catch (RMAppException)
@@ -423,21 +398,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("WPAUtil.GetOwners.Error", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                objDOM = null;
-                objElemChild = null;
-                objElemParent = null;
-                objElemTemp = null;
-                if (objReader != null && !objReader.IsClosed)
-                {
-                    objReader.Close();
-                }
-                objReader = null;
-                sbSQL = null;
-            }
-
+            } 
         }
         #endregion
 
