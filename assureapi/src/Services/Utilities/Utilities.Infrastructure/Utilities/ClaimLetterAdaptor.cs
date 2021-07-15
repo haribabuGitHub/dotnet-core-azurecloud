@@ -34,7 +34,7 @@
             try
             {
                 objSys = new ClaimLetter(connectionString, base.ClientId, configKeys, connectionStringKeys);
-                p_objXmlOut = objSys.Get(p_objXmlIn);
+                p_objXmlOut = objSys.GetClaimLetter();
                 return true;
             }
             catch (RMAppException p_objException)

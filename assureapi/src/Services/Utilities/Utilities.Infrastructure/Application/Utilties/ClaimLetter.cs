@@ -22,23 +22,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             /// <summary>
             /// Two dimensional array for the fields mapping
             /// </summary>
-            private string[,] arrFields = {			    
+            private readonly string[,] arrFields = {			    
 			    {"RowId","ROW_ID"},						
 			    {"Adjusters","ADJUSTERS"},									
                 {"EmailFrom","EMAILFROIACORDFROM"},	
 	        };
-            private string m_sUserName = "";
-            private int m_iClientId = 0;
+            private readonly string m_sUserName = "";
+            private readonly int m_iClientId = 0;
 
         /// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration localConfig;
+		private readonly IConfiguration localConfig;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
-        private ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
 
         /// <summary>
         /// 
@@ -85,19 +85,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             /// </summary>
             /// <param name="p_objDoc">Input xml document with form structure</param>
             /// <returns>Xml document with data and structure</returns>
-            public XmlDocument Get(XmlDocument p_objDoc)
+            public XmlDocument GetClaimLetter()
             {
                 LocalCache objCache = null;
-                XmlNode objNode = null;
-                XmlNode objIncNode = null;
-                DbReader objReader = null;                
+                XmlNode objNode;
+                XmlNode objIncNode;
+                DbReader objReader;                
                 string sAdjusterList = "";                
-                int iTableId = 0 ;                
-                XmlElement objElement=null;
-                XmlElement objIncElement = null;			    
-			    DataSet objDS=null;			    
-			    StringBuilder sbSql=null;			    
-			    XmlDocument objXmlDocument=null;
+                int iTableId;                
+                XmlElement objElement;
+                XmlElement objIncElement;			    
+			    DataSet objDS;			    
+			    StringBuilder sbSql;			    
+			    XmlDocument objXmlDocument;
 
                 string sPrinterName = string.Empty;
                 string sClosedStatus = string.Empty;
@@ -106,11 +106,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 string sCodeDesc = string.Empty;
                 string sACKLtrTmplId = "-1";
                 string sCLLtrTmplId = "-1";
-                string sTmp = string.Empty;
-                string sXClaimTypeList = string.Empty;
-                string sAdjustersList = string.Empty;
-                string sClaimStatusList = string.Empty;
-                SysSettings objSettings = null;
+                string sTmp;
+                StringBuilder sXClaimTypeList = new StringBuilder();               
+                StringBuilder sClaimStatusList = new StringBuilder();
+                StringBuilder strbuilderCType = new StringBuilder();
+                StringBuilder strbuilderCStatus = new StringBuilder();
+                SysSettings objSettings;
 
                 try
             {
@@ -154,16 +155,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objDS = DbFactory.GetDataSet(ConnectString, sbSql.ToString(), m_iClientId);
                 foreach (DataRow dr in objDS.Tables[0].Rows)
                 {
-                    sXClaimTypeList = sXClaimTypeList + "," + Conversion.ConvertObjToStr(dr["CODE_EID"]) + ",";
+                    sXClaimTypeList.Append("," + Conversion.ConvertObjToStr(dr["CODE_EID"]) + ",");
                 }
-                string[] sCtypes = sXClaimTypeList.Split(',');
+                string[] sCtypes = Conversion.ConvertObjToStr(sXClaimTypeList).Split(',');
                 foreach (string sCType in sCtypes)
                 {
                     if (sCType != "")
                     {
                         objIncElement = objXmlDocument.CreateElement("option");
                         objIncElement.SetAttribute("value", sCType);
-                        objNode.Attributes.GetNamedItem("codeid").Value = objNode.Attributes.GetNamedItem("codeid").Value + " " + sCType;
+                        objNode.Attributes.GetNamedItem("codeid").Value = Conversion.ConvertObjToStr(strbuilderCType.Append(objNode.Attributes.GetNamedItem("codeid").Value + " " + sCType));
                         objCache.GetCodeInfo(Conversion.ConvertStrToInteger(sCType), ref sShortCode, ref sCodeDesc);
                         objIncElement.InnerText = sShortCode + " " + sCodeDesc;
                         objNode.AppendChild(objIncElement);
@@ -178,17 +179,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objDS = DbFactory.GetDataSet(ConnectString, sbSql.ToString(), m_iClientId);
                 foreach (DataRow dr in objDS.Tables[0].Rows)
                 {
-                    sClaimStatusList = sClaimStatusList + "," + Conversion.ConvertObjToStr(dr["CODE_EID"]) + ",";
+                    sClaimStatusList.Append("," + Conversion.ConvertObjToStr(dr["CODE_EID"]) + ",");
                 }
 
-                string[] sCStatuses = sClaimStatusList.Split(',');
+                string[] sCStatuses = Conversion.ConvertObjToStr(sClaimStatusList).Split(',');
                 foreach (string sCStatus in sCStatuses)
                 {
                     if (sCStatus != "")
                     {
                         objIncElement = objXmlDocument.CreateElement("option");
                         objIncElement.SetAttribute("value", sCStatus);
-                        objNode.Attributes.GetNamedItem("codeid").Value = objNode.Attributes.GetNamedItem("codeid").Value + " " + sCStatus;
+                        objNode.Attributes.GetNamedItem("codeid").Value = Conversion.ConvertObjToStr(strbuilderCStatus.Append(objNode.Attributes.GetNamedItem("codeid").Value + " " + sCStatus));
                         objCache.GetCodeInfo(Conversion.ConvertStrToInteger(sCStatus), ref sShortCode, ref sCodeDesc);
                         objIncElement.InnerText = sShortCode + " " + sCodeDesc;
                         objNode.AppendChild(objIncElement);
@@ -203,7 +204,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sbSql.Append("SELECT CODE_EID FROM SYS_UTIL_CLM_LTR,SYS_PARMS_CLM_LTR WHERE SYS_UTIL_CLM_LTR.ROW_ID = " + Conversion.ConvertStrToInteger(sAdjusterList));
                 objDS = DbFactory.GetDataSet(ConnectString, sbSql.ToString(), m_iClientId);
 
-                this.GetEntity(objNode, objIncNode, iTableId, objDS, objXmlDocument, sAdjustersList, objSettings);
+                this.GetEntity(objNode, objIncNode, iTableId, objDS, objXmlDocument, objSettings);
 
                 //Merge Templates for ACK Claim Letter
                 objNode = objXmlDocument.SelectSingleNode("//control[@name='ACKTemplates']");
@@ -256,22 +257,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 finally
                 {                    
                     if (objCache != null)
-                        objCache.Dispose();
-                    if (sbSql != null)
-                        sbSql = null;
-                    if (objReader != null)
-                        objReader = null;
+                        objCache.Dispose();                    
+                       
                 }
             }
 
-        private void GetEntity(XmlNode objNode, XmlNode objIncNode, int iTableId, DataSet objDS, XmlDocument objXmlDocument, string sAdjustersList, SysSettings objSettings)
+        private void GetEntity(XmlNode objNode, XmlNode objIncNode, int iTableId, DataSet objDS, XmlDocument objXmlDocument, SysSettings objSettings)
         {
             StringBuilder sbSql;
-            XmlElement objElement = null;
-            XmlElement objIncElement = null;
+            XmlElement objElement;
+            XmlElement objIncElement;
+            StringBuilder sAdjustersList=new StringBuilder();
             foreach (DataRow dr in objDS.Tables[0].Rows)
             {
-                sAdjustersList = sAdjustersList + "," + Conversion.ConvertObjToStr(dr["CODE_EID"]) + ",";
+                sAdjustersList.Append("," + Conversion.ConvertObjToStr(dr["CODE_EID"]) + ",");
             }
             //End
 
@@ -288,7 +287,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objDS = DbFactory.GetDataSet(ConnectString, sbSql.ToString(), m_iClientId);
             foreach (DataRow dr in objDS.Tables[0].Rows)
             {
-                if (sAdjustersList.Contains("," + Conversion.ConvertObjToStr(dr["ENTITY_ID"]) + ","))
+                if (Conversion.ConvertObjToStr(sAdjustersList).Contains("," + Conversion.ConvertObjToStr(dr["ENTITY_ID"]) + ","))
                 {
                     objElement = objXmlDocument.CreateElement("option");
                     objElement.SetAttribute("value", Conversion.ConvertObjToStr(dr["ENTITY_ID"]));
@@ -312,14 +311,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>Saved data</returns>
         public XmlDocument Save(XmlDocument p_objXmlDocument)
             {
-                DbConnection objCon = null;
-                XmlElement objElm = null;
-                string[] arrIds = null;
-                StringBuilder sbSql = null;
-                StringBuilder sbTmp = null;
-                int iCtr = 0;
+                DbConnection objCon;
+                XmlElement objElm;                
+                StringBuilder sbSql;              
+                int iCtr;
                 string[] sAdjusterList;
-                string sSQL = string.Empty;
+                string sSQL;
                 try
                 {
                     XMLDoc = p_objXmlDocument;                    
@@ -408,59 +405,50 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 catch (Exception p_objEx)
                 {
                     throw new RMAppException(Globalization.GetString("ClaimLetter.Save.Err", m_iClientId), p_objEx);
-                }
-                finally
-                {
-                    if (sbSql != null)
-                        sbSql = null;
-                    if (sbTmp != null)
-                        sbTmp = null;
-                }
+                }               
             }
 
         private void SaveStatus(DbConnection objCon, XmlElement objElm)
         {
-            string[] arrIds = null;
-            string sSQL = null;
-            if (objElm != null)
+            string[] arrIds;
+            string sSQL;
+      
+            if (objElm != null&& (!objElm.GetAttribute("codeid").Trim().Equals("")))
             {
-                if (!objElm.GetAttribute("codeid").Trim().Equals(""))
+                arrIds = objElm.GetAttribute("codeid").Split(' '.ToString().ToCharArray());
+                foreach (string sTemp in arrIds)
                 {
-                    arrIds = objElm.GetAttribute("codeid").Split(' '.ToString().ToCharArray());
-                    foreach (string sTemp in arrIds)
+                    if (!string.IsNullOrEmpty(sTemp))
                     {
-                        if (!string.IsNullOrEmpty(sTemp))
-                        {
-                            sSQL = "INSERT INTO SYS_UTIL_CLM_LTR VALUES(3, 'CLOSED Status'," + sTemp + " )";
-                            objCon.ExecuteNonQuery(sSQL);
-                        }
+                        sSQL = "INSERT INTO SYS_UTIL_CLM_LTR VALUES(3, 'CLOSED Status'," + sTemp + " )";
+                        objCon.ExecuteNonQuery(sSQL);
                     }
-
                 }
+
             }
+           
         }
 
         private void SaveClaimType(DbConnection objCon, XmlElement objElm)
         {
-            string sSQL = string.Empty;
-            string[] arrIds = null;
+            string sSQL;
+            string[] arrIds;
 
-            if (objElm != null)
+
+            if (objElm != null && (!objElm.GetAttribute("codeid").Trim().Equals("")))
             {
-                if (!objElm.GetAttribute("codeid").Trim().Equals(""))
+                arrIds = objElm.GetAttribute("codeid").Split(' '.ToString().ToCharArray());
+                foreach (string sTemp in arrIds)
                 {
-                    arrIds = objElm.GetAttribute("codeid").Split(' '.ToString().ToCharArray());
-                    foreach (string sTemp in arrIds)
+                    if (!string.IsNullOrEmpty(sTemp))
                     {
-                        if (!string.IsNullOrEmpty(sTemp))
-                        {
-                            sSQL = "INSERT INTO SYS_UTIL_CLM_LTR VALUES(2, 'CLAIM TYPE'," + sTemp + " )";
-                            objCon.ExecuteNonQuery(sSQL);
-                        }
+                        sSQL = "INSERT INTO SYS_UTIL_CLM_LTR VALUES(2, 'CLAIM TYPE'," + sTemp + " )";
+                        objCon.ExecuteNonQuery(sSQL);
                     }
-
                 }
+
             }
+           
         }
     }
 }
