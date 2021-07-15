@@ -81,7 +81,7 @@ namespace Utilities.Infrastructure
 					return false;
 				}
 
-                objDiscountParms = new DiscountParms(userLogin, loginName, connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objDiscountParms = new DiscountParms(userLogin, connectionString, base.ClientId, configKeys, connectionStringKeys);
 				p_objXmlOut=objDiscountParms.LoadData(p_objXmlIn);
 				return true;
 			}
