@@ -48,7 +48,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private const string RANGE_TABLENAME = "SYS_POL_RANGE";
         private readonly int m_iClientId;
         readonly UserLogin m_UserLogin = null;
-        public bool BIsSucess;
         /// <summary>
 		/// IConfiguration Service
 		/// </summary>
@@ -147,7 +146,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     ExposureRate exposureRate = new ExposureRate(m_iClientId, localConfig, connectionStrings);
                     objRates = exposureRate;
                     objRates.ConnectionString = m_sConnectString;
-                    objRates.RateRangeList.RateRowid = Conversion.CastToType<int>(sExpRateRowId, out BIsSucess);
+                    objRates.RateRangeList.RateRowid = Conversion.CastToType<int>(sExpRateRowId, out _);
                     objRates.RateRangeList.LoadData();
 
                     p_objInputXMLDoc = GetRangeList(p_objInputXMLDoc, objRates);
@@ -256,7 +255,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             objRateRange.DttmRcdAdded = Conversion.GetDateTime(DateTime.Now.ToString("yyyyMMddHHmmss"));
                         }
                         else
-                            objRateRange.RangeRowId = Conversion.CastToType<int>(sRateRangeRowId, out BIsSucess);
+                            objRateRange.RangeRowId = Conversion.CastToType<int>(sRateRangeRowId, out _);
 
                         objRateRange.UpdatedByUser = m_sUserName;
                         objRateRange.DttmRcdLastUpd = Conversion.GetDateTime(DateTime.Now.ToString("yyyyMMddHHmmss"));
@@ -268,8 +267,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         sTempDeductible = Conversion.ConvertStrToDouble(sTempDeductible).ToString();
                         objRateRange.RangeType = objRateRangeXMLEle.GetElementsByTagName("rangetype").Item(0).InnerText.Substring(0, 1);
                         iRangeType = objLocalCache.GetCodeId(objRateRange.RangeType, RANGE_CODE_TABLENAME);
-                        objRateRange.Modifier = Conversion.CastToType<double>(sTempModifier, out BIsSucess);
-                        objRateRange.Deductible = Conversion.CastToType<double>(sTempDeductible, out BIsSucess);
+                        objRateRange.Modifier = Conversion.CastToType<double>(sTempModifier, out _);
+                        objRateRange.Deductible = Conversion.CastToType<double>(sTempDeductible, out _);
                         objRateRange.BeginningRange = objRateRangeXMLEle.GetElementsByTagName("beginningrange").Item(0).InnerText;
                         objRateRange.EndRange = objRateRangeXMLEle.GetElementsByTagName("endrange").Item(0).InnerText;
 
@@ -366,11 +365,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             if (sRateMaintenanceType.ToUpper() != "C")
             {
-                objExposureRate.BaseRate = Conversion.CastToType<double>(objExpRatesXMLEle.GetElementsByTagName("baserate").Item(0).InnerText, out BIsSucess);
+                objExposureRate.BaseRate = Conversion.CastToType<double>(objExpRatesXMLEle.GetElementsByTagName("baserate").Item(0).InnerText, out _);
             }
 
-            objExposureRate.LineOFBusiness = Conversion.CastToType<int>(objExpRatesXMLEle.GetElementsByTagName("LINEOFBUSINESS").Item(0).Attributes["codeid"].Value, out BIsSucess);
-            objExposureRate.OrgHierarchy = Conversion.CastToType<int>(objExpRatesXMLEle.GetElementsByTagName("OrgHierarchyCode").Item(0).Attributes["codeid"].Value, out BIsSucess);
+            objExposureRate.LineOFBusiness = Conversion.CastToType<int>(objExpRatesXMLEle.GetElementsByTagName("LINEOFBUSINESS").Item(0).Attributes["codeid"].Value, out _);
+            objExposureRate.OrgHierarchy = Conversion.CastToType<int>(objExpRatesXMLEle.GetElementsByTagName("OrgHierarchyCode").Item(0).Attributes["codeid"].Value, out _);
             return objExposureRate;
         }
 
@@ -565,12 +564,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                         sTmp = ((XmlElement)objNode).GetElementsByTagName("beginningrange").Item(0).InnerText;
                         sTmp = Conversion.ConvertStrToDouble(sTmp).ToString();
-                        iBegRange = Conversion.CastToType<int>(sTmp, out BIsSucess);
+                        iBegRange = Conversion.CastToType<int>(sTmp, out _);
 
 
                         sTmp = ((XmlElement)objNode).GetElementsByTagName("endrange").Item(0).InnerText;
                         sTmp = Conversion.ConvertStrToDouble(sTmp).ToString();
-                        iEndRange = Conversion.CastToType<int>(sTmp, out BIsSucess);
+                        iEndRange = Conversion.CastToType<int>(sTmp, out _);
 
 
                         slRanges.Add(iBegRange, iEndRange);
@@ -578,8 +577,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 for (int iCount = 0; iCount < slRanges.Count - 1; iCount++)
                 {
-                    iEndRangePrev = Conversion.CastToType<int>(slRanges.GetByIndex(iCount).ToString(), out BIsSucess);
-                    iBegRangeNext = Conversion.CastToType<int>(slRanges.GetKey(iCount + 1).ToString(), out BIsSucess);
+                    iEndRangePrev = Conversion.CastToType<int>(slRanges.GetByIndex(iCount).ToString(), out _);
+                    iBegRangeNext = Conversion.CastToType<int>(slRanges.GetKey(iCount + 1).ToString(), out _);
 
                     if (iEndRangePrev > iBegRangeNext)
                         throw new RMAppException(Globalization.GetString("ExpRateParms.Validate.RangeExist", m_iClientId));
@@ -704,7 +703,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objTempDBReader = DbFactory.GetDbReader(m_sConnectString, sSQL.ToString());
             while (objTempDBReader.Read())
             {
-                if (Conversion.CastToType<int>(objTempDBReader.GetValue(0).ToString(), out BIsSucess) > 0)
+                if (Conversion.CastToType<int>(objTempDBReader.GetValue(0).ToString(), out _) > 0)
                 {
                     ExecuteExpRateQuery(sRateMaintType);
                 }
@@ -734,14 +733,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 objLocalCache = new LocalCache(m_sConnectString, m_iClientId, localConfig, connectionStrings);
 
-                int iRateMaintenanceType = Conversion.CastToType<int>(Convert.ToString(objDbReader["RATE_MAINTENANCE_TYPE"]), out BIsSucess);
+                int iRateMaintenanceType = Conversion.CastToType<int>(Convert.ToString(objDbReader["RATE_MAINTENANCE_TYPE"]), out _);
                 string sRateMaintenanceType = objLocalCache.GetShortCode(iRateMaintenanceType);
                 if (string.Compare(sRateMaintenanceType, "C") != 0)
                     objExpRatesXMLEle.GetElementsByTagName("baserate").Item(0).InnerText = objDbReader["BASE_RATE"].ToString();
 
                 objElement = (XmlElement)objExpRatesXMLEle.GetElementsByTagName("LINEOFBUSINESS").Item(0);
                 sValue = objDbReader["LINE_OF_BUSINESS"].ToString();
-                objLocalCache.GetCodeInfo(Conversion.CastToType<int>(sValue, out BIsSucess), ref sShortCode, ref sDesc);
+                objLocalCache.GetCodeInfo(Conversion.CastToType<int>(sValue, out _), ref sShortCode, ref sDesc);
                 objElement.InnerText = sShortCode + " " + sDesc;
                 objElement.SetAttribute("codeid", sValue);
 
@@ -749,7 +748,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 objElement = (XmlElement)objExpRatesXMLEle.GetElementsByTagName("OrgHierarchyCode").Item(0);
                 sValue = objDbReader["ORG_HIERARCHY"].ToString();
-                objLocalCache.GetOrgInfo(Conversion.CastToType<int>(sValue, out BIsSucess), ref sShortCode, ref sDesc);
+                objLocalCache.GetOrgInfo(Conversion.CastToType<int>(sValue, out _), ref sShortCode, ref sDesc);
                 objElement.InnerText = sShortCode + " " + sDesc;
                 objElement.SetAttribute("codeid", sValue);
 
@@ -848,7 +847,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 else
                 {
-                    if (Conversion.CastToType<int>(objTempDBReader.GetValue(0).ToString(), out BIsSucess) > 0)
+                    if (Conversion.CastToType<int>(objTempDBReader.GetValue(0).ToString(), out _) > 0)
                     {
                         ExecuteExpRateQuery(sRateMaintType);
                     }

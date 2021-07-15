@@ -112,21 +112,18 @@ namespace Utilities.Infrastructure
 		/// <returns>Success -True or Failure -false in execution of the function</returns>
 		public bool Save(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut)
 		{
-			XmlElement objElement=null;		
-			ExpRateParms objExpRateParms=null;	
+            try
+            {
 
-			try
-			{
-				
-				objElement=(XmlElement)p_objXmlIn.SelectSingleNode("//ExpRates");
-				if (objElement==null)
+                XmlElement objElement = (XmlElement)p_objXmlIn.SelectSingleNode("//ExpRates");
+                if (objElement==null)
 				{
                     p_objErrOut.Add("ExpRateParmsAdaptor.Get.Error", Globalization.GetString("ExpRateParmsAdaptor.InputXMLMissing", base.ClientId), BusinessAdaptorErrorType.Warning);
 					return false;
 				}
 
-                objExpRateParms = new ExpRateParms(loginName, connectionString, base.ClientId, configKeys, connectionStringKeys);			
-				objExpRateParms.Save(p_objXmlIn);
+                ExpRateParms objExpRateParms = new ExpRateParms(loginName, connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objExpRateParms.Save(p_objXmlIn);
 				return true;
 			}
 			catch( RMAppException p_objException )
@@ -138,10 +135,6 @@ namespace Utilities.Infrastructure
 			{
                 p_objErrOut.Add(p_objException, Globalization.GetString("ExpRateParmsAdaptor.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objExpRateParms=null;
 			}
 		}
 
@@ -161,22 +154,16 @@ namespace Utilities.Infrastructure
         /// Added bY Tushar MITS 18231
         public bool Delete(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            
-            XmlElement objElement = null;					
-            ExpRateParms objEXPRateParms = null;
-            int RowID = 0;
-
             try
             {
-                
-                objElement = (XmlElement)p_objXmlIn.SelectSingleNode("//raterangerowid");
+                XmlElement objElement = (XmlElement)p_objXmlIn.SelectSingleNode("//raterangerowid");
                 if (objElement == null)
                 {
                     p_objErrOut.Add("ExpRateParmsAdaptor.Delete.Error", Globalization.GetString("ExpRateParmsAdaptor.InputXMLMissing", base.ClientId), BusinessAdaptorErrorType.Warning);
                     return false;
                 }
-                RowID = Conversion.ConvertStrToInteger(objElement.InnerText);
-                objEXPRateParms = new ExpRateParms(loginName, connectionString, base.ClientId, configKeys, connectionStringKeys);
+                int RowID = Conversion.ConvertStrToInteger(objElement.InnerText);
+                ExpRateParms objEXPRateParms = new ExpRateParms(loginName, connectionString, base.ClientId, configKeys, connectionStringKeys);
 
                 return objEXPRateParms.DeleteRange (RowID);
             }
@@ -189,10 +176,6 @@ namespace Utilities.Infrastructure
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("ExpRateParmsAdaptor.Delete.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objEXPRateParms  = null;
             }
         }
 
