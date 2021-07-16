@@ -19,11 +19,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	/// </summary>
 	public class BrsFeeTableDetail : UtilitiesUIBase
 	{			
-        readonly int  m_iClientId = 0;
+        private readonly int  m_iClientId = 0;
 		/// <summary>
 		/// String Array database field mapping
 		/// </summary>
-		readonly string[,] arrFields = {
+	private	readonly string[,] arrFields = {
 			{"RowId", "TABLE_ID"},
 			{"UserTableName", "USER_TABLE_NAME"},
 			{"TableType", "TABLE_TYPE"},
@@ -45,7 +45,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// String array for UCR
 		/// </summary>
-		readonly string[] arrUCR = 
+	private	readonly string[] arrUCR = 
 			{
 			"Standard(50,60,70,75,80,85,90,95)",
 			"Expanded(25,30,40,50,60,70,80,90)",
@@ -55,12 +55,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		readonly IConfiguration localConfig;
+	private	readonly IConfiguration localConfig;
 
 		/// <summary>
 		/// Connection String List property
 		/// </summary>
-		readonly ConnectionStrings connectionStrings;
+	private	readonly ConnectionStrings connectionStrings;
 
 		/// <summary>
 		/// Default Constructor with Connection String
@@ -173,10 +173,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				FillODBCNames(p_objXmlDocument);
 				return p_objXmlDocument;
 			}
-			catch(RMAppException p_objEx)
+			catch(RMAppException )
 			{
-				RMAppException p_objEx1 = p_objEx;
-				throw p_objEx1;
+				throw;
 			}
 			catch(Exception p_objEx)
 			{
