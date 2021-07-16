@@ -15,9 +15,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     public class TPACodeMapping
     {
-        private readonly string connString = string.Empty;
+        private readonly string connString;
         private readonly int clientId = 0;
-        private readonly string userName = string.Empty;
+        public readonly string userName = string.Empty;
 
         /// <summary>
 		/// IConfiguration Service.
@@ -97,9 +97,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objDOM.FirstChild.AppendChild(objElemChild);
                 return objDOM;
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -114,6 +114,61 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
+        private void GetList(string processName, ref XmlElement objElemChild, ref XmlDocument objDOM, ref XmlElement objElemParent)
+        {
+            XmlElement objElemTemp = null;
+            string dbQuery = null;
+            Dictionary<string, string> dictParams = null;
+            List<int> lstTpiTableIds = null;
+            int val = 0;
+            string value = string.Empty;
+
+            lstTpiTableIds = new List<int>();
+            dictParams = new Dictionary<string, string>();
+            dbQuery = "SELECT TPI_MAP_TABLES.TPI_TABLE_ID FROM TPI_MAP_TABLES INNER JOIN TPI_INTERFACE_NAME ON TPI_INTERFACE_NAME.INTERFACE_ROW_ID = TPI_MAP_TABLES.INTERFACE_ROW_ID AND TPI_INTERFACE_NAME.INTERFACE_SYSTEM = ~processname~";
+            dictParams.Add("processname", processName);
+            using (DbReader reader = DbFactory.ExecuteReader(this.connString, dbQuery, dictParams))
+            {
+                while (reader.Read())
+                {
+                    val = reader.GetInt32("TPI_TABLE_ID");
+                    if (!lstTpiTableIds.Contains(val))
+                    {
+                        lstTpiTableIds.Add(val);
+                    }
+                }
+            }
+
+            dbQuery = string.Empty;
+
+            if (lstTpiTableIds.Count > 0)
+            {
+                dbQuery = string.Format("SELECT GLOSSARY.TABLE_ID, TABLE_NAME FROM GLOSSARY,GLOSSARY_TEXT WHERE GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID AND GLOSSARY_TYPE_CODE IN (1,2,3,1064) AND GLOSSARY.TABLE_ID IN ({0}) ORDER BY TABLE_NAME ASC", string.Join(",", lstTpiTableIds));
+            }
+
+            objDOM = new XmlDocument();
+            objElemParent = objDOM.CreateElement("TPACodeMapping");
+            objDOM.AppendChild(objElemParent);
+            objElemChild = objDOM.CreateElement("CodeTypes");
+
+            if (!string.IsNullOrEmpty(dbQuery))
+            {
+                using (DbReader objReader = DbFactory.GetDbReader(this.connString, dbQuery))
+                {
+                    while (objReader.Read())
+                    {
+                        objElemTemp = objDOM.CreateElement("option");
+                        value = Conversion.ConvertObjToStr(objReader.GetValue("TABLE_ID"));
+                        objElemTemp.SetAttribute("value", value);
+                        objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("TABLE_NAME"));
+                        objElemChild.AppendChild(objElemTemp);
+                    }
+                }
+            }
+
+            objDOM.FirstChild.AppendChild(objElemChild);
+
+        }
         /// <summary>
         /// Get.
         /// </summary>
@@ -131,17 +186,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string value = string.Empty;
             string tpaName = string.Empty;
             string processName = string.Empty;
-            Dictionary<string, string> dictParams = null;
-            List<int> lstTpiTableIds = null;
-            int val = 0;
+
             try
             {
                 objElem = p_objXmlDocument.SelectSingleNode("TPATypeCode");
                 tpaName = p_objXmlDocument.SelectSingleNode("//TPATypeCode/SelectedTPAType").InnerText;
-                if (p_objXmlDocument.SelectSingleNode("//TPATypeCode/SelectedProcessType") != null)
-                {
-                    processName = p_objXmlDocument.SelectSingleNode("//TPATypeCode/SelectedProcessType").InnerText;
-                }
+                processName = (p_objXmlDocument.SelectSingleNode("//TPATypeCode/SelectedProcessType") != null) ? p_objXmlDocument.SelectSingleNode("//TPATypeCode/SelectedProcessType").InnerText : string.Empty;
 
                 if (!string.IsNullOrEmpty(processName))
                 {
@@ -168,56 +218,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
                     else
                     {
-                        lstTpiTableIds = new List<int>();
-                        dictParams = new Dictionary<string, string>();
-                        dbQuery = "SELECT TPI_MAP_TABLES.TPI_TABLE_ID FROM TPI_MAP_TABLES INNER JOIN TPI_INTERFACE_NAME ON TPI_INTERFACE_NAME.INTERFACE_ROW_ID = TPI_MAP_TABLES.INTERFACE_ROW_ID AND TPI_INTERFACE_NAME.INTERFACE_SYSTEM = ~processname~";
-                        dictParams.Add("processname", processName);
-                        using (DbReader reader = DbFactory.ExecuteReader(this.connString, dbQuery, dictParams))
-                        {
-                            while (reader.Read())
-                            {
-                                val = reader.GetInt32("TPI_TABLE_ID");
-                                if (!lstTpiTableIds.Contains(val))
-                                {
-                                    lstTpiTableIds.Add(val);
-                                }
-                            }
-                        }
-
-                        dbQuery = string.Empty;
-
-                        if (lstTpiTableIds.Count > 0)
-                        {
-                            dbQuery = string.Format("SELECT GLOSSARY.TABLE_ID, TABLE_NAME FROM GLOSSARY,GLOSSARY_TEXT WHERE GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID AND GLOSSARY_TYPE_CODE IN (1,2,3,1064) AND GLOSSARY.TABLE_ID IN ({0}) ORDER BY TABLE_NAME ASC", string.Join(",", lstTpiTableIds));
-                        }
-
-                        objDOM = new XmlDocument();
-                        objElemParent = objDOM.CreateElement("TPACodeMapping");
-                        objDOM.AppendChild(objElemParent);
-                        objElemChild = objDOM.CreateElement("CodeTypes");
-
-                        if (!string.IsNullOrEmpty(dbQuery))
-                        {
-                            using (objReader = DbFactory.GetDbReader(this.connString, dbQuery))
-                            {
-                                while (objReader.Read())
-                                {
-                                    objElemTemp = objDOM.CreateElement("option");
-                                    value = Conversion.ConvertObjToStr(objReader.GetValue("TABLE_ID"));
-                                    objElemTemp.SetAttribute("value", value);
-                                    objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("TABLE_NAME"));
-                                    objElemChild.AppendChild(objElemTemp);
-                                }
-                            }
-                        }
-
-                        objDOM.FirstChild.AppendChild(objElemChild);
+                        GetList(processName, ref objElemChild, ref objDOM, ref objElemParent);
                     }
                 }
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -289,9 +296,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
                 }
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -306,7 +313,334 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             return objDOM;
         }
+        private void GetCodeData(string dbQuery, Dictionary<string, string> dictParams, string sCodeType, ref XmlDocument p_objXmlDocument, ref XmlElement objElemChild)
+        {
+            XmlElement objElemTemp = null;
+            using (DbReader objDbReader = DbFactory.ExecuteReader(this.connString, dbQuery, dictParams))
+            {
+                objElemChild = p_objXmlDocument.CreateElement(sCodeType);
+                while (objDbReader.Read())
+                {
+                    objElemTemp = p_objXmlDocument.CreateElement("option");
+                    objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objDbReader.GetValue("CODE_ID")));
+                    objElemTemp.InnerText = Conversion.ConvertObjToStr(objDbReader.GetValue("CODE_DESC")) + " -  " + Conversion.ConvertObjToStr(objDbReader.GetValue("SHORT_CODE"));
+                    objElemChild.AppendChild(objElemTemp);
+                }
+            }
+        }
+        /// <summary>
+        /// getTPADetails.
+        /// </summary>
+        /// <param name="p_objXmlDocument"></param>
+        /// <param name="tpaName"></param>
+        /// <param name="iStateTableId"></param>
+        /// <param name="objElemChild"></param>
+        /// <returns></returns>
+        private void GetTPADetails(string tpaName, int iStateTableId, ref XmlElement objElemChild, ref XmlDocument p_objXmlDocument)
+        {
+            XmlElement objElemTemp = null;
+            DbReader objDbReader = null;
+            string dbQuery = null;
+            string availableTPA = string.Empty;
+            string codeType = string.Empty;
+            string psTableID = string.Empty;
+            string tableNmsuffix = string.Empty, sTableNm = string.Empty;
+            Dictionary<string, string> dictParams = null;
+            bool isSuccess = false;
+            int multipleMapping = 0;
+            string sCodeType = string.Empty;
 
+            dictParams = new Dictionary<string, string>();
+            dbQuery = "SELECT SYSTEM_TABLE_NAME, MULTIPLE_MAPPING FROM TPI_MAP_TABLES, GLOSSARY WHERE RMX_TABLE_ID = ~codeType~ AND GLOSSARY.TABLE_ID = ~codeType~ AND TPI_MAP_TABLES.TPI_SYSTEM_ID = ~tpaName~";
+            dictParams.Add("codeType", codeType);
+            dictParams.Add("tpaName", tpaName);
+            using (objDbReader = DbFactory.ExecuteReader(this.connString, dbQuery, dictParams))
+            {
+                if (objDbReader.Read())
+                {
+                    tableNmsuffix = Conversion.ConvertObjToStr(objDbReader.GetValue(0));
+                    multipleMapping = Conversion.CastToType<int>(Convert.ToString(objDbReader.GetValue(1)), out isSuccess);
+                }
+            }
+
+            dictParams.Clear();
+            dbQuery = "SELECT TPA_SYSTEM_NAME FROM TPA_SYSTEM_NAME WHERE TPA_ROW_ID = ~tpaName~";
+            dictParams.Add("tpaName", tpaName);
+            using (objDbReader = DbFactory.ExecuteReader(this.connString, dbQuery, dictParams))
+            {
+                if (objDbReader.Read())
+                {
+                    availableTPA = Conversion.ConvertObjToStr(objDbReader.GetValue(0));
+                }
+            }
+
+            dictParams.Clear();
+            sTableNm = availableTPA + "_" + tableNmsuffix.Trim();
+            dbQuery = "SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = ~sTableNm~";
+            dictParams.Add("sTableNm", sTableNm);
+            using (objDbReader = DbFactory.ExecuteReader(this.connString, dbQuery, dictParams))
+            {
+                if (objDbReader.Read())
+                {
+                    psTableID = Conversion.ConvertObjToStr(objDbReader.GetValue(0));
+                }
+            }
+            psTableID = (psTableID == string.Empty) ? "0" : string.Empty;
+
+            if (Convert.ToInt32(codeType) == iStateTableId)
+            {
+
+                dbQuery = "SELECT STATE_ROW_ID,STATE_ID,STATE_NAME FROM STATES WHERE STATE_ID IS NOT NULL";
+                using (objDbReader = DbFactory.GetDbReader(this.connString, dbQuery))
+                {
+                    objElemChild = p_objXmlDocument.CreateElement("RMCodes");
+                    while (objDbReader.Read())
+                    {
+                        objElemTemp = p_objXmlDocument.CreateElement("option");
+                        objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objDbReader.GetValue("STATE_ROW_ID")));
+                        objElemTemp.InnerText = Conversion.ConvertObjToStr(objDbReader.GetValue("STATE_NAME")) + " -  " + Conversion.ConvertObjToStr(objDbReader.GetValue("STATE_ID"));
+                        objElemChild.AppendChild(objElemTemp);
+                    }
+                }
+            }
+            else
+            {
+                dictParams.Clear();
+
+                dbQuery = "SELECT CODE_DESC,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE GLOSSARY.TABLE_ID = ~codeType~ AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG <> -1 ORDER BY CODE_DESC ";
+                dictParams.Add("codeType", codeType);
+                sCodeType = "RMCodes";
+                GetCodeData(dbQuery, dictParams, sCodeType, ref p_objXmlDocument, ref objElemChild);
+            }
+
+            p_objXmlDocument.FirstChild.AppendChild(objElemChild);
+            objElemChild = null;
+
+            if (multipleMapping == 0)
+            {
+                dictParams.Clear();
+                dbQuery = "SELECT CODE_DESC,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE CODES_TEXT.CODE_ID NOT IN (SELECT TPI_CODE_ID FROM TPI_CODE_MAPPING WHERE TPI_SYSTEM_ID = ~tpaName~ ) AND  GLOSSARY.TABLE_ID = ~psTableID~ AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID = CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG<> -1 ORDER BY CODE_DESC";
+                dictParams.Add("tpaName", tpaName);
+                dictParams.Add("psTableID", psTableID);
+            }
+            else
+            {
+                dictParams.Clear();
+                dbQuery = "SELECT CODE_DESC,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE GLOSSARY.TABLE_ID = ~psTableID~ AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG<> -1 ORDER BY CODE_DESC";
+                dictParams.Add("psTableID", psTableID);
+            }
+
+            using (objDbReader = DbFactory.ExecuteReader(this.connString, dbQuery, dictParams))
+            {
+                objElemChild = p_objXmlDocument.CreateElement("TPASysCodes");
+                while (objDbReader.Read())
+                {
+                    objElemTemp = p_objXmlDocument.CreateElement("option");
+                    objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objDbReader.GetValue("CODE_ID")));
+                    objElemTemp.InnerText = Conversion.ConvertObjToStr(objDbReader.GetValue("CODE_DESC")) + " -  " + Conversion.ConvertObjToStr(objDbReader.GetValue("SHORT_CODE"));
+                    objElemChild.AppendChild(objElemTemp);
+                }
+
+                p_objXmlDocument.FirstChild.AppendChild(objElemChild);
+            }
+
+            dictParams.Clear();
+
+            dbQuery = "SELECT TPI_CODE_MAPPING.ROW_ID,RMX_CODE_ID,TPI_CODE_ID,RM.CODE_DESC RM_CODE,TPA.CODE_DESC TPA_SYS FROM TPI_CODE_MAPPING,CODES_TEXT RM,CODES_TEXT TPA WHERE RMX_TABLE_ID = ~codeType~ ";
+            dbQuery = dbQuery + " AND TPI_SYSTEM_ID = ~tpaName~";
+            dbQuery = dbQuery + " AND RM.CODE_ID = RMX_CODE_ID AND TPA.CODE_ID = TPI_CODE_ID";
+            dictParams.Add("codeType", codeType);
+            dictParams.Add("tpaName", tpaName);
+            using (objDbReader = DbFactory.ExecuteReader(this.connString, dbQuery, dictParams))
+            {
+                string sKey = string.Empty;
+                while (objDbReader.Read())
+                {
+                    objElemTemp = p_objXmlDocument.CreateElement("MappedCodes");
+                    objElemTemp.SetAttribute("RMCode", Conversion.ConvertObjToStr(objDbReader.GetValue("RM_CODE")));
+                    objElemTemp.SetAttribute("TPASysCode", Conversion.ConvertObjToStr(objDbReader.GetValue("TPA_SYS")));
+                    objElemTemp.SetAttribute("RowId", Conversion.ConvertObjToStr(objDbReader.GetValue("ROW_ID")));
+                    sKey = Conversion.ConvertObjToStr(objDbReader.GetValue("RMX_CODE_ID"));
+                    objElemTemp.SetAttribute("Key", sKey);
+                    p_objXmlDocument.FirstChild.AppendChild(objElemTemp);
+                }
+            }
+
+        }
+
+        private void GetProcessCodeDetails(string processType, string codeType, string rmCodeType, int iStateTableId, ref XmlElement objElemChild, ref XmlDocument p_objXmlDocument)
+        {
+            string dbQuery;
+            DbReader objDbReader = null;
+            XmlElement objElemTemp = null;
+            bool isSuccess = false;
+            int multipleMapping = 0;
+            int rmTableId = 0;
+            Dictionary<string, string> dictParams = null;
+
+            dictParams = new Dictionary<string, string>();
+
+            dbQuery = "SELECT RMX_TABLE_ID, MULTIPLE_MAPPING FROM TPI_MAP_TABLES WHERE TPI_TABLE_ID = ~codeType~ AND INTERFACE_ROW_ID = " + Convert.ToInt32(processType);
+            dictParams.Add("codeType", codeType);
+            using (objDbReader = DbFactory.ExecuteReader(this.connString, dbQuery, dictParams))
+            {
+                if (objDbReader.Read())
+                {
+                    rmTableId = Conversion.ConvertObjToInt(objDbReader.GetValue(0), this.clientId);
+                    multipleMapping = Conversion.CastToType<int>(Convert.ToString(objDbReader.GetValue(1)), out isSuccess);
+                }
+            }
+            AppendXMLElem(rmTableId, iStateTableId, rmCodeType, codeType, multipleMapping, processType, ref p_objXmlDocument);
+            objElemChild = null;
+            dbQuery = GetQueryDetails(codeType, iStateTableId, rmTableId, processType, rmCodeType);
+            using (objDbReader = DbFactory.ExecuteReader(this.connString, dbQuery, dictParams))
+            {
+                string sKey = string.Empty;
+                while (objDbReader.Read())
+                {
+                    objElemTemp = p_objXmlDocument.CreateElement("MappedCodes");
+                    objElemTemp.SetAttribute("RMCode", Conversion.ConvertObjToStr(objDbReader.GetValue("RM_CODE")));
+                    objElemTemp.SetAttribute("TPASysCode", Conversion.ConvertObjToStr(objDbReader.GetValue("TPA_SYS")));
+                    objElemTemp.SetAttribute("RowId", Conversion.ConvertObjToStr(objDbReader.GetValue("ROW_ID")));
+                    sKey = Conversion.ConvertObjToStr(objDbReader.GetValue("RMX_CODE_ID"));
+                    objElemTemp.SetAttribute("Key", sKey);
+                    p_objXmlDocument.FirstChild.AppendChild(objElemTemp);
+                }
+            }
+
+        }
+        private void AppendXMLElem(int rmTableId, int iStateTableId, string rmCodeType, string codeType, int multipleMapping, string processType, ref XmlDocument p_objXmlDocument)
+        {
+            string dbQuery = string.Empty;
+            XmlElement objElemChild = null;
+            XmlElement objElemTemp = null;
+            DbReader objDbReader = null;
+            string sCodeType = string.Empty;
+            Dictionary<string, string> dictParams = new Dictionary<string, string>();
+            if (Convert.ToInt32(rmTableId) == iStateTableId)
+            {
+
+                dbQuery = "SELECT STATE_ROW_ID,STATE_ID,STATE_NAME FROM STATES WHERE STATE_ID IS NOT NULL";
+                using (objDbReader = DbFactory.GetDbReader(this.connString, dbQuery))
+                {
+                    objElemChild = p_objXmlDocument.CreateElement("RMCodes");
+                    while (objDbReader.Read())
+                    {
+                        objElemTemp = p_objXmlDocument.CreateElement("option");
+                        objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objDbReader.GetValue("STATE_ROW_ID")));
+                        objElemTemp.InnerText = Conversion.ConvertObjToStr(objDbReader.GetValue("STATE_NAME")) + " -  " + Conversion.ConvertObjToStr(objDbReader.GetValue("STATE_ID"));
+                        objElemChild.AppendChild(objElemTemp);
+                    }
+                }
+            }
+            else
+            {
+                dbQuery = "SELECT CODE_DESC,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE CODES_TEXT.CODE_ID NOT IN (SELECT RMX_CODE_ID FROM TPI_CODE_MAPPING INNER JOIN TPI_MAP_TABLES ON TPI_CODE_MAPPING.INTERFACE_ROW_ID = TPI_MAP_TABLES.INTERFACE_ROW_ID WHERE TPI_MAP_TABLES.INTERFACE_ROW_ID = " + Convert.ToInt32(processType) + " AND TPI_MAP_TABLES.RMX_TABLE_ID = " + rmCodeType + " AND TPI_MAP_TABLES.TPI_TABLE_ID = " + codeType + ") AND GLOSSARY.TABLE_ID = " + rmCodeType + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID = CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG <> -1 ORDER BY CODE_DESC ";
+                sCodeType = "RMCodes";
+                GetCodeData(dbQuery, dictParams, sCodeType, ref p_objXmlDocument, ref objElemChild);
+
+            }
+
+            p_objXmlDocument.FirstChild.AppendChild(objElemChild);
+
+
+            if (Convert.ToInt32(codeType) == iStateTableId)
+            {
+
+                dbQuery = (multipleMapping == 0) ? "SELECT STATE_ROW_ID,STATE_ID,STATE_NAME FROM STATES WHERE STATE_ID IS NOT NULL AND STATE_ROW_ID NOT IN (SELECT TPI_CODE_ID FROM TPI_CODE_MAPPING WHERE INTERFACE_ROW_ID = " + Convert.ToInt32(processType) + ")" : "SELECT STATE_ROW_ID,STATE_ID,STATE_NAME FROM STATES WHERE STATE_ID IS NOT NULL";
+
+
+                using (objDbReader = DbFactory.GetDbReader(this.connString, dbQuery))
+                {
+                    objElemChild = p_objXmlDocument.CreateElement("TPASysCodes");
+                    while (objDbReader.Read())
+                    {
+                        objElemTemp = p_objXmlDocument.CreateElement("option");
+                        objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objDbReader.GetValue("STATE_ROW_ID")));
+                        objElemTemp.InnerText = Conversion.ConvertObjToStr(objDbReader.GetValue("STATE_NAME")) + " -  " + Conversion.ConvertObjToStr(objDbReader.GetValue("STATE_ID"));
+                        objElemChild.AppendChild(objElemTemp);
+                    }
+                }
+            }
+            else
+            {
+
+                dictParams.Clear();
+                dbQuery = (multipleMapping == 0) ? "SELECT CODE_DESC,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE CODES_TEXT.CODE_ID NOT IN (SELECT TPI_CODE_ID FROM TPI_CODE_MAPPING INNER JOIN TPI_MAP_TABLES ON TPI_CODE_MAPPING.INTERFACE_ROW_ID = TPI_MAP_TABLES.INTERFACE_ROW_ID WHERE TPI_MAP_TABLES.INTERFACE_ROW_ID = " + Convert.ToInt32(processType) + " AND TPI_MAP_TABLES.RMX_TABLE_ID = ~rmCodeType~ AND TPI_MAP_TABLES.TPI_TABLE_ID = ~codeType~ AND TPI_MAP_TABLES.TPI_MAP_ROW_ID = TPI_CODE_MAPPING.TPI_MAP_ROW_ID) " + " AND GLOSSARY.TABLE_ID = ~codeType~ AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID = CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG <> -1 ORDER BY CODE_DESC " : "SELECT CODE_DESC,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE GLOSSARY.TABLE_ID = " + codeType + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID = CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG <> -1 ORDER BY CODE_DESC ";
+                dictParams.Add("rmCodeType", rmCodeType);
+                dictParams.Add("codeType", codeType);
+                sCodeType = "TPASysCodes";
+                GetCodeData(dbQuery, dictParams, sCodeType, ref p_objXmlDocument, ref objElemChild);
+
+            }
+
+            p_objXmlDocument.FirstChild.AppendChild(objElemChild);
+        }
+        private string GetQueryDetails(string codeType, int iStateTableId, int rmTableId, string processType, string rmCodeType)
+        {
+            Dictionary<string, string> dictParams = new Dictionary<string, string>();
+            string dbQuery;
+
+            if (Convert.ToInt32(codeType) == iStateTableId)
+            {
+                dbQuery = GetQuery(rmTableId, iStateTableId, processType, codeType);
+            }
+            else if (rmTableId == iStateTableId)
+            {
+
+                dbQuery = (DbFactory.GetDatabaseType(this.connString) == eDatabaseType.DBMS_IS_ORACLE) ?
+                     "SELECT TC.ROW_ID,TC.RMX_CODE_ID,TC.TPI_CODE_ID,C.SHORT_CODE || ' ' || CT.CODE_DESC RM_CODE, RM.STATE_ID || ' ' || RM.STATE_NAME TPA_SYS FROM TPI_CODE_MAPPING TC, CODES C,CODES_TEXT CT,STATES RM WHERE TC.RMX_TABLE_ID = ~codeType~ "
+               + " AND TPI_SYSTEM_ID = 0 AND INTERFACE_ROW_ID = " + Convert.ToInt32(processType)
+                 + " AND C.CODE_ID = TPI_CODE_ID AND CT.CODE_ID = C.CODE_ID AND RM.STATE_ROW_ID = RMX_CODE_ID" : "SELECT TC.ROW_ID,TC.RMX_CODE_ID,TC.TPI_CODE_ID,C.SHORT_CODE + ' ' + CT.CODE_DESC RM_CODE, RM.STATE_ID + ' '+ RM.STATE_NAME TPA_SYS FROM TPI_CODE_MAPPING TC, CODES C,CODES_TEXT CT,STATES RM WHERE TC.RMX_TABLE_ID = ~codeType~ "
+                 + " AND TPI_SYSTEM_ID = 0 AND INTERFACE_ROW_ID = " + Convert.ToInt32(processType)
+                 + " AND C.CODE_ID = TPI_CODE_ID AND CT.CODE_ID = C.CODE_ID AND RM.STATE_ROW_ID = RMX_CODE_ID";
+                dictParams.Add("codeType", codeType);
+
+
+            }
+            else
+            {
+                dbQuery = (DbFactory.GetDatabaseType(this.connString) == eDatabaseType.DBMS_IS_ORACLE) ? "SELECT TPI_CODE_MAPPING.ROW_ID,RMX_CODE_ID,TPI_CODE_ID,RM.SHORT_CODE || ' ' || RM.CODE_DESC RM_CODE,TPA.SHORT_CODE || ' ' || TPA.CODE_DESC TPA_SYS FROM TPI_CODE_MAPPING,CODES_TEXT RM,CODES_TEXT TPA, TPI_MAP_TABLES TM WHERE TPI_CODE_MAPPING.RMX_TABLE_ID = " + codeType
+                + " AND TPI_CODE_MAPPING.TPI_SYSTEM_ID = 0 AND TPI_CODE_MAPPING.INTERFACE_ROW_ID = " + Convert.ToInt32(processType)
+                 + " AND RM.CODE_ID = RMX_CODE_ID AND TPA.CODE_ID = TPI_CODE_ID" : "SELECT TPI_CODE_MAPPING.ROW_ID,RMX_CODE_ID,TPI_CODE_ID,RM.SHORT_CODE + ' ' + RM.CODE_DESC RM_CODE,TPA.SHORT_CODE + ' ' + TPA.CODE_DESC TPA_SYS FROM TPI_CODE_MAPPING,CODES_TEXT RM,CODES_TEXT TPA, TPI_MAP_TABLES TM WHERE TPI_CODE_MAPPING.RMX_TABLE_ID = " + codeType
+                + " AND TPI_CODE_MAPPING.TPI_SYSTEM_ID = 0 AND TPI_CODE_MAPPING.INTERFACE_ROW_ID = " + Convert.ToInt32(processType)
+                + " AND RM.CODE_ID = RMX_CODE_ID AND TPA.CODE_ID = TPI_CODE_ID "
+                 + " AND TM.RMX_TABLE_ID = " + rmCodeType + " AND TM.TPI_TABLE_ID = " + codeType + " AND TM.TPI_MAP_ROW_ID = TPI_CODE_MAPPING.TPI_MAP_ROW_ID AND TPI_CODE_MAPPING.INTERFACE_ROW_ID = TM.INTERFACE_ROW_ID ";
+
+
+            }
+            return dbQuery;
+
+        }
+        private string GetQuery(int rmTableId, int iStateTableId, string processType, string codeType)
+        {
+            Dictionary<string, string> dictParams = new Dictionary<string, string>();
+            string dbQuery;
+            if (rmTableId == iStateTableId)
+            {
+
+                dbQuery = (DbFactory.GetDatabaseType(this.connString) == eDatabaseType.DBMS_IS_ORACLE) ? "SELECT TPI_CODE_MAPPING.ROW_ID,RMX_CODE_ID,TPI_CODE_ID,RM.STATE_ID || ' ' || RM.STATE_NAME RM_CODE,TPA.STATE_ID || ' ' || TPA.STATE_NAME TPA_SYS FROM TPI_CODE_MAPPING,STATES RM,STATES TPA WHERE RMX_TABLE_ID = ~codeType~ "
+                + " AND TPI_SYSTEM_ID = 0 AND INTERFACE_ROW_ID = " + Convert.ToInt32(processType)
+                 + " AND RM.STATE_ROW_ID = RMX_CODE_ID AND TPA.STATE_ROW_ID = TPI_CODE_ID" : "SELECT TPI_CODE_MAPPING.ROW_ID,RMX_CODE_ID,TPI_CODE_ID,RM.STATE_ID + ' ' + RM.STATE_NAME RM_CODE,TPA.STATE_ID + ' ' + TPA.STATE_NAME TPA_SYS FROM TPI_CODE_MAPPING,STATES RM,STATES TPA WHERE RMX_TABLE_ID = ~codeType~ "
+              + " AND TPI_SYSTEM_ID = 0 AND INTERFACE_ROW_ID = " + Convert.ToInt32(processType)
+                 + " AND RM.STATE_ROW_ID = RMX_CODE_ID AND TPA.STATE_ROW_ID = TPI_CODE_ID";
+
+                dictParams.Add("codeType", codeType);
+
+            }
+            else
+            {
+
+                dbQuery = (DbFactory.GetDatabaseType(this.connString) == eDatabaseType.DBMS_IS_ORACLE) ? "SELECT TPI_CODE_MAPPING.ROW_ID,RMX_CODE_ID,TPI_CODE_ID,RM.SHORT_CODE || ' ' || RM.CODE_DESC RM_CODE,TPA.STATE_ID || ' ' || TPA.STATE_NAME TPA_SYS FROM TPI_CODE_MAPPING,CODES_TEXT RM,STATES TPA WHERE RMX_TABLE_ID = ~codeType~ "
+                 + " AND TPI_SYSTEM_ID = 0 AND INTERFACE_ROW_ID = " + Convert.ToInt32(processType)
+                  + " AND RM.CODE_ID = RMX_CODE_ID AND TPA.STATE_ROW_ID = TPI_CODE_ID" : "SELECT TPI_CODE_MAPPING.ROW_ID,RMX_CODE_ID,TPI_CODE_ID,RM.SHORT_CODE + ' ' + RM.CODE_DESC RM_CODE,TPA.STATE_ID + ' ' + TPA.STATE_NAME TPA_SYS FROM TPI_CODE_MAPPING,CODES_TEXT RM,STATES TPA WHERE RMX_TABLE_ID = ~codeType~ "
+                   + " AND TPI_SYSTEM_ID = 0 AND INTERFACE_ROW_ID = " + Convert.ToInt32(processType)
+                  + " AND RM.CODE_ID = RMX_CODE_ID AND TPA.STATE_ROW_ID = TPI_CODE_ID";
+                dictParams.Add("codeType", codeType);
+
+            }
+            return dbQuery;
+        }
         /// <summary>
         /// GetCodeDetails.
         /// </summary>
@@ -316,19 +650,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             XmlNode objElemParent = null;
             XmlElement objElemChild = null;
-            XmlElement objElemTemp = null;
-            DbReader objDbReader = null;
-            string dbQuery = null;
-            string availableTPA = string.Empty;
             string codeType = string.Empty;
-            string psTableID = string.Empty;
-            string tableNmsuffix = string.Empty, sTableNm = string.Empty;
-            int multipleMapping = 0;
-            bool isSuccess = false;
             LocalCache objcache = null;
             string tpaName = string.Empty;
             string processType = string.Empty;
-            int rmTableId = 0;
+
             int iStateTableId = 0;
             string rmCodeType = string.Empty;
             Dictionary<string, string> dictParams = null;
@@ -350,336 +676,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 if (!string.IsNullOrEmpty(codeType) && !string.IsNullOrEmpty(tpaName))
                 {
+                    GetTPADetails(tpaName, iStateTableId, ref objElemChild, ref p_objXmlDocument);
 
-                    dbQuery = "SELECT SYSTEM_TABLE_NAME, MULTIPLE_MAPPING FROM TPI_MAP_TABLES, GLOSSARY WHERE RMX_TABLE_ID = ~codeType~ AND GLOSSARY.TABLE_ID = ~codeType~ AND TPI_MAP_TABLES.TPI_SYSTEM_ID = ~tpaName~";
-                    dictParams.Add("codeType", codeType);
-                    dictParams.Add("tpaName", tpaName);
-                    using (objDbReader = DbFactory.ExecuteReader(this.connString, dbQuery, dictParams))
-                    {
-                        if (objDbReader.Read())
-                        {
-                            tableNmsuffix = Conversion.ConvertObjToStr(objDbReader.GetValue(0));
-                            multipleMapping = Conversion.CastToType<int>(Convert.ToString(objDbReader.GetValue(1)), out isSuccess);
-                        }
-                    }
-
-                    dictParams.Clear();
-                    dbQuery = "SELECT TPA_SYSTEM_NAME FROM TPA_SYSTEM_NAME WHERE TPA_ROW_ID = ~tpaName~";
-                    dictParams.Add("tpaName", tpaName);
-                    using (objDbReader = DbFactory.ExecuteReader(this.connString, dbQuery, dictParams))
-                    {
-                        if (objDbReader.Read())
-                        {
-                            availableTPA = Conversion.ConvertObjToStr(objDbReader.GetValue(0));
-                        }
-                    }
-
-                    dictParams.Clear();
-                    sTableNm = availableTPA + "_" + tableNmsuffix.Trim();
-                    dbQuery = "SELECT TABLE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = ~sTableNm~";
-                    dictParams.Add("sTableNm", sTableNm);
-                    using (objDbReader = DbFactory.ExecuteReader(this.connString, dbQuery, dictParams))
-                    {
-                        if (objDbReader.Read())
-                        {
-                            psTableID = Conversion.ConvertObjToStr(objDbReader.GetValue(0));
-                        }
-                    }
-
-                    if (psTableID == string.Empty)
-                    {
-                        psTableID = "0";
-                    }
-
-                    if (Convert.ToInt32(codeType) == iStateTableId)
-                    {
-                        dbQuery = string.Empty;
-                        dbQuery = "SELECT STATE_ROW_ID,STATE_ID,STATE_NAME FROM STATES WHERE STATE_ID IS NOT NULL";
-                        using (objDbReader = DbFactory.GetDbReader(this.connString, dbQuery))
-                        {
-                            objElemChild = p_objXmlDocument.CreateElement("RMCodes");
-                            while (objDbReader.Read())
-                            {
-                                objElemTemp = p_objXmlDocument.CreateElement("option");
-                                objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objDbReader.GetValue("STATE_ROW_ID")));
-                                objElemTemp.InnerText = Conversion.ConvertObjToStr(objDbReader.GetValue("STATE_NAME")) + " -  " + Conversion.ConvertObjToStr(objDbReader.GetValue("STATE_ID"));
-                                objElemChild.AppendChild(objElemTemp);
-                            }
-                        }
-                    }
-                    else
-                    {
-                        dictParams.Clear();
-                        dbQuery = string.Empty;
-                        dbQuery = "SELECT CODE_DESC,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE GLOSSARY.TABLE_ID = ~codeType~ AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG <> -1 ORDER BY CODE_DESC ";
-                        dictParams.Add("codeType", codeType);
-                        using (objDbReader = DbFactory.ExecuteReader(this.connString, dbQuery, dictParams))
-                        {
-                            objElemChild = p_objXmlDocument.CreateElement("RMCodes");
-                            while (objDbReader.Read())
-                            {
-                                objElemTemp = p_objXmlDocument.CreateElement("option");
-                                objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objDbReader.GetValue("CODE_ID")));
-                                objElemTemp.InnerText = Conversion.ConvertObjToStr(objDbReader.GetValue("CODE_DESC")) + " -  " + Conversion.ConvertObjToStr(objDbReader.GetValue("SHORT_CODE"));
-                                objElemChild.AppendChild(objElemTemp);
-                            }
-                        }
-                    }
-
-                    p_objXmlDocument.FirstChild.AppendChild(objElemChild);
-                    objElemChild = null;
-                    dbQuery = string.Empty;
-                    if (multipleMapping == 0)
-                    {
-                        dictParams.Clear();
-                        dbQuery = "SELECT CODE_DESC,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE CODES_TEXT.CODE_ID NOT IN (SELECT TPI_CODE_ID FROM TPI_CODE_MAPPING WHERE TPI_SYSTEM_ID = ~tpaName~ ) AND  GLOSSARY.TABLE_ID = ~psTableID~ AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID = CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG<> -1 ORDER BY CODE_DESC";
-                        dictParams.Add("tpaName", tpaName);
-                        dictParams.Add("psTableID", psTableID);
-                    }
-                    else
-                    {
-                        dictParams.Clear();
-                        dbQuery = "SELECT CODE_DESC,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE GLOSSARY.TABLE_ID = ~psTableID~ AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID= CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG<> -1 ORDER BY CODE_DESC";
-                        dictParams.Add("psTableID", psTableID);
-                    }
-
-                    using (objDbReader = DbFactory.ExecuteReader(this.connString, dbQuery, dictParams))
-                    {
-                        objElemChild = p_objXmlDocument.CreateElement("TPASysCodes");
-                        while (objDbReader.Read())
-                        {
-                            objElemTemp = p_objXmlDocument.CreateElement("option");
-                            objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objDbReader.GetValue("CODE_ID")));
-                            objElemTemp.InnerText = Conversion.ConvertObjToStr(objDbReader.GetValue("CODE_DESC")) + " -  " + Conversion.ConvertObjToStr(objDbReader.GetValue("SHORT_CODE"));
-                            objElemChild.AppendChild(objElemTemp);
-                        }
-
-                        p_objXmlDocument.FirstChild.AppendChild(objElemChild);
-                    }
-
-                    dictParams.Clear();
-                    dbQuery = string.Empty;
-                    dbQuery = "SELECT TPI_CODE_MAPPING.ROW_ID,RMX_CODE_ID,TPI_CODE_ID,RM.CODE_DESC RM_CODE,TPA.CODE_DESC TPA_SYS FROM TPI_CODE_MAPPING,CODES_TEXT RM,CODES_TEXT TPA WHERE RMX_TABLE_ID = ~codeType~ ";
-                    dbQuery = dbQuery + " AND TPI_SYSTEM_ID = ~tpaName~";
-                    dbQuery = dbQuery + " AND RM.CODE_ID = RMX_CODE_ID AND TPA.CODE_ID = TPI_CODE_ID";
-                    dictParams.Add("codeType", codeType);
-                    dictParams.Add("tpaName", tpaName);
-                    using (objDbReader = DbFactory.ExecuteReader(this.connString, dbQuery, dictParams))
-                    {
-                        string sKey = string.Empty;
-                        while (objDbReader.Read())
-                        {
-                            objElemTemp = p_objXmlDocument.CreateElement("MappedCodes");
-                            objElemTemp.SetAttribute("RMCode", Conversion.ConvertObjToStr(objDbReader.GetValue("RM_CODE")));
-                            objElemTemp.SetAttribute("TPASysCode", Conversion.ConvertObjToStr(objDbReader.GetValue("TPA_SYS")));
-                            objElemTemp.SetAttribute("RowId", Conversion.ConvertObjToStr(objDbReader.GetValue("ROW_ID")));
-                            sKey = Conversion.ConvertObjToStr(objDbReader.GetValue("RMX_CODE_ID"));
-                            objElemTemp.SetAttribute("Key", sKey);
-                            p_objXmlDocument.FirstChild.AppendChild(objElemTemp);
-                        }
-                    }
                 }
                 else if (!string.IsNullOrEmpty(codeType) && !string.IsNullOrEmpty(processType))
                 {
-                    dictParams.Clear();
-                    dbQuery = "SELECT RMX_TABLE_ID, MULTIPLE_MAPPING FROM TPI_MAP_TABLES WHERE TPI_TABLE_ID = ~codeType~ AND INTERFACE_ROW_ID = " + Convert.ToInt32(processType);
-                    dictParams.Add("codeType", codeType);
-                    using (objDbReader = DbFactory.ExecuteReader(this.connString, dbQuery, dictParams))
-                    {
-                        if (objDbReader.Read())
-                        {
-                            rmTableId = Conversion.ConvertObjToInt(objDbReader.GetValue(0), this.clientId);
-                            multipleMapping = Conversion.CastToType<int>(Convert.ToString(objDbReader.GetValue(1)), out isSuccess);
-                        }
-                    }
 
-                    if (Convert.ToInt32(rmTableId) == iStateTableId)
-                    {
-                        dbQuery = string.Empty;
-                        dbQuery = "SELECT STATE_ROW_ID,STATE_ID,STATE_NAME FROM STATES WHERE STATE_ID IS NOT NULL";
-                        using (objDbReader = DbFactory.GetDbReader(this.connString, dbQuery))
-                        {
-                            objElemChild = p_objXmlDocument.CreateElement("RMCodes");
-                            while (objDbReader.Read())
-                            {
-                                objElemTemp = p_objXmlDocument.CreateElement("option");
-                                objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objDbReader.GetValue("STATE_ROW_ID")));
-                                objElemTemp.InnerText = Conversion.ConvertObjToStr(objDbReader.GetValue("STATE_NAME")) + " -  " + Conversion.ConvertObjToStr(objDbReader.GetValue("STATE_ID"));
-                                objElemChild.AppendChild(objElemTemp);
-                            }
-                        }
-                    }
-                    else
-                    {
-                        dbQuery = "SELECT CODE_DESC,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE CODES_TEXT.CODE_ID NOT IN (SELECT RMX_CODE_ID FROM TPI_CODE_MAPPING INNER JOIN TPI_MAP_TABLES ON TPI_CODE_MAPPING.INTERFACE_ROW_ID = TPI_MAP_TABLES.INTERFACE_ROW_ID WHERE TPI_MAP_TABLES.INTERFACE_ROW_ID = " + Convert.ToInt32(processType) + " AND TPI_MAP_TABLES.RMX_TABLE_ID = " + rmCodeType + " AND TPI_MAP_TABLES.TPI_TABLE_ID = " + codeType + ") AND GLOSSARY.TABLE_ID = " + rmCodeType + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID = CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG <> -1 ORDER BY CODE_DESC ";
-                        using (objDbReader = DbFactory.GetDbReader(this.connString, dbQuery))
-                        {
-                            objElemChild = p_objXmlDocument.CreateElement("RMCodes");
-                            while (objDbReader.Read())
-                            {
-                                objElemTemp = p_objXmlDocument.CreateElement("option");
-                                objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objDbReader.GetValue("CODE_ID")));
-                                objElemTemp.InnerText = Conversion.ConvertObjToStr(objDbReader.GetValue("CODE_DESC")) + " -  " + Conversion.ConvertObjToStr(objDbReader.GetValue("SHORT_CODE"));
-                                objElemChild.AppendChild(objElemTemp);
-                            }
-                        }
-                    }
+                    GetProcessCodeDetails(processType, codeType, rmCodeType, iStateTableId, ref objElemChild, ref p_objXmlDocument);
 
-                    p_objXmlDocument.FirstChild.AppendChild(objElemChild);
-                    objElemChild = null;
-                    dbQuery = string.Empty;
-                    if (Convert.ToInt32(codeType) == iStateTableId)
-                    {
-                        dbQuery = string.Empty;
-                        if (multipleMapping == 0)
-                        {
-                            dbQuery = "SELECT STATE_ROW_ID,STATE_ID,STATE_NAME FROM STATES WHERE STATE_ID IS NOT NULL AND STATE_ROW_ID NOT IN (SELECT TPI_CODE_ID FROM TPI_CODE_MAPPING WHERE INTERFACE_ROW_ID = " + Convert.ToInt32(processType) + ")";
-                        }
-                        else
-                        {
-                            dbQuery = "SELECT STATE_ROW_ID,STATE_ID,STATE_NAME FROM STATES WHERE STATE_ID IS NOT NULL";
-                        }
-
-                        using (objDbReader = DbFactory.GetDbReader(this.connString, dbQuery))
-                        {
-                            objElemChild = p_objXmlDocument.CreateElement("TPASysCodes");
-                            while (objDbReader.Read())
-                            {
-                                objElemTemp = p_objXmlDocument.CreateElement("option");
-                                objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objDbReader.GetValue("STATE_ROW_ID")));
-                                objElemTemp.InnerText = Conversion.ConvertObjToStr(objDbReader.GetValue("STATE_NAME")) + " -  " + Conversion.ConvertObjToStr(objDbReader.GetValue("STATE_ID"));
-                                objElemChild.AppendChild(objElemTemp);
-                            }
-                        }
-                    }
-                    else
-                    {
-                        dbQuery = string.Empty;
-                        if (multipleMapping == 0)
-                        {
-                            dictParams.Clear();
-                            dbQuery = "SELECT CODE_DESC,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE CODES_TEXT.CODE_ID NOT IN (SELECT TPI_CODE_ID FROM TPI_CODE_MAPPING INNER JOIN TPI_MAP_TABLES ON TPI_CODE_MAPPING.INTERFACE_ROW_ID = TPI_MAP_TABLES.INTERFACE_ROW_ID WHERE TPI_MAP_TABLES.INTERFACE_ROW_ID = " + Convert.ToInt32(processType) + " AND TPI_MAP_TABLES.RMX_TABLE_ID = ~rmCodeType~ AND TPI_MAP_TABLES.TPI_TABLE_ID = ~codeType~ AND TPI_MAP_TABLES.TPI_MAP_ROW_ID = TPI_CODE_MAPPING.TPI_MAP_ROW_ID) " + " AND GLOSSARY.TABLE_ID = ~codeType~ AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID = CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG <> -1 ORDER BY CODE_DESC ";
-                            dictParams.Add("rmCodeType", rmCodeType);
-                            dictParams.Add("codeType", codeType);
-                        }
-                        else
-                        {
-                            dbQuery = "SELECT CODE_DESC,CODES_TEXT.CODE_ID,CODES_TEXT.SHORT_CODE FROM CODES,CODES_TEXT,GLOSSARY WHERE GLOSSARY.TABLE_ID = " + codeType + " AND GLOSSARY.TABLE_ID = CODES.TABLE_ID AND CODES.CODE_ID = CODES_TEXT.CODE_ID AND CODES.DELETED_FLAG <> -1 ORDER BY CODE_DESC ";
-                        }
-
-                        using (objDbReader = DbFactory.ExecuteReader(this.connString, dbQuery, dictParams))
-                        {
-                            objElemChild = p_objXmlDocument.CreateElement("TPASysCodes");
-                            while (objDbReader.Read())
-                            {
-                                objElemTemp = p_objXmlDocument.CreateElement("option");
-                                objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objDbReader.GetValue("CODE_ID")));
-                                objElemTemp.InnerText = Conversion.ConvertObjToStr(objDbReader.GetValue("CODE_DESC")) + " -  " + Conversion.ConvertObjToStr(objDbReader.GetValue("SHORT_CODE"));
-                                objElemChild.AppendChild(objElemTemp);
-                            }
-                        }
-                    }
-
-                    p_objXmlDocument.FirstChild.AppendChild(objElemChild);
-                    objElemChild = null;
-                    dbQuery = string.Empty;
-                    if (Convert.ToInt32(codeType) == iStateTableId)
-                    {
-                        if (rmTableId == iStateTableId)
-                        {
-                            if (DbFactory.GetDatabaseType(this.connString) == eDatabaseType.DBMS_IS_ORACLE)
-                            {
-                                dictParams.Clear();
-                                dbQuery = "SELECT TPI_CODE_MAPPING.ROW_ID,RMX_CODE_ID,TPI_CODE_ID,RM.STATE_ID || ' ' || RM.STATE_NAME RM_CODE,TPA.STATE_ID || ' ' || TPA.STATE_NAME TPA_SYS FROM TPI_CODE_MAPPING,STATES RM,STATES TPA WHERE RMX_TABLE_ID = ~codeType~ ";
-                                dbQuery = dbQuery + " AND TPI_SYSTEM_ID = 0 AND INTERFACE_ROW_ID = " + Convert.ToInt32(processType);
-                                dbQuery = dbQuery + " AND RM.STATE_ROW_ID = RMX_CODE_ID AND TPA.STATE_ROW_ID = TPI_CODE_ID";
-                                dictParams.Add("codeType", codeType);
-                            }
-                            else
-                            {
-                                dictParams.Clear();
-                                dbQuery = "SELECT TPI_CODE_MAPPING.ROW_ID,RMX_CODE_ID,TPI_CODE_ID,RM.STATE_ID + ' ' + RM.STATE_NAME RM_CODE,TPA.STATE_ID + ' ' + TPA.STATE_NAME TPA_SYS FROM TPI_CODE_MAPPING,STATES RM,STATES TPA WHERE RMX_TABLE_ID = ~codeType~ ";
-                                dbQuery = dbQuery + " AND TPI_SYSTEM_ID = 0 AND INTERFACE_ROW_ID = " + Convert.ToInt32(processType);
-                                dbQuery = dbQuery + " AND RM.STATE_ROW_ID = RMX_CODE_ID AND TPA.STATE_ROW_ID = TPI_CODE_ID";
-                                dictParams.Add("codeType", codeType);
-                            }
-                        }
-                        else
-                        {
-                            if (DbFactory.GetDatabaseType(this.connString) == eDatabaseType.DBMS_IS_ORACLE)
-                            {
-                                dictParams.Clear();
-                                dbQuery = "SELECT TPI_CODE_MAPPING.ROW_ID,RMX_CODE_ID,TPI_CODE_ID,RM.SHORT_CODE || ' ' || RM.CODE_DESC RM_CODE,TPA.STATE_ID || ' ' || TPA.STATE_NAME TPA_SYS FROM TPI_CODE_MAPPING,CODES_TEXT RM,STATES TPA WHERE RMX_TABLE_ID = ~codeType~ ";
-                                dbQuery = dbQuery + " AND TPI_SYSTEM_ID = 0 AND INTERFACE_ROW_ID = " + Convert.ToInt32(processType);
-                                dbQuery = dbQuery + " AND RM.CODE_ID = RMX_CODE_ID AND TPA.STATE_ROW_ID = TPI_CODE_ID";
-                                dictParams.Add("codeType", codeType);
-                            }
-                            else
-                            {
-                                dictParams.Clear();
-                                dbQuery = "SELECT TPI_CODE_MAPPING.ROW_ID,RMX_CODE_ID,TPI_CODE_ID,RM.SHORT_CODE + ' ' + RM.CODE_DESC RM_CODE,TPA.STATE_ID + ' ' + TPA.STATE_NAME TPA_SYS FROM TPI_CODE_MAPPING,CODES_TEXT RM,STATES TPA WHERE RMX_TABLE_ID = ~codeType~ ";
-                                dbQuery = dbQuery + " AND TPI_SYSTEM_ID = 0 AND INTERFACE_ROW_ID = " + Convert.ToInt32(processType);
-                                dbQuery = dbQuery + " AND RM.CODE_ID = RMX_CODE_ID AND TPA.STATE_ROW_ID = TPI_CODE_ID";
-                                dictParams.Add("codeType", codeType);
-                            }
-                        }
-                    }
-                    else if (rmTableId == iStateTableId)
-                    {
-                        if (DbFactory.GetDatabaseType(this.connString) == eDatabaseType.DBMS_IS_ORACLE)
-                        {
-                            dictParams.Clear();
-                            dbQuery = "SELECT TC.ROW_ID,TC.RMX_CODE_ID,TC.TPI_CODE_ID,C.SHORT_CODE || ' ' || CT.CODE_DESC RM_CODE, RM.STATE_ID || ' ' || RM.STATE_NAME TPA_SYS FROM TPI_CODE_MAPPING TC, CODES C,CODES_TEXT CT,STATES RM WHERE TC.RMX_TABLE_ID = ~codeType~ ";
-                            dbQuery = dbQuery + " AND TPI_SYSTEM_ID = 0 AND INTERFACE_ROW_ID = " + Convert.ToInt32(processType);
-                            dbQuery = dbQuery + " AND C.CODE_ID = TPI_CODE_ID AND CT.CODE_ID = C.CODE_ID AND RM.STATE_ROW_ID = RMX_CODE_ID";
-                            dictParams.Add("codeType", codeType);
-                        }
-                        else
-                        {
-                            dictParams.Clear();
-                            dbQuery = "SELECT TC.ROW_ID,TC.RMX_CODE_ID,TC.TPI_CODE_ID,C.SHORT_CODE + ' ' + CT.CODE_DESC RM_CODE, RM.STATE_ID + ' '+ RM.STATE_NAME TPA_SYS FROM TPI_CODE_MAPPING TC, CODES C,CODES_TEXT CT,STATES RM WHERE TC.RMX_TABLE_ID = ~codeType~ ";
-                            dbQuery = dbQuery + " AND TPI_SYSTEM_ID = 0 AND INTERFACE_ROW_ID = " + Convert.ToInt32(processType);
-                            dbQuery = dbQuery + " AND C.CODE_ID = TPI_CODE_ID AND CT.CODE_ID = C.CODE_ID AND RM.STATE_ROW_ID = RMX_CODE_ID";
-                            dictParams.Add("codeType", codeType);
-                        }
-                    }
-                    else
-                    {
-                        if (DbFactory.GetDatabaseType(this.connString) == eDatabaseType.DBMS_IS_ORACLE)
-                        {
-                            dbQuery = "SELECT TPI_CODE_MAPPING.ROW_ID,RMX_CODE_ID,TPI_CODE_ID,RM.SHORT_CODE || ' ' || RM.CODE_DESC RM_CODE,TPA.SHORT_CODE || ' ' || TPA.CODE_DESC TPA_SYS FROM TPI_CODE_MAPPING,CODES_TEXT RM,CODES_TEXT TPA, TPI_MAP_TABLES TM WHERE TPI_CODE_MAPPING.RMX_TABLE_ID = " + codeType;
-                            dbQuery = dbQuery + " AND TPI_CODE_MAPPING.TPI_SYSTEM_ID = 0 AND TPI_CODE_MAPPING.INTERFACE_ROW_ID = " + Convert.ToInt32(processType);
-                            dbQuery = dbQuery + " AND RM.CODE_ID = RMX_CODE_ID AND TPA.CODE_ID = TPI_CODE_ID";
-                            dbQuery = dbQuery + " AND TM.RMX_TABLE_ID = " + rmCodeType + " AND TM.TPI_TABLE_ID = " + codeType + " AND TM.TPI_MAP_ROW_ID = TPI_CODE_MAPPING.TPI_MAP_ROW_ID AND TPI_CODE_MAPPING.INTERFACE_ROW_ID = TM.INTERFACE_ROW_ID ";
-                        }
-                        else
-                        {
-                            dbQuery = "SELECT TPI_CODE_MAPPING.ROW_ID,RMX_CODE_ID,TPI_CODE_ID,RM.SHORT_CODE + ' ' + RM.CODE_DESC RM_CODE,TPA.SHORT_CODE + ' ' + TPA.CODE_DESC TPA_SYS FROM TPI_CODE_MAPPING,CODES_TEXT RM,CODES_TEXT TPA, TPI_MAP_TABLES TM WHERE TPI_CODE_MAPPING.RMX_TABLE_ID = " + codeType;
-                            dbQuery = dbQuery + " AND TPI_CODE_MAPPING.TPI_SYSTEM_ID = 0 AND TPI_CODE_MAPPING.INTERFACE_ROW_ID = " + Convert.ToInt32(processType);
-                            dbQuery = dbQuery + " AND RM.CODE_ID = RMX_CODE_ID AND TPA.CODE_ID = TPI_CODE_ID ";
-                            dbQuery = dbQuery + " AND TM.RMX_TABLE_ID = " + rmCodeType + " AND TM.TPI_TABLE_ID = " + codeType + " AND TM.TPI_MAP_ROW_ID = TPI_CODE_MAPPING.TPI_MAP_ROW_ID AND TPI_CODE_MAPPING.INTERFACE_ROW_ID = TM.INTERFACE_ROW_ID ";
-                        }
-                    }
-
-                    using (objDbReader = DbFactory.ExecuteReader(this.connString, dbQuery, dictParams))
-                    {
-                        string sKey = string.Empty;
-                        while (objDbReader.Read())
-                        {
-                            objElemTemp = p_objXmlDocument.CreateElement("MappedCodes");
-                            objElemTemp.SetAttribute("RMCode", Conversion.ConvertObjToStr(objDbReader.GetValue("RM_CODE")));
-                            objElemTemp.SetAttribute("TPASysCode", Conversion.ConvertObjToStr(objDbReader.GetValue("TPA_SYS")));
-                            objElemTemp.SetAttribute("RowId", Conversion.ConvertObjToStr(objDbReader.GetValue("ROW_ID")));
-                            sKey = Conversion.ConvertObjToStr(objDbReader.GetValue("RMX_CODE_ID"));
-                            objElemTemp.SetAttribute("Key", sKey);
-                            p_objXmlDocument.FirstChild.AppendChild(objElemTemp);
-                        }
-                    }
                 }
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -689,7 +698,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 objElemParent = null;
                 objElemChild = null;
-                objElemTemp = null;
+
             }
 
             return p_objXmlDocument;
@@ -765,9 +774,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 return true;
             }
-            catch (RMAppException p_objRMExp)
+            catch (RMAppException)
             {
-                throw p_objRMExp;
+                throw;
             }
             catch (Exception p_objExp)
             {
@@ -775,10 +784,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             finally
             {
-                if (objTPASysXMLEle != null)
-                {
-                    objTPASysXMLEle = null;
-                }
+                objTPASysXMLEle = null;
+
             }
         }
 
@@ -852,10 +859,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlElement objTPASysXMLEle = null;
             string sTPASystemName = string.Empty;
             string sTPAName = string.Empty;
-            string sLossCode = string.Empty;
-            string sReserveType = string.Empty;
-            string sReserveAmount = string.Empty;
-            string sCoverageLossLOBID = string.Empty;
+
+
             int iTPACount = 0;
             int iTPAId = 0;
             try
@@ -892,9 +897,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 return true;
             }
-            catch (RMAppException p_objRMExp)
+            catch (RMAppException)
             {
-                throw p_objRMExp;
+                throw;
             }
             catch (Exception p_objExp)
             {
@@ -902,10 +907,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             finally
             {
-                if (objTPASysXMLEle != null)
-                {
-                    objTPASysXMLEle = null;
-                }
+
+                objTPASysXMLEle = null;
+
             }
         }
 
@@ -942,9 +946,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 return p_objXmlDocument;
             }
-            catch (RMAppException p_objRMExp)
+            catch (RMAppException)
             {
-                throw p_objRMExp;
+                throw;
             }
             catch (Exception p_objExp)
             {
@@ -952,10 +956,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             finally
             {
-                if (objElm != null)
-                {
-                    objElm = null;
-                }
+                objElm = null;
+
             }
         }
 
@@ -1035,7 +1037,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             string dbQueryTPA = string.Empty;
             DbReader objDbReader = null;
-            LocalCache objCache = null;
 
             try
             {
@@ -1055,16 +1056,65 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 return p_objXmlDocument;
             }
-            catch (RMAppException p_objRMExp)
+            catch (RMAppException)
             {
-                throw p_objRMExp;
+                throw;
             }
             catch (Exception p_objExp)
             {
                 throw new RMAppException(Globalization.GetString("TPACodeMapping.SaveTPA.Error", this.clientId), p_objExp);
             }
         }
+        private void GetElement(string dbSelectQuery, string queryProcessName, ref XmlDocument objDOM, ref XmlElement objElemChild)
+        {
+            DbReader objReader = null;
+            XmlElement objElemTemp = null;
+            string processId = string.Empty;
+            string processName = string.Empty;
+            string value = string.Empty;
+            string dbQuery = string.Empty;
+            bool isAvailProcess = false;
+            int nextUID = 0;
+            using (objReader = DbFactory.GetDbReader(this.connString, dbSelectQuery))
+            {
+                if (objReader.Read())
+                {
+                    isAvailProcess = objReader.GetBoolean(0);
+                    if (isAvailProcess)
+                    {
 
+                        dbQuery = "SELECT INTERFACE_ROW_ID,INTERFACE_SYSTEM FROM TPI_INTERFACE_NAME WHERE INTERFACE_SYSTEM = '" + queryProcessName + "'";
+                        using (objReader = DbFactory.GetDbReader(this.connString, dbQuery))
+                        {
+                            if (objReader.Read())
+                            {
+                                processId = Conversion.ConvertObjToStr(objReader.GetValue("INTERFACE_ROW_ID"));
+                                processName = Conversion.ConvertObjToStr(objReader.GetValue("INTERFACE_SYSTEM"));
+                            }
+                            else
+                            {
+
+                                nextUID = Claims.Common.Utilities.GetNextUID(this.connString, "TPI_INTERFACE_NAME", this.clientId);
+                                processId = Conversion.ConvertObjToStr(nextUID);
+                                processName = queryProcessName;
+                                dbQuery = "INSERT INTO TPI_INTERFACE_NAME VALUES (" + nextUID + ", '" + queryProcessName + "')";
+                                using (DbConnection objCon = DbFactory.GetDbConnection(this.connString))
+                                {
+                                    objCon.Open();
+                                    objCon.ExecuteNonQuery(dbQuery);
+                                }
+                            }
+                        }
+
+                        objElemTemp = objDOM.CreateElement("option");
+                        value = processId;
+                        objElemTemp.SetAttribute("value", value);
+                        objElemTemp.InnerText = processName;
+                        objElemChild.AppendChild(objElemTemp);
+                    }
+                }
+            }
+        }
         /// <summary>
         /// GetProcessTypes.
         /// </summary>
@@ -1077,14 +1127,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlElement objElemChild = null;
             XmlElement objElemTemp = null;
             DbReader objReader = null;
-            DbConnection objCon = null;
             string dbQuery = null;
             string value = string.Empty;
             bool isMarkTPA = false;
-            bool isAvailProcess = false;
-            int nextUID = 0;
             string processId = string.Empty;
             string processName = string.Empty;
+            string processType = string.Empty;
             try
             {
                 objDOM = new XmlDocument();
@@ -1092,83 +1140,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objDOM.AppendChild(objElemParent);
                 objElemChild = objDOM.CreateElement("SystemName");
                 dbQuery = "SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME = 'USE_DCI_FIELDS'";
-                using (objReader = DbFactory.GetDbReader(this.connString, dbQuery))
-                {
-                    if (objReader.Read())
-                    {
-                        isAvailProcess = objReader.GetBoolean(0);
-                        if (isAvailProcess)
-                        {
-                            dbQuery = string.Empty;
-                            dbQuery = "SELECT INTERFACE_ROW_ID,INTERFACE_SYSTEM FROM TPI_INTERFACE_NAME WHERE INTERFACE_SYSTEM = 'DCI'";
-                            using (objReader = DbFactory.GetDbReader(this.connString, dbQuery))
-                            {
-                                if (objReader.Read())
-                                {
-                                    processId = Conversion.ConvertObjToStr(objReader.GetValue("INTERFACE_ROW_ID"));
-                                    processName = Conversion.ConvertObjToStr(objReader.GetValue("INTERFACE_SYSTEM"));
-                                }
-                                else
-                                {
-                                    dbQuery = string.Empty;
-                                    nextUID = Claims.Common.Utilities.GetNextUID(this.connString, "TPI_INTERFACE_NAME", this.clientId);
-                                    processId = Conversion.ConvertObjToStr(nextUID);
-                                    processName = "DCI";
-                                    dbQuery = "INSERT INTO TPI_INTERFACE_NAME VALUES (" + nextUID + ", 'DCI')";
-                                    objCon = DbFactory.GetDbConnection(this.connString);
-                                    objCon.Open();
-                                    objCon.ExecuteNonQuery(dbQuery);
-                                }
-                            }
+                processType = "DCI";
+                GetElement(dbQuery, processType, ref objDOM, ref objElemChild);
 
-                            objElemTemp = objDOM.CreateElement("option");
-                            value = processId;
-                            objElemTemp.SetAttribute("value", value);
-                            objElemTemp.InnerText = processName;
-                            objElemChild.AppendChild(objElemTemp);
-                        }
-                    }
-                }
-
-                isAvailProcess = false;
                 dbQuery = string.Empty;
                 dbQuery = "SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME = 'USE_CLUE_FIELDS'";
-                using (objReader = DbFactory.GetDbReader(this.connString, dbQuery))
-                {
-                    if (objReader.Read())
-                    {
-                        isAvailProcess = objReader.GetBoolean(0);
-                        if (isAvailProcess)
-                        {
-                            dbQuery = string.Empty;
-                            dbQuery = "SELECT INTERFACE_ROW_ID,INTERFACE_SYSTEM FROM TPI_INTERFACE_NAME WHERE INTERFACE_SYSTEM = 'CLUE'";
-                            objReader = DbFactory.GetDbReader(this.connString, dbQuery);
-                            if (objReader.Read())
-                            {
-                                processId = Conversion.ConvertObjToStr(objReader.GetValue("INTERFACE_ROW_ID"));
-                                processName = Conversion.ConvertObjToStr(objReader.GetValue("INTERFACE_SYSTEM"));
-                            }
-                            else
-                            {
-                                dbQuery = string.Empty;
-                                nextUID = Claims.Common.Utilities.GetNextUID(this.connString, "TPI_INTERFACE_NAME", this.clientId);
-                                processId = Conversion.ConvertObjToStr(nextUID);
-                                processName = "CLUE";
-                                dbQuery = "INSERT INTO TPI_INTERFACE_NAME VALUES (" + nextUID + ", 'CLUE')";
-                                objCon = DbFactory.GetDbConnection(this.connString);
-                                objCon.Open();
-                                objCon.ExecuteNonQuery(dbQuery);
-                            }
-
-                            objElemTemp = objDOM.CreateElement("option");
-                            value = processId;
-                            objElemTemp.SetAttribute("value", value);
-                            objElemTemp.InnerText = processName;
-                            objElemChild.AppendChild(objElemTemp);
-                        }
-                    }
-                }
-
+                processType = "CLUE";
+                GetElement(dbQuery, processType, ref objDOM, ref objElemChild);
                 dbQuery = string.Empty;
                 dbQuery = "SELECT INTERFACE_ROW_ID,INTERFACE_SYSTEM FROM TPI_INTERFACE_NAME WHERE INTERFACE_SYSTEM NOT IN ('CLUE','DCI','TPA' )";
                 using (objReader = DbFactory.GetDbReader(this.connString, dbQuery))
@@ -1211,10 +1189,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("TPACodeMapping.GetAvailableProcess.Error", this.clientId), p_objEx);
             }
-            catch (Exception p_objEx)
-            {
-                throw p_objEx;
-            }
+
             finally
             {
                 objDOM = null;
@@ -1273,9 +1248,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 p_objXmlDocument.FirstChild.AppendChild(objProcessNode);
                 return p_objXmlDocument;
             }
-            catch (RMAppException p_objRMExp)
+            catch (RMAppException)
             {
-                throw p_objRMExp;
+                throw;
             }
             catch (Exception p_objExp)
             {
@@ -1283,10 +1258,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             finally
             {
-                if (objElm != null)
-                {
-                    objElm = null;
-                }
+
+                objElm = null;
+
             }
         }
 
@@ -1330,9 +1304,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 return true;
             }
-            catch (RMAppException p_objRMExp)
+            catch (RMAppException)
             {
-                throw p_objRMExp;
+                throw;
             }
             catch (Exception p_objExp)
             {
@@ -1340,10 +1314,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             finally
             {
-                if (objProcessSysXMLEle != null)
-                {
-                    objProcessSysXMLEle = null;
-                }
+
+                objProcessSysXMLEle = null;
+
             }
         }
 
@@ -1357,7 +1330,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string rowId = string.Empty;
             XmlElement objElm = null;
             string dbQuery = string.Empty;
-            string sSQLProcess = string.Empty;
             try
             {
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//DeletedCode");
