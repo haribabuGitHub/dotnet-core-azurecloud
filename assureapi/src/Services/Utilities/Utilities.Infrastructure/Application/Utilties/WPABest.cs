@@ -842,7 +842,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             while ((sLine = objSRdr.ReadLine()) != null)
             {
                 sLine = sLine.Trim();
-                if (sLine == "")
+                if (string.IsNullOrWhiteSpace(sLine))
                 {
                     continue;
                 }
