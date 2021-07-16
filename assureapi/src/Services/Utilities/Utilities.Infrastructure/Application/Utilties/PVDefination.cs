@@ -535,7 +535,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                 objXMLFormDocUX = new XmlDocument();
                                 UpdateXmlViewIdIsNotZero(objXMLFormDoc, objXMLFormDocUX, sExt, sSelectedForms, sExtendedFormsList, viewXML_UX, ref sAspxPageContent);
 
-                                UTILITY.AddSuppDefinition(m_sUserId, m_sPassword, m_sConnString, m_sDSNName, objXMLFormDoc, m_iClientId, configKeys);
+                                UTILITY.AddSuppDefinition( m_sConnString, objXMLFormDoc, m_iClientId, configKeys);
 
                             }
                             ((XmlElement)objXMLFormDoc.SelectSingleNode("//form")).SetAttribute("viewid", iViewId.ToString());

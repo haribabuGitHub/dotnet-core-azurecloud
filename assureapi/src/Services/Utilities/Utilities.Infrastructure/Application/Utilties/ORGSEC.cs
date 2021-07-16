@@ -2850,7 +2850,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 while (objTempDbReader.Read())
                 {
-                    UTILITY.GetUser(Conversion.ConvertStrToInteger(objTempDbReader["USER_ID"].ToString()), m_sDSNId, m_sSecurityDSN, m_iClientId, ref m_sGroupUser);
+                    UTILITY.GetUser(Conversion.ConvertStrToInteger(objTempDbReader["USER_ID"].ToString()), m_sDSNId, m_sSecurityDSN, ref m_sGroupUser);
                     if (m_sGroupUser != "")
                     {
                         if (objPrintWrapper.CurrentX + objPrintWrapper.GetTextWidth(m_sGroupUser) >= objPrintWrapper.PageWidth - 10)

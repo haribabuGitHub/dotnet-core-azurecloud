@@ -1400,9 +1400,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
 
             if (!bIgnoreScripting)
-                UTILITY.AddSuppDefinition(m_sUserId, m_sPassword, m_sConnString, m_sDSNName, objXMLlstFields, m_iClientId, configKeys);
+                UTILITY.AddSuppDefinition(m_sConnString, objXMLlstFields, m_iClientId, configKeys);
             else
-                UTILITY.AddSuppDefinitionIgnoreScripts(m_sUserId, m_sPassword, m_sConnString, m_sDSNName, objXMLlstFields, m_iClientId, configKeys);
+                UTILITY.AddSuppDefinitionIgnoreScripts(m_sConnString, objXMLlstFields, m_iClientId, configKeys);
             return sBaseViewReadOnly;
         }
 
@@ -2157,9 +2157,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             bIgnoreScripting = true;
 
                         if (!bIgnoreScripting)
-                            UTILITY.AddSuppDefinition(m_sUserId, m_sPassword, m_sConnString, m_sDSNName, objXMLlstFields, m_iClientId, configKeys);
+                            UTILITY.AddSuppDefinition(m_sConnString, objXMLlstFields, m_iClientId, configKeys);
                         else
-                            UTILITY.AddSuppDefinitionIgnoreScripts(m_sUserId, m_sPassword, m_sConnString, m_sDSNName, objXMLlstFields, m_iClientId, configKeys);
+                            UTILITY.AddSuppDefinitionIgnoreScripts(m_sConnString, objXMLlstFields, m_iClientId, configKeys);
 
                     }
                 }
@@ -2193,11 +2193,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 if (!bIgnoreScripting)
                 {
-                    UTILITY.AddSuppDefinition(m_sUserId, m_sPassword, m_sConnString, m_sDSNName, objXMLlstFields, m_iClientId, configKeys);
+                    UTILITY.AddSuppDefinition(m_sConnString, objXMLlstFields, m_iClientId, configKeys);
                 }
                 else
                 {
-                    UTILITY.AddSuppDefinitionIgnoreScripts(m_sUserId, m_sPassword, m_sConnString, m_sDSNName, objXMLlstFields, m_iClientId, configKeys);
+                    UTILITY.AddSuppDefinitionIgnoreScripts(m_sConnString, objXMLlstFields, m_iClientId, configKeys);
                 }
             }
             catch (Exception)
@@ -4517,7 +4517,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 XmlDocument uxXMLDocument = new XmlDocument();
                 uxXMLDocument.LoadXml(objUXView.ToString());
-                UTILITY.UpdateSuppDefinition(m_sUserId, m_sPassword, m_sConnString, m_sDSNName, objXMLForm, uxXMLDocument, PowerViewMode.SUPP, m_iClientId, configKeys);
+                UTILITY.UpdateSuppDefinition(objXMLForm, uxXMLDocument, PowerViewMode.SUPP, m_iClientId, configKeys);
             }
 
         }
@@ -4641,9 +4641,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
 
             if (!bIgnoreScripting)
-                UTILITY.AddSuppDefinition(m_sUserId, m_sPassword, m_sConnString, m_sDSNName, objXMLlstFields, m_iClientId, configKeys);
+                UTILITY.AddSuppDefinition(m_sConnString, objXMLlstFields, m_iClientId, configKeys);
             else
-                UTILITY.AddSuppDefinitionIgnoreScripts(m_sUserId, m_sPassword, m_sConnString, m_sDSNName, objXMLlstFields, m_iClientId, configKeys);
+                UTILITY.AddSuppDefinitionIgnoreScripts(m_sConnString, objXMLlstFields, m_iClientId, configKeys);
 
 
 

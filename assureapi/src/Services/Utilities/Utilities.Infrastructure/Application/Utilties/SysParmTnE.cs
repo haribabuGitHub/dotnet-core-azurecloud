@@ -11,6 +11,7 @@ using System.IO;
 using Claims.Cache;
 using Utilities = Claims.Common.Utilities;
 using Conversion = Claims.Common.Conversion;
+using System.Collections.Generic;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -116,6 +117,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             DataRow[] rows = null;
             DataTable objTbl = null;
             DbConnection objCon = null;
+            Dictionary<string, string> inputParam = new Dictionary<string, string>();
             try
             {
                 objNode = p_objXmlDoc.SelectSingleNode("//control[@name='Password']");
@@ -159,13 +161,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                     m_sUserName + "'," + Conversion.ToDbDateTime(DateTime.Now) + ")");
                             }
                         }
-                        iID = UTILITY.AddCode(m_sConnStr, "NONPOST", 1033, "Non-Postable", "RESERVE_TYPE", 0, m_iClientId, configKeys, connectionStrings);
+
+                        inputParam.Add("p_sConnStr", m_sConnStr);
+                        inputParam.Add("p_sShortCode", "NONPOST");
+                        inputParam.Add("p_sDesc", "Non-Postable");
+
+                        iID = UTILITY.AddCode(inputParam, 1033, "RESERVE_TYPE", 0, m_iClientId, configKeys, connectionStrings);
                         if (iID != 0)
                         {
                             using (LocalCache objCache = new LocalCache(m_sConnStr, m_iClientId, configKeys, connectionStrings))
                             {
                                 if (objCache.GetCodeId("NONPOST", "TRANS_TYPES") > 0)
-                                    iID = UTILITY.AddCode(m_sConnStr, "NONPOST", 1033, "Non-Postable", "TRANS_TYPES", iID, m_iClientId, configKeys, connectionStrings);
+                                    iID = UTILITY.AddCode(inputParam, 1033, "TRANS_TYPES", iID, m_iClientId, configKeys, connectionStrings);
                             }
                         }
 
