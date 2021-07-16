@@ -97,13 +97,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			int iFeeTableId=0;
 			int iEOBCodeId;
 			string sValue;
-
             StringBuilder strSQL = new StringBuilder();
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
 			XmlNode  objNode;
 			XmlElement objNewElm;			
-			DbReader objRdr=null;
-			LocalCache objCache=null;
 			int j;
 			try
 			{
@@ -135,8 +132,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objNewElm.InnerText = kvp.Value;
                     objNode.AppendChild(objNewElm);
                 }
-                objCache = new LocalCache(ConnectString, m_iClientId, localConfig, connectionStrings);  
-				iEOBCodeId = objCache.GetTableId("EOB_CODES");
+
+                using (LocalCache objCache = new LocalCache(ConnectString, m_iClientId, localConfig, connectionStrings))
+                {
+					iEOBCodeId = objCache.GetTableId("EOB_CODES");
+				}
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='EobCode']");
                 strSQL.Append("SELECT SYSTEM_TABLE_NAME,TABLE_ID FROM GLOSSARY  ");
@@ -144,13 +144,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 dictParams.Add("RELATED_TABLE_ID", iEOBCodeId);
 
-                objRdr = DbFactory.ExecuteReader(base.ConnectString, strSQL.ToString(), dictParams);
-				while(objRdr.Read())
+				using (DbReader objRdr = DbFactory.ExecuteReader(base.ConnectString, strSQL.ToString(), dictParams))
 				{
-					objNewElm = XMLDoc.CreateElement("option");
-					objNewElm.SetAttribute("value", objRdr.GetInt32("TABLE_ID").ToString());
-					objNewElm.InnerText = objRdr.GetString("SYSTEM_TABLE_NAME");
-					objNode.AppendChild(objNewElm);
+					while (objRdr.Read())
+					{
+						objNewElm = XMLDoc.CreateElement("option");
+						objNewElm.SetAttribute("value", objRdr.GetInt32("TABLE_ID").ToString());
+						objNewElm.InnerText = objRdr.GetString("SYSTEM_TABLE_NAME");
+						objNode.AppendChild(objNewElm);
+					}
 				}
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='UCRPerc']");
@@ -181,17 +183,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{
                 throw new RMAppException(Globalization.GetString("BRSFeeTableDetail.Get.Err", m_iClientId), p_objEx); 
 			}
-			finally
-			{			
-				if(objRdr!=null)
-				{
-					objRdr.Dispose();
-				}
-				if(objCache!=null)
-				{
-					objCache.Dispose();
-				}
-			}
 		}
 
 		/// <summary>
@@ -220,7 +211,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			DbCommand objCommand;
 			XmlElement objElm;
 			XmlNode objNode;
-			DbReader objRdr=null;
 
             StringBuilder strSQL = new StringBuilder();
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
@@ -297,13 +287,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                     dictParams.Add("USER_TABLE_NAME", sUserTableName);
 
-                    objRdr = DbFactory.ExecuteReader(base.ConnectString, strSQL.ToString(), dictParams);
-					if(objRdr.Read())
-					{
-						throw new RMAppException(Globalization.GetString("BRSFeeTableDetail.Save.DupErr",m_iClientId));  
-					}
-					objRdr.Dispose();
-				}
+                    using DbReader objRdr = DbFactory.ExecuteReader(base.ConnectString, strSQL.ToString(), dictParams);
+                    if (objRdr.Read())
+                    {
+                        throw new RMAppException(Globalization.GetString("BRSFeeTableDetail.Save.DupErr", m_iClientId));
+                    }
+                }
 				if( sEndDt.Trim() == "" )
 				{
 					sEndDt = "00000000" ;
@@ -369,10 +358,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				{
 					objCon.Dispose(); 
 				}
-				if(objRdr!=null)
-				{
-					objRdr.Dispose();
-				}                
 			}
 		}
 
@@ -438,22 +423,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			string sSQL;
 			XmlNode objNod;
 			string sFeeSched;
-			DbReader objRdr=null;
-			XmlElement objFile=null;
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
-
 			try
 			{
 				sFeeSched = ((XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='FeeSchedule']")).GetAttribute("value") ; 
 				objNod = p_objXmlDoc.SelectSingleNode("//control//option[@value='" + sFeeSched + "']");
-				objFile = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='FileName']");
-				if(objNod!=null)
+                XmlElement objFile = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='FileName']");
+                if (objNod!=null)
 				{
                     sSQL = string.Format("SELECT DB_PATH FROM BRS_FEESCHD WHERE FEESCHD_NAME = {0}","~FEESCHD_NAME~");
 
                     dictParams.Add("FEESCHD_NAME", objNod.InnerText);
-                    objRdr = DbFactory.ExecuteReader(ConnectString, sSQL, dictParams);
-
+                    using DbReader objRdr = DbFactory.ExecuteReader(ConnectString, sSQL, dictParams);
 					if(objRdr.Read())
 					{
 						objFile.InnerText=objRdr.GetString("DB_PATH");
@@ -465,17 +446,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{
                 throw new RMAppException(Globalization.GetString("BRSFeeTableDetail.FeeScheduleChange.Err", m_iClientId), p_objEx); 
 			}
-			finally
-			{
-				if(objRdr!=null)
-				{
-					objRdr.Dispose();
-				}
-
-			}
 		}
 
-		public string GetNodetext(XmlNode xmlNode)
+		private string GetNodetext(XmlNode xmlNode)
 		{
 			string innerText = string.Empty;
 			if (xmlNode != null)
@@ -485,7 +458,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			return innerText;
 		}
 
-		public string GetNodeAttribute(XmlNode xmlNode)
+		private string GetNodeAttribute(XmlNode xmlNode)
 		{
 			string innerText = string.Empty;
 			if (xmlNode != null)
@@ -495,7 +468,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			return innerText;
 		}
 
-		public string GetNodeAttributeCodeid(XmlNode xmlNode)
+		private string GetNodeAttributeCodeid(XmlNode xmlNode)
 		{
 			string innerText = string.Empty;
 			if (xmlNode != null)
