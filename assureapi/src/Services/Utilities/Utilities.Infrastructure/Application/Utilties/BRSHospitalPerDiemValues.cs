@@ -22,12 +22,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     /// </summary>
     public class BrsHospitalPerDiemValue : UtilitiesUIBase
     {
-        private const string V = "\\";
+
 
         /// <summary>
         /// Private string array variable for database field mapping
         /// </summary>
-        readonly string[,] arrFields = {
+        private readonly string[,] arrFields = {
             {"TableId","TABLE_ID"},
             {"ACPSurgicalStay","AC_SUR_STAY"},
             {"ACPNonSurgicalStay","AC_NONSUR_STAY"},
@@ -49,12 +49,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		readonly IConfiguration localConfig;
+	private	readonly IConfiguration localConfig;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
-        readonly ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
 
         /// <summary>
         /// Default constructor with connection string
@@ -294,8 +294,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 string userDataPath = RMConfigurator.CombineFilePath(objRMConfig.UserDataPath, "BRSSourceFolder");
                 string pathCounty = "County.xlsx";
                 string pathCPT = "Cpt.xlsx";
-                string CountyFile = userDataPath + V + pathCounty;
-                string CPTFile = userDataPath + V + pathCPT;
+                string CountyFile = $" {userDataPath}\\{pathCounty}";
+                string CPTFile = $" {userDataPath}\\{pathCPT}";
 
                 if (File.Exists(CountyFile))
                 {
