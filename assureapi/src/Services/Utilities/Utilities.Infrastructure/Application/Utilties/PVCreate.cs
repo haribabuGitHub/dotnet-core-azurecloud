@@ -371,7 +371,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objXMLFormDoc = new XmlDocument();
                         objXMLFormDocUX = new XmlDocument();
                         HandleNonAdminTrackingForCloneBaseView(((string)arrForms[i]), objXMLFormDoc, objXMLFormDocUX, ref sAspxPageContent);
-                        UTILITY.AddSuppDefinition(m_sUserId, m_sPassword, m_sConnString, m_sDSNName, objXMLFormDoc, m_iClientId, configKeys);
+                        UTILITY.AddSuppDefinition(m_sConnString, objXMLFormDoc, m_iClientId, configKeys);
                         HandleSuppGroupForCloneBaseView(objXMLFormDoc, objXMLFormDocUX, arrForms[i].ToString());                        
                     }
                     UpdateNetViewFormsForCloneBaseView(objXMLDocFormList, objXMLFormDocUX, p_iViewId, (string)arrForms[i], sLangSelected);
@@ -943,7 +943,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             if (!(objView.OuterXml.Contains("stylesheet")))
             {
                 objTempXmlDoc.LoadXml(objView.OuterXml);
-                UTILITY.AddSuppDefinition(m_sUserId, m_sPassword, m_sConnString, m_sDSNName, objTempXmlDoc, m_iClientId, configKeys);
+                UTILITY.AddSuppDefinition(m_sConnString, objTempXmlDoc, m_iClientId, configKeys);
                 objParam.Value = objTempXmlDoc.OuterXml;
 
                 string formName = Convert.ToString(oRow["FORM_NAME"]);
@@ -956,7 +956,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     {
                         objViewUX.LoadXml(Conversion.ConvertObjToStr(oRow["UX_VIEW_XML"]));
                         objTempXmlDoc.LoadXml(objViewUX.OuterXml);
-                        UTILITY.AddSuppDefinition(m_sUserId, m_sPassword, m_sConnString, m_sDSNName, objTempXmlDoc, m_iClientId, configKeys);
+                        UTILITY.AddSuppDefinition(m_sConnString, objTempXmlDoc, m_iClientId, configKeys);
                     }
 
                     UXXsltTransform.Transform(objTempXmlDoc, xslArg, sw);

@@ -67,7 +67,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Default Constructor
         /// </summary>
-        internal UTILITY() { }
+       protected internal UTILITY() { }
 
 
 
@@ -82,26 +82,28 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 if (dicBRSDatabaseType == null)
                 {
-                    dicBRSDatabaseType = new Dictionary<int, string>();
-                    dicBRSDatabaseType.Add(0, "UCR 1994 (old)");
-                    dicBRSDatabaseType.Add(1, "UCR 1995 to Present");
-                    dicBRSDatabaseType.Add(2, "Workers' Compensation 1999 (old)");
-                    dicBRSDatabaseType.Add(3, "Outpatient Style");
-                    dicBRSDatabaseType.Add(4, "HCPCS Style");
-                    dicBRSDatabaseType.Add(7, "Anesthesia");
-                    dicBRSDatabaseType.Add(8, "Dental UCR-1995 Style");
-                    dicBRSDatabaseType.Add(9, "Ohio Workers' Comp 1996 (old)");
-                    dicBRSDatabaseType.Add(10, "Ohio Wrks' Comp 1997");
-                    dicBRSDatabaseType.Add(11, "St. Anthony for Nevada");
-                    dicBRSDatabaseType.Add(12, "Basic User Entered Schedule");
-                    dicBRSDatabaseType.Add(13, "Workers' Compensation 2000");
-                    dicBRSDatabaseType.Add(14, "Extended BRS Schedule");
-                    dicBRSDatabaseType.Add(15, "Free Entry Pharmacy *");
-                    dicBRSDatabaseType.Add(16, "Free Entry Hospital *");
-                    dicBRSDatabaseType.Add(17, "Generic Free Entry *");
-                    dicBRSDatabaseType.Add(18, "Free Entry Dental *");
-                    dicBRSDatabaseType.Add(19, "OWCP Fee Schedule");
-                    dicBRSDatabaseType.Add(20, "Florida Only Hospital");
+                    dicBRSDatabaseType = new Dictionary<int, string>
+                    {
+                        { 0, "UCR 1994 (old)" },
+                        { 1, "UCR 1995 to Present" },
+                        { 2, "Workers' Compensation 1999 (old)" },
+                        { 3, "Outpatient Style" },
+                        { 4, "HCPCS Style" },
+                        { 7, "Anesthesia" },
+                        { 8, "Dental UCR-1995 Style" },
+                        { 9, "Ohio Workers' Comp 1996 (old)" },
+                        { 10, "Ohio Wrks' Comp 1997" },
+                        { 11, "St. Anthony for Nevada" },
+                        { 12, "Basic User Entered Schedule" },
+                        { 13, "Workers' Compensation 2000" },
+                        { 14, "Extended BRS Schedule" },
+                        { 15, "Free Entry Pharmacy *" },
+                        { 16, "Free Entry Hospital *" },
+                        { 17, "Generic Free Entry *" },
+                        { 18, "Free Entry Dental *" },
+                        { 19, "OWCP Fee Schedule" },
+                        { 20, "Florida Only Hospital" }
+                    };
                 }
 
                 return dicBRSDatabaseType;
@@ -152,7 +154,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>Code String</returns>
         internal static string GetEntityCode(string p_sCodeId, string p_sConString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            LocalCache objCache = null;
+            LocalCache objCache;
             string sShortCode = string.Empty;
             string sCodeDesc = string.Empty;
             int iCodeId = Conversion.ConvertStrToInteger(p_sCodeId);
@@ -172,7 +174,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>Organisation Name</returns>
         internal static string GetOrg(string p_sOrgId, string p_sConString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            LocalCache objCache = null;
+            LocalCache objCache;
             string sAbbr = string.Empty;
             string sDesc = string.Empty;
             int iOrgId = Conversion.ConvertStrToInteger(p_sOrgId);
@@ -193,7 +195,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>State Name</returns>
         internal static string GetState(string p_sStateId, string p_sConString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            LocalCache objCache = null;
+            LocalCache objCache;
             string sCode = string.Empty;
             string sDesc = string.Empty;
             int iStateId = Conversion.ConvertStrToInteger(p_sStateId);
@@ -216,8 +218,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlDocument objXDoc;
             XmlElement objXMLElement;
             objXDoc = new XmlDocument();
-            objXMLElement = objXDoc.CreateElement(p_sNodeName);
-            objXDoc = null;
+            objXMLElement = objXDoc.CreateElement(p_sNodeName);           
             return objXMLElement;
         }
 
@@ -234,8 +235,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlElement objXMLElement;
             objXDoc = new XmlDocument();
             objXMLElement = objXDoc.CreateElement(p_sNewNodeName);
-            objXMLElement.InnerText = p_sNodeValue;
-            objXDoc = null;
+            objXMLElement.InnerText = p_sNodeValue;            
             return objXMLElement;
         }
 
@@ -249,7 +249,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             DbConnection objConn = null;
             DbTransaction objTran = null;
-            DbCommand objCommand = null;
+            DbCommand objCommand;
             try
             {
                 if (p_arrlstSql.Count > 0)
@@ -271,14 +271,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objTran = null;
                 }
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
 
 
                 if (objTran != null)
                     objTran.Rollback();
 
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -295,11 +295,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objConn != null)
                 {
                     objConn.Close();
-                }
-                objConn = null;
+                }              
                 if (objTran != null)
                     objTran.Dispose();
-                objCommand = null;
+              
             }
         }
 
@@ -307,7 +306,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             DbConnection objConn = null;
             DbTransaction objTran = null;
-            DbCommand objCommand = null;
+            DbCommand objCommand;
 
             try
             {
@@ -332,9 +331,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objTran = null;
                 }
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -346,11 +345,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objConn != null)
                 {
                     objConn.Close();
-                }
-                objConn = null;
+                }              
                 if (objTran != null)
                     objTran.Dispose();
-                objCommand = null;
+               
             }
         }
 
@@ -362,8 +360,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>Dataset for Code List</returns>
         internal static DataSet GetCodeList(string p_sTableId, string p_sConnectString, int p_iClientId, bool bFilterByParent = false)
         {
-            DataSet objDs = null;
-            StringBuilder objSql = null;
+            DataSet objDs;
+            StringBuilder objSql;
             try
             {
                 objSql = new StringBuilder();
@@ -380,19 +378,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objDs = DbFactory.GetDataSet(p_sConnectString, objSql.ToString(), p_iClientId);
                 return objDs;
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("UTILITY.GetCodeList.Error", p_iClientId), p_objEx);
-            }
-            finally
-            {
-                objSql = null;
-                objDs = null;
-            }
+            }           
 
         }
 
@@ -404,12 +397,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="p_iTableId">Table Id</param>
         internal static void LoadListWithCodes(string p_sConStr, XmlDocument p_objXmlDoc, string p_sControlName, int p_iTableId, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            string sSQL = "";
+            string sSQL;
             DbReader objRdr = null;
             XmlElement objElm = null;
-            XmlElement objChld = null;
-            SysSettings objSysSettings = null;
-            LocalCache objCache = null;
+            XmlElement objChld;
+            SysSettings objSysSettings;
+            LocalCache objCache;
             try
             {
                 objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='" + p_sControlName + "']");
@@ -455,7 +448,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sSQL = sSQL + objCache.GetCodeId("LC", "LINE_OF_BUSINESS") + ",";
                 }
 
-                sSQL = sSQL + " 0) ORDER BY CODES.SHORT_CODE,CODES_TEXT.CODE_DESC";
+                sSQL += " 0) ORDER BY CODES.SHORT_CODE,CODES_TEXT.CODE_DESC";
 
                 objRdr = DbFactory.GetDbReader(p_sConStr, sSQL);
                 while (objRdr.Read())
@@ -471,11 +464,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 if (objRdr != null)
                 {
-                    objRdr.Dispose();
-                    objRdr = null;
+                    objRdr.Dispose();                  
                 }
-                objElm = null;
-                objChld = null;
+              
             }
         }
 
@@ -490,17 +481,22 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="p_sTblName">Table Name</param>
         /// <param name="p_iPrntTblId">Table Id</param>
         /// <returns>Code Id</returns>
-        internal static int AddCode(string p_sConnStr, string p_sShortCode, int p_iNLSCd, string p_sDesc, string p_sTblName, int p_iPrntTblId, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
-        {
-            int iCodeId = 0;
-            int iTableId = 0;
-            string sSQL = "";
+        internal static int AddCode(Dictionary<string, string> inputParam, int p_iNLSCd, string p_sTblName, int p_iPrntTblId, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        {          
+
+            int iCodeId;
+            int iTableId;
+            string sSQL;
             bool bJustAddDesc = false;
             DbReader objRdr = null;
             LocalCache objCache = null;
             DbConnection objCon = null;
             DbTransaction objTran = null;
-            DbCommand objCmd = null;
+            DbCommand objCmd;
+
+            string p_sConnStr = inputParam["p_sConnStr"];
+            string p_sShortCode = inputParam["p_sShortCode"];
+            string p_sDesc = inputParam["p_sDesc"];
 
             try
             {
@@ -526,12 +522,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     {
                         return objRdr.GetInt32("STATE_ROW_ID");
                     }
-                    objRdr.Dispose();
 
-                    //get a unique id for the state
-                    iCodeId = Claims.Common.Utilities.GetNextUID(p_sConnStr, "STATES", p_iClientId);
-                    if (iCodeId == 0)
-                        throw new RMAppException(Globalization.GetString("UTILITY.AddCode.InvalidState", p_iClientId));
+                    iCodeId = GetValidationInvalidState(p_iClientId, p_sConnStr);
 
                     //insert the values into the codes text table
                     objCmd.CommandText = "INSERT INTO STATES (STATE_ROW_ID, STATE_ID, STATE_NAME, DELETED_FLAG)" +
@@ -541,35 +533,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 else
                 {
-                    sSQL = "SELECT CODE_ID FROM CODES WHERE TABLE_ID = " + iTableId + " AND SHORT_CODE='" + p_sShortCode + "'";
-                    objRdr = DbFactory.GetDbReader(p_sConnStr, sSQL);
+                    iCodeId = GetOtherCodeID(p_sShortCode, p_sConnStr, iTableId, p_iClientId, ref bJustAddDesc);
 
-                    if (objRdr.Read())
+                    if (iCodeId > 0 && !bJustAddDesc)
                     {
-                        iCodeId = objRdr.GetInt32("CODE_ID");
-                        objRdr.Dispose();
-                        sSQL = "SELECT CODE_ID FROM CODES_TEXT WHERE CODE_ID = " + iCodeId;
-                        objRdr = DbFactory.GetDbReader(p_sConnStr, sSQL);
-                        if (objRdr.Read())
-                        {
-                            return iCodeId;
-                        }
-                        else if (iCodeId == 0)
-                            throw new RMAppException(Globalization.GetString("UTILITY.AddCode.InvalidCode", p_iClientId));
-                        else
-                            bJustAddDesc = true;
+                        return iCodeId;
                     }
-                }
-                if (!bJustAddDesc)
-                {
-                    iCodeId = Claims.Common.Utilities.GetNextUID(p_sConnStr, "CODES", p_iClientId);
-                    if (iCodeId == 0)
-                        throw new RMAppException(Globalization.GetString("UTILITY.AddCode.CodeAssign", p_iClientId));
 
-                    objCmd.CommandText = "INSERT INTO CODES (CODE_ID,TABLE_ID,SHORT_CODE,RELATED_CODE_ID,DELETED_FLAG,LINE_OF_BUS_CODE)" +
-                        " VALUES (" + iCodeId + "," + iTableId + "," + "'" + p_sShortCode + "'," + p_iPrntTblId + ",0,0)";
-                    objCmd.ExecuteNonQuery();
                 }
+
+                iCodeId = InsertCodes(p_iPrntTblId, p_iClientId, iTableId, bJustAddDesc, objCmd, p_sConnStr, p_sShortCode);
 
                 objCmd.CommandText = "INSERT INTO CODES_TEXT (CODE_ID, LANGUAGE_CODE, SHORT_CODE, CODE_DESC)" +
                     " VALUES (" + iCodeId + "," + p_iNLSCd + "," +
@@ -577,12 +550,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objCmd.ExecuteNonQuery();
                 objTran.Commit();
                 return iCodeId;
-            }
-            catch (RMAppException p_objEx)
-            {
-                if (objTran != null)
-                    objTran.Rollback();
-                throw p_objEx;
             }
             catch (Exception p_objEx)
             {
@@ -595,23 +562,76 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objRdr != null)
                 {
                     objRdr.Dispose();
-                    objRdr = null;
+
                 }
                 if (objCon != null)
                 {
                     objCon.Close();
-                    objCon = null;
+
                 }
                 if (objCache != null)
                 {
                     objCache.Dispose();
-                    objCache = null;
+
                 }
                 if (objTran != null)
                     objTran.Dispose();
-                objCmd = null;
-                objCache = null;
             }
+        }
+
+        private static int GetValidationInvalidState(int p_iClientId, string p_sConnStr)
+        {
+            //get a unique id for the state
+            int iCodeId = Claims.Common.Utilities.GetNextUID(p_sConnStr, "STATES", p_iClientId);
+            if (iCodeId == 0)
+                throw new RMAppException(Globalization.GetString("UTILITY.AddCode.InvalidState", p_iClientId));
+            return iCodeId;
+        }
+
+        private static int InsertCodes(int p_iPrntTblId, int p_iClientId, int iTableId, bool bJustAddDesc, DbCommand objCmd, string p_sConnStr, string p_sShortCode)
+        {
+            int iCodeId = 0;
+
+            if (!bJustAddDesc)
+            {
+                iCodeId = Claims.Common.Utilities.GetNextUID(p_sConnStr, "CODES", p_iClientId);
+                if (iCodeId == 0)
+                    throw new RMAppException(Globalization.GetString("UTILITY.AddCode.CodeAssign", p_iClientId));
+
+                objCmd.CommandText = "INSERT INTO CODES (CODE_ID,TABLE_ID,SHORT_CODE,RELATED_CODE_ID,DELETED_FLAG,LINE_OF_BUS_CODE)" +
+                    " VALUES (" + iCodeId + "," + iTableId + "," + "'" + p_sShortCode + "'," + p_iPrntTblId + ",0,0)";
+                objCmd.ExecuteNonQuery();
+            }
+
+            return iCodeId;
+        }
+
+        private static int GetOtherCodeID(string p_sShortCode,string p_sConnStr,int iTableId,int p_iClientId, ref bool bJustAddDesc)
+        {
+            DbReader objRdr;
+            string sSQL;
+            int iCodeId = 0;
+           
+            sSQL = "SELECT CODE_ID FROM CODES WHERE TABLE_ID = " + iTableId + " AND SHORT_CODE='" + p_sShortCode + "'";
+            objRdr = DbFactory.GetDbReader(p_sConnStr, sSQL);
+
+            if (objRdr.Read())
+            {
+                iCodeId = objRdr.GetInt32("CODE_ID");
+                objRdr.Dispose();
+                sSQL = "SELECT CODE_ID FROM CODES_TEXT WHERE CODE_ID = " + iCodeId;
+                objRdr = DbFactory.GetDbReader(p_sConnStr, sSQL);
+                if (objRdr.Read())
+                {
+                    return iCodeId;
+                }
+                else if (iCodeId == 0)
+                    throw new RMAppException(Globalization.GetString("UTILITY.AddCode.InvalidCode", p_iClientId));
+                else
+                    bJustAddDesc = true;
+            }
+
+            return iCodeId;
         }
 
         /// <summary>
@@ -845,7 +865,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="strConnString">string containing the database connection string</param>
         /// <param name="strUserID">string containing the user id to add to SQL Server</param>
         /// <returns>string containing the appropriate SQL statement for Adding schema </returns>
-        internal static string AddSQLSchema2User(string strConnString, string strUserID)
+        internal static string AddSQLSchema2User(string strUserID)
         {
             StringBuilder strAddSchema2User = new StringBuilder();
 
@@ -893,7 +913,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>string containing the appropriate SQL statement based on the SQL server platform</returns>
         internal static string RevertSQLUser(string strConnString)
         {
-            string strRevertUser = string.Empty;
+            string strRevertUser;
 
             if (IsSQLServer2000(strConnString))
             {
@@ -916,9 +936,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="p_sPwd">Password</param>
         internal static void GetUIdPwdFromConString(string p_sConnString, ref string p_sUId, ref string p_sPwd)
         {
-            string sConnect = "";
-            int iPos1 = 0;
-            int iPos2 = 0;
+            string sConnect;
+            int iPos1;
+            int iPos2;
 
             if (p_sConnString == "")
             {
@@ -963,16 +983,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         /// <returns>XmlDocument containing form detials</returns>
         internal static bool IsExtendedScreen(string p_sScreenName)
-        {
-            string sScreenName;
+        {            
             if (p_sScreenName.IndexOf('|') != -1)
             {
-                sScreenName = p_sScreenName;
-            }
-            else
-            {
-                sScreenName = System.IO.Path.GetFileNameWithoutExtension(p_sScreenName);
-            }
+                return false;
+            }          
 
             return false;
         }
@@ -981,17 +996,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// Adds the suppliments information
         /// </summary>
         /// <returns>XmlDocument containing form detials</returns>
-        public static void AddSuppDefinition(string p_sUserId, string p_sPassword, string p_sConnString, string p_sDSNName, XmlDocument p_objXMLDocument, int p_iClientId, IConfiguration configJson)
+        public static void AddSuppDefinition( string p_sConnString, XmlDocument p_objXMLDocument, int p_iClientId, IConfiguration configJson)
         {
             string suppObject = string.Empty;
-            string sTableName = "";
+            string sTableName;
             XmlElement objSuppGrp = null;
-            XmlDocument objSuppDoc = null;
-            string sLOBForPowerView = "";
-            string queryString = string.Empty;
-            string url = string.Empty;
-            try
-            {
+            XmlDocument objSuppDoc;
+            string sLOBForPowerView;
+            string queryString;
+            string url;
+
                 sTableName = ((XmlElement)p_objXMLDocument.GetElementsByTagName("form")[0]).GetAttribute("supp");
                 sLOBForPowerView = ((XmlElement)p_objXMLDocument.GetElementsByTagName("form")[0]).GetAttribute("name");
 
@@ -1022,40 +1036,43 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             suppObject = accordXml.ToString();
                             break;
                     }
-                    if (!string.IsNullOrEmpty(suppObject))
-                    {
-                        objSuppDoc.LoadXml(suppObject);
-                        objSuppGrp = p_objXMLDocument.CreateElement("group");
-                        foreach (XmlAttribute attr in objSuppDoc.SelectSingleNode("//group").Attributes)
-                        {
-
-                            if (attr.Value == "jurisgroup")
-                            {
-                                attr.Value = "pvjurisgroup";
-                            }
-
-                            objSuppGrp.SetAttribute(attr.Name, attr.Value);
-                        }
-                        if (sTableName == "FUNDS_TRANS_SPLIT_SUPP" && !string.IsNullOrEmpty(objSuppDoc.SelectSingleNode("//group").InnerXml))
-                        {
-                            string sTempInnerXML = objSuppDoc.SelectSingleNode("//group").InnerXml;
-                            sTempInnerXML = sTempInnerXML.Replace("/Instance/*/Supplementals", "/option/Supplementals");
-
-                            objSuppGrp.InnerXml = sTempInnerXML;
-                        }
-                        else
-                        {
-                            objSuppGrp.InnerXml = objSuppDoc.SelectSingleNode("//group").InnerXml;
-                        }
-                        p_objXMLDocument.SelectSingleNode("//form").InsertAfter(objSuppGrp, p_objXMLDocument.SelectSingleNode("//form/group[last()]"));
-                    }
+                    objSuppGrp = GetSupplementGroup(p_objXMLDocument, suppObject, sTableName, objSuppGrp, objSuppDoc);
                 }
-            }
-            finally
+           
+        }
+
+        private static XmlElement GetSupplementGroup(XmlDocument p_objXMLDocument, string suppObject, string sTableName, XmlElement objSuppGrp, XmlDocument objSuppDoc)
+        {
+           
+            if (!string.IsNullOrEmpty(suppObject))
             {
-                objSuppDoc = null;
-                objSuppGrp = null;
+                objSuppDoc.LoadXml(suppObject);
+                objSuppGrp = p_objXMLDocument.CreateElement("group");
+                foreach (XmlAttribute attr in objSuppDoc.SelectSingleNode("//group").Attributes)
+                {
+
+                    if (attr.Value == "jurisgroup")
+                    {
+                        attr.Value = "pvjurisgroup";
+                    }
+
+                    objSuppGrp.SetAttribute(attr.Name, attr.Value);
+                }
+                if (sTableName == "FUNDS_TRANS_SPLIT_SUPP" && !string.IsNullOrEmpty(objSuppDoc.SelectSingleNode("//group").InnerXml))
+                {
+                    string sTempInnerXML = objSuppDoc.SelectSingleNode("//group").InnerXml;
+                    sTempInnerXML = sTempInnerXML.Replace("/Instance/*/Supplementals", "/option/Supplementals");
+
+                    objSuppGrp.InnerXml = sTempInnerXML;
+                }
+                else
+                {
+                    objSuppGrp.InnerXml = objSuppDoc.SelectSingleNode("//group").InnerXml;
+                }
+                p_objXMLDocument.SelectSingleNode("//form").InsertAfter(objSuppGrp, p_objXMLDocument.SelectSingleNode("//form/group[last()]"));
             }
+
+            return objSuppGrp;
         }
 
 
@@ -1063,17 +1080,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// Adds the supplements information without invoking the Scripts
         /// </summary>
         /// <returns>XmlDocument containing form details</returns> 
-        public static void AddSuppDefinitionIgnoreScripts(string p_sUserId, string p_sPassword, string p_sConnString, string p_sDSNName, XmlDocument p_objXMLDocument, int p_iClientId, IConfiguration configJson)
+        public static void AddSuppDefinitionIgnoreScripts(string p_sConnString, XmlDocument p_objXMLDocument, int p_iClientId, IConfiguration configJson)
         {
-            string sTableName = "";
+            string sTableName;
             string suppObject = string.Empty;
             XmlElement objSuppGrp = null;
-            XmlDocument objSuppDoc = null;
-            string sLOBForPowerView = "";
-            string queryString = string.Empty;
-            string url = string.Empty;
-            try
-            {
+            XmlDocument objSuppDoc;
+            string sLOBForPowerView;
+            string queryString;
+            string url;
+
                 sTableName = ((XmlElement)p_objXMLDocument.GetElementsByTagName("form")[0]).GetAttribute("supp");
                 sLOBForPowerView = ((XmlElement)p_objXMLDocument.GetElementsByTagName("form")[0]).GetAttribute("name");
 
@@ -1104,60 +1120,66 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             suppObject = accordXml.ToString();
                             break;
                     }
-                    if (!string.IsNullOrEmpty(suppObject))
-                    {
-                        objSuppDoc.LoadXml(suppObject);
-                        objSuppGrp = p_objXMLDocument.CreateElement("group");
-                        foreach (XmlAttribute attr in objSuppDoc.SelectSingleNode("//group").Attributes)
-                        {
-                            if (attr.Value == "jurisgroup")
-                            {
-                                attr.Value = "pvjurisgroup";
-                            }
-
-                            objSuppGrp.SetAttribute(attr.Name, attr.Value);
-                        }
-
-                        if (sTableName == "FUNDS_TRANS_SPLIT_SUPP" && !string.IsNullOrEmpty(objSuppDoc.SelectSingleNode("//group").InnerXml))
-                        {
-                            string sTempInnerXML = objSuppDoc.SelectSingleNode("//group").InnerXml;
-                            sTempInnerXML = sTempInnerXML.Replace("/Instance/*/Supplementals", "/option/Supplementals");
-                            objSuppGrp.InnerXml = sTempInnerXML;
-                        }
-                        else
-                        {
-                            objSuppGrp.InnerXml = objSuppDoc.SelectSingleNode("//group").InnerXml;
-                        }
-
-                        p_objXMLDocument.SelectSingleNode("//form").InsertAfter(objSuppGrp, p_objXMLDocument.SelectSingleNode("//form/group[last()]"));
-                    }
+                    objSuppGrp = GetSupplementGroupForIgnorScript(p_objXMLDocument, sTableName, suppObject, objSuppGrp, objSuppDoc);
                 }
-            }
-            finally
+           
+        }
+
+        private static XmlElement GetSupplementGroupForIgnorScript(XmlDocument p_objXMLDocument, string sTableName, string suppObject, XmlElement objSuppGrp, XmlDocument objSuppDoc)
+        {
+            if (!string.IsNullOrEmpty(suppObject))
             {
-                objSuppDoc = null;
-                objSuppGrp = null;
+                objSuppDoc.LoadXml(suppObject);
+                objSuppGrp = p_objXMLDocument.CreateElement("group");
+                foreach (XmlAttribute attr in objSuppDoc.SelectSingleNode("//group").Attributes)
+                {
+                    if (attr.Value == "jurisgroup")
+                    {
+                        attr.Value = "pvjurisgroup";
+                    }
+
+                    objSuppGrp.SetAttribute(attr.Name, attr.Value);
+                }
+
+                if (sTableName == "FUNDS_TRANS_SPLIT_SUPP" && !string.IsNullOrEmpty(objSuppDoc.SelectSingleNode("//group").InnerXml))
+                {
+                    string sTempInnerXML = objSuppDoc.SelectSingleNode("//group").InnerXml;
+                    sTempInnerXML = sTempInnerXML.Replace("/Instance/*/Supplementals", "/option/Supplementals");
+                    objSuppGrp.InnerXml = sTempInnerXML;
+                }
+                else
+                {
+                    objSuppGrp.InnerXml = objSuppDoc.SelectSingleNode("//group").InnerXml;
+                }
+
+                p_objXMLDocument.SelectSingleNode("//form").InsertAfter(objSuppGrp, p_objXMLDocument.SelectSingleNode("//form/group[last()]"));
             }
+
+            return objSuppGrp;
         }
 
         /// <summary>
         /// Adds the suppliments information to the xml from net_view_forms
         /// </summary>
         /// <returns>XmlDocument containing form detials</returns>
-        public static void AddSuppDefinitionPowerViewUpgrade(string p_sUserId, string p_sPassword, string p_sConnString, string p_sDSNName, XmlDocument p_objXMLDocument, bool bAdminTableList, 
-                                                                      ref ArrayList retAdminTables, XmlDocument p_objXMLJuris, PowerViewMode CurrentMode, string sJurisTableName, UpgradeSection CurrentUpgrade, 
-                                                                     int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys, string authToken, int iAdminTrackingTableType = 0)
-        {
-            string suppObject = string.Empty;
-            string adminObject = string.Empty;
-            XmlElement objSuppGrp = null;
-            XmlDocument objSuppDoc = null;
-            string sTableName = string.Empty, sLOBForPowerView = string.Empty;
-            string queryString = string.Empty;
-            string url = string.Empty;
-            try
-            {
-                retAdminTables = null;
+        public static void AddSuppDefinitionPowerViewUpgrade(Dictionary<string, object> inputParam,ref ArrayList retAdminTables, XmlDocument p_objXMLJuris, PowerViewMode CurrentMode, string sJurisTableName, UpgradeSection CurrentUpgrade,int iAdminTrackingTableType = 0)
+        {           
+            string p_sUserId = Conversion.ConvertObjToStr(inputParam["p_sUserId"]);
+            string p_sDSNName = Conversion.ConvertObjToStr(inputParam["dsnName"]);
+            int p_iClientId= (int)(inputParam["p_iClientId"]);
+            IConfiguration configJson= (IConfiguration)inputParam["configJson"];
+            ConnectionStrings ConnectionStringKeys= (ConnectionStrings)inputParam["ConnectionStringKeys"];
+            string authToken= Conversion.ConvertObjToStr(inputParam["authToken"]);
+            XmlDocument p_objXMLDocument = (XmlDocument)inputParam["p_objXMLDocument"];
+            bool bAdminTableList = Conversion.ConvertObjToBool(inputParam["bAdminTableList"]);
+
+            XmlDocument objSuppDoc;
+            string sTableName, sLOBForPowerView;
+            string queryString;
+            string url;
+
+            Dictionary<string, object> inputDicParam;
+            retAdminTables = null;
                 objSuppDoc = new XmlDocument();
 
                 if (bAdminTableList)
@@ -1169,9 +1191,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
                     else
                     {
-                        using (LocalCache objCache = new LocalCache(user.objRiskmasterDatabase.ConnectionString, p_iClientId, configJson, ConnectionStringKeys))
-                            retAdminTables = TableUserNamesForPV(user.objRiskmasterDatabase.ConnectionString, objCache);
-                    }
+                    using LocalCache objCache = new LocalCache(user.objRiskmasterDatabase.ConnectionString, p_iClientId, configJson, ConnectionStringKeys);
+                    retAdminTables = TableUserNamesForPV(user.objRiskmasterDatabase.ConnectionString, objCache);
+                }
                     return;
                 }
 
@@ -1184,113 +1206,142 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         return;
                     if (sTableName.Trim() == "")
                         return;
-
-
-
                     foreach (XmlNode objSection in p_objXMLDocument.SelectNodes("//section"))
                     {
-                        switch (((XmlElement)objSection).GetAttribute("name"))
-                        {
+                    inputDicParam = new Dictionary<string, object>
+                    { { "p_objXMLJuris", p_objXMLJuris },
+                        { "p_iClientId", p_iClientId },
+                        { "authToken", authToken },
+                        { "sTableName", sTableName },
+                        { "sLOBForPowerView", sLOBForPowerView }
+                    };
 
-                            case "suppdata":
-
-                                if ((CurrentMode == PowerViewMode.ALL || CurrentMode == PowerViewMode.SUPP) && (CurrentUpgrade == UpgradeSection.ALL || CurrentUpgrade == UpgradeSection.ONLYSUPP))
-                                {
-
-                                    queryString = "lob=" + sLOBForPowerView + "&tableName=" + sTableName;
-                                    url = "riskmasterapi/extensionfields/supplementals?" + queryString;
-                                    var suppXml = GetFormDatamodel(url , configJson, authToken, p_iClientId);
-                                    suppObject = suppXml.ToString();
-                                }
-
-                                break;
-                            case "jurisdata":
-
-                                if (CurrentMode == PowerViewMode.ALL && (CurrentUpgrade == UpgradeSection.ALL || CurrentUpgrade == UpgradeSection.ONLYJURIS))
-                                {
-
-                                    queryString = "tableName=" + "&jurisXml=" + p_objXMLJuris.OuterXml;
-                                    url = "riskmasterapi/extensionfields/jurisfields?" + queryString;
-                                    var suppXml = GetFormDatamodel(url, configJson, authToken, p_iClientId);
-                                    suppObject = suppXml.ToString();
-                                }
-                                break;
-                            case "acorddata":
-
-                                url = "riskmasterapi/extensionfields/accord";
-                                var accordXml = GetFormDatamodel(url, configJson, authToken, p_iClientId);
-                                suppObject = accordXml.ToString();
-                                break;
-                            case "admdata":
-
-                                queryString = "tableName=" + sTableName;
-                                url = "riskmasterapi/extensionfields/admdata?" + queryString;
-                                var admXml = GetFormDatamodel(url, configJson, authToken, p_iClientId);
-                                adminObject = admXml.ToString();
-                                adminObject = adminObject.Replace(@"\", string.Empty);
-                                break;
-                        }
-                        if (!string.IsNullOrEmpty(adminObject))
-                        {
-                            
-                            objSuppDoc.LoadXml(adminObject);
-                            objSuppGrp = p_objXMLDocument.CreateElement("group");
-                            foreach (XmlAttribute attr in objSuppDoc.SelectSingleNode("//group").Attributes)
-                            {
-                                if (attr.Value == "jurisgroup")
-                                {
-                                    attr.Value = "pvjurisgroup";
-                                }
-
-                                objSuppGrp.SetAttribute(attr.Name, attr.Value);
-                            }
-                            objSuppGrp.InnerXml = objSuppDoc.SelectSingleNode("//group").InnerXml;
-                            p_objXMLDocument.SelectSingleNode("//form").InsertAfter(objSuppGrp, p_objXMLDocument.SelectSingleNode("//form/group[last()]"));
-                        }
-                        if (!string.IsNullOrEmpty(suppObject))
-                        {
-                            
-                            objSuppDoc.LoadXml(suppObject);
-                            objSuppGrp = p_objXMLDocument.CreateElement("group");
-                            foreach (XmlAttribute attr in objSuppDoc.SelectSingleNode("//group").Attributes)
-                            {
-                                if (attr.Value == "jurisgroup")
-                                {
-                                    attr.Value = "pvjurisgroup";
-                                }
-
-                                objSuppGrp.SetAttribute(attr.Name, attr.Value);
-                            }
-                            if (sTableName == "FUNDS_TRANS_SPLIT_SUPP" && !string.IsNullOrEmpty(objSuppDoc.SelectSingleNode("//group").InnerXml))
-                            {
-                                string sTempInnerXML = objSuppDoc.SelectSingleNode("//group").InnerXml;
-                                sTempInnerXML = sTempInnerXML.Replace("/Instance/*/Supplementals", "/option/Supplementals");
-
-                                objSuppGrp.InnerXml = sTempInnerXML;
-                            }
-                            else
-                            {
-                                objSuppGrp.InnerXml = objSuppDoc.SelectSingleNode("//group").InnerXml;
-                            }
-                            p_objXMLDocument.SelectSingleNode("//form").InsertBefore(objSuppGrp, p_objXMLDocument.SelectSingleNode("//form/section[last()]"));
-                        }
-                    }
+                    GetSectionNode(inputDicParam, CurrentMode, CurrentUpgrade, configJson, p_objXMLDocument, objSuppDoc, objSection);
+                    } 
                 }
                 else
                 {
-
-                   
                     queryString = "tableName=" + sJurisTableName + "&jurisXml=" + p_objXMLJuris.OuterXml;
                     url = "riskmasterapi/extensionfields/jurisfields?" + queryString;
-                    var suppXml = GetFormDatamodel(url, configJson, authToken, p_iClientId);
-                    suppObject = suppXml.ToString();
-                }
+                    _ = GetFormDatamodel(url, configJson, authToken, p_iClientId);
             }
-            finally
+           
+        }
+
+        private static void GetSectionNode(Dictionary<string, object> inputParam, PowerViewMode CurrentMode, UpgradeSection CurrentUpgrade, IConfiguration configJson, XmlDocument p_objXMLDocument, XmlDocument objSuppDoc, XmlNode objSection)
+        {
+            string suppObject = string.Empty;
+            string adminObject = string.Empty;            
+            string queryString;
+            string url;
+
+            XmlDocument p_objXMLJuris = (XmlDocument)inputParam["p_objXMLJuris"];
+            int p_iClientId = (int)inputParam["p_iClientId"];
+            string authToken = Conversion.ConvertObjToStr(inputParam["authToken"]);
+            string sTableName = Conversion.ConvertObjToStr(inputParam["sTableName"]);
+            string sLOBForPowerView = Conversion.ConvertObjToStr(inputParam["sLOBForPowerView"]);
+
+
+            switch (((XmlElement)objSection).GetAttribute("name"))
             {
-                objSuppDoc = null;
-                objSuppGrp = null;
+
+                case "suppdata":
+
+                    if ((CurrentMode == PowerViewMode.ALL || CurrentMode == PowerViewMode.SUPP) && (CurrentUpgrade == UpgradeSection.ALL || CurrentUpgrade == UpgradeSection.ONLYSUPP))
+                    {
+
+                        queryString = "lob=" + sLOBForPowerView + "&tableName=" + sTableName;
+                        url = "riskmasterapi/extensionfields/supplementals?" + queryString;
+                        var suppXml = GetFormDatamodel(url, configJson, authToken, p_iClientId);
+                        suppObject = suppXml.ToString();
+                    }
+
+                    break;
+                case "jurisdata":
+
+                    if (CurrentMode == PowerViewMode.ALL && (CurrentUpgrade == UpgradeSection.ALL || CurrentUpgrade == UpgradeSection.ONLYJURIS))
+                    {
+
+                        queryString = "tableName=" + "&jurisXml=" + p_objXMLJuris.OuterXml;
+                        url = "riskmasterapi/extensionfields/jurisfields?" + queryString;
+                        var suppXml = GetFormDatamodel(url, configJson, authToken, p_iClientId);
+                        suppObject = suppXml.ToString();
+                    }
+                    break;
+                case "acorddata":
+
+                    url = "riskmasterapi/extensionfields/accord";
+                    var accordXml = GetFormDatamodel(url, configJson, authToken, p_iClientId);
+                    suppObject = accordXml.ToString();
+                    break;
+                case "admdata":
+
+                    queryString = "tableName=" + sTableName;
+                    url = "riskmasterapi/extensionfields/admdata?" + queryString;
+                    var admXml = GetFormDatamodel(url, configJson, authToken, p_iClientId);
+                    adminObject = admXml.ToString();
+                    adminObject = adminObject.Replace(@"\", string.Empty);
+                    break;
             }
+            
+            SetSupplementGroup(p_objXMLDocument, objSuppDoc, suppObject, adminObject, sTableName);
+
+        }
+
+        private static void SetSupplementGroup(XmlDocument p_objXMLDocument, XmlDocument objSuppDoc, string suppObject, string adminObject, string sTableName)
+        {
+            XmlElement objSuppGrp;
+            if (!string.IsNullOrEmpty(adminObject))
+            {
+
+                objSuppDoc.LoadXml(adminObject);
+                objSuppGrp = p_objXMLDocument.CreateElement("group");
+                foreach (XmlAttribute attr in objSuppDoc.SelectSingleNode("//group").Attributes)
+                {
+                    if (attr.Value == "jurisgroup")
+                    {
+                        attr.Value = "pvjurisgroup";
+                    }
+
+                    objSuppGrp.SetAttribute(attr.Name, attr.Value);
+                }
+                objSuppGrp.InnerXml = objSuppDoc.SelectSingleNode("//group").InnerXml;
+                p_objXMLDocument.SelectSingleNode("//form").InsertAfter(objSuppGrp, p_objXMLDocument.SelectSingleNode("//form/group[last()]"));
+            }
+            if (!string.IsNullOrEmpty(suppObject))
+            {
+                GetSuppFundValue(p_objXMLDocument, objSuppDoc, suppObject, sTableName);
+            }
+
+        }
+
+        private static void GetSuppFundValue(XmlDocument p_objXMLDocument, XmlDocument objSuppDoc, string suppObject, string sTableName)
+        {
+            XmlElement objSuppGrp;
+            objSuppDoc.LoadXml(suppObject);
+            objSuppGrp = p_objXMLDocument.CreateElement("group");
+            foreach (XmlAttribute attr in objSuppDoc.SelectSingleNode("//group").Attributes)
+            {
+                if (attr.Value == "jurisgroup")
+                {
+                    attr.Value = "pvjurisgroup";
+                }
+
+                objSuppGrp.SetAttribute(attr.Name, attr.Value);
+            }
+            if (sTableName == "FUNDS_TRANS_SPLIT_SUPP" && !string.IsNullOrEmpty(objSuppDoc.SelectSingleNode("//group").InnerXml))
+            {
+                string sTempInnerXML = objSuppDoc.SelectSingleNode("//group").InnerXml;
+                sTempInnerXML = sTempInnerXML.Replace("/Instance/*/Supplementals", "/option/Supplementals");
+
+                objSuppGrp.InnerXml = sTempInnerXML;
+            }
+            else
+            {
+                objSuppGrp.InnerXml = objSuppDoc.SelectSingleNode("//group").InnerXml;
+            }
+            p_objXMLDocument.SelectSingleNode("//form").InsertBefore(objSuppGrp, p_objXMLDocument.SelectSingleNode("//form/section[last()]"));
+            
         }
 
         internal static string GetDatamodel(string baseUrl)
@@ -1300,11 +1351,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 string outputXML = string.Empty;
                 using (HttpClient client = new HttpClient())
                 {
-                    using (HttpResponseMessage res =   client.GetAsync(baseUrl).Result)
-                    using (HttpContent content = res.Content)
-                    {
-                        outputXML = content.ReadAsStringAsync().Result;
-                    }
+                    using HttpResponseMessage res = client.GetAsync(baseUrl).Result;
+                    using HttpContent content = res.Content;
+                    outputXML = content.ReadAsStringAsync().Result;
                 }
                 if (!string.IsNullOrEmpty(outputXML))
                 {
@@ -1334,13 +1383,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
                     httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authToken.Replace("bearer", string.Empty).Trim());
                     httpClient.DefaultRequestHeaders.Add("clientId", RMCryptography.EncryptString(clientId.ToString()));
-                    
 
-                    using (HttpResponseMessage res = httpClient.GetAsync(baseUrl).Result)
-                    using (HttpContent content = res.Content)
-                    {
-                        outputXML = content.ReadAsStringAsync().Result;
-                    }
+
+                    using HttpResponseMessage res = httpClient.GetAsync(baseUrl).Result;
+                    using HttpContent content = res.Content;
+                    outputXML = content.ReadAsStringAsync().Result;
                 }
 
                 if (!string.IsNullOrEmpty(outputXML))
@@ -1364,20 +1411,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             int m_LangId = 1033;
             int ADM_TYPE = 468;
             ArrayList ret = new ArrayList();
-            string[] retItem = new string[3];
-            DbReader objReader = null;
-            if (objUserLogin != null && objUserLogin.objRiskmasterDatabase != null && !objUserLogin.objRiskmasterDatabase.Status)
+            string[] retItem;
+            DbReader objReader;
+            if (objUserLogin != null)
             {
-                string SQL = @"SELECT GLOSSARY.TABLE_ID,GLOSSARY.SYSTEM_TABLE_NAME, GLOSSARY_TEXT.TABLE_NAME 
+                if (objUserLogin.objRiskmasterDatabase != null && !objUserLogin.objRiskmasterDatabase.Status)
+                {
+
+                    string SQL = @"SELECT GLOSSARY.TABLE_ID,GLOSSARY.SYSTEM_TABLE_NAME, GLOSSARY_TEXT.TABLE_NAME 
 										FROM GLOSSARY, GLOSSARY_TEXT WHERE 
 										GLOSSARY.GLOSSARY_TYPE_CODE IN ({0}," + objLocalCache.GetCodeId("12", "GLOSSARY_TYPES") + @")  AND 
 										GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID AND 
 										GLOSSARY_TEXT.LANGUAGE_CODE={1}";
-                objReader = DbFactory.GetDbReader(conStr, String.Format(SQL, ADM_TYPE, m_LangId));
-            }
-            else
-            {
-                string SQL = @"SELECT GLOSSARY.TABLE_ID,GLOSSARY.SYSTEM_TABLE_NAME, GLOSSARY_TEXT.TABLE_NAME 
+                    objReader = DbFactory.GetDbReader(conStr, String.Format(SQL, ADM_TYPE, m_LangId));
+                }
+                else
+                {
+                    string SQL = @"SELECT GLOSSARY.TABLE_ID,GLOSSARY.SYSTEM_TABLE_NAME, GLOSSARY_TEXT.TABLE_NAME 
 										FROM GLOSSARY, GLOSSARY_TEXT WHERE 
 										GLOSSARY.GLOSSARY_TYPE_CODE IN ({0}," + objLocalCache.GetCodeId("12", "GLOSSARY_TYPES") + @")  AND 
 										GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID AND 
@@ -1387,17 +1437,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                         AND USER_MEMBERSHIP.GROUP_ID = GROUP_PERMISSIONS.GROUP_ID
                                         AND FUNC_ID = (5000000+GLOSSARY.TABLE_ID*20)
                                         ) > 0";
-                objReader = DbFactory.GetDbReader(conStr, String.Format(SQL, ADM_TYPE, m_LangId, objUserLogin.UserId));
-            }
-            while (objReader.Read())
-            {
-                retItem = new string[3];
-                retItem[0] = objReader.GetString("SYSTEM_TABLE_NAME");
-                retItem[1] = objReader.GetString("TABLE_NAME");
-                retItem[2] = objReader.GetInt("TABLE_ID").ToString();
-                ret.Add(retItem);
-            }
-            objReader.Close();
+                    objReader = DbFactory.GetDbReader(conStr, String.Format(SQL, ADM_TYPE, m_LangId, objUserLogin.UserId));
+                }
+
+                while (objReader.Read())
+                {
+                    retItem = new string[3];
+                    retItem[0] = objReader.GetString("SYSTEM_TABLE_NAME");
+                    retItem[1] = objReader.GetString("TABLE_NAME");
+                    retItem[2] = objReader.GetInt("TABLE_ID").ToString();
+                    ret.Add(retItem);
+                }
+                objReader.Close();
+            }            
             return ret;
         }
 
@@ -1406,8 +1458,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             int m_LangId = 1033;
             int ADM_TYPE = 468;
             ArrayList ret = new ArrayList();
-            string[] retItem = new string[3];
-            DbReader objReader = null;
+            string[] retItem;
+            DbReader objReader;
 
             string SQL = @"SELECT GLOSSARY.TABLE_ID,GLOSSARY.SYSTEM_TABLE_NAME, GLOSSARY_TEXT.TABLE_NAME 
 									FROM GLOSSARY, GLOSSARY_TEXT WHERE 
@@ -1434,8 +1486,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             int m_LangId = 1033;
             int ADM_TYPE = 468;
             ArrayList ret = new ArrayList();
-            string[] retItem = new string[3];
-            DbReader objReader = null;
+            string[] retItem;
+            DbReader objReader;
 
             string SQL = @"SELECT GLOSSARY.TABLE_ID,GLOSSARY.SYSTEM_TABLE_NAME, GLOSSARY_TEXT.TABLE_NAME 
 									FROM GLOSSARY, GLOSSARY_TEXT WHERE 
@@ -1468,10 +1520,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="UXXMLDocument"></param>
         /// <param name="currentMode"></param>
         /// <param name="p_iClientId"></param>
-        public static void UpdateSuppDefinition(string p_sUserId, string p_sPassword, string p_sConnString, string p_sDSNName, XmlDocument viewXMLDocument, XmlDocument UXXMLDocument, PowerViewMode currentMode, int p_iClientId, IConfiguration configJson, string authToken = "")
+        public static void UpdateSuppDefinition(XmlDocument viewXMLDocument, XmlDocument UXXMLDocument, PowerViewMode currentMode, int p_iClientId, IConfiguration configJson, string authToken = "")
         {
-            XDocument objSuppDoc = null;
-            string sTableName = string.Empty, sLOBForPowerView = string.Empty;
+            XDocument objSuppDoc;
+            string sTableName, sLOBForPowerView;
 
             if (currentMode.Equals(PowerViewMode.SUPP))
             {
@@ -1489,7 +1541,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 objSuppDoc = XDocument.Parse(suppXml.ToString());
 
-                if (!ReferenceEquals(objSuppDoc, null))
+                if (objSuppDoc is object)
                 {
                     UpdatePowerViewXML(viewXMLDocument, objSuppDoc);
                     UpdatePowerViewXML(UXXMLDocument, objSuppDoc);
@@ -1501,25 +1553,24 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             XmlNodeList supplementalNodeList = pvXMLDocument.SelectNodes("//control[starts-with(@name, 'supp_')]");
             List<string> baseSupp = objSuppDoc.Descendants("control").Select(x => x.Attribute("name").Value).ToList();
-            List<string> pvSupp = supplementalNodeList.Cast<XmlElement>().ToList().Select(x => x.GetAttribute("name")).ToList();
+            List<string> pvSupp = supplementalNodeList.Cast<XmlElement>().Select(x => x.GetAttribute("name")).ToList();
             List<string> deletedSupps = pvSupp.FindAll(x => !baseSupp.Contains(x));
             deletedSupps.ForEach(x =>
             {
                 XmlElement element = (XmlElement)pvXMLDocument.SelectSingleNode("//control[@name='" + x + "']");
-                if (!ReferenceEquals(element, null))
+                if (element is object)
                 {
                     element.ParentNode.RemoveChild(element);
                 }
             });
 
-            List<XElement> defaultGroupAssocFields = objSuppDoc.Descendants("control").Where(x => !ReferenceEquals(x.Attribute("GroupAssoc"), null)).ToList();
-            List<string> defaultGroupAssocFieldsName = defaultGroupAssocFields.Select(x => x.Attribute("name").Value).ToList();
+            List<XElement> defaultGroupAssocFields = objSuppDoc.Descendants("control").Where(x => x.Attribute("GroupAssoc") is object).ToList();           
 
-            pvSupp = pvXMLDocument.SelectNodes("//control[@GroupAssoc and starts-with(@name, 'supp_')]").Cast<XmlElement>().ToList().Select(x => x.GetAttribute("name")).ToList();
+            pvSupp = pvXMLDocument.SelectNodes("//control[@GroupAssoc and starts-with(@name, 'supp_')]").Cast<XmlElement>().Select(x => x.GetAttribute("name")).ToList();
             pvSupp.ForEach(x =>
             {
                 XmlElement element = (XmlElement)pvXMLDocument.SelectSingleNode("//control[@name='" + x + "']");
-                if (!ReferenceEquals(element, null))
+                if (element is object)
                 {
                     element.RemoveAttribute("GroupAssoc");
                 }
@@ -1528,7 +1579,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             defaultGroupAssocFields.ForEach(x =>
             {
                 XmlElement element = (XmlElement)pvXMLDocument.SelectSingleNode("//control[@name='" + x.Attribute("name").Value + "']");
-                if (!ReferenceEquals(element, null))
+                if (element is object)
                 {
                     element.SetAttribute("GroupAssoc", x.Attribute("GroupAssoc").Value);
                 }
@@ -1612,9 +1663,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
 
             DbReader objRdr = null;
-            string sLastName = string.Empty;
-            string sFirstName = string.Empty;
-            string sSQL = string.Empty;
+            string sLastName;
+            string sFirstName;
+            string sSQL;
             string sUser = "";
 
             try
@@ -1644,9 +1695,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 return sUser.Trim();
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -1666,14 +1717,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="p_sUserId">User ID</param>
         /// <param name="p_sDsnId">DSN ID</param>
         /// <returns>User Details</returns>
-        internal static string GetUser(int p_sUserId, string p_sDsnId, string p_sSecurityDSN, int p_iClientId, ref string p_sGroupUser)
+        internal static string GetUser(int p_sUserId, string p_sDsnId, string p_sSecurityDSN, ref string p_sGroupUser)
         {
 
             DbReader objRdr = null;
-            string sLastName = string.Empty;
-            string sFirstName = string.Empty;
-            string sSQL = string.Empty;
-            string sUser = "";
+            string sLastName;
+            string sFirstName;
+            string sSQL;
+            string sUser;
 
             try
             {
@@ -1703,9 +1754,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 return p_sGroupUser.Trim();
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -1747,8 +1798,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>Client Info</returns>
         internal static string GetClientInfo(string p_sConnectionString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            SysSettings objSysSetting = null;
-            string sClientInfo = "";
+            SysSettings objSysSetting;
+            string sClientInfo;
             string sCRLF = @"\r\n";
 
             objSysSetting = new SysSettings(p_sConnectionString, p_iClientId, configJson, ConnectionStringKeys);
@@ -1797,7 +1848,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>Camel Case string</returns>
         internal static string CamelCase(string p_sInpStr)
         {
-            return p_sInpStr.Substring(0, 1).ToUpper() + p_sInpStr.Substring(1, p_sInpStr.Length - 1).ToLower();
+            return p_sInpStr.Substring(0, 1).ToUpper() + p_sInpStr[1..].ToLower();
         }
 
         /// <summary>
@@ -1816,23 +1867,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             //Nadim --return  ENH_BES setting
             string sSQL = "SELECT * FROM SYS_PARMS";
-            int intENH_BES = 0;
+            int intENH_BES;
             bool blnIsEnhancedBES = false;
 
             using (DbReader dbRdr = DbFactory.GetDbReader(strConnString, sSQL))
             {
 
-                if (dbRdr != null)
+                if (dbRdr != null && dbRdr.Read())
                 {
-                    if (dbRdr.Read())
-                    {
-                        intENH_BES = dbRdr.GetInt32("ENH_BES");
-                        if (intENH_BES == 1)
-                            blnIsEnhancedBES = true;
-                        else
-                            blnIsEnhancedBES = false;
-                    }
-                }
+                    intENH_BES = dbRdr.GetInt32("ENH_BES");
+                    if (intENH_BES == 1)
+                        blnIsEnhancedBES = true;
+                    else
+                        blnIsEnhancedBES = false;
+                }                
             }
 
             return blnIsEnhancedBES;
@@ -1846,7 +1894,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>Employee name</returns>
         internal static string GetEmpDetails(string p_sCodeId, string p_sConString, int p_iClientId)
         {
-            string sSQL = string.Empty;
+            string sSQL;
             string strEmpDetails = string.Empty;
             DbReader objReader = null;
             try
@@ -1861,7 +1909,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         strEmpDetails = Conversion.ConvertObjToStr(objReader["LAST_NAME"]);
                         if ((Conversion.ConvertObjToStr(objReader["LAST_NAME"]) != "") && (Conversion.ConvertObjToStr(objReader["FIRST_NAME"]) != ""))
                         {
-                            strEmpDetails = strEmpDetails + ", ";
+                            strEmpDetails += ", ";
                         }
                         strEmpDetails = (strEmpDetails + Conversion.ConvertObjToStr(objReader["FIRST_NAME"])).Trim();
                     }
@@ -1870,13 +1918,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     strEmpDetails = "";
                 }
-
-                objReader.Close();
+               
                 return strEmpDetails;
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -1907,16 +1954,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (iOrgId != 0)
                 {
                     objCache.GetOrgInfo(iOrgId, ref sAbbr, ref sDesc);
-                }
-                objCache.Dispose();
+                }               
                 return sDesc;
             }
             finally
             {
                 if (objCache != null)
                 {
-                    objCache.Dispose();
-                    objCache = null;
+                    objCache.Dispose();                    
                 }
             }
         }
@@ -1930,9 +1975,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         internal static void GetXmlMultiCodeInfo(ref XmlElement objXmlElement, ref XmlDocument objXmlDoc, string sValue, ref LocalCache objLocalCache, int p_iClientId)
         {
             StringBuilder serializedStr = new StringBuilder();
-            XmlElement objTempXmlElement = null;
-            string[] splitItems = null;
-            string sLookupType = string.Empty;
+            XmlElement objTempXmlElement;
+            string[] splitItems;
+            string sLookupType;
             string sShortCode = string.Empty;
             string sDesc = string.Empty;
             if (!string.IsNullOrEmpty(sValue))
@@ -1977,7 +2022,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         internal static string GetMultiCodeInfo(string sType, string sValue, ref LocalCache objLocalCache, int p_iClientId)
         {
             StringBuilder serializedStr = new StringBuilder();
-            string[] splitItems = null;
+            string[] splitItems;
             string sShortCode = string.Empty;
             string sDesc = string.Empty;
             if (!string.IsNullOrEmpty(sValue))
@@ -2038,7 +2083,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Default constructor
         /// </summary>
-        internal DbRow() { }
+       protected internal DbRow() { }
 
 
         /// <summary>
