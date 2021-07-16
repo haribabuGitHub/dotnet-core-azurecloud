@@ -1199,7 +1199,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     bool test = false;
                     sLine = sLine.Trim();
-                    if (sLine == "")
+                    if (string.IsNullOrWhiteSpace(sLine))
                     {
                         continue;
                     }
@@ -1503,17 +1503,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     " ORDER BY CODES_TEXT.CODE_DESC";
                 StringBuilder sbSQL = null;
                 sbSQL = CommonFunctions.PrepareMultilingualQuery(sSQL, "WPA_ACTIVITIES", objUser.objUser.NlsCode, configKeys);
-                objRdr = DbFactory.GetDbReader(m_sConnStr, sbSQL.ToString());
-                if (objRdr != null)
+                using (DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sbSQL.ToString()))
                 {
-                    while (objRdr.Read())
+
+                    if (objRdr != null)
                     {
-                        objChildElement = objReturnDoc.CreateElement("activity");
-                        objChildElement.SetAttribute("id", objRdr.GetInt32("CODE_ID").ToString());
-                        objChildElement.InnerText = objRdr.GetString(1) + " - " + objRdr.GetString(2);//skhare7 MITS 31259
-                        objRootElement.AppendChild(objChildElement);
+                        while (objRdr.Read())
+                        {
+                            objChildElement = objReturnDoc.CreateElement("activity");
+                            objChildElement.SetAttribute("id", objRdr.GetInt32("CODE_ID").ToString());
+                            objChildElement.InnerText = objRdr.GetString(1) + " - " + objRdr.GetString(2);//skhare7 MITS 31259
+                            objRootElement.AppendChild(objChildElement);
+                        }
+
                     }
-                    objRdr.Close();
                 }
                 return objReturnDoc;
             }
