@@ -13,12 +13,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	/// <summary>
 	///Purpose :   Factor Form 
 	/// </summary>
-	public class BRSFactor : UtilitiesUIBase 
+	public class BrsFactor : UtilitiesUIBase 
 	{
 		/// <summary>
 		/// String array for database fields mapping
 		/// </summary>
-		private string[,] arrFields = {
+		private readonly string[,] arrFields = {
 			{"ClinicalCat", "CLINICAL_CAT_CODE"},
 			{"StartCpt", "BEGPROC"},
 			{"EndCpt", "ENDPROC"},
@@ -26,24 +26,24 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{"TableId", "TABLE_ID"}
 			};
 
-        private int m_iClientId=0;
+        private readonly int m_iClientId=0;
 
 		/// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration localConfig;
+	private	readonly IConfiguration localConfig;
 
 		/// <summary>
 		/// Connection String List property
 		/// </summary>
-		private ConnectionStrings connectionStrings;
+	private	readonly ConnectionStrings connectionStrings;
 
 		
 		/// <summary>
 		/// Default constructor with connection string
 		/// </summary>
 		/// <param name="p_sConnString">Connection String</param>
-		public BRSFactor(string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+		public BrsFactor(string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
             : base(p_sConnString, p_iClientId, configJson, ConnectionStringKeys)
 		{
 			localConfig = configJson;
@@ -91,7 +91,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>xml data and structure</returns>
 		public XmlDocument Get(XmlDocument p_objXmlDocument)
 		{
-			XmlNode objNode = null;
+			XmlNode objNode;
 			try
 			{
 				XMLDoc = p_objXmlDocument;
@@ -105,10 +105,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{
                 throw new RMAppException(Globalization.GetString("BRSFactor.Get.Err", m_iClientId), p_objEx);
 			}
-			finally
-			{
-				objNode = null;
-			}
 		}
 
 		
@@ -119,7 +115,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>Next record if any</returns>
 		public XmlDocument Delete(XmlDocument p_objXmlDocument)
 		{	
-			XmlNode objNode = null;		
+			XmlNode objNode;		
 			try
 			{
 				XMLDoc = p_objXmlDocument;
@@ -136,10 +132,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{
                 throw new RMAppException(Globalization.GetString("BRSFactor.Delete.Err", m_iClientId), p_objEx);
 			}
-            finally
-            {
-                objNode = null;
-            }
 		}
 
 		
@@ -150,43 +142,38 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>Saved data alogn with its xml structure</returns>
 		public XmlDocument Save(XmlDocument p_objXmlDocument)
 		{
-			int iTableId=0;
-			XmlNode objNode=null;
+			int iTableId;
+			XmlNode objNode;
 			int iClinicalCode=0;
-			string sRowId="";
-			string sBegProc="";
-			string sEndProc="";
-			string sSQL="";
-			string sShortCode="";
-			double dFactor=0;
+			string sRowId;
+			string sBegProc;
+			string sEndProc;
+			string sSQL;
+			string sShortCode;
+			double dFactor;
 			DbReader objRdr=null;
 			DbConnection objCn=null;
 			LocalCache objCache=null;
 			try
 			{
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='RowId']");
-				if(objNode!=null)
-					sRowId= objNode.InnerText;
+				sRowId= GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TableId']");
-				if(objNode!=null)
-					iTableId = Conversion.ConvertStrToInteger(objNode.InnerText);   
+				iTableId = Conversion.ConvertStrToInteger(GetNodetext(objNode));   
 				
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ClinicalCat']");
 				if(objNode!=null)
 					iClinicalCode = Conversion.ConvertStrToInteger(((XmlElement)objNode).GetAttribute("codeid"));
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='StartCpt']");
-				if(objNode!=null)
-					sBegProc = objNode.InnerText; 
+				sBegProc = GetNodetext(objNode); 
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='EndCpt']");
-				if(objNode!=null)
-					sEndProc = objNode.InnerText; 
+				sEndProc = GetNodetext(objNode); 
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ConvFact']");
-				if(objNode!=null)
-					dFactor = Conversion.ConvertStrToDouble(objNode.InnerText);
+				dFactor = Conversion.ConvertStrToDouble(GetNodetext(objNode));
 
                 objCache = new LocalCache(ConnectString, m_iClientId, localConfig, connectionStrings);
                 sShortCode= objCache.GetShortCode(iClinicalCode);
@@ -229,7 +216,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			finally
 			{
-				objNode=null;
 				if(objRdr!=null)
 				{
 					objRdr.Dispose();
@@ -244,6 +230,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 
 			}
+		}
+		public string GetNodetext(XmlNode xmlNode)
+		{
+			string innerText = string.Empty;
+			if (xmlNode != null)
+			{
+				innerText = xmlNode.InnerText;
+			}
+			return innerText;
 		}
 	}
 }
