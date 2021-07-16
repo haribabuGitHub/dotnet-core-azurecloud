@@ -15,12 +15,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	/// <summary>
 	///Purpose :   BRS CPT Basic Code Details Form 
 	/// </summary>
-	public class BRSCPTBasicCodeDetails:UtilitiesUIBase 
+	public class BrscptBasicCodeDetails : UtilitiesUIBase
 	{
+		private const int StartIndex = 5;
+
 		/// <summary>
 		/// String array for database fields mapping
 		/// </summary>
-		private string[,] arrFields = {
+		private readonly string[,] arrFields = {
 			{"RowId", "CPT"},
 			{"CPTCode", "CPT"},
 			{"CodeDesc", "CPT_DESC"},
@@ -28,25 +30,24 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{"TableId", "TABLE_ID"},
 			{"CPTCodeComp","CPT"}
 									  };
-        private int m_iClientId = 0;
-        UserLogin m_oUserlogin = null;
+        private readonly int m_iClientId = 0;
 
 		/// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration localConfig;
+		private readonly IConfiguration localConfig;
 
 		/// <summary>
 		/// Connection String List property
 		/// </summary>
-		private ConnectionStrings connectionStrings;
+		readonly ConnectionStrings connectionStrings;
 
 		
 		/// <summary>
 		/// Default constructor
 		/// </summary>
 		/// <param name="p_sConnString">Connection string parameter</param>
-		public BRSCPTBasicCodeDetails(string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+		public BrscptBasicCodeDetails(string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
             : base(p_sConnString, p_iClientId, configJson, ConnectionStringKeys)
 		{
 			localConfig = configJson;
@@ -56,11 +57,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			this.Initialize(); 
 		}
        
-        public BRSCPTBasicCodeDetails(UserLogin p_oUserLogin, string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public BrscptBasicCodeDetails(UserLogin p_oUserLogin, string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
             : base(p_oUserLogin, p_sConnString, p_iClientId, configJson, ConnectionStringKeys)
         {
 			localConfig = configJson;
-			m_oUserlogin = p_oUserLogin;
             m_iClientId = p_iClientId;
             ConnectString = p_sConnString;
 			connectionStrings = ConnectionStringKeys;
@@ -86,12 +86,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>Xml document with data</returns>
 		public XmlDocument Get(XmlDocument p_objXmlDocument)
 		{
-			string sCPTCode="";
-			XmlNode objNode=null;
+			string sCPTCode;
+			XmlNode objNode;
 			LocalCache objCache=null;
 			string sShortCode = "";
 			string sCodeDesc = ""; 
-			int iSpecCode=0;
+			int iSpecCode;
 			XMLDoc = p_objXmlDocument;
             try
             {
@@ -102,10 +102,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sCPTCode = p_objXmlDocument.SelectSingleNode("//control[@name='CPTCode']").InnerText;
                 if (sCPTCode.Length > 5)
                 {
-                    p_objXmlDocument.SelectSingleNode("//control[@name='CPTCode']").InnerText = sCPTCode.Substring(0, 5);
-                    p_objXmlDocument.SelectSingleNode("//control[@name='CPTCodeSupp']").InnerText = sCPTCode.Substring(0, 5) + " - " + sCPTCode.Substring(5, sCPTCode.Length - 5);
+                    p_objXmlDocument.SelectSingleNode("//control[@name='CPTCode']").InnerText = sCPTCode.Substring(0, StartIndex);
+					p_objXmlDocument.SelectSingleNode("//control[@name='CPTCodeSupp']").InnerText = sCPTCode.Substring(0, StartIndex) + " - " + sCPTCode[StartIndex..];
                     objCache = new LocalCache(ConnectString, m_iClientId, localConfig, connectionStrings);
-                    iSpecCode = objCache.GetCodeId(sCPTCode.Substring(5, sCPTCode.Length - 5), "SPECIALTY");
+					iSpecCode = objCache.GetCodeId(sCPTCode[StartIndex..^0], "SPECIALTY");
                     if (iSpecCode > 0)
                     {
                         objNode = p_objXmlDocument.SelectSingleNode("//control[@name='SpecialityCode']");
@@ -125,7 +125,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             finally
             {
-                objNode = null;
                 if (objCache != null)
                     objCache.Dispose();
             }
@@ -139,15 +138,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		//public XmlDocument Save(XmlDocument p_objXmlDocument)
         public XmlDocument Save(XmlDocument p_objXmlDocument, UserLogin p_objUserLogin)
 		{
-			int iTableId=0;
-			string sCPT="";
-			string sSQL="";
-			XmlNode objNode=null;
+			int iTableId;
+			string sCPT;
+			string sSQL;
+			XmlNode objNode;
 			DbReader objRdr=null;
-			string sCodeDesc="";
-			double dAmount=0;
-			string sRowId="";
-			string sCPTCodeComp="";
+			string sCodeDesc;
+			double dAmount;
+			string sRowId;
+			string sCPTCodeComp;
 			DbConnection objCn=null;
 			LocalCache objCache=null;
             string sBaseLangCode = RMConfigurationManager.GetAppSetting(localConfig, "RMABaseLangCodeWithCulture").ToString().Split('|')[0];
@@ -155,28 +154,22 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			try
 			{
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='RowId']");
-				if(objNode!=null)
-					sRowId= objNode.InnerText;
+				sRowId= GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TableId']");
-				if(objNode!=null)
-					iTableId = Conversion.ConvertStrToInteger(objNode.InnerText);   
+				iTableId = Conversion.ConvertStrToInteger(GetNodetext(objNode));   
 				
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='CPTCode']");
-				if(objNode!=null)
-					sCPT = objNode.InnerText;
+				sCPT = GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='CodeDesc']");
-				if(objNode!=null)
-					sCodeDesc = objNode.InnerText;
+				sCodeDesc = GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Amount']");
-				if(objNode!=null)
-					dAmount = Conversion.ConvertStrToDouble(objNode.InnerText);
+				dAmount = Conversion.ConvertStrToDouble(GetNodetext(objNode));
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='CPTCodeComp']");
-				if(objNode!=null)
-					sCPTCodeComp = objNode.InnerText;
+				sCPTCodeComp = GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='SpecialityCode']");
 				if(objNode!=null)
@@ -185,8 +178,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					if(!string.IsNullOrEmpty(sCodeId) && sCodeId != "0")
 					{
                         objCache = new LocalCache(ConnectString, m_iClientId, localConfig, connectionStrings);  
-						sCPT = sCPT + objCache.GetShortCode(Conversion.ConvertStrToInteger(sCodeId));  
-						objCache.Dispose(); 
+						sCPT +=  objCache.GetShortCode(Conversion.ConvertStrToInteger(sCodeId));   
 					}
 				}
 
@@ -230,7 +222,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objRdr.Close();
                     objRdr.Dispose();
                 }
-				objNode=null;
 				if(objCn!=null)
 				{
 					objCn.Dispose();
@@ -240,9 +231,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				{
 					objCache.Dispose();
 					
-				}
-               
+				}              
 			}
+		}
+
+		public string GetNodetext(XmlNode xmlNode)
+		{
+			string innerText = string.Empty;	
+			if (xmlNode != null)
+			{
+				innerText= xmlNode.InnerText;
+			}
+			return innerText;
 		}
 	}
 }
