@@ -18,7 +18,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// String array for database fields mapping
 		/// </summary>
-		readonly string[,] arrFields = {
+		private readonly string[,] arrFields = {
 			{"ClinicalCat", "CLINICAL_CAT_CODE"},
 			{"StartCpt", "BEGPROC"},
 			{"EndCpt", "ENDPROC"},
@@ -26,17 +26,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{"TableId", "TABLE_ID"}
 			};
 
-        readonly int m_iClientId=0;
+        private readonly int m_iClientId=0;
 
 		/// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		readonly IConfiguration localConfig;
+	private	readonly IConfiguration localConfig;
 
 		/// <summary>
 		/// Connection String List property
 		/// </summary>
-		readonly ConnectionStrings connectionStrings;
+	private	readonly ConnectionStrings connectionStrings;
 
 		
 		/// <summary>
