@@ -11,12 +11,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	/// <summary>
 	///Purpose :   BRS CPT Extended Code Details Form 
 	/// </summary>
-	public class BRSCPTExtendedCodeDetails:UtilitiesUIBase 
+	public class BrscptExtendedCodeDetails:UtilitiesUIBase 
 	{
 		/// <summary>
 		/// String array for database fields mapping
 		/// </summary>
-		private string[,] arrFields = {
+		private readonly string[,] arrFields = {
 			{"RowId", "CPT"},
 			{"CPTCode", "CPT"},
 			{"CodeDesc", "CPT_DESC"},
@@ -32,13 +32,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{"TableId", "TABLE_ID"}
 			};
 
-        private int m_iClientId = 0;
+        private readonly int m_iClientId = 0;
 
 		/// <summary>
 		/// Default constructor
 		/// </summary>
 		/// <param name="p_sConnString">Connection string parameter</param>
-		public BRSCPTExtendedCodeDetails(string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+		public BrscptExtendedCodeDetails(string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
             : base(p_sConnString, p_iClientId, configJson, ConnectionStringKeys)
 		{
             m_iClientId = p_iClientId;
@@ -64,7 +64,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>Xml document with data</returns>
 		public XmlDocument Get(XmlDocument p_objXmlDocument)
 		{
-			XmlNode objNode=null;
+			XmlNode objNode;
 			XMLDoc = p_objXmlDocument;
 			objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TableId']");
 			if(objNode!=null)
@@ -80,77 +80,65 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>xml document with saved data</returns>
 		public XmlDocument Save(XmlDocument p_objXmlDocument)
 		{
-			int iTableId=0;
-			string sCPT="";
+			int iTableId;
+			string sCPT;
 			string sSQL="";
-			XmlNode objNode=null;
+			XmlNode objNode;
 			DbReader objRdr=null;
-			string sCodeDesc="";
-			double dAmount=0;
-			double dProfComp=0;
-			int iFollowUp=0;
-			string sStrrd="";
-			string sAsstAtSurgery="";
-			double dAnsthValUnit=0;
-			string sAnsthByRep="";
-			string sByRep="";
-			string sAnsthNotAppl="";
+			string sCodeDesc;
+			double dAmount;
+			double dProfComp;
+			int iFollowUp;
+			string sStrrd;
+			string sAsstAtSurgery;
+			double dAnsthValUnit;
+			string sAnsthByRep;
+			string sByRep;
+			string sAnsthNotAppl;
 			DbConnection objCn=null;
 			try
 			{
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TableId']");
-				if(objNode!=null)
-					iTableId = Conversion.ConvertStrToInteger(objNode.InnerText);   
+				iTableId = Conversion.ConvertStrToInteger(GetNodetext(objNode));   
 				
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='CPTCode']");
-				if(objNode!=null)
-					sCPT = objNode.InnerText;
+				sCPT = GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='CodeDesc']");
-				if(objNode!=null)
-					sCodeDesc = objNode.InnerText;
+				sCodeDesc = GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Amount']");
-				if(objNode!=null)
-					dAmount = Conversion.ConvertStrToDouble(objNode.InnerText);
+				dAmount = Conversion.ConvertStrToDouble(GetNodetext(objNode));
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ProfComp']");
-				if(objNode!=null)
-					dProfComp = Conversion.ConvertStrToDouble(objNode.InnerText);
+				dProfComp = Conversion.ConvertStrToDouble(GetNodetext(objNode));
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='FollowUp']");
-				if(objNode!=null)
-					iFollowUp  = Conversion.ConvertStrToInteger(objNode.InnerText);
+				iFollowUp  = Conversion.ConvertStrToInteger(GetNodetext(objNode));
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='Strrd']");
-				if(objNode!=null)
-					sStrrd = objNode.InnerText;
+				sStrrd = GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='AsstAtSurgery']");
-				if(objNode!=null)
-					sAsstAtSurgery = objNode.InnerText;
+				sAsstAtSurgery = GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='AnsthValUnit']");
-				if(objNode!=null)
-					dAnsthValUnit  = Conversion.ConvertStrToDouble(objNode.InnerText);
+				dAnsthValUnit  = Conversion.ConvertStrToDouble(GetNodetext(objNode));
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='AnsthByRep']");
-				if(objNode!=null)
-					sAnsthByRep = objNode.InnerText;
+				sAnsthByRep = GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='ByRep']");
-				if(objNode!=null)
-					sByRep = objNode.InnerText;
+				sByRep = GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='AnsthNotAppl']");
-				if(objNode!=null)
-					sAnsthNotAppl = objNode.InnerText;
+				sAnsthNotAppl = GetNodetext(objNode);
 
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='RowId']");
 				if(objNode!=null)
 				{
-					if(objNode.InnerText=="")
+					if(GetNodetext(objNode) == "")
 					{
 						objRdr=DbFactory.GetDbReader(ConnectString,"SELECT * FROM WRCMP_CPT WHERE TABLE_ID=" +
 								iTableId + " AND CPT='" + sCPT + "'");
@@ -174,9 +162,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				objCn.ExecuteNonQuery(sSQL); 
 				return p_objXmlDocument;
 			}
-			catch(RMAppException p_objEx)
+			catch(RMAppException )
 			{
-				throw p_objEx;
+				
+				throw ;
 			}
 			catch(Exception p_objEx)
 			{
@@ -188,14 +177,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     objRdr.Dispose();
                 }
-				objNode=null;
 				if(objCn!=null)
 				{
 					objCn.Dispose();
 				}
 			}
 		}
-
 		/// <summary>
 		/// Get the structure for a new record.
 		/// </summary>
@@ -205,12 +192,22 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		{
 			try
 			{
-				return p_objXMLDocument; 
+				return p_objXMLDocument;
 			}
-			catch(Exception p_objEx)
+			catch (Exception p_objEx)
 			{
-                throw new RMAppException(Globalization.GetString("BRSCPTExtendedCodeDetails.New.Err", m_iClientId), p_objEx);
+				throw new RMAppException(Globalization.GetString("BRSCPTExtendedCodeDetails.New.Err", m_iClientId), p_objEx);
 			}
+		}
+
+		public string GetNodetext(XmlNode xmlNode)
+		{
+			string innerText = string.Empty;
+			if (xmlNode != null)
+			{
+				innerText = xmlNode.InnerText;
+			}
+			return innerText;
 		}
 	}
 }
