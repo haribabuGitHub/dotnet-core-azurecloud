@@ -69,9 +69,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private List<string> RequiredOnlyInPowerViewControls { get; set; }
         #region Private variables
         private readonly string m_sConnString = string.Empty;
-        private readonly string m_sUserId =string.Empty;
-        private readonly string m_sPassword = "";
-        private readonly string m_sDSNName = "";
         private readonly string m_sDSNId = "";
         private Dictionary<string, List<XElement>> m_dictDefaultViewXmls = null;
         private List<string> formExcList = null;
@@ -145,9 +142,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="p_sConnString">Conn String</param>
         public PVFormEdit(string p_sUserId, string p_sPassword, string p_sDSNName, string p_sDSNId, string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            m_sDSNName = p_sDSNName;
-            m_sUserId = p_sUserId;
-            m_sPassword = p_sPassword;
             m_sConnString = p_sConnString;
             m_sDSNId = p_sDSNId;
             s_DataSourceId = p_sDSNId;
