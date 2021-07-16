@@ -183,11 +183,11 @@ namespace Utilities.API.Controllers
                     if (this.configKeys.GetValue<bool>("CloudDeployed"))
                     {
                         this.clientId = this.Request.Headers.TryGetValue("clientId", out StringValues value) ?
-                        Convert.ToInt32(RMCryptography.DecryptString(value)) : default;
+                        Convert.ToInt32(RMCryptography.DecryptString(value)) : 0;
                     }
                     else
                     {
-                        this.clientId = default;
+                        this.clientId = default(int);
                     }
                 }
 
@@ -551,6 +551,11 @@ namespace Utilities.API.Controllers
 
         private void BindDictionartList(XElement oMessageElement, object value, PropertyInfo property, MappingAttribute mappingAttribute)
         {
+            if (value is null || ReferenceEquals(value, string.Empty))
+            {
+                value = default(List<Dictionary<string, string>>);
+            }
+
             if (!string.IsNullOrEmpty(mappingAttribute.DefaultValue))
             {
                 XElement ele = oMessageElement.XPathSelectElement(mappingAttribute.rmARef);
@@ -575,14 +580,19 @@ namespace Utilities.API.Controllers
                     ele = oMessageElement.XPathSelectElement(index > 0 ? path.Substring(0, index) : path);
                 }
 
-                if (obj is object)
-                {
-                    foreach (var obj1 in obj)
-                    {
-                        XElement xele = this.BindElement(mappingAttribute, obj1);
+                this.BindObjectToElement(mappingAttribute, obj, ele);
+            }
+        }
 
-                        ele.Add(xele);
-                    }
+        private void BindObjectToElement(MappingAttribute mappingAttribute, dynamic obj, XElement ele)
+        {
+            if (obj is object)
+            {
+                foreach (var obj1 in obj)
+                {
+                    XElement xele = this.BindElement(mappingAttribute, obj1);
+
+                    ele.Add(xele);
                 }
             }
         }
@@ -1025,7 +1035,6 @@ namespace Utilities.API.Controllers
         {
             string type = property.PropertyType.Name;
             path = path.Replace("./Document/", "./");
-            object value = default;
             XElement oElement = null;
             IEnumerable<XElement> elements = null;
             int index = path.LastIndexOf("/");
@@ -1054,17 +1063,14 @@ namespace Utilities.API.Controllers
                 return "RETAINRMXVALUE";
             }
 
-            if (oElement is object)
+            if (oElement is object && oElement.HasElements)
             {
-                if (oElement.HasElements)
-                {
-                    return this.GetElementValue(oElement);
-                }
-
+                return this.GetElementValue(oElement);
+            }
+            else
+            {
                 return this.GetelementValueByType(property, mapattr, type, oElement, ref elements);
             }
-
-            return value;
         }
 
         private object GetelementValueByType(PropertyInfo property, MappingAttribute mapattr, string type, XElement oElement, ref IEnumerable<XElement> elements)
