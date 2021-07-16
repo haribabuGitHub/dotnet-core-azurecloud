@@ -109,7 +109,7 @@ namespace Utilities.Infrastructure
 				objDOC=p_objXmlIn;
 				objOptions=new CheckOptions(userLogin.objRiskmasterDatabase.DataSourceId.ToString(),connectionString, base.ClientId, configKeys, connectionStringKeys);
 				objOptions.LangCode = userLogin.objUser.NlsCode;
-				p_objXmlOut =objOptions.Get(objDOC, base.userLogin.objUser.NlsCode.ToString());
+				p_objXmlOut =objOptions.Get(objDOC);
 				return true;
 
 			}
