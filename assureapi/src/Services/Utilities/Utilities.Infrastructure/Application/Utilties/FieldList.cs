@@ -128,13 +128,13 @@
             }
         }
 
-        private XmlDocument CheckTableTypeDocuments(XmlDocument objXmlDocument,string tableType ,LocalCache objCache, string sysTableName)
+        private XmlDocument CheckTableTypeDocuments(XmlDocument objXmlDocument, string tableType, LocalCache objCache, string sysTableName)
         {
-            string assocField ;
-            string sourceField ;
-            string sqlCommand ;
-            string tempValue ;
-            int codeId ;
+            string assocField;
+            string sourceField;
+            string sqlCommand;
+            string tempValue;
+            int codeId;
             DbReader objReader;
 
             if (tableType == "6" || tableType == "9" || tableType == "8")
@@ -159,7 +159,7 @@
                         }
 
                         objReader.Close();
-                        assocField = NewMethod(tableType, sysTableName, assocField, sourceField);
+                        assocField = GetAssociatedFieldQuery(tableType, sysTableName, assocField, sourceField);
 
                         objNodes.NextSibling.NextSibling.InnerText = assocField;
                     }
@@ -183,7 +183,7 @@
             return tempValue;
         }
 
-        private  string NewMethod(string tableType, string sysTableName, string assocField, string sourceField)
+        private string GetAssociatedFieldQuery(string tableType, string sysTableName, string assocField, string sourceField)
         {
             if (tableType == "6")
             {
@@ -197,7 +197,7 @@
             return assocField;
         }
 
-        private  string GetAssoCiatedField(string tableType, string assocField, string tempValue)
+        private string GetAssoCiatedField(string tableType, string assocField, string tempValue)
         {
             if (assocField == string.Empty)
             {
@@ -248,7 +248,7 @@
             return tempValue;
         }
 
-        private  void GetFirstLastname(LocalCache objCache, string sysTableName, string sourceField, int codeId, ref string firstName, ref string lastName)
+        private void GetFirstLastname(LocalCache objCache, string sysTableName, string sourceField, int codeId, ref string firstName, ref string lastName)
         {
             if (sysTableName == "ENTITY_SUPP")
             {
@@ -348,9 +348,9 @@
             return objXmlDocument;
         }
 
-        private string GetTableName(XmlDocument objXmlDocument , out string tableType )
+        private string GetTableName(XmlDocument objXmlDocument, out string tableType)
         {
-            string sysTableName=string.Empty;
+            string sysTableName = string.Empty;
             string TableType = string.Empty;
             XmlNode objNode = objXmlDocument.SelectSingleNode("//TableType");
             if (objNode != null)
@@ -379,65 +379,68 @@
             int seqNo1 = 0;
             int fieldId2 = 0;
             int seqNo2 = 0;
-            DbCommand objCmd=null;
-            DbConnection objCon ;
+            DbCommand objCmd = null;
+            DbConnection objCon = default;
             DbTransaction objTrans;
             try
             {
-                    objCon = DbFactory.GetDbConnection(this.ConnectString);
-                
-                    objCon.Open();
-                    objCmd = objCon.CreateCommand();
-                    objTrans = objCon.BeginTransaction();
-                    objCmd.Transaction = objTrans;
+                objCon = DbFactory.GetDbConnection(this.ConnectString);
+                objCon.Open();
+                objCmd = objCon.CreateCommand();
+                objTrans = objCon.BeginTransaction();
+                objCmd.Transaction = objTrans;
 
-                    objNode = objXmlDoc.SelectSingleNode("//control[@name='Field1']");
-                    if (objNode != null)
-                    {
-                        fieldId1 = Conversion.ConvertStrToInteger(objNode.InnerText);
-                    }
+                objNode = objXmlDoc.SelectSingleNode("//control[@name='Field1']");
+                if (objNode != null)
+                {
+                    fieldId1 = Conversion.ConvertStrToInteger(objNode.InnerText);
+                }
 
-                    objNode = objXmlDoc.SelectSingleNode("//control[@name='SeqNo1']");
-                    if (objNode != null)
-                    {
-                        seqNo1 = Conversion.ConvertStrToInteger(objNode.InnerText);
-                    }
+                objNode = objXmlDoc.SelectSingleNode("//control[@name='SeqNo1']");
+                if (objNode != null)
+                {
+                    seqNo1 = Conversion.ConvertStrToInteger(objNode.InnerText);
+                }
 
-                    objNode = objXmlDoc.SelectSingleNode("//control[@name='Field2']");
-                    if (objNode != null)
-                    {
-                        fieldId2 = Conversion.ConvertStrToInteger(objNode.InnerText);
-                    }
+                objNode = objXmlDoc.SelectSingleNode("//control[@name='Field2']");
+                if (objNode != null)
+                {
+                    fieldId2 = Conversion.ConvertStrToInteger(objNode.InnerText);
+                }
 
-                    objNode = objXmlDoc.SelectSingleNode("//control[@name='SeqNo2']");
-                    if (objNode != null)
-                    {
-                        seqNo2 = Conversion.ConvertStrToInteger(objNode.InnerText);
-                    }
+                objNode = objXmlDoc.SelectSingleNode("//control[@name='SeqNo2']");
+                if (objNode != null)
+                {
+                    seqNo2 = Conversion.ConvertStrToInteger(objNode.InnerText);
+                }
 
-                    objCmd.CommandText = "UPDATE SUPP_DICTIONARY SET SEQ_NUM = " + seqNo2 +
-                        ", UPDATED_BY_USER = '" + this.userName +
-                        "', DTTM_RCD_LAST_UPD = " + Conversion.ToDbDateTime(DateTime.Now) +
-                        " WHERE FIELD_ID = " + fieldId1;
-                    objCmd.ExecuteNonQuery();
+                objCmd.CommandText = "UPDATE SUPP_DICTIONARY SET SEQ_NUM = " + seqNo2 +
+                    ", UPDATED_BY_USER = '" + this.userName +
+                    "', DTTM_RCD_LAST_UPD = " + Conversion.ToDbDateTime(DateTime.Now) +
+                    " WHERE FIELD_ID = " + fieldId1;
+                objCmd.ExecuteNonQuery();
 
-                    objCmd.CommandText = "UPDATE SUPP_DICTIONARY SET SEQ_NUM = " + seqNo1 +
-                        ", UPDATED_BY_USER = '" + this.userName +
-                        "', DTTM_RCD_LAST_UPD = " + Conversion.ToDbDateTime(DateTime.Now) +
-                        " WHERE FIELD_ID = " + fieldId2;
-                    objCmd.ExecuteNonQuery();
+                objCmd.CommandText = "UPDATE SUPP_DICTIONARY SET SEQ_NUM = " + seqNo1 +
+                    ", UPDATED_BY_USER = '" + this.userName +
+                    "', DTTM_RCD_LAST_UPD = " + Conversion.ToDbDateTime(DateTime.Now) +
+                    " WHERE FIELD_ID = " + fieldId2;
+                objCmd.ExecuteNonQuery();
 
-                    objCmd.Transaction.Commit();
-                
+                objCmd.Transaction.Commit();
 
                 return objXmlDoc;
             }
             catch (Exception objException)
-            {   if (objCmd != null)
+            {
+                if (objCmd != null)
                 {
                     objCmd.Transaction.Rollback();
                 }
                 throw new RMAppException(Globalization.GetString("FieldList.SwapField.Err", this.clientId), objException);
+            }
+            finally
+            {
+                objCon?.Dispose();
             }
         }
 
