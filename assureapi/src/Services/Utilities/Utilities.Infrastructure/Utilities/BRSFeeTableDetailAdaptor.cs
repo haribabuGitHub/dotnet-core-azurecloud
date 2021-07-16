@@ -33,10 +33,10 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			BRSFeeTableDetail objBRSFeeTbl=null; 			
+			BrsFeeTableDetail objBRSFeeTbl=null; 			
 			try
 			{
-				objBRSFeeTbl = new BRSFeeTableDetail(connectionString,base.ClientId, configKeys, connectionStringKeys);
+				objBRSFeeTbl = new BrsFeeTableDetail(connectionString,base.ClientId, configKeys, connectionStringKeys);
 				
 				p_objXmlOut=objBRSFeeTbl.Get(p_objXmlIn);
 				return true;
@@ -66,10 +66,10 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			BRSFeeTableDetail objBRSFeeTbl=null; 			
+			BrsFeeTableDetail objBRSFeeTbl=null; 			
 			try
 			{
-                objBRSFeeTbl = new BRSFeeTableDetail(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objBRSFeeTbl = new BrsFeeTableDetail(connectionString, base.ClientId, configKeys, connectionStringKeys);
 				
 				p_objXmlOut=objBRSFeeTbl.Save(p_objXmlIn);
 				return true;
@@ -99,10 +99,10 @@ namespace Utilities.Infrastructure
 		/// <returns>True/False for success or failure of the function</returns>
 		public bool FillODBCNames(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			BRSFeeTableDetail objBRSFeeTbl=null; 			
+			BrsFeeTableDetail objBRSFeeTbl=null; 			
 			try
 			{
-                objBRSFeeTbl = new BRSFeeTableDetail(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objBRSFeeTbl = new BrsFeeTableDetail(connectionString, base.ClientId, configKeys, connectionStringKeys);
 				objBRSFeeTbl.FillODBCNames(p_objXmlIn);
 				return true;
 			}

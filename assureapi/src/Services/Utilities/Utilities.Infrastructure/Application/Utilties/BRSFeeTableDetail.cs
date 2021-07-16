@@ -17,98 +17,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	/// <summary>
 	///Purpose :   Shows the BRS Fee Table Detail form
 	/// </summary>
-	public class BRSFeeTableDetail : UtilitiesUIBase
-	{
-		/// <summary>
-		/// ingenix/Medicode Table Type (CALC_TYPE)
-		/// </summary>
-		private const int idbUCR94 = 0;
-
-		/// <summary>
-		/// idbUCR95
-		/// </summary>
-		private const int idbUCR95 = 1;
-
-		/// <summary>
-		/// idbWC99
-		/// </summary>
-		private const int idbWC99 = 2;
-
-		/// <summary>
-		/// idbOPt
-		/// </summary>
-		private const int idbOPt = 3;
-
-		/// <summary>
-		/// idbHCPCS
-		/// </summary>
-		private const int idbHCPCS = 4;
-
-		/// <summary>
-		/// idbAnes
-		/// </summary>
-		private const int idbAnes = 7;
-
-		/// <summary>
-		/// idbDent
-		/// </summary>
-		private const int idbDent = 8;
-
-		/// <summary>
-		/// Caredata/Medirisk Table Type (CALC_TYPE)
-		/// </summary>
-		private const int idbOhio96 = 9;	
-
-		/// <summary>
-		/// 98,99 Caredata/Medirisk
-		/// </summary>
-		private const int idbOhio97 = 10;	
-
-		/// <summary>
-		/// Mirage custom
-		/// </summary>
-		private const int idbStAnth = 11;	
-
-		/// <summary>
-		/// Basic User Entered Schedule"
-		/// </summary>
-		private const int idbBasic = 12;	
-
-		/// <summary>
-		/// Workers' Compensation 2000" ingenix/Medicode Table Type
-		/// </summary>
-		private const int idbWC00 = 13;		
-
-		/// <summary>
-		/// Extended BRS Schedule
-		/// </summary>
-		private const int idbExtended = 14; 
-
-		/// <summary>
-		/// Free Entry Pharmacy" To allow Pharmacy Fee Entry without a Table
-		/// </summary>
-		private const int idbFreePharm = 15;
-
-		/// <summary>
-		/// Free Entry Hospital" To allow Hospital Fee Entry without a Table
-		/// </summary>
-		private const int idbFreeHosp = 16; 
-
-		/// <summary>
-		/// Generic Free Entry" To allow Fee Entry without a Table
-		/// </summary>
-		private const int idbFreeGeneric = 17;
-
-		/// <summary>
-		/// OWCP Fee schedule
-		/// </summary>
-        private const int idbOWCP = 19;   //Geeta MITS 17664
-
-        int m_iClientId = 0;
+	public class BrsFeeTableDetail : UtilitiesUIBase
+	{			
+        private readonly int  m_iClientId = 0;
 		/// <summary>
 		/// String Array database field mapping
 		/// </summary>
-		private string[,] arrFields = {
+	private	readonly string[,] arrFields = {
 			{"RowId", "TABLE_ID"},
 			{"UserTableName", "USER_TABLE_NAME"},
 			{"TableType", "TABLE_TYPE"},
@@ -130,7 +45,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// String array for UCR
 		/// </summary>
-		private string[] arrUCR = 
+	private	readonly string[] arrUCR = 
 			{
 			"Standard(50,60,70,75,80,85,90,95)",
 			"Expanded(25,30,40,50,60,70,80,90)",
@@ -140,18 +55,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration localConfig;
+	private	readonly IConfiguration localConfig;
 
 		/// <summary>
 		/// Connection String List property
 		/// </summary>
-		private ConnectionStrings connectionStrings;
+	private	readonly ConnectionStrings connectionStrings;
 
 		/// <summary>
 		/// Default Constructor with Connection String
 		/// </summary>
 		/// <param name="p_sConnString">Connection String</param>
-		public BRSFeeTableDetail(string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+		public BrsFeeTableDetail(string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
             : base(p_sConnString, p_iClientId, configJson, ConnectionStringKeys)
 		{
 			ConnectString = p_sConnString;
@@ -180,16 +95,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		public XmlDocument Get(XmlDocument p_objXmlDocument)
 		{
 			int iFeeTableId=0;
-			int iEOBCodeId=0;
-			string sValue="";
-
+			int iEOBCodeId;
+			string sValue;
             StringBuilder strSQL = new StringBuilder();
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
-			XmlNode  objNode = null;
-			XmlElement objNewElm = null;			
-			DbReader objRdr=null;
-			LocalCache objCache=null;
-			int j = 0;
+			XmlNode  objNode;
+			XmlElement objNewElm;			
+			int j;
 			try
 			{
 				XMLDoc = p_objXmlDocument;
@@ -197,18 +109,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				if(objNode!=null)
 					iFeeTableId = Conversion.ConvertStrToInteger(objNode.InnerText);  
 
-				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DbType']"); 
-				if(objNode!=null)
+				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DbType']");
+				if (objNode != null && ((((XmlElement)objNode).GetAttribute("value") != "") ||
+						(((XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='FeeSchedule']")).GetAttribute("value") != "")))
 				{
-					if((((XmlElement)objNode).GetAttribute("value")!="") ||
-						(((XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='FeeSchedule']")).GetAttribute("value")!=""))
-					{
-						FillODBCNames(p_objXmlDocument); 
-						FeeScheduleChange(p_objXmlDocument);
-						return p_objXmlDocument;
-					}
+					FillODBCNames(p_objXmlDocument);
+					FeeScheduleChange(p_objXmlDocument);
+					return p_objXmlDocument;
 				}
-				if(iFeeTableId>0)
+				if (iFeeTableId>0)
 					base.Get();
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='DbType']"); 
@@ -223,8 +132,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objNewElm.InnerText = kvp.Value;
                     objNode.AppendChild(objNewElm);
                 }
-                objCache = new LocalCache(ConnectString, m_iClientId, localConfig, connectionStrings);  
-				iEOBCodeId = objCache.GetTableId("EOB_CODES");
+
+                using (LocalCache objCache = new LocalCache(ConnectString, m_iClientId, localConfig, connectionStrings))
+                {
+					iEOBCodeId = objCache.GetTableId("EOB_CODES");
+				}
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='EobCode']");
                 strSQL.Append("SELECT SYSTEM_TABLE_NAME,TABLE_ID FROM GLOSSARY  ");
@@ -232,15 +144,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 dictParams.Add("RELATED_TABLE_ID", iEOBCodeId);
 
-                objRdr = DbFactory.ExecuteReader(base.ConnectString, strSQL.ToString(), dictParams);
-				while(objRdr.Read())
+				using (DbReader objRdr = DbFactory.ExecuteReader(base.ConnectString, strSQL.ToString(), dictParams))
 				{
-					objNewElm = XMLDoc.CreateElement("option");
-					objNewElm.SetAttribute("value", objRdr.GetInt32("TABLE_ID").ToString());
-					objNewElm.InnerText = objRdr.GetString("SYSTEM_TABLE_NAME");
-					objNode.AppendChild(objNewElm);
+					while (objRdr.Read())
+					{
+						objNewElm = XMLDoc.CreateElement("option");
+						objNewElm.SetAttribute("value", objRdr.GetInt32("TABLE_ID").ToString());
+						objNewElm.InnerText = objRdr.GetString("SYSTEM_TABLE_NAME");
+						objNode.AppendChild(objNewElm);
+					}
 				}
-				objRdr.Dispose();
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='UCRPerc']");
 				sValue = objNode.InnerText;  
@@ -262,26 +175,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				FillODBCNames(p_objXmlDocument);
 				return p_objXmlDocument;
 			}
-			catch(RMAppException p_objEx)
+			catch(RMAppException )
 			{
-				throw p_objEx;
+				throw;
 			}
 			catch(Exception p_objEx)
 			{
                 throw new RMAppException(Globalization.GetString("BRSFeeTableDetail.Get.Err", m_iClientId), p_objEx); 
-			}
-			finally
-			{
-               	objNode = null;
-				objNewElm = null;			
-				if(objRdr!=null)
-				{
-					objRdr.Dispose();
-				}
-				if(objCache!=null)
-				{
-					objCache.Dispose();
-				}
 			}
 		}
 
@@ -292,115 +192,86 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>Saved xml document</returns>
 		public XmlDocument Save(XmlDocument p_objXmlDocument)
 		{
-			int iFeeTableId = 0;
-			int iState=0;
-			int iPriority=0;
-			int iUCRPerc=0;
-			int iDefPerc=0;			
-			int iTableType=0;
-			int iDbType=0;
-			int iCalculationType=0;
-			string sFeeSchedule="";
-			string sStartDt="";
-			string sEndDt="";
-			string sUserTableName ="";
-			string sEobFormName="";
-			string sEobCode="";
+			int iFeeTableId;
+			int iState;
+			int iPriority;
+			int iUCRPerc;
+			int iDefPerc;			
+			int iTableType;
+			int iDbType;
+			int iCalculationType;
+			string sFeeSchedule;
+			string sStartDt;
+			string sEndDt;
+			string sUserTableName;
+			string sEobFormName;
+			string sEobCode;
 			DbConnection objCon=null;
 			DbTransaction objTran=null;
-			DbCommand objCommand=null;
-			XmlElement objElm=null;
-			XmlNode objNode=null;
-			DbReader objRdr=null;
+			DbCommand objCommand;
+			XmlElement objElm;
+			XmlNode objNode;
 
             StringBuilder strSQL = new StringBuilder();
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
 			try
 			{
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='RowId']"); 
-				if(objNode!=null)
-					iFeeTableId = Conversion.ConvertStrToInteger(objNode.InnerText);
+				iFeeTableId = Conversion.ConvertStrToInteger(GetNodetext(objNode));
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='UserTableName']"); 
-				if(objNode!=null)
-					sUserTableName  = objNode.InnerText;
+				sUserTableName  = GetNodetext(objNode);
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='TableType']"); 
-				if(objNode!=null)
-					iTableType = Conversion.ConvertStrToInteger(((XmlElement)objNode).GetAttribute("value"));
+				iTableType = Conversion.ConvertStrToInteger(GetNodeAttribute(objNode));
 
 				objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='DbType']"); 
-				if(objNode!=null)
-					iDbType = Conversion.ConvertStrToInteger(objElm.GetAttribute("value"));
+				iDbType = Conversion.ConvertStrToInteger(GetNodeAttribute(objElm));
 
 				objElm =  (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='FeeSchedule']"); 
-				if(objNode!=null)
-					sFeeSchedule = objElm.GetAttribute("value"); 
+				sFeeSchedule = GetNodeAttribute(objElm); 
 
-				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='StartDt']"); 
-				if(objNode!=null)
-                {
-                    XmlNode objNodeDTFormat = p_objXmlDocument.SelectSingleNode("//control[@name='hdLanguageCode']");
-                    if(objNodeDTFormat != null)
-                    {
-                        sStartDt = Conversion.GetDate(Conversion.GetDateInServerFormat(objNode.InnerText, objNodeDTFormat.InnerText, m_iClientId, localConfig, connectionStrings));
-                    }
-                    else
-                    {
-                        sStartDt = Conversion.GetDate(objNode.InnerText);
-                    }
-                }
-					
+				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='StartDt']");
+				string startDT = GetNodetext(objNode);
+                XmlNode objNodeDTFormat = p_objXmlDocument.SelectSingleNode("//control[@name='hdLanguageCode']");
+				sStartDt = objNodeDTFormat != null ? Conversion.GetDate(Conversion.GetDateInServerFormat(startDT, objNodeDTFormat.InnerText, m_iClientId, localConfig, connectionStrings)) : Conversion.GetDate(startDT);
+
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='EndDt']"); 
-				if(objNode!=null)
-					sEndDt = Conversion.GetDate (objNode.InnerText);
+				sEndDt = Conversion.GetDate (GetNodetext(objNode));
 
 				objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UCRPerc']"); 
-				if(objElm!=null)
-					iUCRPerc= Conversion.ConvertStrToInteger(objElm.GetAttribute("value"));
+				iUCRPerc= Conversion.ConvertStrToInteger(GetNodeAttribute(objElm));
 
 				objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='DefPerc']"); 
-				if(objElm!=null)
-					iDefPerc = Conversion.ConvertStrToInteger(objElm.InnerText);   
+				iDefPerc = Conversion.ConvertStrToInteger(GetNodetext(objElm));   
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='EobFormName']"); 
-				if(objNode!=null)
-					sEobFormName = objNode.InnerText;
+				sEobFormName = GetNodetext(objNode);
 
 				objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='EobCode']"); 
-				if(objNode!=null)
-					sEobCode = objElm.GetAttribute("value");
+				sEobCode = GetNodeAttribute(objElm);
 
 				objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='state']"); 
-				if(objNode!=null)
-					iState = Conversion.ConvertStrToInteger(objElm.GetAttribute("codeid"));
+				iState = Conversion.ConvertStrToInteger(GetNodeAttributeCodeid(objElm));
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='iCalculationType']"); 
-				if(objNode!=null)
-					iCalculationType =  Conversion.ConvertStrToInteger(objNode.InnerText);
+				iCalculationType =  Conversion.ConvertStrToInteger(GetNodetext(objNode));
 
 				objNode = p_objXmlDocument.SelectSingleNode("//control[@name='priority']"); 
-				if(objNode!=null)
-					iPriority =  Conversion.ConvertStrToInteger(objNode.InnerText);
+				iPriority =  Conversion.ConvertStrToInteger(GetNodetext(objNode));
 
 				switch(iCalculationType)
 				{
 					case 0:
 						break;
 					case 4:
-					switch(iUCRPerc)
-					{
-						case 15:
-							iDefPerc= 98;
-							break;
-						case 16:
-							iDefPerc=99;
-							break;
-						default:
-							iDefPerc= (iUCRPerc * 5) + 25;
-							break;
-					}
+						iDefPerc = iUCRPerc switch
+						{
+							15 => 98,
+							16 => 99,
+							_ => (iUCRPerc * 5) + 25,
+						};
 						break;
 					default:
 						iDefPerc=0;
@@ -416,13 +287,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                     dictParams.Add("USER_TABLE_NAME", sUserTableName);
 
-                    objRdr = DbFactory.ExecuteReader(base.ConnectString, strSQL.ToString(), dictParams);
-					if(objRdr.Read())
-					{
-						throw new RMAppException(Globalization.GetString("BRSFeeTableDetail.Save.DupErr",m_iClientId));  
-					}
-					objRdr.Dispose();
-				}
+                    using DbReader objRdr = DbFactory.ExecuteReader(base.ConnectString, strSQL.ToString(), dictParams);
+                    if (objRdr.Read())
+                    {
+                        throw new RMAppException(Globalization.GetString("BRSFeeTableDetail.Save.DupErr", m_iClientId));
+                    }
+                }
 				if( sEndDt.Trim() == "" )
 				{
 					sEndDt = "00000000" ;
@@ -488,14 +358,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				{
 					objCon.Dispose(); 
 				}
-				objCommand =null;
-				objNode = null;
-				if(objRdr!=null)
-				{
-					objRdr.Dispose();
-				}
-                objElm = null;
-                
 			}
 		}
 
@@ -505,11 +367,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>filled in combo list</returns>
 		public void FillODBCNames(XmlDocument p_objXmlDoc)
 		{
-			XmlNode objNode=null;
+			XmlNode objNode;
 			DbReader objRdr=null;
-			string sValue="";
-			string sSQL="";
-			XmlElement objNewElm=null;
+			string sValue;
+			string sSQL;
+			XmlElement objNewElm;
 			Dictionary<string, object> dictParams = new Dictionary<string, object>();
 
 			try
@@ -546,7 +408,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			finally
 			{
-				objNode=null;
 				if(objRdr!=null)
 				{
 					objRdr.Dispose();
@@ -559,25 +420,21 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>Changes Label</returns>
 		private void FeeScheduleChange(XmlDocument p_objXmlDoc)
 		{
-			string sSQL="";
-			XmlNode objNod=null;
-			string sFeeSched="";
-			DbReader objRdr=null;
-			XmlElement objFile=null;
+			string sSQL;
+			XmlNode objNod;
+			string sFeeSched;
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
-
 			try
 			{
 				sFeeSched = ((XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='FeeSchedule']")).GetAttribute("value") ; 
 				objNod = p_objXmlDoc.SelectSingleNode("//control//option[@value='" + sFeeSched + "']");
-				objFile = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='FileName']");
-				if(objNod!=null)
+                XmlElement objFile = (XmlElement)p_objXmlDoc.SelectSingleNode("//control[@name='FileName']");
+                if (objNod!=null)
 				{
                     sSQL = string.Format("SELECT DB_PATH FROM BRS_FEESCHD WHERE FEESCHD_NAME = {0}","~FEESCHD_NAME~");
 
                     dictParams.Add("FEESCHD_NAME", objNod.InnerText);
-                    objRdr = DbFactory.ExecuteReader(ConnectString, sSQL, dictParams);
-
+                    using DbReader objRdr = DbFactory.ExecuteReader(ConnectString, sSQL, dictParams);
 					if(objRdr.Read())
 					{
 						objFile.InnerText=objRdr.GetString("DB_PATH");
@@ -589,15 +446,36 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{
                 throw new RMAppException(Globalization.GetString("BRSFeeTableDetail.FeeScheduleChange.Err", m_iClientId), p_objEx); 
 			}
-			finally
+		}
+
+		private string GetNodetext(XmlNode xmlNode)
+		{
+			string innerText = string.Empty;
+			if (xmlNode != null)
 			{
-				if(objRdr!=null)
-				{
-					objRdr.Dispose();
-				}
-				objNod=null;
-				objFile=null;
+				innerText = xmlNode.InnerText;
 			}
+			return innerText;
+		}
+
+		private string GetNodeAttribute(XmlNode xmlNode)
+		{
+			string innerText = string.Empty;
+			if (xmlNode != null)
+			{
+				innerText = ((XmlElement)xmlNode).GetAttribute("value");
+			}
+			return innerText;
+		}
+
+		private string GetNodeAttributeCodeid(XmlNode xmlNode)
+		{
+			string innerText = string.Empty;
+			if (xmlNode != null)
+			{
+				innerText = ((XmlElement)xmlNode).GetAttribute("codeid");
+			}
+			return innerText;
 		}
 	}
 }
