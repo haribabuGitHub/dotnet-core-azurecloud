@@ -1,9 +1,0 @@
-<mat-tab-group
-  #tabGroup
-  matRipple 
-  [ngClass]="'filled-tabs'"
-  [selectedIndex]="renderedActiveTabIndex"
-  (selectedTabChange)="onSelectedTabChangeHandler($event)"
->
-  <ng-content #outlet></ng-content>
-</mat-tab-group>
