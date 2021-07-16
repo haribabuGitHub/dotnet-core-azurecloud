@@ -16,43 +16,43 @@
 		/// <summary>
 		/// File output path
 		/// </summary>
-		readonly string m_strBRSSourcePath ;
+	private	readonly string m_strBRSSourcePath ;
 
-		readonly string  m_strBRSTargetPath;
+	private	readonly string  m_strBRSTargetPath;
 		public readonly int m_iClientId;
 
 		/// <summary>
 		/// Xml document input
 		/// </summary>
-		readonly XmlDocument m_objXmlDoc=null;
+	private	readonly XmlDocument m_objXmlDoc=null;
 
 
-        readonly NameValueCollection m_RMUtilSettings = null;
+        private readonly NameValueCollection m_RMUtilSettings = null;
 
-        public readonly NameValueCollection m_BRSSettings = null;
+        private public readonly NameValueCollection m_BRSSettings = null;
 
 		/// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		readonly IConfiguration localConfig;
+	private	readonly IConfiguration localConfig;
 
 		/// <summary>
 		/// Connection String List property
 		/// </summary>
-		readonly ConnectionStrings connectionStrings;
+	private	readonly ConnectionStrings connectionStrings;
 
 		///<summary>
 		///Static Variable to handle exception in fee import thread.
 		///</summary>
 
       
-        readonly bool bCloudDeployed = false;
+        private readonly bool bCloudDeployed = false;
 		public  readonly string m_sConnStr;
-		readonly bool bIsSucess = false;
+	private	readonly bool bIsSucess = false;
 
-        readonly string m_sUserName = string.Empty;
+        private readonly string m_sUserName = string.Empty;
 
-        readonly string m_sDataSource = string.Empty;
+        private readonly string m_sDataSource = string.Empty;
 
         public string SInpPath { get; set; }
 
