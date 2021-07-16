@@ -22,12 +22,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Dsn ID
         /// </summary>
-        int m_iDSNId = 0;
+        readonly int m_iDSNId = 0;
 
         /// <summary>
         /// Language Code for the user
         /// </summary>
-        int m_iLangCode = 0;
+        readonly int m_iLangCode = 0;
 
         /// <summary>
         /// Line of Business Code
@@ -37,17 +37,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Connection String
         /// </summary>
-        string m_sConnStr = "";
+        readonly string m_sConnStr;
 
         /// <summary>
         /// Security Dsn
         /// </summary>
-        string m_sSecDsn = "";
+        readonly string m_sSecDsn;
 
         /// <summary>
         /// User Login Name
         /// </summary>
-        string m_sUserName = "";
+        readonly string m_sUserName;
 
         /// <summary>
         /// Input/Output XmlDocument
@@ -64,30 +64,24 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         DataSet m_objDsUserGrps = null;
 
-        private int m_iClientId = 0;
+        private readonly int m_iClientId = 0;
 
         /// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration configKeys;
+		private readonly IConfiguration configKeys;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
-        private ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
 
         #region Properties
 
         public int LanguageCode
         {
-            get
-            {
-                return m_iLangCode;
-            }
-            set
-            {
-                m_iLangCode = value;
-            }
+            get;
+            set;
         }
         #endregion
 
@@ -105,8 +99,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             m_iDSNId = objUserLogin.objRiskmasterDatabase.DataSourceId;
             m_sConnStr = objUserLogin.objRiskmasterDatabase.ConnectionString;
             m_sSecDsn = ConnectionStringKeys.RMXSecurity;
-            m_sUserName = p_sUserName;      
-            objUserLogin = null;
+            m_sUserName = p_sUserName;
             configKeys = configJson;
             connectionStrings = ConnectionStringKeys;
         }
@@ -119,86 +112,29 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public XmlDocument Get(XmlDocument p_objXmlDocument)
         {
             LocalCache objCache = null;
-            XmlElement objLOB = null;
-            XmlElement objLOBControl = null;
-			
-            SysSettings objSettings = null;
-            XmlElement objElement = null;
             int iSelectedUserId = 0;
-            int iSelectedGroupId = 0;
-			
+            int iSelectedGroupId = 0;			
             string sCarrierClaim = string.Empty;
             try
             {
                 m_objXmlDoc = p_objXmlDocument;
-               
-                objSettings = new SysSettings(m_sConnStr, m_iClientId, configKeys, connectionStrings);
-                
-
-                //Get LOB
-                objLOB = (XmlElement)p_objXmlDocument.SelectSingleNode("//LineOfBusiness");
-                if (objLOB.InnerText != "")
-                    m_iRecordId = Conversion.ConvertStrToInteger(objLOB.InnerText);
-
-                //Get selected user/group id
-                objElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//selecteduser");
-                if (objElement.InnerText != "")
-                    iSelectedUserId = Conversion.ConvertStrToInteger(objElement.InnerText);
-
-                objElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//selectedgroup");
-                if (objElement.InnerText != "")
-                    iSelectedGroupId = Conversion.ConvertStrToInteger(objElement.InnerText);
+                SysSettings objSettings = new SysSettings(m_sConnStr, m_iClientId, configKeys, connectionStrings);
+                GetInnerTextDetails(p_objXmlDocument, ref iSelectedUserId, ref iSelectedGroupId);
 
                 //Load LOB Combo
                 objCache = new LocalCache(m_sConnStr, m_iClientId, configKeys, connectionStrings);
                 UTILITY.LoadListWithCodes(m_sConnStr, p_objXmlDocument, "LOB", objCache.GetTableId("LINE_OF_BUSINESS"), m_iClientId, configKeys, connectionStrings);
-                objCache.Dispose();
 
-                
-                objLOBControl = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='LOB']");
+                XmlElement objLOBControl = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='LOB']");
                 if (objLOBControl != null)
                 {
                     for (int i = (objLOBControl.ChildNodes.Count - 1); i >= 0; i--)
                     {
-                        switch (objLOBControl.ChildNodes[i].Attributes["value"].Value)
-                        {
-                            case "241":
-                                if (!objSettings.UseGCLOB)
-                                    objLOBControl.RemoveChild(objLOBControl.ChildNodes[i]);
-                                break;
-                            case "242":
-                                if (!objSettings.UseVALOB )
-                                    objLOBControl.RemoveChild(objLOBControl.ChildNodes[i]);
-                                break;
-                            case "243":
-                                if (!objSettings.UseWCLOB)
-                                    objLOBControl.RemoveChild(objLOBControl.ChildNodes[i]);
-                                break;
-                            case "844":
-                                if (!objSettings.UseDILOB )
-                                    objLOBControl.RemoveChild(objLOBControl.ChildNodes[i]);
-                                break;
-                            case "845":
-                                if (!objSettings.UsePCLOB )
-                                    objLOBControl.RemoveChild(objLOBControl.ChildNodes[i]);
-                                break;
-                            case "846":
-                                if (!objSettings.UseLCLOB)
-                                    objLOBControl.RemoveChild(objLOBControl.ChildNodes[i]);
-                                break;
-                            
-                            case "847":
-                                if (!objSettings.UseHCLOB)
-                                    objLOBControl.RemoveChild(objLOBControl.ChildNodes[i]);
-                                break;
-                            
-                        }
+                        RemoveLOBChildNode(objLOBControl, objSettings, i);
                     }
 
-                
                     if (m_iRecordId == 0)
                     {
-                                     
                         m_iRecordId = Conversion.ConvertStrToInteger(((XmlElement)objLOBControl.ChildNodes[0]).GetAttribute("value"));
                     }
                 }
@@ -210,7 +146,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 LoadReserveCombo();
 
-               
+
                 //Load the List Tabs
                 if (iSelectedUserId > 0 || iSelectedGroupId > 0)
                 {
@@ -257,21 +193,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sbSQL.Append(" AND " + sUserGroupId + " ORDER BY USER_ID,GROUP_ID");
                     LoadLists("PerClaimPayLimitsList", sbSQL.ToString(), sCarrierClaim);
 
-                   
+
                     sbSQL.Length = 0;
                     sbSQL.Append(string.Format("SELECT * FROM CLAIM_INCURRED_LIMITS WHERE LINE_OF_BUS_CODE = {0} ", m_iRecordId));
                     sbSQL.Append(" AND " + sUserGroupId + " ORDER BY USER_ID,GROUP_ID");
                     LoadLists("ClaimsTotalIncurredLimitsList", sbSQL.ToString(), sCarrierClaim);
-                  
-                }
-                
-            
 
+                }
                 return p_objXmlDocument;
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -282,14 +215,65 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objCache != null)
                 {
                     objCache.Dispose();
-                    objCache = null;
                 }
-                objLOB = null;
-                objSettings = null;
             }
         }
 
-       
+        private void GetInnerTextDetails(XmlDocument p_objXmlDocument, ref int iSelectedUserId, ref int iSelectedGroupId)
+        {
+            //Get LOB
+            XmlElement objLOB = (XmlElement)p_objXmlDocument.SelectSingleNode("//LineOfBusiness");
+            if (objLOB.InnerText != "")
+                m_iRecordId = Conversion.ConvertStrToInteger(objLOB.InnerText);
+
+            //Get selected user/group id
+            XmlElement objElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//selecteduser");
+            if (objElement.InnerText != "")
+                iSelectedUserId = Conversion.ConvertStrToInteger(objElement.InnerText);
+
+            objElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//selectedgroup");
+            if (objElement.InnerText != "")
+                iSelectedGroupId = Conversion.ConvertStrToInteger(objElement.InnerText);
+        }
+
+        private void RemoveLOBChildNode(XmlElement objLOBControl, SysSettings objSettings, int i)
+        {
+            switch (objLOBControl.ChildNodes[i].Attributes["value"].Value)
+            {
+                case "241":
+                    if (!objSettings.UseGCLOB)
+                        objLOBControl.RemoveChild(objLOBControl.ChildNodes[i]);
+                    break;
+                case "242":
+                    if (!objSettings.UseVALOB)
+                        objLOBControl.RemoveChild(objLOBControl.ChildNodes[i]);
+                    break;
+                case "243":
+                    if (!objSettings.UseWCLOB)
+                        objLOBControl.RemoveChild(objLOBControl.ChildNodes[i]);
+                    break;
+                case "844":
+                    if (!objSettings.UseDILOB)
+                        objLOBControl.RemoveChild(objLOBControl.ChildNodes[i]);
+                    break;
+                case "845":
+                    if (!objSettings.UsePCLOB)
+                        objLOBControl.RemoveChild(objLOBControl.ChildNodes[i]);
+                    break;
+                case "846":
+                    if (!objSettings.UseLCLOB)
+                        objLOBControl.RemoveChild(objLOBControl.ChildNodes[i]);
+                    break;
+
+                case "847":
+                    if (!objSettings.UseHCLOB)
+                        objLOBControl.RemoveChild(objLOBControl.ChildNodes[i]);
+                    break;
+
+            }
+        }
+
+
         /// <summary>
         /// Public method for Saving User Privileges
         /// </summary>
@@ -297,8 +281,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>Saved xml document with data</returns>
         public XmlDocument Save(XmlDocument p_objXmlDoc)
         {
-            XmlElement objAction = null;
-            objAction = (XmlElement)p_objXmlDoc.SelectSingleNode("//actionSelectedOnScreen");
+            XmlElement objAction = (XmlElement)p_objXmlDoc.SelectSingleNode("//actionSelectedOnScreen");
 
             switch (objAction.InnerText)
             {
@@ -317,36 +300,29 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private void EnableLimitsSave(XmlDocument p_objXmlDoc)
         {
-            XmlElement objLOB = null;
-            XmlElement objSelectedTab = null;
             int iRecordId = 0;
             string sSQL = string.Empty;
-            XmlElement objEnableLimits = null;
-            string sEnableLimits = string.Empty;
-           
-            XmlElement objEnableLimitsUser = null;
-            string sEnableLimitsUser = string.Empty;
-           
+            string sEnableLimits;
+            string sEnableLimitsUser;           
             DbConnection objCon = null;
-            DbCommand objCmd = null;
-
+            DbCommand objCmd;
             try
             {
                 //Get LOB
-                objLOB = (XmlElement)p_objXmlDoc.SelectSingleNode("//LineOfBusiness");
+                XmlElement objLOB = (XmlElement)p_objXmlDoc.SelectSingleNode("//LineOfBusiness");
                 if (objLOB.InnerText != "")
                     iRecordId = Conversion.ConvertStrToInteger(objLOB.InnerText);
 
                 //get selected tab
-                objSelectedTab = (XmlElement)p_objXmlDoc.SelectSingleNode("//SelectedTab");
+                XmlElement objSelectedTab = (XmlElement)p_objXmlDoc.SelectSingleNode("//SelectedTab");
 
-                objEnableLimits = (XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/EnableLimits");
+                XmlElement objEnableLimits = (XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/EnableLimits");
                 if (objEnableLimits.InnerText == "true")
                     sEnableLimits = "1";
                 else
                     sEnableLimits = "0";
-                
-                objEnableLimitsUser = (XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/EnableLimitsUsers");
+
+                XmlElement objEnableLimitsUser = (XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/EnableLimitsUsers");
                 if (objEnableLimitsUser.InnerText == "true")
                     sEnableLimitsUser = "1";
                 else
@@ -434,358 +410,105 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objCon != null)
                 {
                     objCon.Dispose();
-                    objCon = null;
                 }
-                objLOB = null;
-                objSelectedTab = null;
-                objEnableLimits = null;
-                objCmd = null;
             }
         }
 
 
         private void AddLimit(XmlDocument p_objXmlDoc)
         {
-            XmlElement objSelectedTab = null;
             DbConnection objCon = null;
-            DbCommand objCmd = null;
-            string sUserGroup = string.Empty;
-            string[] sarrUserGroups = null;
             DbReader objRdr = null;
             string sSQL = string.Empty;
-            XmlElement objLOB = null;
-            XmlElement objElement = null;
-
             string sLOB = string.Empty;
-            string sGroupId = string.Empty;
-
-            string sUserId = string.Empty;
-            string sReserveType = string.Empty;
-            double dblMaxAmount = 0;
-
-            string sClaimStatus = string.Empty;
-            string sClaimType = string.Empty;
-            string sAllowCreate = string.Empty;
-            string sAllowAccess = string.Empty;
-            string sEventType = string.Empty;
-
             int iSelectedUserId = 0;
-            int iSelectedGroupId = 0;
-            string sHasOverRideAuthority = string.Empty;    
-            string sPreventPayAboveLmt = string.Empty;      
-           
-            int iCounter = 0;
             string strCodeID = string.Empty;
-            string sResTypeValue = string.Empty;
-            LocParms objLOCparms;
-            XmlDocument objXMLDom = null;
-            
+            LocParms objLOCparms;            
             try
             {
-                //Get LOB
-                objLOB = (XmlElement)p_objXmlDoc.SelectSingleNode("//LineOfBusiness");
-                if (objLOB.InnerText != "")
-                    sLOB = objLOB.InnerText;
+                XmlElement objSelectedTab = GetLOBAndSelectedTabInfo(p_objXmlDoc, ref sLOB, ref iSelectedUserId);
 
-                //get selected tab
-                objSelectedTab = (XmlElement)p_objXmlDoc.SelectSingleNode("//SelectedTab");
+                string[] sarrUserGroups = ((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/SelectedUserGroup")).InnerText.Split(' ');
 
-                
-                objElement = (XmlElement)p_objXmlDoc.SelectSingleNode("//selecteduser");
-                if (objElement.InnerText != "")
-                    iSelectedUserId = Conversion.ConvertStrToInteger(objElement.InnerText);
-
-                objElement = (XmlElement)p_objXmlDoc.SelectSingleNode("//selectedgroup");
-                if (objElement.InnerText != "")
-                    iSelectedGroupId = Conversion.ConvertStrToInteger(objElement.InnerText);
-                
-              
-                sarrUserGroups = ((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/SelectedUserGroup")).InnerText.Split(' ');
-              
                 objCon = DbFactory.GetDbConnection(m_sConnStr);
                 objCon.Open();
-                objCmd = objCon.CreateCommand();
+                DbCommand objCmd = objCon.CreateCommand();
                 objCmd.CommandType = CommandType.Text;
 
                 for (int i = 0; i < sarrUserGroups.Length; i++)
                 {
-                    if (iSelectedUserId > 0)
-                    {
-                        sGroupId = "0";
-                        sUserId = sarrUserGroups[i];
-                    }
-                    else
-                    {
-                        sUserId = "0";
-                        sGroupId = sarrUserGroups[i];
-                    }
+                    GetUserAndGroupId(iSelectedUserId, sarrUserGroups, i, out string sGroupId, out string sUserId);
 
+                    string sReserveType;
+                    double dblMaxAmount;
+                    string sClaimType;
 
                     switch (objSelectedTab.InnerText)
                     {
                         case "ReserveLimits":
                             sReserveType = ((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/ReserveType")).InnerText;
                             dblMaxAmount = Conversion.ConvertStrToDouble(((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/MaxAmount")).InnerText);
-                        
+
                             sClaimType = ((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/ClaimType")).Attributes["codeid"].Value;
-                            if (sClaimType == string.Empty)
-                                sClaimType = "0";
 
-                            sSQL = "SELECT * FROM RESERVE_LIMITS WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
-                            sSQL = sSQL + " AND LINE_OF_BUS_CODE = " + sLOB + " AND RESERVE_TYPE_CODE = " + sReserveType + " AND CLAIM_TYPE_CODE = " + sClaimType; 
-
-                            objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
-                            if (objRdr.Read())
-                            {
-                                objRdr.Close();
-                           
-                                sSQL = "UPDATE RESERVE_LIMITS SET MAX_AMOUNT=" + dblMaxAmount.ToString() + ",UPDATED_BY_USER='" + m_sUserName;
-                                sSQL = sSQL + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + " WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
-                                sSQL = sSQL + " AND LINE_OF_BUS_CODE = " + sLOB + " AND RESERVE_TYPE_CODE = " + sReserveType + " AND CLAIM_TYPE_CODE = " + sClaimType;
-                            }
-                            else
-                            {
-                               
-                                sSQL = "INSERT INTO RESERVE_LIMITS(GROUP_ID,USER_ID,LINE_OF_BUS_CODE,RESERVE_TYPE_CODE,MAX_AMOUNT,UPDATED_BY_USER,DTTM_RCD_LAST_UPD,CLAIM_TYPE_CODE) VALUES(" +
-                                    sGroupId + "," + sUserId + "," + sLOB + "," + sReserveType + "," + dblMaxAmount.ToString() + ",'" + m_sUserName + "'," + Conversion.ToDbDateTime(DateTime.Now) + "," + sClaimType + ")";
-                            }
+                            AddReserveLimit(out sSQL, sLOB, sGroupId, sUserId, sReserveType, dblMaxAmount, sClaimType);
                             break;
                         case "PrintCheckLimits":
                             dblMaxAmount = Conversion.ConvertStrToDouble(((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/MaxAmount")).InnerText);
-                            
+
                             sClaimType = ((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/ClaimType")).Attributes["codeid"].Value;
-                            if (sClaimType == string.Empty)
-                                sClaimType = "0";
 
-                            sSQL = "SELECT * FROM PRT_CHECK_LIMITS WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
-                            sSQL = sSQL + " AND LINE_OF_BUS_CODE = " + sLOB + " AND CLAIM_TYPE_CODE = " + sClaimType; 
-
-                            objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
-                            if (objRdr.Read())       
-                            {
-                                objRdr.Close();
-                                sSQL = "UPDATE PRT_CHECK_LIMITS SET MAX_AMOUNT=" + dblMaxAmount.ToString() + " WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
-                                sSQL = sSQL + " AND LINE_OF_BUS_CODE = " + sLOB + " AND CLAIM_TYPE_CODE = " + sClaimType; 
-                            }
-                            else
-                            {
-                                sSQL = "INSERT INTO PRT_CHECK_LIMITS(GROUP_ID,USER_ID,LINE_OF_BUS_CODE,MAX_AMOUNT,CLAIM_TYPE_CODE) VALUES(" +
-                                    sGroupId + "," + sUserId + "," + sLOB + "," + dblMaxAmount.ToString() + "," + sClaimType + ")"; 
-                            }
+                            AddPrintCheckLimit(out sSQL, sLOB, sGroupId, sUserId, dblMaxAmount, sClaimType);
                             break;
                         case "PaymentLimits":
                             dblMaxAmount = Conversion.ConvertStrToDouble(((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/MaxAmount")).InnerText);
-                           
+
                             sClaimType = ((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/ClaimType")).Attributes["codeid"].Value;
-                            if (sClaimType == string.Empty)
-                                sClaimType = "0";
 
-                            sSQL = "SELECT * FROM FUNDS_LIMITS WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
-                            sSQL = sSQL + " AND LINE_OF_BUS_CODE = " + sLOB + " AND CLAIM_TYPE_CODE = " + sClaimType;
-
-                            objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
-                            if (objRdr.Read())
-                            {
-                                objRdr.Close();
-                             
-                                sSQL = "UPDATE FUNDS_LIMITS SET MAX_AMOUNT=" + dblMaxAmount.ToString() + ",UPDATED_BY_USER='" + m_sUserName;
-                                sSQL = sSQL + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + " WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
-                                sSQL = sSQL + " AND LINE_OF_BUS_CODE = " + sLOB + " AND CLAIM_TYPE_CODE =" + sClaimType;
-                            }
-                            else
-                            {
-                                sSQL = "INSERT INTO FUNDS_LIMITS(GROUP_ID,USER_ID,LINE_OF_BUS_CODE,MAX_AMOUNT,UPDATED_BY_USER,DTTM_RCD_LAST_UPD,CLAIM_TYPE_CODE) VALUES(" +
-                                    sGroupId + "," + sUserId + "," + sLOB + "," + dblMaxAmount.ToString() + ",'" + m_sUserName + "'," + Conversion.ToDbDateTime(DateTime.Now) + "," + sClaimType +")";
-                            }
+                            AddPaymentLimit(out sSQL, sLOB, sGroupId, sUserId, dblMaxAmount, sClaimType);
                             break;
-                           
+
                         case "ClaimsTotalIncurredLimits":
                             dblMaxAmount = Conversion.ConvertStrToDouble(((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/MaxAmount")).InnerText);
-                                                       
+
                             sClaimType = ((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/ClaimType")).Attributes["codeid"].Value;
-                            if (sClaimType == string.Empty)
-                                sClaimType = "0";
 
-                            sSQL = "SELECT * FROM CLAIM_INCURRED_LIMITS WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;                            
-                            sSQL = sSQL + " AND LINE_OF_BUS_CODE = " + sLOB + " AND CLAIM_TYPE_CODE = " + sClaimType;
-
-                            objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
-                            if (objRdr.Read())
-                            {
-                                objRdr.Close();
-
-                                sSQL = "UPDATE CLAIM_INCURRED_LIMITS SET MAX_AMOUNT=" + dblMaxAmount.ToString() + ",UPDATED_BY_USER='" + m_sUserName;                               
-                                sSQL = sSQL + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + " WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
-                                sSQL = sSQL + " AND LINE_OF_BUS_CODE = " + sLOB + " AND CLAIM_TYPE_CODE =" + sClaimType;
-                            }
-                            else
-                            {
-                                sSQL = "INSERT INTO CLAIM_INCURRED_LIMITS(GROUP_ID,USER_ID,LINE_OF_BUS_CODE,MAX_AMOUNT,UPDATED_BY_USER,DTTM_RCD_LAST_UPD,CLAIM_TYPE_CODE) VALUES(" +
-                                sGroupId + "," + sUserId + "," + sLOB + "," + dblMaxAmount.ToString() + ",'" + m_sUserName + "'," + Conversion.ToDbDateTime(DateTime.Now) + "," + sClaimType +" )";                                                               
-                            }
+                            AddClaimsTotalIncurredLimit(out sSQL, sLOB, sGroupId, sUserId, dblMaxAmount, sClaimType);
                             break;
-                        
+
                         case "PayDetailLimits":
                             sReserveType = ((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/ReserveType")).InnerText;
                             dblMaxAmount = Conversion.ConvertStrToDouble(((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/MaxAmount")).InnerText);
-                       
+
                             sClaimType = ((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/ClaimType")).Attributes["codeid"].Value;
-                            if (sClaimType == string.Empty)
-                                sClaimType = "0";
 
-                            sSQL = "SELECT * FROM FUNDS_DET_LIMITS WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
-                            sSQL = sSQL + " AND LINE_OF_BUS_CODE = " + sLOB + " AND RESERVE_TYPE_CODE = " + sReserveType + " AND CLAIM_TYPE_CODE = " + sClaimType; 
-
-                            objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
-                            if (objRdr.Read())
-                            {
-                                objRdr.Close();
-                              
-                                sSQL = "UPDATE FUNDS_DET_LIMITS SET MAX_AMOUNT=" + dblMaxAmount.ToString() + ",UPDATED_BY_USER='" + m_sUserName;
-                                sSQL = sSQL + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + " WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
-                                sSQL = sSQL + " AND LINE_OF_BUS_CODE = " + sLOB + " AND RESERVE_TYPE_CODE = " + sReserveType +" AND CLAIM_TYPE_CODE=" + sClaimType;
-                            }
-                            else
-                            {
-                                sSQL = "INSERT INTO FUNDS_DET_LIMITS(GROUP_ID,USER_ID,LINE_OF_BUS_CODE,RESERVE_TYPE_CODE,MAX_AMOUNT,UPDATED_BY_USER,DTTM_RCD_LAST_UPD,CLAIM_TYPE_CODE) VALUES(" +
-                                    sGroupId + "," + sUserId + "," + sLOB + "," + sReserveType + "," + dblMaxAmount.ToString() + ",'" + m_sUserName + "'," + Conversion.ToDbDateTime(DateTime.Now) + "," + sClaimType +")";
-                            }
+                            AddPayDetailLimit(out sSQL, sLOB, sGroupId, sUserId, sReserveType, dblMaxAmount, sClaimType);
                             break;
                         case "ClaimLimits":
                             sClaimType = ((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/ClaimType")).Attributes["codeid"].Value;
-                            if (sClaimType == string.Empty)
-                                sClaimType = "0";
 
-                            sClaimStatus = ((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/ClaimStatus")).Attributes["codeid"].Value;
-                            if (sClaimStatus == string.Empty)
-                                sClaimStatus = "0";
-
-                            if (((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/AllowCreate")).InnerText == "True")
-                                sAllowCreate = "1";
-                            else
-                                sAllowCreate = "0";
-
-                            if (((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/AllowAccess")).InnerText == "True")
-                                sAllowAccess = "1";
-                            else
-                                sAllowAccess = "0";
-
-                            sSQL = "SELECT * FROM CLAIM_ACC_LIMITS WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
-                            sSQL = sSQL + " AND CLAIM_TYPE_CODE = " + sClaimType + " AND CLAIM_STATUS_CODE = " + sClaimStatus + " AND LINE_OF_BUS_CODE =" + sLOB; // edit by Rahul - mits 9772
-
-                            objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
-                            if (objRdr.Read())
-                            {
-                                objRdr.Close();
-                                sSQL = "UPDATE CLAIM_ACC_LIMITS SET CREATE_FLAG=" + sAllowCreate + " ,ACCESS_FLAG=" + sAllowAccess + " WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
-                                sSQL = sSQL + " AND CLAIM_TYPE_CODE = " + sClaimType + " AND CLAIM_STATUS_CODE = " + sClaimStatus + " AND LINE_OF_BUS_CODE =" + sLOB; // edit by Rahul - mits 9772
-                            }
-                            else
-                            {
-                                sSQL = "INSERT INTO CLAIM_ACC_LIMITS(GROUP_ID,USER_ID,LINE_OF_BUS_CODE,CLAIM_TYPE_CODE,CREATE_FLAG,ACCESS_FLAG,CLAIM_STATUS_CODE) VALUES(" +
-                                    sGroupId + "," + sUserId + "," + sLOB + "," + sClaimType + "," + sAllowCreate + "," + sAllowAccess + "," + sClaimStatus + ")";
-                            }
+                            AddClaimLimit(p_objXmlDoc, out sSQL, sLOB, objSelectedTab, sGroupId, sUserId, sClaimType);
                             break;
                         case "EventTypeLimits":
-                            sEventType = ((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/EventType")).Attributes["codeid"].Value;
-                            if (sEventType == string.Empty)
-                                sEventType = "0";
+                            string sEventType = ((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/EventType")).Attributes["codeid"].Value;
 
-                            if (((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/AllowCreate")).InnerText == "True")
-                                sAllowCreate = "1";
-                            else
-                                sAllowCreate = "0";
-
-                            if (((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/AllowAccess")).InnerText == "True")
-                                sAllowAccess = "1";
-                            else
-                                sAllowAccess = "0";
-
-                            sSQL = "SELECT * FROM EVENT_ACC_LIMITS WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
-                            sSQL = sSQL + " AND EVENT_TYPE_CODE = " + sEventType;
-
-                            objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
-                            if (objRdr.Read())
-                            {
-                                objRdr.Close();
-                            
-                                sSQL = "UPDATE EVENT_ACC_LIMITS SET CREATE_FLAG=" + sAllowCreate + " ,ACCESS_FLAG=" + sAllowAccess + ",UPDATED_BY_USER='" + m_sUserName;
-                                sSQL = sSQL + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + " WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
-                                sSQL = sSQL + " AND EVENT_TYPE_CODE = " + sEventType;
-                            }
-                            else
-                            {
-                                sSQL = "INSERT INTO EVENT_ACC_LIMITS(GROUP_ID,USER_ID,EVENT_TYPE_CODE,CREATE_FLAG,ACCESS_FLAG,UPDATED_BY_USER,DTTM_RCD_LAST_UPD) VALUES(" +
-                                    sGroupId + "," + sUserId + "," + sEventType + "," + sAllowCreate + "," + sAllowAccess + ",'" + m_sUserName + "'," + Conversion.ToDbDateTime(DateTime.Now) + ")";
-                            }
+                            AddEventLimit(p_objXmlDoc, out sSQL, objSelectedTab, sGroupId, sUserId, sEventType);
                             break;
                         case "PerClaimPayLimits":
                             sReserveType = ((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/ReserveType")).InnerText;
-                            dblMaxAmount = Conversion.ConvertStrToDouble(((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/MaxAmount")).InnerText);
-                        
-                            if (((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/HasOverRideAuthority")).InnerText == "True")
-                                sHasOverRideAuthority = "1";
-                            else
-                                sHasOverRideAuthority = "0";
-                        
-                            if (((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/PreventPayAboveLmt")).InnerText == "True")
-                                sPreventPayAboveLmt = "1";
-                            else
-                                sPreventPayAboveLmt = "0";
-                            
-
                             sClaimType = ((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/ClaimType")).Attributes["codeid"].Value;
                             if (sClaimType == string.Empty)
                                 sClaimType = "0";
 
-                           
-                            ColLobSettings cLobSettings = new ColLobSettings(m_sConnStr,m_iClientId);
+                            ColLobSettings cLobSettings = new ColLobSettings(m_sConnStr, m_iClientId);
                             LobSettings lsettings = cLobSettings[Convert.ToInt32(sLOB)];
                             if (lsettings.ResByClmType)
                             {
                                 objLOCparms = new LocParms(m_sConnStr, m_iClientId, configKeys, connectionStrings);
-                                objXMLDom = objLOCparms.GetReserveType(sLOB, sClaimType, true, ref strCodeID);
-                                if (objXMLDom != null)
-                                {
-                                    XmlNodeList xmlNodeLst = objXMLDom.GetElementsByTagName("Reserve");
-                                    if (xmlNodeLst != null)
-                                    {
-                                        for (iCounter = 0; iCounter < xmlNodeLst.Count; iCounter++)
-                                        {
-
-                                            sResTypeValue = xmlNodeLst.Item(iCounter).Attributes["value"].Value.ToString();
-                                            if (string.Compare(sResTypeValue, sReserveType) == 0)
-                                            { break; }
-                                        }
-
-                                        if (iCounter == xmlNodeLst.Count)
-                                        {
-                                            throw new RMAppException("This reserve type cannot be linked to the selected claim type.");
-                                        }
-                                    }
-                                }
+                                XmlDocument objXMLDom = objLOCparms.GetReserveType(sLOB, sClaimType, true, ref strCodeID);
+                                GetReserveTypeValue(sReserveType, objXMLDom);
                             }
-                              sSQL = "SELECT * FROM CL_RES_PAY_LMTS WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
-                            sSQL = sSQL + " AND LINE_OF_BUS_CODE = " + sLOB + " AND RES_TYPE_CODE = " + sReserveType;
-                            sSQL = sSQL + " AND CLAIM_TYPE_CODE=" + sClaimType;
-
-                            objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
-                            if (objRdr.Read())
-                            {
-                                objRdr.Close();
-                              
-                                sSQL = "UPDATE CL_RES_PAY_LMTS SET MAX_AMOUNT=" + dblMaxAmount.ToString() + ", HAS_OVERRIDE_AUTHORITY=" + sHasOverRideAuthority + ", PREVENT_PAYMENTS_ABOVE_LIMITS=" + sPreventPayAboveLmt + " WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
-                                sSQL = sSQL + " AND LINE_OF_BUS_CODE = " + sLOB + " AND RES_TYPE_CODE = " + sReserveType;
-                                sSQL = sSQL + " AND CLAIM_TYPE_CODE=" + sClaimType;
-
-                            }
-                            else
-                            {
-                              
-
-                                sSQL = "INSERT INTO CL_RES_PAY_LMTS(GROUP_ID,USER_ID,LINE_OF_BUS_CODE,RES_TYPE_CODE,MAX_AMOUNT,CLAIM_TYPE_CODE,HAS_OVERRIDE_AUTHORITY,PREVENT_PAYMENTS_ABOVE_LIMITS) VALUES(" +
-                                    sGroupId + "," + sUserId + "," + sLOB + "," + sReserveType + "," + dblMaxAmount.ToString() + "," + sClaimType + "," + sHasOverRideAuthority.ToString() + "," + sPreventPayAboveLmt.ToString() + ")";    
-                            }
+                            AddPerClaimPayLimit(p_objXmlDoc, objSelectedTab, out sSQL, sLOB, sGroupId, sUserId, sReserveType);
                             break;
                     }
                     objCmd.CommandText = sSQL;
@@ -794,9 +517,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objCon.Close();
             }
           
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
           
             catch (Exception p_objEx)
@@ -808,48 +531,324 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objCon != null)
                 {
                     objCon.Dispose();
-                    objCon = null;
                 }
                 if (objRdr != null)
                 {
                     objRdr.Dispose();
-                    objRdr = null;
                 }
-                objCmd = null;
+            }
+        }
+
+        private void GetReserveTypeValue(string sReserveType, XmlDocument objXMLDom)
+        {
+            if (objXMLDom != null)
+            {
+                XmlNodeList xmlNodeLst = objXMLDom.GetElementsByTagName("Reserve");
+                if (xmlNodeLst != null)
+                {
+                    int iCounter;
+                    for (iCounter = 0; iCounter < xmlNodeLst.Count; iCounter++)
+                    {
+
+                        string sResTypeValue = xmlNodeLst.Item(iCounter).Attributes["value"].Value.ToString();
+                        if (string.Compare(sResTypeValue, sReserveType) == 0)
+                        { break; }
+                    }
+
+                    if (iCounter == xmlNodeLst.Count)
+                    {
+                        throw new RMAppException("This reserve type cannot be linked to the selected claim type.");
+                    }
+                }
+            }
+        }
+
+        private XmlElement GetLOBAndSelectedTabInfo(XmlDocument p_objXmlDoc, ref string sLOB, ref int iSelectedUserId)
+        {
+            //Get LOB
+            XmlElement objLOB = (XmlElement)p_objXmlDoc.SelectSingleNode("//LineOfBusiness");
+            if (objLOB.InnerText != "")
+                sLOB = objLOB.InnerText;
+
+            //get selected tab
+            XmlElement objSelectedTab = (XmlElement)p_objXmlDoc.SelectSingleNode("//SelectedTab");
+
+
+            XmlElement objElement = (XmlElement)p_objXmlDoc.SelectSingleNode("//selecteduser");
+            if (objElement.InnerText != "")
+                iSelectedUserId = Conversion.ConvertStrToInteger(objElement.InnerText);
+
+            return objSelectedTab;
+        }
+
+        private void GetUserAndGroupId(int iSelectedUserId, string[] sarrUserGroups, int i, out string sGroupId, out string sUserId)
+        {
+            if (iSelectedUserId > 0)
+            {
+                throw new RMAppException(Globalization.GetString("UserPrivileges.Save.SaveErr", m_iClientId));
+            }
+            else
+            {
+                sUserId = "0";
+                sGroupId = sarrUserGroups[i];
+            }
+        }
+
+        private void AddPerClaimPayLimit(XmlDocument p_objXmlDoc, XmlElement objSelectedTab, out string sSQL, string sLOB, string sGroupId, string sUserId, string sReserveType)
+        {
+            double dblMaxAmount;
+            string sClaimType;
+
+            dblMaxAmount = Conversion.ConvertStrToDouble(((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/MaxAmount")).InnerText);
+
+            string sHasOverRideAuthority = (((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/HasOverRideAuthority")).InnerText == "True") ? "1" : "0";
+
+            string sPreventPayAboveLmt = (((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/PreventPayAboveLmt")).InnerText == "True") ? "1" : "0";
+
+            sClaimType = ((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/ClaimType")).Attributes["codeid"].Value;
+            if (sClaimType == string.Empty)
+                sClaimType = "0";
+
+            sSQL = "SELECT * FROM CL_RES_PAY_LMTS WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
+            sSQL = sSQL + " AND LINE_OF_BUS_CODE = " + sLOB + " AND RES_TYPE_CODE = " + sReserveType;
+            sSQL = sSQL + " AND CLAIM_TYPE_CODE=" + sClaimType;
+
+            DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
+            if (objRdr.Read())
+            {
+                objRdr.Close();
+
+                sSQL = "UPDATE CL_RES_PAY_LMTS SET MAX_AMOUNT=" + dblMaxAmount.ToString() + ", HAS_OVERRIDE_AUTHORITY=" + sHasOverRideAuthority + ", PREVENT_PAYMENTS_ABOVE_LIMITS=" + sPreventPayAboveLmt + " WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
+                sSQL = sSQL + " AND LINE_OF_BUS_CODE = " + sLOB + " AND RES_TYPE_CODE = " + sReserveType;
+                sSQL = sSQL + " AND CLAIM_TYPE_CODE=" + sClaimType;
+
+            }
+            else
+            {
+                sSQL = "INSERT INTO CL_RES_PAY_LMTS(GROUP_ID,USER_ID,LINE_OF_BUS_CODE,RES_TYPE_CODE,MAX_AMOUNT,CLAIM_TYPE_CODE,HAS_OVERRIDE_AUTHORITY,PREVENT_PAYMENTS_ABOVE_LIMITS) VALUES(" +
+                    sGroupId + "," + sUserId + "," + sLOB + "," + sReserveType + "," + dblMaxAmount.ToString() + "," + sClaimType + "," + sHasOverRideAuthority.ToString() + "," + sPreventPayAboveLmt.ToString() + ")";
             }
         }
 
 
+        private void AddEventLimit(XmlDocument p_objXmlDoc, out string sSQL, XmlElement objSelectedTab, string sGroupId, string sUserId, string sEventType)
+        {
+            string sAllowCreate;
+            string sAllowAccess;
+
+            if (sEventType == string.Empty)
+                sEventType = "0";
+
+            if (((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/AllowCreate")).InnerText == "True")
+                sAllowCreate = "1";
+            else
+                sAllowCreate = "0";
+
+            if (((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/AllowAccess")).InnerText == "True")
+                sAllowAccess = "1";
+            else
+                sAllowAccess = "0";
+
+            sSQL = "SELECT * FROM EVENT_ACC_LIMITS WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
+            sSQL = sSQL + " AND EVENT_TYPE_CODE = " + sEventType;
+
+            DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
+            if (objRdr.Read())
+            {
+                objRdr.Close();
+
+                sSQL = "UPDATE EVENT_ACC_LIMITS SET CREATE_FLAG=" + sAllowCreate + " ,ACCESS_FLAG=" + sAllowAccess + ",UPDATED_BY_USER='" + m_sUserName;
+                sSQL = sSQL + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + " WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
+                sSQL = sSQL + " AND EVENT_TYPE_CODE = " + sEventType;
+            }
+            else
+            {
+                sSQL = "INSERT INTO EVENT_ACC_LIMITS(GROUP_ID,USER_ID,EVENT_TYPE_CODE,CREATE_FLAG,ACCESS_FLAG,UPDATED_BY_USER,DTTM_RCD_LAST_UPD) VALUES(" +
+                    sGroupId + "," + sUserId + "," + sEventType + "," + sAllowCreate + "," + sAllowAccess + ",'" + m_sUserName + "'," + Conversion.ToDbDateTime(DateTime.Now) + ")";
+            }
+        }
+
+        private void AddClaimLimit(XmlDocument p_objXmlDoc, out string sSQL, string sLOB, XmlElement objSelectedTab, string sGroupId, string sUserId, string sClaimType)
+        {
+            string sAllowCreate;
+            string sAllowAccess;
+            string sClaimStatus;
+
+            if (sClaimType == string.Empty)
+                sClaimType = "0";
+
+            sClaimStatus = ((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/ClaimStatus")).Attributes["codeid"].Value;
+            if (sClaimStatus == string.Empty)
+                sClaimStatus = "0";
+
+            if (((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/AllowCreate")).InnerText == "True")
+                sAllowCreate = "1";
+            else
+                sAllowCreate = "0";
+
+            if (((XmlElement)p_objXmlDoc.SelectSingleNode("//" + objSelectedTab.InnerText + "/AllowAccess")).InnerText == "True")
+                sAllowAccess = "1";
+            else
+                sAllowAccess = "0";
+
+            sSQL = "SELECT * FROM CLAIM_ACC_LIMITS WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
+            sSQL = sSQL + " AND CLAIM_TYPE_CODE = " + sClaimType + " AND CLAIM_STATUS_CODE = " + sClaimStatus + " AND LINE_OF_BUS_CODE =" + sLOB; // edit by Rahul - mits 9772
+
+            DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
+            if (objRdr.Read())
+            {
+                objRdr.Close();
+                sSQL = "UPDATE CLAIM_ACC_LIMITS SET CREATE_FLAG=" + sAllowCreate + " ,ACCESS_FLAG=" + sAllowAccess + " WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
+                sSQL = sSQL + " AND CLAIM_TYPE_CODE = " + sClaimType + " AND CLAIM_STATUS_CODE = " + sClaimStatus + " AND LINE_OF_BUS_CODE =" + sLOB; // edit by Rahul - mits 9772
+            }
+            else
+            {
+                sSQL = "INSERT INTO CLAIM_ACC_LIMITS(GROUP_ID,USER_ID,LINE_OF_BUS_CODE,CLAIM_TYPE_CODE,CREATE_FLAG,ACCESS_FLAG,CLAIM_STATUS_CODE) VALUES(" +
+                    sGroupId + "," + sUserId + "," + sLOB + "," + sClaimType + "," + sAllowCreate + "," + sAllowAccess + "," + sClaimStatus + ")";
+            }
+        }
+
+        private void AddPayDetailLimit(out string sSQL, string sLOB, string sGroupId, string sUserId, string sReserveType, double dblMaxAmount, string sClaimType)
+        {
+            if (sClaimType == string.Empty)
+                sClaimType = "0";
+
+            sSQL = "SELECT * FROM FUNDS_DET_LIMITS WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
+            sSQL = sSQL + " AND LINE_OF_BUS_CODE = " + sLOB + " AND RESERVE_TYPE_CODE = " + sReserveType + " AND CLAIM_TYPE_CODE = " + sClaimType;
+
+            DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
+            if (objRdr.Read())
+            {
+                objRdr.Close();
+
+                sSQL = "UPDATE FUNDS_DET_LIMITS SET MAX_AMOUNT=" + dblMaxAmount.ToString() + ",UPDATED_BY_USER='" + m_sUserName;
+                sSQL = sSQL + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + " WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
+                sSQL = sSQL + " AND LINE_OF_BUS_CODE = " + sLOB + " AND RESERVE_TYPE_CODE = " + sReserveType + " AND CLAIM_TYPE_CODE=" + sClaimType;
+            }
+            else
+            {
+                sSQL = "INSERT INTO FUNDS_DET_LIMITS(GROUP_ID,USER_ID,LINE_OF_BUS_CODE,RESERVE_TYPE_CODE,MAX_AMOUNT,UPDATED_BY_USER,DTTM_RCD_LAST_UPD,CLAIM_TYPE_CODE) VALUES(" +
+                    sGroupId + "," + sUserId + "," + sLOB + "," + sReserveType + "," + dblMaxAmount.ToString() + ",'" + m_sUserName + "'," + Conversion.ToDbDateTime(DateTime.Now) + "," + sClaimType + ")";
+            }
+        }
+
+        private void AddClaimsTotalIncurredLimit(out string sSQL, string sLOB, string sGroupId, string sUserId, double dblMaxAmount, string sClaimType)
+        {
+            if (sClaimType == string.Empty)
+                sClaimType = "0";
+
+            sSQL = "SELECT * FROM CLAIM_INCURRED_LIMITS WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
+            sSQL = sSQL + " AND LINE_OF_BUS_CODE = " + sLOB + " AND CLAIM_TYPE_CODE = " + sClaimType;
+
+            DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
+            if (objRdr.Read())
+            {
+                objRdr.Close();
+
+                sSQL = "UPDATE CLAIM_INCURRED_LIMITS SET MAX_AMOUNT=" + dblMaxAmount.ToString() + ",UPDATED_BY_USER='" + m_sUserName;
+                sSQL = sSQL + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + " WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
+                sSQL = sSQL + " AND LINE_OF_BUS_CODE = " + sLOB + " AND CLAIM_TYPE_CODE =" + sClaimType;
+            }
+            else
+            {
+                sSQL = "INSERT INTO CLAIM_INCURRED_LIMITS(GROUP_ID,USER_ID,LINE_OF_BUS_CODE,MAX_AMOUNT,UPDATED_BY_USER,DTTM_RCD_LAST_UPD,CLAIM_TYPE_CODE) VALUES(" +
+                sGroupId + "," + sUserId + "," + sLOB + "," + dblMaxAmount.ToString() + ",'" + m_sUserName + "'," + Conversion.ToDbDateTime(DateTime.Now) + "," + sClaimType + " )";
+            }
+        }
+
+        private void AddPaymentLimit(out string sSQL, string sLOB, string sGroupId, string sUserId, double dblMaxAmount, string sClaimType)
+        {
+            if (sClaimType == string.Empty)
+                sClaimType = "0";
+            sSQL = "SELECT * FROM FUNDS_LIMITS WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
+            sSQL = sSQL + " AND LINE_OF_BUS_CODE = " + sLOB + " AND CLAIM_TYPE_CODE = " + sClaimType;
+
+            DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
+            if (objRdr.Read())
+            {
+                objRdr.Close();
+
+                sSQL = "UPDATE FUNDS_LIMITS SET MAX_AMOUNT=" + dblMaxAmount.ToString() + ",UPDATED_BY_USER='" + m_sUserName;
+                sSQL = sSQL + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + " WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
+                sSQL = sSQL + " AND LINE_OF_BUS_CODE = " + sLOB + " AND CLAIM_TYPE_CODE =" + sClaimType;
+            }
+            else
+            {
+                sSQL = "INSERT INTO FUNDS_LIMITS(GROUP_ID,USER_ID,LINE_OF_BUS_CODE,MAX_AMOUNT,UPDATED_BY_USER,DTTM_RCD_LAST_UPD,CLAIM_TYPE_CODE) VALUES(" +
+                    sGroupId + "," + sUserId + "," + sLOB + "," + dblMaxAmount.ToString() + ",'" + m_sUserName + "'," + Conversion.ToDbDateTime(DateTime.Now) + "," + sClaimType + ")";
+            }
+        }
+
+        private void AddPrintCheckLimit(out string sSQL, string sLOB, string sGroupId, string sUserId, double dblMaxAmount, string sClaimType)
+        {
+            if (sClaimType == string.Empty)
+                sClaimType = "0";
+
+            sSQL = "SELECT * FROM PRT_CHECK_LIMITS WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
+            sSQL = sSQL + " AND LINE_OF_BUS_CODE = " + sLOB + " AND CLAIM_TYPE_CODE = " + sClaimType;
+
+            DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
+            if (objRdr.Read())
+            {
+                objRdr.Close();
+                sSQL = "UPDATE PRT_CHECK_LIMITS SET MAX_AMOUNT=" + dblMaxAmount.ToString() + " WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
+                sSQL = sSQL + " AND LINE_OF_BUS_CODE = " + sLOB + " AND CLAIM_TYPE_CODE = " + sClaimType;
+            }
+            else
+            {
+                sSQL = "INSERT INTO PRT_CHECK_LIMITS(GROUP_ID,USER_ID,LINE_OF_BUS_CODE,MAX_AMOUNT,CLAIM_TYPE_CODE) VALUES(" +
+                    sGroupId + "," + sUserId + "," + sLOB + "," + dblMaxAmount.ToString() + "," + sClaimType + ")";
+            }
+        }
+
+        private void AddReserveLimit(out string sSQL, string sLOB, string sGroupId, string sUserId, string sReserveType, double dblMaxAmount, string sClaimType)
+        {
+            if (sClaimType == string.Empty)
+                sClaimType = "0";
+
+            sSQL = "SELECT * FROM RESERVE_LIMITS WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
+            sSQL = sSQL + " AND LINE_OF_BUS_CODE = " + sLOB + " AND RESERVE_TYPE_CODE = " + sReserveType + " AND CLAIM_TYPE_CODE = " + sClaimType;
+
+            DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
+            if (objRdr.Read())
+            {
+                objRdr.Close();
+
+                sSQL = "UPDATE RESERVE_LIMITS SET MAX_AMOUNT=" + dblMaxAmount.ToString() + ",UPDATED_BY_USER='" + m_sUserName;
+                sSQL = sSQL + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + " WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
+                sSQL = sSQL + " AND LINE_OF_BUS_CODE = " + sLOB + " AND RESERVE_TYPE_CODE = " + sReserveType + " AND CLAIM_TYPE_CODE = " + sClaimType;
+            }
+            else
+            {
+
+                sSQL = "INSERT INTO RESERVE_LIMITS(GROUP_ID,USER_ID,LINE_OF_BUS_CODE,RESERVE_TYPE_CODE,MAX_AMOUNT,UPDATED_BY_USER,DTTM_RCD_LAST_UPD,CLAIM_TYPE_CODE) VALUES(" +
+                    sGroupId + "," + sUserId + "," + sLOB + "," + sReserveType + "," + dblMaxAmount.ToString() + ",'" + m_sUserName + "'," + Conversion.ToDbDateTime(DateTime.Now) + "," + sClaimType + ")";
+            }
+        }
+
         private void DeleteLimit(XmlDocument p_objXmlDoc)
         {
-            string sSelectedId = string.Empty;
-            XmlElement objSelectedTab = null;
-            XmlElement objLOB = null; 
             string sSQL = string.Empty;
 
             DbConnection objCon = null;
-            DbCommand objCmd = null;
-
-            string sUserId = string.Empty;
-            string sGroupId = string.Empty;
-            string sReserveType = string.Empty;
-            string sClaimStatus = string.Empty;
-            string sClaimType = string.Empty;
-            string sEventType = string.Empty;
+            DbCommand objCmd;
             string sLOB = string.Empty;
-            string sCoverageType = string.Empty; 
-            string[] sarrValue = null;
             try
             {
-                sSelectedId = ((XmlElement)p_objXmlDoc.SelectSingleNode("//LimitToDelete")).InnerText;
-                sarrValue = sSelectedId.Split('|');
+                string sSelectedId = ((XmlElement)p_objXmlDoc.SelectSingleNode("//LimitToDelete")).InnerText;
+                string[] sarrValue = sSelectedId.Split('|');
 
-                objSelectedTab = (XmlElement)p_objXmlDoc.SelectSingleNode("//SelectedTab");
+                XmlElement objSelectedTab = (XmlElement)p_objXmlDoc.SelectSingleNode("//SelectedTab");
 
                 objCon = DbFactory.GetDbConnection(m_sConnStr);
                 objCon.Open();
                 objCmd = objCon.CreateCommand();
                 objCmd.CommandType = CommandType.Text;
+
+                string sUserId;
+                string sGroupId;
+                string sReserveType;
+                string sClaimType;
                 switch (objSelectedTab.InnerText)
                 {
                     case "ReserveLimits":
@@ -859,26 +858,26 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         sReserveType = sarrValue[3];
                         sSQL = "DELETE FROM RESERVE_LIMITS WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
                         sSQL = sSQL + " AND LINE_OF_BUS_CODE = " + sLOB + " AND RESERVE_TYPE_CODE = " + sReserveType;
-                 
-                            sClaimType = sarrValue[4];
-                            sSQL = sSQL + " AND CLAIM_TYPE_CODE = " + sClaimType;
-                       
+
+                        sClaimType = sarrValue[4];
+                        sSQL = sSQL + " AND CLAIM_TYPE_CODE = " + sClaimType;
+
                         break;
                     case "PrintCheckLimits":
                         sGroupId = sarrValue[0];
                         sUserId = sarrValue[1];
                         sLOB = sarrValue[2];
 
-                        if (sarrValue[3]!=null)
+                        if (sarrValue[3] != null)
                         {
-                            sCoverageType = sarrValue[3];
+                            string sCoverageType = sarrValue[3];
                             sSQL = "DELETE FROM PRT_CHECK_LIMITS WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId + " AND CLAIM_TYPE_CODE = " + sCoverageType;
                         }
                         else
                         {
                             sSQL = "DELETE FROM PRT_CHECK_LIMITS WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
                         }
-                     
+
                         sSQL = sSQL + " AND LINE_OF_BUS_CODE = " + sLOB;
                         break;
                     case "PaymentLimits":
@@ -905,19 +904,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         sGroupId = sarrValue[0];
                         sUserId = sarrValue[1];
                         sClaimType = sarrValue[2];
-                        sClaimStatus = sarrValue[3];
-                     
-                        objLOB = (XmlElement)p_objXmlDoc.SelectSingleNode("//LineOfBusiness");
+                        string sClaimStatus = sarrValue[3];
+
+                        XmlElement objLOB = (XmlElement)p_objXmlDoc.SelectSingleNode("//LineOfBusiness");
                         if (objLOB.InnerText != "")
                             sLOB = objLOB.InnerText;
 
                         sSQL = "DELETE FROM CLAIM_ACC_LIMITS WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
-                        sSQL = sSQL + " AND CLAIM_TYPE_CODE = " + sClaimType + " AND CLAIM_STATUS_CODE = " + sClaimStatus + " AND LINE_OF_BUS_CODE = " + sLOB; 
+                        sSQL = sSQL + " AND CLAIM_TYPE_CODE = " + sClaimType + " AND CLAIM_STATUS_CODE = " + sClaimStatus + " AND LINE_OF_BUS_CODE = " + sLOB;
                         break;
                     case "EventTypeLimits":
                         sGroupId = sarrValue[0];
                         sUserId = sarrValue[1];
-                        sEventType = sarrValue[2];
+                        string sEventType = sarrValue[2];
                         sSQL = "DELETE FROM EVENT_ACC_LIMITS WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
                         sSQL = sSQL + " AND EVENT_TYPE_CODE = " + sEventType;
                         break;
@@ -931,19 +930,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         sSQL = sSQL + " AND LINE_OF_BUS_CODE = " + sLOB + " AND RES_TYPE_CODE = " + sReserveType;
                         sSQL = sSQL + " AND CLAIM_TYPE_CODE=" + sClaimType;
                         break;
-               
+
                     case "ClaimsTotalIncurredLimits":
                         sGroupId = sarrValue[0];
                         sUserId = sarrValue[1];
                         sLOB = sarrValue[2];
                         sSQL = "DELETE FROM CLAIM_INCURRED_LIMITS WHERE GROUP_ID = " + sGroupId + " AND USER_ID = " + sUserId;
                         sSQL = sSQL + " AND LINE_OF_BUS_CODE = " + sLOB;
-                        
-                            sClaimType = sarrValue[3];
-                            sSQL = sSQL + " AND CLAIM_TYPE_CODE = " + sClaimType;
-                      
+
+                        sClaimType = sarrValue[3];
+                        sSQL = sSQL + " AND CLAIM_TYPE_CODE = " + sClaimType;
+
                         break;
-                 
+
                 }
                 objCmd.CommandText = sSQL;
                 objCmd.ExecuteNonQuery();
@@ -958,9 +957,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objCon != null)
                 {
                     objCon.Dispose();
-                    objCon = null;
                 }
-                objCmd = null;
             }
         }
 
@@ -969,18 +966,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         private void LoadGroupUserList()
         {
-            string sSQL = "";
+            string sSQL;
             DbReader objRdr = null;
-            XmlElement objRowTxt = null;
+            XmlElement objRowTxt;
             XmlElement objElm = null;
-            DbConnection objConn = null;
-            string m_sDBType = "";
+            DbConnection objConn;
             bool bCaseInSens = false;
             try
             {
                 objConn = DbFactory.GetDbConnection(m_sConnStr);
                 objConn.Open();
-                m_sDBType = objConn.DatabaseType.ToString();
+                string m_sDBType = objConn.DatabaseType.ToString();
                 objConn.Close();
                 //check for Oracle case sensitiveness
                 if (m_sDBType == Constants.DB_ORACLE)
@@ -988,7 +984,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     bCaseInSens = IsCaseInSensitveSearch();
                 }
                 //Load the Group List
-                if (bCaseInSens == false)
+                if (!bCaseInSens)
                     sSQL = "SELECT GROUP_ID,GROUP_NAME FROM USER_GROUPS ORDER BY GROUP_NAME";//abansal23 : MITS 14784
                 else
                     sSQL = "SELECT GROUP_ID,GROUP_NAME FROM USER_GROUPS ORDER BY UPPER(GROUP_NAME)";//abansal23 : MITS 14784
@@ -1007,7 +1003,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 objRdr.Close();
 
-                if (bCaseInSens == false)
+                if (!bCaseInSens)
                     sSQL = "SELECT USER_DETAILS_TABLE.USER_ID,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME " +
                         " FROM USER_DETAILS_TABLE,USER_TABLE" +
                         " WHERE USER_DETAILS_TABLE.DSNID = " + m_iDSNId +
@@ -1040,8 +1036,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 if (objRdr != null)
                     objRdr.Dispose();
-                objRowTxt = null;
-                objElm = null;
             }
         }
 
@@ -1052,90 +1046,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="p_iLOB"></param>
         private void LoadLimitFlags(int p_iLOB)
         {
-            string sSQL = "";
             DbReader objRdr = null;
             XmlElement objNode = null;
-
             try
             {
-              
-                sSQL = "SELECT RES_LMT_USR_FLAG,RES_LMT_FLAG,PAY_LMT_USR_FLAG,PAY_LMT_FLAG,PRT_CHK_LMT_USR_FLAG,PRT_CHK_LMT_FLAG,PAY_DET_LMT_USR_FLAG,PAY_DET_LMT_FLAG,CLM_ACC_LMT_USR_FLAG,CLM_ACC_LMT_FLAG,PER_CL_LMT_USR_FLAG,PER_CL_LMT_FLAG,CLM_INC_LMT_FLAG,CLM_INC_LMT_USR_FLAG FROM SYS_PARMS_LOB WHERE LINE_OF_BUS_CODE =" + p_iLOB;
+                string sSQL = "SELECT RES_LMT_USR_FLAG,RES_LMT_FLAG,PAY_LMT_USR_FLAG,PAY_LMT_FLAG,PRT_CHK_LMT_USR_FLAG,PRT_CHK_LMT_FLAG,PAY_DET_LMT_USR_FLAG,PAY_DET_LMT_FLAG,CLM_ACC_LMT_USR_FLAG,CLM_ACC_LMT_FLAG,PER_CL_LMT_USR_FLAG,PER_CL_LMT_FLAG,CLM_INC_LMT_FLAG,CLM_INC_LMT_USR_FLAG FROM SYS_PARMS_LOB WHERE LINE_OF_BUS_CODE =" + p_iLOB;
          
                 objRdr = DbFactory.GetDbReader(m_sConnStr, sSQL);
                 if (objRdr.Read())
                 {
-                  
-                    
-                    objNode = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='EnblResLimitsUsers']");
-                    if (objNode != null)
-                        objNode.InnerText = objRdr.GetInt16("RES_LMT_USR_FLAG").ToString();
-
-                    
-                    objNode = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='EnblPaymentLimitsUsers']");
-                    if (objNode != null)
-                        objNode.InnerText = objRdr.GetInt16("PAY_LMT_USR_FLAG").ToString();
-
-                    
-                    objNode = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='EnblPaymentDetailLimitsUsers']");
-                    if (objNode != null)
-                        objNode.InnerText = objRdr.GetInt16("PAY_DET_LMT_USR_FLAG").ToString();
-
-                    
-                    objNode = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='EnblClaimLimitsUsers']");
-                    if (objNode != null)
-                        objNode.InnerText = objRdr.GetInt16("CLM_ACC_LMT_USR_FLAG").ToString();
-
-                    
-                    objNode = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='EnblPerClaimPaymentLimitsUsers']");
-                    if (objNode != null)
-                        objNode.InnerText = objRdr.GetInt16("PER_CL_LMT_USR_FLAG").ToString();
-
-                    
-                    objNode = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='EnblPrntChkLimitsUsers']");
-                    if (objNode != null)
-                        objNode.InnerText = objRdr.GetInt16("PRT_CHK_LMT_USR_FLAG").ToString();
-
-                    
-                    objNode = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='EnblResLimits']");
-                    if (objNode != null)
-                        objNode.InnerText = objRdr.GetInt16("RES_LMT_FLAG").ToString();
-
-                    
-                    objNode = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='EnblPaymentLimits']");
-                    if (objNode != null)
-                        objNode.InnerText = objRdr.GetInt16("PAY_LMT_FLAG").ToString();
-
-                    
-                    objNode = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='EnblPaymentDetailLimits']");
-                    if (objNode != null)
-                        objNode.InnerText = objRdr.GetInt16("PAY_DET_LMT_FLAG").ToString();
-
-                    //Claim limits flag
-                    objNode = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='EnblClaimLimits']");
-                    if (objNode != null)
-                        objNode.InnerText = objRdr.GetInt16("CLM_ACC_LMT_FLAG").ToString();
-
-                    //Per Claim Limit Flag
-                    objNode = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='EnblPerClaimPaymentLimits']");
-                    if (objNode != null)
-                        objNode.InnerText = objRdr.GetInt16("PER_CL_LMT_FLAG").ToString();
-
-                    //Print Check Limit Flag
-                    objNode = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='EnblPrntChkLimits']");
-                    if (objNode != null)
-                        objNode.InnerText = objRdr.GetInt16("PRT_CHK_LMT_FLAG").ToString();
-
-                    
-                    //Claim Incurred Limit Flag
-                    objNode = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='EnblClaimsTotalIncurredLimits']");
-                    if (objNode != null)
-                        objNode.InnerText = objRdr.GetInt16("CLM_INC_LMT_FLAG").ToString();
-
-                    //Claim Incurred Limit Flag
-                    objNode = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='EnblClaimsTotalIncurredLimitsUsers']");
-                    if (objNode != null)
-                        objNode.InnerText = objRdr.GetInt16("CLM_INC_LMT_USR_FLAG").ToString();
-                    
+                    objNode = BindLimitUserFlags(objRdr);
                 }
                 objRdr.Close();
 
@@ -1160,27 +1080,99 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             finally
             {
                 if (objRdr != null)
-                    objRdr.Dispose();
-                objNode = null;
+                    objRdr.Dispose();               
             }
+        }
+
+        private XmlElement BindLimitUserFlags(DbReader objRdr)
+        {
+            XmlElement objNode = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='EnblResLimitsUsers']");
+            if (objNode != null)
+                objNode.InnerText = objRdr.GetInt16("RES_LMT_USR_FLAG").ToString();
+
+
+            objNode = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='EnblPaymentLimitsUsers']");
+            if (objNode != null)
+                objNode.InnerText = objRdr.GetInt16("PAY_LMT_USR_FLAG").ToString();
+
+
+            objNode = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='EnblPaymentDetailLimitsUsers']");
+            if (objNode != null)
+                objNode.InnerText = objRdr.GetInt16("PAY_DET_LMT_USR_FLAG").ToString();
+
+
+            objNode = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='EnblClaimLimitsUsers']");
+            if (objNode != null)
+                objNode.InnerText = objRdr.GetInt16("CLM_ACC_LMT_USR_FLAG").ToString();
+
+
+            objNode = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='EnblPerClaimPaymentLimitsUsers']");
+            if (objNode != null)
+                objNode.InnerText = objRdr.GetInt16("PER_CL_LMT_USR_FLAG").ToString();
+
+
+            objNode = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='EnblPrntChkLimitsUsers']");
+            if (objNode != null)
+                objNode.InnerText = objRdr.GetInt16("PRT_CHK_LMT_USR_FLAG").ToString();
+
+
+            objNode = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='EnblResLimits']");
+            if (objNode != null)
+                objNode.InnerText = objRdr.GetInt16("RES_LMT_FLAG").ToString();
+
+
+            objNode = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='EnblPaymentLimits']");
+            if (objNode != null)
+                objNode.InnerText = objRdr.GetInt16("PAY_LMT_FLAG").ToString();
+
+
+            objNode = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='EnblPaymentDetailLimits']");
+            if (objNode != null)
+                objNode.InnerText = objRdr.GetInt16("PAY_DET_LMT_FLAG").ToString();
+
+            //Claim limits flag
+            objNode = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='EnblClaimLimits']");
+            if (objNode != null)
+                objNode.InnerText = objRdr.GetInt16("CLM_ACC_LMT_FLAG").ToString();
+
+            //Per Claim Limit Flag
+            objNode = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='EnblPerClaimPaymentLimits']");
+            if (objNode != null)
+                objNode.InnerText = objRdr.GetInt16("PER_CL_LMT_FLAG").ToString();
+
+            //Print Check Limit Flag
+            objNode = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='EnblPrntChkLimits']");
+            if (objNode != null)
+                objNode.InnerText = objRdr.GetInt16("PRT_CHK_LMT_FLAG").ToString();
+
+
+            //Claim Incurred Limit Flag
+            objNode = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='EnblClaimsTotalIncurredLimits']");
+            if (objNode != null)
+                objNode.InnerText = objRdr.GetInt16("CLM_INC_LMT_FLAG").ToString();
+
+            //Claim Incurred Limit Flag
+            objNode = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='EnblClaimsTotalIncurredLimitsUsers']");
+            if (objNode != null)
+                objNode.InnerText = objRdr.GetInt16("CLM_INC_LMT_USR_FLAG").ToString();
+            return objNode;
         }
 
         /// <summary>
         /// Loads the reserve list to the combo
         /// </summary>
         /// <param name="p_sConStr">Connection String</param>
-       
+
         /// <param name="p_iTableId">Table Id</param>
         private void LoadReserveCombo()
         {
-            string sSQL = "";
-            XmlElement objElm = null;
-            XmlElement objChld = null;
+            string sSQL;
+            XmlElement objChld;
             bool bResByClaimType = false;
-
+            StringBuilder sbSQL;
             try
             {
-                objElm = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='ReserveType']");
+                XmlElement objElm = (XmlElement)m_objXmlDoc.SelectSingleNode("//control[@name='ReserveType']");
                 if (objElm == null)
                     return;
 
@@ -1194,7 +1186,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
                 }
               
-                if (bResByClaimType == true)
+                if (bResByClaimType)
                 {
                     sSQL = "SELECT DISTINCT SYS_CLM_TYPE_RES.RESERVE_TYPE_CODE,CODES_TEXT.SHORT_CODE, CODES_TEXT.CODE_DESC FROM SYS_CLM_TYPE_RES, CODES_TEXT, CODES " +
                     "WHERE SYS_CLM_TYPE_RES.RESERVE_TYPE_CODE = CODES_TEXT.CODE_ID AND CODES_TEXT.LANGUAGE_CODE = 1033 AND " +
@@ -1209,7 +1201,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         "CODES_TEXT.CODE_ID = CODES.CODE_ID  AND CODES.DELETED_FLAG <> -1 AND SYS_LOB_RESERVES.LINE_OF_BUS_CODE = " + m_iRecordId +
                         "ORDER BY CODES_TEXT.CODE_DESC";
                 }
-                StringBuilder sbSQL = new StringBuilder();
+                sbSQL = new StringBuilder();
                 sbSQL = CommonFunctions.PrepareMultilingualQuery(sSQL, "RESERVE_TYPE", this.LanguageCode, configKeys);            
               
                     objChld = m_objXmlDoc.CreateElement("option");
@@ -1233,11 +1225,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("UserPrivileges.LoadReserveCombo.Err", m_iClientId), p_objEx);
             }
-            finally
-            {
-                objElm = null;
-                objChld = null;
-            }
         }
 
         //
@@ -1249,339 +1236,26 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// //added by skhare7 p_sCarrierClaim
         private void LoadLists(string p_sList, string p_sSQL,string p_sCarrierClaim)
         {
-            int iGroupId = 0;
-            int iUserId = 0;
-            int iID = 0;
-            string sName = "";
-            string sFirstName = "";
-            DbReader objRdr = null;
-            XmlNode objNode = null;
-            XmlElement objElm = null;
-            XmlNodeList objNodeLst = null;
-            XmlElement objLstRow = null;
-            XmlElement objRowTxt = null;
-            string sColName = string.Empty;
-
-            LocalCache objLocalCache = null;
-            string sShortCode = string.Empty;
-            string sDesc = string.Empty;
-           
+            DbReader objRdr = null;   
             string sRowData = string.Empty;
-            XmlElement objRowData = null;
-            
-
             try
             {
                 //Cache the User Table and User Groups dataset
                 if (m_objDsUserTbl == null)
-                    m_objDsUserTbl = DbFactory.GetDataSet(m_sSecDsn, "SELECT USER_ID,LAST_NAME,FIRST_NAME FROM USER_TABLE",m_iClientId);
+                    m_objDsUserTbl = DbFactory.GetDataSet(m_sSecDsn, "SELECT USER_ID,LAST_NAME,FIRST_NAME FROM USER_TABLE", m_iClientId);
                 if (m_objDsUserGrps == null)
                     m_objDsUserGrps = DbFactory.GetDataSet(m_sConnStr, "SELECT GROUP_ID,GROUP_NAME FROM USER_GROUPS", m_iClientId);
-           
+
                 objRdr = DbFactory.GetDbReader(m_sConnStr, p_sSQL);
-                objLocalCache = new LocalCache(m_sConnStr, m_iClientId, configKeys, connectionStrings);
+                LocalCache objLocalCache = new LocalCache(m_sConnStr, m_iClientId, configKeys, connectionStrings);
+                GetGroupAndUserInfo(p_sList, p_sCarrierClaim, objRdr, ref sRowData, objLocalCache);
 
-                while (objRdr.Read())
-                {
-                    objLstRow = m_objXmlDoc.CreateElement("listrow");
-                    iGroupId = objRdr.GetInt32("GROUP_ID");
-                    iUserId = objRdr.GetInt32("USER_ID");
-                    sFirstName = string.Empty;
-                    sName = string.Empty;
-
-                    if (iGroupId > 0)
-                    {
-                       
-                        iID = iGroupId;
-                        m_objDsUserGrps.Tables[0].DefaultView.RowFilter = "GROUP_ID = " + iGroupId;
-                        if (m_objDsUserGrps.Tables[0].DefaultView.Count > 0)
-                            sName = m_objDsUserGrps.Tables[0].DefaultView[0]["GROUP_NAME"].ToString();
-                    }
-                    else
-                    {
-                        
-                        m_objDsUserTbl.Tables[0].DefaultView.RowFilter = "USER_ID = " + iUserId;
-                        if (m_objDsUserTbl.Tables[0].DefaultView.Count > 0)
-                        {
-                            sFirstName = m_objDsUserTbl.Tables[0].DefaultView[0]["FIRST_NAME"].ToString();
-                            sName = m_objDsUserTbl.Tables[0].DefaultView[0]["LAST_NAME"].ToString();
-                        }
-                        else
-                        {
-                            //If the user no longer eixsts, does not show this record
-                            continue;
-                        }
-                        if (sFirstName != "")
-                            sName = sName + ", " + sFirstName;
-                        iID = iUserId;
-                    }
-
-                    objNode = m_objXmlDoc.SelectSingleNode("//" + p_sList);
-                    objNodeLst = objNode.FirstChild.ChildNodes;
-
-
-
-                    //Populate the list
-                    for (int i = 0; i < objNodeLst.Count - 1; i++)
-                    {
-                        objElm = (XmlElement)objNodeLst[i];
-                        objRowTxt = m_objXmlDoc.CreateElement(objNodeLst[i].Name);
-
-                        sColName = objNodeLst[i].Name;
-                        switch (sColName)
-                        {
-                            case "Group":
-                                objRowTxt.InnerText = sName;
-                                break;
-                            case "Max":
-                                objRowTxt.InnerText = objRdr.GetDouble("MAX_AMOUNT").ToString();
-                                break;
-                            case "ResType":
-                             
-
-
-                               
-                                if (p_sList == "PerClaimPayLimitsList")
-                                {
-                                    if (objRdr.GetInt32("RES_TYPE_CODE").ToString() == "0")
-                                    {
-
-                                        objRowTxt.InnerText = "---ALL---";
-
-                                    }
-                                    else
-                                    {
-                                    
-                                        objLocalCache.GetCodeInfo(Conversion.ConvertStrToInteger(objRdr.GetInt32("RES_TYPE_CODE").ToString()), ref sShortCode, ref sDesc, m_iLangCode);
-                                        objRowTxt.InnerText = sShortCode + " " + sDesc;
-                                    }
-                                }
-                                else
-                                {
-                                    if (objRdr.GetInt32("RESERVE_TYPE_CODE").ToString() == "0")
-                                    {
-
-                                        objRowTxt.InnerText = "---ALL---";
-
-                                    }
-                                    else
-                                    {
-                                        objLocalCache.GetCodeInfo(Conversion.ConvertStrToInteger(objRdr.GetInt32("RESERVE_TYPE_CODE").ToString()), ref sShortCode, ref sDesc, m_iLangCode);
-                                        objRowTxt.InnerText = sShortCode + " " + sDesc;
-                                    }
-                                }
-                                      
-                                    
-                                
-                               
-                              
-
-                                break;
-                            case "ClaimType":
-                               
-                                if (objRdr.GetInt32("CLAIM_TYPE_CODE").ToString() == "0")
-                                {
-                                    objRowTxt.InnerText = "--ALL--";
-                                }
-                                else
-                                {
-                                    objLocalCache.GetCodeInfo(Conversion.ConvertStrToInteger(objRdr.GetInt32("CLAIM_TYPE_CODE").ToString()), ref sShortCode, ref sDesc, m_iLangCode);
-                                    objRowTxt.InnerText = sShortCode + " " + sDesc;
-                                }
-                                break;
-                            case "ClaimStatus":
-                                
-                                if (objRdr.GetInt32("CLAIM_STATUS_CODE").ToString() == "0")
-                                {
-                                    objRowTxt.InnerText = "--ALL--";
-                                }
-                                else
-                                {
-                               
-                                    objLocalCache.GetCodeInfo(Conversion.ConvertStrToInteger(objRdr.GetInt32("CLAIM_STATUS_CODE").ToString()), ref sShortCode, ref sDesc, m_iLangCode);
-                                    objRowTxt.InnerText = sShortCode + " " + sDesc;
-                                }
-                                break;
-                            case "Access":
-                                if (objRdr.GetInt16("ACCESS_FLAG").ToString() == "1" || objRdr.GetInt16("ACCESS_FLAG").ToString() == "-1")
-                                    objRowTxt.InnerText = "Yes";
-                                else
-                                    objRowTxt.InnerText = "No";
-                                break;
-                            case "Create":
-                                if (objRdr.GetInt16("CREATE_FLAG").ToString() == "1" || objRdr.GetInt16("CREATE_FLAG").ToString() == "-1")
-                                    objRowTxt.InnerText = "Yes";
-                                else
-                                    objRowTxt.InnerText = "No";
-                                break;
-                            case "EventType":
-                                objLocalCache.GetCodeInfo(Conversion.ConvertStrToInteger(objRdr.GetInt32("EVENT_TYPE_CODE").ToString()), ref sShortCode, ref sDesc, m_iLangCode);
-                              
-                                objRowTxt.InnerText = sShortCode + " " + sDesc;
-                                break;
-                              
-                            case "OverRideAuthority":
-                                  if (objRdr.GetInt16("HAS_OVERRIDE_AUTHORITY").ToString() == "1" )
-                                      objRowTxt.InnerText = "Yes";
-                                  else
-                                      objRowTxt.InnerText = "No";
-                                break;
-                            case "PreventPaymentAboveLimit":
-                                if (objRdr.GetInt16("PREVENT_PAYMENTS_ABOVE_LIMITS").ToString() == "1")
-                                      objRowTxt.InnerText = "Yes";
-                                  else
-                                      objRowTxt.InnerText = "No";
-                                  break;
-                        }
-                        objLstRow.AppendChild(objRowTxt);
-                    }
-
-                    objRowTxt = m_objXmlDoc.CreateElement("RowId");
-                  
-                    if (string.Compare(p_sCarrierClaim, "0") == 0)
-                    {
-                        switch (p_sList)
-                        {
-                            case "ReserveLimitsList":
-                                objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("USER_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("LINE_OF_BUS_CODE").ToString() + "|" +
-                                                    objRdr.GetInt32("RESERVE_TYPE_CODE").ToString();
-                                                   
-
-                                break;
-                            case "PrintCheckLimitsList":
-                                objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("USER_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("LINE_OF_BUS_CODE").ToString();
-                                                   
-                                break;
-                            case "PaymentLimitsList":
-                                objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("USER_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("LINE_OF_BUS_CODE").ToString();
-                                break;
-                            case "PayDetailLimitsList":
-                                objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("USER_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("LINE_OF_BUS_CODE").ToString() + "|" +
-                                                    
-                                                    objRdr.GetInt32("RESERVE_TYPE_CODE").ToString();
-                                break;
-                            case "ClaimLimitsList":
-                                objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("USER_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("CLAIM_TYPE_CODE").ToString() + "|" +
-                                                    objRdr.GetInt32("CLAIM_STATUS_CODE").ToString();
-                                break;
-                            case "EventTypeList":
-                                objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("USER_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("EVENT_TYPE_CODE").ToString();
-                                break;
-                            case "PerClaimPayLimitsList":
-                                objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("USER_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("LINE_OF_BUS_CODE").ToString() + "|" +
-                                                    objRdr.GetInt32("RES_TYPE_CODE").ToString() +"|" +
-                                                   objRdr.GetInt32("CLAIM_TYPE_CODE").ToString() +"|"+
-                                                     objRdr.GetInt16("HAS_OVERRIDE_AUTHORITY").ToString() + "|" + 
-                                                    objRdr.GetInt16("PREVENT_PAYMENTS_ABOVE_LIMITS").ToString();
-                                break;
-                             
-                            case "ClaimsTotalIncurredLimitsList":
-                                objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("USER_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("LINE_OF_BUS_CODE").ToString() + "|" +
-                                                    objRdr.GetInt32("CLAIM_TYPE_CODE").ToString();                                                    
-                                break;
-                            
-                        }
-                    }
-                    else
-
-                    { 
-                    
-                     switch (p_sList)
-                        {
-                            case "ReserveLimitsList":
-                                objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("USER_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("LINE_OF_BUS_CODE").ToString() + "|" +
-                                                    objRdr.GetInt32("RESERVE_TYPE_CODE").ToString() + "|" +
-                                                    objRdr.GetInt32("CLAIM_TYPE_CODE").ToString();
-
-                                break;
-                            case "PrintCheckLimitsList":
-                                objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("USER_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("LINE_OF_BUS_CODE").ToString() + "|" +
-                                                    objRdr.GetInt32("CLAIM_TYPE_CODE").ToString();
-                                break;
-                            case "PaymentLimitsList":
-                                objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("USER_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("LINE_OF_BUS_CODE").ToString() + "|" +
-                                                    objRdr.GetInt32("CLAIM_TYPE_CODE").ToString();
-                                break;
-                            case "PayDetailLimitsList":
-                                objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("USER_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("LINE_OF_BUS_CODE").ToString() + "|" +
-                                                    objRdr.GetInt32("RESERVE_TYPE_CODE").ToString() + "|" +
-                                                    objRdr.GetInt32("CLAIM_TYPE_CODE").ToString(); 
-                                break;
-                            case "ClaimLimitsList":
-                                objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("USER_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("CLAIM_TYPE_CODE").ToString() + "|" +
-                                                    objRdr.GetInt32("CLAIM_STATUS_CODE").ToString();
-                                break;
-                            case "EventTypeList":
-                                objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("USER_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("EVENT_TYPE_CODE").ToString();
-                                break;
-                            case "PerClaimPayLimitsList":
-                                objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("USER_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("LINE_OF_BUS_CODE").ToString() + "|" +
-                                                    objRdr.GetInt32("RES_TYPE_CODE").ToString() + "|" +
-                                                    objRdr.GetInt32("CLAIM_TYPE_CODE").ToString() + "|" +
-                                                     objRdr.GetInt16("HAS_OVERRIDE_AUTHORITY").ToString() + "|" +
-                                                     objRdr.GetInt16("PREVENT_PAYMENTS_ABOVE_LIMITS").ToString();
-                                break;
-                           
-                            case "ClaimsTotalIncurredLimitsList":
-                                objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("USER_ID").ToString() + "|" +
-                                                    objRdr.GetInt32("LINE_OF_BUS_CODE").ToString() + "|" +
-                                                     objRdr.GetInt32("CLAIM_TYPE_CODE").ToString();                                                     
-                                break;
-                            
-                        }
-                    }
-                    
-                    
-                    
-
-                    objLstRow.AppendChild(objRowTxt);
-
-
-                    objNode.AppendChild((XmlNode)objLstRow);
-                    sRowData = sRowData + "," + objRowTxt.InnerText;
-
-                }  
                 if (m_objXmlDoc.SelectSingleNode("//" + p_sList + "RowData") == null)
                 {
-                    objRowData = m_objXmlDoc.CreateElement(p_sList + "RowData");
+                    XmlElement objRowData = m_objXmlDoc.CreateElement(p_sList + "RowData");
                     m_objXmlDoc.SelectSingleNode("//displaycolumn").AppendChild((XmlNode)objRowData);
                     objRowData.InnerText = sRowData;
                 }
-               
-
-
-                
             }
             catch (Exception p_objEx)
             {
@@ -1592,18 +1266,320 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objRdr != null)
                 {
                     objRdr.Dispose();
-                    objRdr = null;
                 }
-                if (objLocalCache != null)
+            }
+        }
+
+        private void GetGroupAndUserInfo(string p_sList, string p_sCarrierClaim, DbReader objRdr, ref string sRowData, LocalCache objLocalCache)
+        {
+            while (objRdr.Read())
+            {
+                XmlElement objLstRow = m_objXmlDoc.CreateElement("listrow");
+                int iGroupId = objRdr.GetInt32("GROUP_ID");
+                int iUserId = objRdr.GetInt32("USER_ID");
+                string sFirstName;
+                string sName = string.Empty;
+
+                if (iGroupId > 0)
                 {
-                    objLocalCache.Dispose();
-                    objLocalCache = null;
+                    m_objDsUserGrps.Tables[0].DefaultView.RowFilter = "GROUP_ID = " + iGroupId;
+                    if (m_objDsUserGrps.Tables[0].DefaultView.Count > 0)
+                        sName = m_objDsUserGrps.Tables[0].DefaultView[0]["GROUP_NAME"].ToString();
                 }
-                objNode = null;
-                objElm = null;
-                objNodeLst = null;
-                objLstRow = null;
-                objRowTxt = null;
+                else
+                {
+                    m_objDsUserTbl.Tables[0].DefaultView.RowFilter = "USER_ID = " + iUserId;
+                    if (m_objDsUserTbl.Tables[0].DefaultView.Count > 0)
+                    {
+                        sFirstName = m_objDsUserTbl.Tables[0].DefaultView[0]["FIRST_NAME"].ToString();
+                        sName = m_objDsUserTbl.Tables[0].DefaultView[0]["LAST_NAME"].ToString();
+                    }
+                    else
+                    {
+                        //If the user no longer eixsts, does not show this record
+                        continue;
+                    }
+                    if (sFirstName != "")
+                        sName = sName + ", " + sFirstName;
+                }
+
+                XmlNode objNode = m_objXmlDoc.SelectSingleNode("//" + p_sList);
+                XmlNodeList objNodeLst = objNode.FirstChild.ChildNodes;
+                XmlElement objRowTxt = GetPopulateList(p_sList, objRdr, objLocalCache, objLstRow, sName, objNodeLst);
+
+                BindLimitsListNode(p_sList, p_sCarrierClaim, objRdr, objRowTxt);
+
+                objLstRow.AppendChild(objRowTxt);
+
+                objNode.AppendChild((XmlNode)objLstRow);              
+                sRowData = string.Join(objRowTxt.InnerText, ",", sRowData);
+            }
+        }
+
+        private void BindLimitsListNode(string p_sList, string p_sCarrierClaim, DbReader objRdr, XmlElement objRowTxt)
+        {
+            if (string.Compare(p_sCarrierClaim, "0") == 0)
+            {
+                switch (p_sList)
+                {
+                    case "ReserveLimitsList":
+                        objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
+                                            objRdr.GetInt32("USER_ID").ToString() + "|" +
+                                            objRdr.GetInt32("LINE_OF_BUS_CODE").ToString() + "|" +
+                                            objRdr.GetInt32("RESERVE_TYPE_CODE").ToString();
+
+
+                        break;
+                    case "PrintCheckLimitsList":
+                        objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
+                                            objRdr.GetInt32("USER_ID").ToString() + "|" +
+                                            objRdr.GetInt32("LINE_OF_BUS_CODE").ToString();
+
+                        break;
+                    case "PaymentLimitsList":
+                        objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
+                                            objRdr.GetInt32("USER_ID").ToString() + "|" +
+                                            objRdr.GetInt32("LINE_OF_BUS_CODE").ToString();
+                        break;
+                    case "PayDetailLimitsList":
+                        objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
+                                            objRdr.GetInt32("USER_ID").ToString() + "|" +
+                                            objRdr.GetInt32("LINE_OF_BUS_CODE").ToString() + "|" +
+
+                                            objRdr.GetInt32("RESERVE_TYPE_CODE").ToString();
+                        break;
+                    case "ClaimLimitsList":
+                        objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
+                                            objRdr.GetInt32("USER_ID").ToString() + "|" +
+                                            objRdr.GetInt32("CLAIM_TYPE_CODE").ToString() + "|" +
+                                            objRdr.GetInt32("CLAIM_STATUS_CODE").ToString();
+                        break;
+                    case "EventTypeList":
+                        objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
+                                            objRdr.GetInt32("USER_ID").ToString() + "|" +
+                                            objRdr.GetInt32("EVENT_TYPE_CODE").ToString();
+                        break;
+                    case "PerClaimPayLimitsList":
+                        objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
+                                            objRdr.GetInt32("USER_ID").ToString() + "|" +
+                                            objRdr.GetInt32("LINE_OF_BUS_CODE").ToString() + "|" +
+                                            objRdr.GetInt32("RES_TYPE_CODE").ToString() + "|" +
+                                           objRdr.GetInt32("CLAIM_TYPE_CODE").ToString() + "|" +
+                                             objRdr.GetInt16("HAS_OVERRIDE_AUTHORITY").ToString() + "|" +
+                                            objRdr.GetInt16("PREVENT_PAYMENTS_ABOVE_LIMITS").ToString();
+                        break;
+
+                    case "ClaimsTotalIncurredLimitsList":
+                        objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
+                                            objRdr.GetInt32("USER_ID").ToString() + "|" +
+                                            objRdr.GetInt32("LINE_OF_BUS_CODE").ToString() + "|" +
+                                            objRdr.GetInt32("CLAIM_TYPE_CODE").ToString();
+                        break;
+
+                }
+            }
+            else
+            {
+
+                switch (p_sList)
+                {
+                    case "ReserveLimitsList":
+                        objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
+                                            objRdr.GetInt32("USER_ID").ToString() + "|" +
+                                            objRdr.GetInt32("LINE_OF_BUS_CODE").ToString() + "|" +
+                                            objRdr.GetInt32("RESERVE_TYPE_CODE").ToString() + "|" +
+                                            objRdr.GetInt32("CLAIM_TYPE_CODE").ToString();
+
+                        break;
+                    case "PrintCheckLimitsList":
+                        objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
+                                            objRdr.GetInt32("USER_ID").ToString() + "|" +
+                                            objRdr.GetInt32("LINE_OF_BUS_CODE").ToString() + "|" +
+                                            objRdr.GetInt32("CLAIM_TYPE_CODE").ToString();
+                        break;
+                    case "PaymentLimitsList":
+                        objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
+                                            objRdr.GetInt32("USER_ID").ToString() + "|" +
+                                            objRdr.GetInt32("LINE_OF_BUS_CODE").ToString() + "|" +
+                                            objRdr.GetInt32("CLAIM_TYPE_CODE").ToString();
+                        break;
+                    case "PayDetailLimitsList":
+                        objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
+                                            objRdr.GetInt32("USER_ID").ToString() + "|" +
+                                            objRdr.GetInt32("LINE_OF_BUS_CODE").ToString() + "|" +
+                                            objRdr.GetInt32("RESERVE_TYPE_CODE").ToString() + "|" +
+                                            objRdr.GetInt32("CLAIM_TYPE_CODE").ToString();
+                        break;
+                    case "ClaimLimitsList":
+                        objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
+                                            objRdr.GetInt32("USER_ID").ToString() + "|" +
+                                            objRdr.GetInt32("CLAIM_TYPE_CODE").ToString() + "|" +
+                                            objRdr.GetInt32("CLAIM_STATUS_CODE").ToString();
+                        break;
+                    case "EventTypeList":
+                        objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
+                                            objRdr.GetInt32("USER_ID").ToString() + "|" +
+                                            objRdr.GetInt32("EVENT_TYPE_CODE").ToString();
+                        break;
+                    case "PerClaimPayLimitsList":
+                        objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
+                                            objRdr.GetInt32("USER_ID").ToString() + "|" +
+                                            objRdr.GetInt32("LINE_OF_BUS_CODE").ToString() + "|" +
+                                            objRdr.GetInt32("RES_TYPE_CODE").ToString() + "|" +
+                                            objRdr.GetInt32("CLAIM_TYPE_CODE").ToString() + "|" +
+                                             objRdr.GetInt16("HAS_OVERRIDE_AUTHORITY").ToString() + "|" +
+                                             objRdr.GetInt16("PREVENT_PAYMENTS_ABOVE_LIMITS").ToString();
+                        break;
+
+                    case "ClaimsTotalIncurredLimitsList":
+                        objRowTxt.InnerText = objRdr.GetInt32("GROUP_ID").ToString() + "|" +
+                                            objRdr.GetInt32("USER_ID").ToString() + "|" +
+                                            objRdr.GetInt32("LINE_OF_BUS_CODE").ToString() + "|" +
+                                             objRdr.GetInt32("CLAIM_TYPE_CODE").ToString();
+                        break;
+
+                }
+            }
+        }
+
+        private XmlElement GetPopulateList(string p_sList, DbReader objRdr, LocalCache objLocalCache, XmlElement objLstRow, string sName, XmlNodeList objNodeLst)
+        {
+            XmlElement objRowTxt;
+            //Populate the list
+            for (int i = 0; i < objNodeLst.Count - 1; i++)
+            {
+                objRowTxt = m_objXmlDoc.CreateElement(objNodeLst[i].Name);
+
+                BindInnerTextDetails(p_sList, objRdr, objLocalCache, sName, objNodeLst, objRowTxt, i);
+                objLstRow.AppendChild(objRowTxt);
+            }
+
+            objRowTxt = m_objXmlDoc.CreateElement("RowId");
+            return objRowTxt;
+        }
+
+        private void BindInnerTextDetails(string p_sList, DbReader objRdr, LocalCache objLocalCache, string sName, XmlNodeList objNodeLst, XmlElement objRowTxt, int i)
+        {
+            string sShortCode = string.Empty;
+            string sDesc = string.Empty;
+
+            string sColName = objNodeLst[i].Name;
+            switch (sColName)
+            {
+                case "Group":
+                    objRowTxt.InnerText = sName;
+                    break;
+                case "Max":
+                    objRowTxt.InnerText = objRdr.GetDouble("MAX_AMOUNT").ToString();
+                    break;
+                case "ResType":
+                    GetClaimPayLimitNode(p_sList, objRdr, objLocalCache, objRowTxt);
+                    break;
+                case "ClaimType":
+                    GetClaimTypeNode(objRdr, objLocalCache, objRowTxt);
+                    break;
+                case "ClaimStatus":
+                    GetClaimStatusNode(objRdr, objLocalCache, objRowTxt);
+                    break;
+                case "Access":
+                    if (objRdr.GetInt16("ACCESS_FLAG").ToString() == "1" || objRdr.GetInt16("ACCESS_FLAG").ToString() == "-1")
+                        objRowTxt.InnerText = "Yes";
+                    else
+                        objRowTxt.InnerText = "No";
+                    break;
+                case "Create":
+                    if (objRdr.GetInt16("CREATE_FLAG").ToString() == "1" || objRdr.GetInt16("CREATE_FLAG").ToString() == "-1")
+                        objRowTxt.InnerText = "Yes";
+                    else
+                        objRowTxt.InnerText = "No";
+                    break;
+                case "EventType":
+                    objLocalCache.GetCodeInfo(Conversion.ConvertStrToInteger(objRdr.GetInt32("EVENT_TYPE_CODE").ToString()), ref sShortCode, ref sDesc, m_iLangCode);
+
+                    objRowTxt.InnerText = sShortCode + " " + sDesc;
+                    break;
+
+                case "OverRideAuthority":
+                    if (objRdr.GetInt16("HAS_OVERRIDE_AUTHORITY").ToString() == "1")
+                        objRowTxt.InnerText = "Yes";
+                    else
+                        objRowTxt.InnerText = "No";
+                    break;
+                case "PreventPaymentAboveLimit":
+                    if (objRdr.GetInt16("PREVENT_PAYMENTS_ABOVE_LIMITS").ToString() == "1")
+                        objRowTxt.InnerText = "Yes";
+                    else
+                        objRowTxt.InnerText = "No";
+                    break;
+            }
+        }
+
+        private void GetClaimStatusNode(DbReader objRdr, LocalCache objLocalCache, XmlElement objRowTxt)
+        {
+            string sShortCode = string.Empty;
+            string sDesc = string.Empty;
+
+            if (objRdr.GetInt32("CLAIM_STATUS_CODE").ToString() == "0")
+            {
+                objRowTxt.InnerText = "--ALL--";
+            }
+            else
+            {
+
+                objLocalCache.GetCodeInfo(Conversion.ConvertStrToInteger(objRdr.GetInt32("CLAIM_STATUS_CODE").ToString()), ref sShortCode, ref sDesc, m_iLangCode);
+                objRowTxt.InnerText = sShortCode + " " + sDesc;
+            }
+        }
+
+        private void GetClaimTypeNode(DbReader objRdr, LocalCache objLocalCache, XmlElement objRowTxt)
+        {
+            string sShortCode = string.Empty;
+            string sDesc = string.Empty;
+
+            if (objRdr.GetInt32("CLAIM_TYPE_CODE").ToString() == "0")
+            {
+                objRowTxt.InnerText = "--ALL--";
+            }
+            else
+            {
+                objLocalCache.GetCodeInfo(Conversion.ConvertStrToInteger(objRdr.GetInt32("CLAIM_TYPE_CODE").ToString()), ref sShortCode, ref sDesc, m_iLangCode);
+                objRowTxt.InnerText = sShortCode + " " + sDesc;
+            }
+        }
+
+        private void GetClaimPayLimitNode(string p_sList, DbReader objRdr, LocalCache objLocalCache, XmlElement objRowTxt)
+        {
+            string sShortCode = string.Empty;
+            string sDesc = string.Empty;
+
+            if (p_sList == "PerClaimPayLimitsList")
+            {
+                if (objRdr.GetInt32("RES_TYPE_CODE").ToString() == "0")
+                {
+
+                    objRowTxt.InnerText = "---ALL---";
+
+                }
+                else
+                {
+
+                    objLocalCache.GetCodeInfo(Conversion.ConvertStrToInteger(objRdr.GetInt32("RES_TYPE_CODE").ToString()), ref sShortCode, ref sDesc, m_iLangCode);
+                    objRowTxt.InnerText = sShortCode + " " + sDesc;
+                }
+            }
+            else
+            {
+                if (objRdr.GetInt32("RESERVE_TYPE_CODE").ToString() == "0")
+                {
+
+                    objRowTxt.InnerText = "---ALL---";
+
+                }
+                else
+                {
+                    objLocalCache.GetCodeInfo(Conversion.ConvertStrToInteger(objRdr.GetInt32("RESERVE_TYPE_CODE").ToString()), ref sShortCode, ref sDesc, m_iLangCode);
+                    objRowTxt.InnerText = sShortCode + " " + sDesc;
+                }
             }
         }
 
@@ -1616,6 +1592,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         public void Dispose()
         {
+            Dispose(true);
+            GC.SuppressFinalize(this);
+        }
+
+        protected virtual void Dispose(bool disposing)
+        {
             if (m_objDsUserGrps != null)
                 m_objDsUserGrps.Dispose();
             if (m_objDsUserTbl != null)
@@ -1626,7 +1608,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         #endregion
 
         #region Case Sensitiveness
-       
+
         /// <summary>
         /// Finds the case sensitiveness for Oracle database
         /// </summary>
@@ -1634,29 +1616,24 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private bool IsCaseInSensitveSearch()
         {
             int iResult;
-            string sSQL = "";
             DbReader objReader = null;
 
             try
             {
-                sSQL = "SELECT * FROM SYS_PARMS";
+                string sSQL = "SELECT * FROM SYS_PARMS";
                 objReader = DbFactory.GetDbReader(m_sConnStr, sSQL);
 
-                if (objReader != null)
+                if (objReader != null && objReader.Read())
                 {
-                    if (objReader.Read())
-                    {
-                        iResult = objReader.GetInt("ORACLE_CASE_INS");
-                        objReader.Close();
-                        if (iResult == 1 || iResult == -1)
-                            return true;
-                    }
+                    iResult = objReader.GetInt("ORACLE_CASE_INS");
+                    objReader.Close();
+                    if (iResult == 1 || iResult == -1)
+                        return true;
                 }
             }
-           
-            catch (RMAppException p_objExp)
+            catch (RMAppException)
             {
-                throw p_objExp;
+                throw;
             }
             catch (Exception p_objException)
             {
