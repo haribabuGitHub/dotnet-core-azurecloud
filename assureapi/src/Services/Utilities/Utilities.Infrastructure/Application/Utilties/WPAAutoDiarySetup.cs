@@ -1468,7 +1468,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlElement objRootElement = null;
             XmlElement objChildElement = null;
 
-            DbReader objRdr = null;
+            
             string sSQL = string.Empty;
 
             try
@@ -1529,12 +1529,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 throw new RMAppException(Globalization.GetString("WPAAutoDiarySetup.GetAutoDiaryWorkActivities.Err", m_iClientId), p_objEx);
             }
             finally
-            {
-                if (objRdr != null)
-                {
-                    objRdr.Dispose();
-                    objRdr = null;
-                }
+            {               
                 objReturnDoc = null;
                 objRootElement = null;
                 objChildElement = null;
