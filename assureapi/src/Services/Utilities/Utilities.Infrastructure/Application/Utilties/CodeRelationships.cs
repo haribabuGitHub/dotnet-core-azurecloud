@@ -6,6 +6,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     using System;
     using System.Collections;
+    using System.Collections.Generic;
     using System.Data;
     using System.Text;
     using System.Xml;
@@ -24,19 +25,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     /// </summary>
     public class CodeRelationships : UtilitiesBase
     {
-        private string dboUserId = string.Empty;
-        private int langCode = 0;
-        private int clientId = 0;
+        private readonly string dboUserId = string.Empty;
+        private readonly int clientId = 0;
 
         /// <summary>
         /// Connection String List property.
         /// </summary>
-        private ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
 
         /// <summary>
         /// IConfiguration Service.
         /// </summary>
-        private IConfiguration localConfig;
+        private readonly IConfiguration localConfig;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="CodeRelationships"/> class.
@@ -84,18 +84,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Gets or sets languageCode.
         /// </summary>
-        public int LanguageCode
-        {
-            get
-            {
-                return this.langCode;
-            }
-
-            set
-            {
-                this.langCode = value;
-            }
-        }
+        public int LanguageCode { get; set; } = 0;
 
         /// <summary>
         /// Gets the data for code Realtionship Load screen.
@@ -104,181 +93,100 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>XmlDocument.</returns>
         public XmlDocument Get(XmlDocument p_objDoc)
         {
-            XmlNode objNode = null;
+            XmlNode objNode ;
             int tableId1 = 0;
             int tableId2 = 0;
             XmlDocument objXmlDocument = null;
-            string relationshipId = string.Empty;
+            string relationshipId;
             int subTableId = 0;
-            int notDet = 0;
-            int dedTypeTable = 0;
+            int notDet;
+            int dedTypeTable;
             bool coverageToReserve = false;
-            SysSettings objsettings = null;
-            string codeIdList = string.Empty;
+            SysSettings objsettings;
             try
             {
                 objsettings = new SysSettings(this.ConnectString, this.clientId, this.localConfig, this.connectionStrings);
                 using (DbConnection objCon = DbFactory.GetDbConnection(this.ConnectString))
                 {
                     objCon.Open();
-                    using (LocalCache objCache = new LocalCache(this.ConnectString, this.clientId, this.localConfig, this.connectionStrings))
+                    using LocalCache objCache = new LocalCache(this.ConnectString, this.clientId, this.localConfig, this.connectionStrings);
+                    dedTypeTable = objCache.GetTableId("DEDUCTIBLE_TYPE");
+                    notDet = objCache.GetCodeId("None", "DEDUCTIBLE_TYPE");
+                    int iStateTableId = objCache.GetTableId("STATES");
+                    objXmlDocument = new XmlDocument();
+                    objXmlDocument = p_objDoc;
+
+                    objNode = objXmlDocument.SelectSingleNode("//control[@name='cvgToRsvTypeShortId']");
+                    if (objNode != null)
                     {
-                        dedTypeTable = objCache.GetTableId("DEDUCTIBLE_TYPE");
-                        notDet = objCache.GetCodeId("None", "DEDUCTIBLE_TYPE");
-                        int iStateTableId = objCache.GetTableId("STATES");
-                        objXmlDocument = new XmlDocument();
-                        objXmlDocument = p_objDoc;
-
-                        objNode = objXmlDocument.SelectSingleNode("//control[@name='cvgToRsvTypeShortId']");
-                        if (objNode != null)
-                        {
-                            objNode.InnerText = objCache.GetCodeId("CTTORT", "CODE_REL_TYPE").ToString();
-                        }
-
-                        objNode = objXmlDocument.SelectSingleNode("//control[@name='cvgToTransTypeShortId']");
-                        if (objNode != null)
-                        {
-                            objNode.InnerText = objCache.GetCodeId("CTTOTT", "CODE_REL_TYPE").ToString();
-                        }
-
-                        objNode = objXmlDocument.SelectSingleNode("//control[@name='cboRelationshipType']");
-                        relationshipId = objNode.InnerText;
-
-                        this.LoadRelationShipType(objXmlDocument, objsettings, objCache);
-
-                        if (string.Equals(relationshipId, "0") || string.Equals(relationshipId, objCache.GetCodeId("CTTOLC", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            objNode.InnerText = objCache.GetCodeId("CTTOLC", "CODE_REL_TYPE").ToString();
-                            tableId1 = objCache.GetTableId("CLAIM_TYPE");
-                            tableId2 = objCache.GetTableId("LOSS_COMPONENT");
-                            subTableId = objCache.GetTableId("CLAIM_AND_LOSS_COMPONENT");
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("POLTOCT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            tableId1 = objCache.GetTableId("CLAIM_TYPE");
-                            tableId2 = objCache.GetTableId("POLICY_CLAIM_LOB");
-                            subTableId = objCache.GetTableId("POLICY_LOB_AND_CLAIM_TYPE");
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("POLTOCT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            tableId1 = objCache.GetTableId("CLAIM_TYPE");
-                            tableId2 = objCache.GetTableId("POLICY_CLAIM_LOB");
-                            subTableId = objCache.GetTableId("POLICY_LOB_AND_CLAIM_TYPE");
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("RCCRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase) || string.Equals(relationshipId, objCache.GetCodeId("RCCRTN", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            tableId1 = (int)TableIDs.COMPONENT;
-                            tableId2 = (int)TableIDs.ROLE;
-                            subTableId = objCache.GetTableId("ROL_AND_COMP");
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("CTTORT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            tableId1 = objCache.GetTableId("COVERAGE_TYPE");
-                            tableId2 = objCache.GetTableId("RESERVE_TYPE");
-                            subTableId = objCache.GetTableId("CVG_TYPE_AND_RSV_TYPE");
-                            coverageToReserve = true;
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("CTTOTT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            tableId1 = objCache.GetTableId("COVERAGE_TYPE");
-                            tableId2 = objCache.GetTableId("TRANS_TYPES");
-                            subTableId = objCache.GetTableId("CVG_TYPE_AND_TRANS_TYPE");
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("DECTOROLE", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            tableId1 = objCache.GetTableId("DECEASED");
-                            tableId2 = (int)TableIDs.ROLE;
-                            subTableId = objCache.GetTableId("DECEASED_AND_ROLE");
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("DOTODAN", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            tableId1 = objCache.GetTableId("DOCUMENT_CODE");
-                            tableId2 = objCache.GetTableId("DOCUMENT_ACTION_CODE");
-                            subTableId = objCache.GetTableId("DO_AND_DAN");
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("FOTOFAN", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            tableId1 = objCache.GetTableId("FORMS_CODE");
-                            tableId2 = objCache.GetTableId("FORM_ACTION_CODE");
-                            subTableId = objCache.GetTableId("FO_AND_FAN");
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("WFTOFO", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            tableId1 = objCache.GetTableId("WORKFLOW_CODE");
-                            tableId2 = objCache.GetTableId("FORMS_CODE");
-                            subTableId = objCache.GetTableId("WF_AND_FM");
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("RECRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            tableId1 = (int)TableIDs.ROLE;
-                            tableId2 = (int)TableIDs.ROLE_TO_EXCLUDE;
-                            subTableId = objCache.GetTableId("ROL_AND_EXC");
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("POLTOPT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            tableId1 = objCache.GetTableId("POLICY_CLAIM_LOB");
-                            tableId2 = objCache.GetTableId("POLICY_TYPES");
-                            subTableId = objCache.GetTableId("POLICY_LOB_AND_POLICY_TYPE");
-                        }
-                        else if (string.Compare(relationshipId, objCache.GetCodeId("DEDTOCOVT", "CODE_REL_TYPE").ToString(), true) == 0)
-                        {
-                            tableId1 = objCache.GetTableId("DEDUCTIBLE_TYPE");
-                            tableId2 = objCache.GetTableId("COVERAGE_TYPE");
-                            subTableId = objCache.GetTableId("DED_TYPE_AND_COV_TYPE");
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("JDTOAIA12", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            tableId1 = objCache.GetTableId("AIA_CODE_12");
-                            tableId2 = objCache.GetTableId("STATES");
-                            subTableId = objCache.GetTableId("STATES_AND_AIA_CODE_12");
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("JDTOAIA34", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            tableId1 = objCache.GetTableId("AIA_CODE_34");
-                            tableId2 = objCache.GetTableId("STATES");
-                            subTableId = objCache.GetTableId("STATES_AND_AIA_CODE_34");
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("JDTOAIA56", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            tableId1 = objCache.GetTableId("AIA_CODE_56");
-                            tableId2 = objCache.GetTableId("STATES");
-                            subTableId = objCache.GetTableId("STATES_AND_AIA_CODE_56");
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("RTTOLT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            tableId2 = objCache.GetTableId("RESERVE_TYPE");
-                            tableId1 = objCache.GetTableId("LIMIT_TYPE_CODE");
-                            subTableId = objCache.GetTableId("RSV_TYPE_AND_LIMIT_TYPE");
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("RTTODC", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            tableId1 = objCache.GetTableId("DAYS_CALC_METHOD_CODE");
-                            tableId2 = objCache.GetTableId("RESERVE_TYPE");
-                            subTableId = objCache.GetTableId("RESERVE_TYP_AND_DAYS_CAL_METH");
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("RETOFM", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            tableId1 = objCache.GetTableId("RULE_ENGINE_TYPE");
-                            tableId2 = objCache.GetTableId("BUSSINESS_FUNCTIONS");
-                            subTableId = objCache.GetTableId("RULE_ENGINE_FUNCTIONALITY");
-                        }
-
-                        this.LoadRelationShipSubType(objXmlDocument, subTableId);
-
-                        objNode = objXmlDocument.SelectSingleNode("//control[@name='cboRelationshipSubType']");
-                        if (objNode.InnerText == "0")
-                        {
-                            XmlNode objNode1 = objXmlDocument.SelectSingleNode("//control[@name='lstRelationshipSubType']");
-                            if (objNode1.HasChildNodes)
-                            {
-                                objNode.InnerText = objNode1.FirstChild.Attributes["value"].Value;
-                            }
-                        }
-
-                        this.GetComponentCodeList(objXmlDocument, tableId1, iStateTableId, coverageToReserve, objCache, false);
-                        this.GetComponentCodeList(objXmlDocument, tableId2, iStateTableId, coverageToReserve, objCache, true);
-                        objCon.Close();
+                        objNode.InnerText = objCache.GetCodeId("CTTORT", "CODE_REL_TYPE").ToString();
                     }
+
+                    objNode = objXmlDocument.SelectSingleNode("//control[@name='cvgToTransTypeShortId']");
+                    if (objNode != null)
+                    {
+                        objNode.InnerText = objCache.GetCodeId("CTTOTT", "CODE_REL_TYPE").ToString();
+                    }
+
+                    objNode = objXmlDocument.SelectSingleNode("//control[@name='cboRelationshipType']");
+                    relationshipId = objNode.InnerText;
+
+                    this.LoadRelationShipType(objXmlDocument, objsettings, objCache);
+
+                    this.GetValuesFromXML(ref objNode, ref tableId1, ref tableId2, relationshipId, ref subTableId, ref coverageToReserve, objCache);
+
+                    if (string.Equals(relationshipId, objCache.GetCodeId("JDTOAIA12", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        tableId1 = objCache.GetTableId("AIA_CODE_12");
+                        tableId2 = objCache.GetTableId("STATES");
+                        subTableId = objCache.GetTableId("STATES_AND_AIA_CODE_12");
+                    }
+                    else if (string.Equals(relationshipId, objCache.GetCodeId("JDTOAIA34", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        tableId1 = objCache.GetTableId("AIA_CODE_34");
+                        tableId2 = objCache.GetTableId("STATES");
+                        subTableId = objCache.GetTableId("STATES_AND_AIA_CODE_34");
+                    }
+                    else if (string.Equals(relationshipId, objCache.GetCodeId("JDTOAIA56", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        tableId1 = objCache.GetTableId("AIA_CODE_56");
+                        tableId2 = objCache.GetTableId("STATES");
+                        subTableId = objCache.GetTableId("STATES_AND_AIA_CODE_56");
+                    }
+                    else if (string.Equals(relationshipId, objCache.GetCodeId("RTTOLT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        tableId2 = objCache.GetTableId("RESERVE_TYPE");
+                        tableId1 = objCache.GetTableId("LIMIT_TYPE_CODE");
+                        subTableId = objCache.GetTableId("RSV_TYPE_AND_LIMIT_TYPE");
+                    }
+                    else if (string.Equals(relationshipId, objCache.GetCodeId("RTTODC", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        tableId1 = objCache.GetTableId("DAYS_CALC_METHOD_CODE");
+                        tableId2 = objCache.GetTableId("RESERVE_TYPE");
+                        subTableId = objCache.GetTableId("RESERVE_TYP_AND_DAYS_CAL_METH");
+                    }
+                    else if (string.Equals(relationshipId, objCache.GetCodeId("RETOFM", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        tableId1 = objCache.GetTableId("RULE_ENGINE_TYPE");
+                        tableId2 = objCache.GetTableId("BUSSINESS_FUNCTIONS");
+                        subTableId = objCache.GetTableId("RULE_ENGINE_FUNCTIONALITY");
+                    }
+
+                    this.LoadRelationShipSubType(objXmlDocument, subTableId);
+
+                    objNode = objXmlDocument.SelectSingleNode("//control[@name='cboRelationshipSubType']");
+                    if (objNode.InnerText == "0")
+                    {
+                        XmlNode objNode1 = objXmlDocument.SelectSingleNode("//control[@name='lstRelationshipSubType']");
+                        if (objNode1.HasChildNodes)
+                        {
+                            objNode.InnerText = objNode1.FirstChild.Attributes["value"].Value;
+                        }
+                    }
+
+                    this.GetComponentCodeList(objXmlDocument, tableId1, iStateTableId, coverageToReserve, objCache, false);
+                    this.GetComponentCodeList(objXmlDocument, tableId2, iStateTableId, coverageToReserve, objCache, true);
+                    objCon.Close();
                 }
 
                 return objXmlDocument;
@@ -289,6 +197,85 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
+        private void GetValuesFromXML( ref XmlNode objNode, ref int tableId1, ref int tableId2, string relationshipId, ref int subTableId, ref bool coverageToReserve, LocalCache objCache)
+        {
+            if (string.Equals(relationshipId, "0") || string.Equals(relationshipId, objCache.GetCodeId("CTTOLC", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                objNode.InnerText = objCache.GetCodeId("CTTOLC", "CODE_REL_TYPE").ToString();
+                tableId1 = objCache.GetTableId("CLAIM_TYPE");
+                tableId2 = objCache.GetTableId("LOSS_COMPONENT");
+                subTableId = objCache.GetTableId("CLAIM_AND_LOSS_COMPONENT");
+            }
+            else if (string.Equals(relationshipId, objCache.GetCodeId("POLTOCT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("CLAIM_TYPE");
+                tableId2 = objCache.GetTableId("POLICY_CLAIM_LOB");
+                subTableId = objCache.GetTableId("POLICY_LOB_AND_CLAIM_TYPE");
+            }
+
+            else if (string.Equals(relationshipId, objCache.GetCodeId("RCCRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase) || string.Equals(relationshipId, objCache.GetCodeId("RCCRTN", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = (int)TableIDs.COMPONENT;
+                tableId2 = (int)TableIDs.ROLE;
+                subTableId = objCache.GetTableId("ROL_AND_COMP");
+            }
+            else if (string.Equals(relationshipId, objCache.GetCodeId("CTTORT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("COVERAGE_TYPE");
+                tableId2 = objCache.GetTableId("RESERVE_TYPE");
+                subTableId = objCache.GetTableId("CVG_TYPE_AND_RSV_TYPE");
+                coverageToReserve = true;
+            }
+            else if (string.Equals(relationshipId, objCache.GetCodeId("CTTOTT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("COVERAGE_TYPE");
+                tableId2 = objCache.GetTableId("TRANS_TYPES");
+                subTableId = objCache.GetTableId("CVG_TYPE_AND_TRANS_TYPE");
+            }
+            else if (string.Equals(relationshipId, objCache.GetCodeId("DECTOROLE", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("DECEASED");
+                tableId2 = (int)TableIDs.ROLE;
+                subTableId = objCache.GetTableId("DECEASED_AND_ROLE");
+            }
+            else if (string.Equals(relationshipId, objCache.GetCodeId("DOTODAN", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("DOCUMENT_CODE");
+                tableId2 = objCache.GetTableId("DOCUMENT_ACTION_CODE");
+                subTableId = objCache.GetTableId("DO_AND_DAN");
+            }
+            else if (string.Equals(relationshipId, objCache.GetCodeId("FOTOFAN", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("FORMS_CODE");
+                tableId2 = objCache.GetTableId("FORM_ACTION_CODE");
+                subTableId = objCache.GetTableId("FO_AND_FAN");
+            }
+            else if (string.Equals(relationshipId, objCache.GetCodeId("WFTOFO", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("WORKFLOW_CODE");
+                tableId2 = objCache.GetTableId("FORMS_CODE");
+                subTableId = objCache.GetTableId("WF_AND_FM");
+            }
+            else if (string.Equals(relationshipId, objCache.GetCodeId("RECRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = (int)TableIDs.ROLE;
+                tableId2 = (int)TableIDs.ROLE_TO_EXCLUDE;
+                subTableId = objCache.GetTableId("ROL_AND_EXC");
+            }
+            else if (string.Equals(relationshipId, objCache.GetCodeId("POLTOPT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("POLICY_CLAIM_LOB");
+                tableId2 = objCache.GetTableId("POLICY_TYPES");
+                subTableId = objCache.GetTableId("POLICY_LOB_AND_POLICY_TYPE");
+            }
+            else if (string.Compare(relationshipId, objCache.GetCodeId("DEDTOCOVT", "CODE_REL_TYPE").ToString(), true) == 0)
+            {
+                tableId1 = objCache.GetTableId("DEDUCTIBLE_TYPE");
+                tableId2 = objCache.GetTableId("COVERAGE_TYPE");
+                subTableId = objCache.GetTableId("DED_TYPE_AND_COV_TYPE");
+            }
+        }
+
         /// <summary>
         /// Gets the Relationship Sub Data for code Realtionship screen.
         /// </summary>
@@ -296,227 +283,84 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>XmlDocument.</returns>
         public XmlDocument GetSubData(XmlDocument p_objDoc)
         {
-            XmlNode objNode = null;
+            XmlNode objNode;
             int tableId1 = 0;
             int tableId2 = 0;
             XmlDocument objXmlDocument = null;
-            string relationshipId = string.Empty;
-            string subRelationShipId = string.Empty;
+            string relationshipId;
+            string subRelationShipId;
             int subTableId = 0;
-            string codeIdList = string.Empty;
             bool coverageToReserve = false;
             try
             {
                 using (DbConnection objCon = DbFactory.GetDbConnection(this.ConnectString))
                 {
-                    using (LocalCache objCache = new LocalCache(this.ConnectString, this.clientId, this.localConfig, this.connectionStrings))
+                    using LocalCache objCache = new LocalCache(this.ConnectString, this.clientId, this.localConfig, this.connectionStrings);
+                    int iStateTableId = objCache.GetTableId("STATES");
+                    objXmlDocument = new XmlDocument();
+                    objXmlDocument = p_objDoc;
+
+                    objNode = objXmlDocument.SelectSingleNode("//control[@name='cvgToRsvTypeShortId']");
+                    if (objNode != null)
                     {
-                        int iStateTableId = objCache.GetTableId("STATES");
-                        objXmlDocument = new XmlDocument();
-                        objXmlDocument = p_objDoc;
-
-                        objNode = objXmlDocument.SelectSingleNode("//control[@name='cvgToRsvTypeShortId']");
-                        if (objNode != null)
-                        {
-                            objNode.InnerText = objCache.GetCodeId("CTTORT", "CODE_REL_TYPE").ToString();
-                        }
-
-                        objNode = objXmlDocument.SelectSingleNode("//control[@name='cvgToTransTypeShortId']");
-                        if (objNode != null)
-                        {
-                            objNode.InnerText = objCache.GetCodeId("CTTOTT", "CODE_REL_TYPE").ToString();
-                        }
-
-                        SysSettings objsettings = new SysSettings(this.ConnectString, this.clientId, this.localConfig, this.connectionStrings);
-                        this.LoadRelationShipType(objXmlDocument, objsettings, objCache);
-
-                        objNode = objXmlDocument.SelectSingleNode("//control[@name='cboRelationshipType']");
-                        relationshipId = objNode.InnerText;
-
-                        objNode = objXmlDocument.SelectSingleNode("//control[@name='cboRelationshipSubType']");
-                        subRelationShipId = objNode.InnerText;
-
-                        if (string.Equals(relationshipId, "0"))
-                        {
-                            tableId1 = objCache.GetTableId("CLAIM_TYPE");
-                            tableId2 = objCache.GetTableId("LOSS_COMPONENT");
-                            subTableId = objCache.GetTableId("CLAIM_AND_LOSS_COMPONENT");
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("CTTOLC", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            subTableId = objCache.GetTableId("CLAIM_AND_LOSS_COMPONENT");
-                            if (string.Equals(subRelationShipId, objCache.GetCodeId("CTTOLC", "CLAIM_AND_LOSS_COMPONENT").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("CLAIM_TYPE");
-                                tableId2 = objCache.GetTableId("LOSS_COMPONENT");
-                            }
-                            else if (string.Equals(subRelationShipId, objCache.GetCodeId("LCTOCT", "CLAIM_AND_LOSS_COMPONENT").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("LOSS_COMPONENT");
-                                tableId2 = objCache.GetTableId("CLAIM_TYPE");
-                            }
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("POLTOCT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            subTableId = objCache.GetTableId("POLICY_LOB_AND_CLAIM_TYPE");
-                            if (string.Equals(subRelationShipId, objCache.GetCodeId("POLTOCT", "POLICY_LOB_AND_CLAIM_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("POLICY_CLAIM_LOB");
-                                tableId2 = objCache.GetTableId("CLAIM_TYPE");
-                            }
-                            else if (string.Equals(subRelationShipId, objCache.GetCodeId("CTTOPOL", "POLICY_LOB_AND_CLAIM_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("CLAIM_TYPE");
-                                tableId2 = objCache.GetTableId("POLICY_CLAIM_LOB");
-                            }
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("RCCRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase) || string.Equals(relationshipId, objCache.GetCodeId("RCCRTN", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            subTableId = objCache.GetTableId("ROL_AND_COMP");
-                            if (string.Equals(subRelationShipId, objCache.GetCodeId("RLTCO", "ROL_AND_COMP").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = (int)TableIDs.ROLE;
-                                tableId2 = (int)TableIDs.COMPONENT;
-                            }
-                            else if (string.Equals(subRelationShipId, objCache.GetCodeId("COTRL", "ROL_AND_COMP").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = (int)TableIDs.COMPONENT;
-                                tableId2 = (int)TableIDs.ROLE;
-                            }
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("CTTORT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            subTableId = objCache.GetTableId("CVG_TYPE_AND_RSV_TYPE");
-                            coverageToReserve = true;
-                            if (string.Equals(subRelationShipId, objCache.GetCodeId("CLTORL", "CVG_TYPE_AND_RSV_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("COVERAGE_TYPE");
-                                tableId2 = objCache.GetTableId("RESERVE_TYPE");
-                            }
-                            else if (string.Equals(subRelationShipId, objCache.GetCodeId("RLTOCL", "CVG_TYPE_AND_RSV_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("RESERVE_TYPE");
-                                tableId2 = objCache.GetTableId("COVERAGE_TYPE");
-                            }
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("CTTOTT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            subTableId = objCache.GetTableId("CVG_TYPE_AND_TRANS_TYPE");
-                            tableId1 = objCache.GetTableId("COVERAGE_TYPE");
-                            tableId2 = objCache.GetTableId("TRANS_TYPES");
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("DECTOROLE", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            subTableId = objCache.GetTableId("DECEASED_AND_ROLE");
-                            tableId1 = objCache.GetTableId("DECEASED");
-                            tableId2 = (int)TableIDs.ROLE;
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("RECRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            tableId1 = (int)TableIDs.ROLE;
-                            tableId2 = (int)TableIDs.ROLE_TO_EXCLUDE;
-                            subTableId = objCache.GetTableId("ROL_AND_EXC");
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("POLTOPT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            subTableId = objCache.GetTableId("POLICY_LOB_AND_POLICY_TYPE");
-                            if (string.Equals(subRelationShipId, objCache.GetCodeId("POLTOPT", "POLICY_LOB_AND_POLICY_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("POLICY_CLAIM_LOB");
-                                tableId2 = objCache.GetTableId("POLICY_TYPES");
-                            }
-                            else if (string.Equals(subRelationShipId, objCache.GetCodeId("PTTOPOL", "POLICY_LOB_AND_POLICY_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("POLICY_TYPES");
-                                tableId2 = objCache.GetTableId("POLICY_CLAIM_LOB");
-                            }
-                        }
-                        else if (string.Compare(relationshipId, objCache.GetCodeId("DEDTOCOVT", "CODE_REL_TYPE").ToString(), true) == 0)
-                        {
-                            subTableId = objCache.GetTableId("DED_TYPE_AND_COV_TYPE");
-                            tableId1 = objCache.GetTableId("DEDUCTIBLE_TYPE");
-                            tableId2 = objCache.GetTableId("COVERAGE_TYPE");
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("JDTOAIA12", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            subTableId = objCache.GetTableId("STATES_AND_AIA_CODE_12");
-                            if (string.Equals(subRelationShipId, objCache.GetCodeId("JDTOAIA12", "STATES_AND_AIA_CODE_12").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("STATES");
-                                tableId2 = objCache.GetTableId("AIA_CODE_12");
-                            }
-                            else if (string.Equals(subRelationShipId, objCache.GetCodeId("AIA12TOJD", "STATES_AND_AIA_CODE_12").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("AIA_CODE_12");
-                                tableId2 = objCache.GetTableId("STATES");
-                            }
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("JDTOAIA34", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            subTableId = objCache.GetTableId("STATES_AND_AIA_CODE_34");
-                            if (string.Equals(subRelationShipId, objCache.GetCodeId("JDTOAIA34", "STATES_AND_AIA_CODE_34").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("STATES");
-                                tableId2 = objCache.GetTableId("AIA_CODE_34");
-                            }
-                            else if (string.Equals(subRelationShipId, objCache.GetCodeId("AIA34TOJD", "STATES_AND_AIA_CODE_34").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("AIA_CODE_34");
-                                tableId2 = objCache.GetTableId("STATES");
-                            }
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("JDTOAIA56", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            subTableId = objCache.GetTableId("STATES_AND_AIA_CODE_56");
-                            if (string.Equals(subRelationShipId, objCache.GetCodeId("JDTOAIA56", "STATES_AND_AIA_CODE_56").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("STATES");
-                                tableId2 = objCache.GetTableId("AIA_CODE_56");
-                            }
-                            else if (string.Equals(subRelationShipId, objCache.GetCodeId("AIA56TOJD", "STATES_AND_AIA_CODE_56").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("AIA_CODE_56");
-                                tableId2 = objCache.GetTableId("STATES");
-                            }
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("RTTOLT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            subTableId = objCache.GetTableId("RSV_TYPE_AND_LIMIT_TYPE");
-                            if (string.Equals(subRelationShipId, objCache.GetCodeId("RLTOLL", "RSV_TYPE_AND_LIMIT_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("RESERVE_TYPE");
-                                tableId2 = objCache.GetTableId("LIMIT_TYPE_CODE");
-                            }
-                            else if (string.Equals(subRelationShipId, objCache.GetCodeId("LLTORL", "RSV_TYPE_AND_LIMIT_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("LIMIT_TYPE_CODE");
-                                tableId2 = objCache.GetTableId("RESERVE_TYPE");
-                            }
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("RTTODC", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            if (string.Equals(subRelationShipId, objCache.GetCodeId("DCTORT", "RESERVE_TYP_AND_DAYS_CAL_METH").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("DAYS_CALC_METHOD_CODE");
-                                tableId2 = objCache.GetTableId("RESERVE_TYPE");
-                                subTableId = objCache.GetTableId("RESERVE_TYP_AND_DAYS_CAL_METH");
-                            }
-                        }
-                        else if (string.Equals(relationshipId, objCache.GetCodeId("RETOFM", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            if (string.Equals(subRelationShipId, objCache.GetCodeId("RETOF", "RULE_ENGINE_FUNCTIONALITY").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("RULE_ENGINE_TYPE");
-                                tableId2 = objCache.GetTableId("BUSSINESS_FUNCTIONS");
-                                subTableId = objCache.GetTableId("RULE_ENGINE_FUNCTIONALITY");
-                            }
-                        }
-
-                        this.LoadRelationShipSubType(objXmlDocument, subTableId);
-                        this.GetComponentCodeList(objXmlDocument, tableId1, iStateTableId, coverageToReserve, objCache, false);
-                        this.GetComponentCodeList(objXmlDocument, tableId2, iStateTableId, coverageToReserve, objCache, true);
-                        objCon.Close();
+                        objNode.InnerText = objCache.GetCodeId("CTTORT", "CODE_REL_TYPE").ToString();
                     }
+
+                    objNode = objXmlDocument.SelectSingleNode("//control[@name='cvgToTransTypeShortId']");
+                    if (objNode != null)
+                    {
+                        objNode.InnerText = objCache.GetCodeId("CTTOTT", "CODE_REL_TYPE").ToString();
+                    }
+
+                    SysSettings objsettings = new SysSettings(this.ConnectString, this.clientId, this.localConfig, this.connectionStrings);
+                    this.LoadRelationShipType(objXmlDocument, objsettings, objCache);
+
+                    objNode = objXmlDocument.SelectSingleNode("//control[@name='cboRelationshipType']");
+                    relationshipId = objNode.InnerText;
+
+                    objNode = objXmlDocument.SelectSingleNode("//control[@name='cboRelationshipSubType']");
+                    subRelationShipId = objNode.InnerText;
+
+                    this.GetValues(ref tableId1, ref tableId2, relationshipId, subRelationShipId, ref subTableId, objCache);
+
+                    this.GetCodeRelationShipValue(ref tableId1, ref tableId2, relationshipId, subRelationShipId, ref subTableId, ref coverageToReserve, objCache);
+
+                    this.GetStateValue(ref tableId1, ref tableId2, relationshipId, subRelationShipId, ref subTableId, objCache);
+
+                    if (string.Equals(relationshipId, objCache.GetCodeId("RTTOLT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        subTableId = objCache.GetTableId("RSV_TYPE_AND_LIMIT_TYPE");
+                        if (string.Equals(subRelationShipId, objCache.GetCodeId("RLTOLL", "RSV_TYPE_AND_LIMIT_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                        {
+                            tableId1 = objCache.GetTableId("RESERVE_TYPE");
+                            tableId2 = objCache.GetTableId("LIMIT_TYPE_CODE");
+                        }
+                        else if (string.Equals(subRelationShipId, objCache.GetCodeId("LLTORL", "RSV_TYPE_AND_LIMIT_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                        {
+                            tableId1 = objCache.GetTableId("LIMIT_TYPE_CODE");
+                            tableId2 = objCache.GetTableId("RESERVE_TYPE");
+                        }
+                    }
+                    else if (string.Equals(relationshipId, objCache.GetCodeId("RTTODC", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        if (string.Equals(subRelationShipId, objCache.GetCodeId("DCTORT", "RESERVE_TYP_AND_DAYS_CAL_METH").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                        {
+                            tableId1 = objCache.GetTableId("DAYS_CALC_METHOD_CODE");
+                            tableId2 = objCache.GetTableId("RESERVE_TYPE");
+                            subTableId = objCache.GetTableId("RESERVE_TYP_AND_DAYS_CAL_METH");
+                        }
+                    }
+                    else if (string.Equals(relationshipId, objCache.GetCodeId("RETOFM", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase) && (string.Equals(subRelationShipId, objCache.GetCodeId("RETOF", "RULE_ENGINE_FUNCTIONALITY").ToString(), StringComparison.InvariantCultureIgnoreCase)))
+                    {
+                        tableId1 = objCache.GetTableId("RULE_ENGINE_TYPE");
+                        tableId2 = objCache.GetTableId("BUSSINESS_FUNCTIONS");
+                        subTableId = objCache.GetTableId("RULE_ENGINE_FUNCTIONALITY");
+                    }
+
+                    this.LoadRelationShipSubType(objXmlDocument, subTableId);
+                    this.GetComponentCodeList(objXmlDocument, tableId1, iStateTableId, coverageToReserve, objCache, false);
+                    this.GetComponentCodeList(objXmlDocument, tableId2, iStateTableId, coverageToReserve, objCache, true);
+                    objCon.Close();
                 }
 
                 return objXmlDocument;
@@ -527,6 +371,161 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
+        private  void GetStateValue(ref int tableId1, ref int tableId2, string relationshipId, string subRelationShipId, ref int subTableId, LocalCache objCache)
+        {
+            if (string.Equals(relationshipId, objCache.GetCodeId("JDTOAIA12", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                subTableId = objCache.GetTableId("STATES_AND_AIA_CODE_12");
+                if (string.Equals(subRelationShipId, objCache.GetCodeId("JDTOAIA12", "STATES_AND_AIA_CODE_12").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = objCache.GetTableId("STATES");
+                    tableId2 = objCache.GetTableId("AIA_CODE_12");
+                }
+                else if (string.Equals(subRelationShipId, objCache.GetCodeId("AIA12TOJD", "STATES_AND_AIA_CODE_12").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = objCache.GetTableId("AIA_CODE_12");
+                    tableId2 = objCache.GetTableId("STATES");
+                }
+            }
+            else if (string.Equals(relationshipId, objCache.GetCodeId("JDTOAIA34", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                subTableId = objCache.GetTableId("STATES_AND_AIA_CODE_34");
+                if (string.Equals(subRelationShipId, objCache.GetCodeId("JDTOAIA34", "STATES_AND_AIA_CODE_34").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = objCache.GetTableId("STATES");
+                    tableId2 = objCache.GetTableId("AIA_CODE_34");
+                }
+                else if (string.Equals(subRelationShipId, objCache.GetCodeId("AIA34TOJD", "STATES_AND_AIA_CODE_34").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = objCache.GetTableId("AIA_CODE_34");
+                    tableId2 = objCache.GetTableId("STATES");
+                }
+            }
+            else if (string.Equals(relationshipId, objCache.GetCodeId("JDTOAIA56", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                subTableId = objCache.GetTableId("STATES_AND_AIA_CODE_56");
+                if (string.Equals(subRelationShipId, objCache.GetCodeId("JDTOAIA56", "STATES_AND_AIA_CODE_56").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = objCache.GetTableId("STATES");
+                    tableId2 = objCache.GetTableId("AIA_CODE_56");
+                }
+                else if (string.Equals(subRelationShipId, objCache.GetCodeId("AIA56TOJD", "STATES_AND_AIA_CODE_56").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = objCache.GetTableId("AIA_CODE_56");
+                    tableId2 = objCache.GetTableId("STATES");
+                }
+            }
+        }
+
+        private void GetCodeRelationShipValue(ref int tableId1, ref int tableId2, string relationshipId, string subRelationShipId, ref int subTableId, ref bool coverageToReserve, LocalCache objCache)
+        {
+            if (string.Equals(relationshipId, objCache.GetCodeId("CTTORT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                subTableId = objCache.GetTableId("CVG_TYPE_AND_RSV_TYPE");
+                coverageToReserve = true;
+                if (string.Equals(subRelationShipId, objCache.GetCodeId("CLTORL", "CVG_TYPE_AND_RSV_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = objCache.GetTableId("COVERAGE_TYPE");
+                    tableId2 = objCache.GetTableId("RESERVE_TYPE");
+                }
+                else if (string.Equals(subRelationShipId, objCache.GetCodeId("RLTOCL", "CVG_TYPE_AND_RSV_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = objCache.GetTableId("RESERVE_TYPE");
+                    tableId2 = objCache.GetTableId("COVERAGE_TYPE");
+                }
+            }
+            else if (string.Equals(relationshipId, objCache.GetCodeId("CTTOTT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                subTableId = objCache.GetTableId("CVG_TYPE_AND_TRANS_TYPE");
+                tableId1 = objCache.GetTableId("COVERAGE_TYPE");
+                tableId2 = objCache.GetTableId("TRANS_TYPES");
+            }
+            else if (string.Equals(relationshipId, objCache.GetCodeId("DECTOROLE", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                subTableId = objCache.GetTableId("DECEASED_AND_ROLE");
+                tableId1 = objCache.GetTableId("DECEASED");
+                tableId2 = (int)TableIDs.ROLE;
+            }
+            else if (string.Equals(relationshipId, objCache.GetCodeId("RECRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = (int)TableIDs.ROLE;
+                tableId2 = (int)TableIDs.ROLE_TO_EXCLUDE;
+                subTableId = objCache.GetTableId("ROL_AND_EXC");
+            }
+            else if (string.Equals(relationshipId, objCache.GetCodeId("POLTOPT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                subTableId = objCache.GetTableId("POLICY_LOB_AND_POLICY_TYPE");
+                if (string.Equals(subRelationShipId, objCache.GetCodeId("POLTOPT", "POLICY_LOB_AND_POLICY_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = objCache.GetTableId("POLICY_CLAIM_LOB");
+                    tableId2 = objCache.GetTableId("POLICY_TYPES");
+                }
+                else if (string.Equals(subRelationShipId, objCache.GetCodeId("PTTOPOL", "POLICY_LOB_AND_POLICY_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = objCache.GetTableId("POLICY_TYPES");
+                    tableId2 = objCache.GetTableId("POLICY_CLAIM_LOB");
+                }
+            }
+            else if (string.Compare(relationshipId, objCache.GetCodeId("DEDTOCOVT", "CODE_REL_TYPE").ToString(), true) == 0)
+            {
+                subTableId = objCache.GetTableId("DED_TYPE_AND_COV_TYPE");
+                tableId1 = objCache.GetTableId("DEDUCTIBLE_TYPE");
+                tableId2 = objCache.GetTableId("COVERAGE_TYPE");
+            }
+        }
+
+        private void GetValues(ref int tableId1, ref int tableId2, string relationshipId, string subRelationShipId, ref int subTableId, LocalCache objCache)
+        {
+            if (string.Equals(relationshipId, "0"))
+            {
+                tableId1 = objCache.GetTableId("CLAIM_TYPE");
+                tableId2 = objCache.GetTableId("LOSS_COMPONENT");
+                subTableId = objCache.GetTableId("CLAIM_AND_LOSS_COMPONENT");
+            }
+            else if (string.Equals(relationshipId, objCache.GetCodeId("CTTOLC", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                subTableId = objCache.GetTableId("CLAIM_AND_LOSS_COMPONENT");
+                if (string.Equals(subRelationShipId, objCache.GetCodeId("CTTOLC", "CLAIM_AND_LOSS_COMPONENT").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = objCache.GetTableId("CLAIM_TYPE");
+                    tableId2 = objCache.GetTableId("LOSS_COMPONENT");
+                }
+                else if (string.Equals(subRelationShipId, objCache.GetCodeId("LCTOCT", "CLAIM_AND_LOSS_COMPONENT").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = objCache.GetTableId("LOSS_COMPONENT");
+                    tableId2 = objCache.GetTableId("CLAIM_TYPE");
+                }
+            }
+            else if (string.Equals(relationshipId, objCache.GetCodeId("POLTOCT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                subTableId = objCache.GetTableId("POLICY_LOB_AND_CLAIM_TYPE");
+                if (string.Equals(subRelationShipId, objCache.GetCodeId("POLTOCT", "POLICY_LOB_AND_CLAIM_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = objCache.GetTableId("POLICY_CLAIM_LOB");
+                    tableId2 = objCache.GetTableId("CLAIM_TYPE");
+                }
+                else if (string.Equals(subRelationShipId, objCache.GetCodeId("CTTOPOL", "POLICY_LOB_AND_CLAIM_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = objCache.GetTableId("CLAIM_TYPE");
+                    tableId2 = objCache.GetTableId("POLICY_CLAIM_LOB");
+                }
+            }
+            else if (string.Equals(relationshipId, objCache.GetCodeId("RCCRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase) || string.Equals(relationshipId, objCache.GetCodeId("RCCRTN", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                subTableId = objCache.GetTableId("ROL_AND_COMP");
+                if (string.Equals(subRelationShipId, objCache.GetCodeId("RLTCO", "ROL_AND_COMP").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = (int)TableIDs.ROLE;
+                    tableId2 = (int)TableIDs.COMPONENT;
+                }
+                else if (string.Equals(subRelationShipId, objCache.GetCodeId("COTRL", "ROL_AND_COMP").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = (int)TableIDs.COMPONENT;
+                    tableId2 = (int)TableIDs.ROLE;
+                }
+            }
+        }
+
         /// <summary>
         /// Gets the data on the selection of Code1.
         /// </summary>
@@ -534,328 +533,108 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>XmlDocument.</returns>
         public XmlDocument GetRelatedLossComponents(XmlDocument p_objDoc)
         {
-            XmlNode objNode = null;
-            string selectedCode = string.Empty;
-            string tempVal = string.Empty;
-            DataSet objDS = null;
-            StringBuilder sbSql = null;
+            XmlNode objNode;
+            string selectedCode;
+            StringBuilder tempVal = new StringBuilder();           
+            StringBuilder sbSql;
             XmlDocument objXmlDocument = null;
-            string relationshipCode = null;
+            string relationshipCode;
             string pageType = null;
-            string subRelationShipType = null;
+            string subRelationShipType;
             int tableId1 = 0;
             int tableId2 = 0;
             int subTableId = 0;
             bool coverageToReserve = false;
             bool isOneToMany = false;
             XmlNode toRemove = null;
-            DbReader objReader = null;
-            XmlNode toAdd = null;
+            XmlNode toAdd;
             try
             {
                 using (DbConnection objCon = DbFactory.GetDbConnection(this.ConnectString))
                 {
                     objCon.Open();
-                    using (LocalCache objCache = new LocalCache(this.ConnectString, this.clientId, this.localConfig, this.connectionStrings))
+                    using LocalCache objCache = new LocalCache(this.ConnectString, this.clientId, this.localConfig, this.connectionStrings);
+                    objXmlDocument = new XmlDocument();
+                    objXmlDocument = p_objDoc;
+
+                    objNode = objXmlDocument.SelectSingleNode("//control[@name='cvgToRsvTypeShortId']");
+                    if (objNode != null)
                     {
-                        objXmlDocument = new XmlDocument();
-                        objXmlDocument = p_objDoc;
-
-                        objNode = objXmlDocument.SelectSingleNode("//control[@name='cvgToRsvTypeShortId']");
-                        if (objNode != null)
-                        {
-                            objNode.InnerText = objCache.GetCodeId("CTTORT", "CODE_REL_TYPE").ToString();
-                        }
-
-                        objNode = objXmlDocument.SelectSingleNode("//control[@name='cvgToTransTypeShortId']");
-                        if (objNode != null)
-                        {
-                            objNode.InnerText = objCache.GetCodeId("CTTOTT", "CODE_REL_TYPE").ToString();
-                        }
-
-                        SysSettings objsettings = new SysSettings(this.ConnectString, this.clientId, this.localConfig, this.connectionStrings);
-                        this.LoadRelationShipType(objXmlDocument, objsettings, objCache);
-
-                        relationshipCode = objXmlDocument.SelectSingleNode("//control[@name='cboRelationshipType']").InnerText;
-                        subRelationShipType = objXmlDocument.SelectSingleNode("//control[@name='cboRelationshipSubType']").InnerText;
-
-                        if (string.Equals(relationshipCode, "0") || string.Equals(relationshipCode, objCache.GetCodeId("CTTOLC", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            subTableId = objCache.GetTableId("CLAIM_AND_LOSS_COMPONENT");
-                            if (string.Equals(subRelationShipType, objCache.GetCodeId("CTTOLC", "CLAIM_AND_LOSS_COMPONENT").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("CLAIM_TYPE");
-                                tableId2 = objCache.GetTableId("LOSS_COMPONENT");
-                            }
-                            else if (string.Equals(subRelationShipType, objCache.GetCodeId("LCTOCT", "CLAIM_AND_LOSS_COMPONENT").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                pageType = "O";
-                                tableId1 = objCache.GetTableId("LOSS_COMPONENT");
-                                tableId2 = objCache.GetTableId("CLAIM_TYPE");
-                            }
-                        }
-                        else if (string.Equals(relationshipCode, objCache.GetCodeId("RCCRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase) || string.Equals(relationshipCode, objCache.GetCodeId("RCCRTN", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            subTableId = objCache.GetTableId("ROL_AND_COMP");
-                            if (string.Equals(subRelationShipType, objCache.GetCodeId("RLTCO", "ROL_AND_COMP").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = (int)TableIDs.ROLE;
-                                tableId2 = (int)TableIDs.COMPONENT;
-                                pageType = "O";
-                            }
-                            else if (string.Equals(subRelationShipType, objCache.GetCodeId("COTRL", "ROL_AND_COMP").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = (int)TableIDs.COMPONENT;
-                                tableId2 = (int)TableIDs.ROLE;
-                            }
-                        }
-                        else if (string.Equals(relationshipCode, objCache.GetCodeId("RECRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            tableId1 = (int)TableIDs.ROLE;
-                            tableId2 = (int)TableIDs.ROLE_TO_EXCLUDE;
-                            subTableId = objCache.GetTableId("ROL_AND_EXC");
-                            if (string.Equals(subRelationShipType, objCache.GetCodeId("RLTEX", "ROL_AND_EXC").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                pageType = "U";
-                                toRemove = objXmlDocument.SelectSingleNode("//control[@name='txtRemoveComponents']");
-                                if (toRemove != null)
-                                {
-                                    toRemove.InnerText = string.Empty;
-                                    toRemove.InnerText = objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
-                                }
-                            }
-                        }
-                        else if (string.Equals(relationshipCode, objCache.GetCodeId("POLTOCT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            subTableId = objCache.GetTableId("POLICY_LOB_AND_CLAIM_TYPE");
-                            if (string.Equals(subRelationShipType, objCache.GetCodeId("POLTOCT", "POLICY_LOB_AND_CLAIM_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("POLICY_CLAIM_LOB");
-                                tableId2 = objCache.GetTableId("CLAIM_TYPE");
-                            }
-                            else if (string.Equals(subRelationShipType, objCache.GetCodeId("CTTOPOL", "POLICY_LOB_AND_CLAIM_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("CLAIM_TYPE");
-                                tableId2 = objCache.GetTableId("POLICY_CLAIM_LOB");
-                                pageType = "O";
-                            }
-                        }
-                        else if (string.Equals(relationshipCode, objCache.GetCodeId("POLTOPT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            subTableId = objCache.GetTableId("POLICY_LOB_AND_POLICY_TYPE");
-                            if (string.Equals(subRelationShipType, objCache.GetCodeId("POLTOPT", "POLICY_LOB_AND_POLICY_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("POLICY_CLAIM_LOB");
-                                tableId2 = objCache.GetTableId("POLICY_TYPES");
-                            }
-                            else if (string.Equals(subRelationShipType, objCache.GetCodeId("PTTOPOL", "POLICY_LOB_AND_POLICY_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("POLICY_TYPES");
-                                tableId2 = objCache.GetTableId("POLICY_CLAIM_LOB");
-                                pageType = "O";
-                            }
-                        }
-                        else if (string.Compare(relationshipCode, objCache.GetCodeId("DEDTOCOVT", "CODE_REL_TYPE").ToString(), true) == 0)
-                        {
-                            tableId1 = objCache.GetTableId("DEDUCTIBLE_TYPE");
-                            tableId2 = objCache.GetTableId("COVERAGE_TYPE");
-                            subTableId = objCache.GetTableId("DED_TYPE_AND_COV_TYPE");
-                            if (string.Compare(subRelationShipType, objCache.GetCodeId("DEDTOCOVT", "DED_TYPE_AND_COV_TYPE").ToString(), true) == 0)
-                            {
-                                pageType = string.Empty;
-                                isOneToMany = true;
-                            }
-                        }
-                        else if (string.Equals(relationshipCode, objCache.GetCodeId("JDTOAIA12", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            subTableId = objCache.GetTableId("STATES_AND_AIA_CODE_12");
-                            if (string.Equals(subRelationShipType, objCache.GetCodeId("JDTOAIA12", "STATES_AND_AIA_CODE_12").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("STATES");
-                                tableId2 = objCache.GetTableId("AIA_CODE_12");
-                            }
-                            else if (string.Equals(subRelationShipType, objCache.GetCodeId("AIA12TOJD", "STATES_AND_AIA_CODE_12").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("AIA_CODE_12");
-                                tableId2 = objCache.GetTableId("STATES");
-                                pageType = "O";
-                            }
-                        }
-                        else if (string.Equals(relationshipCode, objCache.GetCodeId("JDTOAIA34", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            subTableId = objCache.GetTableId("STATES_AND_AIA_CODE_34");
-                            if (string.Equals(subRelationShipType, objCache.GetCodeId("JDTOAIA34", "STATES_AND_AIA_CODE_34").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("STATES");
-                                tableId2 = objCache.GetTableId("AIA_CODE_34");
-                            }
-                            else if (string.Equals(subRelationShipType, objCache.GetCodeId("AIA34TOJD", "STATES_AND_AIA_CODE_34").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("AIA_CODE_34");
-                                tableId2 = objCache.GetTableId("STATES");
-                                pageType = "O";
-                            }
-                        }
-                        else if (string.Equals(relationshipCode, objCache.GetCodeId("JDTOAIA56", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            subTableId = objCache.GetTableId("STATES_AND_AIA_CODE_56");
-                            if (string.Equals(subRelationShipType, objCache.GetCodeId("JDTOAIA56", "STATES_AND_AIA_CODE_56").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("STATES");
-                                tableId2 = objCache.GetTableId("AIA_CODE_56");
-                            }
-                            else if (string.Equals(subRelationShipType, objCache.GetCodeId("AIA56TOJD", "STATES_AND_AIA_CODE_56").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("AIA_CODE_56");
-                                tableId2 = objCache.GetTableId("STATES");
-                                pageType = "O";
-                            }
-                        }
-                        else if (string.Equals(relationshipCode, objCache.GetCodeId("RTTOLT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            tableId1 = objCache.GetTableId("RESERVE_TYPE");
-                            subTableId = objCache.GetTableId("RSV_TYPE_AND_LIMIT_TYPE");
-                            if (string.Equals(subRelationShipType, objCache.GetCodeId("RLTOLL", "RSV_TYPE_AND_LIMIT_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("RESERVE_TYPE");
-                                tableId2 = objCache.GetTableId("LIMIT_TYPE_CODE");
-                            }
-                            else if (string.Equals(subRelationShipType, objCache.GetCodeId("LLTORL", "RSV_TYPE_AND_LIMIT_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("LIMIT_TYPE_CODE");
-                                tableId2 = objCache.GetTableId("RESERVE_TYPE");
-                                pageType = "O";
-                            }
-                        }
-                        else if (string.Compare(relationshipCode, objCache.GetCodeId("RTTODC", "CODE_REL_TYPE").ToString(), true) == 0)
-                        {
-                            tableId1 = objCache.GetTableId("DAYS_CALC_METHOD_CODE");
-                            tableId2 = objCache.GetTableId("RESERVE_TYPE");
-                            subTableId = objCache.GetTableId("RESERVE_TYP_AND_DAYS_CAL_METH");
-                            if (string.Compare(subRelationShipType, objCache.GetCodeId("DCTORT", "RESERVE_TYP_AND_DAYS_CAL_METH").ToString(), true) == 0)
-                            {
-                                pageType = string.Empty;
-                                isOneToMany = true;
-                            }
-                        }
-                        else if (string.Equals(relationshipCode, objCache.GetCodeId("CTTORT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            coverageToReserve = true;
-                            subTableId = objCache.GetTableId("CVG_TYPE_AND_RSV_TYPE");
-                            if (string.Equals(subRelationShipType, objCache.GetCodeId("CLTORL", "CVG_TYPE_AND_RSV_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("COVERAGE_TYPE");
-                                tableId2 = objCache.GetTableId("RESERVE_TYPE");
-                            }
-                            else if (string.Equals(subRelationShipType, objCache.GetCodeId("RLTOCL", "CVG_TYPE_AND_RSV_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("RESERVE_TYPE");
-                                tableId2 = objCache.GetTableId("COVERAGE_TYPE");
-                            }
-                        }
-                        else if (string.Equals(relationshipCode, objCache.GetCodeId("CTTOTT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            tableId1 = objCache.GetTableId("COVERAGE_TYPE");
-                            tableId2 = objCache.GetTableId("TRANS_TYPES");
-                            subTableId = objCache.GetTableId("CVG_TYPE_AND_TRANS_TYPE");
-                        }
-                        else if (string.Equals(relationshipCode, objCache.GetCodeId("DECTOROLE", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            tableId1 = objCache.GetTableId("DECEASED");
-                            tableId2 = (int)TableIDs.ROLE;
-                            subTableId = objCache.GetTableId("DECEASED_AND_ROLE");
-                        }
-                        else if (string.Equals(relationshipCode, objCache.GetCodeId("RETOFM", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            tableId1 = objCache.GetTableId("RULE_ENGINE_TYPE");
-                            tableId2 = objCache.GetTableId("BUSSINESS_FUNCTIONS");
-                            subTableId = objCache.GetTableId("RULE_ENGINE_FUNCTIONALITY");
-                        }
-
-                        this.LoadRelationShipSubType(objXmlDocument, subTableId);
-
-                        selectedCode = objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
-                        objNode = objXmlDocument.SelectSingleNode("//control[@name='txtRelatedComponents']");
-                        sbSql = new StringBuilder();
-
-                        if (pageType == "O")
-                        {
-                            sbSql.Append(" SELECT CODE1 AS CODE FROM CODE_X_CODE ");
-                            sbSql.Append(" WHERE CODE2 = " + selectedCode);
-                            sbSql.Append(" AND REL_TYPE_CODE =" + relationshipCode);
-                            sbSql.Append(" AND  DELETED_FLAG = 0 ");
-                        }
-                        else
-                        {
-                            sbSql.Append(" SELECT CODE2 AS CODE FROM CODE_X_CODE ");
-                            sbSql.Append(" WHERE CODE1 = " + selectedCode);
-                            sbSql.Append(" AND REL_TYPE_CODE =" + relationshipCode);
-                            sbSql.Append(" AND  DELETED_FLAG = 0 ");
-                            if (string.Equals(pageType, "U"))
-                            {
-                                sbSql.Append(" UNION ");
-                                sbSql.Append(" SELECT CODE1 AS CODE FROM CODE_X_CODE ");
-                                sbSql.Append(" WHERE CODE2 = " + selectedCode);
-                                sbSql.Append(" AND REL_TYPE_CODE =" + relationshipCode);
-                                sbSql.Append(" AND  DELETED_FLAG = 0 ");
-                            }
-                        }
-
-                        using (objDS = DbFactory.GetDataSet(this.ConnectString, sbSql.ToString(), this.clientId))
-                        {
-                            foreach (DataRow dr in objDS.Tables[0].Rows)
-                            {
-                                if (tempVal == string.Empty)
-                                {
-                                    tempVal = dr["CODE"].ToString();
-                                }
-                                else
-                                {
-                                    tempVal = tempVal + "," + dr["CODE"];
-                                }
-                            }
-                        }
-                        if (isOneToMany)
-                        {
-                            toRemove = objXmlDocument.SelectSingleNode("//control[@name='txtRemoveComponents']");
-                            toAdd = objXmlDocument.SelectSingleNode("//control[@name='txtAddComponents']");
-
-                            if (toRemove != null && toAdd != null)
-                            {
-                                toAdd.InnerText = toRemove.InnerText;
-                                toRemove.InnerText = string.Empty;
-
-                                sbSql.Remove(0, sbSql.Length);
-                                if (string.Compare(pageType, "O", StringComparison.InvariantCultureIgnoreCase) == 0)
-                                {
-                                    sbSql.Append(" SELECT CODE1 AS CODE FROM CODE_X_CODE ");
-                                    sbSql.Append(" WHERE CODE2 <> ").Append(selectedCode);
-                                }
-                                else
-                                {
-                                    sbSql.Append(" SELECT CODE2 AS CODE FROM CODE_X_CODE ");
-                                    sbSql.Append(" WHERE CODE1 <> ").Append(selectedCode);
-                                }
-
-                                sbSql.Append(" AND REL_TYPE_CODE =").Append(relationshipCode);
-                                sbSql.Append(" AND  DELETED_FLAG = 0 ");
-
-                                using (objReader = objCon.ExecuteReader(sbSql.ToString()))
-                                {
-                                    while (objReader.Read())
-                                    {
-                                        toRemove.InnerText = string.IsNullOrEmpty(toRemove.InnerText) ? objReader["CODE"].ToString()
-                                           : string.Concat(toRemove.InnerText, ",", objReader["CODE"].ToString());
-                                    }
-                                }
-                            }
-                        }
-
-                        objNode.InnerText = tempVal;
-                        this.GetComponentCodeList(objXmlDocument, tableId1, objCache.GetTableId("STATES"), coverageToReserve, objCache, false);
-                        this.GetComponentCodeList(objXmlDocument, tableId2, objCache.GetTableId("STATES"), coverageToReserve, objCache, true);
-                        objCon.Close();
+                        objNode.InnerText = objCache.GetCodeId("CTTORT", "CODE_REL_TYPE").ToString();
                     }
+
+                    objNode = objXmlDocument.SelectSingleNode("//control[@name='cvgToTransTypeShortId']");
+                    if (objNode != null)
+                    {
+                        objNode.InnerText = objCache.GetCodeId("CTTOTT", "CODE_REL_TYPE").ToString();
+                    }
+
+                    SysSettings objsettings = new SysSettings(this.ConnectString, this.clientId, this.localConfig, this.connectionStrings);
+                    this.LoadRelationShipType(objXmlDocument, objsettings, objCache);
+
+                    relationshipCode = objXmlDocument.SelectSingleNode("//control[@name='cboRelationshipType']").InnerText;
+                    subRelationShipType = objXmlDocument.SelectSingleNode("//control[@name='cboRelationshipSubType']").InnerText;
+
+                    this.GetClaimTypeRoleComponent(relationshipCode, subRelationShipType, objCache, ref subTableId, ref tableId1, ref tableId2, ref pageType);
+
+                    if (string.Equals(relationshipCode, objCache.GetCodeId("RECRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        tableId1 = (int)TableIDs.ROLE;
+                        tableId2 = (int)TableIDs.ROLE_TO_EXCLUDE;
+                        subTableId = objCache.GetTableId("ROL_AND_EXC");
+                        this.GetSeletedClaimType(subRelationShipType, ref toRemove, objCache, ref pageType, objXmlDocument);
+                    }
+
+                    this.GetPolicyClaimCodes(relationshipCode, subRelationShipType, objCache, ref subTableId, ref tableId1, ref tableId2, ref pageType);
+
+                    if (string.Compare(relationshipCode, objCache.GetCodeId("DEDTOCOVT", "CODE_REL_TYPE").ToString(), true) == 0)
+                    {
+                        tableId1 = objCache.GetTableId("DEDUCTIBLE_TYPE");
+                        tableId2 = objCache.GetTableId("COVERAGE_TYPE");
+                        subTableId = objCache.GetTableId("DED_TYPE_AND_COV_TYPE");
+                        if (string.Compare(subRelationShipType, objCache.GetCodeId("DEDTOCOVT", "DED_TYPE_AND_COV_TYPE").ToString(), true) == 0)
+                        {
+                            pageType = string.Empty;
+                            isOneToMany = true;
+                        }
+                    }
+
+                    this.GetCodeTableValues(relationshipCode, subRelationShipType, objCache, ref subTableId, ref tableId1, ref tableId2, ref pageType);
+
+                    if (string.Compare(relationshipCode, objCache.GetCodeId("RTTODC", "CODE_REL_TYPE").ToString(), true) == 0)
+                    {
+                        tableId1 = objCache.GetTableId("DAYS_CALC_METHOD_CODE");
+                        tableId2 = objCache.GetTableId("RESERVE_TYPE");
+                        subTableId = objCache.GetTableId("RESERVE_TYP_AND_DAYS_CAL_METH");
+                        if (string.Compare(subRelationShipType, objCache.GetCodeId("DCTORT", "RESERVE_TYP_AND_DAYS_CAL_METH").ToString(), true) == 0)
+                        {
+                            pageType = string.Empty;
+                            isOneToMany = true;
+                        }
+                    }
+
+                    GetCodeValues(relationshipCode, subRelationShipType, objCache, ref subTableId, ref tableId1, ref tableId2, ref coverageToReserve);
+
+                    this.LoadRelationShipSubType(objXmlDocument, subTableId);
+
+                    selectedCode = objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
+                    objNode = objXmlDocument.SelectSingleNode("//control[@name='txtRelatedComponents']");
+                    sbSql = new StringBuilder();
+
+                    this.GetSelectedCodes(pageType, sbSql, selectedCode, relationshipCode, ref tempVal);
+
+                    if (isOneToMany)
+                    {
+                        toRemove = objXmlDocument.SelectSingleNode("//control[@name='txtRemoveComponents']");
+                        toAdd = objXmlDocument.SelectSingleNode("//control[@name='txtAddComponents']");
+
+                        this.GetSelectedCodes(toAdd, toRemove, sbSql, pageType, selectedCode, relationshipCode, objCon);
+                    }
+
+                    objNode.InnerText = Conversion.ConvertObjToStr(tempVal);
+                    this.GetComponentCodeList(objXmlDocument, tableId1, objCache.GetTableId("STATES"), coverageToReserve, objCache, false);
+                    this.GetComponentCodeList(objXmlDocument, tableId2, objCache.GetTableId("STATES"), coverageToReserve, objCache, true);
+                    objCon.Close();
                 }
 
                 return objXmlDocument;
@@ -873,483 +652,120 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>XmlDocument.</returns>
         public XmlDocument Save(XmlDocument p_objXmlDocument)
         {
-            XmlElement objElm = null;
-            int rowID = 0;
+            XmlElement objElm;
             string[] codeList;
             string code1 = null;
-            string code2 = null;
-            StringBuilder sbSql = null;
-            DataSet objDS = null;
-            string updateList = null;
-            ArrayList insertList = new ArrayList();
-            bool isPresent = true;
-            string relationshipCode = null;
-            string subRelationShipType = null;
+            string code2 = null;           
+            string relationshipCode;
+            string subRelationShipType;
             int tableId1 = 0;
             int tableId2 = 0;
             int subTableId = 0;
-            bool coverageToReserve = false;
+            bool coverageToReserve = false;            
+            Dictionary<string, object> ObjInputDicList = new Dictionary<string, object>();
+           
             try
             {
                 using (DbConnection objCon = DbFactory.GetDbConnection(this.ConnectString))
                 {
                     objCon.Open();
-                    using (LocalCache objCache = new LocalCache(this.ConnectString, this.clientId, this.localConfig, this.connectionStrings))
+                    using LocalCache objCache = new LocalCache(this.ConnectString, this.clientId, this.localConfig, this.connectionStrings);
+                    this.XMLDoc = p_objXmlDocument;
+
+                    objElm = (XmlElement)this.XMLDoc.SelectSingleNode("//control[@name='cvgToRsvTypeShortId']");
+                    if (objElm != null)
                     {
-                        this.XMLDoc = p_objXmlDocument;
-
-                        objElm = (XmlElement)this.XMLDoc.SelectSingleNode("//control[@name='cvgToRsvTypeShortId']");
-                        if (objElm != null)
-                        {
-                            objElm.InnerText = objCache.GetCodeId("CTTORT", "CODE_REL_TYPE").ToString();
-                        }
-
-                        objElm = (XmlElement)this.XMLDoc.SelectSingleNode("//control[@name='cvgToTransTypeShortId']");
-                        if (objElm != null)
-                        {
-                            objElm.InnerText = objCache.GetCodeId("CTTOTT", "CODE_REL_TYPE").ToString();
-                        }
-
-                        SysSettings objsettings = new SysSettings(this.ConnectString, this.clientId, this.localConfig, this.connectionStrings);
-                        this.LoadRelationShipType(this.XMLDoc, objsettings, objCache);
-
-                        relationshipCode = p_objXmlDocument.SelectSingleNode("//control[@name='cboRelationshipType']").InnerText;
-                        subRelationShipType = p_objXmlDocument.SelectSingleNode("//control[@name='cboRelationshipSubType']").InnerText;
-
-                        if (relationshipCode.EndsWith("-O"))
-                        {
-                            relationshipCode = relationshipCode.Remove(relationshipCode.Length - 2, 2);
-                        }
-
-                        if (string.Equals(relationshipCode, "0") || string.Equals(relationshipCode, objCache.GetCodeId("CTTOLC", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            subTableId = objCache.GetTableId("CLAIM_AND_LOSS_COMPONENT");
-                            if (string.IsNullOrEmpty(subRelationShipType) || string.Equals(subRelationShipType, objCache.GetCodeId("CTTOLC", "CLAIM_AND_LOSS_COMPONENT").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("CLAIM_TYPE");
-                                tableId2 = objCache.GetTableId("LOSS_COMPONENT");
-                                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
-                                {
-                                    code1 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
-                                }
-                            }
-                            else if (string.Equals(subRelationShipType, objCache.GetCodeId("LCTOCT", "CLAIM_AND_LOSS_COMPONENT").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("LOSS_COMPONENT");
-                                tableId2 = objCache.GetTableId("CLAIM_TYPE");
-                                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
-                                {
-                                    code2 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
-                                }
-                            }
-                        }
-                        else if (string.Equals(relationshipCode, objCache.GetCodeId("RCCRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase) || string.Equals(relationshipCode, objCache.GetCodeId("RCCRTN", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            if (p_objXmlDocument.SelectSingleNode("//control[@name='ClearPICache']") != null)
-                            {
-                                p_objXmlDocument.SelectSingleNode("//control[@name='ClearPICache']").InnerText = "-1";
-                            }
-
-                            subTableId = objCache.GetTableId("ROL_AND_COMP");
-                            if (string.Equals(subRelationShipType, objCache.GetCodeId("COTRL", "ROL_AND_COMP").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = (int)TableIDs.COMPONENT;
-                                tableId2 = (int)TableIDs.ROLE;
-                                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
-                                {
-                                    code1 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
-                                }
-                            }
-                            else if (string.Equals(subRelationShipType, objCache.GetCodeId("RLTCO", "ROL_AND_COMP").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = (int)TableIDs.ROLE;
-                                tableId2 = (int)TableIDs.COMPONENT;
-                                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
-                                {
-                                    code2 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
-                                }
-                            }
-                        }
-                        else if (string.Equals(relationshipCode, objCache.GetCodeId("RECRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            if (p_objXmlDocument.SelectSingleNode("//control[@name='ClearPICache']") != null)
-                            {
-                                p_objXmlDocument.SelectSingleNode("//control[@name='ClearPICache']").InnerText = "-1";
-                            }
-
-                            tableId1 = (int)TableIDs.ROLE;
-                            tableId2 = (int)TableIDs.ROLE_TO_EXCLUDE;
-                            subTableId = objCache.GetTableId("ROL_AND_EXC");
-                            if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
-                            {
-                                code1 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
-                                code2 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
-                            }
-                        }
-                        else if (string.Equals(relationshipCode, objCache.GetCodeId("POLTOCT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            subTableId = objCache.GetTableId("POLICY_LOB_AND_CLAIM_TYPE");
-                            if (string.IsNullOrEmpty(subRelationShipType) || string.Equals(subRelationShipType, objCache.GetCodeId("POLTOCT", "POLICY_LOB_AND_CLAIM_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("POLICY_CLAIM_LOB");
-                                tableId2 = objCache.GetTableId("CLAIM_TYPE");
-                                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
-                                {
-                                    code1 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
-                                }
-                            }
-                            else if (string.Equals(subRelationShipType, objCache.GetCodeId("CTTOPOL", "POLICY_LOB_AND_CLAIM_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("CLAIM_TYPE");
-                                tableId2 = objCache.GetTableId("POLICY_CLAIM_LOB");
-                                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
-                                {
-                                    code2 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
-                                }
-                            }
-                        }
-                        else if (string.Equals(relationshipCode, objCache.GetCodeId("POLTOPT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            subTableId = objCache.GetTableId("POLICY_LOB_AND_POLICY_TYPE");
-                            if (string.IsNullOrEmpty(subRelationShipType) || string.Equals(subRelationShipType, objCache.GetCodeId("POLTOPT", "POLICY_LOB_AND_POLICY_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("POLICY_CLAIM_LOB");
-                                tableId2 = objCache.GetTableId("POLICY_TYPES");
-                                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
-                                {
-                                    code1 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
-                                }
-                            }
-                            else if (string.Equals(subRelationShipType, objCache.GetCodeId("PTTOPOL", "POLICY_LOB_AND_POLICY_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("POLICY_TYPES");
-                                tableId2 = objCache.GetTableId("POLICY_CLAIM_LOB");
-                                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
-                                {
-                                    code2 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
-                                }
-                            }
-                        }
-                        else if (string.Compare(relationshipCode, objCache.GetCodeId("DEDTOCOVT", "CODE_REL_TYPE").ToString(), true) == 0)
-                        {
-                            tableId1 = objCache.GetTableId("DEDUCTIBLE_TYPE");
-                            tableId2 = objCache.GetTableId("COVERAGE_TYPE");
-                            subTableId = objCache.GetTableId("DED_TYPE_AND_COV_TYPE");
-                            if (string.Compare(subRelationShipType, objCache.GetCodeId("DEDTOCOVT", "DED_TYPE_AND_COV_TYPE").ToString(), true) == 0)
-                            {
-                                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
-                                {
-                                    code1 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
-                                }
-                            }
-                        }
-                        else if (string.Compare(relationshipCode, objCache.GetCodeId("DECTOROLE", "CODE_REL_TYPE").ToString(), true) == 0)
-                        {
-                            subTableId = objCache.GetTableId("DECEASED_AND_ROLE");
-                            tableId1 = objCache.GetTableId("DECEASED");
-                            tableId2 = (int)TableIDs.ROLE;
-                            if (string.Compare(subRelationShipType, objCache.GetCodeId("DECTOROLE", "DECEASED_AND_ROLE").ToString(), true) == 0)
-                            {
-                                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
-                                {
-                                    code1 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
-                                }
-                            }
-                        }
-                        else if (string.Compare(relationshipCode, objCache.GetCodeId("CTTORT", "CODE_REL_TYPE").ToString(), true) == 0)
-                        {
-                            coverageToReserve = true;
-                            subTableId = objCache.GetTableId("CVG_TYPE_AND_RSV_TYPE");
-                            if (string.Compare(subRelationShipType, objCache.GetCodeId("CLTORL", "CVG_TYPE_AND_RSV_TYPE").ToString(), true) == 0)
-                            {
-                                tableId1 = objCache.GetTableId("COVERAGE_TYPE");
-                                tableId2 = objCache.GetTableId("RESERVE_TYPE");
-                                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
-                                {
-                                    code1 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
-                                }
-                            }
-                            else if (string.Equals(subRelationShipType, objCache.GetCodeId("RLTOCL", "CVG_TYPE_AND_RSV_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("RESERVE_TYPE");
-                                tableId2 = objCache.GetTableId("COVERAGE_TYPE");
-                            }
-                        }
-                        else if (string.Compare(relationshipCode, objCache.GetCodeId("CTTOTT", "CODE_REL_TYPE").ToString(), true) == 0)
-                        {
-                            tableId1 = objCache.GetTableId("COVERAGE_TYPE");
-                            tableId2 = objCache.GetTableId("TRANS_TYPES");
-                            subTableId = objCache.GetTableId("CVG_TYPE_AND_TRANS_TYPE");
-                            if (string.Compare(subRelationShipType, objCache.GetCodeId("CLTOTL", "CVG_TYPE_AND_TRANS_TYPE").ToString(), true) == 0)
-                            {
-                                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
-                                {
-                                    code1 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
-                                }
-                            }
-                        }
-                        else if (string.Equals(relationshipCode, objCache.GetCodeId("JDTOAIA12", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            subTableId = objCache.GetTableId("STATES_AND_AIA_CODE_12");
-                            if (string.IsNullOrEmpty(subRelationShipType) || string.Equals(subRelationShipType, objCache.GetCodeId("JDTOAIA12", "STATES_AND_AIA_CODE_12").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("STATES");
-                                tableId2 = objCache.GetTableId("AIA_CODE_12");
-                                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
-                                {
-                                    code1 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
-                                }
-                            }
-                            else if (string.Equals(subRelationShipType, objCache.GetCodeId("AIA12TOJD", "STATES_AND_AIA_CODE_12").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("AIA_CODE_12");
-                                tableId2 = objCache.GetTableId("STATES");
-                                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
-                                {
-                                    code2 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
-                                }
-                            }
-                        }
-                        else if (string.Equals(relationshipCode, objCache.GetCodeId("JDTOAIA34", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            subTableId = objCache.GetTableId("STATES_AND_AIA_CODE_34");
-                            if (string.IsNullOrEmpty(subRelationShipType) || string.Equals(subRelationShipType, objCache.GetCodeId("JDTOAIA34", "STATES_AND_AIA_CODE_34").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("STATES");
-                                tableId2 = objCache.GetTableId("AIA_CODE_34");
-                                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
-                                {
-                                    code1 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
-                                }
-                            }
-                            else if (string.Equals(subRelationShipType, objCache.GetCodeId("AIA34TOJD", "STATES_AND_AIA_CODE_34").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("AIA_CODE_34");
-                                tableId2 = objCache.GetTableId("STATES");
-                                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
-                                {
-                                    code2 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
-                                }
-                            }
-                        }
-                        else if (string.Equals(relationshipCode, objCache.GetCodeId("JDTOAIA56", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            subTableId = objCache.GetTableId("STATES_AND_AIA_CODE_56");
-                            if (string.IsNullOrEmpty(subRelationShipType) || string.Equals(subRelationShipType, objCache.GetCodeId("JDTOAIA56", "STATES_AND_AIA_CODE_56").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("STATES");
-                                tableId2 = objCache.GetTableId("AIA_CODE_56");
-                                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
-                                {
-                                    code1 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
-                                }
-                            }
-                            else if (string.Equals(subRelationShipType, objCache.GetCodeId("AIA56TOJD", "STATES_AND_AIA_CODE_56").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("AIA_CODE_56");
-                                tableId2 = objCache.GetTableId("STATES");
-                                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
-                                {
-                                    code2 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
-                                }
-                            }
-                        }
-                        else if (string.Equals(relationshipCode, objCache.GetCodeId("RTTOLT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            subTableId = objCache.GetTableId("RSV_TYPE_AND_LIMIT_TYPE");
-                            if (string.IsNullOrEmpty(subRelationShipType) || string.Equals(subRelationShipType, objCache.GetCodeId("RLTOLL", "RSV_TYPE_AND_LIMIT_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("RESERVE_TYPE");
-                                tableId2 = objCache.GetTableId("LIMIT_TYPE_CODE");
-                                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
-                                {
-                                    code1 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
-                                }
-                            }
-                            else if (string.Equals(subRelationShipType, objCache.GetCodeId("LLTORL", "RSV_TYPE_AND_LIMIT_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("LIMIT_TYPE_CODE");
-                                tableId2 = objCache.GetTableId("RESERVE_TYPE");
-                                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
-                                {
-                                    code2 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
-                                }
-                            }
-                        }
-                        else if (string.Equals(relationshipCode, objCache.GetCodeId("RTTODC", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            subTableId = objCache.GetTableId("RESERVE_TYP_AND_DAYS_CAL_METH");
-                            if (string.IsNullOrEmpty(subRelationShipType) || string.Equals(subRelationShipType, objCache.GetCodeId("DCTORT", "RESERVE_TYP_AND_DAYS_CAL_METH").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                            {
-                                tableId1 = objCache.GetTableId("DAYS_CALC_METHOD_CODE");
-                                tableId2 = objCache.GetTableId("RESERVE_TYPE");
-                                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
-                                {
-                                    code1 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
-                                }
-                            }
-                        }
-                        else if (string.Equals(relationshipCode, objCache.GetCodeId("RETOFM", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
-                        {
-                            tableId1 = objCache.GetTableId("RULE_ENGINE_TYPE");
-                            tableId2 = objCache.GetTableId("BUSSINESS_FUNCTIONS");
-                            subTableId = objCache.GetTableId("RULE_ENGINE_FUNCTIONALITY");
-                        }
-
-                        this.LoadRelationShipSubType(this.XMLDoc, subTableId);
-
-                        objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='txtRelatedComponents']");
-                        objElm.InnerText = objElm.InnerText.Trim();
-                        codeList = objElm.InnerText.Split(',');
-
-                        if (code1 != null)
-                        {
-                            sbSql = new StringBuilder();
-                            updateList = string.Empty;
-                            insertList.Clear();
-                            sbSql.Append(" SELECT CODE2 FROM CODE_X_CODE");
-                            sbSql.Append(" WHERE CODE1 =" + code1);
-                            sbSql.Append(" AND REL_TYPE_CODE =" + relationshipCode);
-                            using (objDS = DbFactory.GetDataSet(this.ConnectString, sbSql.ToString(), this.clientId))
-                            {
-                                foreach (string sCodeEid in codeList)
-                                {
-                                    isPresent = true;
-                                    foreach (DataRow dr in objDS.Tables[0].Rows)
-                                    {
-                                        if (dr["CODE2"].ToString() == sCodeEid)
-                                        {
-                                            updateList = updateList + dr["CODE2"] + ",";
-                                            isPresent = false;
-                                            break;
-                                        }
-                                    }
-
-                                    if (isPresent)
-                                    {
-                                        insertList.Add(sCodeEid);
-                                    }
-                                }
-                            }
-
-                            sbSql = null;
-                            if (updateList.Length > 1)
-                            {
-                                sbSql = new StringBuilder();
-                                updateList = updateList.Remove(updateList.Length - 1);
-                                sbSql.Append(" UPDATE CODE_X_CODE SET DELETED_FLAG = -1, UPDATED_BY_USER='" + this.dboUserId + "',DTTM_RCD_LAST_UPD=" + Claims.Common.Conversion.GetDateTime(DateTime.Now.ToString()));
-                                sbSql.Append(" WHERE CODE2 NOT IN (" + updateList + ")");
-                                sbSql.Append(" AND CODE1 =" + code1);
-                                sbSql.Append(" AND REL_TYPE_CODE =" + relationshipCode);
-                                objCon.ExecuteNonQuery(sbSql.ToString());
-                                sbSql = new StringBuilder();
-                                sbSql.Append(" UPDATE CODE_X_CODE SET DELETED_FLAG = 0, UPDATED_BY_USER='" + this.dboUserId + "',DTTM_RCD_LAST_UPD=" + Claims.Common.Conversion.GetDateTime(DateTime.Now.ToString()));
-                                sbSql.Append(" WHERE CODE2 IN (" + updateList + ")");
-                                sbSql.Append(" AND CODE1 =" + code1);
-                                sbSql.Append(" AND REL_TYPE_CODE =" + relationshipCode);
-                                objCon.ExecuteNonQuery(sbSql.ToString());
-                            }
-                            else
-                            {
-                                sbSql = new StringBuilder();
-                                sbSql.Append(" UPDATE CODE_X_CODE SET DELETED_FLAG = -1, UPDATED_BY_USER='" + this.dboUserId + "',DTTM_RCD_LAST_UPD=" + Claims.Common.Conversion.GetDateTime(DateTime.Now.ToString()));
-                                sbSql.Append(" WHERE CODE1 =" + code1);
-                                sbSql.Append(" AND REL_TYPE_CODE =" + relationshipCode);
-                                objCon.ExecuteNonQuery(sbSql.ToString());
-                            }
-
-                            sbSql = null;
-                            if ((insertList != null) && insertList.Count > 0)
-                            {
-                                foreach (string sCodeEid in insertList)
-                                {
-                                    if (sCodeEid != string.Empty)
-                                    {
-                                        sbSql = new StringBuilder();
-                                        rowID = Claims.Common.Utilities.GetNextUID(this.ConnectString, "CODE_X_CODE", this.clientId);
-                                        sbSql.Append(" INSERT INTO CODE_X_CODE(ROW_ID,CODE1,CODE2,REL_TYPE_CODE,DELETED_FLAG,ADDED_BY_USER,UPDATED_BY_USER,DTTM_RCD_ADDED,DTTM_RCD_LAST_UPD) VALUES ");
-                                        sbSql.Append("(" + rowID + "," + code1 + "," + sCodeEid + "," + relationshipCode + ",0,'" + this.dboUserId + "',NULL," + Claims.Common.Conversion.GetDateTime(DateTime.Now.ToString()) + ",NULL)");
-                                        objCon.ExecuteNonQuery(sbSql.ToString());
-                                    }
-                                }
-                            }
-                        }
-
-                        if (code2 != null)
-                        {
-                            sbSql = new StringBuilder();
-                            updateList = string.Empty;
-                            insertList.Clear();
-                            sbSql.Append(" SELECT CODE1 FROM CODE_X_CODE");
-                            sbSql.Append(" WHERE CODE2 =" + code2);
-                            sbSql.Append(" AND REL_TYPE_CODE =" + relationshipCode);
-                            using (objDS = DbFactory.GetDataSet(this.ConnectString, sbSql.ToString(), this.clientId))
-                            {
-                                foreach (string sCodeEid in codeList)
-                                {
-                                    isPresent = true;
-                                    foreach (DataRow dr in objDS.Tables[0].Rows)
-                                    {
-                                        if (dr["CODE1"].ToString() == sCodeEid)
-                                        {
-                                            updateList = updateList + dr["CODE1"] + ",";
-                                            isPresent = false;
-                                            break;
-                                        }
-                                    }
-
-                                    if (isPresent)
-                                    {
-                                        insertList.Add(sCodeEid);
-                                    }
-                                }
-                            }
-
-                            if ((updateList != null) && updateList.Length > 1)
-                            {
-                                sbSql = new StringBuilder();
-                                updateList = updateList.Remove(updateList.Length - 1);
-                                sbSql.Append(" UPDATE CODE_X_CODE SET DELETED_FLAG = -1, UPDATED_BY_USER='" + this.dboUserId + "',DTTM_RCD_LAST_UPD=" + Claims.Common.Conversion.GetDateTime(DateTime.Now.ToString()));
-                                sbSql.Append(" WHERE CODE1 NOT IN (" + updateList + ")");
-                                sbSql.Append(" AND CODE2 =" + code2);
-                                sbSql.Append(" AND REL_TYPE_CODE =" + relationshipCode);
-                                objCon.ExecuteNonQuery(sbSql.ToString());
-
-                                sbSql = new StringBuilder();
-                                sbSql.Append(" UPDATE CODE_X_CODE SET DELETED_FLAG = 0, UPDATED_BY_USER='" + this.dboUserId + "',DTTM_RCD_LAST_UPD=" + Claims.Common.Conversion.GetDateTime(DateTime.Now.ToString()));
-                                sbSql.Append(" WHERE CODE1 IN (" + updateList + ")");
-                                sbSql.Append(" AND CODE2 =" + code2);
-                                sbSql.Append(" AND REL_TYPE_CODE =" + relationshipCode);
-                                objCon.ExecuteNonQuery(sbSql.ToString());
-                            }
-                            else
-                            {
-                                sbSql = new StringBuilder();
-                                sbSql.Append(" UPDATE CODE_X_CODE SET DELETED_FLAG = -1, UPDATED_BY_USER='" + this.dboUserId + "',DTTM_RCD_LAST_UPD=" + Claims.Common.Conversion.GetDateTime(DateTime.Now.ToString()));
-                                sbSql.Append(" WHERE CODE2 =" + code2);
-                                sbSql.Append(" AND REL_TYPE_CODE =" + relationshipCode);
-                                objCon.ExecuteNonQuery(sbSql.ToString());
-                            }
-
-                            if ((insertList != null) && insertList.Count > 0)
-                            {
-                                foreach (string sCodeEid in insertList)
-                                {
-                                    if (sCodeEid != string.Empty)
-                                    {
-                                        sbSql = new StringBuilder();
-                                        rowID = Claims.Common.Utilities.GetNextUID(this.ConnectString, "CODE_X_CODE", this.clientId);
-                                        sbSql.Append(" INSERT INTO CODE_X_CODE(ROW_ID,CODE1,CODE2,REL_TYPE_CODE,DELETED_FLAG,ADDED_BY_USER,UPDATED_BY_USER,DTTM_RCD_ADDED,DTTM_RCD_LAST_UPD) VALUES ");
-                                        sbSql.Append("(" + rowID + "," + sCodeEid + "," + code2 + "," + relationshipCode + ",0,'" + this.dboUserId + "',NULL," + Claims.Common.Conversion.GetDateTime(DateTime.Now.ToString()) + ",NULL)");
-                                        objCon.ExecuteNonQuery(sbSql.ToString());
-                                    }
-                                }
-                            }
-                        }
-
-                        this.GetComponentCodeList(this.XMLDoc, tableId1, objCache.GetTableId("STATES"), coverageToReserve, objCache, false);
-                        this.GetComponentCodeList(this.XMLDoc, tableId2, objCache.GetTableId("STATES"), coverageToReserve, objCache, true);
+                        objElm.InnerText = objCache.GetCodeId("CTTORT", "CODE_REL_TYPE").ToString();
                     }
+
+                    objElm = (XmlElement)this.XMLDoc.SelectSingleNode("//control[@name='cvgToTransTypeShortId']");
+                    if (objElm != null)
+                    {
+                        objElm.InnerText = objCache.GetCodeId("CTTOTT", "CODE_REL_TYPE").ToString();
+                    }
+
+                    SysSettings objsettings = new SysSettings(this.ConnectString, this.clientId, this.localConfig, this.connectionStrings);
+                    this.LoadRelationShipType(this.XMLDoc, objsettings, objCache);
+
+                    relationshipCode = p_objXmlDocument.SelectSingleNode("//control[@name='cboRelationshipType']").InnerText;
+                    subRelationShipType = p_objXmlDocument.SelectSingleNode("//control[@name='cboRelationshipSubType']").InnerText;
+
+                    if (relationshipCode.EndsWith("-O"))
+                    {
+                        relationshipCode = relationshipCode.Remove(relationshipCode.Length - 2, 2);
+                    }
+
+                    ObjInputDicList.Add("relationshipCode", relationshipCode);
+                    ObjInputDicList.Add("subRelationShipType", subRelationShipType);
+                    ObjInputDicList.Add("p_objXmlDocument", p_objXmlDocument);
+                    ObjInputDicList.Add("objCache", objCache);
+
+                    GetValueFormXml(ObjInputDicList, ref subTableId, ref tableId1, ref tableId2, ref code1, ref code2);
+
+                    if (string.Compare(relationshipCode, objCache.GetCodeId("CTTORT", "CODE_REL_TYPE").ToString(), true) == 0)
+                    {
+                        coverageToReserve = true;
+                        subTableId = objCache.GetTableId("CVG_TYPE_AND_RSV_TYPE");
+                        this.GetCVGTypeAndRSVType(subRelationShipType, objCache, p_objXmlDocument, ref tableId1, ref tableId2, ref code1);
+
+                    }
+                    else if (string.Compare(relationshipCode, objCache.GetCodeId("CTTOTT", "CODE_REL_TYPE").ToString(), true) == 0)
+                    {
+                        tableId1 = objCache.GetTableId("COVERAGE_TYPE");
+                        tableId2 = objCache.GetTableId("TRANS_TYPES");
+                        subTableId = objCache.GetTableId("CVG_TYPE_AND_TRANS_TYPE");
+                        this.GetCVGTypeAndTransType(subRelationShipType, objCache, p_objXmlDocument, ref code1);
+                    }
+                    else if (string.Equals(relationshipCode, objCache.GetCodeId("JDTOAIA12", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        subTableId = objCache.GetTableId("STATES_AND_AIA_CODE_12");
+                        this.GetStatesAndAIACode12(subRelationShipType, objCache, p_objXmlDocument, ref tableId1, ref tableId2, ref code1, ref code2);
+                    }
+                    else if (string.Equals(relationshipCode, objCache.GetCodeId("JDTOAIA34", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        subTableId = objCache.GetTableId("STATES_AND_AIA_CODE_34");
+                        this.GetStatesAndAIACode34(subRelationShipType, objCache, p_objXmlDocument, ref tableId1, ref tableId2, ref code1, ref code2);
+                    }
+                    else if (string.Equals(relationshipCode, objCache.GetCodeId("JDTOAIA56", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        subTableId = objCache.GetTableId("STATES_AND_AIA_CODE_56");
+                        this.GetStatesAndAIACode56(subRelationShipType, objCache, p_objXmlDocument, ref tableId1, ref tableId2, ref code1, ref code2);
+                    }
+                    else if (string.Equals(relationshipCode, objCache.GetCodeId("RTTOLT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        subTableId = objCache.GetTableId("RSV_TYPE_AND_LIMIT_TYPE");
+                        this.GetRSVTypeAndLimitType(subRelationShipType, objCache, p_objXmlDocument, ref tableId1, ref tableId2, ref code1, ref code2);
+                    }
+                    else if (string.Equals(relationshipCode, objCache.GetCodeId("RTTODC", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        subTableId = objCache.GetTableId("RESERVE_TYP_AND_DAYS_CAL_METH");
+                        this.GetReserveTypeAndDaysCalMeth(subRelationShipType, objCache, p_objXmlDocument, ref tableId1, ref tableId2, ref code1);
+                    }
+                    else if (string.Equals(relationshipCode, objCache.GetCodeId("RETOFM", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        tableId1 = objCache.GetTableId("RULE_ENGINE_TYPE");
+                        tableId2 = objCache.GetTableId("BUSSINESS_FUNCTIONS");
+                        subTableId = objCache.GetTableId("RULE_ENGINE_FUNCTIONALITY");
+                    }
+
+                    this.LoadRelationShipSubType(this.XMLDoc, subTableId);
+
+                    objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='txtRelatedComponents']");
+                    objElm.InnerText = objElm.InnerText.Trim();
+                    codeList = objElm.InnerText.Split(',');
+
+                    if (code1 != null)
+                    {
+                        this.InsertCode1(codeList, code1, relationshipCode, objCon);
+                    }
+
+                    if (code2 != null)
+                    {
+                        InsertCode2(codeList, code2, relationshipCode, objCon);
+                    }
+
+                    this.GetComponentCodeList(this.XMLDoc, tableId1, objCache.GetTableId("STATES"), coverageToReserve, objCache, false);
+                    this.GetComponentCodeList(this.XMLDoc, tableId2, objCache.GetTableId("STATES"), coverageToReserve, objCache, true);
                 }
 
                 return this.XMLDoc;
@@ -1360,10 +776,147 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
+        private void InsertCode2(string[] codeList, string code2, string relationshipCode, DbConnection objCon)
+        {           
+            StringBuilder sbSql;
+            DataSet objDS;
+            string updateList;
+            StringBuilder updateListStrBuil;
+            ArrayList insertList = new ArrayList();
+            bool isPresent;
+            sbSql = new StringBuilder();
+            updateListStrBuil = new StringBuilder();
+            sbSql.Append(" SELECT CODE1 FROM CODE_X_CODE");
+            sbSql.Append(" WHERE CODE2 =" + code2);
+            sbSql.Append(" AND REL_TYPE_CODE =" + relationshipCode);
+            using (objDS = DbFactory.GetDataSet(this.ConnectString, sbSql.ToString(), this.clientId))
+            {
+                
+                foreach (string sCodeEid in codeList)
+                {
+                    isPresent = true;
+                    foreach (DataRow dr in objDS.Tables[0].Rows)
+                    {
+                        if (dr["CODE1"].ToString() == sCodeEid)
+                        {
+
+                            updateListStrBuil.Append(dr["CODE1"] + ",");
+                            isPresent = false;
+                            break;
+                        }
+                    }
+
+                    if (isPresent)
+                    {
+                        insertList.Add(sCodeEid);
+                    }
+                }
+            }
+
+            if (updateListStrBuil.Length > 1)
+            {
+                sbSql = new StringBuilder();
+                updateList = Conversion.ConvertObjToStr(updateListStrBuil).Remove(Conversion.ConvertObjToStr(updateListStrBuil).Length - 1);
+                sbSql.Append(" UPDATE CODE_X_CODE SET DELETED_FLAG = -1, UPDATED_BY_USER='" + this.dboUserId + "',DTTM_RCD_LAST_UPD=" + Claims.Common.Conversion.GetDateTime(DateTime.Now.ToString()));
+                sbSql.Append(" WHERE CODE1 NOT IN (" + updateList + ")");
+                sbSql.Append(" AND CODE2 =" + code2);
+                sbSql.Append(" AND REL_TYPE_CODE =" + relationshipCode);
+                objCon.ExecuteNonQuery(sbSql.ToString());
+
+                sbSql = new StringBuilder();
+                sbSql.Append(" UPDATE CODE_X_CODE SET DELETED_FLAG = 0, UPDATED_BY_USER='" + this.dboUserId + "',DTTM_RCD_LAST_UPD=" + Claims.Common.Conversion.GetDateTime(DateTime.Now.ToString()));
+                sbSql.Append(" WHERE CODE1 IN (" + updateList + ")");
+                sbSql.Append(" AND CODE2 =" + code2);
+                sbSql.Append(" AND REL_TYPE_CODE =" + relationshipCode);
+                objCon.ExecuteNonQuery(sbSql.ToString());
+            }
+            else
+            {
+                sbSql = new StringBuilder();
+                sbSql.Append(" UPDATE CODE_X_CODE SET DELETED_FLAG = -1, UPDATED_BY_USER='" + this.dboUserId + "',DTTM_RCD_LAST_UPD=" + Claims.Common.Conversion.GetDateTime(DateTime.Now.ToString()));
+                sbSql.Append(" WHERE CODE2 =" + code2);
+                sbSql.Append(" AND REL_TYPE_CODE =" + relationshipCode);
+                objCon.ExecuteNonQuery(sbSql.ToString());
+            }
+
+            if (insertList.Count > 0)
+            {
+
+                this.SaveCode2ForRelationshipCode(insertList, code2, relationshipCode, objCon);
+
+            }
+        }
+
+        private void InsertCode1(string[] codeList, string code1, string relationshipCode, DbConnection objCon)
+        {
+            StringBuilder sbSql;
+            StringBuilder updateListStrBuil;
+            DataSet objDS;
+            string updateList;
+            ArrayList insertList = new ArrayList();
+            bool isPresent;
+            sbSql = new StringBuilder();
+            updateListStrBuil = new StringBuilder();
+            sbSql.Append(" SELECT CODE2 FROM CODE_X_CODE");
+            sbSql.Append(" WHERE CODE1 =" + code1);
+            sbSql.Append(" AND REL_TYPE_CODE =" + relationshipCode);
+            using (objDS = DbFactory.GetDataSet(this.ConnectString, sbSql.ToString(), this.clientId))
+            {
+                foreach (string sCodeEid in codeList)
+                {
+                    isPresent = true;
+                    foreach (DataRow dr in objDS.Tables[0].Rows)
+                    {
+                        if (dr["CODE2"].ToString() == sCodeEid)
+                        {                          
+                            updateListStrBuil.Append(dr["CODE2"] + ",");
+                            isPresent = false;
+                            break;
+                        }
+                    }
+
+                    if (isPresent)
+                    {
+                        insertList.Add(sCodeEid);
+                    }
+                }
+            }
+        
+            if (updateListStrBuil.Length > 1)
+            {
+                sbSql = new StringBuilder();
+                updateList = Conversion.ConvertObjToStr(updateListStrBuil).Remove(Conversion.ConvertObjToStr(updateListStrBuil).Length - 1);               
+                sbSql.Append(" UPDATE CODE_X_CODE SET DELETED_FLAG = -1, UPDATED_BY_USER='" + this.dboUserId + "',DTTM_RCD_LAST_UPD=" + Claims.Common.Conversion.GetDateTime(DateTime.Now.ToString()));
+                sbSql.Append(" WHERE CODE2 NOT IN (" + updateList + ")");
+                sbSql.Append(" AND CODE1 =" + code1);
+                sbSql.Append(" AND REL_TYPE_CODE =" + relationshipCode);
+                objCon.ExecuteNonQuery(sbSql.ToString());
+                sbSql = new StringBuilder();
+                sbSql.Append(" UPDATE CODE_X_CODE SET DELETED_FLAG = 0, UPDATED_BY_USER='" + this.dboUserId + "',DTTM_RCD_LAST_UPD=" + Claims.Common.Conversion.GetDateTime(DateTime.Now.ToString()));
+                sbSql.Append(" WHERE CODE2 IN (" + updateList + ")");
+                sbSql.Append(" AND CODE1 =" + code1);
+                sbSql.Append(" AND REL_TYPE_CODE =" + relationshipCode);
+                objCon.ExecuteNonQuery(sbSql.ToString());
+            }
+            else
+            {
+                sbSql = new StringBuilder();
+                sbSql.Append(" UPDATE CODE_X_CODE SET DELETED_FLAG = -1, UPDATED_BY_USER='" + this.dboUserId + "',DTTM_RCD_LAST_UPD=" + Claims.Common.Conversion.GetDateTime(DateTime.Now.ToString()));
+                sbSql.Append(" WHERE CODE1 =" + code1);
+                sbSql.Append(" AND REL_TYPE_CODE =" + relationshipCode);
+                objCon.ExecuteNonQuery(sbSql.ToString());
+            }
+
+            if (insertList.Count > 0)
+            {
+                this.SaveCode1ForRelationshipCode(insertList, code1, relationshipCode, objCon);
+            }
+        }
+
         private void SetRoleRelation(XmlNode objNode, XmlDocument objXmlDocument, string sConditions)
         {
             StringBuilder sbSql = new StringBuilder();
-            XmlElement objElement = null;
+            XmlElement objElement;
             SysSettings objsettings = new SysSettings(this.ConnectString, this.clientId, this.localConfig, this.connectionStrings);
             sbSql.Append("SELECT G.TABLE_ID, GT.TABLE_NAME ");
             sbSql.Append(" FROM GLOSSARY G ");
@@ -1400,16 +953,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             StringBuilder sbSql = new StringBuilder();
             DataSet objDS;
             XmlNode objNode;
-            XmlElement objElement = null;
+            XmlElement objElement;        
 
-            if (isComponent)
-            {
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='lstComponentsCode']");
-            }
-            else
-            {
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='lstClaimType']");
-            }
+            objNode = isComponent ? objXmlDocument.SelectSingleNode("//control[@name='lstComponentsCode']") : objXmlDocument.SelectSingleNode("//control[@name='lstClaimType']");
 
             while (objNode.HasChildNodes)
             {
@@ -1474,7 +1020,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private void LoadRelationShipType(XmlDocument objXmlDocument, SysSettings objsettings, LocalCache objCache)
         {
-            XmlElement objElement = null;
+            XmlElement objElement;
             StringBuilder sbSql = new StringBuilder();
             XmlNode objNode = objXmlDocument.SelectSingleNode("//control[@name='lstRelationshipType']");
             while (objNode.HasChildNodes)
@@ -1495,21 +1041,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
 
             sbSql.Append(" ORDER BY CODES_TEXT.CODE_DESC");
-            using (DataSet objDS = DbFactory.GetDataSet(this.ConnectString, sbSql.ToString(), this.clientId))
+            using DataSet objDS = DbFactory.GetDataSet(this.ConnectString, sbSql.ToString(), this.clientId);
+            foreach (DataRow dr in objDS.Tables[0].Rows)
             {
-                foreach (DataRow dr in objDS.Tables[0].Rows)
-                {
-                    objElement = objXmlDocument.CreateElement("label");
-                    objElement.SetAttribute("value", Conversion.ConvertObjToStr(dr["CODE_ID"]));
-                    objElement.InnerText = Conversion.ConvertObjToStr(dr["CODE_DESC"]).Trim();
-                    objNode.AppendChild(objElement);
-                }
+                objElement = objXmlDocument.CreateElement("label");
+                objElement.SetAttribute("value", Conversion.ConvertObjToStr(dr["CODE_ID"]));
+                objElement.InnerText = Conversion.ConvertObjToStr(dr["CODE_DESC"]).Trim();
+                objNode.AppendChild(objElement);
             }
         }
 
         private void LoadRelationShipSubType(XmlDocument objXmlDocument, int subTableId)
         {
-            XmlElement objElement = null;
+            XmlElement objElement;
             StringBuilder sbSql = new StringBuilder();
             XmlNode objNode = objXmlDocument.SelectSingleNode("//control[@name='lstRelationshipSubType']");
             while (objNode.HasChildNodes)
@@ -1521,14 +1065,629 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             sbSql.Append(" WHERE CODES.CODE_ID = CODES_TEXT.CODE_ID");
             sbSql.Append(" AND DELETED_FLAG = 0 AND CODES.TABLE_ID =" + subTableId);
             sbSql.Append(" ORDER BY CODES_TEXT.CODE_DESC");
-            using (DataSet objDS = DbFactory.GetDataSet(this.ConnectString, sbSql.ToString(), this.clientId))
+            using DataSet objDS = DbFactory.GetDataSet(this.ConnectString, sbSql.ToString(), this.clientId);
+            foreach (DataRow dr in objDS.Tables[0].Rows)
+            {
+                objElement = objXmlDocument.CreateElement("label");
+                objElement.SetAttribute("value", Conversion.ConvertObjToStr(dr["CODE_ID"]));
+                objElement.InnerText = Conversion.ConvertObjToStr(dr["CODE_DESC"]).Trim();
+                objNode.AppendChild(objElement);
+            }
+        }
+
+        private void GetClaimTypeRoleComponent(string relationshipCode, string subRelationShipType, LocalCache objCache, ref int subTableId, ref int tableId1, ref int tableId2, ref string pageType)
+        {
+            if (string.Equals(relationshipCode, "0") || string.Equals(relationshipCode, objCache.GetCodeId("CTTOLC", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                subTableId = objCache.GetTableId("CLAIM_AND_LOSS_COMPONENT");
+                if (string.Equals(subRelationShipType, objCache.GetCodeId("CTTOLC", "CLAIM_AND_LOSS_COMPONENT").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = objCache.GetTableId("CLAIM_TYPE");
+                    tableId2 = objCache.GetTableId("LOSS_COMPONENT");
+                }
+                else if (string.Equals(subRelationShipType, objCache.GetCodeId("LCTOCT", "CLAIM_AND_LOSS_COMPONENT").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    pageType = "O";
+                    tableId1 = objCache.GetTableId("LOSS_COMPONENT");
+                    tableId2 = objCache.GetTableId("CLAIM_TYPE");
+                }
+            }
+            else if (string.Equals(relationshipCode, objCache.GetCodeId("RCCRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase) || string.Equals(relationshipCode, objCache.GetCodeId("RCCRTN", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                subTableId = objCache.GetTableId("ROL_AND_COMP");
+                if (string.Equals(subRelationShipType, objCache.GetCodeId("RLTCO", "ROL_AND_COMP").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = (int)TableIDs.ROLE;
+                    tableId2 = (int)TableIDs.COMPONENT;
+                    pageType = "O";
+                }
+                else if (string.Equals(subRelationShipType, objCache.GetCodeId("COTRL", "ROL_AND_COMP").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = (int)TableIDs.COMPONENT;
+                    tableId2 = (int)TableIDs.ROLE;
+                }
+            }
+
+        }
+
+        private void GetPolicyClaimCodes(string relationshipCode, string subRelationShipType, LocalCache objCache, ref int subTableId, ref int tableId1, ref int tableId2, ref string pageType)
+        {
+            if (string.Equals(relationshipCode, objCache.GetCodeId("POLTOCT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                subTableId = objCache.GetTableId("POLICY_LOB_AND_CLAIM_TYPE");
+                if (string.Equals(subRelationShipType, objCache.GetCodeId("POLTOCT", "POLICY_LOB_AND_CLAIM_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = objCache.GetTableId("POLICY_CLAIM_LOB");
+                    tableId2 = objCache.GetTableId("CLAIM_TYPE");
+                }
+                else if (string.Equals(subRelationShipType, objCache.GetCodeId("CTTOPOL", "POLICY_LOB_AND_CLAIM_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = objCache.GetTableId("CLAIM_TYPE");
+                    tableId2 = objCache.GetTableId("POLICY_CLAIM_LOB");
+                    pageType = "O";
+                }
+            }
+            else if (string.Equals(relationshipCode, objCache.GetCodeId("POLTOPT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                subTableId = objCache.GetTableId("POLICY_LOB_AND_POLICY_TYPE");
+                if (string.Equals(subRelationShipType, objCache.GetCodeId("POLTOPT", "POLICY_LOB_AND_POLICY_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = objCache.GetTableId("POLICY_CLAIM_LOB");
+                    tableId2 = objCache.GetTableId("POLICY_TYPES");
+                }
+                else if (string.Equals(subRelationShipType, objCache.GetCodeId("PTTOPOL", "POLICY_LOB_AND_POLICY_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = objCache.GetTableId("POLICY_TYPES");
+                    tableId2 = objCache.GetTableId("POLICY_CLAIM_LOB");
+                    pageType = "O";
+                }
+            }
+        }
+
+        private void GetCodeTableValues(string relationshipCode, string subRelationShipType, LocalCache objCache, ref int subTableId, ref int tableId1, ref int tableId2, ref string pageType)
+        {
+            if (string.Equals(relationshipCode, objCache.GetCodeId("JDTOAIA12", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                subTableId = objCache.GetTableId("STATES_AND_AIA_CODE_12");
+                GetStateCode(subRelationShipType, objCache, ref tableId1, ref tableId2, ref pageType);               
+            }
+            else if (string.Equals(relationshipCode, objCache.GetCodeId("JDTOAIA34", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                subTableId = objCache.GetTableId("STATES_AND_AIA_CODE_34");
+                if (string.Equals(subRelationShipType, objCache.GetCodeId("JDTOAIA34", "STATES_AND_AIA_CODE_34").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = objCache.GetTableId("STATES");
+                    tableId2 = objCache.GetTableId("AIA_CODE_34");
+                }
+                else if (string.Equals(subRelationShipType, objCache.GetCodeId("AIA34TOJD", "STATES_AND_AIA_CODE_34").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = objCache.GetTableId("AIA_CODE_34");
+                    tableId2 = objCache.GetTableId("STATES");
+                    pageType = "O";
+                }
+            }
+            else if (string.Equals(relationshipCode, objCache.GetCodeId("JDTOAIA56", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                subTableId = objCache.GetTableId("STATES_AND_AIA_CODE_56");
+                if (string.Equals(subRelationShipType, objCache.GetCodeId("JDTOAIA56", "STATES_AND_AIA_CODE_56").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = objCache.GetTableId("STATES");
+                    tableId2 = objCache.GetTableId("AIA_CODE_56");
+                }
+                else if (string.Equals(subRelationShipType, objCache.GetCodeId("AIA56TOJD", "STATES_AND_AIA_CODE_56").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = objCache.GetTableId("AIA_CODE_56");
+                    tableId2 = objCache.GetTableId("STATES");
+                    pageType = "O";
+                }
+            }
+            else if (string.Equals(relationshipCode, objCache.GetCodeId("RTTOLT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("RESERVE_TYPE");
+                subTableId = objCache.GetTableId("RSV_TYPE_AND_LIMIT_TYPE");
+                if (string.Equals(subRelationShipType, objCache.GetCodeId("RLTOLL", "RSV_TYPE_AND_LIMIT_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = objCache.GetTableId("RESERVE_TYPE");
+                    tableId2 = objCache.GetTableId("LIMIT_TYPE_CODE");
+                }
+                else if (string.Equals(subRelationShipType, objCache.GetCodeId("LLTORL", "RSV_TYPE_AND_LIMIT_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = objCache.GetTableId("LIMIT_TYPE_CODE");
+                    tableId2 = objCache.GetTableId("RESERVE_TYPE");
+                    pageType = "O";
+                }
+            }
+
+        }
+
+        private void GetStateCode(string subRelationShipType, LocalCache objCache, ref int tableId1, ref int tableId2, ref string pageType)
+        {
+            if (string.Equals(subRelationShipType, objCache.GetCodeId("JDTOAIA12", "STATES_AND_AIA_CODE_12").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("STATES");
+                tableId2 = objCache.GetTableId("AIA_CODE_12");
+            }
+            else if (string.Equals(subRelationShipType, objCache.GetCodeId("AIA12TOJD", "STATES_AND_AIA_CODE_12").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("AIA_CODE_12");
+                tableId2 = objCache.GetTableId("STATES");
+                pageType = "O";
+            }
+
+        }
+
+        private void GetSelectedCodes(XmlNode toAdd, XmlNode toRemove, StringBuilder sbSql, string pageType, string selectedCode, string relationshipCode, DbConnection objCon)
+        {
+            DbReader objReader;
+            if (toRemove != null && toAdd != null)
+            {
+                toAdd.InnerText = toRemove.InnerText;
+                toRemove.InnerText = string.Empty;
+
+                sbSql.Remove(0, sbSql.Length);
+                if (string.Compare(pageType, "O", StringComparison.InvariantCultureIgnoreCase) == 0)
+                {
+                    sbSql.Append(" SELECT CODE1 AS CODE FROM CODE_X_CODE ");
+                    sbSql.Append(" WHERE CODE2 <> ").Append(selectedCode);
+                }
+                else
+                {
+                    sbSql.Append(" SELECT CODE2 AS CODE FROM CODE_X_CODE ");
+                    sbSql.Append(" WHERE CODE1 <> ").Append(selectedCode);
+                }
+
+                sbSql.Append(" AND REL_TYPE_CODE =").Append(relationshipCode);
+                sbSql.Append(" AND  DELETED_FLAG = 0 ");
+
+                using (objReader = objCon.ExecuteReader(sbSql.ToString()))
+                {
+                    while (objReader.Read())
+                    {
+                        toRemove.InnerText = string.IsNullOrEmpty(toRemove.InnerText) ? objReader["CODE"].ToString()
+                           : string.Concat(toRemove.InnerText, ",", objReader["CODE"].ToString());
+                    }
+                }
+            }
+        }
+
+        private void GetSelectedCodes(string pageType, StringBuilder sbSql, string selectedCode,string relationshipCode,ref StringBuilder tempVal)
+        {
+            DataSet objDS;
+            if (pageType == "O")
+            {
+                sbSql.Append(" SELECT CODE1 AS CODE FROM CODE_X_CODE ");
+                sbSql.Append(" WHERE CODE2 = " + selectedCode);
+                sbSql.Append(" AND REL_TYPE_CODE =" + relationshipCode);
+                sbSql.Append(" AND  DELETED_FLAG = 0 ");
+            }
+            else
+            {
+                sbSql.Append(" SELECT CODE2 AS CODE FROM CODE_X_CODE ");
+                sbSql.Append(" WHERE CODE1 = " + selectedCode);
+                sbSql.Append(" AND REL_TYPE_CODE =" + relationshipCode);
+                sbSql.Append(" AND  DELETED_FLAG = 0 ");
+                if (string.Equals(pageType, "U"))
+                {
+                    sbSql.Append(" UNION ");
+                    sbSql.Append(" SELECT CODE1 AS CODE FROM CODE_X_CODE ");
+                    sbSql.Append(" WHERE CODE2 = " + selectedCode);
+                    sbSql.Append(" AND REL_TYPE_CODE =" + relationshipCode);
+                    sbSql.Append(" AND  DELETED_FLAG = 0 ");
+                }
+            }
+
+            using (objDS = DbFactory.GetDataSet(this.ConnectString, sbSql.ToString(), this.clientId))
             {
                 foreach (DataRow dr in objDS.Tables[0].Rows)
                 {
-                    objElement = objXmlDocument.CreateElement("label");
-                    objElement.SetAttribute("value", Conversion.ConvertObjToStr(dr["CODE_ID"]));
-                    objElement.InnerText = Conversion.ConvertObjToStr(dr["CODE_DESC"]).Trim();
-                    objNode.AppendChild(objElement);
+                    if (Conversion.ConvertObjToStr(tempVal) == null)
+                    {
+                        tempVal.Append(dr["CODE"].ToString());
+                    }
+                    else
+                    {
+                        tempVal.Append("," + dr["CODE"].ToString());
+                    }
+                }
+            }
+
+        }
+
+        private void GetSeletedClaimType(string subRelationShipType, ref XmlNode toRemove, LocalCache objCache, ref string pageType,XmlDocument objXmlDocument)
+        {
+            if (string.Equals(subRelationShipType, objCache.GetCodeId("RLTEX", "ROL_AND_EXC").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                pageType = "U";
+                toRemove = objXmlDocument.SelectSingleNode("//control[@name='txtRemoveComponents']");
+                if (toRemove != null)
+                {
+                    toRemove.InnerText = string.Empty;
+                    toRemove.InnerText = objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
+                }
+            }
+        }
+
+        private void GetCodeValues(string relationshipCode, string subRelationShipType, LocalCache objCache, ref int subTableId, ref int tableId1, ref int tableId2, ref bool coverageToReserve)
+        {
+            if (string.Equals(relationshipCode, objCache.GetCodeId("CTTORT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                coverageToReserve = true;
+                subTableId = objCache.GetTableId("CVG_TYPE_AND_RSV_TYPE");
+                if (string.Equals(subRelationShipType, objCache.GetCodeId("CLTORL", "CVG_TYPE_AND_RSV_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = objCache.GetTableId("COVERAGE_TYPE");
+                    tableId2 = objCache.GetTableId("RESERVE_TYPE");
+                }
+                else if (string.Equals(subRelationShipType, objCache.GetCodeId("RLTOCL", "CVG_TYPE_AND_RSV_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    tableId1 = objCache.GetTableId("RESERVE_TYPE");
+                    tableId2 = objCache.GetTableId("COVERAGE_TYPE");
+                }
+            }
+            else if (string.Equals(relationshipCode, objCache.GetCodeId("CTTOTT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("COVERAGE_TYPE");
+                tableId2 = objCache.GetTableId("TRANS_TYPES");
+                subTableId = objCache.GetTableId("CVG_TYPE_AND_TRANS_TYPE");
+            }
+            else if (string.Equals(relationshipCode, objCache.GetCodeId("DECTOROLE", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("DECEASED");
+                tableId2 = (int)TableIDs.ROLE;
+                subTableId = objCache.GetTableId("DECEASED_AND_ROLE");
+            }
+            else if (string.Equals(relationshipCode, objCache.GetCodeId("RETOFM", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("RULE_ENGINE_TYPE");
+                tableId2 = objCache.GetTableId("BUSSINESS_FUNCTIONS");
+                subTableId = objCache.GetTableId("RULE_ENGINE_FUNCTIONALITY");
+            }
+
+        }
+
+        private void GetClaimTypeLossComponent(string subRelationShipType, LocalCache objCache, XmlDocument p_objXmlDocument, ref int tableId1, ref int tableId2,ref string code1, ref string code2)
+        {
+            if (string.IsNullOrEmpty(subRelationShipType) || string.Equals(subRelationShipType, objCache.GetCodeId("CTTOLC", "CLAIM_AND_LOSS_COMPONENT").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("CLAIM_TYPE");
+                tableId2 = objCache.GetTableId("LOSS_COMPONENT");
+                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
+                {
+                    code1 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
+                }
+            }
+            else if (string.Equals(subRelationShipType, objCache.GetCodeId("LCTOCT", "CLAIM_AND_LOSS_COMPONENT").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("LOSS_COMPONENT");
+                tableId2 = objCache.GetTableId("CLAIM_TYPE");
+                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
+                {
+                    code2 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
+                }
+            }
+
+        }
+
+        private void GetSelectedClaimType(string subRelationShipType, LocalCache objCache, XmlDocument p_objXmlDocument, ref int tableId1, ref int tableId2, ref string code1, ref string code2)
+        {
+            if (string.Equals(subRelationShipType, objCache.GetCodeId("COTRL", "ROL_AND_COMP").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = (int)TableIDs.COMPONENT;
+                tableId2 = (int)TableIDs.ROLE;
+                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
+                {
+                    code1 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
+                }
+            }
+            else if (string.Equals(subRelationShipType, objCache.GetCodeId("RLTCO", "ROL_AND_COMP").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = (int)TableIDs.ROLE;
+                tableId2 = (int)TableIDs.COMPONENT;
+                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
+                {
+                    code2 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
+                }
+            }
+
+        }
+
+        private void GetPolicyLOBAndClaimType(string subRelationShipType, LocalCache objCache, XmlDocument p_objXmlDocument, ref int tableId1, ref int tableId2, ref string code1, ref string code2)
+        {
+            if (string.IsNullOrEmpty(subRelationShipType) || string.Equals(subRelationShipType, objCache.GetCodeId("POLTOCT", "POLICY_LOB_AND_CLAIM_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("POLICY_CLAIM_LOB");
+                tableId2 = objCache.GetTableId("CLAIM_TYPE");
+                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
+                {
+                    code1 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
+                }
+            }
+            else if (string.Equals(subRelationShipType, objCache.GetCodeId("CTTOPOL", "POLICY_LOB_AND_CLAIM_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("CLAIM_TYPE");
+                tableId2 = objCache.GetTableId("POLICY_CLAIM_LOB");
+                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
+                {
+                    code2 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
+                }
+            }
+
+        }
+
+        private void GetPolicyLOBAndPolicyType(string subRelationShipType, LocalCache objCache, XmlDocument p_objXmlDocument, ref int tableId1, ref int tableId2, ref string code1, ref string code2)
+        {
+            if (string.IsNullOrEmpty(subRelationShipType) || string.Equals(subRelationShipType, objCache.GetCodeId("POLTOPT", "POLICY_LOB_AND_POLICY_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("POLICY_CLAIM_LOB");
+                tableId2 = objCache.GetTableId("POLICY_TYPES");
+                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
+                {
+                    code1 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
+                }
+            }
+            else if (string.Equals(subRelationShipType, objCache.GetCodeId("PTTOPOL", "POLICY_LOB_AND_POLICY_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("POLICY_TYPES");
+                tableId2 = objCache.GetTableId("POLICY_CLAIM_LOB");
+                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
+                {
+                    code2 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
+                }
+            }
+
+
+        }
+
+        private void GetStatesAndAIACode12(string subRelationShipType, LocalCache objCache, XmlDocument p_objXmlDocument, ref int tableId1, ref int tableId2, ref string code1, ref string code2)
+        {
+            if (string.IsNullOrEmpty(subRelationShipType) || string.Equals(subRelationShipType, objCache.GetCodeId("JDTOAIA12", "STATES_AND_AIA_CODE_12").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("STATES");
+                tableId2 = objCache.GetTableId("AIA_CODE_12");
+                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
+                {
+                    code1 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
+                }
+            }
+            else if (string.Equals(subRelationShipType, objCache.GetCodeId("AIA12TOJD", "STATES_AND_AIA_CODE_12").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("AIA_CODE_12");
+                tableId2 = objCache.GetTableId("STATES");
+                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
+                {
+                    code2 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
+                }
+            }
+
+        }
+
+        private void GetStatesAndAIACode34(string subRelationShipType, LocalCache objCache, XmlDocument p_objXmlDocument, ref int tableId1, ref int tableId2, ref string code1, ref string code2)
+        {
+            if (string.IsNullOrEmpty(subRelationShipType) || string.Equals(subRelationShipType, objCache.GetCodeId("JDTOAIA34", "STATES_AND_AIA_CODE_34").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("STATES");
+                tableId2 = objCache.GetTableId("AIA_CODE_34");
+                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
+                {
+                    code1 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
+                }
+            }
+            else if (string.Equals(subRelationShipType, objCache.GetCodeId("AIA34TOJD", "STATES_AND_AIA_CODE_34").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("AIA_CODE_34");
+                tableId2 = objCache.GetTableId("STATES");
+                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
+                {
+                    code2 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
+                }
+            }
+
+        }
+
+        private void GetStatesAndAIACode56(string subRelationShipType, LocalCache objCache, XmlDocument p_objXmlDocument, ref int tableId1, ref int tableId2, ref string code1, ref string code2)
+        {
+            if (string.IsNullOrEmpty(subRelationShipType) || string.Equals(subRelationShipType, objCache.GetCodeId("JDTOAIA56", "STATES_AND_AIA_CODE_56").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("STATES");
+                tableId2 = objCache.GetTableId("AIA_CODE_56");
+                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
+                {
+                    code1 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
+                }
+            }
+            else if (string.Equals(subRelationShipType, objCache.GetCodeId("AIA56TOJD", "STATES_AND_AIA_CODE_56").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("AIA_CODE_56");
+                tableId2 = objCache.GetTableId("STATES");
+                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
+                {
+                    code2 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
+                }
+            }
+
+        }
+
+        private void GetRSVTypeAndLimitType(string subRelationShipType, LocalCache objCache, XmlDocument p_objXmlDocument, ref int tableId1, ref int tableId2, ref string code1, ref string code2)
+        {
+            if (string.IsNullOrEmpty(subRelationShipType) || string.Equals(subRelationShipType, objCache.GetCodeId("RLTOLL", "RSV_TYPE_AND_LIMIT_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("RESERVE_TYPE");
+                tableId2 = objCache.GetTableId("LIMIT_TYPE_CODE");
+                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
+                {
+                    code1 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
+                }
+            }
+            else if (string.Equals(subRelationShipType, objCache.GetCodeId("LLTORL", "RSV_TYPE_AND_LIMIT_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("LIMIT_TYPE_CODE");
+                tableId2 = objCache.GetTableId("RESERVE_TYPE");
+                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
+                {
+                    code2 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
+                }
+            }
+
+        }
+
+        private void GetCVGTypeAndRSVType(string subRelationShipType, LocalCache objCache, XmlDocument p_objXmlDocument, ref int tableId1, ref int tableId2, ref string code1)
+        {
+            if (string.Compare(subRelationShipType, objCache.GetCodeId("CLTORL", "CVG_TYPE_AND_RSV_TYPE").ToString(), true) == 0)
+            {
+                tableId1 = objCache.GetTableId("COVERAGE_TYPE");
+                tableId2 = objCache.GetTableId("RESERVE_TYPE");
+                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
+                {
+                    code1 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
+                }
+            }
+            else if (string.Equals(subRelationShipType, objCache.GetCodeId("RLTOCL", "CVG_TYPE_AND_RSV_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("RESERVE_TYPE");
+                tableId2 = objCache.GetTableId("COVERAGE_TYPE");
+            }
+
+        }
+
+        private void GetReserveTypeAndDaysCalMeth(string subRelationShipType, LocalCache objCache, XmlDocument p_objXmlDocument, ref int tableId1, ref int tableId2, ref string code1)
+        {
+            if (string.IsNullOrEmpty(subRelationShipType) || string.Equals(subRelationShipType, objCache.GetCodeId("DCTORT", "RESERVE_TYP_AND_DAYS_CAL_METH").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                tableId1 = objCache.GetTableId("DAYS_CALC_METHOD_CODE");
+                tableId2 = objCache.GetTableId("RESERVE_TYPE");
+                if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
+                {
+                    code1 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
+                }
+            }
+        }
+
+        private void GetRoleAndExclude(LocalCache objCache, XmlDocument p_objXmlDocument, ref int tableId1, ref int tableId2, ref int subTableId, ref string code1, ref string code2)
+        {
+            if (p_objXmlDocument.SelectSingleNode("//control[@name='ClearPICache']") != null)
+            {
+                p_objXmlDocument.SelectSingleNode("//control[@name='ClearPICache']").InnerText = "-1";
+            }
+
+            tableId1 = (int)TableIDs.ROLE;
+            tableId2 = (int)TableIDs.ROLE_TO_EXCLUDE;
+            subTableId = objCache.GetTableId("ROL_AND_EXC");
+            if (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null)
+            {
+                code1 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
+                code2 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;
+            }
+        }
+
+        private void GetCVGTypeAndTransType(string subRelationShipType, LocalCache objCache, XmlDocument p_objXmlDocument, ref string code1)
+        {
+            if (string.Compare(subRelationShipType, objCache.GetCodeId("CLTOTL", "CVG_TYPE_AND_TRANS_TYPE").ToString(), true) == 0 && (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null))
+            {                
+                    code1 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;                
+            }
+        }
+
+        private void GetDeceasedAndRole(string subRelationShipType, LocalCache objCache, XmlDocument p_objXmlDocument, ref string code1)
+        {
+            if (string.Compare(subRelationShipType, objCache.GetCodeId("DECTOROLE", "DECEASED_AND_ROLE").ToString(), true) == 0 && (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null))
+            {              
+                 code1 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;               
+            }
+        }
+
+        private void GetDedTypeAndCovType(string subRelationShipType, LocalCache objCache, XmlDocument p_objXmlDocument, ref string code1)
+        {
+            if (string.Compare(subRelationShipType, objCache.GetCodeId("DEDTOCOVT", "DED_TYPE_AND_COV_TYPE").ToString(), true) == 0 && (p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']") != null))
+            {               
+                 code1 = p_objXmlDocument.SelectSingleNode("//control[@name='SelectedClaimType']").InnerText;               
+            }
+        }
+
+        private void GetValueFormXml(Dictionary<string, object> ObjInputDicList, ref int subTableId, ref int tableId1, ref int tableId2, ref string code1, ref string code2)
+        {
+            string relationshipCode;
+            string subRelationShipType;
+            XmlDocument p_objXmlDocument;
+            LocalCache objCache;
+            relationshipCode = Conversion.ConvertObjToStr(ObjInputDicList["relationshipCode"]);
+            subRelationShipType = Conversion.ConvertObjToStr(ObjInputDicList["subRelationShipType"]);
+            p_objXmlDocument = (XmlDocument)ObjInputDicList["p_objXmlDocument"];
+            objCache = (LocalCache)ObjInputDicList["objCache"];
+
+            if (string.Equals(relationshipCode, "0") || string.Equals(relationshipCode, objCache.GetCodeId("CTTOLC", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                subTableId = objCache.GetTableId("CLAIM_AND_LOSS_COMPONENT");
+                this.GetClaimTypeLossComponent(subRelationShipType, objCache, p_objXmlDocument, ref tableId1, ref tableId2, ref code1, ref code2);
+            }
+            else if (string.Equals(relationshipCode, objCache.GetCodeId("RCCRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase) || string.Equals(relationshipCode, objCache.GetCodeId("RCCRTN", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                if (p_objXmlDocument.SelectSingleNode("//control[@name='ClearPICache']") != null)
+                {
+                    p_objXmlDocument.SelectSingleNode("//control[@name='ClearPICache']").InnerText = "-1";
+                }
+
+                subTableId = objCache.GetTableId("ROL_AND_COMP");
+                this.GetSelectedClaimType(subRelationShipType, objCache, p_objXmlDocument, ref tableId1, ref tableId2, ref code1, ref code2);
+            }
+            else if (string.Equals(relationshipCode, objCache.GetCodeId("RECRT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                this.GetRoleAndExclude(objCache, p_objXmlDocument, ref tableId1, ref tableId2, ref subTableId, ref code1, ref code2);
+
+            }
+            else if (string.Equals(relationshipCode, objCache.GetCodeId("POLTOCT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                subTableId = objCache.GetTableId("POLICY_LOB_AND_CLAIM_TYPE");
+
+                this.GetPolicyLOBAndClaimType(subRelationShipType, objCache, p_objXmlDocument, ref tableId1, ref tableId2, ref code1, ref code2);
+            }
+            else if (string.Equals(relationshipCode, objCache.GetCodeId("POLTOPT", "CODE_REL_TYPE").ToString(), StringComparison.InvariantCultureIgnoreCase))
+            {
+                subTableId = objCache.GetTableId("POLICY_LOB_AND_POLICY_TYPE");
+
+                this.GetPolicyLOBAndPolicyType(subRelationShipType, objCache, p_objXmlDocument, ref tableId1, ref tableId2, ref code1, ref code2);
+            }
+            else if (string.Compare(relationshipCode, objCache.GetCodeId("DEDTOCOVT", "CODE_REL_TYPE").ToString(), true) == 0)
+            {
+                tableId1 = objCache.GetTableId("DEDUCTIBLE_TYPE");
+                tableId2 = objCache.GetTableId("COVERAGE_TYPE");
+                subTableId = objCache.GetTableId("DED_TYPE_AND_COV_TYPE");
+                this.GetDedTypeAndCovType(subRelationShipType, objCache, p_objXmlDocument, ref code1);
+            }
+            else if (string.Compare(relationshipCode, objCache.GetCodeId("DECTOROLE", "CODE_REL_TYPE").ToString(), true) == 0)
+            {
+                subTableId = objCache.GetTableId("DECEASED_AND_ROLE");
+                tableId1 = objCache.GetTableId("DECEASED");
+                tableId2 = (int)TableIDs.ROLE;
+                this.GetDeceasedAndRole(subRelationShipType, objCache, p_objXmlDocument, ref code1);
+            }
+        }
+
+        private void SaveCode1ForRelationshipCode(ArrayList insertList, string code1,string relationshipCode, DbConnection objCon)
+        {
+            foreach (string sCodeEid in insertList)
+            {
+                if (sCodeEid != string.Empty)
+                {
+                    StringBuilder sbSql = new StringBuilder();
+                    int rowID = Claims.Common.Utilities.GetNextUID(this.ConnectString, "CODE_X_CODE", this.clientId);
+                    sbSql.Append(" INSERT INTO CODE_X_CODE(ROW_ID,CODE1,CODE2,REL_TYPE_CODE,DELETED_FLAG,ADDED_BY_USER,UPDATED_BY_USER,DTTM_RCD_ADDED,DTTM_RCD_LAST_UPD) VALUES ");
+                    sbSql.Append("(" + rowID + "," + code1 + "," + sCodeEid + "," + relationshipCode + ",0,'" + this.dboUserId + "',NULL," + Claims.Common.Conversion.GetDateTime(DateTime.Now.ToString()) + ",NULL)");
+                    objCon.ExecuteNonQuery(sbSql.ToString());
+                }
+            }
+        }
+
+        private void SaveCode2ForRelationshipCode(ArrayList insertList,string code2, string relationshipCode, DbConnection objCon)
+        {
+            foreach (string sCodeEid in insertList)
+            {
+                if (sCodeEid != string.Empty)
+                {
+                    StringBuilder sbSql = new StringBuilder();
+                    int rowID = Claims.Common.Utilities.GetNextUID(this.ConnectString, "CODE_X_CODE", this.clientId);
+                    sbSql.Append(" INSERT INTO CODE_X_CODE(ROW_ID,CODE1,CODE2,REL_TYPE_CODE,DELETED_FLAG,ADDED_BY_USER,UPDATED_BY_USER,DTTM_RCD_ADDED,DTTM_RCD_LAST_UPD) VALUES ");
+                    sbSql.Append("(" + rowID + "," + sCodeEid + "," + code2 + "," + relationshipCode + ",0,'" + this.dboUserId + "',NULL," + Claims.Common.Conversion.GetDateTime(DateTime.Now.ToString()) + ",NULL)");
+                    objCon.ExecuteNonQuery(sbSql.ToString());
                 }
             }
         }
