@@ -14,13 +14,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	/// <summary>
 	///Purpose :   This class Creates, Edits, Fetches Billing options information.
 	/// </summary>
-	public class BillingOptions:UtilityFormBase
+	public class BillingOptions : UtilityFormBase
 	{
 		#region Private Variables
 		/// <summary>
 		/// Fields mapping with Database fields
 		/// </summary>
-		private string[,] arrFields = {
+		private readonly string[,] arrFields = {
 			{"SBBR_InUse", "IN_USE_FLAG"},
 			{"SBBR_BillingRuleCode","BILLING_RULE_CODE"},
 			{"SBBR_BillingRuleName","BILLING_RULE_CODE"},
@@ -47,8 +47,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// Field mapping SQL queries
 		/// </summary>
-		//{"XMLTag", "Table Name", "Key Field", "Value Field", "Where Clause"}
-		private string[,] arrChilds = {
+		private readonly string[,] arrChilds = {
 			{"SysBillBlngRule" , "SELECT BILLING_RULE_ROWID,IN_USE_FLAG,BILLING_RULE_CODE,FIRST_NOTICE_DAYS,SECOND_NOTICE_DAYS,THIRD_NOTICE_DAYS,FOURTH_NOTICE_DAYS FROM SYS_BILL_BLNG_RULE"},
 			{"SysBillPayPlan" , "SELECT PAY_PLAN_ROWID,IN_USE_FLAG,PAY_PLAN_CODE,BILLING_RULE_ROWID,LINE_OF_BUSINESS,STATE,INSTALL_GEN_TYPE,FIXED_FREQUENCY FROM SYS_BILL_PAY_PLAN"},
 			{"SysErlyPayDscnt" , "SELECT EARLY_DISCOUNT_ROWID,IN_USE_FLAG,LINE_OF_BUSINESS,AMOUNT,DISCOUNT_TYPE,DEADLINE_DATE FROM SYS_ERLY_PAY_DSCNT"}
@@ -57,14 +56,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration localConfig;
+		private readonly IConfiguration localConfig;
 
 		/// <summary>
 		/// Connection String List property
 		/// </summary>
-		private ConnectionStrings connectionStrings;
+		private readonly ConnectionStrings connectionStrings;
 
-		int m_iClientId = 0;
+		private readonly int m_iClientId = 0;
 		#endregion
 
 		#region Constructor
@@ -72,8 +71,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// Constructor
 		/// </summary>
 		/// <param name="p_sConnString">Connection string</param>
-        public BillingOptions(string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
-            : base(p_sConnString, p_iClientId)
+		public BillingOptions(string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+			: base(p_sConnString, p_iClientId)
 		{
 			try
 			{
@@ -81,15 +80,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				ConnectString = p_sConnString;
 				connectionStrings = ConnectionStringKeys;
 				m_iClientId = p_iClientId;
-				this.Initialize(); 
+				this.Initialize();
 			}
-			catch(RMAppException p_objEx)
+			catch (RMAppException)
 			{
-				throw p_objEx;
+				throw;
 			}
 			catch (Exception p_objEx)
 			{
-				throw new RMAppException(Globalization.GetString("BillingOptions.Constructor.Error", m_iClientId),p_objEx);
+				throw new RMAppException(Globalization.GetString("BillingOptions.Constructor.Error", m_iClientId), p_objEx);
 			}
 		}
 		#endregion
@@ -103,13 +102,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				base.ChildArray = arrChilds;
 				base.Initialize();
 			}
-			catch(RMAppException p_objEx)
+			catch (RMAppException)
 			{
-				throw p_objEx;
+				throw;
 			}
 			catch (Exception p_objEx)
 			{
-				throw new RMAppException(Globalization.GetString("BillingOptions.Initialize.Error", m_iClientId),p_objEx);
+				throw new RMAppException(Globalization.GetString("BillingOptions.Initialize.Error", m_iClientId), p_objEx);
 			}
 		}
 		#endregion
@@ -122,356 +121,346 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>Xml containing the data to be populated on screen</returns>
 		public XmlDocument Get(XmlDocument p_objXmlDocument)
 		{
-			LocalCache objCache=null;
+			LocalCache objCache = null;
 			XMLDoc = p_objXmlDocument;
-			string sSql="";
-			DbReader objRead=null;
-			string sValue="";
-			string sShortCode="";
-			string sShortDesc="";
-			XmlElement objParent=null;
-			XmlElement objElement=null;
-			StringBuilder sbSql=null;
-			XmlElement objLstRow=null;
-			XmlElement objRowTxt=null;
-			DbReader objReadTemp=null;
-			Double dblTotal=0;
-			string sDP="";
+			string sSql;
+			string sValue;
+			string sShortCode = "";
+			string sShortDesc = "";
+			XmlElement objParent;
+			XmlElement objElement = null;
+			StringBuilder sbSql;
+			XmlElement objLstRow;
+			XmlElement objRowTxt;
+			Double dblTotal;
+			string sDP;
 			try
 			{
 				base.Get();
-                objCache = new LocalCache(base.ConnectString, m_iClientId, localConfig, connectionStrings);
-				objParent = (XmlElement)p_objXmlDocument.SelectSingleNode("//form/group[1]");  
-				objElement = (XmlElement)p_objXmlDocument.CreateElement("BillingRules");  
+				objCache = new LocalCache(base.ConnectString, m_iClientId, localConfig, connectionStrings);
+				objParent = (XmlElement)p_objXmlDocument.SelectSingleNode("//form/group[1]");
+				objElement = p_objXmlDocument.CreateElement("BillingRules");
 				objParent.AppendChild(objElement);
-				sbSql=new StringBuilder();
+				sbSql = new StringBuilder();
+
 				sbSql.Append(" SELECT BILLING_RULE_ROWID,IN_USE_FLAG,BILLING_RULE_CODE,FIRST_NOTICE_DAYS,SECOND_NOTICE_DAYS,THIRD_NOTICE_DAYS,FOURTH_NOTICE_DAYS FROM SYS_BILL_BLNG_RULE ");
-			
-		
-				objLstRow = p_objXmlDocument.CreateElement("listhead");
 
-				objRowTxt = p_objXmlDocument.CreateElement("rowhead");
-				objRowTxt.SetAttribute("colname" , "InUse");
-				objRowTxt.SetAttribute("width" , "7");
-				objRowTxt.InnerText="In Use";
-				objLstRow.AppendChild(objRowTxt);
-
-				objRowTxt = p_objXmlDocument.CreateElement("rowhead");
-				objRowTxt.SetAttribute("colname" , "BRCode");
-				objRowTxt.InnerText="Billing Rule Code";
-				objRowTxt.SetAttribute("width" , "18");
-				objLstRow.AppendChild(objRowTxt);
-
-				objRowTxt = p_objXmlDocument.CreateElement("rowhead");
-				objRowTxt.SetAttribute("colname" , "BRName");
-				objRowTxt.InnerText="Billing Rule Name";
-				objRowTxt.SetAttribute("width" , "15");
-				objLstRow.AppendChild(objRowTxt);
-
-				objRowTxt = p_objXmlDocument.CreateElement("rowhead");
-				objRowTxt.SetAttribute("colname" , "Notice1Days");
-				objRowTxt.SetAttribute("width" , "Notice1Days");
-				objRowTxt.InnerText="Notice 1 Days";
-				objRowTxt.SetAttribute("width" , "13");
-				objLstRow.AppendChild(objRowTxt);
-				
-				objRowTxt = p_objXmlDocument.CreateElement("rowhead");
-				objRowTxt.SetAttribute("colname" , "Notice2Days");
-				objRowTxt.InnerText="Notice 2 Days";
-				objRowTxt.SetAttribute("width" , "13");
-				objLstRow.AppendChild(objRowTxt);
-				
-				objRowTxt = p_objXmlDocument.CreateElement("rowhead");
-				objRowTxt.SetAttribute("colname" , "Notice3Days");
-				objRowTxt.InnerText="Notice 3 Days";
-				objRowTxt.SetAttribute("width" , "13");
-				objLstRow.AppendChild(objRowTxt);
-
-				objRowTxt = p_objXmlDocument.CreateElement("rowhead");
-				objRowTxt.SetAttribute("colname" , "Notice4Days");
-				objRowTxt.InnerText="Notice 4 Days";
-				objRowTxt.SetAttribute("width" , "13");
-				objLstRow.AppendChild(objRowTxt);
-			
+				objLstRow = GetListRow(p_objXmlDocument);
 				objElement.AppendChild(objLstRow);
-				
-				objRead=DbFactory.GetDbReader(base.ConnectString,sbSql.ToString());
-				while (objRead.Read())
+				using (DbReader objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
 				{
-					objLstRow = p_objXmlDocument.CreateElement("BillingRule");
-					
-					objRowTxt = p_objXmlDocument.CreateElement("InUse");
-					if (Conversion.ConvertObjToStr(objRead.GetValue("IN_USE_FLAG")).Equals("0"))
+					while (objRead.Read())
 					{
-						objRowTxt.InnerText="N";
+						objLstRow = GetBillingRuleData(p_objXmlDocument, objRead, objCache);
+						objElement.AppendChild(objLstRow);
 					}
-					else
-					{
-						objRowTxt.InnerText="Y";
-					}
-					objLstRow.AppendChild(objRowTxt);
-
-					objRowTxt = p_objXmlDocument.CreateElement("BRCode");
-					objRowTxt.InnerText=objCache.GetShortCode(Conversion.ConvertStrToInteger(Conversion.ConvertObjToStr(objRead.GetValue("BILLING_RULE_CODE"))));
-					objLstRow.AppendChild(objRowTxt);
-
-					objRowTxt = p_objXmlDocument.CreateElement("BRName");
-					objRowTxt.InnerText=objCache.GetCodeDesc(Conversion.ConvertStrToInteger(Conversion.ConvertObjToStr(objRead.GetValue("BILLING_RULE_CODE"))));
-					objLstRow.AppendChild(objRowTxt);
-
-					objRowTxt = p_objXmlDocument.CreateElement("Notice1Days");
-					objRowTxt.InnerText=Conversion.ConvertObjToStr(objRead.GetValue("FIRST_NOTICE_DAYS"));
-					objLstRow.AppendChild(objRowTxt);
-
-					objRowTxt = p_objXmlDocument.CreateElement("Notice2Days");
-					objRowTxt.InnerText=Conversion.ConvertObjToStr(objRead.GetValue("SECOND_NOTICE_DAYS"));
-					objLstRow.AppendChild(objRowTxt);
-
-					objRowTxt = p_objXmlDocument.CreateElement("Notice3Days");
-					objRowTxt.InnerText=Conversion.ConvertObjToStr(objRead.GetValue("THIRD_NOTICE_DAYS"));
-					objLstRow.AppendChild(objRowTxt);
-
-					objRowTxt = p_objXmlDocument.CreateElement("Notice4Days");
-					objRowTxt.InnerText=Conversion.ConvertObjToStr(objRead.GetValue("FOURTH_NOTICE_DAYS"));
-					objLstRow.AppendChild(objRowTxt);
-
-					objRowTxt = p_objXmlDocument.CreateElement("BRRowId");
-					objRowTxt.InnerText=Conversion.ConvertObjToStr(objRead.GetValue("BILLING_RULE_ROWID"));
-					objLstRow.AppendChild(objRowTxt);
-
-					objElement.AppendChild(objLstRow);
-				
 				}
-				objElement = (XmlElement)p_objXmlDocument.CreateElement("PayPlans");  
+
+				objElement = p_objXmlDocument.CreateElement("PayPlans");
 				objParent.AppendChild(objElement);
-				sbSql=new StringBuilder();
+				sbSql = new StringBuilder();
 				sbSql.Append(" SELECT PAY_PLAN_ROWID,IN_USE_FLAG,PAY_PLAN_CODE,BILLING_RULE_ROWID,LINE_OF_BUSINESS,STATE,INSTALL_GEN_TYPE,FIXED_FREQUENCY FROM SYS_BILL_PAY_PLAN ");
-			
-		
-				objLstRow = p_objXmlDocument.CreateElement("listhead");
 
-				objRowTxt = p_objXmlDocument.CreateElement("rowhead");
-				objRowTxt.SetAttribute("colname" , "InUse");
-				objRowTxt.InnerText="In Use";
+
+				objRowTxt= GetNewList(p_objXmlDocument);
+
 				objLstRow.AppendChild(objRowTxt);
 
-				objRowTxt = p_objXmlDocument.CreateElement("rowhead");
-				objRowTxt.SetAttribute("colname" , "PPCode");
-				objRowTxt.InnerText="Pay Plan Code";
-				objLstRow.AppendChild(objRowTxt);
-
-				objRowTxt = p_objXmlDocument.CreateElement("rowhead");
-				objRowTxt.SetAttribute("colname" , "BRCode");
-				objRowTxt.InnerText="Billing Rule Code";
-				objLstRow.AppendChild(objRowTxt);
-
-				objRowTxt = p_objXmlDocument.CreateElement("rowhead");
-				objRowTxt.SetAttribute("colname" , "LOB");
-				objRowTxt.InnerText="LOB";
-				objRowTxt.SetAttribute("width" , "10");
-				objLstRow.AppendChild(objRowTxt);
-				
-				objRowTxt = p_objXmlDocument.CreateElement("rowhead");
-				objRowTxt.SetAttribute("colname" , "State");
-				objRowTxt.InnerText="State";
-				objRowTxt.SetAttribute("width" , "10");
-				objLstRow.AppendChild(objRowTxt);
-				
-				objRowTxt = p_objXmlDocument.CreateElement("rowhead");
-				objRowTxt.SetAttribute("colname" , "InstallType");
-				objRowTxt.InnerText="Install Gen. Type";
-				objLstRow.AppendChild(objRowTxt);
-
-				objRowTxt = p_objXmlDocument.CreateElement("rowhead");
-				objRowTxt.SetAttribute("colname" , "Frequency");
-				objRowTxt.InnerText="Frequency";
-				objLstRow.AppendChild(objRowTxt);
-			
 				objElement.AppendChild(objLstRow);
 
-				if( objRead != null )
-					objRead.Close();
-				objRead=DbFactory.GetDbReader(base.ConnectString,sbSql.ToString());
-				while (objRead.Read())
+				using (DbReader objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
 				{
-					objLstRow = p_objXmlDocument.CreateElement("PayPlan");
-					
-					objRowTxt = p_objXmlDocument.CreateElement("InUse");
-					if (Conversion.ConvertObjToStr(objRead.GetValue("IN_USE_FLAG")).Equals("0"))
+					while (objRead.Read())
 					{
-						objRowTxt.InnerText="N";
+						objLstRow = p_objXmlDocument.CreateElement("PayPlan");
+
+						objRowTxt = p_objXmlDocument.CreateElement("InUse");
+
+						string InUseFlag = Conversion.ConvertObjToStr(objRead.GetValue("IN_USE_FLAG"));
+						objRowTxt.InnerText = InUseFlag.Equals("0") ? "N" : "Y";
+
+						objLstRow.AppendChild(objRowTxt);
+
+						objRowTxt = p_objXmlDocument.CreateElement("PPCode");
+						objRowTxt.InnerText = objCache.GetShortCode(Conversion.ConvertStrToInteger(Conversion.ConvertObjToStr(objRead.GetValue("PAY_PLAN_CODE"))));
+						objLstRow.AppendChild(objRowTxt);
+
+						objRowTxt = p_objXmlDocument.CreateElement("BRCode");
+						sSql = "SELECT BILLING_RULE_CODE FROM SYS_BILL_BLNG_RULE WHERE BILLING_RULE_ROWID =" + Conversion.ConvertObjToStr(objRead.GetValue("BILLING_RULE_ROWID"));
+						using (DbReader objReadTemp = DbFactory.GetDbReader(base.ConnectString, sSql))
+						{
+							if (objReadTemp.Read())
+							{
+								sValue = Conversion.ConvertObjToStr(objReadTemp.GetValue(0));
+								objCache.GetCodeInfo(Conversion.ConvertStrToInteger(sValue), ref sShortCode, ref sShortDesc);
+								objRowTxt.InnerText = sShortCode;
+							}
+						}
+						objLstRow.AppendChild(objRowTxt);
+
+						objRowTxt = p_objXmlDocument.CreateElement("LOB");
+						objRowTxt.InnerText = objCache.GetShortCode(Conversion.ConvertStrToInteger(Conversion.ConvertObjToStr(objRead.GetValue("LINE_OF_BUSINESS"))));
+						objLstRow.AppendChild(objRowTxt);
+
+						objRowTxt = p_objXmlDocument.CreateElement("State");
+						objRowTxt.InnerText = objCache.GetStateCode(Conversion.ConvertStrToInteger(Conversion.ConvertObjToStr(objRead.GetValue("STATE"))));
+						objLstRow.AppendChild(objRowTxt);
+
+						objRowTxt = p_objXmlDocument.CreateElement("InstallType");
+						objRowTxt.InnerText = objCache.GetCodeDesc(Conversion.ConvertStrToInteger(Conversion.ConvertObjToStr(objRead.GetValue("INSTALL_GEN_TYPE"))));
+						objLstRow.AppendChild(objRowTxt);
+
+						objRowTxt = p_objXmlDocument.CreateElement("Frequency");
+						objRowTxt.InnerText = objCache.GetCodeDesc(Conversion.ConvertStrToInteger(Conversion.ConvertObjToStr(objRead.GetValue("FIXED_FREQUENCY"))));
+						objLstRow.AppendChild(objRowTxt);
+
+						objRowTxt = p_objXmlDocument.CreateElement("PPRowId");
+						objRowTxt.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("PAY_PLAN_ROWID"));
+						objLstRow.AppendChild(objRowTxt);
+
+						objElement.AppendChild(objLstRow);
+
 					}
-					else
-					{
-						objRowTxt.InnerText="Y";
-					}
-					
-					objLstRow.AppendChild(objRowTxt);
-
-					objRowTxt = p_objXmlDocument.CreateElement("PPCode");
-					objRowTxt.InnerText=objCache.GetShortCode(Conversion.ConvertStrToInteger(Conversion.ConvertObjToStr(objRead.GetValue("PAY_PLAN_CODE"))));
-					objLstRow.AppendChild(objRowTxt);
-
-					objRowTxt = p_objXmlDocument.CreateElement("BRCode");
-					sSql="SELECT BILLING_RULE_CODE FROM SYS_BILL_BLNG_RULE WHERE BILLING_RULE_ROWID ="+Conversion.ConvertObjToStr(objRead.GetValue("BILLING_RULE_ROWID"));
-					objReadTemp=DbFactory.GetDbReader(base.ConnectString,sSql);
-					if (objReadTemp.Read())
-					{																										
-						sValue=Conversion.ConvertObjToStr(objReadTemp.GetValue(0));
-						objCache.GetCodeInfo(Conversion.ConvertStrToInteger(sValue),ref sShortCode,ref sShortDesc);
-						objRowTxt.InnerText=sShortCode;
-					}
-					if (objReadTemp!=null)
-						objReadTemp.Close();
-					objLstRow.AppendChild(objRowTxt);
-
-					objRowTxt = p_objXmlDocument.CreateElement("LOB");
-					objRowTxt.InnerText=objCache.GetShortCode(Conversion.ConvertStrToInteger(Conversion.ConvertObjToStr(objRead.GetValue("LINE_OF_BUSINESS"))));
-					objLstRow.AppendChild(objRowTxt);
-
-					objRowTxt = p_objXmlDocument.CreateElement("State");
-					objRowTxt.InnerText=objCache.GetStateCode(Conversion.ConvertStrToInteger(Conversion.ConvertObjToStr(objRead.GetValue("STATE"))));
-					objLstRow.AppendChild(objRowTxt);
-
-					objRowTxt = p_objXmlDocument.CreateElement("InstallType");
-					objRowTxt.InnerText=objCache.GetCodeDesc(Conversion.ConvertStrToInteger(Conversion.ConvertObjToStr(objRead.GetValue("INSTALL_GEN_TYPE"))));
-					objLstRow.AppendChild(objRowTxt);
-
-					objRowTxt = p_objXmlDocument.CreateElement("Frequency");
-					objRowTxt.InnerText=objCache.GetCodeDesc(Conversion.ConvertStrToInteger(Conversion.ConvertObjToStr(objRead.GetValue("FIXED_FREQUENCY"))));
-					objLstRow.AppendChild(objRowTxt);
-
-					objRowTxt = p_objXmlDocument.CreateElement("PPRowId");
-					objRowTxt.InnerText=Conversion.ConvertObjToStr(objRead.GetValue("PAY_PLAN_ROWID"));
-					objLstRow.AppendChild(objRowTxt);
-
-					objElement.AppendChild(objLstRow);
-				
 				}
 
-				objElement = (XmlElement)p_objXmlDocument.CreateElement("EarlyPayDiscounts");  
+				objElement = p_objXmlDocument.CreateElement("EarlyPayDiscounts");
 				objParent.AppendChild(objElement);
-				sbSql=new StringBuilder();
+				sbSql = new StringBuilder();
 				sbSql.Append(" SELECT EARLY_DISCOUNT_ROWID,IN_USE_FLAG,LINE_OF_BUSINESS,AMOUNT,DISCOUNT_TYPE,DEADLINE_DATE FROM SYS_ERLY_PAY_DSCNT ");
-			
-		
-				objLstRow = p_objXmlDocument.CreateElement("listhead");
 
-				objRowTxt = p_objXmlDocument.CreateElement("rowhead");
-				objRowTxt.SetAttribute("colname" , "InUse");
-				objRowTxt.InnerText="In Use";
-				objRowTxt.SetAttribute("width" , "10");
-				objLstRow.AppendChild(objRowTxt);
+				objLstRow = GetListRowdata(p_objXmlDocument);
 
-		
-				objRowTxt = p_objXmlDocument.CreateElement("rowhead");
-				objRowTxt.SetAttribute("colname" , "LOB");
-				objRowTxt.InnerText="LOB";
-				objRowTxt.SetAttribute("width" , "20");
-				objLstRow.AppendChild(objRowTxt);
-				
-				objRowTxt = p_objXmlDocument.CreateElement("rowhead");
-				objRowTxt.SetAttribute("colname" , "Amount");
-				objRowTxt.InnerText="Amount";
-				objRowTxt.SetAttribute("width" , "25");
-				objLstRow.AppendChild(objRowTxt);
-				
-				objRowTxt = p_objXmlDocument.CreateElement("rowhead");
-				objRowTxt.SetAttribute("colname" , "DollarPercent");
-				objRowTxt.InnerText="Dollar or Percent";
-				objRowTxt.SetAttribute("width" , "25");
-				objLstRow.AppendChild(objRowTxt);
-
-				objRowTxt = p_objXmlDocument.CreateElement("rowhead");
-				objRowTxt.SetAttribute("colname" , "EligibilityDate");
-				
-				objRowTxt.InnerText="Eligibility Date";
-				objRowTxt.SetAttribute("width" , "35");
-				objLstRow.AppendChild(objRowTxt);
-			
 				objElement.AppendChild(objLstRow);
-
-				if( objRead != null )
-					objRead.Close();
-				objRead=DbFactory.GetDbReader(base.ConnectString,sbSql.ToString());
-				while (objRead.Read())
+				using (DbReader objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
 				{
-					objLstRow = p_objXmlDocument.CreateElement("EarlyPayDiscount");
-					
-					objRowTxt = p_objXmlDocument.CreateElement("InUse");
-					if (Conversion.ConvertObjToStr(objRead.GetValue("IN_USE_FLAG")).Equals("0"))
+					while (objRead.Read())
 					{
-						objRowTxt.InnerText="N";
-					}
-					else
-					{
-						objRowTxt.InnerText="Y";
-					}
-					objLstRow.AppendChild(objRowTxt);
+						objLstRow = p_objXmlDocument.CreateElement("EarlyPayDiscount");
 
-										
-					objRowTxt = p_objXmlDocument.CreateElement("LOB");
-					objRowTxt.InnerText=objCache.GetShortCode(Conversion.ConvertStrToInteger(Conversion.ConvertObjToStr(objRead.GetValue("LINE_OF_BUSINESS"))));
-					objLstRow.AppendChild(objRowTxt);
-					
-					sDP=objCache.GetShortCode(Conversion.ConvertStrToInteger(Conversion.ConvertObjToStr(objRead.GetValue("DISCOUNT_TYPE"))));
-					
-					objRowTxt = p_objXmlDocument.CreateElement("Amount");
-					if (sDP.ToLower().Equals("d"))
-					{
-                        dblTotal = Conversion.ConvertObjToDouble(objRead.GetValue("AMOUNT"), m_iClientId);
-						objRowTxt.InnerText=Conversion.ConvertObjToStr(string.Format( "{0:C}" , dblTotal));
+						objRowTxt = p_objXmlDocument.CreateElement("InUse");
+
+						string InUseFlag = Conversion.ConvertObjToStr(objRead.GetValue("IN_USE_FLAG"));
+						objRowTxt.InnerText = InUseFlag.Equals("0") ? "N" : "Y";
+						objLstRow.AppendChild(objRowTxt);
+
+						objRowTxt = p_objXmlDocument.CreateElement("LOB");
+						objRowTxt.InnerText = objCache.GetShortCode(Conversion.ConvertStrToInteger(Conversion.ConvertObjToStr(objRead.GetValue("LINE_OF_BUSINESS"))));
+						objLstRow.AppendChild(objRowTxt);
+
+						sDP = objCache.GetShortCode(Conversion.ConvertStrToInteger(Conversion.ConvertObjToStr(objRead.GetValue("DISCOUNT_TYPE"))));
+
+						objRowTxt = p_objXmlDocument.CreateElement("Amount");
+						dblTotal = Conversion.ConvertObjToDouble(objRead.GetValue("AMOUNT"), m_iClientId);
+						objRowTxt.InnerText = sDP.ToLower().Equals("d") ? Conversion.ConvertObjToStr(string.Format("{0:C}", dblTotal)) : Conversion.ConvertObjToStr(objRead.GetValue("AMOUNT")) + " %";
+
+						objLstRow.AppendChild(objRowTxt);
+
+						objRowTxt = p_objXmlDocument.CreateElement("DollarPercent");
+						objRowTxt.InnerText = sDP;
+						objLstRow.AppendChild(objRowTxt);
+
+						objRowTxt = p_objXmlDocument.CreateElement("EligibilityDate");
+						objRowTxt.InnerText = Conversion.GetDBDateFormat(Conversion.ConvertObjToStr(objRead.GetValue("DEADLINE_DATE")), "d");
+						objLstRow.AppendChild(objRowTxt);
+
+						objRowTxt = p_objXmlDocument.CreateElement("EPRowId");
+						objRowTxt.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("EARLY_DISCOUNT_ROWID"));
+						objLstRow.AppendChild(objRowTxt);
+
+						objElement.AppendChild(objLstRow);
+
 					}
-					else
-						objRowTxt.InnerText=Conversion.ConvertObjToStr(objRead.GetValue("AMOUNT"))+" %";
-					objLstRow.AppendChild(objRowTxt);
-				
-					objRowTxt = p_objXmlDocument.CreateElement("DollarPercent");
-					objRowTxt.InnerText=sDP;
-					objLstRow.AppendChild(objRowTxt);
-
-					objRowTxt = p_objXmlDocument.CreateElement("EligibilityDate");
-					objRowTxt.InnerText=Conversion.GetDBDateFormat(Conversion.ConvertObjToStr(objRead.GetValue("DEADLINE_DATE")),"d");
-					objLstRow.AppendChild(objRowTxt);
-					
-					objRowTxt = p_objXmlDocument.CreateElement("EPRowId");
-					objRowTxt.InnerText=Conversion.ConvertObjToStr(objRead.GetValue("EARLY_DISCOUNT_ROWID"));
-					objLstRow.AppendChild(objRowTxt);
-
-					objElement.AppendChild(objLstRow);
-				
 				}
-
-				objCache.Dispose();
 			}
-			catch(RMAppException p_objEx)
+			catch (RMAppException p_objEx)
 			{
-				throw p_objEx;
-			}
-			catch (Exception p_objEx)
-			{
-				throw new RMAppException(Globalization.GetString("BillingOptions.Get.Error", m_iClientId),p_objEx);
+				RMAppException p_objEx1 = p_objEx;
+				throw p_objEx1;
 			}
 			finally
 			{
-				if (objCache!=null)
-					objCache.Dispose();
-				objCache=null;
-				if (objRead!=null)
+				if (objCache != null)
 				{
-					objRead.Close();
-                    objRead.Dispose();
+					objCache.Dispose();
 				}
 
-                if (objReadTemp != null)
-                {
-                    objReadTemp.Close();
-                    objReadTemp.Dispose();
-                }
-				objRead=null;
-
 			}
-			return p_objXmlDocument; 
+			return p_objXmlDocument;
+		}
+
+		public XmlElement CreateRow(XmlDocument p_objXmlDocument, string colName, string width, string innerText)
+		{
+			XmlElement objRowTxt;
+			objRowTxt = p_objXmlDocument.CreateElement("rowhead");
+			objRowTxt.SetAttribute("colname", colName);
+			objRowTxt.InnerText = innerText;
+			objRowTxt.SetAttribute("width", width);
+
+			return objRowTxt;
+		}
+
+		public XmlElement GetListRow(XmlDocument p_objXmlDocument)
+		{
+			XmlElement objLstRow;
+			XmlElement objRowTxt;
+
+			objLstRow = p_objXmlDocument.CreateElement("listhead");
+
+			objRowTxt = CreateRow(p_objXmlDocument, "InUse", "7", "In Use");
+			objLstRow.AppendChild(objRowTxt);
+
+			objRowTxt = CreateRow(p_objXmlDocument, "BRCode", "18", "Billing Rule Code");
+			objLstRow.AppendChild(objRowTxt);
+
+			objRowTxt = CreateRow(p_objXmlDocument, "BRName", "15", "Billing Rule Name");
+			objLstRow.AppendChild(objRowTxt);
+
+			objRowTxt = CreateRow(p_objXmlDocument, "Notice1Days", "13", "Notice 1 Days");
+			objLstRow.AppendChild(objRowTxt);
+
+			objRowTxt = CreateRow(p_objXmlDocument, "Notice2Days", "13", "Notice 2 Days");
+			objLstRow.AppendChild(objRowTxt);
+
+			objRowTxt = CreateRow(p_objXmlDocument, "Notice3Days", "13", "Notice 3 Days");
+			objLstRow.AppendChild(objRowTxt);
+
+			objRowTxt = CreateRow(p_objXmlDocument, "Notice4Days", "13", "Notice 4 Days");
+			objLstRow.AppendChild(objRowTxt);
+
+			return objLstRow;
+		}
+
+		public XmlElement GetBillingRuleData(XmlDocument p_objXmlDocument,DbReader objRead, LocalCache objCache)
+		{
+			XmlElement objLstRow;
+			XmlElement objRowTxt;
+
+			objLstRow = p_objXmlDocument.CreateElement("BillingRule");
+
+			objRowTxt = p_objXmlDocument.CreateElement("InUse");
+			string InUseFlag = Conversion.ConvertObjToStr(objRead.GetValue("IN_USE_FLAG"));
+			objRowTxt.InnerText = InUseFlag.Equals("0") ? "N" : "Y";
+
+			objLstRow.AppendChild(objRowTxt);
+
+			objRowTxt = p_objXmlDocument.CreateElement("BRCode");
+			objRowTxt.InnerText = objCache.GetShortCode(Conversion.ConvertStrToInteger(Conversion.ConvertObjToStr(objRead.GetValue("BILLING_RULE_CODE"))));
+			objLstRow.AppendChild(objRowTxt);
+
+			objRowTxt = p_objXmlDocument.CreateElement("BRName");
+			objRowTxt.InnerText = objCache.GetCodeDesc(Conversion.ConvertStrToInteger(Conversion.ConvertObjToStr(objRead.GetValue("BILLING_RULE_CODE"))));
+			objLstRow.AppendChild(objRowTxt);
+
+			objRowTxt = p_objXmlDocument.CreateElement("Notice1Days");
+			objRowTxt.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("FIRST_NOTICE_DAYS"));
+			objLstRow.AppendChild(objRowTxt);
+
+			objRowTxt = p_objXmlDocument.CreateElement("Notice2Days");
+			objRowTxt.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("SECOND_NOTICE_DAYS"));
+			objLstRow.AppendChild(objRowTxt);
+
+			objRowTxt = p_objXmlDocument.CreateElement("Notice3Days");
+			objRowTxt.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("THIRD_NOTICE_DAYS"));
+			objLstRow.AppendChild(objRowTxt);
+
+			objRowTxt = p_objXmlDocument.CreateElement("Notice4Days");
+			objRowTxt.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("FOURTH_NOTICE_DAYS"));
+			objLstRow.AppendChild(objRowTxt);
+
+			objRowTxt = p_objXmlDocument.CreateElement("BRRowId");
+			objRowTxt.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("BILLING_RULE_ROWID"));
+			objLstRow.AppendChild(objRowTxt);
+
+			return objLstRow;
+
+		}
+		public XmlElement GetNewList(XmlDocument p_objXmlDocument)
+		{
+			XmlElement objLstRow;
+			XmlElement objRowTxt;
+
+			objLstRow = p_objXmlDocument.CreateElement("listhead");
+
+			objRowTxt = p_objXmlDocument.CreateElement("rowhead");
+			objRowTxt.SetAttribute("colname", "InUse");
+			objRowTxt.InnerText = "In Use";
+			objLstRow.AppendChild(objRowTxt);
+
+			objRowTxt = p_objXmlDocument.CreateElement("rowhead");
+			objRowTxt.SetAttribute("colname", "PPCode");
+			objRowTxt.InnerText = "Pay Plan Code";
+			objLstRow.AppendChild(objRowTxt);
+
+			objRowTxt = p_objXmlDocument.CreateElement("rowhead");
+			objRowTxt.SetAttribute("colname", "BRCode");
+			objRowTxt.InnerText = "Billing Rule Code";
+			objLstRow.AppendChild(objRowTxt);
+
+			objRowTxt = p_objXmlDocument.CreateElement("rowhead");
+			objRowTxt.SetAttribute("colname", "LOB");
+			objRowTxt.InnerText = "LOB";
+			objRowTxt.SetAttribute("width", "10");
+			objLstRow.AppendChild(objRowTxt);
+
+			objRowTxt = p_objXmlDocument.CreateElement("rowhead");
+			objRowTxt.SetAttribute("colname", "State");
+			objRowTxt.InnerText = "State";
+			objRowTxt.SetAttribute("width", "10");
+			objLstRow.AppendChild(objRowTxt);
+
+			objRowTxt = p_objXmlDocument.CreateElement("rowhead");
+			objRowTxt.SetAttribute("colname", "InstallType");
+			objRowTxt.InnerText = "Install Gen. Type";
+			objLstRow.AppendChild(objRowTxt);
+
+			objRowTxt = p_objXmlDocument.CreateElement("rowhead");
+			objRowTxt.SetAttribute("colname", "Frequency");
+			objRowTxt.InnerText = "Frequency";
+
+			return objRowTxt;
+		}
+
+		public XmlElement GetListRowdata(XmlDocument p_objXmlDocument)
+		{
+			XmlElement objLstRow ;
+			XmlElement objRowTxt ;
+
+			objLstRow = p_objXmlDocument.CreateElement("listhead");
+
+			objRowTxt = p_objXmlDocument.CreateElement("rowhead");
+			objRowTxt.SetAttribute("colname", "InUse");
+			objRowTxt.InnerText = "In Use";
+			objRowTxt.SetAttribute("width", "10");
+			objLstRow.AppendChild(objRowTxt);
+
+
+			objRowTxt = p_objXmlDocument.CreateElement("rowhead");
+			objRowTxt.SetAttribute("colname", "LOB");
+			objRowTxt.InnerText = "LOB";
+			objRowTxt.SetAttribute("width", "20");
+			objLstRow.AppendChild(objRowTxt);
+
+			objRowTxt = p_objXmlDocument.CreateElement("rowhead");
+			objRowTxt.SetAttribute("colname", "Amount");
+			objRowTxt.InnerText = "Amount";
+			objRowTxt.SetAttribute("width", "25");
+			objLstRow.AppendChild(objRowTxt);
+
+			objRowTxt = p_objXmlDocument.CreateElement("rowhead");
+			objRowTxt.SetAttribute("colname", "DollarPercent");
+			objRowTxt.InnerText = "Dollar or Percent";
+			objRowTxt.SetAttribute("width", "25");
+			objLstRow.AppendChild(objRowTxt);
+
+			objRowTxt = p_objXmlDocument.CreateElement("rowhead");
+			objRowTxt.SetAttribute("colname", "EligibilityDate");
+
+			objRowTxt.InnerText = "Eligibility Date";
+			objRowTxt.SetAttribute("width", "35");
+
+			return objRowTxt;
+
+
 		}
 		#endregion
 	}
