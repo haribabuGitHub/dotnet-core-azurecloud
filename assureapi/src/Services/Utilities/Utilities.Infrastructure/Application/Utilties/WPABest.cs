@@ -579,7 +579,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 int iPtr = sValue.IndexOf("]");
                 string sTmp = sValue.Substring(2, iPtr - 2);
                 sValue = sValue.Substring(0, iPtr + 1);
-
+                iDbType = LoadInfosswitch(sTmp);
                 if (iDbType == m_iDbType)
                     objInfoDef.FilterDef[iFilterNum].SQLFrom = sValue;
             }
@@ -847,6 +847,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                     continue;
                 }
+
                 if (sLine.Substring(0, 1) == "[")
                 {
                     sKeyWord = sLine.Substring(1, sLine.Length - 2);
