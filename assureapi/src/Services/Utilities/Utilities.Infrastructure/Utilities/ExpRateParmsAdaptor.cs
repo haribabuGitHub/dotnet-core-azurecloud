@@ -72,7 +72,9 @@ namespace Utilities.Infrastructure
 					return false;
 				}
 
-                objExpRateParms = new ExpRateParms(userLogin, connectionString, base.ClientId, configKeys, connectionStringKeys);
+
+        objExpRateParms = new ExpRateParms(loginName, connectionString, base.ClientId, configKeys, connectionStringKeys);
+
 				p_objXmlOut=objExpRateParms.LoadData(p_objXmlIn);
 				return true;
 			}
