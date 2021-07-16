@@ -20,11 +20,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// User name
 		/// </summary>
-		private string m_sUserName = "";
+		private readonly string m_sUserName = "";
 		/// <summary>
 		///  Fields mapping with Database fields
 		/// </summary>
-		private string[,] arrFields = {
+		private readonly string[,] arrFields = {
 		{"RowId", "BILLING_RULE_ROWID"},
 		{"AddedByUser", "ADDED_BY_USER"},
 		{"DttmRcdAdded", "DTTM_RCD_ADDED"},
@@ -43,12 +43,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		{"NonPayInd", "NON_PAY_IND"},
 		{"MaxNumRebills", "MAX_NUM_REBILLS"},
 		{"DueDays", "DUE_DAYS"} 
-									  };	
-		
-		/// <summary>
-		/// Connection string
-		/// </summary>
-		private string m_sConnectionString = "";
+									  };
+
 		/// <summary>
 		/// Xml document object
 		/// </summary>
@@ -64,9 +60,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				return Conversion.ConvertObjToStr(base.KeyFieldValue);
 			}
 		}
-		#endregion
 
-        private int m_iClientId = 0;
+        public string SConnectionString { get; set; }
+        #endregion
+
+        private readonly int m_iClientId = 0;
 
 		#region Constructor
 		/// <summary>
@@ -79,13 +77,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			try
 			{
 				ConnectString = p_sConnString;
-				m_sConnectionString = p_sConnString;
+				SConnectionString = p_sConnString;
                 m_iClientId = p_iClientId;
 				this.Initialize(); 
 			}
-			catch(RMAppException p_objEx)
+			catch(RMAppException)
 			{
-				throw p_objEx;
+				throw;
+				
 			}
 			catch (Exception p_objEx)
 			{
@@ -108,9 +107,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 m_iClientId = p_iClientId;
 				this.Initialize(); 
 			}
-			catch(RMAppException p_objEx)
+			catch(RMAppException)
 			{
-				throw p_objEx;
+				throw;
+				
 			}
 			catch (Exception p_objEx)
 			{
@@ -134,9 +134,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 base.Get();
 
 			}
-			catch(RMAppException p_objEx)
+			catch(RMAppException)
 			{
-				throw p_objEx;
+				throw;
+				
 			}
 			catch (Exception p_objEx)
 			{
@@ -153,8 +154,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>True/False</returns>
 		public bool Save(XmlDocument p_objXmlDocument)
 		{
-			bool bReturnValue=false;
-            string sUseBR = "";
+			bool bReturnValue;
+            string sUseBR ;
 			try
 			{
                 XMLDoc = p_objXmlDocument;
@@ -170,9 +171,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				}
 				bReturnValue=true;
 			}
-			catch(RMAppException p_objEx)
+			catch(RMAppException)
 			{
-				throw p_objEx;
+				throw;
+				
 			}
 			catch (Exception p_objEx)
 			{
@@ -193,9 +195,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				base.Initialize();
 			}
 		
-			catch(RMAppException p_objEx)
+			catch(RMAppException)
 			{
-				throw p_objEx;
+				throw;
+				
 			}
 			catch (Exception p_objEx)
 			{
@@ -205,18 +208,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		private void FillXML()
 		{
 			string sBillingRuleRowid = "";
-			XmlNodeList objNodeList = null;
-			string sNodename = string.Empty;
-			XmlElement objNode=null;
+			XmlNodeList objNodeList;
+			string sNodename;
+			XmlElement objNode;
 			try
 			{
 				objNode=((XmlElement)m_objXMLDocument.SelectSingleNode("//control[@name='RowId']"));
-				if (objNode!=null)
+				if (objNode!=null && !string.IsNullOrEmpty(objNode.InnerText))
 				{
-					if (objNode.InnerText!=null)
-					{
-						sBillingRuleRowid = objNode.InnerText;
-					}
+					sBillingRuleRowid = objNode.InnerText;
 				}
 				sBillingRuleRowid=sBillingRuleRowid.Trim();
 				sBillingRuleRowid=sBillingRuleRowid.Trim();
@@ -243,29 +243,25 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					}
 				}
 			}
-			catch(RMAppException p_objEx)
+			catch(RMAppException)
 			{
-				throw p_objEx;
+				throw;
+				
 			}
 			catch (Exception p_objEx)
 			{
                 throw new RMAppException(Globalization.GetString("BillingRule.FillXML.Error", m_iClientId), p_objEx);
 			}
-			finally
-			{
-				objNodeList = null;
-				objNode=null;
-			}
 		}
 
 		private bool ValidateXMLData()
 		{
-			string sBillingRuleRowid = "";
+			string sBillingRuleRowid ;
 			string sBillingRuleCode = "";
-			string sInUseFlag = "";
-			string sSQL = "";
+			string sInUseFlag ;
+			string sSQL;
 			DbReader objDBReader = null;
-			XmlElement objElement=null;
+			XmlElement objElement;
             Dictionary<string, string> strDictParams = new Dictionary<string, string>();//mgarg31:RMA-49377
 			try
 			{
@@ -273,20 +269,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				objElement=((XmlElement)m_objXMLDocument.SelectSingleNode("//control[@name='BillingRuleCode']"));
 				if (objElement!=null)
 				{
-					if (objElement.Attributes["codeid"]!=null)
-					{
-						sBillingRuleCode =objElement.Attributes["codeid"].Value;
-					}
-					else
-					{
-						sBillingRuleCode="";
-					}
+					sBillingRuleCode = objElement.Attributes["codeid"] != null ? objElement.Attributes["codeid"].Value : "";
 				}
-				else
-				{
-					sBillingRuleCode="";
-				}
-				
 				sInUseFlag = ((XmlElement)m_objXMLDocument.SelectSingleNode("//control[@name='InUseFlag']")).InnerText;
 				
 				if(sInUseFlag != "True")
@@ -297,12 +281,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             " IN_USE_FLAG = 1 AND BILLING_RULE_ROWID = ~BillingRuleRowId~";
 
                     objDBReader = DbFactory.ExecuteReader(base.ConnectString, sSQL, strDictParams);
-						if(objDBReader.Read())
-						{
-                            if (Conversion.ConvertObjToInt(objDBReader[0], m_iClientId) > 0)
-                                throw new RMAppException(Globalization.GetString("BillingRule.ValidateXMLData.AlreadyUsed", m_iClientId));
-						}
-						objDBReader.Close();
+					if (objDBReader.Read() && Conversion.ConvertObjToInt(objDBReader[0], m_iClientId) > 0)
+					{
+						throw new RMAppException(Globalization.GetString("BillingRule.ValidateXMLData.AlreadyUsed", m_iClientId));
+					}
+					objDBReader.Close();
 				}
                 if (!strDictParams.ContainsKey("BillingRuleCode"))
                     strDictParams.Add("BillingRuleCode", sBillingRuleCode);
@@ -310,18 +293,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     "WHERE BILLING_RULE_CODE = ~BillingRuleCode~";
 
                 objDBReader = DbFactory.ExecuteReader(base.ConnectString, sSQL, strDictParams);
-				if(objDBReader.Read())
+				if (objDBReader.Read() && Conversion.ConvertObjToInt(objDBReader["BILLING_RULE_ROWID"], m_iClientId) != Conversion.ConvertStrToInteger(sBillingRuleRowid))
 				{
-					if( Conversion.ConvertObjToInt(objDBReader["BILLING_RULE_ROWID"], m_iClientId) != Conversion.ConvertStrToInteger(sBillingRuleRowid))
-                        throw new RMAppException(Globalization.GetString("BillingRule.ValidateXMLData.AlreadyExists", m_iClientId));
+					throw new RMAppException(Globalization.GetString("BillingRule.ValidateXMLData.AlreadyExists", m_iClientId));
 				}
 				objDBReader.Close();
 
 				return true;
 			}
-			catch(RMAppException p_objEx)
+			catch(RMAppException)
 			{
-				throw p_objEx;
+				throw;
+				
 			}
 			catch (Exception p_objEx)
 			{
@@ -334,8 +317,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objDBReader.Close();
                     objDBReader.Dispose();
                 }
-                objElement = null;
-                strDictParams = null;
 				
 			}
 		}
@@ -347,34 +328,32 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <returns>True/False</returns>
 		public bool Delete(XmlDocument p_objXmlDocument)
 		{
-			bool bReturnValue=false;
-			string sSQL="";
-			XmlNode objNode=null;
+			bool bReturnValue;
+			string sSQL;
+			XmlNode objNode;
 			DbReader objReader=null;
 			try
 			{
 				XMLDoc=p_objXmlDocument;
 				objNode=p_objXmlDocument.SelectSingleNode("//control[@name='RowId']");
-				if (objNode!=null)
+				if (objNode!=null && !string.IsNullOrEmpty(objNode.InnerText.Trim()))
 				{
-					if (!objNode.InnerText.Trim().Equals(""))
-					{
-						sSQL = "SELECT BILLING_RULE_ROWID FROM SYS_BILL_PAY_PLAN WHERE IN_USE_FLAG <> 0 AND BILLING_RULE_ROWID = " +objNode.InnerText;
-						objReader=DbFactory.GetDbReader(base.ConnectString,sSQL);
+					sSQL = "SELECT BILLING_RULE_ROWID FROM SYS_BILL_PAY_PLAN WHERE IN_USE_FLAG <> 0 AND BILLING_RULE_ROWID = " +objNode.InnerText;
+					objReader=DbFactory.GetDbReader(base.ConnectString,sSQL);
 						if (objReader.Read())
 						{
 							throw new RMAppException(Globalization.GetString("BRPayPlan.Delete.UsedByActivePayPlan", m_iClientId));
 						}
 						objReader.Close();
-					}
 				}
 				base.Delete();
 				bReturnValue=true;
 				return bReturnValue;
 			}
-			catch(RMAppException p_objEx)
+			catch(RMAppException)
 			{
-				throw p_objEx;
+				throw;
+				
 			}
 			catch (Exception p_objEx)
 			{
@@ -386,8 +365,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     objReader.Dispose();
                 }
-                objNode = null;
-
             }
 		}
 		#endregion
