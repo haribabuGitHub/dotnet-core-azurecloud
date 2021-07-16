@@ -60,7 +60,6 @@
         private int clientId = 0;
         private string netViewFormsConnString = string.Empty;
         private string userId = string.Empty;
-        private string password = string.Empty;
         private string dsnName = string.Empty;
         private string dsnId = string.Empty;
         private string securityDsn = string.Empty;
@@ -125,7 +124,6 @@
             this.userName = userId;
             this.dsnName = dsnName;
             this.userId = userId;
-            this.password = password;
             this.dsnId = dsnId;
             this.configKeys = configJson;
             this.connectionStrings = ConnectionStringKeys;
