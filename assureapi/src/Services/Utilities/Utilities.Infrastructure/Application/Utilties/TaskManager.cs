@@ -162,10 +162,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public void SaveOneTimeSettings(XmlDocument p_objXmlDoc)
         {
             ScheduleDetails objSchedule;                        
-            string sLangCode = string.Empty;
             try
             {
-                sLangCode = p_objXmlDoc.SelectSingleNode("//LangCode") != null ? p_objXmlDoc.SelectSingleNode("//LangCode").InnerText : string.Empty;
                 objSchedule = new ScheduleDetails();
                 if (p_objXmlDoc.SelectSingleNode("//ScheduleId") != null)
                 {
@@ -2347,7 +2345,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
             }
 
-            if (objArrToDelete != null)
+            if (objArrToDelete.Count > 0)
             {
                 for (int i = 0; i < objArrToDelete.Count; i++)
                 {
@@ -2373,10 +2371,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public void SavePeriodicalSettings(XmlDocument p_objXmlDoc)
         {
             ScheduleDetails objSchedule;
-            string sLangCode = string.Empty;
             try
             {
-                sLangCode = p_objXmlDoc.SelectSingleNode("//LangCode") != null ? p_objXmlDoc.SelectSingleNode("//LangCode").InnerText : string.Empty;
                 objSchedule = new ScheduleDetails();
                 if (p_objXmlDoc.SelectSingleNode("//ScheduleId") != null)
                 {
@@ -2457,10 +2453,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             ScheduleDetails objSchedule;            
             DateTime dttm;
-            string sLangCode = string.Empty;
             try
             {
-                sLangCode = p_objXmlDoc.SelectSingleNode("//LangCode") != null ? p_objXmlDoc.SelectSingleNode("//LangCode").InnerText : string.Empty;
                 objSchedule = new ScheduleDetails();
                 if (p_objXmlDoc.SelectSingleNode("//ScheduleId") != null)
                 {
@@ -2801,10 +2795,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             ScheduleDetails objSchedule;            
             DateTime dttm;
             DateTime dttmNow;
-            string sLangCode = string.Empty;
             try
             {
-                sLangCode = p_objXmlDoc.SelectSingleNode("//LangCode") != null ? p_objXmlDoc.SelectSingleNode("//LangCode").InnerText : string.Empty;
                 objSchedule = new ScheduleDetails();
                 if (p_objXmlDoc.SelectSingleNode("//ScheduleId") != null)
                 {
@@ -2888,10 +2880,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             ScheduleDetails objSchedule;            
             DateTime dttm;
-            string sLangCode = string.Empty;
             try
             {
-                sLangCode = p_objXmlDoc.SelectSingleNode("//LangCode") != null ? p_objXmlDoc.SelectSingleNode("//LangCode").InnerText : string.Empty;
                 objSchedule = new ScheduleDetails();
                 if (p_objXmlDoc.SelectSingleNode("//ScheduleId") != null)
                 {
@@ -4178,7 +4168,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlElement objTmpArgElement = null;
             ArrayList objArrayList = null;
             XmlDocument objTmpXmlDoc = null;
-            LocalCache objCache = null;
             SysSettings objSysSettings = null;
             string sConfig = "";
             string sTaskType = "";
@@ -4195,7 +4184,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objXmlDoc = new XmlDocument();
                 objTmpElement = objXmlDoc.CreateElement("Details");
                 objXmlDoc.AppendChild(objTmpElement);
-                objCache = new LocalCache(m_sDbConnstring, m_iClientId, configKeys, connectionStrings);
                 sLangCode = p_objXmlin.SelectSingleNode("//LangCode") != null ? p_objXmlin.SelectSingleNode("//LangCode").InnerText : string.Empty;
 
                 sSQL = "SELECT SCHEDULE_ID, TASK_TYPE_ID, SCHEDULE_TYPE_ID, NEXT_RUN_DTTM, CONFIG, TASK_NAME, OPTIONSET_ID FROM TM_SCHEDULE"
@@ -4274,7 +4262,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
 
                         bool bIsDataIntegratorTask = IsDetailedStatusDisabled(Conversion.ConvertObjToInt(objReader.GetValue("TASK_TYPE_ID"), m_iClientId));
-                        sSQL = "SELECT NAME,DISABLE_DETAILED_STATUS, SYSTEM_MODULE_NAME FROM TM_TASK_TYPE WHERE TASK_TYPE_ID = " + sTaskType;
                         EditSetXmlDocSysMod(sTaskType, objXmlDoc, objTmpElement);
 
                         switch (Conversion.ConvertObjToInt(objReader.GetValue("TASK_TYPE_ID"), m_iClientId))
@@ -4368,7 +4355,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             ArrayList objArrayList = null;
             XmlElement objTmpArgElement = null;
             XmlDocument objTmpXmlDoc = null;
-            LocalCache objCache = null;
             SysSettings objSysSettings = null;
             string sTaskType = "";
             string sScheduleType = "";
@@ -4380,7 +4366,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objXmlDoc = new XmlDocument();
                 objTmpElement = objXmlDoc.CreateElement("Details");
                 objXmlDoc.AppendChild(objTmpElement);
-                objCache = new LocalCache(m_sDbConnstring, m_iClientId, configKeys, connectionStrings);
                 objSysSettings = new SysSettings(m_sDbConnstring, m_iClientId, configKeys, connectionStrings);
                 sLangCode = p_objXmlin.SelectSingleNode("//LangCode") != null ? p_objXmlin.SelectSingleNode("//LangCode").InnerText : string.Empty;
                 if (p_objXmlin.SelectSingleNode("//ScheduleId") != null && p_objXmlin.SelectSingleNode("//ScheduleId").InnerText != "")
@@ -4510,7 +4495,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             ArrayList objArrayList = null;
             XmlElement objTmpArgElement = null;
             XmlDocument objTmpXmlDoc = null;
-            LocalCache objCache = null;
             SysSettings objSysSettings = null;
             string sTaskType = "";
             string sScheduleType = "";
@@ -4522,7 +4506,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objXmlDoc = new XmlDocument();
                 objTmpElement = objXmlDoc.CreateElement("Details");
                 objXmlDoc.AppendChild(objTmpElement);
-                objCache = new LocalCache(m_sDbConnstring, m_iClientId, configKeys, connectionStrings);
                 objSysSettings = new SysSettings(m_sDbConnstring, m_iClientId, configKeys, connectionStrings);
                 sLangCode = p_objXmlin.SelectSingleNode("//LangCode") != null ? p_objXmlin.SelectSingleNode("//LangCode").InnerText : string.Empty;
 
@@ -4701,21 +4684,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             ArrayList objArrayList = null;
             XmlElement objTmpArgElement = null;
             XmlDocument objTmpXmlDoc = null;
-            LocalCache objCache = null;
             SysSettings objSysSettings = null;
             string sConfig = "";
             string sTaskType = "";
             string sScheduleType = "";
             string sSQL = "";
-            string sLangCode = string.Empty;
             try
             {
-                sLangCode = p_objXmlin.SelectSingleNode("//LangCode") != null ? p_objXmlin.SelectSingleNode("//LangCode").InnerText : string.Empty;
                 objArrayList = new ArrayList();
                 objXmlDoc = new XmlDocument();
                 objTmpElement = objXmlDoc.CreateElement("Details");
                 objXmlDoc.AppendChild(objTmpElement);
-                objCache = new LocalCache(m_sDbConnstring, m_iClientId, configKeys, connectionStrings);
                 objSysSettings = new SysSettings(m_sDbConnstring, m_iClientId, configKeys, connectionStrings);
 
                 sSQL = "SELECT SCHEDULE_ID, TASK_TYPE_ID, SCHEDULE_TYPE_ID, NEXT_RUN_DTTM, CONFIG, TASK_NAME, OPTIONSET_ID FROM TM_SCHEDULE"
@@ -5245,6 +5224,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 XmlElement objElemTemp = null;
                 string strCodeId = string.Empty;
                 string sCodeValue = string.Empty;
+                StringBuilder sbCodeValue = null;
 
                 strCodeId = objTmpArgElement.InnerXml.Replace("\"", string.Empty);
                 strCodeId = strCodeId.Trim().Replace(" ", ",");
@@ -5260,7 +5240,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                     using (DbReader objReader2 = DbFactory.GetDbReader(m_sDbConnstring, sbSql.ToString()))
                     {
-
+                         sbCodeValue = new StringBuilder();
                         while (objReader2.Read())
                         {
                             objElemTemp = objXmlDoc.CreateElement("Distributiontype");
@@ -5269,12 +5249,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             objElemTemp.InnerText = objReader2.GetString("SHORT_CODE") + " " + objReader2.GetString("CODE_DESC");
                             objElemParent.AppendChild(objElemTemp);
 
-                            sCodeValue = sCodeValue + " " + Conversion.ConvertObjToStr(objReader2.GetValue("CODE_ID"));
+                            sbCodeValue.Append(" ");
+                            sbCodeValue.Append(Conversion.ConvertObjToStr(objReader2.GetValue("CODE_ID")));
                         }
                     }
 
                 }
-                sCodeValue = sCodeValue.TrimStart(' ');
+                sCodeValue =Conversion.ConvertObjToStr( sbCodeValue).TrimStart(' ');
                 objTmp.SetAttribute("codeid", sCodeValue);
                 objTmpElement.AppendChild(objTmp);
 
@@ -5354,6 +5335,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 XmlElement objElemTemp = null;
                 string strCodeId = string.Empty;
                 string sCodeValue = string.Empty;
+                StringBuilder sbCodeValue = null;
 
                 strCodeId = objTmpArgElement.InnerXml.Replace("\"", string.Empty);
                 strCodeId = strCodeId.Trim().Replace(" ", ",");
@@ -5369,7 +5351,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                     using (DbReader objReader2 = DbFactory.GetDbReader(m_sDbConnstring, sbSql.ToString()))
                     {
-
+                         sbCodeValue = new StringBuilder();
                         while (objReader2.Read())
                         {
                             objElemTemp = objXmlDoc.CreateElement("ClaimType");
@@ -5377,14 +5359,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objReader2.GetValue("CODE_ID")));
                             objElemTemp.InnerText = objReader2.GetString("SHORT_CODE") + " " + objReader2.GetString("CODE_DESC");
                             objElemParent.AppendChild(objElemTemp);
-
-                            sCodeValue = sCodeValue + " " + Conversion.ConvertObjToStr(objReader2.GetValue("CODE_ID"));
+                            sbCodeValue.Append(" ");
+                            sbCodeValue.Append(Conversion.ConvertObjToStr(objReader2.GetValue("CODE_ID")));
                         }
                     }
 
                 }
 
-                sCodeValue = sCodeValue.TrimStart(' ');
+                sCodeValue = Conversion .ConvertObjToStr(sbCodeValue).TrimStart(' ');
                 objTmp.SetAttribute("codeid", sCodeValue);
 
                 objTmpElement.AppendChild(objTmp);
@@ -5428,6 +5410,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 XmlElement objElemTemp = null;
                 string strCodeId = string.Empty;
                 string sCodeValue = string.Empty;
+                StringBuilder sbCodeValue = null;
 
                 strCodeId = objTmpArgElement.InnerXml.Replace("\"", string.Empty);
                 strCodeId = strCodeId.Trim().Replace(" ", ",");
@@ -5443,7 +5426,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                     using (DbReader objReader2 = DbFactory.GetDbReader(m_sDbConnstring, sbSql.ToString()))
                     {
-
+                         sbCodeValue = new StringBuilder();
                         while (objReader2.Read())
                         {
                             objElemTemp = objXmlDoc.CreateElement("ClaimPolicyLobs");
@@ -5451,13 +5434,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objReader2.GetValue("CODE_ID")));
                             objElemTemp.InnerText = objReader2.GetString("SHORT_CODE") + " " + objReader2.GetString("CODE_DESC");
                             objElemParent.AppendChild(objElemTemp);
-                            sCodeValue = sCodeValue + " " + Conversion.ConvertObjToStr(objReader2.GetValue("CODE_ID"));
+                            sbCodeValue.Append(" ");
+                            sbCodeValue.Append(Conversion.ConvertObjToStr(objReader2.GetValue("CODE_ID")));
+
                         }
                     }
 
                 }
 
-                sCodeValue = sCodeValue.TrimStart(' ');
+                sCodeValue =Conversion.ConvertObjToStr(sbCodeValue).TrimStart(' ');
                 objTmp.SetAttribute("codeid", sCodeValue);
 
                 objTmpElement.AppendChild(objTmp);
@@ -5479,6 +5464,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 XmlElement objElemTemp = null;
                 string strCodeId = string.Empty;
                 string sCodeValue = string.Empty;
+                StringBuilder sbCodeValue = null;
 
                 strCodeId = objTmpArgElement.InnerXml.Replace("\"", string.Empty);
                 strCodeId = strCodeId.Trim().Replace(" ", ",");
@@ -5494,6 +5480,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                     using (DbReader objReader2 = DbFactory.GetDbReader(m_sDbConnstring, sbSql.ToString()))
                     {
+                         sbCodeValue = new StringBuilder();
                         while (objReader2.Read())
                         {
                             objElemTemp = objXmlDoc.CreateElement("ClaimTypes");
@@ -5501,13 +5488,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objReader2.GetValue("CODE_ID")));
                             objElemTemp.InnerText = objReader2.GetString("SHORT_CODE") + " " + objReader2.GetString("CODE_DESC");
                             objElemParent.AppendChild(objElemTemp);
-                            sCodeValue = sCodeValue + " " + Conversion.ConvertObjToStr(objReader2.GetValue("CODE_ID"));
+                            sbCodeValue.Append(" ");
+                            sbCodeValue.Append(Conversion.ConvertObjToStr(objReader2.GetValue("CODE_ID")));
                         }
                     }
 
                 }
 
-                sCodeValue = sCodeValue.TrimStart(' ');
+                sCodeValue =Conversion.ConvertObjToStr( sbCodeValue).TrimStart(' ');
                 objTmp.SetAttribute("codeid", sCodeValue);
 
                 objTmpElement.AppendChild(objTmp);
@@ -5880,7 +5868,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             ArrayList objArrayList = null;
             XmlElement objTmpArgElement = null;
             XmlDocument objTmpXmlDoc = null;
-            LocalCache objCache = null;
             SysSettings objSysSettings = null;
             string sConfig = "";
             string sTaskType = "";
@@ -5896,7 +5883,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objXmlDoc = new XmlDocument();
                 objTmpElement = objXmlDoc.CreateElement("Details");
                 objXmlDoc.AppendChild(objTmpElement);
-                objCache = new LocalCache(m_sDbConnstring, m_iClientId, configKeys, connectionStrings);
                 objSysSettings = new SysSettings(m_sDbConnstring, m_iClientId, configKeys, connectionStrings);
                 sLangCode = p_objXmlin.SelectSingleNode("//LangCode") != null ? p_objXmlin.SelectSingleNode("//LangCode").InnerText : string.Empty;
                 sSQL = "SELECT SCHEDULE_ID, TASK_TYPE_ID, SCHEDULE_TYPE_ID, NEXT_RUN_DTTM, INTERVAL_TYPE_ID, INTERVAL, CONFIG, TASK_NAME, OPTIONSET_ID FROM TM_SCHEDULE"
@@ -6354,8 +6340,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sSQL = string.Empty;
             string sAccessStagingDataSource = string.Empty;
 
-            try
-            {
                 sAccessStagingDataSource = connectionStrings.AccessStagingDataSource;//rkaur27
 
                 sSQL = "SELECT OPTIONSET_ID FROM TM_SCHEDULE WHERE (TASK_TYPE_ID = (SELECT TASK_TYPE_ID FROM TM_TASK_TYPE WHERE NAME = 'DIS' ))"
@@ -6380,10 +6364,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         }
                     }
                 }
-            }
-            catch (Exception) {
-                throw;
-            }
 
         }
 
@@ -7474,14 +7454,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlDocument objDoc = null;
             XmlElement objElement = null;
             DbReader objReader = null;
-            StringBuilder sbStatus = null;
             Dictionary<string, string> dictParams = new Dictionary<string, string>();
             StringBuilder sbSQL = null;
 
             string sColName = "MESSAGE";
             try
             {
-                sbStatus = new StringBuilder();
                 objDoc = new XmlDocument();
 
                 sbSQL = new System.Text.StringBuilder();
@@ -7522,7 +7500,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     if (!string.IsNullOrEmpty(sStatus))
                     {
                         objDoc.LoadXml(sStatus);
-
+                        StringBuilder sbStatus = null;
                         objElement = (XmlElement)objDoc.SelectSingleNode("//MessageList");
                         sbStatus = AppendDateTimeStatus(objElement);
                         p_objXmlin.SelectSingleNode("//StatusDetails").InnerText = AddAmparsand(sbStatus.ToString());
@@ -8014,8 +7992,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objConn.Open();
             m_sDatabaseType = objConn.DatabaseType;
             
-            try
-            {
                 if (m_sDatabaseType == eDatabaseType.DBMS_IS_SQLSRVR)
                 {
                     sSQL = string.Format("SELECT CONFIG FROM TM_SCHEDULE WHERE TASK_NAME = {0} AND INTERVAL_TYPE_ID = {1} AND INTERVAL <= {2} AND TM_DSN = {3}" +
@@ -8057,11 +8033,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }                        
                 }
 
-            }
-            catch (RMAppException)
-            {
-                throw;
-            }
+            
             return true;
 
         }
