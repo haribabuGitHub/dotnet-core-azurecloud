@@ -844,7 +844,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sLine = sLine.Trim();
                 if (sLine == "")
                 {
-
                     continue;
                 }
 
@@ -872,10 +871,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     CallLoadInfoMain(sLine, iFilterNum, ref bEnd, ref p_ID, ref objInfoDef);
                 }
-
             }
         }
-
 
         /// <summary>
         /// Load the Info Definition data
