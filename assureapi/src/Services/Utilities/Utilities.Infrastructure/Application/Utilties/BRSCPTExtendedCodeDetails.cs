@@ -16,7 +16,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// String array for database fields mapping
 		/// </summary>
-		readonly string[,] arrFields = {
+		private readonly string[,] arrFields = {
 			{"RowId", "CPT"},
 			{"CPTCode", "CPT"},
 			{"CodeDesc", "CPT_DESC"},
@@ -32,7 +32,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{"TableId", "TABLE_ID"}
 			};
 
-        readonly int m_iClientId = 0;
+        private readonly int m_iClientId = 0;
 
 		/// <summary>
 		/// Default constructor
@@ -162,10 +162,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				objCn.ExecuteNonQuery(sSQL); 
 				return p_objXmlDocument;
 			}
-			catch(RMAppException p_objEx)
+			catch(RMAppException )
 			{
-				RMAppException p_objEx1 = p_objEx;
-				throw p_objEx1;
+				
+				throw ;
 			}
 			catch(Exception p_objEx)
 			{
