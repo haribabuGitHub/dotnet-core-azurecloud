@@ -1,0 +1,23 @@
+<dxc-modal-form [formName]="flMaxRateForm" novalidate>
+    <div class="form-group" [formGroup]="flMaxRateForm">
+      <div class="col-12 card-body-right-conten">
+        <div class="card  claims-content-section card-content-align sys-content-main">
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-12">
+                <dxc-crud-table #crudgridcomponent formControlName="flMaxRates"
+                  [columns]="columns" dataNodeName="flMaxRates"
+                  [editableColumns]="upsertFields" isAddRequired="allowAdd"
+                  [columnWidth]="resourceWidth" [sourceRequest]="flMaxRateReq" [createRequest]="flMaxRateCreateReq"
+                  [deleteRequest]="flMaxRateDeleteRequest" [editRequest]="flMaxRateUpdateReq" [searchable]="true"
+                  [notification]="" [parentForm]="flMaxRateForm" [isEditRequired]="true" [maxChar]="23"
+                  uniqueIdentifier="id" [isDeleteRequired]="true" [requiredField]="['yearField','maxRateField']"
+                  [resource]="message" (formControlUpdater)="formControlUpdater($event)">
+                </dxc-crud-table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+</dxc-modal-form>

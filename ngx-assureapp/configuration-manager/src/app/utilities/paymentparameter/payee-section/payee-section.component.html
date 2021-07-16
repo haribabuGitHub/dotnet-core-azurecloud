@@ -1,0 +1,55 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-label [text]="resources | resource: 'lblMaxPayees'" id="lbl_maxPayees"></dxc-label>
+            <div>
+                <dxc-number  id="maxPayees" ariaLabelledBy="lbl_maxPayees" (onBlur)="onNumberChange('maxPayees',this.parentFormGroup.get('maxPayees').value)" formControlName="maxPayees" min="0" max="99999">
+                </dxc-number>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label [text]="resources | resource: 'lblFltrOtherPpl'" id="lbl_fltrOthrPpl"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" (onChange)="onChange()" formControlName="fltrOthrPpl" id="fltrOthrPpl" ariaLabelledBy="lbl_fltrOthrPpl">
+                </dxc-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label [text]="resources | resource: 'lblAddPI2PayeeType'" id="lbl_addPersonInvolvedAsPayeeType"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" (onChange)="onChange()" formControlName="addPersonInvolvedAsPayeeType" id="addPersonInvolvedAsPayeeType" ariaLabelledBy="lbl_addPersonInvolvedAsPayeeType">
+                </dxc-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label [text]="resources | resource: 'lblAddOrgHrchy2PayeeType'" id="lbl_addOrgHierarchyAsPayeeType"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" (onChange)="onChange()" formControlName="addOrgHierarchyAsPayeeType" id="addOrgHierarchyAsPayeeType" ariaLabelledBy="lbl_addOrgHierarchyAsPayeeType">
+                </dxc-checkbox>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-label [text]="resources | resource: 'lblAddPayeesChrono'" id="lbl_payeeOrder"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" (onChange)="onChange()" formControlName="payeeOrder" id="payeeOrder" ariaLabelledBy="lbl_payeeOrder">
+                </dxc-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label [text]="resources | resource: 'lblIncludePrefix'" id="lbl_includePrefix"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" (onChange)="onChange()" formControlName="includePrefix" id="includePrefix" ariaLabelledBy="lbl_includePrefix">
+                </dxc-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label [text]="resources | resource: 'lblIncludeSuffix'" id="lbl_includeSuffix"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" (onChange)="onChange()" formControlName="includeSuffix" id="includeSuffix" ariaLabelledBy="lbl_includeSuffix">
+                </dxc-checkbox>
+            </div>
+        </div>
+    </div>
+</div>

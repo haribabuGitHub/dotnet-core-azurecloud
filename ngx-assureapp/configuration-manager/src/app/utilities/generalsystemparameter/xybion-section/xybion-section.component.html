@@ -1,0 +1,198 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label #lbl_xybionMBREnable id="lbl_xybionMBREnable" [text]="resources | resource: 'lblXybionMBREnable'"
+        infotooltip="true" [infotooltiptext]="resources | resource: 'ttlXybionMBREnable'">
+      </dxc-label>
+      <div>
+        <dxc-checkbox id="xybionMBREnable" labelPosition="after" ariaLabelledBy="lbl_xybionMBREnable"
+          formControlName="xybionMBREnable">
+        </dxc-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-6">
+      <dxc-label [text]="resources | resource: 'lblXybionMBRBankAcc'" id="lbl_xybionMBRBankAccXyb"
+        [required]="this.parentFormGroup.get('xybionMBREnable').value">
+      </dxc-label>
+      <div>
+        <dxc-select [customHandler]="false"  id="xybionMBRBankAccXyb" labelPosition="after"
+          ariaLabelledBy="lbl_xybionMBRBankAccXyb" formControlName="xybionMBRBankAccXyb">
+          <dxc-select-option *ngFor="let xybionBank of xybionBankOptions" value="{{xybionBank.value}}"
+            label="{{xybionBank.label}}">
+          </dxc-select-option>
+        </dxc-select>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblXybionMBRURL'" id="lbl_xybionMBRURL"
+        [required]="this.parentFormGroup.get('xybionMBREnable').value">
+      </dxc-label>
+      <div>
+        <dxc-input-text id="xybionMBRURL" ariaLabelledBy="lbl_xybionMBRURL" formControlName="xybionMBRURL">
+        </dxc-input-text>
+      </div>
+    </div>
+    <div class="col-md-3">
+
+      <dxc-label [text]="resources | resource: 'lblXybionMBRUserName'" id="lbl_xybionMBRUserName"
+        [required]="this.parentFormGroup.get('xybionMBREnable').value">
+      </dxc-label>
+      <div>
+        <dxc-input-text id="xybionMBRUserName" ariaLabelledBy="lbl_xybionMBRUserName"
+          formControlName="xybionMBRUserName"></dxc-input-text>
+      </div>
+    </div>
+    <div class="col-md-3">
+
+      <dxc-label [text]="resources | resource: 'lblXybionMBRPassword'" id="lbl_xybionMBRPassword"
+        [required]="this.parentFormGroup.get('xybionMBREnable').value">
+      </dxc-label>
+      <div>
+        <dxc-input-text type="password" id="xybionMBRPassword" ariaLabelledBy="lbl_xybionMBRPassword"
+          formControlName="xybionMBRPassword">
+
+        </dxc-input-text>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblXybionMBRDownloadStatus'" id="lbl_xybionMBRDownloadStatus"
+        [required]="this.parentFormGroup.get('xybionMBREnable').value">
+      </dxc-label>
+      <div>
+        <dxc-input-text id="xybionMBRDownloadStatus" ariaLabelledBy="lbl_xybionMBRDownloadStatus"
+          formControlName="xybionMBRDownloadStatus">
+        </dxc-input-text>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblXybionMBRUploadStatus'" id="lbl_xybionMBRUploadStatus"
+        [required]="this.parentFormGroup.get('xybionMBREnable').value">
+      </dxc-label>
+      <div>
+        <dxc-input-text id="xybionMBRUploadStatus" ariaLabelledBy="lbl_xybionMBRUploadStatus"
+          formControlName="xybionMBRUploadStatus">
+        </dxc-input-text>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblXybionTPIName'" id="lbl_xybionTPIName"
+        [required]="this.parentFormGroup.get('xybionMBREnable').value">
+      </dxc-label>
+      <div>
+        <dxc-input-text id="xybionTPIName" ariaLabelledBy="lbl_xybionTPIName" formControlName="xybionTPIName">
+        </dxc-input-text>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-3">
+
+      <dxc-label #lbl_useXybionDocumentSystem [text]="resources | resource: 'lblUseXybionDocInf'"
+        id="lbl_useXybionDocumentSystem" infotooltip="true"
+        [infotooltiptext]="resources | resource: 'ttlUseXybionDocInf'">
+      </dxc-label>
+      <div>
+        <dxc-checkbox id="useXybionDocumentSystem" labelPosition="after" ariaLabelledBy="lbl_useXybionDocumentSystem"
+          formControlName="useXybionDocumentSystem">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblUseCommonUserForSignin'" id="lbl_useCommonUserForSignin">
+      </dxc-label>
+      <div>
+        <dxc-checkbox id="xybioncommonUser" labelPosition="after" ariaLabelledBy="lbl_useCommonUserForSignin"
+          formControlName="xybioncommonUser">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+
+      <dxc-label [text]="resources | resource: 'lblSSOToRedirectToXybion'" id="lbl_useSSOToRedirectToXybion">
+      </dxc-label>
+      <div>
+        <dxc-checkbox id="xybionSSORedirect" labelPosition="after" ariaLabelledBy="lbl_useSSOToRedirectToXybion"
+          formControlName="xybionSSORedirect">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_xybionDocumentBaseUrl" [text]="resources | resource: 'lblXybionDocBaseUrl'"
+        [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
+      </dxc-label>
+      <div>
+        <dxc-input-text id="xybionDocumentBaseUrl" ariaLabelledBy="lbl_xybionDocumentBaseUrl"
+          formControlName="xybionDocumentBaseUrl">
+        </dxc-input-text>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label id="lbl_xybionDocumentUserName" [text]="resources | resource: 'lblXybionDocUserName'"
+        [required]="this.parentFormGroup.get('xybioncommonUser').value">
+      </dxc-label>
+
+      <div>
+        <dxc-input-text id="xybionDocumentUserName" ariaLabelledBy="lbl_xybionDocumentUserName"
+          formControlName="xybionDocumentUserName">
+        </dxc-input-text>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_xybionDocumentPassword" [text]="resources | resource: 'lblXybionDocPwd'"
+        [required]="this.parentFormGroup.get('xybioncommonUser').value">
+      </dxc-label>
+
+      <div>
+        <dxc-input-text type="password" id="xybionDocumentPassword" ariaLabelledBy="lbl_xybionDocumentPassword"
+          formControlName="xybionDocumentPassword">
+        </dxc-input-text>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_xybionDocumentQuery" [text]="resources | resource: 'lblXybionDocQueryId'"
+        [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
+      </dxc-label>
+      <div>
+        <dxc-input-text id="xybionDocumentQuery" ariaLabelledBy="lbl_xybionDocumentQuery"
+          formControlName="xybionDocumentQuery">
+        </dxc-input-text>
+      </div>
+    </div>
+    <div class="col-md-3">
+
+      <dxc-label id="lbl_xybionDocumentRootFolder" [text]="resources | resource: 'lblXybionDocRootFolder'"
+        [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
+      </dxc-label>
+      <div>
+        <dxc-input-text id="xybionDocumentRootFolder" ariaLabelledBy="lbl_xybionDocumentRootFolder"
+          formControlName="xybionDocumentRootFolder">
+        </dxc-input-text>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-3">
+
+      <dxc-label id="lbl_xybionThirdPartIdentifier" [text]="resources | resource: 'lblXybionThirdPartIdentifier'"
+        [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
+      </dxc-label>
+      <div>
+        <dxc-input-text id="xybionThirdPartIdentifier" ariaLabelledBy="lbl_xybionThirdPartIdentifier"
+          formControlName="xybionThirdPartIdentifier">
+        </dxc-input-text>
+      </div>
+    </div>
+  </div>
+</div>
+<dxc-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true" [name]="moduleName"
+  (onClose)="closeClick($event)" [notetext]="noteText"></dxc-activationcode>

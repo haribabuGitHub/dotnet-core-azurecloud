@@ -1,0 +1,31 @@
+<div class="top-bar footer d-md-none d-block d-sm-none">
+  <div class="container-fluid">
+    <div class="cs-top-left">
+      <div class="cs-top-module cs-module-social">
+        <div class="cs-in" [attr.aria-label]="arialLabelDSN" tabindex="0" role="contentinfo">
+          <mat-icon class="mat-icon material-icons mat-icon-no-color notranslate topBarIcons" role="img"
+            aria-hidden="true" style="line-height:1.6;">pie_chart</mat-icon>
+          <div class="cs-top-left-text" style="color: #776d6d !important;">{{currentDSN}}</div>
+        </div>
+      </div>
+      <div class="cs-top-module cs-module-social">
+        <div class="cs-in" [attr.aria-label]="arialLabelView" tabindex="0" role="contentinfo">
+          <mat-icon class="mat-icon material-icons mat-icon-no-color
+          notranslate topBarIcons" role="img" aria-hidden="true" style="line-height:1.6;"> radio_button_checked
+          </mat-icon>
+          <div class="cs-top-left-text" style="color: #776d6d !important">{{currentView}}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cs-top-right d-md-none d-block d-sm-none">
+      <dxc-button id="help" [title]="config.configservice.Resource.help" iconname="help_outline" [border]="false"
+        (onClick)="helpZone()">
+        <dxc-button-icon>
+          <span class="icon-dxc-wrapper">
+            <mat-icon class="mat-icon material-icons">help_outline</mat-icon>
+          </span>
+        </dxc-button-icon></dxc-button>   
+    </div>
+  </div>
+</div>

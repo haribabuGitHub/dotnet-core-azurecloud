@@ -1836,7 +1836,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objLstRow = p_objXmlDocument.CreateElement("Schedule1");
                         string sValues = Conversion.ConvertObjToStr(objDbReader.GetValue("Schedule_Date"));
                         objRowTxt = p_objXmlDocument.CreateElement("date");
-                        objRowTxt.InnerText = Conversion.GetUIDate(sValues, this.LangCode.ToString(), this.m_clientId, this.localConfig, this.connectionStrings);
+                        objRowTxt.InnerText = sValues;
                         objLstRow.AppendChild(objRowTxt);
 
                         sValues = Conversion.ConvertObjToStr(objDbReader.GetValue("Schedule_Description"));
@@ -1887,11 +1887,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objNode = XMLDoc.SelectSingleNode("//Document/ScheduleDate/ScheduleId");
                 int scheduleId = Convert.ToInt32(objNode.InnerText);
                 string addedOn = Conversion.ToDbDateTime(System.DateTime.Now);
-                string dateFormat = Conversion.GetDateFormatForLanguageCode(lang_Code, m_clientId, localConfig, connectionStrings);
-                scheduleDate = Conversion.ToDbDateTime(DateTime.ParseExact(scheduleDate, dateFormat, null));
                 string updatedOn = addedOn;
-                scheduleDate = scheduleDate.Substring(0, 8);
-
+                
 
                 sql = "SELECT NEXT_UNIQUE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME ='SCHEDULED_DATES'";
 

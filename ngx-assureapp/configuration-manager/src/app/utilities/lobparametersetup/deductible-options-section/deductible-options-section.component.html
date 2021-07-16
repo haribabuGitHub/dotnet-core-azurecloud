@@ -1,0 +1,46 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-label id="lbl_calculateDeductiblePayments" [text]="resources | resource : 'lblCalcDedPayments'"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" id="calculateDeductiblePayments"
+                    ariaLabelledBy="lbl_calculateDeductiblePayments" formControlName="calculateDeductiblePayments">
+                </dxc-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label id="lbl_preventPrintZeroCheck" [text]="resources | resource : 'lblPreventPrintZeroChck'"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" id="preventPrintZeroCheck"
+                    ariaLabelledBy="lbl_preventPrintZeroCheck" formControlName="preventPrintZeroCheck">
+                </dxc-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label id="lbl_dedRecoveryIdentifierChar" [required]="this.parentFormGroup.get('calculateDeductiblePayments').value" [text]="resources | resource : 'lblAutoDedRecoveryIdChar'"></dxc-label>
+            <div>
+                <dxc-input-text (input)="changetoUpperCase('dedRecoveryIdentifierChar')"  id="dedRecoveryIdentifierChar" maxLength="1"
+                    ariaLabelledBy="lbl_dedRecoveryIdentifierChar" formControlName="dedRecoveryIdentifierChar">
+                </dxc-input-text>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label id="lbl_manualDedRecoveryIdentifierChar" [required]="this.parentFormGroup.get('calculateDeductiblePayments').value" [text]="resources | resource : 'lblManualDedRecoveryIdChar'"></dxc-label>
+            <div>
+                <dxc-input-text id="manualDedRecoveryIdentifierChar" (input)="changetoUpperCase('manualDedRecoveryIdentifierChar')" maxLength="2"
+                    ariaLabelledBy="lbl_manualDedRecoveryIdentifierChar" formControlName="manualDedRecoveryIdentifierChar">
+                </dxc-input-text>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <dxc-label id="lbl_showRecoveryReserveRowWhenDeductibleIsOn" [text]="resources | resource : 'lblShwRecoveryResrvRowWhenDedIsOn'"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" id="showRecoveryReserveRowWhenDeductibleIsOn"
+                    ariaLabelledBy="lbl_showRecoveryReserveRowWhenDeductibleIsOn" formControlName="showRecoveryReserveRowWhenDeductibleIsOn">
+                </dxc-checkbox>
+            </div>
+        </div>
+    </div>
+</div>

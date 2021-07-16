@@ -1,0 +1,470 @@
+<dxc-modal-form [formName]="claimsForm">
+  <div class="form-group" [formGroup]="claimsForm">
+    <div class="header" *ngIf="false">
+
+      <div id="header1" tabindex="" class="pl-2 d-inline-block" role="heading"
+        [attr.aria-label]="resources | resource: 'hrdSearchView'">
+
+      </div>
+
+      <dxc-sub-heading [heading]="resources | resource: 'hdrCreateSearch'">
+      </dxc-sub-heading>
+
+    </div>
+    <div class="row">
+      <div class="col-md-12  steper-height">
+        <mat-horizontal-stepper class="h-100 padding stepper-color" [linear]="false" #stepper>
+          <mat-step>
+            <ng-template matStepLabel>
+              <div class="mat-step-custom-click mat-header-color">
+                <span matTooltip="{{resources | resource: 'hdrStep1Data'}}"
+                  matTooltipClass="my-tooltip">{{resources | resource: 'hdrStep1'}}</span>
+              </div>
+            </ng-template>
+
+
+            <div class="col-md-12 mx-0 my-0 px-0 py-2 d-inlineblock w-100 form-group text-center">
+
+              <button class="icon-dxc icon-dxc-border icon-primary icon-dxc-wrapper float-right" type="button"
+                (click)="stepDetails('step2')" mat-button matStepperNext>
+                <mat-icon class="material-icons material-icons-clr material-icons-content-main">keyboard_arrow_right
+                </mat-icon>
+
+              </button>
+
+
+            </div>
+
+
+            <div class="form-row">
+              <div class="col-md-6 mb-3 form-group">
+                <dxc-label id="lbl_searchName" [text]="resources | resource: 'lblSearchName'">
+                </dxc-label>
+                <div>
+                  <dxc-input-text id="searchName" arialabelledby="lbl_searchName" formControlName="searchName">
+                  </dxc-input-text>
+                </div>
+              </div>
+              <div class="col-md-6 mb-3 form-group">
+                <dxc-label id="lbl_searchDescription" [text]="resources | resource: 'lblSearchDescription'">
+                </dxc-label>
+                <div>
+                  <dxc-input-text id="searchDescription" arialabelledby="lbl_searchDescription"
+                    formControlName="searchDescription">
+                  </dxc-input-text>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="col-md-6 mb-3 form-group">
+                <dxc-label id="lbl_searchType" [text]="resources | resource: 'lblSearchType'">
+                </dxc-label>
+                <div>
+
+                  <dxc-select [customHandler]="false" id="searchType" ariaLabelledBy="lbl_searchType" sizes="fitContent"
+                    margin="small" formControlName="searchType">
+                    <dxc-select-option *ngFor="let searchName of searchNames" value="{{searchName.value}}"
+                      label="{{searchName.label}}">
+                    </dxc-select-option>
+                  </dxc-select>
+                </div>
+              </div>
+            </div>
+
+
+
+
+
+          </mat-step>
+          <mat-step>
+            <ng-template matStepLabel>
+              <div class="mat-step-custom-click mat-header-color" (click)="stepDetails('step2')">
+                <span matTooltip="{{resources | resource: 'hdrStepData1'}} {{resources | resource: 'hdrStepData2'}} {{resources | resource: 'hdrStepData3'}} 
+				{{resources | resource: 'hdrStepData4'}} {{resources | resource: 'hdrStepData5'}}"
+                  matTooltipClass="my-tooltip">{{resources | resource: 'hdrStep2'}}</span>
+              </div>
+            </ng-template>
+
+
+            <div class="">
+
+              <button class="ml-2 icon-dxc icon-dxc-border icon-primary mr-1 icon-dxc-wrapper float-right arrow-align"
+                type="button" mat-button matStepperPrevious>
+                <mat-icon class="material-icons material-icons-clr material-icons-content-main">keyboard_arrow_left
+                </mat-icon>
+              </button>
+              <button class="icon-dxc icon-dxc-border icon-primary icon-dxc-wrapper float-right"
+                (click)="stepDetails('step3')" type="button" mat-button matStepperNext>
+                <mat-icon class="material-icons material-icons-clr material-icons-content-main">keyboard_arrow_right
+                </mat-icon>
+              </button>
+
+            </div>
+
+            <mat-tab-group #tabs animationDuration="900ms" class="mat-tab-group-height mat-tab-group-scroll">
+              <mat-tab name="claims" [attr.aria-label]="resources | resource: 'hdrtab1'">
+                <ng-template mat-tab-label>
+                  <mat-icon class="form-margin-right">
+                    settings_system_daydream</mat-icon> {{resources | resource: 'hdrtab1'}}
+                  <a target="_self">
+                    <mat-icon class="d-xs-block d-sm-block d-md-none form-margin-right">keyboard_arrow_down
+                    </mat-icon>
+                  </a>
+                </ng-template>
+                <div class="card-body card-body-display card-body-main-content">
+                  <div class="col-md-12 col-xl-12 mb-4 card-body-right-content">
+                    <div class="">
+                      <div class="card-body">
+                        <div class="form-row">
+                          <div class="col-md-6 mb-3 form-group">
+                            <dxc-label id="lbl_searchFlag" [text]="resources | resource: 'lblflagValue'">
+                            </dxc-label>
+                            <div>
+                              <dxc-checkbox class="mt-0" labelPosition="after" id="searchFlag"
+                                ariaLabelledBy="lbl_searchFlag" formControlName="searchFlag">
+                              </dxc-checkbox>
+                            </div>
+                          </div>
+
+                          <div class="col-md-6 mb-3 form-group">
+                            <dxc-label id="lbl_availableSearchId" [text]="resources | resource: 'lblAvlFields'">
+                            </dxc-label>
+                            <div>
+
+                              <dxc-select [customHandler]="false" id="availableSearchId"
+                                ariaLabelledBy="lbl_availableSearchId" sizes="fitContent" margin="small"
+                                (onChange)="valueChanged($event)" formControlName="availableSearchId">
+                                <dxc-select-option *ngFor="let availableSearch of availableSearchList"
+                                  value="{{availableSearch.value}}" label="{{availableSearch.label}}">
+                                </dxc-select-option>
+                              </dxc-select>
+                            </div>
+                          </div>
+                        </div>
+
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </mat-tab>
+
+
+              <mat-tab name="claims" [attr.aria-label]="resources | resource: 'hdrtab2'">
+                <ng-template mat-tab-label>
+                  <mat-icon class="form-margin-right">
+                    settings_system_daydream</mat-icon> {{resources | resource: 'hdrtab2'}}
+                  <a target="_self">
+                    <mat-icon class="d-xs-block d-sm-block d-md-none form-margin-right">keyboard_arrow_down
+                    </mat-icon>
+                  </a>
+                </ng-template>
+                <div class="card-body card-body-display card-body-main-content">
+                  <div class="col-md-12 col-xl-12 mb-4 card-body-right-content">
+                    <div class="">
+                      <div class="card-body">
+                        <div class="form-row">
+                          <div class="col-md-2 mb-3 form-group">
+                            <dxc-label id="lbl_includeAllSearch" [text]="resources | resource: 'lblSearchFields'">
+                            </dxc-label>
+                          </div>
+
+
+                          <div class="col-md-2 mb-3 form-group">
+                            <dxc-label id="lbl_includeAllSearch" [text]="'Select All:'" class="header-iconCss">
+                            </dxc-label>
+                          </div>
+
+                          <div class="col-md-1 mb-3 form-group">
+
+                            <dxc-checkbox class="mt-0" labelPosition="after" id="includeAllSearch"
+                              (onChange)="includeAllSearch($event)" formControlName="includeAllSearch">
+                            </dxc-checkbox>
+                          </div>
+
+                        </div>
+
+                        <div class="form-row">
+                          <div class="col-md-12 mb-3 form-group">
+                            <div class="table-scroll">
+
+                              <dxc-crud-table formControlName="messageList" [parentForm]="claimsForm"
+                                [columns]="['name']" [editableColumns]="upsertFields" [searchable]="true"
+                                [notification]="" (formControlUpdater)="formControlUpdater($event)"
+                                uniqueIdentifier="name" [resource]="message" [isIconRequired]="true"
+                                [isEditIconRequired]="true" [isEditRequired]="false" [isEditRequired]="false"
+                                [requiredField]="['name']">
+                              </dxc-crud-table>
+
+
+
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </mat-tab>
+            </mat-tab-group>
+
+
+
+
+
+
+
+
+
+
+          </mat-step>
+
+          <mat-step>
+
+            <ng-template matStepLabel>
+              <div class="mat-step-custom-click mat-header-color" (click)="stepDetails('step3')">
+                <span matTooltip="{{resources | resource: 'hdrStep3Data1'}} {{resources | resource: 'hdrStep3Data2'}} {{resources | resource: 'hdrStep3Data3'}} 
+				{{resources | resource: 'hdrStep3Data4'}} {{resources | resource: 'hdrStep3Data5'}}"
+                  matTooltipClass="my-tooltip">{{resources | resource: 'hdrStep3'}}</span>
+              </div>
+            </ng-template>
+
+
+
+            <div class="form-row search-row-display">
+              <div class="col-md-12 form-group" id="style-1">
+                <div class="">
+
+                  <button class="ml-2 icon-dxc icon-dxc-border mr-1  icon-primary icon-dxc-wrapper float-right"
+                    type="button" mat-button matStepperPrevious>
+                    <mat-icon class="material-icons material-icons-clr material-icons-content-main">keyboard_arrow_left
+                    </mat-icon>
+                  </button>
+                  <button class="icon-dxc icon-dxc-border icon-primary icon-dxc-wrapper float-right" type="button"
+                    mat-button matStepperNext>
+                    <mat-icon class="material-icons material-icons-clr material-icons-content-main">keyboard_arrow_right
+                    </mat-icon>
+                  </button>
+                </div>
+
+              </div>
+
+            </div>
+
+            <mat-tab-group #tabs animationDuration="900ms"
+              class="mat-tab-group-height mat-tab-group-scroll tab-padding">
+              <mat-tab name="claims" [attr.aria-label]="resources | resource: 'hdrsteptab1'">
+                <ng-template mat-tab-label>
+                  <mat-icon class="form-margin-right">
+                    settings_system_daydream</mat-icon> {{resources | resource: 'hdrsteptab1'}}
+                  <a target="_self">
+                    <mat-icon class="d-xs-block d-sm-block d-md-none form-margin-right">keyboard_arrow_down
+                    </mat-icon>
+                  </a>
+                </ng-template>
+                <div class="card-body card-body-display card-body-main-content">
+                  <div class="col-md-12 col-xl-12 mb-4 card-body-right-content">
+                    <div class="">
+                      <div class="card-body">
+                        <div class="form-row">
+                          <div class="col-md-6 mb-3 form-group">
+                            <dxc-label id="lbl_displaySearchId" [text]="resources | resource: 'lblfieldsDisplay'">
+                            </dxc-label>
+                            <div>
+
+                              <dxc-select [customHandler]="false" id="displaySearchId"
+                                ariaLabelledBy="lbl_displaySearchId" sizes="fitContent" margin="small"
+                                (onChange)="displayValueChanged($event)" formControlName="displaySearchId">
+                                <dxc-select-option *ngFor="let availableSearch of availableSearchList"
+                                  value="{{availableSearch.value}}" label="{{availableSearch.label}}">
+                                </dxc-select-option>
+                              </dxc-select>
+                            </div>
+                          </div>
+                        </div>
+
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </mat-tab>
+
+              <mat-tab name="claims" [attr.aria-label]="resources | resource: 'hdrsteptab2'">
+                <ng-template mat-tab-label>
+                  <mat-icon class="form-margin-right">
+                    settings_system_daydream</mat-icon> {{resources | resource: 'hdrsteptab2'}}
+                  <a target="_self">
+                    <mat-icon class="d-xs-block d-sm-block d-md-none form-margin-right">keyboard_arrow_down
+                    </mat-icon>
+                  </a>
+                </ng-template>
+                <div class="card-body card-body-display card-body-main-content">
+                  <div class="col-md-12 col-xl-12 mb-4 card-body-right-content">
+                    <div class="">
+                      <div class="card-body">
+                        <div class="form-row">
+                          <div class="col-md-2 mb-3 form-group">
+                            <dxc-label id="lbl_includeAllSearch" [text]="resources | resource: 'lblfieldsDisplay1'">
+                            </dxc-label>
+                          </div>
+
+
+
+                          <div class="col-md-2 mb-3 form-group">
+                            <dxc-label id="lbl_includeAllSearch" [text]="'Select All:'" class="header-iconCss">
+                            </dxc-label>
+                          </div>
+
+                          <div class="col-md-1 mb-3 form-group">
+
+                            <dxc-checkbox class="mt-0" labelPosition="after" id="includeAllSearch"
+                              (onChange)="includeAllSearch($event)" formControlName="includeAllSearch">
+                            </dxc-checkbox>
+                          </div>
+
+                        </div>
+                        <div class="form-row">
+                          <div class="col-md-12 mb-3 form-group">
+                            <div class="table-scroll">
+
+                              <dxc-crud-table formControlName="displayFieldList" [parentForm]="claimsForm"
+                                [columns]="['name']" [editableColumns]="upsertFields" [searchable]="true"
+                                [notification]="" (formControlUpdater)="formControlUpdater($event)"
+                                uniqueIdentifier="name" [resource]="message" [isIconRequired]="true"
+                                [isEditIconRequired]="false" [isEditRequired]="false" [isEditRequired]="false"
+                                [requiredField]="['name']">
+                              </dxc-crud-table>
+
+                            </div>
+                          </div>
+                        </div>
+
+
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </mat-tab>
+            </mat-tab-group>
+
+
+
+
+
+
+          </mat-step>
+          <mat-step>
+            <ng-template matStepLabel>
+              <div class="mat-step-custom-click mat-header-color">
+                <span matTooltip="{{resources | resource: 'hdrStep4Data1'}} {{resources | resource: 'hdrStep4Data1'}}"
+                  matTooltipClass="my-tooltip">{{resources | resource: 'hdrStep4'}}</span>
+              </div>
+            </ng-template>
+
+
+            <div class="form-row search-row-display">
+              <div class="col-md-12 form-group" id="style-1">
+                <div class="">
+                  <button class="icon-dxc icon-dxc-border mr-1 arrow-align icon-primary icon-dxc-wrapper float-right"
+                    type="submit" (click)="submit($event)" name="finishSearch">
+                    <i class="mdi mdi-24px mdi-set-merge mat-icon material-icons line-height-9"></i>
+                  </button>
+                  <button class="icon-dxc icon-dxc-border mr-1 arrow-align icon-primary icon-dxc-wrapper float-right"
+                    type="button" mat-button matStepperPrevious>
+                    <mat-icon class="material-icons material-icons-clr material-icons-content-main">keyboard_arrow_left
+                    </mat-icon>
+                  </button>
+
+                </div>
+
+
+
+              </div>
+
+            </div>
+
+            <div class="form-row">
+              <div class="col-md-6 mb-3 form-group">
+                <dxc-label id="lbl_userGroup" [text]="resources | resource: 'lblUserGroup'">
+                </dxc-label>
+                <div>
+
+                  <dxc-select [customHandler]="false" id="userGroup" ariaLabelledBy="lbl_userGroup" sizes="fitContent"
+                    margin="small" formControlName="userGroup">
+                    <dxc-select-option *ngFor="let availableuserGroups of userGroupsList"
+                      value="{{availableuserGroups.value}}" label="{{availableuserGroups.label}}">
+                    </dxc-select-option>
+                  </dxc-select>
+                </div>
+              </div>
+              <div class="col-md-6 mb-3 form-group" *ngIf="this.claimsForm.get('userGroup').value=='2'">
+                <dxc-label id="lbl_tmUsersList" [text]="resources | resource: 'lblUserGroupSelected'">
+                </dxc-label>
+                <div>
+                  <dxc-user-lookup [label]="'Selected Users and Groups'"
+                    [userlookupoptions]="[userLookupOptions.MyUsers, userLookupOptions.Users, userLookupOptions.Groups]"
+                    id="tmUsersList" arialabelledby="lbl_tmUsersList" [mode]="lookupMode.GRID"
+                    [removeiconarialabel]="'Selected Users and Groups'" [gridmode]="GridModeValues.MODAl"
+                    [lookuptype]="lookupType.MULTI" [myusergridrequest]="myUserGridRequest"
+                    [usergridrequest]="userGridRequest" [groupgridrequest]="groupGridRequest"
+                    [lookupresourcerequest]="lookupResourceRequest" [usergridstaterequest]="userGridStateRequest"
+                    [groupgridstaterequest]="groupGridStateRequest" [resourcerequest]="resourceRequest"
+                    formControlName="tmUsersList">
+                  </dxc-user-lookup>
+                </div>
+              </div>
+            </div>
+
+
+          </mat-step>
+        </mat-horizontal-stepper>
+      </div>
+
+
+    </div>
+  </div>
+</dxc-modal-form>
+
+
+<dxc-dialog #activationdialog arialabelledby="lblActivationCode" *ngIf="popupVisible" [isCloseVisible]="true"
+  (onCloseClick)="popupVisible = !popupVisible">
+  <div>
+    <div class="modal-header">
+      <dxc-label id="lblActivationCode" [text]="resources | resource: 'lblFieldType'"></dxc-label>
+    </div>
+    <form [formGroup]="claimsForm">
+      <div class="">
+        <div class="modal-body">
+          <div class="row">
+            <div class="col-md-12 text-right mr-3">
+              <dxc-button mode="secondary" size="small" [title]="resources | resource: 'lblControlSave'"
+                (onClick)="backScreen()">
+                <dxc-button-icon>
+                  <span class="icon-dxc-wrapper">
+                    <mat-icon class="mat-icon material-icons">save</mat-icon>
+                  </span>
+                </dxc-button-icon>
+              </dxc-button>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <dxc-label id="lbl_selectedFieldOption" [text]="resources | resource: 'lblControlType'">
+              </dxc-label>
+              <div>
+
+                <dxc-select [customHandler]="false" id="selectedFieldOption" ariaLabelledBy="lbl_selectedFieldOption"
+                  sizes="fitContent" margin="small" formControlName="selectedFieldOption">
+                  <dxc-select-option *ngFor="let fieldOption of fieldOptions" value="{{fieldOption.value}}"
+                    label="{{fieldOption.label}}">
+                  </dxc-select-option>
+                </dxc-select>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</dxc-dialog>

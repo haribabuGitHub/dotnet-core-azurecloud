@@ -1,0 +1,92 @@
+<dxc-modal-form [formName]="claimsForm" novalidate>
+  <div class="content_wrapper card-body-main-padding">
+    <div class="header">
+      <div autofocus="true" [attr.aria-label]="tpsHeader" class="iconPostionLft" id="header1" role="heading"
+        tabindex="0">
+        <!-- <h5 class="d-inline-block  ml-3 mt-3"> {{tpsHeader}} </h5> -->
+      </div>
+      <div class="iconPostionLft" [attr.aria-label]="mappedName" id="header2" role="heading" tabindex="">
+        <h6 class="headertitle"> {{mappedName}} </h6>
+      </div>
+      <div class="mb-2 mt-3 btnhieght float-right bk-btn-m-l2">
+         <dxc-button mode="secondary" size="small" class="back-screen" [title]="ttback" (onClick)="backScreen()">
+          <dxc-button-icon>
+            <span class="icon-dxc-wrapper">
+              <mat-icon class="mat-icon material-icons">keyboard_backspace</mat-icon>
+            </span>
+            </dxc-button-icon>
+        </dxc-button>
+      </div>
+    </div>
+    <div class="form-group" [formGroup]="claimsForm">
+      <div class="mat-tab-body-wrapper">
+        <div class="mat-tab-body ng-tns-c66-0 mat-tab-body-active ng-star-inserted" role="tabpanel"
+          id="mat-tab-content-0-0" aria-labelledby="mat-tab-label-0-0">
+          <div class="mat-tab-body-content ng-trigger ng-trigger-translateTab transform-body">
+            <div class="card-body card-body-display card-body-main-content ng-star-inserted">
+              <div class="col-md-3 col-sm-12 col-xs-12 mb-4">
+                <div class="card h-100 dd-cr-wdh">
+
+                  <div *ngIf="isTpaProcess">
+                    <dxc-label [text]="lbl_TPAType" tabindex="0" id="lbl_selectedTPAType">
+                    </dxc-label>
+                    <dxc-select ariaLabelledBy="lbl_TPAType" id="selectedTPAType" sizes="fitContent" margin="small"
+                      (onChange)='onTpaTypeChange($event)' formControlName="selectedTPAType">
+                      <dxc-select-option *ngFor="let tpaImportTable of tpaImportTables" value="{{tpaImportTable.value}}"
+                        label="{{tpaImportTable.label}}">
+                      </dxc-select-option>
+                    </dxc-select>
+                  </div>
+                  <dxc-label tabindex="0" [text]="lbl_codeType" id="lbl_codeType">
+                  </dxc-label>
+                  <dxc-select ariaLabelledBy="lbl_codeType" id="selectedCodeType" sizes="fitContent" margin="small"
+                    (onChange)='onCodeTypeChange($event)' formControlName="selectedCodeType">
+                    <dxc-select-option *ngFor="let codeTypeTable of codeTypeTables" value="{{codeTypeTable.value}}"
+                      label="{{codeTypeTable.label}}">
+                    </dxc-select-option>
+                  </dxc-select>
+
+                  <dxc-label tabindex="0" [text]="lbl_RMCode" id="lbl_RMCode">
+                  </dxc-label>
+                  <dxc-select ariaLabelledBy="lbl_RMCode" id="selectedRMCodeType" sizes="fitContent" margin="small"
+                    (onChange)='onRMCodeTypeChange($event)' formControlName="selectedRMCodeType">
+                    <dxc-select-option *ngFor="let rmCodeTable of rmCodeTables" value="{{rmCodeTable.value}}"
+                      label="{{rmCodeTable.label}}">
+                    </dxc-select-option>
+                  </dxc-select>
+
+                </div>
+              </div>
+              <div class="col-md-9 col-xl-9 mb-4">
+                <div class="card card-content-align">
+                  <div class="card-body">
+                    <div class="row ml-0 mr-0 pt-1 pb-2 tpsrelhdrbg">
+                      <mat-icon
+                        class="mat-icon material-icons mat-icon-no-color notranslate topBarIcons ml-2 mt-0 mb-1 mr-2 purple-text"
+                        role="img">play_circle_filled</mat-icon>
+                      <h6 id="lbl_scriptModel" class="mb-0 font-weight-bold mt-2 ml-2" tabindex="0" role="heading">
+                        {{thirdPartyCodeMapping}}
+                      </h6>
+                    </div>
+                    <dxc-crud-table #crudgridcomponent formControlName="tpaCodeList"
+                                            dataNodeName="mappedCode" [columns]="['tpaSysCode','rmCode']"
+                                            [editableColumns]="upsertFields" isAddRequired="true"
+                                            [createRequest]="tpscreateReq" [deleteRequest]="tpsdeleteRequest"
+                                            [searchable]="true" [notification]="" [isEditRequired]="false"
+                                            [maxChar]="23" [parentForm]="claimsForm" uniqueIdentifier="rowId"
+                                            [resource]="message" [isDeleteRequired]="true"
+                                            [requiredField]="['thirdpartyCodes','rmSelectedCodeId']"
+                                            [sourceRequest]="tpsgetReq"  [isAddRequired]="isallowadd"
+                                            (customColumnRenderer)="customColumnRenderer($event)"
+                                            (formControlUpdater)="formControlUpdater($event)">
+                                        </dxc-crud-table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</dxc-modal-form>

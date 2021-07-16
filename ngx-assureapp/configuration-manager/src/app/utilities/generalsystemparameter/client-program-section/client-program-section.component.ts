@@ -1,0 +1,49 @@
+import { FormGroup } from '@angular/forms';
+import { Component, OnInit, Input } from '@angular/core';
+import { DxcActivationCode } from '@dxc-technology/halstack-angular';
+
+@Component({
+  selector: 'app-client-program-section',
+  templateUrl: './client-program-section.component.html',
+  styleUrls: ['./client-program-section.component.scss']
+})
+export class ClientProgramSectionComponent implements OnInit {
+  @Input() parentFormGroup: FormGroup;
+  @Input() resources: any;
+  isVisible = false;
+  label = '';
+  activateValue = false;
+  moduleName = '';
+  constructor() { }
+
+  ngOnInit() {
+    this.parentFormGroup.get('useClientProgram').valueChanges.subscribe((val) => {
+      if (val) {
+        this.isVisible = true;
+        this.activateValue = true;
+        this.moduleName = 'useClientProgram';
+        this.label = this.resources.lblUseClientProgram.description;
+      } else {
+        this.isVisible = false;
+        this.activateValue = false;
+        this.moduleName = '';
+      }
+    });
+  }
+
+
+  closeClick = (val: { [key: string]: string }) => {
+    const moduleActiveCodeName = this.moduleName + DxcActivationCode;
+    if (val.isValidCode) {
+      this.parentFormGroup.get(this.moduleName).setValue(true);
+      this.parentFormGroup.get(moduleActiveCodeName).setValue(val.activationCode);
+    } else {
+      this.parentFormGroup.get(this.moduleName).setValue(false);
+      this.parentFormGroup.get(moduleActiveCodeName).setValue('');
+    }
+    this.moduleName = '';
+    this.label = '';
+    this.activateValue = false;
+    this.isVisible = false;
+  }
+}

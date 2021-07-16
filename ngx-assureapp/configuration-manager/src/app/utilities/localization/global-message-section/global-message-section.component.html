@@ -1,0 +1,32 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-6">
+      <dxc-label class="float-left" [text]="resources | resource: 'lblSelectType'" id="lbl_resourceTypeList">
+      </dxc-label>
+      <div class="float-left col-md-6">
+        <dxc-select [customHandler]="false" sizes="fitContent" margin="small"
+          (onChange)="loadGlobalTypeResources($event)" formControlName="selectedResourceType" id="resourceTypeList"
+          arialabelledby="lbl_resourceTypeList">
+          <dxc-select-option *ngFor="let resourceType of resourceTypeList" value="{{resourceType.value}}"
+            label="{{resourceType.label}}">
+            <dxc-option-icon>
+              <span>
+                <mat-icon class="mat-icon material-icons">{{resourceType.iconName}}</mat-icon></span>
+            </dxc-option-icon>
+          </dxc-select-option>
+        </dxc-select>
+      </div>
+    </div>
+  </div>
+  <dxc-sub-heading [heading]="resources | resource: 'subhdListOfPages'">
+  </dxc-sub-heading>
+  <div class="row">
+    <div class="col-md-12">
+      <dxc-crud-table formControlName="messageList" [editRequest]="resourceEditRequest" [columns]="['resourceValue']"
+        [editableColumns]="upsertFields" [searchable]="true" [notification]=""
+        (formControlUpdater)="formControlUpdater($event)" uniqueIdentifier="resourceId" [resource]="message"
+        [isEditRequired]="updatePermission" [parentForm]="parentFormGroup" [requiredField]="[resourceValue]">
+      </dxc-crud-table>
+    </div>
+  </div>
+</div>

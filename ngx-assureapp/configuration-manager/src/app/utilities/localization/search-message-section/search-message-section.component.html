@@ -1,0 +1,175 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-4 ml-3">
+      <dxc-label [text]="resources | resource: 'msgCategoryHeader'" id="lbl_menuResourceTypeList">
+      </dxc-label>
+      <dxc-select [customHandler]="false"  sizes="fitContent" margin="small" (onChange)="loadSearchResources($event)"
+        formControlName="selectedSearchType" id="searchTypeList" arialabelledby="lbl_searchTypeList">
+        <dxc-select-option *ngFor="let list of listObje" value="{{list.value}}" label="{{list.label}}">
+          <dxc-option-icon>
+            <mat-icon class="mat-icon material-icons">category</mat-icon>
+          </dxc-option-icon>
+        </dxc-select-option>
+      </dxc-select>
+    </div>
+
+    <div class="col-md-3" *ngIf="showAdminTrackingPages">
+      <dxc-label class="float-left" [text]="resources | resource: 'msgAdminTableHeader'"
+        id="lbl_menuResourceAdminTypeList">
+      </dxc-label>
+      <dxc-select [customHandler]="false"  sizes="fitContent" margin="small" (onChange)="loadAdminTrackSearchResources($event)"
+        formControlName="selectedAdminTrackType" id="AdminTrackTypeList" arialabelledby="lbl_menuResourceAdminTypeList">
+        <dxc-select-option *ngFor="let listAdmintrack of listAdmintrackObje" value="{{listAdmintrack.value}}"
+          label="{{listAdmintrack.label}}">
+        </dxc-select-option>
+      </dxc-select>
+    </div>
+  </div>
+
+  <br>
+  <mat-tab-group #tabs animationDuration="900ms" class="mat-tab-group-height mat-child-tab-group-scroll">
+    <mat-tab name="resources | resource: 'msgCategoryHeader'">
+      <ng-template mat-tab-label>
+        {{resources | resource: 'msgCategoryHeader'}}
+        <a target="_self" (click)="changedisplay()">
+
+        </a>
+      </ng-template>
+      <div class="card-body card-body-display card-body-main-content">
+
+        <div class="mb-4 mb-4 w-100 h-100 card-body-right-content">
+          <div class="card sys-content-section card-content-align">
+            <div class="card-body">
+              <dxc-crud-table *ngIf='false' formControlName="pageCategoryList"
+                (action)="gridEventHandler($event, false)" [editRequest]="resourceEditRequest"
+                [columns]="['resourceValue']" [parentForm]="parentFormGroup" [editableColumns]="upsertCategoryFields"
+                [searchable]="true" [notification]="" uniqueIdentifier="tableId" [resource]="categoryMessage"
+                [isEditRequired]="updatePermission" [requiredField]="">
+              </dxc-crud-table>
+
+              <div class="row height100">
+                <div class="col-md-10">
+
+                  <dxc-input-text [required]="true" id="txtSearchCat" formControlName="searchCatName">
+                  </dxc-input-text>
+                </div>
+                <div *ngIf="updatePermission" class="btn-save-interface">
+                  <dxc-button mode="secondary" size="small" (onClick)="saveSearchCatName(1)"
+                    [title]="'Save'" tooltip-placement="bottom-left" skipLocationChange="true">
+                    <dxc-button-icon>
+                      <span class="icon-dxc-wrapper">
+                        <mat-icon class="mat-icon material-icons">done</mat-icon>
+                      </span>
+                    </dxc-button-icon>
+                  </dxc-button>
+
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+    <mat-tab name="resources | resource: 'msgAdminTableHeader'" *ngIf="showAdminTrackingPages">
+      <ng-template mat-tab-label>
+        {{resources | resource: 'msgAdminTableHeader'}}
+        <a target="_self" (click)="changedisplay()">
+        </a>
+      </ng-template>
+      <div class="card-body card-body-display card-body-main-content">
+
+        <div class="mb-4 w-100 h-100 mb-4 card-body-right-content">
+          <div class="card sys-content-section card-content-align">
+            <div class="card-body">
+              <dxc-crud-table *ngIf='false' formControlName="adminTrackingTableList"
+                (action)="gridEventHandler($event, false)" [editRequest]="resourceEditRequest"
+                [columns]="['resourceValue']" [parentForm]="parentFormGroup"
+                [editableColumns]="upsertAdminTrackingFields" [searchable]="true" [notification]=""
+                uniqueIdentifier="resourceKey" [resource]="adminTrackingMessage" [isEditRequired]="updatePermission"
+                [requiredField]="">
+              </dxc-crud-table>
+
+              <div class="row height100">
+                <div class="col-md-10">
+                  <dxc-input-text id="admTrk" [required]="true" formControlName="searchAdmTrackField">
+                  </dxc-input-text>
+                </div>
+                <div *ngIf="updatePermission" class="btn-save-interface">
+                  <dxc-button mode="secondary" size="small" (onClick)="saveSearchCatName(2)"
+                    [title]="'Save'" tooltip-placement="bottom-left" skipLocationChange="true">
+                    <dxc-button-icon>
+                      <span class="icon-dxc-wrapper">
+                        <mat-icon class="mat-icon material-icons">done</mat-icon>
+                      </span>
+                    </dxc-button-icon>
+                  </dxc-button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+    <mat-tab name="resources | resource: 'msgGroupHeader'">
+      <ng-template mat-tab-label>
+        {{resources | resource: 'msgGroupHeader'}}
+        <a target="_self" (click)="changedisplay()">
+        </a>
+      </ng-template>
+      <div class="card-body card-body-display card-body-main-content">
+
+        <div class="mb-4 mb-4 w-100 h-100 card-body-right-content">
+          <div class="card sys-content-section card-content-align">
+            <div class="card-body">
+              <dxc-crud-table formControlName="searchGroupList" (action)="gridEventHandler($event, false)"
+                [editRequest]="resourceEditRequest" [columns]="['resourceValue']"
+                [editableColumns]="upsertGroupFields" [searchable]="true" [notification]=""
+                uniqueIdentifier="resourceKey" [resource]="groupMessage" [parentForm]="parentFormGroup"
+                (formControlUpdater)="formControlUpdater($event)" [isEditRequired]="updatePermission"
+                [requiredField]="">
+              </dxc-crud-table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+    <mat-tab name="resources | resource: 'msgFieldHeader'">
+      <ng-template mat-tab-label>
+        {{resources | resource: 'msgFieldHeader'}}
+        <a target="_self" (click)="changedisplay()">
+        </a>
+      </ng-template>
+      <div class="card-body card-body-display card-body-main-content">
+
+        <div class="mb-4 mb-4 w-100 h-100 card-body-right-content">
+          <div class="card h-100 card-content-align sys-content-section">
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-3">
+                  <dxc-label class="float-left" text="Group Resource" id="lbl_menuResourceGroupList">
+                  </dxc-label>
+                  <div>
+                    <dxc-select [customHandler]="false"  sizes="fitContent" margin="small" (onChange)="GroupChange($event)"
+                      formControlName="groupOptionsList" id="groupOptionsList"
+                      arialabelledby="lbl_menuResourceGroupList">
+                      <dxc-select-option *ngFor="let groupOption of groupOptions" value="{{groupOption.value}}"
+                        label="{{groupOption.label}}">
+                      </dxc-select-option>
+                    </dxc-select>
+                    <br>
+                  </div>
+                </div>
+              </div>
+              <dxc-crud-table formControlName="messageList" [editRequest]="resourceEditRequest"
+                [columns]="['resourceValue']" [editableColumns]="upsertMessageFields" [searchable]="true"
+                [notification]="" uniqueIdentifier="resourceKey" [parentForm]="parentFormGroup"
+                [resource]="fieldMessage" (formControlUpdater)="formControlUpdater($event)"
+                [isEditRequired]="updatePermission" [requiredField]="">
+              </dxc-crud-table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>

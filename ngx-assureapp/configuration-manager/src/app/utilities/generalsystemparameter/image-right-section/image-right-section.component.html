@@ -1,0 +1,20 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblUseImgRytInf'"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" formControlName="useImgRight">
+        </dxc-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblImgRytFileslist'"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" formControlName="useImgRightWebService">
+        </dxc-checkbox>
+      </div>
+    </div>
+  </div>
+</div>

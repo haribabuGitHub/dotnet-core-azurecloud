@@ -1,0 +1,48 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-label [text]="resources | resource: 'lblPrvntBckDtng'" id="lbl_prvntBckDtng"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" (onChange)="onChange()" formControlName="prvntBckDtng" id="prvntBckDtng" ariaLabelledBy="lbl_prvntBckDtng">
+                </dxc-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label [text]="resources | resource: 'lblPrvntModfyngRes'" id="lbl_prvntModfyngRes"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" (onChange)="onChange()" formControlName="prvntModfyngRes" id="prvntModfyngRes" ariaLabelledBy="lbl_prvntModfyngRes"> 
+                </dxc-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label [text]="resources | resource: 'lblPrvntBelowPaidRes'" id="lbl_prvntBelowPaidRes"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" (onChange)="onChange()" formControlName="prvntBelowPaidRes" id="prvntBelowPaidRes" ariaLabelledBy="lbl_prvntBelowPaidRes">
+                </dxc-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label [text]="resources | resource: 'lblShowResOrphns'" id="lbl_showResOrphns"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" (onChange)="onChange()" formControlName="showResOrphns" id="showResOrphns" ariaLabelledBy="lbl_showResOrphns">
+                </dxc-checkbox>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-label [text]="resources | resource: 'lblAllowSumm4BookedRsrv'" id="lbl_allowSummaryForBookedReserve"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" (onChange)="onChange()" formControlName="allowSummaryForBookedReserve" id="allowSummaryForBookedReserve" ariaLabelledBy="lbl_allowSummaryForBookedReserve">
+                </dxc-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label [text]="resources | resource: 'lblFNOLReserve'" id="lbl_FNOLReserve"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" formControlName="fnolReserve" id="fnolReserve" ariaLabelledBy="lbl_FNOLReserve">
+                </dxc-checkbox>
+            </div>
+        </div>
+    </div>
+</div>

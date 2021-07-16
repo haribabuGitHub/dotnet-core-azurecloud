@@ -1,0 +1,99 @@
+import { Component, Inject, OnInit, HostListener, Output, EventEmitter } from '@angular/core';
+import { ThemeService, LocalStorageService, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
+import { lightTheme, darkTheme } from '../../../../assets/themesProperties';
+import * as Color from "color";
+import rgbHex from "rgb-hex";
+
+@Component({
+  selector: 'app-theme-palette',
+  templateUrl: './theme-palette.component.html',
+  styleUrls: ['./theme-palette.component.scss']
+})
+export class ThemePaletteComponent implements OnInit {
+  selectedTheme = this.localStorageService.get('theme') as string;
+  selectedThemeColor = this.localStorageService.get('themecolor') as string;
+  isDarkThemeOn = this.selectedTheme == 'dark';
+  
+  themeColors: Array<any> = [
+    {
+      'color': '#a970e8',
+      'active': true
+    }
+  ];
+  constructor(@Inject("ThemeService") private themeService: ThemeService,
+    private localStorageService: LocalStorageService,
+    private configService: ConfigurationsetupService) {
+    this.themeColors = this.configService && this.configService.configservice && this.configService.configservice.ThemeColors ? this.configService.configservice.ThemeColors : this.themeColors;
+  }
+
+  ngOnInit() {
+  }
+
+  changeThemeColor = (color) => {
+    this.themeColors.forEach(colors => { color == colors.color ? colors.active = true : colors.active = false });
+    this.selectedThemeColor = color;
+    this.localStorageService.set('themecolor', color);
+    this.updatePropertyColor();
+  }
+
+  themeChange(event) {
+    if (event) {
+      this.selectedTheme = 'dark';
+      this.themeService.registerTheme(darkTheme);
+    }
+    else {
+      this.selectedTheme = 'light';
+      this.themeService.registerTheme(lightTheme);
+    }
+    this.isDarkThemeOn = event;
+    this.updatePropertyColor();
+    this.localStorageService.set('theme', this.selectedTheme);
+  }
+
+  setOpacity(hexColor: String, newOpacity: number) {
+    if (hexColor) {
+      const color = Color(hexColor);
+      console.log();
+      return (
+        "#" +
+        rgbHex(color.color[0], color.color[1], color.color[2], newOpacity)
+      );
+    }
+    return null;
+  }
+
+  private updatePropertyColor() {
+    let themesProperties = this.isDarkThemeOn ? darkTheme : lightTheme;
+    themesProperties.customs['--group-heading'] = this.selectedThemeColor;
+    themesProperties.customs['--icon_color'] = this.selectedThemeColor;
+    themesProperties.customs['--leftMenuItem-link-color'] = this.selectedThemeColor;
+    themesProperties.customs['--icon_border_color'] = this.setOpacity(this.selectedThemeColor, 0.20);
+    themesProperties.customs['--mat-icon-color'] = this.selectedThemeColor;
+    themesProperties.customs['--icon_color'] = this.selectedThemeColor;
+    themesProperties.customs['--logout-brn-color'] = this.selectedThemeColor;
+    themesProperties.customs['--landing-heading-color'] = this.selectedThemeColor;
+    themesProperties.customs['--text-hover-color'] = this.selectedThemeColor;
+    themesProperties.customs['--logout-brn-color'] = this.selectedThemeColor;
+    themesProperties.customs['--tab-underline-color'] = this.selectedThemeColor;
+    themesProperties.customs['--high-light-text-color'] = this.selectedThemeColor;
+    themesProperties.customs['--breadcrumb-border-color'] = this.selectedThemeColor;
+    themesProperties.customs['--grid-icon-color'] = this.selectedThemeColor;
+    themesProperties.customs['--chip-border-color'] = this.selectedThemeColor;
+    themesProperties.customs['--chip-icon-color'] = this.selectedThemeColor;
+    themesProperties.customs['--source-icon'] = this.selectedThemeColor;
+    themesProperties.customs['--date-pickerActualDate'] = this.selectedThemeColor;
+    themesProperties.customs['--date-text-color'] = this.selectedThemeColor;
+    themesProperties.customs['--button-secondaryOutlinedColor'] = this.selectedThemeColor;
+    themesProperties.customs['--ag-checkbox-unchecked-color'] = this.selectedThemeColor;
+    themesProperties.customs['--ag-header-background-color'] = this.selectedThemeColor;
+    themesProperties.customs['--ag-balham-active-color'] = this.selectedThemeColor;
+    themesProperties.customs['--button-disabledSecondaryOutlinedColor'] = this.selectedThemeColor;
+    themesProperties.customs['--search-here-on-click'] = this.selectedThemeColor;
+    themesProperties.checkbox.baseColor = this.selectedThemeColor;
+    themesProperties.switch.checkedBaseColor = this.selectedThemeColor;
+    themesProperties.select.baseColor = this.selectedThemeColor;
+    themesProperties.spinner.accentColor = this.selectedThemeColor;
+    this.themeService.registerTheme(themesProperties);
+  }
+
+}

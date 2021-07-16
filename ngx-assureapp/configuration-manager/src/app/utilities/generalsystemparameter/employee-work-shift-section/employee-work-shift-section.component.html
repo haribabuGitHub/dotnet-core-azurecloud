@@ -1,0 +1,89 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-4">
+      <dxc-label id="lbl_shift1Name" [text]="resources | resource: 'lblShift1'">
+      </dxc-label>
+      <div>
+        <dxc-input-text id="shift1Name" ariaLabelledBy="lbl_shift1Name" formControlName="shift1Name">
+        </dxc-input-text>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-label id="lbl_shift1Start" [text]="resources | resource: 'lblStart'">
+      </dxc-label>
+      <div>
+        <!--[format]="timeFormat"-->
+        <dxc-time id="shift1Start"  [arialabel]="resources | resource: 'lblStart'"
+          [iconarialabel]="resources | resource: 'lblStart' :'lblClock'" formControlName="shift1Start">
+        </dxc-time>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-label id="lbl_shift1End" [text]="resources | resource: 'lblEnd'">
+      </dxc-label>
+      <div>
+        <dxc-time id="shift1End" [format]="timeFormat" [arialabel]="resources | resource: 'lblEnd'"
+          [iconarialabel]="resources | resource: 'lblEnd' :'lblClock'" formControlName="shift1End">
+        </dxc-time>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+
+      <dxc-label id="lbl_shift2Name" [text]="resources | resource: 'lblShift2'">
+      </dxc-label>
+      <div>
+        <dxc-input-text id="shift2Name" ariaLabelledBy="lbl_shift2Name" formControlName="shift2Name">
+        </dxc-input-text>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-label id="lbl_shift2Start" [text]="resources | resource: 'lblStart'">
+      </dxc-label>
+      <div>
+        <dxc-time id="shift2Start" [format]="timeFormat" [arialabel]="resources | resource: 'lblStart'"
+          [iconarialabel]="resources | resource: 'lblStart'  :'lblClock'" formControlName="shift2Start">
+        </dxc-time>
+
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-label id="lbl_shift2End" [text]="resources | resource: 'lblEnd'">
+      </dxc-label>
+      <div>
+        <dxc-time id="shift2End" [format]="timeFormat" [arialabel]="resources | resource: 'lblEnd'"
+          [iconarialabel]="resources | resource: 'lblEnd' :'lblClock'" formControlName="shift2End">
+        </dxc-time>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <dxc-label id="lbl_shift3Name" [text]="resources | resource: 'lblShift3'">
+      </dxc-label>
+      <div>
+        <dxc-input-text id="shift3Name" ariaLabelledBy="lbl_shift3Name" formControlName="shift3Name">
+        </dxc-input-text>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-label id="lbl_shift3Start" [text]="resources | resource: 'lblStart'">
+      </dxc-label>
+      <div>
+        <dxc-time id="shift3Start" [format]="timeFormat" [arialabel]="resources | resource: 'lblStart'"
+          [iconarialabel]="resources | resource: 'lblStart': 'lblClock'" formControlName="shift3Start">
+        </dxc-time>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <dxc-label id="lbl_shift3End" [text]="resources | resource: 'lblEnd'">
+      </dxc-label>
+      <div>
+        <dxc-time id="shift3End" [format]="timeFormat" [arialabel]="resources | resource: 'lblEnd'"
+          [iconarialabel]="resources | resource: 'lblEnd' : 'lblClock'" formControlName="shift3End">
+        </dxc-time>
+      </div>
+    </div>
+  </div>
+</div>

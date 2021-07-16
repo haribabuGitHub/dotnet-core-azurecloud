@@ -1,0 +1,15 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-4">
+      <dxc-label id="lbl_useBRS" [text]="resources | resource: 'lblUseBRS'"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after"
+        id="useBRS" ariaLabelledBy="lbl_useBRS"
+		formControlName="useBRS">
+        </dxc-checkbox>
+      </div>
+    </div>
+  </div>
+</div>
+<dxc-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true" [name]="moduleName"
+  (onClose)="closeClick($event)"></dxc-activationcode>

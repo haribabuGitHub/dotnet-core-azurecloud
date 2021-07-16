@@ -1,0 +1,60 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label id="lbl_directToPrinter" #lbl_directToPrinter infotooltip="true"
+        [infotooltiptext]="resources | resource: 'infoDirectToPrinter'"
+        [text]="resources | resource: 'lblDirectToPrinter'"></dxc-label>
+      <div>
+        <dxc-checkbox id="directToPrinter" ariaLabelledBy="lbl_directToPrinter" labelPosition="after"
+          formControlName="directToPrinter">
+        </dxc-checkbox>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <dxc-label id="lbl_printerName" [text]="resources | resource: 'lblPrinterName'"></dxc-label>
+      <div>
+        <dxc-select [customHandler]="false"  id="printerName" (onChange)="getPaperBin($event)" ariaLabelledBy="lbl_printerName"
+          sizes="fitContent" margin="small" formControlName="printerId">
+          <dxc-select-option *ngFor="let printer of printerList" value="{{printer.value}}" label="{{printer.label}}">
+          </dxc-select-option>
+        </dxc-select>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_paperBinForChks" [text]="resources | resource: 'lblPaperBinForChks'"></dxc-label>
+      <div>
+        <dxc-select [customHandler]="false"  id="paperBinForChks" ariaLabelledBy="lbl_paperBinForChks" sizes="fitContent" margin="small"
+          formControlName="paperBinForChecks">
+          <dxc-select-option *ngFor="let printerPaperBin of printerPaperBinList" value="{{printerPaperBin.value}}"
+            label="{{printerPaperBin.label}}">
+          </dxc-select-option>
+        </dxc-select>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_paperBinForEobs" [text]="resources | resource: 'lblPaperBinForEobs'"></dxc-label>
+      <div>
+        <dxc-select [customHandler]="false"  id="paperBinForEobs" ariaLabelledBy="lbl_paperBinForEobs" sizes="fitContent" margin="small"
+          formControlName="paperBinForEobs">
+          <dxc-select-option *ngFor="let printerPaperBin of printerPaperBinList" value="{{printerPaperBin.value}}"
+            label="{{printerPaperBin.label}}">
+          </dxc-select-option>
+        </dxc-select>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+
+    <div class="col-md-3">
+      <dxc-label id="lbl_localPrinter" #lbl_localPrinter infotooltip="true"
+        [infotooltiptext]="resources | resource: 'infoLocalPrinter'" [text]="resources | resource: 'lblLocalPrinter'">
+      </dxc-label>
+      <div>
+        <dxc-checkbox id="localPrinter" ariaLabelledBy="lbl_localPrinter" labelPosition="after"
+          formControlName="localPrinter">
+        </dxc-checkbox>
+      </div>
+    </div>
+  </div>
+</div>

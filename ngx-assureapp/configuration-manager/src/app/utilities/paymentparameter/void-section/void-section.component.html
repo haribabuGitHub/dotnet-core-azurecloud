@@ -1,0 +1,18 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-label [text]="resources | resource: 'lblAllowVoidOfClrPay'" id="lbl_allowVoidClearedPmts"></dxc-label>
+            <div>
+                <dxc-checkbox sizes="fitContent" formControlName="allowVoidClearedPmts" id="allowVoidClearedPmts" ariaLabelledBy="lbl_allowVoidClearedPmts">
+                </dxc-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label [text]="resources | resource: 'lblChkVoidReason'" id="lbl_enableVoidReasonComment"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" (onChange)="onChange()" formControlName="enableVoidReasonComment" id="enableVoidReasonComment" ariaLabelledBy="lbl_enableVoidReasonComment">
+                </dxc-checkbox>
+            </div>
+        </div>
+    </div>
+</div>

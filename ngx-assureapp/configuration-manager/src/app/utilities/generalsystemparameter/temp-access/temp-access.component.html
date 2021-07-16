@@ -1,0 +1,17 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label id="lbl_useTempAccess" [text]="resources | resource: 'lblUseTempAccess'"></dxc-label>
+      <div>
+        <dxc-select [customHandler]="false"  sizes="fitContent" id="useTempAccess" ariaLabelledBy="lbl_useTempAccess" margin="small"
+          [iconPosition]="imageposition" formControlName="useTempAccess">
+          <dxc-select-option *ngFor="let licence of licenceOptions" value="{{licence.value}}"
+            label="{{licence.label}}">
+          </dxc-select-option>
+        </dxc-select>
+      </div>
+    </div>
+  </div>
+</div>
+<dxc-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true" [name]="moduleName"
+  (onClose)="closeClick($event)"></dxc-activationcode>

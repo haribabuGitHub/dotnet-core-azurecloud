@@ -1,0 +1,271 @@
+import { MatTabGroup, MatTabHeader, MatTab } from '@angular/material/tabs';
+import { MessageService } from './../../message.service';
+import { DxcResizeService, DxcConfirmationDialogService, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
+import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
+import { List } from 'immutable';
+import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
+import { GeneralsystemparameterService } from './helper.service';
+import { delay } from 'rxjs/operators';
+
+enum Tab {
+  system,
+  employee,
+  diarytext,
+  claimmodule,
+  thirdpartymodule
+}
+
+@Component({
+  selector: 'app-generalsystemparameter',
+  templateUrl: './generalsystemparameter.component.html',
+  styleUrls: ['./generalsystemparameter.component.scss'],
+  providers: [GeneralsystemparameterService]
+})
+export class GeneralsystemparameterComponent implements OnInit {
+  resources: any;
+  isDivVisible = false;
+  toolbarList: Array<any>;
+  isformValid = true;
+  isFormDataLoaded = false;
+  systemSectionList: List<any>;
+  employeeSectionList: List<any>;
+  diaryTextSectionList: List<any>;
+  assureClaimModuleSectionList: List<any>;
+  thirdPartySectionList: List<any>;
+  xybionBankOptions: List<any>;
+
+  tabList = Tab;
+  currentSelectionTab = '';
+  currentSelectionSection;
+  selectedSectionName = '';
+  visible = false;
+  size;
+  hideSection = false;
+  searchTerm = '';
+  searchConfig = { separateWordSearch: false, exclude: ['mat-icon'] };
+  private currentSubSection:any;
+  private options:any;
+
+  @ViewChild('activationdialog', { read: ElementRef, static: false }) field: ElementRef;
+  @ViewChild(MatTabGroup, { static: false }) tabGroup: MatTabGroup;
+  @ViewChild('sectionwithcrudgrid', {static: false}) sectionWithCrudGrid: any;
+  @ViewChild('tabs', {static: false}) tabs: MatTabGroup;
+
+  public claimsForm: FormGroup;
+
+
+  constructor(private fb: FormBuilder, private helper: GeneralsystemparameterService,
+    private messageService: MessageService,
+    private config: ConfigurationsetupService,
+    private confirmationDialogService: DxcConfirmationDialogService,
+    // private routeNavigationService: RouteNavigationService,
+    private resizeSvc: DxcResizeService,
+    // private globalSearchService: GlobalSearchService
+  ) {
+    this.resizeSvc.onResize$
+      .pipe(delay(0))
+      .subscribe(x => {
+        this.size = x;
+        if (x >= 2) {
+          this.hideSection = false;
+        } else {
+          this.hideSection = true;
+        }
+      });
+  }
+
+  ngAfterViewInit(){
+    if(this.tabs){
+      this.tabs._handleClick = this.interceptTabChange.bind(this);
+    }
+  }
+
+  changedisplay = () => {
+    this.hideSection = !this.hideSection;
+  }
+  submit = (action) => {
+    if (this.claimsForm.dirty) {
+      if (this.claimsForm.invalid) {
+        const controlKeys = Object.keys(this.claimsForm.controls);
+        // // Object.keys(this.claimsForm.controls).forEach((key) => {
+
+        // // });
+
+        for (let i = 0; i < controlKeys.length; i++) {
+          if (this.claimsForm.controls[controlKeys[i]].status !== 'VALID'
+            && this.claimsForm.controls[controlKeys[i]].errors != null) {
+            console.log(this.claimsForm.controls[controlKeys[i]]['options']);
+            if (this.claimsForm.controls[controlKeys[i]].errors.required) {
+              this.isformValid = false;
+              this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX, '', controlKeys[i]);
+              const currentTabSelection = this.helper.tabSectionFocus(controlKeys[i], this.tabGroup, this.resources);
+              setTimeout(() => {
+                this.currentSelectionSection = currentTabSelection;
+                this.selectedSectionName = currentTabSelection.name;
+              }, 100);
+              return false;
+              break;
+            }
+          }
+        }
+      }
+
+      const isValidFormObj: any = this.helper.validateform(this.claimsForm, this.resources, this.tabGroup);
+      if (!isValidFormObj.isValidForm) {
+        setTimeout(() => {
+          this.currentSelectionSection = isValidFormObj.currentSelection;
+          this.selectedSectionName = isValidFormObj.currentSelection.name;
+        }, 100);
+        return false;
+      }
+
+      const setting = this.claimsForm.getRawValue();
+      this.helper.save(setting, action).subscribe((response) => {
+        if (response !== undefined && response !== null &&
+          response.errors !== undefined && (response.errors === null ||
+          response.errors.length === 0)) {
+            if(this.sectionWithCrudGrid && this.sectionWithCrudGrid.saveTPAGrid)
+              this.sectionWithCrudGrid.saveTPAGrid();
+            else{
+              this.claimsForm.markAsPristine();
+              this.claimsForm.markAsUntouched();
+              this.messageService.Success(this.resources.saveSuccessMsg.description);
+            }
+        }
+      });
+
+    }
+
+  }
+
+  ngOnInit() {
+    this.toolbarList = [{ rel: 'SAVE', title: 'Save' }];
+    this.claimsForm = this.helper.createFormBuilder();
+    this.helper.getResource().subscribe((response) => {
+      this.resources = response._embedded.pageResources;
+      this.bindControlOptions(this.resources);
+    });
+    this.helper.getSettings().subscribe((response) => {
+      this.helper.setFormBuilder(response);
+      if (response._options && response._options.links) {
+        this.toolbarList = [];
+        response._options.links.forEach(link => {
+          this.toolbarList.push(link);
+        });
+      }
+      this.bindControl(response);
+      this.isFormDataLoaded = true;
+      this.options = {
+        title: this.config.configservice.Resource.confirmation,
+        message: this.config.configservice.Resource.crudGridReloadConfirmationMsg,
+        cancelText: this.config.configservice.Resource.cancelButtonText,
+        confirmText: this.config.configservice.Resource.okayButtonText?.toUpperCase()
+      };
+    });
+
+    this.visible = true;
+  }
+
+  bindControl(response) {
+    this.helper.AutoPopulateClaimDateRptOption = response.autoPopulateClaimDateRptList;
+    this.helper.orghLevelOptions = response.orgLevelList;
+    this.helper.licenceOptions = response.incidentCollectionList;
+    this.helper.assignAdjusterOption = response.autoAssignAdjusterList;
+    this.helper.claimLobListOption = response.claimLobList;
+    this.helper.fasSystemOption = response.fasSystemList;
+    this.helper.bankAccountOption = response.bankAccountList;
+    this.helper.fasFileLocationOption = response.fasFileLocationList;
+    this.helper.jurisInPolicyTrackingOption = response.jurisInPolicyTrackingList;
+    this.helper.policySearchOptions = response.searchExternalPolicyList;
+    this.helper.taskEmailNotificationOption = response.taskManagerEmailList;
+    this.helper.notesOptions = response.ehnNotesSortOrderList;
+    this.helper.finHistoryEvalListOption = response.finHistoryEvalList;
+    this.helper.EnhancedNotesThresholdOption = response.enhancedNotesThresholdList;
+    this.helper.docAttachNotificationOptionList = response.docAttachNotificationOptionList;
+    this.helper.notifyAdjusterOptionList = response.notifyAdjusterOptionList;
+  }
+
+  searchClick = (value) => {
+    this.searchTerm = value;
+  }
+
+  selectedSection = (item) => {
+    if(!(this.sectionWithCrudGrid && this.sectionWithCrudGrid.crudGridComponent && this.sectionWithCrudGrid.crudGridComponent.claimsForm.dirty)){
+      this.selectedSectionName = item.name;
+      this.currentSubSection = Object.assign({}, item);
+    }else{
+      this.confirmationDialogService.confirm(this.options);
+      this.confirmationDialogService.confirmed().subscribe(confirmed => {
+        if (confirmed) {
+          this.selectedSectionName = item.name;
+          this.currentSubSection = Object.assign({}, item);
+        }else{
+          this.currentSelectionSection = Object.assign({}, this.currentSubSection ? this.currentSubSection : this.currentSelectionSection);
+        }
+      });
+    }
+    if (this.size < 2) { this.hideSection = true; }
+    // const value = this.searchTerm;
+    // this.searchTerm = '';
+    // setTimeout(() => {
+    //   this.searchTerm = value;
+    // }, 0);
+  }
+
+  onChange = () => {
+
+  }
+
+  tabSelection = (currentTab) => {
+    if (this.size < 2) { this.hideSection = true; }
+    switch (currentTab.index) {
+      case this.tabList.system:
+        this.currentSelectionSection = this.systemSectionList.get(0);
+        break;
+      case this.tabList.employee:
+        this.currentSelectionSection = this.employeeSectionList.get(0);
+        break;
+      case this.tabList.diarytext:
+        this.currentSelectionSection = this.diaryTextSectionList.get(0);
+        break;
+      case this.tabList.claimmodule:
+        this.currentSelectionSection = this.assureClaimModuleSectionList.get(0);
+        break;
+      case this.tabList.thirdpartymodule:
+        this.currentSelectionSection = this.thirdPartySectionList.get(0);
+        break;
+      default:
+        break;
+    }
+    this.selectedSectionName = this.currentSelectionSection.name;
+    // const value = this.searchTerm;
+    // this.searchTerm = '';
+    // setTimeout(() => {
+    //   this.searchTerm = value;
+    // }, 0);
+  }
+
+  bindControlOptions = (resource: any) => {
+    this.systemSectionList = this.helper.getsystemSectionList(resource);
+    this.employeeSectionList = this.helper.getemployeeSectionList(resource);
+    this.diaryTextSectionList = this.helper.getdDiaryTextSectionList(resource);
+    this.assureClaimModuleSectionList = this.helper.getclaimModuleSectionList(resource);
+    this.thirdPartySectionList = this.helper.getThidPartySectionList(resource);
+    this.currentSelectionSection = this.systemSectionList.get(0);
+    this.selectedSectionName = this.currentSelectionSection.name;
+  }
+  
+  private interceptTabChange(tab: MatTab, tabHeader: MatTabHeader, idx: number) {
+    if(this.sectionWithCrudGrid && this.sectionWithCrudGrid.crudGridComponent && this.sectionWithCrudGrid.crudGridComponent.claimsForm.dirty){
+      this.confirmationDialogService.confirm(this.options);
+      let tabArguments = arguments;
+      this.confirmationDialogService.confirmed().subscribe(confirmed => {
+        if (confirmed) {
+          return MatTabGroup.prototype._handleClick.apply(this.tabs, tabArguments);
+        }
+      });
+    }else{
+      MatTabGroup.prototype._handleClick.apply(this.tabs, arguments);
+    }
+  }
+}

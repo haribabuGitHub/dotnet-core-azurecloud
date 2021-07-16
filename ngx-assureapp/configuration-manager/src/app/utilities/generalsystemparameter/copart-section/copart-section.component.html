@@ -1,0 +1,74 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-4">
+      <dxc-label id="lbl_useCopart" [text]="resources | resource: 'lblUseCopart'" infotooltip="true"
+        [infotooltiptext]="resources | resource: 'ttlUseCopart'">
+      </dxc-label>
+      <div>
+        
+        <dxc-checkbox id="useCopart" labelPosition="after" ariaLabelledBy="lbl_useCopart" formControlName="useCopart">
+        </dxc-checkbox>
+      </div>
+    </div>
+
+  </div>
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label id="lbl_Tpa" [text]="resources | resource: 'lblTPA'">
+      </dxc-label>
+      <div>
+        <dxc-input-text id="copartThirdPartyInterface" ariaLabelledBy="lbl_Tpa"
+          formControlName="copartThirdPartyInterface">
+        </dxc-input-text>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_CopartCompanyCode" [text]="resources | resource: 'lblCopartCompanyCode'">
+      </dxc-label>
+      <div>
+        <dxc-input-text id="copartCompanyCode" ariaLabelledBy="lbl_CopartCompanyCode" [isMasked]="'true'"
+          formControlName="copartCompanyCode">
+        </dxc-input-text>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_CopartSellerCodeAppraised" [text]="resources | resource: 'lblCopartSellerCodeAppraised'">
+      </dxc-label>
+      <div>
+        <dxc-input-text id="copartSellerCodeAppraised" ariaLabelledBy="lblCopartSellerCodeAppraised"
+        [isMasked]="'true'" formControlName="copartSellerCodeAppraised">
+        </dxc-input-text>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label id="lbl_copartVendorCode" [text]="resources | resource: 'lblCopartVenderCode'">
+      </dxc-label>
+      <div>
+        <dxc-input-text id="copartVendorCode" ariaLabelledBy="lbl_copartVendorCode" [isMasked]="'true'"
+          formControlName="copartVendorCode">
+        </dxc-input-text>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_CopartSellerCodeSold" [text]="resources | resource: 'lblCopartSellerCodeSold'">
+      </dxc-label>
+      <div>
+        <dxc-input-text id="copartSellerCodeSold" ariaLabelledBy="lbl_CopartSellerCodeSold" [isMasked]="'true'"
+          formControlName="copartSellerCodeSold">
+        </dxc-input-text>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_CopartUrl" [text]="resources | resource: 'lblCopartUrl'">
+      </dxc-label>
+      <div>
+        <dxc-input-text id="copartUrl" ariaLabelledBy="lbl_CopartUrl" formControlName="copartUrl">
+        </dxc-input-text>
+      </div>
+    </div>
+  </div>
+  <dxc-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true"
+    [name]="moduleName" (onClose)="closeClick($event)"></dxc-activationcode>

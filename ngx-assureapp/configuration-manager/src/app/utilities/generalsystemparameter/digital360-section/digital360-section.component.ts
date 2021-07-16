@@ -1,0 +1,63 @@
+import { IRequest, EMethod, Mode, GridMode, ELookupType, baseCodesPath } from '@dxc-technology/halstack-angular';
+import { FormGroup } from '@angular/forms';
+import { Component, OnInit, Input, ViewChild } from '@angular/core';
+import { HttpParams } from '@angular/common/http';
+import { GeneralsystemparameterService } from '../helper.service';
+import { List } from 'immutable';
+import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
+
+
+const resourceRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.GET
+};
+
+@Component({
+  selector: 'app-digital360-section',
+  templateUrl: './digital360-section.component.html',
+  styleUrls: ['./digital360-section.component.scss']
+})
+export class Digital360SectionComponent implements OnInit {
+  @ViewChild('lbl_useDigital360', {static: true}) useDigital360: DxcLabelComponent;
+  @Input() parentFormGroup: FormGroup;
+  @Input() resources: any;
+  allowMultipleSelection = true;
+ 
+  lookupMode = Mode;
+  GridModeValues = GridMode;
+  lookupType = ELookupType;
+  resourceRequest = resourceRequest;
+  orghResource: IRequest;
+
+  constructor(private helper: GeneralsystemparameterService) {
+
+  }
+
+  ngOnInit() {
+
+    if (this.parentFormGroup.get('useDigital360').value) {
+
+      this.parentFormGroup.get('digital360Url').enable();
+      //this.parentFormGroup.get('digital360OrganizationId').enable();
+      this.parentFormGroup.get('digital360Token').enable();
+    }
+    else {
+
+      this.parentFormGroup.get('digital360Url').disable();
+      this.parentFormGroup.get('digital360Token').disable();
+    }
+
+    this.parentFormGroup.get('useDigital360').valueChanges.subscribe((val) => {
+      if (val) {
+        this.useDigital360.infoShow();
+        this.parentFormGroup.get('digital360Url').enable();
+        this.parentFormGroup.get('digital360Token').enable();
+      } else {
+        this.useDigital360.infoHide();
+        this.parentFormGroup.get('digital360Url').disable();
+        this.parentFormGroup.get('digital360Token').disable();
+      }
+    });
+  }
+
+}

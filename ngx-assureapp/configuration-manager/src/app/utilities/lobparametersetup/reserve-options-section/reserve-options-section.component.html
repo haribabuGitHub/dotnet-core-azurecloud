@@ -1,0 +1,104 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+        <div class="col-md-6">
+            <dxc-label id="lbl_checkInsufficientReserve" #lbl_checkInsufficientReserve infotooltip="true" [infotooltiptext]="resources | resource: 'helpLblChckInsuffReserve'" [text]="resources | resource : 'lblchkInsuffReserve'"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" id="checkInsufficientReserve"
+                    ariaLabelledBy="lbl_checkInsufficientReserve" formControlName="checkInsufficientReserve">
+                </dxc-checkbox>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <dxc-label id="lbl_checkInsufficientReserveAutoCheck" #lbl_checkInsufficientReserveAutoCheck infotooltip="true" [infotooltiptext]="resources | resource: 'helpLblChckInsuffReserveAutoChecks'" [text]="resources | resource : 'lblchkInsuffAutoCheck'"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" id="checkInsufficientReserveAutoCheck"
+                    ariaLabelledBy="lbl_checkInsufficientReserveAutoCheck"
+                    formControlName="checkInsufficientReserveAutoCheck">
+                </dxc-checkbox>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <dxc-label id="lbl_enableDiaryForReserve" [text]="resources | resource : 'lblEnableDiaryInsuffReserve'"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" id="enableDiaryForReserve"
+                    ariaLabelledBy="lbl_enableDiaryForReserve" formControlName="enableDiaryForReserve">
+                </dxc-checkbox>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <dxc-label id="lbl_enableDiaryForAutoChecks" [text]="resources | resource : 'lblEnableDiaryAutoCheck'"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" id="enableDiaryForAutoChecks"
+                    ariaLabelledBy="lbl_enableDiaryForAutoChecks" formControlName="enableDiaryForAutoChecks">
+                </dxc-checkbox>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <dxc-label id="lbl_noNegativeReserve"  #lbl_noNegativeReserve infotooltip="true" [infotooltiptext]="resources | resource: 'helpLblDonotAllowNegRes'" [text]="resources | resource : 'lbldoNotAllowNegReserveAdjustment'"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" id="noNegativeReserve"
+                    ariaLabelledBy="lbl_noNegativeReserve" formControlName="noNegativeReserve">
+                </dxc-checkbox>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <dxc-label id="lbl_allocateAutoChecks" [text]="resources | resource : 'lblAllocateResAutoCheck'"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" id="allocateAutoChecks"
+                    ariaLabelledBy="lbl_allocateAutoChecks" formControlName="allocateAutoChecks">
+                </dxc-checkbox>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <dxc-label id="lbl_displayReserveAllocation" [text]="resources | resource : 'lbldisplayAlloSummary'"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" id="displayReserveAllocation"
+                    ariaLabelledBy="lbl_displayReserveAllocation" formControlName="displayReserveAllocation">
+                </dxc-checkbox>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+          <dxc-label id="lbl_reservesByClaimType" [text]="resources | resource : 'lblSpecifyResClaimType'"></dxc-label>
+            <div>
+                <dxc-checkbox labelPosition="after" id="reservesByClaimType"
+                    ariaLabelledBy="lbl_reservesByClaimType" formControlName="reservesByClaimType">
+                </dxc-checkbox>
+            </div>
+        </div>
+        <div class="col-md-3" *ngIf="isClaimTypeVisible">
+            <dxc-label id="lbl_claimType" [text]="resources | resource : 'lblClaimType'"></dxc-label>
+            <div>
+                <dxc-select [customHandler]="false"  id="claimType" (onChange)="getReserveTypes($event)" ariaLabelledBy="lbl_claimType" sizes="fitContent" margin="small" formControlName="claimType">
+                    <dxc-select-option *ngFor="let claimType of claimTypeList" value="{{claimType.value}}" label="{{claimType.label}}">
+                    </dxc-select-option>
+                </dxc-select>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label id="lbl_reserveTypeCodeList" [text]="resources | resource : 'lblDedResrvType'"></dxc-label>
+            <div>
+                <dxc-code-lookup id="reserveTypeCodeList" ariaLabelledBy="lbl_reserveTypeCodeList"
+                [label]="resources | resource : 'lblDedResrvType'" [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblremove'" [gridmode]="GridModeValues.MODAl"
+                [lookuptype]="lookupType.MULTI" [sourcerequest]="reserveTypeRequest" [gridstaterequest]="gridStateRequest"
+                [resourcerequest]="resourceRequest" formControlName="reserveTypeCodeList">
+              </dxc-code-lookup>
+            </div>
+        </div>
+        <div class="col-md-3" *ngIf="ismedicalReserveTypesVisible && this.lobCodeValue == '844'">
+            <dxc-label id="lbl_reserveTypeCodeList" [text]="resources | resource : 'lblMedReserves'"></dxc-label>
+             <div>
+                 <dxc-code-lookup id="medicalReserveTypeCodeList" ariaLabelledBy="lbl_reserveTypeCodeList"
+                 [label]="resources | resource : 'lblMedReserves'" [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblremove'" [gridmode]="GridModeValues.MODAl"
+                 [lookuptype]="lookupType.MULTI" [sourcerequest]="medicalReserveTypeRequest" [gridstaterequest]="gridStateRequest"
+                 [resourcerequest]="resourceRequest" formControlName="medicalReserveTypeCodeList">
+               </dxc-code-lookup>
+             </div>
+         </div>
+    </div>
+</div>

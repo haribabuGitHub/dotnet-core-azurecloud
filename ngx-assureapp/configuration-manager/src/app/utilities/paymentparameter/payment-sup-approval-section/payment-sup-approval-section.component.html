@@ -1,0 +1,175 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label #lbl_supervisoryApproval infotooltip="true"
+        [infotooltiptext]="resources | resource: 'infoSupervisoryApproval'"
+        [text]="resources | resource: 'lblSupervisoryApproval'" id="lbl_supervisoryApproval"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" formControlName="supervisoryApproval" id="supervisoryApproval"
+          ariaLabelledBy="lbl_supervisoryApproval">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblQueuePaymentsInsHold'" id="lbl_queuePayment"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" formControlName="queuePayment" id="queuePayment"
+          ariaLabelledBy="lbl_queuePayment">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblUseCurrAdjSupChain'" id="lbl_useCurrentAdjSupervisorChain">
+      </dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" formControlName="useCurrentAdjSupervisorChain"
+          id="useCurrentAdjSupervisorChain" ariaLabelledBy="lbl_useCurrentAdjSupervisorChain">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblAccessGrpApprove'" id="lbl_accessGrpApprove"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" formControlName="accessGrpApprove" id="accessGrpApprove"
+          ariaLabelledBy="lbl_accessGrpApprove">
+        </dxc-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblNotifyImmSuperVsr'" id="lbl_pmtNotifyImmSup"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" formControlName="pmtNotifyImmSup" id="pmtNotifyImmSup"
+          ariaLabelledBy="lbl_pmtNotifyImmSup">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblDaysApproval'" id="lbl_daysForApproval"></dxc-label>
+      <div>
+        <dxc-number formControlName="daysForApproval" min="0" max="99999"
+          (onBlur)="onNumberChange('daysForApproval',this.parentFormGroup.get('daysForApproval').value)"
+          id="daysForApproval" ariaLabelledBy="lbl_daysForApproval">
+        </dxc-number>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblTimeInterval'" id="lbl_timeFrame"></dxc-label>
+      <div>
+        <dxc-select [customHandler]="false"  sizes="fitContent" margin="small" formControlName="timeFrame"
+          id="timeFrame" ariaLabelledBy="lbl_timeFrame">
+          <dxc-select-option *ngFor="let timeFrame of timeFrameList" value="{{timeFrame.value}}"
+            label="{{timeFrame.label}}">
+          </dxc-select-option>
+        </dxc-select>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblZeroEscalation'" id="lbl_zeroEscalationFunds"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" formControlName="zeroEscalationFunds" id="zeroEscalationFunds"
+          ariaLabelledBy="lbl_zeroEscalationFunds">
+        </dxc-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblChkLmt4ManulPay'" id="lbl_checkUserLimit"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" (onChange)="onChange()" formControlName="checkUserLimit" id="checkUserLimit"
+          ariaLabelledBy="lbl_checkUserLimit">
+        </dxc-checkbox>
+      </div>
+    </div>
+  </div>
+  <dxc-sub-heading [heading]="resources | resource: 'lblHoldOnFundTrans'">
+  </dxc-sub-heading>
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblPayLimitExceed'" id="lbl_payLimitExceed"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" formControlName="payLimitExceed" id="payLimitExceed"
+          ariaLabelledBy="lbl_payLimitExceed">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblPerClmPayLmtsExceeded'" id="lbl_perClaimPayLimitsExceeded">
+      </dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" formControlName="perClaimPayLimitsExceeded" id="perClaimPayLimitsExceeded"
+          ariaLabelledBy="lbl_perClaimPayLimitsExceeded">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblPerClmPerPolPayLmtsExceeded'"
+        id="lbl_perClaimPerPolicyPayLimitsExceeded"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" formControlName="perClaimPerPolicyPayLimitsExceeded"
+          id="perClaimPerPolicyPayLimitsExceeded" ariaLabelledBy="lbl_perClaimPerPolicyPayLimitsExceeded">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblPerClmerCovrgePayLmtsExceeded'"
+        id="lbl_perClaimPerCoveragePayLimitsExceeded"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" formControlName="perClaimPerCoveragePayLimitsExceeded"
+          id="perClaimPerCoveragePayLimitsExceeded" ariaLabelledBy="lbl_perClaimPerCoveragePayLimitsExceeded">
+        </dxc-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblPayDetailLimitExceed'" id="lbl_payDetailLimitExceed"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" formControlName="payDetailLimitExceed" id="payDetailLimitExceed"
+          ariaLabelledBy="lbl_payDetailLimitExceed">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblPayNotExist'" id="lbl_payNotExist"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" formControlName="payNotExist" id="payNotExist"
+          ariaLabelledBy="lbl_payNotExist">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblUseEntityApproval'" id="lbl_useEntityApproval"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" formControlName="useEntityApproval" id="useEntityApproval"
+          ariaLabelledBy="lbl_useEntityApproval">
+        </dxc-checkbox>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label #lbl_specTranTypeCodesChbk infotooltip="true"
+        [infotooltiptext]="resources | resource: 'infoSpecTranTypeCodes'"
+        [text]="resources | resource: 'lblSpecTranTypeCodes'" id="lbl_specTranTypeCodesChbk"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" formControlName="specTranTypeCodes" id="specTranTypeCodes"
+          ariaLabelledBy="lbl_specTranTypeCodesChbk">
+        </dxc-checkbox>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-6">
+      <dxc-label [text]="resources | resource: 'lblTranTypeCodeId'" id="lbl_tranTypeCodeId"></dxc-label>
+      <div>
+        <dxc-code-lookup id="transactionTypeCodesList" ariaLabelledBy="lbl_transactionTypeCodesList"
+          [mode]="lookupMode.GRID" [label]="resources | resource: 'lblTranTypeCodeId'" [gridmode]="GridModeValues.MODAl"
+          [lookuptype]="lookupType.MULTI" [sourcerequest]="defaultDistributionTypeRequest"
+          [resourcerequest]="resourceRequest" [gridstaterequest]="gridCodeStateRequest"
+          formControlName="transactionTypeCodesList">
+        </dxc-code-lookup>
+      </div>
+    </div>
+  </div>
+</div>

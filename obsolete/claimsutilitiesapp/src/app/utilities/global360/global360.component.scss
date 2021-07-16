@@ -1,0 +1,50 @@
+::ng-deep.mat-tab-body {
+    height: 100% !important;
+  }
+  
+  .mat-tab-body-content {
+    max-height: inherit;
+  }
+  
+  .card-body {
+    max-height: inherit;
+  }
+
+  .mat-tab-body-wrapper {
+    height: 100% !important;
+  }
+  
+  .mat-tab-group-height {
+    height: calc(100% - 40px);
+  }
+   .card-body-right-content {
+     overflow-y: auto;
+     height: 100%;
+   }
+  
+  .global360-card-body
+  {
+    transform: none;
+  }
+
+  
+.card-content-align {
+  padding: 0px !important;
+  height: 100% !important;
+}
+  
+  .claims-content-section {
+    overflow-x: auto;
+  }
+
+  .sys-content-section {
+    height: calc(100% - 80px);
+    overflow-x: auto;
+  }
+  
+  .sys-content-main {
+    height: calc(100vh - 200px);
+    overflow: auto;
+  }
+  
+  

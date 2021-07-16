@@ -1,0 +1,41 @@
+.mat-primary .mat-option.mat-selected:not(.mat-option-disabled) {
+    color: white !important;
+    background-color: #673ab7 !important;
+}
+
+.languageDropdownPosition{
+    right: 52px;
+    position: relative;
+    bottom: 23px;
+}
+
+.languageIconPosition{
+    position: relative;
+    right: 295px;
+    top:9px;
+}
+
+.toolBarPosition{
+    position: relative;
+     bottom: 68px;
+}
+textarea.cdk-textarea-autosize {
+    height: 500px !important;
+    width:100%    
+  }
+
+
+.globe-icon{
+    top: 12px;
+    position: relative;
+}
+.loc-setuphead{
+    position: relative; display: -webkit-inline-box; display: -ms-inline-flexbox; display: inline-flex; vertical-align: middle;
+}
+
+@media (max-width:575px){
+    .mob-icon-globle{
+    position: relative;
+    top: 1rem;
+}
+}
