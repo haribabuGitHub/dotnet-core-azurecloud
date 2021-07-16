@@ -83,19 +83,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns></returns>
         private string GetSupervisoryChain(string user_id)
         {
-            string queryString;
-            DbConnection objRMConn;
-            DbReader objReader;
+            string queryString;        
             ArrayList subordinateUserList;
             StringBuilder users = new StringBuilder();
             string tempString;
             try
             {
                 StringBuilder m_sManagerIds = new StringBuilder();
-                objRMConn = DbFactory.GetDbConnection(m_sSecDSN);
+                using DbConnection objRMConn = DbFactory.GetDbConnection(m_sSecDSN);
                 objRMConn.Open();
                 queryString = "SELECT USER_ID FROM USER_TABLE WHERE MANAGER_ID ='" + user_id + "'";
-                objReader = objRMConn.ExecuteReader(queryString);
+                using DbReader objReader = objRMConn.ExecuteReader(queryString) ;
                 subordinateUserList = new ArrayList();
 
                 while (objReader.Read())
@@ -119,18 +117,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             throw new RMAppException(Globalization.GetString("CustomizeUserList.IncorrentManagerRelation", m_iClientId), new Exception());
                         }
                     }
-
                     users.Append(GetSupervisoryChain(tempString));
-
                     
-                }
-
-                if (objRMConn != null && objReader != null)
-                {
-                    objRMConn.Close();
-                    objRMConn = null;
-                    objReader.Close();
-                    objReader.Dispose();
                 }
                 
             }
@@ -155,7 +143,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string queryString;          
             DbReader objReader = null;
             StringBuilder users = null;
-            DbConnection objRMConn;
+            DbConnection objRMConn = null;
             try
             {
                 objRMConn = DbFactory.GetDbConnection(m_sDSN);
@@ -178,11 +166,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
                 }
 
-                if (objRMConn != null)
-                {
-                    objRMConn.Close();
-                    objRMConn = null;
-                }
+              
             }
             catch (RMAppException)
             {
@@ -199,7 +183,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objReader.Close();
                     objReader.Dispose();
                 }
-                
+                if (objRMConn != null)
+                {
+                    objRMConn.Close();
+                    objRMConn.Dispose();                    
+                }
+
             }
             return users.ToString();
         }
