@@ -20,7 +20,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// Fields mapping with Database fields
 		/// </summary>
-		readonly string[,] arrFields = {
+		private readonly string[,] arrFields = {
 			{"SBBR_InUse", "IN_USE_FLAG"},
 			{"SBBR_BillingRuleCode","BILLING_RULE_CODE"},
 			{"SBBR_BillingRuleName","BILLING_RULE_CODE"},
@@ -47,7 +47,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// Field mapping SQL queries
 		/// </summary>
-		readonly string[,] arrChilds = {
+		private readonly string[,] arrChilds = {
 			{"SysBillBlngRule" , "SELECT BILLING_RULE_ROWID,IN_USE_FLAG,BILLING_RULE_CODE,FIRST_NOTICE_DAYS,SECOND_NOTICE_DAYS,THIRD_NOTICE_DAYS,FOURTH_NOTICE_DAYS FROM SYS_BILL_BLNG_RULE"},
 			{"SysBillPayPlan" , "SELECT PAY_PLAN_ROWID,IN_USE_FLAG,PAY_PLAN_CODE,BILLING_RULE_ROWID,LINE_OF_BUSINESS,STATE,INSTALL_GEN_TYPE,FIXED_FREQUENCY FROM SYS_BILL_PAY_PLAN"},
 			{"SysErlyPayDscnt" , "SELECT EARLY_DISCOUNT_ROWID,IN_USE_FLAG,LINE_OF_BUSINESS,AMOUNT,DISCOUNT_TYPE,DEADLINE_DATE FROM SYS_ERLY_PAY_DSCNT"}
@@ -56,14 +56,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		readonly IConfiguration localConfig;
+		private readonly IConfiguration localConfig;
 
 		/// <summary>
 		/// Connection String List property
 		/// </summary>
-		readonly ConnectionStrings connectionStrings;
+		private readonly ConnectionStrings connectionStrings;
 
-		readonly int m_iClientId = 0;
+		private readonly int m_iClientId = 0;
 		#endregion
 
 		#region Constructor
@@ -82,10 +82,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				m_iClientId = p_iClientId;
 				this.Initialize();
 			}
-			catch (RMAppException p_objEx)
+			catch (RMAppException)
 			{
-				RMAppException p_objEx1 = p_objEx;
-				throw p_objEx1;
+				throw;
 			}
 			catch (Exception p_objEx)
 			{
@@ -103,10 +102,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				base.ChildArray = arrChilds;
 				base.Initialize();
 			}
-			catch (RMAppException p_objEx)
+			catch (RMAppException)
 			{
-				RMAppException p_objEx1 = p_objEx;
-				throw p_objEx1;
+				throw;
 			}
 			catch (Exception p_objEx)
 			{
