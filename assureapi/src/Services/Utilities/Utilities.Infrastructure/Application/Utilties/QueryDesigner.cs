@@ -118,14 +118,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             int iLangCode = 0;
             XmlElement objElm = null;
 			try
-			{
+            {
                 sLangCode = ((XmlElement)p_objXmlDoc.SelectSingleNode("//LangId")).InnerText;
                 iLangCode = Convert.ToInt32(sLangCode);
                 objElm = ((XmlElement)p_objXmlDoc.SelectSingleNode("//PageId"));
                 if (objElm != null)
                     sPageId = objElm.InnerText;
 
-                sSQL = string.Format("SELECT RESOURCE_KEY, RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE PAGE_ID='{0}' AND LANGUAGE_ID={1}",sPageId, Convert.ToInt32(iLangCode));
+                sSQL = string.Format("SELECT RESOURCE_KEY, RESOURCE_VALUE FROM LOCAL_RESOURCE WHERE PAGE_ID='{0}' AND LANGUAGE_ID={1}", sPageId, Convert.ToInt32(iLangCode));
                 using (objRdr = DbFactory.ExecuteReader(m_sViewConnString, sSQL.ToString()))
                 {
                     while (objRdr.Read())
@@ -134,7 +134,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
                 }
                 objSearchNames = p_objXmlDoc.CreateElement("SearchNames");
-				objRoot = (XmlElement)p_objXmlDoc.SelectSingleNode("//SearchView");
+                objRoot = (XmlElement)p_objXmlDoc.SelectSingleNode("//SearchView");
                 sSQL = "SELECT DISTINCT SEARCH_CAT.CAT_ID,SEARCH_CAT.CAT_NAME FROM SEARCH_CAT ,SEARCH_VIEW WHERE SEARCH_CAT.CAT_ID = SEARCH_VIEW.CAT_ID ORDER BY SEARCH_CAT.CAT_ID";
                 using (objRdr = DbFactory.GetDbReader(m_sConStr, sSQL))
                 {
@@ -160,22 +160,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         sSQL = "SELECT CAT_ID,VIEW_ID,VIEW_NAME FROM SEARCH_VIEW ORDER BY VIEW_NAME";
                 }
 
-                bool bMobileSearchOnUI = false;
-                bool.TryParse(RMConfigurationManager.GetAppSetting(configKeys, "DisplayMobileSearchOnUI", m_sConStr, m_iClientId).ToString(), out bMobileSearchOnUI);
-                bool bMobilityWindowsSearchOnUI = false;
-                bool.TryParse(RMConfigurationManager.GetAppSetting(configKeys, "DisplayMobileWindowsSearchOnUI", m_sConStr, m_iClientId).ToString(), out bMobilityWindowsSearchOnUI);
-                int iIndexOfOrder=0;
+                bool.TryParse(RMConfigurationManager.GetAppSetting(configKeys, "DisplayMobileSearchOnUI", m_sConStr, m_iClientId).ToString(), out bool bMobileSearchOnUI);
+                bool.TryParse(RMConfigurationManager.GetAppSetting(configKeys, "DisplayMobileWindowsSearchOnUI", m_sConStr, m_iClientId).ToString(), out bool bMobilityWindowsSearchOnUI);
+                int iIndexOfOrder = 0;
                 switch (bMobileSearchOnUI)
                 {
                     case false:
-                        switch(bMobilityWindowsSearchOnUI)
+                        switch (bMobilityWindowsSearchOnUI)
                         {
                             case false:
-                                 iIndexOfOrder = sSQL.IndexOf("ORDER BY");
+                                iIndexOfOrder = sSQL.IndexOf("ORDER BY");
                                 sSQL = sSQL.Insert(iIndexOfOrder, "WHERE VIEW_ID > -100 ");
                                 break;
                             case true:
-                                 iIndexOfOrder = sSQL.IndexOf("ORDER BY");
+                                iIndexOfOrder = sSQL.IndexOf("ORDER BY");
                                 sSQL = sSQL.Insert(iIndexOfOrder, "WHERE (VIEW_ID <= -1000 OR VIEW_ID > -100)  ");
                                 break;
                         }
@@ -185,46 +183,85 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         {
                             case false:
                             case true:
-                                 iIndexOfOrder = sSQL.IndexOf("ORDER BY");
+                                iIndexOfOrder = sSQL.IndexOf("ORDER BY");
                                 sSQL = sSQL.Insert(iIndexOfOrder, "WHERE VIEW_ID > -1000 ");
                                 break;
                         }
                         break;
                 }
 
-                GetSearchName(sSQL,p_objXmlDoc,objSearchNames);
-                
+                bool.TryParse(RMConfigurationManager.GetAppSetting(configKeys, "DisplaySystemSearch", m_sConStr, m_iClientId).ToString(), out bool bDisplaySystemSearch);
+                sSQL = DisplaySystemSearchQuery(sSQL, bDisplaySystemSearch);
+
+                sSQL = GetWorkflowQuery(sSQL);
+
+                GetSearchName(sSQL, p_objXmlDoc, objSearchNames);
+
                 p_objXmlDoc.DocumentElement.AppendChild(objSearchNames);
-				return p_objXmlDoc;
-			}
-			catch(Exception p_objEx)
+                return p_objXmlDoc;
+            }
+            catch (Exception p_objEx)
 			{
 				throw new RMAppException(Globalization.GetString("QueryDesigner.Get.GetErr",m_iClientId),p_objEx);
 			}
 			
 		}
 
-       
+        private static string DisplaySystemSearchQuery(string sSQL, bool bDisplaySystemSearch)
+        {
+            if (!bDisplaySystemSearch)
+            {
+                int indexOfOrder;
+                if (sSQL.IndexOf("WHERE") <= 0)
+                {
+                    indexOfOrder = sSQL.IndexOf("ORDER BY");
+                    sSQL = sSQL.Insert(indexOfOrder, " WHERE (SYSTEM_SEARCH IS NULL OR SYSTEM_SEARCH =0)  ");
+                }
+                else
+                {
+                    indexOfOrder = sSQL.IndexOf("ORDER BY");
+                    sSQL = sSQL.Insert(indexOfOrder, "  AND (SYSTEM_SEARCH IS NULL OR SYSTEM_SEARCH =0)  ");
+                }
+            }
 
-		/// <summary>
-		/// Deleting a search view
-		/// </summary>
-		/// <param name="p_objXmlDoc">Xml Input Structure</param>
-		/// <param name="p_iViewId">View Id to be deleted</param>
-		/// <returns>Xml Output structure</returns>
-		public XmlDocument Delete(XmlDocument p_objXmlDoc)
-		{
+            return sSQL;
+        }
+
+        private static string GetWorkflowQuery(string sSQL)
+        {
+            int iIndexOfOrderByWorkflow;
+            if (sSQL.IndexOf("WHERE") <= 0)
+            {
+                iIndexOfOrderByWorkflow = sSQL.IndexOf("ORDER BY");
+                sSQL = sSQL.Insert(iIndexOfOrderByWorkflow, " WHERE VIEW_NAME NOT IN ('workflow_claims','workflow_events','workflow_transaction')  ");
+            }
+            else
+            {
+                iIndexOfOrderByWorkflow = sSQL.IndexOf("ORDER BY");
+                sSQL = sSQL.Insert(iIndexOfOrderByWorkflow, " AND VIEW_NAME NOT IN ('workflow_claims','workflow_events','workflow_transaction')  ");
+            }
+
+            return sSQL;
+        }
+
+
+
+        /// <summary>
+        /// Deleting a search view
+        /// </summary>
+        /// <param name="p_objXmlDoc">Xml Input Structure</param>
+        /// <param name="p_iViewId">View Id to be deleted</param>
+        /// <returns>Xml Output structure</returns>
+        public void Delete(string viewId)
+        {
 			DbConnection objCon=null;
 			DbCommand objCmd=null;
 			DbTransaction objTran=null;
-
-			XmlElement objElm = null;
-			string sCodeIds = "";
+            string sCodeIds = "";
 			string [] arrCodes = {""};
 			try
 			{	
-				objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//ViewID");
-				sCodeIds = objElm.InnerText;
+				sCodeIds = viewId;
 				if (sCodeIds.Trim() != "")
 				{
 					objCon=DbFactory.GetDbConnection(m_sConStr);
@@ -251,7 +288,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 					}
 					objTran.Commit(); 
 				}				
-				return this.Get( p_objXmlDoc);
+				
 			}
 			catch(Exception p_objEx)
 			{
@@ -266,7 +303,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				    objTran.Dispose();
 				if(objCon!=null)
 					objCon.Dispose();
-                objElm = null;
+               
             }
 		}
 
@@ -278,6 +315,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 int iCurCatId = 0;
                 XmlElement objCatNod = null;
                 XmlElement objNewElm = null;
+                string sSearchInterface = string.Empty;
 
                 try
                 {
@@ -286,9 +324,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objCatNod = (XmlElement)p_objXmlDoc.SelectSingleNode("//SearchCategory[@CatId='" + objRdr.GetInt32("CAT_ID") + "']");
                         if (objCatNod != null)
                         {
+                            sSearchInterface = string.Empty;
                             objNewElm = p_objXmlDoc.CreateElement("Search");
                             objNewElm.SetAttribute("SearchId", objRdr.GetInt32("VIEW_ID").ToString());
                             objNewElm.SetAttribute("SearchName", objRdr.GetString("VIEW_NAME"));
+                            sSearchInterface = GetSearchInterfaceName(objRdr, objNewElm, sSearchInterface);
+                            objNewElm.SetAttribute("SystemSearch", Conversion.ConvertObjToStr(objRdr.GetValue("SYSTEM_SEARCH")));
+                            objNewElm.SetAttribute("searchinterface", sSearchInterface);
                             objCatNod.AppendChild(objNewElm);
                             iCurCatId = objRdr.GetInt32("CAT_ID");
                             if (iCurCatId != iPrevCatId)
@@ -317,6 +359,35 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
             }
 
+        }
+
+        private string GetSearchInterfaceName(DbReader objRdr, XmlElement objNewElm, string sSearchInterface)
+        {
+            if (Conversion.ConvertObjToBool(objRdr.GetValue("SYSTEM_SEARCH"), m_iClientId))
+            {
+                using DbReader objSubRdr = DbFactory.GetDbReader(m_sConStr, "SELECT INTERFACE_NAME FROM SEARCH_INTERFACE WHERE VIEW_ID=" + objRdr.GetInt32("VIEW_ID"));
+                while (objSubRdr.Read())
+                {
+                    if (string.IsNullOrEmpty(sSearchInterface))
+                    {
+                        sSearchInterface = Conversion.ConvertObjToStr(objSubRdr.GetValue("INTERFACE_NAME"));
+                        objNewElm.SetAttribute("SearchName", objRdr.GetString("VIEW_NAME") + "(" + Globalization.GetString("QueryDesigner.Get.GetInterfaceMessage", m_iClientId) + sSearchInterface + ")");
+
+                    }
+                    else
+                    {
+                        sSearchInterface = $"{sSearchInterface} , {Conversion.ConvertObjToStr(objSubRdr.GetValue("INTERFACE_NAME"))}";
+                    }
+
+                }
+
+            }
+            else
+            {
+                objNewElm.SetAttribute("SearchName", objRdr.GetString("VIEW_NAME"));
+            }
+
+            return sSearchInterface;
         }
     }
 }

@@ -19,6 +19,7 @@ namespace Utilities.API
     using Utilities.Infrastructure.Global360;
     using Utilities.API.Helpers.Scripts;
     using Utilities.API.Helpers.LocalizationSetup;
+    using Utilities.Infrastructure.Interfaces;
 
     /// <summary>
     /// The startup class.
@@ -54,6 +55,8 @@ namespace Utilities.API
             services.AddTransient<IScriptService, ScriptService>();
             services.AddTransient<IScriptTemplate, ScriptTemplate>();
             services.AddTransient<IGlobal360, Global360Helper>();
+            services.AddTransient<IQueryDesignerAdaptor, QueryDesignerAdaptor>();
+            services.AddTransient<ISearchWizardAdaptor, SearchWizardAdaptor>();
             services.AddTransient<ISupplementalDataAdaptor, SupplementalDataAdaptor>();
             services.AddTransient<IAdministrativeTrackingAdaptor, AdministrativeTrackingAdaptor>();
             services.AddTransient<ITableManagerAdaptor, TableManagerAdaptor>();

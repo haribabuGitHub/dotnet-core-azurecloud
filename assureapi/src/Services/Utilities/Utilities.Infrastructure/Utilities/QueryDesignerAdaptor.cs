@@ -6,13 +6,17 @@ namespace Utilities.Infrastructure
     using Utilities.Infrastructure.UtilitiesAdaptor;
     using Claims.Common;
     using Claims.ExceptionTypes;
+    using Claims.Security;
+    using Microsoft.Extensions.Configuration;
+    using Claims.Models;
+    using Utilities.Infrastructure.Interfaces;
 
-	
-	/// <summary>	
-	///	This class is used to call the application layer component for RM Utilities
-	///	which implements the functionality of Query Designer Form.
-	/// </summary>
-	public class QueryDesignerAdaptor:BusinessAdaptorBase
+
+    /// <summary>	
+    ///	This class is used to call the application layer component for RM Utilities
+    ///	which implements the functionality of Query Designer Form.
+    /// </summary>
+    public class QueryDesignerAdaptor:BusinessAdaptorBase, IQueryDesignerAdaptor
 	{
 		#region Constructor
 		/// <summary>
@@ -27,72 +31,66 @@ namespace Utilities.Infrastructure
 		/// <summary>
 		///		This method is a wrapper to Riskmaster.Application.RMUtilities.QueryDesigner.Get() method.		
 		/// </summary>
-		/// <param name="p_objXmlIn">Input XML document
+		/// <param name="xmlInput">Input XML document
 		/// </param>
-		/// <param name="p_objXmlOut">XML containing the results
+		/// <param name="xmlOutput">XML containing the results
 		///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.QueryDesigner.xml
-		/// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+		/// <param name="errorOutput">C, ollection of Errors/Messages</param>		
 		/// <returns>True/False for success or failure of the function</returns>
-		public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+		public bool Get(XmlDocument xmlInput, ref XmlDocument xmlOutput, ref BusinessAdaptorErrors errorOutput,  UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
 		{
-			QueryDesigner objQueryD=null; 			
+			QueryDesigner queryObject; 			
 			try
 			{//dvatsa
-				objQueryD = new QueryDesigner(connectionString,base.ClientId, configKeys, connectionStringKeys);
-				p_objXmlOut=objQueryD.Get(p_objXmlIn);
+				queryObject = new QueryDesigner(userLogin.objRiskmasterDatabase.ConnectionString, clientId, configJson, ConnectionStringKeys);
+				xmlOutput = queryObject.Get(xmlInput);
 				return true;
 			}
-			catch(RMAppException p_objException)
+			catch(RMAppException exceptionObject)
 			{
-				p_objErrOut.Add(p_objException,BusinessAdaptorErrorType.Error);
+				errorOutput.Add(exceptionObject,BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			catch(Exception p_objException)
+			catch(Exception exceptionObject)
 			{
-				p_objErrOut.Add(p_objException, Globalization.GetString("QueryDesignerAdaptor.Get.Error",base.ClientId),
+				errorOutput.Add(exceptionObject, Globalization.GetString("QueryDesignerAdaptor.Get.Error",clientId),
 					BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objQueryD=null;
-			}
+			
 		}
 
 		/// <summary>
 		///		This method is a wrapper to Riskmaster.Application.RMUtilities.QueryDesigner.Delete() method.		
 		/// </summary>
-		/// <param name="p_objXmlIn">Input XML document
+		/// <param name="xmlInput">Input XML document
 		/// </param>
-		/// <param name="p_objXmlOut">XML containing the results
+		/// <param name="xmlOutput">XML containing the results
 		///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.QueryDesigner.xml
-		/// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+		/// <param name="errorOutput">Collection of Errors/Messages</param>		
 		/// <returns>True/False for success or failure of the function</returns>
-		public bool Delete(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+		public bool Delete(ref XmlDocument xmlOutput, ref BusinessAdaptorErrors errorOutput, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys,  string viewId)
 		{
-			QueryDesigner objQueryD=null; 	
+			QueryDesigner queryObject; 	
 			try
 			{
               
-				objQueryD = new QueryDesigner(connectionString,base.ClientId, configKeys, connectionStringKeys);
-				p_objXmlOut=objQueryD.Delete(p_objXmlIn);
+				queryObject = new QueryDesigner(userLogin.objRiskmasterDatabase.ConnectionString, clientId, configJson, ConnectionStringKeys);
+				queryObject.Delete(viewId);
 				return true;
 			}
-			catch(RMAppException p_objException)
+			catch(RMAppException exceptionObject)
 			{
-				p_objErrOut.Add(p_objException,BusinessAdaptorErrorType.Error);
+				errorOutput.Add(exceptionObject,BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			catch(Exception p_objException)
+			catch(Exception exceptionObject)
 			{
-				p_objErrOut.Add(p_objException, Globalization.GetString("QueryDesignerAdaptor.Delete.Error",base.ClientId),
+				errorOutput.Add(exceptionObject, Globalization.GetString("QueryDesignerAdaptor.Delete.Error",clientId),
 					BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			finally
-			{
-				objQueryD=null;
-			}
+			
 		}
 		#endregion
 	}

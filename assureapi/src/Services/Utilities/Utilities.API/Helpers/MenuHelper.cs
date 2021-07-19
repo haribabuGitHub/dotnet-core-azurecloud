@@ -152,6 +152,11 @@ namespace Utilities.API.Helpers
         private const int LOCALIZATION = 700000;
 
         /// <summary>
+        /// Query Designer.
+        /// </summary>
+        private const int QUERYDESIGNER = 710000;
+
+        /// <summary>
         /// Lock Object.
         /// </summary>
         private static readonly object LockObject = new object();
@@ -273,6 +278,9 @@ namespace Utilities.API.Helpers
                     break;
                 case "JurisdictionalData":
                     isAllowed = objHelper.GetSecuritySettings(JURISDICTIONFUNCID, 1, userLogin.ClientId, userLogin);
+                    break;
+                case "querydesigner":
+                    isAllowed = objHelper.GetSecuritySettings(QUERYDESIGNER, 1, userLogin.ClientId, userLogin);
                     break;
                 case "generalsystemparametersetup":
                     isAllowed = objHelper.GetSecuritySettings(GSPFUNCID, 1, userLogin.ClientId, userLogin);
