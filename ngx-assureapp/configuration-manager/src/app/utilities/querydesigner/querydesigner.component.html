@@ -95,11 +95,12 @@
                                      </h3>
                                   
                                      <div class="row-section" *ngIf="!showWizard">
-                                       <div class="row ml-0 mt-1">
+                                       <div class="row ml-0 mt-2">
 
 
                                          <mat-card class="example-card matcard-list mx-2"
                                            *ngFor="let subLink of utlink.searchCategoryList | searchBy :'searchName' : this.claimsForm.get('query').value">
+                                         <mat-card  class="example-card matcard-list mx-2 mb-2">
                                            <mat-card-header>
                                              <mat-card-title id="id_{{subLink?.searchName}}"
                                                class="card-title matcard-heading" matTooltip="{{subLink?.searchName}}">

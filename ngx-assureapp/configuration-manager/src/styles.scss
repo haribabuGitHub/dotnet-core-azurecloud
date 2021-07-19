@@ -1494,6 +1494,7 @@ tr.example-element-row:not(.example-expanded-row):hover {
 .mat-input-element {
   color: var(--mat-input-element-color) !important;
   height: 33px !important;
+  margin: 0rem 0rem 0.8rem 0rem !important;
 }
 
 .mat-form-field-appearance-fill .mat-form-field-infix {
@@ -1965,6 +1966,12 @@ dxc-paginator .labels-container {
 .mat-form-field-appearance-fill .mat-form-field-infix {
     padding: 0!important;
     border-top: .54375em solid transparent!important;
+}
+.mat-select-disabled .mat-select-value {
+  color: var(--select-disabledColor) !important;
+}
+.mat-form-field.disabled textarea {
+  color: var(--textarea-disabledFontColor) !important;
 }
 
 .mat-select-disabled .mat-select-value {

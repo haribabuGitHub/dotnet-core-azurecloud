@@ -97,6 +97,8 @@ export const darkTheme = {
     textColor: "#d7da1b",
   },
   customs: {    
+    '--accordion-arrowColor': '#008ecc',
+    '--accordion-focusOutline': '#008ecc',
     '--accordion-hoverBackgroundColor': '#292929',
     '--search-here': '#ffffff', 
     '--search-here-on-click': '#008ecc',  
@@ -309,6 +311,8 @@ export const lightTheme = {
     textColor: "#d7da1b",
   },
   customs: {  
+    '--accordion-arrowColor': '#008ecc',
+    '--accordion-focusOutline': '#008ecc',
     '--accordion-hoverBackgroundColor': '#f3f1f1',
     '--search-here': '#7f8c8d', 
     '--search-here-on-click': '#008ecc', 

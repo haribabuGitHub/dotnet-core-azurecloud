@@ -96,6 +96,10 @@ export const darkTheme = {
     textColor: "#d7da1b",
   },
   customs: {   
+    '--textarea-disabledFontColor': '#484848',
+    '--select-disabledColor': '#484848',
+    '--accordion-arrowColor': '#008ecc',
+    '--accordion-focusOutline': '#008ecc',
     '--search-here': '#ffffff', 
     '--search-here-on-click': '#008ecc',  
     '--department_hierarchy': '#252526',
@@ -308,6 +312,10 @@ export const lightTheme = {
     textColor: "#d7da1b",
   },
   customs: {  
+    '--textarea-disabledFontColor': '#d9d9d9',
+    '--select-disabledColor': '#d9d9d9',
+    '--accordion-arrowColor': '#008ecc',
+    '--accordion-focusOutline': '#008ecc',
     '--search-here': '#7f8c8d', 
     '--search-here-on-click': '#008ecc', 
     '--department_hierarchy': '#fafafa',

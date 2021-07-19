@@ -85,6 +85,8 @@ export class AppComponent {
     themesProperties.customs['--ag-balham-active-color'] = this.selectedThemeColor;
     themesProperties.customs['--button-disabledSecondaryOutlinedColor'] = this.selectedThemeColor;
     themesProperties.customs['--search-here-on-click'] = this.selectedThemeColor;
+    themesProperties.customs['--accordion-focusOutline'] = this.selectedThemeColor;
+    themesProperties.customs['--accordion-arrowColor'] = this.selectedThemeColor;
     themesProperties.checkbox.baseColor = this.selectedThemeColor;
     themesProperties.switch.checkedBaseColor = this.selectedThemeColor;
     themesProperties.select.baseColor = this.selectedThemeColor;
