@@ -154,10 +154,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     if (objDbconn.DatabaseType.ToString() == Constants.DB_ORACLE)
                     {
                         bCaseInSens = IsCaseInSensitveSearch();
-                        sSQL = !bCaseInSens ? "SELECT CAT_ID,VIEW_ID,VIEW_NAME FROM SEARCH_VIEW ORDER BY VIEW_NAME" : "SELECT CAT_ID,VIEW_ID,VIEW_NAME FROM SEARCH_VIEW ORDER BY UPPER(VIEW_NAME)";
+                        sSQL = !bCaseInSens ? "SELECT CAT_ID,VIEW_ID,VIEW_NAME,SYSTEM_SEARCH FROM SEARCH_VIEW ORDER BY VIEW_NAME" : "SELECT CAT_ID,VIEW_ID,VIEW_NAME,SYSTEM_SEARCH FROM SEARCH_VIEW ORDER BY UPPER(VIEW_NAME)";
                     }
                     else
-                        sSQL = "SELECT CAT_ID,VIEW_ID,VIEW_NAME FROM SEARCH_VIEW ORDER BY VIEW_NAME";
+                        sSQL = "SELECT CAT_ID,VIEW_ID,VIEW_NAME,SYSTEM_SEARCH FROM SEARCH_VIEW ORDER BY VIEW_NAME";
                 }
 
                 bool.TryParse(RMConfigurationManager.GetAppSetting(configKeys, "DisplayMobileSearchOnUI", m_sConStr, m_iClientId).ToString(), out bool bMobileSearchOnUI);
