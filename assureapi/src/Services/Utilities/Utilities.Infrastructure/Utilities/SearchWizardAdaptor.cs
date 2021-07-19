@@ -38,11 +38,9 @@ namespace Utilities.Infrastructure
         public bool GetStep1(XmlDocument xmlInput, ref XmlDocument xmlOutput, ref BusinessAdaptorErrors errorOutput, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
             SearchWizard SearchWizardObject;
-            XmlElement objElm;
             try
             {
                 SearchWizardObject = new SearchWizard(userLogin.LoginName, userLogin.objRiskmasterDatabase.DataSourceName, clientId, configJson, ConnectionStringKeys);
-                objElm = (XmlElement)xmlInput.SelectSingleNode("//ViewID");
                 xmlOutput = SearchWizardObject.GetStep1(xmlInput);
                 return true;
             }
