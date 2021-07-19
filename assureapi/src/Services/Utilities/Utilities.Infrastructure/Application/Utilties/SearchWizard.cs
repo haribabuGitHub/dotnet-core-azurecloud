@@ -1872,11 +1872,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                     objCommand.CommandText = "DELETE FROM SEARCH_VIEW_DEF WHERE VIEW_ID = " + iViewId;
                     objCommand.ExecuteNonQuery();
+                    SaveXml(p_objXmlDoc, objCommand, iViewId);
+                    SaveInnerXml(p_objXmlDoc, objCommand, iViewId);
+                    DeleteSavedGridStateForAllUsers(iViewId);
+                    objTran.Commit();
                 }
-                SaveXml(p_objXmlDoc, objCommand, iViewId);
-                SaveInnerXml(p_objXmlDoc, objCommand, iViewId);
-                DeleteSavedGridStateForAllUsers(iViewId);
-                objTran.Commit();
+             
                 return p_objXmlDoc;
             }
             catch (Exception p_objEx)
