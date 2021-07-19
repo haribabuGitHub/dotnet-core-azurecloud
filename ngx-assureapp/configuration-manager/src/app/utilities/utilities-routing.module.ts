@@ -23,6 +23,11 @@ const routes: Routes = [{
       loadChildren: () => import('./coderelationship/coderelationship.module')
         .then(m => m.CoderelationshipModule)
     },
+	  {
+      path: 'maintenancemode', data: { title: 'maintenancemode' },
+      loadChildren: () => import('./maintenancemode/maintenancemode.module')
+        .then(m => m.MaintenancemodeModule)
+    },
     {
       path: 'supplementaldata', data: { title: 'supplementaldata', tabletype: '6' },
       loadChildren: () => import('./supplementaldata/supplemental.module').then(m => m.SupplementalModule)
