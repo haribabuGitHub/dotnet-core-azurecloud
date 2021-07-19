@@ -67,6 +67,7 @@ namespace Claims.CommonAPI
             services.AddTransient<IGlobal360, Global360Helper>();
             services.AddTransient<ISupplementalDataAdaptor, SupplementalDataAdaptor>();
             services.AddTransient<IAdministrativeTrackingAdaptor, AdministrativeTrackingAdaptor>();
+            services.AddTransient<IMaintenanceModeAdaptor, MaintenanceModeAdaptor>();
             services.AddTransient<ITableManagerAdaptor, TableManagerAdaptor>();
             services.AddTransient<IJurisdictionalDataAdaptor, JurisdictionalDataAdaptor>();
             services.AddTransient<ICodesListManager, CodesListManager>();

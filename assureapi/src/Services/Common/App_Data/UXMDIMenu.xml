@@ -20,6 +20,9 @@
 	   <item title='Third Party Setup' visible='True' active='True'  sysName='UTILITIES' sysModuleName='thirdpartysetup' href='/utilities/thirdpartysetup'></item>
       <item title='Code Relationship' visible='True' active='True'  sysName='UTILITIES' sysModuleName='coderelationships' href='/utilities/coderelationship'/>
     </item>
+	<item title='Technicians' iconName='perm_data_setting' visible='True' active='True' sysName='UTILITIES' href="">
+		<item title="Maintenance Mode" visible="True" active="True" sysName='UTILITIES' sysModuleName="maintenancemode" params="" href="/utilities/maintenancemode"/>
+	</item>
     <item title='UI Admins' iconName='view_quilt' visible='True' active='True' sysName='UTILITIES' href="">
       <item title="Supplemental Field Data" visible="True" active="True" sysName='UTILITIES' sysModuleName="SupplementalData" params="" href="/utilities/supplementaldata"/>
 	  <item title ="360 Globalnet Configuration" visible="True" active = "True" sysName='UTILITIES' sysModuleName="digital360setup" href="/utilities/global360"></item>
