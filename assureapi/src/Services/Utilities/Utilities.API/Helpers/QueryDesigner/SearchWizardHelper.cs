@@ -215,7 +215,6 @@ namespace Utilities.API.Helpers.QueryDesigner
                 }
 
                 diaryObject.SearchWizard.FldsAvlDisp.DisplayCategory.Insert(0, new DisplayCategory() { Value = string.Empty, Label = objItem.label });
-                objItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
             }
             catch (Exception ex)
