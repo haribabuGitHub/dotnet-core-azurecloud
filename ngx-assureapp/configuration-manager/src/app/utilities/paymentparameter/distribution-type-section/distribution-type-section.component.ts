@@ -5,7 +5,7 @@ import { PaymentParameterService } from '../helper.service';
 import {
   baseCodesPath, baseResourcePath, baseGridStatePath,
   IRequest, EMethod, ELookupType, Mode, GridMode
-} from 'dxc-ngx-cdk';
+} from '@dxc-technology/halstack-angular';
 
 const ResourceRequest: IRequest = {
   url: '',

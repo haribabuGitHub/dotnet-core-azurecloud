@@ -439,10 +439,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
     let isCustomLogin = this._localStorageService.get('isCustomLogin') as boolean;
     let docwindowspopupList = this._localStorageService.get('document.windowspopup');
     let maintwindowspopupList = this._localStorageService.get('maintenance.windowspopup');
+    let themeMode =  this._localStorageService.get('theme');
+    let themeColor =  this._localStorageService.get('themecolor');
     window.localStorage.clear();
-    //this.setLocalStorage('Theme', colorTheme);
+    this._localStorageService.set('theme', themeMode);
+    this._localStorageService.set('themecolor', themeColor);
     this._localStorageService.set('RightSidebar', sidebar);
-    //this.setLocalStorage('Skin', themeSkin);
     this._localStorageService.set('isCustomLogin', isCustomLogin);
     if (docwindowspopupList) {
       this.closeWindowPopup(docwindowspopupList);
