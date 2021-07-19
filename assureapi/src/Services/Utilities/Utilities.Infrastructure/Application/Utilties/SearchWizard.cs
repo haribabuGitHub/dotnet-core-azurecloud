@@ -1126,7 +1126,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sFieldName = sFieldsCollection.FirstOrDefault(x => x.Key.Contains("FIELD_NAME")).Value;
             string sFieldType = sFieldsCollection.FirstOrDefault(x => x.Key.Contains("FIELD_TYPE")).Value;
 
-            if (objSys.UseMultiCurrency == 0 && (sFieldName == "CLAIM_CURRENCY_AMOUNT" || sFieldName == "PMT_CURRENCY_AMOUNT" || sFieldName == "PMT_CURRENCY_INVOICE_AMOUNT" || sFieldName == "PMT_CURRENCY_AUTO_DISCOUNT" || sFieldName == "CLAIM_CURRENCY_INVOICE_AMOUNT" || sFieldName == "CLAIM_CURRENCY_AUTO_DISCOUNT") || (iCatId == 7 && sFieldName == "IS_FIRST_FINAL") || (sCatName == "Property Info" && iCatId == 1) || (sCatName == "Property Information") || (sCatName == "Liability Info") || (sFieldType == "ENTITY_X_CATEGORY" && sCatName == "Entity/People Info" && !objSys.UseEntityRole))
+            if (objSys.UseMultiCurrency == 0 && (sFieldName == "CLAIM_CURRENCY_AMOUNT" || sFieldName == "PMT_CURRENCY_AMOUNT" || sFieldName == "PMT_CURRENCY_INVOICE_AMOUNT" || sFieldName == "PMT_CURRENCY_AUTO_DISCOUNT" || sFieldName == "CLAIM_CURRENCY_INVOICE_AMOUNT" || sFieldName == "CLAIM_CURRENCY_AUTO_DISCOUNT") || (iCatId == 7 && sFieldName == "IS_FIRST_FINAL") || (sCatName == "Liability Info") || (sFieldType == "ENTITY_X_CATEGORY" && sCatName == "Entity/People Info" && !objSys.UseEntityRole))
             {
                 isCoutinue = true;
             }

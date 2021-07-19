@@ -53,7 +53,7 @@ namespace Utilities.Application.Models.QueryDesigner
         /// <summary>
         /// Gets or sets display field.
         /// </summary>
-        public string SelectedDisplayField { get; set; }
+        public string SelectedDisplayCategory { get; set; }
 
         /// <summary>
         /// Gets or sets allow all users.

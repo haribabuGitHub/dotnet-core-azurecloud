@@ -55,6 +55,7 @@ namespace Utilities.API.Helpers.QueryDesigner
             if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
             {
                 querySearchListResponse = xmlDocumentOut.OuterXml.DeserializeXML<Document>();
+                querySearchListResponse.SearchWizard.SearchType.Level = querySearchListResponse.SearchWizard.SearchType.Level.OrderBy(x => x.Label).ToList();
 
                 XmlNode oInstanceNode = xmlDocumentOut.SelectSingleNode("Document");
                 xmlDocumentOut1.LoadXml(oInstanceNode.OuterXml);
@@ -200,6 +201,21 @@ namespace Utilities.API.Helpers.QueryDesigner
 
                 diaryObject.SearchWizard.ControlTypeList = lstItem;
                 lstItem = new List<IDictionary<string, object>>();
+                filteredResoureItem.Clear();
+
+                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("lblSelectCategory")).ToDictionary(x => x.Key, x => x.Value);
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+
+                foreach (var item in filteredResoureItem)
+                {
+                    objItem = new ExpandoObject() as IDictionary<string, object>;
+
+                    objItem.value = 0;
+                    objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                }
+
+                diaryObject.SearchWizard.FldsAvlDisp.DisplayCategory.Insert(0, new DisplayCategory() { Value = string.Empty, Label = objItem.label });
+                objItem = new List<IDictionary<string, object>>();
                 filteredResoureItem.Clear();
             }
             catch (Exception ex)

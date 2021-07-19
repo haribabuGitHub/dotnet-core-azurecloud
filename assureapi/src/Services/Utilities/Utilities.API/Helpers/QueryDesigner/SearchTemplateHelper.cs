@@ -148,7 +148,7 @@ namespace Utilities.API.Helpers.QueryDesigner
             XmlElement objElement;
 
             objElement = GetInnerText(xmlNodeDoc, "Document/SearchWizard/FldsAvlDisp");
-            objElement.InnerXml = searchStepInput.SelectedDisplayField;
+            objElement.InnerXml = searchStepInput.SelectedDisplayCategory;
 
             objElement = GetInnerText(xmlNodeDoc, "Document/SearchWizard/FldsToDisp");
             objElement.InnerXml = searchStepInput.SelectedFieldstoSearch;
