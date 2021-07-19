@@ -98,14 +98,10 @@
             XmlNode objXML ;
             List<int[]> lUsrGrpId = null;            
             string sMaintMode;
-            SysSettings objSysSetting;
+
             try
             {
-                lUsrGrpId = new List<int[]>();
-                if (m_objSysSetting is null)
-                {
-                    objSysSetting = new SysSettings(ConnectString, clientId, true, configKeys, connectionStrings);
-                }
+                lUsrGrpId = new List<int[]>();                
 
                 objXML = p_objXmlIn.SelectSingleNode("//MaintenanceMode/UnAuthMsg");
                 if (objXML is object)
@@ -364,8 +360,7 @@
         /// <returns></returns>
         private void SetUnauthUserMsg(string p_sUnauthMsr)
         {
-            StringBuilder sSql;
-            int iRowsAffected;
+            StringBuilder sSql;           
 
             try
             {
@@ -373,7 +368,7 @@
                 sSql.AppendFormat(" UPDATE MAINTENANCE_UNAUTH_MSG SET CUSTOM_MESSAGE = '{0}' ", p_sUnauthMsr.Replace("'", "''"));
                 sSql.Append(" WHERE MAINT_UNAUTH_ID = 1 ");
 
-                iRowsAffected = DbFactory.ExecuteNonQuery(ConnectString, sSql.ToString());                                  
+                DbFactory.ExecuteNonQuery(ConnectString, sSql.ToString());                                  
             }
             catch (RMAppException)
             {
@@ -438,15 +433,14 @@
         /// <returns></returns>
         private void DeleteMaintAuthUserGroupList()
         {
-            StringBuilder sSql;
-            int iRowsAffected;
+            StringBuilder sSql;           
            
             try
             {
                 sSql = new StringBuilder();
                 sSql.Append(" DELETE MAINTENANCE_AUTH_USER ");
 
-                iRowsAffected = DbFactory.ExecuteNonQuery(ConnectString, sSql.ToString());                
+                DbFactory.ExecuteNonQuery(ConnectString, sSql.ToString());                
             }
             catch (RMAppException)
             {
