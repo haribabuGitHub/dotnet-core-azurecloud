@@ -79,6 +79,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "LocalizationSetupTestProjec
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesQueryDesignerTestProject", "Tests\ClaimsUtilitiesQueryDesignerTestProject\ClaimsUtilitiesQueryDesignerTestProject.csproj", "{BF15EE22-8B58-48E9-BBC3-7C7EBF218B8B}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesMaintenaceModeTestProject", "Tests\ClaimsUtilitiesMaintenanceModeTestProject\ClaimsUtilitiesMaintenaceModeTestProject.csproj", "{027D8838-8578-40EF-AA96-FAEE92A5D9EF}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -161,6 +163,10 @@ Global
 		{BF15EE22-8B58-48E9-BBC3-7C7EBF218B8B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{BF15EE22-8B58-48E9-BBC3-7C7EBF218B8B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{BF15EE22-8B58-48E9-BBC3-7C7EBF218B8B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{027D8838-8578-40EF-AA96-FAEE92A5D9EF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{027D8838-8578-40EF-AA96-FAEE92A5D9EF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{027D8838-8578-40EF-AA96-FAEE92A5D9EF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{027D8838-8578-40EF-AA96-FAEE92A5D9EF}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -198,6 +204,7 @@ Global
 		{E7260A2A-2DAC-4E96-BB2F-3FB77E97D4ED} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
 		{D2678B85-C5AC-44DF-B53F-77C638593E5F} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
 		{BF15EE22-8B58-48E9-BBC3-7C7EBF218B8B} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
+		{027D8838-8578-40EF-AA96-FAEE92A5D9EF} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {E86A54D0-FCE3-494C-A867-F3DC02044DE5}

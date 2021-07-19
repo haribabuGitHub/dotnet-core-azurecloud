@@ -137,6 +137,11 @@ namespace Utilities.API.Helpers
         private const int CRFUNCID = 59150;
 
         /// <summary>
+        /// Maintenance Mode Func Id.
+        /// </summary>
+        private const int MMFUNCID = 59450;
+
+        /// <summary>
         /// Third Party Setup Func Id.
         /// </summary>
         private const int TPSFUNCID = 59200;
@@ -290,6 +295,9 @@ namespace Utilities.API.Helpers
                     break;
                 case "coderelationships":
                     isAllowed = objHelper.GetSecuritySettings(CRFUNCID, 1, userLogin.ClientId, userLogin);
+                    break;
+                case "maintenancemode":
+                    isAllowed = objHelper.GetSecuritySettings(MMFUNCID, 1, userLogin.ClientId, userLogin);
                     break;
                 case "thirdpartysetup":
                     isAllowed = objHelper.GetSecuritySettings(TPSFUNCID, 1, userLogin.ClientId, userLogin);

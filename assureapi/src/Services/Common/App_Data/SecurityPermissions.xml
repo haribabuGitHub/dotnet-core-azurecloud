@@ -2141,6 +2141,10 @@
     <item id="view" funcid="59151" />
     <item id="update" funcid="59152" />
   </coderelationships>
+  <maintenancemode funcid="59450">
+	 <item id="view" funcid="59451" />
+	 <item id="update" funcid="59452" />
+  </maintenancemode>
    <thirdpartysetup funcid="59200">
     <item id="view" funcid="59201" />
     <item id="update" funcid="59202" />
