@@ -116,7 +116,7 @@ namespace Utilities.API.Helpers.QueryDesigner
         internal static void LoadDropDownLists(Document diaryObject, UserLogin objUserLogin, IConfiguration configKeys, string authToken, ILogger<QueryDesignerController> logger)
         {
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
-            dynamic objItem = null;
+            dynamic objItem;
 
             try
             {
