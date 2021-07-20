@@ -1961,3 +1961,10 @@ dxc-paginator .labels-container {
     padding: 0!important;
     border-top: .54375em solid transparent!important;
 }
+
+.mat-select-disabled .mat-select-value {
+  color: var(--select-disabledColor) !important;
+}
+.mat-form-field.disabled textarea {
+  color: var(--textarea-disabledFontColor) !important;
+} 
