@@ -1433,17 +1433,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 bPreviousAllocateFundsAuto = Conversion.ConvertObjToBool(DbFactory.ExecuteScalar(m_sDSN, "SELECT ALLOCATION_FUNDSAUTO FROM SYS_PARMS_LOB WHERE LINE_OF_BUS_CODE=" + sLobCode), m_iClientId);
 
                 GetNodeDetails(p_objXmlDocument, ref sSql, ref objNode);
-
+                ArrayList alQuery = new ArrayList();
                 if (sSql != string.Empty)
                 {
                     sSql = sSql[0..^1];
                     sSql = sSql + ",UPDATED_BY_USER='" + m_sUserName + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now);
                     sSql = String.Format("UPDATE {0} SET {1} WHERE {2}", "SYS_PARMS_LOB", sSql, " LINE_OF_BUS_CODE =" + sLobCode);
+                    alQuery.Add(sSql);
                 }
-                ArrayList alQuery = new ArrayList
-                {
-                    sSql
-                };
                 SaveAutoOptions(alQuery, p_objXmlDocument, "SYS_TRANS_CLOSE", "AutoCloseTransTypeCodeIds");
                 SaveAutoOptions(alQuery, p_objXmlDocument, "SYS_RES_AUTOADJ", "AutoAdjustTransTypeCodeListIds");
                 SaveCollOptions(alQuery, p_objXmlDocument, "SYS_RES_COLL_NOT_ALLOWED", "RsvCollRsvTypeCodeListIds");
