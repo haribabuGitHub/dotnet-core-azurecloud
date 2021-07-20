@@ -423,16 +423,18 @@ namespace Claims.CodesAPI.Helpers
         /// <returns>The name.</returns>
         private string SetName(string firstName, string lastName)
         {
-            if (string.IsNullOrEmpty(firstName))
+            string fullName = string.Empty;
+            if (!string.IsNullOrEmpty(lastName))
             {
-                return lastName;
-            }
-            else if (string.IsNullOrEmpty(lastName))
-            {
-                return firstName;
+                fullName = lastName;
             }
 
-            return string.Empty;
+            if (!string.IsNullOrEmpty(firstName))
+            {
+                fullName = fullName + (string.IsNullOrEmpty(fullName) ? string.Empty : ",") + firstName;
+            }
+
+            return fullName;
         }
 
         private void UserViewQuery(SystemUserRequest p_objRequest, UserLogin objUserLogin, StringBuilder sbSql, string secDSN, Dictionary<string, object> sqlParameters, string strcustomizedUserIdCommaSep, ref SystemUserList<List<UserList>> objSystemUserList)
@@ -451,16 +453,7 @@ namespace Claims.CodesAPI.Helpers
                     UserList objSystemUser = new UserList();
                     firstName = objReader.GetValue("FIRST_NAME").ToString();
                     lastName = objReader.GetValue("LAST_NAME").ToString();
-
-                    name = lastName + "," + firstName;
-                    if (string.IsNullOrEmpty(firstName))
-                    {
-                        name = lastName;
-                    }
-                    else if (string.IsNullOrEmpty(lastName))
-                    {
-                        name = firstName;
-                    }
+                    name = this.SetName(firstName, lastName);
 
                     int sUserID = Conversion.ConvertObjToInt(objReader.GetValue("USER_ID"), this.clientId);
                     objSystemUser.Id = sUserID;
