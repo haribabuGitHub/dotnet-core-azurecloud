@@ -577,7 +577,6 @@ namespace Utilities.API.Handlers.AccessHandler
 
         private async Task<Tuple<bool, bool>> CheckAuthority(string smsFuncName, UserLogin userLogin, UtilitiesHelper utilityHelper, string sFuncId)
         {
-            Tuple<bool, bool> authResult;
             if (smsFuncName.Equals("securitymgmt", StringComparison.InvariantCultureIgnoreCase) && !userLogin.objUser.SMSAccess)
             {
                 await this.httpContext.Response.WriteAsync(JsonSerializer.Serialize(new APIMessage { Message = "You don't have authority to perform the requested operation. Please contact your system Administrator to enable the permission in Security Management System.", Type = MessageType.ERROR }));
@@ -636,7 +635,6 @@ namespace Utilities.API.Handlers.AccessHandler
 
         private async Task<Tuple<bool, bool>> ValidatePermisson(string sFuncId, string smsFuncName, UtilitiesHelper utilityHelper)
         {
-            Tuple<bool, bool> auth;
             if (string.IsNullOrEmpty(sFuncId))
             {
                 return Tuple.Create(true, true);
