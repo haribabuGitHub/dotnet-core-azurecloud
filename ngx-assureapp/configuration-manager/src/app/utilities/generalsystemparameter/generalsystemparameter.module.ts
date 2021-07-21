@@ -73,7 +73,7 @@ import {
   DxcDateModule, DxcDialogModule, DxcSelectModule,
   DxcLabelModule, DxcResourceModule, DxcSearchModule, DxcTextEditorModule, DxcListSearchModule,
   DxcInputTextModule,
-  DxcToolbarModule, DxcModalFormModule, DxcListModule, DxcLookupModule, DxcNumberModule, DxcTimeModule, DxcCrudTableModule
+  DxcToolbarModule, DxcModalFormModule, DxcListModule, DxcLookupModule, DxcNumberModule, DxcTimeModule, DxcCrudTableModule, DxcSwitchModule
 } from '@dxc-technology/halstack-angular';
 import { WorkflowSectionComponent } from './workflow-section/workflow-section.component';
 import { UserInterfaceSectionComponent } from './user-interface-section/user-interface-section.component';
@@ -113,6 +113,7 @@ import { UserInterfaceSectionComponent } from './user-interface-section/user-int
     DxcLookupModule,
     DxcTextEditorModule,
     DxcCrudTableModule,
+    DxcSwitchModule,
     GeneralSystemParameterRoutes
   ],
   declarations: [GeneralsystemparameterComponent,

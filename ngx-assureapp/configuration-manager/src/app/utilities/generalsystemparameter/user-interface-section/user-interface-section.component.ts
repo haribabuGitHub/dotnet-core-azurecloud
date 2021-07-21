@@ -1,4 +1,5 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, Inject, Input } from '@angular/core';
+import { FormGroup } from '@angular/forms';
 import { ThemeService, LocalStorageService, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
 @Component({
   selector: 'app-user-interface-section',
@@ -7,13 +8,17 @@ import { ThemeService, LocalStorageService, ConfigurationsetupService } from '@d
 })
 export class UserInterfaceSectionComponent implements OnInit {
 
+  @Input() parentFormGroup: FormGroup;
+  @Input() resources: any;
+  @Input() onLoad: boolean;
+  
   themeColors: Array<any> = [
     {
       'color': '#a970e8',
       'active': true
     }
   ];
-
+  isDarkThemeOn = false;
   constructor(@Inject("ThemeService") private themeService: ThemeService,
   private localStorageService: LocalStorageService,
   private configService: ConfigurationsetupService) { }
