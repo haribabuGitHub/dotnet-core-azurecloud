@@ -772,6 +772,11 @@ namespace Claims.CodesAPI.Helpers
         /// <param name="sysSettings">settings.</param>
         private static void AppendEscapeSequenceDescription(CodeTypeRequestParam p_objRequest, string sLookupTemp, bool bOracleCaseInSensitive, StringBuilder sSQL, string p_sLookupString, string escapeSequence, string sLookupDesc, Dictionary<string, object> sqlParameters, SysSettings sysSettings)
         {
+            if (string.IsNullOrEmpty(p_sLookupString))
+            {
+                return;
+            }
+
             if (sLookupTemp.Contains("\",\""))
             {
                 AddEscapeSecquence(p_objRequest, bOracleCaseInSensitive, sSQL, p_sLookupString, escapeSequence, sLookupDesc, sqlParameters);
