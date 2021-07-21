@@ -1,11 +1,14 @@
 namespace Claims.CommonAPI
 {
+    using System;
+    using Claims.BusinessAdaptor.RMUtilities.Intefaces.ThirdPartySetup;
+    using Claims.CodesAPI.Helpers;
+    using Claims.CommonAPI.Infrastructure;
     using Claims.Core.Handlers;
     using Claims.Core.Installers;
     using Claims.OrganisationHierarchyAPI.OrgHierarchy;
     using Claims.ResourceAPI.Helpers;
     using Claims.ResourceAPI.Resources;
-    using Utilities.API.Handlers.AccessHandler;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
@@ -13,20 +16,16 @@ namespace Claims.CommonAPI
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
-    using Serilog;
-    using Claims.CodesAPI.Helpers;
-    using Utilities.Infrastructure;
-    using Utilities.Application;
-    using Claims.BusinessAdaptor.RMUtilities.Intefaces.ThirdPartySetup;
-    using Utilities.Infrastructure;
-    using Utilities.API.Helpers.Scripts;
-    using Utilities.Infrastructure.Global360;
-    using Utilities.API.Helpers.LocalizationSetup;
-    using SettingsAPI.Helper;
     using Microsoft.Extensions.Logging;
+    using Serilog;
     using Serilog.Extensions.Logging;
-    using Claims.CommonAPI.Infrastructure;
-    using System;
+    using SettingsAPI.Helper;
+    using Utilities.API.Handlers.AccessHandler;
+    using Utilities.API.Helpers.LocalizationSetup;
+    using Utilities.API.Helpers.Scripts;
+    using Utilities.Application;
+    using Utilities.Infrastructure;
+    using Utilities.Infrastructure.Global360;
     using Utilities.Infrastructure.Interfaces;
 
     /// <summary>
@@ -112,14 +111,10 @@ namespace Claims.CommonAPI
 
             app.UseMiddleware<ExceptionHandler>();
             app.UseCors();
-
             app.UseHttpsRedirection();
-            //app.UseSerilogRequestLogging();
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();
-
-            // .UseMiddleware<DsnHandler>();
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();

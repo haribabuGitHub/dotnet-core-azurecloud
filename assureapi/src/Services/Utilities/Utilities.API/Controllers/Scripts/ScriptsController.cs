@@ -1,22 +1,22 @@
-﻿namespace Utilities.API.Controllers.Scripts
+﻿// <copyright file="ScriptsController.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace Utilities.API.Controllers.Scripts
 {
     using System;
-    using System.Collections.Generic;
-    using System.Linq;
     using System.Threading.Tasks;
     using Claims.Models;
-    using Claims.Security;
-    using Claims.Security.Encryption;
-    using Utilities.API.Handlers.AccessHandler;
-    using Utilities.Application.Models.Scripts;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.Primitives;
-    using Utilities.Application;
     using Microsoft.Extensions.FileProviders;
+    using Microsoft.Extensions.Primitives;
+    using Utilities.API.Handlers.AccessHandler;
+    using Utilities.Application;
+    using Utilities.Application.Models.Scripts;
 
     /// <summary>
     /// ScriptsController.
@@ -31,27 +31,6 @@
         private readonly IScript scriptEditor;
 
         /// <summary>
-        /// The client identifier.
-        /// </summary>
-        private int? clientId;
-
-        /// <summary>
-        /// The user login.
-        /// </summary>
-        private UserLogin userLogin = null;
-
-        /// <summary>
-        /// The user name.
-        /// </summary>
-        private string userName = string.Empty;
-
-        /// <summary>
-        /// The DSN name.
-        /// </summary>
-        private string dsnName = string.Empty;
-
-
-        /// <summary>
         /// Initializes a new instance of the <see cref="ScriptsController"/> class.
         /// Constructor to Intialize.
         /// </summary>
@@ -61,6 +40,7 @@
         /// <param name="httpContextAccessor">The httpContextAccessor.</param>
         /// <param name="hostingEnv">The hostingEnv.</param>
         /// <param name="actionDescriptorProvider">The actionDescriptorProvider.</param>
+        /// <param name="fileProvider">The file provider.</param>
         public ScriptsController(IScript script, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, IFileProvider fileProvider)
              : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider)
         {
@@ -94,7 +74,7 @@
         [ModuleAuthorize(permissionType: "update")]
         public async Task<IActionResult> SaveScript([FromBody]Script script)
         {
-            Script script1 = await this.scriptEditor.SaveScript(script, this.UserLogin, this.AuthenticationToken);
+            _ = await this.scriptEditor.SaveScript(script, this.UserLogin, this.AuthenticationToken);
             return new OkObjectResult(script);
         }
 
@@ -126,7 +106,6 @@
             return new OkObjectResult(string.Empty);
         }
 
-
         /// <summary>
         /// Retruns list of scripts.
         /// </summary>
@@ -136,12 +115,13 @@
         [ModuleAuthorize(permissionType: "view")]
         public ActionResult<ScriptEditorList> GetScripts()
         {
-            ScriptEditorList scriptEditorList = new ScriptEditorList();
-            scriptEditorList.Embedded = new EditorList();
+            ScriptEditorList scriptEditorList = new ScriptEditorList
+            {
+                Embedded = new EditorList(),
+            };
             scriptEditorList.Embedded.List = this.scriptEditor.GetScripts(this.UserLogin);
             scriptEditorList.Options = this.CreateAccessLinks(string.Empty);
             return new OkObjectResult(scriptEditorList);
         }
-
     }
 }
