@@ -33,10 +33,10 @@ export class FraudAnalyticsSuiteComponent implements OnInit, OnChanges {
   constructor(private helper: GeneralsystemparameterService) { }
 
   ngOnInit() {
-    if (this.parentFormGroup.get('fileLocationSelection').value === 1) {
+    if (this.parentFormGroup.get('fileLocationSelection').value == 1) {
       this.isFTPLocation = true;
       this.isSharedLocation = false;
-    } else if (this.parentFormGroup.get('fileLocationSelection').value === 2) {
+    } else if (this.parentFormGroup.get('fileLocationSelection').value == 2) {
       this.isFTPLocation = false;
       this.isSharedLocation = true;
     } else {

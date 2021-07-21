@@ -1,0 +1,24 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label id="lbl_ThemeMode" [text]="resources | resource: 'lblThemeMode'"></dxc-label>
+      <div>
+        <dxc-switch [checked]="isDarkThemeOn" ariaLabelledBy="lbl_ThemeMode" margin="small"
+          (onChange)="themeChange($event)"></dxc-switch>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_ThemeColor" [text]="resources | resource: 'lblThemeColor'"></dxc-label>
+      <div>
+        <span [ngClass]="{ active: colors.active}" role="button" tabindex="0" aria-label="colors.color"
+          *ngFor="let colors of themeColors" (click)="changeThemeColor(colors.color)" tabindex="0" role="button"
+          [ngStyle]="{'background-color': colors.color, 'border-color': colors.color}" class="theme-color">
+          <i>
+            <mat-icon aria-hidden="true" class="mat-icon material-icons mat-icon-no-color notranslate" role="img">
+              check</mat-icon>
+          </i>
+        </span>
+      </div>
+    </div>
+  </div>
+</div>

@@ -2,7 +2,7 @@ import { List } from 'immutable';
 import { DxcResizeService } from '@dxc-technology/halstack-angular';
 import { Router } from '@angular/router';
 import { RouteNavigationService, IRoute, ClaimsModule } from './../../services/route-navigation.service';
-import { Component, OnInit, Output, EventEmitter, ViewChild, ElementRef, HostListener } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, ViewChild, ElementRef, HostListener, Input } from '@angular/core';
 import { ModuleNames } from 'ag-grid-community';
 import { MenuConfigurationService } from './menu-configuration.service';
 import { delay } from 'rxjs/operators';
@@ -58,7 +58,9 @@ export class MenuConfigurationComponent implements OnInit {
   @ViewChild('dialogend', { read: ElementRef, static: false }) dialogend: ElementRef;
 
   @Output() clickEvent = new EventEmitter<any>();
- 
+  @Input() isMenuOpen: boolean = false;
+  @Output() menuOpenChange: EventEmitter<boolean> = new EventEmitter<boolean>();
+
   constructor(private router: Router,
     private routeNavigationService: RouteNavigationService,
     private menuConfigService: MenuConfigurationService,
@@ -99,6 +101,10 @@ export class MenuConfigurationComponent implements OnInit {
         this.returntoend.nativeElement.focus();
       }
     }
+  }
+
+  closeMenu() {
+    this.menuOpenChange.emit(!this.isMenuOpen);
   }
 
   changeMenu = (menu) => {

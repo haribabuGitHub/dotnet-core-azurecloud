@@ -50,6 +50,11 @@
                   <app-generalsection [resources]="resources" [parentFormGroup]="claimsForm">
                   </app-generalsection>
                 </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'uisettings'">
+                  <app-user-interface-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                    [parentFormGroup]="claimsForm">
+                  </app-user-interface-section>
+                </ng-container>
                 <ng-container *ngIf="selectedSectionName === 'policysection'">
                   <app-policysection [resources]="resources" [parentFormGroup]="claimsForm">
                   </app-policysection>

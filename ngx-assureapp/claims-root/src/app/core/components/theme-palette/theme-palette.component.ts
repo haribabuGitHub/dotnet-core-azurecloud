@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit, HostListener, Output, EventEmitter } from '@angular/core';
+import { Component, Inject, OnInit, HostListener, Output, EventEmitter, Input } from '@angular/core';
 import { ThemeService, LocalStorageService, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
 import { lightTheme, darkTheme } from '../../../../assets/themesProperties';
 import * as Color from "color";
@@ -13,7 +13,9 @@ export class ThemePaletteComponent implements OnInit {
   selectedTheme = this.localStorageService.get('theme') as string;
   selectedThemeColor = this.localStorageService.get('themecolor') as string;
   isDarkThemeOn = this.selectedTheme == 'dark';
-  
+
+  @Input() isThemeOpen: boolean = false;
+  @Output() themeOpenChange: EventEmitter<boolean> = new EventEmitter<boolean>();
   themeColors: Array<any> = [
     {
       'color': '#a970e8',
@@ -23,7 +25,7 @@ export class ThemePaletteComponent implements OnInit {
   constructor(@Inject("ThemeService") private themeService: ThemeService,
     private localStorageService: LocalStorageService,
     private configService: ConfigurationsetupService) {
-    this.themeColors = this.configService && this.configService.configservice && this.configService.configservice.ThemeColors ? this.configService.configservice.ThemeColors : this.themeColors;
+    this.themeColors = this.configService && this.configService.configservice && this.configService.configservice.ThemeColors ? Object.assign([], this.themeColors, this.configService.configservice.ThemeColors) : this.themeColors;
   }
 
   ngOnInit() {
@@ -34,6 +36,10 @@ export class ThemePaletteComponent implements OnInit {
     this.selectedThemeColor = color;
     this.localStorageService.set('themecolor', color);
     this.updatePropertyColor();
+  }
+
+  closeTheme() {
+    this.themeOpenChange.emit(!this.isThemeOpen);
   }
 
   themeChange(event) {

@@ -1321,13 +1321,13 @@ dxc-input-text .mat-form-field-wrapper {
   width: 100%;
 }
 
-*:focus {
-  box-shadow: 0 2px 0 0px var(--high-light-text-color) !important;
-}
+// *:focus {
+//   box-shadow: 0 2px 0 0px var(--high-light-text-color) !important;
+// }
 
-* {
-  outline: none !important;
-}
+// * {
+//   outline: none !important;
+// }
 
 .icon-dxc.icon-primary:focus {
   box-shadow: 0 0px 0 2px #4c9aff !important;
@@ -1968,3 +1968,7 @@ dxc-paginator .labels-container {
 .mat-form-field.disabled textarea {
   color: var(--textarea-disabledFontColor) !important;
 } 
+
+::ng-deep.mat-button-focus-overlay {
+  background-color: var(--transparent-color)!important;
+}

@@ -64,6 +64,14 @@
   min-height: 53px;
 }
 
+::ng-deep .navbar button{
+  padding: 0px;
+}
+
+::ng-deep.mat-button-focus-overlay {
+  background-color: var(--transparent-color) !important;
+}
+
 .navbar .navbar-contents {
   display: flex;
   flex-grow: 1;

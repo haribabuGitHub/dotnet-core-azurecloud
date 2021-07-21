@@ -9,15 +9,15 @@
     <span class="navbar-brand brand-logo-mini d-md-none d-none"></span>
   </div>
   <div class="navbar-menu-wrapper d-flex align-items-stretch">
-    <ul class="navbar-nav navbar-nav-left d-none d-sm-block">
-      <li class="nav-item nav-profile">
-        <a class="nav-link px-0 pt-0 pb-0 mr-0 ml-0" aria-expanded="false">
+    <ul class="navbar-nav navbar-nav-left d-none d-sm-block" data-role="list">
+      <li class="nav-item nav-profile" data-role="listitem">
+        <a class="nav-link px-0 pt-0 pb-0 mr-0 ml-0" tabindex="0">
           <i class="mdi mdi-database mdi-icon-color" id="fullscreen-button"></i>
           <span class="m-1">{{currentDSN}} </span>
         </a>
       </li>
-      <li class="nav-item nav-profile">
-        <a class="nav-link px-0 pt-0 pb-0" aria-expanded="false">
+      <li class="nav-item nav-profile" data-role="listitem">
+        <a class="nav-link px-0 pt-0 pb-0" tabindex="0">
           <i class="mdi mdi-camera-metering-partial mdi-icon-color" id="fullscreen-button"></i>
           <span class="m-1">{{currentView}}</span>
         </a>
@@ -25,72 +25,65 @@
     </ul>
     <div class="navbar-nav navbar-nav-right">
       <div class="user d-sm-inline-block">
-        <button class="btn btn-empty p-0 cursorText" type="button" data-toggle="dropdown" aria-haspopup="true"
-          aria-expanded="false">
-          <span>
+        <dxc-button class="p-0 mx-1" type="button" data-toggle="dropdown" mode="secondary" [border]="false" aria-haspopup="true"
+          [attr.aria-expanded]="false">
+          <dxc-button-icon>
             <img *ngIf="!showDefaultImage" [src]="userPhoto" tabindex="0" class="thumbnail mx-2" alt="">
-            <dxc-button *ngIf="showDefaultImage" size="small" role="image" id="userlogo" [border]="true " [title]="">
-              <dxc-button-icon>
-                <span class="icon-dxc-wrapper">
-                  <mat-icon class="mat-icon material-icons">person_outline</mat-icon>
-                </span>
-              </dxc-button-icon>
-            </dxc-button>
-          </span><span class="name d-sm-inline-block">
-            {{useLoginName}}</span>
-        </button>
+            <span class="icon-dxc-wrapper" *ngIf="showDefaultImage">
+              <mat-icon class="mat-icon material-icons">person_outline</mat-icon>
+            </span>
+            <span class="name d-sm-inline-block pt-2">
+              {{useLoginName}}
+            </span>
+          </dxc-button-icon>
+        </dxc-button>
       </div>
       <div class="d-sm-inline-block align-middle">
         <div class="position-relative d-inline-block">
-          <button class="header-icon btn btn-empty px-2 pt-1 pb-0" type="button" aria-label="Utility Menu"
-            (click)="openTheme()" matTooltip="Theme" id="notificationButton" data-toggle="dropdown" aria-haspopup="true"
-            aria-expanded="false">
-            <mat-icon id="notificationButtonIcon" _ngcontent-lae-c3=""
-              class="mat-icon material-icons mat-icon-no-color notranslate" role="img" aria-hidden="true">
-              auto_fix_high </mat-icon>
-          </button>
+          <dxc-button class="p-0 mx-1" type="button" size="small" mode="secondary" [border]="false"
+            aria-label="Change theme" (onClick)="openTheme()" matTooltip="Change theme" id="notificationButton"
+            data-toggle="dropdown" aria-haspopup="true" [attr.aria-expanded]="isThemeOpen">
+            <dxc-button-icon>
+              <mat-icon id="notificationButtonIcon" _ngcontent-lae-c3=""
+                class="mat-icon material-icons mat-icon-no-color notranslate" role="img" aria-hidden="true">
+                auto_fix_high </mat-icon>
+            </dxc-button-icon>
+          </dxc-button>
           <div class="menu-arrow-up" *ngIf="isThemeOpen"></div>
         </div>
       </div>
       <div class="d-sm-inline-block align-middle">
         <div class="position-relative d-inline-block">
-          <button class="header-icon btn btn-empty px-2 pt-1 pb-0" type="button" aria-label="Utility Menu"
-            (click)="open()" matTooltip="Menu" id="notificationButton" data-toggle="dropdown" aria-haspopup="true"
-            aria-expanded="false">
-            <mat-icon id="notificationButtonIcon" _ngcontent-lae-c3=""
-              class="mat-icon material-icons mat-icon-no-color notranslate" role="img" aria-hidden="true">
-              list </mat-icon>
-          </button>
+          <dxc-button class="p-0 mx-1" type="button" size="small" mode="secondary" [border]="false"
+            aria-label="Menu" (onClick)="open()" matTooltip="Menu" id="notificationButton" data-toggle="dropdown"
+            aria-haspopup="true" [attr.aria-expanded]="isMenuOpen">
+            <dxc-button-icon>
+              <mat-icon id="notificationButtonIcon" class="mat-icon material-icons mat-icon-no-color notranslate"
+                role="img" aria-hidden="true">
+                list </mat-icon>
+            </dxc-button-icon>
+          </dxc-button>
           <div class="menu-arrow-up" *ngIf="isMenuOpen"></div>
         </div>
-      </div>      
+      </div>
       <div class="d-inline-block align-middle">
         <div class="position-relative d-sm-inline-block">
-          <button class="header-icon btn btn-empty px-2 pt-1 pb-0" type="button" (click)="logout()"
-            [matTooltip]="config.configservice.Resource.logout" id="notificationButton" data-toggle="dropdown"
-            [attr.aria-label]="config.configservice.Resource.logout" aria-haspopup="true" aria-expanded="false">
-            <mat-icon _ngcontent-lae-c3="" class="mat-icon material-icons mat-icon-no-color notranslate" role="img"
-              aria-hidden="true"> login </mat-icon>
-          </button></div>
+          <dxc-button class="p-0 mx-1" type="button" size="small" mode="secondary" [border]="false"
+            (onClick)="logout()" [matTooltip]="config.configservice.Resource.logout" id="notificationButton"
+            data-toggle="dropdown" [attr.aria-label]="config.configservice.Resource.logout">
+            <dxc-button-icon>
+              <mat-icon class="mat-icon material-icons mat-icon-no-color notranslate" role="img" aria-hidden="true">
+                login </mat-icon>
+            </dxc-button-icon>
+          </dxc-button>
+        </div>
       </div>
     </div>
   </div>
   <div class="menupanel" *ngIf="isMenuOpen">
-    <a href="javascript:void(0);" role="link" target="_self" class="mr-2 view-icon closeIcon menuclose"
-      matTooltip="Close" (click)="open()">
-      <mat-icon class="mat-icon material-icons mat-icon-no-color">
-        close
-      </mat-icon>
-    </a>
-    <app-menu-configuration (clickEvent)="menuClick($event)" class="w-100"></app-menu-configuration>
+    <app-menu-configuration (clickEvent)="menuClick($event)" [isMenuOpen]="isMenuOpen" (menuOpenChange)="isMenuOpen=$event" class="w-100"></app-menu-configuration>
   </div>
   <div class="themepanel col-md-3" *ngIf="isThemeOpen">
-    <a href="javascript:void(0);" role="link" target="_self" class="mr-2 view-icon closeIcon menuclose"
-      matTooltip="Close" (click)="openTheme()">
-      <mat-icon class="mat-icon material-icons mat-icon-no-color">
-        close
-      </mat-icon>
-    </a>
-    <app-theme-palette class="w-100"></app-theme-palette>
+    <app-theme-palette class="w-100" [isThemeOpen]="isThemeOpen" (themeOpenChange)="isThemeOpen=$event"></app-theme-palette>
   </div>
 </nav>

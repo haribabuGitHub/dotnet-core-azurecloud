@@ -76,6 +76,7 @@ import {
   DxcToolbarModule, DxcModalFormModule, DxcListModule, DxcLookupModule, DxcNumberModule, DxcTimeModule, DxcCrudTableModule
 } from '@dxc-technology/halstack-angular';
 import { WorkflowSectionComponent } from './workflow-section/workflow-section.component';
+import { UserInterfaceSectionComponent } from './user-interface-section/user-interface-section.component';
 
 @NgModule({
   imports: [
@@ -179,7 +180,8 @@ import { WorkflowSectionComponent } from './workflow-section/workflow-section.co
     CasemanagementSectionComponent,
     PapervisionSectionComponent, 
     MediainterfaceSectionComponent,
-    WorkflowSectionComponent
+    WorkflowSectionComponent,
+    UserInterfaceSectionComponent
   ]
 })
 export class GeneralsystemparameterModule { }
