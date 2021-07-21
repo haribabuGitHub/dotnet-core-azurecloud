@@ -890,7 +890,7 @@ a {
 }
 
 .ngx-timepicker {
-  border-bottom: 1px solid rgba(0, 0, 0) !important;
+  border-bottom: 1px solid var(--mat-form-field-appearance-standard-color) !important;
 }
 
 .ngx-timepicker-control--active:after {
@@ -1538,7 +1538,7 @@ h5,
 
 .spinner-overlay div:first-child {
   top: 50vh;
-  z-index: 9999;
+  z-index: 0;
 }
 
 .fr-toolbar.fr-top {
@@ -1558,6 +1558,9 @@ h5,
 .fr-box.fr-basic .fr-wrapper {
   background: var(--froala-toolbar-bg-color);
   border: 1px solid var(--froala-toolbar-border-color);
+}
+.fr-box.fr-basic .fr-element {
+  color: var(--search_font_color) !important;
 }
 
 .fr-second-toolbar {
@@ -1663,8 +1666,7 @@ dxc-paginator .paginator-container {
 .alert-info {
   color: #3195a5;
   background-color: #213338;
-  border: none;
-  border-radius: 50px;
+  border: none;  
   padding: 1rem 0rem 0rem 1rem;
 }
 
@@ -1848,6 +1850,7 @@ mat-month-view .mat-calendar-body-cell-content {
 }
 .ngx-timepicker-control__input {
 background: var(--transparent) !important;
+color: var(--search_font_color) !important;
 }
 .ngx-timepicker-control__arrow {
 color: var(--text-muted-color) !important;
@@ -1967,6 +1970,72 @@ dxc-paginator .labels-container {
 }
 .mat-form-field.disabled textarea {
   color: var(--textarea-disabledFontColor) !important;
+}
+.period-control__button {
+  color: var(--search_font_color) !important;
+}
+
+.period-control__arrow {
+  color: var(--search_font_color) !important;
+}
+
+.ngx-material-timepicker-toggle {
+  color: var(--search_font_color) !important;
+}
+.period-selector {
+  background-color:var(--header-background_color)!important;
+  }
+  
+  .period-selector__button--active {
+   color: var(--search_font_color) !important;
+  }
+  
+.timepicker__header {
+  background-color: var(--tab-underline-color) !important;
+}
+
+.timepicker__actions {
+  background-color: var(--header-background_color) !important;
+}
+
+.timepicker__body {
+  background-color: var(--header-background_color) !important;
+}
+
+.timepicker-button {
+  color: var(--icon_color) !important;
+}
+.clock-face__number > span.active {
+  background-color: var(--header-background_color) !important;
+  color: var(--icon_color) !important;
+}
+.clock-face {
+  background-color: var(--menupanel-center-background_color)!important;
+}
+.clock-face__clock-hand {
+  background-color: var(--icon_color) !important;
+}
+.alert-info {
+  color: var(--search_font_color) !important;
+  background-color: var(--icon_border_color)!important;
+}
+.period-selector__button:focus {
+  background-color: var(--header-background_color)!important;
+}
+.period-control__button:not(.period-control__button--disabled):focus:after {
+  background-color: var(--transparent)!important;
+  }
+  .ngx-material-timepicker-toggle {
+    border-radius: 0% !important;
+  }
+  .mat-elevation-z4 {    
+   background: var(--header-background_color) !important;
+}
+.mat-form-field-ripple {
+  background-color: var(--tab-underline-color) !important;
+}
+.mat-form-field.mat-focused .mat-form-field-ripple {
+background-color: var(--tab-underline-color) !important;
 } 
 
 ::ng-deep.mat-button-focus-overlay {
