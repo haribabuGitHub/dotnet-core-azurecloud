@@ -372,6 +372,17 @@
                     [parentFormGroup]="claimsForm"></app-copart-section>
                     
                 </ng-container>  
+              
+              <ng-container *ngIf="selectedSectionName === 'oneincsettingmodule'">
+               <app-oneinc-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                 [parentFormGroup]="claimsForm"></app-oneinc-section>
+                 
+             </ng-container> 
+             <ng-container *ngIf="selectedSectionName === 'verisksettingmodule'">
+              <app-verisk-section [onLoad]="isFormDataLoaded" [resources]="resources"
+                [parentFormGroup]="claimsForm"></app-verisk-section>
+                
+            </ng-container>
               </div>
             </div>
           </div>

@@ -3132,5 +3132,150 @@ namespace Utilities.Application.Models
         /// Gets or sets the UseWorkflow Activation Code.
         /// </summary>
         public string UseWorkflowActivationCode { get; set; }
+
+         /// <summary>
+        /// Gets or sets the Activation code to enable OneInc .
+        /// </summary>
+	
+		 public string UseOneIncActivationCode { get; set; } 
+
+        /// <summary>
+        /// Gets or sets the UseOneInc.
+        /// </summary>
+        /// <value>
+        /// UseOneInc.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseOneInc']")]
+        public bool UseOneInc { get; set; }
+         /// <summary>
+        /// Gets or sets the OneIncUrl.
+        /// </summary>
+        /// <value>
+        /// OneIncUrl.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='OneIncUrl']")]
+        public string OneIncUrl { get; set; }
+
+         /// <summary>
+        /// Gets or sets the OneIncUserId.
+        /// </summary>
+        /// <value>
+        /// OneIncUserId.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='OneIncUserId']")]
+        public string OneIncUserId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the OneIncPwd.
+        /// </summary>
+        /// <value>
+        /// OneIncPwd.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='OneIncPwd']")]
+        public string OneIncPwd { get; set; }
+
+         /// <summary>
+        /// Gets or sets the OneIncClientId.
+        /// </summary>
+        /// <value>
+        /// OneIncClientId.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='OneIncClientId']")]
+        public string OneIncClientId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the OneIncMicroserviceUrl.
+        /// </summary>
+        /// <value>
+        /// OneIncMicroserviceUrl.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='OneIncMicroserviceUrl']")]
+        public string OneIncMicroserviceUrl { get; set; }
+
+          /// <summary>
+        /// Gets or sets the Activation code to enable Verisk .
+        /// </summary>
+	
+		 public string UseVeriskActivationCode { get; set; } 
+
+         /// <summary>
+        /// Gets or sets the UseVerisk.
+        /// </summary>
+        /// <value>
+        /// UseVerisk.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseVerisk']")]
+        public bool UseVerisk { get; set; }
+         /// <summary>
+        /// Gets or sets the VeriskAuthToken.
+        /// </summary>
+        /// <value>
+        /// VeriskAuthToken.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='VeriskAuthToken']")]
+        public string VeriskAuthToken { get; set; }
+
+         /// <summary>
+        /// Gets or sets the HailService.
+        /// </summary>
+        /// <value>
+        /// HailService.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='HailService']")]
+        public string HailService { get; set; }
+
+        /// <summary>
+        /// Gets or sets the HailHistoryService.
+        /// </summary>
+        /// <value>
+        /// HailHistoryService.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='HailHistoryService']")]
+        public string HailHistoryService { get; set; }
+
+         /// <summary>
+        /// Gets or sets the WindService.
+        /// </summary>
+        /// <value>
+        /// WindService.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='WindService']")]
+        public string WindService { get; set; }
+
+        /// <summary>
+        /// Gets or sets the WindHistoryService.
+        /// </summary>
+        /// <value>
+        /// WindHistoryService.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='WindHistoryService']")]
+        public string WindHistoryService { get; set; }
+
+         /// <summary>
+        /// Gets or sets the LightningService.
+        /// </summary>
+        /// <value>
+        /// LightningService.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='LightningService']")]
+        public string LightningService { get; set; }
+
+          /// <summary>
+        /// Gets or sets the LightningHistoryService.
+        /// </summary>
+        /// <value>
+        /// LightningHistoryService.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='LightningHistoryService']")]
+        public string LightningHistoryService { get; set; }
+
+          /// <summary>
+        /// Gets or sets the VeriskMicroserviceUrl.
+        /// </summary>
+        /// <value>
+        /// VeriskMicroserviceUrl.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='VeriskMicroserviceUrl']")]
+        public string VeriskMicroserviceUrl { get; set; }
     }
 }

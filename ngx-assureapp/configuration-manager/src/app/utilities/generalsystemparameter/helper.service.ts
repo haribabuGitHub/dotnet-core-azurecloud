@@ -447,6 +447,23 @@ export class GeneralsystemparameterService {
       copartSellerCodeSold: [{ value: '', disabled: true }, Validators.required],
       useEventPIAtClaimLevel: [false],
       copartUrl: [{ value: '', disabled: true }, Validators.required],
+      useOneInc: [false],  
+      useOneIncActivationCode: [''],
+      oneIncUrl: [{ value: '', disabled: true }, Validators.required],
+      oneIncUserId: [{ value: '', disabled: true }, Validators.required],
+      oneIncPwd: [{ value: '', disabled: true }, Validators.required],
+      oneIncClientId: [{ value: '', disabled: true }, Validators.required],
+      oneIncMicroserviceUrl: [{ value: '', disabled: true }, Validators.required],
+      useVerisk: [false],  
+      useVeriskActivationCode: [''],
+      veriskAuthToken: [{ value: '', disabled: true }, Validators.required],
+      hailService: [{ value: '', disabled: true }, Validators.required],
+      hailHistoryService: [{ value: '', disabled: true }, Validators.required],
+      windService: [{ value: '', disabled: true }, Validators.required],
+      windHistoryService: [{ value: '', disabled: true }, Validators.required],
+      lightningService: [{ value: '', disabled: true }, Validators.required],
+      lightningHistoryService: [{ value: '', disabled: true }, Validators.required],
+      veriskMicroserviceUrl: [{ value: '', disabled: true }, Validators.required],
       
     });
 
@@ -636,6 +653,8 @@ export class GeneralsystemparameterService {
       { name: 'xybionsettingmodule', title: resource.xybionsettingmodule.description },
       { name: 'premonitionsettingmodule', title: resource.premonitionsettingmodule.description },
       { name: 'copartsettingmodule', title: resource.copartsettingmodule.description },
+      { name: 'oneincsettingmodule', title: resource.oneincsettingmodule.description },
+      { name: 'verisksettingmodule', title: resource.verisksettingmodule.description },
     ]);
     return thirdPartySectionList;
   }

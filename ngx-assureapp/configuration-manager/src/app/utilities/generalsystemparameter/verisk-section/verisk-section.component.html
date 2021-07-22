@@ -1,0 +1,95 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+      <div class="col-md-4">
+        <dxc-label id="lbl_useVeisk" [text]="resources | resource: 'lblUseVeisk'" infotooltip="true">
+        </dxc-label>
+        <div>
+          
+          <dxc-checkbox id="useVeisk" labelPosition="after" ariaLabelledBy="lbl_useVeisk" formControlName="useVerisk">
+          </dxc-checkbox>
+        </div>
+      </div>
+  
+    </div>
+    <div class="row">
+      <div class="col-md-3">
+        <dxc-label id="lbl_VeriskAuthToken" [text]="resources | resource: 'lblVeriskAuthToken'">
+        </dxc-label>
+        <div>
+          <dxc-input-text id="veriskAuthToken" ariaLabelledBy="lbl_VeriskAuthToken" [isMasked]="'true'"
+            formControlName="veriskAuthToken">
+          </dxc-input-text>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <dxc-label id="lbl_HailServiceEndpoint" [text]="resources | resource: 'lblHailServiceEndpoint'">
+        </dxc-label>
+        <div>
+          <dxc-input-text id="hailService" ariaLabelledBy="lbl_hailService" 
+            formControlName="hailService">
+          </dxc-input-text>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <dxc-label id="lbl_HailHistoryServiceEndpoint" [text]="resources | resource: 'lblHailHistoryServiceEndpoint'">
+        </dxc-label>
+        <div>
+          <dxc-input-text id="hailHistoryService" ariaLabelledBy="lbl_hailHistoryService"
+           formControlName="hailHistoryService">
+          </dxc-input-text>
+        </div>
+      </div>
+    </div>
+  
+    <div class="row">
+      <div class="col-md-3">
+        <dxc-label id="lbl_WindServiceEndpoint" [text]="resources | resource: 'lblWindServiceEndpoint'">
+        </dxc-label>
+        <div>
+          <dxc-input-text id="windService" ariaLabelledBy="lbl_windService" 
+            formControlName="windService">
+          </dxc-input-text>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <dxc-label id="lbl_WindHistoryServiceEndpoint" [text]="resources | resource: 'lblWindHistoryServiceEndpoint'">
+        </dxc-label>
+        <div>
+          <dxc-input-text id="windHistoryService" ariaLabelledBy="lbl_windHistoryService" 
+            formControlName="windHistoryService">
+          </dxc-input-text>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <dxc-label id="lbl_LightningServiceEndpoint" [text]="resources | resource: 'lblLightningServiceEndpoint'">
+        </dxc-label>
+        <div>
+          <dxc-input-text id="lightningService" ariaLabelledBy="lbl_LightningService" formControlName="lightningService">
+          </dxc-input-text>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+          <dxc-label id="lbl_LightningHistoryServiceEndpoint" [text]="resources | resource: 'lblLightningHistoryServiceEndpoint'">
+          </dxc-label>
+          <div>
+            <dxc-input-text id="lightningHistoryService" ariaLabelledBy="lbl_lightningHistoryService" 
+              formControlName="lightningHistoryService">
+            </dxc-input-text>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <dxc-label id="lbl_lblVeriskMicroserviceUrl" [text]="resources | resource: 'lblVeriskMicroserviceUrl'">
+          </dxc-label>
+          <div>
+            <dxc-input-text id="veriskMicroserviceUrl" ariaLabelledBy="lbl_veriskMicroserviceUrl" 
+              formControlName="veriskMicroserviceUrl">
+            </dxc-input-text>
+          </div>
+        </div>
+        
+      </div>
+    <dxc-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true"
+      [name]="moduleName" (onClose)="closeClick($event)"></dxc-activationcode>
+  

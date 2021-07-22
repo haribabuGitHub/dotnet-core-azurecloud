@@ -77,6 +77,8 @@ import {
 } from '@dxc-technology/halstack-angular';
 import { WorkflowSectionComponent } from './workflow-section/workflow-section.component';
 import { UserInterfaceSectionComponent } from './user-interface-section/user-interface-section.component';
+import { OneincSectionComponent } from './oneinc-section/oneinc-section.component';
+import { VeriskSectionComponent } from './verisk-section/verisk-section.component';
 
 @NgModule({
   imports: [
@@ -182,7 +184,9 @@ import { UserInterfaceSectionComponent } from './user-interface-section/user-int
     PapervisionSectionComponent, 
     MediainterfaceSectionComponent,
     WorkflowSectionComponent,
-    UserInterfaceSectionComponent
+    UserInterfaceSectionComponent,
+    OneincSectionComponent,
+    VeriskSectionComponent
   ]
 })
 export class GeneralsystemparameterModule { }
