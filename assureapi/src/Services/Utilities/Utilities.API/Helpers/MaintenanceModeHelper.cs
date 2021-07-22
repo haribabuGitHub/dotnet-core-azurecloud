@@ -49,14 +49,14 @@ namespace Utilities.API.Helpers
                         {
                             Name = details.Name,
                         };
-                        if (details.Text.ToString().Substring(0, 1) == "0")
+                        if (details.Text.Split('!')[0] == "0")
                         {
                             userdetails.Id = Conversion.ConvertStrToInteger(details.Text[^1..]);
                             userdetails.Type = "Group";
                         }
                         else
                         {
-                            userdetails.Id = Conversion.ConvertStrToInteger(details.Text.Substring(0, 1));
+                            userdetails.Id = Conversion.ConvertStrToInteger(details.Text.Split('!')[0]);
                             userdetails.Type = "User";
                         }
 
