@@ -60,7 +60,6 @@
         private readonly int clientId = 0;
         private readonly string netViewFormsConnString = string.Empty;
         private readonly string userId = string.Empty;
-        private readonly string password = string.Empty;
         private readonly string dsnName = string.Empty;
         private readonly string dsnId = string.Empty;
         private readonly string connString = string.Empty;
@@ -253,7 +252,6 @@
             this.userName = userId;
             this.dsnName = dsnName;
             this.userId = userId;
-            this.password = password;
             this.dsnId = dsnId;
             this.configKeys = configJson;
             this.connectionStrings = ConnectionStringKeys;
@@ -618,11 +616,7 @@
                     {
                         while (objReader.Read())
                         {
-                            StringBuilder builder = new StringBuilder(existingColumns);
-                            builder.Append(objReader["COL_HEADER"].ToString());
-                            builder.Append(", ");
-
-
+                            existingColumns = existingColumns + objReader["COL_HEADER"].ToString() + ",";
                         }
                     }
 
@@ -1856,17 +1850,8 @@
                 this.SetTopDownAndReadOnly(xmlUxDocument, out isTopDown, out isReadOnly);
                 ((XmlElement)xmlUxDocument.GetElementsByTagName("form")[0]).SetAttribute("supp", arrayItem[0].ToString());
                 (xmlUxDocument.SelectSingleNode("//internal[@name='SysFormName']")).Attributes["value"].Value = String.Format("admintracking|{0}", arrayItem[0].ToString());
-
-                inputParam = new Dictionary<string, object>
-                    { { "p_objXMLDocument", xmlUxDocument },
-                        { "p_iClientId",  this.clientId },
-                        { "authToken", paramDetails.authToken },
-                        { "configJson", this.configKeys },
-                        { "p_sUserId", this.userId },
-                        {"dsnName",this.dsnName },
-                   {"ConnectionStringKeys",this.connectionStrings },
-                   {"bAdminTableList",false }
-                    };
+                inputParam.Remove("p_objXMLDocument");
+                inputParam.Add("p_objXMLDocument", xmlUxDocument);
                 UTILITY.AddSuppDefinitionPowerViewUpgrade(inputParam, ref paramDetails.arrayAdminTables, xmlUxDocument, paramDetails.currentMode, string.Empty, paramDetails.currentSection, paramDetails.admintrackingTableType);
                 XsltArgumentList xslArg = new XsltArgumentList();
                 StringWriter sw = new StringWriter();
