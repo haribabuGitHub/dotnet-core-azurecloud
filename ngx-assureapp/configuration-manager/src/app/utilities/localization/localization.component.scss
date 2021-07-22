@@ -3,39 +3,42 @@
     background-color: #673ab7 !important;
 }
 
-.languageDropdownPosition{
+.languageDropdownPosition {
     right: 52px;
     position: relative;
     bottom: 23px;
 }
 
-.languageIconPosition{
+.languageIconPosition {
     position: relative;
     right: 295px;
-    top:9px;
+    top: 9px;
 }
 
-.toolBarPosition{
+.toolBarPosition {
     position: relative;
-     bottom: 68px;
+    bottom: 68px;
 }
 textarea.cdk-textarea-autosize {
     height: 500px !important;
-    width:100%    
-  }
+    width: 100%;
+}
 
-
-.globe-icon{
+.globe-icon {
     top: 12px;
     position: relative;
 }
-.loc-setuphead{
-    position: relative; display: -webkit-inline-box; display: -ms-inline-flexbox; display: inline-flex; vertical-align: middle;
+.loc-setuphead {
+    position: relative;
+    display: -webkit-inline-box;
+    display: -ms-inline-flexbox;
+    display: inline-flex;
+    vertical-align: middle;
 }
 
-@media (max-width:575px){
-    .mob-icon-globle{
-    position: relative;
-    top: 1rem;
-}
+@media (max-width: 575px) {
+    .mob-icon-globle {
+        position: relative;
+        top: 1rem;
+    }
 }
