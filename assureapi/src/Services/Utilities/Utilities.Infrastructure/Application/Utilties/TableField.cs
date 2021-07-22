@@ -29,7 +29,7 @@
         /// <summary>
         /// Database fields mapping string array
         /// </summary>
-        private string[,] arrayFields = {
+        private readonly string[,] arrayFields = {
             {"RowId", "FIELD_ID"},
             {"SeqNo", "SEQ_NUM"},
             {"SuppTblName", "SUPP_TABLE_NAME"},
@@ -56,14 +56,14 @@
             {"AdminTrackDisplayFld","ADMIN_TRACK_DISPLAY_FLD"}
                                       };
 
-        private string userName = string.Empty;
-        private int clientId = 0;
-        private string netViewFormsConnString = string.Empty;
-        private string userId = string.Empty;
-        private string dsnName = string.Empty;
-        private string dsnId = string.Empty;
-        private string securityDsn = string.Empty;
-        private string connString = string.Empty;
+        private readonly string userName = string.Empty;
+        private readonly int clientId = 0;
+        private readonly string netViewFormsConnString = string.Empty;
+        private readonly string userId = string.Empty;
+        private readonly string password = string.Empty;
+        private readonly string dsnName = string.Empty;
+        private readonly string dsnId = string.Empty;
+        private readonly string connString = string.Empty;
 
         /// <summary>
         /// count occurence of Cyclic Dependency
@@ -75,12 +75,141 @@
         /// <summary>
 		/// IConfiguration Service
 		/// </summary>
-        private IConfiguration configKeys;
+        private readonly IConfiguration configKeys;
+
+        struct ParamDetailsStruct
+        {
+            public string authToken;
+            public XmlDocument xmlAdminDocument;
+            public XmlDocument xmlDocument;
+            public DbConnection objConnection;
+            public ArrayList arrayAdminTables;
+            public PowerViewMode currentMode;
+            public UpgradeSection currentSection;
+            public StringBuilder adminTablesCount;
+            public int admintrackingTableType;
+            public string formName;
+            public bool isPowerview;
+            public StringBuilder convertedAspx;
+            public int updateId;
+
+
+
+        }
+        /// <summary>
+        /// MultiParamStruct
+        /// </summary>
+        struct MultiParamStruct
+        {
+            public int fieldId;
+            public string systemTableName;
+            public string systemFieldName;
+            public string userFieldName;
+            public int fieldType;
+            public int fieldSize;
+            public int requiredId;
+            public int patternId;
+            public int lookupId;
+            public int codeFileId;
+            public int groupAssociationId;
+            public string groupAssocArray;
+            public int netVisibleId;
+            public int deleteId;
+            public string groupAssocField;
+            public string patternString;
+            public int helpTextId;
+            public string columns;
+            public int columnNum;
+            public int lob;
+            public int lobWC;
+            public int lobGC;
+            public int lobVA;
+            public int lobNOC;
+            public int lobPC;
+            public bool isAdmin;
+            public int fasReportableId;
+            public int multiSelectId;
+            public int userGroupsId;
+            public int htmltextConfigId;
+            public int lobHC;
+            public string dttmLastUpdated;
+            public int searchId;
+            public int currencyId;
+            public string adminTrackingTableName;
+            public string adminTrackDisplayld;
+
+        }
+        /// <summary>
+        /// MetaDataStruct
+        /// </summary>
+        struct MetaDataStruct
+        {
+            public int fieldId;
+            public string systemTableName;
+            public string userFieldName;
+            public string fieldName;
+            public int fieldType;
+            public int fieldSize;
+            public int deleteId;
+            public bool prevDeleted;
+            public int relatedTableId;
+        }
+        struct SetNodeStruct
+        {
+            public int fieldTypeId;
+            public string tableType;
+            public string userFieldName;
+            public string sysFieldName;
+            public int rowId;
+            public string systemTableName;
+            public int columnNum;
+            public string columns;
+
+        }
+        struct SecondNodeStruct
+        {
+            public int patternId;
+            public string patternText;
+            public int lookupId;
+            public int codeFileId;
+            public string groupAssoField;
+            public string groupAssociation;
+            public int groupAssocId;
+            public string lobName;
+            public int currencyTypeId;
+        }
+        struct ThirdNodeStruct
+        {
+            public int userGroupId;
+            public int htmlTextId;
+            public int netVisibleId;
+            public int searchId;
+            public int deleteId;
+        }
+        struct FourthNodeStruct
+        {
+            public int textFieldSize;
+            public int requiredId;
+            public int fasReportableId;
+            public int multiSelectId;
+        }
+        struct HideLobStruct
+        {
+
+            public int hideLobGC;
+            public int hideLobWC;
+            public int hideLobVA;
+            public int hideLobNOC;
+            public int hideLobHC;
+            public int hideLobPC;
+            public int lob;
+
+        }
 
         /// <summary>
         /// Connection String List property
         /// </summary>
-        private ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
 
         /// <summary>
         /// Default constructor with connection string
@@ -124,10 +253,10 @@
             this.userName = userId;
             this.dsnName = dsnName;
             this.userId = userId;
+            this.password = password;
             this.dsnId = dsnId;
             this.configKeys = configJson;
             this.connectionStrings = ConnectionStringKeys;
-            this.securityDsn = ConnectionStringKeys.RMXSecurity;
             this.netViewFormsConnString = ConnectionStringKeys.ViewDataSource;
 
             this.Initialize();
@@ -143,7 +272,310 @@
             base.InitFields(arrayFields);
             base.Initialize();
         }
+        private void GetFieldData(ref XmlNode objNode, ref XmlDocument objXmlDocument, string sysFieldName, string systemTableName)
+        {
+            bool isCyclicCase = default(bool);
+            string message = string.Empty;
+            XmlNode objTmp = objXmlDocument.SelectSingleNode("//control[@name='AssoField']");
+            string sAssoField = objTmp.InnerText;
+            if (!string.IsNullOrEmpty(sAssoField))
+            {
+                if (sAssoField.IndexOf("'") >= 0)
+                {
+                    sAssoField = sAssoField.Replace("'", "`");
+                }
 
+                objNode = objXmlDocument.SelectSingleNode("//control[@name='SysFieldName']");
+                if (objNode != null)
+                {
+                    sysFieldName = objNode.InnerText;
+                }
+
+                objNode = objXmlDocument.SelectSingleNode("//control[@name='SysTableName']");
+                if (objNode != null)
+                {
+                    systemTableName = objNode.InnerText;
+                }
+
+                isCyclicCase = this.CheckCyclicDependency(systemTableName, sysFieldName, sAssoField, out message);
+                if (isCyclicCase)
+                {
+                    throw new System.InvalidOperationException(message);
+                }
+            }
+        }
+        private void ProcessXmlDocument(ref XmlDocument objXmlDocument, XmlNode objListType, ref XmlNode objNode, string sysFieldName, string systemTableName, string tableType)
+        {
+            XmlNodeList objNodeList = null;
+            XmlNode objNodeCodeList = null;
+            XmlNode objTemp = null;
+            string sourceField = string.Empty;
+            string sourceFieldTemp = string.Empty;
+            sourceField = objXmlDocument.SelectSingleNode("//control[@name='SourceField']/@value").InnerText;
+            objNodeList = objXmlDocument.SelectNodes("//control[@name='SourceField']//option");
+            foreach (XmlNode objNod in objNodeList)
+            {
+                sourceFieldTemp = ((XmlElement)objNod).GetAttribute("value");
+                if (sourceFieldTemp == sourceField && sourceField.IndexOf("'") >= 0)
+                {
+
+                    objListType.InnerText = objListType.InnerText.Replace("'", "`");
+                    ((XmlElement)objNod).SetAttribute("value", objListType.InnerText);
+                    ((XmlElement)objNod).SetAttribute("label", objListType.InnerText);
+
+
+                    break;
+                }
+            }
+
+            objXmlDocument.SelectSingleNode("//control[@name='AssoField']").InnerText = ((XmlElement)objXmlDocument.SelectSingleNode("//control[@name='SourceField']//option[@value='" + objListType.InnerText + "']")).GetAttribute("fieldname");
+
+            if (objListType.InnerText.IndexOf("`") >= 0)
+            {
+                XmlNode objNodeOption = objXmlDocument.SelectSingleNode("//control[@name='SourceField']//option[@value='" + objListType.InnerText + "']");
+                objListType.InnerText = objListType.InnerText.Replace("`", "'");
+                ((XmlElement)objNodeOption).SetAttribute("value", objListType.InnerText);
+                ((XmlElement)objNode).SetAttribute("value", objListType.InnerText);
+            }
+
+            objNodeCodeList = objXmlDocument.SelectSingleNode("//control[@name='GAList']");
+            this.SourceFieldChanged(objXmlDocument);
+            objNodeCodeList.InnerText = string.Empty;
+            objListType.InnerText = string.Empty;
+            objNode = objXmlDocument.SelectSingleNode("//control[@name='FieldType']");
+            if (objNode != null)
+            {
+                if (((XmlElement)objNode).GetAttribute("value") == string.Empty)
+                {
+                    ((XmlElement)objNode).SetAttribute("value", objXmlDocument.SelectSingleNode("//control[@name='hdnFieldType']").InnerText);
+                    objTemp = objXmlDocument.SelectSingleNode("//form");
+                    ((XmlElement)objTemp).Attributes["title"].Value = "Modify Field";
+                    objTemp = objXmlDocument.SelectSingleNode("//group");
+                    ((XmlElement)objTemp).Attributes["title"].Value = "Add/Edit Field";
+                }
+
+                if (((XmlElement)objNode).GetAttribute("value") == "6" && tableType.Equals("8"))
+                {
+
+                    GetFieldData(ref objNode, ref objXmlDocument, sysFieldName, systemTableName);
+                }
+            }
+        }
+        private XmlDocument FetchXmlDoc(XmlNode objNode, ref XmlDocument objXmlDocument)
+        {
+            XmlNode objTemp = null;
+            if (objNode != null && ((XmlElement)objNode).GetAttribute("value") != string.Empty)
+            {
+                if ((((XmlElement)objNode).GetAttribute("value") != string.Empty))
+                {
+
+                    objTemp = objXmlDocument.SelectSingleNode("//control[@name='hdnFieldType']");
+                    objTemp.InnerText = ((XmlElement)objNode).GetAttribute("value");
+
+                }
+
+                this.LoadCodeFile(objXmlDocument, ((XmlElement)objNode).GetAttribute("value"));
+                if (objXmlDocument.SelectSingleNode("//control[@name='ControlChanged']").InnerText == "FIELDTYPE")
+                {
+                    objXmlDocument.SelectSingleNode("//control[@name='ControlChanged']").InnerText = string.Empty;
+                    return objXmlDocument;
+                }
+            }
+            return objXmlDocument;
+        }
+        private XmlDocument GetXMLDocument(ref XmlNode objNode, ref XmlDocument objXmlDocument, SysSettings objSysSettings, string rowId, string tableType, string sysFieldName, string systemTableName)
+        {
+            XmlNode objTempNode = null;
+            XmlNode objListType = null;
+
+            objTempNode = objXmlDocument.SelectSingleNode("//internal[@name='UseMultiCurrency']");
+            if (objTempNode != null && Conversion.ConvertStrToBool(objSysSettings.UseMultiCurrency.ToString()))
+            {
+                objXmlDocument.SelectSingleNode("//internal[@name='UseMultiCurrency']").InnerText = "true";
+            }
+
+            objTempNode = objXmlDocument.SelectSingleNode("//internal[@name='UseIncidentCollection']");
+            if (objTempNode != null && objSysSettings.UseIncidentCollection < 0)
+            {
+
+                objXmlDocument.SelectSingleNode("//internal[@name='UseIncidentCollection']").InnerText = objSysSettings.UseIncidentCollection.ToString();
+
+            }
+
+            objNode = objXmlDocument.SelectSingleNode("//control[@name='SourceField']");
+            if (objNode != null)
+            {
+                objListType = objXmlDocument.SelectSingleNode("//control[@name='ListType']");
+                if (objListType.InnerText != string.Empty)
+                {
+                    ProcessXmlDocument(ref objXmlDocument, objListType, ref objNode, sysFieldName, systemTableName, tableType);
+
+                    return objXmlDocument;
+                }
+
+                if (tableType == "6" || tableType == "8" && (objXmlDocument.SelectSingleNode("//control[@name='ControlChanged']").InnerText != "FIELDTYPE"))
+                {
+
+                    this.FillListWithSourceFields(objXmlDocument);
+                    if (rowId == string.Empty)
+                    {
+                        objXmlDocument.SelectSingleNode("//control[@name='ControlChanged']").InnerText = string.Empty;
+                        return objXmlDocument;
+                    }
+
+                }
+            }
+
+            objNode = objXmlDocument.SelectSingleNode("//control[@name='FieldType']");
+            objXmlDocument = FetchXmlDoc(objNode, ref objXmlDocument);
+            return objXmlDocument;
+        }
+        private void SetUserOrGroupId(ref XmlDocument objXmlDocument, string rowId, XmlNode objTemp, ref XmlNode objNode)
+        {
+            string sqlQuery = string.Empty;
+            int userOrGroupId = 0;
+            if (objTemp.InnerText == "22" && rowId != string.Empty)
+            {
+
+                sqlQuery = string.Format("Select USER_GROUP_IND from SUPP_USERGROUP_DICT WHERE FIELD_ID = {0}", rowId);
+                object objReturnVal = DbFactory.ExecuteScalar(this.ConnectString, sqlQuery);
+
+                if (objReturnVal != null)
+                {
+                    userOrGroupId = Conversion.ConvertObjToInt(objReturnVal, this.clientId);
+                }
+
+                objTemp = objXmlDocument.SelectSingleNode("//control[@name='ddUsersGroups']");
+                ((XmlElement)objTemp).SetAttribute("value", userOrGroupId.ToString());
+
+            }
+
+            if (((XmlElement)objNode).GetAttribute("value") == "23")
+            {
+                sqlQuery = string.Format("SELECT WEB_LINK_ID FROM SUPP_DICTIONARY WHERE FIELD_ID = {0}", rowId);
+                using (DbReader objReader = DbFactory.GetDbReader(this.ConnectString, sqlQuery))
+                {
+                    while (objReader.Read())
+                    {
+                        ((XmlElement)objXmlDocument.SelectSingleNode("//control[@name='CodeFileId']")).SetAttribute("value", objReader.GetInt32(0).ToString());
+                    }
+                }
+            }
+        }
+        private void FetchXmlDetails(ref XmlDocument objXmlDocument, ref XmlNode objNode, string rowId)
+        {
+
+            XmlNode objTemp = null;
+            if (((XmlElement)objXmlDocument.SelectSingleNode("//control[@name='FieldType']")).GetAttribute("value") != string.Empty)
+            {
+                objNode = objXmlDocument.SelectSingleNode("//control[@name='FieldType']");
+
+                if (((XmlElement)objNode).GetAttribute("value") != string.Empty && (objNode != null))
+                {
+                    objTemp = objXmlDocument.SelectSingleNode("//control[@name='hdnFieldType']");
+                    objTemp.InnerText = ((XmlElement)objNode).GetAttribute("value");
+                    SetUserOrGroupId(ref objXmlDocument, rowId, objTemp, ref objNode);
+                }
+
+
+                this.LoadCodeFile(objXmlDocument, ((XmlElement)objXmlDocument.SelectSingleNode("//control[@name='FieldType']")).GetAttribute("value"));
+            }
+        }
+        private void GetXmlInfo(SysSettings objSysSettings, ref XmlDocument objXmlDocument, string sysFieldName, string systemTableName)
+        {
+            XmlNode objNode = null;
+            string sqlQuery = string.Empty;
+            if (objSysSettings.HistTrackEnable)
+            {
+                objNode = objXmlDocument.SelectSingleNode("//control[@name='SysFieldName']");
+                if (objNode != null)
+                {
+                    sysFieldName = objNode.InnerText;
+                }
+                objNode = objXmlDocument.SelectSingleNode("//control[@name='SysTableName']");
+                if (objNode != null)
+                {
+                    systemTableName = objNode.InnerText;
+                }
+
+                if (sysFieldName != string.Empty && systemTableName != string.Empty)
+                {
+                    sqlQuery = string.Format(@"SELECT COUNT(HC.COLUMN_ID) FROM HIST_TRACK_TABLES HT 
+                                            INNER JOIN HIST_TRACK_DICTIONARY HD ON HT.TABLE_ID=HD.TABLE_ID 
+                                            INNER JOIN HIST_TRACK_COLUMNS HC ON HC.COLUMN_ID=HD.COLUMN_ID 
+                                            WHERE HT.TABLE_NAME = '{0}' AND HD.COLUMN_NAME = '{1}'", systemTableName, sysFieldName);
+                    objNode = objXmlDocument.SelectSingleNode("//control[@name='hdnHistoryTracking']");
+                    if (objNode != null)
+                    {
+                        objNode.InnerText = Convert.ToBoolean(DbFactory.ExecuteScalar(this.ConnectString, sqlQuery)).ToString();
+                    }
+                }
+            }
+        }
+        private void FetchPolicyPermission(ref XmlDocument objXmlDocument, UserLogin userLogin)
+        {
+            XmlNode objNode = null;
+            XmlNode objEnhNode = null;
+            ColLobSettings lobSettings = null;
+            LocalCache objLocalCache = null;
+            XmlElement objNewElement = null;
+            bool isPolEnhALAllowed = false;
+            bool isPolEnhPCAllowed = false;
+            bool isPolEnhGLAllowed = false;
+            bool isPolEnhWCAllowed = false;
+            bool isPolTrackAllowed = false;
+            XmlNode objTrackNode = null;
+            objNode = objXmlDocument.SelectSingleNode("//control[@name='FieldType']");
+            if (objNode != null)
+            {
+                objNode.InnerText = string.Empty;
+
+                for (int ctrlList = 0; ctrlList <= 19; ctrlList++)
+                {
+                    objNewElement = objXmlDocument.CreateElement("option");
+                    objNewElement.SetAttribute("value", ctrlList.ToString());
+                    objNewElement.InnerText = FieldList.TypeToName(ctrlList.ToString());
+                    objNewElement.SetAttribute("label", objNewElement.InnerText);
+                    objNode.AppendChild(objNewElement);
+                }
+
+                objNewElement = objXmlDocument.CreateElement("option");
+                objNewElement.SetAttribute("value", "26");
+                objNewElement.InnerText = FieldList.TypeToName("26");
+                objNewElement.SetAttribute("label", objNewElement.InnerText);
+                objNode.AppendChild(objNewElement);
+            }
+
+            isPolTrackAllowed = userLogin.IsAllowed(UserPermissions.RMB_POLMGT);
+            objTrackNode = objXmlDocument.SelectSingleNode("//internal[@name='TrackPolFlag']");
+            objLocalCache = new LocalCache(base.ConnectString, this.clientId, this.configKeys, this.connectionStrings);
+            lobSettings = new ColLobSettings(base.ConnectString, this.clientId);
+            if (objTrackNode != null && isPolTrackAllowed && (!(lobSettings[objLocalCache.GetCodeId("PC", "LINE_OF_BUSINESS")].UseEnhPolFlag == -1 &&
+                        lobSettings[objLocalCache.GetCodeId("GC", "LINE_OF_BUSINESS")].UseEnhPolFlag == -1 &&
+                        lobSettings[objLocalCache.GetCodeId("WC", "LINE_OF_BUSINESS")].UseEnhPolFlag == -1 &&
+                        lobSettings[objLocalCache.GetCodeId("VA", "LINE_OF_BUSINESS")].UseEnhPolFlag == -1)))
+            {
+                objXmlDocument.SelectSingleNode("//internal[@name='TrackPolFlag']").InnerText = "1";
+            }
+
+
+
+            isPolEnhALAllowed = userLogin.IsAllowed(UserPermissions.RMB_POLMGTAL_ENH);
+            isPolEnhPCAllowed = userLogin.IsAllowed(UserPermissions.RMB_POLMGTPC_ENH);
+            isPolEnhGLAllowed = userLogin.IsAllowed(UserPermissions.RMB_POLMGTGL_ENH);
+            isPolEnhWCAllowed = userLogin.IsAllowed(UserPermissions.RMB_POLMGTWC_ENH);
+
+            objEnhNode = objXmlDocument.SelectSingleNode("//internal[@name='EnhPolFlag']");
+            if (objEnhNode != null && (isPolEnhALAllowed || isPolEnhPCAllowed || isPolEnhGLAllowed || isPolEnhWCAllowed) && (lobSettings[objLocalCache.GetCodeId("PC", "LINE_OF_BUSINESS")].UseEnhPolFlag == -1 ||
+                        lobSettings[objLocalCache.GetCodeId("GC", "LINE_OF_BUSINESS")].UseEnhPolFlag == -1 ||
+                        lobSettings[objLocalCache.GetCodeId("WC", "LINE_OF_BUSINESS")].UseEnhPolFlag == -1 ||
+                        lobSettings[objLocalCache.GetCodeId("VA", "LINE_OF_BUSINESS")].UseEnhPolFlag == -1))
+            {
+
+                objXmlDocument.SelectSingleNode("//internal[@name='EnhPolFlag']").InnerText = "1";
+
+            }
+        }
         /// <summary>
         /// Get the data for a particular id
         /// </summary>
@@ -151,37 +583,20 @@
         /// <returns>xml data and structure</returns>
         public XmlDocument Get(XmlDocument objXmlDocument, UserLogin userLogin)
         {
-            bool isCyclicCase = default(bool);
+
             XmlNode objNode = null;
-            XmlElement objNewElement = null;
-            XmlNode objNodeCodeList = null;
-            XmlNode objListType = null;
-            XmlNode objTemp = null;
             DbReader objReader = null;
-            LocalCache objCache = null;
             string tableType = string.Empty;
             string sqlQuery = string.Empty;
             string rowId = string.Empty;
-            string sourceField = string.Empty;
-            string sourceFieldTemp = string.Empty;
-            XmlNodeList objNodeList = null;
             string sysFieldName = string.Empty;
             string systemTableName = string.Empty;
             SysSettings objSysSettings = null;
-            XmlNode objEnhNode = null;
-            ColLobSettings lobSettings = null;
-            LocalCache objLocalCache = null;
-            XmlNode objTempNode = null;
 
-            bool isPolEnhALAllowed = false;
-            bool isPolEnhPCAllowed = false;
-            bool isPolEnhGLAllowed = false;
-            bool isPolEnhWCAllowed = false;
-            bool isPolTrackAllowed = false;
-            XmlNode objTrackNode = null;
-            int userOrGroupId = 0;
+
             try
             {
+                objSysSettings = new SysSettings(this.ConnectString, this.clientId, this.configKeys, this.connectionStrings);
                 objNode = objXmlDocument.SelectSingleNode("//control[@name='TableType']");
                 if (objNode != null)
                 {
@@ -203,7 +618,11 @@
                     {
                         while (objReader.Read())
                         {
-                            existingColumns = existingColumns + objReader["COL_HEADER"].ToString() + ",";
+                            StringBuilder builder = new StringBuilder(existingColumns);
+                            builder.Append(objReader["COL_HEADER"].ToString());
+                            builder.Append(", ");
+
+
                         }
                     }
 
@@ -227,423 +646,19 @@
                     }
                 }
 
-                objSysSettings = new SysSettings(this.ConnectString, this.clientId, this.configKeys, this.connectionStrings);
 
-                objTempNode = null;
 
-                objTempNode = objXmlDocument.SelectSingleNode("//internal[@name='UseMultiCurrency']");
-                if (objTempNode != null)
-                {
-                    if (Conversion.ConvertStrToBool(objSysSettings.UseMultiCurrency.ToString()))
-                    {
-                        objXmlDocument.SelectSingleNode("//internal[@name='UseMultiCurrency']").InnerText = "true";
-                    }
-                }
-
-                objTempNode = null;
-                objTempNode = objXmlDocument.SelectSingleNode("//internal[@name='UseIncidentCollection']");
-                if (objTempNode != null)
-                {
-                    if (objSysSettings.UseIncidentCollection < 0)
-                    {
-                        objXmlDocument.SelectSingleNode("//internal[@name='UseIncidentCollection']").InnerText = objSysSettings.UseIncidentCollection.ToString();
-                    }
-                }
-
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='SourceField']");
-                if (objNode != null)
-                {
-                    objListType = objXmlDocument.SelectSingleNode("//control[@name='ListType']");
-                    if (objListType.InnerText != string.Empty)
-                    {
-                        sourceField = objXmlDocument.SelectSingleNode("//control[@name='SourceField']/@value").InnerText;
-                        objNodeList = objXmlDocument.SelectNodes("//control[@name='SourceField']//option");
-                        foreach (XmlNode objNod in objNodeList)
-                        {
-                            sourceFieldTemp = ((XmlElement)objNod).GetAttribute("value");
-                            if (sourceFieldTemp == sourceField)
-                            {
-                                if (sourceField.IndexOf("'") >= 0)
-                                {
-                                    objListType.InnerText = objListType.InnerText.Replace("'", "`");
-                                    ((XmlElement)objNod).SetAttribute("value", objListType.InnerText);
-                                    ((XmlElement)objNod).SetAttribute("label", objListType.InnerText);
-                                }
-
-                                break;
-                            }
-                        }
-
-                        objXmlDocument.SelectSingleNode("//control[@name='AssoField']").InnerText = ((XmlElement)objXmlDocument.SelectSingleNode("//control[@name='SourceField']//option[@value='" + objListType.InnerText + "']")).GetAttribute("fieldname");
-
-                        if (objListType.InnerText.IndexOf("`") >= 0)
-                        {
-                            XmlNode objNodeOption = objXmlDocument.SelectSingleNode("//control[@name='SourceField']//option[@value='" + objListType.InnerText + "']");
-                            objListType.InnerText = objListType.InnerText.Replace("`", "'");
-                            ((XmlElement)objNodeOption).SetAttribute("value", objListType.InnerText);
-                            ((XmlElement)objNode).SetAttribute("value", objListType.InnerText);
-                        }
-
-                        objNodeCodeList = objXmlDocument.SelectSingleNode("//control[@name='GAList']");
-                        this.SourceFieldChanged(objXmlDocument);
-                        objNodeCodeList.InnerText = string.Empty;
-                        objListType.InnerText = string.Empty;
-                        objNode = objXmlDocument.SelectSingleNode("//control[@name='FieldType']");
-                        if (objNode != null)
-                        {
-                            if (((XmlElement)objNode).GetAttribute("value") == string.Empty)
-                            {
-                                ((XmlElement)objNode).SetAttribute("value", objXmlDocument.SelectSingleNode("//control[@name='hdnFieldType']").InnerText);
-                                objTemp = objXmlDocument.SelectSingleNode("//form");
-                                ((XmlElement)objTemp).Attributes["title"].Value = "Modify Field";
-                                objTemp = objXmlDocument.SelectSingleNode("//group");
-                                ((XmlElement)objTemp).Attributes["title"].Value = "Add/Edit Field";
-                            }
-
-                            if (((XmlElement)objNode).GetAttribute("value") == "6" && tableType.Equals("8"))
-                            {
-                                string message = string.Empty;
-                                XmlNode objTmp = objXmlDocument.SelectSingleNode("//control[@name='AssoField']");
-                                string sAssoField = objTmp.InnerText;
-                                if (!string.IsNullOrEmpty(sAssoField))
-                                {
-                                    if (sAssoField.IndexOf("'") >= 0)
-                                    {
-                                        sAssoField = sAssoField.Replace("'", "`");
-                                    }
-
-                                    objNode = objXmlDocument.SelectSingleNode("//control[@name='SysFieldName']");
-                                    if (objNode != null)
-                                    {
-                                        sysFieldName = objNode.InnerText;
-                                    }
-
-                                    objNode = objXmlDocument.SelectSingleNode("//control[@name='SysTableName']");
-                                    if (objNode != null)
-                                    {
-                                        systemTableName = objNode.InnerText;
-                                    }
-
-                                    isCyclicCase = this.CheckCyclicDependency(systemTableName, sysFieldName, sAssoField, out message);
-                                    if (isCyclicCase)
-                                    {
-                                        throw new System.InvalidOperationException(message);
-                                    }
-                                }
-                            }
-                        }
-
-                        return objXmlDocument;
-                    }
-
-                    if (tableType == "6" || tableType == "8")
-                    {
-                        if (objXmlDocument.SelectSingleNode("//control[@name='ControlChanged']").InnerText != "FIELDTYPE")
-                        {
-                            this.FillListWithSourceFields(objXmlDocument);
-                            if (rowId == string.Empty)
-                            {
-                                objXmlDocument.SelectSingleNode("//control[@name='ControlChanged']").InnerText = string.Empty;
-                                return objXmlDocument;
-                            }
-                        }
-                    }
-                }
-
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='FieldType']");
-                if (objNode != null)
-                {
-                    if (((XmlElement)objNode).GetAttribute("value") != string.Empty)
-                    {
-                        if (objNode != null)
-                        {
-                            if (((XmlElement)objNode).GetAttribute("value") != string.Empty)
-                            {
-                                objTemp = objXmlDocument.SelectSingleNode("//control[@name='hdnFieldType']");
-                                objTemp.InnerText = ((XmlElement)objNode).GetAttribute("value");
-                            }
-                        }
-
-                        this.LoadCodeFile(objXmlDocument, ((XmlElement)objNode).GetAttribute("value"));
-                        if (objXmlDocument.SelectSingleNode("//control[@name='ControlChanged']").InnerText == "FIELDTYPE")
-                        {
-                            objXmlDocument.SelectSingleNode("//control[@name='ControlChanged']").InnerText = string.Empty;
-                            return objXmlDocument;
-                        }
-                    }
-                }
+                objXmlDocument = GetXMLDocument(ref objNode, ref objXmlDocument, objSysSettings, rowId, tableType, sysFieldName, systemTableName);
 
                 XMLDoc = objXmlDocument;
                 base.Get();
 
-                if (objSysSettings.HistTrackEnable)
-                {
-                    objNode = objXmlDocument.SelectSingleNode("//control[@name='SysFieldName']");
-                    if (objNode != null)
-                    {
-                        sysFieldName = objNode.InnerText;
-                    }
-                    objNode = objXmlDocument.SelectSingleNode("//control[@name='SysTableName']");
-                    if (objNode != null)
-                    {
-                        systemTableName = objNode.InnerText;
-                    }
+                GetXmlInfo(objSysSettings, ref objXmlDocument, sysFieldName, systemTableName);
 
-                    if (sysFieldName != string.Empty && systemTableName != string.Empty)
-                    {
-                        sqlQuery = string.Format(@"SELECT COUNT(HC.COLUMN_ID) FROM HIST_TRACK_TABLES HT 
-                                            INNER JOIN HIST_TRACK_DICTIONARY HD ON HT.TABLE_ID=HD.TABLE_ID 
-                                            INNER JOIN HIST_TRACK_COLUMNS HC ON HC.COLUMN_ID=HD.COLUMN_ID 
-                                            WHERE HT.TABLE_NAME = '{0}' AND HD.COLUMN_NAME = '{1}'", systemTableName, sysFieldName);
-                        objNode = objXmlDocument.SelectSingleNode("//control[@name='hdnHistoryTracking']");
-                        if (objNode != null)
-                        {
-                            objNode.InnerText = Convert.ToBoolean(DbFactory.ExecuteScalar(this.ConnectString, sqlQuery)).ToString();
-                        }
-                    }
-                }
+                FetchXmlDetails(ref objXmlDocument, ref objNode, rowId);
+                FetchPolicyPermission(ref objXmlDocument, userLogin);
 
-                if (((XmlElement)objXmlDocument.SelectSingleNode("//control[@name='FieldType']")).GetAttribute("value") != string.Empty)
-                {
-                    objNode = objXmlDocument.SelectSingleNode("//control[@name='FieldType']");
-                    if (objNode != null)
-                    {
-                        if (((XmlElement)objNode).GetAttribute("value") != string.Empty)
-                        {
-                            if (objNode != null)
-                            {
-                                if (((XmlElement)objNode).GetAttribute("value") != string.Empty)
-                                {
-                                    objTemp = objXmlDocument.SelectSingleNode("//control[@name='hdnFieldType']");
-                                    objTemp.InnerText = ((XmlElement)objNode).GetAttribute("value");
-
-                                    if (objTemp.InnerText == "22")
-                                    {
-                                        if (rowId != string.Empty)
-                                        {
-                                            sqlQuery = string.Format("Select USER_GROUP_IND from SUPP_USERGROUP_DICT WHERE FIELD_ID = {0}", rowId);
-                                            object objReturnVal = DbFactory.ExecuteScalar(this.ConnectString, sqlQuery);
-
-                                            if (objReturnVal != null)
-                                            {
-                                                userOrGroupId = Conversion.ConvertObjToInt(objReturnVal, this.clientId);
-                                            }
-
-                                            objTemp = objXmlDocument.SelectSingleNode("//control[@name='ddUsersGroups']");
-                                            ((XmlElement)objTemp).SetAttribute("value", userOrGroupId.ToString());
-                                        }
-                                    }
-
-                                    if (((XmlElement)objNode).GetAttribute("value") == "23")
-                                    {
-                                        sqlQuery = string.Format("SELECT WEB_LINK_ID FROM SUPP_DICTIONARY WHERE FIELD_ID = {0}", rowId);
-                                        using (objReader = DbFactory.GetDbReader(this.ConnectString, sqlQuery))
-                                        {
-                                            while (objReader.Read())
-                                            {
-                                                ((XmlElement)objXmlDocument.SelectSingleNode("//control[@name='CodeFileId']")).SetAttribute("value", objReader.GetInt32(0).ToString());
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    this.LoadCodeFile(objXmlDocument, ((XmlElement)objXmlDocument.SelectSingleNode("//control[@name='FieldType']")).GetAttribute("value"));
-                }
-
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='FieldType']");
-                if (objNode != null)
-                {
-                    objNode.InnerText = string.Empty;
-
-                    for (int ctrlList = 0; ctrlList <= 19; ctrlList++)
-                    {
-                        objNewElement = objXmlDocument.CreateElement("option");
-                        objNewElement.SetAttribute("value", ctrlList.ToString());
-                        objNewElement.InnerText = FieldList.TypeToName(ctrlList.ToString());
-                        objNewElement.SetAttribute("label", objNewElement.InnerText);
-                        objNode.AppendChild(objNewElement);
-                    }
-
-                    objNewElement = objXmlDocument.CreateElement("option");
-                    objNewElement.SetAttribute("value", "26");
-                    objNewElement.InnerText = FieldList.TypeToName("26");
-                    objNewElement.SetAttribute("label", objNewElement.InnerText);
-                    objNode.AppendChild(objNewElement);
-                }
-
-                isPolTrackAllowed = userLogin.IsAllowed(UserPermissions.RMB_POLMGT);
-                objTrackNode = objXmlDocument.SelectSingleNode("//internal[@name='TrackPolFlag']");
-                objLocalCache = new LocalCache(base.ConnectString, this.clientId, this.configKeys, this.connectionStrings);
-                lobSettings = new ColLobSettings(base.ConnectString, this.clientId);
-                if (objTrackNode != null)
-                {
-                    if (isPolTrackAllowed == true)
-                    {
-                        if (!(lobSettings[objLocalCache.GetCodeId("PC", "LINE_OF_BUSINESS")].UseEnhPolFlag == -1 &&
-                            lobSettings[objLocalCache.GetCodeId("GC", "LINE_OF_BUSINESS")].UseEnhPolFlag == -1 &&
-                            lobSettings[objLocalCache.GetCodeId("WC", "LINE_OF_BUSINESS")].UseEnhPolFlag == -1 &&
-                            lobSettings[objLocalCache.GetCodeId("VA", "LINE_OF_BUSINESS")].UseEnhPolFlag == -1))
-                        {
-                            objXmlDocument.SelectSingleNode("//internal[@name='TrackPolFlag']").InnerText = "1";
-                        }
-                    }
-                }
-
-                isPolEnhALAllowed = userLogin.IsAllowed(UserPermissions.RMB_POLMGTAL_ENH);
-                isPolEnhPCAllowed = userLogin.IsAllowed(UserPermissions.RMB_POLMGTPC_ENH);
-                isPolEnhGLAllowed = userLogin.IsAllowed(UserPermissions.RMB_POLMGTGL_ENH);
-                isPolEnhWCAllowed = userLogin.IsAllowed(UserPermissions.RMB_POLMGTWC_ENH);
-
-                objEnhNode = objXmlDocument.SelectSingleNode("//internal[@name='EnhPolFlag']");
-                if (objEnhNode != null)
-                {
-                    if (isPolEnhALAllowed || isPolEnhPCAllowed || isPolEnhGLAllowed || isPolEnhWCAllowed)
-                    {
-                        if (lobSettings[objLocalCache.GetCodeId("PC", "LINE_OF_BUSINESS")].UseEnhPolFlag == -1 ||
-                            lobSettings[objLocalCache.GetCodeId("GC", "LINE_OF_BUSINESS")].UseEnhPolFlag == -1 ||
-                            lobSettings[objLocalCache.GetCodeId("WC", "LINE_OF_BUSINESS")].UseEnhPolFlag == -1 ||
-                            lobSettings[objLocalCache.GetCodeId("VA", "LINE_OF_BUSINESS")].UseEnhPolFlag == -1)
-                        {
-                            objXmlDocument.SelectSingleNode("//internal[@name='EnhPolFlag']").InnerText = "1";
-                        }
-                    }
-                }
-                objLocalCache = null;
-                if ((tableType == "6" || tableType.Equals("8")) && rowId != string.Empty)
-                {
-                    if (objXmlDocument.SelectSingleNode("//control[@name='SourceField']/option") != null)
-                    {
-                        ((XmlElement)objXmlDocument.SelectSingleNode("//control[@name='SourceField']")).SetAttribute("value", ((XmlElement)objXmlDocument.SelectSingleNode("//control[@name='SourceField']/option[@fieldname='" + objXmlDocument.SelectSingleNode("//control[@name='AssoField']").InnerText + "']")).GetAttribute("value"));
-                    }
-
-                    this.SourceFieldChanged(objXmlDocument);
-                    objNode = objXmlDocument.SelectSingleNode("//control[@name='GAList']");
-                    if (objNode != null)
-                    {
-                        sqlQuery = "SELECT ASSOC_CODE_ID FROM SUPP_ASSOC WHERE FIELD_ID = " + rowId;
-                        using (objReader = DbFactory.GetDbReader(this.ConnectString, sqlQuery))
-                        {
-                            while (objReader.Read())
-                            {
-                                objNewElement = objXmlDocument.CreateElement("Item");
-                                objNewElement.SetAttribute("value", objReader.GetInt32(0).ToString());
-                                switch (((XmlElement)objNode).GetAttribute("type"))
-                                {
-                                    case "codelist":
-                                        objNewElement.InnerText = this.PopulateValueForCode(
-                                            ((XmlElement)objXmlDocument.SelectSingleNode("//control[@name='SourceField']")).GetAttribute("value")
-                                            , objReader.GetInt32(0).ToString());
-                                        break;
-                                    case "orglist":
-                                        objNewElement.InnerText = UTILITY.GetOrg(objReader.GetInt32(0).ToString(), this.ConnectString, this.clientId, this.configKeys, this.connectionStrings);
-                                        break;
-                                    case "eidlookup":
-                                        string firstEid = string.Empty;
-                                        string lastEid = string.Empty;
-                                        if (objCache == null)
-                                        {
-                                            objCache = new LocalCache(this.ConnectString, this.clientId, this.configKeys, this.connectionStrings);
-                                        }
-
-                                        objCache.GetEntityInfo(objReader.GetInt32(0), ref firstEid, ref lastEid);
-                                        objCache = null;
-                                        objNewElement.InnerText = lastEid;
-                                        if (firstEid != string.Empty && lastEid != string.Empty)
-                                        {
-                                            objNewElement.InnerText += ", " + firstEid;
-                                        }
-                                        else if (lastEid == string.Empty && firstEid != string.Empty)
-                                        {
-                                            objNewElement.InnerText = firstEid;
-                                        }
-                                        else
-                                        {
-                                            objNewElement.InnerText = lastEid;
-                                        }
-
-                                ((XmlElement)objNode).SetAttribute("codeid", Conversion.ConvertObjToStr(objReader.GetInt32(0)));
-                                        break;
-                                    case "entitylookup":
-                                        string firstName = string.Empty;
-                                        string lastName = string.Empty;
-                                        objCache = new LocalCache(this.ConnectString, this.clientId, this.configKeys, this.connectionStrings);
-                                        objCache.GetEntityInfo(objReader.GetInt32(0), ref firstName, ref lastName);
-                                        objCache = null;
-                                        objNewElement.InnerText = lastName;
-                                        if (firstName != string.Empty)
-                                        {
-                                            objNewElement.InnerText += ", " + firstName;
-                                        }
-
-                                        break;
-                                }
-
-                                objNode.AppendChild(objNewElement);
-                            }
-                        }
-
-                        XmlNode objTmp = objXmlDocument.SelectSingleNode("//control[@name='AssoField']");
-                        string assocField = objTmp.InnerText;
-                        if (assocField.IndexOf("'") >= 0)
-                        {
-                            assocField = assocField.Replace("'", "`");
-                        }
-
-                        XmlNode objTmp2 = objXmlDocument.SelectSingleNode("//control[@name='SourceField']//option[@fieldname='" + assocField + "']");
-                        if (objTmp2 != null)
-                        {
-                            assocField = ((XmlElement)objTmp2).GetAttribute("value");
-                            ((XmlElement)objNode).SetAttribute("codetable", assocField);
-                            ((XmlElement)objXmlDocument.SelectSingleNode("//control[@name='SourceField']")).SetAttribute("value", assocField);
-                        }
-                        else
-                        {
-                            ((XmlElement)objXmlDocument.SelectSingleNode("//control[@name='SourceField']")).SetAttribute("value", assocField);
-                            ((XmlElement)objNode).SetAttribute("codetable", assocField);
-                        }
-
-                        if (assocField.IndexOf("`") >= 0)
-                        {
-                            assocField = assocField.Replace("`", "'");
-                            ((XmlElement)objXmlDocument.SelectSingleNode("//control[@name='SourceField']")).SetAttribute("value", assocField);
-                        }
-
-                        objTmp2 = null;
-                        this.SourceFieldChanged(objXmlDocument);
-                    }
-                }
-
-                if (tableType == "9")
-                {
-                    objNode = objXmlDocument.SelectSingleNode("//control[@name='lblGroup']");
-                    if (objNode != null)
-                    {
-                        ((XmlElement)objNode).SetAttribute("sectiontitle", "Jurisdiction Association");
-                    }
-                }
-
-                if (tableType == "9" && rowId != string.Empty && objXmlDocument.SelectSingleNode("//control[@name='GrpAssoFlag']").InnerText == "-1")
-                {
-                    objNode = objXmlDocument.SelectSingleNode("//control[@name='Juridiction']");
-                    if (objNode != null)
-                    {
-                        sqlQuery = "SELECT ASSOC_CODE_ID FROM SUPP_ASSOC WHERE FIELD_ID = " + rowId;
-                        using (objReader = DbFactory.GetDbReader(this.ConnectString, sqlQuery))
-                        {
-                            while (objReader.Read())
-                            {
-                                objNewElement = objXmlDocument.CreateElement("Item");
-                                objNewElement.SetAttribute("value", objReader.GetInt32(0).ToString());
-                                objNewElement.InnerText = UTILITY.GetState(objReader.GetInt32(0).ToString(), this.ConnectString, this.clientId, this.configKeys, this.connectionStrings);
-                                objNode.AppendChild(objNewElement);
-                            }
-                        }
-                    }
-                }
-
+                GetTableTypeXmlDoc(tableType, rowId, ref objXmlDocument, ref objNode);
                 return objXmlDocument;
             }
             catch (Exception objException)
@@ -651,7 +666,155 @@
                 throw new RMAppException(Globalization.GetString("TableField.Get.Err", this.clientId), objException);
             }
         }
+        private XmlElement FetchElement(DbReader objReader, ref XmlDocument objXmlDocument, ref XmlNode objNode)
+        {
+            XmlElement objNewElement = null;
+            LocalCache objCache = null;
+            objNewElement = objXmlDocument.CreateElement("Item");
+            objNewElement.SetAttribute("value", objReader.GetInt32(0).ToString());
+            //SwitchCase
+            switch (((XmlElement)objNode).GetAttribute("type"))
+            {
+                case "codelist":
+                    objNewElement.InnerText = this.PopulateValueForCode(
+                        ((XmlElement)objXmlDocument.SelectSingleNode("//control[@name='SourceField']")).GetAttribute("value")
+                        , objReader.GetInt32(0).ToString());
+                    break;
+                case "orglist":
+                    objNewElement.InnerText = UTILITY.GetOrg(objReader.GetInt32(0).ToString(), this.ConnectString, this.clientId, this.configKeys, this.connectionStrings);
+                    break;
+                case "eidlookup":
+                    string firstEid = string.Empty;
+                    string lastEid = string.Empty;
+                    objCache = new LocalCache(this.ConnectString, this.clientId, this.configKeys, this.connectionStrings);
+                    objCache.GetEntityInfo(objReader.GetInt32(0), ref firstEid, ref lastEid);
+                    objNewElement.InnerText = lastEid;
+                    if (firstEid != string.Empty && lastEid != string.Empty)
+                    {
+                        objNewElement.InnerText += ", " + firstEid;
+                    }
+                    else
+                        objNewElement.InnerText = (lastEid == string.Empty && firstEid != string.Empty) ? firstEid : lastEid;
 
+
+
+                    ((XmlElement)objNode).SetAttribute("codeid", Conversion.ConvertObjToStr(objReader.GetInt32(0)));
+                    break;
+                case "entitylookup":
+                    string firstName = string.Empty;
+                    string lastName = string.Empty;
+                    objCache = new LocalCache(this.ConnectString, this.clientId, this.configKeys, this.connectionStrings);
+                    objCache.GetEntityInfo(objReader.GetInt32(0), ref firstName, ref lastName);
+                    objNewElement.InnerText = lastName;
+                    if (firstName != string.Empty)
+                    {
+                        objNewElement.InnerText += ", " + firstName;
+                    }
+
+                    break;
+            }
+            return objNewElement;
+        }
+        private void AppendElement(ref XmlDocument objXmlDocument, ref XmlNode objNode, string rowId)
+        {
+
+            string sqlQuery = string.Empty;
+            XmlElement objNewElement = null;
+            sqlQuery = "SELECT ASSOC_CODE_ID FROM SUPP_ASSOC WHERE FIELD_ID = " + rowId;
+
+            using (DbReader objReader = DbFactory.GetDbReader(this.ConnectString, sqlQuery))
+            {
+                while (objReader.Read())
+                {
+
+                    objNewElement = FetchElement(objReader, ref objXmlDocument, ref objNode);
+
+                    objNode.AppendChild(objNewElement);
+                }
+            }
+        }
+        private void GetAssociatedField(ref XmlDocument objXmlDocument, ref XmlNode objNode, string rowId)
+        {
+
+            if (objNode != null)
+            {
+                AppendElement(ref objXmlDocument, ref objNode, rowId);
+                XmlNode objTmp = objXmlDocument.SelectSingleNode("//control[@name='AssoField']");
+                string assocField = objTmp.InnerText;
+                if (assocField.IndexOf("'") >= 0)
+                {
+                    assocField = assocField.Replace("'", "`");
+                }
+
+                XmlNode objTmp2 = objXmlDocument.SelectSingleNode("//control[@name='SourceField']//option[@fieldname='" + assocField + "']");
+                if (objTmp2 != null)
+                {
+                    assocField = ((XmlElement)objTmp2).GetAttribute("value");
+                    ((XmlElement)objNode).SetAttribute("codetable", assocField);
+                    ((XmlElement)objXmlDocument.SelectSingleNode("//control[@name='SourceField']")).SetAttribute("value", assocField);
+                }
+                else
+                {
+                    ((XmlElement)objXmlDocument.SelectSingleNode("//control[@name='SourceField']")).SetAttribute("value", assocField);
+                    ((XmlElement)objNode).SetAttribute("codetable", assocField);
+                }
+
+                if (assocField.IndexOf("`") >= 0)
+                {
+                    assocField = assocField.Replace("`", "'");
+                    ((XmlElement)objXmlDocument.SelectSingleNode("//control[@name='SourceField']")).SetAttribute("value", assocField);
+                }
+
+
+                this.SourceFieldChanged(objXmlDocument);
+            }
+        }
+        private void GetTableTypeXmlDoc(string tableType, string rowId, ref XmlDocument objXmlDocument, ref XmlNode objNode)
+        {
+
+            string sqlQuery = string.Empty;
+            DbReader objReader = null;
+            XmlElement objNewElement = null;
+            if ((tableType == "6" || tableType.Equals("8")) && rowId != string.Empty)
+            {
+                if (objXmlDocument.SelectSingleNode("//control[@name='SourceField']/option") != null)
+                {
+                    ((XmlElement)objXmlDocument.SelectSingleNode("//control[@name='SourceField']")).SetAttribute("value", ((XmlElement)objXmlDocument.SelectSingleNode("//control[@name='SourceField']/option[@fieldname='" + objXmlDocument.SelectSingleNode("//control[@name='AssoField']").InnerText + "']")).GetAttribute("value"));
+                }
+
+                this.SourceFieldChanged(objXmlDocument);
+                objNode = objXmlDocument.SelectSingleNode("//control[@name='GAList']");
+                GetAssociatedField(ref objXmlDocument, ref objNode, rowId);
+            }
+
+            if (tableType == "9")
+            {
+                objNode = objXmlDocument.SelectSingleNode("//control[@name='lblGroup']");
+                if (objNode != null)
+                {
+                    ((XmlElement)objNode).SetAttribute("sectiontitle", "Jurisdiction Association");
+                }
+            }
+
+            if (tableType == "9" && rowId != string.Empty && objXmlDocument.SelectSingleNode("//control[@name='GrpAssoFlag']").InnerText == "-1")
+            {
+                objNode = objXmlDocument.SelectSingleNode("//control[@name='Juridiction']");
+                if (objNode != null)
+                {
+                    sqlQuery = "SELECT ASSOC_CODE_ID FROM SUPP_ASSOC WHERE FIELD_ID = " + rowId;
+                    using (objReader = DbFactory.GetDbReader(this.ConnectString, sqlQuery))
+                    {
+                        while (objReader.Read())
+                        {
+                            objNewElement = objXmlDocument.CreateElement("Item");
+                            objNewElement.SetAttribute("value", objReader.GetInt32(0).ToString());
+                            objNewElement.InnerText = UTILITY.GetState(objReader.GetInt32(0).ToString(), this.ConnectString, this.clientId, this.configKeys, this.connectionStrings);
+                            objNode.AppendChild(objNewElement);
+                        }
+                    }
+                }
+            }
+        }
         /// <summary>
         /// Method will be used to check cyclic case.
         /// </summary>
@@ -661,89 +824,87 @@
         /// <param name="message"></param>
         /// <returns></returns>
 
-        private int row = 0;
-        private string[] copy_Sys_Field_List;
 
         private bool CheckCyclicDependency(string sysTableName, string sysFieldName, string assoField, out string message)
         {
             string sql = string.Empty;
-            string[] sys_Field_List;
+
             string sys_Field_Name = string.Empty;
             message = string.Empty;
-            try
+
+            if (this.counter.Equals(1))
             {
-                if (this.counter.Equals(1))
-                {
-                    this.fieldName = sysFieldName;
-                }
+                this.fieldName = sysFieldName;
+            }
 
-                sql = string.Format("SELECT SYS_FIELD_NAME FROM SUPP_DICTIONARY WHERE SUPP_TABLE_NAME = '{0}' AND DELETE_FLAG = 0 AND FIELD_TYPE = 6 AND ASSOC_FIELD = '{1}'", sysTableName, sysFieldName);
-                using (DbReader reader = DbFactory.GetDbReader(this.ConnectString, sql))
+            sql = string.Format("SELECT SYS_FIELD_NAME FROM SUPP_DICTIONARY WHERE SUPP_TABLE_NAME = '{0}' AND DELETE_FLAG = 0 AND FIELD_TYPE = 6 AND ASSOC_FIELD = '{1}'", sysTableName, sysFieldName);
+            using (DbReader reader = DbFactory.GetDbReader(this.ConnectString, sql))
+            {
+                while (reader.Read())
                 {
-                    while (reader.Read())
-                    {
-                        sys_Field_Name = sys_Field_Name + reader.GetString("SYS_FIELD_NAME") + ',';
-                    }
-                }
-
-                if (!string.IsNullOrEmpty(sys_Field_Name) || this.isIteraion)
-                {
-                    sys_Field_List = sys_Field_Name.Split(',');
-                    if (sys_Field_List.Count() <= 2 && !this.isIteraion)
-                    {
-                        sys_Field_Name = sys_Field_List[0];
-                        message = string.Format(Globalization.GetString("TableField.CyclicCase.Err", this.clientId), this.GetUserPromptName(sysTableName, assoField), this.GetUserPromptName(sysTableName, this.fieldName));
-                        this.counter++;
-                        return sys_Field_Name.Equals(assoField, StringComparison.InvariantCultureIgnoreCase) ? true : this.CheckCyclicDependency(sysTableName, sys_Field_Name, assoField, out message);
-                    }
-                    else
-                    {
-                        if (!string.IsNullOrEmpty(sys_Field_Name) && sys_Field_Name.Contains(assoField))
-                        {
-                            message = string.Format(Globalization.GetString("TableField.CyclicCase.Err", this.clientId), this.GetUserPromptName(sysTableName, assoField), this.GetUserPromptName(sysTableName, this.fieldName));
-                            return true;
-                        }
-                        else
-                        {
-                            if (!this.isIteraion)
-                            {
-                                this.copy_Sys_Field_List = sys_Field_Name.Split(',');
-                            }
-
-                            this.isIteraion = true;
-                            sys_Field_Name = this.copy_Sys_Field_List[this.row];
-                            this.row++;
-                            return sys_Field_Name.Equals(assoField, StringComparison.InvariantCultureIgnoreCase) ? true : this.CheckCyclicDependency(sysTableName, sys_Field_Name, assoField, out message);
-                        }
-                    }
+                    sys_Field_Name = sys_Field_Name + reader.GetString("SYS_FIELD_NAME") + ',';
                 }
             }
-            catch
+
+
+            if (!string.IsNullOrEmpty(sys_Field_Name) && this.isIteraion)
             {
-                throw;
+
+
+                return ReturnDependancy(sys_Field_Name, sysTableName, assoField, ref message);
             }
+
+
+
 
             return default(bool);
         }
+        private int row = 0;
+        private string[] copy_Sys_Field_List;
 
+        private bool ReturnDependancy(string sys_Field_Name, string sysTableName, string assoField, ref string message)
+        {
+            string[] sys_Field_List = sys_Field_Name.Split(',');
+            if (sys_Field_List.Count() <= 2 && !this.isIteraion)
+            {
+                sys_Field_Name = sys_Field_List[0];
+                message = string.Format(Globalization.GetString("TableField.CyclicCase.Err", this.clientId), this.GetUserPromptName(sysTableName, assoField), this.GetUserPromptName(sysTableName, this.fieldName));
+                this.counter++;
+                return sys_Field_Name.Equals(assoField, StringComparison.InvariantCultureIgnoreCase) ? true : this.CheckCyclicDependency(sysTableName, sys_Field_Name, assoField, out message);
+            }
+            else
+            {
+                if (!string.IsNullOrEmpty(sys_Field_Name) && sys_Field_Name.Contains(assoField))
+                {
+                    message = string.Format(Globalization.GetString("TableField.CyclicCase.Err", this.clientId), this.GetUserPromptName(sysTableName, assoField), this.GetUserPromptName(sysTableName, this.fieldName));
+                    return true;
+                }
+                else
+                {
+                    if (!this.isIteraion)
+                    {
+                        this.copy_Sys_Field_List = sys_Field_Name.Split(',');
+                    }
+
+                    this.isIteraion = true;
+                    sys_Field_Name = this.copy_Sys_Field_List[this.row];
+                    this.row++;
+                    return sys_Field_Name.Equals(assoField, StringComparison.InvariantCultureIgnoreCase) ? true : this.CheckCyclicDependency(sysTableName, sys_Field_Name, assoField, out message);
+                }
+            }
+        }
         private string GetUserPromptName(string sysTableName, string sysFieldName)
         {
             string sql = string.Empty;
             string userPrompt = string.Empty;
-            try
+
+            sql = string.Format("SELECT USER_PROMPT FROM SUPP_DICTIONARY WHERE SUPP_TABLE_NAME = '{0}' AND DELETE_FLAG = 0 AND FIELD_TYPE = 6 AND SYS_FIELD_NAME = '{1}'", sysTableName, sysFieldName);
+            using (DbReader reader = DbFactory.GetDbReader(this.ConnectString, sql))
             {
-                sql = string.Format("SELECT USER_PROMPT FROM SUPP_DICTIONARY WHERE SUPP_TABLE_NAME = '{0}' AND DELETE_FLAG = 0 AND FIELD_TYPE = 6 AND SYS_FIELD_NAME = '{1}'", sysTableName, sysFieldName);
-                using (DbReader reader = DbFactory.GetDbReader(this.ConnectString, sql))
+                if (reader.Read())
                 {
-                    if (reader.Read())
-                    {
-                        userPrompt = reader.GetString("USER_PROMPT");
-                    }
+                    userPrompt = reader.GetString("USER_PROMPT");
                 }
-            }
-            catch
-            {
-                throw;
             }
 
             return userPrompt;
@@ -764,37 +925,40 @@
             }
             else
             {
-                if (passed.IndexOf("$") > -1)
-                {
-                    return passed.Split('$')[0];
-                }
-                else if (passed.IndexOf('*') > -1)
-                {
-                    if (passed.IndexOf("JUDGES") > -1 || passed.IndexOf("ATTORNEYS") > -1 || passed.IndexOf("EMPLOYEES") > -1 || passed.IndexOf("LEASE_COMPANY") > -1 || passed.IndexOf("ATTORNEY_FIRMS") > -1)
-                    {
-                        return "LOOKUP";
-                    }
-                    else
-                    {
-                        return passed.Split('*')[0];
-                    }
-                }
-                else if (passed.IndexOf("STATE_ID") > -1 || passed.IndexOf("STATE_ROW_ID") > -1 || passed.IndexOf("DRIVLIC_STATE") > -1)
-                {
-                    passed = "STATES";
-                    return passed;
-                }
-                else if (passed.IndexOf("SUPERVISOR_EID") > -1 || passed.IndexOf("CO_ATTORNEY_EID") > -1 || passed.IndexOf("JUDGE_EID") > -1 || passed.IndexOf("LEASING_CO_EID") > -1 || passed.IndexOf("ATTORNEY.PARENT_EID") > -1)
+                return TableWithNoDelimeter(passed);
+            }
+        }
+        private string TableWithNoDelimeter(string passed)
+        {
+            if (passed.IndexOf("$") > -1)
+            {
+                return passed.Split('$')[0];
+            }
+            else if (passed.IndexOf('*') > -1)
+            {
+                if (passed.IndexOf("JUDGES") > -1 || passed.IndexOf("ATTORNEYS") > -1 || passed.IndexOf("EMPLOYEES") > -1 || passed.IndexOf("LEASE_COMPANY") > -1 || passed.IndexOf("ATTORNEY_FIRMS") > -1)
                 {
                     return "LOOKUP";
                 }
                 else
                 {
-                    return passed;
+                    return passed.Split('*')[0];
                 }
             }
+            else if (passed.IndexOf("STATE_ID") > -1 || passed.IndexOf("STATE_ROW_ID") > -1 || passed.IndexOf("DRIVLIC_STATE") > -1)
+            {
+                passed = "STATES";
+                return passed;
+            }
+            else if (passed.IndexOf("SUPERVISOR_EID") > -1 || passed.IndexOf("CO_ATTORNEY_EID") > -1 || passed.IndexOf("JUDGE_EID") > -1 || passed.IndexOf("LEASING_CO_EID") > -1 || passed.IndexOf("ATTORNEY.PARENT_EID") > -1)
+            {
+                return "LOOKUP";
+            }
+            else
+            {
+                return passed;
+            }
         }
-
         /// <summary>
         /// SourceFieldChanged
         /// </summary>
@@ -803,7 +967,6 @@
         {
             string tableName = string.Empty;
             XmlNode objNode = null;
-            LocalCache objCache = null;
             DbReader objReader = null;
             int typeCode = 0;
             try
@@ -817,60 +980,59 @@
                     {
                         if (objReader.Read() || tableName == "LOOKUP" || tableName == "ORGH")
                         {
-                            if (tableName == "LOOKUP" || tableName == "ORGH")
-                            {
-                                typeCode = 0;
-                            }
-                            else
-                            {
-                                typeCode = objReader.GetInt32("GLOSSARY_TYPE_CODE");
-                            }
+                            typeCode = (tableName == "LOOKUP" || tableName == "ORGH") ? 0 : objReader.GetInt32("GLOSSARY_TYPE_CODE");
 
-                            switch (typeCode)
-                            {
-                                case 4:
-                                case 7:
-                                    ((XmlElement)objNode).SetAttribute("type", "entitylookup");
-
-                                    break;
-                                case 5:
-                                    ((XmlElement)objNode).SetAttribute("type", "orglist");
-                                    break;
-                                default:
-                                    switch (tableName)
-                                    {
-                                        case "STATES":
-                                        case "ORGH":
-                                        case "ENTITY":
-                                            ((XmlElement)objNode).SetAttribute("codetable", tableName);
-                                            ((XmlElement)objNode).SetAttribute("type", "codelist");
-                                            break;
-
-                                        case "LOOKUP":
-                                            ((XmlElement)objNode).SetAttribute("codetable", tableName);
-                                            ((XmlElement)objNode).SetAttribute("type", "eidlookup");
-                                            break;
-
-                                        default:
-                                            if (typeCode == 2 || typeCode == 3)
-                                            {
-                                                ((XmlElement)objNode).SetAttribute("codetable", tableName);
-                                                ((XmlElement)objNode).SetAttribute("type", "codelist");
-                                            }
-
-                                            break;
-                                    }
-
-                                    break;
-                            }
+                            SetXMLNode(typeCode, tableName, ref objNode);
                         }
                     }
                 }
             }
-            catch (DataException objException)
+            catch (DataException)
             {
-                throw objException;
+                throw;
             }
+        }
+        private void SetXMLNode(int typeCode, string tableName, ref XmlNode objNode)
+        {
+
+            switch (typeCode)
+            {
+                case 4:
+                case 7:
+                    ((XmlElement)objNode).SetAttribute("type", "entitylookup");
+
+                    break;
+                case 5:
+                    ((XmlElement)objNode).SetAttribute("type", "orglist");
+                    break;
+                default:
+                    switch (tableName)
+                    {
+                        case "STATES":
+                        case "ORGH":
+                        case "ENTITY":
+                            ((XmlElement)objNode).SetAttribute("codetable", tableName);
+                            ((XmlElement)objNode).SetAttribute("type", "codelist");
+                            break;
+
+                        case "LOOKUP":
+                            ((XmlElement)objNode).SetAttribute("codetable", tableName);
+                            ((XmlElement)objNode).SetAttribute("type", "eidlookup");
+                            break;
+
+                        default:
+                            if (typeCode == 2 || typeCode == 3)
+                            {
+                                ((XmlElement)objNode).SetAttribute("codetable", tableName);
+                                ((XmlElement)objNode).SetAttribute("type", "codelist");
+                            }
+
+                            break;
+                    }
+
+                    break;
+            }
+
         }
 
         /// <summary>
@@ -891,62 +1053,58 @@
             {
                 objCodeFileNode = objXmlDoc.SelectSingleNode("//control[@name='CodeFileId']");
                 objCodeFileNode.InnerText = string.Empty;
-                if (fieldType == "6" || fieldType == "5" || fieldType == "14")
+                switch (fieldType)
                 {
-                    ((XmlElement)objCodeFileNode).SetAttribute("title", "Code File");
-                    sqlCommand = "SELECT GLOSSARY.TABLE_ID,GLOSSARY_TEXT.TABLE_NAME FROM GLOSSARY,GLOSSARY_TEXT WHERE " +
-                        "GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID AND (GLOSSARY.DELETED_FLAG <> 1 OR GLOSSARY.DELETED_FLAG IS NULL) AND  GLOSSARY.GLOSSARY_TYPE_CODE IN (" +
-                        "SELECT CODE_ID FROM CODES,GLOSSARY WHERE GLOSSARY.SYSTEM_TABLE_NAME='GLOSSARY_TYPES' AND " +
-                        "GLOSSARY.TABLE_ID=CODES.TABLE_ID AND CODES.SHORT_CODE IN ('2','3','10')) AND GLOSSARY_TEXT.LANGUAGE_CODE = 1033 " + // Changed 1064 to 10: MITS 19126:smishra25
-                        "ORDER BY GLOSSARY_TEXT.TABLE_NAME";
-                    ((XmlElement)objCodeFileNode).SetAttribute("title", "Code File");
-                }
-                else if (fieldType == "8" || fieldType == "16" || fieldType == "35" || fieldType == "36")
-                {
-                    sqlCommand = "SELECT GLOSSARY.TABLE_ID,GLOSSARY_TEXT.TABLE_NAME FROM GLOSSARY,GLOSSARY_TEXT WHERE " +
-                        "GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID AND  GLOSSARY.GLOSSARY_TYPE_CODE IN ('4','5','7','11') AND GLOSSARY_TEXT.LANGUAGE_CODE = 1033 " +
-                        "ORDER BY GLOSSARY_TEXT.TABLE_NAME";
-                    ((XmlElement)objCodeFileNode).SetAttribute("title", "Entity File");
-                }
-                else if (fieldType == "23")
-                {
-                    sqlCommand = "SELECT SYS_SETTINGS.ROW_ID,SYS_SETTINGS.ITEM FROM SYS_SETTINGS WHERE SYS_SETTINGS.USE_AS_SUPPLEMENTAL_LINK = -1";
-                    ((XmlElement)objCodeFileNode).SetAttribute("title", "HyperLink");
-                }
-                else if (fieldType == "2")
-                {
-                    objSettings = new SysSettings(this.ConnectString, this.clientId, this.configKeys, this.connectionStrings);
-                    if (Conversion.ConvertStrToBool(objSettings.UseMultiCurrency.ToString()))
-                    {
-                        sqlCommand = "SELECT CODE_ID,SHORT_CODE FROM CODES INNER JOIN GLOSSARY ON CODES.TABLE_ID=GLOSSARY.TABLE_ID WHERE GLOSSARY.SYSTEM_TABLE_NAME='CURRENCY_TYPE' AND CODES.DELETED_FLAG=0  ";
-                        ((XmlElement)objCodeFileNode).SetAttribute("title", "currencycodes");
-                    }
-                    else
-                    {
-                        return;
-                    }
-                }
-                else if (fieldType == "41")
-                {
-                    if (DbFactory.IsOracleDatabase(this.ConnectString))
-                    {
-                        seperatorName = "||";
-                    }
-                    else
-                    {
-                        seperatorName = "+";
-                    }
+                    case "2":
+                        objSettings = new SysSettings(this.ConnectString, this.clientId, this.configKeys, this.connectionStrings);
+                        if (Conversion.ConvertStrToBool(objSettings.UseMultiCurrency.ToString()))
+                        {
+                            sqlCommand = "SELECT CODE_ID,SHORT_CODE FROM CODES INNER JOIN GLOSSARY ON CODES.TABLE_ID=GLOSSARY.TABLE_ID WHERE GLOSSARY.SYSTEM_TABLE_NAME='CURRENCY_TYPE' AND CODES.DELETED_FLAG=0  ";
+                            ((XmlElement)objCodeFileNode).SetAttribute("title", "currencycodes");
+                        }
+                        else
+                        {
+                            return;
+                        }
+                        break;
+                    case "5":
+                    case "6":
+                    case "14":
+                        ((XmlElement)objCodeFileNode).SetAttribute("title", "Code File");
+                        sqlCommand = "SELECT GLOSSARY.TABLE_ID,GLOSSARY_TEXT.TABLE_NAME FROM GLOSSARY,GLOSSARY_TEXT WHERE " +
+                            "GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID AND (GLOSSARY.DELETED_FLAG <> 1 OR GLOSSARY.DELETED_FLAG IS NULL) AND  GLOSSARY.GLOSSARY_TYPE_CODE IN (" +
+                            "SELECT CODE_ID FROM CODES,GLOSSARY WHERE GLOSSARY.SYSTEM_TABLE_NAME='GLOSSARY_TYPES' AND " +
+                            "GLOSSARY.TABLE_ID=CODES.TABLE_ID AND CODES.SHORT_CODE IN ('2','3','10')) AND GLOSSARY_TEXT.LANGUAGE_CODE = 1033 " + // Changed 1064 to 10: MITS 19126:smishra25
+                            "ORDER BY GLOSSARY_TEXT.TABLE_NAME";
+                        ((XmlElement)objCodeFileNode).SetAttribute("title", "Code File");
+                        break;
+                    case "8":
+                    case "16":
+                    case "35":
+                    case "36":
+                        sqlCommand = "SELECT GLOSSARY.TABLE_ID,GLOSSARY_TEXT.TABLE_NAME FROM GLOSSARY,GLOSSARY_TEXT WHERE " +
+                       "GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID AND  GLOSSARY.GLOSSARY_TYPE_CODE IN ('4','5','7','11') AND GLOSSARY_TEXT.LANGUAGE_CODE = 1033 " +
+                       "ORDER BY GLOSSARY_TEXT.TABLE_NAME";
+                        ((XmlElement)objCodeFileNode).SetAttribute("title", "Entity File");
+                        break;
+                    case "23":
+                        sqlCommand = "SELECT SYS_SETTINGS.ROW_ID,SYS_SETTINGS.ITEM FROM SYS_SETTINGS WHERE SYS_SETTINGS.USE_AS_SUPPLEMENTAL_LINK = -1";
+                        ((XmlElement)objCodeFileNode).SetAttribute("title", "HyperLink");
+                        break;
+                    case "41":
+                        seperatorName = (DbFactory.IsOracleDatabase(this.ConnectString)) ? "||" : "+";
 
-                    using (objCache = new LocalCache(this.ConnectString, this.clientId, this.configKeys, this.connectionStrings))
-                    {
-                        sqlCommand = string.Format(
-        "SELECT GT.TABLE_ID, G.SYSTEM_TABLE_NAME {0} '~' {0} GT.TABLE_NAME FROM GLOSSARY G INNER JOIN GLOSSARY_TEXT GT ON G.TABLE_ID = GT.TABLE_ID WHERE DELETED_FLAG=0 AND GLOSSARY_TYPE_CODE={1} ORDER BY GT.TABLE_NAME",
-        seperatorName, objCache.GetCodeId("8", "GLOSSARY_TYPES"));
-                    }
-                }
-                else
-                {
-                    return;
+
+                        using (objCache = new LocalCache(this.ConnectString, this.clientId, this.configKeys, this.connectionStrings))
+                        {
+                            sqlCommand = string.Format(
+                             "SELECT GT.TABLE_ID, G.SYSTEM_TABLE_NAME {0} '~' {0} GT.TABLE_NAME FROM GLOSSARY G INNER JOIN GLOSSARY_TEXT GT ON G.TABLE_ID = GT.TABLE_ID WHERE DELETED_FLAG=0 AND GLOSSARY_TYPE_CODE={1} ORDER BY GT.TABLE_NAME",
+                             seperatorName, objCache.GetCodeId("8", "GLOSSARY_TYPES"));
+                        }
+                        break;
+                    default:
+                        return;
+
                 }
 
                 using (objReader = DbFactory.GetDbReader(this.ConnectString, sqlCommand))
@@ -960,10 +1118,271 @@
                     }
                 }
             }
-            catch (Exception objException)
+            catch (Exception)
             {
-                throw objException;
+                throw;
             }
+        }
+        private void SetNode4(ref XmlDocument objXmlDocument, ref FourthNodeStruct fourthNode)
+        {
+            XmlNode objNode = null;
+            objNode = objXmlDocument.SelectSingleNode("//control[@name='FieldSize']");
+            if (objNode != null)
+            {
+                fourthNode.textFieldSize = Conversion.ConvertStrToInteger(objNode.InnerText);
+            }
+
+            objNode = objXmlDocument.SelectSingleNode("//control[@name='RequiredFlag']");
+            if (objNode != null)
+            {
+                fourthNode.requiredId = objNode.InnerText.ToLower().Trim().Equals("true") ? -1 : 0;
+            }
+
+            objNode = objXmlDocument.SelectSingleNode("//control[@name='FASReportableflag']");
+            if (objNode != null)
+            {
+                fourthNode.fasReportableId = objNode.InnerText.ToLower().Trim().Equals("true") ? -1 : 0;
+            }
+
+            objNode = objXmlDocument.SelectSingleNode("//control[@name='MultiSelect']");
+            if (objNode != null)
+            {
+                fourthNode.multiSelectId = objNode.InnerText.ToLower().Trim().Equals("true") ? -1 : 0;
+            }
+
+        }
+        private void SetNode3(ref XmlDocument objXmlDocument, ref ThirdNodeStruct thirdNode, ref FourthNodeStruct fourthNode)
+        {
+            XmlNode objNode = null;
+
+            SetNode4(ref objXmlDocument, ref fourthNode);
+            objNode = objXmlDocument.SelectSingleNode("//control[@name='ddUsersGroups']");
+            if (objNode != null)
+            {
+                thirdNode.userGroupId = Convert.ToInt32(((XmlElement)objNode).GetAttribute("value"));
+            }
+
+            objNode = objXmlDocument.SelectSingleNode("//control[@name='chkhtmltextconfig']");
+            if (objNode != null)
+            {
+                thirdNode.htmlTextId = objNode.InnerText.ToLower().Trim().Equals("true") ? -1 : 0;
+            }
+
+            objNode = objXmlDocument.SelectSingleNode("//control[@name='NetVisibleFlag']");
+            if (objNode != null)
+            {
+                thirdNode.netVisibleId = objNode.InnerText.ToLower().Trim().Equals("true") ? -1 : 0;
+            }
+
+            objNode = objXmlDocument.SelectSingleNode("//control[@name='chkBoxSearchable']");
+            if (objNode != null)
+            {
+                thirdNode.searchId = objNode.InnerText.ToLower().Trim().Equals("true") ? -1 : 0;
+            }
+
+            objNode = objXmlDocument.SelectSingleNode("//control[@name='DeleteFlag']");
+            if (objNode != null)
+            {
+                thirdNode.deleteId = objNode.InnerText.ToLower().Trim().Equals("true") ? -1 : 0;
+            }
+
+        }
+        private void SaveNode(ref XmlDocument objXmlDocument, ref SetNodeStruct nodeStruct, ref SecondNodeStruct secondNode, ref HideLobStruct lobStruct)
+        {
+            XmlNode objNode = null;
+            string[] arraySourceListHidden = null;
+
+
+            lobStruct.hideLobGC = -1;
+            lobStruct.hideLobWC = -1;
+            lobStruct.hideLobVA = -1;
+            lobStruct.hideLobNOC = -1;
+            lobStruct.hideLobHC = -1;
+            lobStruct.hideLobPC = -1;
+
+            if (string.IsNullOrEmpty(secondNode.lobName))
+            {
+                lobStruct.lob = 0;
+            }
+            else
+            {
+                bool bIsSuccess = false;
+                lobStruct.lob = Conversion.CastToType<int>(secondNode.lobName, out bIsSuccess);
+                if (nodeStruct.fieldTypeId == 26 && lobStruct.lob != 0)
+                {
+                    secondNode.groupAssociation = secondNode.lobName;
+                    secondNode.groupAssocId = -1;
+                    secondNode.groupAssoField = "CLAIM.LINE_OF_BUS_CODE";
+                }
+            }
+
+            if (secondNode.groupAssoField == "CLAIM.LINE_OF_BUS_CODE")
+            {
+                arraySourceListHidden = secondNode.groupAssociation.Split(' ');
+                for (int ctrlList = 0; ctrlList < arraySourceListHidden.Length; ctrlList++)
+                {
+                    switch (arraySourceListHidden[ctrlList])
+                    {
+                        case "241": // for GC
+                            lobStruct.hideLobGC = 0;
+                            break;
+                        case "243": // for WC
+                            lobStruct.hideLobWC = 0;
+                            break;
+                        case "242": // for VA
+                            lobStruct.hideLobVA = 0;
+                            break;
+                        case "844": // for NOC
+                            lobStruct.hideLobNOC = 0;
+                            break;
+
+                        case "845": // for PC
+                            lobStruct.hideLobPC = 0;
+                            break;
+                        case "847": // for HC
+                            lobStruct.hideLobHC = 0;
+                            break;
+                    }
+                }
+            }
+            else
+            {
+                lobStruct.hideLobGC = 0;
+                lobStruct.hideLobWC = 0;
+                lobStruct.hideLobVA = 0;
+                lobStruct.hideLobNOC = 0;
+                lobStruct.hideLobPC = 0;
+                lobStruct.hideLobHC = 0;
+            }
+
+            if (nodeStruct.tableType == "9")
+            {
+                objNode = objXmlDocument.SelectSingleNode("//control[@name='JuridictionHidden']");
+                if (objNode != null)
+                {
+                    secondNode.groupAssociation = objNode.InnerText;
+                }
+            }
+        }
+        private void SetNode2(ref XmlDocument objXmlDocument, ref SecondNodeStruct secondNode, int fieldTypeId, ref FourthNodeStruct fourthNode)
+        {
+            XmlNode objNode = null;
+            secondNode.codeFileId = 0;
+            ThirdNodeStruct thirdNode = new ThirdNodeStruct();
+            SetNode3(ref objXmlDocument, ref thirdNode, ref fourthNode);
+            objNode = objXmlDocument.SelectSingleNode("//control[@name='IsPattern']");
+            if (objNode != null)
+            {
+                secondNode.patternId = Conversion.ConvertStrToInteger(objNode.InnerText);
+            }
+
+            objNode = objXmlDocument.SelectSingleNode("//control[@name='Pattern']");
+            if (objNode != null)
+            {
+                secondNode.patternText = ((XmlElement)objNode).GetAttribute("value");
+            }
+
+            objNode = objXmlDocument.SelectSingleNode("//control[@name='LookupFlag']");
+            if (objNode != null)
+            {
+                secondNode.lookupId = objNode.InnerText.ToLower().Trim().Equals("true") ? -1 : 0;
+            }
+            secondNode.codeFileId = FetchCodeDetails(fieldTypeId, ref secondNode.currencyTypeId, ref objNode, ref objXmlDocument);
+            if (secondNode.codeFileId == 0)
+            {
+                objNode = objXmlDocument.SelectSingleNode("//control[@name='hdnCodeFile']");
+                if (objNode != null)
+                {
+                    secondNode.codeFileId = Conversion.ConvertStrToInteger(((XmlElement)objNode).InnerText);
+                }
+            }
+
+            objNode = objXmlDocument.SelectSingleNode("//control[@name='AssoField']");
+            if (objNode != null)
+            {
+                secondNode.groupAssoField = objNode.InnerText;
+            }
+
+            objNode = objXmlDocument.SelectSingleNode("//control[@name='GAListHidden']");
+            if (objNode != null)
+            {
+                secondNode.groupAssociation = objNode.InnerText;
+            }
+
+            objNode = objXmlDocument.SelectSingleNode("//control[@name='LineOfBusinessSuppGrid']/@value");
+            if (objNode != null)
+            {
+                secondNode.lobName = objNode.InnerText;
+            }
+        }
+        private void SetNode(ref XmlDocument objXmlDocument, ref SetNodeStruct nodeStruct, ref SecondNodeStruct secondNode, ref ThirdNodeStruct thirdNode, ref FourthNodeStruct fourthNode)
+        {
+            XmlNode objNode = null;
+            nodeStruct.fieldTypeId = default(int);
+            thirdNode.searchId = 0;
+            objNode = objXmlDocument.SelectSingleNode("//control[@name='TableType']");
+            if (objNode != null)
+            {
+                nodeStruct.tableType = objNode.InnerText;
+            }
+
+            objNode = objXmlDocument.SelectSingleNode("//control[@name='RowId']");
+            if (objNode != null)
+            {
+                nodeStruct.rowId = Conversion.ConvertStrToInteger(objNode.InnerText);
+            }
+
+            objNode = objXmlDocument.SelectSingleNode("//control[@name='FieldType']");
+            if (objNode != null)
+            {
+                nodeStruct.fieldTypeId = Conversion.ConvertStrToInteger(((XmlElement)objNode).GetAttribute("value"));
+            }
+
+            if (nodeStruct.fieldTypeId == 0)
+            {
+                objNode = objXmlDocument.SelectSingleNode("//control[@name='hdnFieldType']");
+                if (objNode != null)
+                {
+                    nodeStruct.fieldTypeId = Conversion.ConvertStrToInteger(((XmlElement)objNode).InnerText);
+                }
+            }
+
+            objNode = objXmlDocument.SelectSingleNode("//control[@name='ColCount']");
+            if (objNode != null && (objNode.InnerText != null || objNode.InnerText != string.Empty))
+            {
+
+                nodeStruct.columnNum = Conversion.ConvertStrToInteger(objNode.InnerText);
+
+            }
+
+            objNode = objXmlDocument.SelectSingleNode("//control[@name='Columns']");
+            if (objNode != null)
+            {
+                nodeStruct.columns = objNode.InnerText;
+            }
+
+            objNode = objXmlDocument.SelectSingleNode("//control[@name='SysTableName']");
+            if (objNode != null)
+            {
+                nodeStruct.systemTableName = objNode.InnerText;
+            }
+
+            objNode = objXmlDocument.SelectSingleNode("//control[@name='SysFieldName']");
+            if (objNode != null)
+            {
+                nodeStruct.sysFieldName = objNode.InnerText;
+            }
+
+            objNode = objXmlDocument.SelectSingleNode("//control[@name='UserPrompt']");
+            if (objNode != null)
+            {
+                nodeStruct.userFieldName = objNode.InnerText;
+            }
+
+            //setNode2
+
+            SetNode2(ref objXmlDocument, ref secondNode, nodeStruct.fieldTypeId, ref fourthNode);
+
         }
 
         /// <summary>
@@ -973,46 +1392,10 @@
         /// <returns>Saved data alogn with its xml structure</returns>
         public XmlDocument Save(XmlDocument objXmlDocument)
         {
-            bool isCyclicCase = default(bool);
-            string tableType = string.Empty;
             XmlNode objNode = null;
-            int rowId = 0;
-            int fieldTypeId = 0;
-            int textFieldSize = 0;
-            int patternId = 0;
-            int requiredId = 0;
-            int fasReportableId = 0;
-            int multiSelectId = 0;
-            int userGroupId = 0;
-            int htmlTextId = 0;
-            int searchId = 0;
-            int lookupId = 0;
-            int codeFileId = 0;
-            int currencyTypeId = 0;
-            int groupAssocId = 0;
-            int netVisibleId = 0;
-            int deleteId = 0;
             int helpId = 0;
             bool isAdmin = false;
-            int columnNum = 0;
             string dttmLastUpd = string.Empty;
-            string systemTableName = string.Empty;
-            string sysFieldName = string.Empty;
-            string userFieldName = string.Empty;
-            string groupAssociation = string.Empty;
-            string groupAssoField = string.Empty;
-            string patternText = string.Empty;
-            string[] arraySourceListHidden = null;
-            int hideLobGC = -1;
-            int hideLobWC = -1;
-            int hideLobVA = -1;
-            int hideLobNOC = -1;
-            int hideLobHC = -1;
-            string lobName = string.Empty;
-            int hideLobPC = -1;
-            string columns = string.Empty;
-            LocalCache objCache = null;
-            SysSettings objSettings = null;
             string adminTrackTableName = string.Empty;
             string adminTrackDisplayFld = string.Empty;
             try
@@ -1020,262 +1403,16 @@
                 XMLDoc = objXmlDocument;
                 objXmlDocument.InnerXml = objXmlDocument.InnerXml.Replace("'", "''");
 
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='TableType']");
-                if (objNode != null)
-                {
-                    tableType = objNode.InnerText;
-                }
-
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='RowId']");
-                if (objNode != null)
-                {
-                    rowId = Conversion.ConvertStrToInteger(objNode.InnerText);
-                }
-
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='FieldType']");
-                if (objNode != null)
-                {
-                    fieldTypeId = Conversion.ConvertStrToInteger(((XmlElement)objNode).GetAttribute("value"));
-                }
-
-                if (fieldTypeId == 0)
-                {
-                    objNode = objXmlDocument.SelectSingleNode("//control[@name='hdnFieldType']");
-                    if (objNode != null)
-                    {
-                        fieldTypeId = Conversion.ConvertStrToInteger(((XmlElement)objNode).InnerText);
-                    }
-                }
-
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='ColCount']");
-                if (objNode != null)
-                {
-                    if (objNode.InnerText != null || objNode.InnerText != string.Empty)
-                    {
-                        columnNum = Conversion.ConvertStrToInteger(objNode.InnerText);
-                    }
-                }
-
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='Columns']");
-                if (objNode != null)
-                {
-                    columns = objNode.InnerText;
-                }
-
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='SysTableName']");
-                if (objNode != null)
-                {
-                    systemTableName = objNode.InnerText;
-                }
-
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='SysFieldName']");
-                if (objNode != null)
-                {
-                    sysFieldName = objNode.InnerText;
-                }
-
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='UserPrompt']");
-                if (objNode != null)
-                {
-                    userFieldName = objNode.InnerText;
-                }
-
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='FieldSize']");
-                if (objNode != null)
-                {
-                    textFieldSize = Conversion.ConvertStrToInteger(objNode.InnerText);
-                }
-
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='RequiredFlag']");
-                if (objNode != null)
-                {
-                    requiredId = objNode.InnerText.ToLower().Trim().Equals("true") ? -1 : 0;
-                }
-
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='FASReportableflag']");
-                if (objNode != null)
-                {
-                    fasReportableId = objNode.InnerText.ToLower().Trim().Equals("true") ? -1 : 0;
-                }
-
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='MultiSelect']");
-                if (objNode != null)
-                {
-                    multiSelectId = objNode.InnerText.ToLower().Trim().Equals("true") ? -1 : 0;
-                }
-
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='ddUsersGroups']");
-                if (objNode != null)
-                {
-                    userGroupId = Convert.ToInt32(((XmlElement)objNode).GetAttribute("value"));
-                }
-
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='chkhtmltextconfig']");
-                if (objNode != null)
-                {
-                    htmlTextId = objNode.InnerText.ToLower().Trim().Equals("true") ? -1 : 0;
-                }
-
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='NetVisibleFlag']");
-                if (objNode != null)
-                {
-                    netVisibleId = objNode.InnerText.ToLower().Trim().Equals("true") ? -1 : 0;
-                }
-
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='chkBoxSearchable']");
-                if (objNode != null)
-                {
-                    searchId = objNode.InnerText.ToLower().Trim().Equals("true") ? -1 : 0;
-                }
-
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='DeleteFlag']");
-                if (objNode != null)
-                {
-                    deleteId = objNode.InnerText.ToLower().Trim().Equals("true") ? -1 : 0;
-                }
-
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='IsPattern']");
-                if (objNode != null)
-                {
-                    patternId = Conversion.ConvertStrToInteger(objNode.InnerText);
-                }
-
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='Pattern']");
-                if (objNode != null)
-                {
-                    patternText = ((XmlElement)objNode).GetAttribute("value");
-                }
-
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='LookupFlag']");
-                if (objNode != null)
-                {
-                    lookupId = objNode.InnerText.ToLower().Trim().Equals("true") ? -1 : 0;
-                }
-
-                if (fieldTypeId == 9 || fieldTypeId == 15)
-                {
-                    objCache = new LocalCache(this.ConnectString, this.clientId, this.configKeys, this.connectionStrings);
-                    codeFileId = objCache.GetTableId("STATES");
-                }
-                else if (fieldTypeId == 2)
-                {
-                    objNode = objXmlDocument.SelectSingleNode("//control[@name='CodeFileId']");
-                    if (objNode != null)
-                    {
-                        currencyTypeId = Conversion.ConvertStrToInteger(((XmlElement)objNode).GetAttribute("value"));
-                    }
-
-                    if (currencyTypeId == 0)
-                    {
-                        objSettings = new SysSettings(this.connString, this.clientId, this.configKeys, this.connectionStrings);
-                        currencyTypeId = objSettings.BaseCurrencyType;
-                    }
-
-                    codeFileId = currencyTypeId;
-                }
-                else
-                {
-                    objNode = objXmlDocument.SelectSingleNode("//control[@name='CodeFileId']");
-                    if (objNode != null)
-                    {
-                        codeFileId = Conversion.ConvertStrToInteger(((XmlElement)objNode).GetAttribute("value"));
-                    }
-                }
-
-                if (codeFileId == 0)
-                {
-                    objNode = objXmlDocument.SelectSingleNode("//control[@name='hdnCodeFile']");
-                    if (objNode != null)
-                    {
-                        codeFileId = Conversion.ConvertStrToInteger(((XmlElement)objNode).InnerText);
-                    }
-                }
-
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='AssoField']");
-                if (objNode != null)
-                {
-                    groupAssoField = objNode.InnerText;
-                }
-
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='GAListHidden']");
-                if (objNode != null)
-                {
-                    groupAssociation = objNode.InnerText;
-                }
-
-                objNode = objXmlDocument.SelectSingleNode("//control[@name='LineOfBusinessSuppGrid']/@value");
-                if (objNode != null)
-                {
-                    lobName = objNode.InnerText;
-                }
-
-                int lob;
-                if (string.IsNullOrEmpty(lobName))
-                {
-                    lob = 0;
-                }
-                else
-                {
-                    bool bIsSuccess = false;
-                    lob = Conversion.CastToType<int>(lobName, out bIsSuccess);
-                    if (fieldTypeId == 26 && lob != 0)
-                    {
-                        groupAssociation = lobName;
-                        groupAssocId = -1;
-                        groupAssoField = "CLAIM.LINE_OF_BUS_CODE";
-                    }
-                }
-
-                if (groupAssoField == "CLAIM.LINE_OF_BUS_CODE")
-                {
-                    arraySourceListHidden = groupAssociation.Split(' ');
-                    for (int ctrlList = 0; ctrlList < arraySourceListHidden.Length; ctrlList++)
-                    {
-                        switch (arraySourceListHidden[ctrlList])
-                        {
-                            case "241": // for GC
-                                hideLobGC = 0;
-                                break;
-                            case "243": // for WC
-                                hideLobWC = 0;
-                                break;
-                            case "242": // for VA
-                                hideLobVA = 0;
-                                break;
-                            case "844": // for NOC
-                                hideLobNOC = 0;
-                                break;
-
-                            case "845": // for PC
-                                hideLobPC = 0;
-                                break;
-                            case "847": // for HC
-                                hideLobHC = 0;
-                                break;
-                        }
-                    }
-                }
-                else
-                {
-                    hideLobGC = 0;
-                    hideLobWC = 0;
-                    hideLobVA = 0;
-                    hideLobNOC = 0;
-                    hideLobPC = 0;
-                    hideLobHC = 0;
-                }
-
-                if (tableType == "9")
-                {
-                    objNode = objXmlDocument.SelectSingleNode("//control[@name='JuridictionHidden']");
-                    if (objNode != null)
-                    {
-                        groupAssociation = objNode.InnerText;
-                    }
-                }
-
-                isAdmin = tableType == "8" ? true : false;
-                groupAssocId = groupAssociation == string.Empty ? 0 : -1;
+                //Node Creation
+                SetNodeStruct nodeStruct = new SetNodeStruct();
+                SecondNodeStruct secondNode = new SecondNodeStruct();
+                ThirdNodeStruct thirdNode = new ThirdNodeStruct();
+                FourthNodeStruct fourthNode = new FourthNodeStruct();
+                HideLobStruct lobStruct = new HideLobStruct();
+                SetNode(ref objXmlDocument, ref nodeStruct, ref secondNode, ref thirdNode, ref fourthNode);
+                SaveNode(ref objXmlDocument, ref nodeStruct, ref secondNode, ref lobStruct);
+                isAdmin = nodeStruct.tableType == "8";
+                secondNode.groupAssocId = secondNode.groupAssociation == string.Empty ? 0 : -1;
                 objNode = objXmlDocument.SelectSingleNode("//control[@name='HelpContext']");
                 if (objNode != null)
                 {
@@ -1302,24 +1439,50 @@
                     adminTrackDisplayFld = objNode.InnerText;
                 }
 
-                if (fieldTypeId.Equals(6) && isAdmin && !string.IsNullOrEmpty(groupAssoField))
-                {
-                    string message = string.Empty;
-                    if (groupAssoField.IndexOf("'") >= 0)
-                    {
-                        groupAssoField = groupAssoField.Replace("'", "`");
-                    }
 
-                    isCyclicCase = this.CheckCyclicDependency(systemTableName, sysFieldName, groupAssoField, out message);
-                    if (isCyclicCase)
-                    {
-                        throw new System.InvalidOperationException(message);
-                    }
-                }
-                objflag = this.CreateField(rowId, systemTableName, sysFieldName, userFieldName, fieldTypeId, textFieldSize, requiredId,
-                  patternId, lookupId, codeFileId, groupAssocId, groupAssociation, netVisibleId, deleteId, groupAssoField, patternText, helpId, columns, columnNum,
-                 lob, hideLobWC, hideLobGC, hideLobVA, hideLobNOC, hideLobPC, isAdmin, fasReportableId, multiSelectId, userGroupId, htmlTextId, hideLobHC, dttmLastUpd, searchId, currencyTypeId, adminTrackTableName, adminTrackDisplayFld);
+                GroupAssoField(nodeStruct.fieldTypeId, isAdmin, secondNode.groupAssoField, nodeStruct.systemTableName, nodeStruct.sysFieldName);
+                MultiParamStruct multiparam = new MultiParamStruct();
+                multiparam.fieldId = nodeStruct.rowId;
+                multiparam.systemTableName = nodeStruct.systemTableName;
+                multiparam.systemFieldName = nodeStruct.sysFieldName;
+                multiparam.userFieldName = nodeStruct.userFieldName;
+                multiparam.fieldType = nodeStruct.fieldTypeId;
+                multiparam.fieldSize = fourthNode.textFieldSize;
+                multiparam.requiredId = fourthNode.requiredId;
+                multiparam.patternId = secondNode.patternId;
+                multiparam.lookupId = secondNode.lookupId;
+                multiparam.codeFileId = secondNode.codeFileId;
+                multiparam.groupAssociationId = secondNode.groupAssocId;
+                multiparam.groupAssocArray = secondNode.groupAssociation;
+                multiparam.netVisibleId = thirdNode.netVisibleId;
+                multiparam.deleteId = thirdNode.deleteId;
+                multiparam.groupAssocField = secondNode.groupAssoField;
+                multiparam.patternString = secondNode.patternText;
+                multiparam.helpTextId = helpId;
+                multiparam.columns = nodeStruct.columns;
+                multiparam.columnNum = nodeStruct.columnNum;
+                multiparam.lob = lobStruct.lob;
+                multiparam.lobWC = lobStruct.hideLobWC;
+                multiparam.lobGC = lobStruct.hideLobGC;
+                multiparam.lobVA = lobStruct.hideLobVA;
+                multiparam.lobNOC = lobStruct.hideLobNOC;
+                multiparam.lobPC = lobStruct.hideLobPC;
+                multiparam.isAdmin = isAdmin;
+                multiparam.fasReportableId = fourthNode.fasReportableId;
+                multiparam.multiSelectId = fourthNode.multiSelectId;
+                multiparam.userGroupsId = thirdNode.userGroupId;
+                multiparam.htmltextConfigId = thirdNode.htmlTextId;
+                multiparam.lobHC = lobStruct.hideLobHC;
+                multiparam.dttmLastUpdated = dttmLastUpd;
+                multiparam.searchId = thirdNode.searchId;
+                multiparam.currencyId = secondNode.currencyTypeId;
+                multiparam.adminTrackingTableName = adminTrackTableName;
+                multiparam.adminTrackDisplayld = adminTrackDisplayFld;
                 objNode = objXmlDocument.SelectSingleNode("//internal[@name='Duplicate_Flag']");
+
+
+
+                objflag = this.CreateField(multiparam);
                 if (objNode != null)
                 {
                     objNode.InnerText = !objflag ? "Yes" : "No";
@@ -1341,24 +1504,241 @@
                 throw new RMAppException(Globalization.GetString("TableField.Save.Err", this.clientId), objException);
             }
         }
-
-        /// <summary>
-        /// GetGAForStateTable
-        /// </summary>
-        /// <param name="stateTableName">tablename</param>
-        /// <returns>ga state</returns>
-        private string GetSourceForStateTable(string stateTableName)
+        private void GroupAssoField(int fieldTypeId, bool isAdmin, string groupAssoField, string systemTableName, string sysFieldName)
         {
-            switch (stateTableName)
+            bool isCyclicCase = default(bool);
+            if (fieldTypeId.Equals(6) && isAdmin && !string.IsNullOrEmpty(groupAssoField))
             {
-                case "WC_":
-                case "_SUPP":
-                    return "CLAIM.FILING_STATE_ID";
-                default:
-                    return string.Empty;
+                string message = string.Empty;
+                if (groupAssoField.IndexOf("'") >= 0)
+                {
+                    groupAssoField = groupAssoField.Replace("'", "`");
+                }
+
+                isCyclicCase = this.CheckCyclicDependency(systemTableName, sysFieldName, groupAssoField, out message);
+                if (isCyclicCase)
+                {
+                    throw new System.InvalidOperationException(message);
+                }
             }
         }
+        private int FetchCodeDetails(int fieldTypeId, ref int currencyTypeId, ref XmlNode objNode, ref XmlDocument objXmlDocument)
+        {
+            LocalCache objCache = null;
+            SysSettings objSettings = null;
+            int codeFileId = 0;
+            switch (fieldTypeId)
+            {
+                case 9:
+                case 15:
+                    objCache = new LocalCache(this.ConnectString, this.clientId, this.configKeys, this.connectionStrings);
+                    codeFileId = objCache.GetTableId("STATES");
+                    break;
+                case 2:
+                    objNode = objXmlDocument.SelectSingleNode("//control[@name='CodeFileId']");
+                    if (objNode != null)
+                    {
+                        currencyTypeId = Conversion.ConvertStrToInteger(((XmlElement)objNode).GetAttribute("value"));
+                    }
 
+                    if (currencyTypeId == 0)
+                    {
+                        objSettings = new SysSettings(this.connString, this.clientId, this.configKeys, this.connectionStrings);
+                        currencyTypeId = objSettings.BaseCurrencyType;
+                    }
+
+                    codeFileId = currencyTypeId;
+                    break;
+                default:
+                    objNode = objXmlDocument.SelectSingleNode("//control[@name='CodeFileId']");
+                    if (objNode != null)
+                    {
+                        codeFileId = Conversion.ConvertStrToInteger(((XmlElement)objNode).GetAttribute("value"));
+                    }
+                    break;
+            }
+            return codeFileId;
+        }
+        private int GetParamField(DbConnection objConnection, bool isPowerview, ref StringBuilder convertedAspx, string pvViewXml, string pvUXXml, string formName, DataRow dataRow)
+        {
+            DbCommand cmd = null;
+            DbParameter objParam = null;
+            DbParameter objParamXml = null;
+            DbParameter objParamUxXml = null;
+            StringBuilder sqlCmd = new StringBuilder(string.Empty);
+            int updateId;
+            string pageName = string.Empty;
+            if (isPowerview)
+            {
+                cmd = objConnection.CreateCommand();
+                objParamXml = cmd.CreateParameter();
+                objParamXml.Direction = ParameterDirection.Input;
+                objParamXml.Value = pvViewXml;
+                objParamXml.ParameterName = "XML";
+                objParamXml.SourceColumn = "VIEW_XML";
+
+                objParam = cmd.CreateParameter();
+                objParam.Direction = ParameterDirection.Input;
+                objParam.Value = convertedAspx.ToString();
+                objParam.ParameterName = "ASPX";
+                objParam.SourceColumn = "PAGE_CONTENT";
+
+                objParamUxXml = cmd.CreateParameter();
+                objParamUxXml.Direction = ParameterDirection.Input;
+                objParamUxXml.Value = pvUXXml;
+                objParamUxXml.ParameterName = "UXVIEWXML";
+                objParamUxXml.SourceColumn = "UX_VIEW_XML";
+
+                cmd.Parameters.Add(objParamXml);
+                cmd.Parameters.Add(objParam);
+                cmd.Parameters.Add(objParamUxXml);
+
+                pageName = formName.Replace("xml", "aspx");
+                sqlCmd.Append("UPDATE NET_VIEW_FORMS SET VIEW_XML=~XML~,PAGE_CONTENT =~ASPX~,LAST_UPDATED = '" + System.DateTime.Now.ToString("yyyyMMddHHmmss") + "',PAGE_NAME = '" + pageName.Replace("|", string.Empty) + "' ,UX_VIEW_XML=~UXVIEWXML~ WHERE FORM_NAME = '" + dataRow["FORM_NAME"].ToString() + "' AND VIEW_ID = " + dataRow["VIEW_ID"].ToString() + " AND DATA_SOURCE_ID ='" + dsnId + "'");
+                cmd.CommandText = sqlCmd.ToString();
+                updateId = cmd.ExecuteNonQuery();
+            }
+            else
+            {
+                cmd = objConnection.CreateCommand();
+                objParam = cmd.CreateParameter();
+                objParam.Direction = ParameterDirection.Input;
+                objParam.Value = convertedAspx.ToString();
+                objParam.ParameterName = "ASPX";
+                objParam.SourceColumn = "PAGE_CONTENT";
+                cmd.Parameters.Add(objParam);
+
+                pageName = dataRow["FORM_NAME"].ToString().Replace("xml", "aspx");
+                sqlCmd.Append("UPDATE NET_VIEW_FORMS SET PAGE_CONTENT = ~ASPX~,PAGE_NAME = '" + pageName.Replace("|", string.Empty) + "',LAST_UPDATED = '" + System.DateTime.Now.ToString("yyyyMMddHHmmss") + "' WHERE FORM_NAME = '" + dataRow["FORM_NAME"].ToString() + "' AND VIEW_ID = " + dataRow["VIEW_ID"].ToString() + " AND DATA_SOURCE_ID ='" + dsnId + "'");
+                cmd.CommandText = sqlCmd.ToString();
+                updateId = cmd.ExecuteNonQuery();
+            }
+            return updateId;
+        }
+        private bool FetchReadonly(XmlElement objElm)
+        {
+            bool isSucceed = false;
+            bool isReadOnly = default(bool);
+            if (objElm != null && objElm.Attributes["readonly"] != null)
+            {
+                isReadOnly = Conversion.CastToType<bool>(objElm.Attributes["readonly"].Value, out isSucceed);
+            }
+            return isReadOnly;
+        }
+        private bool FetchPowerViewDefinition(DataRow dataRow, bool isReadOnly, bool isPowerviewable, ref ParamDetailsStruct paramDetails, PowerViewUpgrade pvUpgrade, ref string pvViewXml, ref string pvUXXml)
+        {
+
+
+            string pageName = string.Empty;
+            XmlDocument xmlUxDocument;
+            Dictionary<string, object> inputParam;
+            if ((dataRow["VIEW_ID"].ToString() == "0" || !isPowerviewable) && dataRow["FORM_NAME"].ToString().IndexOf("admintracking") < 0)
+            {
+
+                inputParam = new Dictionary<string, object>
+                    { { "p_objXMLDocument", paramDetails.xmlDocument },
+                        { "p_iClientId",  this.clientId },
+                        { "authToken", paramDetails.authToken },
+                        { "configJson", this.configKeys },
+                        { "p_sUserId", this.userId },
+                        {"dsnName",this.dsnName },
+                   {"ConnectionStringKeys",this.connectionStrings },
+                   {"bAdminTableList",false }
+                    };
+                UTILITY.AddSuppDefinitionPowerViewUpgrade(inputParam, ref paramDetails.arrayAdminTables, paramDetails.xmlDocument, paramDetails.currentMode, string.Empty, paramDetails.currentSection, paramDetails.admintrackingTableType);
+
+
+            }
+            else if ((dataRow["VIEW_ID"].ToString() == "0" || !isPowerviewable) && paramDetails.formName.IndexOf("admintracking.xml") > -1)
+            {
+
+
+                GetAspxDetails(pvUpgrade, dataRow, paramDetails, ref isReadOnly, ref paramDetails.convertedAspx, ref paramDetails.updateId, ref pageName);
+                return true;
+            }
+
+            else if (!dataRow["VIEW_ID"].ToString().Equals("0") && isPowerviewable)
+            {
+                xmlUxDocument = new XmlDocument();
+                xmlUxDocument.LoadXml(dataRow["UX_VIEW_XML"].ToString());
+                UTILITY.UpdateSuppDefinition(paramDetails.xmlDocument, xmlUxDocument, paramDetails.currentMode, this.clientId, this.configKeys, paramDetails.authToken);
+                pvViewXml = paramDetails.xmlDocument.OuterXml;
+                pvUXXml = xmlUxDocument.OuterXml;
+                paramDetails.isPowerview = true;
+            }
+            else
+            {
+                return true;
+            }
+
+            return false;
+
+        }
+        private void AddPowerViewDefinition(DbConnection objConnection, DataSet dataSet, PowerViewUpgrade pvUpgrade, bool isPowerviewable, string authToken, int admintrackingTableType)
+        {
+            XmlDocument xmlDocument = new XmlDocument();
+
+            XmlDocument xmlAdminDocument = new XmlDocument();
+            PowerViewMode currentMode = PowerViewMode.SUPP;
+            UpgradeSection currentSection = UpgradeSection.ONLYSUPP;
+            string pvViewXml = string.Empty;
+            string pvUXXml = string.Empty;
+            bool isTopDown = default(bool);
+            int updateId = 0;
+
+            StringBuilder convertedAspx = null;
+            bool isReadOnly = default(bool);
+            XmlElement objElm;
+            StringBuilder adminTablesCount = new StringBuilder(string.Empty);
+            ArrayList arrayAdminTables = new ArrayList();
+            string formName = string.Empty;
+            StringBuilder sqlCmd = new StringBuilder(string.Empty);
+            int i = 0;
+            bool isContinue = false;
+            objConnection.Open();
+            foreach (DataRow dataRow in dataSet.Tables[0].Rows)
+            {
+                if (i < dataSet.Tables[0].Rows.Count)
+                {
+                    string rowval = Conversion.ConvertObjToStr(dataSet.Tables[0].Rows[i]["VIEW_XML"]);
+                    if (string.IsNullOrEmpty(rowval))
+                    {
+                        continue;
+                    }
+                    formName = dataRow["FORM_NAME"].ToString();
+                    ParamDetailsStruct paramDetails = new ParamDetailsStruct();
+                    paramDetails.arrayAdminTables = arrayAdminTables;
+                    paramDetails.currentMode = currentMode;
+                    paramDetails.currentSection = currentSection;
+                    paramDetails.adminTablesCount = adminTablesCount;
+                    paramDetails.objConnection = objConnection;
+                    paramDetails.authToken = authToken;
+                    paramDetails.admintrackingTableType = admintrackingTableType;
+                    paramDetails.formName = formName;
+                    paramDetails.xmlAdminDocument = xmlAdminDocument;
+                    paramDetails.xmlDocument = xmlDocument;
+                    paramDetails.updateId = updateId;
+                    paramDetails.convertedAspx = convertedAspx;
+                    sqlCmd.Remove(0, sqlCmd.Length);
+                    xmlDocument.LoadXml(dataRow["VIEW_XML"].ToString());
+                    objElm = (XmlElement)xmlDocument.GetElementsByTagName("form")[0];
+
+                    isReadOnly = FetchReadonly(objElm);
+                    isContinue = FetchPowerViewDefinition(dataRow, isReadOnly, isPowerviewable, ref paramDetails, pvUpgrade, ref pvViewXml, ref pvUXXml);
+                    if (isContinue)
+                    {
+                        continue;
+                    }
+
+                    this.SetTopDownAndReadOnly(paramDetails.xmlDocument, out isTopDown, out isReadOnly);
+
+                    pvUpgrade.UpgradeXmlToAspx(isReadOnly, isTopDown, paramDetails.xmlDocument, dataRow["FORM_NAME"].ToString(), out convertedAspx, ConnectString);
+                    updateId = GetParamField(paramDetails.objConnection, paramDetails.isPowerview, ref convertedAspx, pvViewXml, pvUXXml, paramDetails.formName, dataRow);
+                }
+
+                i++;
+            }
+        }
         /// <summary>
         /// Function upgrades aspx of specified form in NET_VIEW_FORMS table
         /// </summary>
@@ -1366,39 +1746,15 @@
         /// <returns></returns>
         public bool UpgradeXmlToAspx(string xmlName, bool isPowerviewable, string authToken, int admintrackingTableType = 0)
         {
-            XmlDocument xmlDocument = new XmlDocument();
-            XmlDocument xmlUxDocument = new XmlDocument();
-            XmlDocument xmlAdminDocument = new XmlDocument();
-            StringBuilder convertedAspx;
-            int updateId = 0;
-            int adminTableRows = 0;
-            DbCommand cmd = null;
-            DbParameter objParam = null;
-            DbParameter objParamXml = null;
 
-            DbParameter objParamUxXml = null;
 
-            DbParameter objParamCaption = null;
+
             DbConnection objConnection = null;
-            StringBuilder sqlCmd = new StringBuilder(string.Empty);
+
             StringBuilder selectSql = new StringBuilder(string.Empty);
-            StringBuilder adminTablesCount = new StringBuilder(string.Empty);
-            string sqlAdminTablesList = string.Empty;
-            DataSet dataSet = null;
-            ArrayList arrayAdminTables = new ArrayList();
+
             bool isSuccess = false;
-            string pageName = string.Empty;
-            string formName = string.Empty;
-            PowerViewMode currentMode = PowerViewMode.SUPP;
-            UpgradeSection currentSection = UpgradeSection.ONLYSUPP;
-            bool isTopDown = default(bool);
-            bool isReadOnly = default(bool);
-            XmlElement objElm = null;
-            bool isSucceed = false;
-            bool isPowerview = false;
-            string pvViewXml = string.Empty;
-            string pvUXXml = string.Empty;
-            Dictionary<string, object> inputParam;
+
 
             try
             {
@@ -1410,248 +1766,17 @@
                     selectSql.Append("'");
                 }
 
-                using (dataSet = DbFactory.GetDataSet(this.netViewFormsConnString, selectSql.ToString(), this.clientId))
+                using (DataSet dataSet = DbFactory.GetDataSet(this.netViewFormsConnString, selectSql.ToString(), this.clientId))
                 {
                     using (objConnection = DbFactory.GetDbConnection(this.netViewFormsConnString))
                     {
                         PowerViewUpgrade pvUpgrade = new PowerViewUpgrade(this.clientId, this.configKeys, this.connectionStrings);
-                        XmlDocument objJurisData = new XmlDocument();
-                        int i = 0;
+
+
 
                         if (dataSet != null && dataSet.Tables[0].Rows.Count > 0)
                         {
-                            objConnection.Open();
-                            foreach (DataRow row in dataSet.Tables[0].Rows)
-                            {
-                                if (i < dataSet.Tables[0].Rows.Count)
-                                {
-                                    string rowval = Conversion.ConvertObjToStr(dataSet.Tables[0].Rows[i]["VIEW_XML"]);
-                                    if (rowval != null && rowval != string.Empty)
-                                    {
-                                        isPowerview = false;
-                                        formName = row["FORM_NAME"].ToString();
-                                        sqlCmd.Remove(0, sqlCmd.Length);
-                                        xmlDocument.LoadXml(row["VIEW_XML"].ToString());
-                                        objElm = (XmlElement)xmlDocument.GetElementsByTagName("form")[0];
-                                        if (objElm != null && objElm.Attributes["readonly"] != null)
-                                        {
-                                            isReadOnly = Conversion.CastToType<bool>(objElm.Attributes["readonly"].Value, out isSucceed);
-                                        }
-
-                                        if (row["VIEW_ID"].ToString() == "0" || !isPowerviewable)
-                                        {
-                                            inputParam = new Dictionary<string, object>();
-                                            inputParam.Add("p_sUserId", this.userId);
-                                            inputParam.Add("dsnName", this.dsnName);                                           
-                                            inputParam.Add("p_iClientId", this.clientId);
-                                            inputParam.Add("configJson", this.configKeys);
-                                            inputParam.Add("ConnectionStringKeys", this.connectionStrings);
-                                            inputParam.Add("authToken", authToken);
-                                          
-
-                                            if (row["FORM_NAME"].ToString().IndexOf("admintracking") < 0)
-                                            {
-                                                inputParam.Add("p_objXMLDocument", xmlDocument);
-                                                inputParam.Add("bAdminTableList", false);
-
-                                                UTILITY.AddSuppDefinitionPowerViewUpgrade(inputParam, ref arrayAdminTables, null, currentMode, string.Empty, currentSection, admintrackingTableType);
-                                            }
-                                            else if (formName.IndexOf("admintracking.xml") > -1)
-                                            {
-                                                inputParam.Add("p_objXMLDocument", xmlDocument);
-                                                inputParam.Add("bAdminTableList", true);
-
-                                                UTILITY.AddSuppDefinitionPowerViewUpgrade(inputParam, ref arrayAdminTables, null, currentMode, string.Empty, currentSection, admintrackingTableType);
-                                                XslCompiledTransform xslModify = new XslCompiledTransform();
-                                                RMConfigurator objRMConfig = new RMConfigurator(this.configKeys);
-                                                XsltSettings sets = new XsltSettings(true, true);
-                                                var resolver = new XmlUrlResolver();
-                                                string pathName = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, @"PowerViewUpgrade\xmlTransform.xslt");
-                                                xslModify.Load(pathName, sets, resolver);
-                                                foreach (string[] arrayItem in arrayAdminTables)
-                                                {
-                                                    inputParam.Clear();
-                                                    inputParam = new Dictionary<string, object>();
-                                                    inputParam.Add("p_sUserId", this.userId);
-                                                    inputParam.Add("dsnName", this.dsnName);
-                                                    inputParam.Add("p_iClientId", this.clientId);
-                                                    inputParam.Add("configJson", this.configKeys);
-                                                    inputParam.Add("ConnectionStringKeys", this.connectionStrings);
-                                                    inputParam.Add("authToken", authToken);
-                                                    inputParam.Add("p_objXMLDocument", xmlAdminDocument);
-                                                    inputParam.Add("bAdminTableList", false);
-
-                                                    xmlUxDocument = new XmlDocument();
-                                                    xmlAdminDocument.LoadXml(xmlDocument.OuterXml);
-                                                    xmlUxDocument.LoadXml(row["UX_VIEW_XML"].ToString());
-                                                    sqlCmd.Remove(0, sqlCmd.Length);
-                                                    adminTablesCount.Remove(0, adminTablesCount.Length);
-                                                    ((XmlElement)xmlAdminDocument.GetElementsByTagName("form")[0]).SetAttribute("supp", arrayItem[0].ToString());
-                                                    ((XmlNode)xmlAdminDocument.SelectSingleNode("//internal[@name='SysFormName']")).Attributes["value"].Value = "admintracking|" + arrayItem[0].ToString();
-                                                    UTILITY.AddSuppDefinitionPowerViewUpgrade(inputParam, ref arrayAdminTables, null, currentMode, string.Empty, currentSection, admintrackingTableType);
-                                                    this.SetTopDownAndReadOnly(xmlDocument, out isTopDown, out isReadOnly);
-                                                    this.SetTopDownAndReadOnly(xmlUxDocument, out isTopDown, out isReadOnly);
-                                                    ((XmlElement)xmlUxDocument.GetElementsByTagName("form")[0]).SetAttribute("supp", arrayItem[0].ToString());
-                                                    ((XmlNode)xmlUxDocument.SelectSingleNode("//internal[@name='SysFormName']")).Attributes["value"].Value = String.Format("admintracking|{0}", arrayItem[0].ToString());
-
-                                                    inputParam.Remove("p_objXMLDocument");                                                  
-
-                                                    inputParam.Add("p_objXMLDocument", xmlUxDocument);
-                                                    UTILITY.AddSuppDefinitionPowerViewUpgrade(inputParam, ref arrayAdminTables, null, currentMode, string.Empty, currentSection, admintrackingTableType);
-                                                    XsltArgumentList xslArg = new XsltArgumentList();
-                                                    StringWriter sw = new StringWriter();
-
-                                                    MemoryStream objXmlStream = new MemoryStream();
-                                                    XmlWriter objXmlWriter = new XmlTextWriter(objXmlStream, System.Text.Encoding.UTF8);
-                                                    xslModify.Transform(xmlUxDocument, xslArg, sw);
-                                                    XmlDocument objUpdXml = new XmlDocument();
-                                                    objUpdXml.LoadXml(sw.ToString());
-                                                    pvUpgrade.UpgradeXmlToAspx(isReadOnly, isTopDown, xmlAdminDocument, formName.Insert(formName.IndexOf('.'), arrayItem[0].ToString()), out convertedAspx, ConnectString);
-                                                    cmd = objConnection.CreateCommand();
-                                                    adminTablesCount.AppendFormat("SELECT COUNT(*) FROM NET_VIEW_FORMS WHERE VIEW_ID = 0 AND FORM_NAME = '{0}' AND DATA_SOURCE_ID = '{1}'", string.Format("admintracking|{0}.xml", arrayItem[0]), dsnId);
-                                                    cmd.CommandText = adminTablesCount.ToString();
-                                                    adminTableRows = Convert.ToInt32(cmd.ExecuteScalar());
-                                                    if (adminTableRows <= 0)
-                                                    {
-                                                        cmd = objConnection.CreateCommand();
-
-                                                        objParamXml = cmd.CreateParameter();
-                                                        objParamXml.Direction = ParameterDirection.Input;
-                                                        objParamXml.Value = xmlAdminDocument.OuterXml;
-                                                        objParamXml.ParameterName = "XML";
-                                                        objParamXml.SourceColumn = "VIEW_XML";
-
-                                                        objParam = cmd.CreateParameter();
-                                                        objParam.Direction = ParameterDirection.Input;
-                                                        objParam.Value = convertedAspx.ToString();
-                                                        objParam.ParameterName = "ASPX";
-                                                        objParam.SourceColumn = "PAGE_CONTENT";
-
-                                                        objParamCaption = cmd.CreateParameter();
-                                                        objParamCaption.Direction = ParameterDirection.Input;
-                                                        objParamCaption.Value = Convert.ToString(arrayItem[1]);
-                                                        objParamCaption.ParameterName = "PRMCAPTION";
-                                                        objParamCaption.SourceColumn = "CAPTION";
-
-                                                        objParamUxXml = cmd.CreateParameter();
-                                                        objParamUxXml.Direction = ParameterDirection.Input;
-                                                        objParamUxXml.Value = objUpdXml.OuterXml;
-                                                        objParamUxXml.ParameterName = "UXVIEWXML";
-                                                        objParamUxXml.SourceColumn = "UX_VIEW_XML";
-
-                                                        cmd.Parameters.Add(objParamCaption);
-                                                        cmd.Parameters.Add(objParamXml);
-                                                        cmd.Parameters.Add(objParam);
-                                                        cmd.Parameters.Add(objParamUxXml);
-
-                                                        sqlAdminTablesList = "INSERT INTO NET_VIEW_FORMS(VIEW_ID,FORM_NAME,TOPLEVEL,CAPTION,VIEW_XML,PAGE_CONTENT,PAGE_NAME,LAST_UPDATED,DATA_SOURCE_ID,UX_VIEW_XML) VALUES (" +
-                                                                              "0" + ",'" + "admintracking|" + arrayItem[0] + ".xml" +
-                                                                              "'," + "1" + ",~PRMCAPTION~," +
-                                                                              "~XML~,~ASPX~,'" + "admintracking" + arrayItem[0] + ".aspx" + "','" + System.DateTime.Now.ToString("yyyyMMddHHmmss") + "','" + dsnId + "',~UXVIEWXML~)";
-                                                        cmd.CommandText = sqlAdminTablesList;
-                                                        updateId = cmd.ExecuteNonQuery();
-                                                    }
-                                                    else
-                                                    {
-                                                        cmd = objConnection.CreateCommand();
-                                                        objParamXml = cmd.CreateParameter();
-                                                        objParamXml.Direction = ParameterDirection.Input;
-                                                        objParamXml.Value = xmlAdminDocument.OuterXml;
-                                                        objParamXml.ParameterName = "XML";
-                                                        objParamXml.SourceColumn = "VIEW_XML";
-                                                        objParam = cmd.CreateParameter();
-                                                        objParam.Direction = ParameterDirection.Input;
-                                                        objParam.Value = convertedAspx.ToString();
-                                                        objParam.ParameterName = "ASPX";
-                                                        objParam.SourceColumn = "PAGE_CONTENT";
-
-                                                        objParamUxXml = cmd.CreateParameter();
-                                                        objParamUxXml.Direction = ParameterDirection.Input;
-                                                        objParamUxXml.Value = objUpdXml.OuterXml;
-                                                        objParamUxXml.ParameterName = "UXVIEWXML";
-                                                        objParamUxXml.SourceColumn = "UX_VIEW_XML";
-
-
-                                                        cmd.Parameters.Add(objParamXml);
-                                                        cmd.Parameters.Add(objParam);
-                                                        cmd.Parameters.Add(objParamUxXml);
-
-                                                        pageName = formName.Replace("xml", "aspx");
-                                                        sqlCmd.Append("UPDATE NET_VIEW_FORMS SET VIEW_XML=~XML~,PAGE_CONTENT =~ASPX~,LAST_UPDATED = '" + System.DateTime.Now.ToString("yyyyMMddHHmmss") + "',PAGE_NAME = '" + "admintracking" + arrayItem[0] + ".aspx" + "' ,UX_VIEW_XML=~UXVIEWXML~ WHERE FORM_NAME = '" + "admintracking|" + arrayItem[0] + ".xml" + "' AND VIEW_ID = " + row["VIEW_ID"].ToString() + " AND DATA_SOURCE_ID ='" + dsnId + "'");
-                                                        cmd.CommandText = sqlCmd.ToString();
-                                                        updateId = cmd.ExecuteNonQuery();
-                                                    }
-                                                }
-                                                continue;
-                                            }
-                                            else
-                                            {
-                                                continue;
-                                            }
-                                        }
-                                        else if (!row["VIEW_ID"].ToString().Equals("0") && isPowerviewable)
-                                        {
-                                            xmlUxDocument = new XmlDocument();
-                                            xmlUxDocument.LoadXml(row["UX_VIEW_XML"].ToString());
-                                            UTILITY.UpdateSuppDefinition(xmlDocument, xmlUxDocument, currentMode, this.clientId, this.configKeys, authToken);
-                                            pvViewXml = xmlDocument.OuterXml;
-                                            pvUXXml = xmlUxDocument.OuterXml;
-                                            isPowerview = true;
-                                        }
-
-                                        this.SetTopDownAndReadOnly(xmlDocument, out isTopDown, out isReadOnly);
-
-                                        pvUpgrade.UpgradeXmlToAspx(isReadOnly, isTopDown, xmlDocument, row["FORM_NAME"].ToString(), out convertedAspx, ConnectString);
-                                        if (isPowerview)
-                                        {
-                                            cmd = objConnection.CreateCommand();
-                                            objParamXml = cmd.CreateParameter();
-                                            objParamXml.Direction = ParameterDirection.Input;
-                                            objParamXml.Value = pvViewXml;
-                                            objParamXml.ParameterName = "XML";
-                                            objParamXml.SourceColumn = "VIEW_XML";
-
-                                            objParam = cmd.CreateParameter();
-                                            objParam.Direction = ParameterDirection.Input;
-                                            objParam.Value = convertedAspx.ToString();
-                                            objParam.ParameterName = "ASPX";
-                                            objParam.SourceColumn = "PAGE_CONTENT";
-
-                                            objParamUxXml = cmd.CreateParameter();
-                                            objParamUxXml.Direction = ParameterDirection.Input;
-                                            objParamUxXml.Value = pvUXXml;
-                                            objParamUxXml.ParameterName = "UXVIEWXML";
-                                            objParamUxXml.SourceColumn = "UX_VIEW_XML";
-
-                                            cmd.Parameters.Add(objParamXml);
-                                            cmd.Parameters.Add(objParam);
-                                            cmd.Parameters.Add(objParamUxXml);
-
-                                            pageName = formName.Replace("xml", "aspx");
-                                            sqlCmd.Append("UPDATE NET_VIEW_FORMS SET VIEW_XML=~XML~,PAGE_CONTENT =~ASPX~,LAST_UPDATED = '" + System.DateTime.Now.ToString("yyyyMMddHHmmss") + "',PAGE_NAME = '" + pageName.Replace("|", string.Empty) + "' ,UX_VIEW_XML=~UXVIEWXML~ WHERE FORM_NAME = '" + row["FORM_NAME"].ToString() + "' AND VIEW_ID = " + row["VIEW_ID"].ToString() + " AND DATA_SOURCE_ID ='" + dsnId + "'");
-                                            cmd.CommandText = sqlCmd.ToString();
-                                            updateId = cmd.ExecuteNonQuery();
-                                        }
-                                        else
-                                        {
-                                            cmd = objConnection.CreateCommand();
-                                            objParam = cmd.CreateParameter();
-                                            objParam.Direction = ParameterDirection.Input;
-                                            objParam.Value = convertedAspx.ToString();
-                                            objParam.ParameterName = "ASPX";
-                                            objParam.SourceColumn = "PAGE_CONTENT";
-                                            cmd.Parameters.Add(objParam);
-
-                                            pageName = row["FORM_NAME"].ToString().Replace("xml", "aspx");
-                                            sqlCmd.Append("UPDATE NET_VIEW_FORMS SET PAGE_CONTENT = ~ASPX~,PAGE_NAME = '" + pageName.Replace("|", string.Empty) + "',LAST_UPDATED = '" + System.DateTime.Now.ToString("yyyyMMddHHmmss") + "' WHERE FORM_NAME = '" + row["FORM_NAME"].ToString() + "' AND VIEW_ID = " + row["VIEW_ID"].ToString() + " AND DATA_SOURCE_ID ='" + dsnId + "'");
-                                            cmd.CommandText = sqlCmd.ToString();
-                                            updateId = cmd.ExecuteNonQuery();
-                                        }
-                                    }
-                                }
-
-                                i++;
-                            }
+                            AddPowerViewDefinition(objConnection, dataSet, pvUpgrade, isPowerviewable, authToken, admintrackingTableType);
                         }
                         else
                         {
@@ -1675,7 +1800,159 @@
                 throw new RMAppException(Globalization.GetString("TableManager.UpgradeXmlToAspx.Error", this.clientId), ex);
             }
         }
+        private void GetAspxDetails(PowerViewUpgrade pvUpgrade, DataRow dataRow, ParamDetailsStruct paramDetails, ref bool isReadOnly, ref StringBuilder convertedAspx, ref int updateId, ref string pageName)
+        {
+            DbParameter objParam = null;
+            DbParameter objParamXml = null;
 
+            DbParameter objParamUxXml = null;
+            bool isTopDown = default(bool);
+            XmlDocument xmlUxDocument;
+            int adminTableRows = 0;
+            StringBuilder sqlCmd = new StringBuilder(string.Empty);
+            DbParameter objParamCaption = null;
+            DbCommand cmd = null;
+            string sqlAdminTablesList = string.Empty;
+            Dictionary<string, object> inputParam;
+            inputParam = new Dictionary<string, object>
+                    { { "p_objXMLDocument", paramDetails.xmlDocument },
+                        { "p_iClientId",  this.clientId },
+                        { "authToken", paramDetails.authToken },
+                        { "configJson", this.configKeys },
+                        { "p_sUserId", this.userId },
+                        {"dsnName",this.dsnName },
+                   {"ConnectionStringKeys",this.connectionStrings },
+                   {"bAdminTableList",false }
+                    };
+            UTILITY.AddSuppDefinitionPowerViewUpgrade(inputParam, ref paramDetails.arrayAdminTables, paramDetails.xmlAdminDocument, paramDetails.currentMode, string.Empty, paramDetails.currentSection, paramDetails.admintrackingTableType);
+            XslCompiledTransform xslModify = new XslCompiledTransform();
+            RMConfigurator objRMConfig = new RMConfigurator(this.configKeys);
+            XsltSettings sets = new XsltSettings(true, true);
+            var resolver = new XmlUrlResolver();
+            string pathName = RMConfigurator.CombineFilePath(objRMConfig.AppFilesPath, @"PowerViewUpgrade\xmlTransform.xslt");
+            xslModify.Load(pathName, sets, resolver);
+            foreach (string[] arrayItem in paramDetails.arrayAdminTables)
+            {
+                xmlUxDocument = new XmlDocument();
+                paramDetails.xmlAdminDocument.LoadXml(paramDetails.xmlDocument.OuterXml);
+                xmlUxDocument.LoadXml(dataRow["UX_VIEW_XML"].ToString());
+                sqlCmd.Remove(0, sqlCmd.Length);
+                paramDetails.adminTablesCount.Remove(0, paramDetails.adminTablesCount.Length);
+                ((XmlElement)paramDetails.xmlAdminDocument.GetElementsByTagName("form")[0]).SetAttribute("supp", arrayItem[0].ToString());
+                (paramDetails.xmlAdminDocument.SelectSingleNode("//internal[@name='SysFormName']")).Attributes["value"].Value = "admintracking|" + arrayItem[0].ToString();
+                inputParam = new Dictionary<string, object>
+                    { { "p_objXMLDocument", paramDetails.xmlAdminDocument },
+                        { "p_iClientId",  this.clientId },
+                        { "authToken", paramDetails.authToken },
+                        { "configJson", this.configKeys },
+                        { "p_sUserId", this.userId },
+                        {"dsnName",this.dsnName },
+                   {"ConnectionStringKeys",this.connectionStrings },
+                   {"bAdminTableList",false }
+                    };
+                UTILITY.AddSuppDefinitionPowerViewUpgrade(inputParam, ref paramDetails.arrayAdminTables, paramDetails.xmlAdminDocument, paramDetails.currentMode, string.Empty, paramDetails.currentSection, paramDetails.admintrackingTableType);
+
+                this.SetTopDownAndReadOnly(paramDetails.xmlDocument, out isTopDown, out isReadOnly);
+                this.SetTopDownAndReadOnly(xmlUxDocument, out isTopDown, out isReadOnly);
+                ((XmlElement)xmlUxDocument.GetElementsByTagName("form")[0]).SetAttribute("supp", arrayItem[0].ToString());
+                (xmlUxDocument.SelectSingleNode("//internal[@name='SysFormName']")).Attributes["value"].Value = String.Format("admintracking|{0}", arrayItem[0].ToString());
+
+                inputParam = new Dictionary<string, object>
+                    { { "p_objXMLDocument", xmlUxDocument },
+                        { "p_iClientId",  this.clientId },
+                        { "authToken", paramDetails.authToken },
+                        { "configJson", this.configKeys },
+                        { "p_sUserId", this.userId },
+                        {"dsnName",this.dsnName },
+                   {"ConnectionStringKeys",this.connectionStrings },
+                   {"bAdminTableList",false }
+                    };
+                UTILITY.AddSuppDefinitionPowerViewUpgrade(inputParam, ref paramDetails.arrayAdminTables, xmlUxDocument, paramDetails.currentMode, string.Empty, paramDetails.currentSection, paramDetails.admintrackingTableType);
+                XsltArgumentList xslArg = new XsltArgumentList();
+                StringWriter sw = new StringWriter();
+
+
+
+                xslModify.Transform(xmlUxDocument, xslArg, sw);
+                XmlDocument objUpdXml = new XmlDocument();
+                objUpdXml.LoadXml(sw.ToString());
+                pvUpgrade.UpgradeXmlToAspx(isReadOnly, isTopDown, paramDetails.xmlAdminDocument, paramDetails.formName.Insert(paramDetails.formName.IndexOf('.'), arrayItem[0].ToString()), out convertedAspx, ConnectString);
+                cmd = paramDetails.objConnection.CreateCommand();
+                paramDetails.adminTablesCount.AppendFormat("SELECT COUNT(*) FROM NET_VIEW_FORMS WHERE VIEW_ID = 0 AND FORM_NAME = '{0}' AND DATA_SOURCE_ID = '{1}'", string.Format("admintracking|{0}.xml", arrayItem[0]), dsnId);
+                cmd.CommandText = paramDetails.adminTablesCount.ToString();
+                adminTableRows = Convert.ToInt32(cmd.ExecuteScalar());
+                if (adminTableRows <= 0)
+                {
+                    cmd = paramDetails.objConnection.CreateCommand();
+
+                    objParamXml = cmd.CreateParameter();
+                    objParamXml.Direction = ParameterDirection.Input;
+                    objParamXml.Value = paramDetails.xmlAdminDocument.OuterXml;
+                    objParamXml.ParameterName = "XML";
+                    objParamXml.SourceColumn = "VIEW_XML";
+
+                    objParam = cmd.CreateParameter();
+                    objParam.Direction = ParameterDirection.Input;
+                    objParam.Value = convertedAspx.ToString();
+                    objParam.ParameterName = "ASPX";
+                    objParam.SourceColumn = "PAGE_CONTENT";
+
+                    objParamCaption = cmd.CreateParameter();
+                    objParamCaption.Direction = ParameterDirection.Input;
+                    objParamCaption.Value = Convert.ToString(arrayItem[1]);
+                    objParamCaption.ParameterName = "PRMCAPTION";
+                    objParamCaption.SourceColumn = "CAPTION";
+
+                    objParamUxXml = cmd.CreateParameter();
+                    objParamUxXml.Direction = ParameterDirection.Input;
+                    objParamUxXml.Value = objUpdXml.OuterXml;
+                    objParamUxXml.ParameterName = "UXVIEWXML";
+                    objParamUxXml.SourceColumn = "UX_VIEW_XML";
+
+                    cmd.Parameters.Add(objParamCaption);
+                    cmd.Parameters.Add(objParamXml);
+                    cmd.Parameters.Add(objParam);
+                    cmd.Parameters.Add(objParamUxXml);
+
+                    sqlAdminTablesList = "INSERT INTO NET_VIEW_FORMS(VIEW_ID,FORM_NAME,TOPLEVEL,CAPTION,VIEW_XML,PAGE_CONTENT,PAGE_NAME,LAST_UPDATED,DATA_SOURCE_ID,UX_VIEW_XML) VALUES (" +
+                                          "0" + ",'" + "admintracking|" + arrayItem[0] + ".xml" +
+                                          "'," + "1" + ",~PRMCAPTION~," +
+                                          "~XML~,~ASPX~,'" + "admintracking" + arrayItem[0] + ".aspx" + "','" + System.DateTime.Now.ToString("yyyyMMddHHmmss") + "','" + dsnId + "',~UXVIEWXML~)";
+                    cmd.CommandText = sqlAdminTablesList;
+                    updateId = cmd.ExecuteNonQuery();
+                }
+                else
+                {
+                    cmd = paramDetails.objConnection.CreateCommand();
+                    objParamXml = cmd.CreateParameter();
+                    objParamXml.Direction = ParameterDirection.Input;
+                    objParamXml.Value = paramDetails.xmlAdminDocument.OuterXml;
+                    objParamXml.ParameterName = "XML";
+                    objParamXml.SourceColumn = "VIEW_XML";
+                    objParam = cmd.CreateParameter();
+                    objParam.Direction = ParameterDirection.Input;
+                    objParam.Value = convertedAspx.ToString();
+                    objParam.ParameterName = "ASPX";
+                    objParam.SourceColumn = "PAGE_CONTENT";
+
+                    objParamUxXml = cmd.CreateParameter();
+                    objParamUxXml.Direction = ParameterDirection.Input;
+                    objParamUxXml.Value = objUpdXml.OuterXml;
+                    objParamUxXml.ParameterName = "UXVIEWXML";
+                    objParamUxXml.SourceColumn = "UX_VIEW_XML";
+
+
+                    cmd.Parameters.Add(objParamXml);
+                    cmd.Parameters.Add(objParam);
+                    cmd.Parameters.Add(objParamUxXml);
+
+                    pageName = paramDetails.formName.Replace("xml", "aspx");
+                    sqlCmd.Append("UPDATE NET_VIEW_FORMS SET VIEW_XML=~XML~,PAGE_CONTENT =~ASPX~,LAST_UPDATED = '" + System.DateTime.Now.ToString("yyyyMMddHHmmss") + "',PAGE_NAME = '" + "admintracking" + arrayItem[0] + ".aspx" + "' ,UX_VIEW_XML=~UXVIEWXML~ WHERE FORM_NAME = '" + "admintracking|" + arrayItem[0] + ".xml" + "' AND VIEW_ID = " + dataRow["VIEW_ID"].ToString() + " AND DATA_SOURCE_ID ='" + dsnId + "'");
+                    cmd.CommandText = sqlCmd.ToString();
+                    updateId = cmd.ExecuteNonQuery();
+                }
+            }
+        }
         /// <summary>
         /// Check form is readonly and is Top Down.
         /// </summary>
@@ -1714,17 +1991,14 @@
         public bool UpgradeXmlToAspxJuris(string stateSuppName, string authToken)
         {
             XmlDocument xmlDocument = new XmlDocument();
-            XmlDocument xmlAdminDocument = new XmlDocument();
+
             StringBuilder convertedAspx;
             int updateId = 0;
             DbCommand cmd = null;
             DbParameter objParam = null;
             DbConnection objConnection = null;
             StringBuilder sqlCmd = new StringBuilder(string.Empty);
-            StringBuilder selectSql = new StringBuilder(string.Empty);
-            StringBuilder adminTablesCount = new StringBuilder(string.Empty);
-            string sqlAdminTablesList = string.Empty;
-            DataSet dataSet = null;
+
             ArrayList arrayAdminTables = new ArrayList();
             bool isSuccess = false;
             string formName = string.Empty;
@@ -1736,7 +2010,6 @@
             StringBuilder response = new StringBuilder();
             PowerViewMode currentMode = PowerViewMode.JURIS;
             UpgradeSection currentSection = UpgradeSection.ONLYJURIS;
-            Dictionary<string, object> inputParam;
 
             try
             {
@@ -1745,17 +2018,20 @@
                     PowerViewUpgrade pvUpgrade = new PowerViewUpgrade(this.clientId, this.configKeys, this.connectionStrings);
                     objConnection.Open();
                     objJuris = new XmlDocument();
-                    inputParam = new Dictionary<string, object>();
-                    inputParam.Add("p_sUserId", this.userId);
-                    inputParam.Add("dsnName", this.dsnName);
-                    inputParam.Add("p_iClientId", this.clientId);
-                    inputParam.Add("configJson", this.configKeys);
-                    inputParam.Add("ConnectionStringKeys", this.connectionStrings);
-                    inputParam.Add("authToken", authToken);
-                    inputParam.Add("p_objXMLDocument", xmlDocument);
-                    inputParam.Add("bAdminTableList", false);
+                    Dictionary<string, object> inputParam;
 
+                    inputParam = new Dictionary<string, object>
+                    { { "p_objXMLDocument", xmlDocument },
+                        { "p_iClientId",  this.clientId },
+                        { "authToken", authToken },
+                        { "configJson", this.configKeys },
+                        { "p_sUserId", this.userId },
+                        {"dsnName",this.dsnName },
+                   {"ConnectionStringKeys",this.connectionStrings },
+                   {"bAdminTableList",false }
+                    };
                     UTILITY.AddSuppDefinitionPowerViewUpgrade(inputParam, ref arrayAdminTables, objJuris, currentMode, stateSuppName, currentSection);
+
                     objJurisData = objJuris.SelectNodes("/JurisData/*");
 
                     foreach (XmlNode objJurisNode in objJurisData)
@@ -1814,36 +2090,233 @@
             }
         }
 
+        private void SwitchForFieldCreation(LocalCache objCache, DbConnection objCon, DbCommand objCmd, MultiParamStruct multiparam, ref int textFieldSize, ref int webLinkRowId)
+        {
+            string sqlQuery = string.Empty;
+
+            switch (multiparam.fieldType)
+            {
+                case 0:
+                    textFieldSize = multiparam.fieldSize;
+                    break;
+                case 3:
+                    textFieldSize = 8;
+                    break;
+                case 4:
+                    textFieldSize = 6;
+                    break;
+                case 10:
+                case 12:
+                case 18:
+                case 19:
+                    textFieldSize = 25;
+                    break;
+                case 13:
+                    textFieldSize = 20;
+                    break;
+                case 15:
+                    multiparam.codeFileId = objCache.GetTableId("STATES");
+                    break;
+                case 23:
+                    webLinkRowId = multiparam.codeFileId;
+                    multiparam.codeFileId = 0;
+                    break;
+
+                case 38:
+                    textFieldSize = 100;
+                    break;
+                case 39:
+                case 42:
+                    textFieldSize = 50;
+                    break;
+                default:
+                    textFieldSize = 0;
+                    break;
+            }
+
+            if ((multiparam.fieldType < 14 || multiparam.fieldType > 17) && multiparam.fieldType != 22 && multiparam.fieldType != 26)
+            {
+
+                if (multiparam.fieldType == 6 || multiparam.fieldType == 31)
+                {
+                    switch (objCon.DatabaseType)
+                    {
+                        case eDatabaseType.DBMS_IS_SQLSRVR:
+                            sqlQuery = "ALTER TABLE " + multiparam.systemTableName.ToUpper().Trim() + " ADD " +
+                                fieldName.ToUpper().Trim() + " " + TableManager.TypeMap(objCon, multiparam.fieldType, textFieldSize) + " DEFAULT 0 WITH VALUES NULL";
+                            break;
+                        case eDatabaseType.DBMS_IS_ORACLE:
+                            sqlQuery = "ALTER TABLE " + multiparam.systemTableName.ToUpper().Trim() + " ADD (" +
+                                fieldName.ToUpper().Trim() + " " + TableManager.TypeMap(objCon, multiparam.fieldType, textFieldSize) + " DEFAULT 0 NULL)";
+                            break;
+                    }
+                }
+                else
+                {
+
+                    switch (objCon.DatabaseType)
+                    {
+                        case eDatabaseType.DBMS_IS_SQLSRVR:
+                            sqlQuery = "ALTER TABLE " + multiparam.systemTableName.ToUpper().Trim() + " ADD " +
+                                fieldName.ToUpper().Trim() + " " + TableManager.TypeMap(objCon, multiparam.fieldType, textFieldSize) + " NULL";
+                            break;
+                        case eDatabaseType.DBMS_IS_ORACLE:
+                            sqlQuery = "ALTER TABLE " + multiparam.systemTableName.ToUpper().Trim() + " ADD (" +
+                                fieldName.ToUpper().Trim() + " " + TableManager.TypeMap(objCon, multiparam.fieldType, textFieldSize) + " NULL)";
+                            break;
+                    }
+                }
+
+                objCmd.CommandText = sqlQuery;
+                objCmd.ExecuteNonQuery();
+
+            }
+
+        }
+        private void GetMultiParamField(LocalCache objCache, DbConnection objCon, DbCommand objCmd, ref int textFieldSize, ref int fieldIdentifier, ref bool prevDeletedStatus, ref MultiParamStruct multiparam)
+        {
+            string sqlQuery = string.Empty;
+            string sqlSearch = string.Empty;
+            string sqlDisplay = string.Empty;
+            int webLinkRowId = 0;
+            int helpId = 0;
+            DbReader objreader = null;
+            if (multiparam.fieldId == 0)
+            {
+                fieldName = this.ExtendFieldName(multiparam.systemFieldName, multiparam.fieldType);
+                SwitchForFieldCreation(objCache, objCon, objCmd, multiparam, ref textFieldSize, ref webLinkRowId);
+                fieldIdentifier = Utilities.GetNextUID(this.ConnectString, "SUPP_DICTIONARY", clientId);
+                helpId = Utilities.GetNextUID(this.ConnectString, "HELP_DEF", clientId);
+
+                sqlQuery = "INSERT INTO SUPP_DICTIONARY(FIELD_ID,SEQ_NUM,SUPP_TABLE_NAME,USER_PROMPT,SYS_FIELD_NAME," +
+               "DELETE_FLAG,FIELD_TYPE,FIELD_SIZE,REQUIRED_FLAG,IS_PATTERNED,LOOKUP_FLAG," +
+               "CODE_FILE_ID,HELP_CONTEXT_ID,GRP_ASSOC_FLAG,NETVISIBLE_FLAG,ASSOC_FIELD,PATTERN,UPDATED_BY_USER,DTTM_RCD_LAST_UPD,LINE_OF_BUSINESS," +
+               "HIDE_LOB_GC_FLAG,HIDE_LOB_WC_FLAG,HIDE_LOB_VA_FLAG,HIDE_LOB_NO_FLAG,HIDE_LOB_PC_FLAG,FAS_REPORTABLE,MULTISELECT,HTMLTXTCNFG,HIDE_LOB_HC_FLAG,WEB_LINK_ID,IS_SEARCHABLE,CURRENCY_CODE,ADMIN_TRACK_TABLE_NAME,ADMIN_TRACK_DISPLAY_FLD)" +
+               "VALUES ( " + fieldIdentifier + "," + fieldIdentifier + ",'" + multiparam.systemTableName.ToUpper().Trim() + "','" +
+              multiparam.userFieldName + "','" + fieldName + "',0," + multiparam.fieldType + "," +
+               textFieldSize + "," + multiparam.requiredId + "," + multiparam.patternId + "," +
+               multiparam.lookupId + "," + multiparam.codeFileId + "," + helpId + "," + multiparam.groupAssociationId + "," + multiparam.netVisibleId + ",'" +
+               multiparam.groupAssocField + "','" + multiparam.patternString + "','" + this.userName + "'," + Conversion.ToDbDateTime(DateTime.Now) + ",'" + multiparam.lob.ToString() + "'," + multiparam.lobGC + "," + multiparam.lobWC + "," +
+               multiparam.lobVA + "," + multiparam.lobNOC + "," + multiparam.lobPC + "," + multiparam.fasReportableId + "," + multiparam.multiSelectId + "," + multiparam.htmltextConfigId + "," + multiparam.lobHC + "," + webLinkRowId + "," + multiparam.searchId + "," + multiparam.currencyId +
+               ",'" + multiparam.adminTrackingTableName + "', '" + multiparam.adminTrackDisplayld + "')";
+
+                objCmd.CommandText = sqlQuery;
+                objCmd.ExecuteNonQuery();
+
+                if (multiparam.fieldType == 22)
+                {
+                    sqlSearch = "INSERT INTO SUPP_USERGROUP_DICT(FIELD_ID,USER_GROUP_IND)"
+                       + "VALUES ( " + fieldIdentifier + ", " + multiparam.userGroupsId + ")";
+
+                    objCmd.CommandText = sqlSearch;
+                    objCmd.ExecuteNonQuery();
+                }
+
+                sqlDisplay = "SELECT DISPLAY_CAT FROM SEARCH_DICTIONARY WHERE DISPLAY_CAT='OSHA Supplemental' ";
+
+                objCmd.CommandText = sqlDisplay;
+                using (objreader = DbFactory.GetDbReader(this.connString, sqlDisplay))
+                {
+                    if (!objreader.Read() && multiparam.fieldType == 6 && multiparam.systemTableName == "EVENT_X_OSHA_SUPP")
+                    {
+                        sqlSearch = "INSERT INTO SEARCH_DICTIONARY(FIELD_ID,CAT_ID,FIELD_NAME,FIELD_DESC,FIELD_TABLE,DISPLAY_CAT,CODE_TABLE,FIELD_TYPE)"
+                        + "VALUES ( '" + fieldIdentifier + "',1,'" + fieldName + "','" + multiparam.userFieldName + "','"
+                        + multiparam.systemTableName.ToUpper().Trim() + "','OSHA Supplemental', 'YES_NO',3)";
+
+                        objCmd.CommandText = sqlSearch;
+                        objCmd.ExecuteNonQuery();
+                    }
+
+
+                }
+
+
+            }
+            else
+            {
+                if (multiparam.deleteId == 0)
+                {
+                    sqlQuery = "SELECT DELETE_FLAG FROM SUPP_DICTIONARY WHERE FIELD_ID=" + multiparam.fieldId;
+                    objCmd.CommandText = sqlQuery;
+                    prevDeletedStatus = Convert.ToBoolean(objCmd.ExecuteScalar());
+                }
+
+                if (multiparam.fieldType == 23)
+                {
+                    webLinkRowId = multiparam.codeFileId;
+                    multiparam.codeFileId = 0;
+                }
+
+                fieldIdentifier = multiparam.fieldId;
+                helpId = multiparam.helpTextId;
+                sqlQuery = "UPDATE SUPP_DICTIONARY SET USER_PROMPT='" + multiparam.userFieldName + "',DELETE_FLAG=" + multiparam.deleteId +
+                  ",REQUIRED_FLAG=" + multiparam.requiredId + ",FAS_REPORTABLE=" + multiparam.fasReportableId + ",IS_PATTERNED=" + multiparam.patternId + ", LOOKUP_FLAG=" + multiparam.lookupId +
+                  ",CODE_FILE_ID=" + multiparam.codeFileId + ",HELP_CONTEXT_ID=" + helpId + ",GRP_ASSOC_FLAG=" + multiparam.groupAssociationId + ", HTMLTXTCNFG=" + multiparam.htmltextConfigId +
+                  ",NETVISIBLE_FLAG=" + multiparam.netVisibleId + ",ASSOC_FIELD='" + multiparam.groupAssocField +
+                  "',PATTERN='" + multiparam.patternString + "',UPDATED_BY_USER='" + this.userName + "',DTTM_RCD_LAST_UPD=" +
+                  Conversion.ToDbDateTime(DateTime.Now) + " ,LINE_OF_BUSINESS = '" + multiparam.lob.ToString() + "' ,CURRENCY_CODE =" + multiparam.currencyId + ",HIDE_LOB_GC_FLAG=" + multiparam.lobGC + ",HIDE_LOB_WC_FLAG=" + multiparam.lobWC + ",HIDE_LOB_VA_FLAG=" + multiparam.lobVA + ",HIDE_LOB_NO_FLAG=" + multiparam.lobNOC + ",HIDE_LOB_PC_FLAG=" + multiparam.lobPC + ",HIDE_LOB_HC_FLAG=" + multiparam.lobHC + ",WEB_LINK_ID=" + webLinkRowId + ",IS_SEARCHABLE=" + multiparam.searchId
+                  + ", ADMIN_TRACK_DISPLAY_FLD='" + multiparam.adminTrackDisplayld + "'" +
+                  " WHERE FIELD_ID=" + multiparam.fieldId;
+                objCmd.CommandText = sqlQuery;
+                objCmd.ExecuteNonQuery();
+
+                sqlSearch = "UPDATE SEARCH_DICTIONARY SET FIELD_DESC='" + multiparam.userFieldName + "' WHERE FIELD_ID=" + multiparam.fieldId;
+
+                objCmd.CommandText = sqlSearch;
+                objCmd.ExecuteNonQuery();
+            }
+        }
+        private bool ExecuteCreateFieldQuery(MultiParamStruct multiparam, DbCommand objCmd, int fieldIdentifier, int textFieldSize, bool prevDeletedStatus)
+        {
+            string[] arrayId;
+            string sqlQuery = string.Empty;
+            bool isColumnUpdated = true;
+            arrayId = multiparam.groupAssocArray.Split(' ');
+            for (int ctrlList = 0; ctrlList < arrayId.Length; ctrlList++)
+            {
+                if (arrayId[ctrlList] != string.Empty)
+                {
+                    sqlQuery = "INSERT INTO SUPP_ASSOC(FIELD_ID,ASSOC_CODE_ID,UPDATED_BY_USER,DTTM_RCD_LAST_UPD) VALUES (" + fieldIdentifier + "," + arrayId[ctrlList] + ",'" + userName + "'," + Conversion.ToDbDateTime(DateTime.Now) + ")";
+                    objCmd.CommandText = sqlQuery;
+                    objCmd.ExecuteNonQuery();
+                }
+            }
+
+            objCmd.Transaction.Commit();
+
+            if (!multiparam.isAdmin)
+            {
+
+                MetaDataStruct metaData = new MetaDataStruct();
+                metaData.fieldId = multiparam.fieldId;
+                metaData.systemTableName = multiparam.systemTableName.ToUpper().Trim();
+                metaData.userFieldName = multiparam.userFieldName;
+                metaData.fieldName = multiparam.fieldId == 0 ? fieldName : multiparam.systemFieldName;
+                metaData.fieldType = multiparam.fieldType;
+                metaData.fieldSize = multiparam.fieldId == 0 ? textFieldSize : multiparam.fieldSize;
+                metaData.deleteId = multiparam.deleteId;
+                metaData.prevDeleted = prevDeletedStatus;
+                metaData.relatedTableId = multiparam.codeFileId;
+                this.UpdateHistoryTrackingMetaData(metaData);
+            }
+
+            if (multiparam.columnNum != 0 && multiparam.columns != string.Empty)
+            {
+                isColumnUpdated = this.UpdateGrid(multiparam.columnNum, multiparam.columns, multiparam.systemTableName, fieldName, multiparam.fieldId, multiparam.fieldType);
+            }
+            return isColumnUpdated;
+        }
         /// <summary>
         /// Creates a Field in the Database Table
         /// </summary>
         /// <param name="fieldId">Field Id</param>
-        /// <param name="systemTableName">System Table Name</param>
-        /// <param name="systemFieldName">System Field Name</param>
-        /// <param name="userFieldName">User Field Name</param>
-        /// <param name="fieldType">Field Type</param>
-        /// <param name="fieldSize">Field Size</param>
-        /// <param name="requiredId">Required Flag</param>
-        /// <param name="patternId">Patterned</param>
-        /// <param name="lookupId">Lookup Flag</param>
-        /// <param name="codeFileId">Code Field Id</param>
-        /// <param name="p_iIsReq">Required</param>
-        /// <param name="groupAssociationId">Asso Flag</param>
-        /// <param name="lobHC">Hide in HC Flag</param>
-        /// <param name="groupAssocArray">Asso Data</param>
-        private bool CreateField(int fieldId, string systemTableName, string systemFieldName, string userFieldName,
-           int fieldType, int fieldSize, int requiredId, int patternId, int lookupId,
-           int codeFileId, int groupAssociationId, string groupAssocArray, int netVisibleId, int deleteId,
-           string groupAssocField, string patternString, int helpTextId, string columns, int columnNum, int lob, int lobWC, int lobGC, int lobVA, int lobNOC, int lobPC, bool isAdmin, int fasReportableId, int multiSelectId, int userGroupsId, int htmltextConfigId, int lobHC, string dttmLastUpdated, int searchId, int currencyId,
-           string adminTrackingTableName, string adminTrackDisplayld)
+
+        private bool CreateField(MultiParamStruct multiparam)
         {
-            string[] arrayId;
-            string fieldName = string.Empty;
+
+
             string sqlQuery = string.Empty;
-            string sqlSearch = string.Empty;
-            string sqlDisplay = string.Empty;
             int textFieldSize = 0;
-            int helpId = 0;
             int fieldIdentifier = 0;
             bool prevDeletedStatus = false;
             DbCommand objCmd = null;
@@ -1851,8 +2324,8 @@
             DbTransaction objTrans = null;
             LocalCache objCache = null;
             DbReader objreader = null;
-            int webLinkRowId = 0;
             bool isColumnUpdated = true;
+
 
             try
             {
@@ -1864,10 +2337,10 @@
                     objCmd.Transaction = objTrans;
                     using (objCache = new LocalCache(this.ConnectString, this.clientId, this.configKeys, this.connectionStrings))
                     {
-                        if (fieldId == 0)
+                        if (multiparam.fieldId == 0)
                         {
-                            fieldName = this.ExtendFieldName(systemFieldName, fieldType);
-                            string sQuery = "SELECT SYS_FIELD_NAME FROM SUPP_DICTIONARY WHERE SUPP_TABLE_NAME = '" + systemTableName + "'";
+                            fieldName = this.ExtendFieldName(multiparam.systemFieldName, multiparam.fieldType);
+                            string sQuery = "SELECT SYS_FIELD_NAME FROM SUPP_DICTIONARY WHERE SUPP_TABLE_NAME = '" + multiparam.systemTableName + "'";
                             sQuery = sQuery + " AND SYS_FIELD_NAME = '" + fieldName + "'";
                             objCmd.CommandText = sQuery;
                             using (objreader = DbFactory.GetDbReader(this.ConnectString, sQuery))
@@ -1880,225 +2353,37 @@
                         }
                         else
                         {
-                            string sQuery = "SELECT DTTM_RCD_LAST_UPD FROM SUPP_DICTIONARY WHERE FIELD_ID = " + fieldId;
+                            string sQuery = "SELECT DTTM_RCD_LAST_UPD FROM SUPP_DICTIONARY WHERE FIELD_ID = " + multiparam.fieldId;
                             using (objreader = DbFactory.GetDbReader(this.ConnectString, sQuery))
                             {
                                 while (objreader.Read())
                                 {
-                                    if (string.Compare(dttmLastUpdated, objreader.GetValue("DTTM_RCD_LAST_UPD").ToString()) != 0)
+                                    if (string.Compare(multiparam.dttmLastUpdated, objreader.GetValue("DTTM_RCD_LAST_UPD").ToString()) != 0)
                                     {
-                                        throw new RMAppException(string.Format(Globalization.GetString("Supplementals.PopulateObject.Exception.RecordAlreadyChanged", clientId), userFieldName));
+                                        throw new RMAppException(string.Format(Globalization.GetString("Supplementals.PopulateObject.Exception.RecordAlreadyChanged", clientId), multiparam.userFieldName));
                                     }
                                 }
                             }
                         }
-
-                        if (fieldId == 0)
-                        {
-                            fieldName = this.ExtendFieldName(systemFieldName, fieldType);
-                            switch (fieldType)
-                            {
-                                case 0:
-                                    textFieldSize = fieldSize;
-                                    break;
-                                case 3:
-                                    textFieldSize = 8;
-                                    break;
-                                case 4:
-                                    textFieldSize = 6;
-                                    break;
-                                case 10:
-                                case 12:
-                                case 18:
-                                case 19:
-                                    textFieldSize = 25;
-                                    break;
-                                case 13:
-                                    textFieldSize = 20;
-                                    break;
-                                case 15:
-                                    codeFileId = objCache.GetTableId("STATES");
-                                    break;
-                                case 23:
-                                    webLinkRowId = codeFileId;
-                                    codeFileId = 0;
-                                    break;
-
-                                case 38:
-                                    textFieldSize = 100;
-                                    break;
-                                case 39:
-                                case 42:
-                                    textFieldSize = 50;
-                                    break;
-                                default:
-                                    textFieldSize = 0;
-                                    break;
-                            }
-
-                            if ((fieldType < 14 || fieldType > 17) && fieldType != 22)
-                            {
-                                if (fieldType != 26)
-                                {
-                                    if (fieldType == 6 || fieldType == 31)
-                                    {
-                                        switch (objCon.DatabaseType)
-                                        {
-                                            case eDatabaseType.DBMS_IS_SQLSRVR:
-                                                sqlQuery = "ALTER TABLE " + systemTableName.ToUpper().Trim() + " ADD " +
-                                                    fieldName.ToUpper().Trim() + " " + TableManager.TypeMap(objCon, fieldType, textFieldSize) + " DEFAULT 0 WITH VALUES NULL";
-                                                break;
-                                            case eDatabaseType.DBMS_IS_ORACLE:
-                                                sqlQuery = "ALTER TABLE " + systemTableName.ToUpper().Trim() + " ADD (" +
-                                                    fieldName.ToUpper().Trim() + " " + TableManager.TypeMap(objCon, fieldType, textFieldSize) + " DEFAULT 0 NULL)";
-                                                break;
-                                        }
-                                    }
-                                    else
-                                    {
-
-                                        switch (objCon.DatabaseType)
-                                        {
-                                            case eDatabaseType.DBMS_IS_SQLSRVR:
-                                                sqlQuery = "ALTER TABLE " + systemTableName.ToUpper().Trim() + " ADD " +
-                                                    fieldName.ToUpper().Trim() + " " + TableManager.TypeMap(objCon, fieldType, textFieldSize) + " NULL";
-                                                break;
-                                            case eDatabaseType.DBMS_IS_ORACLE:
-                                                sqlQuery = "ALTER TABLE " + systemTableName.ToUpper().Trim() + " ADD (" +
-                                                    fieldName.ToUpper().Trim() + " " + TableManager.TypeMap(objCon, fieldType, textFieldSize) + " NULL)";
-                                                break;
-                                        }
-                                    }
-
-                                    objCmd.CommandText = sqlQuery;
-                                    objCmd.ExecuteNonQuery();
-                                }
-                            }
-
-                            fieldIdentifier = Utilities.GetNextUID(this.ConnectString, "SUPP_DICTIONARY", clientId);
-                            helpId = Utilities.GetNextUID(this.ConnectString, "HELP_DEF", clientId);
-
-                            sqlQuery = "INSERT INTO SUPP_DICTIONARY(FIELD_ID,SEQ_NUM,SUPP_TABLE_NAME,USER_PROMPT,SYS_FIELD_NAME," +
-                           "DELETE_FLAG,FIELD_TYPE,FIELD_SIZE,REQUIRED_FLAG,IS_PATTERNED,LOOKUP_FLAG," +
-                           "CODE_FILE_ID,HELP_CONTEXT_ID,GRP_ASSOC_FLAG,NETVISIBLE_FLAG,ASSOC_FIELD,PATTERN,UPDATED_BY_USER,DTTM_RCD_LAST_UPD,LINE_OF_BUSINESS," +
-                           "HIDE_LOB_GC_FLAG,HIDE_LOB_WC_FLAG,HIDE_LOB_VA_FLAG,HIDE_LOB_NO_FLAG,HIDE_LOB_PC_FLAG,FAS_REPORTABLE,MULTISELECT,HTMLTXTCNFG,HIDE_LOB_HC_FLAG,WEB_LINK_ID,IS_SEARCHABLE,CURRENCY_CODE,ADMIN_TRACK_TABLE_NAME,ADMIN_TRACK_DISPLAY_FLD)" +
-                           "VALUES ( " + fieldIdentifier + "," + fieldIdentifier + ",'" + systemTableName.ToUpper().Trim() + "','" +
-                           userFieldName + "','" + fieldName + "',0," + fieldType + "," +
-                           textFieldSize + "," + requiredId + "," + patternId + "," +
-                           lookupId + "," + codeFileId + "," + helpId + "," + groupAssociationId + "," + netVisibleId + ",'" +
-                           groupAssocField + "','" + patternString + "','" + this.userName + "'," + Conversion.ToDbDateTime(DateTime.Now) + ",'" + lob.ToString() + "'," + lobGC + "," + lobWC + "," +
-                           lobVA + "," + lobNOC + "," + lobPC + "," + fasReportableId + "," + multiSelectId + "," + htmltextConfigId + "," + lobHC + "," + webLinkRowId + "," + searchId + "," + currencyId +
-                           ",'" + adminTrackingTableName + "', '" + adminTrackDisplayld + "')";
-
-                            objCmd.CommandText = sqlQuery;
-                            objCmd.ExecuteNonQuery();
-
-                            if (fieldType == 22)
-                            {
-                                sqlSearch = "INSERT INTO SUPP_USERGROUP_DICT(FIELD_ID,USER_GROUP_IND)"
-                                   + "VALUES ( " + fieldIdentifier + ", " + userGroupsId + ")";
-
-                                objCmd.CommandText = sqlSearch;
-                                objCmd.ExecuteNonQuery();
-                            }
-
-                            sqlDisplay = "SELECT DISPLAY_CAT FROM SEARCH_DICTIONARY WHERE DISPLAY_CAT='OSHA Supplemental' ";
-
-                            objCmd.CommandText = sqlDisplay;
-                            using (objreader = DbFactory.GetDbReader(this.connString, sqlDisplay))
-                            {
-                                if (!objreader.Read())
-                                {
-                                    if (fieldType == 6 && systemTableName == "EVENT_X_OSHA_SUPP")
-                                    {
-                                        sqlSearch = "INSERT INTO SEARCH_DICTIONARY(FIELD_ID,CAT_ID,FIELD_NAME,FIELD_DESC,FIELD_TABLE,DISPLAY_CAT,CODE_TABLE,FIELD_TYPE)"
-                                        + "VALUES ( '" + fieldIdentifier + "',1,'" + fieldName + "','" + userFieldName + "','"
-                                        + systemTableName.ToUpper().Trim() + "','OSHA Supplemental', 'YES_NO',3)";
-
-                                        objCmd.CommandText = sqlSearch;
-                                        objCmd.ExecuteNonQuery();
-                                    }
-
-                                }
-                            }
-
-
-                        }
-                        else
-                        {
-                            if (deleteId == 0)
-                            {
-                                sqlQuery = "SELECT DELETE_FLAG FROM SUPP_DICTIONARY WHERE FIELD_ID=" + fieldId;
-                                objCmd.CommandText = sqlQuery;
-                                prevDeletedStatus = Convert.ToBoolean(objCmd.ExecuteScalar());
-                            }
-
-                            if (fieldType == 23)
-                            {
-                                webLinkRowId = codeFileId;
-                                codeFileId = 0;
-                            }
-
-                            fieldIdentifier = fieldId;
-                            helpId = helpTextId;
-                            sqlQuery = "UPDATE SUPP_DICTIONARY SET USER_PROMPT='" + userFieldName + "',DELETE_FLAG=" + deleteId +
-                              ",REQUIRED_FLAG=" + requiredId + ",FAS_REPORTABLE=" + fasReportableId + ",IS_PATTERNED=" + patternId + ", LOOKUP_FLAG=" + lookupId +
-                              ",CODE_FILE_ID=" + codeFileId + ",HELP_CONTEXT_ID=" + helpId + ",GRP_ASSOC_FLAG=" + groupAssociationId + ", HTMLTXTCNFG=" + htmltextConfigId +
-                              ",NETVISIBLE_FLAG=" + netVisibleId + ",ASSOC_FIELD='" + groupAssocField +
-                              "',PATTERN='" + patternString + "',UPDATED_BY_USER='" + this.userName + "',DTTM_RCD_LAST_UPD=" +
-                              Conversion.ToDbDateTime(DateTime.Now) + " ,LINE_OF_BUSINESS = '" + lob.ToString() + "' ,CURRENCY_CODE =" + currencyId + ",HIDE_LOB_GC_FLAG=" + lobGC + ",HIDE_LOB_WC_FLAG=" + lobWC + ",HIDE_LOB_VA_FLAG=" + lobVA + ",HIDE_LOB_NO_FLAG=" + lobNOC + ",HIDE_LOB_PC_FLAG=" + lobPC + ",HIDE_LOB_HC_FLAG=" + lobHC + ",WEB_LINK_ID=" + webLinkRowId + ",IS_SEARCHABLE=" + searchId
-                              + ", ADMIN_TRACK_DISPLAY_FLD='" + adminTrackDisplayld + "'" +
-                              " WHERE FIELD_ID=" + fieldId;
-                            objCmd.CommandText = sqlQuery;
-                            objCmd.ExecuteNonQuery();
-
-                            sqlSearch = "UPDATE SEARCH_DICTIONARY SET FIELD_DESC='" + userFieldName + "' WHERE FIELD_ID=" + fieldId;
-
-                            objCmd.CommandText = sqlSearch;
-                            objCmd.ExecuteNonQuery();
-                        }
-
+                        GetMultiParamField(objCache, objCon, objCmd, ref textFieldSize, ref fieldIdentifier, ref prevDeletedStatus, ref multiparam);
                         sqlQuery = "DELETE FROM SUPP_ASSOC WHERE FIELD_ID=" + fieldIdentifier;
                         objCmd.CommandText = sqlQuery;
                         objCmd.ExecuteNonQuery();
 
-                        arrayId = groupAssocArray.Split(' ');
-                        for (int ctrlList = 0; ctrlList < arrayId.Length; ctrlList++)
-                        {
-                            if (arrayId[ctrlList] != string.Empty)
-                            {
-                                sqlQuery = "INSERT INTO SUPP_ASSOC(FIELD_ID,ASSOC_CODE_ID,UPDATED_BY_USER,DTTM_RCD_LAST_UPD) VALUES (" + fieldIdentifier + "," + arrayId[ctrlList] + ",'" + userName + "'," + Conversion.ToDbDateTime(DateTime.Now) + ")";
-                                objCmd.CommandText = sqlQuery;
-                                objCmd.ExecuteNonQuery();
-                            }
-                        }
-
-                        objCmd.Transaction.Commit();
-
-                        if (!isAdmin)
-                        {
-                            this.UpdateHistoryTrackingMetaData(fieldId, systemTableName.ToUpper().Trim(), userFieldName, fieldId == 0 ? fieldName : systemFieldName, fieldType, fieldId == 0 ? textFieldSize : fieldSize, deleteId, prevDeletedStatus, codeFileId);
-                        }
-
-                        if (columnNum != 0 && columns != string.Empty)
-                        {
-                            isColumnUpdated = this.UpdateGrid(columnNum, columns, systemTableName, fieldName, fieldId, fieldType);
-                        }
+                        isColumnUpdated = ExecuteCreateFieldQuery(multiparam, objCmd, fieldIdentifier, textFieldSize, prevDeletedStatus);
                     }
                 }
             }
-            catch (DataException objException)
+            catch (DataException)
             {
-                throw objException;
+                throw;
             }
-            catch (RMAppException objException)
+            catch (RMAppException)
             {
-                if (objCmd.Transaction != null)
-                {
-                    objCmd.Transaction.Rollback();
-                }
 
-                throw objException;
+                objCmd.Transaction.Rollback();
+
+                throw;
             }
             catch (Exception objException)
             {
@@ -2140,14 +2425,7 @@
                     case 10:
                     case 12:
                     case 13:
-                        if (objConnection.DatabaseType == eDatabaseType.DBMS_IS_ORACLE)
-                        {
-                            dbType = "VARCHAR2";
-                        }
-                        else
-                        {
-                            dbType = "VARCHAR";
-                        }
+                        dbType = (objConnection.DatabaseType == eDatabaseType.DBMS_IS_ORACLE) ? "VARCHAR2" : "VARCHAR";
 
                         columnSize = fieldSize;
                         break;
@@ -2172,14 +2450,7 @@
                     case 14:
                     case 15:
                     case 16:
-                        if (objConnection.DatabaseType == eDatabaseType.DBMS_IS_ORACLE)
-                        {
-                            dbType = "NUMBER";
-                        }
-                        else
-                        {
-                            dbType = "INT";
-                        }
+                        dbType = (objConnection.DatabaseType == eDatabaseType.DBMS_IS_ORACLE) ? "NUMBER" : "INT";
                         numericPrecision = 10;
                         numericScale = 0;
                         break;
@@ -2241,27 +2512,20 @@
         /// <param name="deleteId"></param>
         /// <param name="prevDeleted"></param>
         /// <param name="relatedTableId"></param>
-        private void UpdateHistoryTrackingMetaData(int fieldId, string systemTableName, string userFieldName, string fieldName, int fieldType, int fieldSize, int deleteId, bool prevDeleted, int relatedTableId)
+        private void UpdateHistoryTrackingMetaData(MetaDataStruct metaData)
         {
             DbConnection objConnection = null;
             string sqlCommand = string.Empty;
-            SysSettings objSysSettings = null;
 
             int tableId = 0;
-            int columnId = 0;
-            string dbDataType = string.Empty;
             string relatedTableName = string.Empty;
-            int columnSize = 0;
-            int numericPrecision = 0;
-            int numericScale = 0;
-
             try
             {
-                objSysSettings = new SysSettings(this.ConnectString, this.clientId, this.configKeys, this.connectionStrings);
+
                 using (objConnection = DbFactory.GetDbConnection(this.connString))
                 {
                     // Memo and FreeText types will not be supported by History Tracking Feature
-                    if (fieldType == 5 || fieldType == 11 || fieldType == 17)
+                    if (metaData.fieldType == 5 || metaData.fieldType == 11 || metaData.fieldType == 17)
                     {
                         return;
                     }
@@ -2269,11 +2533,11 @@
                     objConnection.Open();
 
                     // Getting Table Id FROM HIST_TRACK_TABLES
-                    sqlCommand = string.Format("SELECT TABLE_ID FROM HIST_TRACK_TABLES WHERE TABLE_NAME = {0}", Utilities.FormatSqlFieldValue(systemTableName));
+                    sqlCommand = string.Format("SELECT TABLE_ID FROM HIST_TRACK_TABLES WHERE TABLE_NAME = {0}", Utilities.FormatSqlFieldValue(metaData.systemTableName));
                     tableId = Convert.ToInt32(objConnection.ExecuteScalar(sqlCommand));
 
                     // Getting related Table name in case of code/entity/state fields
-                    switch (fieldType)
+                    switch (metaData.fieldType)
                     {
                         case 6:
                         case 8:
@@ -2281,142 +2545,152 @@
                         case 14:
                         case 15:
                         case 16:
-                            sqlCommand = string.Format("SELECT SYSTEM_TABLE_NAME FROM GLOSSARY WHERE TABLE_ID = {0}", relatedTableId);
+                            sqlCommand = string.Format("SELECT SYSTEM_TABLE_NAME FROM GLOSSARY WHERE TABLE_ID = {0}", metaData.relatedTableId);
                             relatedTableName = Convert.ToString(objConnection.ExecuteScalar(sqlCommand));
                             break;
                         default:
                             break;
                     }
 
-                    fieldName = fieldName.ToUpper();
+                    fieldName = metaData.fieldName.ToUpper();
 
-                    if (fieldId == 0) // New Supplemental Field
-                    {
-                        // Getting Database DataType on basis of RMX Field Type
-                        this.GetDbDataTypeAndSize(fieldType, fieldSize, ref dbDataType, ref columnSize, ref numericPrecision, ref numericScale);
-
-                        // Inserting the record in HIST_TRACK_DICTIONARY
-                        if (objConnection.DatabaseType == eDatabaseType.DBMS_IS_ORACLE)
-                        {
-                            sqlCommand = string.Format(@"INSERT INTO HIST_TRACK_DICTIONARY(COLUMN_ID,COLUMN_NAME,USER_PROMPT,TABLE_ID,DATATYPE,
-                                              COLUMN_SIZE,NUMERIC_PRECISION,NUMERIC_SCALE,RMDATA_TYPE,SYSTEM_TABLE_NAME) VALUES
-                                              (HIST_TRACK_DICTIONARY_SEQ.NEXTVAL,{0},{1},{2},{3},{4},{5},{6},{7},{8})",
-                                                   Utilities.FormatSqlFieldValue(fieldName), Utilities.FormatSqlFieldValue(userFieldName),
-                                                   tableId, Utilities.FormatSqlFieldValue(dbDataType), columnSize, numericPrecision,
-                                                   numericScale, fieldType, Utilities.FormatSqlFieldValue(relatedTableName));
-                        }
-                        else
-                        {
-                            sqlCommand = string.Format(@"INSERT INTO HIST_TRACK_DICTIONARY(COLUMN_NAME,USER_PROMPT,TABLE_ID,DATATYPE,COLUMN_SIZE,
-                                               NUMERIC_PRECISION,NUMERIC_SCALE,RMDATA_TYPE,SYSTEM_TABLE_NAME) VALUES
-                                               ({0},{1},{2},{3},{4},{5},{6},{7},{8})", Utilities.FormatSqlFieldValue(fieldName),
-                                                    Utilities.FormatSqlFieldValue(userFieldName), tableId,
-                                                    Utilities.FormatSqlFieldValue(dbDataType), columnSize, numericPrecision,
-                                                    numericScale, fieldType, Utilities.FormatSqlFieldValue(relatedTableName));
-                        }
-
-                        objConnection.ExecuteNonQuery(sqlCommand);
-
-                        if (objSysSettings.HistTrackEnable)
-                        {
-                            this.ModifyAuditTable(tableId, systemTableName, fieldName, fieldType, fieldSize);
-                        }
-                    }
-                    else
-                    {
-                        // In case of updating an existing Supplemental Field,there are three cases
-                        // 1.When User is simply updating the user friendly name/Code Table Name
-                        // 2.When user id unchecking the deleted flag
-                        // 3.When user is deleting the field
-
-                        if (deleteId == 0)
-                        {
-                            // User has only changed the user prompt name
-                            if (!prevDeleted)
-                            {
-                                // In case User is simply updating the user friendly name/Code Table Name
-                                sqlCommand = string.Format(@"UPDATE HIST_TRACK_DICTIONARY SET USER_PROMPT = {0},SYSTEM_TABLE_NAME={1}
-                                                WHERE COLUMN_NAME ={2} AND TABLE_ID = {3}", Utilities.FormatSqlFieldValue(userFieldName),
-                                                     Utilities.FormatSqlFieldValue(relatedTableName),
-                                                     Utilities.FormatSqlFieldValue(fieldName), tableId);
-                                objConnection.ExecuteNonQuery(sqlCommand);
-                            }
-                            else
-                            {
-                                // User has unchecked the Deleted Flag.In this case,we have to insert entry in hist_track_dictionary
-                                this.GetDbDataTypeAndSize(fieldType, fieldSize, ref dbDataType, ref columnSize, ref numericPrecision, ref numericScale);
-                                // Inserting the record in HIST_TRACK_DICTIONARY
-                                if (objConnection.DatabaseType == eDatabaseType.DBMS_IS_ORACLE)
-                                {
-                                    sqlCommand = string.Format(@"INSERT INTO HIST_TRACK_DICTIONARY(COLUMN_ID,COLUMN_NAME,USER_PROMPT,TABLE_ID,
-                                                    DATATYPE,COLUMN_SIZE,NUMERIC_PRECISION,NUMERIC_SCALE,RMDATA_TYPE,SYSTEM_TABLE_NAME)
-                                                    VALUES(HIST_TRACK_DICTIONARY_SEQ.NEXTVAL,{0},{1},{2},{3},{4},{5},{6},{7},{8})",
-                                                         Utilities.FormatSqlFieldValue(fieldName), Utilities.FormatSqlFieldValue(userFieldName),
-                                                         tableId, Utilities.FormatSqlFieldValue(dbDataType), columnSize, numericPrecision,
-                                                         numericScale, fieldType, Utilities.FormatSqlFieldValue(relatedTableName));
-                                }
-                                else
-                                {
-                                    sqlCommand = string.Format(@"INSERT INTO HIST_TRACK_DICTIONARY(COLUMN_NAME,USER_PROMPT,TABLE_ID,DATATYPE,
-                                                    COLUMN_SIZE,NUMERIC_PRECISION,NUMERIC_SCALE,RMDATA_TYPE,SYSTEM_TABLE_NAME) VALUES
-                                                    ({0},{1},{2},{3},{4},{5},{6},{7},{8})", Utilities.FormatSqlFieldValue(fieldName),
-                                                         Utilities.FormatSqlFieldValue(userFieldName), tableId,
-                                                         Utilities.FormatSqlFieldValue(dbDataType), columnSize, numericPrecision,
-                                                         numericScale, fieldType, Utilities.FormatSqlFieldValue(relatedTableName));
-                                }
-
-                                objConnection.ExecuteNonQuery(sqlCommand);
-
-                                // Altering Audit table in case this field is not the part of corresponding AUDIT TABLE
-                                if (objSysSettings.HistTrackEnable)
-                                {
-                                    this.ModifyAuditTable(tableId, systemTableName, fieldName, fieldType, fieldSize);
-                                }
-                            }
-                        }
-                        else
-                        {
-                            // User has deleted that field
-
-                            // Getting Column Id from HIST_TRACK_DICTIONARY
-                            sqlCommand = string.Format(
-                                @"SELECT COLUMN_ID FROM HIST_TRACK_DICTIONARY WHERE COLUMN_NAME ={0} AND TABLE_ID = {1}",
-                                Utilities.FormatSqlFieldValue(fieldName), tableId);
-                            columnId = Convert.ToInt32(objConnection.ExecuteScalar(sqlCommand));
-
-                            // Deleting from HIST_TRACK_DICTIONARY and HIST_TRACK_COLUMNS
-                            sqlCommand = string.Format("DELETE FROM HIST_TRACK_COLUMNS WHERE COLUMN_ID ={0}", columnId);
-                            bool isSelected = Convert.ToBoolean(objConnection.ExecuteNonQuery(sqlCommand));
-
-                            sqlCommand = string.Format("DELETE FROM HIST_TRACK_DICTIONARY WHERE COLUMN_ID ={0}", columnId);
-                            objConnection.ExecuteNonQuery(sqlCommand);
-
-                            // If Tracking was ON on that column,then UPDATED_FLAG of HIST_TRACK_TABLES needs to be set
-                            if (isSelected)
-                            {
-                                sqlCommand = string.Format(
-                                    @"UPDATE HIST_TRACK_TABLES SET UPDATED_FLAG=-1,UPDATED_BY_USER='{1}',
-                                                DTTM_RCD_LAST_UPD='{2}' WHERE TABLE_ID = {0} AND ENABLED_FLAG = -1",
-                                                     tableId, this.userName, System.DateTime.Now.ToString("yyyyMMddHHmmss"));
-                                objConnection.ExecuteNonQuery(sqlCommand);
-                            }
-                        }
-                    }
+                    GetHistoryTrackData(ref objConnection, tableId, relatedTableName, metaData);
 
                     objConnection.Close();
                 }
 
             }
-            catch (RMAppException objException)
+            catch (RMAppException)
             {
-                throw objException;
+                throw;
             }
             catch (Exception objException)
             {
                 throw new RMAppException(Globalization.GetString("TableManager.UpdateHistoryTrackingMetaData.Error", clientId), objException);
             }
         }
+        private void GetColumnDetails(ref DbConnection objConnection, SysSettings objSysSettings, int tableId, string relatedTableName, MetaDataStruct metaData)
+        {
+            string dbDataType = string.Empty;
+            int columnId = 0;
+            string sqlCommand = string.Empty;
+            int columnSize = 0;
+            int numericPrecision = 0;
+            int numericScale = 0;
+            if (metaData.deleteId == 0)
+            {
+                // User has only changed the user prompt name
+                if (!metaData.prevDeleted)
+                {
+                    // In case User is simply updating the user friendly name/Code Table Name
+                    sqlCommand = string.Format(@"UPDATE HIST_TRACK_DICTIONARY SET USER_PROMPT = {0},SYSTEM_TABLE_NAME={1}
+                                                WHERE COLUMN_NAME ={2} AND TABLE_ID = {3}", Utilities.FormatSqlFieldValue(metaData.userFieldName),
+                                         Utilities.FormatSqlFieldValue(relatedTableName),
+                                         Utilities.FormatSqlFieldValue(fieldName), tableId);
+                    objConnection.ExecuteNonQuery(sqlCommand);
+                }
+                else
+                {
+                    // User has unchecked the Deleted Flag.In this case,we have to insert entry in hist_track_dictionary
+                    this.GetDbDataTypeAndSize(metaData.fieldType, metaData.fieldSize, ref dbDataType, ref columnSize, ref numericPrecision, ref numericScale);
+                    // Inserting the record in HIST_TRACK_DICTIONARY
+                    sqlCommand = (objConnection.DatabaseType == eDatabaseType.DBMS_IS_ORACLE) ? string.Format(@"INSERT INTO HIST_TRACK_DICTIONARY(COLUMN_ID,COLUMN_NAME,USER_PROMPT,TABLE_ID,
+                                                    DATATYPE,COLUMN_SIZE,NUMERIC_PRECISION,NUMERIC_SCALE,RMDATA_TYPE,SYSTEM_TABLE_NAME)
+                                                    VALUES(HIST_TRACK_DICTIONARY_SEQ.NEXTVAL,{0},{1},{2},{3},{4},{5},{6},{7},{8})",
+                                             Utilities.FormatSqlFieldValue(fieldName), Utilities.FormatSqlFieldValue(metaData.userFieldName),
+                                             tableId, Utilities.FormatSqlFieldValue(dbDataType), columnSize, numericPrecision,
+                                             numericScale, metaData.fieldType, Utilities.FormatSqlFieldValue(relatedTableName)) :
+                                             string.Format(@"INSERT INTO HIST_TRACK_DICTIONARY(COLUMN_NAME,USER_PROMPT,TABLE_ID,DATATYPE,
+                                                    COLUMN_SIZE,NUMERIC_PRECISION,NUMERIC_SCALE,RMDATA_TYPE,SYSTEM_TABLE_NAME) VALUES
+                                                    ({0},{1},{2},{3},{4},{5},{6},{7},{8})", Utilities.FormatSqlFieldValue(fieldName),
+                                             Utilities.FormatSqlFieldValue(metaData.userFieldName), tableId,
+                                             Utilities.FormatSqlFieldValue(dbDataType), columnSize, numericPrecision,
+                                             numericScale, metaData.fieldType, Utilities.FormatSqlFieldValue(relatedTableName));
 
+
+                    objConnection.ExecuteNonQuery(sqlCommand);
+
+                    // Altering Audit table in case this field is not the part of corresponding AUDIT TABLE
+                    if (objSysSettings.HistTrackEnable)
+                    {
+                        this.ModifyAuditTable(tableId, metaData.systemTableName, fieldName, metaData.fieldType, metaData.fieldSize);
+                    }
+                }
+            }
+            else
+            {
+                // User has deleted that field
+
+                // Getting Column Id from HIST_TRACK_DICTIONARY
+                sqlCommand = string.Format(
+                    @"SELECT COLUMN_ID FROM HIST_TRACK_DICTIONARY WHERE COLUMN_NAME ={0} AND TABLE_ID = {1}",
+                    Utilities.FormatSqlFieldValue(fieldName), tableId);
+                columnId = Convert.ToInt32(objConnection.ExecuteScalar(sqlCommand));
+
+                // Deleting from HIST_TRACK_DICTIONARY and HIST_TRACK_COLUMNS
+                sqlCommand = string.Format("DELETE FROM HIST_TRACK_COLUMNS WHERE COLUMN_ID ={0}", columnId);
+                bool isSelected = Convert.ToBoolean(objConnection.ExecuteNonQuery(sqlCommand));
+
+                sqlCommand = string.Format("DELETE FROM HIST_TRACK_DICTIONARY WHERE COLUMN_ID ={0}", columnId);
+                objConnection.ExecuteNonQuery(sqlCommand);
+
+                // If Tracking was ON on that column,then UPDATED_FLAG of HIST_TRACK_TABLES needs to be set
+                if (isSelected)
+                {
+                    sqlCommand = string.Format(
+                        @"UPDATE HIST_TRACK_TABLES SET UPDATED_FLAG=-1,UPDATED_BY_USER='{1}',
+                                                DTTM_RCD_LAST_UPD='{2}' WHERE TABLE_ID = {0} AND ENABLED_FLAG = -1",
+                                         tableId, this.userName, System.DateTime.Now.ToString("yyyyMMddHHmmss"));
+                    objConnection.ExecuteNonQuery(sqlCommand);
+                }
+            }
+        }
+        private void GetHistoryTrackData(ref DbConnection objConnection, int tableId, string relatedTableName, MetaDataStruct metaData)
+        {
+            SysSettings objSysSettings;
+
+            string dbDataType = string.Empty;
+
+            int columnSize = 0;
+            int numericPrecision = 0;
+            int numericScale = 0;
+            string sqlCommand;
+            objSysSettings = new SysSettings(this.ConnectString, this.clientId, this.configKeys, this.connectionStrings);
+            if (metaData.fieldId == 0) // New Supplemental Field
+            {
+                // Getting Database DataType on basis of RMX Field Type
+                this.GetDbDataTypeAndSize(metaData.fieldType, metaData.fieldSize, ref dbDataType, ref columnSize, ref numericPrecision, ref numericScale);
+
+                // Inserting the record in HIST_TRACK_DICTIONARY
+                sqlCommand = (objConnection.DatabaseType == eDatabaseType.DBMS_IS_ORACLE) ? string.Format(@"INSERT INTO HIST_TRACK_DICTIONARY(COLUMN_ID,COLUMN_NAME,USER_PROMPT,TABLE_ID,DATATYPE,
+                                              COLUMN_SIZE,NUMERIC_PRECISION,NUMERIC_SCALE,RMDATA_TYPE,SYSTEM_TABLE_NAME) VALUES
+                                              (HIST_TRACK_DICTIONARY_SEQ.NEXTVAL,{0},{1},{2},{3},{4},{5},{6},{7},{8})",
+                                           Utilities.FormatSqlFieldValue(fieldName), Utilities.FormatSqlFieldValue(metaData.userFieldName),
+                                           tableId, Utilities.FormatSqlFieldValue(dbDataType), columnSize, numericPrecision,
+                                           numericScale, metaData.fieldType, Utilities.FormatSqlFieldValue(relatedTableName)) : string.Format(@"INSERT INTO HIST_TRACK_DICTIONARY(COLUMN_NAME,USER_PROMPT,TABLE_ID,DATATYPE,COLUMN_SIZE,
+                                               NUMERIC_PRECISION,NUMERIC_SCALE,RMDATA_TYPE,SYSTEM_TABLE_NAME) VALUES
+                                               ({0},{1},{2},{3},{4},{5},{6},{7},{8})", Utilities.FormatSqlFieldValue(fieldName),
+                                            Utilities.FormatSqlFieldValue(metaData.userFieldName), tableId,
+                                            Utilities.FormatSqlFieldValue(dbDataType), columnSize, numericPrecision,
+                                            numericScale, metaData.fieldType, Utilities.FormatSqlFieldValue(relatedTableName));
+
+                objConnection.ExecuteNonQuery(sqlCommand);
+
+                if (objSysSettings.HistTrackEnable)
+                {
+                    this.ModifyAuditTable(tableId, metaData.systemTableName, fieldName, metaData.fieldType, metaData.fieldSize);
+                }
+            }
+            else
+            {
+                // In case of updating an existing Supplemental Field,there are three cases
+                // 1.When User is simply updating the user friendly name/Code Table Name
+                // 2.When user id unchecking the deleted flag
+                // 3.When user is deleting the field
+                GetColumnDetails(ref objConnection, objSysSettings, tableId, relatedTableName, metaData);
+
+            }
+        }
         /// <summary>
         /// In case History Tracking is ON and audit table for that table has already been created then
         /// an additional column needs to be added
@@ -2443,14 +2717,8 @@
                     createdAuditTable = Convert.ToBoolean(objRMConn.ExecuteScalar(sqlCommand));
                     if (createdAuditTable)
                     {
-                        if (objRMConn.DatabaseType == eDatabaseType.DBMS_IS_SQLSRVR)
-                        {
-                            sqlCommand = string.Format("SELECT DATABASE_ID FROM SYS.DATABASES WHERE NAME='{0}'", objRMConn.Database);
-                        }
-                        else
-                        {
-                            sqlCommand = string.Format("SELECT USER_ID FROM USER_USERS");
-                        }
+                        sqlCommand = (objRMConn.DatabaseType == eDatabaseType.DBMS_IS_SQLSRVR) ? string.Format("SELECT DATABASE_ID FROM SYS.DATABASES WHERE NAME='{0}'", objRMConn.Database) : "SELECT USER_ID FROM USER_USERS";
+
 
                         databaseId = Convert.ToInt32(objRMConn.ExecuteScalar(sqlCommand));
                     }
@@ -2485,9 +2753,9 @@
                     }
                 }
             }
-            catch (RMAppException objException)
+            catch (RMAppException)
             {
-                throw objException;
+                throw;
             }
             catch (Exception objException)
             {
@@ -2558,9 +2826,9 @@
         {
             string sourceFileName = string.Empty;
             string systemTableName = string.Empty;
-            string tableName = string.Empty;
+
             string tableType = string.Empty;
-            string fieldName = string.Empty;
+
             string description = string.Empty;
             XmlNode objNode = null;
             string rowId = string.Empty;
@@ -2592,9 +2860,9 @@
                 if (!string.IsNullOrEmpty(tableType) && tableType.Equals("8"))
                 {
                     objNode = objXmlDoc.SelectSingleNode("//control[@name='RowId']");
-                    {
-                        rowId = objNode.InnerText;
-                    }
+
+                    rowId = objNode.InnerText;
+
 
                     sql = "SELECT CODE_FILE_ID,SUPP_TABLE_NAME,SYS_FIELD_NAME,USER_PROMPT FROM SUPP_DICTIONARY WHERE SUPP_TABLE_NAME ='" + systemTableName + "' and FIELD_TYPE = 6 and DELETE_FLAG = 0";
                     if (!string.IsNullOrEmpty(rowId) && rowId.Trim() != "0")
@@ -2629,88 +2897,8 @@
                         return;
                     }
 
-                    IEnumerable<XElement> formSourceFields = null;
-                    if (string.Equals(systemTableName, "ENTITY_SUPP", StringComparison.InvariantCultureIgnoreCase))
-                    {
-                        formSourceFields = from el in pageSource.Elements("field")
-                                           select el;
-                    }
-                    else
-                    {
-                        formSourceFields = from el in pageSource.Elements("field")
-                                           orderby (string)el.Attribute("description")
-                                           select el;
-                    }
 
-                    foreach (XElement xElementField in formSourceFields)
-                    {
-                        fieldName = xElementField.Attribute("name").Value;
-                        tableName = xElementField.Attribute("codetable").Value;
-                        description = xElementField.Attribute("description").Value;
-                        objNewElement = objXmlDoc.CreateElement("option");
-                        objNewElement.SetAttribute("value", tableName + "*" + description);
-                        objNewElement.SetAttribute("fieldname", fieldName);
-                        objNewElement.SetAttribute("label", description);
-                        objNewElement.InnerText = description;
-                        objSourceNode.AppendChild(objNewElement);
-                        if (string.Compare("LINE_OF_BUSINESS", tableName, true) == 0 &&
-                          string.Compare("Line of Business", description, true) == 0 &&
-                          string.Compare("CLAIM.LINE_OF_BUS_CODE", fieldName, true) == 0)
-                        {
-                            using (objCache = new LocalCache(this.ConnectString, this.clientId, this.configKeys, this.connectionStrings))
-                            {
-                                XmlNode noValueNode = objXmlDoc.SelectSingleNode("//control[@name='LineOfBusinessSuppGrid']");
-                                if (noValueNode != null)
-                                {
-                                    XmlElement noValue = objXmlDoc.CreateElement("option");
-                                    noValue.SetAttribute("value", "0");
-                                    noValue.InnerText = string.Empty;
-                                    noValueNode.AppendChild(noValue);
-                                    UTILITY.LoadListWithCodes(this.ConnectString, objXmlDoc, "LineOfBusinessSuppGrid", objCache.GetTableId("LINE_OF_BUSINESS"), this.clientId, this.configKeys, this.connectionStrings);
-                                    noValueNode = objXmlDoc.SelectSingleNode("//control[@name='DisplayLOB']");
-                                    ((XmlElement)noValueNode).SetAttribute("value", "1");
-                                }
-                            }
-                        }
-                    }
-
-                    string sqlCommand = string.Empty;
-                    DbReader objReader = null;
-                    List<int> tableidlist = new List<int>();
-                    List<string> sysFieldName = new List<string>();
-                    List<string> sysUserPrompt = new List<string>();
-                    sqlCommand = "SELECT CODE_FILE_ID,SYS_FIELD_NAME,USER_PROMPT FROM SUPP_DICTIONARY WHERE SUPP_TABLE_NAME ='" + systemTableName + "' and FIELD_TYPE in (6,9) and DELETE_FLAG = 0";
-                    using (objReader = DbFactory.GetDbReader(this.ConnectString, sqlCommand))
-                    {
-                        while (objReader.Read())
-                        {
-                            tableidlist.Add(objReader.GetInt32("CODE_FILE_ID"));
-                            sysFieldName.Add(objReader.GetString("SYS_FIELD_NAME"));
-                            sysUserPrompt.Add(objReader.GetString("USER_PROMPT"));
-                        }
-                    }
-
-                    for (int i = 0; i < tableidlist.Count; i++)
-                    {
-                        sqlCommand = "SELECT SYSTEM_TABLE_NAME FROM GLOSSARY WHERE TABLE_ID = '" + tableidlist[i] + "'";//codetable
-                        using (objReader = DbFactory.GetDbReader(this.ConnectString, sqlCommand))
-                        {
-                            if (objReader.Read())
-                            {
-                                if (!objReader.IsDBNull(0))
-                                {
-                                    tableName = objReader.GetValue(0).ToString();
-                                }
-                            }
-                        }
-
-                        objNewElement = objXmlDoc.CreateElement("option");
-                        objNewElement.SetAttribute("value", tableName + "*" + sysUserPrompt[i]);
-                        objNewElement.SetAttribute("fieldname", systemTableName + "." + sysFieldName[i]);
-                        objNewElement.InnerText = sysUserPrompt[i];
-                        objNewElement.SetAttribute("label", objNewElement.InnerText);
-                        objSourceNode.AppendChild(objNewElement);
-                    }
+                    GetDetails(systemTableName, pageSource, ref objSourceNode, ref objNewElement, ref objXmlDoc);
                 }
             }
             catch (Exception ex)
@@ -2718,7 +2906,82 @@
                 throw new RMAppException(Globalization.GetString("TableManager.FillListWithGAField.Error", this.clientId), ex);
             }
         }
+        private void GetDetails(string systemTableName, XElement pageSource, ref XmlNode objSourceNode, ref XmlElement objNewElement, ref XmlDocument objXmlDoc)
+        {
+            IEnumerable<XElement> formSourceFields = null;
+            formSourceFields = (string.Equals(systemTableName, "ENTITY_SUPP", StringComparison.InvariantCultureIgnoreCase)) ? from el in pageSource.Elements("field") select el : from el in pageSource.Elements("field")
+                                                                                                                                                                                  orderby (string)el.Attribute("description")
+                                                                                                                                                                                  select el;
+            string tableName = string.Empty;
+            string description = string.Empty;
+            LocalCache objCache = null;
+            foreach (XElement xElementField in formSourceFields)
+            {
+                fieldName = xElementField.Attribute("name").Value;
+                tableName = xElementField.Attribute("codetable").Value;
+                description = xElementField.Attribute("description").Value;
+                objNewElement = objXmlDoc.CreateElement("option");
+                objNewElement.SetAttribute("value", tableName + "*" + description);
+                objNewElement.SetAttribute("fieldname", fieldName);
+                objNewElement.SetAttribute("label", description);
+                objNewElement.InnerText = description;
+                objSourceNode.AppendChild(objNewElement);
+                if (string.Compare("LINE_OF_BUSINESS", tableName, true) == 0 &&
+                  string.Compare("Line of Business", description, true) == 0 &&
+                  string.Compare("CLAIM.LINE_OF_BUS_CODE", fieldName, true) == 0)
+                {
+                    using (objCache = new LocalCache(this.ConnectString, this.clientId, this.configKeys, this.connectionStrings))
+                    {
+                        XmlNode noValueNode = objXmlDoc.SelectSingleNode("//control[@name='LineOfBusinessSuppGrid']");
+                        if (noValueNode != null)
+                        {
+                            XmlElement noValue = objXmlDoc.CreateElement("option");
+                            noValue.SetAttribute("value", "0");
+                            noValue.InnerText = string.Empty;
+                            noValueNode.AppendChild(noValue);
+                            UTILITY.LoadListWithCodes(this.ConnectString, objXmlDoc, "LineOfBusinessSuppGrid", objCache.GetTableId("LINE_OF_BUSINESS"), this.clientId, this.configKeys, this.connectionStrings);
+                            noValueNode = objXmlDoc.SelectSingleNode("//control[@name='DisplayLOB']");
+                            ((XmlElement)noValueNode).SetAttribute("value", "1");
+                        }
+                    }
+                }
+            }
 
+            string sqlCommand = string.Empty;
+            DbReader objReader = null;
+            List<int> tableidlist = new List<int>();
+            List<string> sysFieldName = new List<string>();
+            List<string> sysUserPrompt = new List<string>();
+            sqlCommand = "SELECT CODE_FILE_ID,SYS_FIELD_NAME,USER_PROMPT FROM SUPP_DICTIONARY WHERE SUPP_TABLE_NAME ='" + systemTableName + "' and FIELD_TYPE in (6,9) and DELETE_FLAG = 0";
+            using (objReader = DbFactory.GetDbReader(this.ConnectString, sqlCommand))
+            {
+                while (objReader.Read())
+                {
+                    tableidlist.Add(objReader.GetInt32("CODE_FILE_ID"));
+                    sysFieldName.Add(objReader.GetString("SYS_FIELD_NAME"));
+                    sysUserPrompt.Add(objReader.GetString("USER_PROMPT"));
+                }
+            }
+
+            for (int i = 0; i < tableidlist.Count; i++)
+            {
+                sqlCommand = "SELECT SYSTEM_TABLE_NAME FROM GLOSSARY WHERE TABLE_ID = '" + tableidlist[i] + "'";//codetable
+                using (objReader = DbFactory.GetDbReader(this.ConnectString, sqlCommand))
+                {
+                    if (objReader.Read() && !objReader.IsDBNull(0))
+                    {
+                        tableName = objReader.GetValue(0).ToString();
+                    }
+                }
+
+                objNewElement = objXmlDoc.CreateElement("option");
+                objNewElement.SetAttribute("value", tableName + "*" + sysUserPrompt[i]);
+                objNewElement.SetAttribute("fieldname", systemTableName + "." + sysFieldName[i]);
+                objNewElement.InnerText = sysUserPrompt[i];
+                objNewElement.SetAttribute("label", objNewElement.InnerText);
+                objSourceNode.AppendChild(objNewElement);
+            }
+        }
         private string PopulateValueForCode(string tableName, string id)
         {
             string codeTableName = this.CallTableName(tableName, '.');
@@ -2733,12 +2996,99 @@
                     string firstName = string.Empty;
                     string lastName = string.Empty;
                     objCache.GetEntityInfo(long.Parse(id), ref firstName, ref lastName);
-                    objCache = null;
+
                     return lastName + firstName;
                 default:
                     return UTILITY.GetCode(id, this.ConnectString, this.clientId, this.configKeys, this.connectionStrings);
             }
         }
+        private int GetDuplicateCount(int fieldIdentifier, long fieldId, string columnCaption)
+        {
+            string colCaption = columnCaption;
+            int dupColCount = 0;
+            string sqlQuery = (fieldIdentifier == 0) ? "SELECT * FROM SUPP_GRID_DICT WHERE FIELD_ID = '" + fieldId + "' AND COL_HEADER = '" + colCaption + "' AND DELETED_FLAG <> -1" : "SELECT * FROM SUPP_GRID_DICT WHERE FIELD_ID = '" + fieldIdentifier + "' AND COL_HEADER = '" + colCaption + "' AND DELETED_FLAG <> -1";
+
+
+            using (DbReader objReader = DbFactory.GetDbReader(this.ConnectString, sqlQuery))
+            {
+                while (objReader.Read())
+                {
+                    dupColCount++;
+                }
+            }
+            return dupColCount;
+        }
+
+
+        private void QueryExecutor(DbCommand objCmd, long fieldId, int fieldIdentifier, int fieldType, int columnNum, string[] columnCaption)
+        {
+            long columnNumber = 0;
+            long columnId = 0;
+            int dupColCount = 0;
+            string sqlQuery = string.Empty;
+            DbReader objReader = null;
+            bool columnToDelete = false;
+
+
+            for (int i = 0; i < columnNum; i++)
+            {
+                string colCaption = columnCaption[i];
+                dupColCount = GetDuplicateCount(fieldIdentifier, fieldId, colCaption);
+
+                if (dupColCount != 0)
+                {
+                    continue;
+                }
+
+                columnNumber = (fieldIdentifier == 0) ? this.GetNextColNum(fieldId) : this.GetNextColNum(fieldIdentifier);
+
+                columnId = Utilities.GetNextUID(this.ConnectString, "SUPP_GRID_DICT", this.clientId);
+                sqlQuery = (fieldIdentifier == 0) ? "INSERT INTO SUPP_GRID_DICT (GRID_DICT_ROW_ID,FIELD_ID,COL_HEADER,COL_NO,DELETED_FLAG) VALUES (" + columnId + "," + fieldId + ",'" + columnCaption[i] + "'," + columnNumber + ",0)" : "INSERT INTO SUPP_GRID_DICT (GRID_DICT_ROW_ID,FIELD_ID,COL_HEADER,COL_NO,DELETED_FLAG) VALUES (" + columnId + "," + fieldIdentifier + ",'" + columnCaption[i] + "'," + columnNumber + ",0)";
+
+                objCmd.CommandText = sqlQuery;
+                objCmd.ExecuteNonQuery();
+            }
+
+
+            if (fieldIdentifier != 0)
+            {
+                sqlQuery = "SELECT * FROM SUPP_GRID_DICT WHERE FIELD_ID = '" + fieldIdentifier + "' AND DELETED_FLAG <> -1";
+                using (objReader = DbFactory.GetDbReader(this.ConnectString, sqlQuery))
+                {
+                    while (objReader.Read())
+                    {
+
+                        columnToDelete = GetColumnToDelete(objReader, columnNum, columnCaption);
+                        ExecuteQuery(objReader, objCmd, columnToDelete, fieldIdentifier, fieldType);
+                    }
+                }
+
+                GetFieldValue(fieldIdentifier, objCmd);
+            }
+
+
+        }
+        /// <summary>
+        /// Gets result for column deletion
+        /// </summary>
+        /// <param name="columnNum">Number of Columns</param>
+        /// <param name="columnCaption">Columns</param>
+        /// <param name="objReader">Database reader object</param>
+        /// <returns>true/false for success/failure</returns>
+        private bool GetColumnToDelete(DbReader objReader, int columnNum, string[] columnCaption)
+        {
+            bool columnToDelete = true;
+            for (int i = 0; i < columnNum; i++)
+            {
+                if (columnCaption[i].Equals(objReader["COL_HEADER"].ToString()))
+                {
+                    columnToDelete = false;
+                    break;
+                }
+            }
+            return columnToDelete;
+        }
+
         /// <summary>
         /// Adds Columns to the Grid
         /// </summary>
@@ -2754,13 +3104,11 @@
             string sqlQuery = string.Empty;
             string[] columnCaption = new string[columnNum];
             long fieldId = 0;
-            long columnNumber = 0;
-            long columnId = 0;
-            int dupColCount = 0;
+
             DbCommand objCmd = null;
             DbConnection objCon = null;
             DbReader objReader = null;
-            bool columnToDelete = false;
+
 
             try
             {
@@ -2785,170 +3133,107 @@
                 using (objCon = DbFactory.GetDbConnection(this.ConnectString))
                 {
                     objCon.Open();
-                    objCmd = objCon.CreateCommand();
-
-                    for (int i = 0; i < columnNum; i++)
+                    using (objCmd = objCon.CreateCommand())
                     {
-                        dupColCount = 0;
-                        if (fieldIdentifier == 0)
-                        {
-                            sqlQuery = "SELECT * FROM SUPP_GRID_DICT WHERE FIELD_ID = '" + fieldId + "' AND COL_HEADER = '" + columnCaption[i] + "' AND DELETED_FLAG <> -1";
-                        }
-                        else
-                        {
-                            sqlQuery = "SELECT * FROM SUPP_GRID_DICT WHERE FIELD_ID = '" + fieldIdentifier + "' AND COL_HEADER = '" + columnCaption[i] + "' AND DELETED_FLAG <> -1";
-                        }
-
-                        using (objReader = DbFactory.GetDbReader(this.ConnectString, sqlQuery))
-                        {
-                            while (objReader.Read())
-                            {
-                                dupColCount++;
-                            }
-                        }
-
-                        if (dupColCount != 0)
-                        {
-                            continue;
-                        }
-
-                        if (fieldIdentifier == 0)
-                        {
-                            columnNumber = this.GetNextColNum(fieldId);
-                        }
-                        else
-                        {
-                            columnNumber = this.GetNextColNum(fieldIdentifier);
-                        }
-
-                        columnId = Utilities.GetNextUID(this.ConnectString, "SUPP_GRID_DICT", this.clientId);
-                        if (fieldIdentifier == 0)
-                        {
-                            sqlQuery = "INSERT INTO SUPP_GRID_DICT (GRID_DICT_ROW_ID,FIELD_ID,COL_HEADER,COL_NO,DELETED_FLAG) VALUES (" + columnId + "," + fieldId + ",'" + columnCaption[i] + "'," + columnNumber + ",0)";
-                        }
-                        else
-                        {
-                            sqlQuery = "INSERT INTO SUPP_GRID_DICT (GRID_DICT_ROW_ID,FIELD_ID,COL_HEADER,COL_NO,DELETED_FLAG) VALUES (" + columnId + "," + fieldIdentifier + ",'" + columnCaption[i] + "'," + columnNumber + ",0)";
-                        }
-
-                        objCmd.CommandText = sqlQuery;
-                        objCmd.ExecuteNonQuery();
+                        QueryExecutor(objCmd, fieldId, fieldIdentifier, fieldType, columnNum, columnCaption);
+                        objCon.Close();
                     }
 
-                    if (fieldIdentifier != 0)
-                    {
-                        sqlQuery = "SELECT * FROM SUPP_GRID_DICT WHERE FIELD_ID = '" + fieldIdentifier + "' AND DELETED_FLAG <> -1";
-                        using (objReader = DbFactory.GetDbReader(this.ConnectString, sqlQuery))
-                        {
-                            while (objReader.Read())
-                            {
-                                columnToDelete = true;
-                                for (int i = 0; i < columnNum; i++)
-                                {
-                                    if (columnCaption[i].Equals(objReader["COL_HEADER"].ToString()))
-                                    {
-                                        columnToDelete = false;
-                                        break;
-                                    }
-                                }
-
-                                if (columnToDelete)
-                                {
-                                    sqlQuery = "UPDATE SUPP_GRID_DICT SET DELETED_FLAG = -1 WHERE FIELD_ID=" + fieldIdentifier + " AND COL_HEADER='" + objReader["COL_HEADER"].ToString().Replace("'", "''") + "'";
-                                    objCmd.CommandText = sqlQuery;
-                                    objCmd.ExecuteNonQuery();
-                                    if (fieldType != 26)
-                                    {
-                                        sqlQuery = "DELETE FROM SUPP_GRID_VALUE WHERE FIELD_ID=" + fieldIdentifier + " AND COL_NUM =" + Conversion.ConvertStrToInteger(objReader["COL_NO"].ToString());
-                                        objCmd.CommandText = sqlQuery;
-                                        objCmd.ExecuteNonQuery();
-                                    }
-                                }
-                            }
-                        }
-
-                        int noOfColumns = 0;
-                        int noOfrows = 0;
-                        int j = 0, n = -1;
-                        string stringofRows = string.Empty;
-                        List<int> lstcols = new List<int>();
-                        sqlQuery = "SELECT COUNT(DISTINCT ROW_NUM) FROM SUPP_GRID_VALUE WHERE FIELD_ID=" + fieldIdentifier + string.Empty;
-                        using (objReader = DbFactory.GetDbReader(this.ConnectString, sqlQuery))
-                        {
-                            while (objReader.Read())
-                            {
-                                noOfrows = objReader.GetInt32(0);
-                            }
-
-                        }
-
-                        for (int k = 0; k < noOfrows; k++)
-                        {
-                            if (k == noOfrows - 1)
-                            {
-                                stringofRows = stringofRows + string.Empty + ++n + string.Empty;
-                            }
-                            else
-                            {
-                                stringofRows = stringofRows + string.Empty + ++n + string.Empty + ",";
-                            }
-                        }
-
-                        sqlQuery = "SELECT DISTINCT COL_NUM FROM SUPP_GRID_VALUE WHERE FIELD_ID= " + fieldIdentifier + string.Empty;
-                        using (objReader = DbFactory.GetDbReader(this.ConnectString, sqlQuery))
-                        {
-                            while (objReader.Read())
-                            {
-                                lstcols.Add(Convert.ToInt32(objReader["COL_NUM"]));
-                            }
-
-                        }
-
-                        sqlQuery = "SELECT * FROM SUPP_GRID_DICT WHERE FIELD_ID = '" + fieldIdentifier + "' AND DELETED_FLAG <> -1 ORDER BY GRID_DICT_ROW_ID ASC";
-                        using (objReader = DbFactory.GetDbReader(this.ConnectString, sqlQuery))
-                        {
-                            while (objReader.Read())
-                            {
-                                sqlQuery = "UPDATE SUPP_GRID_DICT SET COL_NO = '" + noOfColumns + "' WHERE FIELD_ID=" + fieldIdentifier + " AND COL_HEADER='" + objReader["COL_HEADER"].ToString() + "'";
-                                objCmd.CommandText = sqlQuery;
-                                objCmd.ExecuteNonQuery();
-                                if (lstcols != null && lstcols.Count > j)
-                                {
-                                    sqlQuery = "UPDATE SUPP_GRID_VALUE SET COL_NUM = '" + noOfColumns + "' WHERE FIELD_ID=" + fieldIdentifier + " AND ROW_NUM IN ( " + stringofRows + ")" + "AND COL_NUM =" + lstcols[j] + string.Empty; ;
-                                    objCmd.CommandText = sqlQuery;
-                                    objCmd.ExecuteNonQuery();
-                                }
-
-                                noOfColumns++;
-                                j++;
-                            }
-                        }
-                    }
-
-                    objCon.Close();
+                    return true;
                 }
-
-                return true;
             }
-            catch (DataException objException)
+            catch (DataException)
             {
-                throw objException;
+                throw;
             }
-            catch (RMAppException objException)
+            catch (RMAppException)
             {
-                if (objCmd.Transaction != null)
+                if (objCmd != null && objCmd.Transaction != null)
                 {
                     objCmd.Transaction.Rollback();
                 }
 
-                throw objException;
+                throw;
             }
             catch (Exception objException)
             {
                 throw new RMAppException(Globalization.GetString("TableField.CreateField.DataErr", this.clientId), objException);
             }
         }
+        private void ExecuteQuery(DbReader objReader, DbCommand objCmd, bool columnToDelete, int fieldIdentifier, int fieldType)
+        {
 
+            string sqlQuery = string.Empty;
+            if (columnToDelete)
+            {
+                sqlQuery = "UPDATE SUPP_GRID_DICT SET DELETED_FLAG = -1 WHERE FIELD_ID=" + fieldIdentifier + " AND COL_HEADER='" + objReader["COL_HEADER"].ToString().Replace("'", "''") + "'";
+                objCmd.CommandText = sqlQuery;
+                objCmd.ExecuteNonQuery();
+                if (fieldType != 26)
+                {
+                    sqlQuery = "DELETE FROM SUPP_GRID_VALUE WHERE FIELD_ID=" + fieldIdentifier + " AND COL_NUM =" + Conversion.ConvertStrToInteger(objReader["COL_NO"].ToString());
+                    objCmd.CommandText = sqlQuery;
+                    objCmd.ExecuteNonQuery();
+                }
+            }
+        }
+        private void GetFieldValue(int fieldIdentifier, DbCommand objCmd)
+        {
+            int noOfColumns = 0;
+            int noOfrows = 0;
+            int j = 0, n = -1;
+            string stringofRows = string.Empty;
+            List<int> lstcols = new List<int>();
+            string sqlQuery = string.Empty;
+            DbReader objReader = null;
+
+            sqlQuery = "SELECT COUNT(DISTINCT ROW_NUM) FROM SUPP_GRID_VALUE WHERE FIELD_ID=" + fieldIdentifier + string.Empty;
+            using (objReader = DbFactory.GetDbReader(this.ConnectString, sqlQuery))
+            {
+                while (objReader.Read())
+                {
+                    noOfrows = objReader.GetInt32(0);
+                }
+
+            }
+
+            for (int k = 0; k < noOfrows; k++)
+            {
+                stringofRows = (k == noOfrows - 1) ? stringofRows + string.Empty + ++n + string.Empty : stringofRows + string.Empty + ++n + string.Empty + ",";
+
+            }
+
+            sqlQuery = "SELECT DISTINCT COL_NUM FROM SUPP_GRID_VALUE WHERE FIELD_ID= " + fieldIdentifier + string.Empty;
+            using (objReader = DbFactory.GetDbReader(this.ConnectString, sqlQuery))
+            {
+                while (objReader.Read())
+                {
+                    lstcols.Add(Convert.ToInt32(objReader["COL_NUM"]));
+                }
+
+            }
+
+            sqlQuery = "SELECT * FROM SUPP_GRID_DICT WHERE FIELD_ID = '" + fieldIdentifier + "' AND DELETED_FLAG <> -1 ORDER BY GRID_DICT_ROW_ID ASC";
+            using (objReader = DbFactory.GetDbReader(this.ConnectString, sqlQuery))
+            {
+                while (objReader.Read())
+                {
+                    sqlQuery = "UPDATE SUPP_GRID_DICT SET COL_NO = '" + noOfColumns + "' WHERE FIELD_ID=" + fieldIdentifier + " AND COL_HEADER='" + objReader["COL_HEADER"].ToString() + "'";
+
+                    objCmd.CommandText = sqlQuery;
+                    objCmd.ExecuteNonQuery();
+                    if (lstcols != null && lstcols.Count > j)
+                    {
+                        sqlQuery = "UPDATE SUPP_GRID_VALUE SET COL_NUM = '" + noOfColumns + "' WHERE FIELD_ID=" + fieldIdentifier + " AND ROW_NUM IN ( " + stringofRows + ")" + "AND COL_NUM =" + lstcols[j] + string.Empty;
+                        objCmd.CommandText = sqlQuery;
+                        objCmd.ExecuteNonQuery();
+                    }
+
+                    noOfColumns++;
+                    j++;
+                }
+            }
+        }
         /// <summary>
         /// To fetch the next column number from SUPP_GRID_DICT
         /// </summary>
@@ -2985,13 +3270,13 @@
 
                 return columnNumber + 1;
             }
-            catch (DataException objException)
+            catch (DataException)
             {
-                throw objException;
+                throw;
             }
-            catch (RMAppException objException)
+            catch (RMAppException)
             {
-                throw objException;
+                throw;
             }
             catch (Exception objException)
             {
@@ -3008,17 +3293,14 @@
         /// <returns>max,min cols and column captions</returns>
         public XmlDocument GetGridInformation(XmlDocument objXmlDocument)
         {
-            DbConnection objDbConnection = null;
-            StringBuilder sqlCmd = null;
-            DbReader objReader = null;
+
             XmlNode objNode = null;
             string sqlQuery = null;
-            string fieldName = null;
-            string systemTableName = null;
-            string existingColumns = string.Empty;
+            string sfieldName = null;
+            string systemTableName = string.Empty;
+
             string lobName = string.Empty;
             int rowId = 0;
-            int fieldId = 0;
             int fieldTypeId = 0;
             LocalCache objCache = null;
 
@@ -3049,21 +3331,13 @@
   + " AND FIELD_TYPE <> 20  AND "
   + " SUPP_TABLE_NAME = '" + systemTableName + "'  AND FIELD_TYPE <> 26 "
   + " AND FIELD_TYPE <> 17 AND A.DELETE_FLAG=0 ";
-
-                        if (string.IsNullOrEmpty(lobName))
-                        {
-                            sqlQuery += "AND (B.ASSOC_CODE_ID not in "
+                        sqlQuery += (string.IsNullOrEmpty(lobName)) ? "AND (B.ASSOC_CODE_ID not in "
                             + " (SELECT CODES.CODE_ID FROM CODES,CODES_TEXT WHERE "
                             + " CODES.TABLE_ID = " + objCache.GetTableId("LINE_OF_BUSINESS")
                             + " AND CODES.CODE_ID = CODES_TEXT.CODE_ID "
                             + " AND CODES.DELETED_FLAG = 0 AND CODES.CODE_ID <> 0)"
-                            + " OR B.ASSOC_CODE_ID = 0 OR B.ASSOC_CODE_ID IS NULL)";
-                        }
-                        else
-                        {
-                            sqlQuery += " AND (B.ASSOC_CODE_ID =  " + lobName + " OR B.ASSOC_CODE_ID = 0 "
+                            + " OR B.ASSOC_CODE_ID = 0 OR B.ASSOC_CODE_ID IS NULL)" : " AND (B.ASSOC_CODE_ID =  " + lobName + " OR B.ASSOC_CODE_ID = 0 "
                                 + " OR B.ASSOC_CODE_ID IS NULL) ";
-                        }
 
                         sqlQuery += " ORDER BY A.SEQ_NUM, A.FIELD_ID";
 
@@ -3096,10 +3370,10 @@
                 objNode = objXmlDocument.SelectSingleNode("/XMLCol/SysFieldName");
                 if (objNode != null)
                 {
-                    fieldName = objNode.InnerText;
+                    sfieldName = objNode.InnerText;
                 }
 
-                fieldName = this.ExtendFieldName(fieldName, fieldTypeId);
+                sfieldName = this.ExtendFieldName(sfieldName, fieldTypeId);
 
                 objNode = objXmlDocument.SelectSingleNode("/XMLCol/SysTableName");
                 if (objNode != null)
@@ -3107,101 +3381,111 @@
                     systemTableName = objNode.InnerText;
                 }
 
-                if (rowId == 0)
-                {
-                    sqlQuery = "SELECT * FROM SUPP_DICTIONARY WHERE SYS_FIELD_NAME = '" + fieldName.Trim() + "' AND SUPP_TABLE_NAME = '" + systemTableName.Trim() + "'";
-                    using (objReader = DbFactory.GetDbReader(this.ConnectString, sqlQuery))
-                    {
-                        while (objReader.Read())
-                        {
-                            fieldId = objReader.GetInt32("FIELD_ID");
-                        }
-                    }
-
-                    if (fieldId != 0)
-                    {
-                        objXmlDocument.SelectSingleNode("/XMLCol/DuplicateField").InnerText = "Duplicate";
-                        return objXmlDocument;
-                    }
-                }
-                else
-                {
-                    sqlQuery = "SELECT * FROM SUPP_GRID_DICT WHERE FIELD_ID = '" + rowId + "' AND DELETED_FLAG <> -1 ORDER BY COL_NO";
-                    using (objReader = DbFactory.GetDbReader(this.ConnectString, sqlQuery))
-                    {
-                        while (objReader.Read())
-                        {
-                            existingColumns = existingColumns + objReader["COL_HEADER"].ToString() + ",";
-                        }
-                    }
-                    if (existingColumns != string.Empty)
-                    {
-                        existingColumns = existingColumns.Remove(existingColumns.Length - 1);
-                    }
-
-                    objXmlDocument.SelectSingleNode("/XMLCol/ExistingColumns").InnerText = existingColumns;
-                }
-
-                sqlCmd = new StringBuilder();
-                sqlCmd.Append("SELECT * FROM GRID_SYS_PARMS");
-                using (objReader = DbFactory.GetDbReader(this.ConnectString, sqlCmd.ToString()))
-                {
-                    if (objReader != null)
-                    {
-                        if (objReader.Read())
-                        {
-                            objXmlDocument.SelectSingleNode("/XMLCol/MinCols").InnerText = objReader["MIN_COLS"].ToString();
-                            objXmlDocument.SelectSingleNode("/XMLCol/MaxCols").InnerText = objReader["MAX_COLS"].ToString();
-                        }
-                    }
-                    else
-                    {
-                        objXmlDocument.SelectSingleNode("/XMLCol/MinCols").InnerText = "1";
-                        objXmlDocument.SelectSingleNode("/XMLCol/MinCols").InnerText = "1";
-                        sqlCmd.Remove(0, sqlCmd.Length);
-                        sqlCmd.Append("INSERT INTO GRID_SYS_PARMS VALUES ('1','1','1','1')");
-                        using (objDbConnection = DbFactory.GetDbConnection(this.ConnectString))
-                        {
-                            if (objDbConnection != null)
-                            {
-                                objDbConnection.Open();
-                                objDbConnection.ExecuteNonQuery(sqlCmd.ToString());
-                                objDbConnection.Close();
-                            }
-                        }
-                    }
-                }
-
+                objXmlDocument = FetchDetails(rowId, sfieldName, systemTableName, objXmlDocument);
                 return objXmlDocument;
             }
-            catch (RMAppException objException)
+            catch (RMAppException)
             {
-                throw objException;
+                throw;
             }
             catch (Exception objException)
             {
                 throw new RMAppException(Globalization.GetString("TableManager.GetGridInformation.Error", this.clientId), objException);
             }
         }
-
-        public void UpdateAllFASFields(string supplementalTableName, string checkUncheckFields)
+        private XmlDocument FetchDetails(int rowId, string sfieldName, string systemTableName, XmlDocument objXmlDocument)
         {
-            try
+
+            int fieldId = 0;
+            string sqlQuery = string.Empty;
+            string existingColumns = string.Empty;
+
+            StringBuilder sqlCmd = null;
+            DbReader objReader = null;
+            if (rowId == 0)
             {
-                if (checkUncheckFields == "true")
+                sqlQuery = "SELECT * FROM SUPP_DICTIONARY WHERE SYS_FIELD_NAME = '" + sfieldName.Trim() + "' AND SUPP_TABLE_NAME = '" + systemTableName.Trim() + "'";
+                using (objReader = DbFactory.GetDbReader(this.ConnectString, sqlQuery))
                 {
-                    string sql = "UPDATE SUPP_DICTIONARY SET FAS_REPORTABLE= -1 WHERE SUPP_TABLE_NAME='" + supplementalTableName + "'";
-                    DbFactory.ExecuteNonQuery(this.ConnectString, sql);
+                    while (objReader.Read())
+                    {
+                        fieldId = objReader.GetInt32("FIELD_ID");
+                    }
+                }
+
+                if (fieldId != 0)
+                {
+                    objXmlDocument.SelectSingleNode("/XMLCol/DuplicateField").InnerText = "Duplicate";
+                    return objXmlDocument;
+                }
+            }
+            else
+            {
+                sqlQuery = "SELECT * FROM SUPP_GRID_DICT WHERE FIELD_ID = '" + rowId + "' AND DELETED_FLAG <> -1 ORDER BY COL_NO";
+                using (objReader = DbFactory.GetDbReader(this.ConnectString, sqlQuery))
+                {
+                    while (objReader.Read())
+                    {
+                        existingColumns = existingColumns + objReader["COL_HEADER"].ToString() + ",";
+                    }
+                }
+                if (existingColumns != string.Empty)
+                {
+                    existingColumns = existingColumns.Remove(existingColumns.Length - 1);
+                }
+
+                objXmlDocument.SelectSingleNode("/XMLCol/ExistingColumns").InnerText = existingColumns;
+            }
+
+            sqlCmd = new StringBuilder();
+            sqlCmd.Append("SELECT * FROM GRID_SYS_PARMS");
+            using (objReader = DbFactory.GetDbReader(this.ConnectString, sqlCmd.ToString()))
+            {
+                if (objReader != null)
+                {
+                    if (objReader.Read())
+                    {
+                        objXmlDocument.SelectSingleNode("/XMLCol/MinCols").InnerText = objReader["MIN_COLS"].ToString();
+                        objXmlDocument.SelectSingleNode("/XMLCol/MaxCols").InnerText = objReader["MAX_COLS"].ToString();
+                    }
                 }
                 else
                 {
-                    string sql = "UPDATE SUPP_DICTIONARY SET FAS_REPORTABLE= 0 WHERE SUPP_TABLE_NAME='" + supplementalTableName + "'";
-                    DbFactory.ExecuteNonQuery(this.ConnectString, sql);
+                    GetXmlDoc(ref objXmlDocument, sqlCmd);
                 }
             }
-            catch
-            { //no need to handle
+            return objXmlDocument;
+        }
+        private void GetXmlDoc(ref XmlDocument objXmlDocument, StringBuilder sqlCmd)
+        {
+            objXmlDocument.SelectSingleNode("/XMLCol/MinCols").InnerText = "1";
+            objXmlDocument.SelectSingleNode("/XMLCol/MinCols").InnerText = "1";
+            sqlCmd.Remove(0, sqlCmd.Length);
+            sqlCmd.Append("INSERT INTO GRID_SYS_PARMS VALUES ('1','1','1','1')");
+            using (DbConnection objDbConnection = DbFactory.GetDbConnection(this.ConnectString))
+            {
+                if (objDbConnection != null)
+                {
+                    objDbConnection.Open();
+                    objDbConnection.ExecuteNonQuery(sqlCmd.ToString());
+                    objDbConnection.Close();
+                }
             }
+        }
+        public void UpdateAllFASFields(string supplementalTableName, string checkUncheckFields)
+        {
+
+            if (checkUncheckFields == "true")
+            {
+                string sql = "UPDATE SUPP_DICTIONARY SET FAS_REPORTABLE= -1 WHERE SUPP_TABLE_NAME='" + supplementalTableName + "'";
+                DbFactory.ExecuteNonQuery(this.ConnectString, sql);
+            }
+            else
+            {
+                string sql = "UPDATE SUPP_DICTIONARY SET FAS_REPORTABLE= 0 WHERE SUPP_TABLE_NAME='" + supplementalTableName + "'";
+                DbFactory.ExecuteNonQuery(this.ConnectString, sql);
+            }
+
         }
     }
 }
