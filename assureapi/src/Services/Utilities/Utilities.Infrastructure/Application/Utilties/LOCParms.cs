@@ -228,7 +228,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 using (objReader = DbFactory.GetDbReader(m_sDSN, sSQL))
                 {
                     while (objReader.Read())
-                    {                       
+                    {
                         strCodeId = string.Join(Conversion.ConvertObjToStr(objReader.GetValue(0)), " ", strCodeId);
                     }
                 }
@@ -477,11 +477,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             StringBuilder sbSQL;
             DbConnection objConn;
             string sCaptionLevel = string.Empty;
-            string sResByClaimType = string.Empty;
             DataSet objDs;
             string sTemp = string.Empty;
             string sLobCode = string.Empty;
-            int iCount = 0;          
+            int iCount = 0;
             string sIsPolicySystemInterface = string.Empty;
             string sPrinterName = string.Empty;
             string selectedItem = "0";
@@ -553,7 +552,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                 objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("BAL_TO_ZERO"));
 
                                 objElemParent.AppendChild(objElemTemp);
-                                sResByClaimType = GetCollBalanceDetails(objDOM, ref objElemTemp, objReader, objElemParent);
+                                string sResByClaimType = GetCollBalanceDetails(objDOM, ref objElemTemp, objReader, objElemParent);
 
                                 iTableId = objCache.GetTableId("CLAIM_TYPE");
                                 objSql = new StringBuilder();
@@ -778,7 +777,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             objElemTemp.InnerText = objReader.GetValue("PREVENT_ZEROCHECK_FLAG").ToString();
                             objElemParent.AppendChild(objElemTemp);
                             objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
-                            GetNodeDeductibleReserve(objDOM, out objElemTemp, sResByClaimType, sLobCode, out objElemParent);
+                            GetNodeDeductibleReserve(objDOM, out objElemTemp, sLobCode, out objElemParent);
 
                             objElemTemp = objDOM.CreateElement("Grid");
 
@@ -874,7 +873,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        private void GetNodeDeductibleReserve(XmlDocument objDOM, out XmlElement objElemTemp, string sResByClaimType, string sLobCode, out XmlElement objElemParent)
+        private void GetNodeDeductibleReserve(XmlDocument objDOM, out XmlElement objElemTemp, string sLobCode, out XmlElement objElemParent)
         {
             objElemParent = objDOM.CreateElement("DeductibleReserveMappingOptions");
             objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
@@ -1392,7 +1391,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         XmlElement objElemTemp = objDOM.CreateElement("Reserve");
                         objElemTemp.SetAttribute("value", Convert.ToString(objReader.GetValue(0)));
                         objElemTemp.InnerText = objReader.GetString(1) + " " + objReader.GetString(2);
-                        objDOM.FirstChild.AppendChild(objElemTemp);                       
+                        objDOM.FirstChild.AppendChild(objElemTemp);
                         strCodeId = string.Join(Conversion.ConvertObjToStr(objReader.GetValue(0)), " ", strCodeId);
                     }
                 }
@@ -2068,7 +2067,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sSQL;
             string[] arrIds;
             string sLobCode = string.Empty;
-            
+
             try
             {
                 XmlNode objNode = p_objDOC.SelectSingleNode(".//SelectedLineOfBusiness");
@@ -2243,7 +2242,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         XmlElement objElemTemp = objDOM.CreateElement("Reserve");
                         objElemTemp.SetAttribute("value", Conversion.ConvertObjToStr(objReader.GetValue(0)));
                         objElemTemp.InnerText = objReader.GetString(1) + " " + objReader.GetString(2);
-                        objDOM.FirstChild.AppendChild(objElemTemp);                       
+                        objDOM.FirstChild.AppendChild(objElemTemp);
                         strCodeId = string.Join(Conversion.ConvertObjToStr(objReader.GetValue(0)), " ", strCodeId);
                     }
                 }
@@ -2275,7 +2274,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sbSQL = CommonFunctions.PrepareMultilingualQuery(sSQL, "RESERVE_TYPE", this.LanguageCode, this.localConfig);
                 using DbReader objReader = DbFactory.GetDbReader(this.m_sDSN, sbSQL.ToString());
                 while (objReader.Read())
-                {                  
+                {
                     strCodeId = string.Join(Conversion.ConvertObjToStr(objReader.GetValue(0)), " ", strCodeId);
                 }
             }
@@ -2303,7 +2302,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 using DbReader objReader = DbFactory.GetDbReader(m_sDSN, SQL.ToString());
                 while (objReader.Read())
-                {                    
+                {
                     strCodeId = string.Join(Conversion.ConvertObjToStr(objReader.GetValue(0)), " ", strCodeId);
                 }
             }
