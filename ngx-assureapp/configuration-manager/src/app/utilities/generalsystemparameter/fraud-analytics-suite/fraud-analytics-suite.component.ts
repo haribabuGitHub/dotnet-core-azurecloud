@@ -45,11 +45,11 @@ export class FraudAnalyticsSuiteComponent implements OnInit, OnChanges {
     }
 
     this.parentFormGroup.get('fileLocationSelection').valueChanges.subscribe((val) => {
-      if (val === 2) {
+      if (val == 2) {
        this.fileLocationSelection.infoShow();
         this.isFTPLocation = false;
         this.isSharedLocation = true;
-      } else if (val === 1) {
+      } else if (val == 1) {
         this.fileLocationSelection.infoShow();
         this.isFTPLocation = true;
         this.isSharedLocation = false;

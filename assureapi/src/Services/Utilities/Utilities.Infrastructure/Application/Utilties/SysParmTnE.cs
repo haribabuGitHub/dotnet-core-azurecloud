@@ -69,12 +69,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         sSQL = "ALTER TABLE FUNDS_SUPP ADD INT_CLAIM_TEXT TEXT(21)";
                         break;
                 }
+                objCon.ExecuteNonQuery(sSQL);
             }
-            objCon.ExecuteNonQuery(sSQL);
-
-
-
-
         }
         /// <summary>
         /// Default Constructor

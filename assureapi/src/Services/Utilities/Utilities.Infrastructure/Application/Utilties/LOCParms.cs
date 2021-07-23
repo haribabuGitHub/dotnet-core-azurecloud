@@ -880,11 +880,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objDOM.FirstChild.FirstChild.FirstChild.AppendChild(objElemParent);
 
             string strtemp = string.Empty;
-            if (sResByClaimType.Trim().Equals("-1"))
-            {
-                GetReserveTypeForDedTab(sLobCode, ref strtemp);
-            }
-
+            GetReserveTypeForDedTab(sLobCode, ref strtemp);
             objElemTemp = objDOM.CreateElement("DeductibleReservesTypeIds");
             objElemTemp.InnerText = strtemp;
             objElemParent.AppendChild(objElemTemp);
