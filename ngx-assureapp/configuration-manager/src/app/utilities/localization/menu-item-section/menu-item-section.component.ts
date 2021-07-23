@@ -44,7 +44,8 @@ export class MenuItemSectionComponent implements OnInit {
     this.resourceEditRequest.url = this.helper.getUtilityPath(this.tempUrl);
   }
 
-  ngOnInit() {
+  ngOnInit() 
+  {
     this.helper.resourceItemOptions = 2;
     this.helper.resourceTypeOptions = 11;
     this.parentFormGroup.get('selectedLanguage').enable();
@@ -57,12 +58,12 @@ export class MenuItemSectionComponent implements OnInit {
     }
 
     this.helper.claimsForm.controls.uxMdiMenuList.patchValue([]);
+
     this.parentFormGroup.get('selectedMenuResourceType').setValue(11);
     this.helper.getMenuResource(this.helper.languageCodeOptions.toString(), 11)
     .pipe(takeUntil(this.getMenuSubscription))
     .subscribe((response) => {
-      this.parentFormGroup.get("menuResource").setValue(response);
-      this.helper.claimsForm.controls.menuResource.setValue(response);
+      this.helper.claimsForm.controls.menuResource.patchValue(response);
     });
   }
 
@@ -77,18 +78,18 @@ export class MenuItemSectionComponent implements OnInit {
   {
     this.helper.languageCodeOptions = selectedLanguage;
     this.helper.getMenuResource(selectedLanguage.toString(), this.helper.resourceTypeOptions)
-      .pipe(takeUntil(this.getMenuSubscriptionSecond))
-      .subscribe((response) => {
-        this.helper.claimsForm.controls.menuResource.patchValue(response);
-      });
+    .pipe(takeUntil(this.getMenuSubscriptionSecond))
+    .subscribe((response) => {
+      this.helper.claimsForm.controls.menuResource.patchValue(response);
+    });
   }
 
-  loadMenuTypeResources(selectedValue) {
+  loadMenuTypeResources(selectedValue){
     if (this.helper.claimsForm.dirty)
-      this.ConfirmDataChange(selectedValue);
+    this.ConfirmDataChange(selectedValue);
     else {
-      this.BindMenuTypeResources(selectedValue);
-    }
+    this.BindMenuTypeResources(selectedValue);
+  }
   }
 
   ConfirmDataChange = (selectedType) => {
@@ -112,32 +113,35 @@ export class MenuItemSectionComponent implements OnInit {
     });
   };
 
-  BindMenuTypeResources(selectedValue) {
+  BindMenuTypeResources(selectedValue)
+  {
     this.helper.resourceTypeOptions = selectedValue;
     this.selectedMenuType = selectedValue;
-    if (selectedValue == 11) {
-      this.helper.getMenuResource(this.helper.languageCodeOptions.toString(), selectedValue)
-        .pipe(takeUntil(this.getMenuSubscriptionThird))
-        .subscribe((response) => {
-          this.helper.claimsForm.controls.menuResource.patchValue(response);
-          this.helper.claimsForm.markAsPristine();
-          this.helper.claimsForm.markAsUntouched();
-        });
+    if(selectedValue == 11)
+    {
+    this.helper.getMenuResource( this.helper.languageCodeOptions.toString(), selectedValue)
+    .pipe(takeUntil(this.getMenuSubscriptionThird))
+    .subscribe((response) => {
+      this.helper.claimsForm.controls.menuResource.patchValue(response);
+      this.helper.claimsForm.markAsPristine();
+      this.helper.claimsForm.markAsUntouched();
+    });
     }
-    else {
-      this.helper.getUxMDIMenu(this.helper.languageCodeOptions.toString())
-        .pipe(takeUntil(this.getMenuSubscriptionThird))
+    else
+    {
+      this.helper.getUxMDIMenu( this.helper.languageCodeOptions.toString())
+      .pipe(takeUntil(this.getMenuSubscriptionThird))
+      .subscribe((response) => {
+        this.mdiMenuSelctedRowValue = response[0];
+        this.helper.claimsForm.controls.uxMdiMenuList.patchValue(response);
+        this.helper.getUXMdiChildResource( this.helper.languageCodeOptions.toString(), 12, response[0].resourceKey)
+        .pipe(take(1))
         .subscribe((response) => {
-          this.mdiMenuSelctedRowValue = response[0];
-          this.helper.claimsForm.controls.uxMdiMenuList.patchValue(response);
-          this.helper.getUXMdiChildResource(this.helper.languageCodeOptions.toString(), 12, response[0].resourceKey)
-            .pipe(take(1))
-            .subscribe((response) => {
-              this.helper.claimsForm.controls.uxMdiChildMenuList.patchValue(response);
-            });
-          this.helper.claimsForm.markAsPristine();
-          this.helper.claimsForm.markAsUntouched();
+          this.helper.claimsForm.controls.uxMdiChildMenuList.patchValue(response);
         });
+        this.helper.claimsForm.markAsPristine();
+        this.helper.claimsForm.markAsUntouched();
+      });
 
 
     }
@@ -152,26 +156,28 @@ export class MenuItemSectionComponent implements OnInit {
         this.parentFormGroup.markAsPristine();
         this.parentFormGroup.markAsUntouched();
         this.messageService.Success(this.resources.lblSavedSuccessfullyMsg.description);
-        if (this.helper.resourceTypeOptions == 11) {
-          this.helper.getMenuResource(this.helper.languageCodeOptions.toString(), this.helper.resourceTypeOptions)
-            .pipe(takeUntil(this.getMenuSubscriptionThird))
-            .subscribe((response) => {
-              this.helper.claimsForm.controls.menuResource.patchValue(response);
-            });
+        if(this.helper.resourceTypeOptions == 11)
+        {
+        this.helper.getMenuResource( this.helper.languageCodeOptions.toString(), this.helper.resourceTypeOptions)
+        .pipe(takeUntil(this.getMenuSubscriptionThird))
+        .subscribe((response) => {
+          this.helper.claimsForm.controls.menuResource.patchValue(response);
+        });
         }
-        else {
-          this.helper.getUxMDIMenu(this.helper.languageCodeOptions.toString())
-            .pipe(take(1))
-            .subscribe((response) => {
-              this.helper.claimsForm.controls.uxMdiMenuList.patchValue(response);
-            });
-          if (this.mdiMenuSelctedRowValue) {
-            this.helper.getUXMdiChildResource(this.helper.languageCodeOptions.toString(), 12, this.mdiMenuSelctedRowValue.resourceKey)
-              .pipe(take(1))
-              .subscribe((response) => {
-                this.helper.claimsForm.controls.uxMdiChildMenuList.patchValue(response);
-              });
-          }
+        else
+        {
+          this.helper.getUxMDIMenu( this.helper.languageCodeOptions.toString())
+          .pipe(take(1))
+          .subscribe((response) => {
+            this.helper.claimsForm.controls.uxMdiMenuList.patchValue(response);
+          });
+         if(this.mdiMenuSelctedRowValue){
+          this.helper.getUXMdiChildResource( this.helper.languageCodeOptions.toString(), 12, this.mdiMenuSelctedRowValue.resourceKey)
+          .pipe(take(1))
+          .subscribe((response) => {
+            this.helper.claimsForm.controls.uxMdiChildMenuList.patchValue(response);
+          });
+        }
         }
         break;
     }

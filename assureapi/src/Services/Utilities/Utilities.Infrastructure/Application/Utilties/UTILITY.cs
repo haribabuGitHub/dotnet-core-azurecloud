@@ -1171,7 +1171,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             ConnectionStrings ConnectionStringKeys= (ConnectionStrings)inputParam["ConnectionStringKeys"];
             string authToken= Conversion.ConvertObjToStr(inputParam["authToken"]);
             XmlDocument p_objXMLDocument = (XmlDocument)inputParam["p_objXMLDocument"];
-            bool bAdminTableList = Conversion.ConvertObjToBool(inputParam["bAdminTableList"]);
+            bool bAdminTableList = Conversion.ConvertObjToBool(inputParam["bAdminTableList"], p_iClientId);
 
             XmlDocument objSuppDoc;
             string sTableName, sLOBForPowerView;
