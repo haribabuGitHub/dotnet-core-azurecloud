@@ -1,6 +1,7 @@
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, OnDestroy } from '@angular/core';
 import { Subscription } from 'rxjs';
+import { take } from 'rxjs/operators';
 import { DxcActivationCode } from '@dxc-technology/halstack-angular';
 
 
@@ -9,7 +10,7 @@ import { DxcActivationCode } from '@dxc-technology/halstack-angular';
   templateUrl: './verisk-section.component.html',
   styleUrls: ['./verisk-section.component.scss']
 })
-export class VeriskSectionComponent implements OnInit {
+export class VeriskSectionComponent implements OnInit, OnDestroy {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
@@ -19,6 +20,12 @@ export class VeriskSectionComponent implements OnInit {
   activateValue = false;
   moduleName = '';
   constructor() { }
+  
+   ngOnDestroy(): void {
+    if (this.checkVeriskCriteriaSubscription != null) {
+      this.checkVeriskCriteriaSubscription.unsubscribe();
+    }
+  }
 
   ngOnInit() {
     if (this.parentFormGroup.get('useVerisk').value) {
@@ -59,7 +66,7 @@ export class VeriskSectionComponent implements OnInit {
   }
 
 
-    this.checkVeriskCriteriaSubscription = this.parentFormGroup.get('useVerisk').valueChanges.subscribe((val) => {
+    this.checkVeriskCriteriaSubscription = this.parentFormGroup.get('useVerisk').valueChanges.pipe(take(1)).subscribe((val) => {
       if (val !== undefined && val) 
       { 
         
@@ -117,9 +124,4 @@ export class VeriskSectionComponent implements OnInit {
     this.activateValue = false;
     this.isVisible = false;
   }
-
-  ngOnDestroy(){
-    this.checkVeriskCriteriaSubscription.unsubscribe();
-  }
-
 }

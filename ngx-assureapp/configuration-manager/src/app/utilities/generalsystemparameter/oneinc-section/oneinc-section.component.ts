@@ -1,6 +1,7 @@
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, OnDestroy } from '@angular/core';
 import { Subscription } from 'rxjs';
+import { take } from 'rxjs/operators';
 import { DxcActivationCode } from '@dxc-technology/halstack-angular';
 
 @Component({
@@ -8,7 +9,7 @@ import { DxcActivationCode } from '@dxc-technology/halstack-angular';
   templateUrl: './oneinc-section.component.html',
   styleUrls: ['./oneinc-section.component.scss']
 })
-export class OneincSectionComponent implements OnInit {
+export class OneincSectionComponent implements OnInit, OnDestroy {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
@@ -18,7 +19,10 @@ export class OneincSectionComponent implements OnInit {
   activateValue = false;
   moduleName = '';
   constructor() { }
-
+  ngOnDestroy(): void {
+    if (this.checkOneIncCriteriaSubscription!=null)
+      this.checkOneIncCriteriaSubscription.unsubscribe();
+  }
   ngOnInit() {
     if (this.parentFormGroup.get('useOneInc').value) {
 
@@ -49,7 +53,7 @@ export class OneincSectionComponent implements OnInit {
   }
 
 
-    this.checkOneIncCriteriaSubscription = this.parentFormGroup.get('useOneInc').valueChanges.subscribe((val) => {
+    this.checkOneIncCriteriaSubscription = this.parentFormGroup.get('useOneInc').valueChanges.pipe(take(1)).subscribe((val) => {
       if (val !== undefined && val) 
       { 
         
@@ -100,7 +104,4 @@ export class OneincSectionComponent implements OnInit {
     this.isVisible = false;
   }
 
-  ngOnDestroy(){
-    this.checkOneIncCriteriaSubscription.unsubscribe();
-  }
 }
