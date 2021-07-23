@@ -958,7 +958,7 @@ namespace Utilities.Infrastructure
 
          /// <summary>
         /// RMA-86623 mnaushad starts
-        /// This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UseUseVerisk() method.	
+        /// This method is a wrapper to Claims.Application.RMUtilities.SystemParameter.UseVerisk() method.	
         /// </summary>
         /// <param name="p_objXmlIn"></param>
         /// <param name="p_objXmlOut"></param>
@@ -969,7 +969,7 @@ namespace Utilities.Infrastructure
             try
             {
                 objSys = new SystemParameter(connectionString, base.ClientId, configKeys, connectionStringKeys);
-                p_objXmlOut = objSys.UseOneInc(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
+                p_objXmlOut = objSys.UseVerisk(p_objXmlIn, userLogin.objRiskmasterDatabase.DataSourceName);
                 return true;
             }
             catch (RMAppException p_objException)
