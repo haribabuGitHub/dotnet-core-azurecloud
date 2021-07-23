@@ -216,7 +216,7 @@ export class CodeRelationshipComponent implements OnInit {
       var mapping = this.claimTypeCodeList.filter((typecode) => {
         return typecode.value == id;
       });
-      this.selectedClaimType = " : " + mapping[0].label;
+      this.selectedClaimType = mapping[0].label;
     }
     else {
       this.selectedClaimType = '';

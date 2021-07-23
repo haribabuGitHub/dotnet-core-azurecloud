@@ -1346,6 +1346,10 @@ input[type=search] {
 ::ng-deep.mat-button-focus-overlay {
 	background-color: var(--transparent-color) !important;
 }
+.mat-expansion-panel-header-title, .mat-expansion-panel-header-description {
+	font-size: 13px !important;
+	font-weight: 600 !important;
+  }
 
 /* mobile fixes */
 

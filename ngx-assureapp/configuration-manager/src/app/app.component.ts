@@ -108,6 +108,7 @@ export class AppComponent implements OnInit {
     themesProperties.customs['--search-here-on-click'] = this.selectedThemeColor;
     themesProperties.customs['--accordion-focusOutline'] = this.selectedThemeColor;
     themesProperties.customs['--accordion-arrowColor'] = this.selectedThemeColor;
+    themesProperties.customs['--inputText-focusColor'] = this.selectedThemeColor;
     themesProperties.checkbox.baseColor = this.selectedThemeColor;
     themesProperties.switch.checkedBaseColor = this.selectedThemeColor;
     themesProperties.select.baseColor = this.selectedThemeColor;
