@@ -538,7 +538,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objElm.InnerText = urlData;
                     }
                     this.SetDocAttachEmailValue(p_objXmlDocument, objCon);
-                    strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_DCI_FIELDS'");
+                    strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_TOKEN'");
                     this.SetTokenIncidentData(p_objXmlDocument, objCon, "//systemcontrol[@name='UseToken']", strSQLStmt.ToString());
                     strSQLStmt.Remove(0, strSQLStmt.Length);
                     strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_INCIDENT_DATA'");
