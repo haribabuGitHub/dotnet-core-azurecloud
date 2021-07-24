@@ -101,6 +101,14 @@ private displayFieldList: List<any> = List<any>();
     };
     return this._reqResource.utilityResource(_request);
   }
+  
+   searchStepDetails(searchId): Observable<any> {
+    const _request: IRequest = {
+      url: 'searchviews/' + searchId + '/stepDetails',
+      methodtype: EMethod.GET
+    };
+    return this._reqResource.utilityResource(_request);
+  }
 
 
   searchDetails(searchId): Observable<any> {

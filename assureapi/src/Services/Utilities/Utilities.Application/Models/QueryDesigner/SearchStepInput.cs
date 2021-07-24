@@ -65,5 +65,10 @@ namespace Utilities.Application.Models.QueryDesigner
         /// </summary>
         public string SelectedUserGroups { get; set; }
 
+        /// <summary>
+        /// Gets or sets VoidFlag Enabled.
+        /// </summary>
+        public bool IsVoidFlagEnabled { get; set; }
+
     }
 }

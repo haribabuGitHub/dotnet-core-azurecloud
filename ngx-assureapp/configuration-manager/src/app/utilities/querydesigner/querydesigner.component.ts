@@ -1,8 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup } from "@angular/forms";
 import { ConfigurationsetupService, DxcConfirmationDialogService, DxcResizeService, MessageService } from '@dxc-technology/halstack-angular';
 import { delay, take } from 'rxjs/operators';
 import { QueryDesignerService } from './helper.service';
+import { QueryDesignerWizardComponent } from './querydesignerwizard/querydesignerwizard.component';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-querydesigner',
@@ -29,6 +31,7 @@ export class QueryDesignerComponent implements OnInit {
   searchId: any;
   currentSearch: any;
 
+@ViewChild(QueryDesignerWizardComponent) child: QueryDesignerWizardComponent;
   constructor(public fb: FormBuilder, private queryDesignerService: QueryDesignerService, private resizeSvc: DxcResizeService,
     private config: ConfigurationsetupService,
     private messageService: MessageService, private confirmationDialogService: DxcConfirmationDialogService,
@@ -65,6 +68,12 @@ export class QueryDesignerComponent implements OnInit {
         this.loadSearchList();
       });
 
+	  this.claimsForm.get('query').valueChanges.subscribe((val) => {
+	
+	    this.claimsForm.markAsPristine();
+        this.claimsForm.markAsUntouched();
+     
+    });
   };
   setFormBuilder() {
 
@@ -85,10 +94,24 @@ export class QueryDesignerComponent implements OnInit {
   }
 
   backScreen = () => {
-    this.selectedSearch = [];
-    this.selectedSearch.push({ name: 'lbl' + this.searchArray[0].catName, title: this.searchArray[0].catName, id: this.searchArray[0].catId });
-    this.currentSelectionSection = this.selectedSearch[0];
-    this.showWizard = false;
+	   if (this.child && this.child.claimsForm.dirty) {
+      const options = {
+        title: this.config.configservice.Resource.confirmation,
+        message: this.config.configservice.Resource.cancelChanges,
+        cancelText: this.config.configservice.Resource.cancelButtonText,
+        confirmText: this.config.configservice.Resource.confirmTitle,
+        dialogwidth: '60vw'
+      };
+      this.confirmationDialogService.confirm(options);
+      this.confirmationDialogService.confirmed().pipe(take(1)).subscribe((response) => {
+        if (response) {
+         this.loadSelectedSearch();
+        }
+      })
+    }
+    else {
+      this.loadSelectedSearch();
+    }
   }
 
   createSearch = () => {
@@ -107,30 +130,13 @@ export class QueryDesignerComponent implements OnInit {
 
   cloneSearch = (searchName, searchId) => {
 	  
-	  this.queryDesignerService.searchStep1(searchId)
+    this.queryDesignerService.searchStepDetails(searchId)
       .pipe(take(1))
       .subscribe((data: any) => {
-       this.step1Data = data.searchWizard;
+       var postData = data;
+        postData.selectedView = "0";
+	postData.searchName = 'Copy of ' + data.searchName;
 
-
-
-      var postData: any = {
-
-
-        searchName: 'Copy of ' + this.step1Data.searchName,
-        searchDescription: this.step1Data.searchDescription,
-        selectedSearchType: 1,
-
-        selectedView: "0",
-        selectedSearchCategory: "Adjuster",
-        selectedDisplayField: "Adjuster",
-
-        selectedFieldstoDisplay: "2003_Adjuster Abbrev._0_1",
-        selectedFieldstoSearch: "2003_Adjuster Abbrev._0_1",
-        allowAllUsers: true,
-        selectedUserGroups: "",
-
-      }
 	  this.queryDesignerService.SaveSearch(postData)
       .pipe(take(1))
       .subscribe((data: any) => {
@@ -166,6 +172,14 @@ export class QueryDesignerComponent implements OnInit {
     })
   }
 
+   private loadSelectedSearch() {
+	      this.selectedSearch = [];
+          this.selectedSearch.push({ name: 'lbl' + this.searchArray[0].catName, title: this.searchArray[0].catName, id: this.searchArray[0].catId });
+          this.currentSelectionSection = this.selectedSearch[0];
+          this.showWizard = false;
+		  this.claimsForm.markAsPristine();
+          this.claimsForm.markAsUntouched();
+   }
   private loadSearchList() {
     this.queryDesignerService.SearchList().subscribe((data: any) => {
       this.setFormBuilder();

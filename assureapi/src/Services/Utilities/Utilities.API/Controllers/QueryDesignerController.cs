@@ -189,5 +189,24 @@ namespace Utilities.API.Controllers
             Document searchWizard = SearchWizardHelper.SearchSave(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.searchWizardAdaptor, this.LanguageCode, searchStepInput);
             return this.Ok(searchWizard);
         }
+
+        /// <summary>
+        /// GetQueryDesignerStepDetails.
+        /// </summary>
+        /// <param name="searchViewId">searchViewId.</param>
+        /// <returns>Get QueryDesigner Step Details.</returns>
+        [Route("{searchViewId}/stepDetails", Name = "QueryDesigner_view9")]
+        [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
+        public IActionResult GetQueryDesignerStepDetails([FromRoute]string searchViewId)
+        {
+            if (string.IsNullOrEmpty(searchViewId))
+            {
+                return this.Ok(null);
+            }
+
+            SearchStepInput searchWizard = SearchWizardHelper.GetSearchStepDetails(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.searchWizardAdaptor, this.LanguageCode, searchViewId);
+            return this.Ok(searchWizard);
+        }
     }
 }

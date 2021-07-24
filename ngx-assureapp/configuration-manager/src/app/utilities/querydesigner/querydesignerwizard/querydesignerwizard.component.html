@@ -1,5 +1,5 @@
 <dxc-modal-form [formName]="claimsForm">
-  <div class="form-group" [formGroup]="claimsForm">
+  <div class="form-group" [formGroup]="claimsForm" (keydown.enter)="$event.preventDefault()">
     <div class="header" *ngIf="false">
 
       <div id="header1" tabindex="" class="pl-2 d-inline-block" role="heading"
@@ -25,11 +25,10 @@
 
             <div class="col-md-12 mx-0 my-0 px-0 py-2 d-inlineblock w-100 form-group text-center">
 
-              <button class="icon-dxc icon-dxc-border icon-primary icon-dxc-wrapper float-right" type="button"
-                (click)="stepDetails('step2')" mat-button matStepperNext>
-                <mat-icon class="material-icons material-icons-clr material-icons-content-main">keyboard_arrow_right
-                </mat-icon>
-
+			    <button (click)="stepDetails('step2', stepper)" [attr.aria-label]="resources | resource: 'btnNext'" 
+				   class="icon-dxc icon-dxc-border icon-primary icon-dxc-wrapper float-right"
+				   type="button" tabindex="0" mat-button matStepperNext> 
+           <mat-icon class="material-icons material-icons-clr material-icons-content-main" matTooltip="{{resources | resource: 'btnNext'}}">keyboard_arrow_right</mat-icon>
               </button>
 
 
@@ -38,10 +37,11 @@
 
             <div class="form-row">
               <div class="col-md-6 mb-3 form-group">
-                <dxc-label id="lbl_searchName" [text]="resources | resource: 'lblSearchName'">
+                <dxc-label id="lbl_searchName" [text]="resources | resource: 'lblSearchName'" [required]="true">
                 </dxc-label>
                 <div>
-                  <dxc-input-text id="searchName" arialabelledby="lbl_searchName" formControlName="searchName">
+                  <dxc-input-text id="searchName" arialabelledby="lbl_searchName" formControlName="searchName"
+				  maxLength="50">
                   </dxc-input-text>
                 </div>
               </div>
@@ -50,7 +50,7 @@
                 </dxc-label>
                 <div>
                   <dxc-input-text id="searchDescription" arialabelledby="lbl_searchDescription"
-                    formControlName="searchDescription">
+                    maxLength="250" formControlName="searchDescription">
                   </dxc-input-text>
                 </div>
               </div>
@@ -79,7 +79,7 @@
           </mat-step>
           <mat-step>
             <ng-template matStepLabel>
-              <div class="mat-step-custom-click mat-header-color" (click)="stepDetails('step2')">
+              <div class="mat-step-custom-click mat-header-color" (click)="stepDetails('step2', stepper)">
                 <span matTooltip="{{resources | resource: 'hdrStepData1'}} {{resources | resource: 'hdrStepData2'}} {{resources | resource: 'hdrStepData3'}} 
 				{{resources | resource: 'hdrStepData4'}} {{resources | resource: 'hdrStepData5'}}"
                   matTooltipClass="my-tooltip">{{resources | resource: 'hdrStep2'}}</span>
@@ -89,14 +89,17 @@
 
             <div class="">
 
-              <button class="ml-2 icon-dxc icon-dxc-border icon-primary mr-1 icon-dxc-wrapper float-right arrow-align"
-                type="button" mat-button matStepperPrevious>
-                <mat-icon class="material-icons material-icons-clr material-icons-content-main">keyboard_arrow_left
+              
+			    <button  [attr.aria-label]="resources | resource: 'btnPrevious'" 
+				   class="ml-2 icon-dxc icon-dxc-border icon-primary mr-1 icon-dxc-wrapper float-right arrow-align"
+				   type="button" tabindex="0" mat-button matStepperPrevious>
+            <mat-icon class="material-icons material-icons-clr material-icons-content-main" matTooltip="{{resources | resource: 'btnPrevious'}}">keyboard_arrow_left
                 </mat-icon>
-              </button>
-              <button class="icon-dxc icon-dxc-border icon-primary icon-dxc-wrapper float-right"
-                (click)="stepDetails('step3')" type="button" mat-button matStepperNext>
-                <mat-icon class="material-icons material-icons-clr material-icons-content-main">keyboard_arrow_right
+        </button>
+		  <button (click)="stepDetails('step3', stepper)" [attr.aria-label]="resources | resource: 'btnNext'" 
+				   class="icon-dxc icon-dxc-border icon-primary icon-dxc-wrapper float-right"
+				   type="button" tabindex="0" mat-button matStepperNext>
+           <mat-icon class="material-icons material-icons-clr material-icons-content-main" matTooltip="{{resources | resource: 'btnNext'}}">keyboard_arrow_right
                 </mat-icon>
               </button>
 
@@ -164,18 +167,18 @@
                     <div class="">
                       <div class="card-body">
                         <div class="form-row">
-                          <div class="col-md-2 mb-3 form-group">
+                          <div class="col-md-4 mb-3 form-group">
                             <dxc-label id="lbl_includeAllSearch" [text]="resources | resource: 'lblSearchFields'">
                             </dxc-label>
                           </div>
 
 
-                          <div class="col-md-2 mb-3 form-group">
+                          <div class="col-md-4 mb-3 form-group">
                             <dxc-label id="lbl_includeAllSearch" [text]="'Select All:'" class="header-iconCss">
                             </dxc-label>
                           </div>
 
-                          <div class="col-md-1 mb-3 form-group">
+                          <div class="col-md-2 mb-3 form-group">
 
                             <dxc-checkbox class="mt-0" labelPosition="after" id="includeAllSearch"
                               (onChange)="includeAllSearch($event)" formControlName="includeAllSearch">
@@ -222,7 +225,7 @@
           <mat-step>
 
             <ng-template matStepLabel>
-              <div class="mat-step-custom-click mat-header-color" (click)="stepDetails('step3')">
+              <div class="mat-step-custom-click mat-header-color" (click)="stepDetails('step3', stepper)">
                 <span matTooltip="{{resources | resource: 'hdrStep3Data1'}} {{resources | resource: 'hdrStep3Data2'}} {{resources | resource: 'hdrStep3Data3'}} 
 				{{resources | resource: 'hdrStep3Data4'}} {{resources | resource: 'hdrStep3Data5'}}"
                   matTooltipClass="my-tooltip">{{resources | resource: 'hdrStep3'}}</span>
@@ -235,16 +238,19 @@
               <div class="col-md-12 form-group" id="style-1">
                 <div class="">
 
-                  <button class="ml-2 icon-dxc icon-dxc-border mr-1  icon-primary icon-dxc-wrapper float-right"
-                    type="button" mat-button matStepperPrevious>
-                    <mat-icon class="material-icons material-icons-clr material-icons-content-main">keyboard_arrow_left
-                    </mat-icon>
-                  </button>
-                  <button class="icon-dxc icon-dxc-border icon-primary icon-dxc-wrapper float-right" type="button"
-                    mat-button matStepperNext>
-                    <mat-icon class="material-icons material-icons-clr material-icons-content-main">keyboard_arrow_right
-                    </mat-icon>
-                  </button>
+                  
+				  <button  [attr.aria-label]="resources | resource: 'btnPrevious'" 
+				   class="ml-2 icon-dxc icon-dxc-border mr-1  icon-primary icon-dxc-wrapper float-right"
+				   type="button" tabindex="0" mat-button matStepperPrevious>
+            <mat-icon class="material-icons material-icons-clr material-icons-content-main" matTooltip="{{resources | resource: 'btnPrevious'}}">keyboard_arrow_left
+                </mat-icon>
+        </button>
+		<button (click)="stepDetails('step4', stepper)" [attr.aria-label]="resources | resource: 'btnNext'" 
+				   class="icon-dxc icon-dxc-border icon-primary icon-dxc-wrapper float-right"
+				   type="button" tabindex="0" mat-button matStepperNext>
+            <mat-icon class="material-icons material-icons-clr material-icons-content-main" matTooltip="{{resources | resource: 'btnNext'}}">keyboard_arrow_right
+                </mat-icon>
+        </button>
                 </div>
 
               </div>
@@ -303,19 +309,19 @@
                     <div class="">
                       <div class="card-body">
                         <div class="form-row">
-                          <div class="col-md-2 mb-3 form-group">
+                          <div class="col-md-4 mb-3 form-group">
                             <dxc-label id="lbl_includeAllSearch" [text]="resources | resource: 'lblfieldsDisplay1'">
                             </dxc-label>
                           </div>
 
 
 
-                          <div class="col-md-2 mb-3 form-group">
+                          <div class="col-md-4 mb-3 form-group">
                             <dxc-label id="lbl_includeAllSearch" [text]="'Select All:'" class="header-iconCss">
                             </dxc-label>
                           </div>
 
-                          <div class="col-md-1 mb-3 form-group">
+                          <div class="col-md-2 mb-3 form-group">
 
                             <dxc-checkbox class="mt-0" labelPosition="after" id="includeAllSearch"
                               (onChange)="includeAllSearch($event)" formControlName="includeAllSearch">
@@ -356,7 +362,7 @@
           <mat-step>
             <ng-template matStepLabel>
               <div class="mat-step-custom-click mat-header-color">
-                <span matTooltip="{{resources | resource: 'hdrStep4Data1'}} {{resources | resource: 'hdrStep4Data1'}}"
+                <span matTooltip="{{resources | resource: 'hdrStep4Data1'}} {{resources | resource: 'hdrStep4Data2'}}"
                   matTooltipClass="my-tooltip">{{resources | resource: 'hdrStep4'}}</span>
               </div>
             </ng-template>
@@ -365,13 +371,13 @@
             <div class="form-row search-row-display">
               <div class="col-md-12 form-group" id="style-1">
                 <div class="">
-                  <button class="icon-dxc icon-dxc-border mr-1 arrow-align icon-primary icon-dxc-wrapper float-right"
-                    type="submit" (click)="submit($event)" name="finishSearch">
-                    <i class="mdi mdi-24px mdi-set-merge mat-icon material-icons line-height-9"></i>
+                  <button   [attr.aria-label]="resources | resource: 'btnFinish'" class="icon-dxc icon-dxc-border mr-1 arrow-align icon-primary icon-dxc-wrapper float-right" type="submit"
+                    (click)="submit($event)" tabindex="0" name="finishSearch">
+                    <i class="mdi mdi-24px mdi-set-merge mat-icon material-icons line-height-9" matTooltip="{{resources | resource: 'btnFinish'}}"></i>
                   </button>
-                  <button class="icon-dxc icon-dxc-border mr-1 arrow-align icon-primary icon-dxc-wrapper float-right"
-                    type="button" mat-button matStepperPrevious>
-                    <mat-icon class="material-icons material-icons-clr material-icons-content-main">keyboard_arrow_left
+                  <button [attr.aria-label]="resources | resource: 'btnPrevious'"  class="icon-dxc icon-dxc-border mr-1 arrow-align icon-primary icon-dxc-wrapper float-right" type="button"
+                    tabindex="0" mat-button matStepperPrevious>
+                    <mat-icon class="material-icons material-icons-clr material-icons-content-main" matTooltip="{{resources | resource: 'btnPrevious'}}">keyboard_arrow_left
                     </mat-icon>
                   </button>
 
@@ -437,8 +443,7 @@
         <div class="modal-body">
           <div class="row">
             <div class="col-md-12 text-right mr-3">
-              <dxc-button mode="secondary" size="small" [title]="resources | resource: 'lblControlSave'"
-                (onClick)="backScreen()">
+              <dxc-button mode="secondary" size="small"  [title]="resources | resource: 'lblControlSave'" (onClick)="saveFieldProperty(this.rowData, this.claimsForm.get('selectedFieldOption').value)">
                 <dxc-button-icon>
                   <span class="icon-dxc-wrapper">
                     <mat-icon class="mat-icon material-icons">save</mat-icon>

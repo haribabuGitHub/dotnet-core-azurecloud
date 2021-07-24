@@ -323,6 +323,153 @@ namespace Utilities.API.Helpers.QueryDesigner
         }
 
         /// <summary>
+        /// Get QuerySearch Step Details.
+        /// </summary>
+        /// <param name="objUserLogin">The Userlogin Object.</param>
+        /// <param name="clientId">The ClientId.</param>
+        /// <param name="configKeys">The Configuration Keys.</param>
+        /// <param name="connectionStringKeys">The Connectionstring Keys.</param>
+        /// <param name="searchWizardAdaptor">The SearchWizard Adaptor.</param>
+        /// <param name="languageCode">The Language Code.</param>
+        /// <param name="viewId">The ViewId.</param>
+        /// <returns>Get the QuerySearch Step Details.</returns>
+        internal static SearchStepInput GetSearchStepDetails(UserLogin objUserLogin, int clientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ISearchWizardAdaptor searchWizardAdaptor, string languageCode, string viewId)
+        {
+            SearchStepInput querySearchListResponse = new SearchStepInput();
+            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(clientId);
+            XmlDocument xmlDocumentOut = new XmlDocument();
+            XmlDocument xmlDocumentOut1 = new XmlDocument();
+            XmlDocument xmlDocumentOut2 = new XmlDocument();
+            XmlDocument xmlServiceDoc = new XmlDocument();
+            XmlDocument xmlTemplate = SearchTemplateHelper.LoadSearchWizardTemplate(SearchPageId, languageCode, viewId);
+            searchWizardAdaptor.GetStep1(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, clientId, configKeys, connectionStringKeys);
+            searchWizardAdaptor.GetStep2n3(xmlDocumentOut, ref xmlDocumentOut1, ref businessAdaptorErrors, objUserLogin, clientId, configKeys, connectionStringKeys);
+            searchWizardAdaptor.GetStep4(xmlDocumentOut1, ref xmlDocumentOut2, ref businessAdaptorErrors, objUserLogin, clientId, configKeys, connectionStringKeys);
+
+            if (!string.IsNullOrEmpty(xmlDocumentOut2.OuterXml))
+            {
+                xmlServiceDoc.LoadXml(xmlDocumentOut2.OuterXml);
+
+                GetSearchData(querySearchListResponse, xmlServiceDoc);
+            }
+
+            if (businessAdaptorErrors.Count > 0)
+            {
+                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
+            }
+
+            return querySearchListResponse;
+        }
+
+        private static void GetSearchData(SearchStepInput querySearchListResponse, XmlDocument xmlServiceDoc)
+        {
+            XmlElement objXmlSourceElement;
+            objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("Document/SearchWizard/SearchName");
+            if (objXmlSourceElement != null)
+            {
+                querySearchListResponse.SearchName = objXmlSourceElement.InnerText;
+            }
+
+            objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("Document/SearchWizard/SearchDesc");
+            if (objXmlSourceElement != null)
+            {
+                querySearchListResponse.SearchDescription = objXmlSourceElement.InnerText;
+            }
+
+            objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("Document/SearchWizard/SelectedSearchTypeId");
+            if (objXmlSourceElement != null)
+            {
+                querySearchListResponse.SelectedSearchType = Conversion.ConvertStrToInteger(objXmlSourceElement.InnerText);
+            }
+
+            objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("Document/SearchWizard/SearchType/level[@selected='1']");
+            if (objXmlSourceElement != null)
+            {
+                querySearchListResponse.SelectedSearchType = Conversion.ConvertStrToInteger(objXmlSourceElement.GetAttribute("id"));
+            }
+
+            objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("Document/SearchWizard/DefaultChkboxValue");
+            if (objXmlSourceElement != null)
+            {
+                querySearchListResponse.IsVoidFlagEnabled = Conversion.ConvertStrToBool(objXmlSourceElement.InnerText);
+            }
+
+            objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("Document/SearchWizard/ViewID");
+            if (objXmlSourceElement != null)
+            {
+                querySearchListResponse.SelectedView = objXmlSourceElement.InnerText;
+            }
+
+            querySearchListResponse.SelectedFieldstoSearch = FillSearchFields(xmlServiceDoc.SelectSingleNode("Document/SearchWizard/FldsToSrch"));
+            querySearchListResponse.SelectedFieldstoDisplay = FillSearchFields(xmlServiceDoc.SelectSingleNode("Document/SearchWizard/FldsToDisp"));
+
+            objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("Document/SearchWizard/AllUsersSelected");
+            if (objXmlSourceElement != null)
+            {
+                querySearchListResponse.AllowAllUsers = Conversion.ConvertStrToBool(objXmlSourceElement.InnerText);
+            }
+
+            if (!querySearchListResponse.AllowAllUsers)
+            {
+                querySearchListResponse.SelectedUserGroups = FillUsers(xmlServiceDoc.SelectSingleNode("Document/SearchWizard/UsersPermitted/listrow"));
+                querySearchListResponse.SelectedUserGroups = querySearchListResponse.SelectedUserGroups + "|" + FillUsers(xmlServiceDoc.SelectSingleNode("Document/SearchWizard/GroupsPermitted/listrow"));
+            }
+        }
+
+        /// <summary>
+        /// Fill search fields.
+        /// </summary>
+        /// <param name="xmlNode">The Xml Node.</param>
+        /// <returns>search fields.</returns>
+        private static string FillSearchFields(XmlNode xmlNode)
+        {
+            string fieldText;
+
+            List<string> selectedFields = new List<string>();
+
+            if (xmlNode.InnerXml != null)
+            {
+                foreach (XmlElement objElement in xmlNode)
+                {
+                    if (objElement.GetAttribute("required") != null && objElement.GetAttribute("required") == "-1")
+                    {
+                        selectedFields.Add("1^" + objElement.GetAttribute("id") + "_" + objElement.GetAttribute("name") + "_" + objElement.GetAttribute("suppflag") + "_" + objElement.GetAttribute("querytype"));
+                    }
+                    else
+                    {
+                        selectedFields.Add(objElement.GetAttribute("id") + "_" + objElement.GetAttribute("name") + "_" + objElement.GetAttribute("suppflag") + "_" + objElement.GetAttribute("querytype"));
+                    }
+                }
+            }
+
+            fieldText = string.Join("|", selectedFields.ToArray());
+            return fieldText;
+        }
+
+        /// <summary>
+        /// Fill users.
+        /// </summary>
+        /// <param name="xmlNode">The Xml Node.</param>
+        /// <returns>users list.</returns>
+        private static string FillUsers(XmlNode xmlNode)
+        {
+            string fieldText;
+
+            List<string> selectedFields = new List<string>();
+
+            if (xmlNode.InnerXml != null)
+            {
+                foreach (XmlElement objElement in xmlNode)
+                {
+                        selectedFields.Add(objElement.GetAttribute("type") + "_" + objElement.GetAttribute("id") + "_" + objElement.GetAttribute("title"));
+                }
+            }
+
+            fieldText = string.Join("|", selectedFields.ToArray());
+            return fieldText;
+        }
+
+        /// <summary>
         /// Get Response Object.
         /// </summary>
         /// <param name="diaryObject">The Diary Object.</param>

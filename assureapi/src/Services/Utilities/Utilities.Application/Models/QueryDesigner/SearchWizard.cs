@@ -4,6 +4,7 @@
 
 namespace Utilities.Application.Models.QueryDesigner
 {
+    using Newtonsoft.Json;
     using System.Collections.Generic;
     using System.Xml.Serialization;
     using ListItem = Application.Models.Supplements.ListItem;
@@ -103,7 +104,7 @@ namespace Utilities.Application.Models.QueryDesigner
         /// Gets or sets fields to search.
         /// </summary>
         [XmlElement(ElementName = "FldsToSrch")]
-        public string FldsToSrch { get; set; }
+        public FldsToSrch FldsToSrch { get; set; }
 
         /// <summary>
         /// Gets or sets fields search list.
@@ -115,7 +116,7 @@ namespace Utilities.Application.Models.QueryDesigner
         /// Gets or sets fields to display.
         /// </summary>
         [XmlElement(ElementName = "FldsToDisp")]
-        public string FldsToDisp { get; set; }
+        public FldsToDisp FldsToDisp { get; set; }
 
         /// <summary>
         /// Gets or sets display list.

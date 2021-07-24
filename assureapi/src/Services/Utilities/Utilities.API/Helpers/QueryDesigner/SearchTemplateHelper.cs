@@ -117,6 +117,9 @@ namespace Utilities.API.Helpers.QueryDesigner
 
             objElement = GetInnerText(xmlNodeDoc, "Document/SearchWizard/SearchDesc");
             objElement.InnerXml = searchStepInput.SearchDescription;
+
+            objElement = GetInnerText(xmlNodeDoc, "Document/SearchWizard/DefaultChkboxValue");
+            objElement.InnerXml = searchStepInput.IsVoidFlagEnabled ? "True" : "False";
         }
 
         /// <summary>

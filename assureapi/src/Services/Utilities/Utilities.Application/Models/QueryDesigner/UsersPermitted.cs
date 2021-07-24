@@ -16,6 +16,6 @@ namespace Utilities.Application.Models.QueryDesigner
         /// Gets or sets listrow.
         /// </summary>
         [XmlElement(ElementName = "listrow")]
-        public string Listrow { get; set; }
+        public Listrow Listrow { get; set; }
     }
 }
