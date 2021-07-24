@@ -1,10 +1,10 @@
-<div class="theme-colors default-transition shown">
+<div class="theme-colors default-transition shown w-100" tabindex="0" (keydown)="startKeyPress($event)" [attr.aria-label]="'Theme Settings'" data-role="dialog" #dialogstart>
   <div class="container px-0 py-0">
     <div>
       <span class="float-left">
-        <dxc-switch [checked]="isDarkThemeOn" (onChange)="themeChange($event)"></dxc-switch>
+        <dxc-switch [checked]="isDarkThemeOn" (onChange)="themeChange($event)" [ariaLabel]="'Theme mode'"></dxc-switch>
       </span>
-      <a href="javascript:void(0);" role="button" tabindex="0" aria-label="close" target="_self"
+      <a href="javascript:void(0);" role="button" tabindex="0" aria-label="close"
         class="mr-2 view-icon closeIcon menuclose float-right" matTooltip="Close" (click)="closeTheme()">
         <mat-icon class="mat-icon material-icons mat-icon-no-color">
           close
@@ -15,11 +15,11 @@
       <div class="px-2 py-0">
         <p class="text-muted mb-2">Color Palette</p>
         <div class="d-flex flex-row justify-content-between mb-3 theme-palette pr-3">
-          <span [ngClass]="{ active: colors.active}" role="button" tabindex="0" aria-label="colors.color" *ngFor="let colors of themeColors"
-            (click)="changeThemeColor(colors.color)" tabindex="0" role="button"
+          <span [ngClass]="{ active: colors.active}" role="button" tabindex="0" attr.aria-label="{{'Color code '+ colors.color}}" *ngFor="let colors of themeColors"
+            (click)="changeThemeColor(colors.color)" tabindex="0" 
             [ngStyle]="{'background-color': colors.color, 'border-color': colors.color}" class="theme-color">
             <i>
-              <mat-icon aria-hidden="true" class="mat-icon material-icons mat-icon-no-color notranslate" role="img">
+              <mat-icon aria-hidden="true" class="mat-icon material-icons mat-icon-no-color notranslate">
                 check</mat-icon>
             </i>
           </span>
@@ -33,4 +33,6 @@
         <span (click)="changeTheme('#009688')" class="theme-color theme-color-teal active"></span>
       </div> -->
       </div>
+      <span #returntoend tabindex="-1" (onblur)="returnFocusOut($event)"></span>
+      <span #dialogend tabindex="0" (focus)="endFocus($event)"></span>
     </div>

@@ -1,4 +1,4 @@
-<div id="rmagnav">
+<div id="rmagnav" #dialogstart tabindex="0" (keydown)="startKeyPress($event)" [attr.aria-label]="'Menu'" data-role="dialog">
   <div class="row">
     <div class="col-md-2" *ngIf="sizeIndicate > 2">
       <div class="menuFav">
@@ -7,15 +7,15 @@
             <span class="align-middle">
               <mat-icon class="menuFavIcon">grade</mat-icon>
             </span>
-            <span #dialogstart tabindex="0" (keydown)="startKeyPress($event)">
+            <span>
               Favorites
             </span>
           </h3>
-          <ul class="rma-service-list" *ngIf="utMenuResources.length > 0">
+          <ul class="rma-service-list" *ngIf="utMenuResources.length > 0" data-role="list" [attr.aria-label]="'Favorites'" tabindex="0">
             <li class="rma-service-list-item">
               <a href="javascript:void(0);" target="_self" class="menuitem" (click)="open(utMenuResources[0].subMenu[0]?.title,
                         utMenuResources[0].subMenu[0]?.systemName, utMenuResources[0].subMenu[0]?.href)"
-                title="{{utMenuResources[0].subMenu[0]?.title}}">
+                title="{{utMenuResources[0].subMenu[0]?.title}}" data-role="listitem" [attr.aria-label]="utMenuResources[0].subMenu[0]?.title">
                 <span class="menuitem">{{utMenuResources[0].subMenu[0]?.title}}</span>
               </a>
             </li>
@@ -23,11 +23,11 @@
         </div>
         <div class="ml-3 pl-2 pr-2 pt-4">
           <h3 class="rma-service-group-heading ng-star-inserted">Zone</h3>
-          <ul class="rma-service-list ng-star-inserted">
+          <ul class="rma-service-list ng-star-inserted" data-role="list" [attr.aria-label]="'Zone'" tabindex="0">
             <li class="rma-service-list-item p-1" *ngFor="let zone of zoneList | sortBy: 'asc': 'title'"
               (click)="changeMenu(zone)" [ngClass]="{'active-menu': zone.active}">
-              <a href="#" onclick="return false;">
-                <mat-icon class="mat-icon notranslate material-icons mat-icon-no-color float-left mr-1" role="img"
+              <a href="javascript:void(0);" data-role="listitem" [attr.aria-label]="zone.title">
+                <mat-icon class="mat-icon notranslate material-icons mat-icon-no-color float-left mr-1"
                   aria-hidden="true">{{zone.iconName}}</mat-icon>
                 <span class="menuitem">{{zone.title}}</span>
               </a>
@@ -67,11 +67,11 @@
         <div _ngcontent-rkx-c16="" class="ml-3 mr-3 pl-2 pr-2 pt-2 mt-4 integrations">
           <h3 _ngcontent-rkx-c16="" class="rma-service-group-heading ng-star-inserted border-bottom pb-2">Helpful Links
           </h3>
-          <ul _ngcontent-rkx-c16="" class="rma-service-list ng-star-inserted">
+          <ul _ngcontent-rkx-c16="" class="rma-service-list ng-star-inserted" data-role="list" [attr.aria-label]="'Helpful Links'" tabindex="0">
             <li _ngcontent-rkx-c16="" class="rma-service-list-item pb-2">
-              <a href="https://rmahelp.csc-rmcl.com/Riskmasterhelp/" target="_blank">
+              <a href="https://rmahelp.csc-rmcl.com/Riskmasterhelp/" target="_blank" [attr.aria-label]="'Assure Claims Help'">
                 <mat-icon _ngcontent-rkx-c16="" aria-hidden="true"
-                  class="mat-icon notranslate material-icons mat-icon-no-color float-left mr-1" role="img">gavel
+                  class="mat-icon notranslate material-icons mat-icon-no-color float-left mr-1">gavel
                 </mat-icon>
                 <span _ngcontent-rkx-c16="" class="menuitem">Assure Claims Help</span>
               </a>
@@ -93,8 +93,8 @@
     </div>
     <div class="col-md-10 menuframe">
       <div class="w-100 d-inline-block">
-        <a href="javascript:void(0);" role="button" aria-label="close" target="_self" class="float-right" matTooltip="Close"
-          (click)="closeMenu()">
+        <a href="javascript:void(0);" role="button" [attr.aria-label]="'close'" target="_self" class="float-right"
+          matTooltip="Close" (click)="closeMenu()">
           <mat-icon class="mat-icon material-icons mat-icon-no-color">
             close
           </mat-icon>
@@ -119,16 +119,16 @@
                         <span style="vertical-align: middle;">
                           <mat-icon>{{utlink.iconName}}</mat-icon>
                         </span>
-                        <span tabindex="0">
+                        <span>
                           {{utlink.title}}
                         </span>
                       </h3>
-                      <ul class="rma-service-list">
+                      <ul class="rma-service-list" data-role="list" [attr.aria-label]="utlink.title" tabindex="0">
                         <ng-container
                           *ngFor="let subLink of utlink.subMenu | sortBy: 'asc': 'title' | searchBy :'title' : txtSearch">
                           <li class="rma-service-list-item" id="all-services-itemec2"
                             *ngIf="!(sizeIndicate <= 2 && utlink.isHideSM)">
-                            <a href="javascript:void(0);" target="_self" class="menuitem"
+                            <a href="javascript:void(0);" target="_self" class="menuitem"  [attr.aria-label]="subLink?.title"
                               (click)="open(subLink?.title,subLink?.systemName, subLink?.href)"
                               title="{{subLink?.title}}">
                               <span class="service-name">{{subLink?.title}}</span>

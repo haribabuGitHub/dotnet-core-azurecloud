@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit, HostListener, Output, EventEmitter, Input } from '@angular/core';
+import { Component, Inject, OnInit, Output, EventEmitter, Input, ViewChild, ElementRef, AfterViewInit, HostListener } from '@angular/core';
 import { ThemeService, LocalStorageService, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
 import { lightTheme, darkTheme } from '../../../../assets/themesProperties';
 import * as Color from "color";
@@ -9,23 +9,41 @@ import rgbHex from "rgb-hex";
   templateUrl: './theme-palette.component.html',
   styleUrls: ['./theme-palette.component.scss']
 })
-export class ThemePaletteComponent implements OnInit {
+export class ThemePaletteComponent implements OnInit, AfterViewInit {
+  @ViewChild('dialogstart', { read: ElementRef, static: false }) dialogstart: ElementRef;
+  @ViewChild('returntoend', { read: ElementRef, static: false }) returntoend: ElementRef;
+  @ViewChild('dialogend', { read: ElementRef, static: false }) dialogend: ElementRef;
+
   selectedTheme = this.localStorageService.get('theme') as string;
   selectedThemeColor = this.localStorageService.get('themecolor') as string;
   isDarkThemeOn = this.selectedTheme == 'dark';
 
   @Input() isThemeOpen: boolean = false;
+
   @Output() themeOpenChange: EventEmitter<boolean> = new EventEmitter<boolean>();
+
+  @HostListener('keydown.escape')
+  escape() {
+    this.closeTheme();
+  }
+
   themeColors: Array<any> = [
     {
       'color': '#a970e8',
       'active': true
     }
   ];
+
   constructor(@Inject("ThemeService") private themeService: ThemeService,
     private localStorageService: LocalStorageService,
     private configService: ConfigurationsetupService) {
     this.themeColors = this.configService && this.configService.configservice && this.configService.configservice.ThemeColors ? Object.assign([], this.themeColors, this.configService.configservice.ThemeColors) : this.themeColors;
+  }
+
+  ngAfterViewInit(): void {
+    setTimeout(() => {
+      this.dialogstart.nativeElement.focus();
+    }, 1);
   }
 
   ngOnInit() {
@@ -66,6 +84,24 @@ export class ThemePaletteComponent implements OnInit {
       );
     }
     return null;
+  }
+
+  startKeyPress($event: any) {
+    if ($event.shiftKey && $event.keyCode == 9 && $event.srcElement == this.dialogstart.nativeElement) {
+      if (this.returntoend.nativeElement.focus) {
+        this.returntoend.nativeElement.tabindex = "0";
+        this.returntoend.nativeElement.focus();
+      }
+    }
+  }
+
+  endFocus($event: any) {
+    if (this.dialogstart.nativeElement.focus)
+      this.dialogstart.nativeElement.focus();
+  }
+
+  returnFocusOut($event: any) {
+    this.returntoend.nativeElement.tabindex = "-1";
   }
 
   private updatePropertyColor() {

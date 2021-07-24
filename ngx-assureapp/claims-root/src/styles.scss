@@ -18,7 +18,7 @@ a {
 	outline: initial !important;
 }
 
-a:hover {
+a:hover, a:focus-within, a:focus {
 	text-decoration: initial;
 	color: var(--text-hover-color) !important;
 }
@@ -139,7 +139,8 @@ ul {
 	display: table-cell;
 	transform: translateZ(0);
 	text-align: center;
-	line-height: 3.2rem
+	line-height: 3.2rem;
+	min-width: 50px;
 }
 
 .nav-indicator {

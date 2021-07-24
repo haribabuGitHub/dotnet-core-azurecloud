@@ -2,7 +2,7 @@ import { List } from 'immutable';
 import { DxcResizeService } from '@dxc-technology/halstack-angular';
 import { Router } from '@angular/router';
 import { RouteNavigationService, IRoute, ClaimsModule } from './../../services/route-navigation.service';
-import { Component, OnInit, Output, EventEmitter, ViewChild, ElementRef, HostListener, Input } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, ViewChild, ElementRef, HostListener, Input, AfterViewInit } from '@angular/core';
 import { ModuleNames } from 'ag-grid-community';
 import { MenuConfigurationService } from './menu-configuration.service';
 import { delay } from 'rxjs/operators';
@@ -13,7 +13,7 @@ import { Subscription } from 'rxjs';
   templateUrl: './menu-configuration.component.html',
   styleUrls: ['./menu-configuration.component.scss']
 })
-export class MenuConfigurationComponent implements OnInit {
+export class MenuConfigurationComponent implements OnInit, AfterViewInit {
   moduleName = ClaimsModule;
   utMenuResources = [];
   txtSearch = '';
@@ -57,9 +57,15 @@ export class MenuConfigurationComponent implements OnInit {
   @ViewChild('returntoend', { read: ElementRef, static: false }) returntoend: ElementRef;
   @ViewChild('dialogend', { read: ElementRef, static: false }) dialogend: ElementRef;
 
-  @Output() clickEvent = new EventEmitter<any>();
   @Input() isMenuOpen: boolean = false;
+
+  @Output() clickEvent = new EventEmitter<any>();
   @Output() menuOpenChange: EventEmitter<boolean> = new EventEmitter<boolean>();
+
+  @HostListener('keydown.escape')
+  escape() {
+    this.closeMenu();
+  }
 
   constructor(private router: Router,
     private routeNavigationService: RouteNavigationService,
@@ -73,6 +79,11 @@ export class MenuConfigurationComponent implements OnInit {
         this.sizeIndicate = x;
       });
 
+  }
+  ngAfterViewInit(): void {
+    setTimeout(() => {
+      this.dialogstart.nativeElement.focus();
+    }, 1);
   }
 
   ngOnInit() {
