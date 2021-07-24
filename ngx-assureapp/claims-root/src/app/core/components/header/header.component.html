@@ -31,7 +31,7 @@
     </ul>
     <div class="navbar-nav navbar-nav-right">
       <div class="user d-sm-inline-block">
-        <ul class="navbar-nav navbar-nav-left d-none d-sm-block" data-role="menu">
+        <ul class="navbar-nav navbar-nav-left d-sm-block" data-role="menu">
           <li class="nav-item nav-profile px-2">
             <a id="userProfile" class="nav-link px-0 pt-0 pb-0 mr-0 ml-0" href="javascript:void(0);"
               attr.aria-label="{{useLoginName + ' Profile '}}" tabindex="0" data-role="menuitem" (click)="openTheme()"
@@ -54,6 +54,7 @@
                 auto_fix_high
               </mat-icon>
             </a>
+
           </li>
           <li class="nav-item nav-profile px-2">
             <a id="menuButton" class="nav-link px-0 pt-0 pb-0 mr-0 ml-0" href="javascript:void(0);"
@@ -74,6 +75,14 @@
             </a>
           </li>
         </ul>
+        <div class="themepanel col-md-3 p-0" *ngIf="isThemeOpen">
+          <app-theme-palette class="w-100" [isThemeOpen]="isThemeOpen" (themeOpenChange)="isThemeOpen=$event">
+          </app-theme-palette>
+        </div>
+        <div class="menupanel" *ngIf="isMenuOpen">
+          <app-menu-configuration (clickEvent)="menuClick($event)" [isMenuOpen]="isMenuOpen"
+            (menuOpenChange)="isMenuOpen=$event" class="w-100"></app-menu-configuration>
+        </div>
       </div>
       <!-- <div class="d-sm-inline-block align-middle">
         <div class="position-relative d-inline-block">
@@ -117,12 +126,6 @@
       </div> -->
     </div>
   </div>
-  <div class="menupanel" *ngIf="isMenuOpen">
-    <app-menu-configuration (clickEvent)="menuClick($event)" [isMenuOpen]="isMenuOpen"
-      (menuOpenChange)="isMenuOpen=$event" class="w-100"></app-menu-configuration>
-  </div>
-  <div class="themepanel col-md-3 p-0" *ngIf="isThemeOpen">
-    <app-theme-palette class="w-100" [isThemeOpen]="isThemeOpen" (themeOpenChange)="isThemeOpen=$event">
-    </app-theme-palette>
-  </div>
+  
+ 
 </nav>

@@ -19,7 +19,7 @@
 }
 
 .rma-service-group-container {
-  box-shadow:0 9px 15px rgb(0 0 0 / 1%), 0 1px 17px rgb(0 0 0 / 25%) !important;
+  box-shadow: 0 9px 15px rgb(0 0 0 / 1%), 0 1px 17px rgb(0 0 0 / 25%) !important;
 }
 
 .rma-service-list {
@@ -32,23 +32,27 @@
   top: 24px;
 }
 
+.menu-arrow-up {
+  right: 60px !important;
+}
+
 .menuinnerframe {
-  position: relative;  
-  width: 100%;  
-  border-radius: 5px; 
-  background-color: -internal-light-dark(rgb(255, 255, 255), rgb(59, 59, 59));  
+  position: relative;
+  width: 100%;
+  border-radius: 5px;
+  background-color: -internal-light-dark(rgb(255, 255, 255), rgb(59, 59, 59));
   border-width: 2px;
-  border-color: -internal-light-dark(rgb(118, 118, 118), rgb(133, 133, 133));  
+  border-color: -internal-light-dark(rgb(118, 118, 118), rgb(133, 133, 133));
 }
 
 .txtInputControl {
   width: 90%;
   border-radius: 5px;
-  font-size: 13px;  
+  font-size: 13px;
   transition: all .25s ease;
-  outline: 0; 
+  outline: 0;
   outline: none;
-  border: none; 
+  border: none;
 }
 
 .menu-section {
@@ -58,20 +62,20 @@
 }
 
 .rma-service-group-heading {
-  padding-right: 18px; 
+  padding-right: 18px;
   font-size: 15px;
   font-weight: 600;
   font-weight: 600;
 }
 
-.menuFav { 
-  height: 94vh; 
+.menuFav {
+  height: 94vh;
   box-shadow: 0 9px 15px rgb(0 0 0 / 1%), 0 1px 17px rgb(0 0 0 / 25%) !important;
 }
 
 .alignIcon {
   vertical-align: middle;
-  line-height: 1.0; 
+  line-height: 1.0;
 }
 
 .menuFavPadding {
@@ -80,15 +84,18 @@
   padding-top: 40px;
 }
 
-.rma-service-group-heading{
+.rma-service-group-heading {
   font-size: 14px !important;
 }
+
 .border-bottom {
   border-bottom: 1px solid #666 !important;
 }
+
 .integrationsBtm {
-bottom: 0;
+  bottom: 0;
 }
+
 .integrations {
-  border: 1px solid #474f59; 
+  border: 1px solid #474f59;
 }

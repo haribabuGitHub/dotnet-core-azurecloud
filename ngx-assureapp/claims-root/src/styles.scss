@@ -50,7 +50,8 @@ body {
 	font-size: .8rem;
 	font-weight: 400;
 	color: #3a3a3a;
-	background: #f8f8f8
+	background: #f8f8f8;
+	position: relative;
 }
 
 body.background {
@@ -1016,6 +1017,15 @@ a {
 ::ng-deep .mat-slide-toggle.mat-checked:not(.mat-disabled) .mat-slide-toggle-bar {
 	background-color: $sliderbackgroundcolor;
 }
+
+.menu-arrow-up {
+	width: 13px;
+	border-left: 9px solid transparent;
+	border-right: 9px solid transparent;
+	position: absolute;
+	right: 9px;
+	bottom: 100%;
+  }
 
 .menu-arrow-up {
 	border-bottom: 12px solid var(--menupanel-arrowicon-color) !important;

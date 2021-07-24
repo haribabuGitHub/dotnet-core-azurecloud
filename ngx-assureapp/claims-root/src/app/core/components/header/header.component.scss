@@ -39,6 +39,7 @@
   width: calc(28% - 236px);
   min-width: 300px;
   justify-content: flex-start;
+  max-width: 300px;
   box-shadow: 0 9px 15px rgb(0 0 0 / 1%), 0 1px 17px rgb(0 0 0 / 25%) !important;
 }
 
@@ -153,10 +154,6 @@
   line-height: 14px
 }
 
-
-.navbar .user {
-  position: relative
-}
 
 .navbar .user img {
   margin-left: 10px;
@@ -356,14 +353,7 @@
   text-decoration-line: none;
 }
 
-.menu-arrow-up {
-  width: 13px;
-  border-left: 9px solid transparent;
-  border-right: 9px solid transparent;
-  position: absolute;
-  right: 9px;
-  bottom: -30%;
-}
+
 
 .header-icon:focus {
   box-shadow: 0 0px 0 2px #4c9aff !important;
