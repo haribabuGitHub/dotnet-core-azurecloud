@@ -97,7 +97,7 @@ export const darkTheme = {
   },
   customs: {   
     '--fr-modal-bg': '#292929',
-    '--localization-submenu-icon': '#e1d0f5',
+    '--localization-submenu-icon': '#a970e8',
     '--textarea-disabledFontColor': '#484848',
     '--select-disabledColor': '#484848',
     '--accordion-arrowColor': '#008ecc',
@@ -317,7 +317,7 @@ export const lightTheme = {
   },
   customs: {  
     '--fr-modal-bg': '#ebebeb',
-    '--localization-submenu-icon': '#e1d0f5',
+    '--localization-submenu-icon': '#a970e8',
     '--textarea-disabledFontColor': '#d9d9d9',
     '--select-disabledColor': '#d9d9d9',
     '--accordion-arrowColor': '#008ecc',

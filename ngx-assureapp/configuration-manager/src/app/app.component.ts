@@ -84,6 +84,7 @@ export class AppComponent implements OnInit {
     themesProperties.customs['--icon_color'] = this.selectedThemeColor;
     themesProperties.customs['--leftMenuItem-link-color'] = this.selectedThemeColor;
     themesProperties.customs['--icon_border_color'] = this.setOpacity(this.selectedThemeColor, 0.20);
+    themesProperties.customs['--select-selectedOptionBackgroundColor'] = this.setOpacity(this.selectedThemeColor, 0.20);
     themesProperties.customs['--sub_head_color'] = this.setOpacity(this.selectedThemeColor, 0.30);
     themesProperties.customs['--mat-icon-color'] = this.selectedThemeColor;
     themesProperties.customs['--icon_color'] = this.selectedThemeColor;
@@ -109,6 +110,7 @@ export class AppComponent implements OnInit {
     themesProperties.customs['--accordion-focusOutline'] = this.selectedThemeColor;
     themesProperties.customs['--accordion-arrowColor'] = this.selectedThemeColor;
     themesProperties.customs['--inputText-focusColor'] = this.selectedThemeColor;
+    themesProperties.customs['--localization-submenu-icon'] = this.selectedThemeColor;
     themesProperties.checkbox.baseColor = this.selectedThemeColor;
     themesProperties.switch.checkedBaseColor = this.selectedThemeColor;
     themesProperties.select.baseColor = this.selectedThemeColor;
