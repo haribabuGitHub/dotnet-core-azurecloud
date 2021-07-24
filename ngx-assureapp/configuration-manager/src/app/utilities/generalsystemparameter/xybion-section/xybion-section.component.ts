@@ -196,7 +196,7 @@ export class XybionSectionComponent implements OnInit, OnChanges {
         this.isVisible = true;
         this.activateValue = true;
         this.moduleName = 'useXybionDocumentSystem';
-        this.label = "Use Xybion Document System";
+        this.label = this.resources.lblUseXybionDocInf.description;
         this.parentFormGroup.get('xybionDocumentBaseUrl').enable();
 
         this.parentFormGroup.get('xybioncommonUser').enable();

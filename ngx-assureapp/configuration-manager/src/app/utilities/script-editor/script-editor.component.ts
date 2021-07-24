@@ -175,7 +175,7 @@ export class ScriptEditorComponent implements OnInit {
     this.confirmationDialogService.confirmed().subscribe((response) => {
       if (response) {
         this.helper.deleteScript(script).subscribe((response) => {
-          this.messageService.Success("Deleted Successfully");
+          this.messageService.Success(this.resources.deleteSuccessMsg.description);
           this.loadScriptList();
         })
       }

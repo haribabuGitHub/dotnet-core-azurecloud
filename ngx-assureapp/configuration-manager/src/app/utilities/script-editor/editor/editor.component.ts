@@ -125,7 +125,7 @@ export class EditorComponent implements OnInit {
     if (this.scriptTypeTemplates && this.scriptTypeTemplates.count() > 0) {
       this.isTemplateExpanded = true;
     } else {
-      this.messageService.Error('No template exist.');
+      this.messageService.Error(this.resources.templateError.description);
       this.isTemplateExpanded = false;
     }
     if (!isDirty) {

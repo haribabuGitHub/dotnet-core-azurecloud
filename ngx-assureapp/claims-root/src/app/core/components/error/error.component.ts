@@ -13,7 +13,7 @@ export interface Fruit {
   name: string;
 }
 
-import { IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode }
+import { IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode, ConfigurationsetupService }
   from '@dxc-technology/halstack-angular';
 import { List } from 'immutable';
 
@@ -58,7 +58,7 @@ const ResourceOrgRequest: IRequest = {
 export class ErrorComponent implements OnInit {
   forbiddenError = '';
   errorMessage = '';
-  constructor(private activatedRoute: ActivatedRoute) { }
+  constructor(private activatedRoute: ActivatedRoute, public config: ConfigurationsetupService) { }
 
   ngOnInit() {
     this.activatedRoute.queryParams.subscribe(params => {

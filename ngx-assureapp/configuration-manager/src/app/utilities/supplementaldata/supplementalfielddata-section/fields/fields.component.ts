@@ -228,7 +228,7 @@ export class FieldsComponent implements OnInit, OnChanges {
         chkhtmltextconfig: this.resources.lblhtmltext.description,
         multiSelect: this.resources.lblmultiselect.description,
         fasReportable: this.resources.lblfasfield.description,
-        supplementalGridName: "Supplemental History Grid"
+        supplementalGridName: this.resources.lblHistoryGrid.description
 
 
       };

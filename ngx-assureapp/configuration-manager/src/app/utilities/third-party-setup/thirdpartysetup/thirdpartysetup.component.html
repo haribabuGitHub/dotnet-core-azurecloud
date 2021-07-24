@@ -30,7 +30,7 @@
                                   </dxc-input-text>
                                 </div>
                                 <div class="btn-save-interface mt-4 pt-2">
-                                   <dxc-button mode="secondary" size="small" (onClick)="savetpainterface()" [title]="'Add Table'"
+                                   <dxc-button mode="secondary" size="small" (onClick)="savetpainterface()" [title]="ttaddtable"
                                     tooltip-placement="bottom-left" skipLocationChange="true">
                                     <dxc-button-icon>
                                       <span class="icon-dxc-wrapper">
@@ -65,7 +65,7 @@
                                     <a *ngIf="list.processName.toLowerCase() !='tpa'" name="deleteinterface"
                                       id="btndelete" class="txt-none" tooltip-placement="bottom-left"
                                       (click)="deleteProcessName(list.processRowID)">
-                                      <i [matTooltip]="'delete'"
+                                      <i [matTooltip]="tttdelete"
                                         class="material-icons material-icons-clr pts-dlt-icn">delete</i>
                                     </a>
                                     <a name="btnadd" id="addbtn" class="txt-none" tooltip-placement="bottom-left"

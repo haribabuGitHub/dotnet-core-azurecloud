@@ -131,13 +131,13 @@ export class TpaImportSectionComponent implements OnInit {
   private action(row: any) {
     if (row.operation === 'updated') {
       ///this.update(row); // This is your update call to API
-      this.yourMessage.push('success', 'updated successfully') // Show update success notification
+      this.yourMessage.push('success', this.resources.saveSuccessMsg.description) // Show update success notification
       this.yourMessage = []; // make sure you empty it
     }
 
     if (row.operation === 'deleted') {
       ///this.delete(row.id); // This is your delete call to API
-      this.yourMessage.push('success', 'deleted successfully') // Show delete success notification
+      this.yourMessage.push('success', this.resources.deleteSuccessMsg.description) // Show delete success notification
       this.yourMessage = []; // make sure you empty it
     }
   }

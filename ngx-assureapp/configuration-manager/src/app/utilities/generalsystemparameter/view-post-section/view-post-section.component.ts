@@ -52,13 +52,6 @@ export class ViewPostSectionComponent implements OnInit {
   tpaCreateReq: IRequest = TPACreateReq;
   tpadeleteRequest: IRequest = TPADeleteRequest;
 
-  message = {
-    deleteSuccess: 'Deleted Successfully',
-    saveSuccess: 'Saved Successfully',
-    tpaSystemName: 'TPA System Name',
-    tpaName: 'TPA Name',
-    Actions: 'Actions'
-  };
 
   private dataLoaded: boolean;
   private tableData: any;
@@ -112,18 +105,6 @@ export class ViewPostSectionComponent implements OnInit {
   }
 
 
-  private action(row: any) {
-    if (row.operation === 'updated') {
-      ///this.update(row); // This is your update call to API
-      this.yourMessage.push('success', 'updated successfully') // Show update success notification
-      this.yourMessage = []; // make sure you empty it
-    }
-
-    if (row.operation === 'deleted') {
-      ///this.delete(row.id); // This is your delete call to API
-      this.yourMessage.push('success', 'deleted successfully') // Show delete success notification
-      this.yourMessage = []; // make sure you empty it
-    }
-  }
 
 }
+

@@ -17,7 +17,7 @@
             </li>
           </ul>
           <div *ngIf="!workScreen || (workScreen && workScreen.length <= 0)" class="text-left px-3 text-muted">
-            No active window
+            {{config.configservice.Resource.activeWindow}}
           </div>
         </dxc-accordion>
     </div>

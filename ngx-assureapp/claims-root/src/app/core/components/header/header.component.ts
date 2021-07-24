@@ -41,13 +41,13 @@ export class HeaderComponent implements OnInit, OnDestroy {
     if (this.config.configservice.Settings.viewname) {
       this.arialLabelView = this.config.configservice.Settings.viewname + '  ' + this.currentView;
     } else {
-      this.arialLabelView = 'View Name  ' + this.currentView;
+      this.arialLabelView = this.config.configservice.Resource.currentViewName + '  ' + this.currentView;
     }
 
     if (this.config.configservice.Settings.viewname) {
       this.arialLabelDSN = this.config.configservice.Settings.dsn + '  ' + this.currentDSN;
     } else {
-      this.arialLabelDSN = 'Current Data Source Name  ' + this.currentDSN;
+      this.arialLabelDSN = this.config.configservice.Resource.currentDsnName + '  ' + this.currentDSN;
     }
   }
 
@@ -93,10 +93,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.isMenuOpen = false;
     $(window).unbind();
     const options = {
-      title: 'Logout Confirmation',
+      title: this.config.configservice.Resource.logoutTitle,
       message: this.config.configservice.Resource.logoutconfirmation,
-      cancelText: 'Cancel',
-      confirmText: 'Confirm'
+      cancelText: this.config.configservice.Resource.cancelButtonText,
+      confirmText: this.config.configservice.Resource.confirmTitle
     };
     this.DxcConfirmationDialogService.confirm(options);
     this.DxcConfirmationDialogService.confirmed().subscribe(confirmed => {
@@ -127,14 +127,14 @@ export class HeaderComponent implements OnInit, OnDestroy {
             }
             else {
               if (this._localStorageService.get("ssologouterror") === "true") {
-                alert("Error occured while performing single log out. Please ensure you log out manually from your organization's website");
+                alert(this.config.configservice.Resource.singlelogoutError);
               }
               this.helper.logout();
               this.closeAllTab(this.appName);
             }
           }, function (error) {
             if (error.ssoLogOutError != undefined && error.ssoLogOutError == true) {
-              alert("Error occured while performing single log out. Please ensure you log out manually from your organization's website");
+              alert(this.config.configservice.Resource.singlelogoutError);
               this._localStorageService.set("ssologouterror", "true");
               this._localStorageService.set("ssologgedout", "false");
             }
@@ -494,14 +494,14 @@ export class HeaderComponent implements OnInit, OnDestroy {
         }
       } else {
         if (this._localStorageService.get('ssologouterror') === true) {
-          alert('Error occured while performing single log out. Please ensure you log out manually from your organization\'s website');
+          alert(this.config.configservice.Resource.singlelogoutError);
         }
         this.logout();
         this.closeAllTab(appName);
       }
     }, function (error) {
       if (error.ssoLogOutError != undefined && error.ssoLogOutError == true) {
-        alert('Error occured while performing single log out. Please ensure you log out manually from your organization\'s website');
+        alert(this.config.configservice.Resource.singlelogoutError);
         this._localStorageService.set('ssologouterror', 'true');
         this._localStorageService.set('ssologgedout', 'false');
       }

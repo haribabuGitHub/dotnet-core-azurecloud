@@ -80,7 +80,7 @@ export class NavigationBarComponent implements OnInit, OnDestroy {
       const options = {
         title: this.config.configservice.Resource.confirmation,
         message: this.config.configservice.Resource.cancelChanges,
-        cancelText: 'Cancel',
+        cancelText: this.config.configservice.Resource.cancelButtonText,
         confirmText: this.config.configservice.Resource.confirmTitle
       };
 
@@ -117,7 +117,7 @@ export class NavigationBarComponent implements OnInit, OnDestroy {
       const options = {
         title: this.config.configservice.Resource.confirmation,
         message: this.config.configservice.Resource.cancelChanges,
-        cancelText: 'Cancel',
+        cancelText: this.config.configservice.Resource.cancelButtonText,
         confirmText: this.config.configservice.Resource.confirmTitle
       };
 
@@ -153,7 +153,7 @@ export class NavigationBarComponent implements OnInit, OnDestroy {
       const options = {
         title: this.config.configservice.Resource.confirmation,
         message: this.config.configservice.Resource.cancelChanges,
-        cancelText: 'Cancel',
+        cancelText: this.config.configservice.Resource.cancelButtonText,
         confirmText: this.config.configservice.Resource.confirmTitle
       };
 

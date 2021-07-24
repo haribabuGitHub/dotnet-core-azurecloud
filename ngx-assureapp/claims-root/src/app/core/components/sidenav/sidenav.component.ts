@@ -13,11 +13,8 @@ export class SidenavComponent implements OnInit {
   workScreen: Array<IRoute>;
   currentselectionId = '';
   currentRoute: Array<IRoute>;
-  leftAccordList: Array<any> = [{
-    "title": "Work in Progress",
-    "active": true,
-    "ref": "workprogress"
-  }];
+  leftAccordList: Array<any>;
+  
   constructor(private routeNavigationService: RouteNavigationService,
     private toasterConfig: MessageService,
     private router: Router,
@@ -36,6 +33,11 @@ export class SidenavComponent implements OnInit {
 
     interval(100).subscribe(x => {
       try {
+        this.leftAccordList = [{
+          "title": this.config.configservice.Resource?.workProgress,
+          "active": true,
+           "ref": "workprogress"
+         }];
         const screenId = this.routeNavigationService.currentScreenId;
         const ifr: any = document.getElementById(screenId);
         if (ifr === null) {
@@ -58,7 +60,7 @@ export class SidenavComponent implements OnInit {
         }
 
       } catch (ex) {
-        console.log('Dirty Check', ex);
+        console.log(this.config.configservice.Resource.dirtyCheck, ex);
       }
     });
   }
@@ -85,7 +87,7 @@ export class SidenavComponent implements OnInit {
       const options = {
         title: this.config.configservice.Resource.confirmation,
         message: this.config.configservice.Resource.cancelChanges,
-        cancelText: 'Cancel',
+        cancelText: this.config.configservice.Resource.cancelButtonText,
         confirmText: this.config.configservice.Resource.confirmTitle
       };
 

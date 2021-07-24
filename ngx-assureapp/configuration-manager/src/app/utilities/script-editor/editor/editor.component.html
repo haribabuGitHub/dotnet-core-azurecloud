@@ -203,7 +203,7 @@
   </div>
   <div class="row">
     <div class="col-md-6">
-      <dxc-label id="lbl_modifiedon" [text]="'Model'">
+      <dxc-label id="lbl_modifiedon" [text]="resources | resource: 'lblModel'">
       </dxc-label>
       <div>
         <dxc-select [customHandler]="false"  [value]="scriptModel" (onChange)="modelChange($event)"

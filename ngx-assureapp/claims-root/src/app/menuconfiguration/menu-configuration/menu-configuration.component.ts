@@ -1,5 +1,5 @@
 import { List } from 'immutable';
-import { DxcResizeService } from '@dxc-technology/halstack-angular';
+import { DxcResizeService, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
 import { Router } from '@angular/router';
 import { RouteNavigationService, IRoute, ClaimsModule } from './../../services/route-navigation.service';
 import { Component, OnInit, Output, EventEmitter, ViewChild, ElementRef, HostListener, Input, AfterViewInit } from '@angular/core';
@@ -71,6 +71,7 @@ export class MenuConfigurationComponent implements OnInit, AfterViewInit {
     private routeNavigationService: RouteNavigationService,
     private menuConfigService: MenuConfigurationService,
     private resizeSvc: DxcResizeService,
+    public config: ConfigurationsetupService,
     private el: ElementRef
   ) {
     this.resizeSvc.onResize$

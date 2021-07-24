@@ -1,5 +1,5 @@
 <div class="menu-arrow-up"></div>
-<div id="rmagnav" #dialogstart tabindex="0" (keydown)="startKeyPress($event)" [attr.aria-label]="'Menu'" data-role="dialog">
+<div id="rmagnav" #dialogstart tabindex="0" (keydown)="startKeyPress($event)" [attr.aria-label]="config.configservice.Resource.menu" data-role="dialog">
   <div class="row">
     <div class="col-md-2" *ngIf="sizeIndicate > 2">
       <div class="menuFav">
@@ -9,10 +9,10 @@
               <mat-icon class="menuFavIcon">grade</mat-icon>
             </span>
             <span>
-              Favorites
+              {{config.configservice.Resource.lblFavorites}}
             </span>
           </h3>
-          <ul class="rma-service-list" *ngIf="utMenuResources.length > 0" data-role="list" [attr.aria-label]="'Favorites'" tabindex="0">
+          <ul class="rma-service-list" *ngIf="utMenuResources.length > 0" data-role="list" [attr.aria-label]="config.configservice.Resource.lblFavorites" tabindex="0">
             <li class="rma-service-list-item">
               <a href="javascript:void(0);" target="_self" class="menuitem" (click)="open(utMenuResources[0].subMenu[0]?.title,
                         utMenuResources[0].subMenu[0]?.systemName, utMenuResources[0].subMenu[0]?.href)"
@@ -23,8 +23,8 @@
           </ul>
         </div>
         <div class="ml-3 pl-2 pr-2 pt-4">
-          <h3 class="rma-service-group-heading ng-star-inserted">Zone</h3>
-          <ul class="rma-service-list ng-star-inserted" data-role="list" [attr.aria-label]="'Zone'" tabindex="0">
+          <h3 class="rma-service-group-heading ng-star-inserted">{{config.configservice.Resource.lblZone}}</h3>
+          <ul class="rma-service-list ng-star-inserted" data-role="list" [attr.aria-label]="config.configservice.Resource.lblZone" tabindex="0">
             <li class="rma-service-list-item p-1" *ngFor="let zone of zoneList | sortBy: 'asc': 'title'"
               (click)="changeMenu(zone)" [ngClass]="{'active-menu': zone.active}">
               <a href="javascript:void(0);" data-role="listitem" [attr.aria-label]="zone.title">
@@ -66,15 +66,15 @@
           </ul>
         </div> -->
         <div _ngcontent-rkx-c16="" class="ml-3 mr-3 pl-2 pr-2 pt-2 mt-4 integrations">
-          <h3 _ngcontent-rkx-c16="" class="rma-service-group-heading ng-star-inserted border-bottom pb-2">Helpful Links
+          <h3 _ngcontent-rkx-c16="" class="rma-service-group-heading ng-star-inserted border-bottom pb-2">{{config.configservice.Resource.lblHelpLinks}}
           </h3>
-          <ul _ngcontent-rkx-c16="" class="rma-service-list ng-star-inserted" data-role="list" [attr.aria-label]="'Helpful Links'" tabindex="0">
+          <ul _ngcontent-rkx-c16="" class="rma-service-list ng-star-inserted" data-role="list" [attr.aria-label]="config.configservice.Resource.lblHelpLinks" tabindex="0">
             <li _ngcontent-rkx-c16="" class="rma-service-list-item pb-2">
-              <a href="https://rmahelp.csc-rmcl.com/Riskmasterhelp/" target="_blank" [attr.aria-label]="'Assure Claims Help'">
+              <a href="https://rmahelp.csc-rmcl.com/Riskmasterhelp/" target="_blank" [attr.aria-label]="config.configservice.Resource.lblClaimsHelpLinks">
                 <mat-icon _ngcontent-rkx-c16="" aria-hidden="true"
                   class="mat-icon notranslate material-icons mat-icon-no-color float-left mr-1">gavel
                 </mat-icon>
-                <span _ngcontent-rkx-c16="" class="menuitem">Assure Claims Help</span>
+                <span _ngcontent-rkx-c16="" class="menuitem">{{config.configservice.Resource.lblClaimsHelpLinks}}</span>
               </a>
             </li>
           </ul>
@@ -94,8 +94,8 @@
     </div>
     <div class="col-md-10 menuframe">
       <div class="w-100 d-inline-block">
-        <a href="javascript:void(0);" role="button" [attr.aria-label]="'close'" target="_self" class="float-right"
-          matTooltip="Close" (click)="closeMenu()">
+        <a href="javascript:void(0);" role="button" [attr.aria-label]="config.configservice.Resource.closes" target="_self" class="float-right"
+          matTooltip="{{config.configservice.Resource.closes}}" (click)="closeMenu()">
           <mat-icon class="mat-icon material-icons mat-icon-no-color">
             close
           </mat-icon>
@@ -105,7 +105,7 @@
         <span>
           <mat-icon class="alignIcon ml-2">search</mat-icon>
         </span>
-        <input [(ngModel)]="txtSearch" placeholder="Find a configuration screen by name or feature.."
+        <input [(ngModel)]="txtSearch" placeholder="{{config.configservice.Resource.lblSearchControl}}"
           id="search-box-input" role="combobox" aria-autocomplete="list" autocomplete="off"
           class="dropDownMenuInput txtInputControl px-2 py-2"></div>
       <section class="collapsible-section menu-section" id="style-7">
