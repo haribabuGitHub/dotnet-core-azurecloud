@@ -4,7 +4,6 @@
 
 namespace Utilities.Application.Models.QueryDesigner
 {
-    using Newtonsoft.Json;
     using System.Collections.Generic;
     using System.Xml.Serialization;
     using ListItem = Application.Models.Supplements.ListItem;
