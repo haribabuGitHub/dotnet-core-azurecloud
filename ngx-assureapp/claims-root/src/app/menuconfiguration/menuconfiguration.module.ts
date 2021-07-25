@@ -3,6 +3,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MenuConfigurationComponent } from './menu-configuration/menu-configuration.component';
 import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatCardModule } from '@angular/material/card';
 import { FormsModule } from '@angular/forms';
 import {
@@ -18,6 +19,7 @@ import {
     MatIconModule,
     AppRoutingModule,
     DxcSearchModule,
+    MatTooltipModule,
     DxcSortModule
   ],
   exports: [MenuConfigurationComponent]

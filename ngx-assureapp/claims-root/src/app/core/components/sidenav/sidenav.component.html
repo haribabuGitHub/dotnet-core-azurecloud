@@ -1,25 +1,36 @@
 <div class="menu" style="opacity: 1;">
   <div class="main-menu default-transition">
     <div class="scroll ps ps--active-y">
-        <dxc-accordion [label]="accord.title" (onClick)="workInProgress($event, accord)" *ngFor="let accord of leftAccordList" [isExpanded]="accord.active">
-          <ul class="list-unstyled" *ngIf="workScreen && workScreen.length > 0">
-            <li [ngClass]="{'highlightsectionBorder': workScreen.dirty}" class="item mb-1"
-              *ngFor="let workScreen of workScreen; let i = index;" [matTooltip]="workScreen.title"
-              [class.highlightsection]="workScreen?.screenId === currentselectionId" (click)="selected(workScreen)">
-              <a href="javascript:void(0);" target="_self" routerlinkactive="active"
-                class="active px-0 d-inline-block w-100 text-left deleteIconPostion" *ngIf="workScreen.title !== ''">
-                <i class="mdi mdi-close-circle active " routerlinkactive="active"
-                  (click)="closeScreen(workScreen)">
-                </i> 
-                <span class="menu-links pl-2 "
-                [ngClass]="{'activeScreen': workScreen.dirty}">{{workScreen.title}}</span>
-              </a>
-            </li>
-          </ul>
-          <div *ngIf="!workScreen || (workScreen && workScreen.length <= 0)" class="text-left px-3 text-muted">
-            {{config.configservice.Resource.activeWindow}}
-          </div>
-        </dxc-accordion>
+      <dxc-accordion [label]="accord.title" (onClick)="workInProgress($event, accord)"
+        *ngFor="let accord of leftAccordList" [isExpanded]="accord.active">
+        <ul class="list-unstyled" *ngIf="workScreen && workScreen.length > 0" tabindex="0"
+          [attr.aria-label]="accord.title">
+          <li [ngClass]="{'highlightsectionBorder': workScreen.dirty}" class="item mb-1"
+            *ngFor="let workScreen of workScreen; let i = index;"
+            [class.highlightsection]="workScreen?.screenId === currentselectionId" data-role="list">
+            <div class="single-item-content deleteIconPostion">
+              <span class="close-icon float-left">
+                <i class="mdi mdi-close-circle active " routerlinkactive="active" tabindex="0"
+                  attr.aria-label="{{config.configservice.Resource?.closes + workScreen.title}}"
+                  [matTooltip]="config.configservice.Resource?.closes" (click)="closeScreen(workScreen)"></i>
+              </span>
+              <span class="left-side-item-content float-left">
+                <a href="javascript:void(0);" tabindex="0" target="_self" routerlinkactive="active" data-role="listitem"
+                  class="active px-0 d-inline-block w-100 text-left" (click)="selected(workScreen)"
+                  matTooltip="{{workScreen.title + (workScreen.dirty ? ' ' + config.configservice.Resource?.lblDataChanged : '')}}"
+                  attr.aria-label="{{workScreen.title + (workScreen.dirty ? ' ' + config.configservice.Resource?.lblDataChanged : '')}}"
+                  *ngIf="workScreen.title !== ''">
+                  <span class="menu-links pl-2"
+                    [ngClass]="{'activeScreen': workScreen.dirty}">{{workScreen.title}}</span>
+                </a>
+              </span>
+            </div>
+          </li>
+        </ul>
+        <div *ngIf="!workScreen || (workScreen && workScreen.length <= 0)" class="text-left px-3 text-muted">
+          {{config.configservice.Resource?.activeWindow}}
+        </div>
+      </dxc-accordion>
     </div>
   </div>
 </div>

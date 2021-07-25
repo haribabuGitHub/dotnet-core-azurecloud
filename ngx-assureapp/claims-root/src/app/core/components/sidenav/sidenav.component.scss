@@ -8,7 +8,7 @@
   align-items: left;
   font-size: 12px;
   font-style: normal;
-  font-weight: 400;  
+  font-weight: 400;
   transition: color .3s;
   transition: background .3s;
   text-align: center;
@@ -21,11 +21,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 200px; 
+  width: 200px;
 }
 
 .menu .main-menu {
-  height: calc(100% - 100px);  
+  height: calc(100% - 100px);
   z-index: 3;
 }
 
@@ -48,7 +48,7 @@
 }
 
 .menu .main-menu ul li {
-  position: relative;  
+  position: relative;
 }
 
 .menu .main-menu ul li a {
@@ -59,7 +59,7 @@
   align-items: center;
   font-size: 12px;
   font-style: normal;
-  font-weight: 400;  
+  font-weight: 400;
   transition: color .3s;
   transition: background .3s;
   text-align: center
@@ -67,26 +67,26 @@
 
 .menu .main-menu ul li i {
   font-size: 1.125rem;
-    margin-left: auto;    
-    vertical-align: middle;
-    font-weight: bold;
-    float:none
+  margin-left: auto;
+  vertical-align: middle;
+  font-weight: bold;
+  float: none
 }
 
-.menu .main-menu ul li span {
+.menu .main-menu ul li .left-side-item-content {
   padding: 0 2px;
   line-height: 26px;
   font-size: 12px;
   font-weight: bold;
-  width:78%;
+  width: calc(100% - 35px);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.menu-links  {
+.menu-links {
   font-weight: normal !important;
-  font-style:normal !important;
+  font-style: normal !important;
 }
 
 
@@ -105,32 +105,45 @@
   text-align: center;
 
 }
+
 .menu .main-menu ul li i {
   padding: 0rem 0.3rem;
   font-size: 1.005rem;
-  }
+}
+
 .workProgress i {
-  font-size: 22px!important;
+  font-size: 22px !important;
   font-weight: bold;
 }
+
 .workProgress span {
-  font-size: 14px!important;
+  font-size: 14px !important;
 }
-.deleteIconPostion  {
+
+.deleteIconPostion {
   left: -22px;
   position: relative;
   white-space: nowrap;
 }
-.menu .main-menu ul li.item:focus-within a,  
-.menu .main-menu ul li.item:hover a{
+
+.single-item-content {
+  width: calc(100% + 30px) !important;
+  display: inline-block;
+  padding-top: 5px;
+  height: 30px;
+}
+
+.menu .main-menu ul li.item:focus-within .single-item-content,
+.menu .main-menu ul li.item:hover .single-item-content {
   left: 0px !important;
 }
+
 .mdi-close-circle::before {
   position: relative;
   top: 0.1rem;
 }
 
 ::ng-deep .mat-expansion-panel-body {
-  padding: 0px!important;
-  margin: 0px!important;
+  padding: 0px !important;
+  margin: 0px !important;
 }

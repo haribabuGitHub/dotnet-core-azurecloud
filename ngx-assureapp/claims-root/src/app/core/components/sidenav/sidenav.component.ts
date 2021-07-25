@@ -1,5 +1,5 @@
 import { IRoute } from '../../../services/route-navigation.service';
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, AfterViewInit } from '@angular/core';
 import { RouteNavigationService } from '../../../services/route-navigation.service';
 import { DxcConfirmationDialogService, ConfigurationsetupService, MessageService } from '@dxc-technology/halstack-angular';
 import { Router } from '@angular/router';
@@ -9,12 +9,12 @@ import { interval } from 'rxjs';
   templateUrl: './sidenav.component.html',
   styleUrls: ['./sidenav.component.scss']
 })
-export class SidenavComponent implements OnInit {
+export class SidenavComponent implements OnInit, AfterViewInit {
   workScreen: Array<IRoute>;
   currentselectionId = '';
   currentRoute: Array<IRoute>;
   leftAccordList: Array<any>;
-  
+  interval:any = null;
   constructor(private routeNavigationService: RouteNavigationService,
     private toasterConfig: MessageService,
     private router: Router,
@@ -22,6 +22,19 @@ export class SidenavComponent implements OnInit {
     public config: ConfigurationsetupService,
     private dxcConfirmationDialogService: DxcConfirmationDialogService) {
     this.currentRoute = [];
+  }
+
+  ngAfterViewInit(): void {
+    this.interval = setInterval(() => {
+      if (this.config.configservice && this.config.configservice.Resource && this.config.configservice.Resource.workProgress) {
+        this.leftAccordList = [{
+          "title": this.config.configservice.Resource?.workProgress,
+          "active": true,
+          "ref": "workprogress"
+        }];
+        clearInterval(this.interval);
+      }
+    }, 200);
   }
 
   ngOnInit() {
@@ -33,11 +46,6 @@ export class SidenavComponent implements OnInit {
 
     interval(100).subscribe(x => {
       try {
-        this.leftAccordList = [{
-          "title": this.config.configservice.Resource?.workProgress,
-          "active": true,
-           "ref": "workprogress"
-         }];
         const screenId = this.routeNavigationService.currentScreenId;
         const ifr: any = document.getElementById(screenId);
         if (ifr === null) {

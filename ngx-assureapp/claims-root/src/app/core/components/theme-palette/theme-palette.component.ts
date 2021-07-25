@@ -36,7 +36,7 @@ export class ThemePaletteComponent implements OnInit, AfterViewInit {
 
   constructor(@Inject("ThemeService") private themeService: ThemeService,
     private localStorageService: LocalStorageService,
-    private configService: ConfigurationsetupService) {
+    public configService: ConfigurationsetupService) {
     this.themeColors = this.configService && this.configService.configservice && this.configService.configservice.ThemeColors ? Object.assign([], this.themeColors, this.configService.configservice.ThemeColors) : this.themeColors;
   }
 
