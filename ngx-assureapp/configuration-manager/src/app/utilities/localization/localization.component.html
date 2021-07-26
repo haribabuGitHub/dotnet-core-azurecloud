@@ -8,8 +8,8 @@
                 <div class="container col-md-12 position-relative srch-pos">
                     <div class="loc-setuphead col-md-3 float-right" [formGroup]="claimsForm">
                         <mat-icon class="globe-icon">language</mat-icon>
-                        <dxc-select [customHandler]="false" (onChange)="loadLangResource($event)" sizes="fitContent" margin="small" formControlName="selectedLanguage" id="languageList"
-                            arialabelledby="lbl_languageList">
+                       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_languageList" (onChange)="loadLangResource($event)" sizes="fitContent" margin="small" formControlName="selectedLanguage" id="languageList"
+                            arialabelledby="">
                             <dxc-select-option *ngFor="let language of languageList"
                             value="{{language.value}}" label="{{language.label}}">
                           </dxc-select-option>

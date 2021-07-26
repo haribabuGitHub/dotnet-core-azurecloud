@@ -79,7 +79,7 @@
                 <dxc-label id="lbl_scriptModel" [text]="resources | resource: 'models'">
                 </dxc-label>
                 <div>
-                  <dxc-select [customHandler]="false"  id="drpscriptModel" ariaLabelledBy="lbl_scriptModel" sizes="fitContent" margin="small"
+                 <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_scriptModel"  id="drpscriptModel" sizes="fitContent" margin="small"
                     (onChange)="modelTypeSelection($event)" [value]="0">
                     <dxc-select-option *ngFor="let model of models" value="{{model.value}}" label="{{model.label}}">
                     </dxc-select-option>

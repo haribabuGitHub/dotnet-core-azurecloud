@@ -3,7 +3,7 @@
     <div class="col-md-3">
       <dxc-label id="lbl_useTempAccess" [text]="resources | resource: 'lblUseTempAccess'"></dxc-label>
       <div>
-        <dxc-select [customHandler]="false"  sizes="fitContent" id="useTempAccess" ariaLabelledBy="lbl_useTempAccess" margin="small"
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_useTempAccess"  sizes="fitContent" id="useTempAccess" margin="small"
           [iconPosition]="imageposition" formControlName="useTempAccess">
           <dxc-select-option *ngFor="let licence of licenceOptions" value="{{licence.value}}"
             label="{{licence.label}}">

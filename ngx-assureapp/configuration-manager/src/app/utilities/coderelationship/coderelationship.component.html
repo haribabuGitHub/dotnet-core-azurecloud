@@ -15,13 +15,12 @@
         <div class="mat-tab-body ng-tns-c66-0 mat-tab-body-active ng-star-inserted" role="tabpanel"
           id="mat-tab-content-0-0" aria-labelledby="mat-tab-label-0-0">
           <div class="mat-tab-body-content ng-trigger ng-trigger-translateTab" style="transform: none;">
-            <div _ngcontent-ckb-c6="" class="card-body card-body-display card-body-main-content ng-star-inserted">
+            <div class="card-body card-body-display card-body-main-content ng-star-inserted">
               <div class="col-md-2 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section">
                 <div class="card h-100 dd-cr-wdh">
-
                   <dxc-label [text]="lbl_RelationshipType" id="lbl_RelationshipType">
                   </dxc-label>
-                  <dxc-select [customHandler]="false" id="relationshipType" [matTooltip]="selectedRelationship" margin="small" size="fitContent"
+                 <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_RelationshipType" id="relationshipType" [matTooltip]="selectedRelationship" margin="small" size="fitContent"
                     (onChange)='onRelationshipTypeChange($event)' formControlName="relationshipType">
                     <dxc-select-option *ngFor="let relationshipType of relationshipTypeList"
                       value="{{relationshipType.value}}" label="{{relationshipType.label}}">
@@ -29,15 +28,15 @@
                   </dxc-select>
                   <dxc-label [text]="lbl_relationshipSubType" id="lbl_RelationshipSubType">
                   </dxc-label>
-                  <dxc-select [customHandler]="false"  id="relationshipSubType" [matTooltip]="selectedSubRelationship" margin="small" size="fitContent"
+                 <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_RelationshipSubType" id="relationshipSubType" [matTooltip]="selectedSubRelationship" margin="small" size="fitContent"
                     (onChange)='onRelationshipSubTypeChange($event)' formControlName="relationshipSubType">
                     <dxc-select-option *ngFor="let relationshipSubType of relationshipSubTypeList"
                       value="{{relationshipSubType.value}}" label="{{relationshipSubType.label}}">
                     </dxc-select-option>
                   </dxc-select>
-                  <dxc-label [text]="mappingTo" id="lbl_RelRelationshipSubType">
+                  <dxc-label [text]="mappingTo" id="lbl_selectedClaimTypeCode">
                   </dxc-label>
-                  <dxc-select [customHandler]="false"  id="claimTypeCode" margin="small" size="fitContent" [matTooltip]="selectedClaimType"
+                 <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_selectedClaimTypeCode" id="claimTypeCode" margin="small" size="fitContent" [matTooltip]="selectedClaimType"
                     (onChange)='onselectedClaimTypeCodeChange($event)' formControlName="selectedClaimTypeCode">
                     <dxc-select-option *ngFor="let claimTypeCode of claimTypeCodeList"
                       value="{{claimTypeCode.value}}" label="{{claimTypeCode.label}}">
@@ -51,8 +50,8 @@
                     <dxc-sub-heading [heading]="mappingTo" [relation]='selectedClaimType'
                       [relationicon]='headicon' [subheading]='mappingWith'>
                     </dxc-sub-heading>
-                    <div _ngcontent-deo-c60="" class="row">
-                      <div _ngcontent-deo-c60="" class="col-md-6">
+                    <div class="row">
+                      <div class="col-md-6">
                         <dxc-label text="{{lblavailable}}:" id="lbl_Available"></dxc-label>
                         <div class="btn-group buttons w-100">
                           <button type="button" [attr.aria-label]="ttmoveall+lblavailable+mappingWith" 
@@ -67,7 +66,7 @@
                             {{avl.desc}}</option>
                         </select>
                       </div>
-                      <div _ngcontent-deo-c60="" class="col-md-6">
+                      <div class="col-md-6">
                         <dxc-label text="{{lblrelated}}:" id="lbl_Related"></dxc-label>
                         <div class="btn-group buttons w-100">
                           <button type="button" [attr.aria-label]="ttmoveall+lblrelated+mappingWith"

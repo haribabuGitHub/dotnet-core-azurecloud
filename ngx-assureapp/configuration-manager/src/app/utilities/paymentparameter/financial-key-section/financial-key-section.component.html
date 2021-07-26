@@ -7,7 +7,7 @@
   <div class="row">
     <div class="col-md-3">
       <div>
-        <dxc-select [customHandler]="false"  sizes="fitContent" [disabled]="financialKeyListData.length > 0" margin="small"
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="''" sizes="fitContent" [disabled]="financialKeyListData.length > 0" margin="small"
           formControlName="filterfinancialkeywithPolicyLOB" id="filterfinancialkeywithPolicyLOB">
           <dxc-select-option *ngFor="let financialKeyFilter of financialKeyFilterList"
             value="{{financialKeyFilter.value}}" label="{{financialKeyFilter.label}}">

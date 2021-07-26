@@ -199,8 +199,8 @@
       <dxc-label id="lbl_modifiedon" [text]="resources | resource: 'lblModel'">
       </dxc-label>
       <div>
-        <dxc-select [customHandler]="false"  [value]="scriptModel" (onChange)="modelChange($event)"
-          ariaLabelledBy="lbl_modifiedon">
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_modifiedon"  [value]="scriptModel" (onChange)="modelChange($event)"
+          ariaLabelledBy="">
           <dxc-select-option *ngFor="let model of models" value="{{model.value}}" label="{{model.label}}">
           </dxc-select-option>
         </dxc-select>

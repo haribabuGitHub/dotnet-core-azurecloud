@@ -1,12 +1,12 @@
 <div class="menu-arrow-up"></div>
-<div class="theme-colors default-transition shown w-100" tabindex="0" (keydown)="startKeyPress($event)" [attr.aria-label]="configService.configservice.Resource.changeTheme" role="dialog" #dialogstart>
+<div class="theme-colors default-transition shown w-100" tabindex="0" (keydown)="startKeyPress($event)" [attr.aria-label]="configService.configservice.Resource?.changeTheme" role="dialog" #dialogstart>
   <div class="container px-0 py-0">
     <div>
       <span class="float-left">
-        <dxc-switch [checked]="isDarkThemeOn" (onChange)="themeChange($event)" ariaLabel="{{configService.configservice.Resource.lblIsDarkMode}}"></dxc-switch>
+        <dxc-switch [checked]="isDarkThemeOn" (onChange)="themeChange($event)" [ariaLabel]="configService.configservice.Resource.lblIsDarkMode"></dxc-switch>
       </span>
-      <a href="javascript:void(0);" role="button" tabindex="0" attr.aria-label="{{configService.configservice.Resource.closes}}"
-        class="mr-2 view-icon closeIcon menuclose float-right" matTooltip="{{configService.configservice.Resource.closes}}" (click)="closeTheme()">
+      <a href="javascript:void(0);" role="button" tabindex="0" [attr.aria-label]="configService.configservice.Resource?.closes"
+        class="mr-2 view-icon closeIcon menuclose float-right" [matTooltip]="configService.configservice.Resource?.closes" (click)="closeTheme()">
         <mat-icon class="mat-icon material-icons mat-icon-no-color">
           close
         </mat-icon>

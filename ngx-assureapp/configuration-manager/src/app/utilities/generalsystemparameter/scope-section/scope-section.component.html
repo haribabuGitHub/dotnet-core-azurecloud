@@ -77,7 +77,7 @@
         [required]="this.parentFormGroup.get('createClaim').value">
       </dxc-label>
       <div>
-        <dxc-select [customHandler]="false"  id="claimLob" ariaLabelledBy="lbl_claimLob" sizes="fitContent" margin="small"
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_claimLob" id="claimLob" sizes="fitContent" margin="small"
           formControlName="claimLob" (onChange)='onClaimsLobChange($event)'>
           <dxc-select-option *ngFor="let claimLobList of claimLobListOption" value="{{claimLobList.value}}"
             label="{{claimLobList.label}}">

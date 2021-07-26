@@ -13,7 +13,7 @@
     <div class="col-md-3">
       <dxc-label id="lbl_fasSystem" [text]="resources | resource: 'lblFASSystem'"></dxc-label>
       <div>
-        <dxc-select [customHandler]="false"  id="fasSystem" ariaLabelledBy="lbl_fasSystem" sizes="fitContent" margin="small"
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_fasSystem" id="fasSystem" sizes="fitContent" margin="small"
           formControlName="fasSystem" (onChange)="onChange($event, 'fasSystem')">
           <dxc-select-option *ngFor="let fasSystem of fasSystemList" value="{{fasSystem.value}}"
             label="{{fasSystem.label}}">
@@ -27,7 +27,7 @@
         [infotooltiptext]="resources | resource: 'ttlFASXmlFileLoc'">
       </dxc-label>
       <div>
-        <dxc-select [customHandler]="false"  id="fileLocationSelection" ariaLabelledBy="lbl_fileLocationSelection" sizes="fitContent"
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_fileLocationSelection"  id="fileLocationSelection" sizes="fitContent"
           margin="small" formControlName="fileLocationSelection"
           (onChange)="onChange($event, 'fileLocationSelection')">
           <dxc-select-option *ngFor="let fasFileLocation of fasFileLocationList" value="{{fasFileLocation.value}}"

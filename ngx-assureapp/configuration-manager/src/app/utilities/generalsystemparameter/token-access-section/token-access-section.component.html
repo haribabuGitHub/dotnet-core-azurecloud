@@ -3,7 +3,7 @@
     <div class="col-md-3">
       <dxc-label id="lbl_useToken" [text]="resources | resource: 'lblUseToken'"></dxc-label>
       <div>
-        <dxc-select [customHandler]="false"  sizes="fitContent" id="useToken" ariaLabelledBy="lbl_useToken" margin="small"
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_useToken" sizes="fitContent" id="useToken" margin="small"
           [iconPosition]="imageposition" formControlName="useToken">
           <dxc-select-option *ngFor="let licence of licenceOptions" value="{{licence.value}}" label="{{licence.label}}">
           </dxc-select-option>

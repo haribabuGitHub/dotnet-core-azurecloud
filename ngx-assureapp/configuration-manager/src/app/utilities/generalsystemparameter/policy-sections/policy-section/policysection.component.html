@@ -21,8 +21,8 @@
     <div class="col-md-3">
       <dxc-label id="lbl_showJurisdiction" [text]="resources | resource: 'lblShowJurisinPolicyTrackg'"></dxc-label>
       <div>
-        <dxc-select [customHandler]="false"  sizes="fitContent" margin="small" id="showJurisdiction"
-          ariaLabelledBy="lbl_showJurisdiction" formControlName="state">
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_showJurisdiction" sizes="fitContent" margin="small" id="showJurisdiction"
+          formControlName="state">
           <dxc-select-option *ngFor="let showJurisPolicyTrack of showJurisPolicyTracking"
             value="{{showJurisPolicyTrack.value}}" label="{{showJurisPolicyTrack.label}}">
           </dxc-select-option>

@@ -15,7 +15,7 @@
         [text]="resources | resource: 'lblSndTskMgrEmail'" infotooltip="true"
         [infotooltiptext]="resources | resource: 'ttlSndTskMgrEmail'"></dxc-label>
       <div>
-        <dxc-select [customHandler]="false"  labelPosition="after" id="tmEmailNotification" ariaLabelledBy="lbl_tmEmailNotification"
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_tmEmailNotification" labelPosition="after" id="tmEmailNotification"
           formControlName="tmEmailNotification" (onChange)="taskManagerEmailOptionsChange($event)">
           <dxc-select-option *ngFor="let taskManagerEmail of taskManagerEmailOptions" value="{{taskManagerEmail.value}}"
             label="{{taskManagerEmail.label}}">

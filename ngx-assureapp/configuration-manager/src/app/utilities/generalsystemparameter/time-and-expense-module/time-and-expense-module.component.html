@@ -11,7 +11,7 @@
     <div class="col-md-3">
       <dxc-label id="lbl_bankAccount" [text]="resources | resource: 'lblBankAccount'"></dxc-label>
       <div>
-        <dxc-select [customHandler]="false"  id="bankAccount" ariaLabelledBy="lbl_bankAccount" sizes="fitContent" margin="small"
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_bankAccount" id="bankAccount" sizes="fitContent" margin="small"
           formControlName="bankAccount">
           <dxc-select-option *ngFor="let bank of bankOptions" value="{{bank.value}}" label="{{bank.label}}">
           </dxc-select-option>
@@ -21,7 +21,7 @@
     <div class="col-md-3">
       <dxc-label id="lbl_rateOrgLvl" [text]="resources | resource: 'lblRateOrgLvl'"></dxc-label>
       <div>
-        <dxc-select [customHandler]="false"  id="rateOrgLvl" ariaLabelledBy="lbl_rateOrgLvl" formControlName="rateOrgLvl" sizes="fitContent"
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_rateOrgLvl" id="rateOrgLvl" formControlName="rateOrgLvl" sizes="fitContent"
           margin="small">
           <dxc-select-option *ngFor="let rateOrg of rateOrgLevel" value="{{rateOrg.value}}" label="{{rateOrg.label}}">
           </dxc-select-option>

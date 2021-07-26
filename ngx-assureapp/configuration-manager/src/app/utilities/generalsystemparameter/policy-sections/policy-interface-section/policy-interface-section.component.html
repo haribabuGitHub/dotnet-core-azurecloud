@@ -40,7 +40,7 @@
     </div>
     <div class="col-md-3">
       <dxc-label id="lbl_searchExternalPolicy" [text]="resources | resource: 'lblsearchExternalPolicy'"></dxc-label>
-      <dxc-select [customHandler]="false"  sizes="fitContent" margin="small" formControlName="searchExternalPolicy">
+     <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_searchExternalPolicy"  sizes="fitContent" margin="small" formControlName="searchExternalPolicy">
         <dxc-select-option *ngFor="let getPolicySearch of getPolicySearchOptions" value="{{getPolicySearch.value}}"
           label="{{getPolicySearch.label}}">
         </dxc-select-option>

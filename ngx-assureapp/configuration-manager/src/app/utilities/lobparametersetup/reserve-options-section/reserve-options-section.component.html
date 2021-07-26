@@ -74,7 +74,7 @@
         <div class="col-md-3" *ngIf="isClaimTypeVisible">
             <dxc-label id="lbl_claimType" [text]="resources | resource : 'lblClaimType'"></dxc-label>
             <div>
-                <dxc-select [customHandler]="false"  id="claimType" (onChange)="getReserveTypes($event)" ariaLabelledBy="lbl_claimType" sizes="fitContent" margin="small" formControlName="claimType">
+               <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_claimType"  id="claimType" (onChange)="getReserveTypes($event)" sizes="fitContent" margin="small" formControlName="claimType">
                     <dxc-select-option *ngFor="let claimType of claimTypeList" value="{{claimType.value}}" label="{{claimType.label}}">
                     </dxc-select-option>
                 </dxc-select>

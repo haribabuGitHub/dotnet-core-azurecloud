@@ -31,7 +31,7 @@
       <dxc-label id="lbl_diaryOrgLvl" [text]="resources | resource: 'lblLvlOrgHrchyDiary'">
       </dxc-label>
       <div>
-        <dxc-select [customHandler]="false"  id="diaryOrgLvl" ariaLabelledBy="lbl_diaryOrgLvl" formControlName="diaryOrgLvl">
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_diaryOrgLvl" id="diaryOrgLvl" formControlName="diaryOrgLvl">
           <dxc-select-option *ngFor="let orghLvl of orghLevel"
           value="{{orghLvl.value}}" label="{{orghLvl.label}}">
         </dxc-select-option>

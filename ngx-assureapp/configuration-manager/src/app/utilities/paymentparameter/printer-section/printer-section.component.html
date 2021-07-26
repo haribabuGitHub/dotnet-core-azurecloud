@@ -14,7 +14,7 @@
     <div class="col-md-3">
       <dxc-label id="lbl_printerName" [text]="resources | resource: 'lblPrinterName'"></dxc-label>
       <div>
-        <dxc-select [customHandler]="false"  id="printerName" (onChange)="getPaperBin($event)" ariaLabelledBy="lbl_printerName"
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_printerName" id="printerName" (onChange)="getPaperBin($event)" ariaLabelledBy=""
           sizes="fitContent" margin="small" formControlName="printerId">
           <dxc-select-option *ngFor="let printer of printerList" value="{{printer.value}}" label="{{printer.label}}">
           </dxc-select-option>
@@ -24,7 +24,7 @@
     <div class="col-md-3">
       <dxc-label id="lbl_paperBinForChks" [text]="resources | resource: 'lblPaperBinForChks'"></dxc-label>
       <div>
-        <dxc-select [customHandler]="false"  id="paperBinForChks" ariaLabelledBy="lbl_paperBinForChks" sizes="fitContent" margin="small"
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_paperBinForChks" id="paperBinForChks" sizes="fitContent" margin="small"
           formControlName="paperBinForChecks">
           <dxc-select-option *ngFor="let printerPaperBin of printerPaperBinList" value="{{printerPaperBin.value}}"
             label="{{printerPaperBin.label}}">
@@ -35,7 +35,7 @@
     <div class="col-md-3">
       <dxc-label id="lbl_paperBinForEobs" [text]="resources | resource: 'lblPaperBinForEobs'"></dxc-label>
       <div>
-        <dxc-select [customHandler]="false"  id="paperBinForEobs" ariaLabelledBy="lbl_paperBinForEobs" sizes="fitContent" margin="small"
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_paperBinForEobs" id="paperBinForEobs" sizes="fitContent" margin="small"
           formControlName="paperBinForEobs">
           <dxc-select-option *ngFor="let printerPaperBin of printerPaperBinList" value="{{printerPaperBin.value}}"
             label="{{printerPaperBin.label}}">

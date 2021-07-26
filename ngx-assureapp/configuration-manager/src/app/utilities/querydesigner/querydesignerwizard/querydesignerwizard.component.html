@@ -54,7 +54,7 @@
                 <dxc-label id="lbl_searchType" [text]="resources | resource: 'lblSearchType'">
                 </dxc-label>
                 <div>
-                  <dxc-select [customHandler]="false" id="searchType" ariaLabelledBy="lbl_searchType" sizes="fitContent"
+                 <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_searchType" id="searchType" sizes="fitContent"
                     margin="small" formControlName="searchType">
                     <dxc-select-option *ngFor="let searchName of searchNames" value="{{searchName.value}}"
                       label="{{searchName.label}}">
@@ -116,8 +116,8 @@
                             <dxc-label id="lbl_availableSearchId" [text]="resources | resource: 'lblAvlFields'">
                             </dxc-label>
                             <div>
-                              <dxc-select [customHandler]="false" id="availableSearchId"
-                                ariaLabelledBy="lbl_availableSearchId" sizes="fitContent" margin="small"
+                             <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_availableSearchId" id="availableSearchId"
+                                sizes="fitContent" margin="small"
                                 (onChange)="valueChanged($event)" formControlName="availableSearchId">
                                 <dxc-select-option *ngFor="let availableSearch of availableSearchList"
                                   value="{{availableSearch.value}}" label="{{availableSearch.label}}">
@@ -227,8 +227,8 @@
                             <dxc-label id="lbl_displaySearchId" [text]="resources | resource: 'lblfieldsDisplay'">
                             </dxc-label>
                             <div>
-                              <dxc-select [customHandler]="false" id="displaySearchId"
-                                ariaLabelledBy="lbl_displaySearchId" sizes="fitContent" margin="small"
+                             <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_displaySearchId" id="displaySearchId"
+                                sizes="fitContent" margin="small"
                                 (onChange)="displayValueChanged($event)" formControlName="displaySearchId">
                                 <dxc-select-option *ngFor="let availableSearch of availableSearchList"
                                   value="{{availableSearch.value}}" label="{{availableSearch.label}}">
@@ -321,7 +321,7 @@
                 <dxc-label id="lbl_userGroup" [text]="resources | resource: 'lblUserGroup'">
                 </dxc-label>
                 <div>
-                  <dxc-select [customHandler]="false" id="userGroup" ariaLabelledBy="lbl_userGroup" sizes="fitContent"
+                 <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_userGroup" id="userGroup" sizes="fitContent"
                     margin="small" formControlName="userGroup">
                     <dxc-select-option *ngFor="let availableuserGroups of userGroupsList"
                       value="{{availableuserGroups.value}}" label="{{availableuserGroups.label}}">
@@ -378,7 +378,7 @@
               <dxc-label id="lbl_selectedFieldOption" [text]="resources | resource: 'lblControlType'">
               </dxc-label>
               <div>
-                <dxc-select [customHandler]="false" id="selectedFieldOption" ariaLabelledBy="lbl_selectedFieldOption"
+               <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_selectedFieldOption" id="selectedFieldOption" ariaLabelledBy=""
                   sizes="fitContent" margin="small" formControlName="selectedFieldOption">
                   <dxc-select-option *ngFor="let fieldOption of fieldOptions" value="{{fieldOption.value}}"
                     label="{{fieldOption.label}}">

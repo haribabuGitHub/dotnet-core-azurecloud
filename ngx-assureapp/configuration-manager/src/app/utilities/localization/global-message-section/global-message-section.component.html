@@ -4,9 +4,9 @@
       <dxc-label class="float-left" [text]="resources | resource: 'lblSelectType'" id="lbl_resourceTypeList">
       </dxc-label>
       <div class="float-left col-md-6">
-        <dxc-select [customHandler]="false" sizes="fitContent" margin="small"
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_resourceTypeList" sizes="fitContent" margin="small"
           (onChange)="loadGlobalTypeResources($event)" formControlName="selectedResourceType" id="resourceTypeList"
-          arialabelledby="lbl_resourceTypeList">
+          arialabelledby="">
           <dxc-select-option *ngFor="let resourceType of resourceTypeList" value="{{resourceType.value}}"
             label="{{resourceType.label}}">
             <dxc-option-icon>

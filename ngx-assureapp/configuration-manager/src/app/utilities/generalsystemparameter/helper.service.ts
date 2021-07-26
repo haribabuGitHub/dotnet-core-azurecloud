@@ -285,6 +285,9 @@ export class GeneralsystemparameterService {
       odgmtPwd: [{ value: '', disabled: true }, Validators.required],
       useDigital360: [false],
       digital360Url: [{ value: '', disabled: true }, Validators.required],
+      useWorkflow: [false],
+      workflowUrl: [{ value: '', disabled: true }, Validators.required],
+      useWorkflowActivationCode: [''],
       digital360Token: [{ value: '', disabled: true }, Validators.required],
       useScope: [false],
       scopeUrl: [{ value: '', disabled: true }, Validators.required],
@@ -378,6 +381,7 @@ export class GeneralsystemparameterService {
       xybionDocumentUserName: [{ value: '', disabled: true }, Validators.required],
 
       usePremonition: [false],  //doubt
+      openPremonitionInNewWindow:[false],
       useCountyOfOriginforPrem: [false],  //doubt
       premonitionAppURL: [{ value: '', disabled: true }, Validators.required],//doubt
       premonitionTPInd: [{ value: '', disabled: true }, Validators.required],
@@ -655,6 +659,7 @@ export class GeneralsystemparameterService {
       { name: 'copartsettingmodule', title: resource.copartsettingmodule.description },
       { name: 'oneincsettingmodule', title: resource.oneincsettingmodule.description },
       { name: 'verisksettingmodule', title: resource.verisksettingmodule.description },
+      { name: 'workflowmodule', title: resource.workflowmodule.description },
     ]);
     return thirdPartySectionList;
   }
@@ -809,6 +814,9 @@ export class GeneralsystemparameterService {
       isValidFormObj.currentSelection = this.tabSectionFocus('noteTypeForMail', tabGroup, resources);
       this.messageService.Error(resources.msgnoteTypeForMail.description, '', 'noteTypeForMail');
       isValidFormObj.isValidForm = false;
+    }
+    if (!formgroup.controls.useWorkflow.value) {
+      formgroup.controls.workflowUrl.setValue('');
     }
 
         if (!formgroup.controls.useDigital360.value) {
@@ -1008,6 +1016,11 @@ export class GeneralsystemparameterService {
       case 'digital360Token':
         tabGroup.selectedIndex = 4;
         selectedSectionName = 'digital360module';
+        selectedSectionNameObj = this.getThidPartySectionList(resources).find(function (obj) { return obj.name === selectedSectionName; });
+        break;
+        case 'workflowUrl':
+        tabGroup.selectedIndex = 4;
+        selectedSectionName = 'workflowmodule';
         selectedSectionNameObj = this.getThidPartySectionList(resources).find(function (obj) { return obj.name === selectedSectionName; });
         break;
       case 'scopeUrl':

@@ -58,8 +58,8 @@
         [required]="this.parentFormGroup.get('amaliEnable').value">
       </dxc-label>
       <div>
-        <dxc-select [customHandler]="false"  id="amaliBankAcc" labelPosition="after"
-          ariaLabelledBy="lbl_amaliBankAcc" formControlName="amaliBankAcc">
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_amaliBankAcc" id="amaliBankAcc" labelPosition="after"
+          formControlName="amaliBankAcc">
           <dxc-select-option *ngFor="let amaliBank of amaliBankOption"
                       value="{{amaliBank.value}}" label="{{amaliBank.label}}">
                     </dxc-select-option>

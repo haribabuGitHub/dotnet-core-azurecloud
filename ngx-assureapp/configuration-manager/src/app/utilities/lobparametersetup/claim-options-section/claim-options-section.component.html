@@ -31,7 +31,7 @@
     <div class="col-md-3">
       <dxc-label id="lbl_claimDuration" [text]="resources | resource : 'lblClmPeriodTypes'"></dxc-label>
       <div>
-        <dxc-select [customHandler]="false"  id="claimDuration" ariaLabelledBy="lbl_claimDuration" sizes="fitContent" margin="small"
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_claimDuration" id="claimDuration" sizes="fitContent" margin="small"
           formControlName="claimDuration">
           <dxc-select-option *ngFor="let claimDuration of claimDurationList" value="{{claimDuration.value}}"
             label="{{claimDuration.label}}">
@@ -44,7 +44,7 @@
     <div class="col-md-3">
       <dxc-label id="lbl_orgForClaimCaptionLevel" [text]="resources | resource : 'lblOrgLvlCaptionTypes'"></dxc-label>
       <div>
-        <dxc-select [customHandler]="false"  id="orgForClaimCaptionLevel" ariaLabelledBy="lbl_orgForClaimCaptionLevel" sizes="fitContent"
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_orgForClaimCaptionLevel" id="orgForClaimCaptionLevel" sizes="fitContent"
           margin="small" formControlName="orgForClaimCaptionLevel">
           <dxc-select-option *ngFor="let orgForClaimCaptionLevel of orgForClaimCaptionLevelList"
             value="{{orgForClaimCaptionLevel.value}}" label="{{orgForClaimCaptionLevel.label}}">

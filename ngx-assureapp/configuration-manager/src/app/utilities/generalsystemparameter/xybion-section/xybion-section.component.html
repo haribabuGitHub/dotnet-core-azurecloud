@@ -18,8 +18,8 @@
         [required]="this.parentFormGroup.get('xybionMBREnable').value">
       </dxc-label>
       <div>
-        <dxc-select [customHandler]="false"  id="xybionMBRBankAccXyb" labelPosition="after"
-          ariaLabelledBy="lbl_xybionMBRBankAccXyb" formControlName="xybionMBRBankAccXyb">
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_xybionMBRBankAccXyb" id="xybionMBRBankAccXyb" labelPosition="after"
+          formControlName="xybionMBRBankAccXyb">
           <dxc-select-option *ngFor="let xybionBank of xybionBankOptions" value="{{xybionBank.value}}"
             label="{{xybionBank.label}}">
           </dxc-select-option>

@@ -29,8 +29,8 @@
     <div class="col-md-6">
       <dxc-label [text]="resources | resource: 'lblTimeInterval'" id="lbl_scheduleCheck"></dxc-label>
       <div>
-        <dxc-select [customHandler]="false"  sizes="fitContent" margin="small" formControlName="scheduleCheck"
-          id="scheduleCheck" ariaLabelledBy="lbl_scheduleCheck">
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_scheduleCheck" sizes="fitContent" margin="small" formControlName="scheduleCheck"
+          id="scheduleCheck" ariaLabelledBy="">
           <dxc-select-option *ngFor="let schedulecheck of schedulecheckList" value="{{schedulecheck.value}}"
             label="{{schedulecheck.label}}">
           </dxc-select-option>

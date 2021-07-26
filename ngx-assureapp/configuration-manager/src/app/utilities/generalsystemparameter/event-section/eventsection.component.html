@@ -11,7 +11,7 @@
     <div class="col-md-3">
       <dxc-label id="lbl_evCaptionLevel" [text]="resources | resource: 'lblOrgEvtCap'"></dxc-label>
       <div>
-        <dxc-select [customHandler]="false"  id="evCaptionLevel" ariaLabelledBy="lbl_evCaptionLevel" sizes="fitContent"
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_evCaptionLevel" id="evCaptionLevel" sizes="fitContent"
           margin="small" formControlName="evCaptionLevel">
           <dxc-select-option *ngFor="let orghLvl of orghLevel"
           value="{{orghLvl.value}}" label="{{orghLvl.label}}">

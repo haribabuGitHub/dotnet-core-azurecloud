@@ -19,7 +19,7 @@
     <div class="col-md-3">
       <dxc-label id="lbl_claimOrEventYear" [text]="resources | resource : 'lblEvtYearorClaimYear'"></dxc-label>
       <div>
-        <dxc-select [customHandler]="false"  id="claimOrEventYear" ariaLabelledBy="lbl_claimOrEventYear" sizes="fitContent" margin="small"
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_claimOrEventYear" id="claimOrEventYear" sizes="fitContent" margin="small"
           formControlName="claimOrEventYear">
           <dxc-select-option *ngFor="let claimOrEventYear of claimOrEventYearList" value="{{claimOrEventYear.value}}"
             label="{{claimOrEventYear.label}}">
@@ -50,7 +50,7 @@
     <div class="col-md-3">
       <dxc-label id="lbl_orgLevel" [text]="resources | resource : 'lblLevelTypes'"></dxc-label>
       <div>
-        <dxc-select [customHandler]="false"  id="orgLevel" ariaLabelledBy="lbl_orgLevel" sizes="fitContent" margin="small" formControlName="orgLevel">
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_orgLevel" id="orgLevel" sizes="fitContent" margin="small" formControlName="orgLevel">
           <dxc-select-option *ngFor="let orgLvl of orgLevelList" value="{{orgLvl.value}}" label="{{orgLvl.label}}">
           </dxc-select-option>
         </dxc-select>

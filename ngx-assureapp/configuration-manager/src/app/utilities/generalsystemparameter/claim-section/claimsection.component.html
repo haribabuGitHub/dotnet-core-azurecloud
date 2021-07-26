@@ -116,9 +116,8 @@
       <dxc-label id="lbl_rbAutoAssignClaimReported" [text]="resources | resource: 'lblAutoPopClmDteRep'">
       </dxc-label>
       <div>
-        <dxc-select [customHandler]="false" id="rbAutoAssignClaimReported"
-          ariaLabelledBy="lbl_rbAutoAssignClaimReported" sizes="fitContent" margin="small"
-          formControlName="rbAutoAssignClaimReported">
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_rbAutoAssignClaimReported" id="rbAutoAssignClaimReported"
+        sizes="fitContent" margin="small" formControlName="rbAutoAssignClaimReported">
           <dxc-select-option *ngFor="let autoPopulateClaimDateRpts of autoPopulateClaimDateRptOption"
             value="{{autoPopulateClaimDateRpts.value}}" label="{{autoPopulateClaimDateRpts.label}}">
           </dxc-select-option>
@@ -129,7 +128,7 @@
       <dxc-label id="lbl_rbAutoAssignAdj" [text]="resources | resource: 'lblAutoAssgnAdj'">
       </dxc-label>
       <div>
-        <dxc-select [customHandler]="false" id="rbAutoAssignAdj" ariaLabelledBy="lbl_rbAutoAssignAdj" sizes="fitContent"
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_rbAutoAssignAdj" id="rbAutoAssignAdj" sizes="fitContent"
           margin="small" formControlName="rbAutoAssignAdj">
           <dxc-select-option *ngFor="let assignAdjusters of assignAdjusterOption" value="{{assignAdjusters.value}}"
             label="{{assignAdjusters.label}}">
@@ -185,7 +184,7 @@
       </div>
     </div>
   </div>
-  <div class="row">
+  <!-- <div class="row">
     <div class="col-md-3">
       <dxc-label [text]="resources | resource: 'lblUseEventPIAtClaimLevel'" id="lbl_useEventPIAtClaimLevel">
       </dxc-label>
@@ -195,5 +194,5 @@
         </dxc-checkbox>
       </div>
     </div>
-  </div>
+  </div> -->
 </div>

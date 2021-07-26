@@ -5,7 +5,7 @@
           [text]="resources | resource: 'lblUseDataColl'" infotooltip="true"
           [infotooltiptext]="resources | resource: 'ttlUseDataColl'">
         </dxc-label>
-        <dxc-select [customHandler]="false"  id="useIncidentCollection" ariaLabelledBy="lbl_useIncidentCollection" sizes="fitContent"
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_useIncidentCollection"  id="useIncidentCollection" sizes="fitContent"
           margin="small" [iconPosition]="imageposition" formControlName="useIncidentCollection">
           <dxc-select-option *ngFor="let licence of licenceOptions" value="{{licence.value}}" label="{{licence.label}}">
           </dxc-select-option>

@@ -21,7 +21,7 @@
         <div class="col-md-4">
             <dxc-label id="lbl_autoAdjustReserveOptions" [text]="resources | resource : 'lblautomaticOrPer'"></dxc-label>
            <div>
-               <dxc-select [customHandler]="false"  id="autoAdjustReserveOptions" (onChange)="OnPercentDropdownChange()" ariaLabelledBy="lbl_autoAdjustReserveOptions" sizes="fitContent" margin="small"
+              <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_autoAdjustReserveOptions"  id="autoAdjustReserveOptions" (onChange)="OnPercentDropdownChange()" sizes="fitContent" margin="small"
                    formControlName="autoAdjustReserveOptions">
                    <dxc-select-option *ngFor="let autoAdjustReserveOptions of autoAdjustReserveOptionsList" value="{{autoAdjustReserveOptions.value}}"
                         label="{{autoAdjustReserveOptions.label}}">

@@ -3,7 +3,7 @@
         <div class="col-md-6">
             <dxc-label id="lbl_closedClaimListOptions" [text]="resources | resource : 'lblOnClaimClosed'"></dxc-label>
             <div>
-                <dxc-select [customHandler]="false"  id="closedClaimListOptions" ariaLabelledBy="lbl_closedClaimListOptions" sizes="fitContent" margin="small" formControlName="closedClaimListOptions">
+               <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_closedClaimListOptions" id="closedClaimListOptions" sizes="fitContent" margin="small" formControlName="closedClaimListOptions">
                     <dxc-select-option *ngFor="let closeReserveOptions of closeReserveOptionsList" value="{{closeReserveOptions.value}}" label="{{closeReserveOptions.label}}">
                     </dxc-select-option>
                 </dxc-select>

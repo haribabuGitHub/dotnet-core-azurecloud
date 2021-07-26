@@ -11,7 +11,7 @@
     <div class="col-md-4">
       <dxc-label id="lbl_policyDuplicateCriteria" [text]="resources | resource : 'lblPolDuplicateCrt'"></dxc-label>
       <div>
-        <dxc-select [customHandler]="false"  sizes="fitContent" ariaLabelledBy="lbl_policyDuplicateCriteria" id="policyDuplicateCriteria" margin="small" [value]="policyDuplicateCriteriaList.label" formControlName="policyDuplicateCriteria">
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_policyDuplicateCriteria" sizes="fitContent" id="policyDuplicateCriteria" margin="small" [value]="policyDuplicateCriteriaList.label" formControlName="policyDuplicateCriteria">
           <dxc-select-option *ngFor="let policyDuplicateCriteria of policyDuplicateCriteriaList" value="{{policyDuplicateCriteria.value}}" label="{{policyDuplicateCriteria.label}}">
           </dxc-select-option>
         </dxc-select>

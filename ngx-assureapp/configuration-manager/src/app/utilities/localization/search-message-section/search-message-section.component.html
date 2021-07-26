@@ -3,8 +3,8 @@
     <div class="col-md-4 ml-3">
       <dxc-label [text]="resources | resource: 'msgCategoryHeader'" id="lbl_menuResourceTypeList">
       </dxc-label>
-      <dxc-select [customHandler]="false"  sizes="fitContent" margin="small" (onChange)="loadSearchResources($event)"
-        formControlName="selectedSearchType" id="searchTypeList" arialabelledby="lbl_searchTypeList">
+     <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_searchTypeList" sizes="fitContent" margin="small" (onChange)="loadSearchResources($event)"
+        formControlName="selectedSearchType" id="searchTypeList" arialabelledby="">
         <dxc-select-option *ngFor="let list of listObje" value="{{list.value}}" label="{{list.label}}">
           <dxc-option-icon>
             <mat-icon class="mat-icon material-icons">category</mat-icon>
@@ -17,8 +17,8 @@
       <dxc-label class="float-left" [text]="resources | resource: 'msgAdminTableHeader'"
         id="lbl_menuResourceAdminTypeList">
       </dxc-label>
-      <dxc-select [customHandler]="false"  sizes="fitContent" margin="small" (onChange)="loadAdminTrackSearchResources($event)"
-        formControlName="selectedAdminTrackType" id="AdminTrackTypeList" arialabelledby="lbl_menuResourceAdminTypeList">
+     <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_menuResourceAdminTypeList" sizes="fitContent" margin="small" (onChange)="loadAdminTrackSearchResources($event)"
+        formControlName="selectedAdminTrackType" id="AdminTrackTypeList" arialabelledby="">
         <dxc-select-option *ngFor="let listAdmintrack of listAdmintrackObje" value="{{listAdmintrack.value}}"
           label="{{listAdmintrack.label}}">
         </dxc-select-option>
@@ -149,9 +149,9 @@
                   <dxc-label class="float-left" text="Group Resource" id="lbl_menuResourceGroupList">
                   </dxc-label>
                   <div>
-                    <dxc-select [customHandler]="false"  sizes="fitContent" margin="small" (onChange)="GroupChange($event)"
+                   <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_menuResourceGroupList" sizes="fitContent" margin="small" (onChange)="GroupChange($event)"
                       formControlName="groupOptionsList" id="groupOptionsList"
-                      arialabelledby="lbl_menuResourceGroupList">
+                      arialabelledby="">
                       <dxc-select-option *ngFor="let groupOption of groupOptions" value="{{groupOption.value}}"
                         label="{{groupOption.label}}">
                       </dxc-select-option>

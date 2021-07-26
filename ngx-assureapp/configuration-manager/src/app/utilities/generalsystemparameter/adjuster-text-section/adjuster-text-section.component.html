@@ -13,8 +13,8 @@
       <dxc-label id="lbl_documentAttachNotificationOption"
         [text]="resources | resource: 'lblDocumentAttachNotificationOption'"></dxc-label>
       <div>
-        <dxc-select [customHandler]="false"  labelPosition="after" id="documentAttachNotificationOption"
-          ariaLabelledBy="lbl_documentAttachNotificationOption" formControlName="documentAttachNotificationOption">
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_documentAttachNotificationOption" labelPosition="after" id="documentAttachNotificationOption"
+          formControlName="documentAttachNotificationOption">
           <dxc-select-option *ngFor="let docAttachNotificationOption of docAttachNotificationOptionList"
             value="{{docAttachNotificationOption.value}}" label="{{docAttachNotificationOption.label}}">
           </dxc-select-option>
@@ -25,7 +25,7 @@
     <div class="col-md-3">
       <dxc-label id="lbl_notifyAdjuterOption" [text]="resources | resource: 'lblNotifyAdjuterOption'"></dxc-label>
       <div>
-        <dxc-select [customHandler]="false"  labelPosition="after" id="notifyAdjuterOption" ariaLabelledBy="lbl_notifyAdjuterOption"
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_notifyAdjuterOption" labelPosition="after" id="notifyAdjuterOption"
           formControlName="notifyAdjuterOption">
           <dxc-select-option *ngFor="let notifyAdjusterOption of notifyAdjusterOptionList"
             value="{{notifyAdjusterOption.value}}" label="{{notifyAdjusterOption.label}}">

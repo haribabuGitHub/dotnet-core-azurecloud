@@ -28,7 +28,7 @@
                   <div *ngIf="isTpaProcess">
                     <dxc-label [text]="lbl_TPAType" id="lbl_selectedTPAType">
                     </dxc-label>
-                    <dxc-select ariaLabelledBy="lbl_TPAType" id="selectedTPAType" sizes="fitContent" margin="small"
+                   <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_TPAType" id="selectedTPAType" sizes="fitContent" margin="small"
                       (onChange)='onTpaTypeChange($event)' formControlName="selectedTPAType">
                       <dxc-select-option *ngFor="let tpaImportTable of tpaImportTables" value="{{tpaImportTable.value}}"
                         label="{{tpaImportTable.label}}">
@@ -37,22 +37,20 @@
                   </div>
                   <dxc-label [text]="lbl_codeType" id="lbl_codeType">
                   </dxc-label>
-                  <dxc-select ariaLabelledBy="lbl_codeType" id="selectedCodeType" sizes="fitContent" margin="small"
+                 <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_codeType" id="selectedCodeType" sizes="fitContent" margin="small"
                     (onChange)='onCodeTypeChange($event)' formControlName="selectedCodeType">
                     <dxc-select-option *ngFor="let codeTypeTable of codeTypeTables" value="{{codeTypeTable.value}}"
                       label="{{codeTypeTable.label}}">
                     </dxc-select-option>
                   </dxc-select>
-
                   <dxc-label [text]="lbl_RMCode" id="lbl_RMCode">
                   </dxc-label>
-                  <dxc-select ariaLabelledBy="lbl_RMCode" id="selectedRMCodeType" sizes="fitContent" margin="small"
+                 <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_RMCode" id="selectedRMCodeType" sizes="fitContent" margin="small"
                     (onChange)='onRMCodeTypeChange($event)' formControlName="selectedRMCodeType">
                     <dxc-select-option *ngFor="let rmCodeTable of rmCodeTables" value="{{rmCodeTable.value}}"
                       label="{{rmCodeTable.label}}">
                     </dxc-select-option>
                   </dxc-select>
-
                 </div>
               </div>
               <div class="col-md-9 col-xl-9 mb-4">
