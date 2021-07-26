@@ -2163,4 +2163,8 @@
     <item id="view" funcid="670001" />
     <item id="update" funcid="670002" />
   </global360>
+  <jurispreparerinfo funcid="910000">
+    <item id="view" funcid="910001" />
+    <item id="update" funcid="910002" />
+  </jurispreparerinfo>
 </rm>

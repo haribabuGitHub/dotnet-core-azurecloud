@@ -1,22 +1,20 @@
-﻿
+﻿// <copyright file="MenuHelper.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
 namespace Utilities.API.Helpers
 {
     using System;
     using System.Collections.Generic;
-    using System.Dynamic;
     using System.IO;
     using System.Linq;
-    using System.Text;
     using System.Xml.Linq;
     using Claims.Common;
-    using Claims.Db;
     using Claims.Models;
     using Claims.Security;
     using Claims.Settings;
-    using Utilities.Application.Models;
     using Microsoft.AspNetCore.Hosting;
-    using Microsoft.AspNetCore.Routing;
     using Microsoft.Extensions.Configuration;
+    using Utilities.Application.Models;
 
     /// <summary>
     /// LOBCode.
@@ -108,10 +106,16 @@ namespace Utilities.API.Helpers
         /// Supplemental Func Id.
         /// </summary>
         private const int SUPPLEMENTALFUNCID = 630000;
+
         /// <summary>
         /// Jurisdiction Func Id.
         /// </summary>
         private const int JURISDICTIONFUNCID = 660000;
+
+        /// <summary>
+        /// Juris Preparer Info.
+        /// </summary>
+        private const int JURISPPREPARERFUNCID = 910000;
 
         /// <summary>
         /// Jurisdiction Func Id.
@@ -122,10 +126,12 @@ namespace Utilities.API.Helpers
         /// Admintables Func Id.
         /// </summary>
         private const int ADMINTRACKFUNCID = 640000;
+
         /// <summary>
         /// System Admintables Func Id.
         /// </summary>
         private const int SYSTEMADMINTRACKFUNCID = 650000;
+
         /// <summary>
         /// General System Parameter Func Id.
         /// </summary>
@@ -152,7 +158,7 @@ namespace Utilities.API.Helpers
         private const int SCRIPTEDITOR = 690000;
 
         /// <summary>
-        /// Localization Setup
+        /// Localization Setup.
         /// </summary>
         private const int LOCALIZATION = 700000;
 
@@ -177,6 +183,25 @@ namespace Utilities.API.Helpers
         private XDocument xDoc = null;
 
         /// <summary>
+        /// Gets Utility Menu.
+        /// </summary>
+        private XDocument UtilitiesMenuDoc
+        {
+            get
+            {
+                lock (LockObject)
+                {
+                    if (this.xDoc is null)
+                    {
+                        this.xDoc = XDocument.Load(Path.Combine(this.hostingEnv.ContentRootPath, Path.Combine("App_Data", "UXMDIMenu.xml")));
+                    }
+
+                    return this.xDoc;
+                }
+            }
+        }
+
+        /// <summary>
         /// Gets Menu List.
         /// </summary>
         /// <param name="hosting">hosting.</param>
@@ -189,48 +214,41 @@ namespace Utilities.API.Helpers
             MenuList menuList = new MenuList();
             Menu menu = new Menu();
             List<MenuItem> menuItems = new List<MenuItem>();
-            try
+            SysSettings objSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStringKeys);
+            this.hostingEnv = hosting;
+            List<XNode> element = this.UtilitiesMenuDoc.Descendants("item").Where(e => e.Attribute("zone") != null &&
+            string.Equals(e.Attribute("zone").Value, "utilities", StringComparison.InvariantCultureIgnoreCase)).DescendantNodes().Distinct().ToList();
+
+            if (element != null)
             {
-                SysSettings objSettings = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configKeys, connectionStringKeys);
-                this.hostingEnv = hosting;
-                List<XNode> element = this.UtilitiesMenuDoc.Descendants("item").Where(e => e.Attribute("zone") != null &&
-                string.Equals(e.Attribute("zone").Value, "utilities", StringComparison.InvariantCultureIgnoreCase)).DescendantNodes().Distinct().ToList();
-
-                if (element != null)
+                MenuItem lastMenuItem = new MenuItem();
+                foreach (XNode x in element)
                 {
-                    MenuItem lastMenuItem = new MenuItem();
-                    foreach (XNode x in element)
+                    MenuItem item = new MenuItem();
+                    XElement xItem = (XElement)x;
+                    item.Title = xItem.Attribute("title").Value;
+                    item.Visible = xItem.Attribute("visible").Value;
+                    item.IconName = xItem.Attribute("iconName")?.Value;
+                    item.SystemName = xItem.Attribute("sysName").Value;
+                    item.SystemModuleName = xItem.Attribute("sysModuleName")?.Value;
+                    item.Href = xItem.Attribute("href").Value;
+                    item.IsHideSM = Conversion.ConvertStrToBool(xItem.Attribute("isHideSmall")?.Value);
+                    if (string.IsNullOrEmpty(item.Href))
                     {
-                        MenuItem item = new MenuItem();
-                        XElement xItem = (XElement)x;
-                        item.Title = xItem.Attribute("title").Value;
-                        item.Visible = xItem.Attribute("visible").Value;
-                        item.IconName = xItem.Attribute("iconName")?.Value;
-                        item.SystemName = xItem.Attribute("sysName").Value;
-                        item.SystemModuleName = xItem.Attribute("sysModuleName")?.Value;
-                        item.Href = xItem.Attribute("href").Value;
-                        item.IsHideSM = Conversion.ConvertStrToBool(xItem.Attribute("isHideSmall")?.Value);
-                        if (string.IsNullOrEmpty(item.Href))
-                        {
-                            item.SubMenu = new List<MenuItem>();
-                            lastMenuItem = item;
-                            menuItems.Add(item);
-                        }
-                        else if (this.IsAllowed(item.SystemModuleName, objSettings, userLogin))
-                        {
-                            lastMenuItem.SubMenu.Add(item);
-                        }
+                        item.SubMenu = new List<MenuItem>();
+                        lastMenuItem = item;
+                        menuItems.Add(item);
                     }
-
-                    menu.MenuList = menuItems.Where(x => x.SubMenu.Count > 0).ToList();
+                    else if (this.IsAllowed(item.SystemModuleName, objSettings, userLogin))
+                    {
+                        lastMenuItem.SubMenu.Add(item);
+                    }
                 }
 
-                menuList.Embedded = menu;
+                menu.MenuList = menuItems.Where(x => x.SubMenu.Count > 0).ToList();
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
+
+            menuList.Embedded = menu;
 
             return menuList;
         }
@@ -243,96 +261,34 @@ namespace Utilities.API.Helpers
         /// <returns>Is Allowed.</returns>
         private bool IsAllowed(string systemModuleName, SysSettings objSettings, UserLogin userLogin)
         {
-            bool isAllowed = default(bool);
             UtilitiesHelper objHelper = new UtilitiesHelper();
-            switch (systemModuleName)
+            bool isAllowed = systemModuleName switch
             {
-                case "claimgc":
-                    isAllowed = objSettings.UseGCLOB
-                        && objHelper.GetSecuritySettings(GCFUNCID, 1, userLogin.ClientId, userLogin);
-                    break;
-                case "claimhc":
-                    isAllowed = objSettings.UseHCLOB && objHelper.GetSecuritySettings(HCFUNCID, 1, userLogin.ClientId, userLogin);
-                    break;
-                case "claimlc":
-                    isAllowed = objSettings.UseLCLOB && objHelper.GetSecuritySettings(LCFUNCID, 1, userLogin.ClientId, userLogin);
-                    break;
-                case "claimdi":
-                    isAllowed = objSettings.UseDILOB && objHelper.GetSecuritySettings(DIFUNCID, 1, userLogin.ClientId, userLogin);
-                    break;
-                case "claimpc":
-                    isAllowed = objSettings.UsePCLOB && objHelper.GetSecuritySettings(PCFUNCID, 1, userLogin.ClientId, userLogin);
-                    break;
-                case "claimva":
-                    isAllowed = objSettings.UseVALOB && objHelper.GetSecuritySettings(VAFUNCID, 1, userLogin.ClientId, userLogin);
-                    break;
-                case "claimwc":
-                    isAllowed = objSettings.UseWCLOB && objHelper.GetSecuritySettings(WCFUNCID, 1, userLogin.ClientId, userLogin);
-                    break;
-                case "paymentparametersetup":
-                    isAllowed = objHelper.GetSecuritySettings(PAYMENTFUNCID, 1, userLogin.ClientId, userLogin);
-                    break;
-                case "AdministrativeTracking":
-                    isAllowed = objHelper.GetSecuritySettings(ADMINTRACKFUNCID, 1, userLogin.ClientId, userLogin);
-                    break;
-                case "SysAdministrativeTracking":
-                    isAllowed = objHelper.GetSecuritySettings(SYSTEMADMINTRACKFUNCID, 1, userLogin.ClientId, userLogin);
-                    break;
-                case "SupplementalData":
-                    isAllowed = objHelper.GetSecuritySettings(SUPPLEMENTALFUNCID, 1, userLogin.ClientId, userLogin);
-                    break;
-                case "JurisdictionalData":
-                    isAllowed = objHelper.GetSecuritySettings(JURISDICTIONFUNCID, 1, userLogin.ClientId, userLogin);
-                    break;
-                case "querydesigner":
-                    isAllowed = objHelper.GetSecuritySettings(QUERYDESIGNER, 1, userLogin.ClientId, userLogin);
-                    break;
-                case "generalsystemparametersetup":
-                    isAllowed = objHelper.GetSecuritySettings(GSPFUNCID, 1, userLogin.ClientId, userLogin);
-                    break;
-                case "digital360setup":
-                    isAllowed =objSettings.UseDigital360 && objHelper.GetSecuritySettings(GLOBAL360FUNCID, 1, userLogin.ClientId, userLogin);
-                    break;
-                case "coderelationships":
-                    isAllowed = objHelper.GetSecuritySettings(CRFUNCID, 1, userLogin.ClientId, userLogin);
-                    break;
-                case "maintenancemode":
-                    isAllowed = objHelper.GetSecuritySettings(MMFUNCID, 1, userLogin.ClientId, userLogin);
-                    break;
-                case "thirdpartysetup":
-                    isAllowed = objHelper.GetSecuritySettings(TPSFUNCID, 1, userLogin.ClientId, userLogin);
-                    break;
-                case "scripteditor":
-                    isAllowed = objSettings.UseScriptEditor && objHelper.GetSecuritySettings(SCRIPTEDITOR, 1, userLogin.ClientId, userLogin);
-                    break;
-                case "localization":
-                    isAllowed = objHelper.GetSecuritySettings(LOCALIZATION, 1, userLogin.ClientId, userLogin);
-                    break;
-                default:
-                    isAllowed = true;
-                    break;
-            }
-
+                "claimgc" => objSettings.UseGCLOB
+                                       && objHelper.GetSecuritySettings(GCFUNCID, 1, userLogin.ClientId, userLogin),
+                "claimhc" => objSettings.UseHCLOB && objHelper.GetSecuritySettings(HCFUNCID, 1, userLogin.ClientId, userLogin),
+                "claimlc" => objSettings.UseLCLOB && objHelper.GetSecuritySettings(LCFUNCID, 1, userLogin.ClientId, userLogin),
+                "claimdi" => objSettings.UseDILOB && objHelper.GetSecuritySettings(DIFUNCID, 1, userLogin.ClientId, userLogin),
+                "claimpc" => objSettings.UsePCLOB && objHelper.GetSecuritySettings(PCFUNCID, 1, userLogin.ClientId, userLogin),
+                "claimva" => objSettings.UseVALOB && objHelper.GetSecuritySettings(VAFUNCID, 1, userLogin.ClientId, userLogin),
+                "claimwc" => objSettings.UseWCLOB && objHelper.GetSecuritySettings(WCFUNCID, 1, userLogin.ClientId, userLogin),
+                "paymentparametersetup" => objHelper.GetSecuritySettings(PAYMENTFUNCID, 1, userLogin.ClientId, userLogin),
+                "AdministrativeTracking" => objHelper.GetSecuritySettings(ADMINTRACKFUNCID, 1, userLogin.ClientId, userLogin),
+                "SysAdministrativeTracking" => objHelper.GetSecuritySettings(SYSTEMADMINTRACKFUNCID, 1, userLogin.ClientId, userLogin),
+                "SupplementalData" => objHelper.GetSecuritySettings(SUPPLEMENTALFUNCID, 1, userLogin.ClientId, userLogin),
+                "JurisdictionalData" => objHelper.GetSecuritySettings(JURISDICTIONFUNCID, 1, userLogin.ClientId, userLogin),
+                "querydesigner" => objHelper.GetSecuritySettings(QUERYDESIGNER, 1, userLogin.ClientId, userLogin),
+                "generalsystemparametersetup" => objHelper.GetSecuritySettings(GSPFUNCID, 1, userLogin.ClientId, userLogin),
+                "digital360setup" => objSettings.UseDigital360 && objHelper.GetSecuritySettings(GLOBAL360FUNCID, 1, userLogin.ClientId, userLogin),
+                "coderelationships" => objHelper.GetSecuritySettings(CRFUNCID, 1, userLogin.ClientId, userLogin),
+                "maintenancemode" => objHelper.GetSecuritySettings(MMFUNCID, 1, userLogin.ClientId, userLogin),
+                "thirdpartysetup" => objHelper.GetSecuritySettings(TPSFUNCID, 1, userLogin.ClientId, userLogin),
+                "scripteditor" => objSettings.UseScriptEditor && objHelper.GetSecuritySettings(SCRIPTEDITOR, 1, userLogin.ClientId, userLogin),
+                "localization" => objHelper.GetSecuritySettings(LOCALIZATION, 1, userLogin.ClientId, userLogin),
+                "jurispreparerinfo" => objHelper.GetSecuritySettings(JURISPPREPARERFUNCID, 1, userLogin.ClientId, userLogin),
+                _ => true,
+            };
             return isAllowed;
-        }
-
-        /// <summary>
-        /// Gets Utility Menu.
-        /// </summary>
-        private XDocument UtilitiesMenuDoc
-        {
-            get
-            {
-                lock (LockObject)
-                {
-                    if (object.ReferenceEquals(this.xDoc, null))
-                    {
-                        this.xDoc = XDocument.Load(Path.Combine(this.hostingEnv.ContentRootPath, Path.Combine("App_Data", "UXMDIMenu.xml")));
-                    }
-
-                    return this.xDoc;
-                }
-            }
         }
     }
 }
