@@ -69,6 +69,44 @@
         </dxc-input-text>
       </div>
     </div>
+  </div> 
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label id="lbl_CopartApsAuthUrl" [text]="resources | resource: 'lblCopartAPSAuthUrl'">
+      </dxc-label>
+      <div>
+        <dxc-input-text id="copartApsAuthUrl" ariaLabelledBy="lbl_CopartApsAuthUrl"
+          formControlName="copartApsAuthUrl">
+        </dxc-input-text>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_CopartApsUrl" [text]="resources | resource: 'lblCopartAPSUrl'">
+      </dxc-label>
+      <div>
+        <dxc-input-text id="copartApsUrl" ariaLabelledBy="lbl_CopartApsUrl" formControlName="copartApsUrl">
+        </dxc-input-text>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_CopartApsUserName" [text]="resources | resource: 'lblCopartAPSUserName'">
+      </dxc-label>
+      <div>
+        <dxc-input-text id="copartApsUserName" ariaLabelledBy="lbl_CopartApsUserName" formControlName="copartApsUserName">
+        </dxc-input-text>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-3">
+      <dxc-label id="lbl_CopartApsPwd" [text]="resources | resource: 'lblCopartAPSPwd'">
+      </dxc-label>
+      <div>
+        <dxc-input-text id="copartApsPwd" ariaLabelledBy="lbl_CopartApsPwd" [isMasked]="'true'"
+          formControlName="copartApsPwd">
+        </dxc-input-text>
+      </div>
+    </div>
   </div>
   <dxc-activationcode *ngIf="isVisible" [label]="label" [value]="activateValue" isCloseVisible="true"
     [name]="moduleName" (onClose)="closeClick($event)"></dxc-activationcode>
