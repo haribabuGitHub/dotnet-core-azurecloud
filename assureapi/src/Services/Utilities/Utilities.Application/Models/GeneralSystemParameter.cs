@@ -3110,6 +3110,42 @@ namespace Utilities.Application.Models
         
         public string CopartUrl { get; set; }
 
+        /// Gets or sets the CopartApsAuthUrl.
+        /// </summary>
+        /// <value>
+        /// The CopartApsAuthUrl.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CopartApsAuthUrl']")]
+
+        public string CopartApsAuthUrl { get; set; }
+
+        /// Gets or sets the CopartApsUrl.
+        /// </summary>
+        /// <value>
+        /// The CopartApsUrl.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CopartApsUrl']")]
+
+        public string CopartApsUrl { get; set; }
+
+        /// Gets or sets the CopartApsUserName.
+        /// </summary>
+        /// <value>
+        /// The CopartApsUserName.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CopartApsUserName']")]
+
+        public string CopartApsUserName { get; set; }
+
+        /// Gets or sets the CopartApsPwd.
+        /// </summary>
+        /// <value>
+        /// The CopartApsPwd.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='CopartApsPwd']")]
+
+        public string CopartApsPwd { get; set; }
+
         /// <summary>
         /// Gets or sets the UseWorkflow.
         /// </summary>

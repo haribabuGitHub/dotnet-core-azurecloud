@@ -381,7 +381,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 { "CopartUrl", "CPRT_API_URL" },
                 { "UseWorkflow", "USE_WORKFLOW" },
                 { "WorkflowUrl", "WORKFLOW_URL" },
-
+                { "CopartApsAuthUrl", "CPRT_APS_AUTH_URL"},
+                { "CopartApsUrl", "CPRT_APS_URL"},
+                {"CopartApsUserName", "CPRT_APS_USERNAME"},
+                {"CopartApsPwd", "CPRT_APS_PWD"},
                 {"UseOneInc", "USE_ONE_INC"},
                 {"OneIncUrl", "ONE_INC_URL"},
                 {"OneIncUserId", "ONE_INC_USER_ID"},

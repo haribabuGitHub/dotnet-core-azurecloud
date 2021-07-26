@@ -1,6 +1,7 @@
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, OnDestroy } from '@angular/core';
 import { Subscription } from 'rxjs';
+import { take } from 'rxjs/operators';
 import { DxcActivationCode } from '@dxc-technology/halstack-angular';
 
 
@@ -10,7 +11,7 @@ import { DxcActivationCode } from '@dxc-technology/halstack-angular';
   templateUrl: './copart-section.component.html',
   styleUrls: ['./copart-section.component.scss']
 })
-export class CopartSectionComponent implements OnInit {
+export class CopartSectionComponent implements OnInit, OnDestroy {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
@@ -21,6 +22,11 @@ export class CopartSectionComponent implements OnInit {
   moduleName = '';
  
   constructor() { }
+  ngOnDestroy(): void {
+    if (this.checkCopartCriteriaSubscription != null) {
+      this.checkCopartCriteriaSubscription.unsubscribe();
+    }
+  }
 
 
   ngOnInit() {
@@ -34,33 +40,45 @@ export class CopartSectionComponent implements OnInit {
       this.parentFormGroup.get('copartVendorCode').enable();    
       this.parentFormGroup.get('copartSellerCodeSold').enable();
       this.parentFormGroup.get('copartUrl').enable();
-      
-       }
-       else 
-       {
-     this.isVisible = false;
-     this.activateValue = false;
-     this.moduleName = '';
-     this.parentFormGroup.get('copartThirdPartyInterface').disable();
-     this.parentFormGroup.get('copartThirdPartyInterface').setValue('');
-     this.parentFormGroup.get('copartCompanyCode').disable();
-     this.parentFormGroup.get('copartCompanyCode').setValue('');
-     this.parentFormGroup.get('copartSellerCodeAppraised').disable();
-     this.parentFormGroup.get('copartSellerCodeAppraised').setValue('');
-     this.parentFormGroup.get('copartVendorCode').disable();
-     this.parentFormGroup.get('copartVendorCode').setValue('');
-     this.parentFormGroup.get('copartSellerCodeSold').disable();
-     this.parentFormGroup.get('copartSellerCodeSold').setValue('');
-     this.parentFormGroup.get('copartUrl').disable();
-     this.parentFormGroup.get('copartUrl').setValue('');
-       
-  }
+      this.parentFormGroup.get('copartApsAuthUrl').enable();
+      this.parentFormGroup.get('copartApsUrl').enable();
+      this.parentFormGroup.get('copartApsUserName').enable();
+      this.parentFormGroup.get('copartApsPwd').enable();
+
+    }
+    else {
+      this.isVisible = false;
+      this.activateValue = false;
+      this.moduleName = '';
+      this.parentFormGroup.get('copartThirdPartyInterface').disable();
+      this.parentFormGroup.get('copartThirdPartyInterface').setValue('');
+      this.parentFormGroup.get('copartCompanyCode').disable();
+      this.parentFormGroup.get('copartCompanyCode').setValue('');
+      this.parentFormGroup.get('copartSellerCodeAppraised').disable();
+      this.parentFormGroup.get('copartSellerCodeAppraised').setValue('');
+      this.parentFormGroup.get('copartVendorCode').disable();
+      this.parentFormGroup.get('copartVendorCode').setValue('');
+      this.parentFormGroup.get('copartSellerCodeSold').disable();
+      this.parentFormGroup.get('copartSellerCodeSold').setValue('');
+      this.parentFormGroup.get('copartUrl').disable();
+      this.parentFormGroup.get('copartUrl').setValue('');
+      this.parentFormGroup.get('copartUrl').setValue('');
+      this.parentFormGroup.get('copartApsAuthUrl').disable();
+      this.parentFormGroup.get('copartApsAuthUrl').setValue('');
+      this.parentFormGroup.get('copartApsUrl').disable();
+      this.parentFormGroup.get('copartApsUrl').setValue('');
+      this.parentFormGroup.get('copartApsUserName').disable();
+      this.parentFormGroup.get('copartApsUserName').setValue('');
+      this.parentFormGroup.get('copartApsPwd').disable();
+      this.parentFormGroup.get('copartApsPwd').setValue('');
 
 
-    this.checkCopartCriteriaSubscription = this.parentFormGroup.get('useCopart').valueChanges.subscribe((val) => {
-      if (val !== undefined && val) 
-      { 
-        
+    }
+
+
+    this.checkCopartCriteriaSubscription = this.parentFormGroup.get('useCopart').valueChanges.pipe(take(1)).subscribe((val) => {
+      if (val !== undefined && val) {
+
         this.isVisible = true;
         this.activateValue = true;
         this.moduleName = 'useCopart';
@@ -71,7 +89,10 @@ export class CopartSectionComponent implements OnInit {
         this.parentFormGroup.get('copartVendorCode').enable();
         this.parentFormGroup.get('copartSellerCodeSold').enable();    
         this.parentFormGroup.get('copartUrl').enable();
-        
+        this.parentFormGroup.get('copartApsAuthUrl').enable();
+        this.parentFormGroup.get('copartApsUrl').enable();
+        this.parentFormGroup.get('copartApsUserName').enable();
+        this.parentFormGroup.get('copartApsPwd').enable();  
        } 
        else {
         
@@ -91,6 +112,15 @@ export class CopartSectionComponent implements OnInit {
         this.parentFormGroup.get('copartSellerCodeSold').setValue('');
         this.parentFormGroup.get('copartUrl').disable();
         this.parentFormGroup.get('copartUrl').setValue('');
+        this.parentFormGroup.get('copartApsAuthUrl').disable();
+        this.parentFormGroup.get('copartApsAuthUrl').setValue('');
+        this.parentFormGroup.get('copartApsUrl').disable();
+        this.parentFormGroup.get('copartApsUrl').setValue('');
+        this.parentFormGroup.get('copartApsUserName').disable();
+        this.parentFormGroup.get('copartApsUserName').setValue('');
+        this.parentFormGroup.get('copartApsPwd').disable();
+        this.parentFormGroup.get('copartApsPwd').setValue('');
+
        
       }
     });
@@ -108,9 +138,5 @@ export class CopartSectionComponent implements OnInit {
     this.label = '';
     this.activateValue = false;
     this.isVisible = false;
-  }
-
-  ngOnDestroy(){
-    this.checkCopartCriteriaSubscription.unsubscribe();
   }
 }
