@@ -1,8 +1,8 @@
-<dxc-modal-form [formName]="editorForm" [ariaLabel]="{{resources.lblEditor?.description + scriptModel  + ' and ' + currentModel.label}}" [ariaDescribedBy]="'header2'">
+<dxc-modal-form [formName]="editorForm" [ariaLabel]="{{resources.lblEditor?.description + scriptModel   + resources.lblAnd?.description  + currentModel.label}}" [ariaDescribedBy]="'header2'">
   <div class="form-group" [formGroup]="editorForm">
     <div class="header">
       <div id="header1" tabindex="" class="iconPostionLft" role="heading"
-        attr.aria-label="{{resources.lblEditor?.description + scriptModel  + ' and ' + currentModel.label}}"
+        attr.aria-label="{{resources.lblEditor?.description + scriptModel  + resources.lblAnd?.description  + currentModel.label}}"
         autofocus="true">
         <h5>
           {{resources | resource: 'lblEditor'}}
