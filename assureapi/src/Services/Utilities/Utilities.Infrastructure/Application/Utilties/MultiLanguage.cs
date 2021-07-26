@@ -776,22 +776,20 @@ namespace Claims.Application.RMUtilities
                 }
             }
 
-            SaveInnerXmlList(p_objXmlDocument, multiParamStruct);
+            SaveInnerXmlList(p_objXmlDocument, sTemp, multiParamStruct);
             
         }
 
-        private void SaveInnerXmlList(XmlDocument p_objXmlDocument, MultiParamStruct multiParamStruct)
+        private void SaveInnerXmlList(XmlDocument p_objXmlDocument, string sTemp, MultiParamStruct multiParamStruct)
         {
             XmlElement objElm;
             DbWriter dbr = null;
             string sql;
-            string sTemp = string.Empty;
             
             sql = "SELECT * FROM PHONE_FORMAT WHERE COUNTRY_ID=" + multiParamStruct.sRowId;
             using (DbReader objRead = DbFactory.GetDbReader(this.connectString, sql))
             {
-                using ( dbr = DbFactory.GetDbWriter(this.connectString))
-                {
+                dbr = DbFactory.GetDbWriter(this.connectString);
                     dbr.Tables.Add("PHONE_FORMAT");
                     if (objRead.Read())
                     {
@@ -804,15 +802,13 @@ namespace Claims.Application.RMUtilities
                     dbr.Fields.Add("PHONE_FORMATDESC", sTemp);
                     dbr.Execute();
                     dbr.Reset(true);
-                }
             }
             if (multiParamStruct.isDefaultCountry)
             {
                 sql = "SELECT * FROM PHONE_FORMAT WHERE COUNTRY_ID=-1";
                 using (DbReader objRead = DbFactory.GetDbReader(this.connectString, sql))
                 {
-                    using (dbr = DbFactory.GetDbWriter(this.connectString))
-                    {
+                    dbr = DbFactory.GetDbWriter(this.connectString);
                         dbr.Tables.Add("PHONE_FORMAT");
 
                         if (objRead.Read())
@@ -827,7 +823,6 @@ namespace Claims.Application.RMUtilities
                         dbr.Fields.Add("PHONE_FORMATDESC", sTemp);
                         dbr.Execute();
                         dbr.Reset(true);
-                    }
                 }
             }
             objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='ZipCodeFormats']");
@@ -841,14 +836,13 @@ namespace Claims.Application.RMUtilities
                     objElm.InnerText = sTemp;
                 }
             }
-            SaveData(multiParamStruct);            
+            SaveData(sTemp, multiParamStruct);            
         }
 
-        private void SaveData(MultiParamStruct multiParamStruct)
+        private void SaveData(string sTemp, MultiParamStruct multiParamStruct)
         {   
             DbWriter dbr = null;
             string sql;
-            string sTemp = string.Empty;
             
             sql = "SELECT * FROM ZIPCODE_FORMAT WHERE COUNTRY_ID=" + multiParamStruct.sRowId;
             using (DbReader objRead = DbFactory.GetDbReader(this.connectString, sql))
@@ -892,13 +886,13 @@ namespace Claims.Application.RMUtilities
         }
 
         private void SaveInnerData(MultiParamStruct multiParamStruct)
-        {            
-           DbFactory.ExecuteNonQuery(this.connectString, string.Format("DELETE FROM GST_SETTING WHERE COUNTRY_ID='{0}'", multiParamStruct.sRowId));
-           using (DbWriter dbr = DbFactory.GetDbWriter(this.connectString))
-           {  
+        {
+            DbWriter dbr = null;
+            DbFactory.ExecuteNonQuery(this.connectString, string.Format("DELETE FROM GST_SETTING WHERE COUNTRY_ID='{0}'", multiParamStruct.sRowId));
+            dbr = DbFactory.GetDbWriter(this.connectString);
             if (multiParamStruct.isDefaultCountry)
             {
-                DbFactory.ExecuteNonQuery(this.connectString, "DELETE FROM GST_SETTING WHERE COUNTRY_ID='-1'");                
+                DbFactory.ExecuteNonQuery(this.connectString, "DELETE FROM GST_SETTING WHERE COUNTRY_ID='-1'");       
             }
             dbr.Tables.Add("GST_SETTING");
             dbr.Fields.Add("COUNTRY_ID", multiParamStruct.sRowId);
@@ -949,7 +943,6 @@ namespace Claims.Application.RMUtilities
 
                 dbr.Execute();
                 dbr.Reset(true);
-            }
            }
 
         }
