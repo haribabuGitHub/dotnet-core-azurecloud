@@ -87,7 +87,7 @@ namespace Utilities.API.Helpers
                 lstLicenseModule.Add(objActivationCodeParams);
             }
 
-             if (objGeneralSystemParameter.UseOneInc && Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_ONE_INC")) != objGeneralSystemParameter.UseOneInc && this.CheckActivationCode("USEONEINC", objGeneralSystemParameter.UseOneIncActivationCode, userLogin))
+            if (objGeneralSystemParameter.UseOneInc && Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_ONE_INC")) != objGeneralSystemParameter.UseOneInc && this.CheckActivationCode("USEONEINC", objGeneralSystemParameter.UseOneIncActivationCode, userLogin))
             {
                 objActivationCodeParams = new ActivationCodeParams();
                 objActivationCodeParams.ModuleName = "USEONEINC";
@@ -245,7 +245,7 @@ namespace Utilities.API.Helpers
                 case "USEONEINC":
                     methodName = "SystemParameterAdaptor.UseOneInc";
                     break;
-                 case "USEVERISK":
+                case "USEVERISK":
                     methodName = "SystemParameterAdaptor.UseVerisk";
                     break;
                 case "USEWORKFLOW":
