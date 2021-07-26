@@ -1,8 +1,8 @@
-	 <dxc-modal-form [formName]="claimsForm" novalidate>
+	 <dxc-modal-form [formName]="claimsForm"  [ariaLabel]="resources | resource: 'headingSupplementalFieldData'" novalidate>
 	   <div class="content_wrapper card-body-main-padding">
 	     <div class="header">
 	       <div id="header1" class="d-inline-block pl-2" role="heading"
-	         [attr.aria-label]="resources | resource: 'headingSupplementalFieldData'" tabindex="0">
+	         [attr.aria-label]="resources | resource: 'headingSupplementalFieldData'">
 
 	         <h5 *ngIf="pagetitle==='supplementaltables'">{{resources | resource: 'headingSupplementalFieldData'}} [
 	           {{usertablename}} ]</h5>

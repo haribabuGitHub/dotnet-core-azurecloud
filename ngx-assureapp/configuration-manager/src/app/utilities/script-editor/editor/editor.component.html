@@ -1,9 +1,9 @@
-<dxc-modal-form [formName]="editorForm">
+<dxc-modal-form [formName]="editorForm" [ariaLabel]="{{resources.lblEditor?.description + scriptModel  + ' and ' + currentModel.label}}" [ariaDescribedBy]="'header2'">
   <div class="form-group" [formGroup]="editorForm">
     <div class="header">
       <div id="header1" tabindex="" class="iconPostionLft" role="heading"
         attr.aria-label="{{resources.lblEditor?.description + scriptModel  + ' and ' + currentModel.label}}"
-        autofocus="true" tabindex="0">
+        autofocus="true">
         <h5>
           {{resources | resource: 'lblEditor'}}
         </h5>
@@ -55,7 +55,6 @@
                   <mat-hint class="hint-text" [attr.aria-label]="resources | resource: 'hinttext'" tabindex="0">
                     {{resources | resource: 'hinttext'}}
                   </mat-hint>
-
                 </div>
               </div>
               <div class="row">
@@ -116,8 +115,6 @@
     </div>
   </div>
 </dxc-modal-form>
-
-
 <ng-container *ngIf="isTemplateExpanded">
   <dxc-dialog #activationdialog ariaLabelledBy="lblActivationCode" [isCloseVisible]="true"
     (onCloseClick)="closeTemplateDialog()">
@@ -155,8 +152,6 @@
     </div>
   </dxc-dialog>
 </ng-container>
-
-
 <ng-container *ngIf="isHelpExpanded">
   <dxc-dialog #activationdialog ariaLabelledBy="lblActivationCode" [isCloseVisible]="true"
     (onCloseClick)="closeHelpTemplateDialog()">
@@ -172,7 +167,6 @@
     </div>
   </dxc-dialog>
 </ng-container>
-
 <ng-template #helpTemplatesConatiner>
   <ng-container *ngFor="let helpTemplate of helpTemplates">
     <div class="d-flex">
@@ -193,7 +187,6 @@
     <div class="line-border"></div>
   </ng-container>
 </ng-template>
-
 <ng-template #helpModelConatiner>
   <div class="row">
     <div class="col-md-10">
@@ -233,5 +226,4 @@
       <div class="line-border"></div>
     </ng-container>
   </div>
-
 </ng-template>

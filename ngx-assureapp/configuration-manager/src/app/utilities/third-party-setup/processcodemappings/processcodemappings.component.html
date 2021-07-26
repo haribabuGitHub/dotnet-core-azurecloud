@@ -1,8 +1,7 @@
-<dxc-modal-form [formName]="claimsForm" novalidate>
+<dxc-modal-form [formName]="claimsForm" [ariaLabel]="mappedName" novalidate>
   <div class="content_wrapper card-body-main-padding">
     <div class="header">
-      <div autofocus="true" [attr.aria-label]="lblTpsHeader" class="iconPostionLft" id="header1" role="heading"
-        tabindex="0">
+      <div [attr.aria-label]="lblTpsHeader" class="iconPostionLft" id="header1" role="heading">
         <!-- <h5 class="d-inline-block  ml-3 mt-3"> {{lblTpsHeader}} </h5> -->
       </div>
       <div class="iconPostionLft" [attr.aria-label]="mappedName" id="header2" role="heading" tabindex="">

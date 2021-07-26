@@ -1,7 +1,7 @@
-<dxc-modal-form [formName]="claimsForm" novalidate>
+<dxc-modal-form [formName]="claimsForm" [ariaLabel]="lblheader" novalidate>
     <div class="content_wrapper" [markjsHighlight]="searchTerm" [scrollToFirstMarked]="true">
         <div class="header">
-            <div class="iconPostionLft" id="header1" role="heading" tabindex="0">
+            <div class="iconPostionLft" id="header1" role="heading">
                 <h5>{{lblheader}}</h5>
             </div>
             <div class="iconPostionRght">
@@ -15,31 +15,26 @@
                 <div class="mat-tab-body ng-tns-c66-0 mat-tab-body-active ng-star-inserted" role="tabpanel"
                     id="mat-tab-content-0-0" aria-labelledby="mat-tab-label-0-0">
                     <div class="mat-tab-body-content ng-trigger ng-trigger-translateTab transform-content">
-                        <div _ngcontent-ckb-c6=""
-                            class="card-body card-body-display card-body-main-content ng-star-inserted">
+                        <div class="card-body card-body-display card-body-main-content ng-star-inserted">
                             <div class="col-md-3 col-sm-12 col-xs-12 mb-4">
                                 <div class="card h-100 dd-cr-wdh">
-
-                                    <dxc-label [text]="lblSenderEmail" tabindex="0" id="lbl_SenderEmail">
+                                    <dxc-label [text]="lblSenderEmail" id="lbl_SenderEmail">
                                     </dxc-label>
                                     <dxc-input-text type="text" id="emailFrom" ariaLabelledBy="lbl_SenderEmail"
                                         formControlName="emailFrom">
                                     </dxc-input-text>
-
                                     <div class="w-100">
-                                        <dxc-label tabindex="0" [text]="lblAccordEmail" id="lbl_AccordEmail">
+                                        <dxc-label [text]="lblAccordEmail" id="lbl_AccordEmail">
                                         </dxc-label>
                                         <div>
                                             <dxc-checkbox id="chkEmailAcord" ariaLabelledBy="lbl_AccordEmail"
-                                                labelPosition="after" formControlName="chkEmailAcord"
-                                                >
+                                                labelPosition="after" formControlName="chkEmailAcord">
                                             </dxc-checkbox>
                                         </div>
                                     </div>
                                     <div class="w-100">
-                                        <dxc-label tabindex="0" [text]="lblFroiEmail" id="lbl_FroiEmail">
+                                        <dxc-label [text]="lblFroiEmail" id="lbl_FroiEmail">
                                         </dxc-label>
-
                                         <div>
                                             <dxc-checkbox id="chkEmailFroi" ariaLabelledBy="lbl_FroiEmail"
                                                 labelPosition="after" formControlName="chkEmailFroi">
@@ -57,7 +52,7 @@
                                                     id="lbl_ExcludedAdjusters"></dxc-label>
                                                 <div class="btn-group buttons w-100">
                                                     <button type="button"
-                                                        [attr.aria-label]="ttmoveall+lblExcludedAdjusters" tabindex="0"
+                                                        [attr.aria-label]="ttmoveall+lblExcludedAdjusters"
                                                         class="btn moveall btn-outline-secondary btn-movetorel"
                                                         title="{{ttmoveall}}"
                                                         (click)="moveAllToRelated()">&#62;&#62;</button> </div>
@@ -73,11 +68,11 @@
                                                         {{avl.text}}</option>
                                                 </select>
                                             </div>
-                                            <div _ngcontent-deo-c60="" class="col-md-6">
+                                            <div class="col-md-6">
                                                 <dxc-label text="{{lblIncludedAdjusters}}:"
                                                     id="lbl_IncludedAdjusters"></dxc-label>
                                                 <div class="btn-group buttons w-100">
-                                                    <button type="button" tabindex="0"
+                                                    <button type="button"
                                                         [attr.aria-label]="ttmoveall+lblIncludedAdjusters"
                                                         class="btn moveall btn-outline-secondary btn-movetorel"
                                                         (click)="moveAllToAvailable()"

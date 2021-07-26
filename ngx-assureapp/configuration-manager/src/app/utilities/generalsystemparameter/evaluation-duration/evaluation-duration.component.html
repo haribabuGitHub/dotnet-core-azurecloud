@@ -4,7 +4,7 @@
     <dxc-label id="lbl_extendEvaluationMode" [text]="resources | resource: 'lblExtendEvalMode'"></dxc-label>
     <div>
       <div class="font-styling">
-      <span role="contentinfo" tabindex="0" [attr.aria-label]="resources | resource: 'lblExtendEvalMode' + ' ' + this.parentFormGroup.get('extendEvaluationMode').value + ' ' + resources | resource: 'lblExtendEvalModeDays'">
+      <span role="contentinfo" [attr.aria-label]="resources | resource: 'lblExtendEvalMode' + ' ' + this.parentFormGroup.get('extendEvaluationMode').value + ' ' + resources | resource: 'lblExtendEvalModeDays'">
         {{this.parentFormGroup.get('extendEvaluationMode').value}} {{resources | resource: 'lblExtendEvalModeDays'}}        
       </span>
       <button [matTooltip]="resources | resource: 'lblExtendEvalModeText'" id="editEvaluationTime" class="icon-border-none" (click)="openActivationCodePopup()">

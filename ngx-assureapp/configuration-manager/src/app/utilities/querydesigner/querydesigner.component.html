@@ -1,29 +1,33 @@
- <dxc-modal-form [formName]="claimsForm" novalidate>
+ <dxc-modal-form [formName]="claimsForm" [ariaLabel]="resources | resource: 'hrdSearchView'" novalidate>
    <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0" [markjsHighlight]="searchTerm"
      [scrollToFirstMarked]="true">
      <div class="header">
-       <div id="header1" tabindex="0" class="pl-2 d-inline-block" role="heading"
+       <div id="header1" class="pl-2 d-inline-block" role="heading"
          [attr.aria-label]="resources | resource: 'hrdSearchView'">
-        <h5>{{resources | resource: 'hrdSearchView'}}</h5>
+         <h5>{{resources | resource: 'hrdSearchView'}}</h5>
        </div>
        <div class="text-right float-right" *ngIf="!showWizard && isUpdatePermission">
-		 <dxc-button mode="secondary" class="back-screen" size="small" matTooltip="{{resources | resource: 'tCreateView'}}" 
-           tooltip-placement="bottom-left"  (onClick)="createSearch()">
+         <dxc-button mode="secondary" class="back-screen" size="small"
+           matTooltip="{{resources | resource: 'tCreateView'}}" tooltip-placement="bottom-left"
+           (onClick)="createSearch()">
            <dxc-button-icon>
              <span class="icon-dxc-wrapper">
-              <mat-icon class="material-icons material-icons-clr material-icons-content-main" 
-			  [attr.aria-label]="resources | resource: 'tCreateView'"  role="button" aria-hidden="false">add</mat-icon>
+               <mat-icon class="material-icons material-icons-clr material-icons-content-main"
+                 [attr.aria-label]="resources | resource: 'tCreateView'" role="button" aria-hidden="false">add
+               </mat-icon>
              </span>
            </dxc-button-icon>
          </dxc-button>
        </div>
        <div class="pr-4 text-right float-right mb-2" *ngIf="showWizard">
-        <dxc-button mode="secondary" class="back-screen" size="small" matTooltip="{{resources | resource: 'hdrBackSearch'}}"  
-		tooltip-placement="bottom-left" (onClick)="backScreen()">
-                                    <dxc-button-icon>
-                                    <span class="icon-dxc-wrapper">
-                                    <mat-icon class="material-icons material-icons-clr material-icons-content-main" 
-									[attr.aria-label]="resources | resource: 'hdrBackSearch'"  role="button" aria-hidden="false">keyboard_backspace</mat-icon>
+         <dxc-button mode="secondary" class="back-screen" size="small"
+           matTooltip="{{resources | resource: 'hdrBackSearch'}}" tooltip-placement="bottom-left"
+           (onClick)="backScreen()">
+           <dxc-button-icon>
+             <span class="icon-dxc-wrapper">
+               <mat-icon class="material-icons material-icons-clr material-icons-content-main"
+                 [attr.aria-label]="resources | resource: 'hdrBackSearch'" role="button" aria-hidden="false">
+                 keyboard_backspace</mat-icon>
              </span>
            </dxc-button-icon>
          </dxc-button>
@@ -35,7 +39,6 @@
            [class.device-section]="hideSection" [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
            [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection" *ngIf="!showWizard">
            <div class="card claims-content-section card-body-padding">
-
              <dxc-list [currentselection]="currentSelectionSection" [list]="currentSearch"
                (selectEvent)="selectedSection($event)"></dxc-list>
            </div>
@@ -88,52 +91,48 @@
                                </h3>
                                <div class="row-section" *ngIf="!showWizard">
                                  <div class="row ml-0 mt-2">
-
-                                         <ng-container
-                                           *ngFor="let subLink of utlink.searchCategoryList | searchBy :'searchName' : this.claimsForm.get('query').value">  
-                                         <mat-card  class="example-card matcard-list mx-2 mb-2">
-                                     <mat-card-header>
-                                             <mat-card-title id="id_{{subLink?.searchName}}" tabindex="0"
-                                               class="card-title matcard-heading" matTooltip="{{subLink?.searchName}}" attr.aria-label="{{subLink?.searchName}}">
-                                         {{subLink?.searchName}}</mat-card-title>
-                                     </mat-card-header>
-                                     <mat-card-actions class="pt-4 ml-3 pb-0 mb-0">
-                                       <div *ngIf="isUpdatePermission">
-
-
-
-
-                                               <a href="javascript:void(0);" target="_self" [matTooltip]="resources | resource: 'hrdEditSearch'"
-                                                 (click)="open(subLink?.searchName,subLink?.searchId)" attr.aria-label="{{resources.hrdEditSearch.description}}"
-                                                   
-												  role="button">
-                                           <mat-icon
-                                             class="material-icons material-icons-clr material-icons-content-main">
-                                             edit
-                                           </mat-icon>
-                                         </a>
-                                         <a href="javascript:void(0);" target="_self"
-                                           [matTooltip]="resources | resource: 'hdrDeleteSearch'"
-                                                 (click)="deleteSearch(subLink?.searchId)" attr.aria-label="{{resources.hdrDeleteSearch.description}}" 
-                                                 role="button">
-                                           <mat-icon
-                                             class="material-icons material-icons-clr material-icons-content-main">
-                                             delete
-                                           </mat-icon>
-                                         </a>
-                                         <a href="javascript:void(0);" target="_self"
-                                                 [matTooltip]="resources | resource: 'hdrCloneSearch'" attr.aria-label="{{resources.hdrCloneSearch.description}}"
-                                                 (click)="cloneSearch(subLink?.searchName,subLink?.searchId)"
-												  role="button">
-                                           <mat-icon
-                                             class="material-icons material-icons-clr material-icons-content-main">
-                                             content_copy
-                                           </mat-icon>
-                                         </a>
-                                       </div>
-                                     </mat-card-actions>
-                                   </mat-card>
-                                        </ng-container>
+                                   <ng-container
+                                     *ngFor="let subLink of utlink.searchCategoryList | searchBy :'searchName' : this.claimsForm.get('query').value">
+                                     <mat-card class="example-card matcard-list mx-2 mb-2">
+                                       <mat-card-header>
+                                         <mat-card-title id="id_{{subLink?.searchName}}" tabindex="0"
+                                           class="card-title matcard-heading" matTooltip="{{subLink?.searchName}}"
+                                           attr.aria-label="{{subLink?.searchName}}">
+                                           {{subLink?.searchName}}</mat-card-title>
+                                       </mat-card-header>
+                                       <mat-card-actions class="pt-4 ml-3 pb-0 mb-0">
+                                         <div *ngIf="isUpdatePermission">
+                                           <a href="javascript:void(0);" target="_self"
+                                             [matTooltip]="resources | resource: 'hrdEditSearch'"
+                                             (click)="open(subLink?.searchName,subLink?.searchId)"
+                                             attr.aria-label="{{resources.hrdEditSearch.description}}" role="button">
+                                             <mat-icon
+                                               class="material-icons material-icons-clr material-icons-content-main">
+                                               edit
+                                             </mat-icon>
+                                           </a>
+                                           <a href="javascript:void(0);" target="_self"
+                                             [matTooltip]="resources | resource: 'hdrDeleteSearch'"
+                                             (click)="deleteSearch(subLink?.searchId)"
+                                             attr.aria-label="{{resources.hdrDeleteSearch.description}}" role="button">
+                                             <mat-icon
+                                               class="material-icons material-icons-clr material-icons-content-main">
+                                               delete
+                                             </mat-icon>
+                                           </a>
+                                           <a href="javascript:void(0);" target="_self"
+                                             [matTooltip]="resources | resource: 'hdrCloneSearch'"
+                                             attr.aria-label="{{resources.hdrCloneSearch.description}}"
+                                             (click)="cloneSearch(subLink?.searchName,subLink?.searchId)" role="button">
+                                             <mat-icon
+                                               class="material-icons material-icons-clr material-icons-content-main">
+                                               content_copy
+                                             </mat-icon>
+                                           </a>
+                                         </div>
+                                       </mat-card-actions>
+                                     </mat-card>
+                                   </ng-container>
                                  </div>
                                </div>
                              </div>
@@ -145,11 +144,10 @@
                                  class="mat-tab-body-content ng-trigger ng-trigger-translateTab supplemental-card-body">
                                  <div class="col-12  mb-4 card-body-right-content">
                                    <div class="card  claims-content-section card-content-align sys-content-main">
-
                                      <div class="card-body">
                                        <ng-container *ngIf="showWizard">
-
-                                   <app-querydesignerwizard  [searchId]=searchId class="wizard-width" [parentFormGroup]=claimsForm [searchList]="searchArray">
+                                         <app-querydesignerwizard [searchId]=searchId class="wizard-width"
+                                           [parentFormGroup]=claimsForm [searchList]="searchArray">
                                          </app-querydesignerwizard>
                                        </ng-container>
                                      </div>

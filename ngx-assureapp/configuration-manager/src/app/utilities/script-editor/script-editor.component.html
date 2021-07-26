@@ -1,4 +1,4 @@
-<dxc-modal-form [formName]="scriptEditorForm">
+<dxc-modal-form [formName]="scriptEditorForm" [ariaLabel]="resources | resource: 'scriptheader'">
   <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0" [markjsHighlight]="searchTerm" [markjsConfig]="searchConfig"
     [scrollToFirstMarked]="true">
     <div class="header">
@@ -48,7 +48,7 @@
           <div class="card-body">
             <div class="row codrelhdrbg">
               <div class="ml-5 mt-2 mb-2 link--btn-next-type">
-                <h6 class="mb-0 font-weight-bold mt-1" role="heading" tabindex="0">
+                <h6 class="mb-0 font-weight-bold mt-1" role="heading">
                   {{resources | resource: 'scripttype'}}</h6>
               </div>
             </div>
@@ -99,11 +99,6 @@
 
   </div>
 </dxc-modal-form>
-
-
-
-
-
 
 <ng-template #scriptTemplate let-scriptId="scriptId" let-scriptSection="scriptSection">
   <a [attr.name]="scriptSection.name"></a>

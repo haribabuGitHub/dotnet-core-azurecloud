@@ -1,8 +1,7 @@
-<dxc-modal-form [formName]="claimsForm" novalidate>
+<dxc-modal-form [formName]="claimsForm" [ariaLabel]="mappedName" novalidate>
   <div class="content_wrapper card-body-main-padding">
     <div class="header">
-      <div autofocus="true" [attr.aria-label]="tpsHeader" class="iconPostionLft" id="header1" role="heading"
-        tabindex="0">
+      <div autofocus="true" [attr.aria-label]="tpsHeader" class="iconPostionLft" id="header1" role="heading">
         <!-- <h5 class="d-inline-block  ml-3 mt-3"> {{tpsHeader}} </h5> -->
       </div>
       <div class="iconPostionLft" [attr.aria-label]="mappedName" id="header2" role="heading" tabindex="">
@@ -26,9 +25,8 @@
             <div class="card-body card-body-display card-body-main-content ng-star-inserted">
               <div class="col-md-3 col-sm-12 col-xs-12 mb-4">
                 <div class="card h-100 dd-cr-wdh">
-
                   <div *ngIf="isTpaProcess">
-                    <dxc-label [text]="lbl_TPAType" tabindex="0" id="lbl_selectedTPAType">
+                    <dxc-label [text]="lbl_TPAType" id="lbl_selectedTPAType">
                     </dxc-label>
                     <dxc-select ariaLabelledBy="lbl_TPAType" id="selectedTPAType" sizes="fitContent" margin="small"
                       (onChange)='onTpaTypeChange($event)' formControlName="selectedTPAType">
@@ -37,7 +35,7 @@
                       </dxc-select-option>
                     </dxc-select>
                   </div>
-                  <dxc-label tabindex="0" [text]="lbl_codeType" id="lbl_codeType">
+                  <dxc-label [text]="lbl_codeType" id="lbl_codeType">
                   </dxc-label>
                   <dxc-select ariaLabelledBy="lbl_codeType" id="selectedCodeType" sizes="fitContent" margin="small"
                     (onChange)='onCodeTypeChange($event)' formControlName="selectedCodeType">
@@ -46,7 +44,7 @@
                     </dxc-select-option>
                   </dxc-select>
 
-                  <dxc-label tabindex="0" [text]="lbl_RMCode" id="lbl_RMCode">
+                  <dxc-label [text]="lbl_RMCode" id="lbl_RMCode">
                   </dxc-label>
                   <dxc-select ariaLabelledBy="lbl_RMCode" id="selectedRMCodeType" sizes="fitContent" margin="small"
                     (onChange)='onRMCodeTypeChange($event)' formControlName="selectedRMCodeType">

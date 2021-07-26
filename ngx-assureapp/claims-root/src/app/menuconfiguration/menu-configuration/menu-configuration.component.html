@@ -1,5 +1,5 @@
 <div class="menu-arrow-up"></div>
-<div id="rmagnav" #dialogstart tabindex="0" (keydown)="startKeyPress($event)" [attr.aria-label]="config.configservice.Resource.menu" data-role="dialog">
+<div id="rmagnav" #dialogstart tabindex="0" (keydown)="startKeyPress($event)" [attr.aria-label]="config.configservice.Resource.menu" role="dialog">
   <div class="row">
     <div class="col-md-2" *ngIf="sizeIndicate > 2">
       <div class="menuFav">
@@ -12,11 +12,11 @@
               {{config.configservice.Resource.lblFavorites}}
             </span>
           </h3>
-          <ul class="rma-service-list" *ngIf="utMenuResources.length > 0" data-role="list" [attr.aria-label]="config.configservice.Resource.lblFavorites" tabindex="0">
+          <ul class="rma-service-list" *ngIf="utMenuResources.length > 0" role="list" [attr.aria-label]="config.configservice.Resource.lblFavorites" tabindex="0">
             <li class="rma-service-list-item">
               <a href="javascript:void(0);" target="_self" class="menuitem" (click)="open(utMenuResources[0].subMenu[0]?.title,
                         utMenuResources[0].subMenu[0]?.systemName, utMenuResources[0].subMenu[0]?.href)"
-                title="{{utMenuResources[0].subMenu[0]?.title}}" data-role="listitem" [attr.aria-label]="utMenuResources[0].subMenu[0]?.title">
+                title="{{utMenuResources[0].subMenu[0]?.title}}" role="listitem" [attr.aria-label]="utMenuResources[0].subMenu[0]?.title">
                 <span class="menuitem">{{utMenuResources[0].subMenu[0]?.title}}</span>
               </a>
             </li>
@@ -24,10 +24,10 @@
         </div>
         <div class="ml-3 pl-2 pr-2 pt-4">
           <h3 class="rma-service-group-heading ng-star-inserted">{{config.configservice.Resource.lblZone}}</h3>
-          <ul class="rma-service-list ng-star-inserted" data-role="list" [attr.aria-label]="config.configservice.Resource.lblZone" tabindex="0">
+          <ul class="rma-service-list ng-star-inserted" role="list" [attr.aria-label]="config.configservice.Resource.lblZone" tabindex="0">
             <li class="rma-service-list-item p-1" *ngFor="let zone of zoneList | sortBy: 'asc': 'title'"
               (click)="changeMenu(zone)" [ngClass]="{'active-menu': zone.active}">
-              <a href="javascript:void(0);" data-role="listitem" [attr.aria-label]="zone.title">
+              <a href="javascript:void(0);" role="listitem" [attr.aria-label]="zone.title">
                 <mat-icon class="mat-icon notranslate material-icons mat-icon-no-color float-left mr-1"
                   aria-hidden="true">{{zone.iconName}}</mat-icon>
                 <span class="menuitem">{{zone.title}}</span>
@@ -68,7 +68,7 @@
         <div _ngcontent-rkx-c16="" class="ml-3 mr-3 pl-2 pr-2 pt-2 mt-4 integrations">
           <h3 _ngcontent-rkx-c16="" class="rma-service-group-heading ng-star-inserted border-bottom pb-2">{{config.configservice.Resource.lblHelpLinks}}
           </h3>
-          <ul _ngcontent-rkx-c16="" class="rma-service-list ng-star-inserted" data-role="list" [attr.aria-label]="config.configservice.Resource.lblHelpLinks" tabindex="0">
+          <ul _ngcontent-rkx-c16="" class="rma-service-list ng-star-inserted" role="list" [attr.aria-label]="config.configservice.Resource.lblHelpLinks" tabindex="0">
             <li _ngcontent-rkx-c16="" class="rma-service-list-item pb-2">
               <a href="https://rmahelp.csc-rmcl.com/Riskmasterhelp/" target="_blank" [attr.aria-label]="config.configservice.Resource.lblClaimsHelpLinks">
                 <mat-icon _ngcontent-rkx-c16="" aria-hidden="true"
@@ -124,7 +124,7 @@
                           {{utlink.title}}
                         </span>
                       </h3>
-                      <ul class="rma-service-list" data-role="list" [attr.aria-label]="utlink.title" tabindex="0">
+                      <ul class="rma-service-list" role="list" [attr.aria-label]="utlink.title" tabindex="0">
                         <ng-container
                           *ngFor="let subLink of utlink.subMenu | sortBy: 'asc': 'title' | searchBy :'title' : txtSearch">
                           <li class="rma-service-list-item" id="all-services-itemec2"

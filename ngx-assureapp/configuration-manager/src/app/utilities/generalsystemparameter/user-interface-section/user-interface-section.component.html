@@ -10,8 +10,8 @@
     <div class="col-md-3">
       <dxc-label id="lbl_ThemeColor" [text]="resources | resource: 'lblThemeColor'"></dxc-label>
       <div>
-        <span [ngClass]="{ active: colors.active}" role="button" tabindex="0" aria-label="colors.color"
-          *ngFor="let colors of themeColors" (click)="changeThemeColor(colors.color)" tabindex="0" role="button"
+        <span [ngClass]="{ active: colors.active}" role="button" aria-label="colors.color"
+          *ngFor="let colors of themeColors" (click)="changeThemeColor(colors.color)" role="button"
           [ngStyle]="{'background-color': colors.color, 'border-color': colors.color}" class="theme-color">
           <i>
             <mat-icon aria-hidden="true" class="mat-icon material-icons mat-icon-no-color notranslate" role="img">

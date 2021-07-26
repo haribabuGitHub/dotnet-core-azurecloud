@@ -1,7 +1,7 @@
-<dxc-modal-form [formName]="claimsForm" novalidate>
+<dxc-modal-form [formName]="claimsForm" [ariaLabel]="lblheader" novalidate>
   <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0" [markjsHighlight]="searchTerm" [scrollToFirstMarked]="true">
     <div class="header">
-      <div class="pl-2 d-inline-block" id="header1" role="heading" tabindex="0">
+      <div class="pl-2 d-inline-block" id="header1" role="heading">
         <!-- <h5>{{lblheader}}</h5> -->
       </div>
       <div class="text-right float-right">
@@ -19,7 +19,7 @@
               <div class="col-md-2 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section">
                 <div class="card h-100 dd-cr-wdh">
 
-                  <dxc-label [text]="lbl_RelationshipType" tabindex="0" id="lbl_RelationshipType">
+                  <dxc-label [text]="lbl_RelationshipType" id="lbl_RelationshipType">
                   </dxc-label>
                   <dxc-select [customHandler]="false" id="relationshipType" [matTooltip]="selectedRelationship" margin="small" size="fitContent"
                     (onChange)='onRelationshipTypeChange($event)' formControlName="relationshipType">
@@ -27,7 +27,7 @@
                       value="{{relationshipType.value}}" label="{{relationshipType.label}}">
                     </dxc-select-option>
                   </dxc-select>
-                  <dxc-label tabindex="0" [text]="lbl_relationshipSubType" id="lbl_RelationshipSubType">
+                  <dxc-label [text]="lbl_relationshipSubType" id="lbl_RelationshipSubType">
                   </dxc-label>
                   <dxc-select [customHandler]="false"  id="relationshipSubType" [matTooltip]="selectedSubRelationship" margin="small" size="fitContent"
                     (onChange)='onRelationshipSubTypeChange($event)' formControlName="relationshipSubType">
@@ -35,7 +35,7 @@
                       value="{{relationshipSubType.value}}" label="{{relationshipSubType.label}}">
                     </dxc-select-option>
                   </dxc-select>
-                  <dxc-label tabindex="0" [text]="mappingTo" id="lbl_RelRelationshipSubType">
+                  <dxc-label [text]="mappingTo" id="lbl_RelRelationshipSubType">
                   </dxc-label>
                   <dxc-select [customHandler]="false"  id="claimTypeCode" margin="small" size="fitContent" [matTooltip]="selectedClaimType"
                     (onChange)='onselectedClaimTypeCodeChange($event)' formControlName="selectedClaimTypeCode">
@@ -55,7 +55,7 @@
                       <div _ngcontent-deo-c60="" class="col-md-6">
                         <dxc-label text="{{lblavailable}}:" id="lbl_Available"></dxc-label>
                         <div class="btn-group buttons w-100">
-                          <button type="button" [attr.aria-label]="ttmoveall+lblavailable+mappingWith" tabindex="0"
+                          <button type="button" [attr.aria-label]="ttmoveall+lblavailable+mappingWith" 
                             class="btn moveall btn-outline-secondary btn-movetorel" title="{{ttmoveall}}"
                             (click)="moveAllToRelated()">&#62;&#62;</button> </div>
                         <select attr.aria-labelledby="lbl_Available" formControlName="selectedAvilableCodes"
@@ -70,7 +70,7 @@
                       <div _ngcontent-deo-c60="" class="col-md-6">
                         <dxc-label text="{{lblrelated}}:" id="lbl_Related"></dxc-label>
                         <div class="btn-group buttons w-100">
-                          <button type="button" tabindex="0" [attr.aria-label]="ttmoveall+lblrelated+mappingWith"
+                          <button type="button" [attr.aria-label]="ttmoveall+lblrelated+mappingWith"
                             class="btn moveall btn-outline-secondary btn-movetorel" (click)="moveAllToAvailable()"
                             title="{{ttmoveall}}">&#60;&#60;</button> </div>
                         <select role="combobox" attr.aria-labelledby="lbl_Related"
