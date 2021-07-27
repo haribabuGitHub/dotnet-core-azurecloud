@@ -17,7 +17,7 @@
         [required]="this.parentFormGroup.get('useScope').value">
       </dxc-label>
       <div>
-        <dxc-input-text id="scopeUrl" labelPosition="after" ariaLabelledBy="lbl_scopeUrl" formControlName="scopeUrl">
+        <dxc-input-text id="scopeUrl" labelPosition="after" [ariaRequired]="this.parentFormGroup.get('useScope').value" ariaLabelledBy="lbl_scopeUrl" formControlName="scopeUrl">
         </dxc-input-text>
       </div>
     </div>
@@ -26,7 +26,7 @@
         [required]="this.parentFormGroup.get('useScope').value">
       </dxc-label>
       <div>
-        <dxc-code-lookup id="eventTypeCode" [label]="resources | resource: 'lblEventType'" [mode]="lookupMode.GRID"
+        <dxc-code-lookup id="eventTypeCode" [ariaRequired]="this.parentFormGroup.get('useScope').value" [label]="resources | resource: 'lblEventType'" [mode]="lookupMode.GRID"
           [removeiconarialabel]="resources | resource: 'lblRemoveBtn'" [gridmode]="GridModeValues.MODAl"
           ariaLabelledBy="lbl_eventTypeCode" [lookuptype]="lookupType.SINGLE" [sourcerequest]="eventTypeCodeRequest"
           [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest" formControlName="eventTypeCode">
@@ -38,7 +38,7 @@
         [required]="this.parentFormGroup.get('useScope').value">
       </dxc-label>
       <div>
-        <dxc-code-lookup id="eventStatusCode" [label]="resources | resource: 'lblEventStatus'" [mode]="lookupMode.GRID"
+        <dxc-code-lookup id="eventStatusCode" [ariaRequired]="this.parentFormGroup.get('useScope').value" [label]="resources | resource: 'lblEventStatus'" [mode]="lookupMode.GRID"
           [removeiconarialabel]="resources | resource: 'lblRemoveBtn'" [gridmode]="GridModeValues.MODAl"
           ariaLabelledBy="lbl_eventStatusCode" [lookuptype]="lookupType.SINGLE" [sourcerequest]="eventStatusCodeRequest"
           [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest" formControlName="eventStatusCode">
@@ -50,7 +50,7 @@
         [required]="this.parentFormGroup.get('useScope').value">
       </dxc-label>
       <div>
-        <dxc-orghlookup id="departmentCode" [label]="resources | resource: 'lblDepartment'"
+        <dxc-orghlookup id="departmentCode" [ariaRequired]="this.parentFormGroup.get('useScope').value" [label]="resources | resource: 'lblDepartment'"
           [removeiconarialabel]="resources | resource: 'lblRemoveBtn'" ariaLabelledBy="lbl_departmentCode"
           [label]="resources | resource: 'lblDepartment'" [treerequest]="treeSourceRequest"
           [gridStateRequest]="gridOrghStateRequest" [lookuptype]="lookupType.SINGLE" [topnode]="topNode"
@@ -78,7 +78,7 @@
       </dxc-label>
       <div>
        <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_claimLob" id="claimLob" sizes="fitContent" margin="small"
-          formControlName="claimLob" (onChange)='onClaimsLobChange($event)'>
+          [attr.aria-required]="this.parentFormGroup.get('createClaim').value" formControlName="claimLob" (onChange)='onClaimsLobChange($event)'>
           <dxc-select-option *ngFor="let claimLobList of claimLobListOption" value="{{claimLobList.value}}"
             label="{{claimLobList.label}}">
           </dxc-select-option>
@@ -90,7 +90,7 @@
         [required]="this.parentFormGroup.get('createClaim').value">
       </dxc-label>
       <div>
-        <dxc-code-lookup id="policyLobCode" [label]="resources | resource: 'lblPolicyLobCode'" [mode]="lookupMode.GRID"
+        <dxc-code-lookup id="policyLobCode" [ariaRequired]="this.parentFormGroup.get('createClaim').value" [label]="resources | resource: 'lblPolicyLobCode'" [mode]="lookupMode.GRID"
           [removeiconarialabel]="resources | resource: 'lblRemoveBtn'" [gridmode]="GridModeValues.MODAl"
           ariaLabelledBy="lbl_policyLobCode" [lookuptype]="lookupType.SINGLE" [sourcerequest]="policyLobCodeRequest"
           [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest" formControlName="policyLobCode">
@@ -102,7 +102,7 @@
         [required]="this.parentFormGroup.get('createClaim').value">
       </dxc-label>
       <div>
-        <dxc-code-lookup id="claimTypeCode" [label]="resources | resource: 'lblClaimTypeCode'" [mode]="lookupMode.GRID"
+        <dxc-code-lookup id="claimTypeCode" [ariaRequired]="this.parentFormGroup.get('createClaim').value" [label]="resources | resource: 'lblClaimTypeCode'" [mode]="lookupMode.GRID"
           [removeiconarialabel]="resources | resource: 'lblRemoveBtn'" [gridmode]="GridModeValues.MODAl"
           ariaLabelledBy="lbl_claimTypeCode" [lookuptype]="lookupType.SINGLE" [sourcerequest]="claimTypeCodeRequest"
           [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest" formControlName="claimTypeCode">
@@ -114,7 +114,7 @@
         [required]="this.parentFormGroup.get('createClaim').value">
       </dxc-label>
       <div>
-        <dxc-code-lookup id="claimStatusCode" [label]="resources | resource: 'lblClaimStatus'" [mode]="lookupMode.GRID"
+        <dxc-code-lookup id="claimStatusCode" [ariaRequired]="this.parentFormGroup.get('createClaim').value" [label]="resources | resource: 'lblClaimStatus'" [mode]="lookupMode.GRID"
           [removeiconarialabel]="resources | resource: 'lblRemoveBtn'" [gridmode]="GridModeValues.MODAl"
           ariaLabelledBy="lbl_claimStatusCode" [lookuptype]="lookupType.SINGLE" [sourcerequest]="claimStatusCodeRequest"
           [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest" formControlName="claimStatusCode">

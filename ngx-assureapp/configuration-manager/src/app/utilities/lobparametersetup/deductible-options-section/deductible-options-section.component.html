@@ -20,7 +20,7 @@
             <dxc-label id="lbl_dedRecoveryIdentifierChar" [required]="this.parentFormGroup.get('calculateDeductiblePayments').value" [text]="resources | resource : 'lblAutoDedRecoveryIdChar'"></dxc-label>
             <div>
                 <dxc-input-text (input)="changetoUpperCase('dedRecoveryIdentifierChar')"  id="dedRecoveryIdentifierChar" maxLength="1"
-                    ariaLabelledBy="lbl_dedRecoveryIdentifierChar" formControlName="dedRecoveryIdentifierChar">
+                    ariaLabelledBy="lbl_dedRecoveryIdentifierChar" [ariaRequired]="this.parentFormGroup.get('calculateDeductiblePayments').value" formControlName="dedRecoveryIdentifierChar">
                 </dxc-input-text>
             </div>
         </div>
@@ -28,7 +28,7 @@
             <dxc-label id="lbl_manualDedRecoveryIdentifierChar" [required]="this.parentFormGroup.get('calculateDeductiblePayments').value" [text]="resources | resource : 'lblManualDedRecoveryIdChar'"></dxc-label>
             <div>
                 <dxc-input-text id="manualDedRecoveryIdentifierChar" (input)="changetoUpperCase('manualDedRecoveryIdentifierChar')" maxLength="2"
-                    ariaLabelledBy="lbl_manualDedRecoveryIdentifierChar" formControlName="manualDedRecoveryIdentifierChar">
+                    ariaLabelledBy="lbl_manualDedRecoveryIdentifierChar" [ariaRequired]="this.parentFormGroup.get('calculateDeductiblePayments').value" formControlName="manualDedRecoveryIdentifierChar">
                 </dxc-input-text>
             </div>
         </div>

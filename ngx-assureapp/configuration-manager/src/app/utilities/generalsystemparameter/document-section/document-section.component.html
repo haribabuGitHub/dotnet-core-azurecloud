@@ -101,7 +101,7 @@
         id="lbl_elasticSearchFileUpdateLimit" [required]="this.parentFormGroup.get('useDocumentSearch').value">
       </dxc-label>
       <div>
-      <dxc-number id="elasticSearchFileUpdateLimit" ariaLabelledBy="lbl_elasticSearchFileUpdateLimit"
+      <dxc-number id="elasticSearchFileUpdateLimit" [ariaRequired]="this.parentFormGroup.get('useDocumentSearch').value" ariaLabelledBy="lbl_elasticSearchFileUpdateLimit"
       formControlName="elasticSearchFileUpdateLimit" (onBlur)="onChange('elasticSearchFileUpdateLimit',this.parentFormGroup.get('elasticSearchFileUpdateLimit').value)"
 	   minValue="1" maxValue="100">
    </dxc-number>
@@ -124,7 +124,7 @@
         [required]="this.parentFormGroup.get('elasticSearchAllowOCR').value">
       </dxc-label>
       <div>
-        <dxc-input-text id="elasticSearchTikaOCRUrl" ariaLabelledBy="lbl_elasticSearchTikaOCRUrl"
+        <dxc-input-text id="elasticSearchTikaOCRUrl" [ariaRequired]="this.parentFormGroup.get('elasticSearchAllowOCR').value" ariaLabelledBy="lbl_elasticSearchTikaOCRUrl"
           formControlName="elasticSearchTikaOCRUrl" maxLength="20"></dxc-input-text>
       </div>
     </div>
@@ -134,7 +134,7 @@
         id="lbl_elasticSearchTikaNonOCRUrl" [required]="this.parentFormGroup.get('useDocumentSearch').value">
       </dxc-label>
       <div>
-        <dxc-input-text id="elasticSearchTikaNonOCRUrl" ariaLabelledBy="lbl_elasticSearchTikaNonOCRUrl"
+        <dxc-input-text id="elasticSearchTikaNonOCRUrl" [ariaRequired]="this.parentFormGroup.get('useDocumentSearch').value" ariaLabelledBy="lbl_elasticSearchTikaNonOCRUrl"
           formControlName="elasticSearchTikaNonOCRUrl" maxLength="20"></dxc-input-text>
       </div>
     </div>

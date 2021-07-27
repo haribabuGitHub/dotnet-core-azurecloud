@@ -73,7 +73,7 @@
         [required]="this.parentFormGroup.get('calculateCollectionReserveBalancePerRes').value">
       </dxc-label>
       <div>
-        <dxc-code-lookup #perReserveTypesBalance id="perReserveTypesBalance" ariaLabelledBy="lbl_perReserveTypesBalance"
+        <dxc-code-lookup #perReserveTypesBalance [ariaRequired]="this.parentFormGroup.get('calculateCollectionReserveBalancePerRes').value" id="perReserveTypesBalance" ariaLabelledBy="lbl_perReserveTypesBalance"
           [label]="resources | resource : 'lblResforResbalCal'" [mode]="lookupMode.GRID"
           [removeiconarialabel]="resources | resource: 'lblremove'" [gridmode]="GridModeValues.MODAl"
           [lookuptype]="lookupType.MULTI" [sourcerequest]="reserveTypeReserveBalanceRequest"
@@ -87,7 +87,7 @@
         [required]="this.parentFormGroup.get('calculateCollectionIncurredBalancePerRes').value">
       </dxc-label>
       <div>
-        <dxc-code-lookup #perReserveTypesIncurred id="perReserveTypesIncurred" ariaLabelledBy="lbl_perReserveTypesIncurred"
+        <dxc-code-lookup #perReserveTypesIncurred [ariaRequired]="this.parentFormGroup.get('calculateCollectionIncurredBalancePerRes').value" id="perReserveTypesIncurred" ariaLabelledBy="lbl_perReserveTypesIncurred"
           [label]="resources | resource : 'lblResforIncbalCal'" [mode]="lookupMode.GRID"
           [removeiconarialabel]="resources | resource: 'lblremove'" [gridmode]="GridModeValues.MODAl"
           [lookuptype]="lookupType.MULTI" [sourcerequest]="reserveTypeReserveBalanceRequest"

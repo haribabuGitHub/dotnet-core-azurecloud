@@ -15,7 +15,7 @@
         [required]="this.parentFormGroup.get('odgrtwEnable').value || this.parentFormGroup.get('odgRiskScoreEnable').value">
       </dxc-label>
       <div>
-        <dxc-input-text id="odgrtwapiurl" labelPosition="after" ariaLabelledBy="lbl_odgrtwapiurl"
+        <dxc-input-text id="odgrtwapiurl" labelPosition="after" [ariaRequired]="this.parentFormGroup.get('odgrtwEnable').value || this.parentFormGroup.get('odgRiskScoreEnable').value" ariaLabelledBy="lbl_odgrtwapiurl"
           formControlName="odgrtwapiurl">
         </dxc-input-text>
       </div>
@@ -25,7 +25,7 @@
         [required]="this.parentFormGroup.get('odgrtwEnable').value || this.parentFormGroup.get('odgRiskScoreEnable').value">
       </dxc-label>
       <div>
-        <dxc-input-text id="odgrtwAuthToken" labelPosition="after" ariaLabelledBy="lbl_odgrtwAuthToken"
+        <dxc-input-text id="odgrtwAuthToken" labelPosition="after" [ariaRequired]="this.parentFormGroup.get('odgrtwEnable').value || this.parentFormGroup.get('odgRiskScoreEnable').value" ariaLabelledBy="lbl_odgrtwAuthToken"
           formControlName="odgrtwAuthToken">
         </dxc-input-text>
       </div>
@@ -44,7 +44,7 @@
         [required]="this.parentFormGroup.get('odgrtwEnable').value">
       </dxc-label>
       <div>
-        <dxc-input-text id="odgrmturl" labelPosition="after" ariaLabelledBy="lbl_odgrmturl"
+        <dxc-input-text id="odgrmturl" labelPosition="after" [ariaRequired]="this.parentFormGroup.get('odgrtwEnable').value" ariaLabelledBy="lbl_odgrmturl"
           formControlName="odgrmturl">
         </dxc-input-text>
       </div>
@@ -56,7 +56,7 @@
         [required]="this.parentFormGroup.get('odgrtwEnable').value">
       </dxc-label>
       <div>
-        <dxc-input-text id="odgmtUserName" labelPosition="after" ariaLabelledBy="lbl_odgmtUserName"
+        <dxc-input-text id="odgmtUserName" labelPosition="after" [ariaRequired]="this.parentFormGroup.get('odgrtwEnable').value" ariaLabelledBy="lbl_odgmtUserName"
           formControlName="odgmtUserName">
         </dxc-input-text>
       </div>
@@ -67,7 +67,7 @@
       </dxc-label>
       <div>
         <dxc-input-text type="password" id="odgmtPwd" labelPosition="after"
-          ariaLabelledBy="lbl_odgmtPwd" class="displayrow" formControlName="odgmtPwd">
+        [ariaRequired]="this.parentFormGroup.get('odgrtwEnable').value" ariaLabelledBy="lbl_odgmtPwd" class="displayrow" formControlName="odgmtPwd">
         </dxc-input-text>
         <!-- [allowVisibility]="true"--><!-- Need Changes-->
       </div>
@@ -94,7 +94,7 @@
         [required]="this.parentFormGroup.get('odgrcenable').value">
       </dxc-label>
       <div>
-        <dxc-input-text id="odgrcapiurl" labelPosition="after" ariaLabelledBy="lbl_odgrcapiurl"
+        <dxc-input-text id="odgrcapiurl" labelPosition="after" [ariaRequired]="this.parentFormGroup.get('odgrcenable').value" ariaLabelledBy="lbl_odgrcapiurl"
           formControlName="odgrcapiurl">
         </dxc-input-text>
       </div>
@@ -104,7 +104,7 @@
         [required]="this.parentFormGroup.get('odgrcenable').value">
       </dxc-label>
       <div>
-        <dxc-input-text id="odgrcauthtoken" labelPosition="after" ariaLabelledBy="lbl_odgrcauthtoken"
+        <dxc-input-text id="odgrcauthtoken" labelPosition="after" [ariaRequired]="this.parentFormGroup.get('odgrcenable').value" ariaLabelledBy="lbl_odgrcauthtoken"
           formControlName="odgrcauthtoken">
         </dxc-input-text>
       </div>

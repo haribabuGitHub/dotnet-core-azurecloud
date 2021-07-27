@@ -34,7 +34,7 @@
           [required]="this.parentFormGroup.get('usePremonition').value">
           </dxc-label>
           <div>
-            <dxc-input-text id="premonitionTPInd"  ariaLabelledBy="lbl_premonitionTPInd"
+            <dxc-input-text id="premonitionTPInd" [ariaRequired]="this.parentFormGroup.get('usePremonition').value" ariaLabelledBy="lbl_premonitionTPInd"
               formControlName="premonitionTPInd">
             </dxc-input-text>
           </div>

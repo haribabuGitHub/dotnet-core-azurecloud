@@ -29,7 +29,7 @@
                 <dxc-label id="lbl_authUsersList" [text]="resources | resource: 'lblAuthorizedUser'"
                   [required]="this.claimsForm.get('maintenanceModeSetting').value"></dxc-label>
                 <div>
-                  <dxc-user-lookup [label]="resources | resource: 'lblAuthorizedUser'"
+                  <dxc-user-lookup [ariaRequired]="this.claimsForm.get('maintenanceModeSetting').value" [label]="resources | resource: 'lblAuthorizedUser'"
                     [userlookupoptions]="[userLookupOptions.MyUsers, userLookupOptions.Users, userLookupOptions.Groups]"
                     id="authUsersList" ariaLabelledBy="lbl_authUsersList" [mode]="lookupMode.GRID"
                     [removeiconarialabel]="resources | resource: 'lblRemoveBtn'" [gridmode]="GridModeValues.MODAl"
@@ -45,7 +45,7 @@
                 <dxc-label id="lbl_unAuthMsg" [text]="resources | resource: 'lblMsgUnauthorized'"
                   [required]="this.claimsForm.get('maintenanceModeSetting').value"></dxc-label>
                 <div>
-                  <dxc-textarea id="unAuthMsg" ariaLabelledBy="lbl_unAuthMsg" [ariaRequired]="true" formControlName="unAuthMsg" autosizeMaxRows="1000" autosizeMinRows="50"
+                  <dxc-textarea id="unAuthMsg" ariaLabelledBy="lbl_unAuthMsg" [ariaRequired]="this.claimsForm.get('maintenanceModeSetting').value" formControlName="unAuthMsg" autosizeMaxRows="1000" autosizeMinRows="50"
                     textareaAutosize="true">
                   </dxc-textarea>
                 </div>

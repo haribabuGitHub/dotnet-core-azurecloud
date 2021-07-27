@@ -16,7 +16,7 @@
           [required]="this.parentFormGroup.get('workflowUrl').value">
         </dxc-label>
         <div>
-          <dxc-input-text id="workflowUrl" ariaLabelledBy="lbl_workflowUrl" labelPosition="after"
+          <dxc-input-text id="workflowUrl" [ariaRequired]="this.parentFormGroup.get('workflowUrl').value" ariaLabelledBy="lbl_workflowUrl" labelPosition="after"
             formControlName="workflowUrl">
           </dxc-input-text>
         </div>

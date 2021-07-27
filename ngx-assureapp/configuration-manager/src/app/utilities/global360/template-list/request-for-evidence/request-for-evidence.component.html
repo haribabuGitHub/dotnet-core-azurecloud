@@ -38,7 +38,7 @@
                   <dxc-label [required]="true" id="lbl_brand" [text]="resources | resource: 'lblBrandName'">
                   </dxc-label>
                   <div>
-                   <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_brand" id="brand" sizes="fitContent"
+                   <dxc-select [customHandler]="false" [attr.aria-required]="true" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_brand" id="brand" sizes="fitContent"
                       margin="small" formControlName="brand" (onChange)="brandOnChanged($event)">
                       <dxc-select-option *ngFor="let brand of brandList" value="{{brand.value}}"
                         label="{{brand.label}}">
@@ -51,7 +51,7 @@
                   <dxc-label id="lbl_TempList" [text]="resources | resource: 'lbltemplateList'" [required]="true">
                   </dxc-label>
                   <div>
-                   <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_TempList" id="ddlTempList" sizes=""
+                   <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0"  [attr.aria-required]="true" aria-labelledby="lbl_TempList" id="ddlTempList" sizes=""
                       margin="small" formControlName="template" (onChange)="templateOnChanged($event)"
                       disabled="{{isDisable}}">
                       <dxc-select-option *ngFor="let template of templateList" value="{{template.value}}"
@@ -121,7 +121,7 @@
                                   </div>
                                   <div class="col-md-3 mt-0">
                                     <!--ariaLabelledBy="cl_lbl_{{Prop.name}}"-->
-                                    <dxc-input-text type="text" id={{Prop.name}} formControlName="{{Prop.name}}">
+                                    <dxc-input-text type="text" id="{{Prop.name}}" [ariaRequired]="Prop.required" ariaLabelledBy="lbl_{{Prop.name}}" formControlName="{{Prop.name}}">
                                     </dxc-input-text>
                                   </div>
                                 </div>

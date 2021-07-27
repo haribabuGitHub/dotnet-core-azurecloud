@@ -16,7 +16,7 @@
         [required]="this.parentFormGroup.get('rmxVPEnable').value">
       </dxc-label>
       <div>
-        <dxc-input-text id="vpapiurl" labelPosition="after" ariaLabelledBy="lbl_vpapiurl"
+        <dxc-input-text id="vpapiurl" labelPosition="after" [ariaRequired]="this.parentFormGroup.get('rmxVPEnable').value" ariaLabelledBy="lbl_vpapiurl"
           formControlName="vpapiurl">
         </dxc-input-text>
       </div>
@@ -27,7 +27,7 @@
       </dxc-label>
 
       <div>
-        <dxc-input-text id="vpAuthToken" labelPosition="after" ariaLabelledBy="lbl_vpAuthToken"
+        <dxc-input-text id="vpAuthToken" labelPosition="after" [ariaRequired]="this.parentFormGroup.get('rmxVPEnable').value" ariaLabelledBy="lbl_vpAuthToken"
           formControlName="vpAuthToken">
         </dxc-input-text>
       </div>

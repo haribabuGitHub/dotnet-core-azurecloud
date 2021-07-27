@@ -18,7 +18,7 @@
         [required]="this.parentFormGroup.get('xybionMBREnable').value">
       </dxc-label>
       <div>
-       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_xybionMBRBankAccXyb" id="xybionMBRBankAccXyb" labelPosition="after"
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" [attr.aria-required]="this.parentFormGroup.get('xybionMBREnable').value" aria-labelledby="lbl_xybionMBRBankAccXyb" id="xybionMBRBankAccXyb" labelPosition="after"
           formControlName="xybionMBRBankAccXyb">
           <dxc-select-option *ngFor="let xybionBank of xybionBankOptions" value="{{xybionBank.value}}"
             label="{{xybionBank.label}}">
@@ -34,7 +34,7 @@
         [required]="this.parentFormGroup.get('xybionMBREnable').value">
       </dxc-label>
       <div>
-        <dxc-input-text id="xybionMBRURL" ariaLabelledBy="lbl_xybionMBRURL" formControlName="xybionMBRURL">
+        <dxc-input-text id="xybionMBRURL" [ariaRequired]="this.parentFormGroup.get('xybionMBREnable').value" ariaLabelledBy="lbl_xybionMBRURL" formControlName="xybionMBRURL">
         </dxc-input-text>
       </div>
     </div>
@@ -44,7 +44,7 @@
         [required]="this.parentFormGroup.get('xybionMBREnable').value">
       </dxc-label>
       <div>
-        <dxc-input-text id="xybionMBRUserName" ariaLabelledBy="lbl_xybionMBRUserName"
+        <dxc-input-text id="xybionMBRUserName" [ariaRequired]="this.parentFormGroup.get('xybionMBREnable').value" ariaLabelledBy="lbl_xybionMBRUserName"
           formControlName="xybionMBRUserName"></dxc-input-text>
       </div>
     </div>
@@ -54,7 +54,7 @@
         [required]="this.parentFormGroup.get('xybionMBREnable').value">
       </dxc-label>
       <div>
-        <dxc-input-text type="password" id="xybionMBRPassword" ariaLabelledBy="lbl_xybionMBRPassword"
+        <dxc-input-text type="password" id="xybionMBRPassword" [ariaRequired]="this.parentFormGroup.get('xybionMBREnable').value" ariaLabelledBy="lbl_xybionMBRPassword"
           formControlName="xybionMBRPassword">
 
         </dxc-input-text>
@@ -65,7 +65,7 @@
         [required]="this.parentFormGroup.get('xybionMBREnable').value">
       </dxc-label>
       <div>
-        <dxc-input-text id="xybionMBRDownloadStatus" ariaLabelledBy="lbl_xybionMBRDownloadStatus"
+        <dxc-input-text id="xybionMBRDownloadStatus" [ariaRequired]="this.parentFormGroup.get('xybionMBREnable').value" ariaLabelledBy="lbl_xybionMBRDownloadStatus"
           formControlName="xybionMBRDownloadStatus">
         </dxc-input-text>
       </div>
@@ -77,7 +77,7 @@
         [required]="this.parentFormGroup.get('xybionMBREnable').value">
       </dxc-label>
       <div>
-        <dxc-input-text id="xybionMBRUploadStatus" ariaLabelledBy="lbl_xybionMBRUploadStatus"
+        <dxc-input-text id="xybionMBRUploadStatus" [ariaRequired]="this.parentFormGroup.get('xybionMBREnable').value" ariaLabelledBy="lbl_xybionMBRUploadStatus"
           formControlName="xybionMBRUploadStatus">
         </dxc-input-text>
       </div>
@@ -87,7 +87,7 @@
         [required]="this.parentFormGroup.get('xybionMBREnable').value">
       </dxc-label>
       <div>
-        <dxc-input-text id="xybionTPIName" ariaLabelledBy="lbl_xybionTPIName" formControlName="xybionTPIName">
+        <dxc-input-text id="xybionTPIName" [ariaRequired]="this.parentFormGroup.get('xybionMBREnable').value" ariaLabelledBy="lbl_xybionTPIName" formControlName="xybionTPIName">
         </dxc-input-text>
       </div>
     </div>
@@ -129,7 +129,7 @@
         [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
       </dxc-label>
       <div>
-        <dxc-input-text id="xybionDocumentBaseUrl" ariaLabelledBy="lbl_xybionDocumentBaseUrl"
+        <dxc-input-text id="xybionDocumentBaseUrl" [ariaRequired]="this.parentFormGroup.get('useXybionDocumentSystem').value" ariaLabelledBy="lbl_xybionDocumentBaseUrl"
           formControlName="xybionDocumentBaseUrl">
         </dxc-input-text>
       </div>
@@ -142,7 +142,7 @@
       </dxc-label>
 
       <div>
-        <dxc-input-text id="xybionDocumentUserName" ariaLabelledBy="lbl_xybionDocumentUserName"
+        <dxc-input-text id="xybionDocumentUserName" [ariaRequired]="this.parentFormGroup.get('xybioncommonUser').value" ariaLabelledBy="lbl_xybionDocumentUserName"
           formControlName="xybionDocumentUserName">
         </dxc-input-text>
       </div>
@@ -153,7 +153,7 @@
       </dxc-label>
 
       <div>
-        <dxc-input-text type="password" id="xybionDocumentPassword" ariaLabelledBy="lbl_xybionDocumentPassword"
+        <dxc-input-text type="password" id="xybionDocumentPassword" [ariaRequired]="this.parentFormGroup.get('xybioncommonUser').value" ariaLabelledBy="lbl_xybionDocumentPassword"
           formControlName="xybionDocumentPassword">
         </dxc-input-text>
       </div>
@@ -163,7 +163,7 @@
         [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
       </dxc-label>
       <div>
-        <dxc-input-text id="xybionDocumentQuery" ariaLabelledBy="lbl_xybionDocumentQuery"
+        <dxc-input-text id="xybionDocumentQuery" [ariaRequired]="this.parentFormGroup.get('useXybionDocumentSystem').value" ariaLabelledBy="lbl_xybionDocumentQuery"
           formControlName="xybionDocumentQuery">
         </dxc-input-text>
       </div>
@@ -174,7 +174,7 @@
         [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
       </dxc-label>
       <div>
-        <dxc-input-text id="xybionDocumentRootFolder" ariaLabelledBy="lbl_xybionDocumentRootFolder"
+        <dxc-input-text id="xybionDocumentRootFolder" [ariaRequired]="this.parentFormGroup.get('useXybionDocumentSystem').value" ariaLabelledBy="lbl_xybionDocumentRootFolder"
           formControlName="xybionDocumentRootFolder">
         </dxc-input-text>
       </div>
@@ -187,7 +187,7 @@
         [required]="this.parentFormGroup.get('useXybionDocumentSystem').value">
       </dxc-label>
       <div>
-        <dxc-input-text id="xybionThirdPartIdentifier" ariaLabelledBy="lbl_xybionThirdPartIdentifier"
+        <dxc-input-text id="xybionThirdPartIdentifier" [ariaRequired]="this.parentFormGroup.get('useXybionDocumentSystem').value" ariaLabelledBy="lbl_xybionThirdPartIdentifier"
           formControlName="xybionThirdPartIdentifier">
         </dxc-input-text>
       </div>

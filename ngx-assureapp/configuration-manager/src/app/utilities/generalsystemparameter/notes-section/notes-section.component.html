@@ -162,7 +162,7 @@
         [required]="this.parentFormGroup.get('useProgressNotesUsingOutlook').value">
       </dxc-label>
       <div>
-        <dxc-code-lookup [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
+        <dxc-code-lookup  [ariaRequired]="this.parentFormGroup.get('useProgressNotesUsingOutlook').value" [mode]="lookupMode.GRID" [gridmode]="GridModeValues.MODAl"
           [removeiconarialabel]="resources | resource: 'lblRemoveBtn'" id="noteTypeForMail"
           ariaLabelledBy="lbl_noteTypeForMail" [lookuptype]="lookupType.SINGLE" [sourcerequest]="noteTypeRequest"
           [label]="resources | resource: 'lblNoteType4Mail'" [gridstaterequest]="gridStateRequest"
