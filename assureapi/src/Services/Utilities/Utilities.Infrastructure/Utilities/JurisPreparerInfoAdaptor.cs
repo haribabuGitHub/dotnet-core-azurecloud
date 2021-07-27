@@ -23,12 +23,11 @@ namespace Utilities.Infrastructure
 
         public XmlDocument Get(XmlDocument objXmlIn, ref BusinessAdaptorErrors objErrOut, UserLogin userLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys)
         {
-            XmlDocument objXmlOut = new XmlDocument();
             JurisPreparerInfo objJurisPreparerInfo;
             try
             {
                 objJurisPreparerInfo = new JurisPreparerInfo(userLogin.UserId.ToString(), userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);
-                objXmlOut = objJurisPreparerInfo.Get(objXmlIn);
+                return objJurisPreparerInfo.Get(objXmlIn);
             }
             catch (RMAppException p_objException)
             {
@@ -39,7 +38,7 @@ namespace Utilities.Infrastructure
                 objErrOut.Add(p_objException, Globalization.GetString("JurisPreparerInfoAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
             }
 
-            return objXmlOut;
+            return new XmlDocument();
         }
 
         public bool Save(XmlDocument objXmlIn, ref BusinessAdaptorErrors objErrOut, UserLogin userLogin)
