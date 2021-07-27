@@ -83,7 +83,7 @@
           <div id="all-services" class="three-column-section">
             <div>
               <div class="c-xs-12 c-s-4 all-services-column row px-3">
-                <div class="col-xl-3 col-lg-6 mb-4" *ngFor="let utlink of utMenuResources">
+                <div [ngClass]="!(sizeIndicate <= 2 && utlink.isHideSM) ? 'col-xl-3 col-lg-6 mb-4' : 'col-xl-3 col-lg-6 mb-4 d-none d-sm-block d-md-block'" *ngFor="let utlink of utMenuResources; last as islast">
                   <article class="rma-service-group-container card">
                     <div class="rma-service-group">
                       <h3 class="rma-service-group-heading" *ngIf="!(sizeIndicate <= 2 && utlink.isHideSM)">
