@@ -1,24 +1,25 @@
+// <copyright file="Startup.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
 namespace Utilities.API
 {
+    using Claims.BusinessAdaptor.RMUtilities.Intefaces.ThirdPartySetup;
     using Claims.Core.Handlers;
     using Claims.Core.Installers;
-    using Utilities.API.Handlers;
-    using Utilities.API.Handlers.AccessHandler;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
-    using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
     using Serilog;
-    using Utilities.Infrastructure;
+    using Utilities.API.Handlers.AccessHandler;
+    using Utilities.API.Helpers.LocalizationSetup;
+    using Utilities.API.Helpers.Scripts;
     using Utilities.Application;
-    using Claims.BusinessAdaptor.RMUtilities.Intefaces.ThirdPartySetup;
     using Utilities.Infrastructure;
     using Utilities.Infrastructure.Global360;
-    using Utilities.API.Helpers.Scripts;
-    using Utilities.API.Helpers.LocalizationSetup;
     using Utilities.Infrastructure.Interfaces;
 
     /// <summary>
@@ -45,7 +46,7 @@ namespace Utilities.API
 
         /// <summary>
         /// This method gets called by the runtime. Use this method to add services to the container.
-        /// For more information on how to configure your application, visit https://go.microsoft.com/fwlink/?LinkID=398940
+        /// For more information on how to configure your application, visit https://go.microsoft.com/fwlink/?LinkID=398940.
         /// </summary>
         /// <param name="services">Service collection interface.</param>
         public void ConfigureServices(IServiceCollection services)
@@ -67,6 +68,7 @@ namespace Utilities.API
             services.AddSingleton<IAuthorizationHandler, ModuleAuthorizationHandler>();
             services.AddTransient<ITPACodeMappingAdaptor, TPACodeMappingAdaptor>();
             services.AddTransient<ITPSProcessCodeMappingAdaptor, TPSProcessCodeMappingAdaptor>();
+            services.AddTransient<IJurisPreparerInfoAdaptor, JurisPreparerInfoAdaptor>();
             services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
         }
 
@@ -91,7 +93,6 @@ namespace Utilities.API
             app.UseAuthentication();
             app.UseAuthorization();
 
-            // .UseMiddleware<DsnHandler>();
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();

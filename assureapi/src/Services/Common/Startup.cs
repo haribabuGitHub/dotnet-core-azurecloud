@@ -79,6 +79,7 @@ namespace Claims.CommonAPI
             services.AddSingleton<IAuthorizationHandler, ModuleAuthorizationHandler>();
             services.AddScoped<ILocalization, LocalizationSetup>();
             services.AddTransient<IHelper, Helper>();
+            services.AddTransient<IJurisPreparerInfoAdaptor, JurisPreparerInfoAdaptor>();
             services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
         }
 

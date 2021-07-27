@@ -31,6 +31,7 @@
 
     <item title='Jurisdictional Options' iconName='gavel' visible='True' active='True' sysName='UTILITIES' href="">
       <item title="Jurisdictional Tables" visible="True" active="True" sysName='UTILITIES' sysModuleName="JurisdictionalData" params="" href="/utilities/juristables"/>
+      <item title='Juris Preparer Info' visible='True' active='True'  sysName='UTILITIES' sysModuleName='jurispreparerinfo' href='/utilities/preparerinfo/juris'/>
     </item>
     <item title='Tools and Designers' iconName='settings_applications' visible='True' active='True' sysName='UTILITIES' href="" isHideSmall="true">
 
