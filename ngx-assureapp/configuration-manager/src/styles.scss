@@ -2168,3 +2168,10 @@ dxc-code-lookup .mat-form-field-underline, dxc-claims-baselookup .mat-form-field
 dxc-baselookup .mat-form-field-appearance-legacy .mat-form-field-wrapper {
   padding-bottom: 0rem!important;
 }
+
+.mat-step-header {
+
+&[ng-reflect-selected='true'] {
+  background-color: var(--menu_background_color) !important;
+}
+}

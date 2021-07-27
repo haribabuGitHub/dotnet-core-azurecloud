@@ -137,6 +137,15 @@ export class QueryDesignerComponent implements OnInit {
         postData.selectedView = "0";
 	postData.searchName = 'Copy of ' + data.searchName;
 
+		const filteredValue =  this.searchArray[0].searchCategoryList.filter((x) => (x.searchName === postData.searchName));
+		
+		if(filteredValue.length > 0) 
+		{
+		  this.messageService.Error(this.resources.SearchNameAlreadyExists.description);
+          return false;	
+		}
+		else
+		{
 	  this.queryDesignerService.SaveSearch(postData)
       .pipe(take(1))
       .subscribe((data: any) => {
@@ -145,7 +154,8 @@ export class QueryDesignerComponent implements OnInit {
           this.loadSearchList();
         }
       });
-
+		}
+	
     })
   }
 
