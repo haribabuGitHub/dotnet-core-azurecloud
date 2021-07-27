@@ -5069,7 +5069,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                                 break;
 
                             case TASK_BILL:
-                                objSchedule= SetTaskBill(objXmlDoc, objTmpXmlDoc, "Edit", objSchedule, objTmpElement);
+                                 SetTaskBill(objXmlDoc, objTmpXmlDoc, "Edit", objSchedule, objTmpElement);
 
                                 break;
 
