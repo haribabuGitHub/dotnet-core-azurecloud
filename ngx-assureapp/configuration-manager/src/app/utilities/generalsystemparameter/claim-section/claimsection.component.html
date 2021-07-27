@@ -51,7 +51,7 @@
         [required]="this.parentFormGroup.get('autoPopulateDpt').value">
       </dxc-label>
       <div>
-        <dxc-orghlookup id="autoFillDpteid" [removeiconarialabel]="resources | resource: 'lblRemoveBtn'"
+        <dxc-orghlookup id="autoFillDpteid" [ariaRequired]="this.parentFormGroup.get('autoPopulateDpt').value" [removeiconarialabel]="resources | resource: 'lblRemoveBtn'"
           ariaLabelledBy="lbl_autoFillDpteid" [label]="resources | resource: 'lblDept4AutoPopulate'"
           [treerequest]="treeSourceRequest" [gridStateRequest]="gridOrghStateRequest" [lookuptype]="lookupType.SINGLE"
           [topnode]="topNode" formControlName="autoFillDpteid" [resourcerequest]="orghResource">

@@ -16,7 +16,7 @@
         [required]="this.parentFormGroup.get('useCDTIntegration').value">
       </dxc-label>
       <div>
-        <dxc-input-text id="cdtIntegrationURL" ariaLabelledBy="lbl_cdtIntegrationURL"
+        <dxc-input-text id="cdtIntegrationURL" [ariaRequired]="this.parentFormGroup.get('useCDTIntegration').value" ariaLabelledBy="lbl_cdtIntegrationURL"
           formControlName="cdtIntegrationURL"></dxc-input-text>
       </div>
     </div>

@@ -71,7 +71,7 @@
         [required]="this.parentFormGroup.get('amaliEnable').value">
       </dxc-label>
       <div>
-        <dxc-code-lookup [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblRemoveBtn'"
+        <dxc-code-lookup [mode]="lookupMode.GRID" [ariaRequired]="this.parentFormGroup.get('amaliEnable').value" [removeiconarialabel]="resources | resource: 'lblRemoveBtn'"
           [label]="resources | resource: 'lblReserveTypeCodeAml'" [gridmode]="GridModeValues.MODAl"
           id="amaliReserveType" ariaLabelledBy="lbl_eventTypeCode360" [lookuptype]="lookupType.SINGLE"
           [sourcerequest]="reserveTypeRequest" [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest"
@@ -84,7 +84,7 @@
         [required]="this.parentFormGroup.get('amaliEnable').value">
       </dxc-label>
       <div>
-        <dxc-code-lookup id="amaliTransType" [label]="resources | resource: 'lblTransTypeCodeAml'"
+        <dxc-code-lookup id="amaliTransType" [ariaRequired]="this.parentFormGroup.get('amaliEnable').value" [label]="resources | resource: 'lblTransTypeCodeAml'"
           [mode]="lookupMode.GRID" [removeiconarialabel]="resources | resource: 'lblRemoveBtn'"
           [gridmode]="GridModeValues.MODAl" ariaLabelledBy="lbl_amaliTransType" [lookuptype]="lookupType.SINGLE"
           [sourcerequest]="transTypeRequest" [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest"
