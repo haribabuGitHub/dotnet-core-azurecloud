@@ -135,7 +135,7 @@ export class QueryDesignerComponent implements OnInit {
       .subscribe((data: any) => {
        var postData = data;
         postData.selectedView = "0";
-	postData.searchName = 'Copy of ' + data.searchName;
+		postData.searchName = this.resources.lblCopySearch.description + ' ' + data.searchName;
 
 		const filteredValue =  this.searchArray[0].searchCategoryList.filter((x) => (x.searchName === postData.searchName));
 		
