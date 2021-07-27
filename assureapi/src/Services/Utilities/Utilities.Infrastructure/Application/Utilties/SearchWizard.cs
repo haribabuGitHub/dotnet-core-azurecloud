@@ -1040,12 +1040,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objParentSrch = (XmlElement)objAvlSrch.SelectSingleNode("./DisplayCategory[@defaultname='" + sCatName + "']");
                 objParentDisp = (XmlElement)objAvlDisp.SelectSingleNode("./DisplayCategory[@defaultname='" + sCatName + "']");
 
-                SetobjAvlDispAttributes(sFieldsCollection, p_objXmlDoc, objParentSrch, objParentDisp, sCatName, strDictResourceValues);
+                SetobjAvlDispAttributes(sFieldsCollection, p_objXmlDoc,ref objParentSrch,ref objParentDisp, sCatName, strDictResourceValues);
 
                 if (objRdr.GetInt32("FIELD_TYPE") != 8)
-                    SetParentSrchUseEnhPol(p_objXmlDoc, sCatName, objParentSrch, objParentDisp, strDictResourceValues, sFieldsCollection);
+                    SetParentSrchUseEnhPol(p_objXmlDoc, sCatName,ref objParentSrch,ref objParentDisp, strDictResourceValues, sFieldsCollection);
                 else
-                    SetParentSrchAttributes(sSQL, sFieldsCollection, sCatName, p_objXmlDoc, objAvlSrch, objAvlDisp, strDictResourceValues);
+                    SetParentSrchAttributes(sSQL, sFieldsCollection, sCatName, p_objXmlDoc,ref objAvlSrch,ref objAvlDisp, strDictResourceValues);
             }
         }
 
@@ -1058,7 +1058,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="p_objXmlDoc"></param>
         /// <param name="objAvlSrch"></param>
         /// <param name="objAvlDisp"></param>
-        public void SetParentSrchAttributes(string sSQL, Dictionary<string, string> sFieldsCollection, string sCatName, XmlDocument p_objXmlDoc, XmlElement objAvlSrch, XmlElement objAvlDisp, Dictionary<string, string> strDictResourceValues)
+        public void SetParentSrchAttributes(string sSQL, Dictionary<string, string> sFieldsCollection, string sCatName, XmlDocument p_objXmlDoc,ref XmlElement objAvlSrch,ref XmlElement objAvlDisp, Dictionary<string, string> strDictResourceValues)
         {
             const string SearchKeyword = "srh";
             string sResourceVal = string.Empty;
@@ -1143,7 +1143,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="objParentDisp"></param>
         /// <param name="sCatName"></param>
         /// <param name="strDictResourceValues"></param>	
-        public void SetobjAvlDispAttributes(Dictionary<string, string> sFieldsCollection, XmlDocument p_objXmlDoc, XmlElement objParentSrch, XmlElement objParentDisp, string sCatName, Dictionary<string, string> strDictResourceValues)
+        public void SetobjAvlDispAttributes(Dictionary<string, string> sFieldsCollection, XmlDocument p_objXmlDoc,ref XmlElement objParentSrch,ref XmlElement objParentDisp, string sCatName, Dictionary<string, string> strDictResourceValues)
         {
             const string SearchKeyword = "srh";
             string sResourceVal = string.Empty;
@@ -1187,7 +1187,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="objParentSrch"></param>
         /// <param name="objParentDisp"></param>
         /// <param name="strDictResourceValues"></param>
-        /// <param name="sFieldsCollection"></param>        public void SetParentSrchUseEnhPol(XmlDocument p_objXmlDoc, string sCatName, XmlElement objParentSrch, XmlElement objParentDisp, Dictionary<string, string> strDictResourceValues, Dictionary<string, string> sFieldsCollection)
+        /// <param name="sFieldsCollection"></param>        public void SetParentSrchUseEnhPol(XmlDocument p_objXmlDoc, string sCatName,ref XmlElement objParentSrch,ref XmlElement objParentDisp, Dictionary<string, string> strDictResourceValues, Dictionary<string, string> sFieldsCollection)
         {
             bool bUseEnhPolForGL = false;
             bool bUseEnhPolForAL = false;
