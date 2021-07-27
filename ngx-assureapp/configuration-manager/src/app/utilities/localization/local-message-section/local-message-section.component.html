@@ -6,7 +6,7 @@
             <div class="float-left col-md-3">
                <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_pageCategoryList" sizes="fitContent" margin="small" (onChange)="getLocalResources($event)"
                     formControlName="selectedPageCategoryList" id="pageCategoryList"
-                    arialabelledby="">
+                    ariaLabelledBy="">
                     <dxc-select-option *ngFor="let pageCategory of pageCategoryList"
                     value="{{pageCategory.value}}" label="{{pageCategory.label}}">
                   </dxc-select-option>
@@ -18,7 +18,7 @@
             <div class="float-left col-md-7">
                <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_localResourceTypeList" sizes="fitContent" margin="small" (onChange)="loadLocalTypeResources($event)"
                    formControlName="selectedLocalResourceTypeList" id="localResourceTypeList"
-                    arialabelledby="">
+                   ariaLabelledBy="">
                     <dxc-select-option *ngFor="let localResourceType of localResourceTypeList"
                     value="{{localResourceType.value}}" label="{{localResourceType.label}}">
                   </dxc-select-option>

@@ -16,7 +16,7 @@
         [required]="this.parentFormGroup.get('amaliEnable').value">
       </dxc-label>
       <div>
-        <dxc-input-text id="amaliClaimUrl" ariaLabelledBy="lbl_amaliClaimUrl" labelPosition="after"
+        <dxc-input-text id="amaliClaimUrl" ariaLabelledBy="lbl_amaliClaimUrl" [ariaRequired]="this.parentFormGroup.get('amaliEnable').value" labelPosition="after"
           formControlName="amaliClaimUrl">
         </dxc-input-text>
       </div>
@@ -26,7 +26,7 @@
         [required]="this.parentFormGroup.get('amaliEnable').value">
       </dxc-label>
       <div>
-        <dxc-input-text id="amaliTokenUrl" ariaLabelledBy="lbl_amaliTokenUrl" labelPosition="after"
+        <dxc-input-text id="amaliTokenUrl" ariaLabelledBy="lbl_amaliTokenUrl" [ariaRequired]="this.parentFormGroup.get('amaliEnable').value" labelPosition="after"
           formControlName="amaliTokenUrl">
         </dxc-input-text>
       </div>
@@ -36,7 +36,7 @@
         [required]="this.parentFormGroup.get('amaliEnable').value">
       </dxc-label>
       <div>
-        <dxc-input-text type="text" id="amaliUserName" ariaLabelledBy="lbl_amaliUserName" labelPosition="after"
+        <dxc-input-text type="text" id="amaliUserName" ariaLabelledBy="lbl_amaliUserName" [ariaRequired]="this.parentFormGroup.get('amaliEnable').value" labelPosition="after"
           formControlName="amaliUserName">
         </dxc-input-text>
       </div>
@@ -47,7 +47,7 @@
       </dxc-label>
       <div>
         <dxc-input-text id="amaliPassword" [isMasked]="'true'" class="displayrow"
-          labelPosition="after" ariaLabelledBy="lbl_amaliPassword" formControlName="amaliPassword">
+          labelPosition="after" ariaLabelledBy="lbl_amaliPassword" [ariaRequired]="this.parentFormGroup.get('amaliEnable').value" formControlName="amaliPassword">
         </dxc-input-text>
       </div>
     </div>
@@ -58,7 +58,7 @@
         [required]="this.parentFormGroup.get('amaliEnable').value">
       </dxc-label>
       <div>
-       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_amaliBankAcc" id="amaliBankAcc" labelPosition="after"
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_amaliBankAcc" [attr.aria-required]="this.parentFormGroup.get('amaliEnable').value" id="amaliBankAcc" labelPosition="after"
           formControlName="amaliBankAcc">
           <dxc-select-option *ngFor="let amaliBank of amaliBankOption"
                       value="{{amaliBank.value}}" label="{{amaliBank.label}}">

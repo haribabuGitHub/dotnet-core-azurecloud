@@ -5,7 +5,7 @@
             <div class="float-left col-md-3">
                <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_resourceTypeList" sizes="fitContent" margin="small" (onChange)="loadMenuTypeResources($event)"
                     formControlName="selectedMenuResourceType" id="resourceTypeList"
-                    arialabelledby="">
+                    >
                     <dxc-select-option *ngFor="let menuResourceType of menuResourceTypeList"
                     value="{{menuResourceType.value}}" label="{{menuResourceType.label}}">
                   </dxc-select-option>

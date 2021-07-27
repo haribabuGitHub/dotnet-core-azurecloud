@@ -16,7 +16,7 @@
         [required]="this.parentFormGroup.get('useDigital360').value">
       </dxc-label>
       <div>
-        <dxc-input-text id="digital360Url" ariaLabelledBy="lbl_digital360Url" labelPosition="after"
+        <dxc-input-text id="digital360Url" ariaLabelledBy="lbl_digital360Url" [ariaRequired]="this.parentFormGroup.get('useDigital360').value" labelPosition="after"
           formControlName="digital360Url">
         </dxc-input-text>
       </div>
@@ -28,7 +28,7 @@
 
       <div>
         <dxc-input-text id="digital360Token" labelPosition="after"
-          ariaLabelledBy="lbl_digital360Token" formControlName="digital360Token">
+          ariaLabelledBy="lbl_digital360Token" [ariaRequired]="this.parentFormGroup.get('useDigital360').value" formControlName="digital360Token">
         </dxc-input-text>
       </div>
     </div>

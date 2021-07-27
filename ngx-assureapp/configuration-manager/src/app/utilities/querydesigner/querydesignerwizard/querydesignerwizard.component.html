@@ -34,7 +34,7 @@
                 <dxc-label id="lbl_searchName" [text]="resources | resource: 'lblSearchName'" [required]="true">
                 </dxc-label>
                 <div>
-                  <dxc-input-text id="searchName" arialabelledby="lbl_searchName" formControlName="searchName"
+                  <dxc-input-text id="searchName" ariaLabelledBy="lbl_searchName"  [ariaRequired]="true" formControlName="searchName" 
                     maxLength="50">
                   </dxc-input-text>
                 </div>
@@ -43,7 +43,7 @@
                 <dxc-label id="lbl_searchDescription" [text]="resources | resource: 'lblSearchDescription'">
                 </dxc-label>
                 <div>
-                  <dxc-input-text id="searchDescription" arialabelledby="lbl_searchDescription" maxLength="250"
+                  <dxc-input-text id="searchDescription" ariaLabelledBy="lbl_searchDescription" maxLength="250"
                     formControlName="searchDescription">
                   </dxc-input-text>
                 </div>
@@ -352,7 +352,7 @@
     </div>
   </div>
 </dxc-modal-form>
-<dxc-dialog #activationdialog arialabelledby="lblActivationCode" *ngIf="popupVisible" [isCloseVisible]="true"
+<dxc-dialog #activationdialog ariaLabelledBy="lblActivationCode" *ngIf="popupVisible" [isCloseVisible]="true"
   (onCloseClick)="popupVisible = !popupVisible">
   <div>
     <div class="modal-header">

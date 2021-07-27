@@ -57,7 +57,7 @@
         [text]="resources | resource: 'lbldocAttachEmailSubjectFormat'"></dxc-label>
       <div>
         <dxc-input-text type="text" id="docAttachEmailSubjectFormat"
-          ariaLabelledBy="lbl_docAttachEmailSubjectFormat" formControlName="docAttachEmailSubjectFormat">
+          ariaLabelledBy="lbl_docAttachEmailSubjectFormat" [ariaRequired]="this.parentFormGroup.get('documentAttachNotificationOption').value" formControlName="docAttachEmailSubjectFormat">
         </dxc-input-text>
       </div>
     </div>

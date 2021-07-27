@@ -14,7 +14,7 @@
             </dxc-label>
             <div>
                 <dxc-checkbox labelPosition="after" id="useMultipleCurrency"
-                    arialabelledby="lbl_useMultiCurrency" formControlName="useMultipleCurrency">
+                    ariaLabelledBy="lbl_useMultiCurrency" formControlName="useMultipleCurrency">
                 </dxc-checkbox>
             </div>
         </div>
@@ -24,7 +24,7 @@
             <div>
                 <dxc-code-lookup [mode]="lookupMode.GRID"
                     [removeiconarialabel]="resources | resource: 'lblRemoveBtn'" [gridmode]="GridModeValues.MODAl"
-                    id="baseCurrency" arialabelledby="lbl_baseCurrency" [lookuptype]="lookupType.SINGLE"
+                    id="baseCurrency" ariaLabelledBy="lbl_baseCurrency" [lookuptype]="lookupType.SINGLE"
                     [sourcerequest]="baseCurrencyRequest" [label]="resources | resource: 'lblBaseCurrency'"
                     [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest"
                     formControlName="baseCurrency">
