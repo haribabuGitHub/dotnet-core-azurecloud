@@ -1816,7 +1816,7 @@
                         { "p_sUserId", this.userId },
                         {"dsnName",this.dsnName },
                    {"ConnectionStringKeys",this.connectionStrings },
-                   {"bAdminTableList",false }
+                   {"bAdminTableList",true }
                     };
             UTILITY.AddSuppDefinitionPowerViewUpgrade(inputParam, ref paramDetails.arrayAdminTables, paramDetails.xmlAdminDocument, paramDetails.currentMode, string.Empty, paramDetails.currentSection, paramDetails.admintrackingTableType);
             XslCompiledTransform xslModify = new XslCompiledTransform();
@@ -1834,16 +1834,16 @@
                 paramDetails.adminTablesCount.Remove(0, paramDetails.adminTablesCount.Length);
                 ((XmlElement)paramDetails.xmlAdminDocument.GetElementsByTagName("form")[0]).SetAttribute("supp", arrayItem[0].ToString());
                 (paramDetails.xmlAdminDocument.SelectSingleNode("//internal[@name='SysFormName']")).Attributes["value"].Value = "admintracking|" + arrayItem[0].ToString();
-                inputParam = new Dictionary<string, object>
-                    { { "p_objXMLDocument", paramDetails.xmlAdminDocument },
-                        { "p_iClientId",  this.clientId },
-                        { "authToken", paramDetails.authToken },
-                        { "configJson", this.configKeys },
-                        { "p_sUserId", this.userId },
-                        {"dsnName",this.dsnName },
-                   {"ConnectionStringKeys",this.connectionStrings },
-                   {"bAdminTableList",false }
-                    };
+                inputParam.Clear();
+                inputParam = new Dictionary<string, object>();
+                inputParam.Add("p_sUserId", this.userId);
+                inputParam.Add("dsnName", this.dsnName);
+                inputParam.Add("p_iClientId", this.clientId);
+                inputParam.Add("configJson", this.configKeys);
+                inputParam.Add("ConnectionStringKeys", this.connectionStrings);
+                inputParam.Add("authToken", paramDetails.authToken);
+                inputParam.Add("p_objXMLDocument", paramDetails.xmlAdminDocument);
+                inputParam.Add("bAdminTableList", false);
                 UTILITY.AddSuppDefinitionPowerViewUpgrade(inputParam, ref paramDetails.arrayAdminTables, paramDetails.xmlAdminDocument, paramDetails.currentMode, string.Empty, paramDetails.currentSection, paramDetails.admintrackingTableType);
 
                 this.SetTopDownAndReadOnly(paramDetails.xmlDocument, out isTopDown, out isReadOnly);
