@@ -378,7 +378,7 @@
               <dxc-label id="lbl_selectedFieldOption" [text]="resources | resource: 'lblControlType'">
               </dxc-label>
               <div>
-               <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_selectedFieldOption" id="selectedFieldOption" ariaLabelledBy=""
+               <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_selectedFieldOption" id="selectedFieldOption" 
                   sizes="fitContent" margin="small" formControlName="selectedFieldOption">
                   <dxc-select-option *ngFor="let fieldOption of fieldOptions" value="{{fieldOption.value}}"
                     label="{{fieldOption.label}}">

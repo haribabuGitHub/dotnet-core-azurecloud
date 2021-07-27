@@ -19,7 +19,7 @@
     <div class="col-md-3">
       <dxc-label id="lbl_orgTimeZoneLevel" [text]="resources | resource: 'lblOrgLvl4TimeZone'"></dxc-label>
       <div>
-       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_orgTimeZoneLevel" sizes="fitContent" margin="small" id="orgTimeZoneLevel" ariaLabelledBy=""
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_orgTimeZoneLevel" sizes="fitContent" margin="small" id="orgTimeZoneLevel"
           formControlName="orgTimeZoneLevel">
           <dxc-select-option *ngFor="let orghLvl of orghLevel" value="{{orghLvl.value}}" label="{{orghLvl.label}}">
           </dxc-select-option>

@@ -58,7 +58,7 @@
       <dxc-label [text]="resources | resource: 'lblPreCheckOrgLvl'" id="lbl_preCheckOrgLevel"></dxc-label>
       <div>
        <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_preCheckOrgLevel" sizes="fitContent" margin="small" formControlName="preCheckOrgLevel"
-          id="preCheckOrgLevel" ariaLabelledBy="">
+          id="preCheckOrgLevel" >
           <dxc-select-option *ngFor="let orgLevel of orgLevelList" value="{{orgLevel.value}}"
             label="{{orgLevel.label}}">
           </dxc-select-option>

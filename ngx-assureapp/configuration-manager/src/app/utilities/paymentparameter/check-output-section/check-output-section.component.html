@@ -44,7 +44,7 @@
       </dxc-label>
       <div>
        <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_preCheckOrgLevel" sizes="fitContent" margin="small" formControlName="preCheckOrgLevel"
-          id="preCheckOrgLevel" ariaLabelledBy="">
+          id="preCheckOrgLevel" >
           <dxc-select-option *ngFor="let orgLevel of orgLevelList" value="{{orgLevel.value}}"
             label="{{orgLevel.label}}">
           </dxc-select-option>
@@ -65,7 +65,7 @@
       </dxc-label>
       <div>
        <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_ddlEftPrintDate" sizes="fitContent" margin="small" formControlName="printCheckEFTDate"
-          id="printCheckEFTDate" ariaLabelledBy="">
+          id="printCheckEFTDate" >
           <dxc-select-option *ngFor="let eftCheckDate of eftCheckDateList" value="{{eftCheckDate.value}}"
             label="{{eftCheckDate.label}}">
           </dxc-select-option>

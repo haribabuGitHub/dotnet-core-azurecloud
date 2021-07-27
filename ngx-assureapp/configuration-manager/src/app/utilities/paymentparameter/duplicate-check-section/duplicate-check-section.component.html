@@ -13,7 +13,7 @@
       <dxc-label [text]="resources | resource: 'lblDupCriteria'" id="lbl_dupCriteria"></dxc-label>
       <div>
        <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_dupCriteria" sizes="fitContent" margin="small" formControlName="dupCriteria"
-          id="dupCriteria" ariaLabelledBy="">
+          id="dupCriteria" >
           <dxc-select-option *ngFor="let dupCriteria of dupCriteriaList" value="{{dupCriteria.value}}"
             label="{{dupCriteria.label}}">
           </dxc-select-option>

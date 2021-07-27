@@ -14,7 +14,7 @@
     <div class="col-md-3">
       <dxc-label id="lbl_printerName" [text]="resources | resource: 'lblPrinterName'"></dxc-label>
       <div>
-       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_printerName" id="printerName" (onChange)="getPaperBin($event)" ariaLabelledBy=""
+       <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_printerName" id="printerName" (onChange)="getPaperBin($event)" 
           sizes="fitContent" margin="small" formControlName="printerId">
           <dxc-select-option *ngFor="let printer of printerList" value="{{printer.value}}" label="{{printer.label}}">
           </dxc-select-option>

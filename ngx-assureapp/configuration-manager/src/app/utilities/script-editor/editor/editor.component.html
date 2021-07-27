@@ -200,7 +200,7 @@
       </dxc-label>
       <div>
        <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_modifiedon"  [value]="scriptModel" (onChange)="modelChange($event)"
-          ariaLabelledBy="">
+          >
           <dxc-select-option *ngFor="let model of models" value="{{model.value}}" label="{{model.label}}">
           </dxc-select-option>
         </dxc-select>

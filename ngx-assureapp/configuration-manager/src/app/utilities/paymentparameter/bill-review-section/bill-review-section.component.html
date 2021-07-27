@@ -12,7 +12,7 @@
       <dxc-label [text]="resources | resource: 'lblOrgLvl4BillReview'" id="lbl_orgBillRevFee"></dxc-label>
       <div>
        <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_orgBillRevFee" sizes="fitContent" margin="small" formControlName="orgBillRevFee" id="orgBillRevFee"
-          ariaLabelledBy="">
+          >
           <dxc-select-option *ngFor="let orgBillReviewFee of orgBillReviewFeeList" value="{{orgBillReviewFee.value}}"
             label="{{orgBillReviewFee.label}}">
           </dxc-select-option>

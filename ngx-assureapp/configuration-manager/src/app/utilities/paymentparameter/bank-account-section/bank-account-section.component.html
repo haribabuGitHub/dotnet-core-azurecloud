@@ -39,7 +39,7 @@
       <dxc-label [text]="resources | resource: 'lblOrderBankAccts'" id="lbl_orderBankAcct"></dxc-label>
       <div>
        <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_orderBankAcct" sizes="fitContent" margin="small" formControlName="orderBankAcct" id="orderBankAcct"
-          ariaLabelledBy="">
+          >
           <dxc-select-option *ngFor="let orderBankAccount of orderBankAccountList" value="{{orderBankAccount.value}}"
             label="{{orderBankAccount.label}}">
           </dxc-select-option>

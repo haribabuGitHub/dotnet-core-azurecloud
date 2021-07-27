@@ -49,7 +49,7 @@
       <dxc-label [text]="resources | resource: 'lblTimeInterval'" id="lbl_timeFrameApproveRes"></dxc-label>
       <div>
        <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_timeFrameApproveRes" sizes="fitContent" margin="small" formControlName="timeFrameApproveRes"
-          id="timeFrameApproveRes" ariaLabelledBy="">
+          id="timeFrameApproveRes" >
           <dxc-select-option *ngFor="let timeFrame of timeFrameList" value="{{timeFrame.value}}"
             label="{{timeFrame.label}}">
           </dxc-select-option>
