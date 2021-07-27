@@ -271,6 +271,8 @@ export class QueryDesignerWizardComponent implements OnInit {
 		}
 		else
 		{
+			if(this.searchId == 0)
+			{
 			this.selectedDisplaySearch = [];
 			var searchViewList = this.claimsForm.value.messageList.filter((x) => x.status);
 			 if (searchViewList.length > 0) {
@@ -286,6 +288,8 @@ export class QueryDesignerWizardComponent implements OnInit {
     this.selectedDisplaySearch = [...data];
 	this.claimsForm.controls.displayFieldList.setValue(this.selectedDisplaySearch);
     }
+			}
+	
 	
 		}
 	 }
@@ -550,13 +554,50 @@ saveFieldProperty = (rowData, fieldId) => {
 
 
     }
-     this.helper.Step2Details(postData, 0)
+     this.helper.Step2Details(postData, this.searchId)
       .pipe(take(1))
       .subscribe((data: any) => {
       this.step2Data = data;
       this.availableSearchList = data.searchWizard.fldsAvlDisp.displayCategory;
       this.userGroupsList = data.searchWizard.userLevelList;
+	  if(this.searchId > 0)
 
+	  {
+		  if(this.step2Data.searchWizard.fldsToSrch.fieldToSearch.length > 0)
+		  {
+			 this.step2Data.searchWizard.fldsToSrch.fieldToSearch.forEach(element => {
+          if (element != null) {
+            element.status = true;
+			element.selectedFieldText = element.id + '_' + element.name + '_' + element.suppflag + '_' + element.querytype;
+			if(element.required == -1)
+			{
+				element.required = true;
+				element.selectedFieldText = "1^" + element.selectedFieldText;
+			}
+
+          }
+        });
+		  this.claimsForm.controls.messageList.setValue(data.searchWizard.fldsToSrch.fieldToSearch);
+		  }
+
+		  if(this.step2Data.searchWizard.fldsToDisp.fieldToDisplay.length > 0)
+		  {
+			 this.step2Data.searchWizard.fldsToDisp.fieldToDisplay.forEach(element => {
+          if (element != null) {
+            element.status = true;
+			element.selectedFieldText = element.id + '_' + element.name + '_' + element.suppflag + '_' + element.querytype;
+			if(element.required == -1)
+			{
+				element.required = true;
+				element.selectedFieldText = "1^" + element.selectedFieldText; 
+			}
+
+          }
+        });
+		  this.claimsForm.controls.displayFieldList.setValue(data.searchWizard.fldsToDisp.fieldToDisplay);
+		  }
+		  
+	  }
     })
   }
 
