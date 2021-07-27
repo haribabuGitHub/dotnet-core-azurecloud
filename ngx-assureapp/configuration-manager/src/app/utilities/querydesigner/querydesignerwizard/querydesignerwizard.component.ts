@@ -399,7 +399,7 @@ export class QueryDesignerWizardComponent implements OnInit {
 
       this.fieldOptions = this.fieldTypes.filter((x) => x.value == '3' || x.value == '14' || x.value == '');
       this.popupVisible = true;
-      if(this.searchId == 0)
+      if(this.searchId == 0 && parseInt(this.claimsForm.controls.selectedFieldOption.value) == 0)
 	  {
 		  this.claimsForm.controls.selectedFieldOption.setValue(this.fieldOptions[1].value);
 	  }
@@ -411,7 +411,7 @@ export class QueryDesignerWizardComponent implements OnInit {
     else if (this.rowData.querytype == '6' || this.rowData.querytype == '15') {
       this.fieldOptions = this.fieldTypes.filter((x) => x.value == '6' || x.value == '15' || x.value == '');
       this.popupVisible = true;
-	  if(this.searchId == 0)
+	  if(this.searchId == 0 && parseInt(this.claimsForm.controls.selectedFieldOption.value) == 0)
 	  {
 		  this.claimsForm.controls.selectedFieldOption.setValue(this.fieldOptions[1].value);
 	  }
