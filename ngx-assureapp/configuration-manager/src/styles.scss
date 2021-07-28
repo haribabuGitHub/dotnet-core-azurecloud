@@ -1234,11 +1234,11 @@ td.mat-cell {
   color: #499fea;
 }
 
-.codrelhdrbg {
+.sub-header-bg {
   background: var(--code-header-bg_color) !important;
 }
 
-.codrelhdrbg h6 {
+.sub-header-bg h6 {
   color: var(--code-header-text_color) !important;
 }
 
@@ -1330,7 +1330,7 @@ dxc-claims-datepicker .mat-form-field-appearance-standard .mat-form-field-wrappe
 }
 
 .mat-select {
-  height: 27px!important;
+  height: 27px !important;
   padding-top: 0rem;
   width: 91% !important;
   margin: 0rem !important;
@@ -1359,7 +1359,6 @@ dxc-input-text .mat-form-field-wrapper {
 // *:focus {
 //   box-shadow: 0 2px 0 0px var(--high-light-text-color) !important;
 // }
-
 
 * {
   scroll-behavior: smooth !important;
@@ -1539,7 +1538,6 @@ tr.example-element-row:not(.example-expanded-row):hover {
 .mat-input-element {
   color: var(--mat-input-element-color) !important;
   height: 33px !important;
-  margin: 0rem 0rem 0.8rem 0rem !important;
 }
 
 .mat-form-field-appearance-fill .mat-form-field-infix {
@@ -1682,9 +1680,9 @@ h5,
   color: var(--chip-icon-color) !important;
 }
 
-.mat-form-field-appearance-legacy .mat-form-field-underline {
-  background: var(--froala-toolbar-border-color) !important;
-}
+// .mat-form-field-appearance-legacy .mat-form-field-underline {
+//   background: var(--froala-toolbar-border-color) !important;
+// }
 
 .mat-select-trigger {
   border-bottom: 1px solid var(--froala-toolbar-border-color) !important;
@@ -2159,14 +2157,18 @@ input:-moz-placeholder {
 .mat-option .mat-icon {
   color: var(--localization-submenu-icon) !important;
 }
-.disabled .mat-form-field-underline, dxc-claims-baselookup .mat-form-field-underline, dxc-claims-code-lookup .mat-form-field-underline {
-  bottom: 0!important;
+.disabled .mat-form-field-underline,
+dxc-claims-baselookup .mat-form-field-underline,
+dxc-claims-code-lookup .mat-form-field-underline {
+  bottom: 0 !important;
 }
-dxc-code-lookup .mat-form-field-underline, dxc-claims-baselookup .mat-form-field-underline, dxc-claims-code-lookup .mat-form-field-underline {
-  bottom: 0!important;
+dxc-code-lookup .mat-form-field-underline,
+dxc-claims-baselookup .mat-form-field-underline,
+dxc-claims-code-lookup .mat-form-field-underline {
+  bottom: 0 !important;
 }
 dxc-baselookup .mat-form-field-appearance-legacy .mat-form-field-wrapper {
-  padding-bottom: 0rem!important;
+  padding-bottom: 0rem !important;
 }
 
 .mat-step-header {
@@ -2174,4 +2176,10 @@ dxc-baselookup .mat-form-field-appearance-legacy .mat-form-field-wrapper {
 &[ng-reflect-selected='true'] {
   background-color: var(--menu_background_color) !important;
 }
+.text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 }

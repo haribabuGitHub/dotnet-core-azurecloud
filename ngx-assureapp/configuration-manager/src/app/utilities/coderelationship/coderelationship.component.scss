@@ -56,8 +56,8 @@
     background-color: #ffffff !important;
     border-color: #6c757d !important;
 }
-.codrelhdrbg{
-    background: #d9d9d9;
+.sub-header-bg{
+    background: var(--code-header-text_color) !important;
   
   }
   .device-section {
