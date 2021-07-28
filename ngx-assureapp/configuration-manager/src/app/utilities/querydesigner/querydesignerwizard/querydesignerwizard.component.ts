@@ -497,7 +497,19 @@ export class QueryDesignerWizardComponent implements OnInit {
 	  IsVoidFlagEnabled: this.claimsForm.value.searchFlag
 
     }
-	
+	if(this.searchId > 0)
+	{
+	const options = {
+      title: this.resources.hdrconfirm.description,
+      message: this.resources.confirmtxt.description,
+      cancelText: this.resources.btncancel.description,
+      confirmText: this.resources.btnok.description,
+      dialogwidth: '60vw'
+    };
+    this.confirmationDialogService.confirm(options);
+    this.confirmationDialogService.confirmed().subscribe((response) => {
+      if (response) {
+		
 	 this.helper.SaveSearch(postData)
       .pipe(take(1))
       .subscribe((data: any) => {
@@ -506,6 +518,23 @@ export class QueryDesignerWizardComponent implements OnInit {
 		this.reloadCurrentRoute();
       }
     });
+	  }
+	})	
+	}
+	
+	else
+	{
+		this.helper.SaveSearch(postData)
+      .pipe(take(1))
+      .subscribe((data: any) => {
+      if (data != null && data.errors.length === 0) {
+        this.messageService.Success(this.resources.alertSaveSearch.description);
+		this.reloadCurrentRoute();
+      }
+    });
+	}
+	
+	
   }
 
 
