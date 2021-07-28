@@ -1,9 +1,22 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿// <copyright file="SupplementalSetupTestHelper.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
 namespace ClaimsUtilitiesSuppTestProject
 {
-   public static class SupplementalSetupTestHelper
+    using Microsoft.Extensions.Configuration;
+
+    /// <summary>
+    /// Supplemental setup test helper.
+    /// </summary>
+    public static class SupplementalSetupTestHelper
     {
-        public static IConfigurationRoot GetIConfigurationRoot(string outputPath, string connectionString)
+        /// <summary>
+        /// Configure root.
+        /// </summary>
+        /// <param name="outputPath">The output path.</param>
+        /// <returns>Configuration root.</returns>
+        public static IConfigurationRoot GetIConfigurationRoot(string outputPath)
         {
             return new ConfigurationBuilder()
                 .SetBasePath(outputPath)

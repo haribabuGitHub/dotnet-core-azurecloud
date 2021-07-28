@@ -6,6 +6,7 @@ using Claims.ExceptionTypes;
 using Claims.Models;
 using Claims.Security;
 using Claims.Cache;
+using Claims.Settings;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -14,11 +15,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	/// </summary>
 	public class SupplementalData:UtilitiesUIListBase 
 	{
-        int clientId = 0;
+        readonly int clientId = 0;
 		/// <summary>
 		/// String array for database field mapping
 		/// </summary>
-		private string[,] arrayFields = {
+		private readonly string[,] arrayFields = {
 			{"UserTableName","TABLE_NAME"},
 			{"SysTableName","SYSTEM_TABLE_NAME"}
 									  };
@@ -26,12 +27,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// IConfiguration Service.
         /// </summary>
-        private IConfiguration configKeys;
+        private readonly IConfiguration configKeys;
 
         /// <summary>
         /// Connection String List property.
         /// </summary>
-        private ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
 
 		/// <summary>
 		/// Default Constructor
@@ -70,15 +71,22 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>Output xml document with data</returns>
         public XmlDocument Get(XmlDocument objXmlDocument)
         {
-            XmlNodeList objNodeList = null;
             try
             {
                 XMLDoc = objXmlDocument;
                 base.Get();
-                objNodeList = objXmlDocument.SelectNodes("//listrow//RowId");
+                XmlNodeList objNodeList = objXmlDocument.SelectNodes("//listrow//RowId");
                 foreach (XmlNode objNode in objNodeList)
                 {
                     objNode.InnerText = objNode.PreviousSibling.PreviousSibling.InnerText + "|" + objNode.PreviousSibling.InnerText;
+                }
+
+                XmlElement isFasEnabled = XMLDoc.CreateElement("IsFasEnabled");
+                if (isFasEnabled is object)
+                {
+                    SysSettings settings = new SysSettings(this.ConnectString, clientId, configKeys, connectionStrings);
+                    isFasEnabled.InnerText = (settings.EnableFAS == -1).ToString();
+                    XMLDoc.SelectSingleNode("//SupplementalList").AppendChild(isFasEnabled);
                 }
 
                 return XMLDoc;

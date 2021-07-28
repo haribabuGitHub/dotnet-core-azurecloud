@@ -1,283 +1,353 @@
-using Claims.Models;
-using Claims.Security;
-using Utilities.API.Controllers;
-using Utilities.Application;
-using Utilities.Application.Models.Supplements;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Infrastructure;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging;
-using Moq;
-using NUnit.Framework;
-using System.Collections.Generic;
-using Utilities.Infrastructure;
+// <copyright file="SupplementalSetupTest.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
 
 namespace ClaimsUtilitiesSuppTestProject
 {
+    using System.Collections.Generic;
+    using Claims.Models;
+    using Claims.Security;
+    using Microsoft.AspNetCore.Hosting;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.AspNetCore.Mvc.Abstractions;
+    using Microsoft.AspNetCore.Mvc.Controllers;
+    using Microsoft.AspNetCore.Mvc.Infrastructure;
+    using Microsoft.AspNetCore.Mvc.Routing;
+    using Microsoft.Extensions.Configuration;
+    using Moq;
+    using NUnit.Framework;
+    using Utilities.API.Controllers;
+    using Utilities.Application.Models.Supplements;
+    using Utilities.Infrastructure;
 
+    /// <summary>
+    /// The supplemental setup test class.
+    /// </summary>
     public class SupplementalSetupTest
     {
         private SupplementalsController controller;
         private AdminTablesController adminTrackingController;
-        private Mock<IConfiguration> mockConfiguration;
+        private IConfiguration mockConfiguration;
         private Mock<IHttpContextAccessor> mockIHttpContextAccessor;
         private Mock<IConnectionStringProvider> mockConnectionStringsProvider;
-        private Mock<ILogger<SupplementalsController>> logger;
         private Mock<IWebHostEnvironment> hostingEnv;
         private Mock<IActionDescriptorCollectionProvider> actionDescriptorProvider;
         private Mock<ISupplementalDataAdaptor> supplementalDataAdaptor;
         private Mock<ITableManagerAdaptor> tableManagerAdaptor;
         private Mock<IJurisdictionalDataAdaptor> jurisdictionalDataAdaptor;
         private Mock<IAdministrativeTrackingAdaptor> administrativeTrackingAdaptor;
+        private DefaultHttpContext context;
 
+        /// <summary>
+        /// The test project setup.
+        /// </summary>
         [SetUp]
         public void Setup()
         {
-            var mockConfSection = new Mock<IConfigurationSection>();
-            mockConfSection.SetupGet(m => m[It.Is<string>(s => s == "default")]).Returns("mock value");
-            mockConfiguration = new Mock<IConfiguration>();
-            mockConfiguration.Setup(a => a.GetSection(It.Is<string>(s => s == "ConnectionStrings"))).Returns(mockConfSection.Object);
-            mockConfiguration.Setup(a => a["CloudDeployed"]).Returns("false");
-            mockIHttpContextAccessor = new Mock<IHttpContextAccessor>();
-            var context = new DefaultHttpContext();
-            context.Request.Headers["userName"] = "ankitaarora";
-            context.Request.Headers["dsnName"] = "Main";
-            context.Request.Headers["clientId"] = "0";
-            
-            mockIHttpContextAccessor.Setup(_ => _.HttpContext).Returns(context);
+            Dictionary<string, string> configuration = new Dictionary<string, string>
+            {
+                { "CloudDeployed", "false" },
+            };
+
+            this.mockConfiguration = new ConfigurationBuilder().AddInMemoryCollection(configuration).Build();
+            this.mockIHttpContextAccessor = new Mock<IHttpContextAccessor>();
+            this.context = new DefaultHttpContext();
+            this.context.Request.Headers["userName"] = "ankitaarora";
+            this.context.Request.Headers["dsnName"] = "Main";
+            this.context.Request.Headers["clientId"] = "0";
+
+            this.mockIHttpContextAccessor.Setup(_ => _.HttpContext).Returns(this.context);
             ConnectionStrings connectionStrings = new ConnectionStrings()
             {
-                SessionDataSource = "",
-                RMXSecurity = "",
-                TaskManagerDataSource = "",
-                ViewDataSource = "",
-
+                SessionDataSource = string.Empty,
+                RMXSecurity = string.Empty,
+                TaskManagerDataSource = string.Empty,
+                ViewDataSource = string.Empty,
             };
-            mockConnectionStringsProvider = new Mock<IConnectionStringProvider>();
-            mockConnectionStringsProvider.Setup(x => x.GetConnectionStrings()).Returns(connectionStrings);
-            hostingEnv = new Mock<IWebHostEnvironment>();
-            actionDescriptorProvider = new Mock<IActionDescriptorCollectionProvider>();
-            logger = new Mock<ILogger<SupplementalsController>>();
 
-            supplementalDataAdaptor = new Mock<ISupplementalDataAdaptor>();
-            administrativeTrackingAdaptor = new Mock<IAdministrativeTrackingAdaptor>();
-            jurisdictionalDataAdaptor = new Mock<IJurisdictionalDataAdaptor>();
-            tableManagerAdaptor = new Mock<ITableManagerAdaptor>();
+            this.mockConnectionStringsProvider = new Mock<IConnectionStringProvider>();
+            this.mockConnectionStringsProvider.Setup(x => x.GetConnectionStrings()).Returns(connectionStrings);
+            this.hostingEnv = new Mock<IWebHostEnvironment>();
+            this.hostingEnv.Setup(x => x.ContentRootPath).Returns("..\\netcoreapp3.1");
 
-            RiskmasterDatabase riskmasterDatabaseMock = new RiskmasterDatabase(0, mockConfiguration.Object, connectionStrings)
+            this.actionDescriptorProvider = new Mock<IActionDescriptorCollectionProvider>();
+            List<ActionDescriptor> actionDescriptors = new List<ActionDescriptor>();
+            ActionDescriptor actionDescriptor = new ControllerActionDescriptor { ControllerName = "supplementals" };
+            actionDescriptor.AttributeRouteInfo = new AttributeRouteInfo
             {
-                ConnectionString = "riskmasterDatabase",
+                Name = "supplementals_view",
             };
-            UserLogin userLoginMock = new UserLogin(0, mockConfiguration.Object, connectionStrings);
-            context.Items.Add("UserLogin", userLoginMock);
-            controller = new SupplementalsController(tableManagerAdaptor.Object,supplementalDataAdaptor.Object,
-                jurisdictionalDataAdaptor.Object, administrativeTrackingAdaptor.Object, mockIHttpContextAccessor.Object,
-                mockConfiguration.Object, mockConnectionStringsProvider.Object, hostingEnv.Object,
-                actionDescriptorProvider.Object,null)
+            actionDescriptors.Add(actionDescriptor);
+
+            this.actionDescriptorProvider.Setup(m => m.ActionDescriptors).Returns(new ActionDescriptorCollection(actionDescriptors, 0));
+            this.supplementalDataAdaptor = new Mock<ISupplementalDataAdaptor>();
+            this.administrativeTrackingAdaptor = new Mock<IAdministrativeTrackingAdaptor>();
+            this.jurisdictionalDataAdaptor = new Mock<IJurisdictionalDataAdaptor>();
+            this.tableManagerAdaptor = new Mock<ITableManagerAdaptor>();
+            UserLogin userLoginMock = new UserLogin(0, this.mockConfiguration, connectionStrings);
+            this.context.Items.Add("UserLogin", userLoginMock);
+            this.controller = new SupplementalsController(
+                this.tableManagerAdaptor.Object,
+                this.supplementalDataAdaptor.Object,
+                this.jurisdictionalDataAdaptor.Object,
+                this.administrativeTrackingAdaptor.Object,
+                this.mockIHttpContextAccessor.Object,
+                this.mockConfiguration,
+                this.mockConnectionStringsProvider.Object,
+                this.hostingEnv.Object,
+                this.actionDescriptorProvider.Object,
+                null)
             {
                 ControllerContext = new ControllerContext()
                 {
-                    HttpContext = context,
+                    HttpContext = this.context,
                 },
                 clientId = 0,
             };
 
+            this.controller.ControllerContext.ActionDescriptor = new ControllerActionDescriptor { ControllerName = "supplementals" };
+            var actionContext = new ActionContext
+            {
+                HttpContext = this.context,
+                ActionDescriptor = new ControllerActionDescriptor { ControllerName = "supplementals" },
+            };
+            Microsoft.AspNetCore.Routing.RouteData routeData = new Microsoft.AspNetCore.Routing.RouteData();
+            routeData.Values.Add("action", "GetSupplementals");
+            routeData.Values.Add("controller", "supplementals");
+            actionContext.RouteData = routeData;
+            Mock<IUrlHelper> urlHelper = new Mock<IUrlHelper>();
+            urlHelper.Setup(x => x.ActionContext).Returns(actionContext);
+            urlHelper.Setup(x => x.Link("supplementals", null)).Returns("http://localhost/supplementals");
+            this.controller.Url = urlHelper.Object;
         }
 
+        /// <summary>
+        /// The supplementals list test.
+        /// </summary>
         [Test]
         public void Test_SupplementalsList()
         {
             this.SetupMokeAdapor();
-            OkObjectResult result = controller.GetSupplementals() as OkObjectResult;
-            SupplementalListResponse listResponse = result.Value as SupplementalListResponse;
+            OkObjectResult result = this.controller.GetSupplementals() as OkObjectResult;
+            _ = result.Value as SupplementalListResponse;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not null.");
-           
         }
 
+        /// <summary>
+        /// Supplemental index field list test.
+        /// </summary>
         [Test]
         public void Test_SupplementalIndexFieldlist()
         {
             this.SetupMokeAdapor();
             this.mockIHttpContextAccessor.Object.HttpContext.Request.RouteValues.Add("type", "6");
             this.mockIHttpContextAccessor.Object.HttpContext.Request.QueryString = new QueryString("?QueryString=Claim(DI/GC/PC/VA/WC/HC/LC)%20Supplemental|CLAIM_SUPP");
-            OkObjectResult result = controller.GetSupplementalIndexes("CLAIM_SUPP") as OkObjectResult;
-            SupplementalsFieldsResponse listResponse = result.Value as SupplementalsFieldsResponse;
+            OkObjectResult result = this.controller.GetSupplementalIndexes("CLAIM_SUPP") as OkObjectResult;
+            _ = result.Value as SupplementalsFieldsResponse;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not null.");
-            
         }
 
-
+        /// <summary>
+        /// Supplemental field data test.
+        /// </summary>
         [Test]
         public void Test_SupplementalFieldData()
         {
             this.SetupMokeAdapor();
             this.mockIHttpContextAccessor.Object.HttpContext.Request.RouteValues.Add("tablename", string.Empty);
             this.mockIHttpContextAccessor.Object.HttpContext.Request.RouteValues.Add("type", "6");
-            OkObjectResult result = controller.GetFieldData() as OkObjectResult;
+            OkObjectResult result = this.controller.GetFieldData() as OkObjectResult;
             SuccessResponse listResponse = result.Value as SuccessResponse;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result.Value, "the response is not null.");
             Assert.IsNotNull(listResponse.MsgStatus, "the response is not null.");
-            Assert.AreEqual(listResponse.MsgStatus.MsgStatusCd, "Invalid Request");
-
+            Assert.AreEqual("Invalid Request", listResponse.MsgStatus.MsgStatusCd);
         }
 
-
-
+        /// <summary>
+        /// Indexes list test.
+        /// </summary>
         [Test]
         public void Test_Indexeslist()
         {
             this.SetupMokeAdapor();
             this.mockIHttpContextAccessor.Object.HttpContext.Request.RouteValues.Add("tablename", "CLAIM_SUPP");
-            OkObjectResult result = controller.GetIndexes() as OkObjectResult;
-            SupplementalsIndexResponse listResponse = result.Value as SupplementalsIndexResponse;
+            OkObjectResult result = this.controller.GetIndexes() as OkObjectResult;
+            _ = result.Value as SupplementalsIndexResponse;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not ok");
-            
         }
 
-
+        /// <summary>
+        /// Administrative Table Display Fields Test.
+        /// </summary>
         [Test]
         public void Test_AdministrativeTableDisplayFields()
         {
             this.SetupMokeAdapor();
             this.mockIHttpContextAccessor.Object.HttpContext.Request.QueryString = new QueryString("?UserTable=LookupJIRA&AdminTables=2893~LOOKUPJIRA");
-            OkObjectResult result = controller.GetAdministrativeTableDisplayFields() as OkObjectResult;
-            List<ListItem> listResponse = result.Value as  List<ListItem>;
+            OkObjectResult result = this.controller.GetAdministrativeTableDisplayFields() as OkObjectResult;
+            _ = result.Value as List<ListItem>;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not null.");
-            
         }
 
+        /// <summary>
+        /// Delete Administrative Table Test.
+        /// </summary>
         [Test]
         public void Test_DeleteAdministrativeTable()
         {
             this.SetupMokeAdapor();
             this.mockIHttpContextAccessor.Object.HttpContext.Request.QueryString = new QueryString("?UserTable=-99");
-            OkObjectResult result = controller.DeleteAdministrativeTable("","") as OkObjectResult;
+            OkObjectResult result = this.controller.DeleteAdministrativeTable(string.Empty, string.Empty) as OkObjectResult;
             SuccessResponse listResponse = result.Value as SuccessResponse;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result.Value, "the response is not null.");
             Assert.IsNotNull(listResponse.MsgStatus, "the response is not null.");
-            Assert.AreEqual(listResponse.MsgStatus.MsgStatusCd, "Invalid Request");
-
-
+            Assert.AreEqual("Invalid Request", listResponse.MsgStatus.MsgStatusCd);
         }
 
+        /// <summary>
+        /// Create table invalid request test.
+        /// </summary>
         [Test]
-        public void Test_CreateTable()
+        public void Test_CreateTable_InvalidRequest()
         {
             this.SetupMokeAdapor();
+            this.SetUpAdministrativeTracking();
             this.mockIHttpContextAccessor.Object.HttpContext.Request.RouteValues.Add("type", "8");
-
-            AdminTrackingParams AdminTrackingParams = new AdminTrackingParams();
-            AdminTrackingParams.SysTableName = string.Empty;
-            AdminTrackingParams.UserTableName = "test_supp";
-            OkObjectResult result = adminTrackingController.CreateTable(AdminTrackingParams) as OkObjectResult;
+            AdminTrackingParams adminTrackingParams = new AdminTrackingParams
+            {
+                SysTableName = string.Empty,
+                UserTableName = "test_supp",
+            };
+            OkObjectResult result = this.adminTrackingController.CreateTable(adminTrackingParams) as OkObjectResult;
             SuccessResponse listResponse = result.Value as SuccessResponse;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result.Value, "the response is not null.");
             Assert.IsNotNull(listResponse.MsgStatus, "the response is not null.");
-            Assert.AreEqual(listResponse.MsgStatus.MsgStatusCd, "Invalid Request");
-
-
+            Assert.AreEqual("Invalid Request", listResponse.MsgStatus.MsgStatusCd);
         }
 
-
+        /// <summary>
+        /// Swap fields test.
+        /// </summary>
         [Test]
         public void Test_SwapFields()
         {
             this.SetupMokeAdapor();
-            
             SupplementalsSwap supplementalsSwap = new SupplementalsSwap();
-            
-            OkObjectResult result = controller.SwapFields(supplementalsSwap) as OkObjectResult;
+            OkObjectResult result = this.controller.SwapFields(supplementalsSwap) as OkObjectResult;
             SuccessResponse listResponse = result.Value as SuccessResponse;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result.Value, "the response is not null.");
             Assert.IsNotNull(listResponse.MsgStatus, "the response is not null.");
-            Assert.AreEqual(listResponse.MsgStatus.MsgStatusCd, "Success");
-
-
+            Assert.AreEqual("Success", listResponse.MsgStatus.MsgStatusCd);
         }
 
+        /// <summary>
+        /// Supplemental indexes test.
+        /// </summary>
         [Test]
         public void Test_SupplementalIndexes()
         {
             this.SetupMokeAdapor();
-
-            SupplementalsIndexParams supplementalsIndexParams = new SupplementalsIndexParams();
-            supplementalsIndexParams.IndexName = string.Empty;
-            supplementalsIndexParams.SysTableName = "test";
-            OkObjectResult result = controller.SaveSupplementalIndexes(supplementalsIndexParams) as OkObjectResult;
+            SupplementalsIndexParams supplementalsIndexParams = new SupplementalsIndexParams
+            {
+                IndexName = string.Empty,
+                SysTableName = "test",
+            };
+            OkObjectResult result = this.controller.SaveSupplementalIndexes(supplementalsIndexParams) as OkObjectResult;
             SuccessResponse listResponse = result.Value as SuccessResponse;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result.Value, "the response is not null.");
             Assert.IsNotNull(listResponse.MsgStatus, "the response is not null.");
-            Assert.AreEqual(listResponse.MsgStatus.MsgStatusCd, "Invalid Request");
-
-
+            Assert.AreEqual("Invalid Request", listResponse.MsgStatus.MsgStatusCd);
         }
 
-
+        /// <summary>
+        /// Field type change file combo test.
+        /// </summary>
         [Test]
         public void Test_FieldTypeChangeFileCombo()
         {
             this.SetupMokeAdapor();
 
             SupplementalsDataFieldsResponse supplementalsDataFieldsResponse = new SupplementalsDataFieldsResponse();
-            OkObjectResult result = controller.GetFieldTypeonChangeData(supplementalsDataFieldsResponse) as OkObjectResult;
-            SupplementalsDataFieldsResponse listResponse = result.Value as SupplementalsDataFieldsResponse;
+            OkObjectResult result = this.controller.GetFieldTypeonChangeData(supplementalsDataFieldsResponse) as OkObjectResult;
+            _ = result.Value as SupplementalsDataFieldsResponse;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result.Value, "the response is not null.");
-           
-
         }
+
+        /// <summary>
+        /// Get GA list type test.
+        /// </summary>
         [Test]
         public void Test_GetGAListType()
         {
             this.SetupMokeAdapor();
             SupplementalsDataFieldsResponse supplementalsDataFieldsResponse = new SupplementalsDataFieldsResponse();
-            OkObjectResult result = controller.GetsupplementalFieldText(supplementalsDataFieldsResponse) as OkObjectResult;
-            string listResponse  = result.Value.ToString();
+            OkObjectResult result = this.controller.GetsupplementalFieldText(supplementalsDataFieldsResponse) as OkObjectResult;
+            string listResponse = result.Value.ToString();
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result.Value, "the response is not null.");
-            Assert.AreEqual(listResponse, "");
-
-
+            Assert.AreEqual(string.Empty, listResponse);
         }
 
-       
+        /// <summary>
+        /// Mark Fields Fas Reportable Test.
+        /// </summary>
         [Test]
-        public void Test_MarkFieldsFasreportable()
+        public void Test_MarkFieldsFasReportable()
         {
             this.SetupMokeAdapor();
             this.mockIHttpContextAccessor.Object.HttpContext.Request.QueryString = new QueryString("?UserTable=-99");
-            OkObjectResult result = controller.MarkFieldsFasreportable() as OkObjectResult;
+            OkObjectResult result = this.controller.MarkFieldsFasreportable() as OkObjectResult;
             SuccessResponse listResponse = result.Value as SuccessResponse;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result.Value, "the response is not null.");
             Assert.IsNotNull(listResponse.MsgStatus, "the response is not null.");
-            Assert.AreEqual(listResponse.MsgStatus.MsgStatusCd, "Success");
-
-
+            Assert.AreEqual("Success", listResponse.MsgStatus.MsgStatusCd);
         }
 
-
-        public void SetupMokeAdapor()
+        /// <summary>
+        /// Setup mock adapor.
+        /// </summary>
+        private void SetupMokeAdapor()
         {
             var tbAdaptorMock = new Mock<ITableManagerAdaptor>();
             var suppAdaptorMock = new Mock<ISupplementalDataAdaptor>();
             var adminAdaptorMock = new Mock<IAdministrativeTrackingAdaptor>();
             var jurisAdatorMock = new Mock<IJurisdictionalDataAdaptor>();
-            controller.administrativeTrackingAdaptor = adminAdaptorMock.Object;
-            controller.jurisdictionalDataAdaptor = jurisAdatorMock.Object;
-            controller.supplementalDataAdaptor = suppAdaptorMock.Object;
-            controller.tableManagerAdaptor = tbAdaptorMock.Object;
+            this.controller.administrativeTrackingAdaptor = adminAdaptorMock.Object;
+            this.controller.jurisdictionalDataAdaptor = jurisAdatorMock.Object;
+            this.controller.supplementalDataAdaptor = suppAdaptorMock.Object;
+            this.controller.tableManagerAdaptor = tbAdaptorMock.Object;
+        }
+
+        private void SetUpAdministrativeTracking()
+        {
+            this.adminTrackingController = new AdminTablesController(
+                this.tableManagerAdaptor.Object,
+                new Mock<IAdministrativeTrackingAdaptor>().Object,
+                this.mockIHttpContextAccessor.Object,
+                this.mockConfiguration,
+                this.mockConnectionStringsProvider.Object,
+                this.hostingEnv.Object,
+                this.actionDescriptorProvider.Object,
+                null)
+            {
+                ControllerContext = new ControllerContext()
+                {
+                    HttpContext = this.context,
+                },
+                clientId = 0,
+            };
         }
     }
 }
