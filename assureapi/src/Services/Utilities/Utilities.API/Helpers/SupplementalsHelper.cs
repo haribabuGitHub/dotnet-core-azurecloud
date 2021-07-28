@@ -102,25 +102,21 @@ namespace Utilities.API.Helpers
         internal static SupplementalListResponse GetSupplementalList(UserLogin objUserLogin, int ClientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ISupplementalDataAdaptor supplementalDataAdaptor)
         {
             SupplementalListResponse supplementalListResponse = new SupplementalListResponse();
-            SysSettings settings = new SysSettings(objUserLogin.objRiskmasterDatabase.ConnectionString, ClientId, configKeys, connectionStringKeys);
-
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(ClientId);
-            XmlDocument xmlTemplate = new XmlDocument();
             XmlDocument xmlDocumentOut = new XmlDocument();
-            xmlTemplate = RequestParmaHelper.InputDocForSupplementalField();
+            XmlDocument xmlTemplate = RequestParmaHelper.InputDocForSupplementalField();
             supplementalDataAdaptor.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, ClientId, configKeys, connectionStringKeys);
             if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
             {
                 SupplementalList response = xmlDocumentOut.OuterXml.DeserializeXML<SupplementalList>();
                 supplementalListResponse = new SupplementalListResponse()
                 {
+                    EnableFas = Convert.ToBoolean(response.IsFasEnabled),
                     IsSystemTable = response.IsSystemTable,
                     Listrow = FormatSupplementalsResponse.SupplementListResponse(response.Listrow),
                     Listhead = response.Listhead,
                 };
             }
-
-            supplementalListResponse.EnableFas = settings.EnableFAS == -1 ? true : false;
 
             if (businessAdaptorErrors.Count > 0)
             {

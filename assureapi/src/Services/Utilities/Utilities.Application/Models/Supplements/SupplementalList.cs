@@ -32,5 +32,12 @@ namespace Utilities.Application.Models.Supplements
         /// </summary>
         [XmlElement(ElementName = "IsSystemTable")]
         public string IsSystemTable { get; set; }
+
+        /// <summary>
+        /// Gets or sets IsFasEnabled.
+        /// </summary>
+        [JsonIgnore]
+        [XmlElement(ElementName = "IsFasEnabled")]
+        public string IsFasEnabled { get; set; }
     }
 }
