@@ -9,17 +9,14 @@ namespace Utilities.API.Helpers
     using System.Collections.Generic;
     using System.IO;
     using System.Xml;
-    using Amazon.S3.Model.Internal.MarshallTransformations;
-    using Utilities.Infrastructure;
     using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
-    using Claims.Settings;
-    using Utilities.Application.Models.Supplements;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Utilities.Application.Models.Supplements;
+    using Utilities.Infrastructure;
     using Utilities.Infrastructure.Common;
 
     /// <summary>
