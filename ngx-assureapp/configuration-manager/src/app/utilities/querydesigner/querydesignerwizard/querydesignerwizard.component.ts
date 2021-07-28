@@ -560,7 +560,6 @@ saveFieldProperty = (rowData, fieldId) => {
 	  this.helper.searchStep4(this.searchId)
       .pipe(take(1))
       .subscribe((data: any) => {
-		  debugger;
 		  this.userGroupList = data.searchWizard;
 		  if(this.userGroupList.selectUsersSelected == '1')
 		  {
