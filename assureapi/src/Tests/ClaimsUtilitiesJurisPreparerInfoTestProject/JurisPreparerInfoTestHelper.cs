@@ -1,19 +1,22 @@
-﻿// <copyright file="ClaimsUtilitiesJurisPreparerInfoTestProjectHelper.cs" company="DXC">
+﻿// <copyright file="JurisPreparerInfoTestHelper.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
+
 namespace ClaimsUtilitiesJurisPreparerInfoTestProject
 {
-using Microsoft.Extensions.Configuration;
-using System;
-using System.Collections.Generic;
-using System.Text;
+    using Microsoft.Extensions.Configuration;
 
     /// <summary>
     /// The class JurisPreparerInfoTestHelper.
     /// </summary>
     public static class JurisPreparerInfoTestHelper
     {
-        public static IConfigurationRoot GetIConfigurationRoot(string outputPath, string connectionString)
+        /// <summary>
+        /// Get IConfiguration Root.
+        /// </summary>
+        /// <param name="outputPath">outputPath.</param>
+        /// <returns>IConfigurationRoot.</returns>
+        public static IConfigurationRoot GetIConfigurationRoot(string outputPath)
         {
             return new ConfigurationBuilder()
                 .SetBasePath(outputPath)
