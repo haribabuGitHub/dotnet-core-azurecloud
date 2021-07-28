@@ -110,6 +110,8 @@ export class QueryDesignerWizardComponent implements OnInit {
   isVoidFlagEnabled: boolean;
   userList: any;
   selectedUserGroup: any;
+  userGroupList: any;
+  selectedUser: any;
   
   public modelRequest: IRequest = {
     url: '',
@@ -300,6 +302,16 @@ export class QueryDesignerWizardComponent implements OnInit {
 			stepper.previous();
 			this.messageService.Error(this.resources.SelectDisplayFields.description);
 			return false;
+		}
+		else
+		{
+			this.claimsForm.controls.userGroup.setValue(1);
+			if(this.searchId > 0)
+			{
+				this.loadStep4();
+			}
+			
+			
 		}
     }
   }
@@ -544,6 +556,31 @@ saveFieldProperty = (rowData, fieldId) => {
     };
   }
 
+    private loadStep4() {
+	  this.helper.searchStep4(this.searchId)
+      .pipe(take(1))
+      .subscribe((data: any) => {
+		  debugger;
+		  this.userGroupList = data.searchWizard;
+		  if(this.userGroupList.selectUsersSelected == '1')
+		  {
+			  this.claimsForm.controls.userGroup.setValue(2);
+			  this.selectedUser = [];
+			    for (let value of this.userGroupList.usersPermitted.listrow.rowtext) {
+        this.selectedUser.push({ name: value.title, type: value.type, id: value.id });
+      }
+	  if(this.userGroupList.groupsPermitted.listrow.rowtext.length > 0)
+	  {
+		for (let value of this.userGroupList.groupsPermitted.listrow.rowtext) {
+        this.selectedUser.push({ name: value.title, type: value.type, id: value.id });
+      }  
+	  }
+	  this.claimsForm.controls.tmUsersList.setValue(this.selectedUser);
+		  }
+		  
+		  
+	  });
+	}
   private loadStep2() {
 
 
