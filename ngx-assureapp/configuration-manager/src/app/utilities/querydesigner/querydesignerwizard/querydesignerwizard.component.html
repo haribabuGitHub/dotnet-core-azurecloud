@@ -363,7 +363,7 @@
         <div class="modal-body">
           <div class="row">
             <div class="col-md-12 text-right mr-3">
-              <dxc-button mode="secondary" size="small" [title]="resources | resource: 'lblControlSave'"
+              <dxc-button mode="secondary" size="small" [ariaLabel]="resources | resource: 'lblControlSave'"  [matTooltip]="resources | resource: 'lblControlSave'"
                 (onClick)="saveFieldProperty(this.rowData, this.claimsForm.get('selectedFieldOption').value)">
                 <dxc-button-icon>
                   <span class="icon-dxc-wrapper">

@@ -1,6 +1,6 @@
 <div class="form-group" [formGroup]="parentFormGroup" *ngIf="dataLoaded">
   <div *ngIf="title==='administrative' && isUpdatePermission" class="admin-table-add header-iconCss">
-    <dxc-button mode="secondary" class="back-screen" size="small" [title]="resources | resource: 'btnaddtable'"
+    <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnaddtable'" [matTooltip]="resources | resource: 'btnaddtable'"
       [routerLink]="['addtable']" tooltip-placement="bottom-left" skipLocationChange="true" tabindex="-1">
       <dxc-button-icon>
         <span class="icon-dxc-wrapper">

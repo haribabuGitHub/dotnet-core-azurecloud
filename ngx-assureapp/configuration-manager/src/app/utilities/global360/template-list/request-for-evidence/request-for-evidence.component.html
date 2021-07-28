@@ -14,7 +14,7 @@
             <ng-container *ngIf="!isNavigateToMappingScreen">
               <div class="mb-3 nextBtnRight">
 
-                 <dxc-button mode="secondary" size="small" *ngIf="!isComponentOpenFromClaims" [title]="resources | resource: 'lblNextPage'"
+                 <dxc-button mode="secondary" size="small" *ngIf="!isComponentOpenFromClaims" [ariaLabel]="resources | resource: 'lblNextPage'" [matTooltip]="resources | resource: 'lblNextPage'"
                   (onClick)="onFormSubmit()">
                   <dxc-button-icon>
                     <span class="icon-dxc-wrapper">
@@ -22,7 +22,7 @@
                     </span>
                   </dxc-button-icon>
                 </dxc-button>
-                 <dxc-button mode="secondary" size="small" *ngIf="isComponentOpenFromClaims" [title]="resources | resource: 'savett'"
+                 <dxc-button mode="secondary" size="small" *ngIf="isComponentOpenFromClaims" [ariaLabel]="resources | resource: 'savett'" [matTooltip]="resources | resource: 'savett'"
                   (onClick)="onFormSubmit()">
                   <dxc-button-icon>
                     <span class="icon-dxc-wrapper">
@@ -99,7 +99,7 @@
                                   </div>
                                   <div *ngIf="!(Prop.name=='id' && upperRow.key=='data')">
                                      <dxc-button mode="secondary" size="small" *ngIf="upperRow.key=='contacts'"
-                                      [title]="resources | resource: 'lblEntSearch'" (onClick)="onSearch(Prop.const)">
+                                     [ariaLabel]="resources | resource: 'lblEntSearch'" [matTooltip]="resources | resource: 'lblEntSearch'" (onClick)="onSearch(Prop.const)">
                                       <dxc-button-icon>
                                         <span class="icon-dxc-wrapper">
                                           <mat-icon class="mat-icon material-icons">search</mat-icon>

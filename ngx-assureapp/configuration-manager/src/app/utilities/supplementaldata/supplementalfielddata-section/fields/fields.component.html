@@ -1,9 +1,8 @@
-	 <dxc-modal-form [formName]="claimsForm"  [ariaLabel]="resources | resource: 'headingSupplementalFieldData'" novalidate>
+	 <dxc-modal-form [formName]="claimsForm" [ariaLabelledBy]="SupplementalDataInfoHeader" novalidate>
 	   <div class="content_wrapper card-body-main-padding">
 	     <div class="header">
-	       <div id="header1" class="d-inline-block pl-2" role="heading"
+	       <div id="SupplementalDataInfoHeader" class="d-inline-block pl-2" role="heading"
 	         [attr.aria-label]="resources | resource: 'headingSupplementalFieldData'">
-
 	         <h5 *ngIf="pagetitle==='supplementaltables'">{{resources | resource: 'headingSupplementalFieldData'}} [
 	           {{usertablename}} ]</h5>
 	         <h5 *ngIf="pagetitle==='juristables'">{{resources | resource: 'headingJurisdictionalData'}} [
@@ -15,7 +14,7 @@
 	       </div>
 	       <div class="pr-4 text-right float-right mb-2">
 	         <dxc-button mode="secondary" size="small" class="back-screen" *ngIf="isUpdatePermission"
-	           [title]="resources | resource: 'btnupdateSuppData'" (onClick)="saveSupp()">
+	           [matTooltip]="resources | resource: 'btnupdateSuppData'" [ariaLable]="resources | resource: 'btnupdateSuppData'" (onClick)="saveSupp()">
 	           <dxc-button-icon>
 	             <span class="icon-dxc-wrapper">
 	               <mat-icon class="mat-icon material-icons">surround_sound</mat-icon>
@@ -23,7 +22,7 @@
 	           </dxc-button-icon>
 	         </dxc-button>
 	         <dxc-button mode="secondary" size="small" class="back-screen"
-	           [title]="resources | resource: 'btnBackScreenSupp'" (onClick)="backScreen()">
+			 [matTooltip]="resources | resource: 'btnBackScreenSupp'" [ariaLabel]="resources | resource: 'btnBackScreenSupp'" (onClick)="backScreen()">
 	           <dxc-button-icon>
 	             <span class="icon-dxc-wrapper">
 	               <mat-icon class="mat-icon material-icons">keyboard_backspace</mat-icon>

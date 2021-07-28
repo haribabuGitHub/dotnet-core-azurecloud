@@ -17,7 +17,7 @@
     </div>
     <div class="col-md-3" *ngIf="financialKeyListData.length < 1">
       <div>
-         <dxc-button mode="secondary" size="small" [title]="resources | resource: 'toolTipSave'" (click)="saveSetting($event)">
+         <dxc-button mode="secondary" size="small" [ariaLabel]="resources | resource: 'toolTipSave'" [matTooltip]="resources | resource: 'toolTipSave'" (click)="saveSetting($event)">
           <dxc-button-icon>
             <span class="icon-dxc-wrapper">
               <mat-icon class="mat-icon material-icons">save</mat-icon>

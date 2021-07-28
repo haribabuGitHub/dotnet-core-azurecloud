@@ -1,7 +1,7 @@
 <div class="form-group" [formGroup]="parentFormGroup">
 
   <div class="mb-2">
-     <dxc-button mode="secondary" size="small" [title]="resources | resource: 'lblAddNew'" [routerLink]="['requestforevidence']">
+     <dxc-button mode="secondary" size="small" [matTooltip]="resources | resource: 'lblAddNew'" [aria-label]="resources | resource: 'lblAddNew'" [routerLink]="['requestforevidence']">
       <dxc-button-icon>
         <span class="icon-dxc-wrapper">
           <mat-icon class="mat-icon material-icons">add_box</mat-icon>
@@ -21,7 +21,7 @@
         <mat-card-actions>
           <div class="pl-2">
              <dxc-button mode="secondary" size="small" (click)="onDeleteButtonClick(list); $event.stopPropagation()" [border]="false"
-              [title]="resources | resource: 'lblDelete'">
+             [ariaLabel]="resources | resource: 'lblDelete'" [matTooltip]="resources | resource: 'lblDelete'">
               <dxc-button-icon>
                 <span class="icon-dxc-wrapper">
                   <mat-icon class="mat-icon material-icons">delete</mat-icon>

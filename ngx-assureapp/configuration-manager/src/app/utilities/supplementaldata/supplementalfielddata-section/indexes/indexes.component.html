@@ -14,7 +14,7 @@
       </div>
       <div class="pr-4 text-right float-right mb-2">
         <dxc-button mode="secondary" class="back-screen" size="small"
-          [title]="resources | resource: 'btnBackSuppDataIndex'" (onClick)="backScreen()">
+        [ariaLabel]="resources | resource: 'btnBackSuppDataIndex'" [matTooltip]="resources | resource: 'btnBackSuppDataIndex'" (onClick)="backScreen()">
           <dxc-button-icon>
             <span class="icon-dxc-wrapper">
               <mat-icon class="mat-icon material-icons">keyboard_backspace</mat-icon>

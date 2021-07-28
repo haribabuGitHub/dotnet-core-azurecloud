@@ -1,8 +1,7 @@
-<dxc-modal-form [formName]="claimsForm" [ariaLabel]="resources | resource: 'headingSupplementalFieldData'" novalidate>
+<dxc-modal-form [formName]="claimsForm" [ariaLabelledBy]="SupplementalDataHeader" novalidate>
     <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0" [markjsHighlight]="searchTerm" [scrollToFirstMarked]="true">
       <div>
-        <div id="header1" class="col-md-11" role="heading"
-          [attr.aria-label]="resources | resource: 'headingSupplementalFieldData'">
+        <div id="SupplementalDataHeader" class="col-md-11" role="heading">
           <h5 *ngIf="title==='supplementaldata'">{{resources | resource: 'headingSupplementalFieldData'}}</h5>
           <h5 *ngIf="title==='jurisdictional'">{{resources | resource: 'headingJurisdictionalData'}}</h5>
           <h5 *ngIf="title==='administrative'">{{resources | resource: 'headingAdministrativeData'}}</h5>

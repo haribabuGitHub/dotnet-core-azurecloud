@@ -8,14 +8,14 @@
           <h5>{{resources | resource: 'hdrTemplateMapping'}}</h5>
         </div>
         <div class="pr-4 text-right float-right mb-2">
-           <dxc-button mode="secondary" size="small" *ngIf="!isViewMode" [title]="resources | resource: 'savett'" (onClick)="onSaveButtonClick()">
+           <dxc-button mode="secondary" size="small" *ngIf="!isViewMode" [ariaLabel]="resources | resource: 'savett'" [matTooltip]="resources | resource: 'savett'" (onClick)="onSaveButtonClick()">
             <dxc-button-icon>
               <span class="icon-dxc-wrapper">
                 <mat-icon class="mat-icon material-icons">save</mat-icon>
               </span>
             </dxc-button-icon>
           </dxc-button>
-           <dxc-button mode="secondary" size="small" class="back-screen" *ngIf="isViewMode" [title]="resources | resource: 'lblPreviousPage'"
+           <dxc-button mode="secondary" size="small" class="back-screen" *ngIf="isViewMode" [ariaLabel]="resources | resource: 'lblPreviousPage'" [matTooltip]="resources | resource: 'lblPreviousPage'"
             (onClick)="backScreen()">
             <dxc-button-icon>
               <span class="icon-dxc-wrapper">

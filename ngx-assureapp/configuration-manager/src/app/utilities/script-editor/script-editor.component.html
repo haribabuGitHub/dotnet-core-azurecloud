@@ -88,7 +88,7 @@
               </div>
             </div>
             <div class="row float-next">
-               <dxc-button mode="secondary" class="script-editor" size="small" [label]="resources | resource: 'next'" [title]="resources | resource: 'next'" (click)="createEditor()">
+               <dxc-button mode="secondary" class="script-editor" size="small" [label]="resources | resource: 'next'" [ariaLabel]="resources | resource: 'next'" [matTooltip]="resources | resource: 'next'" (click)="createEditor()">
               </dxc-button>
             </div>
           </div>
@@ -116,7 +116,7 @@
             </mat-card-title>
           </mat-card-header>
           <mat-card-actions>
-             <dxc-button mode="secondary" size="small" [border]="false" [title]="resources | resource: 'edit'"
+             <dxc-button mode="secondary" size="small" [border]="false" [ariaLabel]="resources | resource: 'edit'" [matTooltip]="resources | resource: 'edit'" 
               (onClick)="scriptSelection(script)">
               <dxc-button-icon>
                 <span class="icon-dxc-wrapper">
@@ -125,7 +125,7 @@
               </dxc-button-icon>
             </dxc-button>
              <dxc-button mode="secondary" size="small" *ngIf="isAllowUpdate" [border]="false"
-              [title]="resources | resource: 'delete'" (onClick)="deleteScript(script)">
+             [ariaLabel]="resources | resource: 'delete'" [matTooltip]="resources | resource: 'delete'" (onClick)="deleteScript(script)">
               <dxc-button-icon>
                 <span class="icon-dxc-wrapper">
                   <mat-icon class="mat-icon material-icons">delete</mat-icon>
