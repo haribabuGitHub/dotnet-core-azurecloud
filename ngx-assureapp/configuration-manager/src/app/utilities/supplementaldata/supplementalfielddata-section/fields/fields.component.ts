@@ -474,7 +474,8 @@ export class FieldsComponent implements OnInit, OnChanges {
     name: 'userPrompt',
     fieldType: EFieldsType.textArea,
     maxLength: 4000,
-    columnSize:DefaultColumnSize
+    columnSize:DefaultColumnSize,
+    size: 'fillParent'
   };
 
 

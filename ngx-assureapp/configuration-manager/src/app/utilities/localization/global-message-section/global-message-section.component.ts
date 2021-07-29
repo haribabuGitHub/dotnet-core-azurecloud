@@ -125,7 +125,8 @@ export class GlobalMessageSectionComponent implements OnInit {
     required: true,
     name: 'resourceValue',
     fieldType: EFieldsType.textArea,
-    maxLength:100
+    maxLength:100,
+    size: 'fillParent'
   };
 
   upsertFields: List<IFieldsBaseProperties> = List([

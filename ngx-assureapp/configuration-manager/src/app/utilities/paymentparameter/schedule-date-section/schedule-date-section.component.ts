@@ -107,7 +107,8 @@ export class ScheduleDateSectionComponent implements OnInit {
     name: 'description',
     fieldType: EFieldsType.textArea,
     maxLength: 100,
-    columnSize: DefaultColumnSize
+    columnSize: DefaultColumnSize,
+    size: 'fillParent'
   };
 
   upsertFields: List<IFieldsBaseProperties> = List([
