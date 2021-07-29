@@ -507,7 +507,7 @@ export class QueryDesignerWizardComponent implements OnInit {
       dialogwidth: '60vw'
     };
     this.confirmationDialogService.confirm(options);
-    this.confirmationDialogService.confirmed().subscribe((response) => {
+    this.confirmationDialogService.confirmed().pipe(take(1)).subscribe((response) => {
       if (response) {
 		
 	 this.helper.SaveSearch(postData)
