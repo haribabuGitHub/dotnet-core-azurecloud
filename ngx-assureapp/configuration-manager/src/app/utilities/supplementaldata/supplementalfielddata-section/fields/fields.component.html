@@ -1,4 +1,4 @@
-	 <dxc-modal-form [formName]="claimsForm" [ariaLabelledBy]="SupplementalDataInfoHeader" novalidate>
+	 <dxc-modal-form [formName]="claimsForm" ariaLabelledBy="SupplementalDataInfoHeader" novalidate>
 	   <div class="content_wrapper card-body-main-padding">
 	     <div class="header">
 	       <div id="SupplementalDataInfoHeader" class="d-inline-block pl-2" role="heading"
@@ -14,7 +14,7 @@
 	       </div>
 	       <div class="pr-4 text-right float-right mb-2">
 	         <dxc-button mode="secondary" size="small" class="back-screen" *ngIf="isUpdatePermission"
-	           [matTooltip]="resources | resource: 'btnupdateSuppData'" [ariaLable]="resources | resource: 'btnupdateSuppData'" (onClick)="saveSupp()">
+	           [matTooltip]="resources | resource: 'btnupdateSuppData'" [ariaLabel]="resources | resource: 'btnupdateSuppData'" (onClick)="saveSupp()">
 	           <dxc-button-icon>
 	             <span class="icon-dxc-wrapper">
 	               <mat-icon class="mat-icon material-icons">surround_sound</mat-icon>
