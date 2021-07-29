@@ -66,7 +66,7 @@ namespace Utilities.API.Controllers
         public IActionResult GetPreparerDetails()
         {
             JurisPreparerDetails jurisPreparerDetails = new JurisPreparerInfoHelper().GetJurisPreparerInfo(this.UserLogin, this.configKeys, this.connectionStringKeys, this.jurisPreparerInfoAdaptor);
-            jurisPreparerDetails.Options = !string.IsNullOrEmpty(this.UserLogin.objRiskmasterDatabase.ConnectionString) ? this.CreateAccessLinks("jurispreparerinfo") : default;
+            jurisPreparerDetails.Options = this.CreateAccessLinks("jurispreparerinfo");
             return new OkObjectResult(jurisPreparerDetails);
         }
 
