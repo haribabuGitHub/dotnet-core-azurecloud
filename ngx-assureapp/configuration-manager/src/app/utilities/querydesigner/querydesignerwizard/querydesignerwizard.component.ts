@@ -236,7 +236,6 @@ export class QueryDesignerWizardComponent implements OnInit {
   }
 
   selectionChange(event: StepperSelectionEvent) {
-    console.log(event.selectedStep.label);
     let stepLabel = event.selectedStep.label;
  
   }

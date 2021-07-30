@@ -90,9 +90,9 @@ namespace Utilities.API.Helpers
                 var resourceData = jobject["_embedded"].ToObject<Dictionary<string, object>>().Select(x => x.Value).Where(x => x != null);
                 objPaymentParameter.OrgBillReviewFeeList = objUtilitiesHelper.LoadOrgHierarchy(objUserLogin.objRiskmasterDatabase.ConnectionString);
                 objPaymentParameter.OrgLevelList = objUtilitiesHelper.GetOrgLevelList(((JToken)resourceData.First()).ToObject<IDictionary<string, object>>());
-                
-                objPaymentParameter.EftCheckDateList= objUtilitiesHelper.GetChkEftDateList(((JToken)resourceData.First()).ToObject<IDictionary<string, object>>());
-               
+
+                objPaymentParameter.EftCheckDateList = objUtilitiesHelper.GetChkEftDateList(((JToken)resourceData.First()).ToObject<IDictionary<string, object>>());
+
                 var filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("printCheck")).ToDictionary(x => x.Key, x => x.Value);
                 lstItem = this.PrintCheckOptions(filteredResoureItem);
 
@@ -175,21 +175,29 @@ namespace Utilities.API.Helpers
                 switch (item.Key)
                 {
                     case "printCheck_option1":
+                    case "timeFrame_option1":
+                    case "financialKeyFilter_option1":
+                    case "scheduleDay_option1":
+                    case "printerList_option1":
                         objItem.Add("value", (int)ConstantId.Zero);
                         objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
                         lstItem.Add(objItem);
                         break;
                     case "printCheck_option2":
+                    case "timeFrame_option2":
+                    case "scheduleDay_option2":
                         objItem.Add("value", (int)ConstantId.One);
                         objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
                         lstItem.Add(objItem);
                         break;
                     case "printCheck_option3":
+                    case "scheduleDay_option3":
                         objItem.Add("value", (int)ConstantId.Two);
                         objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
                         lstItem.Add(objItem);
                         break;
                     case "printCheck_option4":
+                    case "scheduleDay_option4":
                         objItem.Add("value", (int)ConstantId.Three);
                         objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
                         lstItem.Add(objItem);
@@ -201,6 +209,12 @@ namespace Utilities.API.Helpers
                         break;
                     case "printCheck_option6":
                         objItem.Add("value", (int)ConstantId.Five);
+                        objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
+                        lstItem.Add(objItem);
+                        break;
+
+                    case "financialKeyFilter_option2":
+                        objItem.Add("value", (int)ConstantId.MinusOne);
                         objItem.Add("label", ((JContainer)((JObject)item.Value).First).First.ToString());
                         lstItem.Add(objItem);
                         break;

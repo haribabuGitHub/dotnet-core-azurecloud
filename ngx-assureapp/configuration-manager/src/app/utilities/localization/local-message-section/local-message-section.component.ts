@@ -62,7 +62,7 @@ export class LocalMessageSectionComponent implements OnInit {
     this.helper.resourceTypeOptions = this.parentFormGroup.get('selectedLocalResourceTypeList').value;
     this.tempUrl = "localization/" + this.helper.languageCodeOptions.toString() + "/resourceitem/1/resourcetype/" + this.helper.resourceTypeOptions.toString();
     this.resourceEditRequest.url = this.helper.getUtilityPath(this.tempUrl);
-
+    this.parentFormGroup.get('selectedLanguage').enable();
     this.message = {
       resourceValue: this.resources.msgLocalHeader.description,
       label: this.resources.msgPageHeader.description

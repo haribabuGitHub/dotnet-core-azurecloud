@@ -145,7 +145,6 @@ export class LobparametersetupComponent implements OnInit {
         for (let i = 0; i < controlKeys.length; i++) {
           if (this.claimsForm.controls[controlKeys[i]].status !== 'VALID'
             && this.claimsForm.controls[controlKeys[i]].errors != null) {
-            console.log(this.claimsForm.controls[controlKeys[i]]['options']);
             if (this.claimsForm.controls[controlKeys[i]].errors.required) {
               this.isformValid = false;
               this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX, '', controlKeys[i]);

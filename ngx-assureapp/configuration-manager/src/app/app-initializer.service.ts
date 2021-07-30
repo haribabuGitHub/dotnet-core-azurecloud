@@ -98,7 +98,6 @@ export class AppInitializer {
     //       HELPLINK: '',
     //       REQUIRED: RequiredFormat.BORDER
     //     });
-    //     console.log('Error', err);
     //   });
 
 
