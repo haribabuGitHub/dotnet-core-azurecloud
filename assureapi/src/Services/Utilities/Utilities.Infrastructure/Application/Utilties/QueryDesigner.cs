@@ -11,6 +11,7 @@ using System.Text.RegularExpressions;
 using Claims.Models;
 using Conversion = Claims.Common.Conversion;
 using RMConfigurationManager = Claims.Common.RMConfigurationManager;
+using Claims.Settings;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -133,6 +134,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         strDictResourceValues.Add(Conversion.ConvertObjToStr(objRdr.GetValue(0)), Conversion.ConvertObjToStr(objRdr.GetValue(1)));
                     }
                 }
+                ColLobSettings objLobSettings = new ColLobSettings(m_sConStr, m_iClientId);
+                bool usePolicyManagement = objLobSettings[241].UseEnhPolFlag == -1 || objLobSettings[242].UseEnhPolFlag == -1 || objLobSettings[243].UseEnhPolFlag == -1 || objLobSettings[845].UseEnhPolFlag == -1 || objLobSettings[844].UseEnhPolFlag == -1 || objLobSettings[847].UseEnhPolFlag == -1 || objLobSettings[846].UseEnhPolFlag == -1;
+
                 objSearchNames = p_objXmlDoc.CreateElement("SearchNames");
                 objRoot = (XmlElement)p_objXmlDoc.SelectSingleNode("//SearchView");
                 sSQL = "SELECT DISTINCT SEARCH_CAT.CAT_ID,SEARCH_CAT.CAT_NAME FROM SEARCH_CAT ,SEARCH_VIEW WHERE SEARCH_CAT.CAT_ID = SEARCH_VIEW.CAT_ID ORDER BY SEARCH_CAT.CAT_ID";
@@ -140,10 +144,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     while (objRdr.Read())
                     {
+                        if (!usePolicyManagement && (objRdr.GetInt32("CAT_ID").ToString() == "21"))
+                        {
+                            continue;
+                        }
                         objNewElm = p_objXmlDoc.CreateElement("SearchCategory");
                         objNewElm.SetAttribute("CatId", objRdr.GetInt32("CAT_ID").ToString());
                         strDictResourceValues.TryGetValue(SearchKeyword + Regex.Replace(objRdr.GetString("CAT_NAME").ToString(), "[^a-zA-Z0-9]+", "").Replace(" ", ""), out sResourceVal);
-                        objNewElm.SetAttribute("CatName", sResourceVal != null ? sResourceVal : objRdr.GetString("CAT_NAME").ToString());
+                        objNewElm.SetAttribute("CatName", sResourceVal ?? objRdr.GetString("CAT_NAME").ToString());
                         objRoot.AppendChild(objNewElm);
                     }
                 }
@@ -162,33 +170,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 bool.TryParse(RMConfigurationManager.GetAppSetting(configKeys, "DisplayMobileSearchOnUI", m_sConStr, m_iClientId).ToString(), out bool bMobileSearchOnUI);
                 bool.TryParse(RMConfigurationManager.GetAppSetting(configKeys, "DisplayMobileWindowsSearchOnUI", m_sConStr, m_iClientId).ToString(), out bool bMobilityWindowsSearchOnUI);
-                int iIndexOfOrder = 0;
-                switch (bMobileSearchOnUI)
-                {
-                    case false:
-                        switch (bMobilityWindowsSearchOnUI)
-                        {
-                            case false:
-                                iIndexOfOrder = sSQL.IndexOf("ORDER BY");
-                                sSQL = sSQL.Insert(iIndexOfOrder, "WHERE VIEW_ID > -100 ");
-                                break;
-                            case true:
-                                iIndexOfOrder = sSQL.IndexOf("ORDER BY");
-                                sSQL = sSQL.Insert(iIndexOfOrder, "WHERE (VIEW_ID <= -1000 OR VIEW_ID > -100)  ");
-                                break;
-                        }
-                        break;
-                    case true:
-                        switch (bMobilityWindowsSearchOnUI)
-                        {
-                            case false:
-                            case true:
-                                iIndexOfOrder = sSQL.IndexOf("ORDER BY");
-                                sSQL = sSQL.Insert(iIndexOfOrder, "WHERE VIEW_ID > -1000 ");
-                                break;
-                        }
-                        break;
-                }
+                sSQL = GetMobileSearchOnUI(sSQL, bMobileSearchOnUI, bMobilityWindowsSearchOnUI);
 
                 bool.TryParse(RMConfigurationManager.GetAppSetting(configKeys, "DisplaySystemSearch", m_sConStr, m_iClientId).ToString(), out bool bDisplaySystemSearch);
                 sSQL = DisplaySystemSearchQuery(sSQL, bDisplaySystemSearch);
@@ -206,6 +188,39 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 			
 		}
+
+        private static string GetMobileSearchOnUI(string sSQL, bool bMobileSearchOnUI, bool bMobilityWindowsSearchOnUI)
+        {
+            int iIndexOfOrder;
+            switch (bMobileSearchOnUI)
+            {
+                case false:
+                    switch (bMobilityWindowsSearchOnUI)
+                    {
+                        case false:
+                            iIndexOfOrder = sSQL.IndexOf("ORDER BY");
+                            sSQL = sSQL.Insert(iIndexOfOrder, "WHERE VIEW_ID > -100 ");
+                            break;
+                        case true:
+                            iIndexOfOrder = sSQL.IndexOf("ORDER BY");
+                            sSQL = sSQL.Insert(iIndexOfOrder, "WHERE (VIEW_ID <= -1000 OR VIEW_ID > -100)  ");
+                            break;
+                    }
+                    break;
+                case true:
+                    switch (bMobilityWindowsSearchOnUI)
+                    {
+                        case false:
+                        case true:
+                            iIndexOfOrder = sSQL.IndexOf("ORDER BY");
+                            sSQL = sSQL.Insert(iIndexOfOrder, "WHERE VIEW_ID > -1000 ");
+                            break;
+                    }
+                    break;
+            }
+
+            return sSQL;
+        }
 
         private static string DisplaySystemSearchQuery(string sSQL, bool bDisplaySystemSearch)
         {
