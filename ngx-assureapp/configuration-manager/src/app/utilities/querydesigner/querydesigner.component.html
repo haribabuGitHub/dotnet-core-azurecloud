@@ -43,25 +43,8 @@
                (selectEvent)="selectedSection($event)"></dxc-list>
            </div>
          </div>
-         <div class="col-md-1 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section"
-           [class.device-section]="hideSection" [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
-           [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection" *ngIf="showWizard">
-           <div class="">
-             <div class="search-back-icon pt-2 m-1" (click)="backScreen()">
-               <mat-icon class="material-icons material-icons-clr material-icons-content-main">
-                 keyboard_arrow_right
-               </mat-icon>
-             </div>
-             <div class="search-arrow-icon px-2 pt-2" (click)="backScreen()">
-               <mat-icon class="material-icons material-icons-clr material-icons-content-main"
-                 matTooltip="{{this.searchArray[0].catName + ' ' +searchName}}">
-                 search
-               </mat-icon>
-             </div>
-           </div>
-         </div>
          <div class="mb-4 card-body-right-content"
-           [ngClass]="[showWizard ? 'col-md-11 col-xl-11' : 'col-md-10 col-xl-10']">
+           [ngClass]="[showWizard ? 'col-md-12 col-xl-12' : 'col-md-10 col-xl-10']">
            <div class="card claims-content-section card-content-align search-expand-height">
              <div class="card-body">
                <div>
@@ -78,7 +61,7 @@
                              *ngFor="let utlink of searchArray">
                              <div class="rma-service-group">
                                <h3 class="rma-service-group-heading">
-                                 <span class="alignIcon">
+                                 <span class="alignIcon pt-2">
                                    <mat-icon class="material-icons material-icons-clr material-icons-content-main">
                                      casino</mat-icon>
                                  </span>

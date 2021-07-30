@@ -225,7 +225,7 @@ export class QueryDesignerWizardComponent implements OnInit {
     });
 
 	this.claimsForm.valueChanges.subscribe((val) => {
-		if(!this.parentFormGroup.dirty)
+		if(this.claimsForm.dirty && !this.parentFormGroup.dirty)
 		{
 			this.parentFormGroup.markAsTouched();
             this.parentFormGroup.markAsDirty();
