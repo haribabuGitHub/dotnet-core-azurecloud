@@ -2257,8 +2257,9 @@ dxc-baselookup .mat-form-field-appearance-legacy .mat-form-field-wrapper {
 }
 
 .mat-step-header .mat-step-icon-selected {
-  background-color: var(--matstep_textcolor) !Important; 
-  color: var(--card-bg-color) !important;
+    background-color: var(--transparent-color) !Important;
+    border: 2px solid  var(--mat-icon-color);
+	color: var(--mat-icon-color) !important;
 }
 
 .mat-step-header.cdk-keyboard-focused, .mat-step-header.cdk-program-focused, .mat-step-header:hover {
@@ -2268,4 +2269,15 @@ dxc-baselookup .mat-form-field-appearance-legacy .mat-form-field-wrapper {
 .mat-step-text-label {
     
     font-weight: 600;
+}
+
+.mat-step-header .mat-step-icon-selected, .mat-step-header .mat-step-icon-state-done, .mat-step-header .mat-step-icon-state-edit {
+    background-color: var(--mat-icon-color);
+	color: var(--card-bg-color);
+   
+}
+
+.mat-step-icon .mat-icon
+{
+color: var(--card-bg-color) !important;
 }
