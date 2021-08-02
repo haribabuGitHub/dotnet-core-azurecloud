@@ -13,7 +13,7 @@
     </div>
     <div class="row">
       <div class="col-md-12  steper-height">
-        <mat-horizontal-stepper class="h-100 padding stepper-color" [linear]="false" #stepper>
+        <mat-horizontal-stepper class="h-100 padding stepper-color"  #stepper linear disableRipple="true" (selectionChange)="selectionChange($event, stepper)">  
           <mat-step>
             <ng-template matStepLabel>
               <div class="mat-step-custom-click mat-header-color">

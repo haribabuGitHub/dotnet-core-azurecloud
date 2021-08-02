@@ -235,10 +235,23 @@ export class QueryDesignerWizardComponent implements OnInit {
 
   }
 
-  selectionChange(event: StepperSelectionEvent) {
-    let stepLabel = event.selectedStep.label;
+  selectionChange(event: StepperSelectionEvent, stepper: MatStepper) {
+	
+    if(event.selectedIndex == 1)
+	{
+		this.stepDetails('step2', stepper);
+	}
+	if(event.selectedIndex == 2)
+	{
+		this.stepDetails('step3', stepper);
+	}
+	if(event.selectedIndex == 3)
+	{
+		this.stepDetails('step4', stepper);
+	}
  
   }
+
 
   stepDetails(stepName, stepper: MatStepper) {
     if (stepName == 'step2') {
@@ -418,6 +431,10 @@ export class QueryDesignerWizardComponent implements OnInit {
 	  {
 		  this.claimsForm.controls.selectedFieldOption.setValue(this.fieldOptions[1].value);
 	  }
+	  else
+	  {
+		  this.claimsForm.controls.selectedFieldOption.setValue(this.rowData.selectedFieldText.split('_').pop());
+	  }
 	  
 
 
@@ -430,6 +447,10 @@ export class QueryDesignerWizardComponent implements OnInit {
 	  {
 		  this.claimsForm.controls.selectedFieldOption.setValue(this.fieldOptions[1].value);
 	  }
+	  else
+	  {
+		  this.claimsForm.controls.selectedFieldOption.setValue(this.rowData.selectedFieldText.split('_').pop());
+	  } 
     }
 
     else {

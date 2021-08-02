@@ -2255,3 +2255,17 @@ dxc-baselookup .mat-form-field-appearance-legacy .mat-form-field-wrapper {
 .text-muted {
   color: var(--text-muted-color) !important;
 }
+
+.mat-step-header .mat-step-icon-selected {
+  background-color: var(--matstep_textcolor) !Important; 
+  color: var(--card-bg-color) !important;
+}
+
+.mat-step-header.cdk-keyboard-focused, .mat-step-header.cdk-program-focused, .mat-step-header:hover {
+    background: none !Important; 
+}
+
+.mat-step-text-label {
+    
+    font-weight: 600;
+}

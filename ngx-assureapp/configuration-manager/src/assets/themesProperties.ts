@@ -434,6 +434,7 @@ export const lightTheme = {
     '--landing_textcolor': '#000',
     '--button-secondaryOutlinedColor': '#008ecc',
     '--button-secondaryHoverBackgroundColor': 'transparent',
-    '--button-secondaryActiveBackgroundColor': 'transparent'
+    '--button-secondaryActiveBackgroundColor': 'transparent',
+    '--matstep_textcolor': '#6cb73a'
   }
 };
