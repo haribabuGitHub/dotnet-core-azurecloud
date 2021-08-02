@@ -126,6 +126,7 @@ export class SearchMessageSectionComponent implements OnInit {
       this.searchGroupCat = selectedValue;
       this.loadGroupConfirm(selectedValue, true);
     }
+    this.parentFormGroup.get('groupOptionsList').setValue(selectedValue);
   }
   loadGroupConfirm(selectedValue, inFrom) {
     var groupValue = this.helper.claimsForm.controls.searchGroupList.value;
@@ -143,6 +144,7 @@ export class SearchMessageSectionComponent implements OnInit {
       this.searchCat = selectedValue;
       this.loadSearchResourceConfirm(selectedValue, true);
     }
+    this.parentFormGroup.get('selectedSearchType').setValue(selectedValue);
   }
 
   loadSearchResourceConfirm(selectedValue, inFrom) {
@@ -201,6 +203,7 @@ export class SearchMessageSectionComponent implements OnInit {
       this.searchAdmCat = selectedValue;
       this.loadAdminTrackSearchConfirm(selectedValue, true);
     }
+    this.parentFormGroup.get('selectedAdminTrackType').setValue(selectedValue);
   }
 
   loadAdminTrackSearchConfirm(selectedValue, inFrom) {

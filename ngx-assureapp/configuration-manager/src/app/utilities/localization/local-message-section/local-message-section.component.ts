@@ -107,6 +107,7 @@ export class LocalMessageSectionComponent implements OnInit {
       this.previousSelectedPageValue = selectedValue;
       this.BindLocalResources(selectedValue);
     }
+    this.parentFormGroup.get('selectedPageCategoryList').setValue(selectedValue);
   }
 
   ConfirmDataChange = (selectedValue) => {
@@ -157,6 +158,7 @@ export class LocalMessageSectionComponent implements OnInit {
       this.previousTypeValue = selectedType;
       this.BindLocalTypeResources(selectedType);
     }
+    this.parentFormGroup.get('selectedLocalResourceTypeList').setValue(selectedType);
   }
 
   BindLocalTypeResources(selectedType) {

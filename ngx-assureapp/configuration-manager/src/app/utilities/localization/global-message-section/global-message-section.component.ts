@@ -1,8 +1,8 @@
-import { Component, OnInit, Input, SimpleChanges} from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
-import { LocalizationService} from './../helper.service';
-import { IRequest, EMethod, ITextAreaInputProperties, IFieldsBaseProperties, EFieldsType ,EAction,MessageService, DxcConfirmationDialogService} from '@dxc-technology/halstack-angular';
+import { LocalizationService } from './../helper.service';
+import { IRequest, EMethod, ITextAreaInputProperties, IFieldsBaseProperties, EFieldsType, EAction, MessageService, DxcConfirmationDialogService } from '@dxc-technology/halstack-angular';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -33,7 +33,7 @@ export class GlobalMessageSectionComponent implements OnInit {
   saveResource: string;
   resourceType: string;
 
-  constructor(private helper: LocalizationService,private messageService: MessageService,private confirmationDialogService: DxcConfirmationDialogService) {
+  constructor(private helper: LocalizationService, private messageService: MessageService, private confirmationDialogService: DxcConfirmationDialogService) {
   }
 
   ngOnInit() {
@@ -50,21 +50,21 @@ export class GlobalMessageSectionComponent implements OnInit {
     if (this.helper.resourceItemOptions == 0) {
       this.helper.claimsForm.controls.messageList.patchValue([]);
       this.helper.getGlobalResource(this.helper.languageCodeOptions.toString(), this.parentFormGroup.get('selectedResourceType').value)
-      .pipe(takeUntil(this.globalResourceSubscription))
-      .subscribe((response) => {
-        this.helper.claimsForm.controls.messageList.patchValue(response);
-      });
+        .pipe(takeUntil(this.globalResourceSubscription))
+        .subscribe((response) => {
+          this.helper.claimsForm.controls.messageList.patchValue(response);
+        });
     }
   }
 
   loadGlobalTypeResources(selectedType) {
-  if (this.helper.claimsForm.dirty)
-    this.ConfirmDataChange(selectedType);
-  else
-  {
-  this.previosuSelectedType = selectedType;
-  this.BindGlobalTypeResources(selectedType);
-  }
+    if (this.helper.claimsForm.dirty)
+      this.ConfirmDataChange(selectedType);
+    else {
+      this.previosuSelectedType = selectedType;
+      this.BindGlobalTypeResources(selectedType);
+    }
+    this.parentFormGroup.get('selectedResourceType').setValue(selectedType);
   }
 
   ConfirmDataChange = (selectedType) => {
@@ -88,19 +88,18 @@ export class GlobalMessageSectionComponent implements OnInit {
     });
   };
 
-  BindGlobalTypeResources(selectedType)
-  {
+  BindGlobalTypeResources(selectedType) {
     this.helper.resourceTypeOptions = selectedType;
     this.helper.claimsForm.controls.messageList.patchValue([]);
-    this.tempUrl = "localization/" + this.helper.languageCodeOptions  + "/resourceitem/0/resourcetype/" + selectedType.toString();
+    this.tempUrl = "localization/" + this.helper.languageCodeOptions + "/resourceitem/0/resourcetype/" + selectedType.toString();
     this.resourceEditRequest.url = this.helper.getUtilityPath(this.tempUrl);
-    this.helper.getGlobalResource(this.helper.languageCodeOptions .toString(),selectedType)
-    .pipe(takeUntil(this.globalTypeSubscription))
-    .subscribe((response) => {
-      this.helper.claimsForm.controls.messageList.patchValue(response);
-      this.helper.claimsForm.markAsPristine();
-      this.helper.claimsForm.markAsUntouched();
-    });
+    this.helper.getGlobalResource(this.helper.languageCodeOptions.toString(), selectedType)
+      .pipe(takeUntil(this.globalTypeSubscription))
+      .subscribe((response) => {
+        this.helper.claimsForm.controls.messageList.patchValue(response);
+        this.helper.claimsForm.markAsPristine();
+        this.helper.claimsForm.markAsUntouched();
+      });
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -125,7 +124,7 @@ export class GlobalMessageSectionComponent implements OnInit {
     required: true,
     name: 'resourceValue',
     fieldType: EFieldsType.textArea,
-    maxLength:100,
+    maxLength: 100,
     size: 'fillParent'
   };
 
@@ -138,19 +137,19 @@ export class GlobalMessageSectionComponent implements OnInit {
     const form = obj.form;
     switch (action) {
       case EAction.ADD:
-        
+
         this.parentFormGroup.markAsPristine();
         this.parentFormGroup.markAsUntouched();
         this.messageService.Success(this.resources.lblSavedSuccessfullyMsg.description);
-         
+
         this.helper.claimsForm.controls.messageList.patchValue([]);
-        this.tempUrl = "localization/" + this.helper.languageCodeOptions  + "/resourceitem/0/resourcetype/" + this.helper.resourceTypeOptions.toString();
+        this.tempUrl = "localization/" + this.helper.languageCodeOptions + "/resourceitem/0/resourcetype/" + this.helper.resourceTypeOptions.toString();
         this.resourceEditRequest.url = this.helper.getUtilityPath(this.tempUrl);
-        this.helper.getGlobalResource(this.helper.languageCodeOptions .toString(),this.helper.resourceTypeOptions)
-        .pipe(takeUntil(this.globalTypeSubscription))
-        .subscribe((response) => {
-          this.helper.claimsForm.controls.messageList.patchValue(response);
-        });
+        this.helper.getGlobalResource(this.helper.languageCodeOptions.toString(), this.helper.resourceTypeOptions)
+          .pipe(takeUntil(this.globalTypeSubscription))
+          .subscribe((response) => {
+            this.helper.claimsForm.controls.messageList.patchValue(response);
+          });
         break;
     }
   }
