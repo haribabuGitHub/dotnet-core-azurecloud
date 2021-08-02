@@ -271,6 +271,16 @@ export class QueryDesignerWizardComponent implements OnInit {
   }
 
 
+  previousStep(stepper: MatStepper)
+  {
+	  stepper.previous();
+  }
+  
+   nextStep(stepper: MatStepper)
+  {
+	  stepper.next();
+  }
+  
   stepDetails(stepName, stepper: MatStepper) {
     if (stepName == 'step2') {
 		const filteredValue =  this.searchList[0].searchCategoryList.filter((x) => (x.searchName === this.claimsForm.value.searchName));
