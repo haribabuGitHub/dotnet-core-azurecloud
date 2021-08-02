@@ -1339,7 +1339,7 @@ dxc-claims-datepicker .mat-form-field-appearance-standard .mat-form-field-wrappe
   margin: 0rem !important;
 }
 
-.mat-form-field-wrapper {
+dxc-dialog .mat-form-field-wrapper {
   padding-bottom: 1.34375em !important;
 }
 
@@ -1352,7 +1352,11 @@ dxc-claims-datepicker .mat-form-field-appearance-standard .mat-form-field-wrappe
 }
 
 dxc-input-text .mat-form-field-wrapper {
-  padding-bottom: 1.34375em !important;
+  padding-bottom: 0em !important;
+}
+.mat-form-field-appearance-standard .mat-form-field-underline {
+  height: 1px;
+  bottom: 0 !important;
 }
 
 .userPrompt .mat-form-field {
@@ -1697,6 +1701,7 @@ h5,
 
 .mat-form-field-appearance-legacy .mat-form-field-underline {
   background: var(--froala-toolbar-border-color) !important;
+  bottom: 0 !important;
 }
 
 .mat-select-trigger {
