@@ -20,7 +20,7 @@ export class OneincSectionComponent implements OnInit, OnDestroy {
   moduleName = '';
   constructor() { }
   ngOnDestroy(): void {
-    if (this.checkOneIncCriteriaSubscription!=null)
+    if (this.checkOneIncCriteriaSubscription != null)
       this.checkOneIncCriteriaSubscription.unsubscribe();
   }
   ngOnInit() {
@@ -31,32 +31,29 @@ export class OneincSectionComponent implements OnInit, OnDestroy {
       this.parentFormGroup.get('oneIncUrl').enable();
       this.parentFormGroup.get('oneIncUserId').enable();
       this.parentFormGroup.get('oneIncPwd').enable();
-      this.parentFormGroup.get('oneIncClientId').enable();    
+      this.parentFormGroup.get('oneIncClientId').enable();
       this.parentFormGroup.get('oneIncMicroserviceUrl').enable();
-      
-       }
-       else 
-       {
-     this.isVisible = false;
-     this.activateValue = false;
-     this.moduleName = '';
-     this.parentFormGroup.get('oneIncUrl').disable();
-     this.parentFormGroup.get('oneIncUrl').setValue('');
-     this.parentFormGroup.get('oneIncUserId').disable();
-     this.parentFormGroup.get('oneIncUserId').setValue('');
-     this.parentFormGroup.get('oneIncPwd').disable();
-     this.parentFormGroup.get('oneIncPwd').setValue('');
-     this.parentFormGroup.get('oneIncClientId').disable();
-     this.parentFormGroup.get('oneIncClientId').setValue('');
-     this.parentFormGroup.get('oneIncMicroserviceUrl').disable();
-     this.parentFormGroup.get('oneIncMicroserviceUrl').setValue('');       
-  }
+    }
+    else {
+      this.isVisible = false;
+      this.activateValue = false;
+      this.moduleName = '';
+      this.parentFormGroup.get('oneIncUrl').disable();
+      this.parentFormGroup.get('oneIncUrl').setValue('');
+      this.parentFormGroup.get('oneIncUserId').disable();
+      this.parentFormGroup.get('oneIncUserId').setValue('');
+      this.parentFormGroup.get('oneIncPwd').disable();
+      this.parentFormGroup.get('oneIncPwd').setValue('');
+      this.parentFormGroup.get('oneIncClientId').disable();
+      this.parentFormGroup.get('oneIncClientId').setValue('');
+      this.parentFormGroup.get('oneIncMicroserviceUrl').disable();
+      this.parentFormGroup.get('oneIncMicroserviceUrl').setValue('');
+    }
 
 
     this.checkOneIncCriteriaSubscription = this.parentFormGroup.get('useOneInc').valueChanges.pipe(take(1)).subscribe((val) => {
-      if (val !== undefined && val) 
-      { 
-        
+      if (val !== undefined && val) {
+
         this.isVisible = true;
         this.activateValue = true;
         this.moduleName = 'useOneInc';
@@ -65,11 +62,11 @@ export class OneincSectionComponent implements OnInit, OnDestroy {
         this.parentFormGroup.get('oneIncUserId').enable();
         this.parentFormGroup.get('oneIncPwd').enable();
         this.parentFormGroup.get('oneIncClientId').enable();
-        this.parentFormGroup.get('oneIncMicroserviceUrl').enable();    
-        
-       } 
-       else {
-        
+        this.parentFormGroup.get('oneIncMicroserviceUrl').enable();
+
+      }
+      else {
+
         this.isVisible = false;
         this.activateValue = false;
         this.moduleName = '';
@@ -85,11 +82,11 @@ export class OneincSectionComponent implements OnInit, OnDestroy {
         this.parentFormGroup.get('oneIncMicroserviceUrl').disable();
         this.parentFormGroup.get('oneIncMicroserviceUrl').setValue('');
 
-       
+
       }
     });
   }
-   closeClick = (val: { [key: string]: string }) => {
+  closeClick = (val: { [key: string]: string }) => {
     const moduleActiveCodeName = this.moduleName + DxcActivationCode;
     if (val.isValidCode) {
       this.parentFormGroup.get(this.moduleName).setValue(true);

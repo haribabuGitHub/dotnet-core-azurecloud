@@ -13,10 +13,10 @@
     <div class="row">
       <div class="col-md-3">
         <dxc-label [text]="resources | resource: 'lblWorkflowUrl'" id="lbl_workflowUrl"
-          [required]="this.parentFormGroup.get('workflowUrl').value">
+          [required]="this.parentFormGroup.get('useWorkflow').value">
         </dxc-label>
         <div>
-          <dxc-input-text id="workflowUrl" [ariaRequired]="this.parentFormGroup.get('workflowUrl').value" ariaLabelledBy="lbl_workflowUrl" labelPosition="after"
+          <dxc-input-text id="workflowUrl" [ariaRequired]="this.parentFormGroup.get('useWorkflow').value" ariaLabelledBy="lbl_workflowUrl" labelPosition="after"
             formControlName="workflowUrl">
           </dxc-input-text>
         </div>

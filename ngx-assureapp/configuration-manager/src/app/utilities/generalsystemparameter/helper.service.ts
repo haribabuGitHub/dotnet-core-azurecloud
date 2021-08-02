@@ -802,7 +802,7 @@ export class GeneralsystemparameterService {
   validateform(formgroup: FormGroup, resources: any,
     tabGroup?: MatTabGroup): Object {
     let isValidFormObj = { isValidForm: true, currentSelection: {} };
-    if (formgroup.controls.autoPopulateDpt.value && formgroup.controls.autoFillDpteid.value.id <= 0) {
+    if (formgroup.controls.autoPopulateDpt.value && (formgroup.controls.autoFillDpteid.value.id == null || formgroup.controls.autoFillDpteid.value.id <= 0)) {
       isValidFormObj.currentSelection = this.tabSectionFocus('autoFillDpteid', tabGroup, resources);
       this.messageService.Error(resources.msgSelectDeptForAutoPopulation.description, '', 'autoFillDpteid');
       isValidFormObj.isValidForm = false;
@@ -814,7 +814,7 @@ export class GeneralsystemparameterService {
       isValidFormObj.isValidForm = false;
     }
 
-    if (formgroup.controls.useProgressNotesUsingOutlook.value && (formgroup.controls.noteTypeForMail.value.id == undefined || formgroup.controls.noteTypeForMail.value.id <= 0)) {
+    if (formgroup.controls.useProgressNotesUsingOutlook.value && (formgroup.controls.noteTypeForMail.value.id == null || formgroup.controls.noteTypeForMail.value.id <= 0)) {
       isValidFormObj.currentSelection = this.tabSectionFocus('noteTypeForMail', tabGroup, resources);
       this.messageService.Error(resources.msgnoteTypeForMail.description, '', 'noteTypeForMail');
       isValidFormObj.isValidForm = false;
@@ -845,18 +845,18 @@ export class GeneralsystemparameterService {
     }
 
 
-    if (formgroup.controls.useScope.value && formgroup.controls.eventTypeCode.value.id <= 0) {
+    if (formgroup.controls.useScope.value && (formgroup.controls.eventTypeCode.value.id == null || formgroup.controls.eventTypeCode.value.id <= 0)) {
       isValidFormObj.currentSelection = this.tabSectionFocus('eventTypeCode', tabGroup, resources);
       this.messageService.Error(resources.selecteventTypeCode.description, '', 'eventTypeCode');
       isValidFormObj.isValidForm = false;
     }
-    if (formgroup.controls.useScope.value && formgroup.controls.eventStatusCode.value.id <= 0) {
+    if (formgroup.controls.useScope.value && (formgroup.controls.eventStatusCode.value.id == null || formgroup.controls.eventStatusCode.value.id <= 0)) {
       isValidFormObj.currentSelection = this.tabSectionFocus('eventStatusCode', tabGroup, resources);
       this.messageService.Error(resources.selecteventStatusCode.description, '', 'eventStatusCode');
       isValidFormObj.isValidForm = false;
     }
 
-    if (formgroup.controls.useScope.value && formgroup.controls.departmentCode.value.id <= 0) {
+    if (formgroup.controls.useScope.value && (formgroup.controls.departmentCode.value.id == null || formgroup.controls.departmentCode.value.id <= 0)) {
       isValidFormObj.currentSelection = this.tabSectionFocus('departmentCode', tabGroup, resources);
       this.messageService.Error(resources.selectdepartmentCode.description, '', 'departmentCode');
       isValidFormObj.isValidForm = false;
@@ -896,19 +896,19 @@ export class GeneralsystemparameterService {
       isValidFormObj.isValidForm = false;
     }
 
-    if (formgroup.controls.createClaim.value && formgroup.controls.policyLobCode.value.id <= 0) {
+    if (formgroup.controls.createClaim.value && ( formgroup.controls.policyLobCode.value.id == null || formgroup.controls.policyLobCode.value.id <= 0)) {
       isValidFormObj.currentSelection = this.tabSectionFocus('policyLobCode', tabGroup, resources);
       this.messageService.Error(resources.selectpolicyLobCode.description, '', 'policyLobCode');
       isValidFormObj.isValidForm = false;
     }
 
-    if (formgroup.controls.createClaim.value && formgroup.controls.claimTypeCode.value.id <= 0) {
+    if (formgroup.controls.createClaim.value && ( formgroup.controls.claimTypeCode.value.id == null || formgroup.controls.claimTypeCode.value.id <= 0)) {
       isValidFormObj.currentSelection = this.tabSectionFocus('claimTypeCode', tabGroup, resources);
       this.messageService.Error(resources.selectclaimTypeCode.description, '', 'claimTypeCode');
       isValidFormObj.isValidForm = false;
     }
 
-    if (formgroup.controls.createClaim.value && formgroup.controls.claimStatusCode.value.id <= 0) {
+    if (formgroup.controls.createClaim.value && (formgroup.controls.claimStatusCode.value.id == null || formgroup.controls.claimStatusCode.value.id <= 0)) {
       isValidFormObj.currentSelection = this.tabSectionFocus('claimStatusCode', tabGroup, resources);
       this.messageService.Error(resources.selectclaimStatusCode.description, '', 'claimStatusCode');
       isValidFormObj.isValidForm = false;
@@ -939,12 +939,12 @@ export class GeneralsystemparameterService {
       this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX, '', 'amaliBankAcc');
       isValidFormObj.isValidForm = false;
     }
-    if (formgroup.controls.amaliEnable.value && formgroup.controls.amaliReserveType.value.id <= 0) {
+    if (formgroup.controls.amaliEnable.value && ( formgroup.controls.amaliReserveType.value.id == null || formgroup.controls.amaliReserveType.value.id <= 0)) {
       isValidFormObj.currentSelection = this.tabSectionFocus('amaliReserveType', tabGroup, resources);
       this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX, '', 'amaliReserveType');
       isValidFormObj.isValidForm = false;
     }
-    if (formgroup.controls.amaliEnable.value && formgroup.controls.amaliTransType.value.id <= 0) {
+    if (formgroup.controls.amaliEnable.value && (formgroup.controls.amaliTransType.value.id == null || formgroup.controls.amaliTransType.value.id <= 0)) {
       isValidFormObj.currentSelection = this.tabSectionFocus('amaliTransType', tabGroup, resources);
       this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX, '', 'amaliTransType');
       isValidFormObj.isValidForm = false;
