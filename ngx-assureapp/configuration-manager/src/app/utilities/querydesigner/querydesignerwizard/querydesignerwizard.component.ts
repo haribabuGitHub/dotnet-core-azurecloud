@@ -373,6 +373,20 @@ export class QueryDesignerWizardComponent implements OnInit {
 
   valueChanged(event) {
     this.stepTableData = this.availableSearchList.filter((x) => x.value == event)[0].displayField;
+	
+	
+		if(this.searchId > 0  && this.claimsForm.controls.messageList.value.length > 0)
+		{
+			this.dataSource = [];
+			this.claimsForm.controls.messageList.value.forEach((element: any) => {
+				var filterData = this.dataSource.filter((x) => x.selectedFieldText == element.selectedFieldText);
+	 
+	    if(filterData.length == 0)
+		{
+			this.dataSource.push(element);
+		}
+			});
+		}
     if (this.dataSource != undefined) {
       this.stepTableData.forEach((element: any) => {
         this.dataSource.push(element);
@@ -393,6 +407,19 @@ export class QueryDesignerWizardComponent implements OnInit {
  displayValueChanged(event) {
     this.stepTableData = this.availableSearchList.filter((x) => x.value == event)[0].displayField;
     
+	if(this.searchId > 0  && this.claimsForm.controls.displayFieldList.value.length > 0)
+		{
+			this.selectedDisplaySearch = [];
+			this.claimsForm.controls.displayFieldList.value.forEach((element: any) => {
+				var filterData = this.selectedDisplaySearch.filter((x) => x.selectedFieldText == element.selectedFieldText);
+	 
+	    if(filterData.length == 0)
+		{
+			this.selectedDisplaySearch.push(element);
+		}
+			});
+		}
+		
 	if (this.selectedDisplaySearch != undefined) {
     this.stepTableData.forEach((element: any) => {
 		var filterData = this.selectedDisplaySearch.filter((x) => x.selectedFieldText == element.selectedFieldText);
@@ -403,6 +430,9 @@ export class QueryDesignerWizardComponent implements OnInit {
 		}
         
    });
+    }
+	 else {
+      this.selectedDisplaySearch = this.stepTableData;
     }
      this.helper.fieldOptions = this.selectedDisplaySearch; 
 
