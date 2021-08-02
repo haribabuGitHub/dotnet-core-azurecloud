@@ -30,7 +30,8 @@ private displayFieldList: List<any> = List<any>();
       userGroup: [0],
       tmUsersList: [[{}]],
     messageList: [[]],
-    displayFieldList: [[]]
+    displayFieldList: [[]],
+	includeDisplaySearch: [false]
      
     });
   }

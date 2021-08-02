@@ -224,6 +224,24 @@ export class QueryDesignerWizardComponent implements OnInit {
       }
     });
 
+	    this.claimsForm.get('includeDisplaySearch').valueChanges.subscribe((val) => {
+      if (val) {
+        this.selectedDisplaySearch.forEach(element => {
+          if (element != null) {
+            element.status = true;
+          }
+        });
+      }
+
+      else {
+        this.selectedDisplaySearch.forEach(element => {
+          if (element != null) {
+            element.status = false;
+          }
+        });
+      }
+    });
+	
 	this.claimsForm.valueChanges.subscribe((val) => {
 		if(this.claimsForm.dirty && !this.parentFormGroup.dirty)
 		{

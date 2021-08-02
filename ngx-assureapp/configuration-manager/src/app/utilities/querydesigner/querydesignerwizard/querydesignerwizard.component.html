@@ -67,8 +67,7 @@
           <mat-step>
             <ng-template matStepLabel>
               <div class="mat-step-custom-click mat-header-color" (click)="stepDetails('step2', stepper)">
-                <span matTooltip="{{resources | resource: 'hdrStepData1'}} {{resources | resource: 'hdrStepData2'}} {{resources | resource: 'hdrStepData3'}} 
-				{{resources | resource: 'hdrStepData4'}} {{resources | resource: 'hdrStepData5'}}"
+                <span matTooltip=" {{resources | resource: 'lblSearchFields'}}"
                   matTooltipClass="my-tooltip">{{resources | resource: 'hdrStep2'}}</span>
               </div>
             </ng-template>
@@ -150,7 +149,7 @@
                             </dxc-label>
                           </div>
                           <div class="col-md-4 mb-3 form-group">
-                            <dxc-label id="lbl_includeAllSearch" [text]="'Select All:'" class="header-iconCss">
+                            <dxc-label id="lbl_includeAllSearch" [text]="resources | resource: 'lblSelectAll'" class="header-iconCss">
                             </dxc-label>
                           </div>
                           <div class="col-md-2 mb-3 form-group">
@@ -261,12 +260,12 @@
                             </dxc-label>
                           </div>
                           <div class="col-md-4 mb-3 form-group">
-                            <dxc-label id="lbl_includeAllSearch" [text]="'Select All:'" class="header-iconCss">
+                            <dxc-label id="lbl_includeDisplaySearch" [text]="resources | resource: 'lblSelectAll'" class="header-iconCss">
                             </dxc-label>
                           </div>
                           <div class="col-md-2 mb-3 form-group">
-                            <dxc-checkbox class="mt-0" labelPosition="after" id="includeAllSearch"
-                              (onChange)="includeAllSearch($event)" formControlName="includeAllSearch">
+                            <dxc-checkbox class="mt-0" labelPosition="after" id="includeDisplaySearch"
+                              (onChange)="includeAllSearch($event)" formControlName="includeDisplaySearch">
                             </dxc-checkbox>
                           </div>
                         </div>
