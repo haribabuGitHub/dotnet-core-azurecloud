@@ -152,3 +152,41 @@
      </div>
    </div>
  </dxc-modal-form>
+ 
+ <dxc-dialog #activationdialog ariaLabelledBy="lblActivationCode" *ngIf="popupVisible" [isCloseVisible]="true"
+  (onCloseClick)="popupVisible = !popupVisible">
+  <div>
+    <div class="modal-header">
+      <dxc-label id="lblActivationCode" [text]="resources | resource: 'hdrCloneSearch'"></dxc-label>
+    </div>
+    <form [formGroup]="claimsForm">
+      <div class="">
+        <div class="modal-body">
+          <div class="row">
+            <div class="col-md-12 text-right mr-3">
+              <dxc-button mode="secondary" size="small" [ariaLabel]="resources | resource: 'hdrCloneSearch'"  [matTooltip]="resources | resource: 'hdrCloneSearch'"
+                (onClick)="saveSearchName(this.claimsForm.get('cloneSearchName').value)">
+                <dxc-button-icon>
+                  <span class="icon-dxc-wrapper">
+                    <mat-icon class="mat-icon material-icons">save</mat-icon>
+                  </span>
+                </dxc-button-icon>
+              </dxc-button>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-12">
+              <dxc-label id="lbl_cloneSearchName" [text]="resources | resource: 'lblSearchName'" [required]="true">
+              </dxc-label>
+              <div>
+                <dxc-input-text id="cloneSearchName" ariaLabelledBy="lbl_cloneSearchName"  [ariaRequired]="true" formControlName="cloneSearchName" 
+                    maxLength="50">
+                  </dxc-input-text>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</dxc-dialog>

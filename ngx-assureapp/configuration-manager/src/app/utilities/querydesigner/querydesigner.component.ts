@@ -30,6 +30,8 @@ export class QueryDesignerComponent implements OnInit {
   searchArray: any;
   searchId: any;
   currentSearch: any;
+ popupVisible = false;
+ selectedSearchId: any;
 
 @ViewChild(QueryDesignerWizardComponent) child: QueryDesignerWizardComponent;
   constructor(public fb: FormBuilder, private queryDesignerService: QueryDesignerService, private resizeSvc: DxcResizeService,
@@ -124,18 +126,35 @@ export class QueryDesignerComponent implements OnInit {
   createFormBuilder() {
     return this.claimsForm = this.fb.group({
       query: '',
-      selectsearchName: false
+      selectsearchName: false,
+	  cloneSearchName: ['']
     })
   }
-
-  cloneSearch = (searchName, searchId) => {
-	  
-    this.queryDesignerService.searchStepDetails(searchId)
+  
+  saveSearchName = (searchName) => {
+	
+	const filteredValue =  this.searchArray[0].searchCategoryList.filter((x) => (x.searchName === searchName));
+		
+       if(searchName == '')
+		{
+			this.messageService.Error(this.resources.FormName.description);
+          return false;
+		}
+		else if(filteredValue.length > 0)
+		{
+			this.messageService.Error(this.resources.SearchNameAlreadyExists.description);
+          return false;
+		}
+			
+        else
+        {
+			searchName = searchName.substring(0, 50);
+		this.queryDesignerService.searchStepDetails(this.selectedSearchId)
       .pipe(take(1))
       .subscribe((data: any) => {
        var postData = data;
         postData.selectedView = "0";
-		postData.searchName = this.resources.lblCopySearch.description + ' ' + data.searchName;
+		postData.searchName = searchName;
 
 		const filteredValue =  this.searchArray[0].searchCategoryList.filter((x) => (x.searchName === postData.searchName));
 		
@@ -157,6 +176,19 @@ export class QueryDesignerComponent implements OnInit {
 		}
 	
     })
+	this.popupVisible = false;
+    }
+
+	 
+}
+
+
+  cloneSearch = (searchName, searchId) => {
+	  
+	  this.selectedSearchId = searchId;
+	  this.popupVisible = true;
+      this.claimsForm.controls.cloneSearchName.setValue('');
+   
   }
 
 
