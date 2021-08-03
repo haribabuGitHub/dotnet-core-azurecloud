@@ -210,38 +210,74 @@ export class QueryDesignerWizardComponent implements OnInit {
 
     this.claimsForm.get('includeAllSearch').valueChanges.subscribe((val) => {
       if (val) {
-        this.dataSource.forEach(element => {
-          if (element != null) {
-            element.status = true;
-          }
-        });
+        if(this.dataSource == undefined)
+		{
+      this.claimsForm.controls.messageList.value.forEach(element => {
+        if (element != null) {
+          element.status = true;
+        }
+      });
+		}
+		else
+		{
+			 this.dataSource.forEach(element => {
+        if (element != null) {
+          element.status = true;
+        }
+      });
+		}
       }
 
       else {
-        this.dataSource.forEach(element => {
-          if (element != null) {
-            element.status = false;
-          }
-        });
+        if(this.dataSource == undefined)
+		{
+			this.claimsForm.controls.messageList.value.forEach(element => {
+        if (element != null) {
+          element.status = false;
+        }
+      });
+		}
+		else
+		{
+			this.dataSource.forEach(element => {
+        if (element != null) {
+          element.status = false;
+        }
+      });
+		}
       }
     });
 
 	    this.claimsForm.get('includeDisplaySearch').valueChanges
 		.pipe(takeUntil(this.searchSubscription)).subscribe((val) => {
       if (val) {
-        this.selectedDisplaySearch.forEach(element => {
+        if(this.selectedDisplaySearch == undefined)
+		{
+			this.claimsForm.controls.displayFieldList.value.forEach(element => {
           if (element != null) {
             element.status = true;
           }
         });
-      }
-
-      else {
-        this.selectedDisplaySearch.forEach(element => {
+		}
+		else
+		{
+		if(this.selectedDisplaySearch == undefined)
+		{
+			this.claimsForm.controls.displayFieldList.value.forEach(element => {
           if (element != null) {
             element.status = false;
           }
         });
+		}
+		else
+		{
+			this.selectedDisplaySearch.forEach(element => {
+          if (element != null) {
+            element.status = false;
+          }
+        });
+		}
+		}
       }
     });
 	
@@ -359,22 +395,86 @@ export class QueryDesignerWizardComponent implements OnInit {
     }
   }
 
+    includeDisplaySearch(event) {
+    if (event) {
+		if(this.selectedDisplaySearch == undefined)
+		{
+			this.claimsForm.controls.displayFieldList.value.forEach(element => {
+          if (element != null) {
+            element.status = true;
+          }
+        });
+		}
+		else
+		{
+			  this.selectedDisplaySearch.forEach(element => {
+          if (element != null) {
+            element.status = true;
+          }
+        });
+		}
+    
+    }
 
+    else {
+		if(this.selectedDisplaySearch == undefined)
+		{
+			this.claimsForm.controls.displayFieldList.value.forEach(element => {
+          if (element != null) {
+            element.status = false;
+          }
+        });
+		}
+		else
+		{
+			this.selectedDisplaySearch.forEach(element => {
+          if (element != null) {
+            element.status = false;
+          }
+        });
+		}
+      
+    }
+
+  }
   includeAllSearch(event) {
     if (event) {
-      this.dataSource.forEach(element => {
+		if(this.dataSource == undefined)
+		{
+      this.claimsForm.controls.messageList.value.forEach(element => {
         if (element != null) {
           element.status = true;
         }
       });
+		}
+		else
+		{
+			 this.dataSource.forEach(element => {
+        if (element != null) {
+          element.status = true;
+        }
+      });
+		}
     }
 
     else {
-      this.dataSource.forEach(element => {
+		if(this.dataSource == undefined)
+		{
+			this.claimsForm.controls.messageList.value.forEach(element => {
         if (element != null) {
           element.status = false;
         }
       });
+		}
+		else
+		{
+			this.dataSource.forEach(element => {
+        if (element != null) {
+          element.status = false;
+        }
+      });
+		}
+      
     }
 
   }
@@ -482,6 +582,7 @@ export class QueryDesignerWizardComponent implements OnInit {
     const form = obj.form;
     switch (action) {
       case EAction.ONCUSTOMEDIT:
+	  this.claimsForm.markAsDirty(); 
 	   this.rowData = obj.data;
 	this.fieldTypes = this.step2Data.searchWizard.controlTypeList;
     if (this.rowData.querytype == '3' || this.rowData.querytype == '14') {
