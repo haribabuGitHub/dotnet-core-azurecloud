@@ -10,8 +10,8 @@ import { baseGroupsPath, baseUsersPath, ConfigurationsetupService, DxcConfirmati
   EAction,
   DxcCrudTableComponent, GridMode, IRequest, Mode } from '@dxc-technology/halstack-angular';
 import { List } from 'immutable';
-import { Subscription } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { Subscription, Subject } from 'rxjs';
+import { take, takeUntil } from 'rxjs/operators';
 import { MessageService } from './../../../message.service';
 import { QueryDesignerService } from './../helper.service';
 
@@ -69,6 +69,8 @@ export class QueryDesignerWizardComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() searchId: any;
   @Input() searchList: any;
+   searchSubscription: Subject<boolean> = new Subject();
+
   searchNames: any;
   selectedFields: any;
   selectedSearchFields: any;
@@ -224,7 +226,8 @@ export class QueryDesignerWizardComponent implements OnInit {
       }
     });
 
-	    this.claimsForm.get('includeDisplaySearch').valueChanges.subscribe((val) => {
+	    this.claimsForm.get('includeDisplaySearch').valueChanges
+		.pipe(takeUntil(this.searchSubscription)).subscribe((val) => {
       if (val) {
         this.selectedDisplaySearch.forEach(element => {
           if (element != null) {
@@ -758,6 +761,12 @@ saveFieldProperty = (rowData, fieldId) => {
       this.currentSelectionSection = this.currentSearch[0];
     })
   }
+  
+    ngOnDestroy() {
+    this.searchSubscription.next(true)
+    this.searchSubscription.complete()
+  }
+  
 
 }
 

@@ -153,7 +153,7 @@
    </div>
  </dxc-modal-form>
  
- <dxc-dialog #activationdialog ariaLabelledBy="lblActivationCode" *ngIf="popupVisible" [isCloseVisible]="true"
+ <dxc-dialog #activationdialog ariaLabelledBy="lblActivationCode" *ngIf="popupVisible" [isCloseVisible]="true" [closeButtonLabel]="resources | resource: 'lblClose'"
   (onCloseClick)="popupVisible = !popupVisible">
   <div>
     <div class="modal-header">
