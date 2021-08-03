@@ -70,7 +70,7 @@ export class QueryDesignerWizardComponent implements OnInit {
   @Input() searchId: any;
   @Input() searchList: any;
    searchSubscription: Subject<boolean> = new Subject();
-
+   fieldSubscription: Subject<boolean> = new Subject();
   searchNames: any;
   selectedFields: any;
   selectedSearchFields: any;
@@ -208,7 +208,8 @@ export class QueryDesignerWizardComponent implements OnInit {
 	  this.claimsForm.get('searchFlag').setValue(this.isVoidFlagEnabled);  
     })
 
-    this.claimsForm.get('includeAllSearch').valueChanges.subscribe((val) => {
+    this.claimsForm.get('includeAllSearch').valueChanges
+	.pipe(takeUntil(this.fieldSubscription)).subscribe((val) => {
       if (val) {
         if(this.dataSource == undefined)
 		{
@@ -866,6 +867,8 @@ saveFieldProperty = (rowData, fieldId) => {
     ngOnDestroy() {
     this.searchSubscription.next(true)
     this.searchSubscription.complete()
+	 this.fieldSubscription.next(true)
+    this.fieldSubscription.complete()
   }
   
 
