@@ -23,7 +23,7 @@
             </ng-template>
            
 			 <div class="text-right float-right">
-         <dxc-button mode="secondary" class="back-screen" size="small"
+         <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnNext'"
            matTooltip="{{resources | resource: 'btnNext'}}" tooltip-placement="bottom-left"
            (onClick)="nextStep(stepper)"> 
            <dxc-button-icon>
@@ -80,7 +80,7 @@
          
 			
 			<div class="text-right float-right">
-         <dxc-button mode="secondary" class="back-screen" size="small"
+         <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnPrevious'"
            matTooltip="{{resources | resource: 'btnPrevious'}}" tooltip-placement="bottom-left"
            (onClick)="previousStep(stepper)"> 
            <dxc-button-icon>
@@ -91,7 +91,7 @@
              </span>
            </dxc-button-icon>
          </dxc-button>
-		  <dxc-button mode="secondary" class="back-screen" size="small"
+		  <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnNext'"
            matTooltip="{{resources | resource: 'btnNext'}}" tooltip-placement="bottom-left"
            (onClick)="nextStep(stepper)"> 
            <dxc-button-icon>
@@ -205,7 +205,7 @@
            
 			
 			<div class="text-right float-right">
-         <dxc-button mode="secondary" class="back-screen" size="small"
+         <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnPrevious'"
            matTooltip="{{resources | resource: 'btnPrevious'}}" tooltip-placement="bottom-left"
            (onClick)="previousStep(stepper)"> 
            <dxc-button-icon>
@@ -216,7 +216,7 @@
              </span>
            </dxc-button-icon>
          </dxc-button>
-		  <dxc-button mode="secondary" class="back-screen" size="small"
+		  <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnNext'"
            matTooltip="{{resources | resource: 'btnNext'}}" tooltip-placement="bottom-left"
            (onClick)="nextStep(stepper)"> 
            <dxc-button-icon>
@@ -320,7 +320,7 @@
             </ng-template>
             
 			<div class="text-right float-right">
-         <dxc-button mode="secondary" class="back-screen" size="small"
+         <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnPrevious'"
            matTooltip="{{resources | resource: 'btnPrevious'}}" tooltip-placement="bottom-left"
            (onClick)="previousStep(stepper)"> 
            <dxc-button-icon>
@@ -331,7 +331,7 @@
              </span>
            </dxc-button-icon>
          </dxc-button>
-		  <dxc-button mode="secondary" class="back-screen" size="small"
+		  <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnFinish'"
            matTooltip="{{resources | resource: 'btnFinish'}}" tooltip-placement="bottom-left"
            (onClick)="submit($event)"> 
            <dxc-button-icon>
