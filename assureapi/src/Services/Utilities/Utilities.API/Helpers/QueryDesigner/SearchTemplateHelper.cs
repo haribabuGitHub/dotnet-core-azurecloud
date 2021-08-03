@@ -120,6 +120,9 @@ namespace Utilities.API.Helpers.QueryDesigner
 
             objElement = GetInnerText(xmlNodeDoc, "Document/SearchWizard/DefaultChkboxValue");
             objElement.InnerXml = searchStepInput.IsVoidFlagEnabled ? "True" : "False";
+
+            objElement = GetInnerText(xmlNodeDoc, "Document/SearchWizard/ChkDynamicSearch");
+            objElement.InnerXml = searchStepInput.IsDynamicSearch ? "True" : "False";
         }
 
         /// <summary>
@@ -200,6 +203,7 @@ namespace Utilities.API.Helpers.QueryDesigner
                                 <SearchName></SearchName> 
                                 <SearchDesc></SearchDesc>
                                 <DefaultChkboxValue></DefaultChkboxValue>
+                                <ChkDynamicSearch></ChkDynamicSearch>
                                 <AdmTable sysname=''></AdmTable> 
                                 <AdmTableSelectedId></AdmTableSelectedId>
                                 <Label3></Label3>         

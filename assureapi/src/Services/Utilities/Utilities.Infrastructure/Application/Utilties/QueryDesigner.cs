@@ -172,9 +172,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 bool.TryParse(RMConfigurationManager.GetAppSetting(configKeys, "DisplayMobileWindowsSearchOnUI", m_sConStr, m_iClientId).ToString(), out bool bMobilityWindowsSearchOnUI);
                 sSQL = GetMobileSearchOnUI(sSQL, bMobileSearchOnUI, bMobilityWindowsSearchOnUI);
 
-                bool.TryParse(RMConfigurationManager.GetAppSetting(configKeys, "DisplaySystemSearch", m_sConStr, m_iClientId).ToString(), out bool bDisplaySystemSearch);
-                sSQL = DisplaySystemSearchQuery(sSQL, bDisplaySystemSearch);
-
                 sSQL = GetWorkflowQuery(sSQL);
 
                 GetSearchName(sSQL, p_objXmlDoc, objSearchNames);
@@ -222,25 +219,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             return sSQL;
         }
 
-        private static string DisplaySystemSearchQuery(string sSQL, bool bDisplaySystemSearch)
-        {
-            if (!bDisplaySystemSearch)
-            {
-                int indexOfOrder;
-                if (sSQL.IndexOf("WHERE") <= 0)
-                {
-                    indexOfOrder = sSQL.IndexOf("ORDER BY");
-                    sSQL = sSQL.Insert(indexOfOrder, " WHERE (SYSTEM_SEARCH IS NULL OR SYSTEM_SEARCH =0)  ");
-                }
-                else
-                {
-                    indexOfOrder = sSQL.IndexOf("ORDER BY");
-                    sSQL = sSQL.Insert(indexOfOrder, "  AND (SYSTEM_SEARCH IS NULL OR SYSTEM_SEARCH =0)  ");
-                }
-            }
-
-            return sSQL;
-        }
+       
 
         private static string GetWorkflowQuery(string sSQL)
         {
@@ -344,7 +323,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             objNewElm.SetAttribute("SearchId", objRdr.GetInt32("VIEW_ID").ToString());
                             objNewElm.SetAttribute("SearchName", objRdr.GetString("VIEW_NAME"));
                             sSearchInterface = GetSearchInterfaceName(objRdr, objNewElm, sSearchInterface);
-                            objNewElm.SetAttribute("SystemSearch", Conversion.ConvertObjToStr(objRdr.GetValue("SYSTEM_SEARCH")));
+                            objNewElm.SetAttribute("IsDynamicSearch", Conversion.ConvertObjToStr(objRdr.GetValue("SYSTEM_SEARCH")));
                             objNewElm.SetAttribute("searchinterface", sSearchInterface);
                             objCatNod.AppendChild(objNewElm);
                             iCurCatId = objRdr.GetInt32("CAT_ID");

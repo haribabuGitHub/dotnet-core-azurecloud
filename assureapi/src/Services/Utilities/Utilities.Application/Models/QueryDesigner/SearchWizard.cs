@@ -40,6 +40,12 @@ namespace Utilities.Application.Models.QueryDesigner
         public string DefaultChkboxValue { get; set; }
 
         /// <summary>
+        /// Gets or sets default checkbox value.
+        /// </summary>
+        [XmlElement(ElementName = "ChkDynamicSearch")]
+        public string ChkDynamicSearch { get; set; }
+
+        /// <summary>
         /// Gets or sets AdmTable list.
         /// </summary>
         [XmlElement(ElementName = "AdmTable")]

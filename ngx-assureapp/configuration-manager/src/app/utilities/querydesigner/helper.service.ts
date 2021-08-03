@@ -31,7 +31,8 @@ private displayFieldList: List<any> = List<any>();
       tmUsersList: [[{}]],
     messageList: [[]],
     displayFieldList: [[]],
-	includeDisplaySearch: [false]
+    includeDisplaySearch: [false],
+    dynamicSearch: [false]
      
     });
   }

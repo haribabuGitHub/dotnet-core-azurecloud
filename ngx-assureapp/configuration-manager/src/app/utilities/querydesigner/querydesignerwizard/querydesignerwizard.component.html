@@ -69,8 +69,19 @@
                 </div>
               </div>
             </div>
+            <div class="form-row">
+              <div class="col-md-6 mb-3 form-group">
+                <dxc-label id="lbl_dynamicSearch" [text]="resources | resource: 'lblDynamicSearch'">
+                </dxc-label>
+                <div>
+                  <dxc-checkbox class="mt-0" labelPosition="after" id="dynamicSearch" ariaLabelledBy="lbl_dynamicSearch"
+                   formControlName="dynamicSearch">
+                  </dxc-checkbox>
+                </div>
+              </div>
+            </div>
           </mat-step>
-          <mat-step>
+          <mat-step *ngIf="hidestep2">
             <ng-template matStepLabel>
               <div class="mat-step-custom-click mat-header-color">
                 <span matTooltip=" {{resources | resource: 'lblSearchFields'}}"
@@ -194,7 +205,7 @@
               </mat-tab>
             </mat-tab-group>
           </mat-step>
-          <mat-step>
+          <mat-step *ngIf="hidestep3">
             <ng-template matStepLabel>
               <div class="mat-step-custom-click mat-header-color">
                 <span matTooltip="{{resources | resource: 'hdrStep3Data1'}} {{resources | resource: 'hdrStep3Data2'}} {{resources | resource: 'hdrStep3Data3'}} 
@@ -311,7 +322,7 @@
               </mat-tab>
             </mat-tab-group>
           </mat-step>
-          <mat-step>
+          <mat-step *ngIf="showstep4">
             <ng-template matStepLabel>
               <div class="mat-step-custom-click mat-header-color">
                 <span matTooltip="{{resources | resource: 'hdrStep4Data1'}} {{resources | resource: 'hdrStep4Data2'}}"

@@ -394,6 +394,12 @@ namespace Utilities.API.Helpers.QueryDesigner
                 querySearchListResponse.IsVoidFlagEnabled = Conversion.ConvertStrToBool(objXmlSourceElement.InnerText);
             }
 
+            objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("Document/SearchWizard/ChkDynamicSearch");
+            if (objXmlSourceElement != null)
+            {
+                querySearchListResponse.IsDynamicSearch = Conversion.ConvertStrToBool(objXmlSourceElement.InnerText);
+            }
+
             objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("Document/SearchWizard/ViewID");
             if (objXmlSourceElement != null)
             {

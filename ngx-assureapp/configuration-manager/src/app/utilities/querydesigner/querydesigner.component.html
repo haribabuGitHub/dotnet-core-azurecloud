@@ -130,7 +130,7 @@
                                      <div class="card-body">
                                        <ng-container *ngIf="showWizard">
                                          <app-querydesignerwizard [searchId]=searchId class="wizard-width"
-                                           [parentFormGroup]=claimsForm [searchList]="searchArray">
+                                          [parentFormGroup]=claimsForm [searchList]="searchArray" [mode]="isEditMode">
                                          </app-querydesignerwizard>
                                        </ng-container>
                                      </div>

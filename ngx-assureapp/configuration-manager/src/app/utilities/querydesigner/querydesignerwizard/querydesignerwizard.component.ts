@@ -69,6 +69,7 @@ export class QueryDesignerWizardComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() searchId: any;
   @Input() searchList: any;
+  @Input() mode: any;
    searchSubscription: Subject<boolean> = new Subject();
    fieldSubscription: Subject<boolean> = new Subject();
   searchNames: any;
@@ -114,7 +115,11 @@ export class QueryDesignerWizardComponent implements OnInit {
   selectedUserGroup: any;
   userGroupList: any;
   selectedUser: any;
-  
+  isDynamicSearch: boolean;
+  hidestep2 = true;
+  hidestep3 = true;
+  showstep4 = true;
+
   public modelRequest: IRequest = {
     url: '',
     methodtype: EMethod.GET
@@ -172,7 +177,8 @@ export class QueryDesignerWizardComponent implements OnInit {
     url = this.helper.getResourcePath(this.helper.ResourceRequestURL.replace('{pageid}', '559'));
     this.lookupResourceRequest.url = url;
 	
-	this.isVoidFlagEnabled = false;
+    this.isVoidFlagEnabled = false;
+    this.isDynamicSearch = false;
   }
 
   ngOnInit() {
@@ -181,7 +187,9 @@ export class QueryDesignerWizardComponent implements OnInit {
       name: 'Name',
       label: 'Name'
     }
-	
+    if (this.mode) {
+      this.claimsForm.get('dynamicSearch').disable();
+    }
   this.claimsForm.controls.messageList.setValue([[]]);
   this.claimsForm.controls.displayFieldList.setValue([[]]);
 	  this.helper.searchStep1(this.searchId)
@@ -206,6 +214,8 @@ export class QueryDesignerWizardComponent implements OnInit {
       this.claimsForm.get('tmUsersList').setValue(this.step1Details.searchWizard.userGroupsList); 
 	  this.isVoidFlagEnabled = this.step1Details.searchWizard.defaultChkboxValue == 'True' ? true : false;
 	  this.claimsForm.get('searchFlag').setValue(this.isVoidFlagEnabled);  
+        this.isDynamicSearch = this.step1Details.searchWizard.chkDynamicSearch == 'True' ? true : false;
+        this.claimsForm.get('dynamicSearch').setValue(this.isDynamicSearch);
     })
 
     this.claimsForm.get('includeAllSearch').valueChanges
@@ -246,6 +256,21 @@ export class QueryDesignerWizardComponent implements OnInit {
         }
       });
 		}
+      }
+    });
+    
+         this.claimsForm.get('dynamicSearch').valueChanges.
+    subscribe((val) => {
+      if (val) {
+        this.hidestep2 = false;
+        this.hidestep3 = false;
+        this.showstep4 = true;
+      }
+
+      else {
+        this.hidestep2 = true;
+        this.hidestep3 = true;
+        this.showstep4 = true;
       }
     });
 
@@ -322,6 +347,10 @@ export class QueryDesignerWizardComponent implements OnInit {
   }
   
   stepDetails(stepName, stepper: MatStepper) {
+   if (this.claimsForm.get('dynamicSearch')) {
+      stepName = 'step4';
+      this.loadStep2();
+    }
     if (stepName == 'step2') {
 		const filteredValue =  this.searchList[0].searchCategoryList.filter((x) => (x.searchName === this.claimsForm.value.searchName));
 		
@@ -377,7 +406,7 @@ export class QueryDesignerWizardComponent implements OnInit {
 	 }
 	 
 	  if (stepName == 'step4') {
-		if(this.claimsForm.value.displayFieldList && this.claimsForm.value.displayFieldList.filter((x) => x.status).length == 0)
+		if(this.claimsForm.value.displayFieldList && this.claimsForm.value.displayFieldList.filter((x) => x.status).length == 0 && !this.claimsForm.get('dynamicSearch')) 
 		{
 			stepper.previous();
 			this.messageService.Error(this.resources.SelectDisplayFields.description);
@@ -666,8 +695,23 @@ export class QueryDesignerWizardComponent implements OnInit {
 		  this.selectedSearchFields = this.outputSearchFields.map(function (a) { return a.selectedFieldText; }).join("|").toString();
 	 }
 	 
-	 
-	  
+      this.getPostData();
+
+    }
+    if (this.claimsForm.value.searchName != '' && this.claimsForm.get('dynamicSearch').value) {
+      if (this.claimsForm.value.userGroup == '2' && this.claimsForm.value.tmUsersList.length > 0) {
+        this.userList = [];
+        for (let value of this.claimsForm.value.tmUsersList) {
+          this.userList.push({ name: value.type + '_' + value.id + '_' + value.name });
+        }
+        this.selectedUserGroup = this.userList.map(function (a) { return a.name; }).join("|").toString();
+
+      }
+      this.getPostData();
+    }
+
+  }
+  getPostData() {
     var postData: any = {
 
 
@@ -683,7 +727,8 @@ export class QueryDesignerWizardComponent implements OnInit {
       selectedFieldstoSearch: this.selectedFields,
       allowAllUsers: this.claimsForm.value.userGroup == '2' ? false : true,
       selectedUserGroups: this.claimsForm.value.userGroup == '2' ? this.selectedUserGroup : '',
-	  IsVoidFlagEnabled: this.claimsForm.value.searchFlag
+      IsVoidFlagEnabled: this.claimsForm.value.searchFlag,
+      IsDynamicSearch: this.claimsForm.get('dynamicSearch').value
 
     }
 	if(this.searchId > 0)
@@ -722,11 +767,6 @@ export class QueryDesignerWizardComponent implements OnInit {
       }
     });
 	}
-	
-	
-  }
-
-
   }
 
   reloadCurrentRoute() {

@@ -70,5 +70,10 @@ namespace Utilities.Application.Models.QueryDesigner
         /// </summary>
         public bool IsVoidFlagEnabled { get; set; }
 
+
+        /// <summary>
+        /// Gets or sets DynamicSearch Enabled.
+        /// </summary>
+        public bool IsDynamicSearch { get; set; }
     }
 }

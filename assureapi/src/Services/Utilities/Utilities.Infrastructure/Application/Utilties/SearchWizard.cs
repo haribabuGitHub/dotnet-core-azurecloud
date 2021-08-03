@@ -1817,6 +1817,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             LocalCache objCache = null;
             DbTransaction objTran = null;
             DbCommand objCommand = null;
+            int iDynamicSearchValue = 0;
 
             try
             {
@@ -1830,6 +1831,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     if (p_objXmlDoc.SelectSingleNode("//DefaultChkboxValue").InnerText == "True")
                     {
                         iDefaultCheckBoxValue = 1;
+                    }
+                    if (p_objXmlDoc.SelectSingleNode("//ChkDynamicSearch").InnerText == "True")
+                    {
+                        iDynamicSearchValue = 1;
                     }
                     iViewId = Conversion.ConvertStrToInteger(p_objXmlDoc.SelectSingleNode("//ViewID").InnerText);
                     sSearchName = p_objXmlDoc.SelectSingleNode("//SearchName").InnerText;
@@ -1852,10 +1857,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objCommand.CommandText = "DELETE FROM SEARCH_VIEW WHERE VIEW_ID = " + iViewId;
                     objCommand.ExecuteNonQuery();
                     objCommand.CommandText = "INSERT INTO SEARCH_VIEW(VIEW_ID,CAT_ID,VIEW_NAME,VIEW_DESC,VIEW_AT_TABLE,CHECKBOX_FLAG, " +
-                        "DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD, ADDED_BY_USER, UPDATED_BY_USER) VALUES (" +
+                    "DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD, ADDED_BY_USER, UPDATED_BY_USER, SYSTEM_SEARCH) VALUES (" +
                         iViewId + "," + iSearchType + ",~VIEW_NAME~, ~VIEW_DESC~ ,~VIEW_AT_TABLE~," + iDefaultCheckBoxValue +
                         ",'" + Conversion.ToDbDateTime(DateTime.Now) + "', '" + Conversion.ToDbDateTime(DateTime.Now) + "','" +
-                        m_sUser + "', '" + m_sUser + "')";
+                    m_sUser + "', '" + m_sUser + "'," + iDynamicSearchValue + ")";
                     DbParameter oParam = objCommand.CreateParameter();
                     oParam.ParameterName = "VIEW_NAME";
                     oParam.Value = sSearchName;
@@ -2154,6 +2159,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     if (objElm != null)
                     {
                         objElm.InnerText = objRdr.GetBoolean("CHECKBOX_FLAG").ToString();
+                    }
+                    objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//ChkDynamicSearch");
+                    if (objElm != null)
+                    {
+                        objElm.InnerText = objRdr.GetBoolean("SYSTEM_SEARCH").ToString();
                     }
                 }
             }
