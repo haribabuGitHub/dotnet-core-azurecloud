@@ -2166,4 +2166,8 @@
     <item id="view" funcid="7600001" />
     <item id="update" funcid="7600002" />
   </occurenceparam>
+  <froipreparerinfo funcid="900000">
+    <item id="view" funcid="900001" />
+    <item id="update" funcid="900002" />
+  </froipreparerinfo>
 </rm>

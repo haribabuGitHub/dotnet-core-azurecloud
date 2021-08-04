@@ -83,7 +83,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesMaintenaceMo
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesJurisPreparerInfoTestProject", "Tests\ClaimsUtilitiesJurisPreparerInfoTestProject\ClaimsUtilitiesJurisPreparerInfoTestProject.csproj", "{3D80F89C-31F6-46EF-A61E-865F86711531}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ClaimsUtilitiesOccurenceParametersTestProject", "Tests\ClaimsUtilitiesOccurenceParametersTestProject\ClaimsUtilitiesOccurenceParametersTestProject.csproj", "{AFCBA607-D0DF-4A14-B5B8-CEA194144646}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesOccurenceParametersTestProject", "Tests\ClaimsUtilitiesOccurenceParametersTestProject\ClaimsUtilitiesOccurenceParametersTestProject.csproj", "{AFCBA607-D0DF-4A14-B5B8-CEA194144646}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesFroiPrepareInfoTestProject", "Tests\ClaimsUtilitiesFroiPrepareInfoTest\ClaimsUtilitiesFroiPrepareInfoTestProject.csproj", "{520BF500-4B8B-44F5-AB4C-24E3FD443796}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -179,6 +181,10 @@ Global
 		{AFCBA607-D0DF-4A14-B5B8-CEA194144646}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{AFCBA607-D0DF-4A14-B5B8-CEA194144646}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{AFCBA607-D0DF-4A14-B5B8-CEA194144646}.Release|Any CPU.Build.0 = Release|Any CPU
+		{520BF500-4B8B-44F5-AB4C-24E3FD443796}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{520BF500-4B8B-44F5-AB4C-24E3FD443796}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{520BF500-4B8B-44F5-AB4C-24E3FD443796}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{520BF500-4B8B-44F5-AB4C-24E3FD443796}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -219,6 +225,7 @@ Global
 		{027D8838-8578-40EF-AA96-FAEE92A5D9EF} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
 		{3D80F89C-31F6-46EF-A61E-865F86711531} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
 		{AFCBA607-D0DF-4A14-B5B8-CEA194144646} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
+		{520BF500-4B8B-44F5-AB4C-24E3FD443796} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {E86A54D0-FCE3-494C-A867-F3DC02044DE5}

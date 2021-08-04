@@ -1,3 +1,7 @@
+// <copyright file="FROIPreparerInfoAdaptor.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
 namespace Utilities.Infrastructure
 {
     using System;
@@ -6,66 +10,58 @@ namespace Utilities.Infrastructure
     using Utilities.Infrastructure.UtilitiesAdaptor;
     using Claims.Common;
     using Claims.ExceptionTypes;
+    using Utilities.Infrastructure.Interfaces;
+    using Claims.Security;
+    using Microsoft.Extensions.Configuration;
+    using Claims.Models;
 
-	/// <summary>
-	/// Summary description for FROIPreparerInfoAdaptor.
-	/// </summary>
-	public class FROIPreparerInfoAdaptor:BusinessAdaptorBase
-	{
-		public FROIPreparerInfoAdaptor()
-		{
-			
-		}
+    /// <summary>
+    /// Summary description for FROIPreparerInfoAdaptor.
+    /// </summary>
+    public class FroiPreparerInfoAdaptor : BusinessAdaptorBase, IFroiPreparerInfoAdaptor
+    {
+        public FroiPreparerInfoAdaptor()
+        {
 
-		public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
-		{
-			FroiPreparerInfo objFROIPreparerInfo=null; 			
-			try
-			{
-                objFROIPreparerInfo = new FroiPreparerInfo(userLogin.UserId.ToString(), connectionString, base.ClientId);
-				p_objXmlOut=objFROIPreparerInfo.Get(p_objXmlIn);
-				return true;
-			}
-			catch(RMAppException p_objException)
-			{
-				p_objErrOut.Add(p_objException,BusinessAdaptorErrorType.Error);
-				return false;
-			}
-			catch(Exception p_objException)
-			{
-                p_objErrOut.Add(p_objException, Globalization.GetString("FROIPreparerInfoAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
-				return false;
-			}
-			finally
-			{
-				objFROIPreparerInfo=null;
-			}
-		}
+        }
 
-		public bool Save(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut)
-		{
-			FroiPreparerInfo objFROIPreparerInfo = null;			
-			try
-			{
-                objFROIPreparerInfo = new FroiPreparerInfo(userLogin.UserId.ToString(), connectionString, base.ClientId);
-				objFROIPreparerInfo.Save(p_objXmlIn);
-				return true;
-			}
-			catch(RMAppException p_objException)
-			{
-				p_objErrOut.Add(p_objException,BusinessAdaptorErrorType.Error);
-				return false;
-			}
-			catch(Exception p_objException)
-			{
-                p_objErrOut.Add(p_objException, Globalization.GetString("FROIPreparerInfoAdaptor.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
-				return false;
-			}
-			finally
-			{
-				objFROIPreparerInfo=null;
-			}
-		}
+        public XmlDocument Get(XmlDocument objXmlIn, ref BusinessAdaptorErrors objErrOut, UserLogin userLogin)
+        {
+            try
+            {
+                FroiPreparerInfo objFROIPreparerInfo = new FroiPreparerInfo(userLogin.UserId.ToString(), userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);
+                return objFROIPreparerInfo.Get(objXmlIn);
+            }
+            catch (RMAppException p_objException)
+            {
+                objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+            }
+            catch (Exception p_objException)
+            {
+                objErrOut.Add(p_objException, Globalization.GetString("FROIPreparerInfoAdaptor.Get.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);
+            }
 
-	}
+            return new XmlDocument();
+        }
+
+        public bool Save(XmlDocument objXmlIn, ref BusinessAdaptorErrors objErrOut, UserLogin userLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys)
+        {
+            try
+            {
+                FroiPreparerInfo objFROIPreparerInfo = new FroiPreparerInfo(userLogin.UserId.ToString(), userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId);
+                objFROIPreparerInfo.Save(objXmlIn);
+                return true;
+            }
+            catch (RMAppException p_objException)
+            {
+                objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                objErrOut.Add(p_objException, Globalization.GetString("FROIPreparerInfoAdaptor.Save.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
+        }
+    }
 }
