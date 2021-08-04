@@ -22,7 +22,7 @@ import {
   DxcConfirmationDialogModule,
   DxcSizeDetectorModule,
   DxcResizeService,
-  DxcButtonModule, DxcSwitchModule, DxcAccordionGroupModule, DxcAccordionModule
+  DxcButtonModule, DxcSwitchModule, DxcAccordionGroupModule, DxcAccordionModule, DxcThemePaletteModule
 } from '@dxc-technology/halstack-angular';
 import { MainComponent } from './components/main/main.component';
 import { FooterComponent } from './components/footer/footer.component';
@@ -31,9 +31,8 @@ import { SidenavComponent } from './components/sidenav/sidenav.component';
 import { ResourceRequestService } from '../core/services/service-request.service';
 import { RouteNavigationService } from '../services/route-navigation.service';
 import { NavigationBarComponent } from './components/navigation-bar/navigation-bar.component';
-import {ThemePaletteComponent} from './components/theme-palette/theme-palette.component';
 @NgModule({
-  declarations: [HeaderComponent, FooterComponent, ThemePaletteComponent,
+  declarations: [HeaderComponent, FooterComponent,
     SidenavComponent, MainComponent, AppNumberValidateDirective, ErrorComponent,
     NavigationBarComponent, LandingPageComponent, IframerComponent, SearchPipe
     // MenuComponent
@@ -58,7 +57,8 @@ import {ThemePaletteComponent} from './components/theme-palette/theme-palette.co
     DxcButtonModule,
     DxcSwitchModule,
     DxcAccordionGroupModule, 
-    DxcAccordionModule
+    DxcAccordionModule,
+    DxcThemePaletteModule
   ],
   providers: [DxcResizeService],
   exports: [MainComponent]

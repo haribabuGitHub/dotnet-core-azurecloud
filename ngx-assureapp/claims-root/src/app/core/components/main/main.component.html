@@ -1,7 +1,7 @@
 <dxc-size-detector style="display: none;"></dxc-size-detector>
 <dxc-spinner [alwaysShow]='false' mode="overlay" margin="xxlarge" class="spinner-overlay"></dxc-spinner>
 <app-error *ngIf="error"></app-error>
-<app-header *ngIf="!error"></app-header>
+<app-header *ngIf="!error" [themeMode]="isDarkThemeOn"></app-header>
 <mat-sidenav-container *ngIf="!error" class="sidecontainer">
   <mat-sidenav #sidenav [mode]="mode" class="sidenav" [fixedInViewport]="false" [fixedTopGap]="0" [fixedBottomGap]="0">
     <app-sidenav></app-sidenav>

@@ -73,7 +73,7 @@ import {
   DxcDateModule, DxcDialogModule, DxcSelectModule,
   DxcLabelModule, DxcResourceModule, DxcSearchModule, DxcTextEditorModule, DxcListSearchModule,
   DxcInputTextModule,
-  DxcToolbarModule, DxcModalFormModule, DxcListModule, DxcLookupModule, DxcNumberModule, DxcTimeModule, DxcCrudTableModule, DxcSwitchModule
+  DxcToolbarModule, DxcModalFormModule, DxcListModule, DxcLookupModule, DxcNumberModule, DxcTimeModule, DxcCrudTableModule, DxcSwitchModule, DxcThemePaletteModule
 } from '@dxc-technology/halstack-angular';
 import { WorkflowSectionComponent } from './workflow-section/workflow-section.component';
 import { UserInterfaceSectionComponent } from './user-interface-section/user-interface-section.component';
@@ -116,6 +116,7 @@ import { VeriskSectionComponent } from './verisk-section/verisk-section.componen
     DxcTextEditorModule,
     DxcCrudTableModule,
     DxcSwitchModule,
+    DxcThemePaletteModule,
     GeneralSystemParameterRoutes
   ],
   declarations: [GeneralsystemparameterComponent,

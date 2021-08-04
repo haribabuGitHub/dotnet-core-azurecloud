@@ -1,14 +1,16 @@
-import { ClaimsModule, IRoute } from './../../../services/route-navigation.service';
 import { RouteNavigationService } from '../../../services/route-navigation.service';
 import { MainService } from './main.service';
 import { CoreEvent } from './../../enums/core-event.enum';
 import { SharedService } from './../../services/shared.service';
-import { DxcResizeService, SCREEN_SIZE, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
+import { DxcResizeService, SCREEN_SIZE, ConfigurationsetupService, LocalStorageService, ThemeService } from '@dxc-technology/halstack-angular';
 import { MatSidenav } from '@angular/material/sidenav';
-import { Component, OnInit, HostBinding, ViewChild } from '@angular/core';
+import { Component, OnInit, HostBinding, ViewChild, Inject } from '@angular/core';
 import { Router, ActivatedRoute, Event, NavigationEnd, NavigationStart } from '@angular/router';
 import { delay } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
+import { darkTheme, lightTheme } from '../../../../assets/themesProperties';
+import * as Color from "color";
+import rgbHex from "rgb-hex";
 
 @Component({
   selector: 'app-main',
@@ -26,14 +28,20 @@ export class MainComponent implements OnInit {
   mode = 'side';
   subscription: Subscription;
 
+  isDarkThemeOn = false;
+  selectedTheme = 'light';
+
+  selectedThemeColor = '#a970e8';
+
   constructor(private router: Router,
     private activatedRoute: ActivatedRoute,
     private sharedServiceEvent: SharedService,
     private resizeSvc: DxcResizeService,
-    private routeNavigationService:
-      RouteNavigationService,
+    private routeNavigationService: RouteNavigationService,
     private config: ConfigurationsetupService,
-    private mainService: MainService) {
+    private localStorageService: LocalStorageService,
+    private mainService: MainService,
+    @Inject("ThemeService") private themeService: ThemeService,) {
     this.resizeSvc.onResize$
       .pipe(delay(0))
       .subscribe(x => {
@@ -59,6 +67,8 @@ export class MainComponent implements OnInit {
         }
       }
     });
+
+
   }
 
   ngOnInit() {
@@ -73,7 +83,92 @@ export class MainComponent implements OnInit {
     this.mainService.getSettings().subscribe((response) => {
       this.config.configservice.Settings = response.settings;
       this.config.configservice.Resource = response.commonValidations;
+      this.setThemeMode();
+      this.setThemeColor();
+      this.updatePropertyColor();
     });
+  }
+
+  setOpacity(hexColor: String, newOpacity: number) {
+    if (hexColor) {
+      const color = Color(hexColor);
+      console.log();
+      return (
+        "#" +
+        rgbHex(color.color[0], color.color[1], color.color[2], newOpacity)
+      );
+    }
+    return null;
+  }
+
+  private updatePropertyColor = () => {
+    let themesProperties = this.isDarkThemeOn ? darkTheme : lightTheme;
+    themesProperties.customs['--group-heading'] = this.selectedThemeColor;
+    themesProperties.customs['--icon_color'] = this.selectedThemeColor;
+    themesProperties.customs['--leftMenuItem-link-color'] = this.selectedThemeColor;
+    themesProperties.customs['--icon_border_color'] = this.setOpacity(this.selectedThemeColor, 0.20);
+    themesProperties.customs['--mat-icon-color'] = this.selectedThemeColor;
+    themesProperties.customs['--icon_color'] = this.selectedThemeColor;
+    themesProperties.customs['--logout-brn-color'] = this.selectedThemeColor;
+    themesProperties.customs['--landing-heading-color'] = this.selectedThemeColor;
+    themesProperties.customs['--text-hover-color'] = this.selectedThemeColor;
+    themesProperties.customs['--logout-brn-color'] = this.selectedThemeColor;
+    themesProperties.customs['--tab-underline-color'] = this.selectedThemeColor;
+    themesProperties.customs['--high-light-text-color'] = this.selectedThemeColor;
+    themesProperties.customs['--breadcrumb-border-color'] = this.selectedThemeColor;
+    themesProperties.customs['--grid-icon-color'] = this.selectedThemeColor;
+    themesProperties.customs['--chip-border-color'] = this.selectedThemeColor;
+    themesProperties.customs['--chip-icon-color'] = this.selectedThemeColor;
+    themesProperties.customs['--source-icon'] = this.selectedThemeColor;
+    themesProperties.customs['--date-pickerActualDate'] = this.selectedThemeColor;
+    themesProperties.customs['--date-text-color'] = this.selectedThemeColor;
+    themesProperties.customs['--button-secondaryOutlinedColor'] = this.selectedThemeColor;
+    themesProperties.customs['--ag-checkbox-unchecked-color'] = this.selectedThemeColor;
+    themesProperties.customs['--ag-header-background-color'] = this.selectedThemeColor;
+    themesProperties.customs['--ag-balham-active-color'] = this.selectedThemeColor;
+    themesProperties.customs['--button-disabledSecondaryOutlinedColor'] = this.selectedThemeColor;
+    themesProperties.customs['--search-here-on-click'] = this.selectedThemeColor;
+    themesProperties.customs['--accordion-focusOutline'] = this.selectedThemeColor;
+    themesProperties.customs['--accordion-arrowColor'] = this.selectedThemeColor;
+    themesProperties.checkbox.baseColor = this.selectedThemeColor;
+    themesProperties.switch.checkedBaseColor = this.selectedThemeColor;
+    themesProperties.select.baseColor = this.selectedThemeColor;
+    themesProperties.spinner.accentColor = this.selectedThemeColor;
+    this.themeService.registerTheme(themesProperties);
+  }
+
+  private setThemeMode() {
+    let selectedTheme = this.localStorageService.get('theme') as string;
+    if (selectedTheme == null || selectedTheme == '') {
+      if (this.config.configservice && this.config.configservice.Settings && this.config.configservice.Settings.useThemeDarkMode != null) {
+        this.selectedTheme = JSON.parse(this.config.configservice.Settings.useThemeDarkMode) == true ? 'dark' : 'light';
+      }
+      selectedTheme = this.selectedTheme;
+      this.localStorageService.set('theme', selectedTheme);
+    }
+    else {
+      this.selectedTheme = selectedTheme;
+    }
+    this.isDarkThemeOn = selectedTheme == 'dark';
+  }
+
+  private setThemeColor() {
+    let selectedThemeColor = this.localStorageService.get('themecolor') as string;
+    if (selectedThemeColor == null || selectedThemeColor == '') {
+      if (this.config.configservice && this.config.configservice.ThemeColors) {
+        let selectedColor = this.config.configservice.ThemeColors.filter(colors => { return colors.active == true });
+        selectedColor.forEach(colors => { this.selectedThemeColor = colors.color })
+      }
+      if (this.config.configservice && this.config.configservice.Settings && this.config.configservice.Settings.themeColor != null && this.config.configservice.Settings.themeColor != '') {
+        this.selectedThemeColor = this.config.configservice.Settings.themeColor;
+      }
+      this.localStorageService.set('themecolor', this.selectedThemeColor);
+    }
+    else {
+      this.selectedThemeColor = selectedThemeColor;
+    }
+    if (this.config && this.config.configservice && this.config.configservice.ThemeColors)
+      this.config.configservice.ThemeColors.forEach(colors => { this.selectedThemeColor == colors.color ? colors.active = true : colors.active = false });
   }
 
 }

@@ -40,6 +40,8 @@ export class AppInitializer {
         HELPLINK: result[0].RMAHELPLINK,
         REQUIRED: RequiredFormat.STAR,
         ButtonIcon: result[1],
+        ThemeColors: result[0].ThemeColors,
+        ThemeMode: result[0].ThemeMode,
         Settings: {},
         Resource: {},
         GlobalResource: {}

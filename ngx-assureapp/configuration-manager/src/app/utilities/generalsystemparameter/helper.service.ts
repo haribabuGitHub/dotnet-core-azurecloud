@@ -288,6 +288,8 @@ export class GeneralsystemparameterService {
       useWorkflow: [false],
       workflowUrl: [{ value: '', disabled: true }, Validators.required],
       useWorkflowActivationCode: [''],
+      useThemeDarkMode: [false],
+      themeColor: [{ value: '', disabled: false }],
       digital360Token: [{ value: '', disabled: true }, Validators.required],
       useScope: [false],
       scopeUrl: [{ value: '', disabled: true }, Validators.required],
@@ -596,7 +598,8 @@ export class GeneralsystemparameterService {
       { name: 'policysection', title: resource.policysection.description },
       { name: 'pagelimit', title: resource.pagelimit.description },
       { name: 'taskmanagersetting', title: resource.taskmanagersetting.description },
-      { name: 'tpaimportsetting', title: resource.lblTPAImport.description }
+      { name: 'tpaimportsetting', title: resource.lblTPAImport.description },
+      { name: 'uisettings', title: resource.lblUiSettings.description }
     ]);
     return systemSectionList;
   }

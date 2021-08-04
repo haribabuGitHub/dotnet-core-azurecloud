@@ -2,10 +2,11 @@ import { ClaimsModule, IRoute } from './../../../services/route-navigation.servi
 import { SharedService } from './../../services/shared.service';
 import { HeaderService } from './header.service';
 import { List } from 'immutable';
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { DxcConfirmationDialogService, MessageService, ConfigurationsetupService, LocalStorageService } from '@dxc-technology/halstack-angular';
+import { Component, OnInit, OnDestroy, Inject, Input } from '@angular/core';
+import { DxcConfirmationDialogService, MessageService, ConfigurationsetupService, LocalStorageService, ThemeService } from '@dxc-technology/halstack-angular';
 import { Router } from '@angular/router';
 import { CoreEvent } from '../../enums/core-event.enum';
+import { lightTheme, darkTheme } from '../../../../assets/themesProperties';
 
 declare let $: any;
 
@@ -29,15 +30,25 @@ export class HeaderComponent implements OnInit, OnDestroy {
   arialLabelView = '';
   arialLabelVer = '';
 
+  @Input('themeMode') themeMode: boolean = this._localStorageService.get('theme') as string == 'dark';
+  colorShades = [0.20];
+  themeColors: Array<any> = [
+    {
+      'color': '#a970e8',
+      'active': true
+    }
+  ];
 
   constructor(private helper: HeaderService, private router: Router,
     private DxcConfirmationDialogService: DxcConfirmationDialogService,
     public config: ConfigurationsetupService,
     private _localStorageService: LocalStorageService,
     private messageService: MessageService,
-    private sharedServiceEvent: SharedService) {
+    private sharedServiceEvent: SharedService,
+    @Inject("ThemeService") private themeService: ThemeService) {
     this.currentView = this._localStorageService.get('currentView');
     this.currentDSN = this._localStorageService.get('currentDSN');
+
     if (this.config.configservice.Settings.viewname) {
       this.arialLabelView = this.config.configservice.Settings.viewname + '  ' + this.currentView;
     } else {
@@ -77,8 +88,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
         this.showDefaultImage = true;
       }
     });
-
-
+    this.bindThemeColor();
   }
 
   openClose = () => {
@@ -439,8 +449,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
     let isCustomLogin = this._localStorageService.get('isCustomLogin') as boolean;
     let docwindowspopupList = this._localStorageService.get('document.windowspopup');
     let maintwindowspopupList = this._localStorageService.get('maintenance.windowspopup');
-    let themeMode =  this._localStorageService.get('theme');
-    let themeColor =  this._localStorageService.get('themecolor');
+    let themeMode = this._localStorageService.get('theme');
+    let themeColor = this._localStorageService.get('themecolor');
     window.localStorage.clear();
     this._localStorageService.set('theme', themeMode);
     this._localStorageService.set('themecolor', themeColor);
@@ -563,6 +573,84 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   menuClick = (event) => {
     this.isMenuOpen = false;
+  }
+
+  bindThemeColor() {
+    this.themeColors = this.config && this.config.configservice && this.config.configservice.ThemeColors ? Object.assign([], this.themeColors, this.config.configservice.ThemeColors) : this.themeColors;
+    this.themeMode = (this.config && this.config.configservice && this.config.configservice.ThemeMode != null && this.config.configservice.ThemeMode.toLowerCase() == 'dark') ? true : false;
+    let selectedThemeColor = this._localStorageService.get('themecolor') as string;
+
+    if (selectedThemeColor && selectedThemeColor != '') {
+      this.themeColors.map((color) => {
+        if (color.color == selectedThemeColor) {
+          color.active = true;
+        } else {
+          color.active = false;
+        }
+      });
+    }
+
+    let existingThemeMode = this._localStorageService.get('theme') as string;
+    if (existingThemeMode != null && existingThemeMode != '' && (existingThemeMode.toLowerCase() == 'dark' || existingThemeMode.toLowerCase() == 'light')) {
+      this.themeMode = existingThemeMode == 'dark';
+    }
+  }
+
+  themeOpenChanged($event) {
+    this.isThemeOpen = $event;
+  }
+
+  changeThemeColor = ($event) => {
+    this.themeColors.forEach(colors => { $event.color == colors.color ? colors.active = true : colors.active = false });
+    this._localStorageService.set('themecolor', $event.color);
+    this.updatePropertyColor($event);
+  }
+
+  themeModeChange($event) {
+    if ($event && $event.isDarkMode == true) {
+      this.themeService.registerTheme(darkTheme);
+    }
+    else {
+      this.themeService.registerTheme(lightTheme);
+    }
+    this.updatePropertyColor($event);
+    this._localStorageService.set('theme', ($event && $event.isDarkMode == true) ? 'dark' : 'light');
+  }
+
+  private updatePropertyColor($event) {
+    let themesProperties = $event.isDarkMode == true ? darkTheme : lightTheme;
+    themesProperties.customs['--group-heading'] = $event.color;
+    themesProperties.customs['--icon_color'] = $event.color;
+    themesProperties.customs['--leftMenuItem-link-color'] = $event.color;
+    themesProperties.customs['--icon_border_color'] = $event.shades[0];
+    themesProperties.customs['--mat-icon-color'] = $event.color;
+    themesProperties.customs['--icon_color'] = $event.color;
+    themesProperties.customs['--logout-brn-color'] = $event.color;
+    themesProperties.customs['--landing-heading-color'] = $event.color;
+    themesProperties.customs['--text-hover-color'] = $event.color;
+    themesProperties.customs['--logout-brn-color'] = $event.color;
+    themesProperties.customs['--tab-underline-color'] = $event.color;
+    themesProperties.customs['--high-light-text-color'] = $event.color;
+    themesProperties.customs['--breadcrumb-border-color'] = $event.color;
+    themesProperties.customs['--grid-icon-color'] = $event.color;
+    themesProperties.customs['--chip-border-color'] = $event.color;
+    themesProperties.customs['--chip-icon-color'] = $event.color;
+    themesProperties.customs['--source-icon'] = $event.color;
+    themesProperties.customs['--date-pickerActualDate'] = $event.color;
+    themesProperties.customs['--date-text-color'] = $event.color;
+    themesProperties.customs['--button-secondaryOutlinedColor'] = $event.color;
+    themesProperties.customs['--ag-checkbox-unchecked-color'] = $event.color;
+    themesProperties.customs['--ag-header-background-color'] = $event.color;
+    themesProperties.customs['--ag-balham-active-color'] = $event.color;
+    themesProperties.customs['--button-disabledSecondaryOutlinedColor'] = $event.color;
+    themesProperties.customs['--search-here-on-click'] = $event.color;
+    themesProperties.customs['--accordion-focusOutline'] = $event.color;
+    themesProperties.customs['--accordion-arrowColor'] = $event.color;
+    themesProperties.checkbox.baseColor = $event.color;
+    themesProperties.switch.checkedBaseColor = $event.color;
+    themesProperties.select.baseColor = $event.color;
+    themesProperties.spinner.accentColor = $event.color;
+    this.themeService.registerTheme(themesProperties);
   }
 }
 

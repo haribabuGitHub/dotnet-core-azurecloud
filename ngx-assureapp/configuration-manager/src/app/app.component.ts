@@ -29,34 +29,11 @@ export class AppComponent implements OnInit {
     this.mainService.getSettings().subscribe((response) => {
       this.config.configservice.Settings = response.settings;
       this.config.configservice.Resource = response.commonValidations;
+      this.setThemeMode();
+      this.setThemeColor();
+      this.updatePropertyColor();
+      this.startLocalstorageCheck();
     });
-
-    // Theming
-    let selectedTheme = this.localStorageService.get('theme') as string;
-    let selectedThemeColor = this.localStorageService.get('themecolor') as string;
-    if (selectedTheme == null || selectedTheme == '') {
-      selectedTheme = this.selectedTheme;
-      this.localStorageService.set('theme', selectedTheme);
-    }
-    else {
-      this.selectedTheme = selectedTheme;
-    }
-    if (selectedThemeColor == null || selectedThemeColor == '') {
-     if (this.config && this.config.configservice && this.config.configservice.ThemeColors) {
-        let selectedColor = this.config.configservice.ThemeColors.filter(colors => { return colors.active == true });
-        selectedColor.forEach(colors => { this.selectedThemeColor = colors.color })
-      }
-      selectedThemeColor = this.selectedThemeColor;
-      this.localStorageService.set('themecolor', selectedThemeColor);
-    }
-    else {
-      this.selectedThemeColor = selectedThemeColor;
-    }
-    this.isDarkThemeOn = selectedTheme == 'dark';
-    if (this.config && this.config.configservice && this.config.configservice.ThemeColors)
-      this.config.configservice.ThemeColors.forEach(colors => { selectedThemeColor == colors.color ? colors.active = true : colors.active = false });
-    this.updatePropertyColor();
-    this.startLocalstorageCheck();
   }
 
   onChange(event: any) {
@@ -115,6 +92,40 @@ export class AppComponent implements OnInit {
     themesProperties.select.baseColor = this.selectedThemeColor;
     themesProperties.spinner.accentColor = this.selectedThemeColor;
     this.themeService.registerTheme(themesProperties);
+  }
+
+  private setThemeMode() {
+    let selectedTheme = this.localStorageService.get('theme') as string;
+    if (selectedTheme == null || selectedTheme == '') {
+      if (this.config.configservice && this.config.configservice.Settings && this.config.configservice.Settings.useThemeDarkMode != null) {
+        this.selectedTheme = JSON.parse(this.config.configservice.Settings.useThemeDarkMode) == true ? 'dark' : 'light';
+      }
+      selectedTheme = this.selectedTheme;
+      this.localStorageService.set('theme', selectedTheme);
+    }
+    else {
+      this.selectedTheme = selectedTheme;
+    }
+    this.isDarkThemeOn = selectedTheme == 'dark';
+  }
+
+  private setThemeColor() {
+    let selectedThemeColor = this.localStorageService.get('themecolor') as string;
+    if (selectedThemeColor == null || selectedThemeColor == '') {
+      if (this.config.configservice && this.config.configservice.ThemeColors) {
+        let selectedColor = this.config.configservice.ThemeColors.filter(colors => { return colors.active == true });
+        selectedColor.forEach(colors => { this.selectedThemeColor = colors.color })
+      }
+      if (this.config.configservice && this.config.configservice.Settings && this.config.configservice.Settings.themeColor != null && this.config.configservice.Settings.themeColor != '') {
+        this.selectedThemeColor = this.config.configservice.Settings.themeColor;
+      }
+      this.localStorageService.set('themecolor', this.selectedThemeColor);
+    }
+    else {
+      this.selectedThemeColor = selectedThemeColor;
+    }
+    if (this.config && this.config.configservice && this.config.configservice.ThemeColors)
+      this.config.configservice.ThemeColors.forEach(colors => { this.selectedThemeColor == colors.color ? colors.active = true : colors.active = false });
   }
 
   private startLocalstorageCheck = () => {

@@ -49,6 +49,7 @@ export class AppInitializer {
         REQUIRED: RequiredFormat.STAR,
         ButtonIcon: result[1],
         ThemeColors: result[0].ThemeColors,
+        ThemeMode: result[0].ThemeMode,
         Settings: {},
         Resource: {}
       });
@@ -127,4 +128,6 @@ export class AppInitializer {
 
 
   }
+
+  
 }

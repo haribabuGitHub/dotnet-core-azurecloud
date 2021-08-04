@@ -381,6 +381,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 { "CopartUrl", "CPRT_API_URL" },
                 { "UseWorkflow", "USE_WORKFLOW" },
                 { "WorkflowUrl", "WORKFLOW_URL" },
+                { "UseThemeDarkMode", "USE_THEME_DARK_MODE" },
+                { "ThemeColor", "THEME_COLOR" },
                 { "CopartApsAuthUrl", "CPRT_APS_AUTH_URL"},
                 { "CopartApsUrl", "CPRT_APS_URL"},
                 {"CopartApsUserName", "CPRT_APS_USERNAME"},

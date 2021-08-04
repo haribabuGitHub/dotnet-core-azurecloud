@@ -3313,5 +3313,24 @@ namespace Utilities.Application.Models
         /// </value>
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='VeriskMicroserviceUrl']")]
         public string VeriskMicroserviceUrl { get; set; }
+
+        /// <summary>
+        /// Gets or sets the theme dark mode.
+        /// </summary>
+        /// <value>
+        /// The UseThemeDarkMode.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseThemeDarkMode']")]
+        public bool UseThemeDarkMode { get; set; }
+
+        /// <summary>
+        /// Gets or sets the ThemeColor.
+        /// </summary>
+        /// <value>
+        /// The ThemeColor.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ThemeColor']")]
+        public string ThemeColor { get; set; }
+
     }
 }
