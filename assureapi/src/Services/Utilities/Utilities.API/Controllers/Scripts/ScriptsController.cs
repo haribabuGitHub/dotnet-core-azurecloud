@@ -42,6 +42,7 @@ namespace Utilities.API.Controllers.Scripts
         /// <param name="actionDescriptorProvider">The actionDescriptorProvider.</param>
         /// <param name="fileProvider">The file provider.</param>
         /// <param name="commonService">The common service.</param>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Constructor has 8 parameters, which is greater than the 7 authorized.", Justification = "Don't count base constructor parameter in the threshold.")]
         public ScriptsController(IScript script, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, IFileProvider fileProvider, ICommonService commonService)
              : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider, commonService)
         {

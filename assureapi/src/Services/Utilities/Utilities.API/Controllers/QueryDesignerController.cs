@@ -56,6 +56,7 @@ namespace Utilities.API.Controllers
         /// <param name="logger">Logger.</param>
         /// <param name="fileProvider">The fileProvider.</param>
         /// <param name="commonService">The commonService.</param>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Constructor has 10 parameters, which is greater than the 7 authorized.", Justification = "Don't count base constructor parameter in the threshold.")]
         public QueryDesignerController(IQueryDesignerAdaptor queryDesignerAdaptor, ISearchWizardAdaptor searchWizardAdaptor, IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, ILogger<QueryDesignerController> logger, IFileProvider fileProvider, ICommonService commonService)
             : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider, commonService)
         {
