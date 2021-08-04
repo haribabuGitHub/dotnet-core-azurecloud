@@ -52,14 +52,16 @@ namespace Utilities.API.Controllers
         /// <param name="hostingEnv">Hosting Env.</param>
         /// <param name="actionDescriptorProvider">Action Descriptor Provider.</param>
         /// <param name="httpContextAccessor">Http Context Accessor.</param>
+        /// <param name="commonService">The common service.</param>
         public CodeRelationshipsController(
           IConfiguration configuration,
           IConnectionStringProvider connectionStringProvider,
           IWebHostEnvironment hostingEnv,
           IActionDescriptorCollectionProvider actionDescriptorProvider,
           IHttpContextAccessor httpContextAccessor,
-          IFileProvider fileProvider)
-          : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider)
+          IFileProvider fileProvider,
+          ICommonService commonService)
+          : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider, commonService)
         {
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();

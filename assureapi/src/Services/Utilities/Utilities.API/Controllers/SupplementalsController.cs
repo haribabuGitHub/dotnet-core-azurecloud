@@ -44,8 +44,9 @@ namespace Utilities.API.Controllers
         /// <param name="connectionStringProvider">The connectionStringProvider.</param>
         /// <param name="hostingEnv">The hostingEnv.</param>
         /// <param name="actionDescriptorProvider">The actionDescriptorProvider.</param>
-        public SupplementalsController(ITableManagerAdaptor tableManagerAdaptor, ISupplementalDataAdaptor supplementalDataAdaptor, IJurisdictionalDataAdaptor jurisdictionalDataAdaptor, IAdministrativeTrackingAdaptor administrativeTrackingAdaptor, IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, IFileProvider fileProvider)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider)
+        /// <param name="commonService">The commonService.</param>
+        public SupplementalsController(ITableManagerAdaptor tableManagerAdaptor, ISupplementalDataAdaptor supplementalDataAdaptor, IJurisdictionalDataAdaptor jurisdictionalDataAdaptor, IAdministrativeTrackingAdaptor administrativeTrackingAdaptor, IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, IFileProvider fileProvider, ICommonService commonService)
+            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider, commonService)
         {
             this.tableManagerAdaptor = tableManagerAdaptor ?? throw new ArgumentNullException(nameof(tableManagerAdaptor));
             this.supplementalDataAdaptor = supplementalDataAdaptor ?? throw new ArgumentNullException(nameof(supplementalDataAdaptor));

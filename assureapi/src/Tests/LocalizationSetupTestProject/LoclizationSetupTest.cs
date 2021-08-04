@@ -11,6 +11,7 @@ namespace LocalizationSetupTestProject
     using Moq;
     using NUnit.Framework;
     using System.Collections.Generic;
+    using Utilities.API;
     using Utilities.Application;
     using Utilities.Application.Models.LocalizationSetup;
     using UtilitiesAPI.Controllers;
@@ -29,6 +30,7 @@ namespace LocalizationSetupTestProject
         [SetUp]
         public void Setup()
         {
+            Mock<ICommonService> commonServiceMock = new Mock<ICommonService>();
             mockIHttpContextAccessor = new Mock<IHttpContextAccessor>();
             var context = new DefaultHttpContext();
             context.Request.Headers["userName"] = "dxc1";
@@ -46,7 +48,7 @@ namespace LocalizationSetupTestProject
             context.Items.Add("UserLogin", userLoginMock);
 
             controller = new LocalizationController(localization.Object,configKeys.Object,connectionStringKeys.Object, hostingEnv.Object,
-                actionDescriptorProvider.Object, mockIHttpContextAccessor.Object, logger.Object,null
+                actionDescriptorProvider.Object, mockIHttpContextAccessor.Object, logger.Object,null, commonServiceMock.Object
                 )
             {
                 ControllerContext = new ControllerContext()

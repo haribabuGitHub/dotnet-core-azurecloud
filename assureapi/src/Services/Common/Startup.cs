@@ -20,7 +20,9 @@ namespace Claims.CommonAPI
     using Serilog;
     using Serilog.Extensions.Logging;
     using SettingsAPI.Helper;
+    using Utilities.API;
     using Utilities.API.Handlers.AccessHandler;
+    using Utilities.API.Helpers;
     using Utilities.API.Helpers.LocalizationSetup;
     using Utilities.API.Helpers.Scripts;
     using Utilities.Application;
@@ -80,7 +82,9 @@ namespace Claims.CommonAPI
             services.AddScoped<ILocalization, LocalizationSetup>();
             services.AddTransient<IHelper, Helper>();
             services.AddTransient<IJurisPreparerInfoAdaptor, JurisPreparerInfoAdaptor>();
+            services.AddTransient<IOccurenceParameter, OccurenceParmHelper>();
             services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
+            services.AddTransient<ICommonService, CommonService>();
         }
 
         /// <summary>

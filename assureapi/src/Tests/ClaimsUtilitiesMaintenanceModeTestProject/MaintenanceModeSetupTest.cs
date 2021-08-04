@@ -11,6 +11,7 @@ using NUnit.Framework;
 using System.Collections.Generic;
 using Utilities.Infrastructure;
 using Utilities.Application.Models.MaintenanceMode;
+using Utilities.API;
 
 namespace ClaimsUtilitiesMaintenanceModeTestProject
 {
@@ -27,6 +28,7 @@ namespace ClaimsUtilitiesMaintenanceModeTestProject
         [SetUp]
         public void Setup()
         {
+            Mock<ICommonService> commonServiceMock = new Mock<ICommonService>();
             var mockConfSection = new Mock<IConfigurationSection>();
             mockConfSection.SetupGet(m => m[It.Is<string>(s => s == "default")]).Returns("mock value");
             mockConfiguration = new Mock<IConfiguration>();
@@ -57,7 +59,7 @@ namespace ClaimsUtilitiesMaintenanceModeTestProject
            
             controller = new MaintenanceModeController(maintenanceModeAdaptor.Object, mockIHttpContextAccessor.Object,
                 mockConfiguration.Object, mockConnectionStringsProvider.Object, hostingEnv.Object,
-                actionDescriptorProvider.Object, null)
+                actionDescriptorProvider.Object, null, commonServiceMock.Object)
             {
                 ControllerContext = new ControllerContext()
                 {

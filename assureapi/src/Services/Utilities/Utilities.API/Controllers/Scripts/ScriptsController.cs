@@ -41,8 +41,9 @@ namespace Utilities.API.Controllers.Scripts
         /// <param name="hostingEnv">The hostingEnv.</param>
         /// <param name="actionDescriptorProvider">The actionDescriptorProvider.</param>
         /// <param name="fileProvider">The file provider.</param>
-        public ScriptsController(IScript script, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, IFileProvider fileProvider)
-             : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider)
+        /// <param name="commonService">The common service.</param>
+        public ScriptsController(IScript script, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, IFileProvider fileProvider, ICommonService commonService)
+             : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider, commonService)
         {
             this.scriptEditor = script ?? throw new ArgumentNullException(nameof(script));
         }

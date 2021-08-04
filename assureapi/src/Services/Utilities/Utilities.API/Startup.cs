@@ -15,6 +15,7 @@ namespace Utilities.API
     using Microsoft.Extensions.Hosting;
     using Serilog;
     using Utilities.API.Handlers.AccessHandler;
+    using Utilities.API.Helpers;
     using Utilities.API.Helpers.LocalizationSetup;
     using Utilities.API.Helpers.Scripts;
     using Utilities.Application;
@@ -69,7 +70,9 @@ namespace Utilities.API
             services.AddTransient<ITPACodeMappingAdaptor, TPACodeMappingAdaptor>();
             services.AddTransient<ITPSProcessCodeMappingAdaptor, TPSProcessCodeMappingAdaptor>();
             services.AddTransient<IJurisPreparerInfoAdaptor, JurisPreparerInfoAdaptor>();
+            services.AddTransient<IOccurenceParameter, OccurenceParmHelper>();
             services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
+            services.AddTransient<ICommonService, CommonService>();
         }
 
         /// <summary>

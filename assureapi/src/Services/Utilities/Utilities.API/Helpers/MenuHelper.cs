@@ -168,6 +168,11 @@ namespace Utilities.API.Helpers
         private const int QUERYDESIGNER = 710000;
 
         /// <summary>
+        /// Occurence Parameter.
+        /// </summary>
+        private const int OPSFUNCID = 7600000;
+
+        /// <summary>
         /// Lock Object.
         /// </summary>
         private static readonly object LockObject = new object();
@@ -286,6 +291,7 @@ namespace Utilities.API.Helpers
                 "scripteditor" => objSettings.UseScriptEditor && objHelper.GetSecuritySettings(SCRIPTEDITOR, 1, userLogin.ClientId, userLogin),
                 "localization" => objHelper.GetSecuritySettings(LOCALIZATION, 1, userLogin.ClientId, userLogin),
                 "jurispreparerinfo" => objHelper.GetSecuritySettings(JURISPPREPARERFUNCID, 1, userLogin.ClientId, userLogin),
+                "occurenceparameter" => objHelper.GetSecuritySettings(OPSFUNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;

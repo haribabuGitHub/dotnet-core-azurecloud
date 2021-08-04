@@ -3,6 +3,7 @@
     <item title='System Parameters Setup' iconName='verified_user' visible='True' active='True' sysName='UTILITIES' href="">
       <item title ="General System Parameters" visible="True" active = "True" sysName='UTILITIES' sysModuleName="generalsystemparametersetup" href="/utilities/systemparameter"></item>
       <item title='Payment Parameters' visible='True' active='True'  sysName='UTILITIES'  sysModuleName='paymentparametersetup' href='/utilities/paymentparameter' params='?smpage=adminreportqueue'></item>
+      <item title='Occurence Parameters' visible='True' active='True' sysName='UTILITIES' sysModuleName='occurenceparameter' href='/utilities/occurenceparameter'></item>
     </item>
     <item title='Line Of Business Parameters Setup' iconName='settings_input_svideo' visible='True' active='True' sysName='UTILITIES' href="">
       <item title="General Claim Parameters" visible="True" active="True" sysName='UTILITIES' sysModuleName="claimgc" params="" href="/utilities/lineofbusiness/gc"/>

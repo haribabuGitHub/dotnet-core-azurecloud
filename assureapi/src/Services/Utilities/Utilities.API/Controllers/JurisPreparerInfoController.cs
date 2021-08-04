@@ -48,8 +48,9 @@ namespace Utilities.API.Controllers
         /// <param name="hostingEnv">The hostingEnv.</param>
         /// <param name="actionDescriptorProvider">The actionDescriptorProvider.</param>
         /// <param name="fileProvider">The fileProvider.</param>
-        public JurisPreparerInfoController(IJurisPreparerInfoAdaptor jurisPreparerInfoAdaptor, IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, IFileProvider fileProvider)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider)
+        /// <param name="commonService">The common service.</param>
+        public JurisPreparerInfoController(IJurisPreparerInfoAdaptor jurisPreparerInfoAdaptor, IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, IFileProvider fileProvider, ICommonService commonService)
+            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider, commonService)
         {
             this.jurisPreparerInfoAdaptor = jurisPreparerInfoAdaptor ?? throw new ArgumentNullException(nameof(jurisPreparerInfoAdaptor));
             this.configKeys = configuration;

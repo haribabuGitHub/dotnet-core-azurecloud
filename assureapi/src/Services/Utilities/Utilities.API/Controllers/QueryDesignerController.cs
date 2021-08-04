@@ -55,8 +55,9 @@ namespace Utilities.API.Controllers
         /// <param name="actionDescriptorProvider">The actionDescriptorProvider.</param>
         /// <param name="logger">Logger.</param>
         /// <param name="fileProvider">The fileProvider.</param>
-        public QueryDesignerController(IQueryDesignerAdaptor queryDesignerAdaptor, ISearchWizardAdaptor searchWizardAdaptor, IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, ILogger<QueryDesignerController> logger, IFileProvider fileProvider)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider)
+        /// <param name="commonService">The commonService.</param>
+        public QueryDesignerController(IQueryDesignerAdaptor queryDesignerAdaptor, ISearchWizardAdaptor searchWizardAdaptor, IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, ILogger<QueryDesignerController> logger, IFileProvider fileProvider, ICommonService commonService)
+            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider, commonService)
         {
             this.queryDesignerAdaptor = queryDesignerAdaptor ?? throw new ArgumentNullException(nameof(queryDesignerAdaptor));
             this.searchWizardAdaptor = searchWizardAdaptor ?? throw new ArgumentNullException(nameof(searchWizardAdaptor));

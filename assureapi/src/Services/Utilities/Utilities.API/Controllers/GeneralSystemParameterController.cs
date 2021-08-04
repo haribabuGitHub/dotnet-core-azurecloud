@@ -64,6 +64,7 @@ namespace Utilities.API.Controllers
         /// <param name="actionDescriptorProvider">Action Descriptor Provider.</param>j
         /// <param name="httpContextAccessor">Http Context Accessor.</param>
         /// <param name="fileProvider">File provider.</param>
+        /// <param name="commonService">The common service.</param>
         public GeneralSystemParameterController(
             IConfiguration configuration,
             IConnectionStringProvider connectionStringProvider,
@@ -71,8 +72,9 @@ namespace Utilities.API.Controllers
             IWebHostEnvironment hostingEnv,
             IActionDescriptorCollectionProvider actionDescriptorProvider,
             IHttpContextAccessor httpContextAccessor,
-            IFileProvider fileProvider)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider)
+            IFileProvider fileProvider,
+            ICommonService commonService)
+            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider, commonService)
         {
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();

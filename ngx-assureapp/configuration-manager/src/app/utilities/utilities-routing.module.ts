@@ -72,7 +72,11 @@ const routes: Routes = [{
       path: 'querydesigner', data: { title: 'querydesignerparm' },
       loadChildren: () => import('./querydesigner/querydesigner.module')
         .then(m => m.QuerydesignerModule)
-    }
+    },
+    {
+      path: 'occurenceparameter', data: { title: 'occurencesetupparm' },
+      loadChildren: () => import('./occurenceparameter/occurenceparameter.module').then(m => m.OccurenceparameterModule)
+    } 
   ]
 }];
 

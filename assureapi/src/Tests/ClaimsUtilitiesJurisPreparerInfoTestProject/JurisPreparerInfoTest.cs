@@ -18,6 +18,7 @@ namespace ClaimsUtilitiesJurisPreparerInfoTestProject
     using Microsoft.Extensions.Configuration;
     using Moq;
     using NUnit.Framework;
+    using Utilities.API;
     using Utilities.API.Controllers;
     using Utilities.Application.Models;
     using Utilities.Infrastructure.Common;
@@ -74,6 +75,7 @@ namespace ClaimsUtilitiesJurisPreparerInfoTestProject
         [SetUp]
         public void Setup()
         {
+            Mock<ICommonService> commonServiceMock = new Mock<ICommonService>();
             var mockConfSection = new Mock<IConfigurationSection>();
             mockConfSection.SetupGet(m => m[It.Is<string>(s => s == "default")]).Returns("mock value");
             Mock<IConfigurationSection> mockSection = new Mock<IConfigurationSection>();
@@ -121,7 +123,8 @@ namespace ClaimsUtilitiesJurisPreparerInfoTestProject
                 this.mockConnectionStringsProvider.Object,
                 this.hostingEnv.Object,
                 this.actionDescriptorProvider.Object,
-                null)
+                null,
+                commonServiceMock.Object)
             {
                 ControllerContext = new ControllerContext()
                 {

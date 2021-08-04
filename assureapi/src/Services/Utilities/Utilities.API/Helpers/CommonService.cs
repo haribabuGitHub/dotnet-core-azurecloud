@@ -16,13 +16,8 @@
     using Utilities.Infrastructure.Common;
     using Utilities.Application;
 
-    public class CommonService
+    public class CommonService : ICommonService
     {
-        /// <summary>
-        /// The user login
-        /// </summary>
-        private UserLogin m_userLogin = null;
-
         /// <summary>
         /// Hash table to get Utilities Configuration
         /// </summary>
@@ -39,11 +34,16 @@
         private ConnectionStrings ConnectionStringKeys;
 
         /// <summary>
+        /// The file provider.
+        /// </summary>
+        private IFileProvider fileProvider;
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="CommonService"/> class.
         /// Static constructor for the Web Service to load all Business Adaptors
         /// initialize Session values etc.
         /// </summary>
-        public CommonService(UserLogin userLogin, IConfiguration configJson, ConnectionStrings connectionStrings, IFileProvider fileProvider)
+        public CommonService(IConfiguration configJson, IConnectionStringProvider connectionStringProvider, IFileProvider fileProvider)
         {
             try
             {
@@ -54,9 +54,9 @@
                     BuildAdaptorCache(lstRMExtensibilityAdaptors, true);
                 }
 
-                m_userLogin = userLogin;
                 configKeys = configJson;
-                ConnectionStringKeys = connectionStrings;
+                ConnectionStringKeys = connectionStringProvider.GetConnectionStrings();
+                this.fileProvider = fileProvider;
             }
             catch (Exception ex)
             {
@@ -86,12 +86,12 @@
             }
         }
 
-        public string ProcessRequest(string xmlRequest)
+        public string ProcessRequest(string xmlRequest, UserLogin userLogin)
         {
             XmlDocument xmlDocRequest = new XmlDocument();
             XmlDocument xmlDocResponse = new XmlDocument();
             xmlDocRequest.LoadXml(xmlRequest);
-            xmlDocResponse = ProcessRequest(xmlDocRequest);
+            xmlDocResponse = ProcessRequest(xmlDocRequest, userLogin);
 
             return xmlDocResponse.OuterXml;
         }
@@ -101,7 +101,7 @@
         /// </summary>
         /// <param name="xmlRequest">XML Document containing the presentation layer request content</param>
         /// <returns>XMLDocument containing all of the appropriate logic to be used by the Presentation Layer</returns>
-        internal XmlDocument ProcessRequest(XmlDocument xmlRequest)
+        private XmlDocument ProcessRequest(XmlDocument xmlRequest, UserLogin m_userLogin)
         {
             XmlDocument xmlOutEnvelope = null;
             XmlElement xmlIn = null;
@@ -205,7 +205,7 @@
                 return formatOutputXML(null, false, systemErrors);
             }
 
-            CheckByPassSecurity(iClientId, adaptor.BypassSecurity, obj);
+            CheckByPassSecurity(iClientId, adaptor.BypassSecurity, obj, m_userLogin);
 
             BusinessAdaptorMethod methodDelegate = null;
 
@@ -258,7 +258,7 @@
             return xmlOutEnvelope;
         }
 
-        private void CheckByPassSecurity(int clientId, bool isBypassSecurity,object obj)
+        private void CheckByPassSecurity(int clientId, bool isBypassSecurity,object obj, UserLogin m_userLogin)
         {
             if (!isBypassSecurity)
             {

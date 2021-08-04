@@ -2167,4 +2167,8 @@
     <item id="view" funcid="910001" />
     <item id="update" funcid="910002" />
   </jurispreparerinfo>
+  <occurenceparam funcid="7600000">
+    <item id="view" funcid="7600001" />
+    <item id="update" funcid="7600002" />
+  </occurenceparam>
 </rm>

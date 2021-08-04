@@ -47,11 +47,12 @@
         /// <param name="httpContextAccessor">httpContextAccessor.</param>
         /// <param name="hostingEnv">hostingEnv.</param>
         /// <param name="actionDescriptorProvider">actionDescriptorProvider.</param>
+        /// <param name="commonService">The common service.</param>
         public ScriptTemplatesController(IScriptTemplate scriptTempalte, IConfiguration configuration,
             IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor, IWebHostEnvironment hostingEnv,
             IActionDescriptorCollectionProvider actionDescriptorProvider,
-            IFileProvider fileProvider)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider)
+            IFileProvider fileProvider, ICommonService commonService)
+            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider, commonService)
         {
             this.scriptTemplate = scriptTempalte ?? throw new ArgumentNullException(nameof(scriptTempalte));
             this.configKeys = configuration;

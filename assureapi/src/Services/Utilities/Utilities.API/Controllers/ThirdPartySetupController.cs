@@ -23,6 +23,7 @@ namespace Claims.UtilitiesAPI.Controllers
     using Microsoft.Extensions.FileProviders;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Primitives;
+    using Utilities.API;
     using Utilities.API.Controllers;
     using Utilities.API.Handlers.AccessHandler;
     using Utilities.API.Helpers;
@@ -127,6 +128,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <param name="hostingEnv">hostingEnv.</param>
         /// <param name="actionDescriptorProvider">actionDescriptorProvider.</param>
         /// <param name="httpContextAccessor">httpContextAccessor.</param>
+        /// <param name="commonService">The commonService.</param>
         public ThirdPartySetupController(
             ITPACodeMappingAdaptor tPACodeMapping,
             ITPSProcessCodeMappingAdaptor processCodeMapping,
@@ -136,8 +138,9 @@ namespace Claims.UtilitiesAPI.Controllers
             IWebHostEnvironment hostingEnv,
             IActionDescriptorCollectionProvider actionDescriptorProvider,
             IHttpContextAccessor httpContextAccessor,
-            IFileProvider fileProvider)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider)
+            IFileProvider fileProvider,
+            ICommonService commonService)
+            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider, commonService)
         {
             this.tPACodeMapping = tPACodeMapping;
             this.configKeys = configuration;

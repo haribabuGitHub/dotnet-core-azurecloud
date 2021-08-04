@@ -21,6 +21,7 @@ namespace UtilitiesAPI.Controllers
     using Microsoft.Extensions.FileProviders;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Primitives;
+    using Utilities.API;
     using Utilities.API.Controllers;
     using Utilities.API.Handlers.AccessHandler;
     using Utilities.API.Helpers;
@@ -64,8 +65,9 @@ namespace UtilitiesAPI.Controllers
         /// <param name="actionDescriptorProvider">Action Descriptor Provider.</param>
         /// <param name="httpContextAccessor">Http Context Accessor.</param>
         /// <param name="fileProvider">File Provider.</param>
-        public LocalizationController(ILocalization localization, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, IHttpContextAccessor httpContextAccessor, ILogger<LocalizationController> localizationLogger, IFileProvider fileProvider)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider)
+        /// <param name="commonService">The common service.</param>
+        public LocalizationController(ILocalization localization, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, IHttpContextAccessor httpContextAccessor, ILogger<LocalizationController> localizationLogger, IFileProvider fileProvider, ICommonService commonService)
+            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider, commonService)
         {
             this.localizationSetup = localization;
             this.configKeys = configuration;

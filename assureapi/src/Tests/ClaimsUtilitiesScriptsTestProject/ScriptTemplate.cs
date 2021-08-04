@@ -11,6 +11,7 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using NUnit.Framework;
 using System.Collections.Generic;
+using Utilities.API;
 
 namespace ScriptsEditorTestProject
 {
@@ -30,6 +31,7 @@ namespace ScriptsEditorTestProject
         [SetUp]
         public void Setup()
         {
+            Mock<ICommonService> commonServiceMock = new Mock<ICommonService>();
             mockIHttpContextAccessor = new Mock<IHttpContextAccessor>();
             var context = new DefaultHttpContext();
             context.Request.Headers["userName"] = "hgupta31";
@@ -48,7 +50,7 @@ namespace ScriptsEditorTestProject
             UserLogin userLoginMock = new UserLogin(0, configKeys.Object, connectionStringKeys.Object.GetConnectionStrings());
             context.Items.Add("UserLogin", userLoginMock);
 
-            controller = new ScriptTemplatesController(scriptTemplate.Object, configKeys.Object, connectionStringKeys.Object,mockIHttpContextAccessor.Object, hostingEnv.Object, actionDescriptorProvider.Object,null)
+            controller = new ScriptTemplatesController(scriptTemplate.Object, configKeys.Object, connectionStringKeys.Object,mockIHttpContextAccessor.Object, hostingEnv.Object, actionDescriptorProvider.Object,null, commonServiceMock.Object)
             {
                 ControllerContext = new ControllerContext()
                 {

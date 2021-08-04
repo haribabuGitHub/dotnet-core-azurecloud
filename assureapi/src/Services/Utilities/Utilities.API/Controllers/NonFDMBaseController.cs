@@ -72,6 +72,9 @@ namespace Utilities.API.Controllers
         /// </summary>
         private readonly IFileProvider fileProvider;
 
+        /// <summary>The common service.</summary>
+        private readonly ICommonService commonService;
+
         /// <summary>
         /// The is first.
         /// </summary>
@@ -136,13 +139,15 @@ namespace Utilities.API.Controllers
         /// <param name="actionDescriptorProvider">Action Descriptor Provider.</param>
         /// <param name="httpContextAccessor">Http Context Accessor.</param>
         /// <param name="fileProvider">File provider.</param>
+        /// <param name="commonService">The common service.</param>
         protected NonFdmBaseController(
             IConfiguration configuration,
             IConnectionStringProvider connectionStringProvider,
             IWebHostEnvironment env,
             IActionDescriptorCollectionProvider actionDescriptorProvider,
             IHttpContextAccessor httpContextAccessor,
-            IFileProvider fileProvider)
+            IFileProvider fileProvider,
+            ICommonService commonService)
         {
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
@@ -150,6 +155,7 @@ namespace Utilities.API.Controllers
             this.actionDescriptorProvider = actionDescriptorProvider;
             this.isHttps = httpContextAccessor.HttpContext.Request.IsHttps;
             this.fileProvider = fileProvider;
+            this.commonService = commonService;
         }
 
         /// <summary>
@@ -335,10 +341,9 @@ namespace Utilities.API.Controllers
         /// <returns>output response.</returns>
         public string CallCWSService(string messageTemplate)
         {
-            CommonService cs = new CommonService(this.UserLogin, this.configKeys, this.connectionStringKeys, this.fileProvider);
             XElement xmlTree = XElement.Parse(messageTemplate);
             xmlTree.Add(new XElement("ClientId", this.ClientId));
-            string sReturn = cs.ProcessRequest(xmlTree.ToString());
+            string sReturn = this.commonService.ProcessRequest(xmlTree.ToString(), this.UserLogin);
             XmlDocument xmlReturnErrorTest = new XmlDocument();
             xmlReturnErrorTest.LoadXml(sReturn);
             if (xmlReturnErrorTest.SelectSingleNode("//MsgStatus/MsgStatusCd").InnerText == "Error")

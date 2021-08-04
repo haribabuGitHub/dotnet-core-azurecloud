@@ -1,0 +1,38 @@
+<dxc-modal-form [formName]="claimsForm" [ariaLabel]="lblOccurenceParameterHeading" novalidate>
+    <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0" [markjsHighlight]="searchTerm"
+      [markjsConfig]="searchConfig" [scrollToFirstMarked]="true">
+    <div class="header">
+      <div id="header1" class="iconPostionLft" role="heading">
+        <h5>{{lblOccurenceParameterHeading}}</h5>
+      </div>
+      <div class="iconPostionRght">
+        <dxc-toolbar [toolBarList]="toolbarList" (onClick)="submit($event)" (searchClick)="searchClick($event)">
+        </dxc-toolbar>
+      </div>
+    </div>
+    <div class="card-body card-body-display ">
+      <div class="col-md-3 col-sm-12 col-xs-12 mb-4  card-body-left-content sys-content-section p-0 m-0 h-100" [class.device-section]="hideSection"
+            [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
+            [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
+            <div class="card claims-content-section p-0">
+              <dxc-list [currentselection]="currentSelectionSection" [list]="SectionList" (selectEvent)="selectedSection($event)"></dxc-list>
+            </div>
+          </div>
+      <div class="col-md-9 col-xl-9 mb-4  card-body-right-content pr-0 pl-3 m-0 h-100">
+      <div class="card sys-content-section p-0 h-0">
+        <div class="card-body">
+        <ng-container *ngIf="selectedSectionName === 'facilityinfo'">
+          <app-facility-info-section  [onLoad]="isFormDataLoaded" [resources]="resources"
+            [parentFormGroup]="claimsForm"></app-facility-info-section>
+        </ng-container>
+        <ng-container *ngIf="selectedSectionName === 'eventconfig'">
+          <app-event-config-section [onLoad]="isFormDataLoaded" [resources]="resources" [parentFormGroup]="claimsForm">
+          </app-event-config-section>
+        </ng-container>
+        </div>
+      </div>
+    </div> 
+    </div>
+    </div>
+</dxc-modal-form> 
+

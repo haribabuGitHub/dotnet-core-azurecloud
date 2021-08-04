@@ -59,6 +59,7 @@ namespace Utilities.API.Controllers
         /// <param name="actionDescriptorProvider">Action Descriptor Provider.</param>
         /// <param name="httpContextAccessor">Http Context Accessor.</param>
         /// <param name="fileProvider">File provider.</param>
+        /// <param name="commonService">The commonService.</param>
         public PaymentParameterController(
             IConfiguration configuration,
             IConnectionStringProvider connectionStringProvider,
@@ -66,8 +67,9 @@ namespace Utilities.API.Controllers
             IWebHostEnvironment hostingEnv,
             IActionDescriptorCollectionProvider actionDescriptorProvider,
             IHttpContextAccessor httpContextAccessor,
-            IFileProvider fileProvider)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider)
+            IFileProvider fileProvider,
+            ICommonService commonService)
+            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider, commonService)
         {
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();

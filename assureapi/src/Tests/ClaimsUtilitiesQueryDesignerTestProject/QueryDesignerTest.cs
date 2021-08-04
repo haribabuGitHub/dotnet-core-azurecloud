@@ -14,6 +14,7 @@ namespace ClaimsUtilitiesQueryDesignerTestProject
     using Microsoft.Extensions.Logging;
     using Moq;
     using NUnit.Framework;
+    using Utilities.API;
     using Utilities.API.Controllers;
     using Utilities.Application.Models.QueryDesigner;
     using Utilities.Infrastructure.Interfaces;
@@ -39,6 +40,7 @@ namespace ClaimsUtilitiesQueryDesignerTestProject
         [SetUp]
         public void Setup()
         {
+            Mock<ICommonService> commonServiceMock = new Mock<ICommonService>();
             var mockConfSection = new Mock<IConfigurationSection>();
             mockConfSection.SetupGet(m => m[It.Is<string>(s => s == "default")]).Returns("mock value");
             this.mockConfiguration = new Mock<IConfiguration>();
@@ -70,7 +72,7 @@ namespace ClaimsUtilitiesQueryDesignerTestProject
             UserLogin userLoginMock = new UserLogin(0, this.mockConfiguration.Object, connectionStrings);
             context.Items.Add("UserLogin", userLoginMock);
 
-            this.controller = new QueryDesignerController(this.queryDesignerAdaptor.Object, this.searchWizardAdaptor.Object, this.mockIHttpContextAccessor.Object, this.mockConfiguration.Object, this.mockConnectionStringsProvider.Object, this.hostingEnv.Object, this.actionDescriptorProvider.Object, this.logger.Object, null)
+            this.controller = new QueryDesignerController(this.queryDesignerAdaptor.Object, this.searchWizardAdaptor.Object, this.mockIHttpContextAccessor.Object, this.mockConfiguration.Object, this.mockConnectionStringsProvider.Object, this.hostingEnv.Object, this.actionDescriptorProvider.Object, this.logger.Object, null, commonServiceMock.Object)
             {
                 ControllerContext = new ControllerContext()
                 {

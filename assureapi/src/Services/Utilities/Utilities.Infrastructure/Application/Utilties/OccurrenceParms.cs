@@ -1,28 +1,34 @@
-using System;
-using Microsoft.Extensions.Configuration;
-using System.Xml;
-using System.Collections; 
-using Claims.ExceptionTypes;
-using Claims.Common;
-using Claims.Db;
-using Claims.Settings;
-using Claims.Models;
+// <copyright file="OccurrenceParms.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
-	/// <summary>
-	///Purpose :   This class Fetches Occurrence Parms data.
-	/// </summary>
-	public class OccurrenceParms:UtilityUIFormBase
+    using System;
+    using Microsoft.Extensions.Configuration;
+    using System.Xml;
+    using Claims.ExceptionTypes;
+    using Claims.Common;
+    using Claims.Db;
+    using Claims.Settings;
+    using Claims.Models;
+    using System.Text;
+    using Claims.Cache;
+    using System.Collections.Generic;
+
+    /// <summary>
+    ///Purpose :   This class Fetches Occurrence Parms data.
+    /// </summary>
+    public class OccurrenceParms:UtilityUIFormBase
 	{
 		/// <summary>
 		/// Connection String
 		/// </summary>
-		private readonly string m_sConnectionString = "";
+		private readonly string sConnectionString;
         /// <summary>
         /// User Login Name
         /// </summary>
-        private readonly string m_sUserName = "";
+        private readonly string sUserName;
 		/// <summary>
 		/// String array for Occurrence Parms field mapping
 		/// </summary>
@@ -44,12 +50,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			{"EquipmentCateg", "EVENT_CAT_CODE"},
 									  };
 
-       
-        /// <summary>
-        /// user's Language Code
-        /// </summary>
-        private int m_iLangCode = 0;
-		/// <summary>
 		/// String array for Occurrence Parms child field mapping
 		/// </summary>
 		private readonly string[,] arrChilds = {
@@ -77,32 +77,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             : base(p_sConnString, p_iClientId, configJson, ConnectionStringKeys)
 		{
 			ConnectString = p_sConnString;
-			m_sConnectionString = p_sConnString;
+            sConnectionString = p_sConnString;
             m_iClientId = p_iClientId; 
             configKeys = configJson;
             connectionStrings = ConnectionStringKeys;
             this.Initialize();
 		}
-        #region Properties
-       
-        public new int LanguageCode
-        {
-            get
-            {
-                return m_iLangCode;
-            }
-            set
-            {
-                m_iLangCode = value;
-            }
-        }
-        #endregion
+
         public OccurrenceParms(string p_sConnString, string p_sUserName, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
             : base(p_sConnString, p_iClientId, configJson, ConnectionStringKeys)
         {
             ConnectString = p_sConnString;
-            m_sConnectionString = p_sConnString;
-            m_sUserName = p_sUserName;
+            sConnectionString = p_sConnString;
+            sUserName = p_sUserName;
             m_iClientId = p_iClientId; 
             configKeys = configJson;
             connectionStrings = ConnectionStringKeys;
@@ -133,7 +120,105 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				XMLDoc = p_objXmlDocument;
                 base.LanguageCode = this.LanguageCode; 
 				base.Get();
-				return p_objXmlDocument;
+                StringBuilder sbSql = null;
+                LocalCache objCache = new LocalCache(this.ConnectString, m_iClientId, this.configKeys, this.connectionStrings);
+                XmlNode objNode = null;
+                DbReader objRead = null;
+                List<string> strArray = new List<string>();
+                using (objCache)
+                {
+                    sbSql = new StringBuilder();
+                    sbSql.Append(" SELECT EVENT_CAT_CODE FROM SYS_EVENT_CAT WHERE DISPLAY_ID=1 ");
+                    string strFallEventCodes = string.Empty;
+                    using (objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
+                    {
+
+                        while (objRead.Read())
+                        {
+                            strFallEventCodes = Conversion.ConvertObjToStr(objRead.GetValue("EVENT_CAT_CODE"));
+                            if (strFallEventCodes != "0")
+                            {
+                                strArray.Add(strFallEventCodes);
+                            }
+                            else
+                            {
+                                strFallEventCodes = string.Empty;
+                                strArray.Add(strFallEventCodes);
+                            }
+
+                        }
+                    }
+
+                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='FallEventCategId']");
+                    objNode.InnerText = string.Join(" ", strArray);
+                    strArray.Clear();
+                    sbSql = new StringBuilder();
+                    sbSql.Append(" SELECT EVENT_CAT_CODE FROM SYS_EVENT_CAT WHERE DISPLAY_ID=2 ");
+                    string strMedicationtCodes = string.Empty;
+                    using (objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
+                    {
+                        while (objRead.Read())
+                        {
+                            strMedicationtCodes = Conversion.ConvertObjToStr(objRead.GetValue("EVENT_CAT_CODE"));
+                            if (strMedicationtCodes != "0")
+                            {
+                                strArray.Add(strMedicationtCodes);
+                            }
+                            else
+                            {
+                                strMedicationtCodes = string.Empty;
+                                strArray.Add(strMedicationtCodes);
+                            }
+                        }
+                    }
+
+                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='MedicationId']");
+                    objNode.InnerText = string.Join(" ", strArray);
+                    strArray.Clear();
+
+                    sbSql = new StringBuilder();
+                    sbSql.Append(" SELECT EVENT_IND_CODE FROM SYS_SENT_EVENT ");
+                    string strSentinelCodes = string.Empty;
+                    StringBuilder str = new StringBuilder();
+                    using (objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
+                    {
+                        while (objRead.Read())
+                        {
+                            str.Append(strSentinelCodes);
+                            str.Append(" ");
+                            str.Append(Conversion.ConvertObjToStr(objRead.GetValue("EVENT_IND_CODE")));
+                            strSentinelCodes = str.ToString();
+                            str.Clear();
+                        }
+                    }
+
+                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='SentinelId']");
+                    objNode.InnerText = strSentinelCodes;
+
+                    sbSql = new StringBuilder();
+                    sbSql.Append(" SELECT EVENT_CAT_CODE FROM SYS_EVENT_CAT WHERE DISPLAY_ID=3 ");
+                    string strEquipmentCodes = string.Empty;
+                    using (objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
+                    {
+                        while (objRead.Read())
+                        {
+                            strEquipmentCodes = Conversion.ConvertObjToStr(objRead.GetValue("EVENT_CAT_CODE"));
+                            if (strEquipmentCodes != "0")
+                            {
+                                strArray.Add(strEquipmentCodes);
+                            }
+                            else
+                            {
+                                strEquipmentCodes = string.Empty;
+                                strArray.Add(strEquipmentCodes);
+                            }
+                        }
+                    }
+                    objNode = p_objXmlDocument.SelectSingleNode("//control[@name='EquipmentId']");
+                    objNode.InnerText = string.Join(" ", strArray);
+                    strArray.Clear();
+                }
+                return p_objXmlDocument;
 			}
 			catch(RMAppException)
 			{
@@ -148,57 +233,67 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         public bool Save(XmlDocument p_objXmlDocument)
         {
-            string sSQL = "";
-            XmlElement objControlXMLElement = null;
+            string sSQL;
+            DbReader objDbReader = null;
+            DbConnection objConn = null;
+            XmlNode objNode;
+            int iCodeId = 0;
+            string[] arrValues;
             
             try
             {
                 sSQL = "DELETE FROM SYS_EVENT_CAT";
-                using (DbConnection objConn = DbFactory.GetDbConnection(m_sConnectionString))
+                objConn = DbFactory.GetDbConnection(sConnectionString);
+                objConn.Open();
+                objConn.ExecuteNonQuery(sSQL);
+                objNode = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='FallEventCategId']");
+                if (objNode != null && objNode.InnerText != null)
                 {
-                    objConn.Open();
-                    objConn.ExecuteNonQuery(sSQL);
-
-                    objControlXMLElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='FallEventCateg']");
-                    if (objControlXMLElement != null)
-                    {
-                        UpdateSysSettings(objControlXMLElement, (int)Constants.EVENT_CATEGORY_DISPLAY_ID.Fall, objConn);
-                    }
-                    objControlXMLElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='Medication']");
-                    if (objControlXMLElement != null)
-                    {
-                        UpdateSysSettings(objControlXMLElement, (int)Constants.EVENT_CATEGORY_DISPLAY_ID.Medication, objConn);
-                    }
-                    objControlXMLElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='Equipment']");
-                    if (objControlXMLElement != null)
-                    {
-                        UpdateSysSettings(objControlXMLElement, (int)Constants.EVENT_CATEGORY_DISPLAY_ID.Equipment, objConn);
-                    }
-
-                    sSQL = "DELETE FROM SYS_SENT_EVENT";
-                    objConn.ExecuteNonQuery(sSQL);
-
-
-                    objControlXMLElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='Sentinel']");
-                    if (objControlXMLElement != null)
-                    {
-                        UpdateSetttindSentinel(objControlXMLElement, objConn);
-                    }
-
+                    arrValues = objNode.InnerText.Trim().Split(new char[] { ' ' });
+                    UpdateFallEvent(ref sSQL, ref objDbReader, objConn, ref iCodeId, arrValues);
+                }
+                objNode = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='MedicationId']");
+                if (objNode != null && objNode.InnerText != null)
+                {
+                    arrValues = objNode.InnerText.Trim().Split(new char[] { ' ' });
+                    UpdateMedication(ref sSQL, ref objDbReader, objConn, ref iCodeId, arrValues);
                 }
 
-                SysSettings objSysSettings = new SysSettings(m_sConnectionString, m_iClientId, configKeys, connectionStrings);
-          
-                objSysSettings.OCFacName = p_objXmlDocument.SelectSingleNode("//control[@name = 'FacilityName']").InnerText;
-                objSysSettings.OCFacAddr1 = p_objXmlDocument.SelectSingleNode("//control[@name = 'FacilityAddress']").InnerText;
-                objSysSettings.OCFacAddr2 = p_objXmlDocument.SelectSingleNode("//control[@name = 'Address2']").InnerText;
-                objSysSettings.OCFacAddr3 = p_objXmlDocument.SelectSingleNode("//control[@name = 'City']").InnerText;
-                objSysSettings.OCFacAddr4 = p_objXmlDocument.SelectSingleNode("//control[@name = 'StateZip']").InnerText;
-                objSysSettings.OCFacHCFANo = p_objXmlDocument.SelectSingleNode("//control[@name = 'HCFANumber']").InnerText;
-                objSysSettings.OCFacContact = p_objXmlDocument.SelectSingleNode("//control[@name = 'ContactPerson']").InnerText;
-                objSysSettings.OCFacPhone = p_objXmlDocument.SelectSingleNode("//control[@name = 'FacilityPhone']").InnerText;
-                objSysSettings.SaveSettings();
+                objNode = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='EquipmentId']");
+                if (objNode != null && objNode.InnerText != null)
+                {
+                    arrValues = objNode.InnerText.Trim().Split(new char[] { ' ' });
+                    UpdateEquipment(ref sSQL, ref objDbReader, objConn, ref iCodeId, arrValues);
+                }
 
+                sSQL = "DELETE FROM SYS_SENT_EVENT";
+                objConn = DbFactory.GetDbConnection(sConnectionString);
+                objConn.Open();
+                objConn.ExecuteNonQuery(sSQL);
+
+
+                objNode = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='SentinelId']");
+                if (objNode != null && objNode.InnerText != null)
+                {
+                    arrValues = objNode.InnerText.Trim().Split(new char[] { ' ' });
+                    UpdateSentinel(ref sSQL, ref objDbReader, objConn, ref iCodeId, arrValues);
+                }
+
+                if (objConn != null)
+                    objConn.Close();
+
+                SysSettings objSysSettings = new SysSettings(sConnectionString, m_iClientId, configKeys, connectionStrings)
+                {
+                    OCFacName = p_objXmlDocument.SelectSingleNode("//control[@name = 'FacilityName']").InnerText,
+                    OCFacAddr1 = p_objXmlDocument.SelectSingleNode("//control[@name = 'FacilityAddress']").InnerText,
+                    OCFacAddr2 = p_objXmlDocument.SelectSingleNode("//control[@name = 'Address2']").InnerText,
+                    OCFacAddr3 = p_objXmlDocument.SelectSingleNode("//control[@name = 'City']").InnerText,
+                    OCFacAddr4 = p_objXmlDocument.SelectSingleNode("//control[@name = 'StateZip']").InnerText,
+                    OCFacHCFANo = p_objXmlDocument.SelectSingleNode("//control[@name = 'HCFANumber']").InnerText,
+                    OCFacContact = p_objXmlDocument.SelectSingleNode("//control[@name = 'ContactPerson']").InnerText,
+                    OCFacPhone = p_objXmlDocument.SelectSingleNode("//control[@name = 'FacilityPhone']").InnerText
+                };
+                objSysSettings.SaveSettings();
                 return true;
             }
             catch (RMAppException)
@@ -209,80 +304,105 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("OccurrenceParms.Save.Err", m_iClientId), p_objEx);
             }
-        }
-        public void UpdateSysSettings(XmlElement objControlXMLElement,int constantValue, DbConnection objConn)
-        {
-            int iCodeId = 0;
-            string sCodeIds = "";
-            string[] arrCodes = default(string[]);
-            string sSQL = "";
-            DbReader objDbReader = null;
-
-            sCodeIds = objControlXMLElement.Attributes["codeid"].Value;
-            if (sCodeIds.Trim() != "")
+            finally
             {
-                arrCodes = new string[1];
-                if (sCodeIds.IndexOf(" ") >= 0)
-                    arrCodes = sCodeIds.Split(' ');
-                else
-                    arrCodes[0] = sCodeIds;
+                if (objDbReader != null)
+                    objDbReader.Dispose();
+                if (objConn != null)
+                    objConn.Dispose();
+            }
+        }
 
-                for (int i = 0; i < arrCodes.Length; i++)
+        private static void UpdateSentinel(ref string sSQL, ref DbReader objDbReader, DbConnection objConn, ref int iCodeId, string[] arrCodes)
+        {
+            for (int i = 0; i < arrCodes.Length; i++)
+            {
+                iCodeId = Conversion.ConvertStrToInteger(arrCodes[i].Trim().ToString());
+                sSQL = "SELECT * FROM SYS_SENT_EVENT WHERE EVENT_IND_CODE = " + iCodeId;
+                objDbReader = objConn.ExecuteReader(sSQL);
+                if (objDbReader != null && !objDbReader.Read())
                 {
-                    iCodeId = Conversion.ConvertStrToInteger(arrCodes[i].Trim().ToString());
-                    sSQL = "SELECT * FROM SYS_EVENT_CAT WHERE EVENT_CAT_CODE = " + iCodeId;
-                    objDbReader = objConn.ExecuteReader(sSQL);
-                    if (objDbReader != null)
+
+                    objDbReader.Close();
+                    sSQL = "INSERT INTO SYS_SENT_EVENT (EVENT_IND_CODE) VALUES(" + iCodeId + ")";
+                    objConn.ExecuteNonQuery(sSQL);
+                }
+            }
+        }
+
+        private void UpdateEquipment(ref string sSQL, ref DbReader objDbReader, DbConnection objConn, ref int iCodeId, string[] arrCodes)
+        {
+            for (int i = 0; i < arrCodes.Length; i++)
+            {
+                iCodeId = Conversion.ConvertStrToInteger(arrCodes[i].Trim().ToString());
+                sSQL = "SELECT * FROM SYS_EVENT_CAT WHERE EVENT_CAT_CODE = " + iCodeId;
+                objDbReader = objConn.ExecuteReader(sSQL);
+                if (objDbReader != null)
+                {
+                    if (objDbReader.Read())
                     {
-                        if (objDbReader.Read())
-                        {
-                            objDbReader.Close();
-                            sSQL = string.Format("UPDATE SYS_EVENT_CAT SET DISPLAY_ID = {0}, UPDATED_BY_USER = '{1}', DTTM_RCD_LAST_UPD = '{2}' WHERE EVENT_CAT_CODE = {3} ", (int)Constants.EVENT_CATEGORY_DISPLAY_ID.Fall, m_sUserName, Conversion.ToDbDateTime(DateTime.Now), iCodeId);
-                            objConn.ExecuteNonQuery(sSQL);
-                        }
-                        else
-                        {
-                            objDbReader.Close();
-                            sSQL = string.Format("INSERT INTO SYS_EVENT_CAT (EVENT_CAT_CODE,DISPLAY_ID, UPDATED_BY_USER, DTTM_RCD_LAST_UPD) VALUES({0},{1},'{2}','{3}')", iCodeId, (int)Constants.EVENT_CATEGORY_DISPLAY_ID.Fall, m_sUserName, Conversion.ToDbDateTime(DateTime.Now));
-                            objConn.ExecuteNonQuery(sSQL);
-                        }
+                        objDbReader.Close();
+                        sSQL = string.Format("UPDATE SYS_EVENT_CAT SET DISPLAY_ID = {0}, UPDATED_BY_USER = '{1}', DTTM_RCD_LAST_UPD = '{2}' WHERE EVENT_CAT_CODE = {3} ", (int)Constants.EVENT_CATEGORY_DISPLAY_ID.Equipment, sUserName, Conversion.ToDbDateTime(DateTime.Now), iCodeId);
+                        objConn.ExecuteNonQuery(sSQL);
+                    }
+                    else
+                    {
+                        objDbReader.Close();
+                        sSQL = string.Format("INSERT INTO SYS_EVENT_CAT (EVENT_CAT_CODE,DISPLAY_ID, UPDATED_BY_USER, DTTM_RCD_LAST_UPD) VALUES({0},{1},'{2}','{3}')", iCodeId, (int)Constants.EVENT_CATEGORY_DISPLAY_ID.Equipment, sUserName, Conversion.ToDbDateTime(DateTime.Now));
+                        objConn.ExecuteNonQuery(sSQL);
                     }
                 }
             }
         }
-        public void UpdateSetttindSentinel(XmlElement objControlXMLElement, DbConnection objConn)
+
+        private void UpdateMedication(ref string sSQL, ref DbReader objDbReader, DbConnection objConn, ref int iCodeId, string[] arrCodes)
         {
-            int iCodeId = 0;
-            string sCodeIds = "";
-            string[] arrCodes = default(string[]);
-            string sSQL = "";
-            DbReader objDbReader = null;
-
-            sCodeIds = objControlXMLElement.Attributes["codeid"].Value;
-            if (sCodeIds.Trim() != "")
+            for (int i = 0; i < arrCodes.Length; i++)
             {
-                arrCodes = new string[1];
-                if (sCodeIds.IndexOf(" ") >= 0)
-                    arrCodes = sCodeIds.Split(' ');
-                else
-                    arrCodes[0] = sCodeIds;
-
-                for (int i = 0; i < arrCodes.Length; i++)
+                iCodeId = Conversion.ConvertStrToInteger(arrCodes[i].Trim().ToString());
+                sSQL = "SELECT * FROM SYS_EVENT_CAT WHERE EVENT_CAT_CODE = " + iCodeId;
+                objDbReader = objConn.ExecuteReader(sSQL);
+                if (objDbReader != null)
                 {
-                    iCodeId = Conversion.ConvertStrToInteger(arrCodes[i].Trim().ToString());
-                    sSQL = "SELECT * FROM SYS_SENT_EVENT WHERE EVENT_IND_CODE = " + iCodeId;
-                    objDbReader = objConn.ExecuteReader(sSQL); 
-                    if (objDbReader != null && !objDbReader.Read())
-                    {                       
-                            objDbReader.Close();
-                            sSQL = "INSERT INTO SYS_SENT_EVENT (EVENT_IND_CODE) VALUES(" + iCodeId + ")";
-                            objConn.ExecuteNonQuery(sSQL);
-                        
+                    if (objDbReader.Read())
+                    {
+                        objDbReader.Close();
+                        sSQL = string.Format("UPDATE SYS_EVENT_CAT SET DISPLAY_ID = {0}, UPDATED_BY_USER = '{1}', DTTM_RCD_LAST_UPD = '{2}' WHERE EVENT_CAT_CODE = {3} ", (int)Constants.EVENT_CATEGORY_DISPLAY_ID.Medication, sUserName, Conversion.ToDbDateTime(DateTime.Now), iCodeId);
+                        objConn.ExecuteNonQuery(sSQL);
+                    }
+                    else
+                    {
+                        objDbReader.Close();
+                        sSQL = string.Format("INSERT INTO SYS_EVENT_CAT (EVENT_CAT_CODE,DISPLAY_ID, UPDATED_BY_USER, DTTM_RCD_LAST_UPD) VALUES({0},{1},'{2}','{3}')", iCodeId, (int)Constants.EVENT_CATEGORY_DISPLAY_ID.Medication, sUserName, Conversion.ToDbDateTime(DateTime.Now));
+                        objConn.ExecuteNonQuery(sSQL);
                     }
                 }
             }
-
         }
 
+        private void UpdateFallEvent(ref string sSQL, ref DbReader objDbReader, DbConnection objConn, ref int iCodeId, string[] arrCodes)
+        {
+            for (int i = 0; i < arrCodes.Length; i++)
+            {
+                iCodeId = Conversion.ConvertStrToInteger(arrCodes[i].Trim().ToString());
+                sSQL = "SELECT * FROM SYS_EVENT_CAT WHERE EVENT_CAT_CODE = " + iCodeId;
+                objDbReader = objConn.ExecuteReader(sSQL);
+                if (objDbReader != null)
+                {
+                    if (objDbReader.Read())
+                    {
+                        objDbReader.Close();
+                        sSQL = string.Format("UPDATE SYS_EVENT_CAT SET DISPLAY_ID = {0}, UPDATED_BY_USER = '{1}', DTTM_RCD_LAST_UPD = '{2}' WHERE EVENT_CAT_CODE = {3} ", (int)Constants.EVENT_CATEGORY_DISPLAY_ID.Fall, sUserName, Conversion.ToDbDateTime(DateTime.Now), iCodeId);
+                        objConn.ExecuteNonQuery(sSQL);
+                    }
+                    else
+                    {
+                        objDbReader.Close();
+                        sSQL = string.Format("INSERT INTO SYS_EVENT_CAT (EVENT_CAT_CODE,DISPLAY_ID, UPDATED_BY_USER, DTTM_RCD_LAST_UPD) VALUES({0},{1},'{2}','{3}')", iCodeId, (int)Constants.EVENT_CATEGORY_DISPLAY_ID.Fall, sUserName, Conversion.ToDbDateTime(DateTime.Now));
+                        objConn.ExecuteNonQuery(sSQL);
+                    }
+                }
+            }
+        }
     }
 }

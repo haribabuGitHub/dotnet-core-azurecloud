@@ -17,6 +17,7 @@ namespace ClaimsUtilitiesSuppTestProject
     using Microsoft.Extensions.Configuration;
     using Moq;
     using NUnit.Framework;
+    using Utilities.API;
     using Utilities.API.Controllers;
     using Utilities.Application.Models.Supplements;
     using Utilities.Infrastructure;
@@ -45,6 +46,7 @@ namespace ClaimsUtilitiesSuppTestProject
         [SetUp]
         public void Setup()
         {
+            Mock<ICommonService> commonServiceMock = new Mock<ICommonService>();
             Dictionary<string, string> configuration = new Dictionary<string, string>
             {
                 { "CloudDeployed", "false" },
@@ -97,7 +99,8 @@ namespace ClaimsUtilitiesSuppTestProject
                 this.mockConnectionStringsProvider.Object,
                 this.hostingEnv.Object,
                 this.actionDescriptorProvider.Object,
-                null)
+                null,
+                commonServiceMock.Object)
             {
                 ControllerContext = new ControllerContext()
                 {
@@ -332,6 +335,7 @@ namespace ClaimsUtilitiesSuppTestProject
 
         private void SetUpAdministrativeTracking()
         {
+            Mock<ICommonService> commonServiceMock = new Mock<ICommonService>();
             this.adminTrackingController = new AdminTablesController(
                 this.tableManagerAdaptor.Object,
                 new Mock<IAdministrativeTrackingAdaptor>().Object,
@@ -340,7 +344,8 @@ namespace ClaimsUtilitiesSuppTestProject
                 this.mockConnectionStringsProvider.Object,
                 this.hostingEnv.Object,
                 this.actionDescriptorProvider.Object,
-                null)
+                null,
+                commonServiceMock.Object)
             {
                 ControllerContext = new ControllerContext()
                 {
