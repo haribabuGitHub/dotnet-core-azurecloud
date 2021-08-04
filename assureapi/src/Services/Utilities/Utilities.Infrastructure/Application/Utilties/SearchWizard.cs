@@ -752,7 +752,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         case 9:
                         case 10:
                         case 27:
-                            result = arrAddressFields.First(s => s == objRdr.GetInt32("FIELD_ID"));
+                            result = arrAddressFields.FirstOrDefault(s => s == objRdr.GetInt32("FIELD_ID"));
                             if (result > 0)
                                 continue;
                             break;
