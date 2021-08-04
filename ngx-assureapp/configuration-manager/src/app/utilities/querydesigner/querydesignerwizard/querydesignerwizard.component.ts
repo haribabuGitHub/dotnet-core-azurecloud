@@ -2,7 +2,7 @@ import { StepperSelectionEvent } from '@angular/cdk/stepper';
 import { MatStepper } from '@angular/material/stepper';
 
 import { HttpParams } from '@angular/common/http';
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -64,7 +64,7 @@ declare var $: any;
 
 
 
-export class QueryDesignerWizardComponent implements OnInit {
+export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
   public claimsForm: FormGroup;
   @Input() parentFormGroup: FormGroup;
   @Input() searchId: any;
@@ -119,6 +119,7 @@ export class QueryDesignerWizardComponent implements OnInit {
   hidestep2 = true;
   hidestep3 = true;
   showstep4 = true;
+  subscriptions: Subscription;
 
   public modelRequest: IRequest = {
     url: '',
@@ -259,7 +260,7 @@ export class QueryDesignerWizardComponent implements OnInit {
       }
     });
     
-         this.claimsForm.get('dynamicSearch').valueChanges.
+         this.subscriptions.add(this.claimsForm.get('dynamicSearch').valueChanges.
     subscribe((val) => {
       if (val) {
         this.hidestep2 = false;
@@ -272,7 +273,7 @@ export class QueryDesignerWizardComponent implements OnInit {
         this.hidestep3 = true;
         this.showstep4 = true;
       }
-    });
+    }));
 
 	    this.claimsForm.get('includeDisplaySearch').valueChanges
 		.pipe(takeUntil(this.searchSubscription)).subscribe((val) => {
@@ -701,9 +702,9 @@ export class QueryDesignerWizardComponent implements OnInit {
     if (this.claimsForm.value.searchName != '' && this.claimsForm.get('dynamicSearch').value) {
       if (this.claimsForm.value.userGroup == '2' && this.claimsForm.value.tmUsersList.length > 0) {
         this.userList = [];
-        for (let value of this.claimsForm.value.tmUsersList) {
-          this.userList.push({ name: value.type + '_' + value.id + '_' + value.name });
-        }
+        this.claimsForm.value.tmUsersList.forEach(element => {
+          this.userList.push({ name: element.type + '_' + element.id + '_' + element.name });
+        });
         this.selectedUserGroup = this.userList.map(function (a) { return a.name; }).join("|").toString();
 
       }
@@ -915,6 +916,7 @@ saveFieldProperty = (rowData, fieldId) => {
     this.searchSubscription.complete()
 	 this.fieldSubscription.next(true)
     this.fieldSubscription.complete()
+    this.subscriptions.unsubscribe();
   }
   
 
