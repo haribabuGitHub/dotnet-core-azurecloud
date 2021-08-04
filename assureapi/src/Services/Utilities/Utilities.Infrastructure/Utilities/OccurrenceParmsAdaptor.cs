@@ -37,7 +37,7 @@ namespace Utilities.Infrastructure
 		/// <returns>Success -True or Failure -false in execution of the function</returns>
 		public bool Get(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut)
 		{
-			OccurrenceParms objOccurrenceParms=null;	
+			OccurrenceParms objOccurrenceParms;	
 
 			try
 			{
