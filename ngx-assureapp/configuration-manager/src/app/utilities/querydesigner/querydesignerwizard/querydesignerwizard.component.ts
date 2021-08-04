@@ -631,6 +631,12 @@ export class QueryDesignerWizardComponent implements OnInit {
 
   submit = ($event) => {
 
+     if(this.claimsForm.value.userGroup == '2' && this.claimsForm.value.tmUsersList.length == 0)
+	 {
+		 this.messageService.Error(this.resources.SelectUser.description);
+          return false;
+	 }
+  
     this.outputFieldstoSearch = this.claimsForm.value.messageList.filter((x) => x.status);
 	var requiredSearch = this.outputFieldstoSearch.filter((x) => x.required);
 	requiredSearch.forEach(element => {
