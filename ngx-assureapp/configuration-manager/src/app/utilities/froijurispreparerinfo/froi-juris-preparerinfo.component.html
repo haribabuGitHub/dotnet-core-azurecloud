@@ -1,0 +1,61 @@
+<dxc-modal-form [formName]="claimsForm">
+    <div class="container-fluid px-0 pt-1" [markjsHighlight]="searchTerm"
+      [markjsConfig]="searchConfig" [scrollToFirstMarked]="true">
+      <div class="header">
+        <div class="text-right float-right">
+          <dxc-toolbar [toolBarList]="toolbarList" (onClick)="submit($event)"
+          (searchClick)="searchClick($event)" ></dxc-toolbar>
+        </div>
+      </div>
+      <mat-tab-group #tabs animationDuration="900ms" class="mat-tab-group-height mat-tab-group-scroll" >
+        <mat-tab name="preparerinfos" [attr.aria-label]="resources | resource: formName == 'juris' ? 'jurisPreparerinfo' : 'froiPreparerinfo'">
+            <ng-template mat-tab-label>
+            <mat-icon class="mr-1 mt-1">note</mat-icon> {{resources | resource: formName == 'juris' ? 'jurisPreparerinfo' : 'froiPreparerinfo' }}
+            </ng-template>
+            <div class="card-body card-body-display card-body-main-content h-100">
+                <div class="col-md-12 col-xl-12 mb-4  card-body-right-content px-0">
+                    <div class="card sys-content-section p-0 h-100">
+                        <div class="card-body">
+                            <div class="form-group" [formGroup]="claimsForm">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <dxc-label id="lbl_preparerName" [text]="resources | resource: 'lblPreparerName'"></dxc-label>
+                                        <div>
+                                            <dxc-input-text type="text"  id="preparerName" ariaLabelledBy="lbl_preparerName" formControlName="name">
+                                            </dxc-input-text>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <dxc-label id="lbl_preparerTitle" [text]="resources | resource: 'lblPreparerTitle'"></dxc-label>
+                                        <div>
+                                            <dxc-input-text type="text"  id="preparerTitle" ariaLabelledBy="lbl_preparerTitle" formControlName="title">
+                                            </dxc-input-text>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <dxc-label id="lbl_preparerPhone" [text]="resources | resource: 'lblPreparerPhone'"></dxc-label>
+                                        <div>
+                                            <dxc-input-text type="text" maxlength="14" id="phone" (onBlur)="phoneLostFocus('phone')" ariaLabelledBy="lbl_preparerPhone" formControlName="phone">
+                                            </dxc-input-text>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-5">
+                                        <dxc-label [text]="resources | resource: 'lblRemember'" id="lbl_remember"></dxc-label>
+                                        <div>
+                                            <dxc-checkbox labelPosition="after" formControlName="remember" id="remember" ariaLabelledBy="lbl_remember">
+                                            </dxc-checkbox>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </mat-tab>
+      </mat-tab-group>
+    </div>
+</dxc-modal-form>
+  

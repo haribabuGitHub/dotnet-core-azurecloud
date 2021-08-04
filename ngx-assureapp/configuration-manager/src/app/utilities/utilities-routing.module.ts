@@ -68,7 +68,7 @@ const routes: Routes = [{
       path: 'flmaxrate', data: { title: 'flmaxrateparm' },
       loadChildren: () => import('./flmaxrate/flmaxrate.module').then(m => m.FlmaxrateModule)
     },
-	{
+	  {
       path: 'querydesigner', data: { title: 'querydesignerparm' },
       loadChildren: () => import('./querydesigner/querydesigner.module')
         .then(m => m.QuerydesignerModule)
@@ -76,6 +76,10 @@ const routes: Routes = [{
     {
       path: 'occurenceparameter', data: { title: 'occurencesetupparm' },
       loadChildren: () => import('./occurenceparameter/occurenceparameter.module').then(m => m.OccurenceparameterModule)
+      },
+	  {
+      path: 'preparerinfo',
+      loadChildren: () => import('./froijurispreparerinfo/froi-juris-preparerinfo.module').then(m => m.FroiJurisPreparerinfoModule)
     } 
   ]
 }];
