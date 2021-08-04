@@ -119,7 +119,6 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
   hidestep2 = true;
   hidestep3 = true;
   showstep4 = true;
-  subscriptions: Subscription;
 
   public modelRequest: IRequest = {
     url: '',
@@ -260,7 +259,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
       }
     });
     
-         this.subscriptions.add(this.claimsForm.get('dynamicSearch').valueChanges.
+         this.claimsForm.get('dynamicSearch').valueChanges.pipe(take(1)).
     subscribe((val) => {
       if (val) {
         this.hidestep2 = false;
@@ -273,7 +272,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
         this.hidestep3 = true;
         this.showstep4 = true;
       }
-    }));
+    });
 
 	    this.claimsForm.get('includeDisplaySearch').valueChanges
 		.pipe(takeUntil(this.searchSubscription)).subscribe((val) => {
@@ -916,7 +915,6 @@ saveFieldProperty = (rowData, fieldId) => {
     this.searchSubscription.complete()
 	 this.fieldSubscription.next(true)
     this.fieldSubscription.complete()
-    this.subscriptions.unsubscribe();
   }
   
 
