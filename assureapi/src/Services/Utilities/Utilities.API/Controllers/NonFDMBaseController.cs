@@ -67,6 +67,11 @@ namespace Utilities.API.Controllers
         /// </summary>
         private readonly ConnectionStrings connectionStringKeys;
 
+        /// <summary>
+        /// The file provider.
+        /// </summary>
+        private readonly IFileProvider fileProvider;
+
         /// <summary>The common service.</summary>
         private readonly ICommonService commonService;
 
@@ -149,6 +154,7 @@ namespace Utilities.API.Controllers
             this.hostingEnv = env;
             this.actionDescriptorProvider = actionDescriptorProvider;
             this.isHttps = httpContextAccessor.HttpContext.Request.IsHttps;
+            this.fileProvider = fileProvider;
             this.commonService = commonService;
         }
 
