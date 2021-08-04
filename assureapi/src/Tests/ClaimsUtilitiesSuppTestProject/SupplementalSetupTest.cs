@@ -351,7 +351,6 @@ namespace ClaimsUtilitiesSuppTestProject
                 {
                     HttpContext = this.context,
                 },
-                clientId = 0,
             };
         }
     }

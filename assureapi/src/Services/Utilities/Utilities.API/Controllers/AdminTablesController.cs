@@ -6,21 +6,18 @@ namespace Utilities.API.Controllers
 {
     using System;
     using System.Collections.Generic;
-    using Utilities.Infrastructure;
     using Claims.Common;
     using Claims.Models;
-    using Claims.Security;
-    using Claims.Security.Encryption;
-    using Utilities.API.Handlers.AccessHandler;
-    using Utilities.API.Helpers;
-    using Utilities.Application.Models.Supplements;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.Primitives;
     using Microsoft.Extensions.FileProviders;
+    using Utilities.API.Handlers.AccessHandler;
+    using Utilities.API.Helpers;
+    using Utilities.Application.Models.Supplements;
+    using Utilities.Infrastructure;
 
     /// <summary>
     /// AdminTables Controller.
@@ -29,6 +26,26 @@ namespace Utilities.API.Controllers
     [ApiController]
     public class AdminTablesController : NonFdmBaseController
     {
+        /// <summary>
+        /// The tableManagerAdaptor Interface.
+        /// </summary>
+        private readonly ITableManagerAdaptor tableManagerAdaptor;
+
+        /// <summary>
+        /// The administrativeTrackingAdaptor Interface.
+        /// </summary>
+        private readonly IAdministrativeTrackingAdaptor administrativeTrackingAdaptor;
+
+        /// <summary>
+        /// The configurations.
+        /// </summary>
+        private readonly IConfiguration configKeys;
+
+        /// <summary>
+        /// Connection String List.
+        /// </summary>
+        private readonly ConnectionStrings connectionStringKeys;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="AdminTablesController"/> class.
         /// </summary>
@@ -39,7 +56,9 @@ namespace Utilities.API.Controllers
         /// <param name="connectionStringProvider">The connectionStringProvider.</param>
         /// <param name="hostingEnv">The hostingEnv.</param>
         /// <param name="actionDescriptorProvider">The actionDescriptorProvider.</param>
+        /// <param name="fileProvider">The file provider.</param>
         /// <param name="commonService">The common service.</param>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Constructor has 9 parameters, which is greater than the 7 authorized.", Justification = "Don't count base constructor parameter in the threshold.")]
         public AdminTablesController(ITableManagerAdaptor tableManagerAdaptor, IAdministrativeTrackingAdaptor administrativeTrackingAdaptor, IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, IFileProvider fileProvider, ICommonService commonService)
             : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider, commonService)
         {
@@ -47,90 +66,6 @@ namespace Utilities.API.Controllers
             this.administrativeTrackingAdaptor = administrativeTrackingAdaptor ?? throw new ArgumentNullException(nameof(administrativeTrackingAdaptor));
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
-        }
-
-        /// <summary>
-        /// The tableManagerAdaptor Interface.
-        /// </summary>
-        public ITableManagerAdaptor tableManagerAdaptor;
-
-        /// <summary>
-        /// The administrativeTrackingAdaptor Interface.
-        /// </summary>
-        public IAdministrativeTrackingAdaptor administrativeTrackingAdaptor;
-        public int? clientId;
-        /// <summary>
-        /// The user login.
-        /// </summary>
-        private UserLogin userLogin = null;
-
-        private readonly IConfiguration configKeys;
-
-        /// <summary>
-        /// Connection String List.
-        /// </summary>
-        private readonly ConnectionStrings connectionStringKeys;
-
-        private string userName;
-        private string userDsn;
-
-        private new int ClientId
-        {
-            get
-            {
-                if (!this.clientId.HasValue)
-                {
-                    this.clientId = this.configKeys.GetValue<bool>("CloudDeployed") ? (this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : default) : default;
-                }
-
-                return this.clientId.Value;
-            }
-        }
-
-        /// <summary>
-        /// Gets the user login.
-        /// </summary>
-        /// <value>
-        /// The user login.
-        /// </value>
-        private new UserLogin UserLogin
-        {
-            get
-            {
-                if (object.ReferenceEquals(this.userLogin, null))
-                {
-                    this.userLogin = this.Request.HttpContext.Items["UserLogin"] as UserLogin ??
-                        new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
-                }
-
-                return this.userLogin;
-            }
-        }
-
-        private new string UserName
-        {
-            get
-            {
-                if (string.IsNullOrEmpty(this.userName))
-                {
-                    this.userName = this.Request.Headers["username"].ToString();
-                }
-
-                return this.userName;
-            }
-        }
-
-        private string UserDsn
-        {
-            get
-            {
-                if (string.IsNullOrEmpty(this.userDsn))
-                {
-                    this.userDsn = this.Request.Headers["dsnname"].ToString();
-                }
-
-                return this.userDsn;
-            }
         }
 
         /// <summary>
@@ -198,13 +133,12 @@ namespace Utilities.API.Controllers
                 editMode = true;
             }
 
-            if (string.IsNullOrEmpty(tablename) || string.IsNullOrEmpty(tableId))
+            if (string.IsNullOrEmpty(tablename))
             {
                 return this.Ok(new SuccessResponse() { MsgStatus = new MsgStatus() { MsgStatusCd = "Invalid Request" } });
             }
 
-            SupplementalsDataFieldsResponse response = new SupplementalsDataFieldsResponse();
-            response = SupplementalsHelper.GetSupplementalFieldData(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, rowId, tablename, tableId, editMode);
+            SupplementalsDataFieldsResponse response = SupplementalsHelper.GetSupplementalFieldData(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, rowId, tablename, tableId, editMode);
             return this.Ok(response);
         }
 
@@ -218,14 +152,11 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult SaveAdmintrackingFieldData([FromBody] SupplementalsDataFieldsResponse admintrackingFieldsInput)
         {
-            SupplementalsDataFieldsResponse response = new SupplementalsDataFieldsResponse();
             string tablename = (string)this.Request.RouteValues["tablename"];
             string tableId = "8";
             int controlId = 0;
             string supplementalXml = this.configKeys.GetValue<string>("FileDirectory:SupplementalXml");
-
-            response = SupplementalsHelper.SaveFieldData(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, controlId, tablename, tableId, supplementalXml, admintrackingFieldsInput);
-
+            SupplementalsDataFieldsResponse response = SupplementalsHelper.SaveFieldData(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, controlId, tablename, tableId, supplementalXml, admintrackingFieldsInput);
             return this.Ok(response);
         }
 
@@ -239,14 +170,11 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult UpdateAdmintrackingFieldData([FromBody] SupplementalsDataFieldsResponse admintrackingFieldsInput)
         {
-            SupplementalsDataFieldsResponse response = new SupplementalsDataFieldsResponse();
             string tablename = (string)this.Request.RouteValues["tablename"];
             string tableId = "8";
             int controlId = Conversion.ConvertStrToInteger((string)this.Request.RouteValues["controlId"]);
             string supplementalXml = this.configKeys.GetValue<string>("FileDirectory:SupplementalXml");
-
-            response = SupplementalsHelper.UpdateFieldData(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, controlId, tablename, tableId, supplementalXml, admintrackingFieldsInput);
-
+            SupplementalsDataFieldsResponse response = SupplementalsHelper.UpdateFieldData(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, controlId, tablename, tableId, supplementalXml, admintrackingFieldsInput);
             return this.Ok(response);
         }
 
@@ -260,8 +188,7 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult SaveAdmintrackingIndexes([FromBody] SupplementalsIndexParams admintrackingIndexParams)
         {
-            Dictionary<string, string> requestParams = new Dictionary<string, string>();
-            requestParams = RequestParmaHelper.GetQueryStrings(this.Request);
+            Dictionary<string, string> requestParams = RequestParmaHelper.GetQueryStrings(this.Request);
             SupplementalsIndexParams objRequest = CommonHelper.DictionaryToObject<SupplementalsIndexParams>(requestParams);
             string tablename = (string)this.Request.RouteValues["tablename"];
             objRequest.SysTableName = tablename;
@@ -290,9 +217,7 @@ namespace Utilities.API.Controllers
             string tablename = (string)this.Request.RouteValues["tablename"];
             string tableId = "8";
             string supplementalXml = this.configKeys.GetValue<string>("FileDirectory:SupplementalXml");
-
             SuccessResponse response = SupplementalsHelper.SaveSupplementalPowerviews(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableId, supplementalXml, this.AuthenticationToken);
-
             return this.Ok(response);
         }
 
@@ -307,18 +232,17 @@ namespace Utilities.API.Controllers
         public IActionResult CreateTable([FromBody] AdminTrackingParams tableParams)
         {
             string tableId = "8";
-            if (string.IsNullOrEmpty(tableId) || string.IsNullOrEmpty(tableParams.SysTableName) || string.IsNullOrEmpty(tableParams.UserTableName))
+            if (string.IsNullOrEmpty(tableParams.SysTableName) || string.IsNullOrEmpty(tableParams.UserTableName))
             {
                 return this.Ok(new SuccessResponse() { MsgStatus = new MsgStatus() { MsgStatusCd = "Invalid Request" } });
             }
 
             SuccessResponse response = SupplementalsHelper.CreateAdmintrackingTable(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tableParams, tableId);
-
             return this.Ok(response);
         }
 
         /// <summary>
-        /// delete admintrackingtable
+        /// delete admintrackingtable.
         /// </summary>
         /// <param name="tableName">Table name.</param>
         /// <param name="systemTable">System table name.</param>
@@ -328,14 +252,12 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult DeleteAdministrativeTable([FromRoute]string tableName, [FromRoute]string systemTable)
         {
-            SuccessResponse response = new SuccessResponse();
             if (string.IsNullOrEmpty(tableName) || string.IsNullOrEmpty(systemTable))
             {
                 return this.Ok(new SuccessResponse() { MsgStatus = new MsgStatus() { MsgStatusCd = "Invalid Request" } });
             }
 
-            response = SupplementalsHelper.DeleteAdmintrackingTable(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tableName, systemTable);
-
+            SuccessResponse response = SupplementalsHelper.DeleteAdmintrackingTable(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tableName, systemTable);
             return this.Ok(response);
         }
     }
