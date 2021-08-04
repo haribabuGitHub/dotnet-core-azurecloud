@@ -23,6 +23,7 @@ export class OccurenceparameterComponent implements OnInit,OnDestroy {
   @ViewChild('tabs', {static: false}) tabs: MatTabGroup;
 
   public claimsForm: FormGroup;
+  lblheader: string = '';
   resources: any;
   toolbarList: Array<any>;
   resourceSubscription:Subject<boolean> = new Subject();
@@ -62,6 +63,7 @@ export class OccurenceparameterComponent implements OnInit,OnDestroy {
     this.helper.getResource().pipe(takeUntil(this.resourceSubscription))
     .subscribe((response) => {
     this.resources = response._embedded.pageResources;
+    this.lblheader = response._embedded.pageResources.lblOccurenceParameterHeading.description;
     this.bindControlOptions(this.resources);
     this.options = {
       title: this.config.configservice.Resource.confirmation,

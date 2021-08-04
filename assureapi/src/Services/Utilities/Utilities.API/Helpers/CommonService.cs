@@ -6,7 +6,6 @@
     using System.Linq;
     using System.Reflection;
     using System.Xml;
-    using Utilities.Infrastructure;
     using Claims.Common;
     using Claims.Models;
     using Claims.Security;
@@ -26,17 +25,12 @@
         /// <summary>
         /// IConfiguration Service
         /// </summary>
-        private IConfiguration configKeys;
+        private readonly IConfiguration configKeys;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
-        private ConnectionStrings ConnectionStringKeys;
-
-        /// <summary>
-        /// The file provider.
-        /// </summary>
-        private IFileProvider fileProvider;
+        private readonly ConnectionStrings ConnectionStringKeys;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="CommonService"/> class.
@@ -55,8 +49,7 @@
                 }
 
                 configKeys = configJson;
-                ConnectionStringKeys = connectionStringProvider.GetConnectionStrings();
-                this.fileProvider = fileProvider;
+                this.ConnectionStringKeys = connectionStringProvider.GetConnectionStrings();
             }
             catch (Exception ex)
             {
@@ -89,7 +82,7 @@
         public string ProcessRequest(string xmlRequest, UserLogin userLogin)
         {
             XmlDocument xmlDocRequest = new XmlDocument();
-            XmlDocument xmlDocResponse = new XmlDocument();
+            XmlDocument xmlDocResponse;
             xmlDocRequest.LoadXml(xmlRequest);
             xmlDocResponse = ProcessRequest(xmlDocRequest, userLogin);
 
@@ -108,7 +101,6 @@
             XmlDocument xmlOut = null;
             XmlElement xmlAuth = null;
             XmlElement xmlFunction = null;
-            XmlNamespaceManager nsNamespace = null;
             string functionName;
             string sessionKeySupplied = string.Empty;
             int iClientId = 0;
