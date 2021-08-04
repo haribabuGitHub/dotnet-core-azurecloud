@@ -40,6 +40,7 @@ namespace Utilities.API.Controllers
         /// <param name="hostingEnv">The hostingEnv.</param>
         /// <param name="actionDescriptorProvider">The actionDescriptorProvider.</param>
         /// <param name="commonService">The common service.</param>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Constructor has 9 parameters, which is greater than the 7 authorized.", Justification = "Don't count base constructor parameter in the threshold.")]
         public JurisTablesController(ITableManagerAdaptor tableManagerAdaptor, IJurisdictionalDataAdaptor jurisdictionalDataAdaptor, IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, IFileProvider fileProvider, ICommonService commonService)
             : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider, commonService)
         {

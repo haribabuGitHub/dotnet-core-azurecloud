@@ -66,6 +66,7 @@ namespace UtilitiesAPI.Controllers
         /// <param name="httpContextAccessor">Http Context Accessor.</param>
         /// <param name="fileProvider">File Provider.</param>
         /// <param name="commonService">The common service.</param>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Constructor has 9 parameters, which is greater than the 7 authorized.", Justification = "Don't count base constructor parameter in the threshold.")]
         public LocalizationController(ILocalization localization, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, IHttpContextAccessor httpContextAccessor, ILogger<LocalizationController> localizationLogger, IFileProvider fileProvider, ICommonService commonService)
             : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider, commonService)
         {

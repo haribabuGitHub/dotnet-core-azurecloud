@@ -30,7 +30,7 @@
         /// <summary>
         /// Connection String List property
         /// </summary>
-        private readonly ConnectionStrings ConnectionStringKeys;
+        private readonly ConnectionStrings connectionStringKeys;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="CommonService"/> class.
@@ -49,7 +49,7 @@
                 }
 
                 configKeys = configJson;
-                this.ConnectionStringKeys = connectionStringProvider.GetConnectionStrings();
+                this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             }
             catch (Exception ex)
             {
@@ -259,7 +259,7 @@
 
                 if (pBusAdaptor != null && m_userLogin != null)
                 {
-                    pBusAdaptor.SetSecurityInfo(m_userLogin, clientId, configKeys, ConnectionStringKeys);
+                    pBusAdaptor.SetSecurityInfo(m_userLogin, clientId, configKeys, connectionStringKeys);
                 }
             }
             else
@@ -267,7 +267,7 @@
                 IBusinessAdaptor pBusAdaptor = obj as IBusinessAdaptor;
                 if (pBusAdaptor != null)
                 {
-                    pBusAdaptor.SetSecurityInfo(null, clientId, configKeys, ConnectionStringKeys);
+                    pBusAdaptor.SetSecurityInfo(null, clientId, configKeys, connectionStringKeys);
                 }
             }
         }

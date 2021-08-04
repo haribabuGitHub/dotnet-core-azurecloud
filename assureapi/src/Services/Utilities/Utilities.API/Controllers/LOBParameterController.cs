@@ -60,6 +60,7 @@ namespace Utilities.API.Controllers
         /// <param name="httpContextAccessor">Http Context Accessor.</param>
         /// <param name="fileProvider">File provider.</param>
         /// <param name="commonService">The common service.</param>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Constructor has 8 parameters, which is greater than the 7 authorized.", Justification = "Don't count base constructor parameter in the threshold.")]
         public LOBParameterController(
             IConfiguration configuration,
             IConnectionStringProvider connectionStringProvider,
