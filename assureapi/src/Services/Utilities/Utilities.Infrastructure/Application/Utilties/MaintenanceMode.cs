@@ -106,6 +106,10 @@
                 objXML = p_objXmlIn.SelectSingleNode("//MaintenanceMode/UnAuthMsg");
                 if (objXML is object)
                 {
+                    if (objXML.InnerText.Length > 250)
+                    {
+                        throw new RMAppException(Globalization.GetString("alertAuthMsgLength", clientId));
+                    }
                     SetUnauthUserMsg(objXML.InnerText);
                 }
 
