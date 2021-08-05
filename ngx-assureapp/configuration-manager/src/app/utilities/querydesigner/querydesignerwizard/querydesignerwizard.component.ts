@@ -401,6 +401,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 	this.claimsForm.controls.displayFieldList.setValue(this.selectedDisplaySearch);
     }
 			}
+			
 	
 	
 		}
@@ -536,19 +537,6 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
   valueChanged(event) {
     this.stepTableData = this.availableSearchList.filter((x) => x.value == event)[0].displayField;
 	
-	
-		if(this.searchId > 0  && this.claimsForm.controls.messageList.value.length > 0)
-		{
-			this.dataSource = [];
-			this.claimsForm.controls.messageList.value.forEach((element: any) => {
-				var filterData = this.dataSource.filter((x) => x.selectedFieldText == element.selectedFieldText);
-	 
-	    if(filterData.length == 0)
-		{
-			this.dataSource.push(element);
-		}
-			});
-		}
     if (this.dataSource != undefined) {
       this.stepTableData.forEach((element: any) => {
         var filterData = this.dataSource.filter((x) => x.selectedFieldText == element.selectedFieldText);
@@ -574,19 +562,6 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
  displayValueChanged(event) {
     this.stepTableData = this.availableSearchList.filter((x) => x.value == event)[0].displayField;
     
-	if(this.searchId > 0  && this.claimsForm.controls.displayFieldList.value.length > 0)
-		{
-			this.selectedDisplaySearch = [];
-			this.claimsForm.controls.displayFieldList.value.forEach((element: any) => {
-				var filterData = this.selectedDisplaySearch.filter((x) => x.selectedFieldText == element.selectedFieldText);
-	 
-	    if(filterData.length == 0)
-		{
-			this.selectedDisplaySearch.push(element);
-		}
-			});
-		}
-		
 	if (this.selectedDisplaySearch != undefined) {
     this.stepTableData.forEach((element: any) => {
 		var filterData = this.selectedDisplaySearch.filter((x) => x.selectedFieldText == element.selectedFieldText);
@@ -675,7 +650,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
     this.outputFieldstoSearch = this.claimsForm.value.messageList.filter((x) => x.status);
 	var requiredSearch = this.outputFieldstoSearch.filter((x) => x.required);
 	requiredSearch.forEach(element => {
-          if (element != null) {
+          if (element != null && !element.selectedFieldText.includes('1^')) {
             element.selectedFieldText = "1^" + element.selectedFieldText;
           }
         });
@@ -744,7 +719,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
       message: this.resources.confirmtxt.description,
       cancelText: this.resources.btncancel.description,
       confirmText: this.resources.btnok.description,
-      dialogwidth: '60vw'
+	  dialogwidth: '60vw'
     };
     this.confirmationDialogService.confirm(options);
     this.confirmationDialogService.confirmed().pipe(take(1)).subscribe((response) => {
@@ -878,6 +853,12 @@ saveFieldProperty = (rowData, fieldId) => {
           }
         });
 		  this.claimsForm.controls.messageList.setValue(data.searchWizard.fldsToSrch.fieldToSearch);
+		  if(this.dataSource == undefined)
+		  {
+			  this.dataSource =  [];
+			  this.dataSource =  this.claimsForm.controls.messageList.value;
+		  }
+		  
 		  }
 
 		  if(this.step2Data.searchWizard.fldsToDisp.fieldToDisplay.length > 0)
@@ -894,7 +875,13 @@ saveFieldProperty = (rowData, fieldId) => {
 
           }
         });
+		
 		  this.claimsForm.controls.displayFieldList.setValue(data.searchWizard.fldsToDisp.fieldToDisplay);
+		  if(this.selectedDisplaySearch == undefined)
+		  {
+			  this.selectedDisplaySearch =  [];
+			  this.selectedDisplaySearch =  this.claimsForm.controls.displayFieldList.value;
+		  }
 		  }
 		  
 	  }
