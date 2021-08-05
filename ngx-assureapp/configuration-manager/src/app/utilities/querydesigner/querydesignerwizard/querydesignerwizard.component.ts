@@ -72,6 +72,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
   @Input() mode: any;
    searchSubscription: Subject<boolean> = new Subject();
    fieldSubscription: Subject<boolean> = new Subject();
+   dynamicSearchSubscription: Subject<boolean> = new Subject();
   searchNames: any;
   selectedFields: any;
   selectedSearchFields: any;
@@ -259,9 +260,11 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
       }
     });
     
-         this.claimsForm.get('dynamicSearch').valueChanges.pipe(take(1)).
+         this.claimsForm.get('dynamicSearch').valueChanges.pipe(takeUntil(this.dynamicSearchSubscription)).
     subscribe((val) => {
+      debugger;
       if (val) {
+        debugger;
         this.hidestep2 = false;
         this.hidestep3 = false;
         this.showstep4 = true;
@@ -913,6 +916,8 @@ saveFieldProperty = (rowData, fieldId) => {
     ngOnDestroy() {
     this.searchSubscription.next(true)
     this.searchSubscription.complete()
+    this.dynamicSearchSubscription.next(true)
+    this.dynamicSearchSubscription.complete()
 	 this.fieldSubscription.next(true)
     this.fieldSubscription.complete()
   }
