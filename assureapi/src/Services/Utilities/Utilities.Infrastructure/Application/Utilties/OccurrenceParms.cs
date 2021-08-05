@@ -292,41 +292,15 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private bool ValidateInputData(XmlDocument p_objXmlDocument)
         {
-            bool isSuccess = true;
-            if(p_objXmlDocument.SelectSingleNode("//control[@name = 'FacilityName']").InnerText.Length > 50)
-            {
-                isSuccess = false;
-            }
-            else if (p_objXmlDocument.SelectSingleNode("//control[@name = 'FacilityAddress']").InnerText.Length > 50)
-            {
-                isSuccess = false;
-            }
-            else if (p_objXmlDocument.SelectSingleNode("//control[@name = 'Address2']").InnerText.Length > 50)
-            {
-                isSuccess = false;
-            }
-            else if (p_objXmlDocument.SelectSingleNode("//control[@name = 'City']").InnerText.Length > 50)
-            {
-                isSuccess = false;
-            }
-            else if (p_objXmlDocument.SelectSingleNode("//control[@name = 'StateZip']").InnerText.Length > 50)
-            {
-                isSuccess = false;
-            }
-            else if (p_objXmlDocument.SelectSingleNode("//control[@name = 'HCFANumber']").InnerText.Length > 50)
-            {
-                isSuccess = false;
-            }
-            else if (p_objXmlDocument.SelectSingleNode("//control[@name = 'ContactPerson']").InnerText.Length > 50)
-            {
-                isSuccess = false;
-            }
-            else if (p_objXmlDocument.SelectSingleNode("//control[@name = 'FacilityPhone']").InnerText.Length > 50)
-            {
-                isSuccess = false;
-            }
-
-            return isSuccess;
+            bool isFailure = p_objXmlDocument.SelectSingleNode("//control[@name = 'FacilityName']").InnerText.Length > 50
+                || p_objXmlDocument.SelectSingleNode("//control[@name = 'FacilityAddress']").InnerText.Length > 50
+                || p_objXmlDocument.SelectSingleNode("//control[@name = 'Address2']").InnerText.Length > 50
+                || p_objXmlDocument.SelectSingleNode("//control[@name = 'City']").InnerText.Length > 50
+                || p_objXmlDocument.SelectSingleNode("//control[@name = 'StateZip']").InnerText.Length > 50
+                || p_objXmlDocument.SelectSingleNode("//control[@name = 'HCFANumber']").InnerText.Length > 50
+                || p_objXmlDocument.SelectSingleNode("//control[@name = 'ContactPerson']").InnerText.Length > 50
+                || p_objXmlDocument.SelectSingleNode("//control[@name = 'FacilityPhone']").InnerText.Length > 50;
+            return !isFailure;
         }
 
         private static void UpdateSentinel(ref string sSQL, ref DbReader objDbReader, DbConnection objConn, ref int iCodeId, string[] arrCodes)
