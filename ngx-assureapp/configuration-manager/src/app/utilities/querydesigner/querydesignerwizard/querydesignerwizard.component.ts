@@ -262,9 +262,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
     
          this.claimsForm.get('dynamicSearch').valueChanges.pipe(takeUntil(this.dynamicSearchSubscription)).
     subscribe((val) => {
-      debugger;
       if (val) {
-        debugger;
         this.hidestep2 = false;
         this.hidestep3 = false;
         this.showstep4 = true;
