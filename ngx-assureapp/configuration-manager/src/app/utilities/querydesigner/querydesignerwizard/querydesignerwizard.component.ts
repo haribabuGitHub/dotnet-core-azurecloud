@@ -348,7 +348,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
   }
   
   stepDetails(stepName, stepper: MatStepper) {
-   if (this.claimsForm.get('dynamicSearch')) {
+   if (this.claimsForm.get('dynamicSearch').value) {
       stepName = 'step4';
       this.loadStep2();
     }
@@ -407,7 +407,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 	 }
 	 
 	  if (stepName == 'step4') {
-		if(this.claimsForm.value.displayFieldList && this.claimsForm.value.displayFieldList.filter((x) => x.status).length == 0 && !this.claimsForm.get('dynamicSearch')) 
+		if(this.claimsForm.value.displayFieldList && this.claimsForm.value.displayFieldList.filter((x) => x.status).length == 0 && !this.claimsForm.get('dynamicSearch').value) 
 		{
 			stepper.previous();
 			this.messageService.Error(this.resources.SelectDisplayFields.description);
