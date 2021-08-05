@@ -551,7 +551,12 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 		}
     if (this.dataSource != undefined) {
       this.stepTableData.forEach((element: any) => {
-        this.dataSource.push(element);
+        var filterData = this.dataSource.filter((x) => x.selectedFieldText == element.selectedFieldText);
+	 
+	    if(filterData.length == 0)
+		{
+			this.dataSource.push(element);
+		}
       });
     }
     else {
