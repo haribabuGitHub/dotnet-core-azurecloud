@@ -56,8 +56,8 @@ export class OccurenceParameterService {
 
         getSectionList(resource) {
             const sectionlist = List<any>([
-                { name: 'facilityinfo', title: resource.subtabfacilityinfo.description },
                 { name: 'eventconfig', title: resource.subtabeventconfig.description },
+                { name: 'facilityinfo', title: resource.subtabfacilityinfo.description },
             ]);
             return sectionlist;
         }

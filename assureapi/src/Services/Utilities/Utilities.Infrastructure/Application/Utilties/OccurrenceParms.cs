@@ -13,7 +13,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     using Claims.Settings;
     using Claims.Models;
     using System.Text;
-    using Claims.Cache;
     using System.Collections.Generic;
 
     /// <summary>
@@ -117,35 +116,23 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		{
 			try
 			{
-				XMLDoc = p_objXmlDocument;
+                XMLDoc = p_objXmlDocument;
                 base.LanguageCode = this.LanguageCode; 
 				base.Get();
                 StringBuilder sbSql = null;
-                LocalCache objCache = new LocalCache(this.ConnectString, m_iClientId, this.configKeys, this.connectionStrings);
                 XmlNode objNode = null;
                 DbReader objRead = null;
                 List<string> strArray = new List<string>();
-                using (objCache)
-                {
                     sbSql = new StringBuilder();
                     sbSql.Append(" SELECT EVENT_CAT_CODE FROM SYS_EVENT_CAT WHERE DISPLAY_ID=1 ");
                     string strFallEventCodes = string.Empty;
                     using (objRead = DbFactory.GetDbReader(base.ConnectString, sbSql.ToString()))
                     {
-
                         while (objRead.Read())
                         {
-                            strFallEventCodes = Conversion.ConvertObjToStr(objRead.GetValue("EVENT_CAT_CODE"));
-                            if (strFallEventCodes != "0")
-                            {
-                                strArray.Add(strFallEventCodes);
-                            }
-                            else
-                            {
-                                strFallEventCodes = string.Empty;
-                                strArray.Add(strFallEventCodes);
-                            }
-
+                           strFallEventCodes = Conversion.ConvertObjToStr(objRead.GetValue("EVENT_CAT_CODE"));
+                           string value = strFallEventCodes != "0" ? strFallEventCodes : string.Empty;
+                           strArray.Add(value);
                         }
                     }
 
@@ -159,16 +146,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     {
                         while (objRead.Read())
                         {
-                            strMedicationtCodes = Conversion.ConvertObjToStr(objRead.GetValue("EVENT_CAT_CODE"));
-                            if (strMedicationtCodes != "0")
-                            {
-                                strArray.Add(strMedicationtCodes);
-                            }
-                            else
-                            {
-                                strMedicationtCodes = string.Empty;
-                                strArray.Add(strMedicationtCodes);
-                            }
+                           strMedicationtCodes = Conversion.ConvertObjToStr(objRead.GetValue("EVENT_CAT_CODE"));
+                           string value = strMedicationtCodes != "0" ? strMedicationtCodes : string.Empty;
+                           strArray.Add(value);
                         }
                     }
 
@@ -187,7 +167,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             str.Append(strSentinelCodes);
                             str.Append(" ");
                             str.Append(Conversion.ConvertObjToStr(objRead.GetValue("EVENT_IND_CODE")));
-                            strSentinelCodes = str.ToString();
+                            strSentinelCodes = str.Equals(" 0") ? string.Empty : str.ToString();   
                             str.Clear();
                         }
                     }
@@ -203,21 +183,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         while (objRead.Read())
                         {
                             strEquipmentCodes = Conversion.ConvertObjToStr(objRead.GetValue("EVENT_CAT_CODE"));
-                            if (strEquipmentCodes != "0")
-                            {
-                                strArray.Add(strEquipmentCodes);
-                            }
-                            else
-                            {
-                                strEquipmentCodes = string.Empty;
-                                strArray.Add(strEquipmentCodes);
-                            }
+                            string value = strEquipmentCodes != "0" ? strEquipmentCodes : string.Empty;
+                            strArray.Add(value);
                         }
                     }
                     objNode = p_objXmlDocument.SelectSingleNode("//control[@name='EquipmentId']");
                     objNode.InnerText = string.Join(" ", strArray);
                     strArray.Clear();
-                }
                 return p_objXmlDocument;
 			}
 			catch(RMAppException)
@@ -242,6 +214,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             
             try
             {
+                if (!this.ValidateInputData(p_objXmlDocument))
+                {
+                    throw new RMAppException(Globalization.GetString("OccurrenceParms.Save.MaxLengthErr", m_iClientId));
+                }
+
                 sSQL = "DELETE FROM SYS_EVENT_CAT";
                 objConn = DbFactory.GetDbConnection(sConnectionString);
                 objConn.Open();
@@ -311,6 +288,45 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objConn != null)
                     objConn.Dispose();
             }
+        }
+
+        private bool ValidateInputData(XmlDocument p_objXmlDocument)
+        {
+            bool isSuccess = true;
+            if(p_objXmlDocument.SelectSingleNode("//control[@name = 'FacilityName']").InnerText.Length > 50)
+            {
+                isSuccess = false;
+            }
+            else if (p_objXmlDocument.SelectSingleNode("//control[@name = 'FacilityAddress']").InnerText.Length > 50)
+            {
+                isSuccess = false;
+            }
+            else if (p_objXmlDocument.SelectSingleNode("//control[@name = 'Address2']").InnerText.Length > 50)
+            {
+                isSuccess = false;
+            }
+            else if (p_objXmlDocument.SelectSingleNode("//control[@name = 'City']").InnerText.Length > 50)
+            {
+                isSuccess = false;
+            }
+            else if (p_objXmlDocument.SelectSingleNode("//control[@name = 'StateZip']").InnerText.Length > 50)
+            {
+                isSuccess = false;
+            }
+            else if (p_objXmlDocument.SelectSingleNode("//control[@name = 'HCFANumber']").InnerText.Length > 50)
+            {
+                isSuccess = false;
+            }
+            else if (p_objXmlDocument.SelectSingleNode("//control[@name = 'ContactPerson']").InnerText.Length > 50)
+            {
+                isSuccess = false;
+            }
+            else if (p_objXmlDocument.SelectSingleNode("//control[@name = 'FacilityPhone']").InnerText.Length > 50)
+            {
+                isSuccess = false;
+            }
+
+            return isSuccess;
         }
 
         private static void UpdateSentinel(ref string sSQL, ref DbReader objDbReader, DbConnection objConn, ref int iCodeId, string[] arrCodes)
