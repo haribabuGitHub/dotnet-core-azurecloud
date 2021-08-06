@@ -120,6 +120,8 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
   hidestep2 = true;
   hidestep3 = true;
   showstep4 = true;
+  step = true;
+
 
   public modelRequest: IRequest = {
     url: '',
@@ -265,7 +267,8 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
       if (val) {
         this.hidestep2 = false;
         this.hidestep3 = false;
-        this.showstep4 = true;
+       this.showstep4 = false;
+       this.step = true;
       }
 
       else {
