@@ -25,7 +25,7 @@
 			 <div class="text-right float-right">
          <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnNext'"
            matTooltip="{{resources | resource: 'btnNext'}}" tooltip-placement="bottom-left"
-           (onClick)="nextStep(stepper)"> 
+           (onClick)="nextStep(stepper)" (keyup.enter)="nextStep(stepper)"> 
            <dxc-button-icon>
              <span class="icon-dxc-wrapper">
                <mat-icon class="material-icons material-icons-clr material-icons-content-main"
@@ -93,7 +93,7 @@
 			<div class="text-right float-right">
          <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnPrevious'"
            matTooltip="{{resources | resource: 'btnPrevious'}}" tooltip-placement="bottom-left"
-           (onClick)="previousStep(stepper)"> 
+           (onClick)="previousStep(stepper)" (keyup.enter)="previousStep(stepper)"> 
            <dxc-button-icon>
              <span class="icon-dxc-wrapper">
                <mat-icon class="material-icons material-icons-clr material-icons-content-main"
@@ -104,7 +104,7 @@
          </dxc-button>
 		  <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnNext'"
            matTooltip="{{resources | resource: 'btnNext'}}" tooltip-placement="bottom-left"
-           (onClick)="nextStep(stepper)"> 
+           (onClick)="nextStep(stepper)"(keyup.enter)="nextStep(stepper)"> 
            <dxc-button-icon>
              <span class="icon-dxc-wrapper">
                <mat-icon class="material-icons material-icons-clr material-icons-content-main"
@@ -172,7 +172,7 @@
                       <div class="card-body">
                         <div class="form-row">
                           <div class="col-md-4 mb-3 form-group">
-                            <dxc-label id="lbl_includeAllSearch" [text]="resources | resource: 'lblSearchFields'">
+                            <dxc-label id="lbl_searchfield" [text]="resources | resource: 'lblSearchFields'">
                             </dxc-label>
                           </div>
                           <div class="col-md-4 mb-3 form-group">
@@ -218,7 +218,7 @@
 			<div class="text-right float-right">
          <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnPrevious'"
            matTooltip="{{resources | resource: 'btnPrevious'}}" tooltip-placement="bottom-left"
-           (onClick)="previousStep(stepper)"> 
+           (onClick)="previousStep(stepper)" (keyup.enter)="previousStep(stepper)"> 
            <dxc-button-icon>
              <span class="icon-dxc-wrapper">
                <mat-icon class="material-icons material-icons-clr material-icons-content-main"
@@ -229,7 +229,7 @@
          </dxc-button>
 		  <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnNext'"
            matTooltip="{{resources | resource: 'btnNext'}}" tooltip-placement="bottom-left"
-           (onClick)="nextStep(stepper)"> 
+           (onClick)="nextStep(stepper)" (keyup.enter)="nextStep(stepper)"> 
            <dxc-button-icon>
              <span class="icon-dxc-wrapper">
                <mat-icon class="material-icons material-icons-clr material-icons-content-main"
@@ -289,7 +289,7 @@
                       <div class="card-body">
                         <div class="form-row">
                           <div class="col-md-4 mb-3 form-group">
-                            <dxc-label id="lbl_includeAllSearch" [text]="resources | resource: 'lblfieldsDisplay1'">
+                            <dxc-label id="lbl_displayField" [text]="resources | resource: 'lblfieldsDisplay1'">
                             </dxc-label>
                           </div>
                           <div class="col-md-4 mb-3 form-group">
@@ -333,7 +333,7 @@
 			<div class="text-right float-right">
          <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnPrevious'"
            matTooltip="{{resources | resource: 'btnPrevious'}}" tooltip-placement="bottom-left"
-           (onClick)="previousStep(stepper)"> 
+           (onClick)="previousStep(stepper)" (keyup.enter)="previousStep(stepper)"> 
            <dxc-button-icon>
              <span class="icon-dxc-wrapper">
                <mat-icon class="material-icons material-icons-clr material-icons-content-main"
@@ -344,7 +344,7 @@
          </dxc-button>
 		  <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnFinish'"
            matTooltip="{{resources | resource: 'btnFinish'}}" tooltip-placement="bottom-left"
-           (onClick)="submit($event)"> 
+           (onClick)="submit($event)"(keyup.enter)="submit(stepper)"> 
            <dxc-button-icon>
              <span class="icon-dxc-wrapper">
                <mat-icon class="material-icons material-icons-clr material-icons-content-main"
