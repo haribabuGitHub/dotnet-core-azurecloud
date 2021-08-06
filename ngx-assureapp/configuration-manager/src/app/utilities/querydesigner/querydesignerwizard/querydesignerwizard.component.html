@@ -322,11 +322,11 @@
               </mat-tab>
             </mat-tab-group>
           </mat-step>
-          <mat-step *ngIf="showstep4 || step">
+          <mat-step *ngIf="showstep4">
             <ng-template matStepLabel>
               <div class="mat-step-custom-click mat-header-color">
                 <span matTooltip="{{resources | resource: 'hdrStep4Data1'}} {{resources | resource: 'hdrStep4Data2'}}"
-                  matTooltipClass="my-tooltip">{{resources | resource: showstep4 ? 'hdrStep4' : 'hdrStep'}}</span>
+                  matTooltipClass="my-tooltip">{{resources | resource: changeHeaderForStep4 ? 'hdrStep' : 'hdrStep4'}}</span>
               </div>
             </ng-template>
             
