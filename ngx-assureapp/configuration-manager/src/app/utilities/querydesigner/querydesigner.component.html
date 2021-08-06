@@ -43,7 +43,7 @@
                (selectEvent)="selectedSection($event)"></dxc-list>
            </div>
          </div>
-         <div class="mb-4 card-body-right-content"
+         <div class="col-md-10 col-xs-10 mb-4 card-body-right-content card-body-left-content"
            [ngClass]="[showWizard ? 'col-md-12 col-xl-12' : 'col-md-10 col-xl-10']">
            <div class="card claims-content-section card-content-align search-expand-height">
              <div class="card-body">
@@ -72,7 +72,7 @@
                                    - {{searchName}}
                                  </span>
                                </h3>
-                               <div class="row-section" *ngIf="!showWizard">
+                               <div  *ngIf="!showWizard">
                                  <div class="row ml-0 mt-2">
                                    <ng-container
                                      *ngFor="let subLink of utlink.searchCategoryList | searchBy :'searchName' : this.claimsForm.get('query').value">
