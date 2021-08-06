@@ -1,7 +1,7 @@
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, OnDestroy } from '@angular/core';
-import { Subscription } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { Subject, Subscription } from 'rxjs';
+import { take, takeUntil } from 'rxjs/operators';
 import { DxcActivationCode } from '@dxc-technology/halstack-angular';
 
 @Component({
@@ -13,15 +13,15 @@ export class OneincSectionComponent implements OnInit, OnDestroy {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
-  checkOneIncCriteriaSubscription: Subscription;
+  checkOneIncCriteriaSubscription: Subject<boolean> = new Subject();
   isVisible = false;
   label = '';
   activateValue = false;
   moduleName = '';
   constructor() { }
   ngOnDestroy(): void {
-    if (this.checkOneIncCriteriaSubscription != null)
-      this.checkOneIncCriteriaSubscription.unsubscribe();
+    this.checkOneIncCriteriaSubscription.next(true);
+    this.checkOneIncCriteriaSubscription.complete();
   }
   ngOnInit() {
     if (this.parentFormGroup.get('useOneInc').value) {
@@ -51,7 +51,7 @@ export class OneincSectionComponent implements OnInit, OnDestroy {
     }
 
 
-    this.checkOneIncCriteriaSubscription = this.parentFormGroup.get('useOneInc').valueChanges.pipe(take(1)).subscribe((val) => {
+    this.parentFormGroup.get('useOneInc').valueChanges.pipe(takeUntil(this.checkOneIncCriteriaSubscription)).subscribe((val) => {
       if (val !== undefined && val) {
 
         this.isVisible = true;
