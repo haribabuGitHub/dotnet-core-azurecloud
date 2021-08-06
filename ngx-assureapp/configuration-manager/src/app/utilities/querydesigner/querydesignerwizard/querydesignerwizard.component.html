@@ -104,7 +104,7 @@
          </dxc-button>
 		  <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnNext'"
            matTooltip="{{resources | resource: 'btnNext'}}" tooltip-placement="bottom-left"
-           (onClick)="nextStep(stepper)"(keyup.enter)="nextStep(stepper)"> 
+           (onClick)="nextStep(stepper)" (keyup.enter)="nextStep(stepper)"> 
            <dxc-button-icon>
              <span class="icon-dxc-wrapper">
                <mat-icon class="material-icons material-icons-clr material-icons-content-main"
@@ -344,7 +344,7 @@
          </dxc-button>
 		  <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnFinish'"
            matTooltip="{{resources | resource: 'btnFinish'}}" tooltip-placement="bottom-left"
-           (onClick)="submit($event)"(keyup.enter)="submit(stepper)"> 
+           (onClick)="submit($event)" (keyup.enter)="submit(stepper)"> 
            <dxc-button-icon>
              <span class="icon-dxc-wrapper">
                <mat-icon class="material-icons material-icons-clr material-icons-content-main"
