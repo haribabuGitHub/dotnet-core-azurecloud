@@ -26,6 +26,7 @@ namespace Claims.CommonAPI
     using Utilities.API.Helpers.LocalizationSetup;
     using Utilities.API.Helpers.Scripts;
     using Utilities.Application;
+    using Utilities.Application.Interfaces;
     using Utilities.Infrastructure;
     using Utilities.Infrastructure.Global360;
     using Utilities.Infrastructure.Interfaces;
@@ -84,6 +85,7 @@ namespace Claims.CommonAPI
             services.AddTransient<IJurisPreparerInfoAdaptor, JurisPreparerInfoAdaptor>();
             services.AddTransient<IOccurenceParameter, OccurenceParmHelper>();
             services.AddTransient<IFroiPreparerInfoAdaptor, FroiPreparerInfoAdaptor>();
+            services.AddTransient<IFLMaxRate, FLMaxRateHelper>();
             services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
             services.AddTransient<ICommonService, CommonService>();
         }

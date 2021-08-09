@@ -34,6 +34,7 @@
       <item title="Jurisdictional Tables" visible="True" active="True" sysName='UTILITIES' sysModuleName="JurisdictionalData" params="" href="/utilities/juristables"/>
       <item title='FROI Preparer Info' visible='True' active='True'  sysName='UTILITIES' sysModuleName='froipreparerinfo' href='/utilities/preparerinfo/froi'/>
       <item title='Juris Preparer Info' visible='True' active='True'  sysName='UTILITIES' sysModuleName='jurispreparerinfo' href='/utilities/preparerinfo/juris'/>
+		<item title='FL Max Rate Setup' visible='True' active='True'  sysName='UTILITIES' sysModuleName='flmaxrate' href='/utilities/flmaxrate'/>
     </item>
     <item title='Tools and Designers' iconName='settings_applications' visible='True' active='True' sysName='UTILITIES' href="" isHideSmall="true">
 

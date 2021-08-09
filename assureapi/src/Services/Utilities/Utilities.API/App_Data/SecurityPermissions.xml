@@ -2170,4 +2170,8 @@
     <item id="view" funcid="900001" />
     <item id="update" funcid="900002" />
   </froipreparerinfo>
+	<flmaxrate funcid="7500000">
+		<item id="view" funcid="7500001" />
+		<item id="update" funcid="7500002" />
+	</flmaxrate>
 </rm>
