@@ -41,12 +41,11 @@ namespace Utilities.API.Controllers
         /// <param name="httpContextAccessor">The HTTP context accessor.</param>
         /// <param name="hostingEnv">The hosting env.</param>
         /// <param name="actionDescriptorProvider">The action descriptor provider.</param>
-        /// <param name="fileProvider">The file provider.</param>
         /// <param name="commonService">The common service.</param>
         /// <exception cref="ArgumentNullException">maxRateSetup.</exception>
         public FLMaxRateController(
-          IFLMaxRate maxRateSetup, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, IFileProvider fileProvider, ICommonService commonService)
-           : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider, commonService)
+          IFLMaxRate maxRateSetup, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, ICommonService commonService)
+           : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, null, commonService)
         {
             this.fLMaxRateSetup = maxRateSetup ?? throw new ArgumentNullException(nameof(maxRateSetup));
             this.configKeys = configuration;
