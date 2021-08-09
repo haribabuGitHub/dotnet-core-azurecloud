@@ -85,7 +85,7 @@ namespace ClaimsUtilitiesFLMaxRateTestProject
             context.Items.Add("UserLogin", userLoginMock);
             Mock<ICommonService> commonServiceMock = new Mock<ICommonService>();
             this.controller = new FLMaxRateController(
-                this.iFLMaxRateSetup.Object, this.mockConfiguration.Object, this.mockConnectionStringsProvider.Object, this.mockIHttpContextAccessor.Object, this.hostingEnv.Object, this.actionDescriptorProvider.Object, null, commonServiceMock.Object)
+                this.iFLMaxRateSetup.Object, this.mockConfiguration.Object, this.mockConnectionStringsProvider.Object, this.mockIHttpContextAccessor.Object, this.hostingEnv.Object, this.actionDescriptorProvider.Object, commonServiceMock.Object)
             {
                 ControllerContext = new ControllerContext()
                 {
