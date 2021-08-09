@@ -13,7 +13,6 @@ namespace Utilities.API.Controllers
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.FileProviders;
     using Utilities.API.Handlers.AccessHandler;
     using Utilities.Application.Interfaces;
     using Utilities.Application.Models;
