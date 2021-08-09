@@ -130,7 +130,6 @@ namespace ClaimsUtilitiesFroiPrepareInfoTestProject
                 this.mockConnectionStringsProvider.Object,
                 this.hostingEnv.Object,
                 this.actionDescriptorProvider.Object,
-                null,
                 commonServiceMock.Object)
             {
                 ControllerContext = new ControllerContext()
