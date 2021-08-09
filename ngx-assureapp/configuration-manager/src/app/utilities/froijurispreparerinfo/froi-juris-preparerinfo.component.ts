@@ -1,9 +1,9 @@
-import { Component, OnInit, ElementRef, Renderer2, OnDestroy } from '@angular/core';
-import { FormBuilder, FormGroup, AbstractControl } from '@angular/forms';
+import { Component, OnInit, ElementRef, OnDestroy } from '@angular/core';
+import { FormGroup } from '@angular/forms';
 import { delay, take } from 'rxjs/operators';
 import { Subscription} from 'rxjs'
 import { FroiJurisPreparerInfoService } from './helper.service';
-import { MessageService, DxcResizeService, ConfigurationsetupService, DxcConfirmationDialogService } from '@dxc-technology/halstack-angular';
+import { MessageService, DxcResizeService, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
 import { ActivatedRoute } from '@angular/router';
 const froiResourcePageId = 991;
 const jurisResourcePageId = 992;
@@ -30,7 +30,6 @@ export class FroiJurisPreparerinfoComponent implements OnInit, OnDestroy {
   tabList = Tab;
   searchTerm = '';
   searchConfig = { separateWordSearch: false };
-  isformValid = true;
   formName:string;
   apiRouteName:string;
   regionalFormats=[];
@@ -39,7 +38,7 @@ export class FroiJurisPreparerinfoComponent implements OnInit, OnDestroy {
   private getPreparerDataSubscription:Subscription;
   private savePreparerDataSubscription:Subscription;
 
-  constructor(private fb: FormBuilder, private helper: FroiJurisPreparerInfoService, private messageService: MessageService,
+  constructor(private helper: FroiJurisPreparerInfoService, private messageService: MessageService,
     private resizeSvc: DxcResizeService, private config: ConfigurationsetupService,
     route: ActivatedRoute, private el: ElementRef) {
     this.resizeSvc.onResize$
@@ -90,7 +89,6 @@ export class FroiJurisPreparerinfoComponent implements OnInit, OnDestroy {
           if (this.claimsForm.controls[controlKeys[i]].status !== 'VALID'
             && this.claimsForm.controls[controlKeys[i]].errors != null) {
             if (this.claimsForm.controls[controlKeys[i]].errors.required) {
-              this.isformValid = false;
               this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX, '', controlKeys[i]);
               return false;
               break;
