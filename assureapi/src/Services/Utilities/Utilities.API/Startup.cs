@@ -71,6 +71,7 @@ namespace Utilities.API
             services.AddTransient<ITPSProcessCodeMappingAdaptor, TPSProcessCodeMappingAdaptor>();
             services.AddTransient<IJurisPreparerInfoAdaptor, JurisPreparerInfoAdaptor>();
             services.AddTransient<IOccurenceParameter, OccurenceParmHelper>();
+            services.AddTransient<IFroiPreparerInfoAdaptor, FroiPreparerInfoAdaptor>();
             services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
             services.AddTransient<ICommonService, CommonService>();
         }
