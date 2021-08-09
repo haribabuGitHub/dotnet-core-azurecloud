@@ -11,7 +11,6 @@ namespace Utilities.API.Controllers
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.FileProviders;
     using Utilities.API.Handlers.AccessHandler;
     using Utilities.API.Helpers;
     using Utilities.Application.Models;
@@ -48,10 +47,9 @@ namespace Utilities.API.Controllers
         /// <param name="connectionStringProvider">The connectionStringProvider.</param>
         /// <param name="hostingEnv">The hostingEnv.</param>
         /// <param name="actionDescriptorProvider">The actionDescriptorProvider.</param>
-        /// <param name="fileProvider">The fileProvider.</param>
         /// <param name="commonService">The commonService.</param>
-        public FroiPreparerInfoController(IFroiPreparerInfoAdaptor froiPreparerInfoAdaptor, IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, IFileProvider fileProvider, ICommonService commonService)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider, commonService)
+        public FroiPreparerInfoController(IFroiPreparerInfoAdaptor froiPreparerInfoAdaptor, IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, ICommonService commonService)
+            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, null, commonService)
         {
             this.froiPreparerInfoAdaptor = froiPreparerInfoAdaptor ?? throw new ArgumentNullException(nameof(froiPreparerInfoAdaptor));
             this.configKeys = configuration;
