@@ -2,9 +2,9 @@
     <div class="content_wrapper container-fluid h-100 mx-0 my-0" [markjsHighlight]="searchTerm"
         [markjsConfig]="searchConfig" [scrollToFirstMarked]="true">
         <div class="row">
-            <div id="header1" tabindex="" class="col-12 pl-2 d-inline-block d-md-none d-block" role="heading"
+            <div id="header1" tabindex="" class="col-12 pl-2 d-inline-block d-block" role="heading"
                 [attr.aria-label]="resources | resource: 'lblLocalization'">
-                <h5>{{resources | resource: 'lblLocalization'}}</h5> 
+                <h5 class="d-md-none">{{resources | resource: 'lblLocalization'}}</h5> 
                 <div class="container col-md-12 position-relative srch-pos">
                     <div class="loc-setuphead col-md-3 float-right" [formGroup]="claimsForm">
                         <mat-icon class="globe-icon">language</mat-icon>

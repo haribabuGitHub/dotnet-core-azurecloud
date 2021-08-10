@@ -103,7 +103,6 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
     this.reserveTypeField.disabled = true;
     let toremoveColumns = ["hasReserve", "rowId"];
     this.columns = (Object.keys(this.parentFormGroup.value.financialKeyHeadList[0])).filter((item) => (!toremoveColumns.includes(item)));
-    this.columns.push("action");
     
     //Enable/disable Policy Fields
     if ((this.parentFormGroup.value.usePSI != null && this.parentFormGroup.value.usePSI == false) || (this.parentFormGroup.value.lobList[0].value == 845 || this.parentFormGroup.value.lobList[0].value == 242)) {
@@ -546,7 +545,6 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
         this.message.financialCriteriaColumn = response[0].financialCriteriaColumn;
         let toremoveColumns = ["hasReserve", "rowId"];
         this.columns = (Object.keys(response[0])).filter((item) => (!toremoveColumns.includes(item)));
-        this.columns.push("action");
       }else{
         this.parentFormGroup.get('filterfinancialkeywithPolicyLOB').setValue(this.parentFormGroup.value.filterfinancialkeywithPolicyLOB === -1 ? 0 : -1);
       }
