@@ -73,8 +73,7 @@ export class FlmaxrateComponent implements OnInit, OnDestroy {
   dataSubscription: Subscription;
   allowUpdate: boolean = false;
   columns: Array<string>;
-
-
+  lblHeader: string;
 
   constructor(private helper: FLMaxRateService, private messageService: MessageService,private fb: FormBuilder) { 
     this.flMaxRateReq.url = this.helper.getUtilityPath(flmaxrateURL)
@@ -103,6 +102,7 @@ export class FlmaxrateComponent implements OnInit, OnDestroy {
 
     this.resourceSubscription = this.helper.getResource().pipe(take(1)).subscribe((data: any) => {
       this.mlResources = data._embedded.pageResources;
+      this.lblHeader = this.mlResources.lblHeader.description;
       this.message = {
         deleteSuccess: this.mlResources.deleteSuccess.description,
         saveSuccess: this.mlResources.saveSuccess.description,
