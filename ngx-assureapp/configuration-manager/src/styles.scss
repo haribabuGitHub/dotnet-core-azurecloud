@@ -1705,7 +1705,7 @@ h5,
 
 .mat-form-field-appearance-legacy .mat-form-field-underline {
   background: var(--froala-toolbar-border-color) !important;
-  bottom: 0 !important;
+  bottom: 0.34375em !important;
 }
 
 .mat-select-trigger {
@@ -2245,7 +2245,11 @@ dxc-claims-baselookup .mat-form-field-underline,
 dxc-claims-code-lookup .mat-form-field-underline {
   bottom: 0 !important;
 }
-
+dxc-textarea .disabled .mat-form-field-underline,
+dxc-claims-baselookup .mat-form-field-underline,
+dxc-claims-code-lookup .mat-form-field-underline {
+  bottom: 1.14105rem !important;
+}
 dxc-code-lookup .mat-form-field-underline,
 dxc-claims-baselookup .mat-form-field-underline,
 dxc-claims-code-lookup .mat-form-field-underline {
@@ -2291,4 +2295,8 @@ dxc-baselookup .mat-form-field-appearance-legacy .mat-form-field-wrapper {
 
 .mat-step-icon .mat-icon {
   color: var(--card-bg-color) !important;
+}
+textarea.mat-input-element.cdk-textarea-autosize {
+  padding-top: 1.5rem !important;
+  margin-top: -1.5rem !important;
 }
