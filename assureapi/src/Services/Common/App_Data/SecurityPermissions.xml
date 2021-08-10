@@ -2163,6 +2163,10 @@
     <item id="view" funcid="670001" />
     <item id="update" funcid="670002" />
   </global360>
+  <clientinformationsetup funcid="59160">
+    <item id="view" funcid="59161" />
+    <item id="update" funcid="59162" />
+  </clientinformationsetup>
   <jurispreparerinfo funcid="910000">
     <item id="view" funcid="910001" />
     <item id="update" funcid="910002" />

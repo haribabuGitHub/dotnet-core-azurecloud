@@ -70,6 +70,7 @@ namespace Utilities.API
             services.AddTransient<IFLMaxRate, FLMaxRateHelper>();
             services.AddTransient<IOccurenceParameter, OccurenceParmHelper>();
             services.AddTransient<IFroiPreparerInfoAdaptor, FroiPreparerInfoAdaptor>();
+            services.AddTransient<IClientInformationSetup, ClientInformationSetup>();
             services.AddTransient<IClaimTypeChangeOptionsAdaptor, ClaimTypeChangeOptionsAdaptor>();
             services.AddTransient<IClaimTypeChangeOptionAdaptor, ClaimTypeChangeOptionAdaptor>();
             services.AddTransient<IClaimsActivityLog, ClaimsActivityLogHelper>();

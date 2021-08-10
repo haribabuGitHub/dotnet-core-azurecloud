@@ -78,6 +78,7 @@ namespace Claims.CommonAPI
             services.AddTransient<ITPSProcessCodeMappingAdaptor, TPSProcessCodeMappingAdaptor>();
             services.AddScoped<ILocalization, LocalizationSetup>();
             services.AddTransient<IHelper, Helper>();
+            services.AddTransient<IClientInformationSetup, ClientInformationSetup>();
             services.AddTransient<IJurisPreparerInfoAdaptor, JurisPreparerInfoAdaptor>();
             services.AddTransient<IOccurenceParameter, OccurenceParmHelper>();
             services.AddTransient<IFroiPreparerInfoAdaptor, FroiPreparerInfoAdaptor>();

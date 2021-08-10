@@ -9,7 +9,7 @@ namespace Utilities.Application.Models
         /// <summary>
         /// Initializes a new instance of the <see cref="ViewModel"/> class.
         /// </summary>
-        public ViewModel()
+        protected ViewModel()
         {
             this.Errors = new List<APIMessage>();
         }
