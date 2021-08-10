@@ -22,12 +22,12 @@ namespace Utilities.Application.Models.MaintenanceMode
         /// Get or set MaintenanceModeSetting
         /// </summary>
         [XmlElement(ElementName = "MaintenanceModeSetting")]
-        public string MaintenanceModeSetting { get; set; }
+        public bool MaintenanceModeSetting { get; set; }
         /// <summary>
         /// Get or set TaskManagerSetting
         /// </summary>
         [XmlElement(ElementName = "TaskManagerSetting")]
-        public string TaskManagerSetting { get; set; }
+        public bool TaskManagerSetting { get; set; }
         /// <summary>
         /// Get or set UnAuthMsg
         /// </summary>

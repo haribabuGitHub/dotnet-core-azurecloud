@@ -163,12 +163,12 @@ namespace Utilities.API.Helpers
                 objXmlNode.AppendChild(objXmlRootElem as XmlNode);
 
                 objXmlRootElem = objXmlDoc.CreateElement("MaintenanceModeSetting");
-                objXmlRootElem.InnerText = maintenanceModeSave.MaintenanceModeSetting;
+                GetMaintenanceSettings(maintenanceModeSave.MaintenanceModeSetting, ref objXmlRootElem);
 
                 objXmlNode.AppendChild(objXmlRootElem as XmlNode);
 
                 objXmlRootElem = objXmlDoc.CreateElement("TaskManagerSetting");
-                objXmlRootElem.InnerText = maintenanceModeSave.TaskManagerSetting;
+                GetMaintenanceSettings(maintenanceModeSave.TaskManagerSetting, ref objXmlRootElem);
 
                 objXmlNode.AppendChild(objXmlRootElem as XmlNode);
 
@@ -179,6 +179,16 @@ namespace Utilities.API.Helpers
             }
 
             return objXmlDoc;
+        }
+
+        /// <summary>
+        /// GetMaintenanceSettings.
+        /// </summary>
+        /// <param name="maintenanceModeSave">maintenanceModeSave.</param>
+        /// <param name="objXmlRootElem">objXmlRootElem.</param>
+        private static void GetMaintenanceSettings(bool maintenanceModeSave, ref XmlElement objXmlRootElem)
+        {
+            objXmlRootElem.InnerText = maintenanceModeSave ? "-1" : "0";
         }
     }
 }

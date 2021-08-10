@@ -81,8 +81,8 @@ namespace ClaimsUtilitiesMaintenanceModeTestProject
         {
             MaintenanceModeSave maintenanceMode = new MaintenanceModeSave
             {
-                MaintenanceModeSetting = "false",
-                TaskManagerSetting = "false",
+                MaintenanceModeSetting = false,
+                TaskManagerSetting = false,
                 UnAuthMsg = "test",
                 AuthUsersList = new List<UserGroup>()
             };
