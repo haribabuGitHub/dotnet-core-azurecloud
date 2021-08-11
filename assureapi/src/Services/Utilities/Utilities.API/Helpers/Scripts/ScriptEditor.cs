@@ -74,8 +74,8 @@ End Sub";
             sqlQuery.Append("INSERT INTO VBS_SCRIPTS(ROW_ID, TYPE, OBJECT_NAME, SCRIPT, DESCRIPTION, UPDATED_BY_USER, DTTM_RCD_LAST_UPD) VALUES" +
                 "(~row_idvar~, ~typevar~, ~namevar~, ~scriptvar~, ~descvar~, ~updatedbyvar~, ~dttmupdatedvar~)");
 
-            string createdOn = Conversion.GetUIDate(script.CreatedOn, "1033", userLogin.ClientId, this.configKeys, this.connectionStringKeys);
-            string modifiedOn = Conversion.GetUIDate(script.ModifiedOn, "1033", userLogin.ClientId, this.configKeys, this.connectionStringKeys);
+            string createdOn = script.CreatedOn;
+            string modifiedOn = script.ModifiedOn;
             string description = string.Format("{0}|{1}|{2}|{3}", script.Author, createdOn, script.ModifiedBy, modifiedOn);
 
             dictParams.Add("row_idvar", script.ScriptId);
@@ -131,23 +131,9 @@ End Sub";
                     script.Name = Conversion.ConvertObjToStr(rd.GetValue("NAME"));
                     string[] description = Conversion.ConvertObjToStr(rd.GetValue("DESCRIPTION")).Split("|");
                     script.Author = description[0];
-                    if (!string.IsNullOrEmpty(description[1]))
-                    {
-                        string createdOn = Conversion.ToDbDateTime(DateTime.ParseExact(description[1], "MM/dd/yyyy", null));
-                        createdOn = createdOn.Substring(0, 8);
-                        createdOnDate = Conversion.GetUIDate(createdOn, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, this.configKeys, this.connectionStringKeys);
-                    }
-
-                    script.CreatedOn = createdOnDate;
+                    script.CreatedOn = (!string.IsNullOrEmpty(description[1])) ? description[1] : string.Empty;
                     script.ModifiedBy = description[2];
-                    if (!string.IsNullOrEmpty(description[3]))
-                    {
-                        string modifiedOn = Conversion.ToDbDateTime(DateTime.ParseExact(description[3], "MM/dd/yyyy", null));
-                        modifiedOn = modifiedOn.Substring(0, 8);
-                        modifiedOnDate = Conversion.GetUIDate(modifiedOn, userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, this.configKeys, this.connectionStringKeys);
-                    }
-
-                    script.ModifiedOn = modifiedOnDate;
+                    script.ModifiedOn = (!string.IsNullOrEmpty(description[3])) ? description[3] : string.Empty;
                 }
             }
 
@@ -264,8 +250,8 @@ End Sub";
             sqlQuery.Append("UPDATE VBS_SCRIPTS SET TYPE = ~typevar~, OBJECT_NAME = ~namevar~, SCRIPT = ~scriptvar~, " +
                 "DESCRIPTION = ~descvar~, UPDATED_BY_USER = ~updatedbyvar~, DTTM_RCD_LAST_UPD = ~dttmupdatedvar~ WHERE ROW_ID = ~row_idvar~");
 
-            string createdOn = Conversion.GetUIDate(script.CreatedOn, "1033", userLogin.ClientId, this.configKeys, this.connectionStringKeys);
-            string modifiedOn = Conversion.GetUIDate(script.ModifiedOn, "1033", userLogin.ClientId, this.configKeys, this.connectionStringKeys);
+            string createdOn = script.CreatedOn;
+            string modifiedOn = script.ModifiedOn;
             string description = string.Format("{0}|{1}|{2}|{3}", script.Author, createdOn, script.ModifiedBy, modifiedOn);
 
             dictParams.Add("typevar", script.Type);
