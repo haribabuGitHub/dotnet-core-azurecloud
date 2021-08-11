@@ -45,7 +45,6 @@ End Sub";
 End Sub";
 
         private readonly IConfiguration configKeys;
-        private readonly ConnectionStrings connectionStringKeys;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ScriptEditor"/> class.
@@ -56,7 +55,6 @@ End Sub";
         public ScriptEditor(IConfiguration configKeys, IConnectionStringProvider connectionStringProvider)
         {
             this.configKeys = configKeys;
-            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
         }
 
         /// <summary>
@@ -137,7 +135,7 @@ End Sub";
             {
                 script.Type = scriptType;
                 script.Name = scriptModel;
-                script.CreatedOn = DateTime.Now.ToString("yyyyMMdd");
+                script.CreatedOn = Conversion.ToDbDate(DateTime.Now);
                 script.ScriptText = this.DefaultScript(scriptType, scriptModel);
             }
 
