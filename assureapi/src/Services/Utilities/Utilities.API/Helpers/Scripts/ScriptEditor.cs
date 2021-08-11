@@ -135,10 +135,9 @@ End Sub";
 
             if (scriptId <= 0)
             {
-                string format = Conversion.GetDateFormatForLanguageCode(userLogin.objUser.NlsCode.ToString(), userLogin.ClientId, this.configKeys, this.connectionStringKeys);
                 script.Type = scriptType;
                 script.Name = scriptModel;
-                script.CreatedOn = DateTime.Now.ToString(format);
+                script.CreatedOn = DateTime.Now.ToString("yyyyMMdd");
                 script.ScriptText = this.DefaultScript(scriptType, scriptModel);
             }
 
