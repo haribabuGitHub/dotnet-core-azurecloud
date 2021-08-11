@@ -76,6 +76,7 @@ export class AppComponent implements OnInit {
     themesProperties.customs['--chip-icon-color'] = this.selectedThemeColor;
     themesProperties.customs['--source-icon'] = this.selectedThemeColor;
     themesProperties.customs['--date-pickerActualDate'] = this.selectedThemeColor;
+    themesProperties.customs['--date-pickerSelectedDateBackgroundColor'] = this.selectedThemeColor;
     themesProperties.customs['--date-text-color'] = this.selectedThemeColor;
     themesProperties.customs['--button-secondaryOutlinedColor'] = this.selectedThemeColor;
     themesProperties.customs['--ag-checkbox-unchecked-color'] = this.selectedThemeColor;

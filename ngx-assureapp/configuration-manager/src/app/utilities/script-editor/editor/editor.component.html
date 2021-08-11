@@ -1,14 +1,14 @@
 <dxc-modal-form [formName]="editorForm" ariaLabel="{{resources.lblEditor?.description + scriptModel   + resources.lblAnd?.description  + currentModel.label}}" [ariaDescribedBy]="'header2'">
   <div class="form-group" [formGroup]="editorForm">
     <div class="header">
-      <div id="header1" tabindex="" class="iconPostionLft" role="heading"
+      <div id="header1" tabindex="" class="d-inline-block" role="heading"
         attr.aria-label="{{resources.lblEditor?.description + scriptModel  + resources.lblAnd?.description  + currentModel.label}}"
         autofocus="true">
         <h5>
           {{resources | resource: 'lblEditor'}}
         </h5>
       </div>
-      <div id="header2" tabindex="" class="iconPostionLft ml-2" role="heading">
+      <div id="header2" tabindex="" class="d-inline-block ml-2 pl-2" role="heading">
         <h6 class="headertitle">
           [
           <span>
@@ -19,7 +19,7 @@
           <span>{{currentModel.label}}</span> ]
         </h6>
       </div>
-      <div class="iconPostionRght">
+      <div class="float-right iconPostion">
         <dxc-toolbar [allowSearch]="false" [toolBarList]="toolbarList" (onClick)="submit($event)">
         </dxc-toolbar>
       </div>
@@ -47,7 +47,7 @@
               </a>
               <dxc-code-editor tabindex="-1" #editor formControlName="scriptText" [modelRequest]="modelRequest">
               </dxc-code-editor>
-              <div class="row">
+              <div class="row my-2">
                 <div class="col-md-12">
                   <mat-hint class="hint-key" tabindex="0" [attr.aria-label]="resources | resource: 'hintkey'">
                     {{resources | resource: 'hintkey'}}

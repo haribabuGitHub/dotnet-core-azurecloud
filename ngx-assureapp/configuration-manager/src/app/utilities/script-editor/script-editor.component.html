@@ -45,18 +45,14 @@
           </a>
         </ng-template>
         <div class="card claims-content-section card-content-align">
-          <div class="card-body">
-            <div class="row sub-header-bg">
-              <div class="ml-5 mt-2 mb-2 link--btn-next-type">
-                <h6 class="mb-0 font-weight-bold mt-1" role="heading">
-                  {{resources | resource: 'scripttype'}}</h6>
-              </div>
-            </div>
+          <div class="card-body">            
+            <dxc-sub-heading [heading]="resources | resource: 'scripttype'">
+            </dxc-sub-heading>
             <div class="row">
               <ng-container *ngFor="let section of sectionList | searchBy: 'label': searchTerm">
                 <a href="javascript:void(0);" target="_self" (click)="scriptTypeSelection(section)"
                   [attr.label]="section.label" class="mat-card-header-position">
-                  <mat-card class="script-card col-md-3" *ngIf="section.id != -1"
+                  <mat-card class="script-card col-md-3 mx-2" *ngIf="section.id != -1"
                     [class.card-selection]="section?.id === currentScriptType?.id">
                     <mat-card-header>
                       <div mat-card-avatar class="example-header-image">
@@ -70,7 +66,6 @@
                 </a>
               </ng-container>
             </div>
-
             <hr />
             <dxc-sub-heading [heading]="resources | resource: 'models'">
             </dxc-sub-heading>
@@ -105,7 +100,7 @@
   <div [attr.id]="'scroll_'+scriptSection.name" class="pb-2">
     <div class="row">
       <ng-container *ngFor="let script of scripts | searchBy: 'name': searchTerm">
-        <mat-card class="col-md-3" *ngIf="script.type === scriptId" tabindex="0" [attr.label]="script.name">
+        <mat-card class="col-md-3 mx-2" *ngIf="script.type === scriptId" tabindex="0" [attr.label]="script.name">
           <mat-card-header class="script-card">
             <div mat-card-avatar class="example-header-image">
               <mat-icon class="material-icons left-material-icons-fdm">engineering
@@ -117,7 +112,7 @@
           </mat-card-header>
           <mat-card-actions>
              <dxc-button mode="secondary" size="small" [border]="false" [ariaLabel]="resources | resource: 'edit'" [matTooltip]="resources | resource: 'edit'" 
-              (onClick)="scriptSelection(script)">
+              (onClick)="scriptSelection(script)" class="scriptBtnHeight">
               <dxc-button-icon>
                 <span class="icon-dxc-wrapper">
                   <mat-icon class="mat-icon material-icons">create</mat-icon>
