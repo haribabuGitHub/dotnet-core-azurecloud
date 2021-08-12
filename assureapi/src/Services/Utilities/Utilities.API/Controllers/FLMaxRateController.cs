@@ -115,7 +115,7 @@ namespace Utilities.API.Controllers
         [Route("{rateId:int}", Name = "flmaxrate_edit")]
         [HttpPut]
         [ModuleAuthorize(permissionType: "update")]
-        public IActionResult UpdateMaxRate([FromRoute] int rateId, [FromBody] FLMaxRate fLMaxRateSetup)
+        public IActionResult UpdateMaxRate([FromBody] FLMaxRate fLMaxRateSetup, [FromRoute] int rateId)
         {
             FLMaxRate objfLMaxRateSetup = this.fLMaxRateSetup.UpdateMaxRate(rateId, fLMaxRateSetup, this.UserLogin);
             return new OkObjectResult(objfLMaxRateSetup);
