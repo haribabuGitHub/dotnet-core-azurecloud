@@ -2292,3 +2292,25 @@ dxc-baselookup .mat-form-field-appearance-legacy .mat-form-field-wrapper {
 .mat-step-icon .mat-icon {
   color: var(--card-bg-color) !important;
 }
+
+.btn-movetosearch {
+  border-color: var(--border_color) !important;
+  background: var(--sub_head_color)!important;
+}
+
+.btn-outline-secondary:focus, .btn-outline-secondary.focus {
+    box-shadow: none !important;
+}
+.btn-outline-secondary:hover {
+    color: var(--text-muted-color) !important;
+    background-color: var(--background_color) !important;
+    
+}
+
+.step-style{
+        overflow: auto;
+        width: 100%;
+        height: 40vh;
+        padding: 0;
+        border-color: var(--searchbackground);
+    }

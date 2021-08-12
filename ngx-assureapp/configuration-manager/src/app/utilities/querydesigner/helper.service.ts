@@ -32,7 +32,11 @@ private displayFieldList: List<any> = List<any>();
     messageList: [[]],
     displayFieldList: [[]],
     includeDisplaySearch: [false],
-    dynamicSearch: [false]
+    dynamicSearch: [false],
+	selectedAvailableField: [],
+      selectedSearchField: [],
+	  selectedDisplayField: [],
+	  selectedDisplayCategoryField: [],
      
     });
   }
