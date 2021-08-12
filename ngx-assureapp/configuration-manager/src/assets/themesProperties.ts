@@ -168,7 +168,7 @@ export const darkTheme = {
     '--breadcrumb-color': '#ffffff',
     '--breadcrumb-outline': '#424242',
     '--grid-icon-color': '#00a1c9',
-    '--grid-nth-child-color': '#313131',
+    '--grid-nth-child-color': '#1f1f1f',
     '--grid-table-head-clr-hover': '#383737',
     '--grid-table-head-clr': '#424242',
     '--grid-head-clr': '#3a3838',

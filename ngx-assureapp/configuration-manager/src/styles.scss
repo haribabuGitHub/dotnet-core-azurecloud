@@ -1462,7 +1462,7 @@ td.mat-cell {
 }
 
 .mat-form-field-appearance-standard .mat-form-field-underline {
-  background-color: var(--mat-form-field-appearance-standard-color);
+  background-color: var(--mat-form-field-appearance-standard-color) !important;
   background-image: -webkit-gradient(
     linear,
     left top,
@@ -2024,6 +2024,7 @@ button span.mat-button-wrapper mat-icon {
 
 .toolbar-button {
   margin-right: 0.3rem !important;
+  width: 100% !important;
 }
 
 .card-body dxc-number {
