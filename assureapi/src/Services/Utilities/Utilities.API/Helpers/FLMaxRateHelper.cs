@@ -186,6 +186,7 @@ namespace Utilities.API.Helpers
         /// <returns> Updated  maximum rate object.</returns>
         public FLMaxRate UpdateMaxRate(int MaxRateId, FLMaxRate fLMaxRate, UserLogin userLogin)
         {
+            fLMaxRate.Id = MaxRateId;
             this.SameYearCheck(fLMaxRate, userLogin);
             StringBuilder sqlQuery = new StringBuilder();
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
