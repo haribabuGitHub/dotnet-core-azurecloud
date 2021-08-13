@@ -6,6 +6,7 @@ namespace Utilities.API.Helpers.Scripts
 {
     using System;
     using System.Collections.Generic;
+    using System.Globalization;
     using System.Net.Http;
     using System.Net.Http.Headers;
     using System.Text;
@@ -51,8 +52,7 @@ End Sub";
         /// Constructor Call.
         /// </summary>
         /// <param name="configKeys">Configuration Keys.</param>
-        /// <param name="connectionStringProvider">Connection string provider.</param>
-        public ScriptEditor(IConfiguration configKeys, IConnectionStringProvider connectionStringProvider)
+        public ScriptEditor(IConfiguration configKeys)
         {
             this.configKeys = configKeys;
         }
@@ -68,11 +68,12 @@ End Sub";
             StringBuilder sqlQuery = new StringBuilder();
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             script.ScriptId = Utilities.GetNextUID(userLogin.objRiskmasterDatabase.ConnectionString, "VBS_SCRIPTS", userLogin.ClientId);
-            sqlQuery.Append("INSERT INTO VBS_SCRIPTS(ROW_ID, TYPE, OBJECT_NAME, SCRIPT, DESCRIPTION, UPDATED_BY_USER, DTTM_RCD_LAST_UPD) VALUES" +
-                "(~row_idvar~, ~typevar~, ~namevar~, ~scriptvar~, ~descvar~, ~updatedbyvar~, ~dttmupdatedvar~)");
+            sqlQuery.Append("INSERT INTO VBS_SCRIPTS(ROW_ID, TYPE, OBJECT_NAME, SCRIPT, DESCRIPTION, UPDATED_BY_USER, DTTM_RCD_LAST_UPD, DATE_CREATED, ADDED_BY_USER, DATE_MODIFIED, MODIFIED_BY_USER) ")
+                .Append("VALUES ")
+                .Append("(~row_idvar~, ~typevar~, ~namevar~, ~scriptvar~, ~descvar~, ~updatedbyvar~, ~dttmupdatedvar~, ~datecreatedvar~, ~addedbyuservar~, ~datemodifiedvar~, ~modifiedbyuservar~)");
             string createdOn = script.CreatedOn;
             string modifiedOn = script.ModifiedOn;
-            string description = string.Format("{0}|{1}|{2}|{3}", script.Author, createdOn, script.ModifiedBy, modifiedOn);
+            string description = string.Format("{0}|{1}|{2}|{3}", script.Author, this.ToStanderdUiDateString(createdOn), script.ModifiedBy, this.ToStanderdUiDateString(modifiedOn));
             dictParams.Add("row_idvar", script.ScriptId);
             dictParams.Add("typevar", script.Type);
             dictParams.Add("namevar", script.Name);
@@ -80,6 +81,10 @@ End Sub";
             dictParams.Add("descvar", description);
             dictParams.Add("updatedbyvar", userLogin.LoginName);
             dictParams.Add("dttmupdatedvar", Conversion.ToDbDateTime(DateTime.Now));
+            dictParams.Add("datecreatedvar", createdOn);
+            dictParams.Add("addedbyuservar", script.Author);
+            dictParams.Add("datemodifiedvar", modifiedOn);
+            dictParams.Add("modifiedbyuservar", script.ModifiedBy);
             DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sqlQuery.ToString(), dictParams);
             return script;
         }
@@ -111,9 +116,7 @@ End Sub";
             Script script = new Script();
             StringBuilder sql = new StringBuilder();
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
-            string createdOnDate = string.Empty;
-            string modifiedOnDate = string.Empty;
-            sql.Append("SELECT ROW_ID, TYPE, OBJECT_NAME NAME, SCRIPT, DESCRIPTION FROM VBS_SCRIPTS WHERE ROW_ID = ~row_id~");
+            sql.Append("SELECT ROW_ID, TYPE, OBJECT_NAME NAME, SCRIPT, DESCRIPTION, MODIFIED_BY_USER, DATE_CREATED, ADDED_BY_USER, DATE_MODIFIED FROM VBS_SCRIPTS WHERE ROW_ID = ~row_id~");
             dictParams.Add("row_id", scriptId);
             using (DbReader rd = DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams))
             {
@@ -124,10 +127,10 @@ End Sub";
                     script.ScriptText = Conversion.ConvertObjToStr(rd.GetValue("SCRIPT"));
                     script.Name = Conversion.ConvertObjToStr(rd.GetValue("NAME"));
                     string[] description = Conversion.ConvertObjToStr(rd.GetValue("DESCRIPTION")).Split("|");
-                    script.Author = description[0];
-                    script.CreatedOn = (!string.IsNullOrEmpty(description[1])) ? description[1] : string.Empty;
-                    script.ModifiedBy = description[2];
-                    script.ModifiedOn = (!string.IsNullOrEmpty(description[3])) ? description[3] : string.Empty;
+                    script.Author = !string.IsNullOrEmpty(rd.GetString("ADDED_BY_USER")) ? rd.GetString("ADDED_BY_USER") : description[0];
+                    script.CreatedOn = this.GetDateString(rd.GetString("DATE_CREATED"), description[1]);
+                    script.ModifiedBy = !string.IsNullOrEmpty(rd.GetString("MODIFIED_BY_USER")) ? rd.GetString("MODIFIED_BY_USER") : description[2];
+                    script.ModifiedOn = this.GetDateString(rd.GetString("DATE_MODIFIED"), description[3]);
                 }
             }
 
@@ -239,17 +242,23 @@ End Sub";
         {
             StringBuilder sqlQuery = new StringBuilder();
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
-            sqlQuery.Append("UPDATE VBS_SCRIPTS SET TYPE = ~typevar~, OBJECT_NAME = ~namevar~, SCRIPT = ~scriptvar~, " +
-                "DESCRIPTION = ~descvar~, UPDATED_BY_USER = ~updatedbyvar~, DTTM_RCD_LAST_UPD = ~dttmupdatedvar~ WHERE ROW_ID = ~row_idvar~");
+            sqlQuery.Append("UPDATE VBS_SCRIPTS SET TYPE = ~typevar~, OBJECT_NAME = ~namevar~, SCRIPT = ~scriptvar~, ")
+                .Append("DESCRIPTION = ~descvar~, UPDATED_BY_USER = ~updatedbyvar~, DTTM_RCD_LAST_UPD = ~dttmupdatedvar~, ")
+                .Append("ADDED_BY_USER = ~addedbyuservar~, DATE_CREATED = ~dtrcdaddedvar~, DATE_MODIFIED = ~dtrcdlastupdvar~, MODIFIED_BY_USER = ~modifiedbyuservar~ ")
+                .Append("WHERE ROW_ID = ~row_idvar~");
             string createdOn = script.CreatedOn;
             string modifiedOn = script.ModifiedOn;
-            string description = string.Format("{0}|{1}|{2}|{3}", script.Author, createdOn, script.ModifiedBy, modifiedOn);
+            string description = string.Format("{0}|{1}|{2}|{3}", script.Author, this.ToStanderdUiDateString(createdOn), script.ModifiedBy, this.ToStanderdUiDateString(modifiedOn));
             dictParams.Add("typevar", script.Type);
             dictParams.Add("namevar", script.Name);
             dictParams.Add("scriptvar", script.ScriptText);
             dictParams.Add("descvar", description);
             dictParams.Add("updatedbyvar", userLogin.LoginName);
             dictParams.Add("dttmupdatedvar", Conversion.ToDbDateTime(DateTime.Now));
+            dictParams.Add("addedbyuservar", script.Author);
+            dictParams.Add("dtrcdaddedvar", createdOn);
+            dictParams.Add("dtrcdlastupdvar", modifiedOn);
+            dictParams.Add("modifiedbyuservar", script.ModifiedBy);
             dictParams.Add("row_idvar", script.ScriptId);
             DbFactory.ExecuteNonQuery(userLogin.objRiskmasterDatabase.ConnectionString, sqlQuery.ToString(), dictParams);
             return script;
@@ -329,6 +338,32 @@ End Sub";
                 : string.Format(DEFAULTFUNCTIONCODE, sInitial, model);
 
             return sDefaultCode;
+        }
+
+        private string GetDateString(string newDate, string existingDate)
+        {
+            if (!string.IsNullOrEmpty(newDate))
+            {
+                return newDate.Substring(0, 8);
+            }
+
+            if (!string.IsNullOrEmpty(existingDate))
+            {
+                return Conversion.ToDbDate(Conversion.ToDate(existingDate));
+            }
+
+            return string.Empty;
+        }
+
+        private string ToStanderdUiDateString(string dateString)
+        {
+            if (string.IsNullOrEmpty(dateString))
+            {
+                return string.Empty;
+            }
+
+            DateTime dateTime = DateTime.ParseExact(dateString, "yyyyMMdd", CultureInfo.InvariantCulture);
+            return dateTime.ToString("MM/dd/yyyy");
         }
     }
 }
