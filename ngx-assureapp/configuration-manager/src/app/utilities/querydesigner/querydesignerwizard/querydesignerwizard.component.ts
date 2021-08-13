@@ -85,8 +85,6 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
   searchValue = '';
   userName = '';
   step1Details: any;
-  dataSource: any[] = [];
-  selectedDisplaySearch: any[] = [];
   popupVisible = false;
   searchData: any;
   searchArray: any;
@@ -279,7 +277,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
   
    nextStep(stepper: MatStepper)
   {
-	  stepper.next();
+	  stepper.next(); 
   }
   
   stepDetails(stepName, stepper: MatStepper) {
@@ -304,6 +302,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 		}
 		else
 		{
+			//stepper.next();
 			this.loadStep2();
 		}
       
@@ -347,7 +346,11 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 		}
 		else
 		{
-			this.claimsForm.controls.userGroup.setValue(1);
+			 if(this.claimsForm.value.userGroup == 0)
+		  {
+			  this.claimsForm.controls.userGroup.setValue(1);
+		  }
+			
 			if(this.searchId > 0)
 			{
 				this.loadStep4();
@@ -374,12 +377,6 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 
   }
 
-
-  //applyFilter(filterValue: string) {
-   // this.filterPredicate();
-  //  this.dataSource.filter = filterValue.trim().toLowerCase();
- // }
-
   valueChanged(event) {
 	   if(event != "")
 	 {
@@ -398,8 +395,10 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
   
   moveAllToSearch()
   {
+	  
 	  if(this.fieldCategoryList.length > 0)
 	  {
+		  this.claimsForm.markAsDirty(); 
 		  for (let itm of this.fieldCategoryList) {
 			  
 			   var filterData = this.selectedFieldtoSearch.filter((x) => x.name.split('-')[0] == itm.name.split('-')[0]);
@@ -408,11 +407,11 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 		{
 			this.selectedFieldtoSearch.push(itm);
 		}
-         // this.selectedFieldtoSearch.push(itm);
+         
         }
         this.claimsForm.markAsTouched();
         this.claimsForm.markAsDirty();
-        //this.dataSource.length = 0;
+        
 	  }
 	   
 	  
@@ -422,6 +421,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
   {
 	  if(this.stepTableData.length > 0)
 	  {
+		  this.claimsForm.markAsDirty(); 
 		  for (let itm of this.stepTableData) {
 			  
 			   var filterData = this.selectedDisplaytoSearch.filter((x) => x.name.split('-')[0] == itm.name.split('-')[0]);
@@ -441,19 +441,39 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
   }
   
      moveUp(element) {
-     const index: number = this.selectedFieldtoSearch.indexOf(element);
+		  this.claimsForm.markAsDirty();
+		  if(this.claimsForm.value.selectedSearchField && this.claimsForm.value.selectedSearchField.length == 1)
+		  {
+			   const index: number = this.selectedFieldtoSearch.indexOf(element);
      if (index > 0) {
        this.move(index, index - 1);
      }
+		  }
+		  else
+		  {
+			  this.messageService.Error(this.resources.selectedFieldAlert.description);
+          return; 
+		  }
+    
 
 
    }
 
    moveDown(element) {
+	    this.claimsForm.markAsDirty(); 
+		if(this.claimsForm.value.selectedSearchField && this.claimsForm.value.selectedSearchField.length == 1)
+		  
+		{
      const index: number = this.selectedFieldtoSearch.indexOf(element);
      if (index < this.selectedFieldtoSearch.length -1) {
       this.move(index, index + 1);
    }
+		}
+		 else
+		  {
+			  this.messageService.Error(this.resources.selectedFieldAlert.description);
+          return; 
+		  }
 
    }
    
@@ -461,7 +481,9 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
   
   {
 	  this.claimsForm.markAsDirty(); 
-	   this.rowData = data;
+	  if(data && data != undefined )
+	  {
+		this.rowData = data;
 	this.fieldTypes = this.step2Data.searchWizard.controlTypeList;
     if (this.rowData.querytype == '3' || this.rowData.querytype == '14') {
 
@@ -496,7 +518,14 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
     else {
       this.messageService.Error(this.resources.alertPropertyChange.description);
       this.popupVisible = false;
-    } 
+    }   
+	  }
+	  else
+	  {
+		this.messageService.Error(this.resources.SelectFieldToViewProp.description);
+          return;  
+	  }
+	   
   }
    
     move(origin, destination) {
@@ -508,19 +537,37 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
    }
   
        moveDisplayFieldUp(element) {
+		    this.claimsForm.markAsDirty(); 
+			if(this.claimsForm.value.selectedDisplayCategoryField && this.claimsForm.value.selectedDisplayCategoryField.length == 1)
+		  {
      const index: number = this.selectedDisplaytoSearch.indexOf(element);
      if (index > 0) {
        this.moveDisplayField(index, index - 1);
      }
+		  }
+		  else
+		  {
+			 this.messageService.Error(this.resources.selectedFieldAlert.description);
+          return;  
+		  }
 
 
    }
 
    moveDisplayFieldDown(element) {
+	    this.claimsForm.markAsDirty(); 
+		if(this.claimsForm.value.selectedDisplayCategoryField && this.claimsForm.value.selectedDisplayCategoryField.length == 1)
+		  {
      const index: number = this.selectedDisplaytoSearch.indexOf(element);
      if (index < this.selectedDisplaytoSearch.length -1) {
       this.moveDisplayField(index, index + 1);
    }
+		  }
+		  else
+		  {
+			 this.messageService.Error(this.resources.selectedFieldAlert.description);
+          return;  
+		  }
 
    }
    
@@ -535,24 +582,39 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
   getSelectedRow(data: any): void
   
   {
+	  this.claimsForm.markAsDirty(); 
 	  this.selectedFieldRow = data;
   }
   
   getSelectedDisplayRow(data: any): void
   
   {
+	  this.claimsForm.markAsDirty(); 
 	  this.selectedDisplayFieldRow = data;
   }
   
   setFieldRequired(element: any): void
   {
-	  element.required = !element.required;
+	  
+	 this.claimsForm.markAsDirty(); 
+	  if(this.claimsForm.value.selectedSearchField && this.claimsForm.value.selectedSearchField.length == 1 && element)
+		  
+		{
+			element.required = !element.required;
+		}
+	   else
+		  {
+			  this.messageService.Error(this.resources.selectedFieldAlert.description);
+          return; 
+		  }
   }
   
   moveAllToAvailableFields()
   {
+	  
 	  if(this.selectedFieldtoSearch.length > 0)
 	  {
+		  this.claimsForm.markAsDirty(); 
 		 this.selectedFieldtoSearch.length = 0;
         this.claimsForm.markAsTouched();
         this.claimsForm.markAsDirty();
@@ -564,6 +626,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
   {
 	  if(this.selectedDisplaytoSearch.length > 0)
 	  {
+		  this.claimsForm.markAsDirty(); 
 		 this.selectedDisplaytoSearch.length = 0;
         this.claimsForm.markAsTouched();
         this.claimsForm.markAsDirty();
@@ -573,7 +636,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
   
    movetoSearchFields(item: any): void {
 	   //this.selectedFieldtoSearch.push(item);
-	   
+	   this.claimsForm.markAsDirty(); 
 	   var filterData = this.selectedFieldtoSearch.filter((x) => x.name.split('-')[0] == item.name.split('-')[0]);
 	 
 	    if(filterData.length == 0)
@@ -583,7 +646,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
    }
    
     movetoDisplayFields(item: any): void {
-	  
+	  this.claimsForm.markAsDirty(); 
 	   var filterData = this.selectedDisplaytoSearch.filter((x) => x.name.split('-')[0] == item.name.split('-')[0]);
 	 
 	    if(filterData.length == 0)
@@ -607,61 +670,6 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 
   }
   
-  upsertFields: List<IFieldsBaseProperties> = List([
-    
-  ]);
-  
-    formControlUpdater = (obj) => {
-    const action = obj.action;
-    const form = obj.form;
-    switch (action) {
-      case EAction.ONCUSTOMEDIT:
-	  this.claimsForm.markAsDirty(); 
-	   this.rowData = obj.data;
-	this.fieldTypes = this.step2Data.searchWizard.controlTypeList;
-    if (this.rowData.querytype == '3' || this.rowData.querytype == '14') {
-
-      this.fieldOptions = this.fieldTypes.filter((x) => x.value == '3' || x.value == '14' || x.value == '');
-      this.popupVisible = true;
-      if(this.searchId == 0 && parseInt(this.claimsForm.controls.selectedFieldOption.value) == 0)
-	  {
-		  this.claimsForm.controls.selectedFieldOption.setValue(this.fieldOptions[1].value);
-	  }
-	  else
-	  {
-		  this.claimsForm.controls.selectedFieldOption.setValue(this.rowData.selectedFieldText.split('_').pop());
-	  }
-	  
-
-
-    }
-
-    else if (this.rowData.querytype == '6' || this.rowData.querytype == '15') {
-      this.fieldOptions = this.fieldTypes.filter((x) => x.value == '6' || x.value == '15' || x.value == '');
-      this.popupVisible = true;
-	  if(this.searchId == 0 && parseInt(this.claimsForm.controls.selectedFieldOption.value) == 0)
-	  {
-		  this.claimsForm.controls.selectedFieldOption.setValue(this.fieldOptions[1].value);
-	  }
-	  else
-	  {
-		  this.claimsForm.controls.selectedFieldOption.setValue(this.rowData.selectedFieldText.split('_').pop());
-	  } 
-    }
-
-    else {
-      this.messageService.Error(this.resources.alertPropertyChange.description);
-      this.popupVisible = false;
-    }
-
-        
-        break;
-    }
-  }
-
-  changedisplay = () => {
-  }
-
   submit = ($event) => {
 
      if(this.claimsForm.value.userGroup == '2' && this.claimsForm.value.tmUsersList.length == 0)
@@ -808,16 +816,6 @@ saveFieldProperty = (rowData, fieldId) => {
 
   }
 
-
-  // private filterPredicate() {
-  //   var columnNames = this.columnsToDisplay;
-  //   this.dataSource.filterPredicate = function (data: any, filter: string): boolean {
-  //     const filteredColumns = columnNames.reduce((obj, key) => { obj[key] = data[key]; return obj; }, {});
-  //     let dataList = (Object.bind(filteredColumns)).filter((item) => (item && (item.toString().toLowerCase().indexOf(filter.toLowerCase()) > -1)));
-  //     return dataList.length > 0 ? true : false;
-  //   };
-  // }
-
     private loadStep4() {
 	  this.helper.searchStep4(this.searchId)
       .pipe(take(1))
@@ -833,10 +831,14 @@ saveFieldProperty = (rowData, fieldId) => {
 	  if(this.userGroupList.groupsPermitted.listrow.rowtext.length > 0)
 	  {
 		for (let value of this.userGroupList.groupsPermitted.listrow.rowtext) {
-        this.selectedUser.push({ name: value.title, type: value.type, id: value.id });
+        this.selectedUser.push({ name: value.title, type: value.type, id: value.id }); 
       }  
 	  }
 	  this.claimsForm.controls.tmUsersList.setValue(this.selectedUser);
+		  }
+		  else
+		  {
+			 this.claimsForm.controls.userGroup.setValue(1); 
 		  }
 		  
 		  
@@ -875,12 +877,7 @@ saveFieldProperty = (rowData, fieldId) => {
 
           }
         });
-		  //this.claimsForm.controls.messageList.setValue(data.searchWizard.fldsToSrch.fieldToSearch);
-		  //if(this.dataSource == undefined)
-		 // {
-		//	  this.dataSource =  [];
-		//	  this.dataSource =  this.claimsForm.controls.messageList.value;
-		  //}
+		 
 		  this.selectedFieldtoSearch =  data.searchWizard.fldsToSrch.fieldToSearch;
 		  }
 
@@ -899,12 +896,6 @@ saveFieldProperty = (rowData, fieldId) => {
           }
         });
 		
-		  //this.claimsForm.controls.displayFieldList.setValue(data.searchWizard.fldsToDisp.fieldToDisplay);
-		  //if(this.selectedDisplaySearch == undefined)
-		  //{
-			//  this.selectedDisplaySearch =  [];
-			//  this.selectedDisplaySearch =  this.claimsForm.controls.displayFieldList.value;
-		  //}
 		  this.selectedDisplaytoSearch =  data.searchWizard.fldsToDisp.fieldToDisplay;
 		  }
 		  
