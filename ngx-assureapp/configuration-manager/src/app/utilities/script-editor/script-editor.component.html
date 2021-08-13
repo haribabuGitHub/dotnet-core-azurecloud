@@ -52,7 +52,7 @@
               <ng-container *ngFor="let section of sectionList | searchBy: 'label': searchTerm">
                 <a href="javascript:void(0);" target="_self" (click)="scriptTypeSelection(section)"
                   [attr.label]="section.label" class="mat-card-header-position">
-                  <mat-card class="script-card col-md-3 mx-2" *ngIf="section.id != -1"
+                  <mat-card class="script-card col-md-3 mx-0 my-2" *ngIf="section.id != -1"
                     [class.card-selection]="section?.id === currentScriptType?.id">
                     <mat-card-header>
                       <div mat-card-avatar class="example-header-image">
@@ -100,7 +100,7 @@
   <div [attr.id]="'scroll_'+scriptSection.name" class="pb-2">
     <div class="row">
       <ng-container *ngFor="let script of scripts | searchBy: 'name': searchTerm">
-        <mat-card class="col-md-3 mx-2" *ngIf="script.type === scriptId" tabindex="0" [attr.label]="script.name">
+        <mat-card class="col-md-3 mx-0 my-2" *ngIf="script.type === scriptId" tabindex="0" [attr.label]="script.name">
           <mat-card-header class="script-card">
             <div mat-card-avatar class="example-header-image">
               <mat-icon class="material-icons left-material-icons-fdm">engineering
@@ -120,7 +120,7 @@
               </dxc-button-icon>
             </dxc-button>
              <dxc-button mode="secondary" size="small" *ngIf="isAllowUpdate" [border]="false"
-             [ariaLabel]="resources | resource: 'delete'" [matTooltip]="resources | resource: 'delete'" (onClick)="deleteScript(script)">
+             [ariaLabel]="resources | resource: 'delete'" [matTooltip]="resources | resource: 'delete'" (onClick)="deleteScript(script)" class="scriptBtnHeight">
               <dxc-button-icon>
                 <span class="icon-dxc-wrapper">
                   <mat-icon class="mat-icon material-icons">delete</mat-icon>

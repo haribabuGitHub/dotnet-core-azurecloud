@@ -1,7 +1,7 @@
 <dxc-modal-form [formName]="claimsForm" [ariaLabel]="resources | resource: 'lblLocalization'">
-    <div class="content_wrapper container-fluid h-100 mx-0 my-0" [markjsHighlight]="searchTerm"
+    <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0" [markjsHighlight]="searchTerm"
         [markjsConfig]="searchConfig" [scrollToFirstMarked]="true">
-        <div class="row">
+        <div class="row mx-0">
             <div id="header1" tabindex="" class="col-12 pl-2 d-inline-block d-block" role="heading"
                 [attr.aria-label]="resources | resource: 'lblLocalization'">
                 <h5 class="d-md-none">{{resources | resource: 'lblLocalization'}}</h5> 
@@ -23,7 +23,7 @@
             </div>
         </div>
         <div class="card-body card-body-display card-body-main-content">
-            <div class="col-md-3 col-sm-12 col-xs-12 mb-4 card-body-left-content" [class.device-section]="hideSection"
+            <div class="col-md-2 col-sm-12 col-xs-12 mb-4 card-body-left-content" [class.device-section]="hideSection"
                 [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
                 [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection">
                 <div class="card h-100 card-body-padding">
@@ -32,7 +32,7 @@
                     </dxc-list>
                 </div>
             </div>
-            <div class="col-md-9 col-xl-9 mb-4 card-body-right-content">
+            <div class="col-md-10 col-xl-10 mb-4 card-body-right-content">
                 <div class="card sys-content-section card-content-align h-100">
                     <div class="card-body">
                         <ng-container *ngIf="selectedSectionName === 'globalizationSetting'">
