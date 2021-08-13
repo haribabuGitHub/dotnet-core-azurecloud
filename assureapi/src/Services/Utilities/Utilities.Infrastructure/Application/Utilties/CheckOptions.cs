@@ -157,6 +157,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {"PrvntModfyngRes","PREV_RES_MODIFYZERO"},
             {"PrvntBelowPaidRes","PREV_RES_BELOWPAID"},
             {"UseMasterBankAcc","USE_MAST_BANK_ACCT"},
+            {"AccMasterDepositBal","USE_MAIN_DEPOSIT" },
             {"UseResFilter","USE_RES_FILTER"},
             {"BillReviewFee","USE_BILL_REV_FEE"},
             {"OrgBillRevFee","ORG_BILL_REV_FEE"},

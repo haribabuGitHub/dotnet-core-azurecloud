@@ -939,6 +939,16 @@ namespace Utilities.Application.Models
         public bool UseMasterBankAcc { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether Master Account Deposit Balance.
+        /// </summary>
+        /// <value>
+        ///   The Account Deposit Balance value.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/control[@name='AccMasterDepositBal']")]
+        public bool AccMasterDepositBal { get; set; }
+
+
+        /// <summary>
         /// Gets or sets a value indicating whether Show Reserve Orphans.
         /// </summary>
         /// <value>

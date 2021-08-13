@@ -211,6 +211,7 @@ export class PaymentParameterService {
             accDepositBal:[false],
             fltrOthrPpl:[false],
             useMasterBankAcc:[false],
+            accMasterDepositBal:[false],
             showResOrphns:[false],
             autoCrtWrkLossRest:[false],
             useResFilter:[false],

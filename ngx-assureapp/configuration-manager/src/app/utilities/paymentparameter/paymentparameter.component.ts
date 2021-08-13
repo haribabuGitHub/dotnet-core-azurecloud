@@ -322,7 +322,9 @@ export class PaymentparameterComponent implements OnInit {
       this.claimsForm.controls['assignSubAcc'].enable();
       this.claimsForm.controls["accDepositBal"].enable();
       this.claimsForm.controls["useMasterBankAcc"].disable();
+      this.claimsForm.controls["accMasterDepositBal"].disable();
       this.claimsForm.controls["useMasterBankAcc"].setValue(false);
+      this.claimsForm.controls["accMasterDepositBal"].setValue(false);
     }
     else {
       this.claimsForm.controls["assignSubAcc"].disable();
@@ -330,6 +332,7 @@ export class PaymentparameterComponent implements OnInit {
       this.claimsForm.controls["useMasterBankAcc"].enable();
       this.claimsForm.controls["accDepositBal"].disable();
       this.claimsForm.controls["accDepositBal"].setValue(false);
+      this.claimsForm.controls["accMasterDepositBal"].enable();
     }
 
     // Disable/Enable Trans codes
