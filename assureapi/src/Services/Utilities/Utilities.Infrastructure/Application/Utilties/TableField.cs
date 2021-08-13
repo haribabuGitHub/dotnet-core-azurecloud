@@ -359,7 +359,7 @@
                 }
             }
         }
-        private XmlDocument FetchXmlDoc(XmlNode objNode, ref XmlDocument objXmlDocument)
+        private bool FetchXmlDoc(XmlNode objNode, ref XmlDocument objXmlDocument)
         {
             XmlNode objTemp = null;
             if (objNode != null && ((XmlElement)objNode).GetAttribute("value") != string.Empty)
@@ -376,12 +376,12 @@
                 if (objXmlDocument.SelectSingleNode("//control[@name='ControlChanged']").InnerText == "FIELDTYPE")
                 {
                     objXmlDocument.SelectSingleNode("//control[@name='ControlChanged']").InnerText = string.Empty;
-                    return objXmlDocument;
+                    return true;
                 }
             }
-            return objXmlDocument;
+            return false;
         }
-        private XmlDocument GetXMLDocument(ref XmlNode objNode, ref XmlDocument objXmlDocument, SysSettings objSysSettings, string rowId, string tableType, string sysFieldName, string systemTableName)
+        private bool GetXMLDocument(ref XmlNode objNode, ref XmlDocument objXmlDocument, SysSettings objSysSettings, string rowId, string tableType, string sysFieldName, string systemTableName)
         {
             XmlNode objTempNode = null;
             XmlNode objListType = null;
@@ -408,7 +408,7 @@
                 {
                     ProcessXmlDocument(ref objXmlDocument, objListType, ref objNode, sysFieldName, systemTableName, tableType);
 
-                    return objXmlDocument;
+                    return true;
                 }
 
                 if (tableType == "6" || tableType == "8" && (objXmlDocument.SelectSingleNode("//control[@name='ControlChanged']").InnerText != "FIELDTYPE"))
@@ -418,15 +418,14 @@
                     if (rowId == string.Empty)
                     {
                         objXmlDocument.SelectSingleNode("//control[@name='ControlChanged']").InnerText = string.Empty;
-                        return objXmlDocument;
+                        return true;
                     }
 
                 }
             }
 
             objNode = objXmlDocument.SelectSingleNode("//control[@name='FieldType']");
-            objXmlDocument = FetchXmlDoc(objNode, ref objXmlDocument);
-            return objXmlDocument;
+            return FetchXmlDoc(objNode, ref objXmlDocument);
         }
         private void SetUserOrGroupId(ref XmlDocument objXmlDocument, string rowId, XmlNode objTemp, ref XmlNode objNode)
         {
@@ -640,14 +639,16 @@
                     }
                 }
 
-
-
-                objXmlDocument = GetXMLDocument(ref objNode, ref objXmlDocument, objSysSettings, rowId, tableType, sysFieldName, systemTableName);
+                if (GetXMLDocument(ref objNode, ref objXmlDocument, objSysSettings, rowId, tableType, sysFieldName, systemTableName))
+                {
+                    return objXmlDocument;
+                }
 
                 XMLDoc = objXmlDocument;
-                base.Get();
 
+                base.Get();
                 GetXmlInfo(objSysSettings, ref objXmlDocument, sysFieldName, systemTableName);
+                
 
                 FetchXmlDetails(ref objXmlDocument, ref objNode, rowId);
                 FetchPolicyPermission(ref objXmlDocument, userLogin);
