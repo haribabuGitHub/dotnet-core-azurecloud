@@ -22,7 +22,7 @@
                             <div *ngIf="isSavePermitted">
                               <div class="row">
                                 <div class="col-md-3">
-                                  <dxc-label [text]="lblThrdPartyInterfaceNamedr" id="lbl_codeType">
+                                  <dxc-label [text]="lblThrdPartyInterfaceNamedr" [required]="true"  id="lbl_codeType">
                                   </dxc-label>
                                   <dxc-input-text id="interfacename" ariaLabelledBy="lblThrdPartyInterfaceNamedr"
                                     formControlName="interfacename">
