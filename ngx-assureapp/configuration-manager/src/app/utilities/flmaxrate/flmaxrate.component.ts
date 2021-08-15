@@ -67,14 +67,12 @@ export class FlmaxrateComponent implements OnInit, OnDestroy {
   flMaxRateCreateReq: IRequest = FLMaxRateCreateReq;
   flMaxRateUpdateReq: IRequest = FLMaxRateUpdateReq;
   flMaxRateDeleteRequest: IRequest = FLMaxRateDeleteRequest;
-  mlResources:any;
+  resources:any;
   resourceWidth: { [key: string]: string };
   resourceSubscription: Subscription;
   dataSubscription: Subscription;
   allowUpdate: boolean = false;
   columns: Array<string>;
-
-
 
   constructor(private helper: FLMaxRateService, private messageService: MessageService,private fb: FormBuilder) { 
     this.flMaxRateReq.url = this.helper.getUtilityPath(flmaxrateURL)
@@ -102,14 +100,14 @@ export class FlmaxrateComponent implements OnInit, OnDestroy {
     });
 
     this.resourceSubscription = this.helper.getResource().pipe(take(1)).subscribe((data: any) => {
-      this.mlResources = data._embedded.pageResources;
+      this.resources = data._embedded.pageResources;
       this.message = {
-        deleteSuccess: this.mlResources.deleteSuccess.description,
-        saveSuccess: this.mlResources.saveSuccess.description,
-        year: this.mlResources.lblYear.description,
-        maxRateText: this.mlResources.lblMaxRate.description,
-        validateyear: this.mlResources.yearReq.description,
-        validatemaxRateText: this.mlResources.rateReq.description,
+        deleteSuccess: this.resources.deleteSuccess.description,
+        saveSuccess: this.resources.saveSuccess.description,
+        year: this.resources.lblYear.description,
+        maxRateText: this.resources.lblMaxRate.description,
+        validateyear: this.resources.yearReq.description,
+        validatemaxRateText: this.resources.rateReq.description,
       }
     });
   }
@@ -166,7 +164,7 @@ export class FlmaxrateComponent implements OnInit, OnDestroy {
       case EAction.ADD:
         this.flMaxRateForm.markAsPristine();
         this.flMaxRateForm.markAsUntouched();
-        this.messageService.Success(this.mlResources.saveSuccess.description);
+        this.messageService.Success(this.resources.saveSuccess.description);
         break;
       case EAction.BEFORESAVE:
             this.validate(form, obj.error);
@@ -178,11 +176,11 @@ export class FlmaxrateComponent implements OnInit, OnDestroy {
   validate(form: FormGroup, error: { isError: boolean, msg: string }) {
     if(!(/^\d{4}$/.test(form.value.year))){
       error.isError = true;
-      error.msg = this.mlResources.validYearError.description;
+      error.msg = this.resources.validYearError.description;
     }
     if(isNaN(form.value.maxRateText)){
       error.isError = true;
-      error.msg = this.mlResources.validRateError.description;
+      error.msg = this.resources.validRateError.description;
     }
   }
 

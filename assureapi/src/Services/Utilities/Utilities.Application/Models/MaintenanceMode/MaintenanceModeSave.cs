@@ -16,11 +16,11 @@ namespace Utilities.Application.Models.MaintenanceMode
         /// <summary>
         /// Get or set MaintenanceModeSetting
         /// </summary>
-        public string MaintenanceModeSetting { get; set; }
+        public bool MaintenanceModeSetting { get; set; }
         /// <summary>
         /// Get or set TaskManagerSetting.
         /// </summary>
-        public string TaskManagerSetting { get; set; }
+        public bool TaskManagerSetting { get; set; }
         /// <summary>
         /// Get or set UnAuthMsg
         /// </summary>

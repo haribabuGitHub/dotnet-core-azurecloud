@@ -73,7 +73,6 @@ export class MaintenancemodeComponent implements OnInit {
   toolbarList: Array<any>;
   public claimsForm: FormGroup;  
   resources: { [key: string]: { description: string, type: string } } = {};   
-  pageData: any;  
   currentSelectionSection: any;
   selectedSectionName: any;
   dataSubscription: Subscription;
@@ -134,7 +133,6 @@ export class MaintenancemodeComponent implements OnInit {
           this.toolbarList.push(link);
         });
       };      
-      this.pageData = data;
     })
 
     this.claimsForm.get('maintenanceModeSetting').valueChanges.subscribe((val) => {
@@ -149,12 +147,10 @@ export class MaintenancemodeComponent implements OnInit {
 
   };
   setFormBuilder(value) {
-    var maintenanceModeSettingEnabled = value.maintenanceModeSetting == "-1" ? true :false;
-    var taskManagerSettingEnabled = value.taskManagerSetting == "-1" ? true :false;
-    this.claimsForm.get('maintenanceModeSetting').setValue(maintenanceModeSettingEnabled);
+    this.claimsForm.get('maintenanceModeSetting').setValue(value.maintenanceModeSetting);
     this.claimsForm.get('authUsers').setValue(value.authUsers);
     this.claimsForm.get('unAuthMsg').setValue(value.unAuthMsg);    
-    this.claimsForm.get('taskManagerSetting').setValue(taskManagerSettingEnabled);
+    this.claimsForm.get('taskManagerSetting').setValue(value.taskManagerSetting);
     this.claimsForm.get('authUsersList').setValue(value.authUsersList);
   }
 
@@ -194,11 +190,11 @@ export class MaintenancemodeComponent implements OnInit {
   savemaintenancemodedata() {
     if (this.claimsForm.dirty) {
       
-        var postData: any = {                 
-          maintenanceModeSetting: !this.claimsForm.get('maintenanceModeSetting').value ? "0" : "-1",
+        var postData: any = { 
+          maintenanceModeSetting: this.claimsForm.get('maintenanceModeSetting').value,
           authUsers : this.claimsForm.get('authUsers').value,
           unAuthMsg :this.claimsForm.get('unAuthMsg').value,
-          taskManagerSetting: !this.claimsForm.get('taskManagerSetting').value ? "0" : "-1",
+          taskManagerSetting: this.claimsForm.get('taskManagerSetting').value,
           authUsersList : this.claimsForm.get('authUsersList').value           
         }
         const isValidFormObj: any = this.maintenanceModeService.validateform(this.claimsForm, this.resources);

@@ -993,7 +993,7 @@ a {
 }
 
 .btn {
-  color: $menubuttonmobilecolor;
+  color: var(--text-muted-colorr);
 }
 
 .topBarIcons {
@@ -1207,6 +1207,7 @@ input::-webkit-input-placeholder {
 
 .btn-confirm {
   background-color: var(--logout-brn-color) !important;
+  color: var(--Confirmation-color) !important;
 }
 
 .btn:hover {

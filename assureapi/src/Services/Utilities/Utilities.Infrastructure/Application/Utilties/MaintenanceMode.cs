@@ -225,12 +225,12 @@
                     objXMLNode.AppendChild(objXmlRootElem as XmlNode);
 
                     objXmlRootElem = p_objXmlIn.CreateElement("MaintenanceModeSetting");
-                    objXmlRootElem.InnerText = objSysSetting.RetrieveSystemSettings("MAINTENANCE_MODE"); 
+                    objXmlRootElem.InnerText = objSysSetting.RetrieveSystemSettings("MAINTENANCE_MODE") == "0" ? "false" : "true";
 
                     objXMLNode.AppendChild(objXmlRootElem as XmlNode);
 
                     objXmlRootElem = p_objXmlIn.CreateElement("TaskManagerSetting");
-                    objXmlRootElem.InnerText = objSysSetting.RetrieveSystemSettings("TASK_MNGR_MNTNCE");
+                    objXmlRootElem.InnerText = objSysSetting.RetrieveSystemSettings("TASK_MNGR_MNTNCE") == "0" ? "false" : "true";
 
                     objXMLNode.AppendChild(objXmlRootElem as XmlNode);
 

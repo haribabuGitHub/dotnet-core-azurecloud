@@ -1,5 +1,6 @@
 <dxc-modal-form [formName]="claimsForm" [ariaLabel]="lblTpsHeader" novalidate>
-  <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0" [markjsHighlight]="searchTerm" [scrollToFirstMarked]="true">
+  <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0" [markjsHighlight]="searchTerm"
+    [scrollToFirstMarked]="true">
     <div id="header1" role="heading" [attr.aria-label]="lblTpsHeader">
       <div class="col-md-12">
         <h5 class="d-inline-block ml-3 mt-3">{{lblTpsHeader}}</h5>
@@ -7,7 +8,6 @@
     </div>
     <div class="form-group" [formGroup]="claimsForm">
       <div class="mat-tab-body-wrapper">
-
         <div class="mat-tab-body ng-tns-c66-0 mat-tab-body-active ng-star-inserted" role="tabpanel"
           id="mat-tab-content-0-0" aria-labelledby="mat-tab-label-0-0">
           <div class="mat-tab-body-content ng-trigger ng-trigger-translateTab transform-body">
@@ -22,15 +22,16 @@
                             <div *ngIf="isSavePermitted">
                               <div class="row">
                                 <div class="col-md-3">
-                                  <dxc-label [text]="lblThrdPartyInterfaceNamedr" id="lbl_codeType">
+                                  <dxc-label [text]="lblThrdPartyInterfaceNamedr" [required]="true" id="lbl_codeType">
                                   </dxc-label>
-                                  <dxc-input-text id="interfacename" ariaLabelledBy="lblThrdPartyInterfaceNamedr"
+                                  <dxc-input-text id="interfacename" ariaLabelledBy="lbl_codeType"
                                     formControlName="interfacename">
                                   </dxc-input-text>
                                 </div>
                                 <div class="btn-save-interface mt-4 pt-2">
-                                   <dxc-button mode="secondary" size="small" (onClick)="savetpainterface()" [ariaLabel]="ttaddtable" [matTooltip]="ttaddtable"
-                                    tooltip-placement="bottom-left" skipLocationChange="true">
+                                  <dxc-button mode="secondary" size="small" (onClick)="savetpainterface()"
+                                    [ariaLabel]="ttaddtable" [matTooltip]="ttaddtable" tooltip-placement="bottom-left"
+                                    skipLocationChange="true">
                                     <dxc-button-icon>
                                       <span class="icon-dxc-wrapper">
                                         <mat-icon class="mat-icon material-icons">add</mat-icon>
@@ -46,26 +47,32 @@
                               <mat-card
                                 *ngFor="let list of processTypes | searchBy : 'processName' : this.claimsForm.get('query').value : 'processName'"
                                 class="example-card tpi-card">
-                                <mat-card-header>
-                                  <mat-card-title id="id_{{list.processName}}" class="tpicard-title">
+                                <mat-card-header class="h-110">
+                                  <mat-card-title id="id_{{list.processName}}" matTooltip="{{list.processName}}" class="tpicard-title card-title">
                                     {{list.processName}}
                                   </mat-card-title>
                                 </mat-card-header>
                                 <mat-card-actions class="tps-crdaction">
                                   <div>
                                     <a *ngIf="list.processName.toLowerCase() !='tpa'" name="btnadd" id="addbtn"
-                                      class="txt-none" tooltip-placement="bottom-left" skipLocationChange="true"
+                                      attr.aria-label="{{list.processName + tttbalemap}}"
+                                      attr.aria-describedby="id_{{list.processName}}" role="button" class="txt-none"
+                                      tooltip-placement="bottom-left" skipLocationChange="true"
                                       routerLink="../processcodemapping/{{list.processRowID}}">
                                       <i class="material-icons material-icons-clr tps-icn"
                                         [matTooltip]="tttbalemap">playlist_add</i>
                                     </a>
                                     <a *ngIf="list.processName.toLowerCase() !='tpa'" name="deleteinterface"
-                                      id="btndelete" class="txt-none" tooltip-placement="bottom-left"
+                                      attr.aria-label="{{list.processName + tttdelete}}" href="javascript:void(0);"
+                                      attr.aria-describedby="id_{{list.processName}}" role="button" id="btndelete"
+                                      class="txt-none" tooltip-placement="bottom-left"
                                       (click)="deleteProcessName(list.processRowID)">
                                       <i [matTooltip]="tttdelete"
                                         class="material-icons material-icons-clr pts-dlt-icn">delete</i>
                                     </a>
                                     <a name="btnadd" id="addbtn" class="txt-none" tooltip-placement="bottom-left"
+                                      attr.aria-label="{{list.processName + ttinterfacemap}}"
+                                      attr.aria-describedby="id_{{list.processName}}" role="button"
                                       skipLocationChange="true"
                                       routerLink="../intefacecodemapping/{{list.processRowID}}">
                                       <i class="material-icons material-icons-clr tps-icn"

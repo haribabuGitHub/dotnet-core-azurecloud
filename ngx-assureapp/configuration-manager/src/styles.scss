@@ -1338,7 +1338,7 @@ dxc-claims-datepicker .mat-form-field-appearance-standard .mat-form-field-wrappe
   height: 27px !important;
   padding-top: 0rem;
   width: 91% !important;
-  margin: 0rem !important;
+  margin: 0rem 0rem 1rem 0rem !important;
 }
 
 dxc-dialog .mat-form-field-wrapper {
@@ -1462,7 +1462,7 @@ td.mat-cell {
 }
 
 .mat-form-field-appearance-standard .mat-form-field-underline {
-  background-color: var(--mat-form-field-appearance-standard-color);
+  background-color: var(--mat-form-field-appearance-standard-color) !important;
   background-image: -webkit-gradient(
     linear,
     left top,
@@ -1567,6 +1567,7 @@ tr.example-element-row:not(.example-expanded-row):hover {
 
 .mat-card {
   background: var(--card-bg-color);
+  border: 2px solid var(--breadcrumb-outline) !important;
 }
 
 .mat-card-subtitle {
@@ -1705,7 +1706,7 @@ h5,
 
 .mat-form-field-appearance-legacy .mat-form-field-underline {
   background: var(--froala-toolbar-border-color) !important;
-  bottom: 0 !important;
+  bottom: 0.34375em !important;
 }
 
 .mat-select-trigger {
@@ -1723,6 +1724,7 @@ h5,
 
 .btn-confirm {
   background-color: var(--logout-brn-color) !important;
+  color: var(--Confirmation-color) !important;
 }
 
 .mat-select-panel {
@@ -1730,7 +1732,7 @@ h5,
 }
 
 .btn {
-  color: var(--text-muted-color) !important;
+  color: var(--text-muted-color);
 }
 
 .grid-margin .card {
@@ -2020,8 +2022,9 @@ button span.mat-button-wrapper mat-icon {
   height: 36px !important;
 }
 
-.search-button {
+.toolbar-button {
   margin-right: 0.3rem !important;
+  width: 100% !important;
 }
 
 .card-body dxc-number {
@@ -2245,7 +2248,11 @@ dxc-claims-baselookup .mat-form-field-underline,
 dxc-claims-code-lookup .mat-form-field-underline {
   bottom: 0 !important;
 }
-
+dxc-textarea .disabled .mat-form-field-underline,
+dxc-claims-baselookup .mat-form-field-underline,
+dxc-claims-code-lookup .mat-form-field-underline {
+  bottom: 1.14105rem !important;
+}
 dxc-code-lookup .mat-form-field-underline,
 dxc-claims-baselookup .mat-form-field-underline,
 dxc-claims-code-lookup .mat-form-field-underline {
@@ -2314,3 +2321,19 @@ dxc-baselookup .mat-form-field-appearance-legacy .mat-form-field-wrapper {
         padding: 0;
         border-color: var(--searchbackground);
     }
+
+textarea.mat-input-element.cdk-textarea-autosize {
+  padding-top: 1.5rem !important;
+  margin-top: -1.5rem !important;
+}
+pre {
+  color: var(--text-muted-color) !important;
+}
+  .CodeMirror-line span.cm-error {
+    background: var(--date-pickerSelectedDateBackgroundColor);
+    color: var(--date-selected-pickerFontColor) !important;
+}
+.scriptBtnHeight button {
+  padding:0rem !important;
+}
+
