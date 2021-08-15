@@ -286,7 +286,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 	  this.stepDetails(stepName, stepper);
   }
   
-  stepDetails(stepName, stepper: MatStepper, ) {
+  stepDetails(stepName, stepper: MatStepper) {
    if (this.claimsForm.get('dynamicSearch').value) {
       stepName = 'step4';
       this.loadStep2();
