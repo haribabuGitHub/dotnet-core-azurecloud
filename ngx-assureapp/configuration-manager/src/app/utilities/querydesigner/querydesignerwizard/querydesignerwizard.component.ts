@@ -373,9 +373,9 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 			
 			if(this.searchId > 0 && this.userGroupList == undefined)
 			{
-				
-				this.loadStep4();
 				this.dataLoadedforStep4 = true; 
+				this.loadStep4();
+				
 				
 			}
 			
