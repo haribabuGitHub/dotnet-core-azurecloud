@@ -13,7 +13,7 @@
     </div>
     <div class="row">
       <div class="col-md-12  steper-height">
-        <mat-horizontal-stepper class="h-100 padding stepper-color"  #stepper linear disableRipple="true" (selectionChange)="selectionChange($event, stepper)">  
+        <mat-horizontal-stepper class="h-100 padding stepper-color"  #stepper linear  disableRipple="true" (selectionChange)="selectionChange($event, stepper)">  
           <mat-step>
             <ng-template matStepLabel>
               <div class="mat-step-custom-click mat-header-color">
@@ -25,7 +25,7 @@
 			 <div class="text-right float-right">
          <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnNext'"
            matTooltip="{{resources | resource: 'btnNext'}}" tooltip-placement="bottom-left"
-           (onClick)="nextStep(stepper)" (keyup.enter)="nextStep(stepper)"> 
+           (onClick)="nextStep(stepper, 'step2')" (keyup.enter)="nextStep(stepper, 'step2')"> 
            <dxc-button-icon>
              <span class="icon-dxc-wrapper">
                <mat-icon class="material-icons material-icons-clr material-icons-content-main"
@@ -104,7 +104,7 @@
          </dxc-button>
 		  <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnNext'"
            matTooltip="{{resources | resource: 'btnNext'}}" tooltip-placement="bottom-left"
-           (onClick)="nextStep(stepper)" (keyup.enter)="nextStep(stepper)"> 
+           (onClick)="nextStep(stepper, 'step3')" (keyup.enter)="nextStep(stepper, 'step3')"> 
            <dxc-button-icon>
              <span class="icon-dxc-wrapper">
                <mat-icon class="material-icons material-icons-clr material-icons-content-main"
@@ -229,7 +229,7 @@
          </dxc-button>
 		  <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnRequired'"
            matTooltip="{{resources | resource: 'btnRequired'}}" tooltip-placement="bottom-left"
-           (onClick)="setFieldRequired(selectedFieldRow)" (keyup.enter)="nextStep(stepper)"> 
+           (onClick)="setFieldRequired(selectedFieldRow)" (keyup.enter)="setFieldRequired(selectedFieldRow)"> 
            <dxc-button-icon>
              <span class="icon-dxc-wrapper">
                <mat-icon class="material-icons material-icons-clr material-icons-content-main"
@@ -288,7 +288,7 @@
          </dxc-button>
 		  <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnNext'"
            matTooltip="{{resources | resource: 'btnNext'}}" tooltip-placement="bottom-left"
-           (onClick)="nextStep(stepper)" (keyup.enter)="nextStep(stepper)"> 
+           (onClick)="nextStep(stepper , 'step4')" (keyup.enter)="nextStep(stepper, 'step4')"> 
            <dxc-button-icon>
              <span class="icon-dxc-wrapper">
                <mat-icon class="material-icons material-icons-clr material-icons-content-main"

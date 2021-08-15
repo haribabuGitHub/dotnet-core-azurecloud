@@ -156,7 +156,11 @@ export class QueryDesignerComponent implements OnInit {
        var postData = data;
         postData.selectedView = "0";
 		postData.searchName = searchName;
-
+        if(!postData.allowAllUsers && postData.selectedUserGroups != "" && postData.selectedUserGroups.endsWith("|"))
+		{
+			postData.selectedUserGroups = postData.selectedUserGroups.substring(0, postData.selectedUserGroups.length - 1);
+		}
+		
 		const filteredValue =  this.searchArray[0].searchCategoryList.filter((x) => (x.searchName === postData.searchName));
 		
 		if(filteredValue.length > 0) 

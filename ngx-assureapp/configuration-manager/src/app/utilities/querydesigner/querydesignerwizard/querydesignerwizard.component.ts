@@ -2,7 +2,7 @@ import { StepperSelectionEvent } from '@angular/cdk/stepper';
 import { MatStepper } from '@angular/material/stepper';
 
 import { HttpParams } from '@angular/common/http';
-import { Component, Input, OnInit, OnDestroy } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy} from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -78,7 +78,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
   selectedSearchFields: any;
   userGroupsList: any; 
   availableSearchList: any;
-  stepTableData: any;
+  stepTableData: any[] = [];
   userGroups: any;
   step2Data: any;
   fieldTypes: any;
@@ -124,12 +124,14 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
   fieldCategoryList: any[] = [];
   selectedFieldRow: any;
   selectedDisplayFieldRow: any;
+  dataLoadedforStep2: boolean;
+  dataLoadedforStep3: boolean;
+  dataLoadedforStep4: boolean;
   public modelRequest: IRequest = {
     url: '',
     methodtype: EMethod.GET
   }
   rowData: any; 
-
   constructor(private fb: FormBuilder, private route: ActivatedRoute,
     private config: ConfigurationsetupService,
     private router: Router,
@@ -191,6 +193,10 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
       name: 'Name',
       label: 'Name'
     }
+	
+	this.dataLoadedforStep2 = false;
+	this.dataLoadedforStep3 = false;
+	this.dataLoadedforStep4 = false;
     if (this.mode) {
       this.claimsForm.get('dynamicSearch').disable();
     }
@@ -254,19 +260,19 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 
   selectionChange(event: StepperSelectionEvent, stepper: MatStepper) {
 	
-    if(event.selectedIndex == 1)
+	if(event.selectedIndex == 1 && !this.dataLoadedforStep2)
 	{
 		this.stepDetails('step2', stepper);
 	}
-	if(event.selectedIndex == 2)
+	if(event.selectedIndex == 2 && !this.dataLoadedforStep3)
 	{
 		this.stepDetails('step3', stepper);
 	}
-	if(event.selectedIndex == 3)
+	if(event.selectedIndex == 3  && !this.dataLoadedforStep4)
 	{
 		this.stepDetails('step4', stepper);
 	}
- 
+	
   }
 
 
@@ -275,12 +281,12 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 	  stepper.previous();
   }
   
-   nextStep(stepper: MatStepper)
+   nextStep(stepper: MatStepper, stepName)
   {
-	  stepper.next(); 
+	  this.stepDetails(stepName, stepper);
   }
   
-  stepDetails(stepName, stepper: MatStepper) {
+  stepDetails(stepName, stepper: MatStepper, ) {
    if (this.claimsForm.get('dynamicSearch').value) {
       stepName = 'step4';
       this.loadStep2();
@@ -290,20 +296,30 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 		
 		if(this.claimsForm.value.searchName == '')
 		{
-			 stepper.previous();
-		  this.messageService.Error(this.resources.FormName.description);
+			stepper.selectedIndex = 0;
+			this.messageService.Error(this.resources.FormName.description);
           return false;
 		}
-		else if(this.searchId == 0 && filteredValue.length > 0)
+		else if(this.searchId == 0 && filteredValue.length > 0) 
 		{
-			stepper.previous();
+			stepper.selectedIndex = 0;
+			
 			this.messageService.Error(this.resources.SearchNameAlreadyExists.description);
           return false;
 		}
 		else
 		{
-			//stepper.next();
-			this.loadStep2();
+			
+				if(this.step2Data == undefined)
+				{
+					this.dataLoadedforStep2 = true;
+					this.loadStep2();
+					
+				}
+				stepper.selectedIndex = 1; 
+			
+			
+			
 		}
       
     }
@@ -311,12 +327,13 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 	 if (stepName == 'step3') {
 		if(this.selectedFieldtoSearch && this.selectedFieldtoSearch.length == 0)
 		{
-			stepper.previous();
+			stepper.selectedIndex = 1;
 			this.messageService.Error(this.resources.SelectSearchFields.description);
 			return false;
 		}
 		else
 		{
+			
 			if(this.searchId == 0)
 			{
 			this.selectedDisplaytoSearch.length = 0;
@@ -331,6 +348,8 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 	
     }
 			}
+			this.dataLoadedforStep3 = true;
+			stepper.selectedIndex = 2;
 			
 	
 	
@@ -340,21 +359,27 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 	  if (stepName == 'step4') {
 		if(this.selectedDisplaytoSearch && this.selectedDisplaytoSearch.length == 0 && !this.claimsForm.get('dynamicSearch').value) 
 		{
-			stepper.previous();
+			stepper.selectedIndex = 2;
 			this.messageService.Error(this.resources.SelectDisplayFields.description);
 			return false;
 		}
 		else
 		{
-			 if(this.claimsForm.value.userGroup == 0)
+			
+			if(this.claimsForm.value.userGroup == 0)
 		  {
 			  this.claimsForm.controls.userGroup.setValue(1);
 		  }
 			
-			if(this.searchId > 0)
+			if(this.searchId > 0 && this.userGroupList == undefined)
 			{
+				
 				this.loadStep4();
+				this.dataLoadedforStep4 = true; 
+				
 			}
+			
+			stepper.selectedIndex = 3; 
 			
 			
 		}
@@ -649,7 +674,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 	  this.claimsForm.markAsDirty(); 
 	   var filterData = this.selectedDisplaytoSearch.filter((x) => x.name.split('-')[0] == item.name.split('-')[0]);
 	 
-	    if(filterData.length == 0)
+	    if(filterData.length == 0) 
 		{
 			this.selectedDisplaytoSearch.push(item);
 		}
