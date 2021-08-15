@@ -251,7 +251,7 @@
                             (click)="getSelectedRow(data)" [value]="data.selectedFieldText">
 							
                             {{data.name}}
-							<span *ngIf="data.required!= undefined && data.required" class="green-icon table-label">-Required
+							<span *ngIf="data.required!= undefined && data.required" class="green-icon table-label">- {{resources | resource: 'btnRequired'}}
 	               </span> </option>
 				   
                         </select>
