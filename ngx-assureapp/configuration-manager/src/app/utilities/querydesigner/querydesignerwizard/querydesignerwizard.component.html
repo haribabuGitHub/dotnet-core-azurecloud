@@ -13,7 +13,7 @@
     </div>
     <div class="row">
       <div class="col-md-12  steper-height">
-        <mat-horizontal-stepper class="h-100 padding stepper-color"  #stepper linear disableRipple="true" (selectionChange)="selectionChange($event, stepper)">  
+        <mat-horizontal-stepper class="h-100 padding stepper-color"  #stepper linear  disableRipple="true" (selectionChange)="selectionChange($event, stepper)">  
           <mat-step>
             <ng-template matStepLabel>
               <div class="mat-step-custom-click mat-header-color">
@@ -25,7 +25,7 @@
 			 <div class="text-right float-right">
          <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnNext'"
            matTooltip="{{resources | resource: 'btnNext'}}" tooltip-placement="bottom-left"
-           (onClick)="nextStep(stepper)" (keyup.enter)="nextStep(stepper)"> 
+           (onClick)="nextStep(stepper, 'step2')" (keyup.enter)="nextStep(stepper, 'step2')"> 
            <dxc-button-icon>
              <span class="icon-dxc-wrapper">
                <mat-icon class="material-icons material-icons-clr material-icons-content-main"
@@ -104,7 +104,7 @@
          </dxc-button>
 		  <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnNext'"
            matTooltip="{{resources | resource: 'btnNext'}}" tooltip-placement="bottom-left"
-           (onClick)="nextStep(stepper)" (keyup.enter)="nextStep(stepper)"> 
+           (onClick)="nextStep(stepper, 'step3')" (keyup.enter)="nextStep(stepper, 'step3')"> 
            <dxc-button-icon>
              <span class="icon-dxc-wrapper">
                <mat-icon class="material-icons material-icons-clr material-icons-content-main"
@@ -170,33 +170,92 @@
                   <div class="col-md-12 col-xl-12 mb-4 card-body-right-content">
                     <div class="">
                       <div class="card-body">
-                        <div class="form-row">
-                          <div class="col-md-4 mb-3 form-group">
-                            <dxc-label id="lbl_searchfield" [text]="resources | resource: 'lblSearchFields'">
-                            </dxc-label>
-                          </div>
-                          <div class="col-md-4 mb-3 form-group">
-                            <dxc-label id="lbl_includeAllSearch" [text]="resources | resource: 'lblSelectAll'" class="header-iconCss">
-                            </dxc-label>
-                          </div>
-                          <div class="col-md-2 mb-3 form-group">
-                            <dxc-checkbox class="mt-0" labelPosition="after" id="includeAllSearch" ariaLabelledBy="lbl_includeAllSearch"
-                              (onChange)="includeAllSearch($event)" formControlName="includeAllSearch">
-                            </dxc-checkbox>
-                          </div>
-                        </div>
-                        <div class="form-row">
-                          <div class="col-md-12 mb-3 form-group">
-                            <div class="table-scroll">
-                              <dxc-crud-table formControlName="messageList" [parentForm]="claimsForm"
-                                [columns]="['name']" [editableColumns]="upsertFields" [searchable]="true"
-                                [notification]="" (formControlUpdater)="formControlUpdater($event)"
-                                uniqueIdentifier="name" [resource]="message" [isIconRequired]="true"
-                                [isEditIconRequired]="true" [isEditRequired]="false" [isEditRequired]="false"
-                                [requiredField]="['name']">
-                              </dxc-crud-table>
-                            </div>
-                          </div>
+                        
+                        <div class="row">
+                         
+						  <div class="col-md-6  pt-1">
+                        <dxc-label text="{{resources | resource: 'lblAvlFields'}}" id="lbl_AvailableFields"></dxc-label>
+                        <div class="btn-group buttons w-100 pt-5">
+                          <button type="button" [attr.aria-label]="resources | resource: 'btnMoveAll'" 
+                            class="btn moveall btn-outline-secondary btn-movetosearch" title="{{resources | resource: 'btnMoveAll'}}"
+                            (click)="moveAllToSearch()">&#62;&#62;</button> </div>
+                        <select attr.aria-labelledby="lbl_Available" formControlName="selectedAvailableField"
+                          multiple="multiple" (keydown.enter)="MoveIntoSearch()"
+                          (keydown.arrowright)="MoveIntoSearch()" id="bootstrap-duallistbox-nonselected-list_1"
+                          name="_helper1" class="step-style">
+                          <option class="pl-2 pt-2" *ngFor="let data of fieldCategoryList" 
+                            (click)="movetoSearchFields(data)" [value]="data.selectedFieldText">
+                            {{data.name}}</option>
+                        </select>
+                      </div>
+                      <div class="col-md-6 pt-1">
+					  
+                        <dxc-label text="{{resources | resource: 'lblSearchFields'}}" id="lbl_SearchFields"></dxc-label>
+							
+						<div class="text-right float-right">
+         <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnProperty'"
+           matTooltip="{{resources | resource: 'btnProperty'}}" tooltip-placement="bottom-left"
+           (onClick)="editProperty(selectedFieldRow)" (keyup.enter)="previousStep(stepper)"> 
+           <dxc-button-icon>
+             <span class="icon-dxc-wrapper">
+               <mat-icon class="material-icons material-icons-clr material-icons-content-main"
+                  role="button" aria-hidden="false">mode_edit
+               </mat-icon>
+             </span>
+           </dxc-button-icon>
+         </dxc-button>
+		 
+		 <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnUp'"
+           matTooltip="{{resources | resource: 'btnUp'}}" tooltip-placement="bottom-left"
+           (onClick)="moveUp(selectedFieldRow)" (keyup.enter)="moveUp(selectedFieldRow)"> 
+           <dxc-button-icon>
+             <span class="icon-dxc-wrapper">
+               <mat-icon class="material-icons material-icons-clr material-icons-content-main"
+                  role="button" aria-hidden="false">arrow_upward
+               </mat-icon>
+             </span>
+           </dxc-button-icon>
+         </dxc-button>
+		 <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnDown'"
+           matTooltip="{{resources | resource: 'btnDown'}}" tooltip-placement="bottom-left"
+           (onClick)="moveDown(selectedFieldRow)" (keyup.enter)="moveDown(selectedFieldRow)"> 
+           <dxc-button-icon>
+             <span class="icon-dxc-wrapper">
+               <mat-icon class="material-icons material-icons-clr material-icons-content-main"
+                  role="button" aria-hidden="false">arrow_downward
+               </mat-icon>
+             </span>
+           </dxc-button-icon>
+         </dxc-button>
+		  <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnRequired'"
+           matTooltip="{{resources | resource: 'btnRequired'}}" tooltip-placement="bottom-left"
+           (onClick)="setFieldRequired(selectedFieldRow)" (keyup.enter)="setFieldRequired(selectedFieldRow)"> 
+           <dxc-button-icon>
+             <span class="icon-dxc-wrapper">
+               <mat-icon class="material-icons material-icons-clr material-icons-content-main"
+                  role="button" aria-hidden="false">star
+               </mat-icon>
+             </span>
+           </dxc-button-icon>
+         </dxc-button>
+       </div>
+                        <div class="btn-group buttons w-100 pt-2">
+                          <button type="button" [attr.aria-label]="resources | resource: 'btnMoveAll'"
+                            class="btn moveall btn-outline-secondary btn-movetosearch" (click)="moveAllToAvailableFields()"
+                            title="{{resources | resource: 'btnMoveAll'}}">&#60;&#60;</button> </div>
+                         <select attr.aria-labelledby="lbl_Available" formControlName="selectedSearchField"
+                          multiple="multiple" (keydown.enter)="MoveIntoSearch()"
+                          (keydown.arrowright)="MoveIntoSearch()" id="bootstrap-duallistbox-nonselected-list_1"
+                          name="_helper1" class="step-style">
+                          <option class="pl-2 pt-2" *ngFor="let data of selectedFieldtoSearch" 
+                            (click)="getSelectedRow(data)" [value]="data.selectedFieldText">
+							
+                            {{data.name}}
+							<span *ngIf="data.required!= undefined && data.required" class="green-icon table-label">- {{resources | resource: 'btnRequired'}}
+	               </span> </option>
+				   
+                        </select>
+                      </div>
                         </div>
                       </div>
                     </div>
@@ -229,7 +288,7 @@
          </dxc-button>
 		  <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnNext'"
            matTooltip="{{resources | resource: 'btnNext'}}" tooltip-placement="bottom-left"
-           (onClick)="nextStep(stepper)" (keyup.enter)="nextStep(stepper)"> 
+           (onClick)="nextStep(stepper , 'step4')" (keyup.enter)="nextStep(stepper, 'step4')"> 
            <dxc-button-icon>
              <span class="icon-dxc-wrapper">
                <mat-icon class="material-icons material-icons-clr material-icons-content-main"
@@ -287,33 +346,71 @@
                   <div class="col-md-12 col-xl-12 mb-4 card-body-right-content">
                     <div class="">
                       <div class="card-body">
-                        <div class="form-row">
-                          <div class="col-md-4 mb-3 form-group">
-                            <dxc-label id="lbl_displayField" [text]="resources | resource: 'lblfieldsDisplay1'">
-                            </dxc-label>
-                          </div>
-                          <div class="col-md-4 mb-3 form-group">
-                            <dxc-label id="lbl_includeDisplaySearch" [text]="resources | resource: 'lblSelectAll'" class="header-iconCss">
-                            </dxc-label>
-                          </div>
-                          <div class="col-md-2 mb-3 form-group">
-                            <dxc-checkbox class="mt-0" labelPosition="after" id="includeDisplaySearch" ariaLabelledBy="lbl_includeDisplaySearch"
-                              (onChange)="includeDisplaySearch($event)" formControlName="includeDisplaySearch">
-                            </dxc-checkbox>
-                          </div>
-                        </div>
-                        <div class="form-row">
-                          <div class="col-md-12 mb-3 form-group">
-                            <div class="table-scroll">
-                              <dxc-crud-table formControlName="displayFieldList" [parentForm]="claimsForm"
-                                [columns]="['name']" [editableColumns]="upsertFields" [searchable]="true"
-                                [notification]="" (formControlUpdater)="formControlUpdater($event)"
-                                uniqueIdentifier="name" [resource]="message" [isIconRequired]="true"
-                                [isEditIconRequired]="false" [isEditRequired]="false" [isEditRequired]="false"
-                                [requiredField]="['name']">
-                              </dxc-crud-table>
-                            </div>
-                          </div>
+                        
+                        <div class="row">
+                          
+						   <div class="col-md-6 pt-1">
+                        <dxc-label text="{{resources | resource: 'lblfieldsDisplay1'}}" id="lbl_fieldsDisplay"></dxc-label>
+                        <div class="btn-group buttons w-100 pt-5">
+                          <button type="button" [attr.aria-label]="resources | resource: 'btnMoveAll'" 
+                            class="btn moveall btn-outline-secondary btn-movetosearch" title="{{resources | resource: 'btnMoveAll'}}"
+                            (click)="moveAllToDisplay()">&#62;&#62;</button> </div>
+                        <select attr.aria-labelledby="lbl_Available" formControlName="selectedDisplayField"
+                          multiple="multiple" (keydown.enter)="MoveIntoSearch()"
+                          (keydown.arrowright)="MoveIntoSearch()" id="bootstrap-duallistbox-nonselected-list_1"
+                          name="_helper1" class="step-style">
+                          <option class="pl-2 pt-2" *ngFor="let data of stepTableData" 
+                            (click)="movetoDisplayFields(data)" [value]="data.selectedFieldText">
+                            {{data.name}}</option>
+                        </select>
+                      </div>
+					  
+					   <div class="col-md-6 pt-1">
+					  
+                        <dxc-label text="{{resources | resource: 'lblSearchFields'}}" id="lbl_SearchFields"></dxc-label>
+							
+						<div class="text-right float-right">
+        
+		
+		 <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnUp'"
+           matTooltip="{{resources | resource: 'btnUp'}}" tooltip-placement="bottom-left"
+           (onClick)="moveDisplayFieldUp(selectedDisplayFieldRow)" (keyup.enter)="moveDisplayFieldUp(selectedDisplayFieldRow)"> 
+           <dxc-button-icon>
+             <span class="icon-dxc-wrapper">
+               <mat-icon class="material-icons material-icons-clr material-icons-content-main"
+                  role="button" aria-hidden="false">arrow_upward
+               </mat-icon>
+             </span>
+           </dxc-button-icon>
+         </dxc-button>
+		 <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnDown'"
+           matTooltip="{{resources | resource: 'btnDown'}}" tooltip-placement="bottom-left"
+           (onClick)="moveDisplayFieldDown(selectedDisplayFieldRow)" (keyup.enter)="moveDisplayFieldDown(selectedDisplayFieldRow)"> 
+           <dxc-button-icon>
+             <span class="icon-dxc-wrapper">
+               <mat-icon class="material-icons material-icons-clr material-icons-content-main"
+                  role="button" aria-hidden="false">arrow_downward
+               </mat-icon>
+             </span>
+           </dxc-button-icon>
+         </dxc-button>
+       </div>
+                        <div class="btn-group buttons w-100 pt-2">
+                          <button type="button" [attr.aria-label]="resources | resource: 'btnMoveAll'"
+                            class="btn moveall btn-outline-secondary btn-movetosearch" (click)="moveAllToAvailableDisplayFields()"
+                            title="{{resources | resource: 'btnMoveAll'}}">&#60;&#60;</button> </div>
+                         <select attr.aria-labelledby="lbl_Available" formControlName="selectedDisplayCategoryField"
+                          multiple="multiple" (keydown.enter)="MoveIntoSearch()"
+                          (keydown.arrowright)="MoveIntoSearch()" id="bootstrap-duallistbox-nonselected-list_1"
+                          name="_helper1" class="step-style">
+                          <option class="pl-2 pt-2" *ngFor="let data of selectedDisplaytoSearch" 
+                            (click)="getSelectedDisplayRow(data)" [value]="data.selectedFieldText">
+							
+                            {{data.name}}
+							 </option>
+				   
+                        </select>
+                      </div>
                         </div>
                       </div>
                     </div>
