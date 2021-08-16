@@ -343,7 +343,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 		{
 			if(this.claimsForm.value.searchType == '20' && stepper.selectedIndex == 0)
 			{
-				if(this.adminTableList == undefined)
+				if(this.adminTableList == undefined && !this.dataLoadedforAdminTableStep)
 				{
 					this.dataLoadedforAdminTableStep = true; 
 					this.loadAdmintableStep();
@@ -352,7 +352,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 			}
 		    else
 		    {
-			if(this.step2Data == undefined)
+			    if(this.step2Data == undefined)
 				{
 					this.dataLoadedforStep2 = true;
 					this.loadStep2();
