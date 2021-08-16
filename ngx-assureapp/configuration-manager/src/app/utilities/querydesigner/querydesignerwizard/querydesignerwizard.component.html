@@ -81,6 +81,55 @@
               </div>
             </div>
           </mat-step>
+		 <mat-step *ngIf="this.claimsForm.get('searchType').value=='20' && hidestep2">
+            <ng-template matStepLabel>
+              <div class="mat-step-custom-click mat-header-color">
+                <span matTooltip="{{resources | resource: 'lblAdminTrackTable'}}"
+                  matTooltipClass="my-tooltip">Admin table Selection</span>
+              </div>
+            </ng-template>
+
+			 <div class="text-right float-right">
+        <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnPrevious'"
+           matTooltip="{{resources | resource: 'btnPrevious'}}" tooltip-placement="bottom-left"
+           (onClick)="previousStep(stepper)"> 
+           <dxc-button-icon>
+             <span class="icon-dxc-wrapper">
+               <mat-icon class="material-icons material-icons-clr material-icons-content-main"
+                  role="button" aria-hidden="false">keyboard_arrow_left
+               </mat-icon>
+             </span>
+           </dxc-button-icon>
+         </dxc-button>
+		  <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnNext'"
+           matTooltip="{{resources | resource: 'btnNext'}}" tooltip-placement="bottom-left"
+           (onClick)="nextStep(stepper, 'step1a')" (keyup.enter)="nextStep(stepper, 'step1a')"> 
+           <dxc-button-icon>
+             <span class="icon-dxc-wrapper">
+               <mat-icon class="material-icons material-icons-clr material-icons-content-main"
+                  role="button" aria-hidden="false">keyboard_arrow_right
+               </mat-icon>
+             </span>
+           </dxc-button-icon>
+         </dxc-button>
+       </div>
+
+            <div class="form-row">
+              <div class="col-md-6 mb-3 form-group">
+                <dxc-label id="lbl_adminTableType" [text]="resources | resource: 'lblAdminTrackSearch'">
+                </dxc-label>
+                <div class="mat-select-width">
+                 <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_adminTableType" id="adminTableType" sizes="fitContent"
+                    margin="small" formControlName="adminTableType">
+                    <dxc-select-option *ngFor="let tableName of adminTableList " value="{{tableName.value}}"
+                      label="{{tableName.label}}"> 
+                    </dxc-select-option>
+                  </dxc-select>
+                </div>
+              </div>
+            </div>
+          </mat-step>
+
           <mat-step *ngIf="hidestep2">
             <ng-template matStepLabel>
               <div class="mat-step-custom-click mat-header-color">

@@ -95,6 +95,19 @@ namespace Utilities.API.Helpers.QueryDesigner
         }
 
         /// <summary>
+        /// FillAdminTrackingStep.
+        /// </summary>
+        /// <param name="xmlNodeDoc">The xml document.</param>
+        /// <param name="searchStepInput">The Searchstepinput.</param>
+        internal static void FillAdminTrackingStep(ref XmlDocument xmlNodeDoc, SearchStepInput searchStepInput)
+        {
+            XmlElement objElement;
+
+            objElement = GetInnerText(xmlNodeDoc, "Document/SearchWizard/AdmTableSelectedId");
+            objElement.InnerXml = searchStepInput.SelectedAdminTable;
+        }
+
+        /// <summary>
         /// Step 2.
         /// </summary>
         /// <param name="xmlNodeDoc">The Xml Document.</param>

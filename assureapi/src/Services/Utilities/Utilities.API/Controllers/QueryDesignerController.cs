@@ -165,11 +165,12 @@ namespace Utilities.API.Controllers
         /// <param name="searchViewId">searchViewId.</param>
         /// <returns>Get QueryDesigner AdminTracking Details.</returns>
         [Route("{searchViewId}/adminTrackingStep", Name = "QueryDesigner_view5")]
-        [HttpGet]
+        [HttpPost]
         [ModuleAuthorize(permissionType: "view")]
-        public IActionResult GetAdminTrackingStep([FromRoute]string searchViewId)
+        public IActionResult GetAdminTrackingStep([FromRoute]string searchViewId, SearchStepInput searchStepInput)
         {
-            Document querySearchListResponse = SearchWizardHelper.GetAdminTrackingStep(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.searchWizardAdaptor, this.LanguageCode, searchViewId);
+            searchStepInput.View = searchViewId;
+            Document querySearchListResponse = SearchWizardHelper.GetAdminTrackingStep(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.searchWizardAdaptor, this.LanguageCode,  searchStepInput);
             return this.Ok(querySearchListResponse);
         }
 
