@@ -24,28 +24,21 @@ export class BankAccountSectionComponent implements OnInit, OnChanges {
   constructor(private helper: PaymentParameterService) { }
 
   ngOnInit() {
-    if(this.parentFormGroup.get('subBankAcc').value == true) 
-    {
-     this.parentFormGroup.get('useMasterBankAcc').disable();
-     this.parentFormGroup.get('useMasterBankAcc').setValue(false);
-     this.parentFormGroup.get('assignSubAcc').enable();
-     this.parentFormGroup.get('accDepositBal').enable();
-     this.parentFormGroup.get('accMasterDepositBal').disable();
-     this.parentFormGroup.get('accMasterDepositBal').setValue(false);
-     this.lbl_subBankAcc.infoShow();
-
-     } else {
-       this.parentFormGroup.get('assignSubAcc').setValue(false);
-       this.parentFormGroup.get('assignSubAcc').disable();
-       this.parentFormGroup.get('accDepositBal').setValue(false);
-       this.parentFormGroup.get('accDepositBal').disable();
-       this.parentFormGroup.get('accMasterDepositBal').enable();
-       this.lbl_subBankAcc.infoHide();
-
-     }
-
+    this.SubBankAccountSetting(this.parentFormGroup.get('subBankAcc').value == true);
     this.subBankAccSubscription = this.parentFormGroup.get('subBankAcc').valueChanges.subscribe((val) => {
-      if (val) {
+       this.SubBankAccountSetting(val);
+      if(!val)
+      {
+        this.parentFormGroup.get('useMasterBankAcc').enable();
+        this.parentFormGroup.get('accMasterDepositBal').setValue(true);
+      }
+    });
+   
+    
+  }
+   SubBankAccountSetting(value){
+    if(value)
+    {
         this.parentFormGroup.get('useMasterBankAcc').disable();
         this.parentFormGroup.get('useMasterBankAcc').setValue(false);
         this.parentFormGroup.get('assignSubAcc').enable();
@@ -53,19 +46,17 @@ export class BankAccountSectionComponent implements OnInit, OnChanges {
         this.parentFormGroup.get('accMasterDepositBal').disable();
         this.parentFormGroup.get('accMasterDepositBal').setValue(false);
         this.lbl_subBankAcc.infoShow();
-      } else {
-
-        this.parentFormGroup.get('useMasterBankAcc').enable();
+    }
+           else
+        {
         this.parentFormGroup.get('assignSubAcc').setValue(false);
         this.parentFormGroup.get('assignSubAcc').disable();
         this.parentFormGroup.get('accDepositBal').setValue(false);
         this.parentFormGroup.get('accDepositBal').disable();
         this.parentFormGroup.get('accMasterDepositBal').enable();
-        this.parentFormGroup.get('accMasterDepositBal').setValue(true);
         this.lbl_subBankAcc.infoHide();
+        }
       }
-    });
-  }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
