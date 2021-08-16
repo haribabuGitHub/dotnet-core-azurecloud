@@ -265,8 +265,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 	
 	if(event.selectedIndex == 1 && !this.dataLoadedforStep2)
 	{
-		//this.stepDetails('step2', stepper);
-		if(this.claimsForm.value.searchType == '20' && this.dataLoadedforAdminTableStep)
+		if(this.claimsForm.value.searchType == '20' && !this.dataLoadedforAdminTableStep)
 		{
 			this.stepDetails('step1a', stepper);
 		}
@@ -277,7 +276,6 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 	}
 	if(event.selectedIndex == 2 && !this.dataLoadedforStep3)
 	{
-		//this.stepDetails('step3', stepper);
 		if(this.claimsForm.value.searchType == '20')
 		{
 			this.stepDetails('step2', stepper);
@@ -290,7 +288,6 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 	}
 	if(event.selectedIndex == 3  && !this.dataLoadedforStep4)
 	{
-		//this.stepDetails('step4', stepper);
 		if(this.claimsForm.value.searchType == '20')  
 		{
 			this.stepDetails('step3', stepper);
@@ -344,18 +341,8 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 		}
 		else
 		{
-			
-				//if(this.step2Data == undefined)
-				//{
-				//	this.dataLoadedforStep2 = true;
-				//	this.loadStep2();
-					
-				//}
-				//stepper.selectedIndex = 1; 
-			
 			if(this.claimsForm.value.searchType == '20' && stepper.selectedIndex == 0)
 			{
-				//this.loadAdmintableStep();
 				if(this.adminTableList == undefined)
 				{
 					this.dataLoadedforAdminTableStep = true; 
@@ -365,10 +352,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 			}
 		    else
 		    {
-			//this.loadStep2();
-			//this.dataLoadedforStep2 = true;
-					//this.loadStep2();
-					if(this.step2Data == undefined)
+			if(this.step2Data == undefined)
 				{
 					this.dataLoadedforStep2 = true;
 					this.loadStep2();
@@ -417,7 +401,6 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
     }
 			}
 			this.dataLoadedforStep3 = true;
-			//stepper.selectedIndex = 2;
 			if(this.claimsForm.value.searchType == '20')
 			{
 				stepper.selectedIndex = 3; 
@@ -455,7 +438,6 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 				
 			}
 			
-			//stepper.selectedIndex = 3; 
 			if(this.claimsForm.value.searchType == '20')
 			{
 				stepper.selectedIndex = 4; 
@@ -959,7 +941,7 @@ saveFieldProperty = (rowData, fieldId) => {
       searchName: this.claimsForm.value.searchName,
       searchDescription: this.claimsForm.value.searchDescription,
       selectedSearchType: this.claimsForm.value.searchType
-	  //SelectedAdminTableFormName: this.step1Details.searchWizard.admTable.sysname
+	  
     }
      this.helper.AdmintableStepDetails(postData, this.searchId)
       .pipe(take(1))
