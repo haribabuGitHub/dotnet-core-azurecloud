@@ -1,12 +1,9 @@
-import { List } from 'immutable';
 import { DxcResizeService, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
 import { Router } from '@angular/router';
 import { RouteNavigationService, IRoute, ClaimsModule } from './../../services/route-navigation.service';
 import { Component, OnInit, Output, EventEmitter, ViewChild, ElementRef, HostListener, Input, AfterViewInit } from '@angular/core';
-import { ModuleNames } from 'ag-grid-community';
 import { MenuConfigurationService } from './menu-configuration.service';
 import { delay } from 'rxjs/operators';
-import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-menu-configuration',

@@ -1,8 +1,7 @@
-import { ClaimsModule, IRoute } from './../../../services/route-navigation.service';
 import { SharedService } from './../../services/shared.service';
 import { HeaderService } from './header.service';
 import { List } from 'immutable';
-import { Component, OnInit, OnDestroy, Inject, Input } from '@angular/core';
+import { Component, OnInit, OnDestroy, Inject, Input, HostListener, ViewChild, ElementRef } from '@angular/core';
 import { DxcConfirmationDialogService, MessageService, ConfigurationsetupService, LocalStorageService, ThemeService } from '@dxc-technology/halstack-angular';
 import { Router } from '@angular/router';
 import { CoreEvent } from '../../enums/core-event.enum';
@@ -38,6 +37,16 @@ export class HeaderComponent implements OnInit, OnDestroy {
       'active': true
     }
   ];
+
+  @ViewChild('skipElm', { read: ElementRef, static: false }) skipElm: ElementRef;
+
+  @HostListener('document:click', ['$event'])
+  clickout($event) {
+    if (!this.skipElm.nativeElement.contains($event.target)) {
+      this.isThemeOpen = false;
+      this.isMenuOpen = false;
+    }
+  }
 
   constructor(private helper: HeaderService, private router: Router,
     private DxcConfirmationDialogService: DxcConfirmationDialogService,
@@ -551,6 +560,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
   openTheme = () => {
     if (this.isMenuOpen)
       this.isMenuOpen = !this.isMenuOpen;
+    if (this._localStorageService.get('theme'))
+      this.themeMode = this._localStorageService.get('theme') as string == 'dark';
     this.isThemeOpen = !this.isThemeOpen;
   }
 
