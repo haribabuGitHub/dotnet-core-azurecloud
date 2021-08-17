@@ -88,6 +88,8 @@ namespace Claims.CommonAPI
             services.AddTransient<IFLMaxRate, FLMaxRateHelper>();
             services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
             services.AddTransient<ICommonService, CommonService>();
+            services.AddTransient<IClaimTypeChangeOptionsAdaptor, ClaimTypeChangeOptionsAdaptor>();
+            services.AddTransient<IClaimTypeChangeOptionAdaptor, ClaimTypeChangeOptionAdaptor>();
         }
 
         /// <summary>

@@ -1,24 +1,27 @@
 namespace Utilities.Infrastructure
 {
-    using System;
-    using System.Xml;
-    using Utilities.Infrastructure.Common;
-    using Utilities.Infrastructure.UtilitiesAdaptor;
-    using Claims.Common;
-    using Claims.ExceptionTypes;
+	using System;
+	using System.Xml;
+	using Utilities.Infrastructure.Common;
+	using Utilities.Infrastructure.UtilitiesAdaptor;
+	using Claims.Common;
+	using Claims.ExceptionTypes;
+	using Claims.Security;
+	using Microsoft.Extensions.Configuration;
+	using Claims.Models;
 
-	
+
 	/// <summary>	
 	///	This class is used to call the application layer component for RM Utilities
 	///	which implements the functionality of Claim Type Change Options List.
 	/// </summary>
-	public class ClaimTypeChangeOptionsAdaptor :  BusinessAdaptorBase
+	public class ClaimTypeChangeOptionsAdaptor : BusinessAdaptorBase, IClaimTypeChangeOptionsAdaptor
 	{
 		#region Constructor
 		/// <summary>
 		/// Default Constructor
 		/// </summary>
-		public ClaimTypeChangeOptionsAdaptor(){}
+		public ClaimTypeChangeOptionsAdaptor() { }
 
 		#endregion
 
@@ -33,28 +36,23 @@ namespace Utilities.Infrastructure
 		///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.ClaimTypeChangeOptions.xml
 		/// <param name="p_objErrOut">Collection of Errors/Messages</param>		
 		/// <returns>True/False for success or failure of the function</returns>
-		public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+		public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
 		{
-			ClaimTypeChangeOptions objClmTyp=null; 			
 			try
 			{
-                objClmTyp = new ClaimTypeChangeOptions(connectionString, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
-				p_objXmlOut=objClmTyp.Get(p_objXmlIn);
+				ClaimTypeChangeOptions objClmTyp = new ClaimTypeChangeOptions(userLogin.objRiskmasterDatabase.ConnectionString, base.ClientId, userLogin, configJson, ConnectionStringKeys);
+				p_objXmlOut = objClmTyp.Get(p_objXmlIn);
 				return true;
 			}
-			catch(RMAppException p_objException)
+			catch (RMAppException p_objException)
 			{
-				p_objErrOut.Add(p_objException,BusinessAdaptorErrorType.Error);
+				p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			catch(Exception p_objException)
+			catch (Exception p_objException)
 			{
-				p_objErrOut.Add(p_objException, Globalization.GetString("ClaimTypeChangeOptionsAdaptor.Get.Error", base.ClientId),BusinessAdaptorErrorType.Error);
+				p_objErrOut.Add(p_objException, Globalization.GetString("ClaimTypeChangeOptionsAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objClmTyp = null;
 			}
 		}
 		#endregion

@@ -1,20 +1,20 @@
 namespace Utilities.Infrastructure
 {
-    using System;
-    using System.IO;
-    using System.Security;
-    using System.Text;
-    using System.Xml;
-    using Utilities.Infrastructure.Common;
-    using Utilities.Infrastructure.UtilitiesAdaptor;
-    using Claims.Common;
-    using Claims.ExceptionTypes;
+	using System;
+	using System.Xml;
+	using Utilities.Infrastructure.Common;
+	using Utilities.Infrastructure.UtilitiesAdaptor;
+	using Claims.Common;
+	using Claims.ExceptionTypes;
+	using Claims.Security;
+	using Microsoft.Extensions.Configuration;
+	using Claims.Models;
 
-	
+
 	/// <summary>	
 	///	This class is used to call the application layer component for ClaimTypeChangeOption class  
 	/// </summary>
-	public class ClaimTypeChangeOptionAdaptor:BusinessAdaptorBase
+	public class ClaimTypeChangeOptionAdaptor : BusinessAdaptorBase, IClaimTypeChangeOptionAdaptor
 	{
 		public ClaimTypeChangeOptionAdaptor()
 		{
@@ -29,29 +29,24 @@ namespace Utilities.Infrastructure
 		/// </param>
 		/// <param name="p_objErrOut">Error(s) encountered while executing the function</param>
 		/// <returns>Success -True or Failure -false in execution of the function</returns>
-		public bool Get(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut)
+		public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
 		{
-			ClaimTypeChangeOption objOption=null;	
 			try
 			{
-				objOption=new ClaimTypeChangeOption(connectionString, base.ClientId, configKeys, connectionStringKeys);
-				p_objXmlOut=objOption.Get(p_objXmlIn);
+				ClaimTypeChangeOption objOption = new ClaimTypeChangeOption(connectionString, base.ClientId, configKeys, connectionStringKeys);
+				p_objXmlOut = objOption.Get(p_objXmlIn);
 				return true;
 
 			}
-			catch( RMAppException p_objException )
+			catch (RMAppException p_objException)
 			{
-				p_objErrOut.Add(p_objException,BusinessAdaptorErrorType.Error);
+				p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			catch(Exception p_objException)
-			{			
-				p_objErrOut.Add(p_objException,Globalization.GetString("ClaimTypeChangeOptionAdaptor.Get.Error", base.ClientId),BusinessAdaptorErrorType.Error);
-				return false;
-			}
-			finally
+			catch (Exception p_objException)
 			{
-				objOption=null;
+				p_objErrOut.Add(p_objException, Globalization.GetString("ClaimTypeChangeOptionAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+				return false;
 			}
 		}
 		/// <summary>
@@ -64,31 +59,26 @@ namespace Utilities.Infrastructure
 		/// </param>
 		/// <param name="p_objErrOut">Error(s) encountered while executing the function</param>
 		/// <returns>Success -True or Failure -false in execution of the function</returns>
-		public bool Delete(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut)
+		public bool Delete(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
 		{
-			ClaimTypeChangeOption objOption=null;	
 			try
 			{
-				objOption=new ClaimTypeChangeOption(connectionString, base.ClientId, configKeys, connectionStringKeys);
+				ClaimTypeChangeOption objOption = new ClaimTypeChangeOption(userLogin.objRiskmasterDatabase.ConnectionString, base.ClientId, configJson, ConnectionStringKeys);
 				objOption.Delete(p_objXmlIn);
 				return true;
 			}
-			catch( RMAppException p_objException )
+			catch (RMAppException p_objException)
 			{
-				p_objErrOut.Add(p_objException,BusinessAdaptorErrorType.Error);
+				p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			catch(Exception p_objException)
-			{			
-				p_objErrOut.Add(p_objException,Globalization.GetString("ClaimTypeChangeOptionAdaptor.Delete.Error", base.ClientId),BusinessAdaptorErrorType.Error);
-				return false;
-			}
-			finally
+			catch (Exception p_objException)
 			{
-				objOption=null;
+				p_objErrOut.Add(p_objException, Globalization.GetString("ClaimTypeChangeOptionAdaptor.Delete.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+				return false;
 			}
 		}
-		
+
 		/// <summary>
 		/// Saves the claim type information
 		/// </summary>
@@ -99,28 +89,23 @@ namespace Utilities.Infrastructure
 		/// </param>
 		/// <param name="p_objErrOut">Error(s) encountered while executing the function</param>
 		/// <returns>Success -True or Failure -false in execution of the function</returns>
-		public bool Save(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut)
+		public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
 		{
-			ClaimTypeChangeOption objOption=null;		
 			try
 			{
-				objOption=new ClaimTypeChangeOption(connectionString, base.ClientId, configKeys, connectionStringKeys);
+				ClaimTypeChangeOption objOption = new ClaimTypeChangeOption(userLogin.objRiskmasterDatabase.ConnectionString, base.ClientId, configJson, ConnectionStringKeys);
 				objOption.Save(p_objXmlIn);
 				return true;
 			}
-			catch( RMAppException p_objException )
+			catch (RMAppException p_objException)
 			{
-				p_objErrOut.Add(p_objException,BusinessAdaptorErrorType.Error);
+				p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			catch(Exception p_objException)
-			{			
-				p_objErrOut.Add(p_objException,Globalization.GetString("ClaimTypeChangeOptionAdaptor.Save.Error", base.ClientId),BusinessAdaptorErrorType.Error);
-				return false;
-			}
-			finally
+			catch (Exception p_objException)
 			{
-				objOption=null;
+				p_objErrOut.Add(p_objException, Globalization.GetString("ClaimTypeChangeOptionAdaptor.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+				return false;
 			}
 		}
 	}
