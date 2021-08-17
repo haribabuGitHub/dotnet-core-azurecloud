@@ -1030,7 +1030,8 @@ input[type="search"] {
 /* Scrollbar Styling */
 
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 8px!important;
+  height: 8px!important;
 }
 
 ::-webkit-scrollbar-track {
@@ -1368,7 +1369,7 @@ dxc-input-text .mat-form-field-wrapper {
 //   box-shadow: 0 2px 0 0px var(--high-light-text-color) !important;
 // }
 
-* {
+*:not(.ag-grid *){
   scroll-behavior: smooth !important;
 }
 
