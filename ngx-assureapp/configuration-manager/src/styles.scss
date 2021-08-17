@@ -954,11 +954,11 @@ input::-webkit-search-cancel-button {
   display: none;
 }
 
-input:-moz-placeholder {
+dxc-orghlookup input:-moz-placeholder {
   color: #999;
 }
 
-input::-webkit-input-placeholder {
+dxc-orghlookup input::-webkit-input-placeholder {
   color: #999;
 }
 
@@ -1410,8 +1410,8 @@ h5:focus {
   box-shadow: none !important;
 }
 
-.mat-chip-list-wrapper input.mat-input-element {
-  margin: 13px !important;
+ .mat-chip-list-wrapper input.mat-input-element {
+   margin: 13px !important;
 }
 
 .mat-form-field-wrapper {
@@ -1528,9 +1528,9 @@ tr.example-element-row:not(.example-expanded-row):hover {
   box-shadow: none !important;
 }
 
-.mat-chip-list-wrapper input.mat-input-element {
+ .mat-chip-list-wrapper input.mat-input-element {
   margin: 9px !important;
-}
+ }
 
 .mat-form-field-wrapper {
   box-shadow: none !important;
@@ -2229,11 +2229,11 @@ textarea.mat-input-element.cdk-textarea-autosize {
   color: var(--text-muted-color) !important;
 }
 
-input::-webkit-input-placeholder {
+dxc-orghlookup input::-webkit-input-placeholder {
   color: var(--text-muted-color) !important;
 }
 
-input:-moz-placeholder {
+dxc-orghlookup input:-moz-placeholder {
   color: var(--text-muted-color) !important;
 }
 
@@ -2299,29 +2299,6 @@ dxc-baselookup .mat-form-field-appearance-legacy .mat-form-field-wrapper {
 .mat-step-icon .mat-icon {
   color: var(--card-bg-color) !important;
 }
-
-.btn-movetosearch {
-  border-color: var(--border_color) !important;
-  background: var(--sub_head_color)!important;
-}
-
-.btn-outline-secondary:focus, .btn-outline-secondary.focus {
-    box-shadow: none !important;
-}
-.btn-outline-secondary:hover {
-    color: var(--text-muted-color) !important;
-    background-color: var(--background_color) !important;
-    
-}
-
-.step-style{
-        overflow: auto;
-        width: 100%;
-        height: 40vh;
-        padding: 0;
-        border-color: var(--searchbackground);
-    }
-
 textarea.mat-input-element.cdk-textarea-autosize {
   padding-top: 1.5rem !important;
   margin-top: -1.5rem !important;
@@ -2329,11 +2306,22 @@ textarea.mat-input-element.cdk-textarea-autosize {
 pre {
   color: var(--text-muted-color) !important;
 }
-  .CodeMirror-line span.cm-error {
-    background: var(--date-pickerSelectedDateBackgroundColor);
-    color: var(--date-selected-pickerFontColor) !important;
+.CodeMirror-line span.cm-error {
+  background: var(--date-pickerSelectedDateBackgroundColor);
+  color: var(--date-selected-pickerFontColor) !important;
 }
 .scriptBtnHeight button {
-  padding:0rem !important;
+  padding: 0rem !important;
 }
 
+.caln-btn button {
+  margin: -0.4rem 0rem -0.4rem 0rem !important;
+  padding: 0rem !important;
+  min-height: 43px !important;
+}
+.css-5uu2z {
+  margin:0rem !important;
+}
+dxc-select .mat-select-trigger {
+  height:32px !important;
+}
