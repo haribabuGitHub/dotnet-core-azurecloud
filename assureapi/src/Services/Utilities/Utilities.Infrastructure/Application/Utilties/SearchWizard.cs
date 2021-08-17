@@ -652,6 +652,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             StringBuilder sql = null;
             int iLangCode = 0;
             string sPageId = string.Empty;
+            Dictionary<string, string> strDictResourceValues = new Dictionary<string, string>();
+
             try
             {
                 sLangCode = ((XmlElement)p_objXmlDoc.SelectSingleNode("//LangId")).InnerText;
@@ -672,7 +674,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 iCatId = objElm != null ? Conversion.ConvertStrToInteger(objElm.InnerText) : 0;
 
-                SetParentSrchAttribute(iLangCode, iCatId, p_objXmlDoc, sPageId, objSys, bUseMulAddresses);
+                SetParentSrchAttribute(iLangCode, iCatId, p_objXmlDoc, sPageId, objSys, bUseMulAddresses,ref strDictResourceValues);
 
                 objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//Label2");
                 objFirstAccessStep2 = (XmlElement)p_objXmlDoc.SelectSingleNode("//Step2FirstAccess");
@@ -700,7 +702,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         sql = sql.AppendFormat(" WHERE SEARCH_VIEW_DEF.FIELD_ID=SEARCH_DICTIONARY.FIELD_ID AND SUPP_FIELD_FLAG=0 AND SEARCH_VIEW_DEF.VIEW_ID ={0} ", iViewId);
                     }
                     sql = sql.Append(" ORDER BY SEQNUM");
-                    SetUpdateFldsToDispAttributes(iCatId, sql, p_objXmlDoc, objFirstAccessStep2, objFirstAccessStep3, objSys);
+                    SetUpdateFldsToDispAttributes(iCatId, sql, p_objXmlDoc, objFirstAccessStep2, objFirstAccessStep3, objSys, strDictResourceValues);
                 }
 
                 if (objElm.InnerText == p_objXmlDoc.SelectSingleNode("//OriginalType").InnerText)
@@ -728,7 +730,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="p_objXmlDoc"></param>
         /// <param name="objFirstAccessStep2"></param>
         /// <param name="objFirstAccessStep3"></param>
-        /// <param name="strDictResourceValues"></param>        public void SetUpdateFldsToDispAttributes(int iCatId, StringBuilder sql, XmlDocument p_objXmlDoc, XmlElement objFirstAccessStep2, XmlElement objFirstAccessStep3, SysSettings objSys)
+        /// <param name="strDictResourceValues"></param>        public void SetUpdateFldsToDispAttributes(int iCatId, StringBuilder sql, XmlDocument p_objXmlDoc, XmlElement objFirstAccessStep2, XmlElement objFirstAccessStep3, SysSettings objSys, Dictionary<string, string> strDictResourceValues)
         {
             XmlElement objFldsToDisp = null;
             XmlElement objFldsToSrch = null;
@@ -758,25 +760,36 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             break;
                     }
                 }
-                Dictionary<string, string> dCollectionFileds = new Dictionary<string, string>{
+                Dictionary<string, string> dCollectionFileds = SearchFields(iCatId, objRdr);
+                if (objRdr.GetInt32("ITEM_TYPE") == 0 && objFirstAccessStep2.InnerText == "true")
+                {
+                    SetValuesobjFldsToSrch(p_objXmlDoc, iCatId, objFldsToSrch, dCollectionFileds, strDictResourceValues);
+                }
+                else if (objRdr.GetInt32("ITEM_TYPE") != 0 && objFirstAccessStep3.InnerText == "true")
+                {
+                    SetValueFldsToDispAttributes(p_objXmlDoc, iCatId, objFldsToDisp, dCollectionFileds, strDictResourceValues);
+                }
+
+            }
+        }
+
+        /// <summary>
+        /// Search Fields.
+        /// </summary>
+        /// <param name="iCatId">Category Id.</param>
+        /// <param name="objRdr">Reader Object.</param>
+        /// <returns></returns>
+        private static Dictionary<string, string> SearchFields(int iCatId, DbReader objRdr)
+        {
+            return new Dictionary<string, string>{
                     { "QUERY_FIELD_TYPE", objRdr.GetInt32("QUERY_FIELD_TYPE").ToString() },
                     { "ITEM_TYPE", objRdr.GetInt32("ITEM_TYPE").ToString() },
                     { "SUPP_FIELD_FLAG", objRdr.GetInt32("SUPP_FIELD_FLAG").ToString() },
                     { "IS_REQUIRED", objRdr.GetInt16("IS_REQUIRED").ToString() },
-                    { "DISPLAY_CAT", objRdr.GetString("DISPLAY_CAT") },
+                    { "DISPLAY_CAT", iCatId != 20 ? objRdr.GetString("DISPLAY_CAT").ToString() : string.Empty },
                     { "FIELD_DESC", objRdr.GetString("FIELD_DESC").ToString() },
                     { "FIELD_ID", objRdr.GetInt32("FIELD_ID").ToString() }
                 };
-                if (objRdr.GetInt32("ITEM_TYPE") == 0 && objFirstAccessStep2.InnerText == "true")
-                {
-                    SetValuesobjFldsToSrch(p_objXmlDoc, iCatId, objFldsToSrch, dCollectionFileds);
-                }
-                else if (objRdr.GetInt32("ITEM_TYPE") != 0 && objFirstAccessStep3.InnerText == "true")
-                {
-                    SetValueFldsToDispAttributes(p_objXmlDoc, iCatId, objFldsToDisp, dCollectionFileds);
-                }
-
-            }
         }
 
         /// <summary>
@@ -786,7 +799,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="iCatId"></param>
         /// <param name="objFldsToDisp"></param>
         /// <param name="dCollectionFileds"></param>
-        public void SetValueFldsToDispAttributes(XmlDocument p_objXmlDoc, int iCatId, XmlElement objFldsToDisp, Dictionary<string, string> dCollectionFileds)
+        public void SetValueFldsToDispAttributes(XmlDocument p_objXmlDoc, int iCatId, XmlElement objFldsToDisp, Dictionary<string, string> dCollectionFileds, Dictionary<string, string> strDictResourceValues)
         {
             XmlElement objNewElm = null;
             string sFieldName = string.Empty;
@@ -794,7 +807,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sCatName = string.Empty;
             string sTableName = string.Empty;
             const string SearchKeyword = "srh";
-            Dictionary<string, string> strDictResourceValues = new Dictionary<string, string>();
             objNewElm = p_objXmlDoc.CreateElement("FieldToDisplay");
             objNewElm.SetAttribute("id", dCollectionFileds.FirstOrDefault(x => x.Key.Contains("FIELD_ID")).Value.ToString());
             sFieldName = dCollectionFileds.FirstOrDefault(x => x.Key.Contains("FIELD_DESC")).Value.ToString();
@@ -835,7 +847,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="iCatId"></param>
         /// <param name="objFldsToSrch"></param>
         /// <param name="dCollectionFileds"></param>
-        public void SetValuesobjFldsToSrch(XmlDocument p_objXmlDoc, int iCatId, XmlElement objFldsToSrch, Dictionary<string, string> dCollectionFileds)
+        public void SetValuesobjFldsToSrch(XmlDocument p_objXmlDoc, int iCatId, XmlElement objFldsToSrch, Dictionary<string, string> dCollectionFileds, Dictionary<string, string> strDictResourceValues)
         {
             XmlElement objNewElm = null;
             string sFieldName = string.Empty;
@@ -843,8 +855,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             string sCatName = string.Empty;
             string sTableName = string.Empty;
             const string SearchKeyword = "srh";
-            Dictionary<string, string> strDictResourceValues = new Dictionary<string, string>();
-
+            
             objNewElm = p_objXmlDoc.CreateElement("FieldToSearch");
             objNewElm.SetAttribute("id", dCollectionFileds.FirstOrDefault(x => x.Key.Contains("FIELD_ID")).Value.ToString());
 
@@ -882,9 +893,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objFldsToSrch.AppendChild(objNewElm);
         }
 
-		/// <summary>		/// Set Parent SrchAttribute		/// </summary>		/// <param name="iLangCode"></param>		/// <param name="iCatId"></param>		/// <param name="p_objXmlDoc"></param>		/// <param name="sPageId"></param>		/// <param name="objSys"></param>		/// <param name="bUseMulAddresses"></param>		        public void SetParentSrchAttribute(int iLangCode, int iCatId, XmlDocument p_objXmlDoc, string sPageId, SysSettings objSys,bool bUseMulAddresses)
+		/// <summary>		/// Set Parent SrchAttribute		/// </summary>		/// <param name="iLangCode"></param>		/// <param name="iCatId"></param>		/// <param name="p_objXmlDoc"></param>		/// <param name="sPageId"></param>		/// <param name="objSys"></param>		/// <param name="bUseMulAddresses"></param>		        public void SetParentSrchAttribute(int iLangCode, int iCatId, XmlDocument p_objXmlDoc, string sPageId, SysSettings objSys,bool bUseMulAddresses, ref Dictionary<string, string> strDictResourceValues)
 		{				
-			Dictionary<string, string> strDictResourceValues = new Dictionary<string, string>();            
 			string sSQL = string.Empty;            
 			string sTableName = "";
 			string sResourceVal = string.Empty;
