@@ -411,7 +411,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 	 }
 	 else
 	 {
-		 this.fieldCategoryList.length = 0;
+		 this.fieldCategoryList = [];
 	 }
 
   }
@@ -723,7 +723,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 	 }
 	 else
 	 {
-		this.stepTableData.length = 0; 
+		this.stepTableData = []; 
 	 }
    
 
