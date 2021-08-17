@@ -580,11 +580,12 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
   
   removeDisplayField(item: any): void
   {
-	   this.claimsForm.markAsDirty(); 
 	   if(this.claimsForm.value.selectedDisplayCategoryField && this.claimsForm.value.selectedDisplayCategoryField.length == 1 && item)
 		  
 		{
-			this.selectedDisplaytoSearch = this.selectedDisplaytoSearch.filter(element => element !== item);  
+			this.selectedDisplaytoSearch = this.selectedDisplaytoSearch.filter(element => element !== item); 
+          this.claimsForm.markAsTouched();
+          this.claimsForm.markAsDirty();			
 		}
 	   else
 		  {
