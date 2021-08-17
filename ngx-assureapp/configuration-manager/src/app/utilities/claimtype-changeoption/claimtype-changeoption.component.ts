@@ -3,6 +3,7 @@ import {
 } from '@angular/common/http';
 import {
   Component,
+  OnDestroy,
   OnInit,
   ViewChild
 } from '@angular/core';
@@ -36,7 +37,7 @@ import {
   List
 } from 'immutable';
 import {
-  Subject
+  Subject, Subscription
 } from 'rxjs';
 import {
   take,
@@ -109,9 +110,9 @@ const IncludeAutochecksRequest: IRequest = {
   styleUrls: ['./claimtype-changeoption.component.scss'],
   providers: [ClaimTypeChangeOptionDataService]
 })
-export class ClaimtypeChangeoptionComponent implements OnInit {
+export class ClaimtypeChangeoptionComponent implements OnInit, OnDestroy {
   public claimsForm: FormGroup;
-  toolbarList: Array < any > ;
+  toolbarList: Array<any>;
   resourceRequest = ResourceRequest;
   GridModeValues = GridMode;
   resources: any;
@@ -120,7 +121,6 @@ export class ClaimtypeChangeoptionComponent implements OnInit {
   claimtypecreateReq: IRequest = InterfaceCodeCreateReq;
   claimtypeeditReq: IRequest = InterfaceCodeEditReq;
   claimtypegetReq: IRequest = InterfaceCodeReq;
-  resourceSubscription: Subject < boolean > = new Subject();
   lblTransReserveInterfaceNamedr: string = '';
   lblTrmHeader: string = '';
   transactionReserveMapping: string = '';
@@ -130,8 +130,10 @@ export class ClaimtypeChangeoptionComponent implements OnInit {
   message: {
     [key: string]: string
   };
-  columns: Array < string > ;
+  columns: Array<string>;
   allowUpdate: boolean = false;
+  dataSubscription: Subscription;
+  resourceSubscription: Subscription;
 
   @ViewChild('crudgridcomponent', {
     static: false
@@ -178,7 +180,7 @@ export class ClaimtypeChangeoptionComponent implements OnInit {
     url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'PSO_YES_NO'))
     this.includeAutochecksRequest.url = url;
 
-    this.helper.ClaimTypeChangeOption().pipe(take(1)).subscribe((response: any) => {
+    this.dataSubscription = this.helper.ClaimTypeChangeOption().pipe(take(1)).subscribe((response: any) => {
       this.allowUpdate = false;
       if (response._options && response._options.links) {
         response._options.links.forEach(element => {
@@ -191,13 +193,17 @@ export class ClaimtypeChangeoptionComponent implements OnInit {
     });
 
   }
+  ngOnDestroy(): void {
+    this.resourceSubscription.unsubscribe();
+    this.dataSubscription.unsubscribe();
+  }
   ngOnInit(): void {
     this.columns = ['lob', 'curClaimType', 'newClaimType', 'trigType', 'incSchChecks'];
     this.claimsForm = this.fb.group({
       claimTypeChangeOption: new FormControl('')
     });
 
-    this.helper.getResource().subscribe((data: any) => {
+    this.resourceSubscription = this.helper.getResource().subscribe((data: any) => {
       this.resources = data._embedded.pageResources;
       this.message = {
         deleteSuccess: this.resources.lblDeleted.description,
@@ -304,7 +310,7 @@ export class ClaimtypeChangeoptionComponent implements OnInit {
     isApplyChangeEvent: true
   };
 
-  upsertFields: List < IFieldsBaseProperties > = List([
+  upsertFields: List<IFieldsBaseProperties> = List([
     this.lineOfBusinessField,
     this.curClaimTypeField,
     this.newClaimTypeField,
@@ -332,16 +338,16 @@ export class ClaimtypeChangeoptionComponent implements OnInit {
     isError: boolean,
     msg: string
   }) {
-    if (form.controls.lobId.value ?.id == null) {
+    if (form.controls.lobId.value?.id == null) {
       error.isError = true;
       error.msg = this.resources.lblLobrq.description;
-    } else if (form.controls.curClaimTypeId.value ?.id == null) {
+    } else if (form.controls.curClaimTypeId.value?.id == null) {
       error.isError = true;
       error.msg = this.resources.lblCurrentClaimtyperq.description;
-    } else if (form.controls.newClaimTypeId.value ?.id == null) {
+    } else if (form.controls.newClaimTypeId.value?.id == null) {
       error.isError = true;
       error.msg = this.resources.lblNewClaimtyperq.description;
-    } else if (form.controls.trigTypeId.value ?.id == null) {
+    } else if (form.controls.trigTypeId.value?.id == null) {
       error.isError = true;
       error.msg = this.resources.lblTrigTranstyperq.description;
     }
