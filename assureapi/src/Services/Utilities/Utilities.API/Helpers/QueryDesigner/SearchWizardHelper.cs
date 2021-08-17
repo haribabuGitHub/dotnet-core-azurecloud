@@ -350,6 +350,7 @@ namespace Utilities.API.Helpers.QueryDesigner
             XmlDocument xmlServiceDoc = new XmlDocument();
             XmlDocument xmlTemplate = SearchTemplateHelper.LoadSearchWizardTemplate(SearchPageId, languageCode, viewId);
             searchWizardAdaptor.GetStep1(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, clientId, configKeys, connectionStringKeys);
+            searchWizardAdaptor.GetAdmTrckStep(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, clientId, configKeys, connectionStringKeys);
             searchWizardAdaptor.GetStep2n3(xmlDocumentOut, ref xmlDocumentOut1, ref businessAdaptorErrors, objUserLogin, clientId, configKeys, connectionStringKeys);
             searchWizardAdaptor.GetStep4(xmlDocumentOut1, ref xmlDocumentOut2, ref businessAdaptorErrors, objUserLogin, clientId, configKeys, connectionStringKeys);
 
@@ -426,6 +427,15 @@ namespace Utilities.API.Helpers.QueryDesigner
             {
                 querySearchListResponse.SelectedUserGroups = FillUsers(xmlServiceDoc.SelectSingleNode("Document/SearchWizard/UsersPermitted/listrow"));
                 querySearchListResponse.SelectedUserGroups = querySearchListResponse.SelectedUserGroups + "|" + FillUsers(xmlServiceDoc.SelectSingleNode("Document/SearchWizard/GroupsPermitted/listrow"));
+            }
+
+            if (querySearchListResponse.SelectedSearchType == 20)
+            {
+                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("Document/SearchWizard/AdmTable/level[@selected='1']");
+                if (objXmlSourceElement != null)
+                {
+                    querySearchListResponse.SelectedAdminTable = objXmlSourceElement.GetAttribute("id");
+                }
             }
         }
 
