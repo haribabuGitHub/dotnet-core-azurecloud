@@ -162,10 +162,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     if (objDbconn.DatabaseType.ToString() == Constants.DB_ORACLE)
                     {
                         bCaseInSens = IsCaseInSensitveSearch();
-                        sSQL = !bCaseInSens ? "SELECT CAT_ID,VIEW_ID,VIEW_NAME,SYSTEM_SEARCH FROM SEARCH_VIEW ORDER BY VIEW_NAME" : "SELECT CAT_ID,VIEW_ID,VIEW_NAME,SYSTEM_SEARCH FROM SEARCH_VIEW ORDER BY UPPER(VIEW_NAME)";
+                        sSQL = !bCaseInSens ? "SELECT CAT_ID,VIEW_ID,VIEW_NAME,DYNAMIC_SEARCH FROM SEARCH_VIEW ORDER BY VIEW_NAME" : "SELECT CAT_ID,VIEW_ID,VIEW_NAME,DYNAMIC_SEARCH FROM SEARCH_VIEW ORDER BY UPPER(VIEW_NAME)";
                     }
                     else
-                        sSQL = "SELECT CAT_ID,VIEW_ID,VIEW_NAME,SYSTEM_SEARCH FROM SEARCH_VIEW ORDER BY VIEW_NAME";
+                        sSQL = "SELECT CAT_ID,VIEW_ID,VIEW_NAME,DYNAMIC_SEARCH FROM SEARCH_VIEW ORDER BY VIEW_NAME";
                 }
 
                 bool.TryParse(RMConfigurationManager.GetAppSetting(configKeys, "DisplayMobileSearchOnUI", m_sConStr, m_iClientId).ToString(), out bool bMobileSearchOnUI);
@@ -323,7 +323,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             objNewElm.SetAttribute("SearchId", objRdr.GetInt32("VIEW_ID").ToString());
                             objNewElm.SetAttribute("SearchName", objRdr.GetString("VIEW_NAME"));
                             sSearchInterface = GetSearchInterfaceName(objRdr, objNewElm, sSearchInterface);
-                            objNewElm.SetAttribute("IsDynamicSearch", Conversion.ConvertObjToStr(objRdr.GetValue("SYSTEM_SEARCH")));
+                            objNewElm.SetAttribute("IsDynamicSearch", Conversion.ConvertObjToStr(objRdr.GetValue("DYNAMIC_SEARCH")));
                             objNewElm.SetAttribute("searchinterface", sSearchInterface);
                             objCatNod.AppendChild(objNewElm);
                             iCurCatId = objRdr.GetInt32("CAT_ID");
@@ -357,7 +357,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private string GetSearchInterfaceName(DbReader objRdr, XmlElement objNewElm, string sSearchInterface)
         {
-            if (Conversion.ConvertObjToBool(objRdr.GetValue("SYSTEM_SEARCH"), m_iClientId))
+            if (Conversion.ConvertObjToBool(objRdr.GetValue("DYNAMIC_SEARCH"), m_iClientId))
             {
                 using DbReader objSubRdr = DbFactory.GetDbReader(m_sConStr, "SELECT INTERFACE_NAME FROM SEARCH_INTERFACE WHERE VIEW_ID=" + objRdr.GetInt32("VIEW_ID"));
                 while (objSubRdr.Read())
