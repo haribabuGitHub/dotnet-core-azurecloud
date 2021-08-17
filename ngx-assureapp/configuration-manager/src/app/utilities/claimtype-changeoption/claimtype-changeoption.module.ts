@@ -1,7 +1,4 @@
 import {
-  NgxMarkjsModule
-} from 'ngx-markjs';
-import {
   FormsModule,
   ReactiveFormsModule
 } from '@angular/forms';
@@ -18,16 +15,10 @@ import {
   DxcPageErrorsModule,
   DxcButtonModule,
   DxcCrudTableModule,
-  DxcDialogModule,
   DxcLabelModule,
   DxcModalFormModule,
-  DxcListSearchModule,
   DxcLookupModule,
-  DxcListModule,
   DxcResourceModule,
-  DxcSearchModule,
-  DxcToolbarModule,
-  DxcSubHeadingModule
 } from '@dxc-technology/halstack-angular';
 import {
   ClaimtypeChangeoptionRoutes
@@ -37,16 +28,9 @@ import {
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
-    NgxMarkjsModule,
-    DxcToolbarModule,
-    DxcListModule,
-    DxcSubHeadingModule,
-    DxcSearchModule,
     DxcResourceModule,
     ClaimtypeChangeoptionRoutes,
     DxcModalFormModule,
-    DxcDialogModule,
-    DxcListSearchModule,
     DxcLabelModule,
     DxcButtonModule,
     DxcLookupModule,
