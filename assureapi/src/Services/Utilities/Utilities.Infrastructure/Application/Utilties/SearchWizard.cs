@@ -763,7 +763,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     { "ITEM_TYPE", objRdr.GetInt32("ITEM_TYPE").ToString() },
                     { "SUPP_FIELD_FLAG", objRdr.GetInt32("SUPP_FIELD_FLAG").ToString() },
                     { "IS_REQUIRED", objRdr.GetInt16("IS_REQUIRED").ToString() },
-                    { "DISPLAY_CAT", objRdr.GetString("DISPLAY_CAT") },
+                    { "DISPLAY_CAT", iCatId != 20 ? objRdr.GetString("DISPLAY_CAT").ToString() : string.Empty },
                     { "FIELD_DESC", objRdr.GetString("FIELD_DESC").ToString() },
                     { "FIELD_ID", objRdr.GetInt32("FIELD_ID").ToString() }
                 };
