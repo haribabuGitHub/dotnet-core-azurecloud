@@ -476,7 +476,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 	 }
 	 else
 	 {
-		 this.fieldCategoryList.length = 0;
+		 this.fieldCategoryList = [];
 	 }
 
   }
@@ -625,6 +625,40 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
      const data = this.selectedFieldtoSearch;
      this.selectedFieldtoSearch = [...data];
    }
+   
+	removeSearchField(item: any): void
+  {
+	  if(this.claimsForm.value.selectedSearchField && this.claimsForm.value.selectedSearchField.length == 1 && item)
+		  
+		{
+			this.selectedFieldtoSearch = this.selectedFieldtoSearch.filter(element => element !== item);
+          this.claimsForm.markAsTouched();
+          this.claimsForm.markAsDirty();
+			
+		}
+	   else
+		  {
+			  this.messageService.Error(this.resources.selectedFieldAlert.description);
+          return; 
+		  }
+  }
+  
+  removeDisplayField(item: any): void
+  {
+	   if(this.claimsForm.value.selectedDisplayCategoryField && this.claimsForm.value.selectedDisplayCategoryField.length == 1 && item)
+		  
+		{
+			this.selectedDisplaytoSearch = this.selectedDisplaytoSearch.filter(element => element !== item); 
+          this.claimsForm.markAsTouched();
+          this.claimsForm.markAsDirty();			
+		}
+	   else
+		  {
+			  this.messageService.Error(this.resources.selectedFieldAlert.description);
+          return; 
+		  }
+  }
+	
   
        moveDisplayFieldUp(element) {
 		    this.claimsForm.markAsDirty(); 
@@ -754,7 +788,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 	 }
 	 else
 	 {
-		this.stepTableData.length = 0; 
+		this.stepTableData = []; 
 	 }
    
 
