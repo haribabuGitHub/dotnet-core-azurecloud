@@ -1,0 +1,22 @@
+<dxc-modal-form [formName]="claimsForm" [ariaLabel]="resources | resource: 'lblClaimTypeChangeOption'" novalidate>
+  <div class="form-group" [formGroup]="claimsForm">
+    <div class="col-12 card-body-right-conten">
+      <div class="card  claims-content-section card-content-align sys-content-main">
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-12">
+              <dxc-crud-table #crudgridcomponent formControlName="claimTypeChangeOption" dataNodeName="claimType"
+                [columns]="columns" [editableColumns]="upsertFields" [columnWidth]="resourceWidth"
+                [isAddRequired]="allowUpdate" [editRequest]="claimtypeeditReq" [isEditRequired]="allowUpdate"
+                [searchable]="true" [resource]="message" [sourceRequest]="claimtypegetReq"
+                [createRequest]="claimtypecreateReq" [deleteRequest]="claimtypedeleteRequest"
+                [isDeleteRequired]="allowUpdate" [parentForm]="claimsForm"
+                (formControlUpdater)="formControlUpdater($event)" [requiredField]="columns" uniqueIdentifier="rowId">
+              </dxc-crud-table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</dxc-modal-form>
