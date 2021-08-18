@@ -142,7 +142,7 @@ namespace ClaimsUtilitiesFLMaxRateTestProject
         public void Test_UpdateFLMaxRate()
         {
             FLMaxRate fLMaxRateSetup = new FLMaxRate();
-            OkObjectResult result = this.controller.UpdateMaxRate(0, fLMaxRateSetup) as OkObjectResult;
+            OkObjectResult result = this.controller.UpdateMaxRate(fLMaxRateSetup, 0) as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not null.");
         }

@@ -74,6 +74,8 @@ namespace Utilities.API
             services.AddTransient<IFLMaxRate, FLMaxRateHelper>();
             services.AddTransient<IOccurenceParameter, OccurenceParmHelper>();
             services.AddTransient<IFroiPreparerInfoAdaptor, FroiPreparerInfoAdaptor>();
+            services.AddTransient<IClaimTypeChangeOptionsAdaptor, ClaimTypeChangeOptionsAdaptor>();
+            services.AddTransient<IClaimTypeChangeOptionAdaptor, ClaimTypeChangeOptionAdaptor>();
             services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
             services.AddTransient<ICommonService, CommonService>();
         }
