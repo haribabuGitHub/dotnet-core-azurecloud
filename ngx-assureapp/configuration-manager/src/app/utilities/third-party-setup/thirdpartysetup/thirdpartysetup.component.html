@@ -58,7 +58,7 @@
                                       attr.aria-label="{{list.processName + tttbalemap}}"
                                       attr.aria-describedby="id_{{list.processName}}" role="button" class="txt-none"
                                       tooltip-placement="bottom-left" skipLocationChange="true"
-                                      routerLink="../processcodemapping/{{list.processRowID}}">
+                                      routerLink="../processcodemapping/{{list.processRowID}}" [queryParams]="{'isallowadd':isSavePermitted, 'processname':list.processName}">
                                       <i class="material-icons material-icons-clr tps-icn"
                                         [matTooltip]="tttbalemap">playlist_add</i>
                                     </a>
@@ -74,7 +74,7 @@
                                       attr.aria-label="{{list.processName + ttinterfacemap}}"
                                       attr.aria-describedby="id_{{list.processName}}" role="button"
                                       skipLocationChange="true"
-                                      routerLink="../intefacecodemapping/{{list.processRowID}}">
+                                      routerLink="../intefacecodemapping/{{list.processRowID}}" [queryParams]="{'isallowadd':isSavePermitted}">
                                       <i class="material-icons material-icons-clr tps-icn"
                                         [matTooltip]="ttinterfacemap">post_add</i>
                                     </a>

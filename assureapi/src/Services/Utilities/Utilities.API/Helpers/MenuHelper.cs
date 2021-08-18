@@ -183,6 +183,11 @@ namespace Utilities.API.Helpers
         private const int FLMAXRATEFUNCID = 7500000;
 
         /// <summary>
+        /// Claimtypechangeoption  Setup.
+        /// </summary>
+        private const int CLAIMTYPE = 7400000;
+
+        /// <summary>
         /// Lock Object.
         /// </summary>
         private static readonly object LockObject = new object();
@@ -304,6 +309,7 @@ namespace Utilities.API.Helpers
                 "flmaxrate" => objHelper.GetSecuritySettings(FLMAXRATEFUNCID, 1, userLogin.ClientId, userLogin),
                 "occurenceparameter" => objHelper.GetSecuritySettings(OPSFUNCID, 1, userLogin.ClientId, userLogin),
                 "froipreparerinfo" => objHelper.GetSecuritySettings(FROIPPREPARERFUNCID, 1, userLogin.ClientId, userLogin),
+                "claimtypechangeoption" => objHelper.GetSecuritySettings(CLAIMTYPE, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;

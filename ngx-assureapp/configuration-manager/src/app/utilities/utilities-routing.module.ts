@@ -80,7 +80,11 @@ const routes: Routes = [{
 	  {
       path: 'preparerinfo',
       loadChildren: () => import('./froijurispreparerinfo/froi-juris-preparerinfo.module').then(m => m.FroiJurisPreparerinfoModule)
-    } 
+    },
+    {
+      path: 'claimtypechangeoptions', data: { title: 'claimtypechangeoptionsetup' },
+      loadChildren: () => import('./claimtype-changeoption/claimtype-changeoption.module').then(m => m.ClaimtypeChangeoptionModule)
+    },
   ]
 }];
 

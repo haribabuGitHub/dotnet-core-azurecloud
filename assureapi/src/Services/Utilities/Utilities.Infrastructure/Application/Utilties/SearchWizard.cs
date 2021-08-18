@@ -730,7 +730,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="p_objXmlDoc"></param>
         /// <param name="objFirstAccessStep2"></param>
         /// <param name="objFirstAccessStep3"></param>
-        /// <param name="strDictResourceValues"></param>        public void SetUpdateFldsToDispAttributes(int iCatId, StringBuilder sql, XmlDocument p_objXmlDoc, XmlElement objFirstAccessStep2, XmlElement objFirstAccessStep3, SysSettings objSys, Dictionary<string, string> strDictResourceValues)
+        /// <param name="strDictResourceValues"></param>
+        public void SetUpdateFldsToDispAttributes(int iCatId, StringBuilder sql, XmlDocument p_objXmlDoc, XmlElement objFirstAccessStep2, XmlElement objFirstAccessStep3, SysSettings objSys, Dictionary<string, string> strDictResourceValues)
         {
             XmlElement objFldsToDisp = null;
             XmlElement objFldsToSrch = null;
@@ -761,6 +762,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
                 }
                 Dictionary<string, string> dCollectionFileds = SearchFields(iCatId, objRdr);
+
                 if (objRdr.GetInt32("ITEM_TYPE") == 0 && objFirstAccessStep2.InnerText == "true")
                 {
                     SetValuesobjFldsToSrch(p_objXmlDoc, iCatId, objFldsToSrch, dCollectionFileds, strDictResourceValues);
@@ -771,6 +773,26 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
 
             }
+        }
+
+        /// <summary>
+        /// Search Fields.
+        /// </summary>
+        /// <param name="iCatId">Category Id.</param>
+        /// <param name="objRdr">Reader Object.</param>
+        /// <returns></returns>
+        private static Dictionary<string, string> SearchFields(int iCatId, DbReader objRdr)
+        {
+            return new Dictionary<string, string>{
+                    { "QUERY_FIELD_TYPE", objRdr.GetInt32("QUERY_FIELD_TYPE").ToString() },
+                    { "ITEM_TYPE", objRdr.GetInt32("ITEM_TYPE").ToString() },
+                    { "SUPP_FIELD_FLAG", objRdr.GetInt32("SUPP_FIELD_FLAG").ToString() },
+                    { "IS_REQUIRED", objRdr.GetInt16("IS_REQUIRED").ToString() },
+                    { "DISPLAY_CAT", iCatId != 20 ? objRdr.GetString("DISPLAY_CAT").ToString() : string.Empty },
+                    { "FIELD_DESC", objRdr.GetString("FIELD_DESC").ToString() },
+                    { "FIELD_ID", objRdr.GetInt32("FIELD_ID").ToString() }
+                };
+
         }
 
         /// <summary>
@@ -893,7 +915,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objFldsToSrch.AppendChild(objNewElm);
         }
 
-		/// <summary>		/// Set Parent SrchAttribute		/// </summary>		/// <param name="iLangCode"></param>		/// <param name="iCatId"></param>		/// <param name="p_objXmlDoc"></param>		/// <param name="sPageId"></param>		/// <param name="objSys"></param>		/// <param name="bUseMulAddresses"></param>		        public void SetParentSrchAttribute(int iLangCode, int iCatId, XmlDocument p_objXmlDoc, string sPageId, SysSettings objSys,bool bUseMulAddresses, ref Dictionary<string, string> strDictResourceValues)
+		/// <summary>
+		/// Set Parent SrchAttribute
+		/// </summary>
+		/// <param name="iLangCode"></param>
+		/// <param name="iCatId"></param>
+		/// <param name="p_objXmlDoc"></param>
+		/// <param name="sPageId"></param>
+		/// <param name="objSys"></param>
+		/// <param name="bUseMulAddresses"></param>		
+        public void SetParentSrchAttribute(int iLangCode, int iCatId, XmlDocument p_objXmlDoc, string sPageId, SysSettings objSys,bool bUseMulAddresses, ref Dictionary<string, string> strDictResourceValues)
 		{				
 			string sSQL = string.Empty;            
 			string sTableName = "";
@@ -997,7 +1028,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        /// <summary>        /// Set ParentDispAttribute        /// </summary>        /// <param name="sSQL"></param>        /// <param name="iLangCode"></param>        /// <param name="iCatId"></param>        /// <param name="p_objXmlDoc"></param>        /// <param name="sPageId"></param>        /// <param name="objSys"></param>        /// <param name="bUseMulAddresses"></param>        public void SetParentDispAttribute(string sSQL, int iCatId, XmlDocument p_objXmlDoc, SysSettings objSys, bool bUseMulAddresses, Dictionary<string, string> strDictResourceValues)
+        /// <summary>
+        /// Set ParentDispAttribute
+        /// </summary>
+        /// <param name="sSQL"></param>
+        /// <param name="iLangCode"></param>
+        /// <param name="iCatId"></param>
+        /// <param name="p_objXmlDoc"></param>
+        /// <param name="sPageId"></param>
+        /// <param name="objSys"></param>
+        /// <param name="bUseMulAddresses"></param>
+        public void SetParentDispAttribute(string sSQL, int iCatId, XmlDocument p_objXmlDoc, SysSettings objSys, bool bUseMulAddresses, Dictionary<string, string> strDictResourceValues)
         {
             bool bUseEntityApproval = false;
             XmlElement objParentSrch = null;
@@ -1197,7 +1238,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="objParentSrch"></param>
         /// <param name="objParentDisp"></param>
         /// <param name="strDictResourceValues"></param>
-        /// <param name="sFieldsCollection"></param>        public void SetParentSrchUseEnhPol(XmlDocument p_objXmlDoc, string sCatName,ref XmlElement objParentSrch,ref XmlElement objParentDisp, Dictionary<string, string> strDictResourceValues, Dictionary<string, string> sFieldsCollection)
+        /// <param name="sFieldsCollection"></param>
+        public void SetParentSrchUseEnhPol(XmlDocument p_objXmlDoc, string sCatName,ref XmlElement objParentSrch,ref XmlElement objParentDisp, Dictionary<string, string> strDictResourceValues, Dictionary<string, string> sFieldsCollection)
         {
             bool bUseEnhPolForGL = false;
             bool bUseEnhPolForAL = false;
@@ -1433,7 +1475,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-		/// <summary>		/// Set FirstAccess Attributes		/// </summary>		/// <param name="iCatId"></param>		/// <param name="iViewId"></param>		/// <param name="p_objXmlDoc"></param>		public void SetFirstAccessAttributes(int iCatId,int iViewId, XmlDocument p_objXmlDoc)
+		/// <summary>
+		/// Set FirstAccess Attributes
+		/// </summary>
+		/// <param name="iCatId"></param>
+		/// <param name="iViewId"></param>
+		/// <param name="p_objXmlDoc"></param>
+		public void SetFirstAccessAttributes(int iCatId,int iViewId, XmlDocument p_objXmlDoc)
 		{
 			XmlElement objPrevType = null;
 			XmlElement objCurrType = null;
@@ -1467,7 +1515,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         }
 
-		/// <summary>		/// Set SelectedUsers Attributes		/// </summary>		/// <param name="iCatId"></param>		/// <param name="iViewId"></param>		/// <param name="p_objXmlDoc"></param>		public void SetSelectedUsersAttributes(int iCatId, int iViewId, XmlDocument p_objXmlDoc)
+		/// <summary>
+		/// Set SelectedUsers Attributes
+		/// </summary>
+		/// <param name="iCatId"></param>
+		/// <param name="iViewId"></param>
+		/// <param name="p_objXmlDoc"></param>
+		public void SetSelectedUsersAttributes(int iCatId, int iViewId, XmlDocument p_objXmlDoc)
 		{
 			XmlElement objElm = null;
 			DbReader objRdr = null;
@@ -1502,7 +1556,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         }
 
-		/// <summary>		/// Set GroupsPermitted Attributes		/// </summary>		/// <param name="p_objXmlDoc"></param>		/// <param name="iViewId"></param>		public void SetGroupsPermittedAttributes(XmlDocument p_objXmlDoc,int iViewId)
+		/// <summary>
+		/// Set GroupsPermitted Attributes
+		/// </summary>
+		/// <param name="p_objXmlDoc"></param>
+		/// <param name="iViewId"></param>
+		public void SetGroupsPermittedAttributes(XmlDocument p_objXmlDoc,int iViewId)
 		{
 			XmlElement objElm = null;
 			DbReader objRdr = null;
@@ -1545,7 +1604,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objRdr.Dispose();
         }
 
-		/// <summary>		/// Append User And Group Attributes		/// </summary>		/// <param name="objElm"></param>		/// <param name="p_objXmlDoc"></param>		public void AppendUserGroupAttributes(XmlElement objElm, XmlDocument p_objXmlDoc)
+		/// <summary>
+		/// Append User And Group Attributes
+		/// </summary>
+		/// <param name="objElm"></param>
+		/// <param name="p_objXmlDoc"></param>
+		public void AppendUserGroupAttributes(XmlElement objElm, XmlDocument p_objXmlDoc)
 		{
 			string sCodeIds = "";
 			string[] arrCodes = { "" };
@@ -1867,7 +1931,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objCommand.CommandText = "DELETE FROM SEARCH_VIEW WHERE VIEW_ID = " + iViewId;
                     objCommand.ExecuteNonQuery();
                     objCommand.CommandText = "INSERT INTO SEARCH_VIEW(VIEW_ID,CAT_ID,VIEW_NAME,VIEW_DESC,VIEW_AT_TABLE,CHECKBOX_FLAG, " +
-                    "DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD, ADDED_BY_USER, UPDATED_BY_USER, SYSTEM_SEARCH) VALUES (" +
+                    "DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD, ADDED_BY_USER, UPDATED_BY_USER, DYNAMIC_SEARCH) VALUES (" +
                         iViewId + "," + iSearchType + ",~VIEW_NAME~, ~VIEW_DESC~ ,~VIEW_AT_TABLE~," + iDefaultCheckBoxValue +
                         ",'" + Conversion.ToDbDateTime(DateTime.Now) + "', '" + Conversion.ToDbDateTime(DateTime.Now) + "','" +
                     m_sUser + "', '" + m_sUser + "'," + iDynamicSearchValue + ")";
@@ -2173,7 +2237,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//ChkDynamicSearch");
                     if (objElm != null)
                     {
-                        objElm.InnerText = objRdr.GetBoolean("SYSTEM_SEARCH").ToString();
+                        objElm.InnerText = objRdr.GetBoolean("DYNAMIC_SEARCH").ToString();
                     }
                 }
             }
