@@ -7,6 +7,7 @@ namespace Utilities.API.Controllers
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
+    using Claims.Core.Handlers.AccessHandler;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
@@ -14,7 +15,6 @@ namespace Utilities.API.Controllers
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
-    using Utilities.API.Handlers.AccessHandler;
     using Utilities.Application;
 
     /// <summary>

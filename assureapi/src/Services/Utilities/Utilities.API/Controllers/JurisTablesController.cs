@@ -8,10 +8,10 @@ namespace Utilities.API.Controllers
     using System.Collections.Generic;
     using Utilities.Infrastructure;
     using Claims.Common;
+    using Claims.Core.Handlers.AccessHandler;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
-    using Utilities.API.Handlers.AccessHandler;
     using Utilities.API.Helpers;
     using Utilities.Application.Models.Supplements;
     using Microsoft.AspNetCore.Hosting;

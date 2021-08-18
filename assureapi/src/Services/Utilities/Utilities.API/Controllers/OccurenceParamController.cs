@@ -7,6 +7,7 @@ namespace Utilities.API.Controllers
     using System;
     using System.Xml.Linq;
     using Claims.Cache;
+    using Claims.Core.Handlers.AccessHandler;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Microsoft.AspNetCore.Hosting;
@@ -15,7 +16,6 @@ namespace Utilities.API.Controllers
     using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.FileProviders;
-    using Utilities.API.Handlers.AccessHandler;
     using Utilities.Application.Models;
     using Utilities.Infrastructure.Interfaces;
 

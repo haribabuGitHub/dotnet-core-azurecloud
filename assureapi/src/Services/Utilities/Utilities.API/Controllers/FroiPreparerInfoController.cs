@@ -5,13 +5,13 @@
 namespace Utilities.API.Controllers
 {
     using System;
+    using Claims.Core.Handlers.AccessHandler;
     using Claims.Models;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
-    using Utilities.API.Handlers.AccessHandler;
     using Utilities.API.Helpers;
     using Utilities.Application.Models;
     using Utilities.Infrastructure.Interfaces;

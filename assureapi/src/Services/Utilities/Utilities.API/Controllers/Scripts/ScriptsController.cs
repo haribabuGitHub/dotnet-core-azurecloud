@@ -6,6 +6,7 @@ namespace Utilities.API.Controllers.Scripts
 {
     using System;
     using System.Threading.Tasks;
+    using Claims.Core.Handlers.AccessHandler;
     using Claims.Models;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http;
@@ -14,7 +15,6 @@ namespace Utilities.API.Controllers.Scripts
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.FileProviders;
     using Microsoft.Extensions.Primitives;
-    using Utilities.API.Handlers.AccessHandler;
     using Utilities.Application;
     using Utilities.Application.Models.Scripts;
 

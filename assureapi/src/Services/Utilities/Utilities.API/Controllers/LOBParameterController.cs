@@ -9,9 +9,9 @@ namespace Utilities.API.Controllers
     using System.Xml.Linq;
     using Claims.Cache;
     using Claims.Common;
+    using Claims.Core.Handlers.AccessHandler;
     using Claims.ExceptionTypes;
     using Claims.Models;
-    using Utilities.API.Handlers.AccessHandler;
     using Utilities.API.Helpers;
     using Utilities.Application.Models;
     using Microsoft.AspNetCore.Hosting;
