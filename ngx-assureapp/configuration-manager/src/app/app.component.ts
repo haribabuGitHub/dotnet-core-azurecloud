@@ -134,6 +134,7 @@ export class AppComponent implements OnInit {
     window.addEventListener("storage", this.storageEventListener.bind(this));
   }
 
+  
   private inititalThemeSetup = () => {
     let updateTheme = false;
     let selectedTheme = this.localStorageService.get('theme') as string;

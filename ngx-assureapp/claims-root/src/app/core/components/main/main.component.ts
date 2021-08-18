@@ -170,7 +170,7 @@ export class MainComponent implements OnInit {
       this.config.configservice.ThemeColors.forEach(colors => { this.selectedThemeColor == colors.color ? colors.active = true : colors.active = false });
   }
   
-  private inititalThemeSetup = () => {
+ private inititalThemeSetup = () => {
     let updateTheme = false;
     let selectedTheme = this.localStorageService.get('theme') as string;
     let selectedThemeColor = this.localStorageService.get('themecolor') as string;
