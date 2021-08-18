@@ -577,11 +577,11 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 	this.fieldTypes = this.step2Data.searchWizard.controlTypeList;
     if (this.rowData.querytype == '3' || this.rowData.querytype == '14') {
 
-      this.fieldOptions = this.fieldTypes.filter((x) => x.value == '3' || x.value == '14' || x.value == '');
+      this.fieldOptions = this.fieldTypes.filter((x) => x.value == '3' || x.value == '14');
       this.popupVisible = true;
       if(this.searchId == 0 && parseInt(this.claimsForm.controls.selectedFieldOption.value) == 0)
 	  {
-		  this.claimsForm.controls.selectedFieldOption.setValue(this.fieldOptions[1].value);
+		  this.claimsForm.controls.selectedFieldOption.setValue(this.fieldOptions[0].value);
 	  }
 	  else
 	  {
@@ -593,11 +593,11 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
     }
 
     else if (this.rowData.querytype == '6' || this.rowData.querytype == '15') {
-      this.fieldOptions = this.fieldTypes.filter((x) => x.value == '6' || x.value == '15' || x.value == '');
+      this.fieldOptions = this.fieldTypes.filter((x) => x.value == '6' || x.value == '15');
       this.popupVisible = true;
 	  if(this.searchId == 0 && parseInt(this.claimsForm.controls.selectedFieldOption.value) == 0)
 	  {
-		  this.claimsForm.controls.selectedFieldOption.setValue(this.fieldOptions[1].value);
+		  this.claimsForm.controls.selectedFieldOption.setValue(this.fieldOptions[0].value);
 	  }
 	  else
 	  {
