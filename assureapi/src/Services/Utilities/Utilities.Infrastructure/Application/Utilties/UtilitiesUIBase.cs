@@ -10,6 +10,7 @@ using Claims.Security;
 using Claims.Models;
 using Claims.Cache;
 using Conversion = Claims.Common.Conversion;
+using Claims.ExceptionTypes;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -93,24 +94,24 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         internal Hashtable m_PropertyMap = new Hashtable();
 
-        UserLogin mUserlogin = null;
+        readonly UserLogin mUserlogin = null;
 
         /// <summary>
         /// IConfiguration Service
         /// </summary>
-        private IConfiguration localConfig;
+        private readonly IConfiguration localConfig;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
-        private ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
 
         /// <summary>
         /// Dictionary variable for storing parameter collection
         /// </summary>
         protected System.Collections.Generic.Dictionary<string, object> dictParams = new System.Collections.Generic.Dictionary<string, object>();
 
-        private int m_iClientId = 0;
+        private readonly int m_iClientId = 0;
         #region "Properties"
 
         /// <summary>
@@ -156,14 +157,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             get { return m_sConnString; }
             set { m_sConnString = value; }
-        }
-
-        /// <summary>
-        /// Child array property
-        /// </summary>
-        protected string[,] ChildArray
-        {
-            set { m_arrChild = value; }
         }
 
         /// <summary>
@@ -353,7 +346,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             try
             {
                 if (!ValidateXml())
-                    throw new Exception("Unable to validate the Input XML");
+                    throw new RMAppException("Unable to validate the Input XML");
 
                 objXmlNodeList = m_objXmlDoc.GetElementsByTagName("control");
                 m_lKeyFieldValue = GetKeyFieldValue();
@@ -566,13 +559,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             else
             {
+                m_lKeyFieldValue = m_lKeyFieldValue == 0 ? GetKeyFieldValue() : m_lKeyFieldValue;
                 if (m_lKeyFieldValue == 0)
                 {
-                    m_lKeyFieldValue = GetKeyFieldValue();
-                    //For situation where the key field is a string column
                     if (m_sKeyFieldValue != "" && (Conversion.ConvertStrToInteger(m_sKeyFieldValue) == 0))
                     {
-
                         sbSql.Append(string.Format("SELECT * FROM {0} WHERE {1} = {2}", m_sTableName, m_sKeyField, "~m_sKeyFieldValue~"));
                         this.dictParams.Add("m_sKeyFieldValue", m_sKeyFieldValue);
                     }

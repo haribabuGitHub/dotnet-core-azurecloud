@@ -23,6 +23,7 @@ export class AppComponent implements OnInit {
     private config: ConfigurationsetupService
   ) {
     sessionStorage.setItem('session', this.localStorageService.get('session'));
+    this.inititalThemeSetup();
     this.mainService.getGlobalResource().subscribe((resource) => {
       this.config.configservice.GlobalResource = resource._embedded.globalResources;
     })
@@ -131,6 +132,18 @@ export class AppComponent implements OnInit {
 
   private startLocalstorageCheck = () => {
     window.addEventListener("storage", this.storageEventListener.bind(this));
+  }
+
+  private inititalThemeSetup = () => {
+    let selectedTheme = this.localStorageService.get('theme') as string;
+    let selectedThemeColor = this.localStorageService.get('themecolor') as string;
+    if (selectedThemeColor == null || selectedThemeColor == '') {
+      this.selectedThemeColor = selectedThemeColor;
+    }
+    if (selectedTheme == null || selectedTheme == '') {
+      this.selectedTheme = selectedTheme;
+      this.isDarkThemeOn = selectedTheme == 'dark';
+    }
   }
 
   private storageEventListener = (event: StorageEvent) => {
