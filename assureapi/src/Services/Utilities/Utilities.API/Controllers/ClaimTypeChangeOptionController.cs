@@ -59,9 +59,8 @@ namespace Utilities.API.Controllers
         /// <param name="hostingEnv">The hosting env.</param>
         /// <param name="actionDescriptorProvider">The action descriptor provider.</param>
         /// <param name="httpContextAccessor">The HTTP context accessor.</param>
-        /// <param name="commonService">The commonService.</param>
-        public ClaimTypeChangeOptionController(IClaimTypeChangeOptionsAdaptor claimTypeChangeOptions, IClaimTypeChangeOptionAdaptor claimTypeChangeOption, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, IHttpContextAccessor httpContextAccessor, ICommonService commonService)
-        : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, null, commonService)
+        public ClaimTypeChangeOptionController(IClaimTypeChangeOptionsAdaptor claimTypeChangeOptions, IClaimTypeChangeOptionAdaptor claimTypeChangeOption, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, IHttpContextAccessor httpContextAccessor)
+        : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, null, null)
         {
             this.claimTypeChangeOptions = claimTypeChangeOptions;
             this.claimTypeChangeOption = claimTypeChangeOption;

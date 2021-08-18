@@ -72,7 +72,6 @@ namespace ClaimTypeChangeOptionTestProject
         [SetUp]
         public void Setup()
         {
-            Mock<ICommonService> commonServiceMock = new Mock<ICommonService>();
             var mockConfSection = new Mock<IConfigurationSection>();
             mockConfSection.SetupGet(m => m[It.Is<string>(s => s == "default")]).Returns("mock value");
             Mock<IConfigurationSection> mockSection = new Mock<IConfigurationSection>();
@@ -115,7 +114,7 @@ namespace ClaimTypeChangeOptionTestProject
 
             UserLogin userLoginMock = new UserLogin(0, this.mockConfiguration.Object, connectionStrings);
             context.Items.Add("UserLogin", userLoginMock);
-            this.controller = new ClaimTypeChangeOptionController(this.claimTypeChangeOptionsAdaptor.Object, this.claimTypeChangeOptionAdaptor.Object, this.mockConfiguration.Object, this.mockConnectionStringsProvider.Object, this.hostingEnv.Object, this.actionDescriptorProvider.Object, this.mockIHttpContextAccessor.Object, commonServiceMock.Object)
+            this.controller = new ClaimTypeChangeOptionController(this.claimTypeChangeOptionsAdaptor.Object, this.claimTypeChangeOptionAdaptor.Object, this.mockConfiguration.Object, this.mockConnectionStringsProvider.Object, this.hostingEnv.Object, this.actionDescriptorProvider.Object, this.mockIHttpContextAccessor.Object)
             {
                 ControllerContext = new ControllerContext()
                 {
