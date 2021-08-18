@@ -6,10 +6,10 @@ namespace Utilities.API.Controllers
 {
     using System;
     using System.Collections.Generic;
+    using Claims.Core.Handlers.AccessHandler;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
-    using Utilities.API.Handlers.AccessHandler;
     using Utilities.Application.Models.Global360;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;

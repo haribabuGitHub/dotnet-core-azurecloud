@@ -21,7 +21,6 @@ namespace Claims.CommonAPI
     using Serilog.Extensions.Logging;
     using SettingsAPI.Helper;
     using Utilities.API;
-    using Utilities.API.Handlers.AccessHandler;
     using Utilities.API.Helpers;
     using Utilities.API.Helpers.LocalizationSetup;
     using Utilities.API.Helpers.Scripts;
@@ -78,8 +77,6 @@ namespace Claims.CommonAPI
             services.AddTransient<IResources, ResourceProvider>();
             services.AddTransient<ITPACodeMappingAdaptor, TPACodeMappingAdaptor>();
             services.AddTransient<ITPSProcessCodeMappingAdaptor, TPSProcessCodeMappingAdaptor>();
-            services.AddSingleton<IAuthorizationPolicyProvider, ModulePolicyProvider>();
-            services.AddSingleton<IAuthorizationHandler, ModuleAuthorizationHandler>();
             services.AddScoped<ILocalization, LocalizationSetup>();
             services.AddTransient<IHelper, Helper>();
             services.AddTransient<IJurisPreparerInfoAdaptor, JurisPreparerInfoAdaptor>();

@@ -11,6 +11,7 @@ namespace Claims.UtilitiesAPI.Controllers
     using Claims.BusinessAdaptor.RMUtilities.Intefaces;
     using Claims.BusinessAdaptor.RMUtilities.Intefaces.ThirdPartySetup;
     using Claims.Common;
+    using Claims.Core.Handlers.AccessHandler;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
@@ -25,7 +26,6 @@ namespace Claims.UtilitiesAPI.Controllers
     using Microsoft.Extensions.Primitives;
     using Utilities.API;
     using Utilities.API.Controllers;
-    using Utilities.API.Handlers.AccessHandler;
     using Utilities.API.Helpers;
     using Utilities.Application.Models;
     using Utilities.Application.Models.Common;

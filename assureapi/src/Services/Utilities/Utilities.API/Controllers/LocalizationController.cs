@@ -11,6 +11,7 @@ namespace UtilitiesAPI.Controllers
     using System.Collections.Generic;
     using System.Xml.Linq;
     using Claims.Common;
+    using Claims.Core.Handlers.AccessHandler;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Microsoft.AspNetCore.Hosting;
@@ -23,7 +24,6 @@ namespace UtilitiesAPI.Controllers
     using Microsoft.Extensions.Primitives;
     using Utilities.API;
     using Utilities.API.Controllers;
-    using Utilities.API.Handlers.AccessHandler;
     using Utilities.API.Helpers;
     using Utilities.Application;
     using Utilities.Application.Models.LocalizationSetup;

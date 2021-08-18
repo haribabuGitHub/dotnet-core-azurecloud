@@ -8,6 +8,7 @@ namespace Utilities.API.Controllers
     using System.Collections.Generic;
     using Utilities.Infrastructure;
     using Claims.Common;
+    using Claims.Core.Handlers.AccessHandler;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
@@ -23,7 +24,6 @@ namespace Utilities.API.Controllers
     using Microsoft.Extensions.Primitives;
     using Utilities.Infrastructure.Common;
     using Utilities.Infrastructure;
-    using Utilities.API.Handlers.AccessHandler;
 
     /// <summary>
     /// Supplementals Controller.

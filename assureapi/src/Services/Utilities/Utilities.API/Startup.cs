@@ -14,7 +14,6 @@ namespace Utilities.API
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
     using Serilog;
-    using Utilities.API.Handlers.AccessHandler;
     using Utilities.API.Helpers;
     using Utilities.API.Helpers.LocalizationSetup;
     using Utilities.API.Helpers.Scripts;
@@ -66,8 +65,6 @@ namespace Utilities.API
             services.AddTransient<IMaintenanceModeAdaptor, MaintenanceModeAdaptor>();
             services.AddTransient<IJurisdictionalDataAdaptor, JurisdictionalDataAdaptor>();
             services.AddScoped<ILocalization, LocalizationSetup>();
-            services.AddSingleton<IAuthorizationPolicyProvider, ModulePolicyProvider>();
-            services.AddSingleton<IAuthorizationHandler, ModuleAuthorizationHandler>();
             services.AddTransient<ITPACodeMappingAdaptor, TPACodeMappingAdaptor>();
             services.AddTransient<ITPSProcessCodeMappingAdaptor, TPSProcessCodeMappingAdaptor>();
             services.AddTransient<IJurisPreparerInfoAdaptor, JurisPreparerInfoAdaptor>();
