@@ -7,7 +7,6 @@ namespace Utilities.API
     using Claims.BusinessAdaptor.RMUtilities.Intefaces.ThirdPartySetup;
     using Claims.Core.Handlers;
     using Claims.Core.Installers;
-    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
