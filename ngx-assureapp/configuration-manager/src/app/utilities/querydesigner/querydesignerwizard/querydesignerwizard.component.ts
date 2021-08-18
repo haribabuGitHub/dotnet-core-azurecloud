@@ -794,6 +794,20 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 
   }
   
+   adminTableChanged(event) {
+	 if(event != "" && this.dataLoadedforAdminTableStep)
+	 {
+		 // this.stepTableData = this.availableSearchList.filter((x) => x.value == event)[0].displayField;
+    this.loadStep2();
+	this.fieldCategoryList = [];
+    this.selectedFieldtoSearch = [];
+    this.stepTableData = []; 
+    this.selectedDisplaytoSearch = [];
+	 }
+	 
+   
+
+  }
   submit = ($event) => {
 
      if(this.claimsForm.value.userGroup == '2' && this.claimsForm.value.tmUsersList.length == 0)

@@ -120,7 +120,7 @@
                 </dxc-label>
                 <div class="mat-select-width">
                  <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_adminTableType" id="adminTableType" sizes="fitContent"
-                    margin="small" formControlName="adminTableType">
+                    margin="small" formControlName="adminTableType" (onChange)="adminTableChanged($event)">
                     <dxc-select-option *ngFor="let tableName of adminTableList " value="{{tableName.value}}"
                       label="{{tableName.label}}"> 
                     </dxc-select-option>
