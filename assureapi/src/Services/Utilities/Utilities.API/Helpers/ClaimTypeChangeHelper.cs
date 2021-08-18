@@ -4,6 +4,7 @@
 namespace Utilities.API.Helpers
 {
     using System.Collections.Generic;
+    using System.Security;
     using System.Text;
     using System.Xml;
     using System.Xml.Linq;
@@ -28,11 +29,11 @@ namespace Utilities.API.Helpers
             XmlDocument xmlNodeDoc = new XmlDocument();
             StringBuilder sXml = new StringBuilder("<ClaimTypeChangeOption> ");
             sXml.Append("<control name = 'RowId' />");
-            sXml.Append("<control name = 'Lob' codetable = 'LINE_OF_BUSINESS' codeid ='" + inputClaimType.LobId + @"' type = 'code' >" + inputClaimType.Lob + @" </control>");
-            sXml.Append("<control name = 'CurClaimType' codetable = 'CLAIM_TYPE' codeid ='" + inputClaimType.CurClaimTypeId + @"' type = 'code' > " + inputClaimType.CurClaimType + @" </control>");
-            sXml.Append("<control name = 'NewClaimType' codetable = 'CLAIM_TYPE' codeid ='" + inputClaimType.NewClaimTypeId + @"' type = 'code' > " + inputClaimType.NewClaimType + @" </control>");
-            sXml.Append("<control name = 'TrigType' codetable = 'TRANS_TYPES' codeid ='" + inputClaimType.TrigTypeId + @"' type = 'code' > " + inputClaimType.TrigType + @" </control>");
-            sXml.Append("<control name = 'IncSchChecks' codetable = 'PSO_YES_NO' codeid ='" + inputClaimType.IncSchChecksId + @"' type = 'code' > " + inputClaimType.IncSchChecks + @" </control>");
+            sXml.Append("<control name = 'Lob' codetable = 'LINE_OF_BUSINESS' codeid ='" + inputClaimType.LobId + @"' type = 'code' >" + SecurityElement.Escape(inputClaimType.Lob) + @" </control>");
+            sXml.Append("<control name = 'CurClaimType' codetable = 'CLAIM_TYPE' codeid ='" + inputClaimType.CurClaimTypeId + @"' type = 'code' > " + SecurityElement.Escape(inputClaimType.CurClaimType) + @" </control>");
+            sXml.Append("<control name = 'NewClaimType' codetable = 'CLAIM_TYPE' codeid ='" + inputClaimType.NewClaimTypeId + @"' type = 'code' > " + SecurityElement.Escape(inputClaimType.NewClaimType) + @" </control>");
+            sXml.Append("<control name = 'TrigType' codetable = 'TRANS_TYPES' codeid ='" + inputClaimType.TrigTypeId + @"' type = 'code' > " + SecurityElement.Escape(inputClaimType.TrigType) + @" </control>");
+            sXml.Append("<control name = 'IncSchChecks' codetable = 'PSO_YES_NO' codeid ='" + inputClaimType.IncSchChecksId + @"' type = 'code' > " + SecurityElement.Escape(inputClaimType.IncSchChecks) + @" </control>");
             sXml.Append("</ClaimTypeChangeOption> ");
             XElement oTemplate = XElement.Parse(sXml.ToString());
             using (XmlReader reader = oTemplate.CreateReader())
@@ -51,11 +52,11 @@ namespace Utilities.API.Helpers
             XmlDocument xmlNodeDoc = new XmlDocument();
             StringBuilder sXml = new StringBuilder("<ClaimTypeChangeOption> ");
             sXml.Append("<control name = 'RowId'>" + updateClaimType.RowId + @"  </control>");
-            sXml.Append("<control name = 'Lob' codetable = 'LINE_OF_BUSINESS' codeid ='" + updateClaimType.LobId + @"' type = 'code' >" + updateClaimType.Lob + @" </control>");
-            sXml.Append("<control name = 'CurClaimType' codetable = 'CLAIM_TYPE' codeid ='" + updateClaimType.CurClaimTypeId + @"' type = 'code' > " + updateClaimType.CurClaimType + @" </control>");
-            sXml.Append("<control name = 'NewClaimType' codetable = 'CLAIM_TYPE' codeid ='" + updateClaimType.NewClaimTypeId + @"' type = 'code' > " + updateClaimType.NewClaimType + @" </control>");
-            sXml.Append("<control name = 'TrigType' codetable = 'TRANS_TYPES' codeid ='" + updateClaimType.TrigTypeId + @"' type = 'code' > " + updateClaimType.TrigType + @" </control>");
-            sXml.Append("<control name = 'IncSchChecks' codetable = 'PSO_YES_NO' codeid ='" + updateClaimType.IncSchChecksId + @"' type = 'code' > " + updateClaimType.IncSchChecks + @" </control>");
+            sXml.Append("<control name = 'Lob' codetable = 'LINE_OF_BUSINESS' codeid ='" + updateClaimType.LobId + @"' type = 'code' >" + SecurityElement.Escape(updateClaimType.Lob) + @" </control>");
+            sXml.Append("<control name = 'CurClaimType' codetable = 'CLAIM_TYPE' codeid ='" + updateClaimType.CurClaimTypeId + @"' type = 'code' > " + SecurityElement.Escape(updateClaimType.CurClaimType) + @" </control>");
+            sXml.Append("<control name = 'NewClaimType' codetable = 'CLAIM_TYPE' codeid ='" + updateClaimType.NewClaimTypeId + @"' type = 'code' > " + SecurityElement.Escape(updateClaimType.NewClaimType) + @" </control>");
+            sXml.Append("<control name = 'TrigType' codetable = 'TRANS_TYPES' codeid ='" + updateClaimType.TrigTypeId + @"' type = 'code' > " + SecurityElement.Escape(updateClaimType.TrigType) + @" </control>");
+            sXml.Append("<control name = 'IncSchChecks' codetable = 'PSO_YES_NO' codeid ='" + updateClaimType.IncSchChecksId + @"' type = 'code' > " + SecurityElement.Escape(updateClaimType.IncSchChecks) + @" </control>");
             sXml.Append("</ClaimTypeChangeOption> ");
             XElement oTemplate = XElement.Parse(sXml.ToString());
             using (XmlReader reader = oTemplate.CreateReader())
