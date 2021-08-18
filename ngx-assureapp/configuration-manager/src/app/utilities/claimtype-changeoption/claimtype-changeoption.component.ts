@@ -185,7 +185,7 @@ export class ClaimtypeChangeoptionComponent implements OnInit, OnDestroy {
       if (response._options && response._options.links) {
         response._options.links.forEach(element => {
           if (element && element.rel && element.rel.toLowerCase() === 'save' &&
-            element.method == 'POST') {
+            element.method == 'PUT') {
             this.allowUpdate = true;
           }
         });
