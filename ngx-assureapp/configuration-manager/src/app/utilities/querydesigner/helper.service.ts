@@ -37,6 +37,7 @@ private displayFieldList: List<any> = List<any>();
       selectedSearchField: [],
 	  selectedDisplayField: [],
 	  selectedDisplayCategoryField: [],
+	  adminTableType: [0]
      
     });
   }
@@ -152,5 +153,13 @@ private displayFieldList: List<any> = List<any>();
     return this._reqResource.utilityResource(_request);
   }
 
+    AdmintableStepDetails(step2Data, searchId): Observable<any> {
+    const _request: IRequest = {
+      url: 'searchviews/' + searchId + '/adminTrackingStep',
+      methodtype: EMethod.POST,
+      body: step2Data
+    };
+    return this._reqResource.utilityResource(_request);
+  }
 
 }

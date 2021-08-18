@@ -21,6 +21,11 @@ namespace Utilities.Application.Models.QueryDesigner
         public string SelectedView { get; set; }
 
         /// <summary>
+        /// Gets or sets view.
+        /// </summary>
+        public string SelectedAdminTable { get; set; }
+
+        /// <summary>
         /// Gets or sets search name.
         /// </summary>
         public string SearchName { get; set; }

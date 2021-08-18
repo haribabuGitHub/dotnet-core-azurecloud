@@ -125,8 +125,10 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
   selectedFieldRow: any;
   selectedDisplayFieldRow: any;
   dataLoadedforStep2: boolean;
+  dataLoadedforAdminTableStep: boolean;
   dataLoadedforStep3: boolean;
   dataLoadedforStep4: boolean;
+  adminTableList: any;
   public modelRequest: IRequest = {
     url: '',
     methodtype: EMethod.GET
@@ -188,7 +190,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-	  
+	   
 	  this.message = {
       name: 'Name',
       label: 'Name'
@@ -197,6 +199,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 	this.dataLoadedforStep2 = false;
 	this.dataLoadedforStep3 = false;
 	this.dataLoadedforStep4 = false;
+	this.dataLoadedforAdminTableStep = false;
     if (this.mode) {
       this.claimsForm.get('dynamicSearch').disable();
     }
@@ -262,16 +265,45 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 	
 	if(event.selectedIndex == 1 && !this.dataLoadedforStep2)
 	{
-		this.stepDetails('step2', stepper);
+		if(this.claimsForm.value.searchType == '20' && !this.dataLoadedforAdminTableStep)
+		{
+			this.stepDetails('step1a', stepper);
+		}
+		else
+		{
+			this.stepDetails('step2', stepper);
+		}
 	}
 	if(event.selectedIndex == 2 && !this.dataLoadedforStep3)
 	{
-		this.stepDetails('step3', stepper);
+		if(this.claimsForm.value.searchType == '20')
+		{
+			this.stepDetails('step2', stepper);
+		}
+		else
+		{
+			this.stepDetails('step3', stepper);
+		}
+
 	}
 	if(event.selectedIndex == 3  && !this.dataLoadedforStep4)
 	{
+		if(this.claimsForm.value.searchType == '20')  
+		{
+			this.stepDetails('step3', stepper);
+		}
+		else
+		{
+			this.stepDetails('step4', stepper);
+		}
+
+	}
+	
+	if(event.selectedIndex == 4)
+	{
 		this.stepDetails('step4', stepper);
 	}
+
 	
   }
 
@@ -291,7 +323,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
       stepName = 'step4';
       this.loadStep2();
     }
-    if (stepName == 'step2') {
+    if (stepName == 'step2' || stepName == 'step1a') {
 		const filteredValue =  this.searchList[0].searchCategoryList.filter((x) => (x.searchName === this.claimsForm.value.searchName));
 		
 		if(this.claimsForm.value.searchName == '')
@@ -309,15 +341,35 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 		}
 		else
 		{
-			
-				if(this.step2Data == undefined)
+			if(this.claimsForm.value.searchType == '20' && stepper.selectedIndex == 0)
+			{
+				if(this.adminTableList == undefined && !this.dataLoadedforAdminTableStep)
+				{
+					this.dataLoadedforAdminTableStep = true; 
+					this.loadAdmintableStep();
+					
+				}
+			}
+		    else
+		    {
+			    if(this.step2Data == undefined)
 				{
 					this.dataLoadedforStep2 = true;
 					this.loadStep2();
 					
 				}
+		    }
+
+			if(this.claimsForm.value.searchType == '20' && stepName == 'step1a')
+			{
+				stepper.selectedIndex = 2; 
+			}
+			else
+			{
 				stepper.selectedIndex = 1; 
+			}
 			
+
 			
 			
 		}
@@ -349,7 +401,14 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
     }
 			}
 			this.dataLoadedforStep3 = true;
-			stepper.selectedIndex = 2;
+			if(this.claimsForm.value.searchType == '20')
+			{
+				stepper.selectedIndex = 3; 
+			}
+			else
+			{
+				stepper.selectedIndex = 2; 
+			}
 			
 	
 	
@@ -379,8 +438,14 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 				
 			}
 			
-			stepper.selectedIndex = 3; 
-			
+			if(this.claimsForm.value.searchType == '20')
+			{
+				stepper.selectedIndex = 4; 
+			}
+			else
+			{
+				stepper.selectedIndex = 3; 
+			}
 			
 		}
     }
@@ -789,7 +854,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
       searchName: this.claimsForm.value.searchName,
       searchDescription: this.claimsForm.value.searchDescription,
       selectedSearchType: this.claimsForm.value.searchType,
-
+      SelectedAdminTable: this.claimsForm.value.adminTableType,
       selectedView: this.searchId,
       selectedSearchCategory: this.claimsForm.value.availableSearchId,
       selectedDisplayCategory: this.claimsForm.value.displaySearchId,
@@ -903,6 +968,31 @@ saveFieldProperty = (rowData, fieldId) => {
 		  
 	  });
 	}
+	 private loadAdmintableStep() {
+
+
+    var postData: any = {
+      searchName: this.claimsForm.value.searchName,
+      searchDescription: this.claimsForm.value.searchDescription,
+      selectedSearchType: this.claimsForm.value.searchType
+	  
+    }
+     this.helper.AdmintableStepDetails(postData, this.searchId)
+      .pipe(take(1))
+      .subscribe((data: any) => {
+      this.adminTableList = data.searchWizard.admTable.level;
+	  if(this.searchId > 0)
+	  {
+		  const  tableId = this.adminTableList.filter((x) => x.sysname == this.step1Details.searchWizard.admTable.sysname)[0].value;
+		  this.claimsForm.get('adminTableType').setValue(tableId); 
+	  }
+	  else
+	  {
+		 this.claimsForm.get('adminTableType').setValue(this.adminTableList[0].value);  
+	  }
+	  })
+	 }
+	
   private loadStep2() {
 
 
@@ -910,7 +1000,7 @@ saveFieldProperty = (rowData, fieldId) => {
       searchName: this.claimsForm.value.searchName,
       searchDescription: this.claimsForm.value.searchDescription,
       selectedSearchType: this.claimsForm.value.searchType,
-
+      SelectedAdminTable: this.claimsForm.value.adminTableType 
 
     }
      this.helper.Step2Details(postData, this.searchId)

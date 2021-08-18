@@ -88,6 +88,7 @@ namespace Utilities.API.Helpers.QueryDesigner
             XmlDocument xmlDocumentOut = new XmlDocument();
             XmlDocument xmlTemplate = SearchTemplateHelper.LoadSearchWizardTemplate(SearchPageId, languageCode, searchStepInput.View);
             SearchTemplateHelper.FillStep2(ref xmlTemplate, searchStepInput);
+            SearchTemplateHelper.FillAdminTrackingStep(ref xmlTemplate, searchStepInput);
             searchWizardAdaptor.GetStep2n3(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, clientId, configKeys, connectionStringKeys);
             if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
             {
@@ -270,14 +271,15 @@ namespace Utilities.API.Helpers.QueryDesigner
         /// <param name="connectionStringKeys">The Connectionstring Keys.</param>
         /// <param name="searchWizardAdaptor">The SearchWizard Adaptor.</param>
         /// <param name="languageCode">The Language Code.</param>
-        /// <param name="viewId">The ViewId.</param>
+        /// <param name="searchStepInput">The searchStepInput.</param>
         /// <returns>Get the AdminTracking QuerySearch.</returns>
-        internal static Document GetAdminTrackingStep(UserLogin objUserLogin, int clientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ISearchWizardAdaptor searchWizardAdaptor, string languageCode, string viewId)
+        internal static Document GetAdminTrackingStep(UserLogin objUserLogin, int clientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ISearchWizardAdaptor searchWizardAdaptor, string languageCode,  SearchStepInput searchStepInput)
         {
             Document querySearchListResponse = new Document();
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(clientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
-            XmlDocument xmlTemplate = SearchTemplateHelper.LoadSearchWizardTemplate(SearchPageId, languageCode, viewId);
+            XmlDocument xmlTemplate = SearchTemplateHelper.LoadSearchWizardTemplate(SearchPageId, languageCode, searchStepInput.View);
+            SearchTemplateHelper.FillStep2(ref xmlTemplate, searchStepInput);
             searchWizardAdaptor.GetAdmTrckStep(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, clientId, configKeys, connectionStringKeys);
             if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
             {
@@ -310,6 +312,11 @@ namespace Utilities.API.Helpers.QueryDesigner
             XmlDocument xmlDocumentOut = new XmlDocument();
             XmlDocument xmlTemplate = SearchTemplateHelper.LoadSearchWizardTemplate(SearchPageId, languageCode, searchStepInput.SelectedView);
             SearchTemplateHelper.FillStep2(ref xmlTemplate, searchStepInput);
+            if (searchStepInput.SelectedSearchType == 20)
+            {
+                SearchTemplateHelper.FillAdminTrackingStep(ref xmlTemplate, searchStepInput);
+            }
+
             SearchTemplateHelper.FillStep3(ref xmlTemplate, searchStepInput);
             SearchTemplateHelper.FillStep4(ref xmlTemplate, searchStepInput);
             SearchTemplateHelper.FillStep5(ref xmlTemplate, searchStepInput);
@@ -343,6 +350,7 @@ namespace Utilities.API.Helpers.QueryDesigner
             XmlDocument xmlServiceDoc = new XmlDocument();
             XmlDocument xmlTemplate = SearchTemplateHelper.LoadSearchWizardTemplate(SearchPageId, languageCode, viewId);
             searchWizardAdaptor.GetStep1(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, clientId, configKeys, connectionStringKeys);
+            searchWizardAdaptor.GetAdmTrckStep(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, clientId, configKeys, connectionStringKeys);
             searchWizardAdaptor.GetStep2n3(xmlDocumentOut, ref xmlDocumentOut1, ref businessAdaptorErrors, objUserLogin, clientId, configKeys, connectionStringKeys);
             searchWizardAdaptor.GetStep4(xmlDocumentOut1, ref xmlDocumentOut2, ref businessAdaptorErrors, objUserLogin, clientId, configKeys, connectionStringKeys);
 
@@ -419,6 +427,15 @@ namespace Utilities.API.Helpers.QueryDesigner
             {
                 querySearchListResponse.SelectedUserGroups = FillUsers(xmlServiceDoc.SelectSingleNode("Document/SearchWizard/UsersPermitted/listrow"));
                 querySearchListResponse.SelectedUserGroups = querySearchListResponse.SelectedUserGroups + "|" + FillUsers(xmlServiceDoc.SelectSingleNode("Document/SearchWizard/GroupsPermitted/listrow"));
+            }
+
+            if (querySearchListResponse.SelectedSearchType == 20)
+            {
+                objXmlSourceElement = (XmlElement)xmlServiceDoc.SelectSingleNode("Document/SearchWizard/AdmTable/level[@selected='1']");
+                if (objXmlSourceElement != null)
+                {
+                    querySearchListResponse.SelectedAdminTable = objXmlSourceElement.GetAttribute("id");
+                }
             }
         }
 

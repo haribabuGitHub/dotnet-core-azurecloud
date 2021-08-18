@@ -13,6 +13,12 @@ namespace Utilities.Application.Models.QueryDesigner
     public class Level
     {
         /// <summary>
+        /// Gets or sets sysname.
+        /// </summary>
+        [XmlAttribute(AttributeName = "sysname")]
+        public string Sysname { get; set; }
+
+        /// <summary>
         /// Gets or sets Selected Level.
         /// </summary>
         [XmlAttribute(AttributeName = "selected")]
