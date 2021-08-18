@@ -725,6 +725,11 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 		  
 		{
 			element.required = !element.required;
+			 if (element != null && !element.required && element.selectedFieldText.includes('1^')) {
+            element.selectedFieldText = element.selectedFieldText.replace('1^', '');
+          }
+		  
+		  
 		}
 	   else
 		  {
