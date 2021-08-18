@@ -67,8 +67,7 @@ export class MainComponent implements OnInit {
         }
       }
     });
-
-
+    this.inititalThemeSetup();
   }
 
   ngOnInit() {
@@ -170,5 +169,16 @@ export class MainComponent implements OnInit {
     if (this.config && this.config.configservice && this.config.configservice.ThemeColors)
       this.config.configservice.ThemeColors.forEach(colors => { this.selectedThemeColor == colors.color ? colors.active = true : colors.active = false });
   }
-
+  
+  private inititalThemeSetup = () => {
+    let selectedTheme = this.localStorageService.get('theme') as string;
+    let selectedThemeColor = this.localStorageService.get('themecolor') as string;
+    if (selectedThemeColor == null || selectedThemeColor == '') {
+      this.selectedThemeColor = selectedThemeColor;
+    }
+    if (selectedTheme == null || selectedTheme == '') {
+      this.selectedTheme = selectedTheme;
+      this.isDarkThemeOn = selectedTheme == 'dark';
+    }
+  }
 }

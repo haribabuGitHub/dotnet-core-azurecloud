@@ -372,7 +372,7 @@
 
                 }
 
-                this.LoadCodeFile(objXmlDocument, ((XmlElement)objNode).GetAttribute("value"));
+                this.LoadCodeFile(ref objXmlDocument, ((XmlElement)objNode).GetAttribute("value"));
                 if (objXmlDocument.SelectSingleNode("//control[@name='ControlChanged']").InnerText == "FIELDTYPE")
                 {
                     objXmlDocument.SelectSingleNode("//control[@name='ControlChanged']").InnerText = string.Empty;
@@ -475,7 +475,7 @@
                 }
 
 
-                this.LoadCodeFile(objXmlDocument, ((XmlElement)objXmlDocument.SelectSingleNode("//control[@name='FieldType']")).GetAttribute("value"));
+                this.LoadCodeFile(ref objXmlDocument, ((XmlElement)objXmlDocument.SelectSingleNode("//control[@name='FieldType']")).GetAttribute("value"));
             }
         }
         private void GetXmlInfo(SysSettings objSysSettings, ref XmlDocument objXmlDocument, string sysFieldName, string systemTableName)
@@ -1035,7 +1035,7 @@
         /// </summary>
         /// <param name="objXmlDoc"></param>
         /// <param name="fieldType"></param>
-        private void LoadCodeFile(XmlDocument objXmlDoc, string fieldType)
+        private void LoadCodeFile(ref XmlDocument objXmlDoc, string fieldType)
         {
             string sqlCommand = string.Empty;
             DbReader objReader = null;
