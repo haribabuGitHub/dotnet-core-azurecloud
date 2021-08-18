@@ -138,11 +138,11 @@ export class AppComponent implements OnInit {
     let updateTheme = false;
     let selectedTheme = this.localStorageService.get('theme') as string;
     let selectedThemeColor = this.localStorageService.get('themecolor') as string;
-    if (selectedThemeColor == null || selectedThemeColor == '') {
+    if (selectedThemeColor != null || selectedThemeColor != '') {
       this.selectedThemeColor = selectedThemeColor;
       updateTheme = true;
     }
-    if (selectedTheme == null || selectedTheme == '' && updateTheme == true) {
+    if (selectedTheme != null || selectedTheme != '' && updateTheme == true) {
       this.selectedTheme = selectedTheme;
       this.isDarkThemeOn = selectedTheme == 'dark';
       this.updatePropertyColor();
