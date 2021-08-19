@@ -1,7 +1,7 @@
 @import '../../../assets/variables.scss';
 
 .menuitem {
-  margin-right: 10px;
+  margin-right: 5px;
   margin-left: 5px;
   -webkit-box-sizing: content-box !important;
   box-sizing: content-box !important;
@@ -50,7 +50,7 @@
 }
 
 .menu-section {
-  height: 500px;
+  height: calc(100% - 63px);
   overflow-y: visible;
   overflow-x: hidden;
 }
@@ -64,12 +64,16 @@
 
 .menuFav {
   height: 94vh;
-  box-shadow: 0 9px 15px rgb(0 0 0 / 1%), 0 1px 17px rgb(0 0 0 / 25%) !important;
 }
 
 .alignIcon {
   vertical-align: middle;
   line-height: 1.0;
+}
+
+.ver-hist {
+  text-overflow: ellipsis;
+  overflow: hidden;
 }
 
 .menuFavPadding {
@@ -92,4 +96,24 @@
 
 .integrations {
   border: 1px solid #474f59;
+}
+
+.mh-90 {
+  max-height: 90%;
+  overflow: auto;
+}
+
+.mh-10 {
+  max-height: 10%;
+  white-space: nowrap;
+}
+
+.h-7 {
+  height: 7%;
+  max-height: 26px;
+}
+
+.h-13 {
+  height: 13%;
+  max-height: 34px;
 }

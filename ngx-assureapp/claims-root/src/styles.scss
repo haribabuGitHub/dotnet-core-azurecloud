@@ -10,10 +10,9 @@ html {
   width: 100%;
   height: 100%;
   background: #f8f8f8;
-  scroll-behavior: smooth !important;
 }
 
-* {
+*:not(.ag-grid *){
   scroll-behavior: smooth !important;
 }
 
@@ -1170,8 +1169,9 @@ input::-webkit-input-placeholder {
   color: var(--group-heading) !important;
 }
 
-.menuFav {
+.left-pane-bg {
   background: var(--menupanel-left-background_color);
+  box-shadow: 0 9px 15px rgb(0 0 0 / 1%), 0 1px 17px rgb(0 0 0 / 25%) !important;
 }
 
 .alignIcon {
@@ -1326,8 +1326,24 @@ input[type="search"] {
   width: 100%;
 }
 
+
+/* Scrollbar Styling */
+
+::-webkit-scrollbar {
+  width: 8px!important;
+  height: 8px!important;
+}
+
 ::-webkit-scrollbar-track {
-  background-color: var (--ag-header-background-color) !important;
+  -webkit-border-radius: 8px;
+  border-radius: 8px;
+  background-color: var(--icon_border_color) !important;
+}
+
+::-webkit-scrollbar-thumb {
+  -webkit-border-radius: 8px;
+  border-radius: 8px;
+  background: var(--tab-underline-color) !important;
 }
 
 .cursorText:focus {
