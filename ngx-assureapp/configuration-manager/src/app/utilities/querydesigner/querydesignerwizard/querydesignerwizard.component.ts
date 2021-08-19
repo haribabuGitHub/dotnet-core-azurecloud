@@ -229,6 +229,12 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
         this.claimsForm.get('dynamicSearch').setValue(this.isDynamicSearch);
 		if(this.searchId > 0)
 	{
+		if(this.claimsForm.value.searchType == '20' && this.adminTableList == undefined)
+				{
+					this.dataLoadedforAdminTableStep = true; 
+					this.loadAdmintableStep();
+					
+				}
 		 if(this.step2Data == undefined)
 				{
 					this.dataLoadedforStep2 = true;
@@ -388,7 +394,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 	 if (stepName == 'step3') {
 		if(this.selectedFieldtoSearch && this.selectedFieldtoSearch.length == 0)
 		{
-			stepper.selectedIndex = 1;
+			stepper.selectedIndex = this.claimsForm.value.searchType == '20' ? 2 : 1;
 			this.messageService.Error(this.resources.SelectSearchFields.description);
 			return false;
 		}
@@ -427,7 +433,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 	  if (stepName == 'step4') {
 		if(this.selectedDisplaytoSearch && this.selectedDisplaytoSearch.length == 0 && !this.claimsForm.get('dynamicSearch').value) 
 		{
-			stepper.selectedIndex = 2;
+			stepper.selectedIndex = this.claimsForm.value.searchType == '20' ? 3 : 2;
 			this.messageService.Error(this.resources.SelectDisplayFields.description);
 			return false;
 		}
