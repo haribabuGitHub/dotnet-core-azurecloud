@@ -227,6 +227,15 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 	  this.claimsForm.get('searchFlag').setValue(this.isVoidFlagEnabled);  
         this.isDynamicSearch = this.step1Details.searchWizard.chkDynamicSearch == 'True' ? true : false;
         this.claimsForm.get('dynamicSearch').setValue(this.isDynamicSearch);
+		if(this.searchId > 0)
+	{
+		 if(this.step2Data == undefined)
+				{
+					this.dataLoadedforStep2 = true;
+					this.loadStep2();
+					
+				}
+	}
     })
 
 
