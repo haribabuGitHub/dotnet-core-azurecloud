@@ -129,6 +129,11 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
   dataLoadedforStep3: boolean;
   dataLoadedforStep4: boolean;
   adminTableList: any;
+  moveAllButton: any;
+  availableFieldDescription: any;
+  searchFieldDescription: any;
+  displayFieldDescription: any;
+  displayDescription: any;
   public modelRequest: IRequest = {
     url: '',
     methodtype: EMethod.GET
@@ -147,6 +152,11 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
       .pipe(take(1))
       .subscribe((response: any) => {
       this.resources = response._embedded.pageResources;
+	  this.moveAllButton = this.resources.btnMoveAll.description;
+	  this.availableFieldDescription = this.resources.lblAvlFields.description;
+	  this.searchFieldDescription = this.resources.lblSearchFields.description;
+	  this.displayFieldDescription = this.resources.lblfieldsDisplay.description;
+	  this.displayDescription = this.resources.lblfieldsDisplay1.description;
 
     });
 
@@ -777,9 +787,59 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
         
 	  }  
   }
+    getDisplayRow()
+  
+  {
+	 var selectedDisplayRow = this.claimsForm.controls.selectedDisplayCategoryField.value;
+	  var selectedItem = this.selectedDisplaytoSearch.filter((x) => x.selectedFieldText.split('_')[1] == selectedDisplayRow[0].split('_')[1]);
+	  this.selectedDisplayFieldRow = selectedItem[0];
+	  this.claimsForm.markAsTouched();
+      this.claimsForm.markAsDirty();
+	 
+  }
+    getSearchRow()
+  
+  {
+	  var selectedSearchRow = this.claimsForm.controls.selectedSearchField.value;
+	  var item = this.selectedFieldtoSearch.filter((x) => x.selectedFieldText.split('_')[1] == selectedSearchRow[0].split('_')[1]);
+	  this.selectedFieldRow = item[0];
+	  this.claimsForm.markAsTouched();
+      this.claimsForm.markAsDirty();
+	 
+  }
+  
+  MoveIntoDisplayField()
+  {
+	    var selectedValue = this.claimsForm.controls.selectedDisplayField.value;
+	   var filterDisplayData = this.selectedDisplaytoSearch.filter((x) => x.selectedFieldText.split('_')[1] == selectedValue[0].split('_')[1]);
+	 
+	 var displayItem = this.stepTableData.filter((x) => x.selectedFieldText.split('_')[1] == selectedValue[0].split('_')[1]);
+	 
+	    if(filterDisplayData.length == 0)
+		{
+			this.selectedDisplaytoSearch.push(displayItem[0]);
+			this.claimsForm.markAsTouched();
+              this.claimsForm.markAsDirty();
+		}
+	  
+  }
+  
+    MoveIntoSearchField() {
+	    var selectedSearchValue = this.claimsForm.controls.selectedAvailableField.value;
+	   var filterData = this.selectedFieldtoSearch.filter((x) => x.selectedFieldText.split('_')[1] == selectedSearchValue[0].split('_')[1]);
+	 
+	 var searchItem = this.fieldCategoryList.filter((x) => x.selectedFieldText.split('_')[1] == selectedSearchValue[0].split('_')[1]);
+	 
+	    if(filterData.length == 0)
+		{
+			this.selectedFieldtoSearch.push(searchItem[0]);
+			this.claimsForm.markAsTouched();
+              this.claimsForm.markAsDirty();
+		}
+   }
   
    movetoSearchFields(item: any): void {
-	   //this.selectedFieldtoSearch.push(item);
+	  
 	   this.claimsForm.markAsDirty(); 
 	   var filterData = this.selectedFieldtoSearch.filter((x) => x.name.split('-')[0] == item.name.split('-')[0]);
 	 
