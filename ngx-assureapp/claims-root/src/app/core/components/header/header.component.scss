@@ -15,19 +15,12 @@
 .menupanel {
   position: absolute;
   z-index: 999;
-  display: -webkit-box;
-  display: flex;
-  -webkit-box-orient: vertical;
-  -webkit-box-direction: normal;
-  flex-direction: column;
   min-width: 1px;
-  min-height: calc(100vh - 70px);
-  height: 95vh;
-  top: calc(100% - -0px);
+  min-height: calc(100vh - (100% + 5%));
+  height: calc(100vh - (100% + 4%));
+  top: 100%;
   right: 1px !important;
   width: calc(100% - 12%);
-  align-items: flex-start;
-  justify-content: flex-start;
   box-shadow: 0 9px 15px rgb(0 0 0 / 1%), 0 1px 17px rgb(0 0 0 / 25%) !important;
 }
 
@@ -327,6 +320,8 @@
   font-size: 18px;
   font-weight: bold;
 }
+
+
 
 @media only screen and (max-width: 600px) {
 

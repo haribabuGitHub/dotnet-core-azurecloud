@@ -1,9 +1,10 @@
 <div class="menu-arrow-up"></div>
-<div id="rmagnav" #dialogstart tabindex="0" (keydown)="startKeyPress($event)" [attr.aria-label]="config.configservice.Resource.menu" role="dialog">
-  <div class="row">
-    <div class="col-md-2" *ngIf="sizeIndicate > 2">
-      <div class="menuFav">
-        <div class="border-bottom ml-3 pl-2 pr-2 pt-3">
+<div id="rmagnav" #dialogstart tabindex="0" class="h-100" (keydown)="startKeyPress($event)"
+  [attr.aria-label]="config.configservice.Resource.menu" role="dialog">
+  <div class="row m-0 h-100">
+    <div class="col-md-2 p-0 h-100 left-pane-bg" *ngIf="sizeIndicate > 2">
+      <div class="menuFav w-100 mh-90 d-inline-block">
+        <div class="border-bottom m-2 p-2">
           <h3 class="rma-service-group-heading">
             <span class="align-middle">
               <mat-icon class="menuFavIcon">grade</mat-icon>
@@ -12,19 +13,22 @@
               {{config.configservice.Resource.lblFavorites}}
             </span>
           </h3>
-          <ul class="rma-service-list" *ngIf="utMenuResources.length > 0" role="list" [attr.aria-label]="config.configservice.Resource.lblFavorites" tabindex="0">
+          <ul class="rma-service-list" *ngIf="utMenuResources.length > 0" role="list"
+            [attr.aria-label]="config.configservice.Resource.lblFavorites" tabindex="0">
             <li class="rma-service-list-item">
               <a href="javascript:void(0);" target="_self" class="menuitem" (click)="open(utMenuResources[0].subMenu[0]?.title,
                         utMenuResources[0].subMenu[0]?.systemName, utMenuResources[0].subMenu[0]?.href)"
-                title="{{utMenuResources[0].subMenu[0]?.title}}" role="listitem" [attr.aria-label]="utMenuResources[0].subMenu[0]?.title">
+                title="{{utMenuResources[0].subMenu[0]?.title}}" role="listitem"
+                [attr.aria-label]="utMenuResources[0].subMenu[0]?.title">
                 <span class="menuitem">{{utMenuResources[0].subMenu[0]?.title}}</span>
               </a>
             </li>
           </ul>
         </div>
-        <div class="ml-3 pl-2 pr-2 pt-4">
+        <div class="m-2 p-2">
           <h3 class="rma-service-group-heading ng-star-inserted">{{config.configservice.Resource.lblZone}}</h3>
-          <ul class="rma-service-list ng-star-inserted" role="list" [attr.aria-label]="config.configservice.Resource.lblZone" tabindex="0">
+          <ul class="rma-service-list ng-star-inserted" role="list"
+            [attr.aria-label]="config.configservice.Resource.lblZone" tabindex="0">
             <li class="rma-service-list-item p-1" *ngFor="let zone of zoneList | sortBy: 'asc': 'title'"
               (click)="changeMenu(zone)" [ngClass]="{'active-menu': zone.active}">
               <a href="javascript:void(0);" role="listitem" [attr.aria-label]="zone.title">
@@ -35,12 +39,15 @@
             </li>
           </ul>
         </div>
-        <div class="ml-3 mr-3 pl-2 pr-2 pt-2 mt-4 integrations">
-          <h3 class="rma-service-group-heading ng-star-inserted border-bottom pb-2">{{config.configservice.Resource.lblHelpLinks}}
+        <div class="m-2 p-2 integrations">
+          <h3 class="rma-service-group-heading ng-star-inserted border-bottom pb-2">
+            {{config.configservice.Resource.lblHelpLinks}}
           </h3>
-          <ul class="rma-service-list ng-star-inserted" role="list" [attr.aria-label]="config.configservice.Resource.lblHelpLinks" tabindex="0">
+          <ul class="rma-service-list ng-star-inserted" role="list"
+            [attr.aria-label]="config.configservice.Resource.lblHelpLinks" tabindex="0">
             <li class="rma-service-list-item pb-2">
-              <a href="https://rmahelp.csc-rmcl.com/Riskmasterhelp/" target="_blank" [attr.aria-label]="config.configservice.Resource.lblClaimsHelpLinks">
+              <a href="https://rmahelp.csc-rmcl.com/Riskmasterhelp/" target="_blank"
+                [attr.aria-label]="config.configservice.Resource.lblClaimsHelpLinks">
                 <mat-icon aria-hidden="true"
                   class="mat-icon notranslate material-icons mat-icon-no-color float-left mr-1">gavel
                 </mat-icon>
@@ -49,70 +56,63 @@
             </li>
           </ul>
         </div>
-        <div class="ml-3 pl-2 pr-2 pt-2 position-absolute integrationsBtm float-right text-white">
-          <div class="cs-top-module cs-module-social">
-            <div class="cs-in mdi mdi-source-branch">
-              <div class="cs-top-right-text d-inline-block pl-2 pr-2 text-white" role="contentinfo" tabindex="0"
-                aria-label="Version rmA-21.1 0-6ad80ee16"> rmA-21.1 0-6ad80ee16</div>
-              <mat-icon aria-hidden="true"
-                class="mat-icon material-icons mat-icon-no-color notranslate topBarIcons align-middle" role="img">
-                merge_type </mat-icon>
-            </div>
-          </div>
-        </div>
+      </div>
+      <div class="p-3 w-100 mh-10 position-absolute integrationsBtm text-center">
+        <p class="ver-hist m-0" role="contentinfo" tabindex="0"
+          aria-label="Version rmA-21.1 0-6ad80ee16">
+          <span class="mdi mdi-source-branch mr-1"></span>
+          <span>rmA-21.1 0-6ad80ee16</span>
+          <span class="mdi mdi-family-tree ml-1"></span>
+        </p>
       </div>
     </div>
-    <div class="col-md-10 px-4 py-4">
-      <div class="w-100 d-inline-block">
-        <a href="javascript:void(0);" role="button" [attr.aria-label]="config.configservice.Resource.closes" target="_self" class="float-right"
-          matTooltip="{{config.configservice.Resource.closes}}" (click)="closeMenu()">
+    <div class="col-md-10 h-100 p-2">
+      <div class="w-100 d-inline-block h-7">
+        <a href="javascript:void(0);" role="button" [attr.aria-label]="config.configservice.Resource.closes"
+          target="_self" class="float-right" matTooltip="{{config.configservice.Resource.closes}}"
+          (click)="closeMenu()">
           <mat-icon class="mat-icon material-icons mat-icon-no-color">
             close
           </mat-icon>
         </a>
       </div>
-      <div id="search-box" class="menuinnerframe mb-3 px-1">
+      <div id="search-box" class="menuinnerframe px-1 h-13">
         <span>
           <mat-icon class="alignIcon ml-2">search</mat-icon>
         </span>
         <input [(ngModel)]="txtSearch" placeholder="{{config.configservice.Resource.lblSearchControl}}"
           id="search-box-input" role="combobox" aria-autocomplete="list" autocomplete="off"
-          class="dropDownMenuInput txtInputControl px-2 py-2"></div>
-      <section class="collapsible-section menu-section" id="style-7">
-        <div class="collapsible-section-items">
-          <div id="all-services" class="three-column-section">
-            <div>
-              <div class="c-xs-12 c-s-4 all-services-column row px-3">
-                <div [ngClass]="!(sizeIndicate <= 2 && utlink.isHideSM) ? 'col-xl-3 col-lg-6 mb-4' : 'col-xl-3 col-lg-6 mb-4 d-none d-sm-block d-md-block'" *ngFor="let utlink of utMenuResources; last as islast">
-                  <article class="rma-service-group-container card">
-                    <div class="rma-service-group">
-                      <h3 class="rma-service-group-heading" *ngIf="!(sizeIndicate <= 2 && utlink.isHideSM)">
-                        <span style="vertical-align: middle;">
-                          <mat-icon>{{utlink.iconName}}</mat-icon>
-                        </span>
-                        <span>
-                          {{utlink.title}}
-                        </span>
-                      </h3>
-                      <ul class="rma-service-list" role="list" [attr.aria-label]="utlink.title" tabindex="0">
-                        <ng-container
-                          *ngFor="let subLink of utlink.subMenu | sortBy: 'asc': 'title' | searchBy :'title' : txtSearch">
-                          <li class="rma-service-list-item" id="all-services-itemec2"
-                            *ngIf="!(sizeIndicate <= 2 && utlink.isHideSM)">
-                            <a href="javascript:void(0);" target="_self" class="menuitem"  [attr.aria-label]="subLink?.title"
-                              (click)="open(subLink?.title,subLink?.systemName, subLink?.href)"
-                              title="{{subLink?.title}}">
-                              <span class="service-name">{{subLink?.title}}</span>
-                            </a>
-                          </li>
-                        </ng-container>
-
-                      </ul>
-                    </div>
-                  </article>
-                </div>
+          class="dropDownMenuInput txtInputControl h-100">
+      </div>
+      <section class="collapsible-section menu-section p-1 my-1" id="style-7">
+        <div class="c-xs-12 c-s-4 all-services-column row px-3">
+          <div
+            [ngClass]="!(sizeIndicate <= 2 && utlink.isHideSM) ? 'col-xl-3 col-lg-6 mb-4' : 'col-xl-3 col-lg-6 mb-4 d-none d-sm-block d-md-block'"
+            *ngFor="let utlink of utMenuResources; last as islast">
+            <article class="rma-service-group-container card">
+              <div class="rma-service-group">
+                <h3 class="rma-service-group-heading" *ngIf="!(sizeIndicate <= 2 && utlink.isHideSM)">
+                  <span style="vertical-align: middle;">
+                    <mat-icon>{{utlink.iconName}}</mat-icon>
+                  </span>
+                  <span>
+                    {{utlink.title}}
+                  </span>
+                </h3>
+                <ul class="rma-service-list" role="list" [attr.aria-label]="utlink.title" tabindex="0">
+                  <ng-container
+                    *ngFor="let subLink of utlink.subMenu | sortBy: 'asc': 'title' | searchBy :'title' : txtSearch">
+                    <li class="rma-service-list-item" id="all-services-itemec2"
+                      *ngIf="!(sizeIndicate <= 2 && utlink.isHideSM)">
+                      <a href="javascript:void(0);" target="_self" class="menuitem" [attr.aria-label]="subLink?.title"
+                        (click)="open(subLink?.title,subLink?.systemName, subLink?.href)" title="{{subLink?.title}}">
+                        <span class="service-name">{{subLink?.title}}</span>
+                      </a>
+                    </li>
+                  </ng-container>
+                </ul>
               </div>
-            </div>
+            </article>
           </div>
         </div>
         <span #returntoend tabindex="-1" (onblur)="returnFocusOut($event)"></span>
