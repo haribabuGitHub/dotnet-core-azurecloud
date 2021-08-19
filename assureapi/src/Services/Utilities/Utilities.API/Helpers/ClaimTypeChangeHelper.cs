@@ -9,6 +9,7 @@ namespace Utilities.API.Helpers
     using System.Xml;
     using System.Xml.Linq;
     using Claims.Common;
+    using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
@@ -159,6 +160,11 @@ namespace Utilities.API.Helpers
                 lstclaimtype.ClaimType = listclaimtype;
             }
 
+            if (businessAdaptorErrors.Count > 0)
+            {
+                throw new RMAppException(businessAdaptorErrors[0].oException.Message);
+            }
+
             return lstclaimtype;
         }
 
@@ -176,6 +182,11 @@ namespace Utilities.API.Helpers
             XmlDocument xmlTemplate;
             xmlTemplate = ClaimTypeChangeHelper.SaveTemplate(claimtype);
             claimTypeChangeOptionAdaptor.Save(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, objUserLogin.ClientId, configKeys, connectionStringKeys);
+            if (businessAdaptorErrors.Count > 0)
+            {
+                throw new RMAppException(businessAdaptorErrors[0].oException.Message);
+            }
+
             return claimtype;
         }
 
@@ -194,6 +205,11 @@ namespace Utilities.API.Helpers
             XmlDocument xmlTemplate;
             xmlTemplate = ClaimTypeChangeHelper.DeleteTemplate(rowId);
             returnStatus = claimTypeChangeOptionAdaptor.Delete(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, objUserLogin.ClientId, configKeys, connectionStringKeys);
+            if (businessAdaptorErrors.Count > 0)
+            {
+                throw new RMAppException(businessAdaptorErrors[0].oException.Message);
+            }
+
             return returnStatus;
         }
 
@@ -211,6 +227,11 @@ namespace Utilities.API.Helpers
             XmlDocument xmlTemplate;
             xmlTemplate = ClaimTypeChangeHelper.UpdateTemplate(claimtype);
             claimTypeChangeOptionAdaptor.Save(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, objUserLogin.ClientId, configKeys, connectionStringKeys);
+            if (businessAdaptorErrors.Count > 0)
+            {
+                throw new RMAppException(businessAdaptorErrors[0].oException.Message);
+            }
+
             return claimtype;
         }
     }
