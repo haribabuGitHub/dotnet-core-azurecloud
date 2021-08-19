@@ -564,8 +564,10 @@
 <dxc-dialog #activationdialog ariaLabelledBy="lblActivationCode" *ngIf="popupVisible" [isCloseVisible]="true"
   (onCloseClick)="popupVisible = !popupVisible">
   <div>
-    <div class="modal-header">
+    <div class="modal-header pb-2 pt-2">
+      <h6 class="modal-title ml-2">
       <dxc-label id="lblActivationCode" [text]="resources | resource: 'lblFieldType'"></dxc-label>
+    </h6>
     </div>
     <form [formGroup]="claimsForm">
       <div class="">

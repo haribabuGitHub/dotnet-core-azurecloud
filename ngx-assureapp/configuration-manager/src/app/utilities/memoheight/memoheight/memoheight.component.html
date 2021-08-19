@@ -1,8 +1,9 @@
 <dxc-dialog  ariaLabelledBy="lblActivationCode" [isCloseVisible]="isCloseVisible" (onCloseClick)="closememoDialog()">
   <div class="modal-content" style="position: inherit;">
-    <div class="modal-header">
+    <div class="modal-header pb-2 pt-2">
+      <h6 class="modal-title ml-2">
       <dxc-label id="lblActivationCode" [text]="memoresources.lblSetMemoHght.description"></dxc-label>
-    
+    </h6>
     </div>
     <form [formGroup]="memoHeightForm">
       <div class="modal-body">

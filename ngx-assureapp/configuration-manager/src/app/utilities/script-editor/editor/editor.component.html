@@ -125,7 +125,7 @@
           </dxc-label>
         </h6>
       </div>
-      <div class="modal-body modal-scroll">
+      <div class="modal-body">
         <ng-container *ngFor="let template of scriptTypeTemplates">
           <div class="d-flex">
             <a href="javascript:void(0);" target="_self" (click)="copyText(template.get('template'))"
@@ -156,10 +156,12 @@
   <dxc-dialog #activationdialog ariaLabelledBy="lblActivationCode" [isCloseVisible]="true"
     (onCloseClick)="closeHelpTemplateDialog()">
     <div>
-      <div class="modal-header">
+      <div class="modal-header pb-2 pt-2">
+        <h6 class="modal-title ml-2">
         <dxc-label id="header" [text]="currentHelpSection.label"></dxc-label>
+      </h6>
       </div>
-      <div class="modal-body modal-scroll">
+      <div class="modal-body">
         <ng-container *ngIf="currentHelpSection.type ==7; else helpTemplatesConatiner">
           <ng-container *ngTemplateOutlet="helpModelConatiner"></ng-container>
         </ng-container>
