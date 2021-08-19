@@ -29,8 +29,10 @@
 <dxc-dialog #activationdialog ariaLabelledBy="lblActivationCode" *ngIf="usersPopupisVisible" isCloseVisible="true"
   (onCloseClick)="usersPopupisVisible = !usersPopupisVisible">
   <div class="modal-content modal-position">
-    <div class="modal-header">
+    <div class="modal-header pb-2 pt-2">
+      <h6 class="modal-title ml-2">
       <dxc-label id="lblActivationCode" [text]="resources | resource: 'lblClmDelToolUsers'"></dxc-label>
+    </h6>
     </div>
   </div>
   <form [formGroup]="claimDeletionActivationForm">
