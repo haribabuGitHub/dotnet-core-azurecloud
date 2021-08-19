@@ -229,13 +229,13 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
         this.claimsForm.get('dynamicSearch').setValue(this.isDynamicSearch);
 		if(this.searchId > 0)
 	{
-		if(this.claimsForm.value.searchType == '20' && this.adminTableList == undefined)
+		if(this.claimsForm.value.searchType == '20' && this.adminTableList == null)
 				{
 					this.dataLoadedforAdminTableStep = true; 
 					this.loadAdmintableStep();
 					
 				}
-		 if(this.step2Data == undefined)
+		 if(this.step2Data == null)
 				{
 					this.dataLoadedforStep2 = true;
 					this.loadStep2();
