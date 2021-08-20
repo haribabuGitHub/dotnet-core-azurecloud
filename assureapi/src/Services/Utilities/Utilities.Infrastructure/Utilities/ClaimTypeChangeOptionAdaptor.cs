@@ -63,7 +63,7 @@ namespace Utilities.Infrastructure
 		{
 			try
 			{
-				ClaimTypeChangeOption objOption = new ClaimTypeChangeOption(userLogin.objRiskmasterDatabase.ConnectionString, base.ClientId, configJson, ConnectionStringKeys);
+				ClaimTypeChangeOption objOption = new ClaimTypeChangeOption(userLogin.objRiskmasterDatabase.ConnectionString, clientId, configJson, ConnectionStringKeys);
 				objOption.Delete(p_objXmlIn);
 				return true;
 			}
@@ -74,7 +74,7 @@ namespace Utilities.Infrastructure
 			}
 			catch (Exception p_objException)
 			{
-				p_objErrOut.Add(p_objException, Globalization.GetString("ClaimTypeChangeOptionAdaptor.Delete.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+				p_objErrOut.Add(p_objException, Globalization.GetString("ClaimTypeChangeOptionAdaptor.Delete.Error", clientId), BusinessAdaptorErrorType.Error);
 				return false;
 			}
 		}
@@ -93,7 +93,7 @@ namespace Utilities.Infrastructure
 		{
 			try
 			{
-				ClaimTypeChangeOption objOption = new ClaimTypeChangeOption(userLogin.objRiskmasterDatabase.ConnectionString, base.ClientId, configJson, ConnectionStringKeys);
+				ClaimTypeChangeOption objOption = new ClaimTypeChangeOption(userLogin.objRiskmasterDatabase.ConnectionString, clientId, configJson, ConnectionStringKeys);
 				objOption.Save(p_objXmlIn);
 				return true;
 			}
@@ -104,7 +104,7 @@ namespace Utilities.Infrastructure
 			}
 			catch (Exception p_objException)
 			{
-				p_objErrOut.Add(p_objException, Globalization.GetString("ClaimTypeChangeOptionAdaptor.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+				p_objErrOut.Add(p_objException, Globalization.GetString("ClaimTypeChangeOptionAdaptor.Save.Error", clientId), BusinessAdaptorErrorType.Error);
 				return false;
 			}
 		}
