@@ -18,7 +18,7 @@ import { Subscription } from 'rxjs';
 export class MainComponent implements OnInit {
   @HostBinding('attr.ngNoHost') noHost = '';
   @ViewChild('sidenav', { static: false }) sidenav: MatSidenav;
-
+  @ViewChild('navbar', { read: ElementRef, static: false }) navbar: ElementRef;
   size;
   routerIcon: any;
   previousState: string;

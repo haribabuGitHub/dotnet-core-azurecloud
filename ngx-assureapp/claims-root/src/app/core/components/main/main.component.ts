@@ -4,7 +4,7 @@ import { CoreEvent } from './../../enums/core-event.enum';
 import { SharedService } from './../../services/shared.service';
 import { DxcResizeService, SCREEN_SIZE, ConfigurationsetupService, LocalStorageService, ThemeService } from '@dxc-technology/halstack-angular';
 import { MatSidenav } from '@angular/material/sidenav';
-import { Component, OnInit, HostBinding, ViewChild, Inject } from '@angular/core';
+import { Component, OnInit, HostBinding, ViewChild, Inject, ElementRef } from '@angular/core';
 import { Router, ActivatedRoute, Event, NavigationEnd, NavigationStart } from '@angular/router';
 import { delay } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
@@ -20,6 +20,7 @@ import rgbHex from "rgb-hex";
 export class MainComponent implements OnInit {
   @HostBinding('attr.ngNoHost') noHost = '';
   @ViewChild('sidenav', { static: false }) sidenav: MatSidenav;
+  @ViewChild('navbar', { read: ElementRef, static: false }) navbar: ElementRef;
 
   size;
   routerIcon: any;
@@ -27,6 +28,7 @@ export class MainComponent implements OnInit {
   error = false;
   mode = 'side';
   subscription: Subscription;
+  bodyHeight: string = 'calc(100% - 5%)';
 
   isDarkThemeOn = false;
   selectedTheme = 'light';
@@ -54,6 +56,13 @@ export class MainComponent implements OnInit {
           this.mode = 'over';
           if (this.sidenav) {
             this.sidenav.close();
+          }
+        }
+        if (this.navbar && this.navbar.nativeElement) {
+          let contentPanelHeight = this.navbar.nativeElement.offsetHeight;
+          contentPanelHeight = contentPanelHeight + (this.mode == 'over' ? 32 : 0);
+          if (contentPanelHeight > 0) {
+            this.bodyHeight = `calc(100% - ${contentPanelHeight}px)`;
           }
         }
       });
@@ -168,8 +177,8 @@ export class MainComponent implements OnInit {
     if (this.config && this.config.configservice && this.config.configservice.ThemeColors)
       this.config.configservice.ThemeColors.forEach(colors => { this.selectedThemeColor == colors.color ? colors.active = true : colors.active = false });
   }
-  
- private inititalThemeSetup = () => {
+
+  private inititalThemeSetup = () => {
     let updateTheme = false;
     let selectedTheme = this.localStorageService.get('theme') as string;
     let selectedThemeColor = this.localStorageService.get('themecolor') as string;

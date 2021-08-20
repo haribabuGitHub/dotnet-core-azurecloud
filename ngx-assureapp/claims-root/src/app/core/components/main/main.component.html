@@ -1,15 +1,15 @@
 <dxc-size-detector style="display: none;"></dxc-size-detector>
 <dxc-spinner [alwaysShow]='false' mode="overlay" margin="xxlarge" class="spinner-overlay"></dxc-spinner>
 <app-error *ngIf="error"></app-error>
-<app-header *ngIf="!error" [themeMode]="isDarkThemeOn"></app-header>
-<mat-sidenav-container *ngIf="!error" class="sidecontainer">
+<app-header *ngIf="!error" [themeMode]="isDarkThemeOn" class="d-inline-block w-100" #navbar></app-header>
+<mat-sidenav-container *ngIf="!error" class="sidecontainer" [style.height]="bodyHeight">
   <mat-sidenav #sidenav [mode]="mode" class="sidenav" [fixedInViewport]="false" [fixedTopGap]="0" [fixedBottomGap]="0">
     <app-sidenav></app-sidenav>
   </mat-sidenav>
   <mat-sidenav-content class="positionSideNav mat-drawer-content mat-sidenav-content mat-main-content">
     <app-navigation-bar class="navbarapp"></app-navigation-bar>
-      <app-iframer></app-iframer>
+      <app-iframer class="iframe-container"></app-iframer>
   </mat-sidenav-content>
 </mat-sidenav-container>
-<app-footer>
+<app-footer *ngIf="this.mode == 'over'">
 </app-footer>
