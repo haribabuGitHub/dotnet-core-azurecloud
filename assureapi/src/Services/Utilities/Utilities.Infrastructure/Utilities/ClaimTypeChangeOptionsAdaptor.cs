@@ -40,7 +40,7 @@ namespace Utilities.Infrastructure
 		{
 			try
 			{
-				ClaimTypeChangeOptions objClmTyp = new ClaimTypeChangeOptions(userLogin.objRiskmasterDatabase.ConnectionString, base.ClientId, userLogin, configJson, ConnectionStringKeys);
+				ClaimTypeChangeOptions objClmTyp = new ClaimTypeChangeOptions(userLogin.objRiskmasterDatabase.ConnectionString, clientId, userLogin, configJson, ConnectionStringKeys);
 				p_objXmlOut = objClmTyp.Get(p_objXmlIn);
 				return true;
 			}
@@ -51,7 +51,7 @@ namespace Utilities.Infrastructure
 			}
 			catch (Exception p_objException)
 			{
-				p_objErrOut.Add(p_objException, Globalization.GetString("ClaimTypeChangeOptionsAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+				p_objErrOut.Add(p_objException, Globalization.GetString("ClaimTypeChangeOptionsAdaptor.Get.Error", clientId), BusinessAdaptorErrorType.Error);
 				return false;
 			}
 		}
