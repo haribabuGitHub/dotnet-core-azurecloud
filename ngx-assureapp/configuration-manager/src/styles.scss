@@ -2366,12 +2366,13 @@ dxc-select .mat-select-trigger {
   border-color: var(--searchbackground);
 }
 
-
-.mat-form-field.mat-form-field-hide-placeholder {
-  .mat-form-field-infix {
-    .mat-input-element::placeholder {
-      color: var(--placeholder-color) !important;
-      -webkit-text-fill-color: var(--placeholder-color) !important;
+dxc-baselookup {
+  .mat-form-field.mat-form-field-hide-placeholder {
+    .mat-form-field-infix {
+      .mat-input-element::placeholder {
+        color: var(--placeholder-color) !important;
+        -webkit-text-fill-color: var(--placeholder-color) !important;
+      }
     }
   }
 }
