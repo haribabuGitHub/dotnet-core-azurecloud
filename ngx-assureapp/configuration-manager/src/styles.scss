@@ -6,6 +6,7 @@
 @import "~codemirror/addon/hint/show-hint.css";
 @import "./assets/fonts/fonts.scss";
 @import "./assets/variables.scss";
+@import "./assets/mobile.scss";
 
 html {
   width: 100%;
@@ -1041,7 +1042,7 @@ input[type="search"] {
 }
 
 .mat-tab-group-scroll {
-  height: calc(100vh - 50px) !important;
+  height: calc(100vh - 50px);
   transition: width 1s;
   overflow-y: auto;
 }
@@ -1377,12 +1378,6 @@ h5:focus {
   box-shadow: none !important;
 }
 
-@media (max-width: 991px) {
-  .mat-tab-group-scroll {
-    height: calc(100vh - 50px) !important;
-  }
-}
-
 .light mat-checkbox label.mat-checkbox-layout .mat-checkbox-inner-container .mat-checkbox-frame {
   border-color: var(--icon_border_color) !important;
 }
@@ -1416,7 +1411,7 @@ h5:focus {
   background: var(--grid-bg);
 }
 
-.mat-table tbody tr:nth-of-type(2n + 0) {
+.mat-table tbody tr:nth-of-type(4n + 4) {
   background-color: var(--menu_background_color);
 }
 
@@ -2375,4 +2370,12 @@ dxc-baselookup {
       }
     }
   }
+}
+.multi-arrow {
+  bottom: 7% !important;
+  right: 1.3rem !important;
+  width: 6% !important;
+}
+.mat-tab-group-height{
+  height: calc(100% - 45px);
 }

@@ -33,7 +33,7 @@
         </dxc-button>
       </div>
     </div>
-    <div class="form-group" [formGroup]="claimsForm">
+    <div class="form-group" [formGroup]="claimsForm">      
       <div class="card-body card-body-display card-body-main-content">
         <div class="col-md-2 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section"
           [class.device-section]="hideSection" [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
@@ -43,9 +43,9 @@
               (selectEvent)="selectedSection($event)"></dxc-list>
           </div>
         </div>
-        <div class="col-md-10 col-xs-10 mb-4 card-body-right-content card-body-left-content"
+        <div class="col-md-10 col-xl-10 card-body-right-content m-0 pr-0 overflow-auto pl-3"
           [ngClass]="[showWizard ? 'col-md-12 col-xl-12' : 'col-md-10 col-xl-10']">
-          <div class="card claims-content-section card-content-align search-expand-height">
+          <div class="card sys-content-section card-content-align">
             <div class="card-body">
               <div>
                 <div id="search-box" class="pl-2 px-2 pt-2 m-2" *ngIf="!showWizard">
