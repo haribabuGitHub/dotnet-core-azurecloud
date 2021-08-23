@@ -7,8 +7,8 @@
 
 
 .top-bar {
-  color: #555;
-  background-color: #f1f1f1;
+  color: var(--text-muted-color) !important;
+  background-color:var(--header-background_color);
   border-bottom: 1px solid #e8e8e8;
   line-height: 36px;
   height: 32px;
@@ -50,8 +50,7 @@
 
 cs-lang-top-modal ul li div,
 .cs-top-module {
-  font-size: 13px;
-  color: #d1b933;
+  font-size: 13px; 
   font-weight: bold;
 }
 
@@ -73,8 +72,7 @@ cs-lang-top-modal ul li div,
 }
 
 .cs-top-module>div,
-.cs-top-module .cs-open-modal {
-  color: #d1b933;
+.cs-top-module .cs-open-modal { 
   display: inline-block;
 }
 .topBarIcons {

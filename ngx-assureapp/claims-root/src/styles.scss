@@ -5,6 +5,7 @@
 @import "~@mdi/font/css/materialdesignicons.css";
 @import "./assets/fonts/fonts.scss";
 @import "./assets/variables.scss";
+@import "./assets/mobile.scss";
 
 html {
   width: 100%;
@@ -1381,91 +1382,17 @@ input[type="search"] {
   font-weight: 600 !important;
 }
 
-/* mobile fixes */
+// /* mobile fixes */
 
-@media (max-width: 991px) {
-  .navbar .navbar-menu-wrapper {
-    flex-basis: auto !important;
-  }
-
-  .navbar .user .name {
-    font-size: 11px;
-  }
-
-  .fname .triangle-left {
-    border-top: 238px solid var(--transparent-color);
-    border-right: 326px solid var(--landing-heading-color);
-    border-bottom: 238px solid var(--transparent-color);
-  }
-
-  .sidenav {
-    width: 40% !important;
-  }
-
-  .mat-main-content {
-    height: 100%;
-    padding: 0rem 1rem !important;
-    float: right;
-  }
-
-  .mat-drawer-transition .mat-drawer-content {
-    width: calc(100% - 0%) !important;
-  }
-
-  .sidecontainer {
-    padding-top: 0% !important;
-  }
-
-  .cdk-overlay-pane {
-    width: 100% !important;
-  }
-
-  .menupanel {
-    width: 98% !important;
-  }
-
-  .mat-mini-fab .mat-button-wrapper {
-    padding: 0px 0 !important;
-  }
-
-  button span.mat-button-wrapper mat-icon {
-    line-height: 0 !important;
-  }
-
-  .fname .triangle-left {
-    border-top: 135px solid var(--transparent-color) !important;
-    border-right: 215px solid var(--landing-heading-color) !important;
-    border-bottom: 135px solid var(--transparent-color) !important;
-  }
-
-  .fname .nc-hero-slider__caption {
-    width: 80% !important;
-    margin: 0rem 2rem 0rem 2rem !important;
-  }
-
-  .active-menu {
-    background-color: var(--icon_border_color) !important;
-    color: var(--search_font_color) !important;
-  }
-
-  .mat-expansion-panel-header {
-    border-bottom: none !important;
-  }
-
-  .mat-expansion-panel-spacing {
-    border-bottom: none !important;
-  }
-
-  .mat-expansion-panel-body div {
-    font-size: 0.78rem;
-  }
-
-  .fname .nc-hero-slider__caption {
-    width: 80% !important;
-    margin: 0rem 2rem 0rem 2rem !important;
-  }
-  h5 {
-    font-size: 1rem;
-    padding-top: 0.5rem;
-  }
+// .menu-section:hover::-webkit-scrollbar {
+//   width: 10px;
+//   height: 10px;
+// }
+// *:hover::-webkit-scrollbar {
+//   width: 10px;
+//   height: 10px;
+// }
+.top-bar button {
+  padding: 0 !important;
+  min-height: 32px !important;
 }
