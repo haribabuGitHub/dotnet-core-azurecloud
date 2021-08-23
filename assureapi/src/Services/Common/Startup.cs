@@ -86,6 +86,8 @@ namespace Claims.CommonAPI
             services.AddTransient<ICommonService, CommonService>();
             services.AddTransient<IClaimTypeChangeOptionsAdaptor, ClaimTypeChangeOptionsAdaptor>();
             services.AddTransient<IClaimTypeChangeOptionAdaptor, ClaimTypeChangeOptionAdaptor>();
+            services.AddTransient<IClaimsActivityLog, ClaimsActivityLogHelper>();
+            services.AddTransient<IAutoFroiAcord, AutoFroiSetupHelper>();
         }
 
         /// <summary>

@@ -183,6 +183,16 @@ namespace Utilities.API.Helpers
         private const int FLMAXRATEFUNCID = 7500000;
 
         /// <summary>
+        /// Auto FROI Acord Setup Func Id.
+        /// </summary>
+        private const int AFASFUNCID = 49200;
+
+        /// <summary>
+        /// Claims Activity Log Setup Func Id.
+        /// </summary>
+        private const int CLAIMSACTIVITYLOGFUNCID = 7200000;
+
+        /// <summary>
         /// Claimtypechangeoption  Setup.
         /// </summary>
         private const int CLAIMTYPE = 7400000;
@@ -310,6 +320,8 @@ namespace Utilities.API.Helpers
                 "occurenceparameter" => objHelper.GetSecuritySettings(OPSFUNCID, 1, userLogin.ClientId, userLogin),
                 "froipreparerinfo" => objHelper.GetSecuritySettings(FROIPPREPARERFUNCID, 1, userLogin.ClientId, userLogin),
                 "claimtypechangeoption" => objHelper.GetSecuritySettings(CLAIMTYPE, 1, userLogin.ClientId, userLogin),
+                "autofroiaccordsetup" => objHelper.GetSecuritySettings(AFASFUNCID, 1, userLogin.ClientId, userLogin),
+                "claimactivitylog" => objHelper.GetSecuritySettings(CLAIMSACTIVITYLOGFUNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;
