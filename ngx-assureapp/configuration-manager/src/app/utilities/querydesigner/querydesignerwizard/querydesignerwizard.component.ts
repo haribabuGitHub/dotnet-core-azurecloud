@@ -659,11 +659,11 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 		{
 
 		for (var i = 0; i <= searchText.length - 1; i++) {
-            var item = this.selectedFieldtoSearch.filter((obj) => {
+            var itemValue = this.selectedFieldtoSearch.filter((obj) => {
               return obj.selectedFieldText.split('_')[1] == searchText[i].split('_')[1];
             });
-            if (item.length > 0) {
-              this.selectedFieldtoSearch = this.selectedFieldtoSearch.filter(element => element !== item[0]);
+            if (itemValue.length > 0) {
+              this.selectedFieldtoSearch = this.selectedFieldtoSearch.filter(element => element !== itemValue[0]);
               this.claimsForm.markAsTouched();
               this.claimsForm.markAsDirty();
             }
@@ -685,11 +685,11 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 		{
 
 		for (var i = 0; i <= displayText.length - 1; i++) {
-            var item = this.selectedDisplaytoSearch.filter((obj) => {
+            var itemValue = this.selectedDisplaytoSearch.filter((obj) => {
               return obj.selectedFieldText.split('_')[1] == displayText[i].split('_')[1];
             });
-            if (item.length > 0) {
-              this.selectedDisplaytoSearch = this.selectedDisplaytoSearch.filter(element => element !== item[0]);
+            if (itemValue.length > 0) {
+              this.selectedDisplaytoSearch = this.selectedDisplaytoSearch.filter(element => element !== itemValue[0]);
               this.claimsForm.markAsTouched();
               this.claimsForm.markAsDirty();
             }
