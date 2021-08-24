@@ -1,0 +1,40 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+        <dxc-label id="lbl_enterDataMsg" [text]="resources | resource: 'lblEnterDataMsg'" tabindex="0"></dxc-label>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <dxc-label id="lbl_doingBusinessAs" [text]="resources | resource : 'lblDoingBusinessAs'"></dxc-label>
+            <div>
+                <dxc-input-text labelPosition="after" id="doingBusinessAs" maxLength="50"
+                    ariaLabelledBy="lbl_doingBusinessAs" formControlName="doingBusinessAs">
+                </dxc-input-text>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <dxc-label id="lbl_legalName" [text]="resources | resource : 'lblLegalDoingBusinessAs'"></dxc-label>
+            <div>
+                <dxc-input-text labelPosition="after" id="legalName" ariaLabelledBy="lbl_legalName"
+                    formControlName="legalName">
+                </dxc-input-text>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div>
+                <dxc-crud-table #crudgridcomponent dataNodeName="mmseaList" formControlName="mmseaMedicareList"
+                    [columns]="columns" [editableColumns]="editableColumnsArray" [isPopupVisible]="true"
+                    [label]="resources | resource: 'lblSectionMmseaMedicare'" isAddRequired="updatePermission"
+                    (formControlUpdater)="formControlUpdater($event)" [searchable]="true" [notification]=""
+                    [maxChar]="50" uniqueIdentifier="entMMSEARowID" [resource]="message"
+                    [isDeleteRequired]="updatePermission" [isEditRequired]="updatePermission"
+                    [requiredField]="['lineOfBusiness','mmseaReporterID', 'mmseaOfficeSiteID']"
+                    [createRequest]="mMSEAMedicareCreateRequest" [editRequest]="mMSEAMedicareCreateRequest"
+                    [deleteRequest]="mMSEAMedicareDeleteRequest" [parentForm]="parentFormGroup"
+                    [sourceRequest]="mMSEAMedicareGetRequest">
+                </dxc-crud-table>
+            </div>
+        </div>
+    </div>
+</div>

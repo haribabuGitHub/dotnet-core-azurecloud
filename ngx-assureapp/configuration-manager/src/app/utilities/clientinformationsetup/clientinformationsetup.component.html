@@ -1,0 +1,48 @@
+<dxc-modal-form [formName]="claimsForm" [ariaLabel]="''">
+  <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0" [markjsHighlight]="searchTerm"
+    [markjsConfig]="searchConfig" [scrollToFirstMarked]="true">
+    <div class="header">
+      <div class="text-right float-right">
+        <dxc-toolbar [toolBarList]="toolbarList" (onClick)="submit($event)" (searchClick)="searchClick($event)">
+        </dxc-toolbar>
+      </div>
+    </div>
+    <div class="form-group">
+      <div class="mat-tab-body-wrapper">
+        <div class="mat-tab-body ng-tns-c66-0 mat-tab-body-active ng-star-inserted" role="tabpanel"
+          id="mat-tab-content-0-0" aria-labelledby="mat-tab-label-0-0">
+          <div class="mat-tab-body-content ng-trigger ng-trigger-translateTab" style="transform: none;">
+            <div class="card-body card-body-display card-body-main-content ng-star-inserted">
+              <div class="col-md-2 col-sm-12 col-xs-12 mb-4">
+                <div class="card dd-cr-wdh">
+                  <dxc-list [(currentselection)]="currentSelectionSection" [list]="clientInformationList"
+                    (selectEvent)="selectedSection($event)"></dxc-list>
+                </div>
+              </div>
+              <div class="col-md-10 col-xl-10 mb-4">
+                <div class="card card-content-align">
+                  <div class="card-body">
+                    <ng-container *ngIf="selectedSectionName === 'clientInformation'">
+                      <app-client-information [resources]="resources" [onLoad]="isFormDataLoaded"
+                        [parentFormGroup]="claimsForm"></app-client-information>
+                    </ng-container>
+                    <ng-container *ngIf="selectedSectionName === 'contactInformation'">
+                      <app-contact-information [resources]="resources" [onLoad]="isFormDataLoaded"
+                        [parentFormGroup]="claimsForm"></app-contact-information>
+                    </ng-container>
+                    <ng-container *ngIf="selectedSectionName === 'mmseaMedicare'">
+                      <app-mmsea-medicare [resources]="resources" [updatePermission]="isUpdatePermission"
+                        [onLoad]="isFormDataLoaded" [parentFormGroup]="claimsForm">
+                      </app-mmsea-medicare>
+                    </ng-container>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</dxc-modal-form>
