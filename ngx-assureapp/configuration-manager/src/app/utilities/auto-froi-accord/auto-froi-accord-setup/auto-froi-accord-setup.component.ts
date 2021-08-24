@@ -43,9 +43,9 @@ export class AutoFroiAccordSetupComponent implements OnInit, OnDestroy {
   ) {
   }
   ngOnDestroy(): void {
-    this.saveSubscription.unsubscribe();
-    this.resourceSubscription.unsubscribe();
-    this.dataSubscription.unsubscribe();
+    this.saveSubscription?.unsubscribe();
+    this.resourceSubscription?.unsubscribe();
+    this.dataSubscription?.unsubscribe();
   }
   ngAfterViewInit() {
     if (this.tabs) {
