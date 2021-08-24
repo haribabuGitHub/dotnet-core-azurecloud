@@ -653,12 +653,21 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
    
 	removeSearchField(item: any): void
   {
-	  if(this.claimsForm.value.selectedSearchField && this.claimsForm.value.selectedSearchField.length == 1 && item)
+	   var searchText = this.claimsForm.value.selectedSearchField;
+	  if(searchText != null)
 		  
 		{
-			this.selectedFieldtoSearch = this.selectedFieldtoSearch.filter(element => element !== item);
-          this.claimsForm.markAsTouched();
-          this.claimsForm.markAsDirty();
+
+		for (var i = 0; i <= searchText.length - 1; i++) {
+            var itemValue = this.selectedFieldtoSearch.filter((obj) => {
+              return obj.selectedFieldText.split('_')[1] == searchText[i].split('_')[1];
+            });
+            if (itemValue.length > 0) {
+              this.selectedFieldtoSearch = this.selectedFieldtoSearch.filter(element => element !== itemValue[0]);
+              this.claimsForm.markAsTouched();
+              this.claimsForm.markAsDirty();
+            }
+          }
 			
 		}
 	   else
@@ -670,12 +679,22 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
   
   removeDisplayField(item: any): void
   {
-	   if(this.claimsForm.value.selectedDisplayCategoryField && this.claimsForm.value.selectedDisplayCategoryField.length == 1 && item)
+	   var displayText = this.claimsForm.value.selectedDisplayCategoryField;
+	  if(displayText != null)
 		  
 		{
-			this.selectedDisplaytoSearch = this.selectedDisplaytoSearch.filter(element => element !== item); 
-          this.claimsForm.markAsTouched();
-          this.claimsForm.markAsDirty();			
+
+		for (var i = 0; i <= displayText.length - 1; i++) {
+            var itemValue = this.selectedDisplaytoSearch.filter((obj) => {
+              return obj.selectedFieldText.split('_')[1] == displayText[i].split('_')[1];
+            });
+            if (itemValue.length > 0) {
+              this.selectedDisplaytoSearch = this.selectedDisplaytoSearch.filter(element => element !== itemValue[0]);
+              this.claimsForm.markAsTouched();
+              this.claimsForm.markAsDirty();
+            }
+          }
+			
 		}
 	   else
 		  {
