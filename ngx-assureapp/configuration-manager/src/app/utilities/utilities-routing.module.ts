@@ -62,7 +62,7 @@ const routes: Routes = [{
     },
     {
       path: 'autofroiaccordsetup', data: { title: 'autofroiaccordsetup' },
-      loadChildren: () => import('./auto-from-accord/auto-from-accord.module').then(m => m.AutoFroiAccordModule)
+      loadChildren: () => import('./auto-froi-accord/auto-froi-accord.module').then(m => m.AutoFroiAccordModule)
     },
     {
       path: 'flmaxrate', data: { title: 'flmaxrateparm' },

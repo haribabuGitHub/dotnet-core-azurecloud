@@ -1,9 +1,6 @@
 <dxc-modal-form [formName]="claimsForm" [ariaLabel]="lblheader" novalidate>
     <div class="content_wrapper" [markjsHighlight]="searchTerm" [scrollToFirstMarked]="true">
         <div class="header">
-            <div class="iconPostionLft" id="header1" role="heading">
-                <h5>{{lblheader}}</h5>
-            </div>
             <div class="iconPostionRght">
                 <dxc-toolbar [toolBarList]="toolbarList" (onClick)="savefroidata()"
                     (searchClick)="searchClick($event)">

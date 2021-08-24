@@ -290,7 +290,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private void SaveNode(int rowid, string sbSQL, XmlNode objElm, XmlNode objElmAcord, XmlNode objElmFroi)
         {
             System.Collections.Generic.Dictionary<string, string> dictParams = new System.Collections.Generic.Dictionary<string, string>();
-            if (rowid.Equals(0) && objElm != null && objElmAcord != null && objElmFroi != null)
+            if (objElm != null && objElmAcord != null && objElmFroi != null)
             {
                 string accordeFlag = GetNodevalue(objElmAcord);
                 string froiFlag = GetNodevalue(objElmFroi);
