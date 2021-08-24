@@ -1,8 +1,10 @@
-import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormControl } from "@angular/forms";
 import { DxcConfirmationDialogService, MessageService } from '@dxc-technology/halstack-angular';
 import { MatTabGroup, MatTabHeader, MatTab } from '@angular/material/tabs';
 import { AutoFroiAccordDataService } from '../helper.service';
+import { pipe, Subscription } from 'rxjs';
+import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'app-auto-froi-accord-setup',
@@ -11,11 +13,14 @@ import { AutoFroiAccordDataService } from '../helper.service';
   providers: [AutoFroiAccordDataService]
 
 })
-export class AutoFroiAccordSetupComponent implements OnInit {
+export class AutoFroiAccordSetupComponent implements OnInit, OnDestroy {
   public claimsForm: FormGroup;
   toolbarList: Array<any>;
   mlResources: any;
   pageData: any;
+  dataSubscription: Subscription;
+  saveSubscription: Subscription;
+  resourceSubscription: Subscription;
   lblheader: string = '';
   lblExcludedAdjusters: string = '';
   lblIncludedAdjusters: string = '';
@@ -36,6 +41,11 @@ export class AutoFroiAccordSetupComponent implements OnInit {
   constructor(public fb: FormBuilder, private autoFroiAccordDataService: AutoFroiAccordDataService,
     private messageService: MessageService, private confirmationDialogService: DxcConfirmationDialogService,
   ) {
+  }
+  ngOnDestroy(): void {
+    this.saveSubscription?.unsubscribe();
+    this.resourceSubscription?.unsubscribe();
+    this.dataSubscription?.unsubscribe();
   }
   ngAfterViewInit() {
     if (this.tabs) {
@@ -60,7 +70,7 @@ export class AutoFroiAccordSetupComponent implements OnInit {
     this.claimsForm = this.createFormBuilder();
     this.toolbarList = [{ rel: 'SAVE', title: 'Save' }];
 
-    this.autoFroiAccordDataService.getResource().subscribe((data: any) => {
+    this.resourceSubscription = this.autoFroiAccordDataService.getResource().pipe(take(1)).subscribe((data: any) => {
       this.lblheader = data._embedded.pageResources.lblheader.description;
       this.lblExcludedAdjusters = data._embedded.pageResources.lblExcludedAdjusters.description;
       this.lblIncludedAdjusters = data._embedded.pageResources.lblIncludedAdjusters.description;
@@ -71,7 +81,7 @@ export class AutoFroiAccordSetupComponent implements OnInit {
       this.mlResources = data._embedded.pageResources;
     });
 
-    return this.autoFroiAccordDataService.AutoFroiAccordSetup().subscribe((data: any) => {
+    this.dataSubscription = this.autoFroiAccordDataService.AutoFroiAccordSetup().pipe(take(1)).subscribe((data: any) => {
       if (data._options && data._options.links) {
         this.toolbarList = [];
         data._options.links.forEach(link => {
@@ -111,7 +121,7 @@ export class AutoFroiAccordSetupComponent implements OnInit {
         chkEmailFroi: this.claimsForm.value.chkEmailFroi== true ? 'True' :'False',
         emailFrom: this.claimsForm.value.emailFrom,
       }
-      this.autoFroiAccordDataService.SaveAutoFroiAccordSetup(postData).subscribe((data: any) => {
+      this.saveSubscription = this.autoFroiAccordDataService.SaveAutoFroiAccordSetup(postData).pipe(take(1)).subscribe((data: any) => {
         if (data != null && data.errors.length > 0) {
 
         }
