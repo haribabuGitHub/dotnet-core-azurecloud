@@ -174,6 +174,8 @@ export class QueryDesignerComponent implements OnInit {
       .pipe(take(1))
       .subscribe((data: any) => {
       if (data != null && data.errors.length === 0) {
+		   this.claimsForm.markAsPristine();
+          this.claimsForm.markAsUntouched();
           this.messageService.Success(this.resources.alertSaveSearch.description);
           this.loadSearchList();
         }
@@ -241,13 +243,23 @@ export class QueryDesignerComponent implements OnInit {
           this.isUpdatePermission = true;
         }
       }
-      this.searchArray = this.searchData.filter((x) => x.catId == 1);
+	  
+	   if(this.searchArray != null)
+	  {
+		 this.searchArray = this.searchData.filter((x) => x.catId == this.searchArray[0].catId);  
+	  }
+	  else
+	  {
+		  this.searchArray = this.searchData.filter((x) => x.catId == 1);
+	  } 
 	  this.searchArray[0].searchCategoryList = this.searchArray[0].searchCategoryList.filter((x) => x.searchName);
       this.currentSearch = [];
       for (let value of this.searchData) {
         this.currentSearch.push({ name: 'lbl' + value.catName, title: value.catName, id: value.catId });
       }
-      this.currentSelectionSection = this.currentSearch[0];
+	  
+	  this.currentSelectionSection = this.currentSearch.filter((x) => x.id == this.searchArray[0].catId)[0]; 
+	  
     })
   }
 

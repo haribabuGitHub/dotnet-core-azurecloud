@@ -23,19 +23,7 @@
               </div>
             </ng-template>
            
-			 <div class="text-right float-right">
-         <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnNext'"
-           matTooltip="{{resources | resource: 'btnNext'}}" tooltip-placement="bottom-left"
-           (onClick)="nextStep(stepper, 'step2')" (keyup.enter)="nextStep(stepper, 'step2')"> 
-           <dxc-button-icon>
-             <span class="icon-dxc-wrapper">
-               <mat-icon class="material-icons material-icons-clr material-icons-content-main"
-                  role="button" aria-hidden="false">keyboard_arrow_right
-               </mat-icon>
-             </span>
-           </dxc-button-icon>
-         </dxc-button>
-       </div>
+			 
             <div class="form-row">
               <div class="col-md-6 mb-3 form-group">
                 <dxc-label id="lbl_searchName" [text]="resources | resource: 'lblSearchName'" [required]="true">
@@ -81,6 +69,13 @@
                 </div>
               </div>
             </div>
+			<div class="text-right float-right">
+        
+		    <dxc-button mode="secondary" class="script-editor" size="small" [label]="resources | resource: 'btnNext'" 
+			[ariaLabel]="resources | resource: 'btnNext'" [matTooltip]="resources | resource: 'btnNext'" (click)="nextStep(stepper, 'step2')" 
+			(keyup.enter)="nextStep(stepper, 'step2')">
+              </dxc-button>
+       </div>
           </mat-step>
 		 <mat-step *ngIf="this.claimsForm.get('searchType').value=='20' && hidestep2">
             <ng-template matStepLabel>
@@ -90,30 +85,7 @@
               </div>
             </ng-template>
 
-			 <div class="text-right float-right">
-        <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnPrevious'"
-           matTooltip="{{resources | resource: 'btnPrevious'}}" tooltip-placement="bottom-left"
-           (onClick)="previousStep(stepper)"> 
-           <dxc-button-icon>
-             <span class="icon-dxc-wrapper">
-               <mat-icon class="material-icons material-icons-clr material-icons-content-main"
-                  role="button" aria-hidden="false">keyboard_arrow_left
-               </mat-icon>
-             </span>
-           </dxc-button-icon>
-         </dxc-button>
-		  <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnNext'"
-           matTooltip="{{resources | resource: 'btnNext'}}" tooltip-placement="bottom-left"
-           (onClick)="nextStep(stepper, 'step1a')" (keyup.enter)="nextStep(stepper, 'step1a')"> 
-           <dxc-button-icon>
-             <span class="icon-dxc-wrapper">
-               <mat-icon class="material-icons material-icons-clr material-icons-content-main"
-                  role="button" aria-hidden="false">keyboard_arrow_right
-               </mat-icon>
-             </span>
-           </dxc-button-icon>
-         </dxc-button>
-       </div>
+			
 
             <div class="form-row">
               <div class="col-md-6 mb-3 form-group">
@@ -129,6 +101,18 @@
                 </div>
               </div>
             </div>
+			 <div class="text-right float-right">
+        
+		  <dxc-button mode="secondary" class="m-1 ml-2 mt-2 script-editor" size="small" [label]="resources | resource: 'btnPrevious'" 
+			[ariaLabel]="resources | resource: 'btnPrevious'" [matTooltip]="resources | resource: 'btnPrevious'" (click)="previousStep(stepper)"
+			(keyup.enter)="previousStep(stepper)">
+              </dxc-button>
+		  
+		  <dxc-button mode="secondary" class="m-1 pl-3 mt-2 script-editor" size="small" [label]="resources | resource: 'btnNext'" 
+			[ariaLabel]="resources | resource: 'btnNext'" [matTooltip]="resources | resource: 'btnNext'" (click)="nextStep(stepper, 'step1a')" 
+			(keyup.enter)="nextStep(stepper, 'step1a')">
+              </dxc-button>
+       </div>
           </mat-step>
 
           <mat-step *ngIf="hidestep2">
@@ -140,46 +124,8 @@
             </ng-template>
          
 			
-			<div class="text-right float-right">
-         <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnPrevious'"
-           matTooltip="{{resources | resource: 'btnPrevious'}}" tooltip-placement="bottom-left"
-           (onClick)="previousStep(stepper)" (keyup.enter)="previousStep(stepper)"> 
-           <dxc-button-icon>
-             <span class="icon-dxc-wrapper">
-               <mat-icon class="material-icons material-icons-clr material-icons-content-main"
-                  role="button" aria-hidden="false">keyboard_arrow_left
-               </mat-icon>
-             </span>
-           </dxc-button-icon>
-         </dxc-button>
-		  <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnNext'"
-           matTooltip="{{resources | resource: 'btnNext'}}" tooltip-placement="bottom-left"
-           (onClick)="nextStep(stepper, 'step3')" (keyup.enter)="nextStep(stepper, 'step3')"> 
-           <dxc-button-icon>
-             <span class="icon-dxc-wrapper">
-               <mat-icon class="material-icons material-icons-clr material-icons-content-main"
-                  role="button" aria-hidden="false">keyboard_arrow_right
-               </mat-icon>
-             </span>
-           </dxc-button-icon>
-         </dxc-button>
-       </div>
-            <mat-tab-group #tabs animationDuration="900ms" class="mat-tab-group-height mat-tab-group-scroll">
-              <mat-tab name="claims" [attr.aria-label]="resources | resource: 'hdrtab1'">
-                <ng-template mat-tab-label>
-                  <mat-icon class="form-margin-right">
-                    settings_system_daydream</mat-icon> {{resources | resource: 'hdrtab1'}}
-                  <a target="_self">
-                    <mat-icon class="d-xs-block d-sm-block d-md-none form-margin-right">keyboard_arrow_down
-                    </mat-icon>
-                  </a>
-                </ng-template>
-                <div class="card-body card-body-display card-body-main-content">
-                  <div class="col-md-12 col-xl-12 mb-4 card-body-right-content">
-                    <div class="">
-                      <div class="card-body">
-                        <div class="form-row">
-                          <div class="col-md-6 mb-3 form-group">
+                        <div class="row">
+                         <div class="col-md-12 mb-6 form-group">
                             <dxc-label id="lbl_searchFlag" [text]="resources | resource: 'lblflagValue'">
                             </dxc-label>
                             <div>
@@ -188,10 +134,9 @@
                               </dxc-checkbox>
                             </div>
                           </div>
-                          <div class="col-md-6 mb-3 form-group">
-                            <dxc-label id="lbl_availableSearchId" [text]="resources | resource: 'lblAvlFields'">
-                            </dxc-label>
-                            <div>
+						  <div class="col-md-6  pt-1">
+                        <dxc-label text="{{resources | resource: 'lblAvlFields'}}" id="lbl_AvailableFields"></dxc-label>
+						<div class="select-width">
                              <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_availableSearchId" id="availableSearchId"
                                 sizes="fitContent" margin="small"
                                 (onChange)="valueChanged($event)" formControlName="availableSearchId">
@@ -200,32 +145,7 @@
                                 </dxc-select-option>
                               </dxc-select>
                             </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </mat-tab>
-              <mat-tab name="claims" [attr.aria-label]="resources | resource: 'hdrtab2'">
-                <ng-template mat-tab-label>
-                  <mat-icon class="form-margin-right">
-                    settings_system_daydream</mat-icon> {{resources | resource: 'hdrtab2'}}
-                  <a target="_self">
-                    <mat-icon class="d-xs-block d-sm-block d-md-none form-margin-right">keyboard_arrow_down
-                    </mat-icon>
-                  </a>
-                </ng-template>
-                <div class="card-body card-body-display card-body-main-content">
-                  <div class="col-md-12 col-xl-12 mb-4 card-body-right-content">
-                    <div class="">
-                      <div class="card-body">
-                        
-                        <div class="row">
-                         
-						  <div class="col-md-6  pt-1">
-                        <dxc-label text="{{resources | resource: 'lblAvlFields'}}" id="lbl_AvailableFields"></dxc-label>
-                        <div class="btn-group buttons w-100 pt-5">
+                        <div class="btn-group buttons w-100 pt-2">
                           <button type="button" attr.aria-label="{{moveAllButton + availableFieldDescription}}" 
                             class="btn moveall btn-outline-secondary btn-movetosearch" title="{{resources | resource: 'btnMoveAll'}}"
                             (click)="moveAllToSearch()">&#62;&#62;</button> </div>
@@ -312,18 +232,25 @@
                             (click)="getSelectedRow(data)" [value]="data.selectedFieldText">
 							
                             {{data.name}}
-							<span *ngIf="data.required!= undefined && data.required" class="green-icon table-label">- {{resources | resource: 'btnRequired'}}
+							<span *ngIf="data.required!= undefined && data.required" class="green-icon table-label"> &#11088;
 	               </span> </option>
 				   
                         </select>
                       </div>
                         </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </mat-tab>
-            </mat-tab-group>
+                      	<div class="text-right float-right">
+        
+		  <dxc-button mode="secondary" class="m-1 ml-2 mt-2 script-editor" size="small" [label]="resources | resource: 'btnPrevious'" 
+			[ariaLabel]="resources | resource: 'btnPrevious'" [matTooltip]="resources | resource: 'btnPrevious'" (click)="previousStep(stepper)"
+			(keyup.enter)="previousStep(stepper)">
+              </dxc-button>
+		  
+		  <dxc-button mode="secondary" class="m-1 pl-3 mt-2 script-editor" size="small" [label]="resources | resource: 'btnNext'" 
+			[ariaLabel]="resources | resource: 'btnNext'" [matTooltip]="resources | resource: 'btnNext'" (click)="nextStep(stepper, 'step3')" 
+			(keyup.enter)="nextStep(stepper, 'step3')">
+              </dxc-button>
+       </div>
+             
           </mat-step>
           <mat-step *ngIf="hidestep3">
             <ng-template matStepLabel>
@@ -335,50 +262,12 @@
             </ng-template>
            
 			
-			<div class="text-right float-right">
-         <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnPrevious'"
-           matTooltip="{{resources | resource: 'btnPrevious'}}" tooltip-placement="bottom-left"
-           (onClick)="previousStep(stepper)" (keyup.enter)="previousStep(stepper)"> 
-           <dxc-button-icon>
-             <span class="icon-dxc-wrapper">
-               <mat-icon class="material-icons material-icons-clr material-icons-content-main"
-                  role="button" aria-hidden="false">keyboard_arrow_left
-               </mat-icon>
-             </span>
-           </dxc-button-icon>
-         </dxc-button>
-		  <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnNext'"
-           matTooltip="{{resources | resource: 'btnNext'}}" tooltip-placement="bottom-left"
-           (onClick)="nextStep(stepper , 'step4')" (keyup.enter)="nextStep(stepper, 'step4')"> 
-           <dxc-button-icon>
-             <span class="icon-dxc-wrapper">
-               <mat-icon class="material-icons material-icons-clr material-icons-content-main"
-                  role="button" aria-hidden="false">keyboard_arrow_right
-               </mat-icon>
-             </span>
-           </dxc-button-icon>
-         </dxc-button>
-       </div>
-            <mat-tab-group #tabs animationDuration="900ms"
-              class="mat-tab-group-height mat-tab-group-scroll tab-padding">
-              <mat-tab name="claims" [attr.aria-label]="resources | resource: 'hdrsteptab1'">
-                <ng-template mat-tab-label>
-                  <mat-icon class="form-margin-right">
-                    settings_system_daydream</mat-icon> {{resources | resource: 'hdrsteptab1'}}
-                  <a target="_self">
-                    <mat-icon class="d-xs-block d-sm-block d-md-none form-margin-right">keyboard_arrow_down
-                    </mat-icon>
-                  </a>
-                </ng-template>
-                <div class="card-body card-body-display card-body-main-content">
-                  <div class="col-md-12 col-xl-12 mb-4 card-body-right-content">
-                    <div class="">
-                      <div class="card-body">
-                        <div class="form-row">
-                          <div class="col-md-6 mb-3 form-group">
-                            <dxc-label id="lbl_displaySearchId" [text]="resources | resource: 'lblfieldsDisplay'">
-                            </dxc-label>
-                            <div>
+			
+               <div class="form-row">
+                          
+						   <div class="col-md-6 pt-1">
+                        <dxc-label text="{{resources | resource: 'lblfieldsDisplay'}}" id="lbl_fieldsDisplay"></dxc-label>
+						 <div class="select-width">
                              <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_displaySearchId" id="displaySearchId"
                                 sizes="fitContent" margin="small"
                                 (onChange)="displayValueChanged($event)" formControlName="displaySearchId">
@@ -387,32 +276,8 @@
                                 </dxc-select-option>
                               </dxc-select>
                             </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </mat-tab>
-              <mat-tab name="claims" [attr.aria-label]="resources | resource: 'hdrsteptab2'">
-                <ng-template mat-tab-label>
-                  <mat-icon class="form-margin-right">
-                    settings_system_daydream</mat-icon> {{resources | resource: 'hdrsteptab2'}}
-                  <a target="_self">
-                    <mat-icon class="d-xs-block d-sm-block d-md-none form-margin-right">keyboard_arrow_down
-                    </mat-icon>
-                  </a>
-                </ng-template>
-                <div class="card-body card-body-display card-body-main-content">
-                  <div class="col-md-12 col-xl-12 mb-4 card-body-right-content">
-                    <div class="">
-                      <div class="card-body">
-                        
-                        <div class="row">
                           
-						   <div class="col-md-6 pt-1">
-                        <dxc-label text="{{resources | resource: 'lblfieldsDisplay'}}" id="lbl_fieldsDisplay"></dxc-label>
-                        <div class="btn-group buttons w-100 pt-5">
+                        <div class="btn-group buttons w-100 pt-2">
                           <button type="button" attr.aria-label="{{moveAllButton + displayFieldDescription}}" 
                             class="btn moveall btn-outline-secondary btn-movetosearch" title="{{resources | resource: 'btnMoveAll'}}"
                             (click)="moveAllToDisplay()">&#62;&#62;</button> </div>
@@ -486,12 +351,19 @@
                         </select>
                       </div>
                         </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </mat-tab>
-            </mat-tab-group>
+                    <div class="text-right float-right">
+       
+		 <dxc-button mode="secondary" class="m-1 ml-2 mt-2 script-editor" size="small" [label]="resources | resource: 'btnPrevious'" 
+			[ariaLabel]="resources | resource: 'btnPrevious'" [matTooltip]="resources | resource: 'btnPrevious'" (click)="previousStep(stepper)"
+			(keyup.enter)="previousStep(stepper)">
+              </dxc-button>
+		  
+		  <dxc-button mode="secondary" class="m-1 pl-3 mt-2 script-editor" size="small" [label]="resources | resource: 'btnNext'" 
+			[ariaLabel]="resources | resource: 'btnNext'" [matTooltip]="resources | resource: 'btnNext'" (click)="nextStep(stepper, 'step4')" 
+			(keyup.enter)="nextStep(stepper, 'step4')">
+              </dxc-button>
+       </div>
+             
           </mat-step>
           <mat-step *ngIf="showstep4">
             <ng-template matStepLabel>
@@ -501,30 +373,7 @@
               </div>
             </ng-template>
             
-			<div class="text-right float-right">
-         <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnPrevious'"
-           matTooltip="{{resources | resource: 'btnPrevious'}}" tooltip-placement="bottom-left"
-           (onClick)="previousStep(stepper)" (keyup.enter)="previousStep(stepper)"> 
-           <dxc-button-icon>
-             <span class="icon-dxc-wrapper">
-               <mat-icon class="material-icons material-icons-clr material-icons-content-main"
-                  role="button" aria-hidden="false">keyboard_arrow_left
-               </mat-icon>
-             </span>
-           </dxc-button-icon>
-         </dxc-button>
-		  <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnFinish'"
-           matTooltip="{{resources | resource: 'btnFinish'}}" tooltip-placement="bottom-left"
-           (onClick)="submit($event)" (keyup.enter)="submit(stepper)"> 
-           <dxc-button-icon>
-             <span class="icon-dxc-wrapper">
-               <mat-icon class="material-icons material-icons-clr material-icons-content-main"
-                  role="button" aria-hidden="false">done
-               </mat-icon>
-             </span>
-           </dxc-button-icon>
-         </dxc-button>
-            </div>
+			
             <div class="form-row">
               <div class="col-md-6 mb-3 form-group">
                 <dxc-label id="lbl_userGroup" [text]="resources | resource: 'lblUserGroup'">
@@ -554,6 +403,18 @@
                   </dxc-user-lookup>
                 </div>
               </div>
+            </div>
+			<div class="text-right float-right">
+        
+		  <dxc-button mode="secondary" class="m-1 ml-2 mt-2 script-editor" size="small" [label]="resources | resource: 'btnPrevious'" 
+			[ariaLabel]="resources | resource: 'btnPrevious'" [matTooltip]="resources | resource: 'btnPrevious'" (click)="previousStep(stepper)"
+			(keyup.enter)="previousStep(stepper)">
+              </dxc-button>
+		  
+		  <dxc-button mode="secondary" class="m-1 pl-3 mt-2 script-editor" size="small" [label]="resources | resource: 'btnFinish'" 
+			[ariaLabel]="resources | resource: 'btnFinish'" [matTooltip]="resources | resource: 'btnFinish'" (click)="submit($event)" 
+			(keyup.enter)="submit($event)">
+              </dxc-button>
             </div>
           </mat-step>
         </mat-horizontal-stepper>
