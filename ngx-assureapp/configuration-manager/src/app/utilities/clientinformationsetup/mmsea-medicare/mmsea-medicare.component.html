@@ -25,7 +25,7 @@
             <div>
                 <dxc-crud-table #crudgridcomponent dataNodeName="mmseaList" formControlName="mmseaMedicareList"
                     [columns]="columns" [editableColumns]="editableColumnsArray" [isPopupVisible]="true"
-                    [label]="resources | resource: 'lblSectionMmseaMedicare'" isAddRequired="updatePermission"
+                    [label]="resources | resource: 'lblSectionMmseaMedicare'" [isAddRequired]="updatePermission"
                     (formControlUpdater)="formControlUpdater($event)" [searchable]="true" [notification]=""
                     [maxChar]="50" uniqueIdentifier="entMMSEARowID" [resource]="message"
                     [isDeleteRequired]="updatePermission" [isEditRequired]="updatePermission"

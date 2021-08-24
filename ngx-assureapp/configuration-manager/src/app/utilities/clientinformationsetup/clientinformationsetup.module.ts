@@ -5,13 +5,12 @@ import { NgxMarkjsModule } from 'ngx-markjs';
 import {
   DxcButtonModule, DxcCheckboxModule, DxcCrudTableModule,
   DxcDateModule, DxcDialogModule, DxcDropdownModule,
-  DxcLabelModule, DxcListModule, DxcListSearchModule, DxcLookupModule,
-  DxcModalFormModule, DxcResourceModule, DxcSearchModule,
+  DxcLabelModule, DxcListModule, DxcLookupModule,
+  DxcModalFormModule, DxcResourceModule,
   DxcInputTextModule,
   DxcToolbarModule
 } from '@dxc-technology/halstack-angular';
 import { ClientinformationsetupComponent } from './clientinformationsetup.component';
-import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatSidenavModule } from '@angular/material/sidenav';
@@ -29,7 +28,6 @@ import { ValidatorModule } from '../../shared/validator/validator.module';
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
-    MatCardModule,
     MatIconModule,
     MatSidenavModule,
     MatListModule,
@@ -39,14 +37,12 @@ import { ValidatorModule } from '../../shared/validator/validator.module';
     NgxMarkjsModule,
     DxcToolbarModule,
     DxcListModule,
-    DxcSearchModule,
     DxcResourceModule,
     DxcModalFormModule,
     DxcCheckboxModule,
     DxcDialogModule,
     DxcCrudTableModule,
     DxcLookupModule,
-    DxcListSearchModule,
     DxcLabelModule,
     DxcDropdownModule,
     DxcInputTextModule,

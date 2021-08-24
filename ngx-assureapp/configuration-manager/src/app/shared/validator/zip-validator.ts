@@ -41,7 +41,7 @@ export function zipValidator(messageService, config): ValidatorFn {
                 var sDefaultmsg = "#########";
                 var mask = "#####";
                 validValue = '';
-                returnValue = { error: 'Invalid zip code.' };
+                returnValue = { error: '' };
                 messageService.Error(config.validZipCodeCheck +' ' + config.example + mask + " or " + sDefaultmsg);
             }
         } 

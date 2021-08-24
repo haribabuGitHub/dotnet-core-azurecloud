@@ -269,6 +269,17 @@
       .header {
         text-align: center;
         width: 100%;
-    }
-  
+    }  
+}
+
+@media (max-width: 575px) {
+  .card-body-display {
+    display: block !important;
+  }
+}
+
+@media (max-width: 991px) {
+  .card-body-display {
+    display: block !important;
+  }
 }

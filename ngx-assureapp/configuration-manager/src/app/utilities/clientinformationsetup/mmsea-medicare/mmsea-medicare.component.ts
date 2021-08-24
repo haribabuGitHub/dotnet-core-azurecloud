@@ -65,6 +65,8 @@ export class MmseaMedicareComponent implements OnInit {
 
   ngOnInit() {
     this.message = {
+      deleteSuccess: this.resources.deletedSuccessfully.description,
+      saveSuccess: this.resources.msgSavedSuccessfully.description,
       lineOfBusCodeValue: this.resources.lblLob.description,
       secondLobCodeValue: this.resources.lblSecondLob.description,
       mmseaReporterID: this.resources.lblMMSEARepId.description,
@@ -341,6 +343,9 @@ export class MmseaMedicareComponent implements OnInit {
     const form = obj.form;
     switch (action) {
       case EAction.ADD:
+        this.parentFormGroup.markAsPristine();
+        this.parentFormGroup.markAsUntouched();
+        this.messageService.Success(this.resources.msgSavedSuccessfully.description);
         break;
       case EAction.BEFORESAVE:
         this.parentFormGroup.controls["secondLobField"].setValue("0");
