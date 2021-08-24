@@ -72,6 +72,8 @@ namespace Utilities.API
             services.AddTransient<IFroiPreparerInfoAdaptor, FroiPreparerInfoAdaptor>();
             services.AddTransient<IClaimTypeChangeOptionsAdaptor, ClaimTypeChangeOptionsAdaptor>();
             services.AddTransient<IClaimTypeChangeOptionAdaptor, ClaimTypeChangeOptionAdaptor>();
+            services.AddTransient<IClaimsActivityLog, ClaimsActivityLogHelper>();
+            services.AddTransient<IAutoFroiAcord, AutoFroiSetupHelper>();
             services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
             services.AddTransient<ICommonService, CommonService>();
         }

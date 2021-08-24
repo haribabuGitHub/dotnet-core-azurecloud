@@ -21,6 +21,7 @@
 	   <item title='Third Party Setup' visible='True' active='True'  sysName='UTILITIES' sysModuleName='thirdpartysetup' href='/utilities/thirdpartysetup'></item>
       <item title='Code Relationship' visible='True' active='True'  sysName='UTILITIES' sysModuleName='coderelationships' href='/utilities/coderelationship'/>
 	  <item title='Claim Type Change Option Setup' visible='True' active='True'  sysName='UTILITIES' sysModuleName='claimtypechangeoption' href='/utilities/claimtypechangeoptions'/>
+	  <item title='Claims Activity Log Setup' visible='True' active='True' sysName='UTILITIES' sysModuleName='claimsactivitylog' href='/utilities/claimsactivitylog'/>
     </item>
 	<item title='Technicians' iconName='perm_data_setting' visible='True' active='True' sysName='UTILITIES' href="">
 		<item title="Maintenance Mode" visible="True" active="True" sysName='UTILITIES' sysModuleName="maintenancemode" params="" href="/utilities/maintenancemode"/>
@@ -36,6 +37,7 @@
       <item title='FROI Preparer Info' visible='True' active='True'  sysName='UTILITIES' sysModuleName='froipreparerinfo' href='/utilities/preparerinfo/froi'/>
       <item title='Juris Preparer Info' visible='True' active='True'  sysName='UTILITIES' sysModuleName='jurispreparerinfo' href='/utilities/preparerinfo/juris'/>
 		<item title='FL Max Rate Setup' visible='True' active='True'  sysName='UTILITIES' sysModuleName='flmaxrate' href='/utilities/flmaxrate'/>
+		<item title="Auto Froi Acord Setup" visible="True" active="True" sysName='UTILITIES' sysModuleName="autofroiaccordsetup" params="" href="/utilities/autofroiaccordsetup"/>
     </item>
     <item title='Tools and Designers' iconName='settings_applications' visible='True' active='True' sysName='UTILITIES' href="" isHideSmall="true">
 

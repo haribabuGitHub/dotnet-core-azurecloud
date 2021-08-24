@@ -2171,6 +2171,14 @@
     <item id="view" funcid="7600001" />
     <item id="update" funcid="7600002" />
   </occurenceparam>
+	<claimsactivitylog funcid="7200000">
+		<item id="view" funcid="7200001" />
+		<item id="update" funcid="7200002" />
+	</claimsactivitylog>
+	<autofroiacord funcid="49200">
+		<item id="view" funcid="49201" />
+		<item id="update" funcid="49202" />
+	</autofroiacord>
   <froipreparerinfo funcid="900000">
     <item id="view" funcid="900001" />
     <item id="update" funcid="900002" />
