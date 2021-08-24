@@ -48,7 +48,7 @@
               <div class="col-md-6 mb-3 form-group">
                 <dxc-label id="lbl_searchType" [text]="resources | resource: 'lblSearchType'">
                 </dxc-label>
-                <div class="mat-select-width">
+                <div>
                  <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_searchType" id="searchType" sizes="fitContent"
                     margin="small" formControlName="searchType">
                     <dxc-select-option *ngFor="let searchName of searchNames" value="{{searchName.value}}"
