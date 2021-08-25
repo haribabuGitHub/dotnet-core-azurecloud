@@ -33,8 +33,7 @@ export class QueryDesignerComponent implements OnInit {
  popupVisible = false;
  selectedSearchId: any;
  isEditMode = false;
- toolbarList: Array<any>;
-@ViewChild(QueryDesignerWizardComponent) child: QueryDesignerWizardComponent;
+ @ViewChild(QueryDesignerWizardComponent) child: QueryDesignerWizardComponent;
   constructor(public fb: FormBuilder, private queryDesignerService: QueryDesignerService, private resizeSvc: DxcResizeService,
     private config: ConfigurationsetupService,
     private messageService: MessageService, private confirmationDialogService: DxcConfirmationDialogService,

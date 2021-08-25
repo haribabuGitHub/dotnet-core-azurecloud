@@ -21,7 +21,7 @@
         </dxc-button>
       </div>
 	    <div class="text-right float-right" *ngIf="!showWizard">
-	   <dxc-toolbar [toolBarList]="toolbarList"  (searchClick)="searchClick($event)">
+	   <dxc-toolbar   (searchClick)="searchClick($event)">
         </dxc-toolbar>
       </div>
       <div class="pr-4 text-right float-right mb-2" *ngIf="showWizard">
