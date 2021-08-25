@@ -85,6 +85,10 @@ const routes: Routes = [{
       path: 'claimtypechangeoptions', data: { title: 'claimtypechangeoptionsetup' },
       loadChildren: () => import('./claimtype-changeoption/claimtype-changeoption.module').then(m => m.ClaimtypeChangeoptionModule)
     },
+	{   
+      path: 'clientinformationsetup', data: { title: 'clientinformation' },
+      loadChildren: () => import('./clientinformationsetup/clientinformationsetup.module').then(m => m.ClientinformationsetupModule)
+    }, 
   ]
 }];
 

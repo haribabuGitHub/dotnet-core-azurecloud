@@ -1,0 +1,161 @@
+<div class="form-group" [formGroup]="parentFormGroup" >
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-label id="lbl_clientName" [text]="resources | resource : 'lblClientName'"></dxc-label>
+            <div>
+                <dxc-input-text labelPosition="after" id="clientName" maxLength="50" ariaLabelledBy="lbl_clientName"
+                    formControlName="clientName">
+                </dxc-input-text>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label id="lbl_taxid" [text]="resources | resource : 'lblTaxID'"></dxc-label>
+            <div>
+                <dxc-input-text labelPosition="after" id="taxid" type="text" maxLength="20" ariaLabelledBy="lbl_taxid"
+                    formControlName="taxid">
+                </dxc-input-text>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label id="lbl_essp" [text]="resources | resource : 'lblEssp'"></dxc-label>
+            <div>
+                <dxc-input-text labelPosition="after" id="essp" maxLength="9" type="number" allowDecimalValue="true"
+                    ariaLabelledBy="lbl_essp" formControlName="essp">
+                </dxc-input-text>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label id="lbl_hardware" [text]="resources | resource : 'lblHardware'"></dxc-label>
+            <div>
+                <dxc-input-text labelPosition="after" id="hardware" maxLength="50" ariaLabelledBy="lbl_hardware"
+                    formControlName="hardware">
+                </dxc-input-text>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-label id="lbl_installationDate" [text]="resources | resource : 'lblInstallationDate'"></dxc-label>
+            <div>
+                <dxc-date labelPosition="after" [customOutput]="true" id="installationDate" ariaLabelledBy="lbl_installationDate"
+                    formControlName="installationDate" [format]="dataFormat">
+                </dxc-date>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label id="lbl_address1" [text]="resources | resource : 'lblAddress1'"></dxc-label>
+            <div>
+                <dxc-input-text labelPosition="after" id="address1" maxLength="100" ariaLabelledBy="lbl_address1"
+                    formControlName="address1">
+                </dxc-input-text>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label id="lbl_address2" [text]="resources | resource : 'lblAddress2'"></dxc-label>
+            <div>
+                <dxc-input-text labelPosition="after" id="address2" maxLength="100" ariaLabelledBy="lbl_address2"
+                    formControlName="address2">
+                </dxc-input-text>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label id="lbl_city" [text]="resources | resource : 'lblCity'"></dxc-label>
+            <div>
+                <dxc-input-text labelPosition="after" id="city" maxLength="50" ariaLabelledBy="lbl_city"
+                    formControlName="city">
+                </dxc-input-text>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-label id="lbl_state" [text]="resources | resource : 'lblState'"></dxc-label>
+            <div>
+                <dxc-input-text labelPosition="after" id="state" maxLength="4" ariaLabelledBy="lbl_state"
+                    formControlName="state">
+                </dxc-input-text>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label id="lbl_zip" [text]="resources | resource : 'lblZip'"></dxc-label>
+            <div>
+                <dxc-input-text labelPosition="after" id="zip" maxLength="10" ariaLabelledBy="lbl_zip"
+                    formControlName="zip" >
+                </dxc-input-text>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label id="lbl_phone" [text]="resources | resource : 'lblPhone'"></dxc-label>
+            <div>
+                <dxc-input-text labelPosition="after" id="phone"  ariaLabelledBy="lbl_phone"
+                    formControlName="phone">
+                </dxc-input-text>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label id="lbl_fax" [text]="resources | resource : 'lblFax'"></dxc-label>
+            <div>
+                <dxc-input-text labelPosition="after" id="fax" ariaLabelledBy="lbl_fax" formControlName="fax">
+                </dxc-input-text>
+            </div>
+        </div>
+
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-label id="lbl_distributionMedia" [text]="resources | resource : 'lblDistributionMedia'"></dxc-label>
+            <div>
+                <dxc-code-lookup id="distributionMedia" ariaLabelledBy="lbl_distributionMedia"
+                    [label]="resources | resource: 'lblDistributionMedia'" [mode]="lookupMode.GRID"
+                    [removeiconarialabel]="resources | resource: 'lblremove'" [gridmode]="GridModeValues.MODAl"
+                    [lookuptype]="lookupType.SINGLE" [sourcerequest]="distributionMediaListRequest"
+                    [gridstaterequest]="gridStateRequest" [resourcerequest]="resourceRequest"
+                    formControlName="distributionMedia">
+                </dxc-code-lookup>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label id="lbl_clientStatus" [text]="resources | resource : 'lblClientStatus'"></dxc-label>
+            <div>
+                <dxc-input-text labelPosition="after" id="clientStatus" maxLength="9" ariaLabelledBy="lbl_clientStatus"
+                    formControlName="clientStatus">
+                </dxc-input-text>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label id="lbl_product" [text]="resources | resource : 'lblProduct'"></dxc-label>
+            <div>
+                <dxc-input-text labelPosition="after" id="product" maxLength="50" ariaLabelledBy="lbl_product"
+                    formControlName="product">
+                </dxc-input-text>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label id="lbl_version" [text]="resources | resource : 'lblVersion'"></dxc-label>
+            <div>
+                <dxc-input-text labelPosition="after" id="version" maxLength="50" ariaLabelledBy="lbl_version"
+                    formControlName="version">
+                </dxc-input-text>
+            </div>
+        </div>
+
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-label id="lbl_printer" [text]="resources | resource : 'lblPrinter'"></dxc-label>
+            <div>
+                <dxc-input-text labelPosition="after" id="printer" maxLength="50" ariaLabelledBy="lbl_printer"
+                    formControlName="printer">
+                </dxc-input-text>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <dxc-label id="lbl_support" [text]="resources | resource : 'lblCscSupport'"></dxc-label>
+            <div>
+                <dxc-input-text labelPosition="after" id="support" ariaLabelledBy="lbl_support"
+                    formControlName="support" >
+                </dxc-input-text>
+            </div>
+        </div>
+    </div>
+</div>

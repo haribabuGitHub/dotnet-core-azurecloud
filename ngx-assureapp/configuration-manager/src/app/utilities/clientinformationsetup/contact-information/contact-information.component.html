@@ -1,0 +1,130 @@
+<div class="form-group" [formGroup]="parentFormGroup">
+    <div class="row">
+        <div class="col-md-3">
+        </div>
+        <div class="col-md-3">
+            <div>
+                <dxc-label id="lbl_name" [text]="resources | resource : 'lblName'"></dxc-label>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div>
+                <dxc-label id="lbl_title" [text]="resources | resource : 'lblTitle'"></dxc-label>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-label id="lbl_Primary" [text]="resources | resource : 'lblPrimary'"></dxc-label>
+        </div>
+        <div class="col-md-3">
+            <div>
+                <dxc-input-text labelPosition="after" id="primaryContact" maxLength="50"
+                    ariaLabelledBy="lbl_Primary lbl_name" formControlName="primaryContact">
+                </dxc-input-text>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div>
+                <dxc-input-text labelPosition="after" id="primaryTitle" maxLength="50" ariaLabelledBy="lbl_Primary lbl_title"
+                    formControlName="primaryTitle">
+                </dxc-input-text>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-label id="lbl_secondary" [text]="resources | resource : 'lblSecondary'"></dxc-label>
+        </div>
+        <div class="col-md-3">
+            <div>
+                <dxc-input-text labelPosition="after" id="secondaryContact" maxLength="50"
+                    ariaLabelledBy="lbl_secondary lbl_name" formControlName="secondaryContact">
+                </dxc-input-text>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div>
+                <dxc-input-text labelPosition="after" id="secondaryTitle" maxLength="50"
+                    ariaLabelledBy="lbl_secondary lbl_title" formControlName="secondaryTitle">
+                </dxc-input-text>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-label id="lbl_dataEntry" [text]="resources | resource : 'lblDataEntry'"></dxc-label>
+        </div>
+        <div class="col-md-3">
+            <div>
+                <dxc-input-text labelPosition="after" id="dataEntryContact" maxLength="50"
+                    ariaLabelledBy="lbl_dataEntry lbl_name" formControlName="dataEntryContact">
+                </dxc-input-text>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div>
+                <dxc-input-text labelPosition="after" id="dataEntryTitle" maxLength="50"
+                    ariaLabelledBy="lbl_dataEntry lbl_title" formControlName="dataEntryTitle">
+                </dxc-input-text>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-label id="lbl_reporting" [text]="resources | resource : 'lblReporting'"></dxc-label>
+        </div>
+        <div class="col-md-3">
+            <div>
+                <dxc-input-text labelPosition="after" id="reportingContact" maxLength="50"
+                    ariaLabelledBy="lbl_reporting lbl_name" formControlName="reportingContact">
+                </dxc-input-text>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div>
+                <dxc-input-text labelPosition="after" id="reportingTitle" maxLength="50"
+                    ariaLabelledBy="lbl_reporting lbl_title" formControlName="reportingTitle">
+                </dxc-input-text>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-label id="lbl_departmentManager" [text]="resources | resource : 'lblDepartmentManager'"></dxc-label>
+        </div>
+        <div class="col-md-3">
+            <div>
+                <dxc-input-text labelPosition="after" id="deptMgrContact" maxLength="50"
+                    ariaLabelledBy="lbl_departmentManager lbl_name" formControlName="deptMgrContact">
+                </dxc-input-text>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div>
+                <dxc-input-text labelPosition="after" id="deptMgrTitle" maxLength="50" ariaLabelledBy="lbl_departmentManager lbl_title"
+                    formControlName="deptMgrTitle">
+                </dxc-input-text>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3">
+            <dxc-label id="lbl_accounting" [text]="resources | resource : 'lblAccounting'"></dxc-label>
+        </div>
+        <div class="col-md-3">
+            <div>
+                <dxc-input-text labelPosition="after" id="accountingContact" maxLength="50"
+                    ariaLabelledBy="lbl_accounting lbl_name" formControlName="accountingContact">
+                </dxc-input-text>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div>
+                <dxc-input-text labelPosition="after" id="accountingTitle" maxLength="50"
+                    ariaLabelledBy="lbl_accounting lbl_title" formControlName="accountingTitle">
+                </dxc-input-text>
+            </div>
+        </div>
+    </div>
+</div>
