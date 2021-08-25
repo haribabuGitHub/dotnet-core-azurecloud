@@ -34,7 +34,7 @@ namespace Utilities.API.Helpers
         public List<CmmseaModel> GetMMSEAMedicareList(UserLogin oUserLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys)
         {
             ClientInformation objClntInfo = new ClientInformation(oUserLogin, configJson, connectionStringKeys);
-            return objClntInfo.GetMMSEAMedicareList(oUserLogin, configJson, connectionStringKeys);
+            return objClntInfo.GetMMSEAMedicareList();
         }
 
         /// <summary>

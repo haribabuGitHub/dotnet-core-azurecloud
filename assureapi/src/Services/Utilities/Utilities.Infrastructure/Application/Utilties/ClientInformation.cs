@@ -382,7 +382,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         /// <param name="objCache">LocalCache  Instance.</param>
         /// <returns>MMSEA Medicare List.</returns>
-        public List<CmmseaModel> GetMMSEAMedicareList(UserLogin oUserLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys)
+        public List<CmmseaModel> GetMMSEAMedicareList()
         {
             List<CmmseaModel> lstMMSEAMedicare = new List<CmmseaModel>();
             CmmseaModel objMMSEA;
@@ -395,7 +395,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 sSQL = sSQL.Append("SELECT ENT_MMSEA_ROW_ID, LINE_OF_BUS_CODE, SECOND_LOB_CODE, MMSEA_REPRTER_TEXT, MMSEA_OFE_STE_TEXT, ");
                 sSQL.Append("REPORT_SCHED_CODE, RECOVERY_AGENT_NAME, RECOVERY_AGENT_ADDR1, RECOVERY_AGENT_ADDR2, RECOVERY_AGENT_CITY, ");
                 sSQL.Append("RECOVERY_AGENT_STATE_ID, RECOVERY_AGENT_ZIP_CODE, MMSEA_TIN_EDT_FLAG FROM ENTITY_X_MMSEA WHERE ENTITY_ID = -2");
-                using (DbReader objReader = DbFactory.ExecuteReader(oUserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParams))
+                using (DbReader objReader = DbFactory.ExecuteReader(m_UserLogin.objRiskmasterDatabase.ConnectionString, sSQL.ToString(), dictParams))
                 {
                     while (objReader.Read())
                     {
@@ -419,7 +419,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             MMSEATinValue = objReader.GetInt32("MMSEA_TIN_EDT_FLAG") == 0 ? "False" : "True",
                         };
 
-                        LocalCache objCache = new LocalCache(oUserLogin.objRiskmasterDatabase.ConnectionString, oUserLogin.ClientId, configJson, connectionStringKeys);
+                        LocalCache objCache = new LocalCache(m_UserLogin.objRiskmasterDatabase.ConnectionString, m_iClientId, localConfig, connectionStrings);
                         objCache.GetCodeInfo(objReader.GetInt32("REPORT_SCHED_CODE"), ref shortCode, ref description);
                         objMMSEA.ScheduleCode = shortCode + " " + description;
                         objCache.GetCodeInfo(objReader.GetInt32("RECOVERY_AGENT_STATE_ID"), ref shortCode, ref description);
@@ -432,7 +432,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception p_objEx)
             {
-                throw new RMAppException(Globalization.GetString("PolicyCodeMapping.Get.Error", oUserLogin.ClientId), p_objEx);
+                throw new RMAppException(Globalization.GetString("PolicyCodeMapping.Get.Error", m_iClientId), p_objEx);
             }
         }
 
@@ -453,7 +453,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception p_objEx)
             {
-                throw new RMAppException(Globalization.GetString("PolicyCodeMapping.Delete.Error", m_UserLogin.ClientId), p_objEx);
+                throw new RMAppException(Globalization.GetString("PolicyCodeMapping.Delete.Error", m_iClientId), p_objEx);
             }
         }
 
@@ -474,7 +474,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 if (!string.IsNullOrEmpty(m_UserLogin.objRiskmasterDatabase.ConnectionString))
                 {
-                    this.ValidateData(objMmsea, m_UserLogin, dictParams, ref lobCode, ref secondLobCode, ref rowId);
+                    this.ValidateData(objMmsea, dictParams, ref lobCode, ref secondLobCode, ref rowId);
                     objMmsea.EntityEID = -2;
                     objMmsea.MMSEATin = -1; // Flag would be -1 if New record is added or OfficeId is changed.
                     dictParams.Clear();
@@ -483,7 +483,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sql.Append("RECOVERY_AGENT_ADDR2, RECOVERY_AGENT_CITY, RECOVERY_AGENT_STATE_ID, RECOVERY_AGENT_ZIP_CODE) ");
                     sql.Append("VALUES( ~ROW_ID~ , ~EntityId~, ~ReporterId~ , ~OfficeSiteId~ , ~Lob~ , ~TinEditFlag~, ");
                     sql.Append("~AddedBy~ , ~UpdatedBy~, ~AddedOn~ , ~UpdatedOn~ , ~ScheduleCode~, ~SecondLob~ , ~AgentName~, ~Address1~, ~Address2~, ~City~, ~State~, ~Zip~)");
-                    dictParams.Add("ROW_ID", Utilities.GetNextUID(m_UserLogin.objRiskmasterDatabase.ConnectionString, "ENTITY_X_MMSEA", m_UserLogin.ClientId));
+                    dictParams.Add("ROW_ID", Utilities.GetNextUID(m_UserLogin.objRiskmasterDatabase.ConnectionString, "ENTITY_X_MMSEA", m_iClientId));
                     dictParams.Add("EntityId", objMmsea.EntityEID);
                     dictParams.Add("ReporterId", objMmsea.MMSEAReporterID);
                     dictParams.Add("OfficeSiteId", objMmsea.MMSEAOfficeSiteID);
@@ -509,7 +509,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception p_objExp)
             {
-                throw new RMAppException(Globalization.GetString("RMUtilities.SaveDedReserveMapping.Error", m_UserLogin.ClientId), p_objExp);
+                throw new RMAppException(Globalization.GetString("RMUtilities.SaveDedReserveMapping.Error", m_iClientId), p_objExp);
             }
         }
 
@@ -530,7 +530,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 if (!string.IsNullOrEmpty(m_UserLogin.objRiskmasterDatabase.ConnectionString))
                 {
-                    this.ValidateData(objMmsea, m_UserLogin, dictParams, ref lobCode, ref secondLobCode, ref rowId);
+                    this.ValidateData(objMmsea, dictParams, ref lobCode, ref secondLobCode, ref rowId);
                     objMmsea.EntityEID = -2;
                     if (objMmsea.EntMMSEARowID > 0)
                     {
@@ -571,19 +571,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception p_objExp)
             {
-                throw new RMAppException(Globalization.GetString("RMUtilities.SaveDedReserveMapping.Error", m_UserLogin.ClientId), p_objExp);
+                throw new RMAppException(Globalization.GetString("RMUtilities.SaveDedReserveMapping.Error", m_iClientId), p_objExp);
             }
         }
 
-        private void ValidateData(CmmseaModel objMmsea, UserLogin userLogin, Dictionary<string, object> dictParams, ref int lobCode, ref int secondLobCode, ref int rowId)
+        private void ValidateData(CmmseaModel objMmsea, Dictionary<string, object> dictParams, ref int lobCode, ref int secondLobCode, ref int rowId)
         {
-            if (!string.IsNullOrEmpty(userLogin.objRiskmasterDatabase.ConnectionString))
+            if (!string.IsNullOrEmpty(m_UserLogin.objRiskmasterDatabase.ConnectionString))
             {
                 string sSql = "SELECT COUNT(*) FROM ENTITY_X_MMSEA WHERE ENTITY_ID = ~EntityId~";
                 dictParams.Add("EntityId", objMmsea.EntityEID);
-                int count = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(userLogin.objRiskmasterDatabase.ConnectionString, sSql, dictParams), userLogin.ClientId);
+                int count = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(m_UserLogin.objRiskmasterDatabase.ConnectionString, sSql, dictParams), m_iClientId);
                 sSql = "SELECT * FROM ENTITY_X_MMSEA WHERE ENTITY_ID = ~EntityId~";
-                using DbReader objReader = DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, sSql, dictParams);
+                using DbReader objReader = DbFactory.ExecuteReader(m_UserLogin.objRiskmasterDatabase.ConnectionString, sSql, dictParams);
                 if (objReader.Read())
                 {
                     rowId = objReader.GetInt32("ENT_MMSEA_ROW_ID");
@@ -593,70 +593,70 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     {
                         if (secondLobCode == 0)
                         {
-                            this.ProcessSecondLob(objMmsea, userLogin, lobCode, rowId);
+                            this.ProcessSecondLob(objMmsea, lobCode, rowId);
                         }
                         else
                         {
-                            this.ProcessOtherLOB(objMmsea, userLogin, lobCode, secondLobCode, rowId);
+                            this.ProcessOtherLOB(objMmsea, lobCode, secondLobCode, rowId);
                         }
                     }
                     else
                     {
-                        this.ValidateLineOfBusiness(objMmsea, userLogin, lobCode, rowId, count);
+                        this.ValidateLineOfBusiness(objMmsea, lobCode, rowId, count);
                     }
                 }
             }
         }
 
-        private void ValidateLineOfBusiness(CmmseaModel objMmsea, UserLogin objUserLogin, int lobCode, int rowId, int count)
+        private void ValidateLineOfBusiness(CmmseaModel objMmsea, int lobCode, int rowId, int count)
         {
             if (lobCode != -3 && objMmsea.EntMMSEARowID < 0)
             {
-                throw new RMAppException(Globalization.GetString("ErrorLOBAlreadyUsed", objUserLogin.ClientId));
+                throw new RMAppException(Globalization.GetString("ErrorLOBAlreadyUsed", m_iClientId));
             }
             else if (lobCode != -3 && objMmsea.EntMMSEARowID > 0 && count > 1)
             {
-                throw new RMAppException(Globalization.GetString("ErrorLOBAlreadyUsed", objUserLogin.ClientId));
+                throw new RMAppException(Globalization.GetString("ErrorLOBAlreadyUsed", m_iClientId));
             }
             else
             {
                 if (lobCode == objMmsea.LineOfBusCode && objMmsea.EntMMSEARowID != rowId)
                 {
-                    throw new RMAppException(Globalization.GetString("ErrorLOBAlreadyUsed", objUserLogin.ClientId));
+                    throw new RMAppException(Globalization.GetString("ErrorLOBAlreadyUsed", m_iClientId));
                 }
             }
         }
 
-        private void ProcessOtherLOB(CmmseaModel objMmsea, UserLogin objUserLogin, int lobCode, int secondLobCode, int rowId)
+        private void ProcessOtherLOB(CmmseaModel objMmsea, int lobCode, int secondLobCode, int rowId)
         {
             if (objMmsea.EntMMSEARowID != rowId && (lobCode == objMmsea.LineOfBusCode || secondLobCode == objMmsea.LineOfBusCode || lobCode == objMmsea.SecondLobCode || secondLobCode == objMmsea.SecondLobCode))
             {
                 if ((lobCode == objMmsea.LineOfBusCode) || (secondLobCode == objMmsea.LineOfBusCode))
                 {
-                    throw new RMAppException(Globalization.GetString("ErrorLOBAlreadyUsed", objUserLogin.ClientId));
+                    throw new RMAppException(Globalization.GetString("ErrorLOBAlreadyUsed", m_iClientId));
                 }
                 else
                 {
-                    throw new RMAppException(Globalization.GetString("ErrorSecondLOBAlreadyUsed", objUserLogin.ClientId));
+                    throw new RMAppException(Globalization.GetString("ErrorSecondLOBAlreadyUsed", m_iClientId));
                 }
             }
         }
 
-        private void ProcessSecondLob(CmmseaModel objMmsea, UserLogin objUserLogin, int lobCode, int rowId)
+        private void ProcessSecondLob(CmmseaModel objMmsea, int lobCode, int rowId)
         {
             if (lobCode == -3 && objMmsea.EntMMSEARowID < 0)
             {
-                throw new RMAppException(Globalization.GetString("ErrorLOBAlreadyUsed", objUserLogin.ClientId));
+                throw new RMAppException(Globalization.GetString("ErrorLOBAlreadyUsed", m_iClientId));
             }
             else if (objMmsea.EntMMSEARowID != rowId)
             {
                 if (lobCode == objMmsea.LineOfBusCode)
                 {
-                    throw new RMAppException(Globalization.GetString("ErrorLOBAlreadyUsed", objUserLogin.ClientId));
+                    throw new RMAppException(Globalization.GetString("ErrorLOBAlreadyUsed", m_iClientId));
                 }
                 else if (objMmsea.SecondLobCode != 0 && lobCode == objMmsea.SecondLobCode)
                 {
-                    throw new RMAppException(Globalization.GetString("ErrorSecondLOBAlreadyUsed", objUserLogin.ClientId));
+                    throw new RMAppException(Globalization.GetString("ErrorSecondLOBAlreadyUsed", m_iClientId));
                 }
             }
         }
