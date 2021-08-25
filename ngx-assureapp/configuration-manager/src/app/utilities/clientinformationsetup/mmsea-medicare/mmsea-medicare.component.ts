@@ -5,8 +5,14 @@ import { ClientInformationSetupService } from './../helper.service';
 import { ConfigurationsetupService, IFieldsBaseProperties, ICodeLookupProperties, ELookupType, Mode, GridMode, EFieldsType, IRequest, EMethod, IDropdownProperties, ITextInputProperties, ICheckboxProperties, baseCodesPath, EAction, MessageService, DefaultColumnSize } from '@dxc-technology/halstack-angular';
 import { List } from 'immutable';
 const mmseaMedicareURL = 'clientinformationsetup/mmseamedicares';
+const mmseaMedicareUpdateURL = 'clientinformationsetup/mmseamedicares/{entMMSEARowID}';
 const mmseaMedicareDeleteURL = 'clientinformationsetup/mmseamedicares/{entMMSEARowID}';
 const MMSEAMedicareCreateRequest: IRequest = {
+  url: '',
+  methodtype: EMethod.POST
+};
+
+const MMSEAMedicareUpdateRequest: IRequest = {
   url: '',
   methodtype: EMethod.PUT
 };
@@ -43,6 +49,7 @@ export class MmseaMedicareComponent implements OnInit {
   @Input() updatePermission: boolean;
   columns: Array<string>;
   mMSEAMedicareCreateRequest = MMSEAMedicareCreateRequest;
+  mMSEAMedicareUpdateRequest = MMSEAMedicareUpdateRequest;
   mMSEAMedicareDeleteRequest = MMSEAMedicareDeleteRequest;
   mMSEAMedicareGetRequest = MMSEAMedicareGetRequest;
   mMSEAScheduleRequest = MMSEAScheduleRequest;
@@ -52,6 +59,7 @@ export class MmseaMedicareComponent implements OnInit {
   message: { [key: string]: string };
   constructor(private helper: ClientInformationSetupService, private messageService: MessageService, private config: ConfigurationsetupService) {
     this.mMSEAMedicareCreateRequest.url = this.helper.getUtilityPath(mmseaMedicareURL);
+    this.mMSEAMedicareUpdateRequest.url = this.helper.getUtilityPath(mmseaMedicareUpdateURL);
     this.mMSEAMedicareDeleteRequest.url = this.helper.getUtilityPath(mmseaMedicareDeleteURL);
     this.mMSEAMedicareGetRequest.url = this.helper.getUtilityPath(mmseaMedicareURL);
     let url = '';
@@ -348,8 +356,8 @@ export class MmseaMedicareComponent implements OnInit {
         this.messageService.Success(this.resources.msgSavedSuccessfully.description);
         break;
       case EAction.BEFORESAVE:
-        this.parentFormGroup.controls["secondLobField"].setValue("0");
         this.validate(form, obj.error);
+        this.mMSEAMedicareUpdateRequest.url = this.helper.getUtilityPath(mmseaMedicareUpdateURL).replace('{entMMSEARowID}',form.value.entMMSEARowID);
         break;
       case EAction.CHANGE:
       case EAction.DELETEANDSAVE:
