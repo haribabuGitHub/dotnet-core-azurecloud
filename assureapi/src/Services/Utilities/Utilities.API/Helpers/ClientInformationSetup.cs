@@ -89,10 +89,9 @@ namespace Utilities.API.Helpers
         /// <returns> object of ClientInformationModel model class.</returns>
         internal ClientInformationModel LoadData(UserLogin objUserLogin, IConfiguration configKeys, ClientInformationModel clientInformation, string authToken)
         {
-            JObject resoureItem = default;
             try
             {
-                resoureItem = this.GetPageResource(288, objUserLogin, configKeys, authToken);
+                JObject resoureItem = this.GetPageResource(288, objUserLogin, configKeys, authToken);
                 var resourceData = resoureItem["_embedded"].ToObject<Dictionary<string, object>>().Select(x => x.Value).Where(x => x != null);
                 var filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("lobCode")).ToDictionary(x => x.Key, x => x.Value);
                 this.BindData(clientInformation, resourceData, ref filteredResoureItem);
