@@ -2379,3 +2379,7 @@ dxc-baselookup {
 .mat-tab-group-height{
   height: calc(100% - 45px);
 }
+
+.search-wizard button {
+ width: calc(100% - -50px) !important; 
+}
