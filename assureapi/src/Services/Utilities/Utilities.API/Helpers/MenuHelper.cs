@@ -123,6 +123,11 @@ namespace Utilities.API.Helpers
         private const int JURISPPREPARERFUNCID = 910000;
 
         /// <summary>
+        /// Client Information Setup.
+        /// </summary>
+        private const int CLIENTINFORMATIONSETUPFUNCID = 59160;
+
+        /// <summary>
         /// Jurisdiction Func Id.
         /// </summary>
         private const int GLOBAL360FUNCID = 670000;
@@ -322,6 +327,7 @@ namespace Utilities.API.Helpers
                 "claimtypechangeoption" => objHelper.GetSecuritySettings(CLAIMTYPE, 1, userLogin.ClientId, userLogin),
                 "autofroiaccordsetup" => objHelper.GetSecuritySettings(AFASFUNCID, 1, userLogin.ClientId, userLogin),
                 "claimactivitylog" => objHelper.GetSecuritySettings(CLAIMSACTIVITYLOGFUNCID, 1, userLogin.ClientId, userLogin),
+                "clientinformationsetup" => objHelper.GetSecuritySettings(CLIENTINFORMATIONSETUPFUNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;
