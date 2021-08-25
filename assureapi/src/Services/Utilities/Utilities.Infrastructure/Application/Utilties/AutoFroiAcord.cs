@@ -235,7 +235,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     if (iRowID == 0)
                     {
                         sbSQL.Append(string.Format("INSERT INTO EMAIL_FROI_ACORD (ROW_ID,EMAILFROIACORDFROM,ADJUSTERS,USE_CUS_FLD_ACORD_FLAG,USE_CUS_FLD_FROI_FLAG) VALUES(1,{0},'1',{1},{2})", "~EMAIL_FROI_ACORD_FROM~", "~USE_CUS_FLD_ACORD_FLAG~", "~USE_CUS_FLD_FROI_FLAG~"));
-                        SaveNode(iRowID, sbSQL.ToString(), objElm, objElmAcord, objElmFroi);
+                        SaveNode(sbSQL.ToString(), objElm, objElmAcord, objElmFroi);
                     }
                     else
                     {
@@ -251,7 +251,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             sql = objElmFroi.InnerText.Equals("True", StringComparison.CurrentCultureIgnoreCase) ? ",USE_CUS_FLD_FROI_FLAG=-1" : ",USE_CUS_FLD_FROI_FLAG=0";
                             sbSQL.Append(sql);
                         }
-                        SaveNode(iRowID, sbSQL.ToString(), objElm, objElmAcord, objElmFroi);
+                        SaveNode(sbSQL.ToString(), objElm, objElmAcord, objElmFroi);
                     }
 
                     sbSQL.Remove(0, sbSQL.Length);
@@ -287,7 +287,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             return xmlNode.InnerText;
         }
 
-        private void SaveNode(int rowid, string sbSQL, XmlNode objElm, XmlNode objElmAcord, XmlNode objElmFroi)
+        private void SaveNode(string sbSQL, XmlNode objElm, XmlNode objElmAcord, XmlNode objElmFroi)
         {
             System.Collections.Generic.Dictionary<string, string> dictParams = new System.Collections.Generic.Dictionary<string, string>();
             if (objElm != null && objElmAcord != null && objElmFroi != null)
