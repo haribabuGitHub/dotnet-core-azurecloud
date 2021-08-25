@@ -6,7 +6,8 @@
         [attr.aria-label]="resources | resource: 'hrdSearchView'">
         <h5>{{resources | resource: 'hrdSearchView'}}</h5>
       </div>
-      <div class="text-right float-right" *ngIf="!showWizard && isUpdatePermission">
+	 
+      <div class="text-right float-right pt-1" *ngIf="!showWizard && isUpdatePermission">
         <dxc-button mode="secondary" class="back-screen" size="small"
           matTooltip="{{resources | resource: 'tCreateView'}}" tooltip-placement="bottom-left"
           (onClick)="createSearch()">
@@ -18,6 +19,10 @@
             </span>
           </dxc-button-icon>
         </dxc-button>
+      </div>
+	    <div class="text-right float-right" *ngIf="!showWizard">
+	   <dxc-toolbar   (searchClick)="searchClick($event)">
+        </dxc-toolbar>
       </div>
       <div class="pr-4 text-right float-right mb-2" *ngIf="showWizard">
         <dxc-button mode="secondary" class="back-screen" size="small"
