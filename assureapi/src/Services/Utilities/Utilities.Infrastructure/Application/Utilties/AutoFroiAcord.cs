@@ -94,9 +94,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     string SbSql = GetXML();
                     objXmlDocument.LoadXml(SbSql);
                     DataSet objDS = DbFactory.GetDataSet(ConnectString, "SELECT EMAILFROIACORDFROM, USE_CUS_FLD_FROI_FLAG, USE_CUS_FLD_ACORD_FLAG FROM EMAIL_FROI_ACORD", m_iClientId);
-                    objXmlDocument = SetData(objDS, objXmlDocument, "EmailFrom", "EMAILFROIACORDFROM");
-                    objXmlDocument = SetData(objDS, objXmlDocument, "chkEmailFroi", "USE_CUS_FLD_FROI_FLAG");
-                    objXmlDocument = SetData(objDS, objXmlDocument, "chkEmailAcord", "USE_CUS_FLD_ACORD_FLAG");
+                    objXmlDocument = SetData(objDS, objXmlDocument, "'EmailFrom'", "EMAILFROIACORDFROM");
+                    objXmlDocument = SetData(objDS, objXmlDocument, "'chkEmailFroi'", "USE_CUS_FLD_FROI_FLAG");
+                    objXmlDocument = SetData(objDS, objXmlDocument, "'chkEmailAcord'", "USE_CUS_FLD_ACORD_FLAG");
                     XmlNode objNode = objXmlDocument.SelectSingleNode("//control[@name='ExcAdjusters']");
                     XmlNode objIncNode = objXmlDocument.SelectSingleNode("//control[@name='IncAdjusters']");
                     StringBuilder sbSql = new StringBuilder();
@@ -187,7 +187,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             XmlNode objNode = objXmlDocument.SelectSingleNode("//control[@name=" + node + "]");
             if (objNode != null)
             {
-                if (node.Equals("EmailFrom"))
+                if (node.Equals("'EmailFrom'"))
                 {
                     objNode.InnerText = objDS.Tables[0].Rows.Count > 0 ? objDS.Tables[0].Rows[0][column].ToString() : "0";
                 }
