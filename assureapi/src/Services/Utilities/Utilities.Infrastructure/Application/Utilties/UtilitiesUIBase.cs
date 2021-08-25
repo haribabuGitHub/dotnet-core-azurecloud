@@ -171,8 +171,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         }
 
         #endregion
-
-        internal UtilitiesUIBase(UserLogin oUserlogin, string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+		internal UtilitiesUIBase(UserLogin oUserlogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+		{
+			mUserlogin = oUserlogin;
+			localConfig = configJson;
+			connectionStrings = ConnectionStringKeys;
+			Initialize();
+		}
+		internal UtilitiesUIBase(UserLogin oUserlogin, string p_sConnString, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
             mUserlogin = oUserlogin;
             localConfig = configJson;
