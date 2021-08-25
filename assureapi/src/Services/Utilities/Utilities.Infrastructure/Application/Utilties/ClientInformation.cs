@@ -462,6 +462,62 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         /// <param name="objMmsea">MMSEA Model Instance.</param>
         /// <returns>True if saved.</returns>
+        public bool CreateMMSEAMedicareList(CmmseaModel objMmsea)
+        {
+            Dictionary<string, object> dictParams = new Dictionary<string, object>();
+            int lobCode = default;
+            int secondLobCode = default;
+            int rowId = default;
+            StringBuilder sql = new StringBuilder();
+            bool success = false;
+            try
+            {
+                if (!string.IsNullOrEmpty(m_UserLogin.objRiskmasterDatabase.ConnectionString))
+                {
+                    this.ValidateData(objMmsea, m_UserLogin, dictParams, ref lobCode, ref secondLobCode, ref rowId);
+                    objMmsea.EntityEID = -2;
+                    objMmsea.MMSEATin = -1; // Flag would be -1 if New record is added or OfficeId is changed.
+                    dictParams.Clear();
+                    sql = sql.Append("INSERT INTO ENTITY_X_MMSEA(ENT_MMSEA_ROW_ID, ENTITY_ID ,MMSEA_REPRTER_TEXT, MMSEA_OFE_STE_TEXT, LINE_OF_BUS_CODE,MMSEA_TIN_EDT_FLAG, ");
+                    sql.Append("ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD, REPORT_SCHED_CODE, SECOND_LOB_CODE, RECOVERY_AGENT_NAME, RECOVERY_AGENT_ADDR1, ");
+                    sql.Append("RECOVERY_AGENT_ADDR2, RECOVERY_AGENT_CITY, RECOVERY_AGENT_STATE_ID, RECOVERY_AGENT_ZIP_CODE) ");
+                    sql.Append("VALUES( ~ROW_ID~ , ~EntityId~, ~ReporterId~ , ~OfficeSiteId~ , ~Lob~ , ~TinEditFlag~, ");
+                    sql.Append("~AddedBy~ , ~UpdatedBy~, ~AddedOn~ , ~UpdatedOn~ , ~ScheduleCode~, ~SecondLob~ , ~AgentName~, ~Address1~, ~Address2~, ~City~, ~State~, ~Zip~)");
+                    dictParams.Add("ROW_ID", Utilities.GetNextUID(m_UserLogin.objRiskmasterDatabase.ConnectionString, "ENTITY_X_MMSEA", m_UserLogin.ClientId));
+                    dictParams.Add("EntityId", objMmsea.EntityEID);
+                    dictParams.Add("ReporterId", objMmsea.MMSEAReporterID);
+                    dictParams.Add("OfficeSiteId", objMmsea.MMSEAOfficeSiteID);
+                    dictParams.Add("Lob", objMmsea.LineOfBusCode);
+                    dictParams.Add("TinEditFlag", objMmsea.MMSEATINEditFlag);
+                    dictParams.Add("AddedBy", m_UserLogin.LoginName);
+                    dictParams.Add("UpdatedBy", m_UserLogin.LoginName);
+                    dictParams.Add("AddedOn", DateTime.Now);
+                    dictParams.Add("UpdatedOn", DateTime.Now);
+                    dictParams.Add("ScheduleCode", objMmsea.ScheduleCode);
+                    dictParams.Add("SecondLob", objMmsea.SecondLobCode);
+                    dictParams.Add("AgentName", objMmsea.RecoveryAgentName);
+                    dictParams.Add("Address1", objMmsea.Address1);
+                    dictParams.Add("Address2", objMmsea.Address2);
+                    dictParams.Add("City", objMmsea.City);
+                    dictParams.Add("State", objMmsea.State);
+                    dictParams.Add("Zip", objMmsea.MMSEAZip);
+                    DbFactory.ExecuteScalar(m_UserLogin.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams);
+                    success = true;
+                }
+
+                return success;
+            }
+            catch (Exception p_objExp)
+            {
+                throw new RMAppException(Globalization.GetString("RMUtilities.SaveDedReserveMapping.Error", m_UserLogin.ClientId), p_objExp);
+            }
+        }
+
+        /// <summary>
+        /// Saves MMSEA Medicare List.
+        /// </summary>
+        /// <param name="objMmsea">MMSEA Model Instance.</param>
+        /// <returns>True if saved.</returns>
         public bool SaveMMSEAMedicareList(CmmseaModel objMmsea)
         {
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
@@ -486,60 +542,29 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     }
 
                     dictParams.Clear();
-                    if (objMmsea.EntMMSEARowID > 0)
-                    {
-                        sql.Append("UPDATE ENTITY_X_MMSEA SET ENTITY_ID = ~EntityId~, MMSEA_REPRTER_TEXT = ~ReporterId~, MMSEA_OFE_STE_TEXT = ~OfficeSiteId~, ");
-                        sql.Append("LINE_OF_BUS_CODE = ~Lob~, MMSEA_TIN_EDT_FLAG = ~TinEditFlag~, REPORT_SCHED_CODE = ~ScheduleCode~, SECOND_LOB_CODE = ~SecondLob~,");
-                        sql.Append("RECOVERY_AGENT_NAME = ~AgentName~, RECOVERY_AGENT_ADDR1 = ~Address1~, RECOVERY_AGENT_ADDR2 = ~Address2~, RECOVERY_AGENT_CITY = ~City~,");
-                        sql.Append("RECOVERY_AGENT_STATE_ID = ~State~, RECOVERY_AGENT_ZIP_CODE = ~Zip~,");
-                        sql.Append(" UPDATED_BY_USER = ~UpdatedBy~, DTTM_RCD_LAST_UPD = ~UpdatedOn~ WHERE ENT_MMSEA_ROW_ID = ~ROW_ID~");
-                        dictParams.Add("EntityId", objMmsea.EntityEID);
-                        dictParams.Add("ReporterId", objMmsea.MMSEAReporterID);
-                        dictParams.Add("OfficeSiteId", objMmsea.MMSEAOfficeSiteID);
-                        dictParams.Add("Lob", objMmsea.LineOfBusCode);
-                        dictParams.Add("TinEditFlag", objMmsea.MMSEATINEditFlag);
-                        dictParams.Add("ScheduleCode", objMmsea.ScheduleCode);
-                        dictParams.Add("SecondLob", objMmsea.SecondLobCode);
-                        dictParams.Add("AgentName", objMmsea.RecoveryAgentName);
-                        dictParams.Add("Address1", objMmsea.Address1);
-                        dictParams.Add("Address2", objMmsea.Address2);
-                        dictParams.Add("City", objMmsea.City);
-                        dictParams.Add("State", objMmsea.State);
-                        dictParams.Add("Zip", objMmsea.MMSEAZip);
-                        dictParams.Add("UpdatedBy", m_UserLogin.LoginName);
-                        dictParams.Add("UpdatedOn", DateTime.Now);
-                        dictParams.Add("ROW_ID", objMmsea.EntMMSEARowID);
-                        DbFactory.ExecuteNonQuery(m_UserLogin.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams);
-                        success = true;
-                    }
-                    else
-                    {
-                        sql = sql.Append("INSERT INTO ENTITY_X_MMSEA(ENT_MMSEA_ROW_ID, ENTITY_ID ,MMSEA_REPRTER_TEXT, MMSEA_OFE_STE_TEXT, LINE_OF_BUS_CODE,MMSEA_TIN_EDT_FLAG, ");
-                        sql.Append("ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD, REPORT_SCHED_CODE, SECOND_LOB_CODE, RECOVERY_AGENT_NAME, RECOVERY_AGENT_ADDR1, ");
-                        sql.Append("RECOVERY_AGENT_ADDR2, RECOVERY_AGENT_CITY, RECOVERY_AGENT_STATE_ID, RECOVERY_AGENT_ZIP_CODE) ");
-                        sql.Append("VALUES( ~ROW_ID~ , ~EntityId~, ~ReporterId~ , ~OfficeSiteId~ , ~Lob~ , ~TinEditFlag~, ");
-                        sql.Append("~AddedBy~ , ~UpdatedBy~, ~AddedOn~ , ~UpdatedOn~ , ~ScheduleCode~, ~SecondLob~ , ~AgentName~, ~Address1~, ~Address2~, ~City~, ~State~, ~Zip~)");
-                        dictParams.Add("ROW_ID", Utilities.GetNextUID(m_UserLogin.objRiskmasterDatabase.ConnectionString, "ENTITY_X_MMSEA", m_UserLogin.ClientId));
-                        dictParams.Add("EntityId", objMmsea.EntityEID);
-                        dictParams.Add("ReporterId", objMmsea.MMSEAReporterID);
-                        dictParams.Add("OfficeSiteId", objMmsea.MMSEAOfficeSiteID);
-                        dictParams.Add("Lob", objMmsea.LineOfBusCode);
-                        dictParams.Add("TinEditFlag", objMmsea.MMSEATINEditFlag);
-                        dictParams.Add("AddedBy", m_UserLogin.LoginName);
-                        dictParams.Add("UpdatedBy", m_UserLogin.LoginName);
-                        dictParams.Add("AddedOn", DateTime.Now);
-                        dictParams.Add("UpdatedOn", DateTime.Now);
-                        dictParams.Add("ScheduleCode", objMmsea.ScheduleCode);
-                        dictParams.Add("SecondLob", objMmsea.SecondLobCode);
-                        dictParams.Add("AgentName", objMmsea.RecoveryAgentName);
-                        dictParams.Add("Address1", objMmsea.Address1);
-                        dictParams.Add("Address2", objMmsea.Address2);
-                        dictParams.Add("City", objMmsea.City);
-                        dictParams.Add("State", objMmsea.State);
-                        dictParams.Add("Zip", objMmsea.MMSEAZip);
-                        DbFactory.ExecuteScalar(m_UserLogin.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams);
-                        success = true;
-                    }
+                    sql.Append("UPDATE ENTITY_X_MMSEA SET ENTITY_ID = ~EntityId~, MMSEA_REPRTER_TEXT = ~ReporterId~, MMSEA_OFE_STE_TEXT = ~OfficeSiteId~, ");
+                    sql.Append("LINE_OF_BUS_CODE = ~Lob~, MMSEA_TIN_EDT_FLAG = ~TinEditFlag~, REPORT_SCHED_CODE = ~ScheduleCode~, SECOND_LOB_CODE = ~SecondLob~,");
+                    sql.Append("RECOVERY_AGENT_NAME = ~AgentName~, RECOVERY_AGENT_ADDR1 = ~Address1~, RECOVERY_AGENT_ADDR2 = ~Address2~, RECOVERY_AGENT_CITY = ~City~,");
+                    sql.Append("RECOVERY_AGENT_STATE_ID = ~State~, RECOVERY_AGENT_ZIP_CODE = ~Zip~,");
+                    sql.Append(" UPDATED_BY_USER = ~UpdatedBy~, DTTM_RCD_LAST_UPD = ~UpdatedOn~ WHERE ENT_MMSEA_ROW_ID = ~ROW_ID~");
+                    dictParams.Add("EntityId", objMmsea.EntityEID);
+                    dictParams.Add("ReporterId", objMmsea.MMSEAReporterID);
+                    dictParams.Add("OfficeSiteId", objMmsea.MMSEAOfficeSiteID);
+                    dictParams.Add("Lob", objMmsea.LineOfBusCode);
+                    dictParams.Add("TinEditFlag", objMmsea.MMSEATINEditFlag);
+                    dictParams.Add("ScheduleCode", objMmsea.ScheduleCode);
+                    dictParams.Add("SecondLob", objMmsea.SecondLobCode);
+                    dictParams.Add("AgentName", objMmsea.RecoveryAgentName);
+                    dictParams.Add("Address1", objMmsea.Address1);
+                    dictParams.Add("Address2", objMmsea.Address2);
+                    dictParams.Add("City", objMmsea.City);
+                    dictParams.Add("State", objMmsea.State);
+                    dictParams.Add("Zip", objMmsea.MMSEAZip);
+                    dictParams.Add("UpdatedBy", m_UserLogin.LoginName);
+                    dictParams.Add("UpdatedOn", DateTime.Now);
+                    dictParams.Add("ROW_ID", objMmsea.EntMMSEARowID);
+                    DbFactory.ExecuteNonQuery(m_UserLogin.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams);
+                    success = true;
                 }
 
                 return success;

@@ -84,7 +84,7 @@ namespace Utilities.API.Controllers
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
-            new ClientInformationSetup().LoadData(this.UserLogin, this.configKeys, this.connectionStringKeys, clientInformation, this.AuthenticationToken);
+            new ClientInformationSetup().LoadData(this.UserLogin, this.configKeys, clientInformation, this.AuthenticationToken);
             return new OkObjectResult(clientInformation);
         }
 
@@ -127,21 +127,37 @@ namespace Utilities.API.Controllers
         }
 
         /// <summary>
-        /// Saves MMSEA Medicare List.
+        /// Create MMSEA Medicare List.
         /// </summary>
-        /// <param name="cmmseaModel">Deductible Reserve Mappings Instance.</param>
+        /// <param name="cmmseaModel">Cmmsea Model class Instance.</param>
         /// <returns>MMSEA Medicare List.</returns>
         [Route("mmseamedicares")]
-        [HttpPut]
+        [HttpPost]
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult AddMMSEAMedicare([FromBody] CmmseaModel cmmseaModel)
         {
-            bool success = this.clientInformationSetup.SaveMMSEAMedicareList(cmmseaModel, this.UserLogin, this.configKeys, this.connectionStringKeys);
+            bool success = this.clientInformationSetup.CreateMMSEAMedicareList(cmmseaModel, this.UserLogin, this.configKeys, this.connectionStringKeys);
             return new OkObjectResult(success);
         }
 
         /// <summary>
         /// Saves MMSEA Medicare List.
+        /// </summary>
+        /// <param name="cmmseaModel">Cmmsea Model class Instance.</param>
+        /// <param name="rowId">MMSEA Medicare RowId.</param>
+        /// <returns>MMSEA Medicare List.</returns>
+        [Route("mmseamedicares/{rowId}")]
+        [HttpPut]
+        [ModuleAuthorize(permissionType: "update")]
+        public IActionResult UpdateMMSEAMedicare([FromBody] CmmseaModel cmmseaModel, [FromRoute] int rowId)
+        {
+            cmmseaModel.EntMMSEARowID = rowId;
+            bool success = this.clientInformationSetup.SaveMMSEAMedicareList(cmmseaModel, this.UserLogin, this.configKeys, this.connectionStringKeys);
+            return new OkObjectResult(success);
+        }
+
+        /// <summary>
+        /// Delete MMSEA Medicare.
         /// </summary>
         /// <param name="rowId">MMSEA Medicare RowId.</param>
         /// <returns>MMSEA Medicare List.</returns>

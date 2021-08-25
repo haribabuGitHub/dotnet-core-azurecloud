@@ -199,6 +199,20 @@ namespace Utilities.API.Tests
         }
 
         /// <summary>
+        /// Test Create MMSEAMedicareData.
+        /// </summary>
+        [Test]
+        public void Test_CreateMMSEAMedicareData()
+        {
+            CmmseaModel mmseaModel = new CmmseaModel();
+            this.clientInformationSetup.Setup(a => a.CreateMMSEAMedicareList(mmseaModel, It.IsAny<UserLogin>(), this.mockConfiguration.Object, this.mockConnectionStringsProvider.Object.GetConnectionStrings())).Returns(true);
+            OkObjectResult result = this.controller.AddMMSEAMedicare(mmseaModel) as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNotNull(result, "the response is not null.");
+            Assert.AreEqual(true, result.Value);
+        }
+
+        /// <summary>
         /// Test SaveMMSEAMedicareData.
         /// </summary>
         [Test]
@@ -206,7 +220,7 @@ namespace Utilities.API.Tests
         {
             CmmseaModel mmseaModel = new CmmseaModel();
             this.clientInformationSetup.Setup(a => a.SaveMMSEAMedicareList(mmseaModel, It.IsAny<UserLogin>(), this.mockConfiguration.Object, this.mockConnectionStringsProvider.Object.GetConnectionStrings())).Returns(true);
-            OkObjectResult result = this.controller.AddMMSEAMedicare(mmseaModel) as OkObjectResult;
+            OkObjectResult result = this.controller.UpdateMMSEAMedicare(mmseaModel, 0) as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not null.");
             Assert.AreEqual(true, result.Value);

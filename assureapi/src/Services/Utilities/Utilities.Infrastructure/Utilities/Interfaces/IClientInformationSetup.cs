@@ -33,6 +33,16 @@ namespace Utilities.Infrastructure
         public bool DeleteMMSEAMedicareRow(int rowId, UserLogin oUserLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys);
 
         /// <summary>
+        /// Create MMSEAMedicare List.
+        /// </summary>
+        /// <param name="objMmsea">objMmsea.</param>
+        /// <param name="oUserLogin">oUserLogin.</param>
+        /// <param name="configJson">configJson.</param>
+        /// <param name="connectionStringKeys">connectionStringKeys.</param>
+        /// <returns></returns>
+        public bool CreateMMSEAMedicareList(CmmseaModel objMmsea, UserLogin oUserLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys);
+
+        /// <summary>
         /// Save MMSEAMedicare List.
         /// </summary>
         /// <param name="objMmsea">objMmsea.</param>

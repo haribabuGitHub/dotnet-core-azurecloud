@@ -59,6 +59,20 @@ namespace Utilities.API.Helpers
         /// <param name="configJson">The configuration keys.</param>
         /// <param name="connectionStringKeys">The connection string keys.</param>
         /// <returns>true/false.</returns>
+        public bool CreateMMSEAMedicareList(CmmseaModel objMmsea, UserLogin oUserLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys)
+        {
+            ClientInformation objClntInfo = new ClientInformation(oUserLogin, configJson, connectionStringKeys);
+            return objClntInfo.CreateMMSEAMedicareList(objMmsea);
+        }
+
+        /// <summary>
+        /// Save MMSEAMedicare List.
+        /// </summary>
+        /// <param name="objMmsea">objMmsea.</param>
+        /// <param name="oUserLogin">The object user login.</param>
+        /// <param name="configJson">The configuration keys.</param>
+        /// <param name="connectionStringKeys">The connection string keys.</param>
+        /// <returns>true/false.</returns>
         public bool SaveMMSEAMedicareList(CmmseaModel objMmsea, UserLogin oUserLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys)
         {
             ClientInformation objClntInfo = new ClientInformation(oUserLogin, configJson, connectionStringKeys);
@@ -70,11 +84,10 @@ namespace Utilities.API.Helpers
         /// </summary>
         /// <param name="objUserLogin">The object user login.</param>
         /// <param name="configKeys">The configuration keys.</param>
-        /// <param name="connectionStringKeys">The connection string keys.</param>
         /// <param name="clientInformation">The client information model.</param>
         /// <param name="authToken">The authorization Token.</param>
         /// <returns> object of ClientInformationModel model class.</returns>
-        internal ClientInformationModel LoadData(UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, ClientInformationModel clientInformation, string authToken)
+        internal ClientInformationModel LoadData(UserLogin objUserLogin, IConfiguration configKeys, ClientInformationModel clientInformation, string authToken)
         {
             JObject resoureItem = default;
             try
