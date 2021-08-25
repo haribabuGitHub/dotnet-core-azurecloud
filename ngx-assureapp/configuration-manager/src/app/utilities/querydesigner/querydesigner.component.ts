@@ -33,7 +33,7 @@ export class QueryDesignerComponent implements OnInit {
  popupVisible = false;
  selectedSearchId: any;
  isEditMode = false;
- 
+ toolbarList: Array<any>;
 @ViewChild(QueryDesignerWizardComponent) child: QueryDesignerWizardComponent;
   constructor(public fb: FormBuilder, private queryDesignerService: QueryDesignerService, private resizeSvc: DxcResizeService,
     private config: ConfigurationsetupService,
@@ -89,9 +89,13 @@ export class QueryDesignerComponent implements OnInit {
     this.showWizard = true;
     this.isEditMode = true;
   }
+  
+   searchClick = (value) => {
+    this.searchTerm = value;
+  }
 
   selectedSection = (item) => {
-
+    this.searchTerm = '';
     this.searchArray = this.searchData.filter((x) => x.catId == item.id);
     this.searchArray[0].searchCategoryList = this.searchArray[0].searchCategoryList.filter((x) => x.searchName);
   }
