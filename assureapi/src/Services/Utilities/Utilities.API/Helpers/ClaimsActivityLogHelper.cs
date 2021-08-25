@@ -226,6 +226,7 @@ namespace Utilities.API.Helpers
         /// <exception cref="RMAppException">ClaimActLog.Save.Err.</exception>
         public ClaimsActivityLog EditClaimsActivityLog(int logId, ClaimsActivityLog claimsActivityLog, UserLogin userLogin)
         {
+            claimsActivityLog.LogId = logId;
             this.DuplicateEntryCheck(claimsActivityLog, userLogin);
             StringBuilder sqlQuery = new StringBuilder();
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
