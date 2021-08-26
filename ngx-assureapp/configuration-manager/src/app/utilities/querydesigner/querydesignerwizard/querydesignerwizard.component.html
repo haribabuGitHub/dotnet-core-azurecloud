@@ -208,17 +208,7 @@
              </span>
            </dxc-button-icon>
          </dxc-button>
-		  <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnCancelSearchField'"
-           matTooltip="{{resources | resource: 'btnCancelSearchField'}}" tooltip-placement="bottom-left"
-           (onClick)="removeSearchField(selectedFieldRow)" (keyup.enter)="removeSearchField(selectedFieldRow)"> 
-           <dxc-button-icon>
-             <span class="icon-dxc-wrapper">
-               <mat-icon class="material-icons material-icons-clr material-icons-content-main"
-                  role="button" aria-hidden="false">cancel
-               </mat-icon>
-             </span>
-           </dxc-button-icon>
-         </dxc-button>
+		  
        </div>
                         <div class="btn-group buttons w-100 pt-2">
                           <button type="button" attr.aria-label="{{moveAllButton + searchFieldDescription}}"
@@ -320,19 +310,7 @@
              </span>
            </dxc-button-icon>
          </dxc-button>
-		   <dxc-button mode="secondary" class="back-screen" size="small" [ariaLabel]="resources | resource: 'btnCancelDisplayField'"
-           matTooltip="{{resources | resource: 'btnCancelDisplayField'}}" tooltip-placement="bottom-left"
-           (onClick)="removeDisplayField(selectedDisplayFieldRow)" (keyup.enter)="removeDisplayField(selectedDisplayFieldRow)"> 
-           <dxc-button-icon>
-             <span class="icon-dxc-wrapper">
-               <mat-icon class="material-icons material-icons-clr material-icons-content-main"
-                  role="button" aria-hidden="false">cancel
-               </mat-icon>
-             </span>
-
-           </dxc-button-icon>
-
-         </dxc-button>
+		 
        </div>
                         <div class="btn-group buttons w-100 pt-2">
                           <button type="button" attr.aria-label="{{moveAllButton + displayDescription}}"
