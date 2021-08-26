@@ -511,7 +511,29 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
   moveAllToSearch()
   {
 	  
-	  if(this.fieldCategoryList.length > 0)
+	     var availableField = this.claimsForm.value.selectedAvailableField;
+	  if(availableField != null && availableField.length > 0)
+		  
+		{
+       
+		  for (let itm of availableField) {
+			  
+			   var filterData = this.selectedFieldtoSearch.filter((x) => x.selectedFieldText.split('_')[1] == itm.split('_')[1]);
+	 
+	    if(filterData.length == 0)
+		{
+			var filterField = this.fieldCategoryList.filter((x) => x.selectedFieldText.split('_')[1] == itm.split('_')[1]);
+	 
+			this.selectedFieldtoSearch.push(filterField[0]);
+			 this.claimsForm.markAsTouched();
+        this.claimsForm.markAsDirty();
+		}
+         
+        }
+		
+		}
+	  
+	  else 
 	  {
 		  this.claimsForm.markAsDirty(); 
 		  for (let itm of this.fieldCategoryList) {
@@ -534,7 +556,30 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
   
     moveAllToDisplay()
   {
-	  if(this.stepTableData.length > 0)
+	  
+	  	  
+	     var displayField = this.claimsForm.value.selectedDisplayField;
+	  if(displayField != null && displayField.length > 0)
+		  
+		{
+       this.claimsForm.markAsDirty(); 
+		  for (let itm of displayField) {
+			  
+			   var filterDisplayData = this.selectedDisplaytoSearch.filter((x) => x.selectedFieldText.split('_')[1] == itm.split('_')[1]);
+	 
+	    if(filterDisplayData.length == 0)
+		{
+			var filterDisplayField = this.stepTableData.filter((x) => x.selectedFieldText.split('_')[1] == itm.split('_')[1]);
+	 
+			this.selectedDisplaytoSearch.push(filterDisplayField[0]);
+			 this.claimsForm.markAsTouched();
+        this.claimsForm.markAsDirty();
+		}
+         
+        }
+		
+		}
+	  else
 	  {
 		  this.claimsForm.markAsDirty(); 
 		  for (let itm of this.stepTableData) {
@@ -784,26 +829,65 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
   
   moveAllToAvailableFields()
   {
+	   var searchText = this.claimsForm.value.selectedSearchField;
+	  if(searchText != null && searchText.length > 0)
+		  
+		{
+
+		for (var i = 0; i <= searchText.length - 1; i++) {
+            var itemValue = this.selectedFieldtoSearch.filter((obj) => {
+              return obj.selectedFieldText.split('_')[1] == searchText[i].split('_')[1];
+            });
+            if (itemValue.length > 0) {
+              this.selectedFieldtoSearch = this.selectedFieldtoSearch.filter(element => element !== itemValue[0]);
+			  
+              this.claimsForm.markAsTouched();
+              this.claimsForm.markAsDirty();
+            }
+			
+          }
+			
+		}
 	  
-	  if(this.selectedFieldtoSearch.length > 0)
-	  {
-		  this.claimsForm.markAsDirty(); 
+	 
+    else{
+	     this.claimsForm.markAsDirty(); 
 		 this.selectedFieldtoSearch.length = 0;
+		 searchText = [];
         this.claimsForm.markAsTouched();
         this.claimsForm.markAsDirty();
-        
-	  }  
+    }	  
   }
   
     moveAllToAvailableDisplayFields()
   {
-	  if(this.selectedDisplaytoSearch.length > 0)
+	   var displayText = this.claimsForm.value.selectedDisplayCategoryField;
+	  if(displayText != null && displayText.length > 0)
+		  
+		{
+
+		for (var i = 0; i <= displayText.length - 1; i++) {
+            var itemValue = this.selectedDisplaytoSearch.filter((obj) => {
+              return obj.selectedFieldText.split('_')[1] == displayText[i].split('_')[1];
+            });
+            if (itemValue.length > 0) {
+              this.selectedDisplaytoSearch = this.selectedDisplaytoSearch.filter(element => element !== itemValue[0]);
+			  
+              this.claimsForm.markAsTouched();
+              this.claimsForm.markAsDirty();
+            }
+			
+          }
+			
+		}
+	 
+	  else
 	  {
-		  this.claimsForm.markAsDirty(); 
+		   this.claimsForm.markAsDirty(); 
 		 this.selectedDisplaytoSearch.length = 0;
+		 displayText = [];
         this.claimsForm.markAsTouched();
         this.claimsForm.markAsDirty();
-        
 	  }  
   }
     getDisplayRow()
