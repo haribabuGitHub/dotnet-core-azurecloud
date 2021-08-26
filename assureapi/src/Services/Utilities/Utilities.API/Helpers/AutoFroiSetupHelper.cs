@@ -7,6 +7,7 @@ namespace Utilities.API.Helpers
     using System.Linq;
     using System.Xml;
     using Claims.Common;
+    using Claims.ExceptionTypes;
     using Utilities.Application.Interfaces;
     using Utilities.Application.Models.AutoFroiAccord;
 
@@ -55,6 +56,11 @@ namespace Utilities.API.Helpers
         /// <returns>Save Exc Adjusters Inc Adjusters List.</returns>
         public AutoFroiAcordSetup SaveExcAdjustersIncAdjustersList(AutoFroiAcordSetup autoFroiAccordSetup)
         {
+            if (autoFroiAccordSetup.IncAdjustersList.Select(x => x.Value).Intersect(autoFroiAccordSetup.ExcAdjustersList.Select(x => x.Value)).Any())
+            {
+                throw new RMAppException("Adjuster cannot be included and excluded at same time.");
+            }
+
             autoFroiAccordSetup.IncAdjusters = string.Join(" ", autoFroiAccordSetup.IncAdjustersList.Select(x => x.Value.ToString().TrimEnd(',')).ToArray());
             autoFroiAccordSetup.ExcAdjusters = string.Join(" ", autoFroiAccordSetup.ExcAdjustersList.Select(x => x.Value.ToString().TrimEnd(',')).ToArray());
             return autoFroiAccordSetup;
