@@ -1,7 +1,7 @@
 import { HttpParams } from '@angular/common/http';
 import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { IRequest,MessageService, EMethod, baseCodesPath, ELookupType, Mode, GridMode, ICodeLookupProperties, EFieldsType, IFieldsBaseProperties, EAction, IDropdownProperties, deductibleMappingURL, deductibleMappingDeleteURL, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
+import { IRequest, MessageService, EMethod, baseCodesPath, ELookupType, Mode, GridMode, ICodeLookupProperties, EFieldsType, IFieldsBaseProperties, EAction, IDropdownProperties, deductibleMappingURL, deductibleMappingDeleteURL, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
 import { DxcCrudTableComponent } from '@dxc-technology/halstack-angular';
 import { List } from 'immutable';
 import { Subscription } from 'rxjs';
@@ -53,7 +53,7 @@ export class DeductiblesMappingSectionComponent implements OnInit {
   @Input() resources: any;
   @Input() onLoad: boolean;
   @Input() lobCodeValue: string;
-  @ViewChild('crudgridcomponent', {static: false}) crudGridComponent: DxcCrudTableComponent;
+  @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: DxcCrudTableComponent;
 
   deductibleReserveTypeRequest = DeductibleReserveTypeRequest;
   reserveSubTypeRequest = ReserveSubTypeRequest;
@@ -66,9 +66,11 @@ export class DeductiblesMappingSectionComponent implements OnInit {
   isformValid = true;
   saveSettingSubscription: Subscription;
   message: { [key: string]: string };
+  gridToolbarList: List<any>;
+  columns: string[] = ['reserveType', 'deductibleReserveType', 'reserveSubType', 'transactionType'];
 
-  constructor(private helper: LobparametersetupService, private messageService: MessageService, private config: ConfigurationsetupService)  {
-    
+  constructor(private helper: LobparametersetupService, private messageService: MessageService, private config: ConfigurationsetupService) {
+
     this.deductibleMappingCreateRequest.url = this.helper.getUtilityPath(deductibleMappingURL);
     this.deductibleMappingDeleteRequest.url = this.helper.getUtilityPath(deductibleMappingDeleteURL);
     this.deductibleMappingGetRequest.url = this.helper.getUtilityPath(deductibleMappingURL);
@@ -89,23 +91,23 @@ export class DeductiblesMappingSectionComponent implements OnInit {
   }
   ngOnInit() {
     this.deductibleReserveTypeRequest.params = new HttpParams()
-    .set('RelatedCodeId', this.parentFormGroup.get('toStoreMasterRecoveryCodeMapping').value)
-    .set('LOB', this.lobCodeValue)
-  
+      .set('RelatedCodeId', this.parentFormGroup.get('toStoreMasterRecoveryCodeMapping').value)
+      .set('LOB', this.lobCodeValue)
+
 
     this.deductibleTransactionTypeRequest.params = new HttpParams()
-    .set('RelatedCodeId', '0')
-    .set('LOB', this.lobCodeValue)
-    .set('SkipLobCheck', "true")
+      .set('RelatedCodeId', '0')
+      .set('LOB', this.lobCodeValue)
+      .set('SkipLobCheck', "true")
 
     this.reserveSubTypeRequest.params = new HttpParams()
-    .set('RelatedCodeId', '0')
-    .set('LOB', this.lobCodeValue)
-    .set('SkipLobCheck', "true")
+      .set('RelatedCodeId', '0')
+      .set('LOB', this.lobCodeValue)
+      .set('SkipLobCheck', "true")
 
-    this.deductibleMappingGetRequest.url =  this.deductibleMappingGetRequest.url .replace("{lobCode}",this.lobCodeValue);
-    this.deductibleMappingCreateRequest.url =  this.deductibleMappingCreateRequest.url .replace("{lobCode}",this.lobCodeValue);
-    this.deductibleMappingDeleteRequest.url = this.deductibleMappingDeleteRequest.url.replace("{lobCode}",this.lobCodeValue);
+    this.deductibleMappingGetRequest.url = this.deductibleMappingGetRequest.url.replace("{lobCode}", this.lobCodeValue);
+    this.deductibleMappingCreateRequest.url = this.deductibleMappingCreateRequest.url.replace("{lobCode}", this.lobCodeValue);
+    this.deductibleMappingDeleteRequest.url = this.deductibleMappingDeleteRequest.url.replace("{lobCode}", this.lobCodeValue);
 
     this.message = {
       deleteSuccess: this.resources.lblMsgDeletedSuccessfully.description,
@@ -117,6 +119,7 @@ export class DeductiblesMappingSectionComponent implements OnInit {
     }
 
     this.reserveTypeField.options = [...this.parentFormGroup.value.deductibleReservesTypeList];
+    this.setGridToolbar();
   }
 
   reserveTypeField: IDropdownProperties = {
@@ -205,9 +208,9 @@ export class DeductiblesMappingSectionComponent implements OnInit {
     const form = obj.form;
     switch (action) {
       case EAction.ADD:
-        if(!this.isFromSaveDeductibleGrid){
+        if (!this.isFromSaveDeductibleGrid) {
           this.submit();
-        }else{
+        } else {
           this.parentFormGroup.markAsPristine();
           this.parentFormGroup.markAsUntouched();
           this.messageService.Success(this.resources.saveSuccessMsg.description);
@@ -215,21 +218,20 @@ export class DeductiblesMappingSectionComponent implements OnInit {
         }
         break;
       case EAction.BEFORESAVE:
-          if (Object.keys(form.value[this.deductibleReserveTypeField.name]).length == 0 ) {
-            obj.error.isError = true;
-            obj.error.msg = this.resources.lblDedRecReserveTypeRequired.description;
-            return false;
-          }
-          else if(Object.keys(form.value[this.transactionTypeField.name]).length == 0 ) {
-            obj.error.isError = true;
-            obj.error.msg = this.resources.lblDedTransactionTypeRequired.description;
-            return false;
-          }
-          break;
+        if (Object.keys(form.value[this.deductibleReserveTypeField.name]).length == 0) {
+          obj.error.isError = true;
+          obj.error.msg = this.resources.lblDedRecReserveTypeRequired.description;
+          return false;
+        }
+        else if (Object.keys(form.value[this.transactionTypeField.name]).length == 0) {
+          obj.error.isError = true;
+          obj.error.msg = this.resources.lblDedTransactionTypeRequired.description;
+          return false;
+        }
+        break;
       case EAction.CHANGE:
         this.selectedReserveTypeCode = obj.data.id;
-        if(this.selectedReserveTypeCode == undefined)
-        {
+        if (this.selectedReserveTypeCode == undefined) {
           this.selectedReserveTypeCode = 0;
         }
         this.deductibleTransactionTypeRequest.params = new HttpParams()
@@ -243,8 +245,8 @@ export class DeductiblesMappingSectionComponent implements OnInit {
           .set('SkipLobCheck', "true")
         break;
       case EAction.DELETEANDSAVE:
-          this.submit();
-          break;
+        this.submit();
+        break;
     }
   }
 
@@ -282,16 +284,39 @@ export class DeductiblesMappingSectionComponent implements OnInit {
     }
   }
 
-  saveDeductibleGrid(){
+  saveDeductibleGrid() {
     if (Object.keys(this.crudGridComponent.claimsForm.controls).length && (this.crudGridComponent.claimsForm as FormGroup).dirty) {
       this.isFromSaveDeductibleGrid = true;
       this.crudGridComponent.rowsave({});
     }
   }
 
+
+  private setGridToolbar() {
+    this.gridToolbarList = List<any>([
+      {
+        rel: 'add',
+        title: this.config.configservice.Resource?.add,
+        iconName: 'add',
+        label: this.config.configservice.Resource?.add,
+        request: this.deductibleMappingCreateRequest
+      },
+      {
+        rel: 'delete',
+        title: this.config.configservice.Resource?.gridRowDelete,
+        iconName: 'delete',
+        label: this.config.configservice.Resource?.gridRowDelete,
+        request: this.deductibleMappingDeleteRequest
+      }, {
+        rel: 'reload',
+        title: this.config.configservice.Resource?.tltrefresh,
+        iconName: 'restore',
+        label: this.config.configservice.Resource?.tltrefresh
+      }]);
+  }
+
   ngOnDestroy() {
-    if(this.saveSettingSubscription != null)
-    {
+    if (this.saveSettingSubscription != null) {
       this.saveSettingSubscription.unsubscribe();
     }
   }

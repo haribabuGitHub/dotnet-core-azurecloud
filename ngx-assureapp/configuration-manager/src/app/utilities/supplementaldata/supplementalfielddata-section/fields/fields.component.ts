@@ -1,5 +1,10 @@
 import { Router, ActivatedRoute } from '@angular/router';
-import { fieldListUrl, fieldCreateUrl, MessageService, IRequest, EMethod, IFieldsBaseProperties, EFieldsType, ICheckboxProperties, ITextAreaInputProperties, ICodeLookupProperties, EAction, IOrghLookupProperties, IDropdownProperties, ITextInputProperties, ELookupType, Mode, GridMode, baseCodesPath, supplementalfieldsURL, baseGridStatePath, DefaultColumnSize } from '@dxc-technology/halstack-angular';
+import {
+  fieldListUrl, fieldCreateUrl, MessageService, IRequest, EMethod, IFieldsBaseProperties,
+  EFieldsType, ICheckboxProperties, ITextAreaInputProperties, ICodeLookupProperties, EAction, IOrghLookupProperties,
+  IDropdownProperties, ITextInputProperties, ELookupType, Mode, GridMode, baseCodesPath, supplementalfieldsURL,
+  baseGridStatePath, DefaultColumnSize, ConfigurationsetupService
+} from '@dxc-technology/halstack-angular';
 import { SupplementalDataService } from './../../helper.service';
 import { FormBuilder, FormGroup, FormControl, ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, OnChanges, ChangeDetectorRef, AfterViewInit, ViewChild } from '@angular/core';
@@ -12,7 +17,6 @@ const CodeRequest: IRequest = {
   url: '',
   methodtype: EMethod.GET
 };
-
 
 const GridStateRequest: IRequest = {
   url: '',
@@ -40,7 +44,6 @@ const kCreateReq: IRequest = {
   methodtype: EMethod.POST,
   body: {}
 };
-
 
 const TreeReq: IRequest = {
   url: '',
@@ -108,11 +111,16 @@ export class FieldsComponent implements OnInit, OnChanges {
   isSuppDateUpdated: boolean;
   pageId: number;
   allowedLevel: string;
+  gridToolbarList: List<any>;
   @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: DxcCrudTableComponent;
 
-
-  constructor(private cdr: ChangeDetectorRef, private helper: SupplementalDataService, private messageService: MessageService, private route: ActivatedRoute, private router: Router,
-    private fb: FormBuilder) {
+  constructor(private cdr: ChangeDetectorRef,
+    private helper: SupplementalDataService,
+    private messageService: MessageService,
+    private route: ActivatedRoute,
+    private router: Router,
+    private fb: FormBuilder,
+    private config: ConfigurationsetupService) {
     this.router.routeReuseStrategy.shouldReuseRoute = function () {
       return false;
     }
@@ -132,7 +140,6 @@ export class FieldsComponent implements OnInit, OnChanges {
       this.isFasEnabled = params.get('isFasEnabled') == "true" ? true : false;
     });
 
-
     let url = '';
     url = this.helper.getCodesPath(baseCodesPath);
     this.codeRequest.url = url;
@@ -145,8 +152,6 @@ export class FieldsComponent implements OnInit, OnChanges {
     supplementalurl = this.helper.getUtilityPath(supplementalfieldsURL.replace('{gridId}', '0'));
     this.supplementalGridRequest.url = supplementalurl;
     this.supplementalGridRequest.body = { "TableType": "6", "SysFieldName": "", "SysTableName": this.sysTableName, "UserPrompt": "", "FieldType": "26", "Lob": "", "RowId": 0 };
-
-
   }
 
   createFormBuilder() {
@@ -187,6 +192,7 @@ export class FieldsComponent implements OnInit, OnChanges {
 
     if (this.isUpdatePermission) {
       this.addRequired = true;
+      this.setGridToolbar();
     }
 
     if (this.isFasEnabled && (this.helper.getFasReportableList.toString().includes(this.sysTableName))) {
@@ -236,6 +242,7 @@ export class FieldsComponent implements OnInit, OnChanges {
 
     if (this.pagetitle === 'juristables') {
       this.addRequired = false;
+      this.setGridToolbar();
     }
     this.columns = ['displaySeq', 'sysFieldName', 'userPrompt', 'selectedfieldType', 'size', 'required', 'delete', 'pattern', 'groupAssocs', 'fasReportable'];
 
@@ -286,14 +293,10 @@ export class FieldsComponent implements OnInit, OnChanges {
       if (dataCollectionFlag.text === "0") {
         this.selectedfieldType.options = this.selectedfieldType.options.filter(item => (item.value !== '35' && item.value !== '36' && item.value !== '40'));
       }
-
     })
     if (this.fieldsdata != undefined && this.isFasEnabledFlag) {
-
       this.upsertFields = this.upsertFields.push(this.fasReportable);
     }
-
-
     this.kCreateRequest.url = this.helper.getUtilityPath(fieldCreateUrl.replace('{formname}', this.pagetitle).replace('{tablename}', this.sysTableName));
     this.kCreateRequest.url = this.kCreateRequest.url.replace('{type}', this.tabletype);
     this.kCreateRequest.body = this.fieldsdata;
@@ -302,16 +305,11 @@ export class FieldsComponent implements OnInit, OnChanges {
     if (this.pagetitle != 'supplementaltables' && this.pagetitle != 'admintables') {
       this.editableColumnsArray.section.splice(1, 1);
     }
-
     this.enableFas();
-
   }
 
-
   enableFas() {
-
     this.enableFasSubscription = this.claimsForm.get('enableFasFlag').valueChanges.subscribe((val) => {
-
       this.helper.markFasFields(this.sysTableName, this.tabletype, val).subscribe((response) => {
         this.crudGridComponent.bindOptions();
         this.claimsForm.markAsPristine();
@@ -323,18 +321,14 @@ export class FieldsComponent implements OnInit, OnChanges {
     });
   }
 
-
   ngOnChanges(changes: SimpleChanges) {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
-
     }
-
   }
 
   ngAfterViewInit() {
     this.cdr.detectChanges();
   }
-
 
   useorghTypeColumn: IOrghLookupProperties = {
     lookupType: ELookupType.MULTI,
@@ -376,6 +370,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     fieldType: EFieldsType.codeLookup,
     isApplyChangeEvent: true
   }
+
   gridLookupField1: ICodeLookupProperties = {
     lookupType: ELookupType.MULTI,
     mode: Mode.GRID,
@@ -456,8 +451,6 @@ export class FieldsComponent implements OnInit, OnChanges {
 
   };
 
-
-
   userPrompt: ITextAreaInputProperties = {
     id: '',
     autosizeMaxRows: 5,
@@ -477,8 +470,6 @@ export class FieldsComponent implements OnInit, OnChanges {
     columnSize: DefaultColumnSize,
     size: 'fillParent'
   };
-
-
 
   selectedfieldType: IDropdownProperties = {
     theme: 'light',
@@ -500,8 +491,6 @@ export class FieldsComponent implements OnInit, OnChanges {
     isApplyChangeEvent: true,
   };
 
-
-
   size: ITextInputProperties = {
     theme: 'light',
     valueProperty: 'size',
@@ -519,8 +508,6 @@ export class FieldsComponent implements OnInit, OnChanges {
     assistiveText: 'size',
     columnSize: DefaultColumnSize
   };
-
-
 
   required: ICheckboxProperties = {
     theme: 'light',
@@ -584,8 +571,6 @@ export class FieldsComponent implements OnInit, OnChanges {
     arialabelledby: '',
     labelPosition: ''
   };
-
-
 
   pattern: IDropdownProperties = {
     theme: 'light',
@@ -873,9 +858,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     this.fasReportable,
     this.ddInputformat,
     this.pattern,
-
     this.size
-
   ]);
 
   upsertFields2: List<IFieldsBaseProperties> = List([
@@ -936,7 +919,6 @@ export class FieldsComponent implements OnInit, OnChanges {
     }
 
   }
-
 
   savefields = (fieldcontrols, obj) => {
 
@@ -1195,6 +1177,7 @@ export class FieldsComponent implements OnInit, OnChanges {
     fieldcontrols.fasReportableflag = obj.data.fasReportable;
 
   }
+
   disableGroupAssociationFields = (fieldType, form) => {
 
     if (fieldType != '') {
@@ -1683,7 +1666,6 @@ export class FieldsComponent implements OnInit, OnChanges {
           requiredFlag.get(0).visible = true;
           supplementalgridfield.get(0).visible = false;
           break;
-
         case '15':
           fieldsize.get(0).visible = false; //multi state
           gridfield.get(0).visible = false;
@@ -2297,6 +2279,33 @@ export class FieldsComponent implements OnInit, OnChanges {
         this.messageService.Success(this.resources.saveSuccessMsg.description);
         this.router.navigateByUrl(this.router.url);
         break;
+    }
+  }
+
+  private setGridToolbar() {
+    this.gridToolbarList = List<any>([
+      {
+        rel: 'edit',
+        title: this.config.configservice.Resource?.gridRowEdit,
+        iconName: 'mode_edit',
+        label: this.config.configservice.Resource?.gridRowEdit,
+        request: this.kCreateRequest
+      }]);
+    if (this.addRequired) {
+      this.gridToolbarList = this.gridToolbarList.push({   
+        rel: 'add',
+        title: this.config.configservice.Resource?.add,
+        iconName: 'add',
+        label: this.config.configservice.Resource?.add,
+        request: this.kCreateRequest
+      });
+
+      this.gridToolbarList = this.gridToolbarList.push({   
+        rel: 'reload',
+        title: this.config.configservice.Resource?.tltrefresh,
+        iconName: 'restore',
+        label: this.config.configservice.Resource?.tltrefresh
+      });
     }
   }
 }

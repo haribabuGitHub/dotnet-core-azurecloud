@@ -2,9 +2,11 @@ import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
 
-import { IDropdownProperties, IFieldsBaseProperties, EFieldsType, IUserLookupProperties,
-  ELookupType, Mode, GridMode, EUserLookupOptions, EAction } from '@dxc-technology/halstack-angular';
-  import { DxcCrudTableComponent } from '@dxc-technology/halstack-angular';
+import {
+  IDropdownProperties, IFieldsBaseProperties, EFieldsType, IUserLookupProperties,
+  ELookupType, Mode, GridMode, EUserLookupOptions, EAction, ConfigurationsetupService
+} from '@dxc-technology/halstack-angular';
+import { DxcCrudTableComponent } from '@dxc-technology/halstack-angular';
 
 
 @Component({
@@ -16,11 +18,14 @@ export class PaymentNotificationSectionComponent implements OnInit {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
-  @ViewChild('crudgridcomponent', {static: false}) crudGridComponent: DxcCrudTableComponent;
+  @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: DxcCrudTableComponent;
 
-  message:{ [key: string]: string };
-
-  constructor() { }
+  message: { [key: string]: string };
+  columns: string[] = ['userName', 'lineOfBusiness', 'notifyPeriod', 'criteriaDate'];
+  gridToolbarList: List<any>;
+  constructor(private config: ConfigurationsetupService) {
+    this.setGridToolbar();
+  }
 
   ngOnInit() {
     this.message = {
@@ -150,21 +155,41 @@ export class PaymentNotificationSectionComponent implements OnInit {
 
     switch (action) {
       case EAction.BEFORESAVE:
-        if (Object.keys(form.value[this.userField.name]).length == 0 ) {
+        if (Object.keys(form.value[this.userField.name]).length == 0) {
           obj.error.isError = true;
           obj.error.msg = this.resources.userFieldRequired.description;
           return false;
         }
 
-        let duplicateData = obj.data.filter((item) => item.lobCode == form.value.lobCode && item.criteriaDateId == form.value.criteriaDateId 
-        && item.notifyPeriodId == form.value.notifyPeriodId && item.userId && item.userId == form.value.user.id );
-        if(duplicateData.length > 0){
+        let duplicateData = obj.data.filter((item) => item.lobCode == form.value.lobCode && item.criteriaDateId == form.value.criteriaDateId
+          && item.notifyPeriodId == form.value.notifyPeriodId && item.userId && item.userId == form.value.user.id);
+        if (duplicateData.length > 0) {
           obj.error.isError = true;
           obj.error.msg = this.resources.duplicateSetting.description;
           return false;
         }
         break;
     }
+  }
+
+  private setGridToolbar() {
+    this.gridToolbarList = List<any>([
+      {
+        rel: 'add',
+        title: this.config.configservice.Resource?.add,
+        iconName: 'add',
+        label: this.config.configservice.Resource?.add
+      }, {
+        rel: 'delete',
+        title: this.config.configservice.Resource?.gridRowDelete,
+        iconName: 'delete',
+        label: this.config.configservice.Resource?.gridRowDelete
+      }, {
+        rel: 'reload',
+        title: this.config.configservice.Resource?.tltrefresh,
+        iconName: 'restore',
+        label: this.config.configservice.Resource?.tltrefresh
+      }]);
   }
 
 }

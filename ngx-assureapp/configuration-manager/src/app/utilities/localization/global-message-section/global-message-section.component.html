@@ -21,10 +21,10 @@
   </dxc-sub-heading>
   <div class="row">
     <div class="col-md-12">
-      <dxc-crud-table formControlName="messageList" [editRequest]="resourceEditRequest" [columns]="['resourceValue']"
-        [editableColumns]="upsertFields" [searchable]="true" [notification]=""
+      <dxc-crud-table formControlName="messageList" [columns]="['resourceValue']" [gridToolbar]="gridToolbarList"
+        [editableColumns]="upsertFields"
         (formControlUpdater)="formControlUpdater($event)" uniqueIdentifier="resourceId" [resource]="message"
-        [isEditRequired]="updatePermission" [parentForm]="parentFormGroup" [requiredField]="[resourceValue]">
+        [parentForm]="parentFormGroup">
       </dxc-crud-table>
     </div>
   </div>

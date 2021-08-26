@@ -41,13 +41,9 @@
                           </h6>
                         </div>
                         <dxc-crud-table #crudgridcomponent formControlName="tpaCodeList" dataNodeName="processMappings"
-                          [columns]="['thirdPartyTable','rmxTable']" [editableColumns]="upsertFields"
-                          isAddRequired="true" [createRequest]="tpscreateReq" [deleteRequest]="tpsdeleteRequest"
-                          [searchable]="true" [notification]="" [isEditRequired]="false" [maxChar]="23"
+                          [columns]="columns" [editableColumns]="upsertFields" [gridToolbar]="gridToolbarList"
                           [parentForm]="claimsForm" uniqueIdentifier="mapRowId" [resource]="message"
-                          [isAddRequired]="isallowadd" [isDeleteRequired]="true"
-                          [requiredField]="['thirdPartyTable','rmxTable']" [sourceRequest]="tpsgetReq"
-                          (formControlUpdater)="formControlUpdater($event)">
+                          [sourceRequest]="tpsgetReq" (formControlUpdater)="formControlUpdater($event)">
                         </dxc-crud-table>
                       </div>
                     </div>

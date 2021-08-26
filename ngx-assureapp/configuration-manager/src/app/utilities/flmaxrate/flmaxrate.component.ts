@@ -10,6 +10,7 @@ import {
   DefaultColumnSize,
   flmaxrateURL,
   flmaxrateUpdateandDeleteURL,
+  ConfigurationsetupService
 } from '@dxc-technology/halstack-angular';
 import {
   FLMaxRateService
@@ -60,21 +61,21 @@ const FLMaxRateDeleteRequest: IRequest = {
   styleUrls: ['./flmaxrate.component.scss']
 })
 export class FlmaxrateComponent implements OnInit, OnDestroy {
-  @ViewChild('crudgridcomponent', {static: false}) crudGridComponent: DxcCrudTableComponent;
-  flMaxRateForm:FormGroup;
+  @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: DxcCrudTableComponent;
+  flMaxRateForm: FormGroup;
   flMaxRateReq: IRequest = FLMaxRateReq;
-  message:{ [key: string]: string };
+  message: { [key: string]: string };
   flMaxRateCreateReq: IRequest = FLMaxRateCreateReq;
   flMaxRateUpdateReq: IRequest = FLMaxRateUpdateReq;
   flMaxRateDeleteRequest: IRequest = FLMaxRateDeleteRequest;
-  resources:any;
-  resourceWidth: { [key: string]: string };
+  resources: any;
   resourceSubscription: Subscription;
   dataSubscription: Subscription;
   allowUpdate: boolean = false;
   columns: Array<string>;
+  gridToolbarList: List<any>;
 
-  constructor(private helper: FLMaxRateService, private messageService: MessageService,private fb: FormBuilder) { 
+  constructor(private helper: FLMaxRateService, private messageService: MessageService, private config: ConfigurationsetupService, private fb: FormBuilder) {
     this.flMaxRateReq.url = this.helper.getUtilityPath(flmaxrateURL)
     this.flMaxRateDeleteRequest.url = this.helper.getUtilityPath(flmaxrateUpdateandDeleteURL);
     this.flMaxRateCreateReq.url = this.helper.getUtilityPath(flmaxrateURL);
@@ -87,6 +88,7 @@ export class FlmaxrateComponent implements OnInit, OnDestroy {
           if (element && element.rel && element.rel.toLowerCase() === 'save' &&
             element.method == 'POST') {
             this.allowUpdate = true;
+            this.setGridToolbar();
           }
         });
       }
@@ -94,9 +96,9 @@ export class FlmaxrateComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.columns = ['year','maxRateText'];
+    this.columns = ['year', 'maxRateText'];
     this.flMaxRateForm = this.fb.group({
-      flMaxRates:new FormControl('')
+      flMaxRates: new FormControl('')
     });
 
     this.resourceSubscription = this.helper.getResource().pipe(take(1)).subscribe((data: any) => {
@@ -130,8 +132,8 @@ export class FlmaxrateComponent implements OnInit, OnDestroy {
     name: 'year',
     fieldType: EFieldsType.textInput,
     invalid: false,
-    multiline:false,
-    columnSize:DefaultColumnSize
+    multiline: false,
+    columnSize: DefaultColumnSize
   };
 
   maxRateField: ITextInputProperties = {
@@ -147,8 +149,8 @@ export class FlmaxrateComponent implements OnInit, OnDestroy {
     name: 'maxRateText',
     fieldType: EFieldsType.textInput,
     invalid: false,
-    multiline:false,
-    columnSize:DefaultColumnSize
+    multiline: false,
+    columnSize: DefaultColumnSize
   };
 
   upsertFields: List<IFieldsBaseProperties> = List([
@@ -167,21 +169,52 @@ export class FlmaxrateComponent implements OnInit, OnDestroy {
         this.messageService.Success(this.resources.saveSuccess.description);
         break;
       case EAction.BEFORESAVE:
-            this.validate(form, obj.error);
-            this.flMaxRateUpdateReq.url = this.helper.getUtilityPath(flmaxrateUpdateandDeleteURL).replace('{id}',form.value.id);
-       break; 
+        this.validate(form, obj.error);
+        this.flMaxRateUpdateReq.url = this.helper.getUtilityPath(flmaxrateUpdateandDeleteURL).replace('{id}', form.value.id);
+        break;
     }
   }
 
   validate(form: FormGroup, error: { isError: boolean, msg: string }) {
-    if(!(/^\d{4}$/.test(form.value.year))){
+    if (!(/^\d{4}$/.test(form.value.year))) {
       error.isError = true;
       error.msg = this.resources.validYearError.description;
     }
-    if(isNaN(form.value.maxRateText)){
+    if (isNaN(form.value.maxRateText)) {
       error.isError = true;
       error.msg = this.resources.validRateError.description;
     }
   }
 
+  private setGridToolbar() {
+    this.gridToolbarList = List<any>([
+      {   
+      rel: 'add',
+      title: this.config.configservice.Resource?.add,
+      iconName: 'add',
+      label: this.config.configservice.Resource?.add,
+      request: this.flMaxRateCreateReq
+    },
+    {   
+      rel: 'edit',
+      title: this.config.configservice.Resource?.gridRowEdit,
+      iconName: 'mode_edit',
+      label: this.config.configservice.Resource?.gridRowEdit,
+      request: this.flMaxRateUpdateReq
+    },
+    {   
+      rel: 'delete',
+      title: this.config.configservice.Resource?.gridRowDelete,
+      iconName: 'delete',
+      label: this.config.configservice.Resource?.gridRowDelete,
+      request: this.flMaxRateDeleteRequest
+    },
+    {   
+      rel: 'reload',
+      title: this.config.configservice.Resource?.tltrefresh,
+      iconName: 'restore',
+      label: this.config.configservice.Resource?.tltrefresh
+    }]);
+  }
 }
+

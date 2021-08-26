@@ -79,9 +79,9 @@
     <div class="col-md-12">
       <div>
         <dxc-crud-table #crudgridcomponent formControlName="printDistributionList"
-          [columns]="['distributionTypeName','printOptionName']" [editableColumns]="upsertFields" isAddRequired="true"
-          [searchable]="true" [resource]="message" [isDeleteRequired]="true" [parentForm]="parentFormGroup"
-          [requiredField]="['distributionTypeName','printOptionName']" (formControlUpdater)="formControlUpdater($event)"
+          [columns]="columns" [editableColumns]="upsertFields"
+          [resource]="message" [parentForm]="parentFormGroup" [gridToolbar]="gridToolbarList"
+          (formControlUpdater)="formControlUpdater($event)"
           (customColumnRenderer)="customColumnRenderer($event)" uniqueIdentifier="value">
         </dxc-crud-table>
       </div>

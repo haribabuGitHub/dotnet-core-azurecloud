@@ -31,11 +31,11 @@
             <div class="row">
               <div class="col-md-12">
                 <dxc-crud-table #crudgridcomponent formControlName="crudGridList" [columns]="gridColumns"
-                  [editableColumns]="gridEditableColumns" [isAddRequired]="!isViewMode" [searchable]="true"
-                  [data]="gridData" [notification]="" [maxChar]="55" uniqueIdentifier="rowId"
+                  [editableColumns]="gridEditableColumns" [gridToolbar]="gridToolbarList"
+                  [data]="gridData" uniqueIdentifier="rowId"
                   (formControlUpdater)="formControlUpdater($event)"
                   (customColumnRenderer)="customColumnRenderer($event)" [resource]="gridResource"
-                  [parentForm]="templateMappingForm" [isDeleteRequired]="!isViewMode" [isEditRequired]="!isViewMode">
+                  [parentForm]="templateMappingForm">
                 </dxc-crud-table>
               </div>
 

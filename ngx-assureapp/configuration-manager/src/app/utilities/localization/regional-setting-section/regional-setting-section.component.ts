@@ -1,7 +1,11 @@
-import { Component, OnInit, Input, ViewChild} from '@angular/core';
+import { Component, OnInit, Input, ViewChild, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { LocalizationService } from './../helper.service';
-import { IRequest, EMethod, baseCodesPath, ELookupType, Mode, GridMode, ITextInputProperties, IDropdownProperties, ICheckboxProperties, ICodeLookupProperties, IFieldsBaseProperties, EFieldsType, EAction, MessageService } from '@dxc-technology/halstack-angular';
+import {
+  IRequest, EMethod, baseCodesPath, ELookupType, Mode, GridMode, ConfigurationsetupService,
+  ITextInputProperties, IDropdownProperties, ICheckboxProperties, ICodeLookupProperties, IFieldsBaseProperties,
+  EFieldsType, EAction, MessageService
+} from '@dxc-technology/halstack-angular';
 import { List } from 'immutable';
 import { HttpParams } from '@angular/common/http';
 
@@ -38,41 +42,76 @@ export class RegionalSettingSectionComponent implements OnInit {
   ssnTypeRequest = SSNTypeRequest;
   regionalFormatGet = RegionalFormatGetRequest;
   columns: Array<string>;
+  gridToolbarList: List<any>;
+  formatColumns: {} = {};
 
-  constructor(private helper: LocalizationService,private messageService: MessageService) {
+  constructor(private helper: LocalizationService, private messageService: MessageService, private config: ConfigurationsetupService) {
     this.resourceEditRequest.url = this.helper.getUtilityPath("localization/regionalconfigurations");
     this.regionalFormatGet.url = this.helper.getUtilityPath("localization/regionalconfigurationsgrid");
 
     let url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'SSN_FORMAT_LIST'))
     this.ssnTypeRequest.url = url;
+    if (this.updatePermission == true) {
+      this.setGridToolbar();
+    }
   }
 
   ngOnInit() {
     this.helper.resourceItemOptions = 4;
-      this.message = {
-        countryName: this.resources.hdrCountryName.description,
-        zipCodeFormat: this.resources.hrdZipFormat.description,
-        phoneFormat: this.resources.hdrPhoneFormat.description,
-        ssnFormat: this.resources.hdrSSNFormat.description,
-        isNumericColumn: this.resources.hdrIsNumeric.description,
-        maskDirection: this.resources.hdrMaskDir.description,
-        maskLengthColumn: this.resources.hdrMaskLen.description,
-        useGSTColumn: this.resources.hdrUseGst.description,
-        gstRate: this.resources.hdrUseRate.description,
-        autoCalcDescAdjColumn: this.resources.hdrAutoCal.description,
-        gstnLengthColumn: this.resources.hdrGstLen.description,
-        defaultCountryColumn: this.resources.hdrDefaultCountry.description
-      }
-      this.parentFormGroup.get('selectedLanguage').disable();
-      this.helper.claimsForm.controls.messageList.patchValue([]);
-      this.helper.getGlobalizationSettings().subscribe((response) => {
-        this.zipCodeFormatField.options = [...response.zipCodeList];
-        this.phoneFormatField.options = [...response.phoneFormatList];
-        this.maskDirectionField.options = [...response.maskDirection];
-      });
+    this.message = {
+      countryName: this.resources.hdrCountryName.description,
+      zipCodeFormat: this.resources.hrdZipFormat.description,
+      phoneFormat: this.resources.hdrPhoneFormat.description,
+      ssnFormat: this.resources.hdrSSNFormat.description,
+      isNumericColumn: this.resources.hdrIsNumeric.description,
+      maskDirection: this.resources.hdrMaskDir.description,
+      maskLengthColumn: this.resources.hdrMaskLen.description,
+      useGSTColumn: this.resources.hdrUseGst.description,
+      gstRate: this.resources.hdrUseRate.description,
+      autoCalcDescAdjColumn: this.resources.hdrAutoCal.description,
+      gstnLengthColumn: this.resources.hdrGstLen.description,
+      defaultCountryColumn: this.resources.hdrDefaultCountry.description
+    }
+    this.parentFormGroup.get('selectedLanguage').disable();
+    this.helper.claimsForm.controls.messageList.patchValue([]);
+    this.helper.getGlobalizationSettings().subscribe((response) => {
+      this.zipCodeFormatField.options = [...response.zipCodeList];
+      this.phoneFormatField.options = [...response.phoneFormatList];
+      this.maskDirectionField.options = [...response.maskDirection];
+    });
 
-     this.columns = ['countryName','zipCodeFormat','phoneFormat','ssnFormat', 'maskDirection', 'maskLengthColumn', 'useGSTColumn', 'gstRate', 'autoCalcDescAdjColumn', 'gstnLengthColumn', 'defaultCountryColumn','action'];
+    this.columns = ['countryName', 'zipCodeFormat', 'phoneFormat', 'ssnFormat', 'maskDirection', 'maskLengthColumn', 'useGSTColumn', 'gstRate', 'autoCalcDescAdjColumn', 'gstnLengthColumn', 'defaultCountryColumn', 'action'];
+    this.formatColumns = {
+      'zipCodeFormat': {
+        'type': 'fixlength',
+        'format': {
+          'start': 0,
+          'lenght': 22
+        }
+      },
+      'phoneFormat': {
+        'type': 'fixlength',
+        'format': {
+          'start': 0,
+          'lenght': 22
+        }
+      },
+      'ssnFormat': {
+        'type': 'fixlength',
+        'format': {
+          'start': 0,
+          'lenght': 22
+        }
+      }
+    };
   }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.updatePermission && changes.updatePermission.currentValue !== changes.updatePermission.previousValue && changes.updatePermission.currentValue == true) {
+      this.setGridToolbar();
+    }
+  }
+
 
   countryNameField: ITextInputProperties = {
     prefix: '',
@@ -215,7 +254,7 @@ export class RegionalSettingSectionComponent implements OnInit {
     readonly: false,
     label: 'maskLengthColumn',
     style: '',
-    maxLength:1,
+    maxLength: 1,
     visible: true,
     required: true,
     name: 'maskLength',
@@ -305,7 +344,7 @@ export class RegionalSettingSectionComponent implements OnInit {
     disabled: false,
     readonly: false,
     label: 'gstnLengthColumn',
-    maxLength:2,
+    maxLength: 2,
     style: '',
     visible: false,
     required: false,
@@ -354,12 +393,13 @@ export class RegionalSettingSectionComponent implements OnInit {
     "section": [
       {
         "fields": this.upsertFields,
-        "title": this.resources !=null ? this.resources.lbladdFieldDetails.description : 'Regional Configuration',
+        "title": this.resources != null ? this.resources.lbladdFieldDetails.description : 'Regional Configuration',
         "id": "title1",
         "class": "col-md-3"
       }
     ]
   };
+
   formControlUpdater = (obj) => {
     const action = obj.action;
     const form = obj.form;
@@ -369,23 +409,21 @@ export class RegionalSettingSectionComponent implements OnInit {
         this.parentFormGroup.markAsUntouched();
         this.messageService.Success(this.resources.lblSavedSuccessfullyMsg.description);
         break;
-       case EAction.BEFORESAVE:
-          if (form.value[this.gstRateField.name] > 100 ) {
-            obj.error.isError = true;
-            obj.error.msg = this.resources.msgGstRateValidation.description;
-            return false;
-          }
-      break;
+      case EAction.BEFORESAVE:
+        if (form.value[this.gstRateField.name] > 100) {
+          obj.error.isError = true;
+          obj.error.msg = this.resources.msgGstRateValidation.description;
+          return false;
+        }
+        break;
       case EAction.EDIT:
-        if(form.value.countryName == 'AUS Australia')
-        {
+        if (form.value.countryName == 'AUS Australia') {
           this.useGSTField.visible = true;
           this.gstRateField.visible = true;
           this.autoCalcDescAdjField.visible = true;
           this.gstnLengthField.visible = true;
         }
-        else
-        {
+        else {
           this.useGSTField.visible = false;
           this.gstRateField.visible = false;
           this.autoCalcDescAdjField.visible = false;
@@ -393,5 +431,16 @@ export class RegionalSettingSectionComponent implements OnInit {
         }
         break;
     }
+  }
+
+  private setGridToolbar() {
+    this.gridToolbarList = List<any>([
+      {
+        rel: 'edit',
+        title: this.config.configservice.Resource?.gridRowEdit,
+        iconName: 'mode_edit',
+        label: this.config.configservice.Resource?.gridRowEdit,
+        request: this.resourceEditRequest
+      }]);
   }
 }

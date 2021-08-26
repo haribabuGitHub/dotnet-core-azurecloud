@@ -2,7 +2,7 @@ import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
 import { LocalizationService } from './../helper.service';
-import { IRequest, EMethod, ITextAreaInputProperties, IFieldsBaseProperties, EFieldsType, EAction, MessageService, DxcConfirmationDialogService } from '@dxc-technology/halstack-angular';
+import { IRequest, EMethod, ITextAreaInputProperties, IFieldsBaseProperties, EFieldsType, EAction, MessageService, DxcConfirmationDialogService, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -32,8 +32,11 @@ export class GlobalMessageSectionComponent implements OnInit {
   tempUrl: string;
   saveResource: string;
   resourceType: string;
-
-  constructor(private helper: LocalizationService, private messageService: MessageService, private confirmationDialogService: DxcConfirmationDialogService) {
+  gridToolbarList: List<any>;
+  constructor(private helper: LocalizationService,
+    private messageService: MessageService,
+    private confirmationDialogService: DxcConfirmationDialogService,
+    private config: ConfigurationsetupService) {
   }
 
   ngOnInit() {
@@ -54,6 +57,10 @@ export class GlobalMessageSectionComponent implements OnInit {
         .subscribe((response) => {
           this.helper.claimsForm.controls.messageList.patchValue(response);
         });
+    }
+
+    if (this.updatePermission == true) {
+      this.setGridToolbar();
     }
   }
 
@@ -106,6 +113,9 @@ export class GlobalMessageSectionComponent implements OnInit {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
       this.resourceTypeList = this.helper.resourceListOptions;
     }
+    if (changes.updatePermission && changes.updatePermission.currentValue !== changes.updatePermission.previousValue && changes.updatePermission.currentValue == true) {
+      this.setGridToolbar();
+    }
   }
 
   resourceValue: ITextAreaInputProperties = {
@@ -152,6 +162,17 @@ export class GlobalMessageSectionComponent implements OnInit {
           });
         break;
     }
+  }
+
+  private setGridToolbar() {
+    this.gridToolbarList = List<any>([
+      {
+        rel: 'edit',
+        title: this.config.configservice.Resource?.gridRowEdit,
+        iconName: 'mode_edit',
+        label: this.config.configservice.Resource?.gridRowEdit,
+        request: this.resourceEditRequest
+      }]);
   }
 
   ngOnDestroy() {

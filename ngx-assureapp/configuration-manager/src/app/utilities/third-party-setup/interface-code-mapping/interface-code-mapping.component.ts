@@ -3,7 +3,7 @@ import { ThirdPartySetupDataService } from '../helper.service'
 import {
   IDropdownProperties, IFieldsBaseProperties, EFieldsType, EAction,
   IRequest, EMethod, ELookupType, Mode, GridMode,
-  DxcConfirmationDialogService, MessageService
+  DxcConfirmationDialogService, MessageService, ConfigurationsetupService
 } from '@dxc-technology/halstack-angular';
 import { FormBuilder, FormGroup, Validators, FormControl } from "@angular/forms";
 import { List } from 'immutable';
@@ -79,14 +79,16 @@ export class InterfaceCodeMappingComponent implements OnInit {
   processCodeSubscription: Subscription;
   tpaImportSubscription: Subscription;
   codeListSubscription: Subscription;
-  lblThirdPartyDisclaimer: string ='';
-  isallowadd:boolean = false;
-
+  lblThirdPartyDisclaimer: string = '';
+  isallowadd: boolean = false;
+  gridToolbarList: List<any>;
+  columns: string[] = ['tpaSysCode', 'rmCode'];
   @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: DxcCrudTableComponent;
 
   constructor(public fb: FormBuilder, private route: ActivatedRoute, private router: Router,
-    private thirdPartySetupDataService: ThirdPartySetupDataService, 
-    private confirmationDialogService: DxcConfirmationDialogService, private messageService: MessageService) {
+    private thirdPartySetupDataService: ThirdPartySetupDataService,
+    private confirmationDialogService: DxcConfirmationDialogService,
+    private messageService: MessageService, private config: ConfigurationsetupService) {
     let url = '';
     this.processCodeId = this.route.snapshot.params.id;
     const tpasdeleteRequest = InterfaceCodeDeleteRequest.url;
@@ -98,7 +100,8 @@ export class InterfaceCodeMappingComponent implements OnInit {
     const tpascreateRequest = InterfaceCodeCreateReq.url;
     this.tpscreateReq.url = this.thirdPartySetupDataService.getUtilityPath('thirdpartysetup/tpa');
     this.route.queryParamMap.subscribe((params) => {
-      this.isallowadd =  params.get('isallowadd') == "true" ? true : false;
+      this.isallowadd = params.get('isallowadd') == "true" ? true : false;
+      this.setGridToolbar(this.isallowadd);
     });
   }
 
@@ -334,12 +337,39 @@ export class InterfaceCodeMappingComponent implements OnInit {
     if (EAction.DELETEANDSAVE == obj.action) {
       this.claimsForm.markAsPristine();
     }
-    else if(EAction.ADD == obj.action ){
+    else if (EAction.ADD == obj.action) {
       this.claimsForm.markAsPristine();
       this.claimsForm.markAsUntouched();
       this.messageService.Success(this.resources.lblSavesuccess.description);
     }
   };
+
+  private setGridToolbar(allowAdd) {
+    this.gridToolbarList = List<any>([
+      {
+        rel: 'delete',
+        title: this.config.configservice.Resource?.gridRowDelete,
+        iconName: 'delete',
+        label: this.config.configservice.Resource?.gridRowDelete,
+        request: this.tpsdeleteRequest
+      }]);
+    if (allowAdd) {
+      this.gridToolbarList = this.gridToolbarList.push({
+        rel: 'add',
+        title: this.config.configservice.Resource?.add,
+        iconName: 'add',
+        label: this.config.configservice.Resource?.add,
+        request: this.tpscreateReq
+      });
+
+      this.gridToolbarList = this.gridToolbarList.push({
+        rel: 'reload',
+        title: this.config.configservice.Resource?.tltrefresh,
+        iconName: 'restore',
+        label: this.config.configservice.Resource?.tltrefresh
+      });
+    }
+  }
 
   ngOnDestroy() {
     if (this.resourceSubscription != null)

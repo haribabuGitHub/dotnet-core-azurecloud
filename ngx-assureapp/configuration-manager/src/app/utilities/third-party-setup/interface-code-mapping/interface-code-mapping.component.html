@@ -8,12 +8,13 @@
         <h6 class="headertitle"> {{mappedName}} </h6>
       </div>
       <div class="mb-2 mt-3 btnhieght float-right bk-btn-m-l2">
-         <dxc-button mode="secondary" size="small" class="back-screen" [ariaLabel]="ttback" [matTooltip]="ttback" (onClick)="backScreen()">
+        <dxc-button mode="secondary" size="small" class="back-screen" [ariaLabel]="ttback" [matTooltip]="ttback"
+          (onClick)="backScreen()">
           <dxc-button-icon>
             <span class="icon-dxc-wrapper">
               <mat-icon class="mat-icon material-icons">keyboard_backspace</mat-icon>
             </span>
-            </dxc-button-icon>
+          </dxc-button-icon>
         </dxc-button>
       </div>
     </div>
@@ -28,8 +29,9 @@
                   <div *ngIf="isTpaProcess">
                     <dxc-label [text]="lbl_TPAType" id="lbl_selectedTPAType">
                     </dxc-label>
-                   <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_TPAType" id="selectedTPAType" sizes="fitContent" margin="small"
-                      (onChange)='onTpaTypeChange($event)' formControlName="selectedTPAType">
+                    <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_TPAType"
+                      id="selectedTPAType" sizes="fitContent" margin="small" (onChange)='onTpaTypeChange($event)'
+                      formControlName="selectedTPAType">
                       <dxc-select-option *ngFor="let tpaImportTable of tpaImportTables" value="{{tpaImportTable.value}}"
                         label="{{tpaImportTable.label}}">
                       </dxc-select-option>
@@ -37,16 +39,18 @@
                   </div>
                   <dxc-label [text]="lbl_codeType" id="lbl_codeType">
                   </dxc-label>
-                 <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_codeType" id="selectedCodeType" sizes="fitContent" margin="small"
-                    (onChange)='onCodeTypeChange($event)' formControlName="selectedCodeType">
+                  <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_codeType"
+                    id="selectedCodeType" sizes="fitContent" margin="small" (onChange)='onCodeTypeChange($event)'
+                    formControlName="selectedCodeType">
                     <dxc-select-option *ngFor="let codeTypeTable of codeTypeTables" value="{{codeTypeTable.value}}"
                       label="{{codeTypeTable.label}}">
                     </dxc-select-option>
                   </dxc-select>
                   <dxc-label [text]="lbl_RMCode" id="lbl_RMCode">
                   </dxc-label>
-                 <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_RMCode" id="selectedRMCodeType" sizes="fitContent" margin="small"
-                    (onChange)='onRMCodeTypeChange($event)' formControlName="selectedRMCodeType">
+                  <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_RMCode"
+                    id="selectedRMCodeType" sizes="fitContent" margin="small" (onChange)='onRMCodeTypeChange($event)'
+                    formControlName="selectedRMCodeType">
                     <dxc-select-option *ngFor="let rmCodeTable of rmCodeTables" value="{{rmCodeTable.value}}"
                       label="{{rmCodeTable.label}}">
                     </dxc-select-option>
@@ -64,18 +68,12 @@
                         {{thirdPartyCodeMapping}}
                       </h6>
                     </div>
-                    <dxc-crud-table #crudgridcomponent formControlName="tpaCodeList"
-                                            dataNodeName="mappedCode" [columns]="['tpaSysCode','rmCode']"
-                                            [editableColumns]="upsertFields" isAddRequired="true"
-                                            [createRequest]="tpscreateReq" [deleteRequest]="tpsdeleteRequest"
-                                            [searchable]="true" [notification]="" [isEditRequired]="false"
-                                            [maxChar]="23" [parentForm]="claimsForm" uniqueIdentifier="rowId"
-                                            [resource]="message" [isDeleteRequired]="true"
-                                            [requiredField]="['thirdpartyCodes','rmSelectedCodeId']"
-                                            [sourceRequest]="tpsgetReq"  [isAddRequired]="isallowadd"
-                                            (customColumnRenderer)="customColumnRenderer($event)"
-                                            (formControlUpdater)="formControlUpdater($event)">
-                                        </dxc-crud-table>
+                    <dxc-crud-table #crudgridcomponent formControlName="tpaCodeList" dataNodeName="mappedCode"
+                      [columns]="columns" [editableColumns]="upsertFields" [gridToolbar]="gridToolbarList" [parentForm]="claimsForm"
+                      uniqueIdentifier="rowId" [resource]="message"
+                      [sourceRequest]="tpsgetReq" (customColumnRenderer)="customColumnRenderer($event)"
+                      (formControlUpdater)="formControlUpdater($event)">
+                    </dxc-crud-table>
                   </div>
                 </div>
               </div>

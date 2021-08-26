@@ -43,6 +43,8 @@ export class ScheduleDateSectionComponent implements OnInit {
   isformValid = true;
   savePaymentDataSubscription: Subscription;
   isFromSaveScheduleGrid = false;
+  gridToolbarList: List<any>;
+  columns: string[] = ['date', 'description'];
   formatColumns = {
     "date": {
       "type": "date",
@@ -56,6 +58,7 @@ export class ScheduleDateSectionComponent implements OnInit {
     this.sdDeleteRequest.url = this.helper.getUtilityPath(scheduledatedeleteURL);
     this.upsertFields.filter(item => (item as IDateProperties).format).size > 0 ? (this.upsertFields.filter(item => (item as IDateProperties).format).get(0) as IDateProperties).format = this.config.configservice.Settings.userlocal["dateFormat"] : '';
     this.schedulecheckList = this.helper.scheduleCheckOptions;
+    this.setGridToolbar();
   }
 
   ngOnInit() {
@@ -170,10 +173,38 @@ export class ScheduleDateSectionComponent implements OnInit {
       this.isFromSaveScheduleGrid = true;
       this.crudGridComponent.rowsave({});
     }
-    else if(this.parentFormGroup.dirty){
-        this.parentFormGroup.markAsPristine();
-        this.parentFormGroup.markAsUntouched();
-      }
+    else if (this.parentFormGroup.dirty) {
+      this.parentFormGroup.markAsPristine();
+      this.parentFormGroup.markAsUntouched();
+    }
+  }
+
+  private setGridToolbar() {
+    this.gridToolbarList = List<any>([
+      {
+        rel: 'add',
+        title: this.config.configservice.Resource?.add,
+        iconName: 'add',
+        label: this.config.configservice.Resource?.add,
+        request: this.sdCreateRequest
+      }, {
+        rel: 'edit',
+        title: this.config.configservice.Resource?.gridRowEdit,
+        iconName: 'mode_edit',
+        label: this.config.configservice.Resource?.gridRowEdit,
+        request: this.sdCreateRequest
+      }, {
+        rel: 'delete',
+        title: this.config.configservice.Resource?.gridRowDelete,
+        iconName: 'delete',
+        label: this.config.configservice.Resource?.gridRowDelete,
+        request: this.sdDeleteRequest
+      }, {
+        rel: 'reload',
+        title: this.config.configservice.Resource?.tltrefresh,
+        iconName: 'restore',
+        label: this.config.configservice.Resource?.tltrefresh
+      }]);
   }
 
   ngOnDestroy() {

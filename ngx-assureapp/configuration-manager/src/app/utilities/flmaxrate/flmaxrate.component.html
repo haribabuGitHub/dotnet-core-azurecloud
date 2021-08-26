@@ -6,12 +6,9 @@
             <div class="row">
               <div class="col-md-12">
                 <dxc-crud-table #crudgridcomponent formControlName="flMaxRates"
-                  [columns]="columns" dataNodeName="flMaxRates"
-                  [editableColumns]="upsertFields" [isAddRequired]="allowUpdate"
-                  [columnWidth]="resourceWidth" [sourceRequest]="flMaxRateReq" [createRequest]="flMaxRateCreateReq"
-                  [deleteRequest]="flMaxRateDeleteRequest" [editRequest]="flMaxRateUpdateReq" [searchable]="true"
-                  [notification]="" [parentForm]="flMaxRateForm" [isEditRequired]="allowUpdate" [maxChar]="23"
-                  uniqueIdentifier="id" [isDeleteRequired]="allowUpdate" [requiredField]="['yearField','maxRateField']"
+                  [columns]="columns" dataNodeName="flMaxRates" [gridToolbar]="gridToolbarList"
+                  [editableColumns]="upsertFields" [sourceRequest]="flMaxRateReq"
+                  [parentForm]="flMaxRateForm" uniqueIdentifier="id"
                   [resource]="message" (formControlUpdater)="formControlUpdater($event)">
                 </dxc-crud-table>
               </div>
