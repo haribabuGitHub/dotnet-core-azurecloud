@@ -515,7 +515,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 	  if(availableField != null && availableField.length > 0)
 		  
 		{
-       
+        this.claimsForm.markAsDirty();
 		  for (let itm of availableField) {
 			  
 			   var filterData = this.selectedFieldtoSearch.filter((x) => x.selectedFieldText.split('_')[1] == itm.split('_')[1]);
@@ -526,7 +526,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 	 
 			this.selectedFieldtoSearch.push(filterField[0]);
 			 this.claimsForm.markAsTouched();
-        this.claimsForm.markAsDirty();
+       
 		}
          
         }
@@ -547,7 +547,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
          
         }
         this.claimsForm.markAsTouched();
-        this.claimsForm.markAsDirty();
+        
         
 	  }
 	   
@@ -573,7 +573,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 	 
 			this.selectedDisplaytoSearch.push(filterDisplayField[0]);
 			 this.claimsForm.markAsTouched();
-        this.claimsForm.markAsDirty();
+        
 		}
          
         }
@@ -593,7 +593,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
          
         }
         this.claimsForm.markAsTouched();
-        this.claimsForm.markAsDirty();
+        
         
 	  }
 	   
@@ -851,8 +851,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 	  
 	 
     else{
-	     this.claimsForm.markAsDirty(); 
-		 this.selectedFieldtoSearch.length = 0;
+	     this.selectedFieldtoSearch.length = 0;
 		 searchText = [];
         this.claimsForm.markAsTouched();
         this.claimsForm.markAsDirty();
@@ -883,7 +882,6 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 	 
 	  else
 	  {
-		   this.claimsForm.markAsDirty(); 
 		 this.selectedDisplaytoSearch.length = 0;
 		 displayText = [];
         this.claimsForm.markAsTouched();
