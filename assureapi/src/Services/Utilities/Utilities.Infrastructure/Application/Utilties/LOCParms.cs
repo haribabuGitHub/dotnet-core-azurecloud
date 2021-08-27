@@ -1686,7 +1686,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objNode = p_objXmlDocument.SelectSingleNode("//optTrigger");
             if (objNode != null && objNode.InnerText != null)
             {
-                sSql = "UPDATE SYS_PARMS_LOB SET EVENT_TRIGGER=" + objNode.InnerText + ",UPDATED_BY_USER='" + m_sUserName + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + "WHERE LINE_OF_BUS_CODE =" + sLobCode;
+                if (objNode.InnerText == "")
+                    objNode.InnerText = "0";
+
+                sSql = "UPDATE SYS_PARMS_LOB SET EVENT_TRIGGER=" + objNode.InnerText + ",UPDATED_BY_USER='" + m_sUserName + "',DTTM_RCD_LAST_UPD= " + Conversion.ToDbDateTime(DateTime.Now) + "WHERE LINE_OF_BUS_CODE =" + sLobCode;
                 alQuery.Add(sSql);
             }
         }
