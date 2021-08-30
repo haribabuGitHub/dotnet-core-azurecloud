@@ -318,7 +318,7 @@ namespace Utilities.API.Helpers
                 "coderelationships" => objHelper.GetSecuritySettings(CRFUNCID, 1, userLogin.ClientId, userLogin),
                 "maintenancemode" => objHelper.GetSecuritySettings(MMFUNCID, 1, userLogin.ClientId, userLogin),
                 "thirdpartysetup" => objHelper.GetSecuritySettings(TPSFUNCID, 1, userLogin.ClientId, userLogin),
-                //"scripteditor" => objSettings.UseScriptEditor && objHelper.GetSecuritySettings(SCRIPTEDITOR, 1, userLogin.ClientId, userLogin),
+                "scripteditor" => objSettings.UseScriptEditor && objHelper.GetSecuritySettings(SCRIPTEDITOR, 1, userLogin.ClientId, userLogin),
                 "localization" => objHelper.GetSecuritySettings(LOCALIZATION, 1, userLogin.ClientId, userLogin),
                 "jurispreparerinfo" => objHelper.GetSecuritySettings(JURISPPREPARERFUNCID, 1, userLogin.ClientId, userLogin),
                 "flmaxrate" => objHelper.GetSecuritySettings(FLMAXRATEFUNCID, 1, userLogin.ClientId, userLogin),
