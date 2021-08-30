@@ -363,37 +363,43 @@ export class ClaimtypeChangeoptionComponent implements OnInit, OnDestroy {
   }
 
   private setGridToolbar() {
-    this.gridToolbarList = List<Button>([
-      {
-      rel: 'add',
-      title: this.config.configservice.Resource?.add,
-      iconName: 'add',
-      label: this.config.configservice.Resource?.add,
-      request: this.claimTypeCreateReq,
-      order: 1
-    }, 
+    if (this.allowUpdate) {
+      this.gridToolbarList = List<Button>([
+        {
+          rel: 'add',
+          title: this.config.configservice.Resource?.add,
+          iconName: 'add',
+          label: this.config.configservice.Resource?.add,
+          request: this.claimTypeCreateReq,
+          order: 1
+        },
+        {
+          rel: 'edit',
+          title: this.config.configservice.Resource?.gridRowEdit,
+          iconName: 'mode_edit',
+          label: this.config.configservice.Resource?.gridRowEdit,
+          request: this.claimtypeeditReq,
+          order: 2
+        },
+        {
+          rel: 'delete',
+          title: this.config.configservice.Resource?.gridRowDelete,
+          iconName: 'delete',
+          label: this.config.configservice.Resource?.gridRowDelete,
+          request: this.claimTypeDeleteRequest,
+          order: 3
+        },
+        {
+          rel: 'reload',
+          title: this.config.configservice.Resource?.tltrefresh,
+          iconName: 'restore',
+          label: this.config.configservice.Resource?.tltrefresh,
+          order: 4
+        }]);
+    }
+    else
     {
-      rel: 'edit',
-      title: this.config.configservice.Resource?.gridRowEdit,
-      iconName: 'mode_edit',
-      label: this.config.configservice.Resource?.gridRowEdit,
-      request: this.claimtypeeditReq,
-      order: 2
-    }, 
-    {
-      rel: 'delete',
-      title: this.config.configservice.Resource?.gridRowDelete,
-      iconName: 'delete',
-      label: this.config.configservice.Resource?.gridRowDelete,
-      request: this.claimTypeDeleteRequest,
-      order: 3
-    }, 
-    {
-      rel: 'reload',
-      title: this.config.configservice.Resource?.tltrefresh,
-      iconName: 'restore',
-      label: this.config.configservice.Resource?.tltrefresh,
-      order: 4
-    }]);
+      this.gridToolbarList = List();
+    }
   }
 }

@@ -1,45 +1,14 @@
 import {
-  MessageService,
-  IRequest,
-  EMethod,
-  IFieldsBaseProperties,
-  EFieldsType,
-  EAction,
-  IDropdownProperties,
-  ICodeLookupProperties,
-  ELookupType,
-  Mode,
-  GridMode,
-  baseCodesPath,
-  ITextEditorproperties,
-  DxcCrudTableComponent
+  MessageService, IRequest, EMethod, IFieldsBaseProperties, EFieldsType, EAction, IDropdownProperties, ICodeLookupProperties, ELookupType, Mode, GridMode,
+  baseCodesPath, ITextEditorproperties, DxcCrudTableComponent, Button
 } from '@dxc-technology/halstack-angular';
-import {
-  HelperService
-} from '../helper.service';
-import {
-  FormGroup,
-  FormBuilder,
-  FormControl
-} from '@angular/forms';
-import {
-  Component,
-  OnDestroy,
-  OnInit,
-  ViewChild
-} from '@angular/core';
-import {
-  List
-} from 'immutable';
-import {
-  HttpParams
-} from '@angular/common/http';
-import {
-  Subscription
-} from 'rxjs';
-import {
-  take
-} from 'rxjs/operators';
+import { HelperService } from '../helper.service';
+import { FormGroup, FormBuilder, FormControl } from '@angular/forms';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { List } from 'immutable';
+import { HttpParams } from '@angular/common/http';
+import { Subscription } from 'rxjs';
+import { take } from 'rxjs/operators';
 
 const ClaimsActivityLogReq: IRequest = {
   url: '',
@@ -50,7 +19,6 @@ const ClaimsActivityLogUpdateReq: IRequest = {
   url: '',
   methodtype: EMethod.PUT
 };
-
 
 const ClaimsActivityLogCreateReq: IRequest = {
   url: '',
@@ -100,9 +68,10 @@ export class ClaimsactivitylogComponent implements OnInit, OnDestroy {
   activityTypeRequest: IRequest = ActivityTypeRequest;
   allowUpdate: boolean = false;
   lblheader: string;
-  columns: Array < string > ;
+  columns: Array<string>;
   resourceSubscription: Subscription;
   dataSubscription: Subscription;
+  gridToolbarList: List<Button>;
 
   constructor(private helper: HelperService, private messageService: MessageService, private fb: FormBuilder) {
     this.claimsActivityLogReq.url = this.helper.getUtilityPath('claimsactivitylogs');
@@ -119,6 +88,7 @@ export class ClaimsactivitylogComponent implements OnInit, OnDestroy {
           if (element && element.rel && element.rel.toLowerCase() === 'save' &&
             element.method == 'POST') {
             this.allowUpdate = true;
+            this.setGridToolbar();
           }
         });
       }
@@ -235,7 +205,7 @@ export class ClaimsactivitylogComponent implements OnInit, OnDestroy {
     columnSize: 9
   };
 
-  upsertFields: List < IFieldsBaseProperties > = List([
+  upsertFields: List<IFieldsBaseProperties> = List([
     this.tableNameField,
     this.operationField,
     this.activityTypeField,
@@ -258,7 +228,7 @@ export class ClaimsactivitylogComponent implements OnInit, OnDestroy {
     }
   }
 
-  validate(form: FormGroup, error: {isError: boolean, msg: string}) {
+  validate(form: FormGroup, error: { isError: boolean, msg: string }) {
     if (isNaN(form.value.tableId) || form.value.tableId < 0) {
       error.isError = true;
       error.msg = this.mlResources.errorTableReq.description;
@@ -266,6 +236,42 @@ export class ClaimsactivitylogComponent implements OnInit, OnDestroy {
       error.isError = true;
       error.msg = this.mlResources.errorOperationReq.description;
     }
+  }
+
+
+  private setGridToolbar() {
+    this.gridToolbarList = List<Button>([
+      {
+        rel: 'add',
+        title: this.config.configservice.Resource?.add,
+        iconName: 'add',
+        label: this.config.configservice.Resource?.add,
+        request: this.claimsActivityLogCreateReq,
+        order: 1
+      },
+      {
+        rel: 'edit',
+        title: this.config.configservice.Resource?.gridRowEdit,
+        iconName: 'mode_edit',
+        label: this.config.configservice.Resource?.gridRowEdit,
+        request: this.claimsActivityLogUpdateReq,
+        order: 2
+      },
+      {
+        rel: 'delete',
+        title: this.config.configservice.Resource?.gridRowDelete,
+        iconName: 'delete',
+        label: this.config.configservice.Resource?.gridRowDelete,
+        request: this.claimsActivityLogDeleteRequest,
+        order: 3
+      },
+      {
+        rel: 'reload',
+        title: this.config.configservice.Resource?.tltrefresh,
+        iconName: 'restore',
+        label: this.config.configservice.Resource?.tltrefresh,
+        order: 4
+      }]);
   }
 
 }
