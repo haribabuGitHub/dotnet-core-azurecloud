@@ -1,6 +1,6 @@
 import {
   MessageService, IRequest, EMethod, IFieldsBaseProperties, EFieldsType, EAction, IDropdownProperties, ICodeLookupProperties, ELookupType, Mode, GridMode,
-  baseCodesPath, ITextEditorproperties, DxcCrudTableComponent, Button
+  baseCodesPath, ITextEditorproperties, DxcCrudTableComponent, Button, ConfigurationsetupService
 } from '@dxc-technology/halstack-angular';
 import { HelperService } from '../helper.service';
 import { FormGroup, FormBuilder, FormControl } from '@angular/forms';
@@ -73,7 +73,8 @@ export class ClaimsactivitylogComponent implements OnInit, OnDestroy {
   dataSubscription: Subscription;
   gridToolbarList: List<Button>;
 
-  constructor(private helper: HelperService, private messageService: MessageService, private fb: FormBuilder) {
+  constructor(private helper: HelperService, private messageService: MessageService, private fb: FormBuilder,
+    private config: ConfigurationsetupService) {
     this.claimsActivityLogReq.url = this.helper.getUtilityPath('claimsactivitylogs');
     this.claimsActivityLogDeleteRequest.url = this.helper.getUtilityPath('claimsactivitylogs/{logId}');
     this.claimsActivityLogCreateReq.url = this.helper.getUtilityPath('claimsactivitylogs');
