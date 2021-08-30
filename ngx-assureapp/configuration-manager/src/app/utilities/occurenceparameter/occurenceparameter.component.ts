@@ -77,7 +77,8 @@ export class OccurenceparameterComponent implements OnInit,OnDestroy {
         this.toolbarList = List();
         let counter = 1;
         response._options.links.forEach(link => {
-          link.hidden = link.rel?.toLowerCase() == 'save';
+          link.hidden = link.rel?.toLowerCase() != 'save'; 
+          link.label = link.rel?.toLowerCase();
           link.iconName = link.rel?.toLowerCase();
           link.order = counter++;
           this.toolbarList = this.toolbarList.push(link);

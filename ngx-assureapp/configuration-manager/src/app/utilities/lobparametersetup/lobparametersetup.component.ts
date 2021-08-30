@@ -115,7 +115,7 @@ export class LobparametersetupComponent implements OnInit {
         this.toolbarList = List();
         let counter = 1;
         response._options.links.forEach(link => {
-          link.hidden = link.rel?.toLowerCase() == 'save';
+          link.hidden = link.rel?.toLowerCase() != 'save'; link.label = link.rel?.toLowerCase();
           link.iconName = link.rel?.toLowerCase();
           link.title = 'save';
           link.order = counter++;

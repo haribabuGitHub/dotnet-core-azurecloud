@@ -132,7 +132,7 @@ export class MaintenancemodeComponent implements OnInit {
         this.toolbarList = List();
         let counter = 1;
         data._options.links.forEach(link => {
-          link.hidden = link.rel?.toLowerCase() == 'save';
+          link.hidden = link.rel?.toLowerCase() != 'save'; link.label = link.rel?.toLowerCase();
           link.iconName = link.rel?.toLowerCase();
           link.order = counter++;
           this.toolbarList = this.toolbarList.push(link);

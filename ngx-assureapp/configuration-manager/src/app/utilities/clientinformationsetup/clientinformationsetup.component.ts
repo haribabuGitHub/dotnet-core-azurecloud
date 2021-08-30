@@ -1,4 +1,4 @@
-import { MessageService, DxcResizeService, ConfigurationsetupService, DxcConfirmationDialogService } from '@dxc-technology/halstack-angular';
+import { MessageService, DxcResizeService, ConfigurationsetupService, DxcConfirmationDialogService, Button } from '@dxc-technology/halstack-angular';
 import { MatTabGroup } from '@angular/material/tabs';
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { List } from 'immutable';
@@ -19,7 +19,7 @@ export class ClientinformationsetupComponent implements OnInit, OnDestroy {
   @ViewChild('tabs', { static: false }) tabs: MatTabGroup;
   addRequired: boolean;
   resources: any;
-  toolbarList: Array<any>;
+  toolbarList: List<Button>;
   isformValid = true;
   isFormDataLoaded = false;
   getInformationSubscription: Subscription;
@@ -65,7 +65,7 @@ export class ClientinformationsetupComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.toolbarList = [{ rel: 'SAVE', title: 'Save' }];
+    this.toolbarList = List<Button>([{ rel: 'SAVE', title: 'Save', iconName: 'save', order: 1 }]);
     this.claimsForm = this.helper.createFormBuilder();
     this.getResourcesSubscription = this.helper.getResource().pipe(take(1)).subscribe((data: any) => {
       this.resources = data._embedded.pageResources;
@@ -73,17 +73,21 @@ export class ClientinformationsetupComponent implements OnInit, OnDestroy {
         this.bindControlOptions(this.resources);
         this.helper.setFormBuilder(response);
         if (response._options && response._options.links) {
-          this.toolbarList = [];
+          this.toolbarList = List();
+          let counter = 1;
           response._options.links.forEach(link => {
-            this.toolbarList.push(link);
+            link.hidden = link.rel?.toLowerCase() != 'save';
+            link.iconName = link.rel?.toLowerCase();
+            link.order = counter++;
+            this.toolbarList = this.toolbarList.push(link);
           });
-  
+
           const filteredValue = response._options.links.filter((x) => (x.rel.toLowerCase() === "save"));
           if (filteredValue.length > 0) {
             this.isUpdatePermission = true;
           }
         }
-  
+
         this.isFormDataLoaded = true;
         this.options = {
           title: this.config.configservice.Resource.confirmation,
@@ -94,7 +98,7 @@ export class ClientinformationsetupComponent implements OnInit, OnDestroy {
       });
     });
 
-   
+
     this.visible = true;
   }
 
