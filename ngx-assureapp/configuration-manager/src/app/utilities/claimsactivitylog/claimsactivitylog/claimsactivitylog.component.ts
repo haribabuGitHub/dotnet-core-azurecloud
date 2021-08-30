@@ -59,7 +59,7 @@ export class ClaimsactivitylogComponent implements OnInit, OnDestroy {
   claimsActivityLogCreateReq: IRequest = ClaimsActivityLogCreateReq;
   claimsActivityLogUpdateReq: IRequest = ClaimsActivityLogUpdateReq;
   claimsActivityLogDeleteRequest: IRequest = ClaimsActivityLogDeleteRequest;
-  mlResources: any;
+  resources: any;
   resourceWidth: {
     [key: string]: string
   };
@@ -120,16 +120,16 @@ export class ClaimsactivitylogComponent implements OnInit, OnDestroy {
     });
 
     this.resourceSubscription = this.helper.getResource().pipe(take(1)).subscribe((data: any) => {
-      this.mlResources = data._embedded.pageResources;
+      this.resources = data._embedded.pageResources;
       this.lblheader = data._embedded.pageResources.lblheader.description;
       this.message = {
-        deleteSuccess: this.mlResources.deleteSuccess.description,
-        saveSuccess: this.mlResources.saveSuccess.description,
-        tableName: this.mlResources.lbltableName.description,
-        operation: this.mlResources.lbloperation.description,
-        activityType: this.mlResources.lblactivityType.description,
-        logText: this.mlResources.lbllogText.description,
-        validatetableNameField: this.mlResources.errorTableReq.description,
+        deleteSuccess: this.resources.deleteSuccess.description,
+        saveSuccess: this.resources.saveSuccess.description,
+        tableName: this.resources.lbltableName.description,
+        operation: this.resources.lbloperation.description,
+        activityType: this.resources.lblactivityType.description,
+        logText: this.resources.lbllogText.description,
+        validatetableNameField: this.resources.errorTableReq.description,
       }
     });
   }
@@ -220,7 +220,7 @@ export class ClaimsactivitylogComponent implements OnInit, OnDestroy {
       case EAction.ADD:
         this.claimsActivityLogForm.markAsPristine();
         this.claimsActivityLogForm.markAsUntouched();
-        this.messageService.Success(this.mlResources.saveSuccess.description);
+        this.messageService.Success(this.resources.saveSuccess.description);
         break;
       case EAction.BEFORESAVE:
         this.validate(form, obj.error);
@@ -232,10 +232,10 @@ export class ClaimsactivitylogComponent implements OnInit, OnDestroy {
   validate(form: FormGroup, error: { isError: boolean, msg: string }) {
     if (isNaN(form.value.tableId) || form.value.tableId < 0) {
       error.isError = true;
-      error.msg = this.mlResources.errorTableReq.description;
+      error.msg = this.resources.errorTableReq.description;
     } else if (Object.keys(form.value[this.operationField.name]).length == 0) {
       error.isError = true;
-      error.msg = this.mlResources.errorOperationReq.description;
+      error.msg = this.resources.errorOperationReq.description;
     }
   }
 

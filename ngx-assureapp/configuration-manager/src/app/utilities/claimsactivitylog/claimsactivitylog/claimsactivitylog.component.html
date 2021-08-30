@@ -7,7 +7,7 @@
             <div class="col-md-12">
               <dxc-crud-table #crudgridcomponent formControlName="claimsActivityLogs" [columns]="columns"
                 dataNodeName="claimsActivityLogs" [editableColumns]="upsertFields"
-                [sourceRequest]="claimsActivityLogReq" [allowSearch]="true" [parentForm]="claimsActivityLogForm"
+                [sourceRequest]="claimsActivityLogReq" [parentForm]="claimsActivityLogForm"
                 uniqueIdentifier="logId" [resource]="message" (formControlUpdater)="formControlUpdater($event)">
               </dxc-crud-table>
             </div>
