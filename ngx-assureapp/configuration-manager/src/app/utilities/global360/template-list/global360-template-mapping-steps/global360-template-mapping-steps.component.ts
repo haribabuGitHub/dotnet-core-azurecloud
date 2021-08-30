@@ -2,7 +2,7 @@ import { Component, OnInit, Input, ChangeDetectorRef, ViewChild } from '@angular
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Global360DataService } from './../../helper.service';
 import { MessageService } from './../../../../message.service';
-import { IFieldsBaseProperties, EFieldsType, EAction, IDropdownOption, ICodes } from '@dxc-technology/halstack-angular';
+import { IFieldsBaseProperties, EFieldsType, EAction, IDropdownOption, ICodes, ConfigurationsetupService, Button } from '@dxc-technology/halstack-angular';
 import { DxcCrudTableComponent } from '@dxc-technology/halstack-angular';
 import { List } from 'immutable';
 import { HttpClient } from '@angular/common/http';
@@ -10,7 +10,7 @@ import { GridMapping, TemplateMapping } from '../../models/template-mapping.mode
 import { MappingStep } from '../../models/step.model';
 import { DxcField } from '../../models/dxc-field.model';
 import { Subscription } from 'rxjs';
-import {​​​​​​​​ Router,ActivatedRoute}​​​​​​​​ from'@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 
 const optPleaseSelect: IDropdownOption = {
   label: '',
@@ -29,29 +29,26 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
   @Input() onLoad: boolean;
   @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: DxcCrudTableComponent;
 
-  templatesStepsResponse : any;
-  templateId : number;
-  isViewMode : boolean = false;
-  resources : any
+  templatesStepsResponse: any;
+  templateId: number;
+  isViewMode: boolean = false;
+  resources: any
   gridData: any[] = [];
   gridColumns: string[] = ['dxcfieldsColumn', 'useDefaultColumn', 'selectedValueColumn'];
   fixedControls: string[] = ['dxcfields', 'useDefault', 'rowId']
   gridResource: { [key: string]: string } = {};
   gridEditableColumns: List<IFieldsBaseProperties> = List([]);
   useDefaultValue: boolean = false;
-
+  gridToolbarList: List<Button>;
   dxcFieldsOptions: IDropdownOption[] = [optPleaseSelect];
   stepsOptions: IDropdownOption[] = [optPleaseSelect];
-
   previousDxcFieldValue: any;
   previousUseDefaultValue: boolean = false;
   gridMappingData: GridMapping[] = [];
   isEdit: boolean;
-
   templateMappingForm: FormGroup = new FormGroup({
     crudGridList: new FormControl('')
   })
-
   dxcFields: DxcField[] = [];
   steps: MappingStep[] = [];
   getResourceSubscription: Subscription;
@@ -63,23 +60,25 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
     private messageService: MessageService,
     private http: HttpClient,
     private router: Router,
-    private route: ActivatedRoute) { 
-      this.routeSubscription = this.route.queryParams.subscribe(
-        x => {
-          this.templateId = x['templateId'];
-        })
+    private route: ActivatedRoute,
+    private config: ConfigurationsetupService) {
+    this.routeSubscription = this.route.queryParams.subscribe(
+      x => {
+        this.templateId = x['templateId'];
+      })
 
-        if(this.templateId){
-          this.isViewMode = true;
-          this.gridColumns.splice(0, 1);
-        }
+    if (this.templateId) {
+      this.isViewMode = true;
+      this.gridColumns.splice(0, 1);
+    }else {
+      this.setGridToolbar();
     }
-
+  }
 
   ngOnInit() {
     this.getResourceSubscription = this.global360DataService.getResource().subscribe((response: any) => {
       this.resources = response._embedded.pageResources;
-      optPleaseSelect.label =  this.resources.pleaseSelectOption.description;
+      optPleaseSelect.label = this.resources.pleaseSelectOption.description;
       this.gridResource = {
         dxcfieldsColumn: this.resources.gridFieldsColumn.description,
         useDefaultColumn: this.resources.gridUseDefaultColumn.description,
@@ -87,12 +86,12 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
         stepsColumn: this.resources.gridStepsColumn.description
       }
     });
-    
+
 
     this.getInitFields();
   }
 
-  backScreen(){
+  backScreen() {
     this.router.navigate(["/utilities/global360"]);
   }
 
@@ -101,9 +100,9 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
       this.global360DataService.getRmaFieldList('CLAIM')
     ]
 
-    if(this.isViewMode) {
-       promises.push(this.global360DataService.getExistingTemplateMapping(this.templateId));
-      }
+    if (this.isViewMode) {
+      promises.push(this.global360DataService.getExistingTemplateMapping(this.templateId));
+    }
 
     Promise.all(promises).then(response => {
       this.processResponse(response);
@@ -244,7 +243,7 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
   }
 
   validate(fields: IFieldsBaseProperties[], form: FormGroup, error: { isError: boolean, msg: string }) {
-    if(this.templateMappingForm.value.crudGridList.length == 0) {
+    if (this.templateMappingForm.value.crudGridList.length == 0) {
       this.gridMappingData = [];
     }
     fields.forEach(field => {
@@ -369,7 +368,7 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
     if (this.gridEditableColumns.findIndex(x => x.name == name) >= 0) {
       this.gridEditableColumns = this.gridEditableColumns.remove(this.gridEditableColumns.findIndex(x => x.name == name));
       this.crudGridComponent.editableFields = this.gridEditableColumns;
-      if(form.get(name)) {
+      if (form.get(name)) {
         form.removeControl(name);
       }
       if (Object.keys(data).includes(name)) {
@@ -384,7 +383,7 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
 
   removeOptionalControls(fg: FormGroup, data: any) {
     this.gridEditableColumns.forEach(col => {
-      if(!this.fixedControls.includes(col.name)) {
+      if (!this.fixedControls.includes(col.name)) {
         this.removeGridControl(col.name, fg, data);
       }
     })
@@ -457,11 +456,11 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
   }
 
   onSaveButtonClick() {
-    if(this.templateMappingForm.value.crudGridList.length == 0) {
+    if (this.templateMappingForm.value.crudGridList.length == 0) {
       this.gridMappingData = [];
     }
 
-    if(this.gridMappingData.length == 0){
+    if (this.gridMappingData.length == 0) {
       this.messageService.Error(this.resources.msgRequiredMapping.description);
       return;
     }
@@ -469,20 +468,49 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
       mapping: this.gridMappingData,
       parentname: "CLAIM",
       externalId: this.data.externalId,
-      templateId:  0,
+      templateId: 0,
       title: this.data.title
     }
     this.global360DataService.saveTemplate(requestObj).subscribe((response: any) => {
       if (response !== undefined && response !== null) {
-        this.templateMappingForm.markAsPristine(); 
+        this.templateMappingForm.markAsPristine();
         this.templateMappingForm.markAsUntouched();
         this.router.navigate(['utilities/global360']);
       }
     });
   }
 
-  ngOnDestroy(){
-      this.getResourceSubscription.unsubscribe();
-      this.routeSubscription.unsubscribe();
-    }
+  private setGridToolbar() {
+    this.gridToolbarList = List<Button>([
+      {
+      rel: 'add',
+      title: this.config.configservice.Resource?.add,
+      iconName: 'add',
+      label: this.config.configservice.Resource?.add,
+      order: 1
+    }, {   
+      rel: 'edit',
+      title: this.config.configservice.Resource?.gridRowEdit,
+      iconName: 'mode_edit',
+      label: this.config.configservice.Resource?.gridRowEdit,
+      order: 2
+    }, {   
+      rel: 'delete',
+      title: this.config.configservice.Resource?.gridRowDelete,
+      iconName: 'delete',
+      label: this.config.configservice.Resource?.gridRowDelete,
+      order: 3
+    }, {   
+      rel: 'reload',
+      title: this.config.configservice.Resource?.tltrefresh,
+      iconName: 'restore',
+      label: this.config.configservice.Resource?.tltrefresh,
+      order: 4
+    }]);
+  }
+
+  ngOnDestroy() {
+    this.getResourceSubscription.unsubscribe();
+    this.routeSubscription.unsubscribe();
+  }
 }

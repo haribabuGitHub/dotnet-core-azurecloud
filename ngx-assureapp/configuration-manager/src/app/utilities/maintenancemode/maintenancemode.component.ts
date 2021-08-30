@@ -2,10 +2,11 @@ import { Component, OnChanges, OnInit, SimpleChanges, ViewChild } from '@angular
 import { MaintenanceModeService } from './helper';
 import { FormBuilder, FormGroup } from "@angular/forms";
 import { MessageService } from './../../message.service';
-import { DxcConfirmationDialogService }from '@dxc-technology/halstack-angular';
+import { Button, DxcConfirmationDialogService }from '@dxc-technology/halstack-angular';
 import { HttpParams } from '@angular/common/http';
 import {baseUsersPath, baseGroupsPath, LocalStorageService, DxcLabelComponent, IRequest, EMethod, ELookupType, Mode, GridMode, EUserLookupOptions }from '@dxc-technology/halstack-angular';
 import { take } from 'rxjs/operators';
+import { List } from 'immutable';
 import { Subscription } from 'rxjs';
 
 const UserGridRequest: IRequest = {
@@ -70,7 +71,7 @@ export class MaintenancemodeComponent implements OnInit {
   userLookupOptions = EUserLookupOptions;
   resourceRequest = resourceRequest;  
   searchTerm = '';
-  toolbarList: Array<any>;
+  toolbarList: List<Button>;
   public claimsForm: FormGroup;  
   resources: { [key: string]: { description: string, type: string } } = {};   
   currentSelectionSection: any;
@@ -121,16 +122,20 @@ export class MaintenancemodeComponent implements OnInit {
 
   ngOnInit(): void {
     this.claimsForm = this.createFormBuilder();
-    this.toolbarList = [{ rel: 'SAVE', title: 'Save' }];
+    this.toolbarList = List([{ rel: 'SAVE', title: 'Save', iconName: 'save', order: 1 }]);
     this.resourceSubscription = this.maintenanceModeService.getResource().pipe(take(1)).subscribe((data: any) => {      
       this.resources = data._embedded.pageResources;
     });
     this.dataSubscription =this.maintenanceModeService.GetMaintenance().pipe(take(1)).subscribe((data: any) => {
       this.setFormBuilder(data);
       if (data._options && data._options.links) {
-        this.toolbarList = [];
+        this.toolbarList = List();
+        let counter = 1;
         data._options.links.forEach(link => {
-          this.toolbarList.push(link);
+          link.hidden = link.rel?.toLowerCase() != 'save'; link.label = link.rel?.toLowerCase();
+          link.iconName = link.rel?.toLowerCase();
+          link.order = counter++;
+          this.toolbarList = this.toolbarList.push(link);
         });
       };      
     })

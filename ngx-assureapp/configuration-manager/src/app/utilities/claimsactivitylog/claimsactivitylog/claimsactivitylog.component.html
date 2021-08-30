@@ -6,14 +6,9 @@
           <div class="row">
             <div class="col-md-12">
               <dxc-crud-table #crudgridcomponent formControlName="claimsActivityLogs" [columns]="columns"
-                dataNodeName="claimsActivityLogs" [editableColumns]="upsertFields" 
-                [isAddRequired]="allowUpdate" [columnWidth]="resourceWidth" [sourceRequest]="claimsActivityLogReq"
-                [createRequest]="claimsActivityLogCreateReq" [deleteRequest]="claimsActivityLogDeleteRequest"
-                [editRequest]="claimsActivityLogUpdateReq" [searchable]="true" [notification]=""
-                [isPopupVisible]="false" [parentForm]="claimsActivityLogForm" [isEditRequired]="allowUpdate"
-                [maxChar]="23" uniqueIdentifier="logId" [isDeleteRequired]="allowUpdate"
-                [requiredField]="['tableNameField','operationField']" [resource]="message"
-                (formControlUpdater)="formControlUpdater($event)">
+                dataNodeName="claimsActivityLogs" [editableColumns]="upsertFields"
+                [sourceRequest]="claimsActivityLogReq" [parentForm]="claimsActivityLogForm"
+                uniqueIdentifier="logId" [resource]="message" (formControlUpdater)="formControlUpdater($event)">
               </dxc-crud-table>
             </div>
           </div>

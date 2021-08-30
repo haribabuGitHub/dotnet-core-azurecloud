@@ -1,6 +1,6 @@
 import { Router, ActivatedRoute } from '@angular/router';
 import { delay } from 'rxjs/operators';
-import { DxcResizeService, scriptEditorRoute, DxcConfirmationDialogService, ConfigurationsetupService, MessageService } from '@dxc-technology/halstack-angular';
+import { DxcResizeService, scriptEditorRoute, DxcConfirmationDialogService, ConfigurationsetupService, MessageService, Button } from '@dxc-technology/halstack-angular';
 import { FormGroup, FormBuilder } from '@angular/forms';
 import { ScriptEditorHelper } from './script-editor-helper';
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
@@ -59,7 +59,7 @@ export class ScriptEditorComponent implements OnInit {
   preDeleteCount = 0;
   isAllowUpdate = false;
   searchConfig = { separateWordSearch: false, exclude: ['mat-icon'] };
-  toolbarList: List<any> = List<any>([{ rel: 'BACK', title: 'Back', hidden: true }]);
+  toolbarList: List<Button> = List<Button>([{ rel: 'BACK', title: 'Back', hidden: true, iconName: "keyboard_backspace", order: 2 }]);
   hideSection = false;
   sectionList = List<any>();
   @ViewChild('scriptmodeltab', { read: ElementRef, static: false }) scriptModelTab: ElementRef;
@@ -101,15 +101,6 @@ export class ScriptEditorComponent implements OnInit {
     });
     this.loadScriptList();
   }
-
-  // selectedSection = (item: ScriptType) => {
-  //   let index = this.toolbarList.findIndex((value) => value.rel.toLowerCase() == 'back');
-  //   this.toolbarList.get(index).visible = true;
-  //   this.scriptEditor.type = -1;
-  //   this.scriptTypeTab = false;
-  //   this.scriptsTab = true;
-  //   this.modelsTab = false;
-  // }
 
   modelTypeSelection = (item) => {
     let selectedModel = this.models.filter((x) => x.value == item);

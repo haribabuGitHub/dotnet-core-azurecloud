@@ -30,19 +30,17 @@
     </div>
     <div class="row" *ngIf="this.selectedMenuType == 12">
         <div class="col-md-6">
-            <dxc-crud-table formControlName="uxMdiMenuList" (action)="gridEventHandler($event)" [parentForm]="parentFormGroup"
-            [editRequest]="resourceEditRequest" [columns]="['resourceValue']" (formControlUpdater) = "formControlUpdater($event)"
-            [editableColumns]="upsertRootsFields" [searchable]="true" [notification]=""
-            uniqueIdentifier="resourceKey"  [resource]="uxRootsHeader"
-            [isEditRequired]="updatePermission" [requiredField]="">
+            <dxc-crud-table formControlName="uxMdiMenuList" (action)="gridEventHandler($event)" [parentForm]="parentFormGroup" [gridToolbar]="gridToolbarList"
+            [columns]="['resourceValue']" (formControlUpdater)="formControlUpdater($event)"
+            [editableColumns]="upsertRootsFields" 
+            uniqueIdentifier="resourceKey" [resource]="uxRootsHeader">
         </dxc-crud-table>
         </div>
         <div class="col-md-6">
-            <dxc-crud-table formControlName="uxMdiChildMenuList"  [parentForm]="parentFormGroup"
-            [editRequest]="resourceEditRequest" [columns]="['resourceValue']"
-            [editableColumns]="upsertMenuFields" [searchable]="true" [notification]="" (formControlUpdater) = "formControlUpdater($event)"
-            uniqueIdentifier="resourceKey"  [resource]="listOfMenu"
-            [isEditRequired]="updatePermission" [requiredField]="">
+            <dxc-crud-table formControlName="uxMdiChildMenuList" [parentForm]="parentFormGroup" [gridToolbar]="gridToolbarList"
+            [columns]="['resourceValue']"
+            [editableColumns]="upsertMenuFields" (formControlUpdater) = "formControlUpdater($event)"
+            uniqueIdentifier="resourceKey" [resource]="listOfMenu">
         </dxc-crud-table>
         </div>
     </div>

@@ -28,7 +28,8 @@ import {
   ELookupType,
   Mode,
   EAction,
-  ConfigurationsetupService
+  ConfigurationsetupService,
+  Button
 } from '@dxc-technology/halstack-angular';
 import {
   DxcCrudTableComponent
@@ -113,12 +114,13 @@ const IncludeAutochecksRequest: IRequest = {
 export class ClaimtypeChangeoptionComponent implements OnInit, OnDestroy {
   public claimsForm: FormGroup;
   toolbarList: Array<any>;
+  gridToolbarList: List<Button>;
   resourceRequest = ResourceRequest;
   GridModeValues = GridMode;
   resources: any;
   lblClaimTypeHeader: string = '';
-  claimtypedeleteRequest: IRequest = InterfaceCodeDeleteRequest;
-  claimtypecreateReq: IRequest = InterfaceCodeCreateReq;
+  claimTypeDeleteRequest: IRequest = InterfaceCodeDeleteRequest;
+  claimTypeCreateReq: IRequest = InterfaceCodeCreateReq;
   claimtypeeditReq: IRequest = InterfaceCodeEditReq;
   claimtypegetReq: IRequest = InterfaceCodeReq;
   lblTransReserveInterfaceNamedr: string = '';
@@ -145,18 +147,23 @@ export class ClaimtypeChangeoptionComponent implements OnInit, OnDestroy {
   includeAutochecksRequest = IncludeAutochecksRequest;
   parentFormGroup: any;
 
-  constructor(private helper: ClaimTypeChangeOptionDataService, public fb: FormBuilder, private router: Router, private route: ActivatedRoute, private config: ConfigurationsetupService, private messageService: MessageService) {
+  constructor(private helper: ClaimTypeChangeOptionDataService,
+    public fb: FormBuilder,
+    private router: Router,
+    private route: ActivatedRoute,
+    private config: ConfigurationsetupService,
+    private messageService: MessageService) {
     let url = '';
-    const claimtypedeleteRequest = InterfaceCodeDeleteRequest.url;
-    this.claimtypedeleteRequest.url = this.helper.getUtilityPath('claimtypechangeoptions/{rowId}');
+    //const claimtypedeleteRequest = InterfaceCodeDeleteRequest.url;
+    this.claimTypeDeleteRequest.url = this.helper.getUtilityPath('claimtypechangeoptions/{rowId}');
 
-    const claimtypegetReq = InterfaceCodeReq.url;
+    //const claimtypegetReq = InterfaceCodeReq.url;
     this.claimtypegetReq.url = this.helper.getUtilityPath('claimtypechangeoptions');
 
-    const claimtypecreateReq = InterfaceCodeCreateReq.url;
-    this.claimtypecreateReq.url = this.helper.getUtilityPath('claimtypechangeoptions');
+    //const claimTypeCreateReq = InterfaceCodeCreateReq.url;
+    this.claimTypeCreateReq.url = this.helper.getUtilityPath('claimtypechangeoptions');
 
-    const claimtypeeditReq = InterfaceCodeEditReq.url;
+    //const claimtypeeditReq = InterfaceCodeEditReq.url;
     this.claimtypeeditReq.url = this.helper.getUtilityPath('claimtypechangeoptions');
 
 
@@ -187,16 +194,18 @@ export class ClaimtypeChangeoptionComponent implements OnInit, OnDestroy {
           if (element && element.rel && element.rel.toLowerCase() === 'save' &&
             element.method == 'PUT') {
             this.allowUpdate = true;
+            this.setGridToolbar();
           }
         });
       }
     });
-
   }
+
   ngOnDestroy(): void {
     this.resourceSubscription.unsubscribe();
     this.dataSubscription.unsubscribe();
   }
+
   ngOnInit(): void {
     this.columns = ['lob', 'curClaimType', 'newClaimType', 'trigType', 'incSchChecks'];
     this.claimsForm = this.fb.group({
@@ -350,6 +359,47 @@ export class ClaimtypeChangeoptionComponent implements OnInit, OnDestroy {
     } else if (form.controls.trigTypeId.value?.id == null) {
       error.isError = true;
       error.msg = this.resources.lblTrigTranstyperq.description;
+    }
+  }
+
+  private setGridToolbar() {
+    if (this.allowUpdate) {
+      this.gridToolbarList = List<Button>([
+        {
+          rel: 'add',
+          title: this.config.configservice.Resource?.add,
+          iconName: 'add',
+          label: this.config.configservice.Resource?.add,
+          request: this.claimTypeCreateReq,
+          order: 1
+        },
+        {
+          rel: 'edit',
+          title: this.config.configservice.Resource?.gridRowEdit,
+          iconName: 'mode_edit',
+          label: this.config.configservice.Resource?.gridRowEdit,
+          request: this.claimtypeeditReq,
+          order: 2
+        },
+        {
+          rel: 'delete',
+          title: this.config.configservice.Resource?.gridRowDelete,
+          iconName: 'delete',
+          label: this.config.configservice.Resource?.gridRowDelete,
+          request: this.claimTypeDeleteRequest,
+          order: 3
+        },
+        {
+          rel: 'reload',
+          title: this.config.configservice.Resource?.tltrefresh,
+          iconName: 'restore',
+          label: this.config.configservice.Resource?.tltrefresh,
+          order: 4
+        }]);
+    }
+    else
+    {
+      this.gridToolbarList = List();
     }
   }
 }

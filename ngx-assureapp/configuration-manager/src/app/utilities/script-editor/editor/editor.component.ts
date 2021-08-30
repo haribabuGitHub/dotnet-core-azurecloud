@@ -1,4 +1,4 @@
-import { ConfigurationsetupService, EMethod, DxcConfirmationDialogService, LocalStorageService,IRequest } from '@dxc-technology/halstack-angular';
+import { ConfigurationsetupService, EMethod, DxcConfirmationDialogService, LocalStorageService, IRequest, Button } from '@dxc-technology/halstack-angular';
 import { MessageService } from './../../../message.service';
 import { ScriptEditor, ScriptType } from './../script-editor.component';
 import { FormGroup, FormBuilder } from '@angular/forms';
@@ -26,7 +26,7 @@ interface Template {
 })
 export class EditorComponent implements OnInit {
   @ViewChild('editor', { static: false }) editorRef;
-  toolbarList: Array<any>;
+  toolbarList: List<Button>;
   sectionList = List<any>();
   sectionHelpList = List<any>();
   searchValue = '';
@@ -75,13 +75,24 @@ export class EditorComponent implements OnInit {
     this.scriptId = this.route.snapshot.params.scriptid;
     this.helper.getPageResource(289).subscribe((response) => {
       this.resources = response._embedded.pageResources;
-      this.toolbarList = [{ rel: 'SAVE', title: this.resources.tltsave.description, hidden: !this.isUpdateAllowed },
-      { rel: 'back', title: this.resources.tltback.description }];
-    });
-    this.route.queryParams.subscribe(params => {
-      this.scriptModel = params.model;
-      this.scriptType = parseInt(params.type);
-      this.loadScript();
+      this.toolbarList = List([{
+        rel: 'SAVE',
+        title: this.resources.tltsave.description,
+        hidden: !this.isUpdateAllowed,
+        iconName: 'save',
+        order: 1
+      },
+      {
+        rel: 'back',
+        title: this.resources.tltback.description,
+        iconName: 'keyboard_backspace',
+        order: 2
+      }]);
+      this.route.queryParams.subscribe(params => {
+        this.scriptModel = params.model;
+        this.scriptType = parseInt(params.type);
+        this.loadScript();
+      });
     });
   }
 
@@ -90,21 +101,12 @@ export class EditorComponent implements OnInit {
     this.modelRequest.url = this.helper.createDiscoverAutoSearch();
     this.sectionList = this.helper.getSectionList().filter((x) => x.id != -1);
     this.sectionHelpList = this.helper.getSectionListHelp();
-    
-    this.toolbarList = [{ rel: 'SAVE', title: 'Save', hidden: !this.isUpdateAllowed },
-    { rel: 'back', title: 'Back' }];
     this.isUpdateAllowed = this.helper.isUpdateAllowed();
     this.helper.getScriptTemplates().subscribe((response) => {
       this.scriptTemplates = response._embedded.list;
     });
     this.helper.model$.pipe(take(1)).subscribe((model) => { this.models = model });
-
     this.currentModel = this.helper.getSectionList().filter((x) => { return x.id === this.scriptType }).first();
-
-    // // this.helper.getScriptCategory().subscribe((response: any) => {
-    // //   this.categoryItems = response;
-    // // })
-
   }
   scriptTemplateSelection = (template) => {
     this.template = template;
@@ -149,7 +151,7 @@ export class EditorComponent implements OnInit {
       })
     }
   }
-  
+
   closeTemplateDialog = () => {
     this.isTemplateExpanded = false;
   }

@@ -1,7 +1,7 @@
-import { Component, OnInit, Input, SimpleChanges} from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
-import { IRequest, EMethod, ITextInputProperties, IFieldsBaseProperties, EFieldsType, EAction, MessageService, DxcConfirmationDialogService } from '@dxc-technology/halstack-angular';
+import { IRequest, EMethod, ITextInputProperties, IFieldsBaseProperties, EFieldsType, EAction, MessageService, DxcConfirmationDialogService, ConfigurationsetupService, Button } from '@dxc-technology/halstack-angular';
 import { LocalizationService } from './../helper.service';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -26,20 +26,21 @@ const resEditReq: IRequest = {
   templateUrl: './local-message-section.component.html',
   styleUrls: ['./local-message-section.component.scss']
 })
-export class LocalMessageSectionComponent implements OnInit {
+export class LocalMessageSectionComponent implements OnInit, OnChanges {
 
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
   @Input() updatePermission: boolean;
   getMLPagesSubscription: Subject<boolean> = new Subject();
-  getLocalResourceSubscription:Subject<boolean> = new Subject();
-  getLocalResourceSubscriptionSecond:Subject<boolean> = new Subject();
+  getLocalResourceSubscription: Subject<boolean> = new Subject();
+  getLocalResourceSubscriptionSecond: Subject<boolean> = new Subject();
   getMLPagesSubscriptionSecond: Subject<boolean> = new Subject();
   getPageSpecificSubscription: Subject<boolean> = new Subject();
   getUXMdiMenuSubscription: Subject<boolean> = new Subject();
-  private options:any;
+  private options: any;
 
+  gridToolbarList: List<Button>;
   previousSelectedPageValue: number;
   previousTypeValue: number = 1;
   message: { [key: string]: string };
@@ -52,8 +53,10 @@ export class LocalMessageSectionComponent implements OnInit {
   saveResource: string;
   showMenu: boolean = false;
 
-  constructor(private helper: LocalizationService, private messageService: MessageService, private confirmationDialogService: DxcConfirmationDialogService) {
-
+  constructor(private helper: LocalizationService,
+    private messageService: MessageService,
+    private config: ConfigurationsetupService,
+    private confirmationDialogService: DxcConfirmationDialogService) {
   }
 
   ngOnInit() {
@@ -68,7 +71,7 @@ export class LocalMessageSectionComponent implements OnInit {
       label: this.resources.msgPageHeader.description
     }
 
-   this.options = {
+    this.options = {
       title: this.resources.hdrconfirm.description,
       message: this.resources.confirmtxt.description,
       cancelText: this.resources.btncancel.description,
@@ -76,27 +79,33 @@ export class LocalMessageSectionComponent implements OnInit {
     };
 
     this.helper.resourceItemOptions = 1;
-      this.helper.claimsForm.controls.pageCategoryList.patchValue([]);
-      this.helper.claimsForm.controls.messageList.patchValue([]);
-      this.helper.getMLPages(this.helper.languageCodeOptions.toString())
+    this.helper.claimsForm.controls.pageCategoryList.patchValue([]);
+    this.helper.claimsForm.controls.messageList.patchValue([]);
+    this.helper.getMLPages(this.helper.languageCodeOptions.toString())
       .pipe(takeUntil(this.getMLPagesSubscription))
       .subscribe((response) => {
         this.pageCategoryList = response;
-         this.helper.claimsForm.controls.pageCategoryList.patchValue(response);
-      this.parentFormGroup.get('selectedPageCategoryList').setValue(response[0].value);
+        this.helper.claimsForm.controls.pageCategoryList.patchValue(response);
+        this.parentFormGroup.get('selectedPageCategoryList').setValue(response[0].value);
         this.previousSelectedPageValue = response[0].value;
-      this.helper.claimsForm.controls.messageList.patchValue([]);
-      this.helper.getLocalResources(this.helper.languageCodeOptions.toString(), this.helper.resourceTypeOptions,response[0].value)
-      .pipe(takeUntil(this.getLocalResourceSubscriptionSecond))
-      .subscribe((response) => {
-        this.helper.claimsForm.controls.messageList.patchValue(response);
+        this.helper.claimsForm.controls.messageList.patchValue([]);
+        this.helper.getLocalResources(this.helper.languageCodeOptions.toString(), this.helper.resourceTypeOptions, response[0].value)
+          .pipe(takeUntil(this.getLocalResourceSubscriptionSecond))
+          .subscribe((response) => {
+            this.helper.claimsForm.controls.messageList.patchValue(response);
+          });
       });
-      });
+    if (this.updatePermission == true) {
+      this.setGridToolbar();
+    }
   }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
       this.localResourceTypeList = this.helper.localResourceListOptions;
+    }
+    if (changes.updatePermission && changes.updatePermission.currentValue !== changes.updatePermission.previousValue && changes.updatePermission.currentValue == true) {
+      this.setGridToolbar();
     }
   }
 
@@ -140,7 +149,7 @@ export class LocalMessageSectionComponent implements OnInit {
   }
 
   loadLocalTypeResources(selectedType) {
-    if (this.helper.claimsForm.dirty){
+    if (this.helper.claimsForm.dirty) {
       this.confirmationDialogService.confirm(this.options);
       this.confirmationDialogService.confirmed().subscribe(confirmed => {
         if (confirmed) {
@@ -163,13 +172,13 @@ export class LocalMessageSectionComponent implements OnInit {
 
   BindLocalTypeResources(selectedType) {
     this.helper.resourceTypeOptions = selectedType;
-      this.helper.claimsForm.controls.messageList.patchValue([]);
-      this.helper.getLocalResources(this.helper.languageCodeOptions.toString(),this.helper.resourceTypeOptions,this.parentFormGroup.get('selectedPageCategoryList').value)
+    this.helper.claimsForm.controls.messageList.patchValue([]);
+    this.helper.getLocalResources(this.helper.languageCodeOptions.toString(), this.helper.resourceTypeOptions, this.parentFormGroup.get('selectedPageCategoryList').value)
       .pipe(takeUntil(this.getMLPagesSubscriptionSecond))
       .subscribe((response) => {
         this.helper.claimsForm.controls.messageList.patchValue(response);
         this.helper.claimsForm.markAsPristine();
-         this.helper.claimsForm.markAsUntouched();
+        this.helper.claimsForm.markAsUntouched();
       });
   }
 
@@ -179,20 +188,20 @@ export class LocalMessageSectionComponent implements OnInit {
       this.helper.pageIdOptions = gridArg.value;
       this.helper.claimsForm.controls.messageList.patchValue([]);
       this.helper.getLocalResources(this.helper.languageCodeOptions.toString(), this.helper.resourceTypeOptions, gridArg.value)
-      .pipe(takeUntil(this.getPageSpecificSubscription))
-      .subscribe((response) => {
-        this.helper.claimsForm.controls.messageList.patchValue(response);
-      });
+        .pipe(takeUntil(this.getPageSpecificSubscription))
+        .subscribe((response) => {
+          this.helper.claimsForm.controls.messageList.patchValue(response);
+        });
     }
     else if (gridArg && gridArg.resourceType && gridArg.resourceType == 12) // UX MDI Menu Resource
     {
       this.helper.searchNodeOptions = gridArg.resourceKey;
       this.helper.claimsForm.controls.messageList.patchValue([]);
       this.helper.getUXMdiChildResource(this.helper.languageCodeOptions.toString(), this.helper.resourceTypeOptions, gridArg.resourceKey)
-      .pipe(takeUntil(this.getUXMdiMenuSubscription))
-      .subscribe((response) => {
-        this.helper.claimsForm.controls.messageList.patchValue(response);
-      });
+        .pipe(takeUntil(this.getUXMdiMenuSubscription))
+        .subscribe((response) => {
+          this.helper.claimsForm.controls.messageList.patchValue(response);
+        });
     }
   }
 
@@ -208,7 +217,7 @@ export class LocalMessageSectionComponent implements OnInit {
     margin: '',
     size: '',
     type: '',
-    columnSize: 12, 
+    columnSize: 12,
     valueProperty: 'resourceId',
     disabled: false,
     readonly: false,
@@ -261,13 +270,25 @@ export class LocalMessageSectionComponent implements OnInit {
         this.parentFormGroup.markAsUntouched();
         this.messageService.Success(this.resources.lblSavedSuccessfullyMsg.description);
         this.helper.claimsForm.controls.messageList.patchValue([]);
-        this.helper.getLocalResources(this.helper.languageCodeOptions.toString(),this.helper.resourceTypeOptions,this.parentFormGroup.get('selectedPageCategoryList').value)
-        .pipe(takeUntil(this.getMLPagesSubscriptionSecond))
-        .subscribe((response) => {
-           this.helper.claimsForm.controls.messageList.patchValue(response);
-        });
+        this.helper.getLocalResources(this.helper.languageCodeOptions.toString(), this.helper.resourceTypeOptions, this.parentFormGroup.get('selectedPageCategoryList').value)
+          .pipe(takeUntil(this.getMLPagesSubscriptionSecond))
+          .subscribe((response) => {
+            this.helper.claimsForm.controls.messageList.patchValue(response);
+          });
         break;
     }
+  }
+
+  private setGridToolbar() {
+    this.gridToolbarList = List<Button>([
+      {
+        rel: 'edit',
+        title: this.config.configservice.Resource?.gridRowEdit,
+        iconName: 'mode_edit',
+        label: this.config.configservice.Resource?.gridRowEdit,
+        request: this.resourceEditRequest,
+        order: 1
+      }]);
   }
 
   ngOnDestroy() {
@@ -284,5 +305,5 @@ export class LocalMessageSectionComponent implements OnInit {
     this.getUXMdiMenuSubscription.next(true);
     this.getUXMdiMenuSubscription.complete();
   }
-    
+
 }

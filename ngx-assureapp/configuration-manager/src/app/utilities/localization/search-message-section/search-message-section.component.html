@@ -40,16 +40,14 @@
         <div class="mb-4 mb-4 w-100 h-100 card-body-right-content">
           <div class="card sys-content-section card-content-align">
             <div class="card-body">
-              <dxc-crud-table *ngIf='false' formControlName="pageCategoryList"
+              <!-- <dxc-crud-table *ngIf='false' formControlName="pageCategoryList"
                 (action)="gridEventHandler($event, false)" [editRequest]="resourceEditRequest"
                 [columns]="['resourceValue']" [parentForm]="parentFormGroup" [editableColumns]="upsertCategoryFields"
-                [searchable]="true" [notification]="" uniqueIdentifier="tableId" [resource]="categoryMessage"
-                [isEditRequired]="updatePermission" [requiredField]="">
-              </dxc-crud-table>
-
+                 uniqueIdentifier="tableId" [resource]="categoryMessage"
+                [isEditRequired]="updatePermission" >
+              </dxc-crud-table> -->
               <div class="row height100">
                 <div class="col-md-10">
-
                   <dxc-input-text [required]="true" id="txtSearchCat" formControlName="searchCatName">
                   </dxc-input-text>
                 </div>
@@ -62,7 +60,6 @@
                       </span>
                     </dxc-button-icon>
                   </dxc-button>
-
                 </div>
               </div>
             </div>
@@ -77,18 +74,15 @@
         </a>
       </ng-template>
       <div class="card-body card-body-display card-body-main-content">
-
         <div class="mb-4 w-100 h-100 mb-4 card-body-right-content">
           <div class="card sys-content-section card-content-align">
             <div class="card-body">
-              <dxc-crud-table *ngIf='false' formControlName="adminTrackingTableList"
+              <!-- <dxc-crud-table *ngIf='false' formControlName="adminTrackingTableList"
                 (action)="gridEventHandler($event, false)" [editRequest]="resourceEditRequest"
                 [columns]="['resourceValue']" [parentForm]="parentFormGroup"
-                [editableColumns]="upsertAdminTrackingFields" [searchable]="true" [notification]=""
-                uniqueIdentifier="resourceKey" [resource]="adminTrackingMessage" [isEditRequired]="updatePermission"
-                [requiredField]="">
-              </dxc-crud-table>
-
+                [editableColumns]="upsertAdminTrackingFields" 
+                uniqueIdentifier="resourceKey" [resource]="adminTrackingMessage" [isEditRequired]="updatePermission">
+              </dxc-crud-table> -->
               <div class="row height100">
                 <div class="col-md-10">
                   <dxc-input-text id="admTrk" [ariaRequired]="true" formControlName="searchAdmTrackField">
@@ -122,11 +116,9 @@
           <div class="card sys-content-section card-content-align">
             <div class="card-body">
               <dxc-crud-table formControlName="searchGroupList" (action)="gridEventHandler($event, false)"
-                [editRequest]="resourceEditRequest" [columns]="['resourceValue']"
-                [editableColumns]="upsertGroupFields" [searchable]="true" [notification]=""
+                [columns]="['resourceValue']" [editableColumns]="upsertGroupFields" [gridToolbar]="gridToolbarList"
                 uniqueIdentifier="resourceKey" [resource]="groupMessage" [parentForm]="parentFormGroup"
-                (formControlUpdater)="formControlUpdater($event)" [isEditRequired]="updatePermission"
-                [requiredField]="">
+                (formControlUpdater)="formControlUpdater($event)">
               </dxc-crud-table>
             </div>
           </div>
@@ -140,7 +132,6 @@
         </a>
       </ng-template>
       <div class="card-body card-body-display card-body-main-content">
-
         <div class="mb-4 mb-4 w-100 h-100 card-body-right-content">
           <div class="card h-100 card-content-align sys-content-section">
             <div class="card-body">
@@ -159,11 +150,10 @@
                   </div>
                 </div>
               </div>
-              <dxc-crud-table formControlName="messageList" [editRequest]="resourceEditRequest"
-                [columns]="['resourceValue']" [editableColumns]="upsertMessageFields" [searchable]="true"
-                [notification]="" uniqueIdentifier="resourceKey" [parentForm]="parentFormGroup"
-                [resource]="fieldMessage" (formControlUpdater)="formControlUpdater($event)"
-                [isEditRequired]="updatePermission" [requiredField]="">
+              <dxc-crud-table formControlName="messageList"
+                [columns]="['resourceValue']" [editableColumns]="upsertMessageFields" 
+                uniqueIdentifier="resourceKey" [parentForm]="parentFormGroup" [gridToolbar]="gridToolbarList"
+                [resource]="fieldMessage" (formControlUpdater)="formControlUpdater($event)">
               </dxc-crud-table>
             </div>
           </div>

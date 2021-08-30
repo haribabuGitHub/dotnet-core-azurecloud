@@ -4,7 +4,7 @@ import { LocalizationService } from './../helper.service';
 import { List } from 'immutable';
 import { Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
-import { DxcConfirmationDialogService, EAction, EFieldsType, EMethod, IFieldsBaseProperties, IRequest, ITextInputProperties, MessageService } from '@dxc-technology/halstack-angular';
+import { DxcConfirmationDialogService, EAction, EFieldsType, EMethod, IFieldsBaseProperties, IRequest, ITextInputProperties, MessageService, ConfigurationsetupService, Button } from '@dxc-technology/halstack-angular';
 
 const resEditReq: IRequest = {
   url: '',
@@ -36,9 +36,14 @@ export class MenuItemSectionComponent implements OnInit {
   uxRootsHeader: { [key: string]: string };
   listOfMenu: { [key: string]: string };
   resourceInstance: any;
-  toolbarList: Array<any>;
+  toolbarList: List<Button>;
+  gridToolbarList: List<Button>;
 
-  constructor(private helper: LocalizationService, private messageService: MessageService, private confirmationDialogService: DxcConfirmationDialogService) {
+  constructor(private helper: LocalizationService,
+    private messageService: MessageService,
+    private confirmationDialogService: DxcConfirmationDialogService,
+    private config: ConfigurationsetupService,
+  ) {
     this.helper.resourceTypeOptions = 12;
     this.tempUrl = "localization/" + this.helper.languageCodeOptions.toString() + "/resourceitem/2/resourcetype/" + this.helper.resourceTypeOptions.toString();
     this.resourceEditRequest.url = this.helper.getUtilityPath(this.tempUrl);
@@ -51,7 +56,7 @@ export class MenuItemSectionComponent implements OnInit {
     this.uxRootsHeader = {
       resourceValue: this.resources.msgUxMdiRoots.description
     }
-    this.toolbarList = [{ rel: 'SAVE', title: this.resources.ttSave.description }];
+    this.toolbarList = List<Button>([{ rel: 'SAVE', title: this.resources.ttSave.description, iconName: 'save', order: 1 }]);
     this.listOfMenu = {
       resourceValue: this.resources.msgHeaderListMenu.description
     }
@@ -64,12 +69,19 @@ export class MenuItemSectionComponent implements OnInit {
       .subscribe((response) => {
         this.helper.claimsForm.controls.menuResource.patchValue(response);
       });
+    if (this.updatePermission == true) {
+      this.setGridToolbar();
+    }
   }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
       this.languageList = this.helper.languageOptions;
       this.menuResourceTypeList = this.helper.menuTypeListOptions;
+    }
+
+    if (changes.updatePermission && changes.updatePermission.currentValue !== changes.updatePermission.previousValue && changes.updatePermission.currentValue == true) {
+      this.setGridToolbar();
     }
   }
 
@@ -259,6 +271,18 @@ export class MenuItemSectionComponent implements OnInit {
   upsertMenuFields: List<IFieldsBaseProperties> = List([
     this.uxListOfMenu
   ]);
+
+  private setGridToolbar() {
+    this.gridToolbarList = List<Button>([
+      {
+      rel: 'edit',
+      title: this.config.configservice.Resource?.gridRowEdit,
+      iconName: 'mode_edit',
+      label: this.config.configservice.Resource?.gridRowEdit,
+      request: this.resourceEditRequest,
+      order: 1
+    }]);
+  }
 
   ngOnDestroy() {
     this.getMenuSubscription.next(true);

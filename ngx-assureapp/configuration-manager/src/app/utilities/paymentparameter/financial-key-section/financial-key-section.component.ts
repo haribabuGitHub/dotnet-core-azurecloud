@@ -1,13 +1,15 @@
 import { HttpParams } from '@angular/common/http';
 import { Component, OnInit, Input, OnChanges, SimpleChanges, ChangeDetectorRef, AfterViewInit, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { IRequest, EMethod, IDropdownProperties, ICheckboxProperties, ICodeLookupProperties, IFieldsBaseProperties, 
+import {
+  IRequest, EMethod, IDropdownProperties, ICheckboxProperties, ICodeLookupProperties, IFieldsBaseProperties,
   EFieldsType, EAction, ELookupType, Mode, GridMode,
   financialkeydeleteURL, financialkeyURL, financialkeyControlDataURL, financiallistURL, baseCodesPath, financialKeySetingURL,
-  MessageService, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
+  MessageService, ConfigurationsetupService, Button
+} from '@dxc-technology/halstack-angular';
 import { DxcCrudTableComponent } from '@dxc-technology/halstack-angular';
 import { List } from 'immutable';
-import { Subscription} from 'rxjs'
+import { Subscription } from 'rxjs'
 import { PaymentParameterService } from '../helper.service';
 
 const fkCreateReq: IRequest = {
@@ -49,7 +51,7 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
-  @ViewChild('crudgridcomponent', {static: false}) crudGridComponent: DxcCrudTableComponent;
+  @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: DxcCrudTableComponent;
 
   financialKeyListData: any;
   fkCreateRequest: IRequest = fkCreateReq;
@@ -60,21 +62,23 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
   columns: Array<string>;
   message: { [key: string]: string };
   financialKeyFilterList: List<any>;
-  financialKeyControlDataSubscription:Subscription;
-  showFinancialGrid:boolean = true;
+  financialKeyControlDataSubscription: Subscription;
+  showFinancialGrid: boolean = true;
   financialKeySettingRequest: IRequest = financialKeySettingReq;
   isformValid = true;
-  savePaymentDataSubscription:Subscription;
+  savePaymentDataSubscription: Subscription;
   isFromSaveFKGrid = false;
+  gridToolbarList: List<Button>;
 
-  constructor(private cdr: ChangeDetectorRef, private helper: PaymentParameterService, private messageService: MessageService
-    , private config: ConfigurationsetupService
+  constructor(private cdr: ChangeDetectorRef, private helper: PaymentParameterService,
+    private messageService: MessageService, private config: ConfigurationsetupService
   ) {
     this.fkDeleteRequest.url = this.helper.getUtilityPath(financialkeydeleteURL);
     this.fkCreateRequest.url = this.helper.getUtilityPath(financiallistURL);
     this.fkSourceRquest.url = this.helper.getUtilityPath(financiallistURL);
     this.financialControlDataRequest.url = this.helper.getUtilityPath(financialkeyControlDataURL);
-   }
+    this.setGridToolbar();
+  }
 
   ngOnInit() {
     this.financialKeyListData = [...this.parentFormGroup.value.financialKeyList];
@@ -103,7 +107,7 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
     this.reserveTypeField.disabled = true;
     let toremoveColumns = ["hasReserve", "rowId"];
     this.columns = (Object.keys(this.parentFormGroup.value.financialKeyHeadList[0])).filter((item) => (!toremoveColumns.includes(item)));
-    
+
     //Enable/disable Policy Fields
     if ((this.parentFormGroup.value.usePSI != null && this.parentFormGroup.value.usePSI == false) || (this.parentFormGroup.value.lobList[0].value == 845 || this.parentFormGroup.value.lobList[0].value == 242)) {
       this.policyUnitCoverageField.visible = false;
@@ -314,7 +318,7 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
     arialabelledby: '',
     labelPosition: ''
   };
-  
+
   upsertFields: List<IFieldsBaseProperties> = List([
     this.lobField,
     this.policyLobField,
@@ -350,7 +354,7 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
       case EAction.CHANGE:
         const lobId = obj.data;
         if (obj.control && obj.control.name === this.lobField.name) {
-          this.financialKeyControlDataSubscription =  this.helper.getFinancialKeyControlData(this.financialControlDataRequest, lobId).subscribe((response) => {
+          this.financialKeyControlDataSubscription = this.helper.getFinancialKeyControlData(this.financialControlDataRequest, lobId).subscribe((response) => {
             this.financialControlDataRequest.url = this.helper.getUtilityPath(financialkeyControlDataURL);
             this.bindLobAndPolicyLob(response, editableColumns, form, false, lobId);
           });
@@ -366,7 +370,7 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
           }
         }
 
-        this.financialKeyControlDataSubscription =  this.helper.getFinancialKeyControlData(this.financialControlDataRequest, form.getRawValue().lob).subscribe((response) => {
+        this.financialKeyControlDataSubscription = this.helper.getFinancialKeyControlData(this.financialControlDataRequest, form.getRawValue().lob).subscribe((response) => {
           this.financialControlDataRequest.url = this.helper.getUtilityPath(financialkeyControlDataURL);
           this.bindLobAndPolicyLob(response, editableColumns, form, false, form.getRawValue().lob);
           this.markFormPristine(form);
@@ -406,7 +410,7 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
         break;
       case EAction.EDIT:
         this.financialKeyRequest.url = this.helper.getUtilityPath(financialkeyURL);
-        
+
         this.financialKeyRequest.url = this.financialKeyRequest.url.replace('{keyId}', obj.data.rowId).replace('{policySystemId}', "0");
         // As of now Policy system is not implmented so we are passing policysystemid as 0.
         //this.financialKeyRequest.params = new HttpParams().set("keyId", obj.data.rowid).set("policySystemId", "0");
@@ -417,10 +421,10 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
         });
         break;
       case EAction.ADD:
-        if(!this.isFromSaveFKGrid){
+        if (!this.isFromSaveFKGrid) {
           this.submit();
           this.financialKeyListData = [...this.parentFormGroup.value.financialKeyList];
-        }else{
+        } else {
           this.parentFormGroup.markAsPristine();
           this.parentFormGroup.markAsUntouched();
           this.messageService.Success(this.resources.saveSuccessMsg.description);
@@ -514,15 +518,14 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
         form.get(this.policyUnitCoverageField.name).setValue(false);
         form.get(this.policyUnitCoverageField.name).enable();
       }
-    }else{
-      if (lobId === "844" || lobId === "243")
-      {
+    } else {
+      if (lobId === "844" || lobId === "243") {
         form.get(this.claimantField.name).disable();
-      }else {
+      } else {
         form.get(this.claimantField.name).enable();
       }
 
-      if (lobId === "846"){
+      if (lobId === "846") {
         form.get(this.policyUnitCoverageField.name).disable();
       }
     }
@@ -533,7 +536,7 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
     this.financialKeySettingRequest.url = this.helper.getUtilityPath(financialKeySetingURL);
     this.financialKeySettingRequest.url = this.financialKeySettingRequest.url.replace('{financialkeytypeId}', this.parentFormGroup.value.filterfinancialkeywithPolicyLOB);
     this.helper.saveFinancialSetting(this.financialKeySettingRequest).subscribe((response) => {
-      if(response.length > 0){
+      if (response.length > 0) {
         if (this.parentFormGroup.value.filterfinancialkeywithPolicyLOB === -1) {
           this.claimTypeField.visible = false;
           this.policyLobField.visible = true;
@@ -545,7 +548,7 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
         this.message.financialCriteriaColumn = response[0].financialCriteriaColumn;
         let toremoveColumns = ["hasReserve", "rowId"];
         this.columns = (Object.keys(response[0])).filter((item) => (!toremoveColumns.includes(item)));
-      }else{
+      } else {
         this.parentFormGroup.get('filterfinancialkeywithPolicyLOB').setValue(this.parentFormGroup.value.filterfinancialkeywithPolicyLOB === -1 ? 0 : -1);
       }
       this.showFinancialGrid = true;
@@ -580,7 +583,7 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
     }
   }
 
-  saveFKGrid(){
+  saveFKGrid() {
     if (Object.keys(this.crudGridComponent.claimsForm.controls).length && (this.crudGridComponent.claimsForm as FormGroup).dirty) {
       this.isFromSaveFKGrid = true;
       this.crudGridComponent.rowsave({});
@@ -588,16 +591,48 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
   }
 
   ngOnDestroy() {
-    if(this.financialKeyControlDataSubscription){
+    if (this.financialKeyControlDataSubscription) {
       this.financialKeyControlDataSubscription.unsubscribe();
     }
 
-    if(this.savePaymentDataSubscription){
+    if (this.savePaymentDataSubscription) {
       this.savePaymentDataSubscription.unsubscribe();
     }
   }
 
-  private markFormPristine(form){
+  private setGridToolbar() {
+    this.gridToolbarList = List<Button>([
+      {
+        rel: 'add',
+        title: this.config.configservice.Resource?.add,
+        iconName: 'add',
+        label: this.config.configservice.Resource?.add,
+        request: this.fkCreateRequest,
+        order: 1
+      }, {
+        rel: 'edit',
+        title: this.config.configservice.Resource?.gridRowEdit,
+        iconName: 'mode_edit',
+        label: this.config.configservice.Resource?.gridRowEdit,
+        request: this.fkCreateRequest,
+        order: 2
+      }, {
+        rel: 'delete',
+        title: this.config.configservice.Resource?.gridRowDelete,
+        iconName: 'delete',
+        label: this.config.configservice.Resource?.gridRowDelete,
+        request: this.fkDeleteRequest,
+        order: 3
+      }, {
+        rel: 'reload',
+        title: this.config.configservice.Resource?.tltrefresh,
+        iconName: 'restore',
+        label: this.config.configservice.Resource?.tltrefresh,
+        order: 4
+      }]);
+  }
+
+  private markFormPristine(form) {
     form.markAsPristine();
     form.markAsUntouched();
     this.parentFormGroup.markAsPristine();

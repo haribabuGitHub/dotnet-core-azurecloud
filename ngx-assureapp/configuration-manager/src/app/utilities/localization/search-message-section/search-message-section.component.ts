@@ -1,6 +1,6 @@
-import { Component, OnInit, Input, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, ViewChild, OnChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { IRequest, EMethod, ITextInputProperties, IFieldsBaseProperties, EFieldsType, MessageService, DxcConfirmationDialogService, EAction } from '@dxc-technology/halstack-angular';
+import { IRequest, EMethod, ITextInputProperties, IFieldsBaseProperties, EFieldsType, MessageService, DxcConfirmationDialogService, EAction, ConfigurationsetupService, Button } from '@dxc-technology/halstack-angular';
 import { LocalizationService } from './../helper.service';
 import { List } from 'immutable';
 import { Subject } from 'rxjs';
@@ -17,7 +17,7 @@ const resEditReq: IRequest = {
   templateUrl: './search-message-section.component.html',
   styleUrls: ['./search-message-section.component.scss']
 })
-export class SearchMessageSectionComponent implements OnInit {
+export class SearchMessageSectionComponent implements OnInit, OnChanges {
 
   @ViewChild('tabs', { static: false }) tabs: MatTabGroup;
   @Input() parentFormGroup: FormGroup;
@@ -53,12 +53,17 @@ export class SearchMessageSectionComponent implements OnInit {
   groupOptions: Array<any>;
   searchCat: number = 0;
   searchAdmCat: number = 0;
-  searchGroupCat: number =0;
+  searchGroupCat: number = 0;
+  gridToolbarList: List<Button>;
   constructor(private helper: LocalizationService, private messageService: MessageService,
-    private confirmationDialogService: DxcConfirmationDialogService) {
+    private confirmationDialogService: DxcConfirmationDialogService,
+    private config: ConfigurationsetupService) {
     this.helper.resourceTypeOptions = 8;
     this.tempUrl = "localization/" + this.helper.languageCodeOptions.toString() + "/resourceitem/3/resourcetype/" + this.helper.resourceTypeOptions.toString();
     this.resourceEditRequest.url = this.helper.getUtilityPath(this.tempUrl);
+    if (this.updatePermission) {
+      this.setGridToolbar();
+    }
   }
 
   ngOnInit() {
@@ -108,12 +113,12 @@ export class SearchMessageSectionComponent implements OnInit {
     const form = obj.form;
     switch (action) {
       case EAction.ADD:
-        if(this.showAdminTrackingPages){
+        if (this.showAdminTrackingPages) {
           this.loadAdminTrackSearchConfirm(this.searchAdmCat, true);
-      }
-      else{
-        this.loadSearchResourceConfirm(this.searchCat, true);
-      }
+        }
+        else {
+          this.loadSearchResourceConfirm(this.searchCat, true);
+        }
         break;
     }
   }
@@ -128,6 +133,7 @@ export class SearchMessageSectionComponent implements OnInit {
     }
     this.parentFormGroup.get('groupOptionsList').setValue(selectedValue);
   }
+
   loadGroupConfirm(selectedValue, inFrom) {
     var groupValue = this.helper.claimsForm.controls.searchGroupList.value;
     var gridArg = groupValue.filter(element => {
@@ -218,6 +224,9 @@ export class SearchMessageSectionComponent implements OnInit {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
       this.languageList = this.helper.languageOptions;
     }
+    if (changes.updatePermission && changes.updatePermission.currentValue !== changes.updatePermission.previousValue && changes.updatePermission.currentValue == true) {
+      this.setGridToolbar();
+    }
   }
 
   gridEventHandler(gridArg, infrom) {
@@ -299,6 +308,7 @@ export class SearchMessageSectionComponent implements OnInit {
         });
     }
   }
+
   populateGroup(response) {
     this.groupOptions = [];
     this.groupOptions.splice(0, this.groupOptions.length);
@@ -309,6 +319,7 @@ export class SearchMessageSectionComponent implements OnInit {
     this.searchGroupCat = this.groupOptions[0].value;
     this.gridEventHandler(response[0], false);
   }
+
   saveSearchCatName(id) {
     var categoryId = "0";
     if (id == 1) {
@@ -339,9 +350,9 @@ export class SearchMessageSectionComponent implements OnInit {
         if (response != null) {
           this.helper.claimsForm.markAsPristine();
           this.helper.claimsForm.markAsUntouched();
-          this.messageService.Success(this.resources.lblSavedSuccessfullyMsg.description);  
+          this.messageService.Success(this.resources.lblSavedSuccessfullyMsg.description);
           if (id == 1) {
-           this.searchTable.find((item: { tableId: string; }) => item.tableId == categoryId).ResourceId = response.resourceId;
+            this.searchTable.find((item: { tableId: string; }) => item.tableId == categoryId).ResourceId = response.resourceId;
           }
           if (id == 2) {
             this.searchTableAdminTrack.find((item: { tableId: string; }) => item.tableId == categoryId).ResourceId = response.resourceId;
@@ -514,7 +525,7 @@ export class SearchMessageSectionComponent implements OnInit {
             this.searchAdmCat = selectedVal;
             this.loadAdminTrackSearchConfirm(selectedVal, true);
             break;
-            case 3:
+          case 3:
             this.searchGroupCat = selectedVal;
             this.loadGroupConfirm(selectedVal, true);
             break;
@@ -528,7 +539,7 @@ export class SearchMessageSectionComponent implements OnInit {
           case 2:
             this.setPreviousValue(this.searchAdmCat, CtrlName);
             break;
-            case 3:
+          case 3:
             this.setPreviousValue(this.searchGroupCat, CtrlName);
             break;
         }
@@ -543,5 +554,17 @@ export class SearchMessageSectionComponent implements OnInit {
   markFormUnTouched() {
     this.helper.claimsForm.markAsPristine();
     this.helper.claimsForm.markAsUntouched();
+  }
+
+  private setGridToolbar() {
+    this.gridToolbarList = List<Button>([
+      {
+        rel: 'edit',
+        title: this.config.configservice.Resource?.gridRowEdit,
+        iconName: 'mode_edit',
+        label: this.config.configservice.Resource?.gridRowEdit,
+        request: this.resourceEditRequest,
+        order: 1
+      }]);
   }
 }

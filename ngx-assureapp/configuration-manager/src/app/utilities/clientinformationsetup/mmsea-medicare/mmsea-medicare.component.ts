@@ -2,7 +2,7 @@ import { Component, OnInit, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { ClientInformationSetupService } from './../helper.service';
-import { ConfigurationsetupService, IFieldsBaseProperties, ICodeLookupProperties, ELookupType, Mode, GridMode, EFieldsType, IRequest, EMethod, IDropdownProperties, ITextInputProperties, ICheckboxProperties, baseCodesPath, EAction, MessageService, DefaultColumnSize } from '@dxc-technology/halstack-angular';
+import { ConfigurationsetupService, IFieldsBaseProperties, ICodeLookupProperties, Button, ELookupType, Mode, GridMode, EFieldsType, IRequest, EMethod, IDropdownProperties, ITextInputProperties, ICheckboxProperties, baseCodesPath, EAction, MessageService, DefaultColumnSize } from '@dxc-technology/halstack-angular';
 import { List } from 'immutable';
 const mmseaMedicareURL = 'clientinformationsetup/mmseamedicares';
 const mmseaMedicareUpdateURL = 'clientinformationsetup/mmseamedicares/{entMMSEARowID}';
@@ -57,6 +57,7 @@ export class MmseaMedicareComponent implements OnInit {
   isformValid = true;
   savInformationSubscription: Subscription;
   message: { [key: string]: string };
+  gridToolbarList:List<Button>;
   constructor(private helper: ClientInformationSetupService, private messageService: MessageService, private config: ConfigurationsetupService) {
     this.mMSEAMedicareCreateRequest.url = this.helper.getUtilityPath(mmseaMedicareURL);
     this.mMSEAMedicareUpdateRequest.url = this.helper.getUtilityPath(mmseaMedicareUpdateURL);
@@ -88,7 +89,7 @@ export class MmseaMedicareComponent implements OnInit {
       mmseaZip: this.resources.lblRecAgentZip.description,
       mmseaTin: this.resources.lblMMSEATin.description
     }
-
+    this.setGridToolbar();
     this.lineOfBusinessField.options = [...this.parentFormGroup.value.lineOfBusinessOptionsList];
     this.secondLobField.options = [...this.parentFormGroup.value.secondLobOptionsList];
     this.columns = ['lineOfBusCodeValue', 'secondLobCodeValue', 'mmseaReporterID', 'mmseaOfficeSiteID', 'scheduleCode', 'recoveryAgentName', 'address1', 'address2', 'city', 'state', 'mmseaZip'];
@@ -400,6 +401,47 @@ export class MmseaMedicareComponent implements OnInit {
           this.messageService.Success(this.resources.msgSavedSuccessfully.description);
         }
       });
+    }
+  }
+
+  
+  private setGridToolbar() {
+    if(this.updatePermission){
+    this.gridToolbarList = List<Button>([
+      {
+        rel: 'add',
+        title: this.config.configservice.Resource?.add,
+        iconName: 'add',
+        label: this.config.configservice.Resource?.add,
+        request: this.mMSEAMedicareCreateRequest,
+        order: 1
+      },
+      {
+        rel: 'edit',
+        title: this.config.configservice.Resource?.gridRowEdit,
+        iconName: 'mode_edit',
+        label: this.config.configservice.Resource?.gridRowEdit,
+        request: this.mMSEAMedicareUpdateRequest,
+        order: 2
+      },
+      {
+        rel: 'delete',
+        title: this.config.configservice.Resource?.gridRowDelete,
+        iconName: 'delete',
+        label: this.config.configservice.Resource?.gridRowDelete,
+        request: this.mMSEAMedicareDeleteRequest,
+        order: 3
+      },
+      {
+        rel: 'reload',
+        title: this.config.configservice.Resource?.tltrefresh,
+        iconName: 'restore',
+        label: this.config.configservice.Resource?.tltrefresh,
+        order: 4
+      }]);
+    }
+    else{
+      this.gridToolbarList = List<Button>();
     }
   }
 }

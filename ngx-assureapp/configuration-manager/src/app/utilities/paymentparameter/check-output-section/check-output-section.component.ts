@@ -2,10 +2,12 @@ import { Component, OnInit, Input, OnChanges, SimpleChanges, ViewChild } from '@
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
 import { PaymentParameterService } from '../helper.service';
-import { IDropdownProperties, IFieldsBaseProperties, EFieldsType, EAction,
+import {
+  IDropdownProperties, IFieldsBaseProperties, EFieldsType, EAction,
   IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode,
-  baseCodesPath, baseResourcePath, baseGridStatePath } from '@dxc-technology/halstack-angular';
-import { Subscription} from 'rxjs'
+  baseCodesPath, baseResourcePath, baseGridStatePath, ConfigurationsetupService, Button
+} from '@dxc-technology/halstack-angular';
+import { Subscription } from 'rxjs'
 
 import { DxcCrudTableComponent } from '@dxc-technology/halstack-angular';
 
@@ -34,7 +36,7 @@ export class CheckOutputSectionComponent implements OnInit, OnChanges {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
-  @ViewChild('crudgridcomponent', {static: false}) crudGridComponent: DxcCrudTableComponent;
+  @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: DxcCrudTableComponent;
 
   printOptionsList: any;
   message: { [key: string]: string };
@@ -47,9 +49,10 @@ export class CheckOutputSectionComponent implements OnInit, OnChanges {
   dupCriteriaList: List<any>;
   orgLevelList: List<any>;
   eftCheckDateList: List<any>;
-  printAdjusterOnStubSubscription:Subscription;
-
-  constructor(private helper: PaymentParameterService) { 
+  printAdjusterOnStubSubscription: Subscription;
+  gridToolbarList: List<Button>;
+  columns: string[] = ['distributionTypeName', 'printOptionName'];
+  constructor(private helper: PaymentParameterService, private config: ConfigurationsetupService) {
     let url = '';
 
     url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'DISTRIBUTION_TYPE'));
@@ -62,6 +65,7 @@ export class CheckOutputSectionComponent implements OnInit, OnChanges {
     url = '';
     url = this.helper.getResourcePath(baseGridStatePath.replace('{gridid}', 'codelookuptextnew'));
     this.gridCodeStateRequest.url = url;
+    this.setGridToolbar();
   }
 
   ngOnInit() {
@@ -94,7 +98,7 @@ export class CheckOutputSectionComponent implements OnInit, OnChanges {
       this.printOptionField.options = [...this.parentFormGroup.value.printCheckToFileList];
       this.dupCriteriaList = this.helper.duplicateCriteriaOptions;
       this.orgLevelList = this.helper.orgLevelOptions;
-      this.eftCheckDateList=this.helper.eftLevelOptions;
+      this.eftCheckDateList = this.helper.eftLevelOptions;
     }
   }
 
@@ -160,7 +164,7 @@ export class CheckOutputSectionComponent implements OnInit, OnChanges {
           case 'distributiontype':
             if (action == EAction.ADD)
               col.options = col.options.filter(({ value }) => value !== rowData.distributionType);
-            else if (action == EAction.DELETE){
+            else if (action == EAction.DELETE) {
               let options = [...col.options];
               options.push({ value: parseInt(rowData.distributionType), label: rowData.distributionTypeName });
               col.options = options;
@@ -187,6 +191,29 @@ export class CheckOutputSectionComponent implements OnInit, OnChanges {
         this.parentFormGroup.get('maxAutoChecksBatch').setValue(value);
       }
     }
+  }
+
+  private setGridToolbar() {
+    this.gridToolbarList = List<Button>([
+      {
+        rel: 'add',
+        title: this.config.configservice.Resource?.add,
+        iconName: 'add',
+        label: this.config.configservice.Resource?.add,
+        order: 1
+      }, {
+        rel: 'delete',
+        title: this.config.configservice.Resource?.gridRowDelete,
+        iconName: 'delete',
+        label: this.config.configservice.Resource?.gridRowDelete,
+        order: 2
+      }, {
+        rel: 'reload',
+        title: this.config.configservice.Resource?.tltrefresh,
+        iconName: 'restore',
+        label: this.config.configservice.Resource?.tltrefresh,
+        order: 3
+      }]);
   }
 
   ngOnDestroy() {
