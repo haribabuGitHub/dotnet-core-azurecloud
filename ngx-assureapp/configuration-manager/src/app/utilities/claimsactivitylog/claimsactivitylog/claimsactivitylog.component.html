@@ -1,0 +1,24 @@
+<dxc-modal-form [formName]="claimsActivityLogForm" [ariaLabel]="resources | resource: 'lblHeader'" novalidate>
+  <div class="form-group" [formGroup]="claimsActivityLogForm">
+    <div class="col-12 card-body-right-conten">
+      <div class="card  claims-content-section card-content-align sys-content-main">
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-12">
+              <dxc-crud-table #crudgridcomponent formControlName="claimsActivityLogs" [columns]="columns"
+                dataNodeName="claimsActivityLogs" [editableColumns]="upsertFields" 
+                [isAddRequired]="allowUpdate" [columnWidth]="resourceWidth" [sourceRequest]="claimsActivityLogReq"
+                [createRequest]="claimsActivityLogCreateReq" [deleteRequest]="claimsActivityLogDeleteRequest"
+                [editRequest]="claimsActivityLogUpdateReq" [searchable]="true" [notification]=""
+                [isPopupVisible]="false" [parentForm]="claimsActivityLogForm" [isEditRequired]="allowUpdate"
+                [maxChar]="23" uniqueIdentifier="logId" [isDeleteRequired]="allowUpdate"
+                [requiredField]="['tableNameField','operationField']" [resource]="message"
+                (formControlUpdater)="formControlUpdater($event)">
+              </dxc-crud-table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</dxc-modal-form>
