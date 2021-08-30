@@ -23,7 +23,7 @@
     <div class="col-md-12">
       <div>
         <dxc-crud-table #crudgridcomponent dataNodeName="mmseaList" formControlName="mmseaMedicareList"
-          [columns]="columns" [editableColumns]="editableColumnsArray" [editMode]="'popup'"
+          [columns]="columns" [editableColumns]="editableColumnsArray" [editMode]="'popup'" [gridToolbar]="gridToolbarList"
           [label]="resources | resource: 'lblSectionMmseaMedicare'" (formControlUpdater)="formControlUpdater($event)"
           uniqueIdentifier="entMMSEARowID" [resource]="message" [parentForm]="parentFormGroup"
           [sourceRequest]="mMSEAMedicareGetRequest">
