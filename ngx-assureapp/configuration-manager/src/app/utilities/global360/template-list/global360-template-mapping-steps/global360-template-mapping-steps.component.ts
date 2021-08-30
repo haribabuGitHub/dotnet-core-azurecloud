@@ -2,7 +2,7 @@ import { Component, OnInit, Input, ChangeDetectorRef, ViewChild } from '@angular
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Global360DataService } from './../../helper.service';
 import { MessageService } from './../../../../message.service';
-import { IFieldsBaseProperties, EFieldsType, EAction, IDropdownOption, ICodes, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
+import { IFieldsBaseProperties, EFieldsType, EAction, IDropdownOption, ICodes, ConfigurationsetupService, Button } from '@dxc-technology/halstack-angular';
 import { DxcCrudTableComponent } from '@dxc-technology/halstack-angular';
 import { List } from 'immutable';
 import { HttpClient } from '@angular/common/http';
@@ -39,7 +39,7 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
   gridResource: { [key: string]: string } = {};
   gridEditableColumns: List<IFieldsBaseProperties> = List([]);
   useDefaultValue: boolean = false;
-  gridToolbarList: List<any>;
+  gridToolbarList: List<Button>;
   dxcFieldsOptions: IDropdownOption[] = [optPleaseSelect];
   stepsOptions: IDropdownOption[] = [optPleaseSelect];
   previousDxcFieldValue: any;
@@ -481,27 +481,31 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
   }
 
   private setGridToolbar() {
-    this.gridToolbarList = List<any>([
+    this.gridToolbarList = List<Button>([
       {
       rel: 'add',
       title: this.config.configservice.Resource?.add,
       iconName: 'add',
-      label: this.config.configservice.Resource?.add
+      label: this.config.configservice.Resource?.add,
+      order: 1
     }, {   
       rel: 'edit',
       title: this.config.configservice.Resource?.gridRowEdit,
       iconName: 'mode_edit',
-      label: this.config.configservice.Resource?.gridRowEdit
+      label: this.config.configservice.Resource?.gridRowEdit,
+      order: 2
     }, {   
       rel: 'delete',
       title: this.config.configservice.Resource?.gridRowDelete,
       iconName: 'delete',
-      label: this.config.configservice.Resource?.gridRowDelete
+      label: this.config.configservice.Resource?.gridRowDelete,
+      order: 3
     }, {   
       rel: 'reload',
       title: this.config.configservice.Resource?.tltrefresh,
       iconName: 'restore',
-      label: this.config.configservice.Resource?.tltrefresh
+      label: this.config.configservice.Resource?.tltrefresh,
+      order: 4
     }]);
   }
 

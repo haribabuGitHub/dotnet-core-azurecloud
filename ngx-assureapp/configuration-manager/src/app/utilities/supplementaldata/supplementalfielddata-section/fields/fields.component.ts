@@ -3,7 +3,7 @@ import {
   fieldListUrl, fieldCreateUrl, MessageService, IRequest, EMethod, IFieldsBaseProperties,
   EFieldsType, ICheckboxProperties, ITextAreaInputProperties, ICodeLookupProperties, EAction, IOrghLookupProperties,
   IDropdownProperties, ITextInputProperties, ELookupType, Mode, GridMode, baseCodesPath, supplementalfieldsURL,
-  baseGridStatePath, DefaultColumnSize, ConfigurationsetupService
+  baseGridStatePath, DefaultColumnSize, ConfigurationsetupService, Button
 } from '@dxc-technology/halstack-angular';
 import { SupplementalDataService } from './../../helper.service';
 import { FormBuilder, FormGroup, FormControl, ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
@@ -111,7 +111,7 @@ export class FieldsComponent implements OnInit, OnChanges {
   isSuppDateUpdated: boolean;
   pageId: number;
   allowedLevel: string;
-  gridToolbarList: List<any>;
+  gridToolbarList: List<Button>;
   @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: DxcCrudTableComponent;
 
   constructor(private cdr: ChangeDetectorRef,
@@ -2283,13 +2283,14 @@ export class FieldsComponent implements OnInit, OnChanges {
   }
 
   private setGridToolbar() {
-    this.gridToolbarList = List<any>([
+    this.gridToolbarList = List<Button>([
       {
         rel: 'edit',
         title: this.config.configservice.Resource?.gridRowEdit,
         iconName: 'mode_edit',
         label: this.config.configservice.Resource?.gridRowEdit,
-        request: this.kCreateRequest
+        request: this.kCreateRequest,
+        order: 2
       }]);
     if (this.addRequired) {
       this.gridToolbarList = this.gridToolbarList.push({   
@@ -2297,14 +2298,16 @@ export class FieldsComponent implements OnInit, OnChanges {
         title: this.config.configservice.Resource?.add,
         iconName: 'add',
         label: this.config.configservice.Resource?.add,
-        request: this.kCreateRequest
+        request: this.kCreateRequest,
+        order: 1
       });
 
       this.gridToolbarList = this.gridToolbarList.push({   
         rel: 'reload',
         title: this.config.configservice.Resource?.tltrefresh,
         iconName: 'restore',
-        label: this.config.configservice.Resource?.tltrefresh
+        label: this.config.configservice.Resource?.tltrefresh,
+        order: 3
       });
     }
   }

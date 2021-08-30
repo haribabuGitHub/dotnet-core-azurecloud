@@ -1,5 +1,5 @@
 import { Router, ActivatedRoute } from '@angular/router';
-import { indexListUrl, indexCreateUrl, MessageService, IRequest, EMethod, IFieldsBaseProperties, EFieldsType, EAction, IDropdownProperties, ITextInputProperties, DefaultColumnSize, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
+import { indexListUrl, indexCreateUrl, MessageService, IRequest, EMethod, IFieldsBaseProperties, EFieldsType, EAction, IDropdownProperties, ITextInputProperties, DefaultColumnSize, ConfigurationsetupService, Button } from '@dxc-technology/halstack-angular';
 import { SupplementalDataService } from './../../helper.service';
 import { FormGroup, FormBuilder } from '@angular/forms';
 import { Component, OnInit, Input, SimpleChanges, OnChanges, ChangeDetectorRef, ViewChild } from '@angular/core';
@@ -57,7 +57,7 @@ export class IndexesComponent implements OnInit, OnChanges {
   getIndexesSubscription: Subscription;
   addRequired: boolean;
   pageId: number;
-  gridToolbarList: List<any>;
+  gridToolbarList: List<Button>;
 
   constructor(private cdr: ChangeDetectorRef, private helper: SupplementalDataService, private config: ConfigurationsetupService, private messageService: MessageService, private route: ActivatedRoute, private router: Router,
     private fb: FormBuilder) {
@@ -288,12 +288,14 @@ export class IndexesComponent implements OnInit, OnChanges {
       title: this.config.configservice.Resource?.add,
       iconName: 'add',
       label: this.config.configservice.Resource?.add,
-      request: this.fkCreateRequest
+      request: this.fkCreateRequest,
+      order: 1
     }, {   
       rel: 'reload',
       title: this.config.configservice.Resource?.tltrefresh,
       iconName: 'restore',
-      label: this.config.configservice.Resource?.tltrefresh
+      label: this.config.configservice.Resource?.tltrefresh,
+      order: 2
     }]);
   }
 

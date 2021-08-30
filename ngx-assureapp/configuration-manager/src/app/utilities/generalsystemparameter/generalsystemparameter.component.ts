@@ -1,8 +1,8 @@
 import { MatTabGroup, MatTabHeader, MatTab } from '@angular/material/tabs';
 import { MessageService } from './../../message.service';
-import { DxcResizeService, DxcConfirmationDialogService, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
+import { DxcResizeService, DxcConfirmationDialogService, ConfigurationsetupService, Button } from '@dxc-technology/halstack-angular';
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
-import { List } from 'immutable';
+import { List, OrderedMap } from 'immutable';
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
 import { GeneralsystemparameterService } from './helper.service';
 import { delay } from 'rxjs/operators';
@@ -24,7 +24,7 @@ enum Tab {
 export class GeneralsystemparameterComponent implements OnInit {
   resources: any;
   isDivVisible = false;
-  toolbarList: Array<any>;
+  toolbarList: List<Button>;
   isformValid = true;
   isFormDataLoaded = false;
   systemSectionList: List<any>;
@@ -138,7 +138,7 @@ export class GeneralsystemparameterComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.toolbarList = [{ rel: 'SAVE', title: 'Save' }];
+    this.toolbarList = List([{ rel: 'SAVE', title: 'Save', iconName: 'save', order: 1 }]);
     this.claimsForm = this.helper.createFormBuilder();
     this.helper.getResource().subscribe((response) => {
       this.resources = response._embedded.pageResources;
@@ -147,9 +147,13 @@ export class GeneralsystemparameterComponent implements OnInit {
     this.helper.getSettings().subscribe((response) => {
       this.helper.setFormBuilder(response);
       if (response._options && response._options.links) {
-        this.toolbarList = [];
+        this.toolbarList = List();
+        let counter = 1;
         response._options.links.forEach(link => {
-          this.toolbarList.push(link);
+          link.hidden = link.rel?.toLowerCase() == 'save';
+          link.iconName = link.rel?.toLowerCase();
+          link.order = counter++;
+          this.toolbarList = this.toolbarList.push(link);
         });
       }
       this.bindControl(response);

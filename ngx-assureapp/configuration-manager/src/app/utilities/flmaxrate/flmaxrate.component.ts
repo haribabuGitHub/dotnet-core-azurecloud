@@ -10,7 +10,8 @@ import {
   DefaultColumnSize,
   flmaxrateURL,
   flmaxrateUpdateandDeleteURL,
-  ConfigurationsetupService
+  ConfigurationsetupService,
+  Button
 } from '@dxc-technology/halstack-angular';
 import {
   FLMaxRateService
@@ -73,7 +74,7 @@ export class FlmaxrateComponent implements OnInit, OnDestroy {
   dataSubscription: Subscription;
   allowUpdate: boolean = false;
   columns: Array<string>;
-  gridToolbarList: List<any>;
+  gridToolbarList: List<Button>;
 
   constructor(private helper: FLMaxRateService, private messageService: MessageService, private config: ConfigurationsetupService, private fb: FormBuilder) {
     this.flMaxRateReq.url = this.helper.getUtilityPath(flmaxrateURL)
@@ -187,33 +188,37 @@ export class FlmaxrateComponent implements OnInit, OnDestroy {
   }
 
   private setGridToolbar() {
-    this.gridToolbarList = List<any>([
+    this.gridToolbarList = List<Button>([
       {   
       rel: 'add',
       title: this.config.configservice.Resource?.add,
       iconName: 'add',
       label: this.config.configservice.Resource?.add,
-      request: this.flMaxRateCreateReq
+      request: this.flMaxRateCreateReq,
+      order: 0
     },
     {   
       rel: 'edit',
       title: this.config.configservice.Resource?.gridRowEdit,
       iconName: 'mode_edit',
       label: this.config.configservice.Resource?.gridRowEdit,
-      request: this.flMaxRateUpdateReq
+      request: this.flMaxRateUpdateReq,
+      order: 1
     },
     {   
       rel: 'delete',
       title: this.config.configservice.Resource?.gridRowDelete,
       iconName: 'delete',
       label: this.config.configservice.Resource?.gridRowDelete,
-      request: this.flMaxRateDeleteRequest
+      request: this.flMaxRateDeleteRequest,
+      order: 3
     },
     {   
       rel: 'reload',
       title: this.config.configservice.Resource?.tltrefresh,
       iconName: 'restore',
-      label: this.config.configservice.Resource?.tltrefresh
+      label: this.config.configservice.Resource?.tltrefresh,
+      order: 4
     }]);
   }
 }

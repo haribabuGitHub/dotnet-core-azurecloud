@@ -4,7 +4,7 @@ import { FormBuilder, FormGroup, Validators, FormControl } from "@angular/forms"
 import { List } from 'immutable';
 import { MessageService } from './../../message.service';
 import { Observable, Subscription } from 'rxjs';
-import { DxcConfirmationDialogService } from '@dxc-technology/halstack-angular';
+import { Button, DxcConfirmationDialogService } from '@dxc-technology/halstack-angular';
 import { MatTabGroup } from '@angular/material/tabs';
 import { MatTabHeader } from '@angular/material/tabs';
 import { MatTab } from '@angular/material/tabs/tab';
@@ -43,7 +43,7 @@ export class CodeRelationshipComponent implements OnInit {
   lblrelated: string;
   successmessage: string;
   searchTerm = '';
-  toolbarList: Array<any>;
+  toolbarList: List<Button>;
   public claimsForm: FormGroup;
   relationshipTypeSubscription: Subscription;
   codeListTypesSubscription: Subscription;
@@ -84,7 +84,7 @@ export class CodeRelationshipComponent implements OnInit {
   }
   ngOnInit() {
     this.claimsForm = this.createFormBuilder();
-    this.toolbarList = [{ rel: 'SAVE', title: 'Save' }];
+    this.toolbarList = List([{ rel: 'SAVE', title: 'Save', iconName: 'save', order: 1 }]);
     this.codeRelationDataService.getResource().subscribe((data: any) => {
       this.lbl_RelationshipType = data._embedded.pageResources.lblRelationshipType.description;
       this.lbl_relationshipSubType = data._embedded.pageResources.lblRelationshipSubType.description;
@@ -97,25 +97,29 @@ export class CodeRelationshipComponent implements OnInit {
       this.successmessage = data._embedded.pageResources.savedsuccessfully.description;
       this.mlResources = data._embedded.pageResources;
     });
-    return this.codeRelationDataService.CodeRelationships().subscribe((data: any) => {
-      this.setFormBuilder(data);
-      if (data._options && data._options.links) {
-        this.toolbarList = [];
-        data._options.links.forEach(link => {
-          this.toolbarList.push(link);
+    return this.codeRelationDataService.CodeRelationships().subscribe((response: any) => {
+      this.setFormBuilder(response);
+      if (response._options && response._options.links) {
+        this.toolbarList = List();
+        let counter = 1;
+        response._options.links.forEach(link => {
+          link.hidden = link.rel?.toLowerCase() == 'save';
+          link.iconName = link.rel?.toLowerCase();
+          link.order = counter++;
+          this.toolbarList = this.toolbarList.push(link);
         });
       };
-      this.relationshipTypeList = data.relationshipTypeList;
-      this.relationshipSubTypeList = data.relationshipSubTypeList;
-      this.claimTypeCodeList = data.claimTypeCodeList;
-      this.availableLossComponentsList = data.availableLossComponentsList;
-      this.relatedLossComponentsList = data.relatedLossComponentsList;
-      this.mappingWith = data.mappingWith;
-      this.mappingTo = data.mappingTo;
-      this.coverageToRsvTypeShortId = data.coverageToRsvTypeShortId;
-      this.coverageToTransTypeShortId = data.coverageToTransTypeShortId;
-      this.pageData = data;
-      this.selectedRelationship = this.getSelectedLabel(this.relationshipTypeList,  this.claimsForm.get('relationshipType').value);
+      this.relationshipTypeList = response.relationshipTypeList;
+      this.relationshipSubTypeList = response.relationshipSubTypeList;
+      this.claimTypeCodeList = response.claimTypeCodeList;
+      this.availableLossComponentsList = response.availableLossComponentsList;
+      this.relatedLossComponentsList = response.relatedLossComponentsList;
+      this.mappingWith = response.mappingWith;
+      this.mappingTo = response.mappingTo;
+      this.coverageToRsvTypeShortId = response.coverageToRsvTypeShortId;
+      this.coverageToTransTypeShortId = response.coverageToTransTypeShortId;
+      this.pageData = response;
+      this.selectedRelationship = this.getSelectedLabel(this.relationshipTypeList, this.claimsForm.get('relationshipType').value);
       this.selectedSubRelationship = this.getSelectedLabel(this.relationshipSubTypeList, this.claimsForm.get('relationshipSubType').value);
     })
   };
@@ -146,7 +150,7 @@ export class CodeRelationshipComponent implements OnInit {
     else {
       this.GetRelationShipData(id);
     }
-    
+
     this.selectedRelationship = this.getSelectedLabel(this.relationshipTypeList, id);
   }
 

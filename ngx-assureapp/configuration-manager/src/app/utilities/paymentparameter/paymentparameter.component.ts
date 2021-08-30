@@ -2,12 +2,12 @@ import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
 import { List } from 'immutable';
 import { delay } from 'rxjs/operators';
-import { Subscription} from 'rxjs'
+import { Subscription } from 'rxjs'
 import { MatTabGroup, MatTabHeader, MatTab } from '@angular/material/tabs';
 
 //import { GlobalSearchService } from './../../core/services/global-search.service';
 import { PaymentParameterService } from './helper.service';
-import { MessageService, DxcResizeService, ConfigurationsetupService, DxcConfirmationDialogService } from '@dxc-technology/halstack-angular';
+import { MessageService, DxcResizeService, ConfigurationsetupService, DxcConfirmationDialogService, Button } from '@dxc-technology/halstack-angular';
 
 enum Tab {
   check,
@@ -24,8 +24,8 @@ enum Tab {
 })
 export class PaymentparameterComponent implements OnInit {
   @Input() functionToCall: Function;
-  @ViewChild('sectionwithcrudgrid', {static: false}) sectionWithCrudGrid: any;
-  @ViewChild('tabs', {static: false}) tabs: MatTabGroup;
+  @ViewChild('sectionwithcrudgrid', { static: false }) sectionWithCrudGrid: any;
+  @ViewChild('tabs', { static: false }) tabs: MatTabGroup;
 
   public claimsForm: FormGroup;
   resources: any;
@@ -37,17 +37,17 @@ export class PaymentparameterComponent implements OnInit {
   currentSelectionSection: any;
   selectedSectionName = '';
   isFormDataLoaded = false;
-  toolbarList: Array<any>;
+  toolbarList: List<Button>;
   hideSection = false;
   size;
   searchTerm = '';
   searchConfig = { separateWordSearch: false };
   isformValid = true;
-  resourceSubscription:Subscription;
-  getPaymentDataSubscription:Subscription;
-  savePaymentDataSubscription:Subscription = new Subscription();
-  private currentSubSection:any;
-  private options:any;
+  resourceSubscription: Subscription;
+  getPaymentDataSubscription: Subscription;
+  savePaymentDataSubscription: Subscription = new Subscription();
+  private currentSubSection: any;
+  private options: any;
 
   constructor(private fb: FormBuilder, private helper: PaymentParameterService, private messageService: MessageService,
     private resizeSvc: DxcResizeService, private config: ConfigurationsetupService, private confirmationDialogService: DxcConfirmationDialogService
@@ -69,16 +69,20 @@ export class PaymentparameterComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.toolbarList = [{ rel: 'SAVE', title: 'Save' }];
     this.claimsForm = this.helper.createFormBuilder();
     this.resourceSubscription = this.helper.getResource().subscribe((response) => {
       this.resources = response._embedded.pageResources;
     });
+
     this.getPaymentDataSubscription = this.helper.getSettings().subscribe((response) => {
       if (response._options && response._options.links) {
-        this.toolbarList = [];
+        this.toolbarList = List();
+        let counter = 1;
         response._options.links.forEach(link => {
-          this.toolbarList.push(link);
+          link.hidden = link.rel?.toLowerCase() == 'save';
+          link.iconName = link.rel?.toLowerCase();
+          link.order = counter++;
+          this.toolbarList = this.toolbarList.push(link);
         });
       }
       this.bindControlOptions(this.resources);
@@ -97,8 +101,8 @@ export class PaymentparameterComponent implements OnInit {
     });
   }
 
-  ngAfterViewInit(){
-    if(this.tabs){
+  ngAfterViewInit() {
+    if (this.tabs) {
       this.tabs._handleClick = this.interceptTabChange.bind(this);
     }
   }
@@ -150,16 +154,16 @@ export class PaymentparameterComponent implements OnInit {
   }
 
   selectedSection = (item) => {
-    if(!(this.sectionWithCrudGrid && this.sectionWithCrudGrid.crudGridComponent && this.sectionWithCrudGrid.crudGridComponent.claimsForm.dirty)){
+    if (!(this.sectionWithCrudGrid && this.sectionWithCrudGrid.crudGridComponent && this.sectionWithCrudGrid.crudGridComponent.claimsForm.dirty)) {
       this.selectedSectionName = item.name;
       this.currentSubSection = Object.assign({}, item);
-    }else{
+    } else {
       this.confirmationDialogService.confirm(this.options);
       this.confirmationDialogService.confirmed().subscribe(confirmed => {
         if (confirmed) {
           this.selectedSectionName = item.name;
           this.currentSubSection = Object.assign({}, item);
-        }else{
+        } else {
           this.currentSelectionSection = Object.assign({}, this.currentSubSection ? this.currentSubSection : this.currentSelectionSection);
         }
       });
@@ -170,15 +174,15 @@ export class PaymentparameterComponent implements OnInit {
 
   submit = (action) => {
     if (this.claimsForm.dirty) {
-      if(this.sectionWithCrudGrid && (this.sectionWithCrudGrid.constructor.name.toLowerCase() == "paymentnotificationsectioncomponent" || this.sectionWithCrudGrid.constructor.name.toLowerCase() == "checkoutputsectioncomponent")
-      && this.sectionWithCrudGrid && this.sectionWithCrudGrid.crudGridComponent && this.sectionWithCrudGrid.crudGridComponent.claimsForm.dirty){
+      if (this.sectionWithCrudGrid && (this.sectionWithCrudGrid.constructor.name.toLowerCase() == "paymentnotificationsectioncomponent" || this.sectionWithCrudGrid.constructor.name.toLowerCase() == "checkoutputsectioncomponent")
+        && this.sectionWithCrudGrid && this.sectionWithCrudGrid.crudGridComponent && this.sectionWithCrudGrid.crudGridComponent.claimsForm.dirty) {
         this.confirmationDialogService.confirm(this.options);
         this.confirmationDialogService.confirmed().subscribe(confirmed => {
           if (confirmed) {
             this.postForm();
           }
         });
-      }else{
+      } else {
         this.postForm();
       }
     }
@@ -191,7 +195,7 @@ export class PaymentparameterComponent implements OnInit {
   }
 
   private interceptTabChange(tab: MatTab, tabHeader: MatTabHeader, idx: number) {
-    if(this.sectionWithCrudGrid && this.sectionWithCrudGrid.crudGridComponent && this.sectionWithCrudGrid.crudGridComponent.claimsForm.dirty){
+    if (this.sectionWithCrudGrid && this.sectionWithCrudGrid.crudGridComponent && this.sectionWithCrudGrid.crudGridComponent.claimsForm.dirty) {
       this.confirmationDialogService.confirm(this.options);
       let tabArguments = arguments;
       this.confirmationDialogService.confirmed().subscribe(confirmed => {
@@ -199,12 +203,12 @@ export class PaymentparameterComponent implements OnInit {
           return MatTabGroup.prototype._handleClick.apply(this.tabs, tabArguments);
         }
       });
-    }else{
+    } else {
       MatTabGroup.prototype._handleClick.apply(this.tabs, arguments);
     }
   }
 
-  private postForm(){
+  private postForm() {
     if (this.claimsForm.invalid) {
       Object.keys(this.claimsForm.controls).forEach((key) => {
         if (this.claimsForm.controls[key].status !== 'VALID' && this.claimsForm.controls[key].errors != null) {
@@ -223,11 +227,11 @@ export class PaymentparameterComponent implements OnInit {
     const setting = this.claimsForm.getRawValue();
     this.savePaymentDataSubscription = this.helper.save(setting).subscribe((response) => {
       if (response !== undefined && response !== null && response.errors !== undefined && (response.errors === null || response.errors.length === 0)) {
-        if(this.sectionWithCrudGrid && this.sectionWithCrudGrid.saveFKGrid)
+        if (this.sectionWithCrudGrid && this.sectionWithCrudGrid.saveFKGrid)
           this.sectionWithCrudGrid.saveFKGrid();
-        else if(this.sectionWithCrudGrid && this.sectionWithCrudGrid.saveScheduleDateGrid)
+        else if (this.sectionWithCrudGrid && this.sectionWithCrudGrid.saveScheduleDateGrid)
           this.sectionWithCrudGrid.saveScheduleDateGrid();
-        else{
+        else {
           this.claimsForm.markAsPristine();
           this.claimsForm.markAsUntouched();
           this.messageService.Success(this.resources.saveSuccessMsg.description);
@@ -293,18 +297,18 @@ export class PaymentparameterComponent implements OnInit {
 
     // Disbale/Enable PaySupChain
     let accessGrpApprove = this.claimsForm.controls["accessGrpApprove"];
-    if(this.claimsForm.value.supervisoryApproval) {
+    if (this.claimsForm.value.supervisoryApproval) {
       accessGrpApprove.enable()
-    }else{
+    } else {
       accessGrpApprove.disable();
       accessGrpApprove.setValue(false);
     }
 
     // Disbale/Enable suppervisory approval group
     let accessGroupApproveReserve = this.claimsForm.controls["accessGroupApproveReserve"];
-    if(this.claimsForm.value.useSupAppReserves){
+    if (this.claimsForm.value.useSupAppReserves) {
       accessGroupApproveReserve.enable()
-    }else{
+    } else {
       accessGroupApproveReserve.disable();
       accessGroupApproveReserve.setValue(false);
     }

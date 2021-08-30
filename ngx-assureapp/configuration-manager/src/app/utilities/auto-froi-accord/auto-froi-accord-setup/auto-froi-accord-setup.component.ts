@@ -1,10 +1,11 @@
 import { Component, OnInit, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormControl } from "@angular/forms";
-import { DxcConfirmationDialogService, MessageService } from '@dxc-technology/halstack-angular';
+import { Button, DxcConfirmationDialogService, MessageService } from '@dxc-technology/halstack-angular';
 import { MatTabGroup, MatTabHeader, MatTab } from '@angular/material/tabs';
 import { AutoFroiAccordDataService } from '../helper.service';
 import { pipe, Subscription } from 'rxjs';
 import { take } from 'rxjs/operators';
+import { List } from 'immutable';
 
 @Component({
   selector: 'app-auto-froi-accord-setup',
@@ -15,7 +16,7 @@ import { take } from 'rxjs/operators';
 })
 export class AutoFroiAccordSetupComponent implements OnInit, OnDestroy {
   public claimsForm: FormGroup;
-  toolbarList: Array<any>;
+  toolbarList: List<Button>;
   mlResources: any;
   pageData: any;
   dataSubscription: Subscription;
@@ -68,7 +69,7 @@ export class AutoFroiAccordSetupComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.claimsForm = this.createFormBuilder();
-    this.toolbarList = [{ rel: 'SAVE', title: 'Save' }];
+    this.toolbarList = List([{ rel: 'SAVE', title: 'Save', iconName: 'save', order: 1 }]);
 
     this.resourceSubscription = this.autoFroiAccordDataService.getResource().pipe(take(1)).subscribe((data: any) => {
       this.lblheader = data._embedded.pageResources.lblheader.description;
@@ -81,16 +82,20 @@ export class AutoFroiAccordSetupComponent implements OnInit, OnDestroy {
       this.mlResources = data._embedded.pageResources;
     });
 
-    this.dataSubscription = this.autoFroiAccordDataService.AutoFroiAccordSetup().pipe(take(1)).subscribe((data: any) => {
-      if (data._options && data._options.links) {
-        this.toolbarList = [];
-        data._options.links.forEach(link => {
-          this.toolbarList.push(link);
+    return this.autoFroiAccordDataService.AutoFroiAccordSetup().subscribe((response: any) => {
+      if (response._options && response._options.links) {
+        this.toolbarList = List();
+        let counter = 1;
+        response._options.links.forEach(link => {
+          link.hidden = link.rel?.toLowerCase() == 'save';
+          link.iconName = link.rel?.toLowerCase();
+          link.order = counter++;
+          this.toolbarList = this.toolbarList.push(link);
         });
       };
-      this.availableLossComponentsList = data.excAdjustersList;
-      this.relatedLossComponentsList = data.incAdjustersList;
-      this.setFormBuilder(data);
+      this.availableLossComponentsList = response.excAdjustersList;
+      this.relatedLossComponentsList = response.incAdjustersList;
+      this.setFormBuilder(response);
     })
   };
 
@@ -105,8 +110,8 @@ export class AutoFroiAccordSetupComponent implements OnInit, OnDestroy {
   }
 
   setFormBuilder(value) {
-    this.claimsForm.get('chkEmailFroi').setValue(value.chkEmailFroi == 'False'? false: true);
-    this.claimsForm.get('chkEmailAcord').setValue(value.chkEmailAcord == 'False'? false: true);
+    this.claimsForm.get('chkEmailFroi').setValue(value.chkEmailFroi == 'False' ? false : true);
+    this.claimsForm.get('chkEmailAcord').setValue(value.chkEmailAcord == 'False' ? false : true);
     this.claimsForm.get('emailFrom').setValue(value.emailFrom == false ? '' : value.emailFrom);
   }
 
@@ -117,8 +122,8 @@ export class AutoFroiAccordSetupComponent implements OnInit, OnDestroy {
         errors: [],
         excAdjustersList: this.availableLossComponentsList,
         incAdjustersList: this.relatedLossComponentsList,
-        chkEmailAcord: this.claimsForm.value.chkEmailAcord == true ? 'True' :'False',
-        chkEmailFroi: this.claimsForm.value.chkEmailFroi== true ? 'True' :'False',
+        chkEmailAcord: this.claimsForm.value.chkEmailAcord == true ? 'True' : 'False',
+        chkEmailFroi: this.claimsForm.value.chkEmailFroi == true ? 'True' : 'False',
         emailFrom: this.claimsForm.value.emailFrom,
       }
       this.saveSubscription = this.autoFroiAccordDataService.SaveAutoFroiAccordSetup(postData).pipe(take(1)).subscribe((data: any) => {

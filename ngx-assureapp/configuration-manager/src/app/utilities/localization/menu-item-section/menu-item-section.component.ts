@@ -4,7 +4,7 @@ import { LocalizationService } from './../helper.service';
 import { List } from 'immutable';
 import { Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
-import { DxcConfirmationDialogService, EAction, EFieldsType, EMethod, IFieldsBaseProperties, IRequest, ITextInputProperties, MessageService, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
+import { DxcConfirmationDialogService, EAction, EFieldsType, EMethod, IFieldsBaseProperties, IRequest, ITextInputProperties, MessageService, ConfigurationsetupService, Button } from '@dxc-technology/halstack-angular';
 
 const resEditReq: IRequest = {
   url: '',
@@ -36,8 +36,8 @@ export class MenuItemSectionComponent implements OnInit {
   uxRootsHeader: { [key: string]: string };
   listOfMenu: { [key: string]: string };
   resourceInstance: any;
-  toolbarList: Array<any>;
-  gridToolbarList: List<any>;
+  toolbarList: List<Button>;
+  gridToolbarList: List<Button>;
 
   constructor(private helper: LocalizationService,
     private messageService: MessageService,
@@ -56,7 +56,7 @@ export class MenuItemSectionComponent implements OnInit {
     this.uxRootsHeader = {
       resourceValue: this.resources.msgUxMdiRoots.description
     }
-    this.toolbarList = [{ rel: 'SAVE', title: this.resources.ttSave.description }];
+    this.toolbarList = List<Button>([{ rel: 'SAVE', title: this.resources.ttSave.description, iconName: 'save', order: 1 }]);
     this.listOfMenu = {
       resourceValue: this.resources.msgHeaderListMenu.description
     }
@@ -273,13 +273,14 @@ export class MenuItemSectionComponent implements OnInit {
   ]);
 
   private setGridToolbar() {
-    this.gridToolbarList = List<any>([
-      {  
+    this.gridToolbarList = List<Button>([
+      {
       rel: 'edit',
       title: this.config.configservice.Resource?.gridRowEdit,
       iconName: 'mode_edit',
       label: this.config.configservice.Resource?.gridRowEdit,
-      request: this.resourceEditRequest
+      request: this.resourceEditRequest,
+      order: 1
     }]);
   }
 

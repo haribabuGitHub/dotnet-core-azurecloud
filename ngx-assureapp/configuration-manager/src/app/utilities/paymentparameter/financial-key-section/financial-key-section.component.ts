@@ -5,7 +5,7 @@ import {
   IRequest, EMethod, IDropdownProperties, ICheckboxProperties, ICodeLookupProperties, IFieldsBaseProperties,
   EFieldsType, EAction, ELookupType, Mode, GridMode,
   financialkeydeleteURL, financialkeyURL, financialkeyControlDataURL, financiallistURL, baseCodesPath, financialKeySetingURL,
-  MessageService, ConfigurationsetupService
+  MessageService, ConfigurationsetupService, Button
 } from '@dxc-technology/halstack-angular';
 import { DxcCrudTableComponent } from '@dxc-technology/halstack-angular';
 import { List } from 'immutable';
@@ -68,7 +68,7 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
   isformValid = true;
   savePaymentDataSubscription: Subscription;
   isFromSaveFKGrid = false;
-  gridToolbarList: List<any>;
+  gridToolbarList: List<Button>;
 
   constructor(private cdr: ChangeDetectorRef, private helper: PaymentParameterService,
     private messageService: MessageService, private config: ConfigurationsetupService
@@ -601,30 +601,34 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
   }
 
   private setGridToolbar() {
-    this.gridToolbarList = List<any>([
+    this.gridToolbarList = List<Button>([
       {
         rel: 'add',
         title: this.config.configservice.Resource?.add,
         iconName: 'add',
         label: this.config.configservice.Resource?.add,
-        request: this.fkCreateRequest
+        request: this.fkCreateRequest,
+        order: 1
       }, {
         rel: 'edit',
         title: this.config.configservice.Resource?.gridRowEdit,
         iconName: 'mode_edit',
         label: this.config.configservice.Resource?.gridRowEdit,
-        request: this.fkCreateRequest
+        request: this.fkCreateRequest,
+        order: 2
       }, {
         rel: 'delete',
         title: this.config.configservice.Resource?.gridRowDelete,
         iconName: 'delete',
         label: this.config.configservice.Resource?.gridRowDelete,
-        request: this.fkDeleteRequest
+        request: this.fkDeleteRequest,
+        order: 3
       }, {
         rel: 'reload',
         title: this.config.configservice.Resource?.tltrefresh,
         iconName: 'restore',
-        label: this.config.configservice.Resource?.tltrefresh
+        label: this.config.configservice.Resource?.tltrefresh,
+        order: 4
       }]);
   }
 

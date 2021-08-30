@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, SimpleChanges, ViewChild, OnChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { IRequest, EMethod, ITextInputProperties, IFieldsBaseProperties, EFieldsType, MessageService, DxcConfirmationDialogService, EAction, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
+import { IRequest, EMethod, ITextInputProperties, IFieldsBaseProperties, EFieldsType, MessageService, DxcConfirmationDialogService, EAction, ConfigurationsetupService, Button } from '@dxc-technology/halstack-angular';
 import { LocalizationService } from './../helper.service';
 import { List } from 'immutable';
 import { Subject } from 'rxjs';
@@ -54,7 +54,7 @@ export class SearchMessageSectionComponent implements OnInit, OnChanges {
   searchCat: number = 0;
   searchAdmCat: number = 0;
   searchGroupCat: number = 0;
-  gridToolbarList: List<any>;
+  gridToolbarList: List<Button>;
   constructor(private helper: LocalizationService, private messageService: MessageService,
     private confirmationDialogService: DxcConfirmationDialogService,
     private config: ConfigurationsetupService) {
@@ -557,13 +557,14 @@ export class SearchMessageSectionComponent implements OnInit, OnChanges {
   }
 
   private setGridToolbar() {
-    this.gridToolbarList = List<any>([
+    this.gridToolbarList = List<Button>([
       {
         rel: 'edit',
         title: this.config.configservice.Resource?.gridRowEdit,
         iconName: 'mode_edit',
         label: this.config.configservice.Resource?.gridRowEdit,
-        request: this.resourceEditRequest
+        request: this.resourceEditRequest,
+        order: 1
       }]);
   }
 }

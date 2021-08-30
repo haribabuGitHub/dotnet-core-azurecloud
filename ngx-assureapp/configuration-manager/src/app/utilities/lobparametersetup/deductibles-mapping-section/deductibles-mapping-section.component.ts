@@ -1,7 +1,7 @@
 import { HttpParams } from '@angular/common/http';
 import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { IRequest, MessageService, EMethod, baseCodesPath, ELookupType, Mode, GridMode, ICodeLookupProperties, EFieldsType, IFieldsBaseProperties, EAction, IDropdownProperties, deductibleMappingURL, deductibleMappingDeleteURL, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
+import { IRequest, MessageService, EMethod, baseCodesPath, ELookupType, Mode, GridMode, ICodeLookupProperties, EFieldsType, IFieldsBaseProperties, EAction, IDropdownProperties, deductibleMappingURL, deductibleMappingDeleteURL, ConfigurationsetupService, Button } from '@dxc-technology/halstack-angular';
 import { DxcCrudTableComponent } from '@dxc-technology/halstack-angular';
 import { List } from 'immutable';
 import { Subscription } from 'rxjs';
@@ -66,7 +66,7 @@ export class DeductiblesMappingSectionComponent implements OnInit {
   isformValid = true;
   saveSettingSubscription: Subscription;
   message: { [key: string]: string };
-  gridToolbarList: List<any>;
+  gridToolbarList: List<Button>;
   columns: string[] = ['reserveType', 'deductibleReserveType', 'reserveSubType', 'transactionType'];
 
   constructor(private helper: LobparametersetupService, private messageService: MessageService, private config: ConfigurationsetupService) {
@@ -293,25 +293,28 @@ export class DeductiblesMappingSectionComponent implements OnInit {
 
 
   private setGridToolbar() {
-    this.gridToolbarList = List<any>([
+    this.gridToolbarList = List<Button>([
       {
         rel: 'add',
         title: this.config.configservice.Resource?.add,
         iconName: 'add',
         label: this.config.configservice.Resource?.add,
-        request: this.deductibleMappingCreateRequest
+        request: this.deductibleMappingCreateRequest,
+        order: 1
       },
       {
         rel: 'delete',
         title: this.config.configservice.Resource?.gridRowDelete,
         iconName: 'delete',
         label: this.config.configservice.Resource?.gridRowDelete,
-        request: this.deductibleMappingDeleteRequest
+        request: this.deductibleMappingDeleteRequest,
+        order: 2
       }, {
         rel: 'reload',
         title: this.config.configservice.Resource?.tltrefresh,
         iconName: 'restore',
-        label: this.config.configservice.Resource?.tltrefresh
+        label: this.config.configservice.Resource?.tltrefresh,
+        order: 3
       }]);
   }
 

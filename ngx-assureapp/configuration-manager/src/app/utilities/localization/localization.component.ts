@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { ConfigurationsetupService, DxcConfirmationDialogService, EMethod, IRequest, MessageService, DxcResizeService } from '@dxc-technology/halstack-angular';
+import { ConfigurationsetupService, DxcConfirmationDialogService, EMethod, IRequest, MessageService, DxcResizeService, Button } from '@dxc-technology/halstack-angular';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { List } from 'immutable';
 import { delay } from 'rxjs/operators';
@@ -27,7 +27,6 @@ export class LocalizationComponent implements OnInit {
   currentSelectionSection: any;
   selectedSectionName = '';
   isFormDataLoaded = false;
-  toolbarList: Array<any>;
   hideSection = false;
   size;
   private options:any;
@@ -64,7 +63,6 @@ export class LocalizationComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.toolbarList = [];
     this.claimsForm = this.helper.createFormBuilder();
     this.helper.getResource().subscribe((response) => {
       this.resources = response._embedded.pageResources;

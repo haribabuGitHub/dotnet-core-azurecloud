@@ -1,7 +1,7 @@
 import { GeneralsystemparameterService } from './../helper.service';
 import {
   IRequest, EMethod, tpacodemappingURL, tpacodemappingdeleteURL, EFieldsType, IFieldsBaseProperties,
-  ITextInputProperties, EAction, MessageService, ConfigurationsetupService, DefaultColumnSize
+  ITextInputProperties, EAction, MessageService, ConfigurationsetupService, DefaultColumnSize, Button
 } from '@dxc-technology/halstack-angular';
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, ViewChild } from '@angular/core';
@@ -61,7 +61,7 @@ export class TpaImportSectionComponent implements OnInit {
   isformValid = true;
   saveGeneralSystemDataSubscription: Subscription;
   isFromSaveTPAGrid = false;
-  gridToolbarList: List<any>;
+  gridToolbarList: List<Button>;
   columns = ['tpaSystemName', 'tpaName'];
 
   private dataLoaded: boolean;
@@ -216,24 +216,27 @@ export class TpaImportSectionComponent implements OnInit {
   }
 
   private setGridToolbar() {
-    this.gridToolbarList = List<any>([
+    this.gridToolbarList = List<Button>([
       {
       rel: 'add',
       title: this.config.configservice.Resource?.add,
       iconName: 'add',
       label: this.config.configservice.Resource?.add,
-      request: this.tpaCreateReq
+      request: this.tpaCreateReq,
+      order: 1
     }, {
       rel: 'delete',
       title: this.config.configservice.Resource?.gridRowDelete,
       iconName: 'delete',
       label: this.config.configservice.Resource?.gridRowDelete,
-      request: this.tpadeleteRequest
+      request: this.tpadeleteRequest,
+      order: 2
     }, {
       rel: 'reload',
       title: this.config.configservice.Resource?.tltrefresh,
       iconName: 'restore',
-      label: this.config.configservice.Resource?.tltrefresh
+      label: this.config.configservice.Resource?.tltrefresh,
+      order: 3
     }]);
   }
 

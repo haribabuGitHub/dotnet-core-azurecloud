@@ -2,7 +2,7 @@ import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
 import { LocalizationService } from './../helper.service';
-import { IRequest, EMethod, ITextAreaInputProperties, IFieldsBaseProperties, EFieldsType, EAction, MessageService, DxcConfirmationDialogService, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
+import { IRequest, EMethod, ITextAreaInputProperties, IFieldsBaseProperties, EFieldsType, EAction, MessageService, DxcConfirmationDialogService, ConfigurationsetupService, Button } from '@dxc-technology/halstack-angular';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -32,7 +32,7 @@ export class GlobalMessageSectionComponent implements OnInit {
   tempUrl: string;
   saveResource: string;
   resourceType: string;
-  gridToolbarList: List<any>;
+  gridToolbarList: List<Button>;
   constructor(private helper: LocalizationService,
     private messageService: MessageService,
     private confirmationDialogService: DxcConfirmationDialogService,
@@ -165,13 +165,14 @@ export class GlobalMessageSectionComponent implements OnInit {
   }
 
   private setGridToolbar() {
-    this.gridToolbarList = List<any>([
+    this.gridToolbarList = List<Button>([
       {
         rel: 'edit',
         title: this.config.configservice.Resource?.gridRowEdit,
         iconName: 'mode_edit',
         label: this.config.configservice.Resource?.gridRowEdit,
-        request: this.resourceEditRequest
+        request: this.resourceEditRequest,
+        order: 1
       }]);
   }
 

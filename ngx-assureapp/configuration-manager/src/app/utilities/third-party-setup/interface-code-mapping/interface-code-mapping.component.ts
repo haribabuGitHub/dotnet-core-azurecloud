@@ -3,7 +3,7 @@ import { ThirdPartySetupDataService } from '../helper.service'
 import {
   IDropdownProperties, IFieldsBaseProperties, EFieldsType, EAction,
   IRequest, EMethod, ELookupType, Mode, GridMode,
-  DxcConfirmationDialogService, MessageService, ConfigurationsetupService
+  DxcConfirmationDialogService, MessageService, ConfigurationsetupService, Button
 } from '@dxc-technology/halstack-angular';
 import { FormBuilder, FormGroup, Validators, FormControl } from "@angular/forms";
 import { List } from 'immutable';
@@ -81,7 +81,7 @@ export class InterfaceCodeMappingComponent implements OnInit {
   codeListSubscription: Subscription;
   lblThirdPartyDisclaimer: string = '';
   isallowadd: boolean = false;
-  gridToolbarList: List<any>;
+  gridToolbarList: List<Button>;
   columns: string[] = ['tpaSysCode', 'rmCode'];
   @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: DxcCrudTableComponent;
 
@@ -351,7 +351,8 @@ export class InterfaceCodeMappingComponent implements OnInit {
         title: this.config.configservice.Resource?.gridRowDelete,
         iconName: 'delete',
         label: this.config.configservice.Resource?.gridRowDelete,
-        request: this.tpsdeleteRequest
+        request: this.tpsdeleteRequest,
+        order: 2
       }]);
     if (allowAdd) {
       this.gridToolbarList = this.gridToolbarList.push({
@@ -359,14 +360,16 @@ export class InterfaceCodeMappingComponent implements OnInit {
         title: this.config.configservice.Resource?.add,
         iconName: 'add',
         label: this.config.configservice.Resource?.add,
-        request: this.tpscreateReq
+        request: this.tpscreateReq,
+        order: 1
       });
 
       this.gridToolbarList = this.gridToolbarList.push({
         rel: 'reload',
         title: this.config.configservice.Resource?.tltrefresh,
         iconName: 'restore',
-        label: this.config.configservice.Resource?.tltrefresh
+        label: this.config.configservice.Resource?.tltrefresh,
+        order: 3
       });
     }
   }

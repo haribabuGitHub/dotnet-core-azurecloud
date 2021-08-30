@@ -4,7 +4,7 @@ import { List } from 'immutable';
 
 import {
   IDropdownProperties, IFieldsBaseProperties, EFieldsType, IUserLookupProperties,
-  ELookupType, Mode, GridMode, EUserLookupOptions, EAction, ConfigurationsetupService
+  ELookupType, Mode, GridMode, EUserLookupOptions, EAction, ConfigurationsetupService, Button
 } from '@dxc-technology/halstack-angular';
 import { DxcCrudTableComponent } from '@dxc-technology/halstack-angular';
 
@@ -22,7 +22,7 @@ export class PaymentNotificationSectionComponent implements OnInit {
 
   message: { [key: string]: string };
   columns: string[] = ['userName', 'lineOfBusiness', 'notifyPeriod', 'criteriaDate'];
-  gridToolbarList: List<any>;
+  gridToolbarList: List<Button>;
   constructor(private config: ConfigurationsetupService) {
     this.setGridToolbar();
   }
@@ -173,22 +173,25 @@ export class PaymentNotificationSectionComponent implements OnInit {
   }
 
   private setGridToolbar() {
-    this.gridToolbarList = List<any>([
+    this.gridToolbarList = List<Button>([
       {
         rel: 'add',
         title: this.config.configservice.Resource?.add,
         iconName: 'add',
-        label: this.config.configservice.Resource?.add
+        label: this.config.configservice.Resource?.add,
+        order: 1
       }, {
         rel: 'delete',
         title: this.config.configservice.Resource?.gridRowDelete,
         iconName: 'delete',
-        label: this.config.configservice.Resource?.gridRowDelete
+        label: this.config.configservice.Resource?.gridRowDelete,
+        order: 2
       }, {
         rel: 'reload',
         title: this.config.configservice.Resource?.tltrefresh,
         iconName: 'restore',
-        label: this.config.configservice.Resource?.tltrefresh
+        label: this.config.configservice.Resource?.tltrefresh,
+        order: 3
       }]);
   }
 

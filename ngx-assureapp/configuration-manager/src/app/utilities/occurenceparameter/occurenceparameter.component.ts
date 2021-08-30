@@ -2,7 +2,7 @@ import { Component, OnInit, Input, ViewChild, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { MatTabGroup } from '@angular/material/tabs';
 import { OccurenceParameterService } from './helper.service';
-import { MessageService, DxcResizeService, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
+import { MessageService, DxcResizeService, ConfigurationsetupService, Button } from '@dxc-technology/halstack-angular';
 import { Subject, Subscription} from 'rxjs'
 import { List } from 'immutable';
 import { delay, takeUntil } from 'rxjs/operators';
@@ -25,7 +25,7 @@ export class OccurenceparameterComponent implements OnInit,OnDestroy {
   public claimsForm: FormGroup;
   lblheader: string = '';
   resources: any;
-  toolbarList: Array<any>;
+  toolbarList: List<Button>;
   resourceSubscription:Subject<boolean> = new Subject();
   tabList = Tab;
   searchTerm = '';
@@ -58,7 +58,6 @@ export class OccurenceparameterComponent implements OnInit,OnDestroy {
     }
 
   ngOnInit() {
-    this.toolbarList = [{ rel: 'SAVE', title: 'Save' }];
     this.claimsForm = this.helper.createFormBuilder();
     this.helper.getResource().pipe(takeUntil(this.resourceSubscription))
     .subscribe((response) => {
@@ -75,9 +74,13 @@ export class OccurenceparameterComponent implements OnInit,OnDestroy {
     this.helper.getSettings().pipe(takeUntil(this.resourceSubscription)).
     subscribe((response) => {
       if (response._options && response._options.links) {
-        this.toolbarList = [];
+        this.toolbarList = List();
+        let counter = 1;
         response._options.links.forEach(link => {
-          this.toolbarList.push(link);
+          link.hidden = link.rel?.toLowerCase() == 'save';
+          link.iconName = link.rel?.toLowerCase();
+          link.order = counter++;
+          this.toolbarList = this.toolbarList.push(link);
         });
       }
       this.helper.setFormBuilder(response);

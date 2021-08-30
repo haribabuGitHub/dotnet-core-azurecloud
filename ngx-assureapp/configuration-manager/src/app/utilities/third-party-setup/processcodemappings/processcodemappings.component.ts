@@ -3,7 +3,8 @@ import { ThirdPartySetupDataService } from '../helper.service'
 import {
   IDropdownProperties, IFieldsBaseProperties, EFieldsType,
   IRequest, EMethod, IResource, ELookupType, Mode, GridMode, EAction, DxcConfirmationDialogService, MessageService,
-  ConfigurationsetupService
+  ConfigurationsetupService,
+  Button
 } from '@dxc-technology/halstack-angular';
 import { FormBuilder, FormGroup } from "@angular/forms";
 import { List } from 'immutable';
@@ -68,7 +69,7 @@ export class ProcesscodemappingsComponent implements OnInit {
   groupWidth: { [key: string]: string };
   isallowadd: boolean = false;
   columns: string[] = ['thirdPartyTable', 'rmxTable'];
-  gridToolbarList: List<any>;
+  gridToolbarList: List<Button>;
   @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: DxcCrudTableComponent;
 
   constructor(public fb: FormBuilder, private route: ActivatedRoute, private router: Router,
@@ -236,13 +237,14 @@ export class ProcesscodemappingsComponent implements OnInit {
   };
 
   private setGridToolbar(allowAdd) {
-    this.gridToolbarList = List<any>([
+    this.gridToolbarList = List<Button>([
       {    
       rel: 'delete',
       title: this.config.configservice.Resource?.gridRowDelete,
       iconName: 'delete',
       label: this.config.configservice.Resource?.gridRowDelete,
-      request: this.tpsdeleteRequest
+      request: this.tpsdeleteRequest,
+      order: 3
     }]);
     if (allowAdd) {
       this.gridToolbarList = this.gridToolbarList.push({   
@@ -250,14 +252,16 @@ export class ProcesscodemappingsComponent implements OnInit {
         title: this.config.configservice.Resource?.add,
         iconName: 'add',
         label: this.config.configservice.Resource?.add,
-        request: this.tpscreateReq
+        request: this.tpscreateReq,
+        order: 1
       });
 
       this.gridToolbarList = this.gridToolbarList.push({   
         rel: 'reload',
         title: this.config.configservice.Resource?.tltrefresh,
         iconName: 'restore',
-        label: this.config.configservice.Resource?.tltrefresh
+        label: this.config.configservice.Resource?.tltrefresh,
+        order: 4
       });
     }
   }

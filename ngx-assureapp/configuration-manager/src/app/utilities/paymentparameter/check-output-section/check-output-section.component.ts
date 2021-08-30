@@ -5,7 +5,7 @@ import { PaymentParameterService } from '../helper.service';
 import {
   IDropdownProperties, IFieldsBaseProperties, EFieldsType, EAction,
   IRequest, EMethod, IResource, ELookupType, Mode, RowSelectionType, GridMode,
-  baseCodesPath, baseResourcePath, baseGridStatePath, ConfigurationsetupService
+  baseCodesPath, baseResourcePath, baseGridStatePath, ConfigurationsetupService, Button
 } from '@dxc-technology/halstack-angular';
 import { Subscription } from 'rxjs'
 
@@ -50,7 +50,7 @@ export class CheckOutputSectionComponent implements OnInit, OnChanges {
   orgLevelList: List<any>;
   eftCheckDateList: List<any>;
   printAdjusterOnStubSubscription: Subscription;
-  gridToolbarList: List<any>;
+  gridToolbarList: List<Button>;
   columns: string[] = ['distributionTypeName', 'printOptionName'];
   constructor(private helper: PaymentParameterService, private config: ConfigurationsetupService) {
     let url = '';
@@ -194,22 +194,25 @@ export class CheckOutputSectionComponent implements OnInit, OnChanges {
   }
 
   private setGridToolbar() {
-    this.gridToolbarList = List<any>([
+    this.gridToolbarList = List<Button>([
       {
         rel: 'add',
         title: this.config.configservice.Resource?.add,
         iconName: 'add',
-        label: this.config.configservice.Resource?.add
+        label: this.config.configservice.Resource?.add,
+        order: 1
       }, {
         rel: 'delete',
         title: this.config.configservice.Resource?.gridRowDelete,
         iconName: 'delete',
-        label: this.config.configservice.Resource?.gridRowDelete
+        label: this.config.configservice.Resource?.gridRowDelete,
+        order: 2
       }, {
         rel: 'reload',
         title: this.config.configservice.Resource?.tltrefresh,
         iconName: 'restore',
-        label: this.config.configservice.Resource?.tltrefresh
+        label: this.config.configservice.Resource?.tltrefresh,
+        order: 3
       }]);
   }
 

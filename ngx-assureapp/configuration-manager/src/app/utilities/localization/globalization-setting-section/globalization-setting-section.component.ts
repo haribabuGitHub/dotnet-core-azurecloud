@@ -1,11 +1,12 @@
 import { HttpParams } from '@angular/common/http';
 import { Component, OnInit, Input, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { IRequest, EMethod, Mode, GridMode, ELookupType, baseCodesPath, MessageService } from '@dxc-technology/halstack-angular';
+import { IRequest, EMethod, Mode, GridMode, ELookupType, baseCodesPath, MessageService, Button } from '@dxc-technology/halstack-angular';
 import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { LocalizationService } from './../helper.service';
+import { List} from 'immutable'; 
 
 const lookupRequest: IRequest = {
   url: '',
@@ -43,7 +44,7 @@ export class GlobalizationSettingSectionComponent implements OnInit {
   gridStateRequest = GridStateRequest;
   resourceRequest = ResourceRequest;
   resourceInstance: any;
-  toolbarList: Array<any>;
+  toolbarList: List<Button>;
 
   constructor(private helper: LocalizationService,private messageService: MessageService,) {
     let url = this.helper.getCodesPath(baseCodesPath.replace('{codetable}', 'CURRENCY_TYPE'));
@@ -65,7 +66,7 @@ export class GlobalizationSettingSectionComponent implements OnInit {
     else {
       this.parentFormGroup.get('baseCurrency').disable();
     }
-    this.toolbarList = [{ rel: 'SAVE', title: this.resources.ttSave.description }];
+    this.toolbarList = List<Button>([{ rel: 'SAVE', title: this.resources.ttSave.description, iconName: 'save', order: 1 }]);
     this.parentFormGroup.get('useMultipleCurrency').valueChanges
     .pipe(takeUntil(this.useMultipleCurrencySubscription))
     .subscribe((val) => {

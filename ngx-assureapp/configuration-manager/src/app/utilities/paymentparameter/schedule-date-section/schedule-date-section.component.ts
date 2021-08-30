@@ -4,7 +4,7 @@ import { List } from 'immutable';
 import { Subscription } from 'rxjs'
 import {
   IRequest, EMethod, IDateProperties, ITextAreaInputProperties, IFieldsBaseProperties, EFieldsType, ConfigurationsetupService,
-  scheduledateURL, scheduledatedeleteURL, EAction, MessageService, DefaultColumnSize
+  scheduledateURL, scheduledatedeleteURL, EAction, MessageService, DefaultColumnSize, Button
 } from '@dxc-technology/halstack-angular';
 import { PaymentParameterService } from './../helper.service';
 import { DxcCrudTableComponent } from '@dxc-technology/halstack-angular';
@@ -43,7 +43,7 @@ export class ScheduleDateSectionComponent implements OnInit {
   isformValid = true;
   savePaymentDataSubscription: Subscription;
   isFromSaveScheduleGrid = false;
-  gridToolbarList: List<any>;
+  gridToolbarList: List<Button>;
   columns: string[] = ['date', 'description'];
   formatColumns = {
     "date": {
@@ -180,30 +180,34 @@ export class ScheduleDateSectionComponent implements OnInit {
   }
 
   private setGridToolbar() {
-    this.gridToolbarList = List<any>([
+    this.gridToolbarList = List<Button>([
       {
         rel: 'add',
         title: this.config.configservice.Resource?.add,
         iconName: 'add',
         label: this.config.configservice.Resource?.add,
-        request: this.sdCreateRequest
+        request: this.sdCreateRequest,
+        order: 1
       }, {
         rel: 'edit',
         title: this.config.configservice.Resource?.gridRowEdit,
         iconName: 'mode_edit',
         label: this.config.configservice.Resource?.gridRowEdit,
-        request: this.sdCreateRequest
+        request: this.sdCreateRequest,
+        order: 2
       }, {
         rel: 'delete',
         title: this.config.configservice.Resource?.gridRowDelete,
         iconName: 'delete',
         label: this.config.configservice.Resource?.gridRowDelete,
-        request: this.sdDeleteRequest
+        request: this.sdDeleteRequest,
+        order: 3
       }, {
         rel: 'reload',
         title: this.config.configservice.Resource?.tltrefresh,
         iconName: 'restore',
-        label: this.config.configservice.Resource?.tltrefresh
+        label: this.config.configservice.Resource?.tltrefresh,
+        order: 4
       }]);
   }
 

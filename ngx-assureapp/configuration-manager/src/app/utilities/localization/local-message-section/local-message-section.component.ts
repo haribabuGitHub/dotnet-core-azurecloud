@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { List } from 'immutable';
-import { IRequest, EMethod, ITextInputProperties, IFieldsBaseProperties, EFieldsType, EAction, MessageService, DxcConfirmationDialogService, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
+import { IRequest, EMethod, ITextInputProperties, IFieldsBaseProperties, EFieldsType, EAction, MessageService, DxcConfirmationDialogService, ConfigurationsetupService, Button } from '@dxc-technology/halstack-angular';
 import { LocalizationService } from './../helper.service';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -40,7 +40,7 @@ export class LocalMessageSectionComponent implements OnInit, OnChanges {
   getUXMdiMenuSubscription: Subject<boolean> = new Subject();
   private options: any;
 
-  gridToolbarList: List<any>;
+  gridToolbarList: List<Button>;
   previousSelectedPageValue: number;
   previousTypeValue: number = 1;
   message: { [key: string]: string };
@@ -280,13 +280,14 @@ export class LocalMessageSectionComponent implements OnInit, OnChanges {
   }
 
   private setGridToolbar() {
-    this.gridToolbarList = List<any>([
+    this.gridToolbarList = List<Button>([
       {
         rel: 'edit',
         title: this.config.configservice.Resource?.gridRowEdit,
         iconName: 'mode_edit',
         label: this.config.configservice.Resource?.gridRowEdit,
-        request: this.resourceEditRequest
+        request: this.resourceEditRequest,
+        order: 1
       }]);
   }
 

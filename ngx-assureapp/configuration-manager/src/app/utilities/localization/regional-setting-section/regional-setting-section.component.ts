@@ -4,7 +4,7 @@ import { LocalizationService } from './../helper.service';
 import {
   IRequest, EMethod, baseCodesPath, ELookupType, Mode, GridMode, ConfigurationsetupService,
   ITextInputProperties, IDropdownProperties, ICheckboxProperties, ICodeLookupProperties, IFieldsBaseProperties,
-  EFieldsType, EAction, MessageService
+  EFieldsType, EAction, MessageService, Button
 } from '@dxc-technology/halstack-angular';
 import { List } from 'immutable';
 import { HttpParams } from '@angular/common/http';
@@ -42,7 +42,7 @@ export class RegionalSettingSectionComponent implements OnInit {
   ssnTypeRequest = SSNTypeRequest;
   regionalFormatGet = RegionalFormatGetRequest;
   columns: Array<string>;
-  gridToolbarList: List<any>;
+  gridToolbarList: List<Button>;
   formatColumns: {} = {};
 
   constructor(private helper: LocalizationService, private messageService: MessageService, private config: ConfigurationsetupService) {
@@ -434,13 +434,14 @@ export class RegionalSettingSectionComponent implements OnInit {
   }
 
   private setGridToolbar() {
-    this.gridToolbarList = List<any>([
+    this.gridToolbarList = List<Button>([
       {
         rel: 'edit',
         title: this.config.configservice.Resource?.gridRowEdit,
         iconName: 'mode_edit',
         label: this.config.configservice.Resource?.gridRowEdit,
-        request: this.resourceEditRequest
+        request: this.resourceEditRequest,
+        order: 1
       }]);
   }
 }

@@ -1,9 +1,8 @@
-import { MessageService, DxcResizeService, ConfigurationsetupService, DxcConfirmationDialogService } from '@dxc-technology/halstack-angular';
+import { MessageService, DxcResizeService, ConfigurationsetupService, DxcConfirmationDialogService, Button } from '@dxc-technology/halstack-angular';
 import { MatTabGroup, MatTabHeader, MatTab } from '@angular/material/tabs';
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { List } from 'immutable';
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
-import { EventEmitter } from 'protractor';
 import { ActivatedRoute } from '@angular/router';
 import { delay } from 'rxjs/operators';
 import { LobparametersetupService } from './helper.service';
@@ -22,7 +21,7 @@ export class LobparametersetupComponent implements OnInit {
 
   resources: any;
   isDivVisible = false;
-  toolbarList: Array<any>;
+  toolbarList: List<Button>;
   isformValid = true;
   isFormDataLoaded = false;
   getsettingsSubscription: Subscription;
@@ -101,7 +100,7 @@ export class LobparametersetupComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.toolbarList = [{ rel: 'SAVE', title: 'Save' }];
+    this.toolbarList = List<Button>([{ rel: 'SAVE', title: 'Save', iconName: 'save', order: 1 }]);
     this.claimsForm = this.helper.createFormBuilder();
    this.getResourcesSubscription = this.helper.getResource().subscribe((response) => {
       this.resources = response._embedded.pageResources;
@@ -113,9 +112,14 @@ export class LobparametersetupComponent implements OnInit {
       this.bindControlOptions(this.resources);
       this.helper.setFormBuilder(response);
       if (response._options && response._options.links) {
-        this.toolbarList = [];
+        this.toolbarList = List();
+        let counter = 1;
         response._options.links.forEach(link => {
-          this.toolbarList.push(link);
+          link.hidden = link.rel?.toLowerCase() == 'save';
+          link.iconName = link.rel?.toLowerCase();
+          link.title = 'save';
+          link.order = counter++;
+          this.toolbarList = this.toolbarList.push(link);
         });
       }
       this.bindControl(response);
