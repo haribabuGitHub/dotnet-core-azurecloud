@@ -153,8 +153,6 @@ export class DiaryutilitiesComponent implements OnInit {
       return false;
     }
     this.helper.saveTransferDiary(this.transferFormGroup.value).subscribe((response) => {
-      if (response) {
-      }
     });
   }
 
