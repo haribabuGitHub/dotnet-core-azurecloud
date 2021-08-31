@@ -2,6 +2,8 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
+using Newtonsoft.Json;
+
 namespace Utilities.Application.Models
 {
     /// <summary>
@@ -108,30 +110,6 @@ namespace Utilities.Application.Models
         public string MMSEAZip { get; set; }
 
         /// <summary>
-        /// Gets or sets the updated by user.
-        /// </summary>
-        /// <value>
-        /// The updated by user.
-        /// </value>
-        public string UpdatedByUser { get; set; }
-
-        /// <summary>
-        /// Gets or sets the DTTM RCD last upd.
-        /// </summary>
-        /// <value>
-        /// The DTTM RCD last upd.
-        /// </value>
-        public string DttmRcdLastUpd { get; set; }
-
-        /// <summary>
-        /// Gets or sets the DTTM RCD added.
-        /// </summary>
-        /// <value>
-        /// The DTTM RCD added.
-        /// </value>
-        public string DttmRcdAdded { get; set; }
-
-        /// <summary>
         /// Gets or sets the mmseatin edit flag.
         /// </summary>
         /// <value>
@@ -177,15 +155,8 @@ namespace Utilities.Application.Models
         /// <value>
         /// The entity eid.
         /// </value>
+        [JsonIgnore]
         public int EntityEID { get; set; }
-
-        /// <summary>
-        /// Gets or sets the added by user.
-        /// </summary>
-        /// <value>
-        /// The added by user.
-        /// </value>
-        public string AddedByUser { get; set; }
 
         /// <summary>
         /// Gets or sets the mmsea tin.

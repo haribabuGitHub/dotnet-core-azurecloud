@@ -9,6 +9,7 @@ namespace Utilities.API.Helpers
     using System.Linq;
     using System.Net.Http;
     using System.Net.Http.Headers;
+    using Claims.Cache;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
@@ -86,11 +87,14 @@ namespace Utilities.API.Helpers
         /// <param name="configKeys">The configuration keys.</param>
         /// <param name="clientInformation">The client information model.</param>
         /// <param name="authToken">The authorization Token.</param>
+        /// <param name="objCache">The local cache.</param>
         /// <returns> object of ClientInformationModel model class.</returns>
-        internal ClientInformationModel LoadData(UserLogin objUserLogin, IConfiguration configKeys, ClientInformationModel clientInformation, string authToken)
+        internal ClientInformationModel LoadData(UserLogin objUserLogin, IConfiguration configKeys, ClientInformationModel clientInformation, string authToken, LocalCache objCache)
         {
             try
             {
+                UtilitiesHelper objUtilitiesHelper = new UtilitiesHelper();
+                objUtilitiesHelper.SetCodeInfo(clientInformation.DistributionMedia, objCache);
                 JObject resoureItem = this.GetPageResource(555, objUserLogin, configKeys, authToken);
                 var resourceData = resoureItem["_embedded"].ToObject<Dictionary<string, object>>().Select(x => x.Value).Where(x => x != null);
                 var filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("lobCode")).ToDictionary(x => x.Key, x => x.Value);

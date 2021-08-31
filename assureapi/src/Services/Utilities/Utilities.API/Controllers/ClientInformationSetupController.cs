@@ -6,6 +6,7 @@ namespace Utilities.API.Controllers
 {
     using System;
     using System.Collections.Generic;
+    using Claims.Cache;
     using Claims.Common;
     using Claims.Core.Handlers.AccessHandler;
     using Claims.ExceptionTypes;
@@ -84,7 +85,11 @@ namespace Utilities.API.Controllers
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
-            new ClientInformationSetup().LoadData(this.UserLogin, this.configKeys, clientInformation, this.AuthenticationToken);
+            using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, UserLogin.ClientId, this.configKeys, this.connectionStringKeys))
+            {
+                new ClientInformationSetup().LoadData(this.UserLogin, this.configKeys, clientInformation, this.AuthenticationToken, objCache);
+            }
+
             return new OkObjectResult(clientInformation);
         }
 
