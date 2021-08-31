@@ -1,11 +1,12 @@
 import { Component, OnInit, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormControl } from "@angular/forms";
-import { Button, DxcConfirmationDialogService, MessageService } from '@dxc-technology/halstack-angular';
+import { Button, ConfigurationsetupService, DxcConfirmationDialogService, MessageService } from '@dxc-technology/halstack-angular';
 import { MatTabGroup, MatTabHeader, MatTab } from '@angular/material/tabs';
 import { AutoFroiAccordDataService } from '../helper.service';
 import { pipe, Subscription } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { List } from 'immutable';
+import { emailValidator } from '../../../shared/validator/email-validator';
 
 @Component({
   selector: 'app-auto-froi-accord-setup',
@@ -39,7 +40,7 @@ export class AutoFroiAccordSetupComponent implements OnInit, OnDestroy {
   @ViewChild('sectionwithcrudgrid', { static: false }) sectionWithCrudGrid: any;
   @ViewChild('tabs', { static: false }) tabs: MatTabGroup;
 
-  constructor(public fb: FormBuilder, private autoFroiAccordDataService: AutoFroiAccordDataService,
+  constructor(public fb: FormBuilder, private autoFroiAccordDataService: AutoFroiAccordDataService, private config: ConfigurationsetupService,
     private messageService: MessageService, private confirmationDialogService: DxcConfirmationDialogService,
   ) {
   }
@@ -103,7 +104,7 @@ export class AutoFroiAccordSetupComponent implements OnInit, OnDestroy {
     return this.claimsForm = this.fb.group({
       chkEmailFroi: [false],
       chkEmailAcord: [false],
-      emailFrom: [''],
+      emailFrom: ['', { validators: emailValidator(this.messageService, this.config.configservice.Resource), 'updateOn': 'blur' }],
       selectedAvilableCodes: [],
       selectedRelatedCodes: [],
     });

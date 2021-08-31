@@ -21,6 +21,7 @@ import {
 
 import { AutoFroiAccordRoutingModule } from './auto-froi-accord-routing.module';
 import { AutoFroiAccordSetupComponent } from './auto-froi-accord-setup/auto-froi-accord-setup.component';
+import { ValidatorModule } from '../../shared/validator/validator.module';
 
 
 @NgModule({
@@ -58,7 +59,8 @@ import { AutoFroiAccordSetupComponent } from './auto-froi-accord-setup/auto-froi
     DxcNumberModule,
     DxcActivationCodeModule,
     DxcPageErrorsModule,
-    AutoFroiAccordRoutingModule
+    AutoFroiAccordRoutingModule,
+    ValidatorModule
   ]
 })
 export class AutoFroiAccordModule { }
