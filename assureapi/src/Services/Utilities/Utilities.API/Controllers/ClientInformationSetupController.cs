@@ -84,7 +84,7 @@ namespace Utilities.API.Controllers
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
-            new ClientInformationSetup().LoadData(this.UserLogin, this.configKeys, clientInformation, this.AuthenticationToken);
+            new ClientInformationSetup().LoadData(this.UserLogin, this.configKeys, clientInformation, this.AuthenticationToken, this.connectionStringKeys);
             return new OkObjectResult(clientInformation);
         }
 

@@ -311,14 +311,6 @@ namespace Utilities.Application.Models
         public string LegalName { get; set; }
 
         /// <summary>
-        /// Gets or sets MMSEAMedicareList.
-        /// </summary>
-        /// <value>
-        /// MMSEAMedicareList.
-        /// </value>
-        public List<CmmseaModel> MMSEAMedicareList { get; set; }
-
-        /// <summary>
         /// Gets or sets the LineOfBusinessOptionsList.
         /// </summary>
         /// <value>
