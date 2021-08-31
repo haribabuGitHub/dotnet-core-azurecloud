@@ -1111,13 +1111,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     dictParams.Clear();
                      
                     objNode = XMLDoc.SelectSingleNode("//form/control[@name='ddlEftPrintDate']");
-
-                    if (string.IsNullOrEmpty(objNode.InnerText))
-                    {
-                        objNode.InnerText = "0";
-                    }
                     sql = string.Format("UPDATE CHECK_OPTIONS SET Chk_EFT_PYMT_DATE={0}", "~Chk_EFT_PYMT_DATE~");
-                    dictParams.Add("Chk_EFT_PYMT_DATE", objNode.InnerText);
+                    dictParams.Add("Chk_EFT_PYMT_DATE", GetEftPrintDateText(objNode));
                     objCommand.CommandText = sql;
                     DbFactory.ExecuteNonQuery(objCommand.Connection.ConnectionString, sql, dictParams);
                     objCommand.Parameters.Clear();
@@ -1300,6 +1295,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
 
             return XMLDoc;
+        }
+
+        private static string GetEftPrintDateText(XmlNode objNode)
+        {
+            return !string.IsNullOrEmpty(objNode.InnerText) ? objNode.InnerText : "0";
         }
 
         private string GetQuery(XmlNodeList objXmlNodeList, string sql)
