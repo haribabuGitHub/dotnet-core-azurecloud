@@ -1112,6 +1112,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                      
                     objNode = XMLDoc.SelectSingleNode("//form/control[@name='ddlEftPrintDate']");
 
+                    if (string.IsNullOrEmpty(objNode.InnerText))
+                    {
+                        objNode.InnerText = "0";
+                    }
                     sql = string.Format("UPDATE CHECK_OPTIONS SET Chk_EFT_PYMT_DATE={0}", "~Chk_EFT_PYMT_DATE~");
                     dictParams.Add("Chk_EFT_PYMT_DATE", objNode.InnerText);
                     objCommand.CommandText = sql;
