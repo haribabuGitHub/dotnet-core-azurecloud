@@ -87,14 +87,18 @@ namespace Utilities.API.Helpers
         /// <param name="configKeys">The configuration keys.</param>
         /// <param name="clientInformation">The client information model.</param>
         /// <param name="authToken">The authorization Token.</param>
-        /// <param name="objCache">The local cache.</param>
+        /// <param name="connectionStrings">The connectionStrings.</param>
         /// <returns> object of ClientInformationModel model class.</returns>
-        internal ClientInformationModel LoadData(UserLogin objUserLogin, IConfiguration configKeys, ClientInformationModel clientInformation, string authToken, LocalCache objCache)
+        internal ClientInformationModel LoadData(UserLogin objUserLogin, IConfiguration configKeys, ClientInformationModel clientInformation, string authToken, ConnectionStrings connectionStrings)
         {
             try
             {
-                UtilitiesHelper objUtilitiesHelper = new UtilitiesHelper();
-                objUtilitiesHelper.SetCodeInfo(clientInformation.DistributionMedia, objCache);
+                using (LocalCache objCache = new LocalCache(objUserLogin.objRiskmasterDatabase.ConnectionString, objUserLogin.ClientId, configKeys, connectionStrings))
+                {
+                    UtilitiesHelper objUtilitiesHelper = new UtilitiesHelper();
+                    objUtilitiesHelper.SetCodeInfo(clientInformation.DistributionMedia, objCache);
+                }
+
                 JObject resoureItem = this.GetPageResource(555, objUserLogin, configKeys, authToken);
                 var resourceData = resoureItem["_embedded"].ToObject<Dictionary<string, object>>().Select(x => x.Value).Where(x => x != null);
                 var filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("lobCode")).ToDictionary(x => x.Key, x => x.Value);

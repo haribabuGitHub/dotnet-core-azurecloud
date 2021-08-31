@@ -85,11 +85,7 @@ namespace Utilities.API.Controllers
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
-            using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, UserLogin.ClientId, this.configKeys, this.connectionStringKeys))
-            {
-                new ClientInformationSetup().LoadData(this.UserLogin, this.configKeys, clientInformation, this.AuthenticationToken, objCache);
-            }
-
+            new ClientInformationSetup().LoadData(this.UserLogin, this.configKeys, clientInformation, this.AuthenticationToken, this.connectionStringKeys);
             return new OkObjectResult(clientInformation);
         }
 
