@@ -6,7 +6,6 @@ namespace Utilities.API.Controllers
 {
     using System;
     using System.Collections.Generic;
-    using Claims.Cache;
     using Claims.Common;
     using Claims.Core.Handlers.AccessHandler;
     using Claims.ExceptionTypes;
