@@ -1,4 +1,4 @@
-<dxc-modal-form [formName]="claimsForm" [ariaLabel]="resources | resource: 'hrdSearchView'" novalidate>
+<dxc-modal-form class="modal-from-group" [formName]="claimsForm" [ariaLabel]="resources | resource: 'hrdSearchView'" novalidate>
   <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0" [markjsHighlight]="searchTerm"
     [scrollToFirstMarked]="true">
     <div class="header">
@@ -38,8 +38,8 @@
         </dxc-button>
       </div>
     </div>
-    <div class="form-group" [formGroup]="claimsForm">      
-      <div class="card-body card-body-display card-body-main-content">
+    <div class="form-grouph-100" [formGroup]="claimsForm">      
+      <div class="card-body card-body-display card-body-main-content h-100 pb-0">
         <div class="col-md-2 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section"
           [class.device-section]="hideSection" [style.position]="(!hideSection && (size < 2)) ? 'absolute': ''"
           [style.z-index]="(!hideSection && (size < 2)) ? '3': ''" [hidden]="hideSection" *ngIf="!showWizard">
@@ -48,7 +48,7 @@
               (selectEvent)="selectedSection($event)"></dxc-list>
           </div>
         </div>
-        <div class="col-md-10 col-xl-10 card-body-right-content m-0 pr-0 overflow-auto pl-3"
+        <div class="col-md-10 col-xl-10 card-body-right-content m-0 pr-0 overflow-auto pl-2 h-100"
           [ngClass]="[showWizard ? 'col-md-12 col-xl-12' : 'col-md-10 col-xl-10']">
           <div class="card sys-content-section card-content-align">
             <div class="card-body">

@@ -130,3 +130,13 @@
 .mat-tab-body-wrapper {
   display: contents !important;
 }
+
+.card-body-right-content {
+  padding-left: 15px;
+  padding-right: 0;
+  overflow-y: auto;
+  margin: 0!important;
+}
+.form-grouph-100 {
+  height: calc(100% - 44px);
+}

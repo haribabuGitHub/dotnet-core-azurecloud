@@ -430,6 +430,9 @@
     .menu-section {
       height: calc(100% - 95px) !important;
     }
+    .cs-module-social div {
+      font-size: 9px !important;      
+      }
 
 }
 
@@ -539,6 +542,9 @@
     .menu-section {
       height: calc(100% - 95px) !important;
     }
+    .cs-module-social div {
+      font-size: 9px !important;      
+      }
 }
 
 /* Landscape */
@@ -648,6 +654,9 @@
     .menu-section {
       height: calc(100% - 95px) !important;
     }
+    .cs-module-social div {
+      font-size: 9px !important;      
+      }
  
 }
 
@@ -758,6 +767,9 @@
     .menu-section {
       height: calc(100% - 95px) !important;
     }
+    .cs-module-social div {
+      font-size: 12px !important;      
+      }
 }
 
 /* Portrait */
@@ -866,6 +878,9 @@
     .menu-section {
       height: calc(100% - 95px) !important;
     }
+    .cs-module-social div {
+      font-size: 12px !important;      
+      }
 }
 
 /* Landscape */
@@ -974,6 +989,9 @@
     .menu-section {
       height: calc(100% - 95px) !important;
     }
+    .cs-module-social div {
+      font-size: 12px !important;      
+      }
 }
 
 /* ----------- iPhone 6+, 7+ and 8+ ----------- */
@@ -1085,6 +1103,9 @@
     .menu-section {
       height: calc(100% - 95px) !important;
     }
+    .cs-module-social div {
+      font-size: 12px !important;      
+      }
 }
 
 /* Portrait */
@@ -1193,6 +1214,9 @@
     .menu-section {
       height: calc(100% - 95px) !important;
     }
+    .cs-module-social div {
+      font-size: 12px !important;      
+      }
 }
 
 /* Landscape */
@@ -1301,6 +1325,9 @@
     .menu-section {
       height: calc(100% - 95px) !important;
     }
+    .cs-module-social div {
+      font-size: 12px !important;      
+      }
 }
 
 /* ----------- iPhone X ----------- */
@@ -1410,6 +1437,9 @@
     .menu-section {
       height: calc(100% - 95px) !important;
     }
+    .cs-module-social div {
+      font-size: 12px !important;      
+      }
 }
 
 /* Portrait */
@@ -1518,6 +1548,9 @@
     .menu-section {
       height: calc(100% - 95px) !important;
     }
+    .cs-module-social div {
+      font-size: 12px !important;      
+      }
 }
 
 /* Landscape */
@@ -1626,4 +1659,108 @@
     .menu-section {
       height: calc(100% - 95px) !important;
     }
+    .cs-module-social div {
+      font-size: 12px !important;      
+      }
+}
+
+
+/* ----------- Galaxy S3 ----------- */
+
+/* Portrait and Landscape */
+@media screen 
+  and (device-width: 360px) 
+  and (device-height: 640px) 
+  and (-webkit-device-pixel-ratio: 2) {
+    .cs-module-social div {
+      font-size: 12px !important;      
+      }
+}
+
+/* Portrait */
+@media screen 
+  and (device-width: 320px) 
+  and (device-height: 640px) 
+  and (-webkit-device-pixel-ratio: 2) 
+  and (orientation: portrait) {
+    .cs-module-social div {
+      font-size: 12px !important;      
+      }
+}
+
+/* Landscape */
+@media screen 
+  and (device-width: 320px) 
+  and (device-height: 640px) 
+  and (-webkit-device-pixel-ratio: 2) 
+  and (orientation: landscape) {
+    .cs-module-social div {
+      font-size: 12px !important;      
+      }
+}
+
+/* ----------- Galaxy S4, S5 and Note 3 ----------- */
+
+/* Portrait and Landscape */
+@media screen 
+  and (device-width: 320px) 
+  and (device-height: 640px) 
+  and (-webkit-device-pixel-ratio: 3) {
+
+}
+
+/* Portrait */
+@media screen 
+  and (device-width: 320px) 
+  and (device-height: 640px) 
+  and (-webkit-device-pixel-ratio: 3) 
+  and (orientation: portrait) {
+    .cs-module-social div {
+      font-size: 12px !important;      
+      }
+}
+
+/* Landscape */
+@media screen 
+  and (device-width: 320px) 
+  and (device-height: 640px) 
+  and (-webkit-device-pixel-ratio: 3) 
+  and (orientation: landscape) {
+    .cs-module-social div {
+      font-size: 12px !important;      
+      }
+}
+
+/* ----------- Galaxy S6 ----------- */
+
+/* Portrait and Landscape */
+@media screen 
+  and (device-width: 360px) 
+  and (device-height: 640px) 
+  and (-webkit-device-pixel-ratio: 4) {
+    .cs-module-social div {
+      font-size: 12px !important;      
+      }
+}
+
+/* Portrait */
+@media screen 
+  and (device-width: 360px) 
+  and (device-height: 640px) 
+  and (-webkit-device-pixel-ratio: 4) 
+  and (orientation: portrait) {
+    .cs-module-social div {
+      font-size: 12px !important;      
+      }
+}
+
+/* Landscape */
+@media screen 
+  and (device-width: 360px) 
+  and (device-height: 640px) 
+  and (-webkit-device-pixel-ratio: 4) 
+  and (orientation: landscape) {
+    .cs-module-social div {
+      font-size: 12px !important;      
+      }
 }

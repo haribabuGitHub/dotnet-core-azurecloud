@@ -981,8 +981,9 @@ input[type="search"] {
 }
 
 #search-1:focus-within input[type="search"] {
-  width: 330px;
+  width: 295px;
   cursor: auto;
+  padding-right: 0.5rem;
 }
 
 .header {
@@ -1054,7 +1055,7 @@ input[type="search"] {
 }
 
 .sys-content-section:hover {
-  height: calc(100% - 80px);
+  height: calc(100% - 0px);
   overflow-x: auto;
   overflow-y: auto;
 }
