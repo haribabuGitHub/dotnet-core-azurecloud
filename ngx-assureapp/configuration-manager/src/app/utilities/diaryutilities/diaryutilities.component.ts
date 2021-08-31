@@ -18,27 +18,27 @@ export class DiaryutilitiesComponent implements OnInit {
   purgeFormGroup: FormGroup;
   sectionList = List<any>();
   diaryTab = true;
-  Owners: List<any>;
-  FromUser: [0];
-  ToUser: [0];
+  owners: List<any>;
+  fromUser: [0];
+  toUser: [0];
   diaryOwner: Array<any>;
-  purgediary : string;
-  successmessage: string;
+  purgeDiary : string;
+  successMessage: string;
   toolbarList: Array<any>;
   searchTerm = '';
-  userid : string;
+  userId : string;
   selectedValues: string;
   lblFromOwner: string = '';
   lblToOwner: string = '';
   lblOpenDiary: string = '';
   lblCloseDiary: string = '';
-  lbldiaryStatus: string = '';
+  lblDiaryStatus: string = '';
   lblDueDateRange: string = '';
   lblFromDate: string = '';
   lblToDate: string = '';
   toolTipGo: string = '';
   lblDiaryOwner: string = '';
-  lblheader: string = '';
+  lblHeader: string = '';
   dataFormat = '';
   headicon: string = '';
 
@@ -52,13 +52,13 @@ export class DiaryutilitiesComponent implements OnInit {
       this.lblToOwner = this.resources.lblToOwner.description;
       this.lblOpenDiary = this.resources.lblOpenDiary.description;
       this.lblCloseDiary = this.resources.lblCloseDiary.description;
-      this.lbldiaryStatus = this.resources.lbldiaryStatus.description;
+      this.lblDiaryStatus = this.resources.lblDiaryStatus.description;
       this.lblDueDateRange = this.resources.lblDueDateRange.description;
       this.lblFromDate = this.resources.lblFromDate.description;
       this.lblToDate = this.resources.lblToDate.description;
       this.toolTipGo = this.resources.toolTipGo.description;
       this.lblDiaryOwner = this.resources.lblDiaryOwner.description;
-      this.lblheader = this.resources.lblheader.description;
+      this.lblHeader = this.resources.lblHeader.description;
 
       this.helper.setResource(this.resources);
       this.sectionList = this.helper.getSectionList().filter((x) => x.id != -1);
@@ -66,12 +66,12 @@ export class DiaryutilitiesComponent implements OnInit {
   }
 
   setSelected(selectElement) {
-    this.purgediary = '';
+    this.purgeDiary = '';
       for (var i = 0; i < selectElement.options.length; i++) {
       var optionElement = selectElement.options[i];
       if (optionElement.selected == true) { 
-          this.userid = optionElement.value.slice(4, optionElement.value.length-1)
-          this.purgediary = (this.purgediary != undefined) ? (this.purgediary + ' ' + this.userid) : this.userid;
+          this.userId = optionElement.value.slice(4, optionElement.value.length-1)
+          this.purgeDiary = (this.purgeDiary != undefined) ? (this.purgeDiary + ' ' + this.userId) : this.userId;
         }
       }
   }
@@ -96,17 +96,17 @@ export class DiaryutilitiesComponent implements OnInit {
           this.toolbarList.push(link);
         });
       }
-      this.Owners = response.owners;
+      this.owners = response.owners;
     });
 
       this.transferFormGroup = new FormGroup({
-      FromUser: new FormControl('', Validators.required),
-      ToUser: new FormControl('', Validators.required),
-      OwnersOption: new FormControl('', Validators.required),
-      Open: new FormControl(true, Validators.required),
-      Close: new FormControl(false, Validators.required),
-      From: new FormControl('', Validators.required),
-      To: new FormControl('', Validators.required),
+      fromUser: new FormControl('', Validators.required),
+      toUser: new FormControl('', Validators.required),
+      ownersOption: new FormControl('', Validators.required),
+      open: new FormControl(true, Validators.required),
+      close: new FormControl(false, Validators.required),
+      from: new FormControl('', Validators.required),
+      to: new FormControl('', Validators.required),
     })
   
     this.purgeFormGroup = new FormGroup({
@@ -115,41 +115,41 @@ export class DiaryutilitiesComponent implements OnInit {
       purgeCloseDiary: new FormControl(false, Validators.required),
       purgeFromDate: new FormControl('', Validators.required),
       purgeToDate: new FormControl('', Validators.required),
-      purgediary: new FormControl('', Validators.required),
+      purgeDiary: new FormControl('', Validators.required),
     })
   }
 
   saveTransferDiary = () => {
-    if (this.transferFormGroup.get('FromUser').value == 0) {
-      this.messageService.Error(this.resources.DiaryFromOwnerCheck.description);
+    if (this.transferFormGroup.get('fromUser').value == 0) {
+      this.messageService.Error(this.resources.diaryFromOwnerCheck.description);
       return false;
     }
-    if (this.transferFormGroup.get('ToUser').value == 0) {
-      this.messageService.Error(this.resources.DiaryToOwnerCheck.description);
+    if (this.transferFormGroup.get('toUser').value == 0) {
+      this.messageService.Error(this.resources.diaryToOwnerCheck.description);
       return false;
     }
-    if ((this.transferFormGroup.get('FromUser').value) == (this.transferFormGroup.get('ToUser').value)) {
-      this.messageService.Error(this.resources.TransferpartyCheck.description);
+    if ((this.transferFormGroup.get('fromUser').value) == (this.transferFormGroup.get('toUser').value)) {
+      this.messageService.Error(this.resources.transferpartyCheck.description);
       return false;
     }
-    if ((this.transferFormGroup.get('Open').value == false) && (this.transferFormGroup.get('Close').value == false)) {
-      this.messageService.Error(this.resources.DiaryStatusCheck.description);
+    if ((this.transferFormGroup.get('open').value == false) && (this.transferFormGroup.get('close').value == false)) {
+      this.messageService.Error(this.resources.diaryStatusCheck.description);
       return false;
     }
-    if ((this.transferFormGroup.get('From').value == '') && (this.transferFormGroup.get('To').value != '')) {
-      this.messageService.Error(this.resources.DateRangeCheck.description);
+    if ((this.transferFormGroup.get('from').value == '') && (this.transferFormGroup.get('to').value != '')) {
+      this.messageService.Error(this.resources.dateRangeCheck.description);
       return false;
     }
-    if ((this.transferFormGroup.get('To').value == '') && (this.transferFormGroup.get('From').value != '')) {
-      this.messageService.Error(this.resources.DateRangeCheck.description);
+    if ((this.transferFormGroup.get('to').value == '') && (this.transferFormGroup.get('from').value != '')) {
+      this.messageService.Error(this.resources.dateRangeCheck.description);
       return false;
     }
-    if ((this.transferFormGroup.get('From').value == '') && (this.transferFormGroup.get('To').value == '')) {
-      this.messageService.Error(this.resources.SelectRangeCheck.description);
+    if ((this.transferFormGroup.get('from').value == '') && (this.transferFormGroup.get('to').value == '')) {
+      this.messageService.Error(this.resources.selectRangeCheck.description);
       return false;
     }
-    if (this.transferFormGroup.get('From').value > this.transferFormGroup.get('To').value) {
-      this.messageService.Error(this.resources.DateCompare.description);
+    if (this.transferFormGroup.get('from').value > this.transferFormGroup.get('to').value) {
+      this.messageService.Error(this.resources.dateCompare.description);
       return false;
     }
     this.helper.saveTransferDiary(this.transferFormGroup.value).subscribe((response) => {
@@ -159,42 +159,42 @@ export class DiaryutilitiesComponent implements OnInit {
 
 
   savePurgeDiary = () => {
-    if(this.purgediary != undefined){
+    if(this.purgeDiary != undefined){
     this.purgeFormGroup.patchValue({
-      purgediary: this.purgediary.slice(1,this.purgediary.length)
+      purgeDiary: this.purgeDiary.slice(1,this.purgeDiary.length)
     });
   }
 
-    if (this.purgeFormGroup.get('purgediary').value == '') {
-      this.messageService.Error(this.resources.DiaryOwnerCheck.description);
+    if (this.purgeFormGroup.get('purgeDiary').value == '') {
+      this.messageService.Error(this.resources.diaryOwnerCheck.description);
       return false;
     }
     if ((this.purgeFormGroup.get('purgeOpenDiary').value == false) && (this.purgeFormGroup.get('purgeCloseDiary').value == false)) {
-      this.messageService.Error(this.resources.DiaryStatusCheck.description);
+      this.messageService.Error(this.resources.diaryStatusCheck.description);
       return false;
     }
     if ((this.purgeFormGroup.get('purgeFromDate').value == '') && (this.purgeFormGroup.get('purgeToDate').value != '')) {
-      this.messageService.Error(this.resources.DateRangeCheck.description);
+      this.messageService.Error(this.resources.dateRangeCheck.description);
       return false;
     }
     if ((this.purgeFormGroup.get('purgeToDate').value == '') && (this.purgeFormGroup.get('purgeFromDate').value != '')) {
-      this.messageService.Error(this.resources.DateRangeCheck.description);
+      this.messageService.Error(this.resources.dateRangeCheck.description);
       return false;
     }
     if ((this.purgeFormGroup.get('purgeFromDate').value == '') && (this.purgeFormGroup.get('purgeToDate').value == '')) {
-      this.messageService.Error(this.resources.SelectRangeCheck.description);
+      this.messageService.Error(this.resources.selectRangeCheck.description);
       return false;
     }
     if (this.purgeFormGroup.get('purgeFromDate').value > this.purgeFormGroup.get('purgeToDate').value) {
-      this.messageService.Error(this.resources.DateCompare.description);
+      this.messageService.Error(this.resources.dateCompare.description);
       return false;
     }
 
     this.helper.savePurgeDiary(this.purgeFormGroup.value).subscribe((response) => {
       if (response) {
-        this.messageService.Success(this.resources.successmessage.description);
+        this.messageService.Success(this.resources.successMessage.description);
       }
     });
-    this.purgediary = '';
+    this.purgeDiary = '';
   }
 }

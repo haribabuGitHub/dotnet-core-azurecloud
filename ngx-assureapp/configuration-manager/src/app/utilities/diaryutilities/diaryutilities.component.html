@@ -1,4 +1,4 @@
-<dxc-modal-form [formName]="claimsForm" [ariaLabel]="lblheader" novalidate>
+<dxc-modal-form [formName]="claimsForm" [ariaLabel]="lblHeader" novalidate>
   <mat-tab-group #tabs animationDuration="900ms" class="mat-tab-group-height mat-tab-group-scroll" [markjsHighlight]="searchTerm" *ngIf="diaryTab">
     <ng-container *ngFor="let type of sectionList">
       <mat-tab [attr.name]="type.name" [attr.aria-label]="type.label">
@@ -26,18 +26,18 @@
                                   <div class="card h-100 dd-cr-wdh">
                                     <dxc-label [text]="lblFromOwner" id="lbl_fromOwner">
                                     </dxc-label>
-                                    <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_fromOwner" id="FromUser" [matTooltip]="lblFromOwner" margin="small" size="fitContent"
-                                                formControlName="FromUser">
-                                      <dxc-select-option *ngFor="let Owner of Owners"
-                                                         value="{{Owner.userid}}" label="{{Owner.User}}">
+                                    <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_fromOwner" id="fromUser" [matTooltip]="lblFromOwner" margin="small" size="fitContent"
+                                                formControlName="fromUser">
+                                      <dxc-select-option *ngFor="let Owner of owners"
+                                                         value="{{Owner.userId}}" label="{{Owner.user}}">
                                       </dxc-select-option>
                                     </dxc-select>
                                     <dxc-label [text]="lblToOwner" id="lbl_toOwner">
                                     </dxc-label>
-                                    <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_toOwner" id="ToUser" [matTooltip]="lblToOwner" margin="small" size="fitContent"
-                                                formControlName="ToUser">
-                                      <dxc-select-option *ngFor="let Owner of Owners"
-                                                         value="{{Owner.userid}}" label="{{Owner.User}}">
+                                    <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_toOwner" id="toUser" [matTooltip]="lblToOwner" margin="small" size="fitContent"
+                                                formControlName="toUser">
+                                      <dxc-select-option *ngFor="let Owner of owners"
+                                                         value="{{Owner.userId}}" label="{{Owner.user}}">
                                       </dxc-select-option>
                                     </dxc-select>
                                   </div>
@@ -45,20 +45,20 @@
                                 <div class="col-md-10 col-xl-10 mb-4">
                                   <div class="card card-content-align">
                                     <div class="card-body">
-                                      <dxc-sub-heading [heading]="lbldiaryStatus"
+                                      <dxc-sub-heading [heading]="lblDiaryStatus"
                                                        [relationicon]='headicon'>
                                       </dxc-sub-heading>
                                       <div class="row">
                                         <div class="col-md-3">
                                           <dxc-label [text]="lblOpenDiary" id="lbl_openDiary"></dxc-label>
-                                          <dxc-checkbox id="Open" arialabelledby="lbl_openDiary"
-                                                        labelPosition="after" formControlName="Open">
+                                          <dxc-checkbox id="open" arialabelledby="lbl_openDiary"
+                                                        labelPosition="after" formControlName="open">
                                           </dxc-checkbox>
                                         </div>
                                         <div class="col-md-3">
                                           <dxc-label [text]="lblCloseDiary" id="lbl_closeDiary"></dxc-label>
-                                          <dxc-checkbox id="Close" arialabelledby="lbl_closeDiary"
-                                                        labelPosition="after" formControlName="Close">
+                                          <dxc-checkbox id="close" arialabelledby="lbl_closeDiary"
+                                                        labelPosition="after" formControlName="close">
                                           </dxc-checkbox>
                                         </div>
                                       </div>
@@ -68,14 +68,14 @@
                                       <div class="row">
                                         <div class="col-md-3">
                                           <dxc-label [text]="lblFromDate" id="lbl_fromDate"></dxc-label>
-                                          <dxc-date labelPosition="after" [customOutput]="true" [format]="dataFormat" id="From" ariaLabelledBy="lbl_fromDate"
-                                                    formControlName="From">
+                                          <dxc-date labelPosition="after" [customOutput]="true" [format]="dataFormat" id="from" ariaLabelledBy="lbl_fromDate"
+                                                    formControlName="from">
                                           </dxc-date>
                                         </div>
                                         <div class="col-md-3">
                                           <dxc-label [text]="lblToDate" id="lbl_toDate"></dxc-label>
-                                          <dxc-date labelPosition="after" [customOutput]="true" [format]="dataFormat" id="To" ariaLabelledBy="lbl_toDate"
-                                                    formControlName="To">
+                                          <dxc-date labelPosition="after" [customOutput]="true" [format]="dataFormat" id="to" ariaLabelledBy="lbl_toDate"
+                                                    formControlName="to">
                                           </dxc-date>
                                         </div>
                                       </div>
@@ -106,11 +106,11 @@
                                   <div class="card h-100 dd-cr-wdh">
                                     <dxc-label id="lbl_diaryOwner" [text]="lblDiaryOwner"></dxc-label>
                                     <select aria-labelledby="lbl_diaryOwner"
-                                            formControlName="purgediary" multiple (change)="setSelected($event.target)"
-                                            id="purgediary" name="purgediary" class="diaryOwner">
-                                      <option class="pl-2 pt-2" *ngFor="let owner of Owners"
-                                              [value]="owner.userid">
-                                        {{owner.User}}
+                                            formControlName="purgeDiary" multiple (change)="setSelected($event.target)"
+                                            id="purgeDiary" name="purgeDiary" class="diaryOwner">
+                                      <option class="pl-2 pt-2" *ngFor="let owner of owners"
+                                              [value]="owner.userId">
+                                        {{owner.user}}
                                       </option>
                                     </select>
                                   </div>
@@ -118,7 +118,7 @@
                                 <div class="col-md-10 col-xl-10 mb-4">
                                   <div class="card card-content-align">
                                     <div class="card-body">
-                                      <dxc-sub-heading [heading]="lbldiaryStatus"
+                                      <dxc-sub-heading [heading]="lblDiaryStatus"
                                                        [relationicon]='headicon'>
                                       </dxc-sub-heading>
                                       <div class="row">

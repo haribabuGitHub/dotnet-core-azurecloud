@@ -19,16 +19,16 @@ export interface ScriptType {
 export class DiaryUtilitiesHelper {
   parentFormGroup: FormGroup;
   DiaryUtilitiesResources: { [key: string]: { description: string, type: string } } = {};
-  private OwnersOption = List<any>();
+  private ownersOption = List<any>();
 
   constructor(private resource: ResourceRequestService, private fb: FormBuilder) {
   }
   
-  get Owners() {
-    return this.OwnersOption;
+  get owners() {
+    return this.ownersOption;
   }
-  set Owners(val) {
-    this.OwnersOption = val;
+  set owners(val) {
+    this.ownersOption = val;
   }
 
   setResource = (resources: { [key: string]: { description: string, type: string } }) => {
