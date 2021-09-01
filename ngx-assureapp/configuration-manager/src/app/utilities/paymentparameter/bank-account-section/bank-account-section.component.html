@@ -35,14 +35,7 @@
     </div>
   </div>
   <div class="row">
-    <div class="col-md-3">
-      <dxc-label [text]="resources | resource: 'lblMastBnkAccDepBal'" id="lbl_accMasterDepositBal"></dxc-label>
-      <div>
-          <dxc-checkbox labelPosition="after" (onChange)="onChange()" formControlName="accMasterDepositBal" id="accMasterDepositBal" 
-          ariaLabelledBy="lbl_accMasterDepositBal">
-          </dxc-checkbox>
-      </div>
-  </div>
+   
     <div class="col-md-3">
       <dxc-label [text]="resources | resource: 'lblOrderBankAccts'" id="lbl_orderBankAcct"></dxc-label>
       <div>
@@ -62,5 +55,13 @@
         </dxc-checkbox>
       </div>
     </div>
+    <div class="col-md-3">
+      <dxc-label [text]="resources | resource: 'lblMastBnkAccDepBal'" id="lbl_accMasterDepositBal"></dxc-label>
+      <div>
+          <dxc-checkbox labelPosition="after" (onChange)="onChange()" formControlName="accMasterDepositBal" id="accMasterDepositBal" 
+          ariaLabelledBy="lbl_accMasterDepositBal">
+          </dxc-checkbox>
+      </div>
+  </div>
   </div>
 </div>
