@@ -10,7 +10,7 @@ namespace Utilities.Application.Models
     /// PurgeDiaryUtilities Model Class.
     /// </summary>
 
-    public class PurgeDiaryUtilitiesDto : ViewModel
+    public class PurgeDiaryDto : ViewModel
     {
         /// <summary>
         /// Gets or sets the OwnerList.

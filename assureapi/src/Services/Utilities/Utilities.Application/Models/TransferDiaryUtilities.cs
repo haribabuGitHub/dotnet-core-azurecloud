@@ -9,7 +9,7 @@ namespace Utilities.Application.Models
     /// <summary>
     /// TransferDiaryUtilities Model Class.
     /// </summary>
-    public class TransferDiaryUtilitiesDto : ViewModel
+    public class TransferDiaryDto : ViewModel
     {
         /// <summary>
         /// Gets or sets the From User.

@@ -11,13 +11,13 @@ namespace Utilities.Application.Interfaces
         /// <returns>
         ///   <br />
         /// </returns>
-        TransferDiaryUtilitiesDto SaveTransferDiary(TransferDiaryUtilitiesDto transferDiaryUtilities);
+        TransferDiaryDto SaveTransferDiary(TransferDiaryDto transferDiaryUtilities);
 
         /// <summary>Saves the Purge Diary.</summary>
         /// <param name="purgeDiaryUtilities">The Purge Diary Utilities.</param>
         /// <returns>
         ///   <br />
         /// </returns>
-        PurgeDiaryUtilitiesDto SavePurgeDiary(PurgeDiaryUtilitiesDto purgeDiaryUtilities);
+        PurgeDiaryDto SavePurgeDiary(PurgeDiaryDto purgeDiaryUtilities);
     }
 }

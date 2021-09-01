@@ -57,7 +57,7 @@ namespace Utilities.API.Controllers
         public IActionResult GetDiaryUtilities()
         {
             XElement xmlTemplate = null;
-            TransferDiaryUtilitiesDto diaryUtilities = new TransferDiaryUtilitiesDto();
+            TransferDiaryDto diaryUtilities = new TransferDiaryDto();
             this.CallCWS("WPAUtilAdaptor.Get", xmlTemplate, out _, true, true, diaryUtilities, "diaryutilities");
             return new OkObjectResult(diaryUtilities);
         }
@@ -70,7 +70,7 @@ namespace Utilities.API.Controllers
         [Route("transferdiary", Name = "diaryutilities_update")]
         [HttpPost]
         [ModuleAuthorize(permissionType: "update")]
-        public IActionResult SaveTransferDiary([FromBody] TransferDiaryUtilitiesDto transferDiaryUtilities)
+        public IActionResult SaveTransferDiary([FromBody] TransferDiaryDto transferDiaryUtilities)
         {
             string cwsOutput = string.Empty;
             XmlDocument diaryDoc = null;
@@ -100,7 +100,7 @@ namespace Utilities.API.Controllers
         [Route("purgediary", Name = "purgediary_update")]
         [HttpPost]
         [ModuleAuthorize(permissionType: "update")]
-        public IActionResult SavePurgeDiary([FromBody] PurgeDiaryUtilitiesDto purgeDiaryUtilities)
+        public IActionResult SavePurgeDiary([FromBody] PurgeDiaryDto purgeDiaryUtilities)
         {
             string cwsOutput = string.Empty;
             XmlDocument diaryDoc = null;
@@ -173,7 +173,7 @@ namespace Utilities.API.Controllers
             return oTemplate.ToString();
         }
 
-        private XmlNode GetInputDocToTransferDiary(TransferDiaryUtilitiesDto transferDiaryUtilities)
+        private XmlNode GetInputDocToTransferDiary(TransferDiaryDto transferDiaryUtilities)
         {
             XmlDocument messageDoc = null;
             string messageTemplageString = string.Empty;
@@ -230,7 +230,7 @@ namespace Utilities.API.Controllers
             return oTemplate.ToString();
         }
 
-        private XmlNode GetInputDocToPurgeDiary(PurgeDiaryUtilitiesDto purgeDiaryUtilities)
+        private XmlNode GetInputDocToPurgeDiary(PurgeDiaryDto purgeDiaryUtilities)
         {
             XmlDocument messageDoc = null;
             string messageTemplageString = string.Empty;
