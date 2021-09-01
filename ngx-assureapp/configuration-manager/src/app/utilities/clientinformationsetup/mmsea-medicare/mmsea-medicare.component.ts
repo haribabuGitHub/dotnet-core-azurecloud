@@ -57,7 +57,7 @@ export class MmseaMedicareComponent implements OnInit {
   isformValid = true;
   savInformationSubscription: Subscription;
   message: { [key: string]: string };
-  gridToolbarList:List<Button>;
+  gridToolbarList: List<Button>;
   constructor(private helper: ClientInformationSetupService, private messageService: MessageService, private config: ConfigurationsetupService) {
     this.mMSEAMedicareCreateRequest.url = this.helper.getUtilityPath(mmseaMedicareURL);
     this.mMSEAMedicareUpdateRequest.url = this.helper.getUtilityPath(mmseaMedicareUpdateURL);
@@ -112,7 +112,7 @@ export class MmseaMedicareComponent implements OnInit {
     name: 'lineOfBusCode',
     options: [],
     fieldType: EFieldsType.dropdown,
-    isApplyChangeEvent: false
+    isApplyChangeEvent: true
   };
 
   secondLobField: IDropdownProperties = {
@@ -332,8 +332,8 @@ export class MmseaMedicareComponent implements OnInit {
     this.recoveryAgentAdd2Field,
     this.recoveryAgentCityField,
     this.recoveryAgentStateField,
-    this.recoveryAgentZipField
-    , this.mmseaTinField
+    this.recoveryAgentZipField,
+    this.mmseaTinField
   ]);
 
   editableColumnsArray = {
@@ -347,6 +347,15 @@ export class MmseaMedicareComponent implements OnInit {
       }
     ]
   };
+
+  customColumnRenderer = (data) => {
+    if (data.lineOfBusCode && data.lineOfBusCode === '1') {
+      data.secondLobCode = 0;
+    }else{
+      data.secondLobCode = data.secondLobCode==''?0:data.secondLobCode;
+    }
+  }
+
   formControlUpdater = (obj) => {
     const action = obj.action;
     const form = obj.form;
@@ -358,9 +367,16 @@ export class MmseaMedicareComponent implements OnInit {
         break;
       case EAction.BEFORESAVE:
         this.validate(form, obj.error);
-        this.mMSEAMedicareUpdateRequest.url = this.helper.getUtilityPath(mmseaMedicareUpdateURL).replace('{entMMSEARowID}',form.value.entMMSEARowID);
+        this.mMSEAMedicareUpdateRequest.url = this.helper.getUtilityPath(mmseaMedicareUpdateURL).replace('{entMMSEARowID}', form.value.entMMSEARowID);
         break;
       case EAction.CHANGE:
+        if (form.controls && form.controls.lineOfBusCode.value == '1') {
+          this.secondLobField.disabled = true;
+        }
+        else{
+          this.secondLobField.disabled = false;
+        }
+        break;
       case EAction.DELETEANDSAVE:
         break;
     }
@@ -404,43 +420,43 @@ export class MmseaMedicareComponent implements OnInit {
     }
   }
 
-  
+
   private setGridToolbar() {
-    if(this.updatePermission){
-    this.gridToolbarList = List<Button>([
-      {
-        rel: 'add',
-        title: this.config.configservice.Resource?.add,
-        iconName: 'add',
-        label: this.config.configservice.Resource?.add,
-        request: this.mMSEAMedicareCreateRequest,
-        order: 1
-      },
-      {
-        rel: 'edit',
-        title: this.config.configservice.Resource?.gridRowEdit,
-        iconName: 'mode_edit',
-        label: this.config.configservice.Resource?.gridRowEdit,
-        request: this.mMSEAMedicareUpdateRequest,
-        order: 2
-      },
-      {
-        rel: 'delete',
-        title: this.config.configservice.Resource?.gridRowDelete,
-        iconName: 'delete',
-        label: this.config.configservice.Resource?.gridRowDelete,
-        request: this.mMSEAMedicareDeleteRequest,
-        order: 3
-      },
-      {
-        rel: 'reload',
-        title: this.config.configservice.Resource?.tltrefresh,
-        iconName: 'restore',
-        label: this.config.configservice.Resource?.tltrefresh,
-        order: 4
-      }]);
+    if (this.updatePermission) {
+      this.gridToolbarList = List<Button>([
+        {
+          rel: 'add',
+          title: this.config.configservice.Resource?.add,
+          iconName: 'add',
+          label: this.config.configservice.Resource?.add,
+          request: this.mMSEAMedicareCreateRequest,
+          order: 1
+        },
+        {
+          rel: 'edit',
+          title: this.config.configservice.Resource?.gridRowEdit,
+          iconName: 'mode_edit',
+          label: this.config.configservice.Resource?.gridRowEdit,
+          request: this.mMSEAMedicareUpdateRequest,
+          order: 2
+        },
+        {
+          rel: 'delete',
+          title: this.config.configservice.Resource?.gridRowDelete,
+          iconName: 'delete',
+          label: this.config.configservice.Resource?.gridRowDelete,
+          request: this.mMSEAMedicareDeleteRequest,
+          order: 3
+        },
+        {
+          rel: 'reload',
+          title: this.config.configservice.Resource?.tltrefresh,
+          iconName: 'restore',
+          label: this.config.configservice.Resource?.tltrefresh,
+          order: 4
+        }]);
     }
-    else{
+    else {
       this.gridToolbarList = List<Button>();
     }
   }
