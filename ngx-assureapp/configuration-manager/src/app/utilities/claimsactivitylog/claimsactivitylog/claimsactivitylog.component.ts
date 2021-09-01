@@ -215,6 +215,7 @@ export class ClaimsactivitylogComponent implements OnInit, OnDestroy {
 
   formControlUpdater = (obj) => {
     const action = obj.action;
+    const editableColumns = obj.columns;
     const form = obj.form;
     switch (action) {
       case EAction.ADD:
@@ -226,6 +227,16 @@ export class ClaimsactivitylogComponent implements OnInit, OnDestroy {
         this.validate(form, obj.error);
         this.claimsActivityLogUpdateReq.url = this.helper.getUtilityPath('claimsactivitylogs/{logId}').replace('{logId}', form.value.logId);
         break;
+      case EAction.ONLOAD:
+        let tableNameField = editableColumns.filter(({ name }) => name === this.tableNameField.name);
+        if (tableNameField.count() > 0) {
+          tableNameField.get(0).visible = true;
+          tableNameField.get(0).options = [...this.claimsActivityLogForm.value.tables];
+          if (tableNameField.get(0).options.length > 0) {
+            form.get(this.tableNameField.name).setValue(tableNameField.get(0).options[0].value);
+          }
+        }
+        break;  
     }
   }
 
