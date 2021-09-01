@@ -528,7 +528,13 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 			 this.claimsForm.markAsTouched();
        
 		}
-         
+         if(itm != null)
+			{
+		    this.claimsForm.value.selectedAvailableField = this.claimsForm.value.selectedAvailableField.filter(elements => elements !== itm);
+			this.claimsForm.controls.selectedAvailableField.setValue(this.claimsForm.controls.selectedAvailableField.value.filter(elemnObj => elemnObj !== itm));
+			
+			
+			}
         }
 		
 		}
@@ -575,7 +581,13 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 			 this.claimsForm.markAsTouched();
         
 		}
-         
+         if(itm != null)
+			{
+		    this.claimsForm.value.selectedDisplayField = this.claimsForm.value.selectedDisplayField.filter(elementObj => elementObj !== itm);
+			this.claimsForm.controls.selectedDisplayField.setValue(this.claimsForm.controls.selectedDisplayField.value.filter(objElement => objElement !== itm));
+			
+			
+			}
         }
 		
 		}
@@ -844,6 +856,13 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
               this.claimsForm.markAsTouched();
               this.claimsForm.markAsDirty();
             }
+			if(searchText[i] != null)
+			{
+		    this.claimsForm.value.selectedSearchField = this.claimsForm.value.selectedSearchField.filter(elementValueObject => elementValueObject !== searchText[i]);
+			this.claimsForm.controls.selectedSearchField.setValue(this.claimsForm.controls.selectedSearchField.value.filter(elementObjs => elementObjs !== searchText[i]));
+			
+			
+			}
 			
           }
 			
@@ -875,7 +894,13 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
               this.claimsForm.markAsTouched();
               this.claimsForm.markAsDirty();
             }
+			if(displayText[i] != null)
+			{
+		    this.claimsForm.value.selectedDisplayCategoryField = this.claimsForm.value.selectedDisplayCategoryField.filter(elementVal => elementVal !== displayText[i]);
+			this.claimsForm.controls.selectedDisplayCategoryField.setValue(this.claimsForm.controls.selectedDisplayCategoryField.value.filter(elemObj => elemObj !== displayText[i]));
 			
+			
+			}
           }
 			
 		}
