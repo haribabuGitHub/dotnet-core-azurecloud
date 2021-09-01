@@ -1,0 +1,186 @@
+﻿namespace Search.API.Helpers
+{
+    using Claims.Common;
+    using Claims.Models;
+    using Claims.Security;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.AspNetCore.Routing;
+    using Microsoft.Extensions.Configuration;
+    using Search.API.Models;
+    using System;
+    using System.Collections.Generic;
+
+    /// <summary>
+    /// SearchHelper class.
+    /// </summary>
+    public class SearchHelper : ISearchHelper
+    {
+        private readonly IHttpContextAccessor httpContextAccessor;
+        private readonly LinkGenerator linkGenerator;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SearchHelper"/> class.
+        /// </summary>
+        /// <param name="httpContextAccessor">conext accessor.</param>
+        /// <param name="generator">link generator.</param>
+        public SearchHelper(IHttpContextAccessor httpContextAccessor, LinkGenerator generator)
+        {
+            this.httpContextAccessor = httpContextAccessor;
+            this.linkGenerator = generator;
+        }
+
+        /// <summary>
+        /// GetSearchResults.
+        /// </summary>
+        /// <param name="objSearchRun">objSearchRun</param>
+        /// <param name="httpRequest">httpRequest</param>
+        /// <param name="userLogin">userLogin</param>
+        /// <param name="configuration">configuration</param>
+        /// <param name="connectionStrings">connectionStrings</param>
+        /// <returns>Seach Results.</returns>
+        public APIResponse<Results> GetSearchResults(SearchRun objSearchRun, HttpRequest httpRequest, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname)
+        {
+            int start = 0;
+            string sortColumn = string.Empty;
+            SearchResult result = new SearchResult();
+            SearchAdaptor objSearchAdaptor = new SearchAdaptor(userLogin, configuration, connectionStrings);
+            string pageStart = CommonFunctions.GetQueryString(httpRequest, "_start") != string.Empty ? CommonFunctions.GetQueryString(httpRequest, "_start") : "0";
+            if (!string.IsNullOrEmpty(NavigationLinkHelper.GetQueryString(httpRequest, "_sort")))
+            {
+                sortColumn = NavigationLinkHelper.GetQueryString(httpRequest, "_sort");
+            }
+
+            objSearchRun.SortFields = sortColumn;
+            string parentSysFormName = CommonFunctions.GetQueryString(httpRequest, "parentSysFormName");
+            bool isPayAdvanceSearch = Conversion.ConvertStrToBool(CommonFunctions.GetQueryString(httpRequest, "isPayAdvanceSearch"));
+            objSearchRun.CatId = this.SearchFormName(ref formname);
+            objSearchRun.FormName = formname;
+            Results objResult = objSearchAdaptor.SearchRun(objSearchRun, pageStart, parentSysFormName, isPayAdvanceSearch);
+            result.SearchResults = objResult;
+
+            Dictionary<string, string> requestParams = NavigationLinkHelper.GetQueryStrings(httpRequest);
+            int pageSize = Convert.ToInt32(objSearchRun.PageSize);
+            if (!string.IsNullOrEmpty(NavigationLinkHelper.GetQueryString(httpRequest, "_num")))
+            {
+                pageSize = Convert.ToInt32(NavigationLinkHelper.GetQueryString(httpRequest, "_num"));
+            }
+
+            if (NavigationLinkHelper.GetQueryString(httpRequest, "_start") == string.Empty)
+            {
+                start = (NavigationLinkHelper.GetQueryString(httpRequest, "_start") != string.Empty ? Convert.ToInt32(NavigationLinkHelper.GetQueryString(httpRequest, "_start")) : 0) + 1;
+            }
+            else
+            {
+                if (pageSize == 1)
+                {
+                    int startPage = Convert.ToInt32(NavigationLinkHelper.GetQueryString(httpRequest, "_start"));
+                    start = startPage - 1;
+                }
+                else
+                {
+                    start = Convert.ToInt32(NavigationLinkHelper.GetQueryString(httpRequest, "_start")) / pageSize == 0 ? 1 : (Convert.ToInt32(NavigationLinkHelper.GetQueryString(httpRequest, "_start")) / pageSize) + 1;
+                }
+            }
+
+            start--;
+            APIResponse<Results> objSearchResponse = new APIResponse<Results>()
+            {
+                Embedded = objResult,
+                Links = NavigationLinkHelper.GetNavigationLinks(requestParams, start, pageSize, this.httpContextAccessor, Convert.ToInt32(objResult.AdditionalParams.TotalCount), configuration),
+            };
+            return objSearchResponse;
+        }
+
+        /// <summary>
+        /// search form options.
+        /// </summary>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <param name="formname">formname.</param>
+        /// <returns>dynamic.</returns>
+        public dynamic SearchFormOptions(UserLogin userLogin, HttpRequest httpRequest, IConfiguration configuration, ConnectionStrings connectionStrings, string formname)
+        {
+            SearchOptions objSearchOptions = new SearchOptions(configuration, connectionStrings, userLogin, httpContextAccessor, linkGenerator);
+            return objSearchOptions.SearchFormOptions(formname, httpRequest);
+        }
+
+        /// <summary>
+        /// search view options.
+        /// </summary>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <param name="formname">formname.</param>
+        /// <param name="viewId">view id.</param>
+        /// <returns>dynamic.</returns>
+        public dynamic SearchViewOptions(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname, int viewId)
+        {
+            SearchOptions objSearchOptions = new SearchOptions(configuration, connectionStrings, userLogin, this.httpContextAccessor, this.linkGenerator);
+            return objSearchOptions.SearchFormViewOptions(formname, viewId);
+        }
+
+        /// <summary>
+        /// flexible search options.
+        /// </summary>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <param name="formname">formname.</param>
+        /// <returns>dynamic.</returns>
+        public dynamic FlexibleSearchOptions(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname)
+        {
+            SearchOptions objSearchOptions = new SearchOptions(configuration, connectionStrings, userLogin, this.httpContextAccessor, this.linkGenerator);
+            return objSearchOptions.FlexibleSearchOptions(formname);
+        }
+
+        /// <summary>
+        /// search views.
+        /// </summary>
+        /// <param name="request">request.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <param name="formname">form name.</param>
+        /// <returns>list of serach views based on search categories.</returns>
+        public APIResponse<ViewList> GetSearchFormViews(HttpRequest request, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname)
+        {
+            int catId = this.SearchFormName(ref formname);
+            SearchOptions objSearchOptions = new SearchOptions(configuration, connectionStrings, userLogin, this.httpContextAccessor, this.linkGenerator, request);
+            return objSearchOptions.GetSearchFormViews(catId, formname);
+        }
+
+        /// <summary>
+        /// Get Search View Definition based on search view name.
+        /// </summary>
+        /// <param name="request">request.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <param name="formname">form name.</param>
+        /// <param name="viewId">viewId.</param>
+        /// <returns>search view definition.</returns>
+        public APIResponse<SearchRunObject> GetSearchViewDefinition(HttpRequest request, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname, int viewId)
+        {
+            int catId = this.SearchFormName(ref formname);
+            SearchOptions objSearchOptions = new SearchOptions(configuration, connectionStrings, userLogin, this.httpContextAccessor, this.linkGenerator, request);
+            return objSearchOptions.GetSearchRunObject(catId, viewId, formname);
+        }
+
+        private int SearchFormName(ref string formname)
+        {
+            int catID = 0;
+            switch (formname.ToUpper())
+            {
+                case "CLAIMS":
+                case "CLAIM":
+                    catID = ConstGlobals.CLAIM_SEARCH;
+                    formname = "CLAIM";
+                    break;
+                default:
+                    break;
+            }
+            return catID;
+        }
+    }
+}

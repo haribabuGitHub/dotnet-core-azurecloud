@@ -1,0 +1,326 @@
+﻿namespace Search.API.Models
+{
+    using System.Collections.Generic;
+    using Newtonsoft.Json;
+
+
+    /// <summary>
+    /// This is a Class.
+    /// </summary>
+    public class Field
+    {
+        /// <summary>
+        /// Gets or sets the type of the field.
+        /// </summary>
+        /// <value>
+        /// The type of the field.
+        /// </value>
+        [JsonIgnore]
+        public string FieldType { get; set; }
+
+        /// <summary>
+        /// Gets or sets the supplemental.
+        /// </summary>
+        /// <value>
+        /// The supplemental.
+        /// </value>
+        [JsonIgnore]
+        public bool IsSupp { get; set; }
+
+        /// <summary>
+        /// Gets or sets the table.
+        /// </summary>
+        /// <value>
+        /// The table.
+        /// </value>        
+        public string Table { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name.
+        /// </summary>
+        /// <value>
+        /// The name.
+        /// </value>        
+        public string Name { get; set; }
+
+        /// <summary>
+        /// Gets or sets the type.
+        /// </summary>
+        /// <value>
+        /// The type.
+        /// </value>
+        [JsonIgnore]
+        public string Type { get; set; }
+
+        /// <summary>
+        /// Gets or sets the operation.
+        /// </summary>
+        /// <value>
+        /// The operation.
+        /// </value>
+        [JsonProperty(Required = Newtonsoft.Json.Required.Always)]
+        public string Operation { get; set; }
+
+        /// <summary>
+        /// Gets or sets the text.
+        /// </summary>
+        /// <value>
+        /// The text.
+        /// </value>
+        public string Text { get; set; }
+
+        /// <summary>
+        /// Gets or sets the code table.
+        /// </summary>
+        /// <value>
+        /// The code table.
+        /// </value>
+        public string CodeTable { get; set; }
+
+        /// <summary>
+        /// Gets or sets the code identifier.
+        /// </summary>
+        /// <value>
+        /// The code identifier.
+        /// </value>
+        public string CodeId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the table identifier.
+        /// </summary>
+        /// <value>
+        /// The table identifier.
+        /// </value>
+        public string TableID { get; set; }
+
+        /// <summary>
+        /// Gets or sets the first name.
+        /// </summary>
+        /// <value>
+        /// The first name.
+        /// </value>
+        public string FirstName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the mask.
+        /// </summary>
+        /// <value>
+        /// The mask.
+        /// </value>
+        public string Mask { get; set; }
+
+        /// <summary>
+        /// Gets or sets the start currency.
+        /// </summary>
+        /// <value>
+        /// The start currency.
+        /// </value>
+        public string StartCurrency { get; set; }
+
+        /// <summary>
+        /// Gets or sets the end currency.
+        /// </summary>
+        /// <value>
+        /// The end currency.
+        /// </value>
+        public string EndCurrency { get; set; }
+
+        /// <summary>
+        /// Gets or sets the start date.
+        /// </summary>
+        /// <value>
+        /// The start date.
+        /// </value>
+        public string StartDate { get; set; }
+
+        /// <summary>
+        /// Gets or sets the end date.
+        /// </summary>
+        /// <value>
+        /// The end date.
+        /// </value>
+        public string EndDate { get; set; }
+
+        /// <summary>
+        /// Gets or sets the start time.
+        /// </summary>
+        /// <value>
+        /// The start time.
+        /// </value>
+        public string StartTime { get; set; }
+
+        /// <summary>
+        /// Gets or sets the end time.
+        /// </summary>
+        /// <value>
+        /// The end time.
+        /// </value>
+        public string EndTime { get; set; }
+
+        /// <summary>
+        /// Gets or sets the code list.
+        /// </summary>
+        /// <value>
+        /// The code list.
+        /// </value>
+        public string CodeList { get; set; }
+
+        /// <summary>
+        /// Gets or sets the table value.
+        /// </summary>
+        /// <value>
+        /// The table value.
+        /// </value>
+        public List<TableValue> TableValues { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Tab Index.
+        /// </summary>
+        /// <value>
+        /// The  Tab Index.
+        /// </value>
+        [JsonIgnore]
+        public string TabIndex { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Required.
+        /// </summary>
+        /// <value>
+        /// The  Required.
+        /// </value>
+        [JsonIgnore]
+        public bool Required { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Id.
+        /// </summary>
+        /// <value>
+        /// The  Id.
+        /// </value>
+        [JsonIgnore]
+        public string Id { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Currency Symbol.
+        /// </summary>
+        /// <value>
+        /// The  Currency Symbol.
+        /// </value>
+        [JsonIgnore]
+        public string CurrencySymbol { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Cols.
+        /// </summary>
+        /// <value>
+        /// The  Cols.
+        /// </value>
+        [JsonIgnore]
+        public string Cols { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Rows.
+        /// </summary>
+        /// <value>
+        /// The  Rows.
+        /// </value>
+        [JsonIgnore]
+        public string Rows { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Label.
+        /// </summary>
+        /// <value>
+        /// The  Label.
+        /// </value>
+        [JsonIgnore]
+        public string Label { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Params.
+        /// </summary>
+        /// <value>
+        /// The  Params.
+        /// </value>
+        [JsonIgnore]
+        public dynamic Params { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Level.
+        /// </summary>
+        /// <value>
+        /// The  Level.
+        /// </value>
+        [JsonIgnore]
+        public string Level { get; set; }
+
+        /// <summary>
+        /// Gets or sets the TableId.
+        /// </summary>
+        /// <value>
+        /// The  TableId.
+        /// </value>
+        [JsonIgnore]
+        public string TableId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the MultiSelect.
+        /// </summary>
+        /// <value>
+        /// The  MultiSelect.
+        /// </value>
+        public string MultiSelect { get; set; }
+
+        /// <summary>
+        /// Gets or sets the SubTable.
+        /// </summary>
+        /// <value>
+        /// The  SubTable.
+        /// </value>
+        public string SubTable { get; set; }
+
+        /// <summary>
+        /// Gets or sets the UserGroups.
+        /// </summary>
+        /// <value>
+        /// The  UserGroups.
+        /// </value>
+        public string UserGroups { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Group.
+        /// </summary>
+        /// <value>
+        /// The  Group.
+        /// </value>
+        [JsonIgnore]
+        public bool Group { get; set; }
+
+        /// <summary>
+        /// Gets or sets the User.
+        /// </summary>
+        /// <value>
+        /// The  User.
+        /// </value>
+        [JsonIgnore]
+        public bool User { get; set; }
+
+        /// <summary>
+        /// Gets or sets the First.
+        /// </summary>
+        /// <value>
+        /// The  First.
+        /// </value>
+        [JsonIgnore]
+        public bool First { get; set; }
+
+        /// <summary>
+        /// Gets or sets the SearchInputValue.
+        /// </summary>
+        /// <value>
+        /// The  SearchInputValue.
+        /// </value>
+        public string SearchInputValue { get; set; }
+    }
+
+}
