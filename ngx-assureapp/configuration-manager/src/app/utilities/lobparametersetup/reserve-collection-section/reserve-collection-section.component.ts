@@ -50,6 +50,7 @@ export class ReserveCollectionSectionComponent implements OnInit {
   @Input() lobCodeValue: string;
 
   @ViewChild('lbl_preventCollectionsForPerReserve', {static: true}) lbl_preventCollectionsForPerReserve: DxcLabelComponent;
+  @ViewChild('lbl_preventCollectionsForReserve', {static: true}) lbl_preventCollectionsForReserve: DxcLabelComponent;
   @ViewChild('lbl_calculateCollectionInResBal', {static: true}) lbl_calculateCollectionInResBal: DxcLabelComponent;
   @ViewChild('lbl_calculateCollectionReserveBalancePerRes', {static: true}) lbl_calculateCollectionReserveBalancePerRes: DxcLabelComponent;
   @ViewChild('lbl_calculateCollectionInIncurredBal', {static: true}) lbl_calculateCollectionInIncurredBal: DxcLabelComponent;
@@ -134,7 +135,6 @@ export class ReserveCollectionSectionComponent implements OnInit {
       else {
         this.parentFormGroup.get('rsvCollRsvTypeCodeList').disable();
         this.parentFormGroup.get('allowCollectionsForAssociateReserve').disable();
-        this.parentFormGroup.get('allowCollectionsForAssociateReserve').setValue(false);
         this.lbl_preventCollectionsForPerReserve.infoHide();
       }
     });
@@ -143,12 +143,13 @@ export class ReserveCollectionSectionComponent implements OnInit {
       if (val) {
         this.parentFormGroup.get('preventCollectionsForPerReserve').setValue(false);
         this.parentFormGroup.get('allowCollectionsForAssociateReserve').enable();
+        this.lbl_preventCollectionsForReserve.infoShow();
       
       }
       else {
         
         this.parentFormGroup.get('allowCollectionsForAssociateReserve').disable();
-        this.parentFormGroup.get('allowCollectionsForAssociateReserve').setValue(false);
+        this.lbl_preventCollectionsForReserve.infoHide();
       }
     });
 

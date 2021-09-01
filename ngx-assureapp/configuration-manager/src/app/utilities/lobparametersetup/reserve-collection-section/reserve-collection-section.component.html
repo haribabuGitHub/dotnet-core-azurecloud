@@ -99,7 +99,8 @@
   </div>
   <div class="row">
     <div class="col-md-6">
-      <dxc-label id="lbl_preventCollectionsForReserve"
+      <dxc-label id="lbl_preventCollectionsForReserve" #lbl_preventCollectionsForReserve infotooltip="true"
+      [infotooltiptext]="resources | resource: 'helpLblReserveForCollection'"
         [text]="resources | resource : 'lblPreCollNonRecallClaims'"></dxc-label>
       <div>
         <dxc-checkbox labelPosition="after" id="preventCollectionsForReserve"
