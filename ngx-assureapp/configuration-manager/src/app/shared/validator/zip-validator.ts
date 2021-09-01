@@ -27,7 +27,7 @@ export function zipValidator(messageService, config): ValidatorFn {
             ZipLetter = control.value.substr(0, 1);
         let validValue = stripNonDigits(control.value);
         if (((validValue.length == 5 || validValue.length == 9) && ZipLetter == "")) {
-            if (validValue > 5) {
+            if (validValue.length > 5) {
                 if (ZipLetter == "")
                     validValue = validValue.substr(0, 5) + "-" + validValue.substr(5);
             } else {

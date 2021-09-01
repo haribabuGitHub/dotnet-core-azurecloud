@@ -415,6 +415,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             City = objReader.GetString("RECOVERY_AGENT_CITY"),
                             StateCodeId = objReader.GetInt32("RECOVERY_AGENT_STATE_ID"),
                             MMSEAZip = objReader.GetString("RECOVERY_AGENT_ZIP_CODE"),
+                            MMSEATin = objReader.GetInt32("MMSEA_TIN_EDT_FLAG"),
                             MMSEATINEditFlag = objReader.GetInt32("MMSEA_TIN_EDT_FLAG") != 0,
                             MMSEATinValue = objReader.GetInt32("MMSEA_TIN_EDT_FLAG") == 0 ? "False" : "True",
                         };

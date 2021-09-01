@@ -51,7 +51,7 @@ export class ClientInformationSetupService {
       secondaryTitle: [''],
       state: [''],
       support: ['', { validators: phoneValidator(this.messageService, this.config.configservice.Resource), 'updateOn': 'blur' }],
-      taxid: [0, { validators: taxValidator(this.messageService, this.config.configservice.Resource), 'updateOn': 'blur' }],
+      taxId: [0, { validators: taxValidator(this.messageService, this.config.configservice.Resource), 'updateOn': 'blur' }],
       version: [''],
       zip: ['', { validators: zipValidator(this.messageService, this.config.configservice.Resource), 'updateOn': 'blur' }],
       mmseaMedicareList: [[]],

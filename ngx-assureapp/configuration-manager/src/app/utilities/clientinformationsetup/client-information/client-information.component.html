@@ -12,7 +12,7 @@
             <dxc-label id="lbl_taxid" [text]="resources | resource : 'lblTaxID'"></dxc-label>
             <div>
                 <dxc-input-text labelPosition="after" id="taxid" type="text" maxLength="20" ariaLabelledBy="lbl_taxid"
-                    formControlName="taxid">
+                    formControlName="taxId">
                 </dxc-input-text>
             </div>
         </div>
@@ -87,7 +87,7 @@
         <div class="col-md-3">
             <dxc-label id="lbl_phone" [text]="resources | resource : 'lblPhone'"></dxc-label>
             <div>
-                <dxc-input-text labelPosition="after" id="phone"  ariaLabelledBy="lbl_phone"
+                <dxc-input-text labelPosition="after" id="phone" maxLength="16" ariaLabelledBy="lbl_phone"
                     formControlName="phone">
                 </dxc-input-text>
             </div>
@@ -95,7 +95,7 @@
         <div class="col-md-3">
             <dxc-label id="lbl_fax" [text]="resources | resource : 'lblFax'"></dxc-label>
             <div>
-                <dxc-input-text labelPosition="after" id="fax" ariaLabelledBy="lbl_fax" formControlName="fax">
+                <dxc-input-text labelPosition="after" id="fax" ariaLabelledBy="lbl_fax" maxLength="16" formControlName="fax">
                 </dxc-input-text>
             </div>
         </div>
@@ -152,7 +152,7 @@
         <div class="col-md-3">
             <dxc-label id="lbl_support" [text]="resources | resource : 'lblCscSupport'"></dxc-label>
             <div>
-                <dxc-input-text labelPosition="after" id="support" ariaLabelledBy="lbl_support"
+                <dxc-input-text labelPosition="after" id="support" maxLength="16" ariaLabelledBy="lbl_support"
                     formControlName="support" >
                 </dxc-input-text>
             </div>

@@ -46,7 +46,8 @@ export class ClientinformationsetupComponent implements OnInit, OnDestroy {
     private config: ConfigurationsetupService,
     private resizeSvc: DxcResizeService,
     private DxcConfirmationDialogService: DxcConfirmationDialogService
-  ) {
+  ) {    
+    this.claimsForm = this.helper.createFormBuilder();
     this.resizeSvc.onResize$
       .pipe(delay(0))
       .subscribe(x => {
@@ -66,7 +67,6 @@ export class ClientinformationsetupComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.toolbarList = List<Button>([{ rel: 'SAVE', title: 'Save', iconName: 'save', order: 1 }]);
-    this.claimsForm = this.helper.createFormBuilder();
     this.getResourcesSubscription = this.helper.getResource().pipe(take(1)).subscribe((data: any) => {
       this.resources = data._embedded.pageResources;
       this.getInformationSubscription = this.helper.getInformation().pipe(take(1)).subscribe((response: any) => {
