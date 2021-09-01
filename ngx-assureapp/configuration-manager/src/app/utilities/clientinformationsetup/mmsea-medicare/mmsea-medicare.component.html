@@ -1,6 +1,12 @@
 <div class="form-group" [formGroup]="parentFormGroup">
   <div class="row">
-    <dxc-label id="lbl_enterDataMsg" [text]="resources | resource: 'lblEnterDataMsg'" tabindex="0"></dxc-label>
+    <div class="highlightext mat-header-color" tabindex="0">
+      <span matTooltip="{{resources | resource: 'lblEnterDataMsg'}}"
+      matTooltipClass="my-tooltip" role="contentinfo" [attr.aria-label]="resources | resource: 'lblEnterDataMsg'">
+        {{resources | resource: 'lblEnterDataMsg'}}       
+      </span>
+    </div>
+    
   </div>
   <div class="row">
     <div class="col-md-6">
