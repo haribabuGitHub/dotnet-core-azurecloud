@@ -571,7 +571,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 int count = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(m_UserLogin.objRiskmasterDatabase.ConnectionString, sSql, dictParams), m_iClientId);
                 sSql = "SELECT * FROM ENTITY_X_MMSEA WHERE ENTITY_ID = ~EntityId~";
                 using DbReader objReader = DbFactory.ExecuteReader(m_UserLogin.objRiskmasterDatabase.ConnectionString, sSql, dictParams);
-                if (objReader.Read())
+                while (objReader.Read())
                 {
                     rowId = objReader.GetInt32("ENT_MMSEA_ROW_ID");
                     lobCode = objReader.GetInt32("LINE_OF_BUS_CODE");

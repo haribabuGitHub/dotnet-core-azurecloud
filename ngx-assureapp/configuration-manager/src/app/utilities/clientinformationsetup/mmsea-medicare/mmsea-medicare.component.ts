@@ -351,6 +351,8 @@ export class MmseaMedicareComponent implements OnInit {
   customColumnRenderer = (data) => {
     if (data.lineOfBusCode && data.lineOfBusCode === '1') {
       data.secondLobCode = 0;
+    }else{
+      data.secondLobCode = data.secondLobCode==''?0:data.secondLobCode;
     }
   }
 
@@ -370,6 +372,9 @@ export class MmseaMedicareComponent implements OnInit {
       case EAction.CHANGE:
         if (form.controls && form.controls.lineOfBusCode.value == '1') {
           this.secondLobField.disabled = true;
+        }
+        else{
+          this.secondLobField.disabled = false;
         }
         break;
       case EAction.DELETEANDSAVE:
