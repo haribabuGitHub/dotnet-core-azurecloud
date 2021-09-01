@@ -67,7 +67,12 @@
       </div>
     </div>
     <div class="col-md-10 h-100 p-2">
-      <div class="w-100 d-inline-block h-7">
+      <div class="w-25 d-inline-block h-7 float-left"><a *ngIf="!isConfigMenuOpen" target="_self" (click)="ConfigOpenClose()"
+          class="menu-button-mobile d-xs-block d-sm-block d-md-none">
+          <mat-icon class="mat-icon material-icons mat-icon-no-color notranslate" aria-hidden="true">menu</mat-icon>
+        </a>
+      </div>
+      <div class="w-25 d-inline-block h-7 float-right">
         <a href="javascript:void(0);" role="button" [attr.aria-label]="config.configservice.Resource.closes"
           target="_self" class="float-right" matTooltip="{{config.configservice.Resource.closes}}"
           (click)="closeMenu()">
@@ -76,7 +81,7 @@
           </mat-icon>
         </a>
       </div>
-      <div id="search-box" class="menuinnerframe px-1 h-13">
+      <div id="search-box" class="menuinnerframe px-1 h-13 clear">
         <span>
           <mat-icon class="alignIcon ml-2">search</mat-icon>
         </span>

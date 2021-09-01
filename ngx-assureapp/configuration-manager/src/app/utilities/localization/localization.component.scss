@@ -35,6 +35,10 @@ textarea.cdk-textarea-autosize {
     display: inline-flex;
     vertical-align: middle;
 }
+.card-body-main-content {  
+    height: calc(100% - 44px) !important;
+}
+
 
 @media (max-width: 575px) {
     .mob-icon-globle {
