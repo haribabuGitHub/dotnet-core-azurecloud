@@ -203,6 +203,11 @@ namespace Utilities.API.Helpers
         private const int CLAIMTYPE = 7400000;
 
         /// <summary>
+        /// Diary Utilities  Setup.
+        /// </summary>
+        private const int DIARYUTILITIES = 770000;
+
+        /// <summary>
         /// Lock Object.
         /// </summary>
         private static readonly object LockObject = new object();
@@ -328,6 +333,7 @@ namespace Utilities.API.Helpers
                 "autofroiaccordsetup" => objHelper.GetSecuritySettings(AFASFUNCID, 1, userLogin.ClientId, userLogin),
                 "claimsactivitylog" => objHelper.GetSecuritySettings(CLAIMSACTIVITYLOGFUNCID, 1, userLogin.ClientId, userLogin),
                 "clientinformationsetup" => objHelper.GetSecuritySettings(CLIENTINFORMATIONSETUPFUNCID, 1, userLogin.ClientId, userLogin),
+                "diaryutilities" => objHelper.GetSecuritySettings(DIARYUTILITIES, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;

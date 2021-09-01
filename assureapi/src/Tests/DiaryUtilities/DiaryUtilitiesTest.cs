@@ -53,21 +53,16 @@ namespace DiaryUtilitiesTestProject
         {
             Mock<ICommonService> commonServiceMock = new Mock<ICommonService>();
             commonServiceMock.Setup(a => a.ProcessRequest(It.IsAny<string>(), It.IsAny<UserLogin>())).Returns(this.returnResponse);
-            var mockConfSection = new Mock<IConfigurationSection>();
-            mockConfSection.SetupGet(m => m[It.Is<string>(s => s == "default")]).Returns("mock value");
             Mock<IConfigurationSection> mockSection = new Mock<IConfigurationSection>();
             mockSection.Setup(x => x.Value).Returns("false");
-            Mock<IConfigurationSection> claimsExtensibilityAdaptorsSection = new Mock<IConfigurationSection>();
-            claimsExtensibilityAdaptorsSection.Setup(x => x.Value).Returns(string.Empty);
             this.mockConfiguration = new Mock<IConfiguration>();
             this.mockConfiguration.Setup(a => a.GetSection(It.Is<string>(s => s == "ConnectionStrings"))).Returns(mockConfSection.Object);
             this.mockConfiguration.Setup(a => a.GetSection(It.Is<string>(s => s == "CloudDeployed"))).Returns(mockSection.Object);
-            this.mockConfiguration.Setup(a => a.GetSection(It.Is<string>(s => s == "ClaimsExtensibilityAdaptors"))).Returns(claimsExtensibilityAdaptorsSection.Object);
             this.mockIHttpContextAccessor = new Mock<IHttpContextAccessor>();
             var context = new DefaultHttpContext();
-            context.Request.Headers["userName"] = "dxc";
-            context.Request.Headers["dsnName"] = "RMA_UX_CDR";
-            context.Request.Headers["clientId"] = "0";
+            context.Request.Headers["userName"] = string.Empty;
+            context.Request.Headers["dsnName"] = string.Empty;
+            context.Request.Headers["clientId"] = string.Empty;
             this.mockIHttpContextAccessor.Setup(_ => _.HttpContext).Returns(context);
             ConnectionStrings connectionStrings = new ConnectionStrings()
             {
@@ -83,11 +78,6 @@ namespace DiaryUtilitiesTestProject
             this.actionDescriptorProvider = new Mock<IActionDescriptorCollectionProvider>();
             List<ActionDescriptor> actionDescriptors = new List<ActionDescriptor>();
             ActionDescriptor actionDescriptor = new ControllerActionDescriptor { ControllerName = "diaryutilities" };
-            actionDescriptor.AttributeRouteInfo = new AttributeRouteInfo
-            {
-                Name = "diaryutilities_view",
-            };
-            actionDescriptors.Add(actionDescriptor);
 
             this.actionDescriptorProvider.Setup(m => m.ActionDescriptors).Returns(new ActionDescriptorCollection(actionDescriptors, 0));
             this.iDiaryUtilities = new Mock<IDiaryUtilities>();
@@ -100,20 +90,6 @@ namespace DiaryUtilitiesTestProject
                     HttpContext = context,
                 },
             };
-            this.controller.ControllerContext.ActionDescriptor = new ControllerActionDescriptor { ControllerName = "diaryutilities" };
-            var actionContext = new ActionContext
-            {
-                HttpContext = context,
-                ActionDescriptor = new ControllerActionDescriptor { ControllerName = "diaryutilities" },
-            };
-            Microsoft.AspNetCore.Routing.RouteData routeData = new Microsoft.AspNetCore.Routing.RouteData();
-            routeData.Values.Add("action", "DiaryUtilities");
-            routeData.Values.Add("controller", "diaryutilities");
-            actionContext.RouteData = routeData;
-            Mock<IUrlHelper> urlHelper = new Mock<IUrlHelper>();
-            urlHelper.Setup(x => x.ActionContext).Returns(actionContext);
-            urlHelper.Setup(x => x.Link("diaryutilities", null)).Returns("http://localhost/diaryutilities");
-            this.controller.Url = urlHelper.Object;
         }
 
         /// <summary>Tests the get DiaryUtilities.</summary>
@@ -121,7 +97,7 @@ namespace DiaryUtilitiesTestProject
         public void Test_GetDiaryUtilities()
         {
             OkObjectResult result = this.controller.GetDiaryUtilities() as OkObjectResult;
-            TransferDiaryUtilities getDiaryUtilities = result.Value as TransferDiaryUtilities;
+            PurgeDiaryUtilitiesDto getDiaryUtilities = result.Value as PurgeDiaryUtilitiesDto;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(getDiaryUtilities, "the response is not null.");
         }
@@ -130,7 +106,7 @@ namespace DiaryUtilitiesTestProject
         [Test]
         public void Test_SaveTransferDiary()
         {
-            TransferDiaryUtilities transferDiary = new TransferDiaryUtilities();
+            PurgeDiaryUtilitiesDto transferDiary = new PurgeDiaryUtilitiesDto();
             OkObjectResult result = this.controller.SaveTransferDiary(transferDiary) as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not null.");
@@ -140,7 +116,7 @@ namespace DiaryUtilitiesTestProject
         [Test]
         public void Test_SavePurgeDiary()
         {
-            PurgeDiaryUtilities purgeDiary = new PurgeDiaryUtilities();
+            PurgeDiaryUtilitiesDto purgeDiary = new PurgeDiaryUtilitiesDto();
             purgeDiary.purgediary = "dxc1";
             OkObjectResult result = this.controller.SavePurgeDiary(purgeDiary) as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);
