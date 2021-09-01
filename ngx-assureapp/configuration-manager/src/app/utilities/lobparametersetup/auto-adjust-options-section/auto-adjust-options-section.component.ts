@@ -149,6 +149,12 @@ export class AutoAdjustOptionsSectionComponent implements OnInit {
   }
 
   OnPercentDropdownChange() {
+	  if (this.parentFormGroup.get('autoAdjustReserveOptions').value > 0){
+            this.parentFormGroup.get('autoAdjustReservePercent').enable();
+        }
+        else {
+          this.parentFormGroup.get('autoAdjustReservePercent').disable();
+        }
     this.autoAdjustOptionListSubscription = this.parentFormGroup.get('autoAdjustReserveOptions').valueChanges.subscribe((val) => {
       if (val !== undefined && val == 1) {
         this.parentFormGroup.get('autoAdjustReservePercent').enable();
