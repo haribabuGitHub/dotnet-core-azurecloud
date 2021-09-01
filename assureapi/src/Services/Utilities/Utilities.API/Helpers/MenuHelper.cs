@@ -326,7 +326,7 @@ namespace Utilities.API.Helpers
                 "froipreparerinfo" => objHelper.GetSecuritySettings(FROIPPREPARERFUNCID, 1, userLogin.ClientId, userLogin),
                 "claimtypechangeoption" => objHelper.GetSecuritySettings(CLAIMTYPE, 1, userLogin.ClientId, userLogin),
                 "autofroiaccordsetup" => objHelper.GetSecuritySettings(AFASFUNCID, 1, userLogin.ClientId, userLogin),
-                "claimactivitylog" => objHelper.GetSecuritySettings(CLAIMSACTIVITYLOGFUNCID, 1, userLogin.ClientId, userLogin),
+                "claimsactivitylog" => objHelper.GetSecuritySettings(CLAIMSACTIVITYLOGFUNCID, 1, userLogin.ClientId, userLogin),
                 "clientinformationsetup" => objHelper.GetSecuritySettings(CLIENTINFORMATIONSETUPFUNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
