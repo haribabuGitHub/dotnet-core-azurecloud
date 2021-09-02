@@ -12,8 +12,7 @@ import { delay } from 'rxjs/operators';
 })
 export class MenuConfigurationComponent implements OnInit, AfterViewInit {
   moduleName = ClaimsModule;
-  utMenuResources = [];
-  isConfigMenuOpen = false;
+  utMenuResources = [];  
   txtSearch = '';
   sizeIndicate;
   zoneList: Array<any> = [
@@ -115,10 +114,6 @@ export class MenuConfigurationComponent implements OnInit, AfterViewInit {
 
   closeMenu() {
     this.menuOpenChange.emit(!this.isMenuOpen);
-  }
-
-  ConfigOpenClose() {
-    this.isConfigMenuOpen = true;
   }
 
   changeMenu = (menu) => {
