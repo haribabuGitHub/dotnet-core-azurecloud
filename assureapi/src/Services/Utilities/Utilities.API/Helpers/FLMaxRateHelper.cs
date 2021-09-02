@@ -96,7 +96,7 @@ namespace Utilities.API.Helpers
                     {
                         Id = rd.GetInt("MAX_WC_RATE_ID"),
                         Year = rd.GetString("MAX_YEAR_TEXT"),
-                        MaxRateText = Conversion.ConvertObjToStr(rd.GetDouble("MAX_RATE_AMT")),
+                        MaxRateText = Conversion.ConvertObjToStr(Math.Round(rd.GetDouble("MAX_RATE_AMT"), 4)),
                     };
                     maxRateList.Add(fLMaxRateSetup);
                 }
@@ -136,7 +136,7 @@ namespace Utilities.API.Helpers
                 {
                     fLMaxRateSetup.Id = rd.GetInt("MAX_WC_RATE_ID");
                     fLMaxRateSetup.Year = rd.GetString("MAX_YEAR_TEXT");
-                    fLMaxRateSetup.MaxRateText = Conversion.ConvertObjToStr(rd.GetDouble("MAX_RATE_AMT"));
+                    fLMaxRateSetup.MaxRateText = Conversion.ConvertObjToStr(Math.Round(rd.GetDouble("MAX_RATE_AMT"), 4));
                 }
             }
             catch (RMAppException)
