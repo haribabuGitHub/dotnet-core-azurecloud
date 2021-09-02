@@ -423,7 +423,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         LocalCache objCache = new LocalCache(m_UserLogin.objRiskmasterDatabase.ConnectionString, m_iClientId, localConfig, connectionStrings);
                         objCache.GetCodeInfo(objReader.GetInt32("REPORT_SCHED_CODE"), ref shortCode, ref description);
                         objMMSEA.ScheduleCode = shortCode + " " + description;
-                        objCache.GetCodeInfo(objReader.GetInt32("RECOVERY_AGENT_STATE_ID"), ref shortCode, ref description);
+                        objCache.GetStateInfo(objReader.GetInt32("RECOVERY_AGENT_STATE_ID"), ref shortCode, ref description);
                         objMMSEA.State = shortCode + " " + description;
                         lstMMSEAMedicare.Add(objMMSEA);
                     }
