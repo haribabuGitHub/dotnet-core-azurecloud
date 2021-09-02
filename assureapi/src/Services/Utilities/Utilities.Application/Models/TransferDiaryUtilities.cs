@@ -1,4 +1,4 @@
-﻿// <copyright file="DiaryUtilities.cs" company="PlaceholderCompany">
+﻿// <copyright file="TransferDiaryUtilities.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
@@ -61,5 +61,11 @@ namespace Utilities.Application.Models
         /// </value>
         [Mapping(rmARef = "/WPAUtil/Owners", RowNodeName = "user")]
         public List<Dictionary<string, object>> Owners { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Message.
+        /// </summary>
+        [Mapping(rmARef = "/Instance/Document/Message")]
+        public string Message { get; set; }
     }
 }

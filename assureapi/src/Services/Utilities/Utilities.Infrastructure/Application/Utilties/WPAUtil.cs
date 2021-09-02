@@ -241,9 +241,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 objDOM = p_objDOC;
                 CreatePurgeSwitch(p_iDiaryStatus, out sSQL, objDOM, sStatus);
-                if(sSQL == "")
+                if(string.IsNullOrEmpty(sSQL))
                 {
-                    return "";
+                    return string.Empty;
                 }
                 CreatePurgeSwitchSec(p_iDiaryStatus, out sWhere);
 

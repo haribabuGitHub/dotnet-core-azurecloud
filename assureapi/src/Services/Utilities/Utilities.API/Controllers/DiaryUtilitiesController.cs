@@ -17,6 +17,7 @@ namespace Utilities.API.Controllers
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.FileProviders;
     using Microsoft.Extensions.Logging;
+    using Utilities.API.Helpers;
     using Utilities.Application.Models;
 
     /// <summary>
@@ -76,20 +77,18 @@ namespace Utilities.API.Controllers
             XmlDocument diaryDoc = null;
             XmlNode inputDocNode = null;
             string serviceMethodToCall = string.Empty;
+            DiaryUtilitiesHelper objDiaryUtilitiesHelper = new DiaryUtilitiesHelper();
+            serviceMethodToCall = "WPAUtilAdaptor.SaveDiaryTransfer";
+            inputDocNode = objDiaryUtilitiesHelper.GetInputDocToTransferDiary(transferDiaryUtilities);
+            cwsOutput = this.CallCWSFunctionFromAppHelper(inputDocNode, serviceMethodToCall);
+            diaryDoc = new XmlDocument();
+            diaryDoc.LoadXml(cwsOutput);
+            XmlNode oInstanceNode = diaryDoc.SelectSingleNode("/ResultMessage/Document");
+            XElement oMessageRespElement = XElement.Parse(oInstanceNode.OuterXml);
 
-            try
-            {
-                serviceMethodToCall = "WPAUtilAdaptor.SaveDiaryTransfer";
-                inputDocNode = this.GetInputDocToTransferDiary(transferDiaryUtilities);
-                cwsOutput = this.CallCWSFunctionFromAppHelper(inputDocNode, serviceMethodToCall);
-                diaryDoc = new XmlDocument();
-                diaryDoc.LoadXml(cwsOutput);
-                return new OkObjectResult(diaryDoc);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            TransferDiaryDto transferDiary = new TransferDiaryDto();
+            this.BindDataToControl(oMessageRespElement, transferDiary);
+            return new OkObjectResult(transferDiary);
         }
 
         /// <summary>
@@ -106,20 +105,18 @@ namespace Utilities.API.Controllers
             XmlDocument diaryDoc = null;
             XmlNode inputDocNode = null;
             string serviceMethodToCall = string.Empty;
+            DiaryUtilitiesHelper objDiaryUtilitiesHelper = new DiaryUtilitiesHelper();
+            serviceMethodToCall = "WPAUtilAdaptor.SaveDiaryPurge";
+            inputDocNode = objDiaryUtilitiesHelper.GetInputDocToPurgeDiary(purgeDiaryUtilities);
+            cwsOutput = this.CallCWSFunctionFromAppHelper(inputDocNode, serviceMethodToCall);
+            diaryDoc = new XmlDocument();
+            diaryDoc.LoadXml(cwsOutput);
+            XmlNode oInstanceNode = diaryDoc.SelectSingleNode("/ResultMessage/Document");
+            XElement oMessageRespElement = XElement.Parse(oInstanceNode.OuterXml);
 
-            try
-            {
-                serviceMethodToCall = "WPAUtilAdaptor.SaveDiaryPurge";
-                inputDocNode = this.GetInputDocToPurgeDiary(purgeDiaryUtilities);
-                cwsOutput = this.CallCWSFunctionFromAppHelper(inputDocNode, serviceMethodToCall);
-                diaryDoc = new XmlDocument();
-                diaryDoc.LoadXml(cwsOutput);
-                return new OkObjectResult(diaryDoc);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            PurgeDiaryDto purgeDiary = new PurgeDiaryDto();
+            this.BindDataToControl(oMessageRespElement, purgeDiary);
+            return new OkObjectResult(purgeDiary);
         }
 
         private string CallCWSFunctionFromAppHelper(XmlNode inputDocumentNode, string serviceMethodToCall)
@@ -131,7 +128,8 @@ namespace Utilities.API.Controllers
 
             try
             {
-                oMessageElement = this.GetMessageTemplate();
+                DiaryUtilitiesHelper objDiaryUtilitiesHelper = new DiaryUtilitiesHelper();
+                oMessageElement = objDiaryUtilitiesHelper.GetMessageTemplate();
                 messageTemplateDoc = new XmlDocument();
                 messageTemplateDoc.LoadXml(oMessageElement);
 
@@ -156,128 +154,5 @@ namespace Utilities.API.Controllers
                 throw;
             }
         }
-
-        private string GetMessageTemplate()
-        {
-            XElement oTemplate = XElement.Parse(@"
-                        <Message>
-                          <Authorization></Authorization>
-                          <Call>
-                            <Function></Function>
-                          </Call>
-                          <Document>
-                          </Document>
-                        </Message>
-                    ");
-
-            return oTemplate.ToString();
-        }
-
-        private XmlNode GetInputDocToTransferDiary(TransferDiaryDto transferDiaryUtilities)
-        {
-            XmlDocument messageDoc = null;
-            string messageTemplageString = string.Empty;
-
-            messageTemplageString = this.GetTransferDiaryTemplate();
-            messageDoc = new XmlDocument();
-            messageDoc.LoadXml(messageTemplageString);
-
-            if (transferDiaryUtilities.FromUser != null)
-            {
-                messageDoc.SelectSingleNode("//FromUser").InnerText = transferDiaryUtilities.FromUser;
-            }
-
-            if (transferDiaryUtilities.ToUser != null)
-            {
-                messageDoc.SelectSingleNode("//ToUser").InnerText = transferDiaryUtilities.ToUser;
-            }
-
-            if (transferDiaryUtilities.Open)
-            {
-                messageDoc.SelectSingleNode("//DiaryStatus//Open").InnerText = "True";
-            }
-
-            if (transferDiaryUtilities.Close)
-            {
-                messageDoc.SelectSingleNode("//DiaryStatus//Close").InnerText = "True";
-            }
-
-            messageDoc.SelectSingleNode("//Dates//From").InnerText = transferDiaryUtilities.From;
-
-            messageDoc.SelectSingleNode("//Dates//To").InnerText = transferDiaryUtilities.To;
-
-            return messageDoc.SelectSingleNode("/");
-        }
-
-        private string GetTransferDiaryTemplate()
-        {
-            XElement oTemplate = XElement.Parse(@"
-                   <WPAUtil>
-                      <Transfer>
-                        <FromUser></FromUser>
-                        <ToUser></ToUser>
-                        <DiaryStatus>
-                          <Open></Open>
-                          <Close></Close>
-                        </DiaryStatus>
-                         <Dates>
-                          <From></From>
-                          <To></To>
-                        </Dates>
-                      </Transfer>   
-                    </WPAUtil>
-                 ");
-            return oTemplate.ToString();
-        }
-
-        private XmlNode GetInputDocToPurgeDiary(PurgeDiaryDto purgeDiaryUtilities)
-        {
-            XmlDocument messageDoc = null;
-            string messageTemplageString = string.Empty;
-
-            messageTemplageString = this.GetPurgeDiaryTemplate();
-
-            messageDoc = new XmlDocument();
-            messageDoc.LoadXml(messageTemplageString);
-
-            messageDoc.SelectSingleNode("//User").InnerText = purgeDiaryUtilities.purgediary.ToString().Trim();
-
-            if (purgeDiaryUtilities.purgeOpenDiary)
-            {
-                messageDoc.SelectSingleNode("//DiaryStatus//Open").InnerText = "True";
-            }
-
-            if (purgeDiaryUtilities.purgeCloseDiary)
-            {
-                messageDoc.SelectSingleNode("//DiaryStatus//Close").InnerText = "True";
-            }
-
-            messageDoc.SelectSingleNode("//Dates//From").InnerText = purgeDiaryUtilities.purgeFromDate;
-
-            messageDoc.SelectSingleNode("//Dates//To").InnerText = purgeDiaryUtilities.purgeToDate;
-
-            return messageDoc.SelectSingleNode("/");
-        }
-
-        private string GetPurgeDiaryTemplate()
-        {
-            XElement oTemplate = XElement.Parse(@"
-                    <WPAUtil>
-                        <Purge>
-                            <User />
-                            <DiaryStatus>
-                                <Open></Open>
-                                <Close />
-                            </DiaryStatus>
-                            <Dates>
-                                <From />
-                                <To />
-                            </Dates>
-                        </Purge>
-                    </WPAUtil>
-                 ");
-
-            return oTemplate.ToString();
-        }
-}
+    }
 }

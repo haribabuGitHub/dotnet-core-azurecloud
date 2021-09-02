@@ -18,19 +18,19 @@ namespace DiaryUtilitiesTestProject
     using NUnit.Framework;
     using Utilities.API;
     using Utilities.API.Controllers;
-    using Utilities.Application.Interfaces;
     using Utilities.Application.Models;
 
     /// <summary>DiaryUtilities Class.</summary>
     public class DiaryUtilitiesTest
     {
-        private readonly string returnResponse = "<ResultMessage><MsgStatus><MsgStatusCd>Success</MsgStatusCd></MsgStatus><Document><WPAUtil><Transfer><FromUser>dxc2</FromUser><ToUser>dxc1</ToUser><DiaryStatus><Open></Open><Close>True</Close></DiaryStatus><Dates><From>6/7/2021</From><To>8/7/2021</To></Dates></Transfer></WPAUtil></Document></ResultMessage>";
+        private readonly string getReturnResponse = "<ResultMessage><MsgStatus><MsgStatusCd>Success</MsgStatusCd></MsgStatus><Document><WPAUtil><Owners><user userId=\"445\">dxc1 dxc1</user><user userId=\"446\">dxc2 dxc2</user><user userId=\"44\">dxc dxc</user></Owners><Transfer><FromUser /><ToUser /><DiaryStatus><Open /><Close /></DiaryStatus><Dates><From /><To /></Dates></Transfer><Purge><User /><DiaryStatus><Open /><Close /></DiaryStatus><Dates><From /><To /></Dates></Purge></WPAUtil></Document></ResultMessage>";
+
+        private readonly string transferReturnResponse = "<ResultMessage><MsgStatus><MsgStatusCd>Success</MsgStatusCd></MsgStatus><Document><Message>2 Rows affected.</Message></Document></ResultMessage>";
+
+        private readonly string purgeReturnResponse = "<ResultMessage><MsgStatus><MsgStatusCd>Success</MsgStatusCd></MsgStatus><Document /></ResultMessage>";
 
         /// <summary>The controller.</summary>
         private DiaryUtilitiesController controller;
-
-        /// <summary>The interface .</summary>
-        private Mock<IDiaryUtilities> iDiaryUtilities;
 
         /// <summary>The mock configuration.</summary>
         private Mock<IConfiguration> mockConfiguration;
@@ -47,12 +47,47 @@ namespace DiaryUtilitiesTestProject
         /// <summary>The action descriptor provider.</summary>
         private Mock<IActionDescriptorCollectionProvider> actionDescriptorProvider;
 
-        /// <summary>Sets up this instance.</summary>
-        [SetUp]
-        public void Setup()
+        /// <summary>Tests the get DiaryUtilities.</summary>
+        [Test]
+        public void Test_GetDiaryUtilities()
+        {
+            this.Setupinfo(this.getReturnResponse);
+            OkObjectResult result = this.controller.GetDiaryUtilities() as OkObjectResult;
+            TransferDiaryDto getDiaryUtilities = result.Value as TransferDiaryDto;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNotNull(getDiaryUtilities, "the response is not null.");
+            Assert.AreEqual(3, getDiaryUtilities.Owners.Count);
+        }
+
+        /// <summary>Tests the save Transfer Diary Utilities.</summary>
+        [Test]
+        public void Test_SaveTransferDiary()
+        {
+            this.Setupinfo(this.transferReturnResponse);
+            TransferDiaryDto transferDiary = new TransferDiaryDto();
+            OkObjectResult result = this.controller.SaveTransferDiary(transferDiary) as OkObjectResult;
+            transferDiary = result.Value as TransferDiaryDto;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNotNull(transferDiary, "the response is not null.");
+            Assert.AreEqual("2 Rows affected.", transferDiary.Message);
+        }
+
+        /// <summary>Tests the save Purge Diary Utilities.</summary>
+        [Test]
+        public void Test_SavePurgeDiary()
+        {
+            this.Setupinfo(this.purgeReturnResponse);
+            PurgeDiaryDto purgeDiary = new PurgeDiaryDto();
+            purgeDiary.purgediary = "dxc1";
+            OkObjectResult result = this.controller.SavePurgeDiary(purgeDiary) as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNotNull(result, "the response is not null.");
+        }
+
+        private void Setupinfo(string returnResponse)
         {
             Mock<ICommonService> commonServiceMock = new Mock<ICommonService>();
-            commonServiceMock.Setup(a => a.ProcessRequest(It.IsAny<string>(), It.IsAny<UserLogin>())).Returns(this.returnResponse);
+            commonServiceMock.Setup(a => a.ProcessRequest(It.IsAny<string>(), It.IsAny<UserLogin>())).Returns(returnResponse);
             var mockConfSection = new Mock<IConfigurationSection>();
             mockConfSection.SetupGet(m => m[It.Is<string>(s => s == "default")]).Returns("mock value");
             Mock<IConfigurationSection> mockSection = new Mock<IConfigurationSection>();
@@ -82,12 +117,11 @@ namespace DiaryUtilitiesTestProject
             ActionDescriptor actionDescriptor = new ControllerActionDescriptor { ControllerName = "diaryutilities" };
             actionDescriptor.AttributeRouteInfo = new AttributeRouteInfo
             {
-                Name = "autofroiacord_view",
+                Name = "diaryutilities",
             };
             actionDescriptors.Add(actionDescriptor);
 
             this.actionDescriptorProvider.Setup(m => m.ActionDescriptors).Returns(new ActionDescriptorCollection(actionDescriptors, 0));
-            this.iDiaryUtilities = new Mock<IDiaryUtilities>();
             UserLogin userLoginMock = new UserLogin(0, this.mockConfiguration.Object, connectionStrings);
             context.Items.Add("UserLogin", userLoginMock);
             this.controller = new DiaryUtilitiesController(this.mockConfiguration.Object, this.mockConnectionStringsProvider.Object, this.hostingEnv.Object, this.actionDescriptorProvider.Object, this.mockIHttpContextAccessor.Object, commonServiceMock.Object)
@@ -97,37 +131,20 @@ namespace DiaryUtilitiesTestProject
                     HttpContext = context,
                 },
             };
-        }
-
-        /// <summary>Tests the get DiaryUtilities.</summary>
-        [Test]
-        public void Test_GetDiaryUtilities()
-        {
-            OkObjectResult result = this.controller.GetDiaryUtilities() as OkObjectResult;
-            TransferDiaryDto getDiaryUtilities = result.Value as TransferDiaryDto;
-            Assert.AreEqual(200, result.StatusCode);
-            Assert.IsNotNull(getDiaryUtilities, "the response is not null.");
-        }
-
-        /// <summary>Tests the save Transfer Diary Utilities.</summary>
-        [Test]
-        public void Test_SaveTransferDiary()
-        {
-            TransferDiaryDto transferDiary = new TransferDiaryDto();
-            OkObjectResult result = this.controller.SaveTransferDiary(transferDiary) as OkObjectResult;
-            Assert.AreEqual(200, result.StatusCode);
-            Assert.IsNotNull(result, "the response is not null.");
-        }
-
-        /// <summary>Tests the save Purge Diary Utilities.</summary>
-        [Test]
-        public void Test_SavePurgeDiary()
-        {
-            PurgeDiaryDto purgeDiary = new PurgeDiaryDto();
-            purgeDiary.purgediary = "dxc1";
-            OkObjectResult result = this.controller.SavePurgeDiary(purgeDiary) as OkObjectResult;
-            Assert.AreEqual(200, result.StatusCode);
-            Assert.IsNotNull(result, "the response is not null.");
+            this.controller.ControllerContext.ActionDescriptor = new ControllerActionDescriptor { ControllerName = "diaryutilities" };
+            var actionContext = new ActionContext
+            {
+                HttpContext = context,
+                ActionDescriptor = new ControllerActionDescriptor { ControllerName = "diaryutilities" },
+            };
+            Microsoft.AspNetCore.Routing.RouteData routeData = new Microsoft.AspNetCore.Routing.RouteData();
+            routeData.Values.Add("action", "diaryutilities");
+            routeData.Values.Add("controller", "diaryutilities");
+            actionContext.RouteData = routeData;
+            Mock<IUrlHelper> urlHelper = new Mock<IUrlHelper>();
+            urlHelper.Setup(x => x.ActionContext).Returns(actionContext);
+            urlHelper.Setup(x => x.Link("diaryutilities", null)).Returns("http://localhost/diaryutilities");
+            this.controller.Url = urlHelper.Object;
         }
     }
 }
