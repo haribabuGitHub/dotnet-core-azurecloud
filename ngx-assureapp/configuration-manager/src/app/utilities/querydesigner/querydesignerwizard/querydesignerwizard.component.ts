@@ -344,10 +344,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
   }
   
   stepDetails(stepName, stepper: MatStepper) {
-   if (this.claimsForm.get('dynamicSearch').value) {
-      stepName = 'step4';
-      this.loadStep2();
-    }
+  
     if (stepName == 'step2' || stepName == 'step1a') {
 		const filteredValue =  this.searchList[0].searchCategoryList.filter((x) => (x.searchName === this.claimsForm.value.searchName));
 		
@@ -400,7 +397,9 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 		}
       
     }
-	
+    if (this.claimsForm.get('dynamicSearch').value) {
+      stepName = 'step4';
+    }
 	 if (stepName == 'step3') {
 		if(this.selectedFieldtoSearch && this.selectedFieldtoSearch.length == 0)
 		{
@@ -467,7 +466,7 @@ export class QueryDesignerWizardComponent implements OnInit, OnDestroy {
 			{
 				stepper.selectedIndex = 4; 
 			}
-			else
+			else if(!this.claimsForm.get('dynamicSearch').value)
 			{
 				stepper.selectedIndex = 3; 
 			}
