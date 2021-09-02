@@ -12,7 +12,7 @@ import {
   flmaxrateUpdateandDeleteURL,
   ConfigurationsetupService,
   Button,
-  INumberproperties
+  INumberProperties
 } from '@dxc-technology/halstack-angular';
 import {
   FLMaxRateService
@@ -121,7 +121,7 @@ export class FlmaxrateComponent implements OnInit, OnDestroy {
     this.dataSubscription.unsubscribe();
   }
 
-  yearField: INumberproperties = {
+  yearField: INumberProperties = {
     disabled: false,
     readonly: false,
     label: 'year',
@@ -132,12 +132,11 @@ export class FlmaxrateComponent implements OnInit, OnDestroy {
     valueProperty: 'year',
     fieldType: EFieldsType.number,
     allowDecimal: false,
-    isGrid: true,
     maxValue: 9999,
     minValue: 1000,
   };
 
-  maxRateField: INumberproperties = {
+  maxRateField: INumberProperties = {
       disabled: false,
       readonly: false,
       label: 'maxRateText',
@@ -149,7 +148,6 @@ export class FlmaxrateComponent implements OnInit, OnDestroy {
       fieldType: EFieldsType.number,
       decimalPlace: 4,
       allowDecimal: true,
-      isGrid: true,
       maxValue: -1,
       minValue: 0,
   };
