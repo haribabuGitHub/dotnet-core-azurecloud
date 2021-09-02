@@ -125,34 +125,25 @@ namespace Utilities.API.Controllers
             string oMessageElement = string.Empty;
             string responseCWS = string.Empty;
             XmlDocument messageTemplateDoc = null;
-
-            try
+            DiaryUtilitiesHelper objDiaryUtilitiesHelper = new DiaryUtilitiesHelper();
+            oMessageElement = objDiaryUtilitiesHelper.GetMessageTemplate();
+            messageTemplateDoc = new XmlDocument();
+            messageTemplateDoc.LoadXml(oMessageElement);
+            if (inputDocumentNode != null)
             {
-                DiaryUtilitiesHelper objDiaryUtilitiesHelper = new DiaryUtilitiesHelper();
-                oMessageElement = objDiaryUtilitiesHelper.GetMessageTemplate();
-                messageTemplateDoc = new XmlDocument();
-                messageTemplateDoc.LoadXml(oMessageElement);
-
-                if (inputDocumentNode != null)
-                {
-                    tempNode = messageTemplateDoc.SelectSingleNode("Message/Document");
-                    tempNode.InnerXml = inputDocumentNode.OuterXml;
-                }
-
-                if (!string.IsNullOrEmpty(serviceMethodToCall))
-                {
-                    tempNode = messageTemplateDoc.SelectSingleNode("Message/Call/Function");
-                    tempNode.InnerText = serviceMethodToCall;
-                }
-
-                responseCWS = this.CallCWSService(messageTemplateDoc.InnerXml);
-
-                return responseCWS;
+               tempNode = messageTemplateDoc.SelectSingleNode("Message/Document");
+               tempNode.InnerXml = inputDocumentNode.OuterXml;
             }
-            catch (Exception)
+
+            if (!string.IsNullOrEmpty(serviceMethodToCall))
             {
-                throw;
+                tempNode = messageTemplateDoc.SelectSingleNode("Message/Call/Function");
+                tempNode.InnerText = serviceMethodToCall;
             }
+
+            responseCWS = this.CallCWSService(messageTemplateDoc.InnerXml);
+
+            return responseCWS;
         }
     }
 }
