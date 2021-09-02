@@ -2320,7 +2320,7 @@ pre {
 }
 
 dxc-select .mat-select-trigger {
-  height: 32px !important;
+  height: 25px !important;
 }
 
 .dialog .container .dialogContainer {
@@ -2394,4 +2394,10 @@ dxc-baselookup {
   overflow-y: auto;
   margin: 0 !important;
   height: 100%;
+}
+.mat-header-cell {
+  font-size: 14px !important;
+}
+.mat-card-content, .mat-card-subtitle { 
+  color: var(--text-muted-color) !important;
 }
