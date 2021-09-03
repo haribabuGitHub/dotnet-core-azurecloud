@@ -217,7 +217,8 @@ export const darkTheme = {
     '--landing_textcolor': '#fff',
     '--button-secondaryOutlinedColor': '#008ecc',
     '--button-secondaryHoverBackgroundColor': 'transparent',
-    '--button-secondaryActiveBackgroundColor': 'transparent'
+    '--button-secondaryActiveBackgroundColor': 'transparent',
+    '--mobileSearch-bg-color': '#5d5b5b'
   }
 };
 
@@ -440,6 +441,7 @@ export const lightTheme = {
     '--landing_textcolor': '#000',
     '--button-secondaryOutlinedColor': '#008ecc',
     '--button-secondaryHoverBackgroundColor': 'transparent',
-    '--button-secondaryActiveBackgroundColor': 'transparent'
+    '--button-secondaryActiveBackgroundColor': 'transparent',
+    '--mobileSearch-bg-color': '#e2dfdf'
   }
 };
