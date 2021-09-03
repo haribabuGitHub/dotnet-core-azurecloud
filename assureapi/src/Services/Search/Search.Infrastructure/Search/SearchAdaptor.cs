@@ -6,7 +6,7 @@ namespace Search.API.Helpers
 {
     using System;
     using Claims.Security;
-    using Search.API.Models;
+    using Search.Application.Models;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
     using Claims.Models;
@@ -21,7 +21,7 @@ namespace Search.API.Helpers
         private readonly ConnectionStrings connectionStrings;
 
         private readonly UserLogin userLogin;
-        public SearchAdaptor( UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings)
+        public SearchAdaptor(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings)
         {
             this.configuration = configuration;
             this.connectionStrings = connectionStrings;
@@ -67,10 +67,7 @@ namespace Search.API.Helpers
         {
             if (!string.IsNullOrEmpty(parentSysFormName) && parentSysFormName.ToLower() == "admintracking")
             {
-                if (outSearchRun.FormName.ToLower() == "employee")
-                    outSearchRun.TableRestrict = "EMPLOYEES";
-                else
-                    outSearchRun.TableRestrict = outSearchRun.FormName;
+                outSearchRun.TableRestrict = outSearchRun.FormName.ToLower() == "employee" ? "EMPLOYEES" : outSearchRun.FormName;
             }
             else
             {

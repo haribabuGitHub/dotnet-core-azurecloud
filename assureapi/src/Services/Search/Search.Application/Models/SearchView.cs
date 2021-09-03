@@ -1,4 +1,4 @@
-﻿namespace Search.API.Models
+﻿namespace Search.Application.Models
 {
     using Claims.Models;
     using System.Collections.Generic;

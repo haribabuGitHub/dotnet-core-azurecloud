@@ -1,4 +1,4 @@
-﻿namespace Search.API.Models
+﻿namespace Search.Application.Models
 {
     using System.Collections.Generic;
     using Claims.Models;
@@ -29,14 +29,5 @@
         public Options Options { get; set; }
     }
 
-    /// <summary>
-    /// Search Category List.
-    /// </summary>
-    public class CategoryList
-    {
-        /// <summary>
-        /// Gets or Sets categories list.
-        /// </summary>
-        public List<SearchCategory> Categories { get; set; }
-    }
+
 }

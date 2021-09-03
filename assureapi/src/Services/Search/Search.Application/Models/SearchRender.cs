@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace Search.API.Models
+namespace Search.Application.Models
 {
     /// <summary>
     /// Model to render the search view

@@ -1,8 +1,4 @@
-﻿// <copyright company="CSC" file="ResultList.cs">
-// Copyright © 2016, CSC
-// [Copyright]
-// </copyright>
-
+﻿
 namespace Search.API.Helpers
 {
     using System;
@@ -19,7 +15,7 @@ namespace Search.API.Helpers
     using Claims.Security;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
-    using Search.API.Models;
+    using Search.Application.Models;
 
     public enum SupplementalFieldTypes
     {
@@ -116,16 +112,15 @@ namespace Search.API.Helpers
         /// <param name="isPayAdvanceSearch">isPayAdvanceSearch.</param>
         /// <param name="isWFSearch">The restore.</param>
         /// <returns>Search Results</returns>
-        public Results SearchRun (SearchRun objSearchRun, bool isPayAdvanceSearch, bool isWFSearch = false)
+        public Results SearchRun(SearchRun objSearchRun, bool isPayAdvanceSearch, bool isWFSearch = false)
         {
-            bool ret;
             Results objSearchResultList = null;
             if (Convert.ToUInt64(objSearchRun.PageSize) < 1)
             {
                objSearchRun.PageSize = Convert.ToString(this.GetRecordsPerPage());
             }
 
-            ret = this.DoSearch(string.Empty, objSearchRun, ref objSearchResultList, isPayAdvanceSearch, isWFSearch);
+            bool ret = this.DoSearch(string.Empty, objSearchRun, ref objSearchResultList, isPayAdvanceSearch, isWFSearch);
 
             if (ret && this.pageCount > 0)
             {
@@ -141,12 +136,9 @@ namespace Search.API.Helpers
         /// <returns>Records per Page</returns>
         public int GetRecordsPerPage()
         {
-            StringBuilder sqlQuery;
             int returnValue = 0;
-            Dictionary<string, object> dictParams;
-
-                sqlQuery = new StringBuilder();
-                dictParams = new Dictionary<string, object>();
+            StringBuilder sqlQuery = new StringBuilder();
+            Dictionary<string, object> dictParams = new Dictionary<string, object>();
             sqlQuery.AppendFormat("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME = {0}", "~sSearchUserLimit~");
             dictParams.Add("sSearchUserLimit", "SRCH_USER_LIMIT");
             using (DbReader objReader = DbFactory.ExecuteReader(this.objUserLogin.objRiskmasterDatabase.ConnectionString, sqlQuery.ToString(), dictParams))
@@ -164,10 +156,9 @@ namespace Search.API.Helpers
                         returnValue = 10;
                     }
                 }
- 
+
             return returnValue;
         }
-
 
         #region Get Result Page
 
@@ -180,23 +171,18 @@ namespace Search.API.Helpers
         /// <param name="objSearchResultList">The object search result list.</param>
         private void GetResultPage(long start, Results objSearchResultList)
         {
-            long totalRecords;
-            long totalPages;
-            long pageSize;
-            long rowStart;
-            long rowEnd;
             try
             {
-                totalRecords = Convert.ToInt32(objSearchResultList.AdditionalParams.TotalCount);
-                totalPages = Convert.ToInt32(objSearchResultList.AdditionalParams.TotalPages);
-                pageSize = Convert.ToInt32(objSearchResultList.AdditionalParams.PageSize);
+                long totalRecords = Convert.ToInt32(objSearchResultList.AdditionalParams.TotalCount);
+                long totalPages = Convert.ToInt32(objSearchResultList.AdditionalParams.TotalPages);
+                long pageSize = Convert.ToInt32(objSearchResultList.AdditionalParams.PageSize);
                 if ((totalRecords <= 0) || (totalPages <= 0))
                 {
                     return;
                 }
 
-                rowStart = start;
-                rowEnd = rowStart - 1 + pageSize;
+                long rowStart = start;
+                long rowEnd = rowStart - 1 + pageSize;
                 if (rowEnd > (totalRecords - 1))
                 {
                     rowEnd = totalRecords;
@@ -221,26 +207,24 @@ namespace Search.API.Helpers
         /// <param name="objSearchRun">The object search run.</param>
         private string GetCodeFieldRestricted(SearchRun objSearchRun)
         {
-            StringBuilder querySql;
-            Dictionary<string, object> dictParams;
             string codeFieldRestrictID = string.Empty;
             string codeFieldRestrict = string.Empty;
 
             objSearchRun.SearchFields = new List<Field>();
             Field objfield = new Field();
-            if (objSearchRun.CodeFieldRestrict != null)
+            if (!string.IsNullOrEmpty(objSearchRun.CodeFieldRestrict))
             {
                 codeFieldRestrict = objSearchRun.CodeFieldRestrict.Trim();
             }
 
-            if (objSearchRun.CodeFieldRestrictId != null)
+            if (!string.IsNullOrEmpty(objSearchRun.CodeFieldRestrictId))
             {
                 codeFieldRestrictID = objSearchRun.CodeFieldRestrictId;
             }
 
-            querySql = new StringBuilder();
+            StringBuilder querySql = new StringBuilder();
             querySql.AppendFormat("SELECT  FIELD_NAME,FIELD_DESC,FIELD_TABLE,FIELD_TYPE,CODE_TABLE FROM SEARCH_DICTIONARY WHERE FIELD_ID = {0}", "~CodeFieldRestrict~");
-            dictParams = new Dictionary<string, object>
+            Dictionary<string, object> dictParams = new Dictionary<string, object>
             {
                 { "CodeFieldRestrict", codeFieldRestrict }
             };
@@ -259,8 +243,8 @@ namespace Search.API.Helpers
                     objfield.Operation = "=";
                     objSearchRun.SearchFields.Add(objfield);
                 }
-
             }
+
             return codeFieldRestrict;
         }
 
@@ -274,21 +258,18 @@ namespace Search.API.Helpers
         /// <returns>Hierarchy Children</returns>
         private string GetOrgHierarchyChilden(string orgEntityId, int orgEntityLevel)
         {
-            string searchEntityLevel;
-            ArrayList arrChildEntityLevels;
-            StringBuilder childEntities;
             string querySql;
             try
             {
-                searchEntityLevel = this.SetOrgLevel(orgEntityLevel.ToString());
-                arrChildEntityLevels = new ArrayList();
+                string searchEntityLevel = this.SetOrgLevel(orgEntityLevel.ToString());
+                ArrayList arrChildEntityLevels = new ArrayList();
                 while (orgEntityLevel < 1012)
                 {
                     orgEntityLevel++;
                     arrChildEntityLevels.Add(this.SetOrgLevel(orgEntityLevel.ToString()));
                 }
 
-                childEntities = new StringBuilder();
+                StringBuilder childEntities = new StringBuilder();
                 childEntities.Append(orgEntityId);
                 foreach (string searchLevel in arrChildEntityLevels)
                 {
@@ -314,20 +295,12 @@ namespace Search.API.Helpers
         /// <summary>
         /// Does the search.
         /// </summary>
-        /// <param name="userId">The user identifier.</param>
-        /// <param name="groupId">The group identifier.</param>
         /// <param name="resultsPath">The results path.</param>
-        /// <param name="lookupOnlyViewID">The lookup only view identifier.</param>
-        /// <param name="totalRecords">The total records.</param>
         /// <param name="objSearchRun">The object search run.</param>
         /// <param name="objSearchResultList">The object search result list.</param>
-        /// <param name="sortData">The sort data.</param>
-        /// <param name="userName">Name of the user.</param>
-        /// <param name="dsnId">The DSN identifier.</param>
-        /// <param name="langId">The language identifier.</param>
         /// <param name="isPayAdvanceSearch">isPayAdvanceSearch.</param>
-        /// <returns>Search Results</returns>
-        /// <exception/>
+        /// <param name="isWFSearch">isWFSearch.</param>
+        /// <returns>Search Results.</returns>
         private bool DoSearch(string resultsPath, SearchRun objSearchRun, ref Results objSearchResultList, bool isPayAdvanceSearch,  bool isWFSearch = false)
         {
             int numDisplay = 0;
@@ -376,6 +349,7 @@ namespace Search.API.Helpers
                 {
                     codeFieldRestrict = this.GetCodeFieldRestricted(objSearchRun);
                 }
+
                 objGetSearchJSON.ViewID = viewId;
                 objGetSearchJSON.CatId = objSearchRun.CatId.ToString();
                 objSearch.GetSearchJson(objGetSearchJSON, objSearchRun, isPayAdvanceSearch);
@@ -388,6 +362,7 @@ namespace Search.API.Helpers
 
                         break;
                 }
+
                 criteriaAddendum = searchJustFieldNames;
                 if (!Convert.ToBoolean(Convert.ToInt32(objSearchRun.LookUpId)))
                 {
@@ -398,12 +373,13 @@ namespace Search.API.Helpers
                         objField = new Field();
                         objGetSearchJSON.SearchFields.ForEach(searchproperty =>
                         {
-                             objField = searchproperty;
+                            objField = searchproperty;
                             settingOn = this.CheckUtilSettings(objField, objSysSettings);
                             if (!settingOn)
                             {
                                 return;
                             }
+
                             this.GetSearchfields(objField, lstfield);
                             objField.First = false;
                             this.SetCriteria(objSearchRun, objField, ref criteria, arrlstQueryTables, ref includeSecondaryCritria, criteriaAddendum, ref adminSearchCount);
@@ -417,13 +393,12 @@ namespace Search.API.Helpers
                 arrlstColumnHeaders = new ArrayList(numDisplay);
                 arrlstFieldTypes = new ArrayList(numDisplay);
                 cnt = 0;
-                 objField = new Field();
+                objField = new Field();
 
                 objGetSearchJSON.SearchFields.ForEach(displayproperty =>
                 {
-                     objField = displayproperty;
+                    objField = displayproperty;
                     cnt += 1;
-
                     settingOn = this.CheckUtilSettings(objField, objSysSettings);
                     if (!settingOn)
                     {
@@ -432,9 +407,7 @@ namespace Search.API.Helpers
                     searchJustFieldNames = this.SetsearchJustFieldNames(searchJustFieldNames, objField, arrlstTextSuppFields, cnt, ref multiValues);
                     arrlstColumnHeaders.Add(objField.Text);
                     this.SetArrlstFieldTypes(arrlstFieldTypes, objField);
-                    ////For Multi-Code, Multi-State, Multi-Entity
-                    searchQueryFields = this.SetSearchQueryAndDisplayField(arrlstQueryTables, objField, cnt, arrlstDisplayTables, arrlstDisplayFields, multiValues);
-
+                    searchQueryFields = this.SetSearchQueryAndDisplayField(arrlstQueryTables, searchQueryFields, objField, cnt, arrlstDisplayTables, arrlstDisplayFields, multiValues);
                     orderbylist = this.SetOrderByList(objField, objSearchRun, cnt, arrlstFieldTypes);
                 });
 
@@ -469,13 +442,24 @@ namespace Search.API.Helpers
             }
         }
 
-        private void GetSearchfields( Field objField, List<Field> lstfield)
+        private void GetSearchfields(Field objField, List<Field> lstfield)
         {
             foreach (Field obj1 in lstfield)
             {
+                if (!string.IsNullOrEmpty(obj1.FieldLink))
+                {
+                    string[] sFieldLink = obj1.FieldLink.Split("|");
+                    if (sFieldLink.Length > 0)
+                    {
+                        obj1.Table = sFieldLink[1];
+                        obj1.Name = sFieldLink[2];
+                    }
+                }
+
                 if (string.Equals(objField.Name, obj1.Name, StringComparison.InvariantCultureIgnoreCase) && string.Equals(objField.Table, obj1.Table, StringComparison.InvariantCultureIgnoreCase))
                 {
                     objField.SearchInputValue = obj1.SearchInputValue;
+                    objField.Text = obj1.Text;
                     objField.Operation = obj1.Operation;
                     objField.StartCurrency = obj1.StartCurrency;
                     objField.EndCurrency = obj1.EndCurrency;
@@ -506,13 +490,15 @@ namespace Search.API.Helpers
             }
 
             this.SetSearchSuppField(objField, arrlstTextSuppFields, ref multiValues);
-
-            if (searchJustFieldNames != string.Empty)
+            if (!string.IsNullOrEmpty(objField.Table) && !string.IsNullOrEmpty(objField.Name))
             {
-                searchJustFieldNames += ",";
-            }
+                if (searchJustFieldNames != string.Empty)
+                {
+                    searchJustFieldNames += ",";
+                }
 
-            searchJustFieldNames = searchJustFieldNames + objField.Table + "." + objField.Name + "  FLD" + cnt;
+                searchJustFieldNames = searchJustFieldNames + objField.Table + "." + objField.Name + "  FLD" + cnt;
+            }
             return searchJustFieldNames;
         }
         private void SetDatabasetype(SysSettings objSysSettings)
@@ -578,9 +564,8 @@ namespace Search.API.Helpers
             }
         }
 
-        private string SetSearchQueryAndDisplayField(List<string> arrlstQueryTables,  Field objField, int cnt, List<string> arrlstDisplayTables, List<string> arrlstDisplayFields, bool multiValues)
+        private string SetSearchQueryAndDisplayField(List<string> arrlstQueryTables, string searchQueryFields, Field objField, int cnt, List<string> arrlstDisplayTables, List<string> arrlstDisplayFields, bool multiValues)
         {
-            string searchQueryFields = string.Empty;
             string[] searchFieldNames;
             string searchFieldHolder;
             searchFieldHolder = (!multiValues) ? objField.Table : "SUPP_MULTI_VALUE " + objField.Table;
@@ -606,7 +591,7 @@ namespace Search.API.Helpers
             }
             else
             {
-                this.SetSearchArrayDisplayField(arrlstDisplayFields, objField, arrlstDisplayTables, cnt, multiValues); 
+                this.SetSearchArrayDisplayField(arrlstDisplayFields, objField, arrlstDisplayTables, cnt, multiValues);
             }
 
             return searchQueryFields;
@@ -674,7 +659,7 @@ namespace Search.API.Helpers
         private void SetSearchSuppField(Field objField, List<string> arrlstTextSuppFields, ref bool multiValues)
         {
             StringBuilder querySql;
-            Dictionary<string, object> dictParams; 
+            Dictionary<string, object> dictParams;
 
             if (objField.IsSupp && (objField.Type.Equals("textml") || objField.Type.Equals("text") || objField.Type.Equals("freecode")))
             {
@@ -848,7 +833,7 @@ namespace Search.API.Helpers
                         break;
                     case GlobalConstants.TEXTML:
                     case GlobalConstants.FREECODE:
-                        this.GetCriteriaOnTextMLOrFreeCode(objField, ref criteria, arrlstQueryTables); 
+                        this.GetCriteriaOnTextMLOrFreeCode(objField, ref criteria, arrlstQueryTables);
                         break;
                     case GlobalConstants.CODE_MULTILOOKUP:
                         this.GetCriteriaOnMultiCodeType(objField, ref criteria, arrlstQueryTables, criteriaAddendum);
@@ -908,7 +893,7 @@ namespace Search.API.Helpers
             }
 
         }
-        private void GetriteriaOnOperater(Field objField, ref  string criteria, string searchOperator, string searchValue)
+        private void GetriteriaOnOperater(Field objField, ref string criteria, string searchOperator, string searchValue)
         {
             if (string.Compare(searchOperator, "=", true) == 0 && (string.Compare(objField.Name, "DTTM_RCD_ADDED", true) == 0) || (string.Compare(objField.Name, "DTTM_RCD_LAST_UPD", true) == 0))
             {
@@ -1356,7 +1341,6 @@ namespace Search.API.Helpers
         {
             string searchOperator;
             string searchValue = string.Empty;
-         
             searchOperator = objField.Operation.ToUpper();
 
             if (objField.StartTime != null)
@@ -1648,7 +1632,6 @@ namespace Search.API.Helpers
             }
             else if (((objField.Name.IndexOf("PHONE1", 0) > -1) || (objField.Name.IndexOf("PHONE2", 0) > -1) || (objField.Name.IndexOf("FAX_NUMBER", 0) > -1) || (string.Compare(objField.Name, "phone_no", true) == 0)) && (searchTempValue.Length >= 10))
             {
-             
                 this.SetsearchValueOfFields(ref searchValue, ref searchOperator, searchTempValue);
             }
         }
@@ -2028,10 +2011,7 @@ namespace Search.API.Helpers
                             this.AddUnique(arrlstQueryTables, "UNIT_X_CLAIM");
                             break;
                     }
-
-
-                objField.Table = string.Empty;
-                objField.SearchInputValue = string.Empty;
+         
             });
 
         }
@@ -2065,23 +2045,22 @@ namespace Search.API.Helpers
         {
             string searchTmp;
             bool bIsMultiLangEnable;
-            
-                if (arg == string.Empty)
+            if (arg == string.Empty)
+            {
+                searchTmp = "null";
+            }
+            else
+            {
+                bIsMultiLangEnable = this.GetMultiLanguageSetting();
+                if (bIsMultiLangEnable)
                 {
-                    searchTmp = "null";
+                    searchTmp = "N'" + arg.Replace("'", "''") + "'";
                 }
                 else
                 {
-                    bIsMultiLangEnable = this.GetMultiLanguageSetting();
-                    if (bIsMultiLangEnable)
-                    {
-                        searchTmp = "N'" + arg.Replace("'", "''") + "'";
-                    }
-                    else
-                    {
-                        searchTmp = "'" + arg.Replace("'", "''") + "'";
-                    }
+                    searchTmp = "'" + arg.Replace("'", "''") + "'";
                 }
+            }
 
             return searchTmp;
         }
@@ -2112,10 +2091,6 @@ namespace Search.API.Helpers
             return setOrgLevel;
         }
         #endregion
-
-    
-
-
 
         #region Check Utility settings
         /// <summary>
@@ -2176,24 +2151,23 @@ namespace Search.API.Helpers
         {
             Dictionary<string, int> dictParams = new Dictionary<string, int>();
             string sql;
-            List<object> SearchList = new List<object>();
-            
-                sql = "SELECT VIEW_ID, VIEW_NAME FROM SEARCH_VIEW WHERE CAT_ID = ~catid~";
-                dictParams.Add("catid", catId);
+            List<object> searchList = new List<object>();
+            sql = "SELECT VIEW_ID, VIEW_NAME FROM SEARCH_VIEW WHERE CAT_ID = ~catid~";
+            dictParams.Add("catid", catId);
 
-                using (DbReader reader = DbFactory.ExecuteReader(this.objUserLogin.objRiskmasterDatabase.ConnectionString, sql, dictParams))
+            using (DbReader reader = DbFactory.ExecuteReader(this.objUserLogin.objRiskmasterDatabase.ConnectionString, sql, dictParams))
+            {
+                while (reader.Read())
                 {
-                    while (reader.Read())
+                    searchList.Add(new
                     {
-                        SearchList.Add(new
-                        {
-                            name = Conversion.ConvertObjToInt(reader.GetValue("VIEW_ID"), this.objUserLogin.ClientId),
-                            value = Conversion.ConvertObjToStr(reader.GetValue("VIEW_NAME"))
-                        });
-                    }
+                        name = Conversion.ConvertObjToInt(reader.GetValue("VIEW_ID"), this.objUserLogin.ClientId),
+                        value = Conversion.ConvertObjToStr(reader.GetValue("VIEW_NAME"))
+                    });
                 }
+            }
 
-            return SearchList;
+            return searchList;
         }
 
         private int IndexInArray(List<string> p_arrlstArray, string p_sItem)

@@ -1,10 +1,10 @@
-﻿namespace Search.API.Helpers
+﻿namespace Search.Infrastructure.Interface
 {
     using Claims.Models;
     using Claims.Security;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
-    using Search.API.Models;
+    using Search.Application.Models;
 
     /// <summary>
     /// ISearchHelper.

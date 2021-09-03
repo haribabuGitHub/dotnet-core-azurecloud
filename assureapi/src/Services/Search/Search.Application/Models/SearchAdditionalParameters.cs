@@ -1,4 +1,4 @@
-﻿namespace Search.API.Models
+﻿namespace Search.Application.Models
 {
     /// <summary>
     /// Class to support the addition parameters.

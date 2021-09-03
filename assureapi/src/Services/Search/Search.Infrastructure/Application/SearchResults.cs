@@ -22,7 +22,7 @@ namespace Search.API.Helpers
     using Claims.Security.RMApp;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
-    using Search.API.Models;
+    using Search.Application.Models;
     
     /// <summary>
     /// Class to generate search results.
@@ -462,7 +462,7 @@ namespace Search.API.Helpers
                 tmp = this.FormatDisplayField(arrClaimSpecificData[currField], currField, arrlstFieldTypes, objCache, this.userLogin.objUser.NlsCode.ToString());
 
                 ////Save data
-                columnHeader = ConstGlobals.ReplaceSpecialCharacterToWords(arrlstColumnHeaders[currField - 1].ToString());
+                columnHeader = this.ReplaceSpecialCharacterToWords(arrlstColumnHeaders[currField - 1].ToString());
 
                 ////This indicates it is the first column and need to replace the empty string with "<No Data>" for teh first column only
                 if ((currField - 1) == 0 && (tmp == null || tmp == ""))
@@ -487,7 +487,35 @@ namespace Search.API.Helpers
                 }
             }
         }
+        /// <summary>
+        /// Replaces the special character to words.
+        /// </summary>
+        /// <param name="strReplace">The string replace.</param>
+        /// <returns></returns>
+        private string ReplaceSpecialCharacterToWords(string strReplace)
+        {
+            string strRepalceString = strReplace.Replace(" ", "SBLANK").Replace("/", "SBSLASH")
+                    .Replace("~", "STILED").Replace("!", "SXCLAIMATION").Replace("@", "SATADD")
+                    .Replace("#", "SHASH").Replace("$", "SDOLLAR").Replace("%", "SPERCENT").Replace("^", "SCAP")
+                    .Replace("&", "SAMPERSAND").Replace("*", "SSTAR").Replace("(", "SUBRACE").Replace(")", "SLBRACE")
+                    .Replace("-", "SDASH").Replace("\"", "SFSLASH").Replace("?", "SQUES").Replace(".", "SDOTS");
+            return strRepalceString;
+        }
 
+        /// <summary>
+        /// Replaces the special character to words.
+        /// </summary>
+        /// <param name="strReplace">The string replace.</param>
+        /// <returns></returns>
+        private string ReplaceWordsToSpecialCharacter(string strReplace)
+        {
+            string strRepalceString = strReplace.Replace("SBLANK", " ").Replace("SBSLASH", "/")
+                    .Replace("STILED", "~").Replace("SXCLAIMATION", "!").Replace("SATADD", "@")
+                    .Replace("SHASH", "#").Replace("SDOLLAR", "$").Replace("SPERCENT", "%").Replace("SCAP", "^")
+                    .Replace("SAMPERSAND", "&").Replace("SSTAR", "*").Replace("SUBRACE", "(").Replace("SLBRACE", ")")
+                    .Replace("SDASH", "-").Replace("SFSLASH", "\"").Replace("SQUES", "?").Replace("SDOTS", ".");
+            return strRepalceString;
+        }
         private void GetLinkOnCategoryId(long catId, ref string[] arrClaimSpecificData, ref int fieldCount, LocalCache objCache, IDictionary<string, object> objResponseJson)
         {
             if (catId == 1 && arrClaimSpecificData[0] != string.Empty)

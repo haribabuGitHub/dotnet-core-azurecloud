@@ -7,7 +7,7 @@ namespace Search.API.Helpers
     /// <summary>
     /// Class declaring constants
     /// </summary>
-    public class ConstGlobals
+    public static class ConstGlobals
     {
         /// <summary>
         ///Represents organizational hierarchy
@@ -144,43 +144,9 @@ namespace Search.API.Helpers
         /// The Bank Account Search
         /// </summary>
         public const int BANKACCOUNT_SEARCH = 30;
+    
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ConstGlobals"/> class.
-        /// </summary>
-        protected ConstGlobals()
-        {
-        }
-
-        /// <summary>
-        /// Replaces the special character to words.
-        /// </summary>
-        /// <param name="strReplace">The string replace.</param>
-        /// <returns></returns>
-        public static string ReplaceSpecialCharacterToWords(string strReplace)
-        {
-            string strRepalceString = strReplace.Replace(" ", "SBLANK").Replace("/", "SBSLASH")
-                    .Replace("~", "STILED").Replace("!", "SXCLAIMATION").Replace("@", "SATADD")
-                    .Replace("#", "SHASH").Replace("$", "SDOLLAR").Replace("%", "SPERCENT").Replace("^", "SCAP")
-                    .Replace("&", "SAMPERSAND").Replace("*", "SSTAR").Replace("(", "SUBRACE").Replace(")", "SLBRACE")
-                    .Replace("-", "SDASH").Replace("\"", "SFSLASH").Replace("?", "SQUES").Replace(".", "SDOTS");
-            return strRepalceString;
-        }
-		
-        /// <summary>
-        /// Replaces the special character to words.
-        /// </summary>
-        /// <param name="strReplace">The string replace.</param>
-        /// <returns></returns>
-        public static string ReplaceWordsToSpecialCharacter(string strReplace)
-        {
-            string strRepalceString = strReplace.Replace("SBLANK", " ").Replace("SBSLASH", "/")
-                    .Replace("STILED", "~").Replace("SXCLAIMATION", "!").Replace("SATADD", "@")
-                    .Replace("SHASH", "#").Replace("SDOLLAR", "$").Replace("SPERCENT", "%").Replace("SCAP", "^")
-                    .Replace("SAMPERSAND", "&").Replace("SSTAR", "*").Replace("SUBRACE", "(").Replace("SLBRACE", ")")
-                    .Replace("SDASH", "-").Replace("SFSLASH", "\"").Replace("SQUES", "?").Replace("SDOTS", ".");
-            return strRepalceString;
-        }
+       
 
     }
 }

@@ -3,7 +3,7 @@ using Claims.Models;
 using Ganss.XSS;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
-using Search.API.Models;
+using Search.Application.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;

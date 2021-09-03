@@ -6,9 +6,10 @@
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Routing;
     using Microsoft.Extensions.Configuration;
-    using Search.API.Models;
+    using Search.Application.Models;
     using System;
     using System.Collections.Generic;
+    using Search.Infrastructure.Interface;
 
     /// <summary>
     /// SearchHelper class.

@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using NJsonSchema;
 using NJsonSchema.Generation;
-using Search.API.Models;
+using Search.Application.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -98,21 +98,14 @@ namespace Search.API.Helpers
             {
                 iCatId = this.GetCategoryIdFromSearchView(viewId, out isDynamicSearch);
             }
+
             if (viewId == 0 && iCatId != 20)
             {
                 searchFields = this.GetCompleteSearchFields(iCatId);
             }
             else if (viewId != 0)
             {
-                if (!isDynamicSearch)
-                {
-                    sSQL = this.GetQueryForSearchViewDef(viewId, out dictParams).ToString();
-                }
-                else
-                {
-                    sSQL = this.GetQueryForDynamicSearchDefinition(viewId, out dictParams).ToString();
-                }
-
+                sSQL = !isDynamicSearch ? this.GetQueryForSearchViewDef(viewId, out dictParams).ToString() : this.GetQueryForDynamicSearchDefinition(viewId, out dictParams).ToString();
                 using (DbReader objRdr = DbFactory.ExecuteReader(this.userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams))
                 {
                     searchFields = this.GetFields(objRdr);

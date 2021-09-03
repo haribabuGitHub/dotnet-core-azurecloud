@@ -1,21 +1,7 @@
 ﻿using Claims.Models;
-using Newtonsoft.Json;
 
-namespace Search.API.Models
+namespace Search.Application.Models
 {
-
-    public class SearchResult
-    {
-        [JsonProperty("_embedded")]
-        public Results SearchResults { get; set; }
-
-        /// <summary>
-        /// Gets or sets Links.
-        /// </summary>
-        [JsonProperty("_links")]
-        public NavigationLinks Links { get; set; }
-
-    }
 
     /// <summary>
     /// Model to fetch the results of a particular search

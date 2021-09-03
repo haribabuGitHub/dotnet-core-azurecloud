@@ -1,7 +1,4 @@
-﻿// <copyright company="CSC" file="SearchXML.cs">
-// Copyright © 2016, CSC
-// [Copyright]
-// </copyright>
+﻿
 namespace Search.API.Helpers
 {
     using System;
@@ -18,7 +15,7 @@ namespace Search.API.Helpers
     using Claims.Models;
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
-    using Search.API.Models;
+    using Search.Application.Models;
 
     /// <summary>
     /// The Class used to generate the view
@@ -1188,6 +1185,15 @@ namespace Search.API.Helpers
                 query.AppendFormat(" AND  SEARCH_DICTIONARY.FIELD_NAME = {0} ", "~FNAME~");
                 query.AppendFormat(" AND  SEARCH_DICTIONARY.FIELD_TABLE = {0} ", "~FTABLE~");
                 dictParams.Add("CATID", catId.ToString());
+                if (!string.IsNullOrEmpty(searchfield.FieldLink))
+                {
+                    string[] sFieldLink = searchfield.FieldLink.Split("|");
+                    if (sFieldLink.Length > 0)
+                    {
+                        searchfield.Table = sFieldLink[1];
+                        searchfield.Name = sFieldLink[2];
+                    }
+                }
                 dictParams.Add("FNAME", searchfield.Name.ToString());
                 dictParams.Add("FTABLE", searchfield.Table.ToString());
 
@@ -1244,6 +1250,15 @@ namespace Search.API.Helpers
                 query.AppendFormat(" AND  SEARCH_DICTIONARY.FIELD_TABLE = {0} ", "~FTABLE~");
 
                 dictParams.Add("CATID", catId.ToString());
+                if (!string.IsNullOrEmpty(searchfield.FieldLink))
+                {
+                    string[] sFieldLink = searchfield.FieldLink.Split("|");
+                    if (sFieldLink.Length > 0)
+                    {
+                        searchfield.Table = sFieldLink[1];
+                        searchfield.Name = sFieldLink[2];
+                    }
+                }
                 dictParams.Add("FNAME", searchfield.Name.ToString());
                 dictParams.Add("FTABLE", searchfield.Table.ToString());
 

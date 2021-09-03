@@ -1,4 +1,4 @@
-﻿namespace Search.API.Models
+﻿namespace Search.Application.Models
 {
     using System.Collections.Generic;
     using Newtonsoft.Json;
@@ -26,13 +26,22 @@
         /// </value>
         [JsonIgnore]
         public bool IsSupp { get; set; }
+        /// <summary>
+        /// Gets or sets the FieldLink.
+        /// </summary>
+        /// <value>
+        /// The table.
+        /// </value>
+        [JsonProperty(Required = Newtonsoft.Json.Required.Always)]
+        public string FieldLink { get; set; }
 
         /// <summary>
         /// Gets or sets the table.
         /// </summary>
         /// <value>
         /// The table.
-        /// </value>        
+        /// </value>
+        [JsonIgnore]
         public string Table { get; set; }
 
         /// <summary>
@@ -40,7 +49,8 @@
         /// </summary>
         /// <value>
         /// The name.
-        /// </value>        
+        /// </value>
+        [JsonIgnore]
         public string Name { get; set; }
 
         /// <summary>

@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Search.API.Helpers;
+using Search.Infrastructure.Interface;
 using Serilog;
 
 namespace Search.API

@@ -10,8 +10,8 @@ namespace Search.API.Controllers
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
-    using Search.API.Helpers;
-    using Search.API.Models;
+    using Search.Infrastructure.Interface;
+    using Search.Application.Models;
 
     /// <summary>
     /// SearchController.
@@ -25,7 +25,7 @@ namespace Search.API.Controllers
         /// <value>
         /// The user login.
         /// </value>
-        public UserLogin UserLogin
+        private UserLogin UserLogin
         {
             get
             {
@@ -41,7 +41,7 @@ namespace Search.API.Controllers
         /// <summary>
         /// Gets userName.
         /// </summary>
-        protected virtual string UserName
+        private string UserName
         {
             get
             {
@@ -58,7 +58,7 @@ namespace Search.API.Controllers
         /// <summary>
         /// Gets dSNName.
         /// </summary>
-        protected virtual string DSNName
+        private string DSNName
         {
             get
             {
@@ -75,7 +75,7 @@ namespace Search.API.Controllers
         /// <summary>
         /// Gets clientId.
         /// </summary>
-        protected virtual int ClientId
+        private int ClientId
         {
             get
             {

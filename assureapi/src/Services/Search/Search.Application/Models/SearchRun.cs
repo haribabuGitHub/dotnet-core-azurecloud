@@ -2,7 +2,7 @@
 using Newtonsoft.Json;
 using System.Collections.Generic;
 
-namespace Search.API.Models
+namespace Search.Application.Models
 {
     /// <summary>
     /// Model describing search fields/display fields of a search
@@ -521,26 +521,6 @@ namespace Search.API.Models
         #endregion
 
     }
-
-    /// <summary>
-    /// Search Run Object.
-    /// </summary>
-    public class SearchRunObject
-    {
-        /// <summary>
-        /// Gets or sets the search run object.
-        /// </summary>
-        /// <value>
-        /// The search run object.
-        /// </value>
-        public SearchRun SearchRun { get; set; }
-
-        ///// <summary>
-        ///// Gets or sets search options.
-        ///// </summary>
-        //public Options Options { get; set; }
-    }
-
 
 
 }
