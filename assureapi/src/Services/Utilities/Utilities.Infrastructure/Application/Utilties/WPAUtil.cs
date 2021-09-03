@@ -241,6 +241,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 objDOM = p_objDOC;
                 CreatePurgeSwitch(p_iDiaryStatus, out sSQL, objDOM, sStatus);
+                if(string.IsNullOrEmpty(sSQL))
+                {
+                    return string.Empty;
+                }
                 CreatePurgeSwitchSec(p_iDiaryStatus, out sWhere);
 
                 sbTemp = new StringBuilder();
@@ -382,8 +386,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         {
                             sName = sFName + " " + sLName;
                         }
-                        objElemTemp = objDOM.CreateElement("User");
-                        objElemTemp.SetAttribute("userid", Conversion.ConvertObjToStr(objReader.GetValue("USER_ID")));
+                        objElemTemp = objDOM.CreateElement("user");
+                        objElemTemp.SetAttribute("userId", Conversion.ConvertObjToStr(objReader.GetValue("USER_ID")));
                         objElemTemp.InnerText = sName;
                         objDOM.FirstChild.FirstChild.AppendChild(objElemTemp);
                     }
