@@ -1399,3 +1399,11 @@ input[type="search"] {
 .clear {
   clear: both;
 }
+.crud-scroll {
+  scrollbar-color: var(--tab-underline-color) var(--tab-underline-color);
+  scrollbar-width: thin;
+}
+.mat-tab-group-scroll {
+  scrollbar-color: var(--tab-underline-color) var(--tab-underline-color);
+  scrollbar-width: thin;
+}

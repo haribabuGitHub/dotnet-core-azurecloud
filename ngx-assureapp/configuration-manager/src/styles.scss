@@ -2396,8 +2396,16 @@ dxc-baselookup {
   height: 100%;
 }
 .mat-header-cell {
-  font-size: 14px !important;
+  font-size: 16px !important;
 }
 .mat-card-content, .mat-card-subtitle { 
   color: var(--text-muted-color) !important;
+}
+.crud-scroll {
+  scrollbar-color: var(--tab-underline-color) var(--tab-underline-color);
+  scrollbar-width: thin;
+}
+.mat-tab-group-scroll {
+  scrollbar-color: var(--tab-underline-color) var(--tab-underline-color);
+  scrollbar-width: thin;
 }
