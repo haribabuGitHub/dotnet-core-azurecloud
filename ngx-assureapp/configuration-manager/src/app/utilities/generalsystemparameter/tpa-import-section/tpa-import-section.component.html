@@ -17,7 +17,7 @@
       </dxc-label>
       <div>
         <dxc-crud-table #crudgridcomponent formControlName="tpaCodeList" [columns]="columns" [gridToolbar]="gridToolbarList"
-          dataNodeName="tpaCodeMappings" [sourceRequest]="tpaReq" [parentForm]="parentFormGroup" uniqueIdentifier="tpaId"
+          dataNodeName="tpaCodeMappings" [sourceRequest]="tpaReq" [parentForm]="parentFormGroup" [editableColumns]="upsertFields" uniqueIdentifier="tpaId"
           [resource]="message" (formControlUpdater)="formControlUpdater($event)">
         </dxc-crud-table>
       </div>
