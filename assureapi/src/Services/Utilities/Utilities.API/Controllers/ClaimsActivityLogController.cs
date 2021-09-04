@@ -127,8 +127,8 @@ namespace Utilities.API.Controllers
         }
 
         /// <summary>Edits the claims activity log.</summary>
-        /// <param name="logId">The log identifier.</param>
         /// <param name="claimsActivityLog">The claims activity log.</param>
+        /// <param name="logId">The log identifier.</param>
         /// <returns>
         ///   New ClaimsActivityLog Object.
         /// </returns>
@@ -136,7 +136,7 @@ namespace Utilities.API.Controllers
         [HttpPut]
         [ModuleAuthorize(permissionType: "update")]
 
-        public IActionResult EditClaimsActivityLog([FromRoute] int logId, [FromBody] ClaimsActivityLog claimsActivityLog)
+        public IActionResult EditClaimsActivityLog([FromBody] ClaimsActivityLog claimsActivityLog, [FromRoute] int logId)
         {
             ClaimsActivityLog objclaimsActivityLog = this.claimsActivityLogSetup.EditClaimsActivityLog(logId, claimsActivityLog, this.UserLogin);
             return new OkObjectResult(objclaimsActivityLog);
