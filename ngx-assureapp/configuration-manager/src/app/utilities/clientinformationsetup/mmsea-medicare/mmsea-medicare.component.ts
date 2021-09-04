@@ -185,8 +185,8 @@ export class MmseaMedicareComponent implements OnInit {
     style: '',
     visible: true,
     required: false,
-    name: 'scheduleCode',
-    valueProperty: 'scheduleCode',
+    name: 'scheduleCodeId',
+    valueProperty: 'scheduleCodeId',
     fieldType: EFieldsType.codeLookup,
     isApplyChangeEvent: true
   }
@@ -275,8 +275,8 @@ export class MmseaMedicareComponent implements OnInit {
     style: '',
     visible: true,
     required: false,
-    name: 'state',
-    valueProperty: 'state',
+    name: 'stateCodeId',
+    valueProperty: 'stateCodeId',
     fieldType: EFieldsType.codeLookup,
     isApplyChangeEvent: true
   }
@@ -349,6 +349,8 @@ export class MmseaMedicareComponent implements OnInit {
   };
 
   customColumnRenderer = (data) => {
+    data.stateCodeId = isNaN(data.stateCodeId) ? 0 : data.stateCodeId;
+    data.scheduleCodeId = isNaN(data.scheduleCodeId) ? 0 : data.scheduleCodeId;
     if (data.lineOfBusCode && data.lineOfBusCode === '1') {
       data.secondLobCode = 0;
     }else{
