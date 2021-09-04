@@ -75,14 +75,14 @@ const kSourceReq: IRequest = {
   providers: [SupplementalDataService]
 })
 export class FieldsComponent implements OnInit, OnChanges {
-  checkfunction(sourceFieldValue: any, orghType: any, codelookupType: any) {
+  disablecontrols(sourceFieldValue: any, orghType: any, codelookupType: any) {
     if (this.pagetitle === 'supplementaltables' || this.pagetitle === 'admintables' || this.pagetitle === 'systemadmintables') {
       sourceFieldValue.get(0).visible = true;
       orghType.get(0).visible = false;
       codelookupType.get(0).visible = true;
     }
   }
-  checkfunction2(sourceFieldValue: any, orghType: any, codelookupType: any) {
+  enablecontrols(sourceFieldValue: any, orghType: any, codelookupType: any) {
     if (this.pagetitle === 'supplementaltables' || this.pagetitle === 'admintables' || this.pagetitle === 'systemadmintables') {
       sourceFieldValue.get(0).visible = true;
       orghType.get(0).visible = true;
@@ -1303,7 +1303,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.checkfunction2(sourceFieldValue,orghType,codelookupType);
+          this.enablecontrols(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = false;
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
@@ -1321,7 +1321,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.checkfunction(sourceFieldValue,orghType,codelookupType);
+          this.disablecontrols(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = false;
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
@@ -1339,7 +1339,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.checkfunction(sourceFieldValue,orghType,codelookupType);
+          this.disablecontrols(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = false;
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
@@ -1357,7 +1357,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.checkfunction(sourceFieldValue,orghType,codelookupType);
+          this.disablecontrols(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = true;
           chksearchable.get(0).visible = true;
           htmlconfig.get(0).visible = false;
@@ -1375,7 +1375,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.checkfunction(sourceFieldValue,orghType,codelookupType);
+          this.disablecontrols(sourceFieldValue,orghType,codelookupType);
           if (this.fieldsdata.useMultiCurrency) {
             codeId.get(0).visible = true;
             this.message.codeFileId = 'Currency Type';
@@ -1400,7 +1400,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.checkfunction(sourceFieldValue,orghType,codelookupType);
+          this.disablecontrols(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = false;
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
@@ -1418,7 +1418,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.checkfunction(sourceFieldValue,orghType,codelookupType);
+          this.disablecontrols(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = false;
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
@@ -1436,7 +1436,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.checkfunction(sourceFieldValue,orghType,codelookupType);
+          this.disablecontrols(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = true;
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
@@ -1454,7 +1454,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.checkfunction(sourceFieldValue,orghType,codelookupType);
+          this.disablecontrols(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = false;
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
@@ -1472,7 +1472,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.checkfunction(sourceFieldValue,orghType,codelookupType);
+          this.disablecontrols(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = false;
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
@@ -1490,7 +1490,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = true;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.checkfunction(sourceFieldValue,orghType,codelookupType);
+          this.disablecontrols(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = false;
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
@@ -1508,7 +1508,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.checkfunction2(sourceFieldValue,orghType,codelookupType);
+          this.enablecontrols(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = false;
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
@@ -1529,7 +1529,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.checkfunction(sourceFieldValue,orghType,codelookupType);
+          this.disablecontrols(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = false;
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = true;
@@ -1547,7 +1547,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.checkfunction(sourceFieldValue,orghType,codelookupType);
+          this.disablecontrols(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = true;
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
@@ -1565,7 +1565,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.checkfunction(sourceFieldValue,orghType,codelookupType);
+          this.disablecontrols(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = true;
           chksearchable.get(0).visible = true;
           htmlconfig.get(0).visible = false;
@@ -1583,7 +1583,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.checkfunction(sourceFieldValue,orghType,codelookupType);
+          this.disablecontrols(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = true;
           chksearchable.get(0).visible = true;
           htmlconfig.get(0).visible = false;
@@ -1601,7 +1601,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.checkfunction(sourceFieldValue,orghType,codelookupType);
+          this.disablecontrols(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = true;
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
@@ -1618,7 +1618,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.checkfunction(sourceFieldValue,orghType,codelookupType);
+          this.disablecontrols(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = false;
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
@@ -1636,7 +1636,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.checkfunction(sourceFieldValue,orghType,codelookupType);
+          this.disablecontrols(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = false;
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
@@ -1654,7 +1654,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.checkfunction(sourceFieldValue,orghType,codelookupType);
+          this.disablecontrols(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = false;
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
@@ -1672,7 +1672,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = true;
-          this.checkfunction(sourceFieldValue,orghType,codelookupType);
+          this.disablecontrols(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = false;
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
@@ -1690,7 +1690,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.checkfunction(sourceFieldValue,orghType,codelookupType);
+          this.disablecontrols(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = false;
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
@@ -1708,7 +1708,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.checkfunction(sourceFieldValue,orghType,codelookupType);
+          this.disablecontrols(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = false;
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
@@ -1726,7 +1726,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.checkfunction(sourceFieldValue,orghType,codelookupType);
+          this.disablecontrols(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = false;
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
@@ -1744,7 +1744,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.checkfunction2(sourceFieldValue,orghType,codelookupType);
+          this.enablecontrols(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = false;
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
@@ -1762,7 +1762,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.checkfunction2(sourceFieldValue,orghType,codelookupType);
+          this.enablecontrols(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = false;
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
@@ -1780,7 +1780,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.checkfunction2(sourceFieldValue,orghType,codelookupType);
+          this.enablecontrols(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = true;
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
@@ -1799,7 +1799,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.checkfunction(sourceFieldValue,orghType,codelookupType);
+          this.disablecontrols(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = false;
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
