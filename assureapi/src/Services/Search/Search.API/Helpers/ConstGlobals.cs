@@ -7,7 +7,7 @@ namespace Search.API.Helpers
     /// <summary>
     /// Class declaring constants
     /// </summary>
-    public static class ConstGlobals
+    public class ConstGlobals
     {
         /// <summary>
         ///Represents organizational hierarchy

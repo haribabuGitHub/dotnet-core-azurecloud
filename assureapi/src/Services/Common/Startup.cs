@@ -29,6 +29,7 @@ namespace Claims.CommonAPI
     using Utilities.Infrastructure.Global360;
     using Utilities.Infrastructure.Interfaces;
      using Search.API.Helpers;
+    using Search.Infrastructure.Interface;
 
     /// <summary>
     /// The startup class.
