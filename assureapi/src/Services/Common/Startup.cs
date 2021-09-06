@@ -28,6 +28,7 @@ namespace Claims.CommonAPI
     using Utilities.Infrastructure;
     using Utilities.Infrastructure.Global360;
     using Utilities.Infrastructure.Interfaces;
+     using Search.API.Helpers;
 
     /// <summary>
     /// The startup class.
@@ -89,6 +90,7 @@ namespace Claims.CommonAPI
             services.AddTransient<IClaimTypeChangeOptionAdaptor, ClaimTypeChangeOptionAdaptor>();
             services.AddTransient<IClaimsActivityLog, ClaimsActivityLogHelper>();
             services.AddTransient<IAutoFroiAcord, AutoFroiSetupHelper>();
+			services.AddTransient<ISearchHelper, SearchHelper>();
         }
 
         /// <summary>
