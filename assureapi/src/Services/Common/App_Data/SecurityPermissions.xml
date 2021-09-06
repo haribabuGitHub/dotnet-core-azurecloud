@@ -2195,4 +2195,8 @@
 		<item id="view" funcid="7400001" />
 		<item id="update" funcid="7400002" />
 	</claimtypechangeoption>
+  <diaryutilities funcid="770000">
+    <item id="view" funcid="770001" />
+    <item id="update" funcid="770002" />
+  </diaryutilities>
 </rm>

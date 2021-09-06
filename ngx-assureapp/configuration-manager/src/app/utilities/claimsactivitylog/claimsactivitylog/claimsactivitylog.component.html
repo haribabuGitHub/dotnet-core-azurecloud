@@ -1,10 +1,10 @@
 <dxc-modal-form [formName]="claimsActivityLogForm" [ariaLabel]="resources | resource: 'lblHeader'" novalidate>
   <div class="form-group" [formGroup]="claimsActivityLogForm">
-    <div class="col-12 card-body-right-conten">
+    <div class="col-12 card-body-right-conten p-0">
       <div class="card  claims-content-section card-content-align sys-content-main">
         <div class="card-body">
           <div class="row">
-            <div class="col-md-12">
+            <div class="col-md-12 p-0">
               <dxc-crud-table #crudgridcomponent formControlName="claimsActivityLogs" [columns]="columns"
                 dataNodeName="claimsActivityLogs" [editableColumns]="upsertFields" [gridToolbar]="gridToolbarList"
                 [sourceRequest]="claimsActivityLogReq" [parentForm]="claimsActivityLogForm"

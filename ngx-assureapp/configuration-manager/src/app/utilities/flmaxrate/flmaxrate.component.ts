@@ -11,7 +11,8 @@ import {
   flmaxrateURL,
   flmaxrateUpdateandDeleteURL,
   ConfigurationsetupService,
-  Button
+  Button,
+  INumberProperties
 } from '@dxc-technology/halstack-angular';
 import {
   FLMaxRateService
@@ -120,10 +121,7 @@ export class FlmaxrateComponent implements OnInit, OnDestroy {
     this.dataSubscription.unsubscribe();
   }
 
-  yearField: ITextInputProperties = {
-    theme: 'light',
-    valueProperty: 'year',
-    margin: '',
+  yearField: INumberProperties = {
     disabled: false,
     readonly: false,
     label: 'year',
@@ -131,27 +129,27 @@ export class FlmaxrateComponent implements OnInit, OnDestroy {
     visible: true,
     required: true,
     name: 'year',
-    fieldType: EFieldsType.textInput,
-    invalid: false,
-    multiline: false,
-    columnSize: DefaultColumnSize
+    valueProperty: 'year',
+    fieldType: EFieldsType.number,
+    allowDecimal: false,
+    maxValue: 9999,
+    minValue: 1000,
   };
 
-  maxRateField: ITextInputProperties = {
-    theme: 'light',
-    valueProperty: 'maxRateText',
-    margin: '',
-    disabled: false,
-    readonly: false,
-    label: 'maxRateText',
-    style: '',
-    visible: true,
-    required: true,
-    name: 'maxRateText',
-    fieldType: EFieldsType.textInput,
-    invalid: false,
-    multiline: false,
-    columnSize: DefaultColumnSize
+  maxRateField: INumberProperties = {
+      disabled: false,
+      readonly: false,
+      label: 'maxRateText',
+      style: '',
+      visible: true,
+      required: true,
+      name: 'maxRateText',
+      valueProperty: 'maxRateText',
+      fieldType: EFieldsType.number,
+      decimalPlace: 4,
+      allowDecimal: true,
+      maxValue: -1,
+      minValue: 0,
   };
 
   upsertFields: List<IFieldsBaseProperties> = List([

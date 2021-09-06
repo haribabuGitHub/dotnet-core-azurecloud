@@ -5,6 +5,7 @@ import { MenuConfigurationComponent } from './menu-configuration/menu-configurat
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatCardModule } from '@angular/material/card';
+import { MatSidenavModule } from '@angular/material/sidenav';
 import { FormsModule } from '@angular/forms';
 import {
   DxcSearchModule, DxcSortModule
@@ -20,7 +21,8 @@ import {
     AppRoutingModule,
     DxcSearchModule,
     MatTooltipModule,
-    DxcSortModule
+    DxcSortModule,
+    MatSidenavModule
   ],
   exports: [MenuConfigurationComponent]
 })

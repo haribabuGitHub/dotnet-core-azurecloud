@@ -48,8 +48,9 @@ namespace Utilities.API.Helpers
                         LogTextHtmlComments = rd.GetString("LOG_TEXT_HTMLCOMMENTS"),
                     };
                     ClaimsActivityLogTable table = claimsActivityLogTables.FirstOrDefault(x => x.Value == claimsActivityLog.TableId);
-                    claimsActivityLog.TableName = table?.Label;
+                    claimsActivityLog.TableName = $"{table?.Label} [{objCache.GetTableName(claimsActivityLog.TableId)}]";
                     claimsActivityLog.OperationCode = rd.GetInt32("OPERATION_CODE");
+                    objCache.GetCodeInfo(rd.GetInt32("OPERATION_CODE"), ref shortCode, ref description);
                     claimsActivityLog.Operation = shortCode + " " + description;
                     claimsActivityLog.ActivityTypeCode = rd.GetInt32("ACTIVITY_TYPE_CODE");
                     objCache.GetCodeInfo(rd.GetInt32("ACTIVITY_TYPE_CODE"), ref shortCode, ref description);
@@ -95,7 +96,7 @@ namespace Utilities.API.Helpers
                     claimsActivityLog.LogId = rd.GetInt32("LOG_ID");
                     claimsActivityLog.TableId = rd.GetInt32("TABLE_ID");
                     ClaimsActivityLogTable table = claimsActivityLogTables.FirstOrDefault(x => x.Value == claimsActivityLog.TableId);
-                    claimsActivityLog.TableName = table?.Label;
+                    claimsActivityLog.TableName = $"{table?.Label} [{objCache.GetTableName(claimsActivityLog.TableId)}]";
                     claimsActivityLog.OperationCode = rd.GetInt32("OPERATION_CODE");
                     objCache.GetCodeInfo(rd.GetInt32("OPERATION_CODE"), ref shortCode, ref description);
                     claimsActivityLog.Operation = shortCode + " " + description;

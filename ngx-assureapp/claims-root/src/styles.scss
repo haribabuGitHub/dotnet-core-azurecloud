@@ -1396,3 +1396,14 @@ input[type="search"] {
   padding: 0 !important;
   min-height: 32px !important;
 }
+.clear {
+  clear: both;
+}
+.crud-scroll {
+  scrollbar-color: var(--tab-underline-color) var(--tab-underline-color);
+  scrollbar-width: thin;
+}
+.mat-tab-group-scroll {
+  scrollbar-color: var(--tab-underline-color) var(--tab-underline-color);
+  scrollbar-width: thin;
+}

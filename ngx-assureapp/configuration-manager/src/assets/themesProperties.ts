@@ -169,15 +169,15 @@ export const darkTheme = {
     '--breadcrumb-outline': '#1f1f1f',
     '--grid-icon-color': '#00a1c9',
     '--grid-nth-child-color': '#1f1f1f',
-    '--grid-table-head-clr-hover': '#383737',
+    '--grid-table-head-clr-hover': '#828181',
     '--grid-table-head-clr': '#424242',
-    '--grid-head-clr': '#3a3838',
-    '--grid-head-clr-grad': '#383737',
-    '--grid-head-clr-grad-mix': '#403e3e',
+    '--grid-head-clr': '#565555',
+    '--grid-head-clr-grad': '#565555',
+    '--grid-head-clr-grad-mix': '#716e6e',
     '--grid-head-text': '#000000',
     '--grid-text': '#ffffff',
     '--grid-line': '#424242',
-    '--grid-bg': '#252423',
+    '--grid-bg': '#3d3b3b',
     '--tab-color': '#ffffff',
     '--section-heading-color': '#2b2b2b',
     '--leftMenuItem-border-color': '#403f3f',
@@ -217,7 +217,8 @@ export const darkTheme = {
     '--landing_textcolor': '#fff',
     '--button-secondaryOutlinedColor': '#008ecc',
     '--button-secondaryHoverBackgroundColor': 'transparent',
-    '--button-secondaryActiveBackgroundColor': 'transparent'
+    '--button-secondaryActiveBackgroundColor': 'transparent',
+    '--mobileSearch-bg-color': '#5d5b5b'
   }
 };
 
@@ -440,6 +441,7 @@ export const lightTheme = {
     '--landing_textcolor': '#000',
     '--button-secondaryOutlinedColor': '#008ecc',
     '--button-secondaryHoverBackgroundColor': 'transparent',
-    '--button-secondaryActiveBackgroundColor': 'transparent'
+    '--button-secondaryActiveBackgroundColor': 'transparent',
+    '--mobileSearch-bg-color': '#e2dfdf'
   }
 };

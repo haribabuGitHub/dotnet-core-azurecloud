@@ -423,7 +423,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         LocalCache objCache = new LocalCache(m_UserLogin.objRiskmasterDatabase.ConnectionString, m_iClientId, localConfig, connectionStrings);
                         objCache.GetCodeInfo(objReader.GetInt32("REPORT_SCHED_CODE"), ref shortCode, ref description);
                         objMMSEA.ScheduleCode = shortCode + " " + description;
-                        objCache.GetCodeInfo(objReader.GetInt32("RECOVERY_AGENT_STATE_ID"), ref shortCode, ref description);
+                        objCache.GetStateInfo(objReader.GetInt32("RECOVERY_AGENT_STATE_ID"), ref shortCode, ref description);
                         objMMSEA.State = shortCode + " " + description;
                         lstMMSEAMedicare.Add(objMMSEA);
                     }
@@ -492,13 +492,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 dictParams.Add("UpdatedBy", m_UserLogin.LoginName);
                 dictParams.Add("AddedOn", dateTimeNow);
                 dictParams.Add("UpdatedOn", dateTimeNow);
-                dictParams.Add("ScheduleCode", objMmsea.ScheduleCode);
+                dictParams.Add("ScheduleCode", objMmsea.ScheduleCodeId);
                 dictParams.Add("SecondLob", objMmsea.SecondLobCode);
                 dictParams.Add("AgentName", objMmsea.RecoveryAgentName);
                 dictParams.Add("Address1", objMmsea.Address1);
                 dictParams.Add("Address2", objMmsea.Address2);
                 dictParams.Add("City", objMmsea.City);
-                dictParams.Add("State", objMmsea.State);
+                dictParams.Add("State", objMmsea.StateCodeId);
                 dictParams.Add("Zip", objMmsea.MMSEAZip);
                 DbFactory.ExecuteScalar(m_UserLogin.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams);
                 success = true;
@@ -543,13 +543,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 dictParams.Add("OfficeSiteId", objMmsea.MMSEAOfficeSiteID);
                 dictParams.Add("Lob", objMmsea.LineOfBusCode);
                 dictParams.Add("TinEditFlag", objMmsea.MMSEATINEditFlag);
-                dictParams.Add("ScheduleCode", objMmsea.ScheduleCode);
+                dictParams.Add("ScheduleCode", objMmsea.ScheduleCodeId);
                 dictParams.Add("SecondLob", objMmsea.SecondLobCode);
                 dictParams.Add("AgentName", objMmsea.RecoveryAgentName);
                 dictParams.Add("Address1", objMmsea.Address1);
                 dictParams.Add("Address2", objMmsea.Address2);
                 dictParams.Add("City", objMmsea.City);
-                dictParams.Add("State", objMmsea.State);
+                dictParams.Add("State", objMmsea.StateCodeId);
                 dictParams.Add("Zip", objMmsea.MMSEAZip);
                 dictParams.Add("UpdatedBy", m_UserLogin.LoginName);
                 dictParams.Add("UpdatedOn", Conversion.ToDbDateTime(DateTime.Now));
