@@ -193,7 +193,8 @@ export class FlmaxrateComponent implements OnInit, OnDestroy {
       iconName: 'add',
       label: this.config.configservice.Resource?.add,
       request: this.flMaxRateCreateReq,
-      order: 0
+      order: 0,
+      accessKey: "c"
     },
     {   
       rel: 'edit',
@@ -201,7 +202,8 @@ export class FlmaxrateComponent implements OnInit, OnDestroy {
       iconName: 'mode_edit',
       label: this.config.configservice.Resource?.gridRowEdit,
       request: this.flMaxRateUpdateReq,
-      order: 1
+      order: 1, 
+      accessKey: "e"
     },
     {   
       rel: 'delete',
@@ -209,14 +211,16 @@ export class FlmaxrateComponent implements OnInit, OnDestroy {
       iconName: 'delete',
       label: this.config.configservice.Resource?.gridRowDelete,
       request: this.flMaxRateDeleteRequest,
-      order: 3
+      order: 3,
+      accessKey: "d"
     },
     {   
       rel: 'reload',
       title: this.config.configservice.Resource?.tltrefresh,
       iconName: 'restore',
       label: this.config.configservice.Resource?.tltrefresh,
-      order: 4
+      order: 4,
+      accessKey: "r"
     }]);
   }
 }

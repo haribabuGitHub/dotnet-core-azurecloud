@@ -300,7 +300,8 @@ export class DeductiblesMappingSectionComponent implements OnInit {
         iconName: 'add',
         label: this.config.configservice.Resource?.add,
         request: this.deductibleMappingCreateRequest,
-        order: 1
+        order: 1,
+        accessKey: "c"
       },
       {
         rel: 'delete',
@@ -308,13 +309,15 @@ export class DeductiblesMappingSectionComponent implements OnInit {
         iconName: 'delete',
         label: this.config.configservice.Resource?.gridRowDelete,
         request: this.deductibleMappingDeleteRequest,
-        order: 2
+        order: 2,
+        accessKey: "d"
       }, {
         rel: 'reload',
         title: this.config.configservice.Resource?.tltrefresh,
         iconName: 'restore',
         label: this.config.configservice.Resource?.tltrefresh,
-        order: 3
+        order: 3,
+        accessKey: "r"
       }]);
   }
 

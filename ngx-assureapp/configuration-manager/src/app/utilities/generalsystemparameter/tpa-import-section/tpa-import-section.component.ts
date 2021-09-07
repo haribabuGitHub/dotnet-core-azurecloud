@@ -223,20 +223,23 @@ export class TpaImportSectionComponent implements OnInit {
       iconName: 'add',
       label: this.config.configservice.Resource?.add,
       request: this.tpaCreateReq,
-      order: 1
+      order: 1,
+      accessKey: "c"
     }, {
       rel: 'delete',
       title: this.config.configservice.Resource?.gridRowDelete,
       iconName: 'delete',
       label: this.config.configservice.Resource?.gridRowDelete,
       request: this.tpadeleteRequest,
-      order: 2
+      order: 2,
+      accessKey: "d"
     }, {
       rel: 'reload',
       title: this.config.configservice.Resource?.tltrefresh,
       iconName: 'restore',
       label: this.config.configservice.Resource?.tltrefresh,
-      order: 3
+      order: 3,
+      accessKey: "r"
     }]);
   }
 

@@ -2193,7 +2193,8 @@ export class FieldsComponent implements OnInit, OnChanges {
         iconName: 'mode_edit',
         label: this.config.configservice.Resource?.gridRowEdit,
         request: this.kCreateRequest,
-        order: 2
+        order: 2,
+        accessKey: "e"
       }]);
     if (this.addRequired) {
       this.gridToolbarList = this.gridToolbarList.push({   
@@ -2202,7 +2203,8 @@ export class FieldsComponent implements OnInit, OnChanges {
         iconName: 'add',
         label: this.config.configservice.Resource?.add,
         request: this.kCreateRequest,
-        order: 1
+        order: 1,
+        accessKey: "c"
       });
 
       this.gridToolbarList = this.gridToolbarList.push({   
@@ -2210,7 +2212,8 @@ export class FieldsComponent implements OnInit, OnChanges {
         title: this.config.configservice.Resource?.tltrefresh,
         iconName: 'restore',
         label: this.config.configservice.Resource?.tltrefresh,
-        order: 3
+        order: 3,
+        accessKey: "r"
       });
     }
   }

@@ -259,7 +259,8 @@ export class ClaimsactivitylogComponent implements OnInit, OnDestroy {
         iconName: 'add',
         label: this.config.configservice.Resource?.add,
         request: this.claimsActivityLogCreateReq,
-        order: 1
+        order: 1,
+        accessKey: "c"
       },
       {
         rel: 'edit',
@@ -267,7 +268,8 @@ export class ClaimsactivitylogComponent implements OnInit, OnDestroy {
         iconName: 'mode_edit',
         label: this.config.configservice.Resource?.gridRowEdit,
         request: this.claimsActivityLogUpdateReq,
-        order: 2
+        order: 2,
+        accessKey: "e"
       },
       {
         rel: 'delete',
@@ -275,14 +277,16 @@ export class ClaimsactivitylogComponent implements OnInit, OnDestroy {
         iconName: 'delete',
         label: this.config.configservice.Resource?.gridRowDelete,
         request: this.claimsActivityLogDeleteRequest,
-        order: 3
+        order: 3,
+        accessKey: "d"
       },
       {
         rel: 'reload',
         title: this.config.configservice.Resource?.tltrefresh,
         iconName: 'restore',
         label: this.config.configservice.Resource?.tltrefresh,
-        order: 4
+        order: 4,
+        accessKey: "r"
       }]);
   }
 
