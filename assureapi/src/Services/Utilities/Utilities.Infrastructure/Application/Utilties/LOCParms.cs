@@ -357,6 +357,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             SortedList objList;
             StringBuilder sbSQL;
             string sDupDays;
+            string sSQL;
             try
             {
                 alSql = new ArrayList();
@@ -373,7 +374,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objNode = p_objDOC.SelectSingleNode(".//DupNoOfDays");
                 if (objNode != null && objNode.InnerText != null)
                 {
-                    string sSQL = "UPDATE SYS_PARMS_LOB SET DUP_NUM_DAYS=" + objNode.InnerText
+                    string DupNoOfDays = objNode.InnerText;
+                    if (DupNoOfDays.Trim() == "")
+                        DupNoOfDays = "0";
+                    
+                   sSQL = "UPDATE SYS_PARMS_LOB SET DUP_NUM_DAYS=" + DupNoOfDays
                             + ",DUP_PAY_CRITERIA=" + sDupPayCriteria + " WHERE LINE_OF_BUS_CODE= " + sLobCode;
                     alSql.Add(sSQL);
                 }
@@ -448,7 +453,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (Conversion.ConvertStrToBool(sDupFlag)) sDupFlag = "-1"; else sDupFlag = "0";
                 if (objNode != null && objNode.InnerText != null)
                 {
-                    sSQL = "UPDATE SYS_PARMS_LOB SET POL_DUP_NUM_DAYS=" + objNode.InnerText
+                    string PolClaimDupXDays = objNode.InnerText;
+                    if (PolClaimDupXDays.Trim() == "")
+                        PolClaimDupXDays = "0";
+
+                    sSQL = "UPDATE SYS_PARMS_LOB SET POL_DUP_NUM_DAYS=" + PolClaimDupXDays
                             + ",POL_DUP_CLM_CRITERIA=" + sDupPayCriteria + " WHERE LINE_OF_BUS_CODE= " + sLobCode;
                     alSql.Add(sSQL);
                 }
@@ -1742,7 +1751,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objNode = p_objXmlDocument.SelectSingleNode(".//DupNoOfDays");
                 if (objNode != null && objNode.InnerText != null)
                 {
-                    sSql = "UPDATE SYS_PARMS_LOB SET DUP_NUM_DAYS=" + objNode.InnerText
+                   string DupNoOfDays = objNode.InnerText;
+                    if (DupNoOfDays.Trim() == "")
+                        DupNoOfDays = "0";
+
+                    sSql = "UPDATE SYS_PARMS_LOB SET DUP_NUM_DAYS=" + DupNoOfDays
                             + ",DUP_PAY_CRITERIA=" + sDupPayCriteria + ",UPDATED_BY_USER='" + m_sUserName + "',DTTM_RCD_LAST_UPD=" + Conversion.ToDbDateTime(DateTime.Now) + " WHERE LINE_OF_BUS_CODE= " + sLobCode;
                     alQuery.Add(sSql);
                 }
