@@ -441,7 +441,8 @@ export class RegionalSettingSectionComponent implements OnInit {
         iconName: 'mode_edit',
         label: this.config.configservice.Resource?.gridRowEdit,
         request: this.resourceEditRequest,
-        order: 1
+        order: 1,
+        accessKey: "e"
       }]);
   }
 }

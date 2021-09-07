@@ -244,7 +244,8 @@ export class ProcesscodemappingsComponent implements OnInit {
       iconName: 'delete',
       label: this.config.configservice.Resource?.gridRowDelete,
       request: this.tpsdeleteRequest,
-      order: 3
+      order: 3,
+      accessKey: "d"
     }]);
     if (allowAdd) {
       this.gridToolbarList = this.gridToolbarList.push({   
@@ -253,7 +254,8 @@ export class ProcesscodemappingsComponent implements OnInit {
         iconName: 'add',
         label: this.config.configservice.Resource?.add,
         request: this.tpscreateReq,
-        order: 1
+        order: 1,
+        accessKey: "c"
       });
 
       this.gridToolbarList = this.gridToolbarList.push({   
@@ -261,7 +263,8 @@ export class ProcesscodemappingsComponent implements OnInit {
         title: this.config.configservice.Resource?.tltrefresh,
         iconName: 'restore',
         label: this.config.configservice.Resource?.tltrefresh,
-        order: 4
+        order: 4,
+        accessKey: "r"
       });
     }
   }

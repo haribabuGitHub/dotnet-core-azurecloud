@@ -608,27 +608,31 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
         iconName: 'add',
         label: this.config.configservice.Resource?.add,
         request: this.fkCreateRequest,
-        order: 1
+        order: 1,
+        accessKey: "c"
       }, {
         rel: 'edit',
         title: this.config.configservice.Resource?.gridRowEdit,
         iconName: 'mode_edit',
         label: this.config.configservice.Resource?.gridRowEdit,
         request: this.fkCreateRequest,
-        order: 2
+        order: 2,
+        accessKey: "e"
       }, {
         rel: 'delete',
         title: this.config.configservice.Resource?.gridRowDelete,
         iconName: 'delete',
         label: this.config.configservice.Resource?.gridRowDelete,
         request: this.fkDeleteRequest,
-        order: 3
+        order: 3,
+        accessKey: "d"
       }, {
         rel: 'reload',
         title: this.config.configservice.Resource?.tltrefresh,
         iconName: 'restore',
         label: this.config.configservice.Resource?.tltrefresh,
-        order: 4
+        order: 4,
+        accessKey: "r"
       }]);
   }
 

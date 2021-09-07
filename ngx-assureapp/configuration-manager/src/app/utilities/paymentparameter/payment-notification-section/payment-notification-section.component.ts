@@ -179,19 +179,22 @@ export class PaymentNotificationSectionComponent implements OnInit {
         title: this.config.configservice.Resource?.add,
         iconName: 'add',
         label: this.config.configservice.Resource?.add,
-        order: 1
+        order: 1,
+        accessKey: "c"
       }, {
         rel: 'delete',
         title: this.config.configservice.Resource?.gridRowDelete,
         iconName: 'delete',
         label: this.config.configservice.Resource?.gridRowDelete,
-        order: 2
+        order: 2,
+        accessKey: "d"
       }, {
         rel: 'reload',
         title: this.config.configservice.Resource?.tltrefresh,
         iconName: 'restore',
         label: this.config.configservice.Resource?.tltrefresh,
-        order: 3
+        order: 3,
+        accessKey: "r"
       }]);
   }
 

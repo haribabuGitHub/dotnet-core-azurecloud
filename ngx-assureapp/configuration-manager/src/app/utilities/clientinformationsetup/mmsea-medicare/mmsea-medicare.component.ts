@@ -432,7 +432,8 @@ export class MmseaMedicareComponent implements OnInit {
           iconName: 'add',
           label: this.config.configservice.Resource?.add,
           request: this.mMSEAMedicareCreateRequest,
-          order: 1
+          order: 1,
+          accessKey: "a"
         },
         {
           rel: 'edit',
@@ -440,7 +441,8 @@ export class MmseaMedicareComponent implements OnInit {
           iconName: 'mode_edit',
           label: this.config.configservice.Resource?.gridRowEdit,
           request: this.mMSEAMedicareUpdateRequest,
-          order: 2
+          order: 2,
+          accessKey: "e"
         },
         {
           rel: 'delete',
@@ -448,14 +450,16 @@ export class MmseaMedicareComponent implements OnInit {
           iconName: 'delete',
           label: this.config.configservice.Resource?.gridRowDelete,
           request: this.mMSEAMedicareDeleteRequest,
-          order: 3
+          order: 3,
+          accessKey: "d"
         },
         {
           rel: 'reload',
           title: this.config.configservice.Resource?.tltrefresh,
           iconName: 'restore',
           label: this.config.configservice.Resource?.tltrefresh,
-          order: 4
+          order: 4,
+          accessKey: "r"
         }]);
     }
     else {

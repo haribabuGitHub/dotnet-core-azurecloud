@@ -287,7 +287,8 @@ export class LocalMessageSectionComponent implements OnInit, OnChanges {
         iconName: 'mode_edit',
         label: this.config.configservice.Resource?.gridRowEdit,
         request: this.resourceEditRequest,
-        order: 1
+        order: 1,
+        accessKey: "e"
       }]);
   }
 
