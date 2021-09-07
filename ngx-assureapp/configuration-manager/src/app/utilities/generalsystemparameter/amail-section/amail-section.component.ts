@@ -1,10 +1,12 @@
 import { IRequest, EMethod, Mode, GridMode, ELookupType, baseCodesPath, EAction } from '@dxc-technology/halstack-angular';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, SimpleChanges, ViewChild, OnDestroy } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
 import { GeneralsystemparameterService } from '../helper.service';
 import { List } from 'immutable';
 import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
+import { take, takeUntil } from 'rxjs/operators';
+import { Subject, Subscription } from 'rxjs';
 const ReseveTypeRequest: IRequest = {
   url: '',
   methodtype: EMethod.GET
@@ -37,7 +39,7 @@ const GridStateRequest: IRequest = {
   templateUrl: './amail-section.component.html',
   styleUrls: ['./amail-section.component.scss']
 })
-export class AmailSectionComponent implements OnInit, OnChanges {
+export class AmailSectionComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('lbl_amaliEnable', { static: true }) amaliEnable: DxcLabelComponent;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
@@ -51,6 +53,7 @@ export class AmailSectionComponent implements OnInit, OnChanges {
   resourceRequest = ResourceRequest;
   gridStateRequest = GridStateRequest;
   selectedReserveTypeCode: any;
+  getAmaliSubscription:Subject<boolean> = new Subject();
 
   amaliBankOption: List<any>;
   constructor(private helper: GeneralsystemparameterService) { }
@@ -106,8 +109,8 @@ export class AmailSectionComponent implements OnInit, OnChanges {
       this.parentFormGroup.get('amaliReserveSubType').disable();
     }
 
-    this.parentFormGroup.get('amaliEnable').valueChanges.subscribe((val) => {
-      if (val) {
+     this.parentFormGroup.get('amaliEnable').valueChanges.pipe(takeUntil(this.getAmaliSubscription)).subscribe((val) => {
+       if (val) {
         this.amaliEnable.infoShow();
         this.parentFormGroup.get('amaliClaimUrl').enable();
         this.parentFormGroup.get('amaliTokenUrl').enable();
@@ -134,6 +137,13 @@ export class AmailSectionComponent implements OnInit, OnChanges {
 
 
   }
+  
+ngOnDestroy(): void {
+  this.getAmaliSubscription.next(); 
+  this.getAmaliSubscription.complete();
+  }
+  
+
 
   lookupResultChange = (eAction: EAction) => {
     if (eAction == EAction.ADD) {

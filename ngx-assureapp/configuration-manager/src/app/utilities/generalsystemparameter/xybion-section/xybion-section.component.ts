@@ -1,11 +1,13 @@
 import { IRequest, EMethod, Mode, GridMode, ELookupType } from '@dxc-technology/halstack-angular';
 import { GeneralsystemparameterService } from './../helper.service';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild, OnDestroy } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
 import { DxcActivationCode } from '@dxc-technology/halstack-angular';
 
 import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 const gridRequest: IRequest = {
   url: '/RiskmasterAPI/codes/list',
@@ -26,7 +28,7 @@ const resourceRequest: IRequest = {
   templateUrl: './xybion-section.component.html',
   styleUrls: ['./xybion-section.component.scss']
 })
-export class XybionSectionComponent implements OnInit, OnChanges {
+export class XybionSectionComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('lbl_xybionMBREnable', {static: true}) xybionMBREnable: DxcLabelComponent;
   @ViewChild('lbl_useXybionDocumentSystem', {static: true}) useXybionDocumentSystem: DxcLabelComponent;
   @Input() parentFormGroup: FormGroup;
@@ -44,6 +46,7 @@ export class XybionSectionComponent implements OnInit, OnChanges {
   activateValue = false;
   moduleName = '';
   noteText = '';
+  getXybionMBREnable: Subject<boolean> = new Subject();
 
   constructor(private helper: GeneralsystemparameterService) { }
 
@@ -140,7 +143,7 @@ export class XybionSectionComponent implements OnInit, OnChanges {
       this.parentFormGroup.get('xybionDocumentPassword').setValue('');
       }
     }
-    this.parentFormGroup.get('xybionMBREnable').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('xybionMBREnable').valueChanges.pipe(takeUntil(this.getXybionMBREnable)).subscribe((val) => {
       if (val) {
         this.xybionMBREnable.infoShow();
         this.noteText = this.resources.msgxybionactivation.description;
@@ -235,7 +238,10 @@ export class XybionSectionComponent implements OnInit, OnChanges {
       }
     });
   }
-
+ngOnDestroy(): void{
+  this.getXybionMBREnable.next();
+  this.getXybionMBREnable.complete();
+}
 
   closeClick = (val: { [key: string]: string }) => {
     const moduleActiveCodeName = this.moduleName + DxcActivationCode;

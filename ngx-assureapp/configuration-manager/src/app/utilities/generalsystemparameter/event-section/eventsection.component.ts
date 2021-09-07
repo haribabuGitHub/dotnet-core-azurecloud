@@ -1,9 +1,11 @@
 import { GeneralsystemparameterService } from './../helper.service';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, OnChanges, OnDestroy } from '@angular/core';
 import { IRequest, EMethod, ELookupType, Mode, baseCodesPath, GridMode,
   DxcActivationCode }
  from '@dxc-technology/halstack-angular';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 const EventTypeRequest: IRequest = {
   url: '',
@@ -26,7 +28,7 @@ const gridStateRequest: IRequest = {
   templateUrl: './eventsection.component.html',
   styleUrls: ['./eventsection.component.scss']
 })
-export class EventsectionComponent implements OnInit, OnChanges {
+export class EventsectionComponent implements OnInit, OnChanges, OnDestroy {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
@@ -40,6 +42,7 @@ export class EventsectionComponent implements OnInit, OnChanges {
   gridStateRequest = gridStateRequest;
   isVisible = false;
   label = '';
+  getUsePSOReporting: Subject<boolean> = new Subject();
   activateValue = false;
   moduleName = '';
 
@@ -60,7 +63,7 @@ export class EventsectionComponent implements OnInit, OnChanges {
   }
 
   ngOnInit() {
-    this.parentFormGroup.get('usePSOReportingSys').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('usePSOReportingSys').valueChanges.pipe(takeUntil(this.getUsePSOReporting)).subscribe((val) => {
       if (val) {
         this.isVisible = true;
         this.activateValue = true;
@@ -74,6 +77,10 @@ export class EventsectionComponent implements OnInit, OnChanges {
     });
   }
 
+  ngOnDestroy(): void{
+    this.getUsePSOReporting.next();
+    this.getUsePSOReporting.complete();
+  }
   closeClick = (val: { [key: string]: string }) => {
     const moduleActiveCodeName = this.moduleName + DxcActivationCode;
     if (val.isValidCode) {

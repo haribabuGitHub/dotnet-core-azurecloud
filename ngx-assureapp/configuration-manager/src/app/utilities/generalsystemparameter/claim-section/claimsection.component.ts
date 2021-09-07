@@ -1,11 +1,12 @@
 import { GeneralsystemparameterService } from './../helper.service';
 import { List } from 'immutable';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, SimpleChanges, ViewChild, OnDestroy } from '@angular/core';
 import { IRequest, EMethod, ELookupType, Mode, GridMode } from '@dxc-technology/halstack-angular';
 import { HttpParams } from '@angular/common/http';
 import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
-import { Subscription } from 'rxjs';
+import { Subject, Subscription } from 'rxjs';
+import { take, takeUntil } from 'rxjs/operators';
 
 const TreeSourceRequest: IRequest = {
   url: '',
@@ -37,7 +38,7 @@ const GridStateRequest: IRequest = {
   templateUrl: './claimsection.component.html',
   styleUrls: ['./claimsection.component.scss']
 })
-export class ClaimsectionComponent implements OnInit, OnChanges {
+export class ClaimsectionComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('lbl_autoPopulateDpt', { static: true }) autoPopulateDpt: DxcLabelComponent;
   @ViewChild('lbl_claimantProcFlag', { static: true }) claimantProcFlag: DxcLabelComponent;
   @Input() parentFormGroup: FormGroup;
@@ -72,6 +73,8 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
   autoPopulateClaimDateRptOption: List<any>;
   assignAdjusterOption: any;
   orghLevel;
+  getClaimantProc: Subject<boolean> = new Subject();
+  getAutoPopulate: Subject<boolean> = new Subject();
 
   constructor(private helper: GeneralsystemparameterService) {
     let url = '';
@@ -118,7 +121,7 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
       this.parentFormGroup.get('prioritizeAdj').enable();
     }
 
-    this.rbAutoAssignAdjSubscription = this.parentFormGroup.get('rbAutoAssignAdj').valueChanges.subscribe((val) => {
+    this.rbAutoAssignAdjSubscription = this.parentFormGroup.get('rbAutoAssignAdj').valueChanges.pipe(take(1)).subscribe((val) => {
       if (val == 0) {
         this.parentFormGroup.get('prioritizeAdj').disable();
         this.parentFormGroup.get('prioritizeAdj').setValue(false);
@@ -127,7 +130,7 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
       }
     });
 
-    this.parentFormGroup.get('claimantProcFlag').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('claimantProcFlag').valueChanges.pipe(takeUntil(this.getClaimantProc)).subscribe((val) => {
       if (val) {
         this.parentFormGroup.get('cpUrl').enable();
         this.parentFormGroup.get('cpUserID').enable();
@@ -139,7 +142,7 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
       }
     });
 
-    this.parentFormGroup.get('autoPopulateDpt').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('autoPopulateDpt').valueChanges.pipe(takeUntil(this.getAutoPopulate)).subscribe((val) => {
       if (val) {
         this.parentFormGroup.get('autoFillDpteid').enable();
       } else {
@@ -149,7 +152,13 @@ export class ClaimsectionComponent implements OnInit, OnChanges {
   }
 
   ngOnDestroy() {
+    if(this.rbAutoAssignAdjSubscription != null){
     this.rbAutoAssignAdjSubscription.unsubscribe();
+    }
+    this.getAutoPopulate.next(); 
+    this.getAutoPopulate.complete();
+    this.getClaimantProc.next(); 
+    this.getClaimantProc.complete();
   }
 
   onChange = (controlValue: boolean, control: string) => {

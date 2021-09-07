@@ -1,23 +1,26 @@
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, OnDestroy } from '@angular/core';
 import { DxcActivationCode } from '@dxc-technology/halstack-angular';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'app-client-program-section',
   templateUrl: './client-program-section.component.html',
   styleUrls: ['./client-program-section.component.scss']
 })
-export class ClientProgramSectionComponent implements OnInit {
+export class ClientProgramSectionComponent implements OnInit, OnDestroy {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   isVisible = false;
   label = '';
   activateValue = false;
   moduleName = '';
+  getClientProgram: Subject<boolean> = new Subject();
   constructor() { }
 
   ngOnInit() {
-    this.parentFormGroup.get('useClientProgram').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('useClientProgram').valueChanges.pipe(takeUntil(this.getClientProgram)).subscribe((val) => {
       if (val) {
         this.isVisible = true;
         this.activateValue = true;
@@ -29,6 +32,10 @@ export class ClientProgramSectionComponent implements OnInit {
         this.moduleName = '';
       }
     });
+  }
+  ngOnDestroy(): void{
+    this.getClientProgram.next();
+    this.getClientProgram.complete();
   }
 
 

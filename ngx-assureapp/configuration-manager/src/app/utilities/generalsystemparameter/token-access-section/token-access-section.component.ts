@@ -1,8 +1,10 @@
 import { GeneralsystemparameterService } from './../helper.service';
 import { List } from 'immutable';
-import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, SimpleChanges, OnDestroy } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { DxcActivationCode } from '@dxc-technology/halstack-angular';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 
 @Component({
@@ -10,7 +12,7 @@ import { DxcActivationCode } from '@dxc-technology/halstack-angular';
   templateUrl: './token-access-section.component.html',
   styleUrls: ['./token-access-section.component.scss']
 })
-export class TokenAccessSectionComponent implements OnInit {
+export class TokenAccessSectionComponent implements OnInit, OnDestroy {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
@@ -28,6 +30,7 @@ export class TokenAccessSectionComponent implements OnInit {
   modevalue = 0;
   imageposition: string = 'after';
   iconsrc = 'assets/insights-black-18dp.svg'
+  getUseToken: Subject<boolean> = new Subject();
 
   constructor(private helper: GeneralsystemparameterService) { }
   ngOnInit() {
@@ -50,7 +53,7 @@ export class TokenAccessSectionComponent implements OnInit {
       }
     })
 
-    this.parentFormGroup.get('useToken').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('useToken').valueChanges.pipe(takeUntil(this.getUseToken)).subscribe((val) => {
       if (val == -2) {
         this.isVisible = true;
         this.activateValue = true;
@@ -62,6 +65,10 @@ export class TokenAccessSectionComponent implements OnInit {
         this.moduleName = '';
       }
     });
+  }
+  ngOnDestroy(): void{
+    this.getUseToken.next();
+    this.getUseToken.complete();
   }
 
   ngOnChanges(changes: SimpleChanges) {

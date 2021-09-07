@@ -3,10 +3,12 @@ import { List } from 'immutable';
 import { GeneralsystemparameterService } from './../helper.service';
 import { FormGroup } from '@angular/forms';
 import { HttpParams } from '@angular/common/http';
-import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild, OnDestroy } from '@angular/core';
 import { DxcActivationCode } from '@dxc-technology/halstack-angular';
 
 import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 const NoteTypeRequest: IRequest = {
   url: '',
   methodtype: EMethod.GET
@@ -29,7 +31,7 @@ const gridStateRequest: IRequest = {
   templateUrl: './notes-section.component.html',
   styleUrls: ['./notes-section.component.scss']
 })
-export class NotesSectionComponent implements OnInit, OnChanges {
+export class NotesSectionComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('lbl_allowEditingOfEnhNotesPdfReport', {static: true}) allowEditingOfEnhNotesPdfReport: DxcLabelComponent;
   @ViewChild('lbl_useProgressNotesUsingOutlook', {static: true}) useProgressNotesUsingOutlook: DxcLabelComponent;
   @Input() parentFormGroup: FormGroup;
@@ -47,6 +49,7 @@ export class NotesSectionComponent implements OnInit, OnChanges {
   label = '';
   activateValue = false;
   moduleName = '';
+  getAllowEditing: Subject<boolean> = new Subject();
 
   constructor(private helper: GeneralsystemparameterService) {
     let url = '';
@@ -89,7 +92,7 @@ export class NotesSectionComponent implements OnInit, OnChanges {
     }
 
 
-    this.parentFormGroup.get('allowEditingOfEnhNotesPdfReport').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('allowEditingOfEnhNotesPdfReport').valueChanges.pipe(takeUntil(this.getAllowEditing)).subscribe((val) => {
       if (val !== undefined && val) {
         this.allowEditingOfEnhNotesPdfReport.infoShow();
         this.parentFormGroup.get('enhNotesPDFReportEditingPassword').enable();
@@ -160,7 +163,10 @@ export class NotesSectionComponent implements OnInit, OnChanges {
 
 
   }
-
+ngOnDestroy(): void{
+  this.getAllowEditing.next();
+  this.getAllowEditing.complete();
+}
   ngOnChanges(changes: SimpleChanges) {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
       this.noteSortOptions = this.helper.notesOptions;

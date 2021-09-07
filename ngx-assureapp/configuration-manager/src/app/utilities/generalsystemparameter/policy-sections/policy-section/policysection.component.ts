@@ -1,18 +1,20 @@
 import { GeneralsystemparameterService } from './../../helper.service';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, OnChanges, OnDestroy } from '@angular/core';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'app-policysection',
   templateUrl: './policysection.component.html',
   styleUrls: ['./policysection.component.scss']
 })
-export class PolicysectionComponent implements OnInit, OnChanges {
+export class PolicysectionComponent implements OnInit, OnChanges, OnDestroy {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
 
   showJurisPolicyTracking: any;
-
+  getMultipleInsurer: Subject<boolean> = new Subject();
   constructor(private helper: GeneralsystemparameterService) { }
 
   ngOnInit() {
@@ -27,7 +29,7 @@ export class PolicysectionComponent implements OnInit, OnChanges {
   this.parentFormGroup.get('multipleReInsurer').disable();
   }
 
-    this.parentFormGroup.get('multipleInsurer').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('multipleInsurer').valueChanges.pipe(takeUntil(this.getMultipleInsurer)).subscribe((val) => {
       if (val !== undefined && val) {
         this.parentFormGroup.get('multipleReInsurer').enable();
       } else {
@@ -62,6 +64,10 @@ export class PolicysectionComponent implements OnInit, OnChanges {
       this.parentFormGroup.get(name).setValue(value);
      }
 	  
+  }
+  ngOnDestroy(): void{
+    this.getMultipleInsurer.next();
+    this.getMultipleInsurer.complete();
   }
 
   ngOnChanges(changes: SimpleChanges) {

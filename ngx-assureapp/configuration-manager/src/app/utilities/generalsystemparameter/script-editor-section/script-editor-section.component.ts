@@ -1,23 +1,26 @@
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, OnDestroy } from '@angular/core';
 import { DxcActivationCode } from '@dxc-technology/halstack-angular';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'app-script-editor-section',
   templateUrl: './script-editor-section.component.html',
   styleUrls: ['./script-editor-section.component.scss']
 })
-export class ScriptEditorSectionComponent implements OnInit {
+export class ScriptEditorSectionComponent implements OnInit, OnDestroy {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   isVisible = false;
   label = '';
+  getUseScriptEditor: Subject<boolean> = new Subject();
   activateValue = false;
   moduleName = '';
   constructor() { }
 
   ngOnInit() {
-    this.parentFormGroup.get('useScriptEditor').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('useScriptEditor').valueChanges.pipe(takeUntil(this.getUseScriptEditor)).subscribe((val) => {
       if (val) {
         this.isVisible = true;
         this.activateValue = true;
@@ -31,7 +34,10 @@ export class ScriptEditorSectionComponent implements OnInit {
     });
   }
 
-
+ngOnDestroy(): void{
+  this.getUseScriptEditor.next();
+  this.getUseScriptEditor.complete();
+}
   closeClick = (val: { [key: string]: string }) => {
     const moduleActiveCodeName = this.moduleName + DxcActivationCode;
     if (val.isValidCode) {

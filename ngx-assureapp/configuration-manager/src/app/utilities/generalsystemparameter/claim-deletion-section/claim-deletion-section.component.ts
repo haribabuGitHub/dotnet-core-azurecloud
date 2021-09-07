@@ -1,7 +1,7 @@
 import { MessageService } from './../../../message.service';
 import { HttpParams } from '@angular/common/http';
 import { FormGroup, FormBuilder } from '@angular/forms';
-import { Component, OnInit, Input, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, ViewChild, OnDestroy } from '@angular/core';
 import { DxcActivationCode } from '@dxc-technology/halstack-angular';
 
 import { GeneralsystemparameterService } from './../helper.service';
@@ -13,6 +13,8 @@ import {
 } from '@dxc-technology/halstack-angular';
 import { List } from 'immutable';
 import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 
 const UserGridRequest: IRequest = {
@@ -61,12 +63,13 @@ const resourceRequest: IRequest = {
   templateUrl: './claim-deletion-section.component.html',
   styleUrls: ['./claim-deletion-section.component.scss']
 })
-export class ClaimDeletionSectionComponent implements OnInit {
+export class ClaimDeletionSectionComponent implements OnInit, OnDestroy {
   @ViewChild('lbl_useClaimDelTool', {static: true}) useClaimDelTool: DxcLabelComponent;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
   isVisible = false;
+  getClaimDeletion: Subject<boolean> = new Subject();
   label = '';
   activateValue = false;
   moduleName = '';
@@ -143,7 +146,7 @@ export class ClaimDeletionSectionComponent implements OnInit {
     } else {
       this.disabled = true;
     }
-    this.parentFormGroup.get('useClaimDelTool').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('useClaimDelTool').valueChanges.pipe(takeUntil(this.getClaimDeletion)).subscribe((val) => {
       if (val) {
         this.useClaimDelTool.infoShow();
         this.isVisible = true;
@@ -166,6 +169,11 @@ export class ClaimDeletionSectionComponent implements OnInit {
       } else
         this.disabled = true;
     });
+  }
+  
+ngOnDestroy(): void {
+  this.getClaimDeletion.next(); 
+  this.getClaimDeletion.complete();
   }
 
   ngOnChanges(changes: SimpleChanges) {

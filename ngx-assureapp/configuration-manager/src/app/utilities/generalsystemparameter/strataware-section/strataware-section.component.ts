@@ -5,9 +5,11 @@ import {
   GridMode, EUserLookupOptions, ConfigurationsetupService, LocalStorageService
 } from '@dxc-technology/halstack-angular';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, OnDestroy } from '@angular/core';
 import { GeneralsystemparameterService } from '../helper.service';
 import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 
 const resourceRequest: IRequest = {
@@ -55,7 +57,7 @@ const UserGridStateRequest: IRequest = {
   templateUrl: './strataware-section.component.html',
   styleUrls: ['./strataware-section.component.scss']
 })
-export class StratawareSectionComponent implements OnInit {
+export class StratawareSectionComponent implements OnInit, OnDestroy {
   @ViewChild('lbl_strataWare', {static: true}) strataWare: DxcLabelComponent;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
@@ -76,6 +78,7 @@ export class StratawareSectionComponent implements OnInit {
 
   lookupType = ELookupType;
   userLookupOptions = EUserLookupOptions;
+  getEnableSingleUser: Subject<boolean> = new Subject();
 
   constructor(private helper: GeneralsystemparameterService, private configService: ConfigurationsetupService, private _localStorageService: LocalStorageService) {
     this.userName = this._localStorageService.get('userName');
@@ -131,7 +134,7 @@ export class StratawareSectionComponent implements OnInit {
       this.parentFormGroup.get('stratawareUserName').disable();
     }
 
-    this.parentFormGroup.get('enableSingleuser').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('enableSingleuser').valueChanges.pipe(takeUntil(this.getEnableSingleUser)).subscribe((val) => {
       if (val) {
         this.parentFormGroup.get('stratawareUserName').enable();
       } else {
@@ -151,6 +154,10 @@ export class StratawareSectionComponent implements OnInit {
       }
     });
 
+  }
+  ngOnDestroy(): void{
+    this.getEnableSingleUser.next();
+    this.getEnableSingleUser.complete();
   }
 
 }

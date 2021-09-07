@@ -1,7 +1,9 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, OnDestroy } from '@angular/core';
 import { GeneralsystemparameterService } from './../helper.service';
 import { FormGroup } from '@angular/forms';
 import { IRequest, EMethod } from '@dxc-technology/halstack-angular';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 const resourceRequest: IRequest = {
   url: '/RiskmasterAPI/resources/pages/9122',
@@ -13,10 +15,11 @@ const resourceRequest: IRequest = {
   templateUrl: './premonition-section.component.html',
   styleUrls: ['./premonition-section.component.scss']
 })
-export class PremonitionSectionComponent implements OnInit {
+export class PremonitionSectionComponent implements OnInit, OnDestroy {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
+  getUsePremonition: Subject<boolean> = new Subject();
 
   resourceRequest = resourceRequest;
 
@@ -39,7 +42,7 @@ export class PremonitionSectionComponent implements OnInit {
        this.parentFormGroup.get('useCountyOfOriginforPrem').setValue(false);
      }
      
-     this.parentFormGroup.get('usePremonition').valueChanges.subscribe((val) => {
+     this.parentFormGroup.get('usePremonition').valueChanges.pipe(takeUntil(this.getUsePremonition)).subscribe((val) => {
       if (val) {
         this.parentFormGroup.get('premonitionAppURL').enable();
         this.parentFormGroup.get('premonitionTPInd').enable();
@@ -53,5 +56,8 @@ export class PremonitionSectionComponent implements OnInit {
       }
     });
   }
-  
+  ngOnDestroy(): void{
+    this.getUsePremonition.next();
+    this.getUsePremonition.complete();
+  }
  }

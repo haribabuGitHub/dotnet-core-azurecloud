@@ -1,15 +1,17 @@
 import { GeneralsystemparameterService } from './../helper.service';
 import { List } from 'immutable';
-import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, SimpleChanges, OnDestroy } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { DxcActivationCode } from '@dxc-technology/halstack-angular';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'app-temp-access',
   templateUrl: './temp-access.component.html',
   styleUrls: ['./temp-access.component.scss']
 })
-export class TempAccessComponent implements OnInit, OnChanges {
+export class TempAccessComponent implements OnInit, OnChanges,OnDestroy {
   isVisible = false;
   moduleName = '';
   activateValue = false;
@@ -21,6 +23,7 @@ export class TempAccessComponent implements OnInit, OnChanges {
   imageposition: string = 'after';
   licenceOptions: List<any>;
   iconsrc = 'assets/insights-black-18dp.svg'
+  getUseTempAccess: Subject<boolean> = new Subject();
   constructor(private helper: GeneralsystemparameterService) { }
 
   ngOnInit() {
@@ -46,7 +49,7 @@ export class TempAccessComponent implements OnInit, OnChanges {
       }
     })
 
-    this.parentFormGroup.get('useTempAccess').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('useTempAccess').valueChanges.pipe(takeUntil(this.getUseTempAccess)).subscribe((val) => {
       if (val == -2) {
         this.isVisible = true;
         this.activateValue = true;
@@ -63,6 +66,10 @@ export class TempAccessComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges) {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
     }
+  }
+  ngOnDestroy(): void{
+    this.getUseTempAccess.next();
+    this.getUseTempAccess.complete();
   }
   closeClick = (val: { [key: string]: string }) => {
     const moduleActiveCodeName = this.moduleName + DxcActivationCode;

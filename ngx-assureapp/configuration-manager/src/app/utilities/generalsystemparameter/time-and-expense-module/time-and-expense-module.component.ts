@@ -1,15 +1,17 @@
 import { GeneralsystemparameterService } from './../helper.service';
 import { List } from 'immutable';
-import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, OnChanges, OnDestroy } from '@angular/core';
 import { DxcActivationCode } from '@dxc-technology/halstack-angular';
 import { FormGroup } from '@angular/forms';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'app-time-and-expense-module',
   templateUrl: './time-and-expense-module.component.html',
   styleUrls: ['./time-and-expense-module.component.scss']
 })
-export class TimeAndExpenseModuleComponent implements OnInit, OnChanges {
+export class TimeAndExpenseModuleComponent implements OnInit, OnChanges, OnDestroy {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
@@ -20,11 +22,12 @@ export class TimeAndExpenseModuleComponent implements OnInit, OnChanges {
   label = '';
   activateValue = false;
   moduleName = '';
+  getUseTnE: Subject<boolean> = new Subject();
 
   constructor(private helper: GeneralsystemparameterService) { }
 
   ngOnInit() {
-    this.parentFormGroup.get('useTnE').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('useTnE').valueChanges.pipe(takeUntil(this.getUseTnE)).subscribe((val) => {
       if (val) {
         this.isVisible = true;
         this.activateValue = true;
@@ -37,7 +40,10 @@ export class TimeAndExpenseModuleComponent implements OnInit, OnChanges {
       }
     });
   }
-
+ngOnDestroy(): void{
+  this.getUseTnE.next();
+  this.getUseTnE.complete();
+}
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {

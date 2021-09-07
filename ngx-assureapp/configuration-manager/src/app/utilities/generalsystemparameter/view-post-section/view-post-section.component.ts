@@ -1,8 +1,10 @@
 import { GeneralsystemparameterService } from './../helper.service';
 import {tpacodemappingURL, tpacodemappingdeleteURL, IRequest, EMethod } from '@dxc-technology/halstack-angular';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, OnDestroy } from '@angular/core';
 import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 const TPAReq: IRequest = {
   url: '',
@@ -43,7 +45,7 @@ const CUSTOMER_DATA: tableData[] = [
   templateUrl: './view-post-section.component.html',
   styleUrls: ['./view-post-section.component.scss']
 })
-export class ViewPostSectionComponent implements OnInit {
+export class ViewPostSectionComponent implements OnInit, OnDestroy {
   @ViewChild('lbl_rmxVPEnable', {static: true}) rmxVPEnable: DxcLabelComponent;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
@@ -56,6 +58,7 @@ export class ViewPostSectionComponent implements OnInit {
   private dataLoaded: boolean;
   private tableData: any;
   private yourMessage = [];
+  getRmxVpEnable: Subject<boolean> = new Subject();
 
   constructor(private helper: GeneralsystemparameterService) {
 
@@ -87,7 +90,7 @@ export class ViewPostSectionComponent implements OnInit {
 
 
 
-    this.parentFormGroup.get('rmxVPEnable').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('rmxVPEnable').valueChanges.pipe(takeUntil(this.getRmxVpEnable)).subscribe((val) => {
       if (val) {
         this.rmxVPEnable.infoShow();
         this.parentFormGroup.get('vpapiurl').enable();
@@ -102,6 +105,10 @@ export class ViewPostSectionComponent implements OnInit {
     });
 
 
+  }
+  ngOnDestroy(): void{
+    this.getRmxVpEnable.next();
+    this.getRmxVpEnable.complete();
   }
 
 

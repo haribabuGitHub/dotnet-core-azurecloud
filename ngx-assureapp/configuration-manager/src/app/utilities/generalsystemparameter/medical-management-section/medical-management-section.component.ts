@@ -1,13 +1,15 @@
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, OnDestroy } from '@angular/core';
 import { DxcActivationCode } from '@dxc-technology/halstack-angular';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'app-medical-management-section',
   templateUrl: './medical-management-section.component.html',
   styleUrls: ['./medical-management-section.component.scss']
 })
-export class MedicalManagementSectionComponent implements OnInit {
+export class MedicalManagementSectionComponent implements OnInit, OnDestroy {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
 
@@ -15,10 +17,11 @@ export class MedicalManagementSectionComponent implements OnInit {
   label = '';
   activateValue = false;
   moduleName = '';
+  getUseMedicalManagement: Subject<boolean> = new Subject();
 
   constructor() { }
   ngOnInit() {
-    this.parentFormGroup.get('useMedicalManagement').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('useMedicalManagement').valueChanges.pipe(takeUntil(this.getUseMedicalManagement)).subscribe((val) => {
       if (val) {
         this.isVisible = true;
         this.activateValue = true;
@@ -30,6 +33,10 @@ export class MedicalManagementSectionComponent implements OnInit {
         this.moduleName = '';
       }
     });
+  }
+  ngOnDestroy(): void{
+    this.getUseMedicalManagement.next();
+    this.getUseMedicalManagement.complete();
   }
 
   closeClick = (val: { [key: string]: string }) => {

@@ -1,8 +1,10 @@
 import { FormGroup } from '@angular/forms';
 import { GeneralsystemparameterService } from './../helper.service';
-import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild, OnDestroy } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
 import { baseUsersPath, baseGroupsPath, ConfigurationsetupService, LocalStorageService, DxcLabelComponent, IRequest, EMethod, ELookupType, Mode, GridMode, EUserLookupOptions } from '@dxc-technology/halstack-angular';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 const UserGridRequest: IRequest = {
   url: '',
@@ -51,7 +53,7 @@ const LookupResourceRequest: IRequest = {
   templateUrl: './task-manager-section.component.html',
   styleUrls: ['./task-manager-section.component.scss']
 })
-export class TaskManagerSectionComponent implements OnInit, OnChanges {
+export class TaskManagerSectionComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('lbl_tmEmailNotification', {static: true}) tmEmailNotification: DxcLabelComponent;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
@@ -70,6 +72,7 @@ export class TaskManagerSectionComponent implements OnInit, OnChanges {
   lookupType = ELookupType;
   userLookupOptions = EUserLookupOptions;
   resourceRequest = resourceRequest;
+  getTmEmailNotification: Subject<boolean> = new Subject();
 
   taskManagerEmailOptions: any;
   constructor(private helper: GeneralsystemparameterService, private configService: ConfigurationsetupService, private _localStorageService: LocalStorageService) {
@@ -121,7 +124,7 @@ export class TaskManagerSectionComponent implements OnInit, OnChanges {
       this.parentFormGroup.get('taskMgrJobFiles').disable();
     }
 
-    this.parentFormGroup.get('tmEmailNotification').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('tmEmailNotification').valueChanges.pipe(takeUntil(this.getTmEmailNotification)).subscribe((val) => {
       if (val !== undefined && parseInt(val) > 0) {
         this.tmEmailNotification.infoShow();
         this.parentFormGroup.get('taskMgrJobFiles').enable();
@@ -135,7 +138,10 @@ export class TaskManagerSectionComponent implements OnInit, OnChanges {
       }
     });
   }
-
+ngOnDestroy(): void{
+  this.getTmEmailNotification.next();
+  this.getTmEmailNotification.complete();
+}
   taskManagerEmailOptionsChange = (event) => {
   }
 

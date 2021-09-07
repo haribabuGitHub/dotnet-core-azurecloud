@@ -1,16 +1,19 @@
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, OnDestroy } from '@angular/core';
 import { DxcActivationCode } from '@dxc-technology/halstack-angular';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'app-brs-section',
   templateUrl: './brs-section.component.html',
   styleUrls: ['./brs-section.component.scss']
 })
-export class BrsSectionComponent implements OnInit {
+export class BrsSectionComponent implements OnInit, OnDestroy {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   isVisible = false;
+  getBrs: Subject<boolean> = new Subject();
   label = '';
   activateValue = false;
   moduleName = '';
@@ -29,7 +32,7 @@ export class BrsSectionComponent implements OnInit {
       this.parentFormGroup.get('useBRS').enable();
     }
 
-    this.parentFormGroup.get('useBRS').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('useBRS').valueChanges.pipe(takeUntil(this.getBrs)).subscribe((val) => {
       if (val) {
         this.isVisible = true;
         this.activateValue = true;
@@ -42,6 +45,12 @@ export class BrsSectionComponent implements OnInit {
       }
     });
   }
+   
+  ngOnDestroy(): void {
+    this.getBrs.next(); 
+    this.getBrs.complete();
+    }
+    
 
   closeClick = (val: { [key: string]: string }) => {
     const moduleActiveCodeName = this.moduleName + DxcActivationCode;
