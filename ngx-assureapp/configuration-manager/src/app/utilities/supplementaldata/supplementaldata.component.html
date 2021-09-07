@@ -1,31 +1,23 @@
 <dxc-modal-form [formName]="claimsForm" ariaLabelledBy="SupplementalDataHeader" novalidate>
-    <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0" [markjsHighlight]="searchTerm" [scrollToFirstMarked]="true">
-      <div>
-        <div id="SupplementalDataHeader" class="col-md-11" role="heading">
-          <h5 *ngIf="title==='supplementaldata'">{{resources | resource: 'headingSupplementalFieldData'}}</h5>
-          <h5 *ngIf="title==='jurisdictional'">{{resources | resource: 'headingJurisdictionalData'}}</h5>
-          <h5 *ngIf="title==='administrative'">{{resources | resource: 'headingAdministrativeData'}}</h5>
-          <h5 *ngIf="title==='sadministrative'">{{resources | resource: 'headingSystemAdministrativeData'}}</h5>
-        </div>
-      </div>
-      <div class="form-group" [formGroup]="claimsForm">
-        <div class="mat-tab-body-wrapper">
-          <div class="mat-tab-body ng-tns-c66-0 mat-tab-body-active ng-star-inserted" role="tabpanel"
-            id="mat-tab-content-0-0" aria-labelledby="mat-tab-label-0-0">
-            <div class="mat-tab-body-content ng-trigger ng-trigger-translateTab supplemental-card-body">
-              <div class="col-12  mb-4 card-body-right-content">
-                <div class="card  claims-content-section card-content-align sys-content-main">
-                  <div class="card-body">
-                    <ng-container>
-                      <app-supplementalfielddata-section [resources]="resources" [parentFormGroup]="claimsForm">
-                      </app-supplementalfielddata-section>
-                    </ng-container>
-                  </div>
-                </div>
-              </div>
-            </div>
+  <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0" [markjsHighlight]="searchTerm"
+    [scrollToFirstMarked]="true">
+    <div id="SupplementalDataHeader" class="col-md-11" role="heading">
+      <h5 *ngIf="title==='supplementaldata'">{{resources | resource: 'headingSupplementalFieldData'}}</h5>
+      <h5 *ngIf="title==='jurisdictional'">{{resources | resource: 'headingJurisdictionalData'}}</h5>
+      <h5 *ngIf="title==='administrative'">{{resources | resource: 'headingAdministrativeData'}}</h5>
+      <h5 *ngIf="title==='sadministrative'">{{resources | resource: 'headingSystemAdministrativeData'}}</h5>
+    </div>
+    <div class="card-body card-body-display card-body-main-content" [formGroup]="claimsForm">
+      <div class="col-md-12 col-xl-12 mb-4 card-body-right-content p-0">
+        <div class="card claims-content-section card-content-align sys-content-main">
+          <div class="card-body">
+            <ng-container>
+              <app-supplementalfielddata-section [resources]="resources" [parentFormGroup]="claimsForm">
+              </app-supplementalfielddata-section>
+            </ng-container>
           </div>
         </div>
       </div>
     </div>
+  </div>
 </dxc-modal-form>

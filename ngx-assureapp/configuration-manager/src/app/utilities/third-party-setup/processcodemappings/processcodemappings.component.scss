@@ -16,3 +16,6 @@
   .transform-body{
     transform: none;
   }
+  .card-body-main-content {
+    height: calc(100% - 60px) !important;
+  }

@@ -21,7 +21,7 @@
 
 .card-body-main-content {
   padding: 10px 0px 5px;
-  height: 100% !important;
+  height: calc(100% - 32px)!important;
 }
 
 .card-body-left-content {
