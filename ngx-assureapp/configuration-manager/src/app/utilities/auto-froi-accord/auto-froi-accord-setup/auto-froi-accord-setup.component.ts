@@ -158,26 +158,37 @@ export class AutoFroiAccordSetupComponent implements OnInit, OnDestroy {
   }
 
   moveAllToRelated() {
-    for (let itm of this.availableLossComponentsList) {
-      this.relatedLossComponentsList.push(itm);
+    var chvalue = this.claimsForm.controls.selectedAvilableCodes.value;
+    if(chvalue != null && chvalue.length > 0){
+       this.MoveIntoRelated();
     }
-    this.claimsForm.markAsTouched();
-    this.claimsForm.markAsDirty();
-    this.availableLossComponentsList.length = 0;
+    else{
+      for (let itm of this.availableLossComponentsList) {
+        this.relatedLossComponentsList.push(itm);
+      }
+      this.claimsForm.markAsTouched();
+      this.claimsForm.markAsDirty();
+      this.availableLossComponentsList.length = 0;
+    }
   }
 
   moveAllToAvailable() {
-    for (let itm of this.relatedLossComponentsList) {
-      this.availableLossComponentsList.push(itm);
+    var chvalue = this.claimsForm.controls.selectedRelatedCodes.value;
+    if(chvalue != null && chvalue.length > 0){
+      this.MoveIntoAvailable();
     }
-    this.claimsForm.markAsTouched();
-    this.claimsForm.markAsDirty();
-    this.relatedLossComponentsList.length = 0;
+    else{
+      for (let itm of this.relatedLossComponentsList) {
+        this.availableLossComponentsList.push(itm);
+      }
+      this.claimsForm.markAsTouched();
+      this.claimsForm.markAsDirty();
+      this.relatedLossComponentsList.length = 0;
+    }
   }
 
   MoveIntoRelated() {
     var chvalue = this.claimsForm.controls.selectedAvilableCodes.value;
-
     for (var i = 0; i <= chvalue.length - 1; i++) {
       var itm = this.availableLossComponentsList.filter((typecode) => {
         return typecode.value == chvalue[i];
