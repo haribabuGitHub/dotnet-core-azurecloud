@@ -1,5 +1,5 @@
 <dxc-modal-form [formName]="claimsForm" ariaLabelledBy="SupplementalDataInfoHeader" novalidate>
-  <div class="content_wrapper card-body-main-padding p-0">
+  <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0">
     <div class="header">
       <div id="SupplementalDataInfoHeader" class="d-inline-block pl-2" role="heading"
         [attr.aria-label]="resources | resource: 'headingSupplementalFieldData'">
@@ -33,40 +33,31 @@
         </dxc-button>
       </div>
     </div>
-    <div class="form-group" [formGroup]="claimsForm" *ngIf="dataloaded">
-      <div class="mat-tab-body-wrapper">
-        <div class="mat-tab-body ng-tns-c66-0 mat-tab-body-active ng-star-inserted" role="tabpanel"
-          id="mat-tab-content-0-0" aria-labelledby="mat-tab-label-0-0">
-          <div class="mat-tab-body-content ng-trigger ng-trigger-translateTab supplemental-card-body">
-            <div class="col-12  mb-4 card-body-right-content">
-              <div class="card  claims-content-section card-content-align sys-content-main">
+    <div class="card-body card-body-display card-body-main-content" [formGroup]="claimsForm" *ngIf="dataloaded">
+      <div class="col-md-12 col-xl-12 mb-4 card-body-right-content p-0">
+        <div class="card claims-content-section card-content-align sys-content-main">
+          <div class="card-body">
 
-                <div class="card-body">
+            <div class="row" *ngIf="isFasEnabledFlag">
+              <div class="col-md-3 fas-button">
+                <dxc-label id="lbl_enableFas" [text]="resources | resource: 'lblenablefasFields'">
+                </dxc-label>
+              </div>
+              <div class="col-md-3">
 
-                  <div class="row" *ngIf="isFasEnabledFlag">
-                    <div class="col-md-3 fas-button">
-                      <dxc-label id="lbl_enableFas" [text]="resources | resource: 'lblenablefasFields'">
-                      </dxc-label>
-                    </div>
-                    <div class="col-md-3">
-
-                      <div>
-                        <dxc-checkbox id="enableFasFlag" labelPosition="after" ariaLabelledBy="lbl_enableFasFlag"
-                          formControlName="enableFasFlag">
-                        </dxc-checkbox>
-                      </div>
-                    </div>
-                  </div>
-                  <dxc-crud-table #crudgridcomponent dataNodeName="fieldlist" name="fieldList"
-                    formControlName="fieldList" [sourceRequest]="kSourceRquest" [gridToolbar]="gridToolbarList" editMode="popup" [columns]="columns"
-                    [editableColumns]="editableColumnsArray" uniqueIdentifier="rowId"
-                    [label]="resources | resource: 'lbladdFieldSupp'"
-                    (customColumnRenderer)="customColumnRenderer($event)"
-                    (formControlUpdater)="formControlUpdater($event)" [resource]="message" [parentForm]="claimsForm">
-                  </dxc-crud-table>
+                <div>
+                  <dxc-checkbox id="enableFasFlag" labelPosition="after" ariaLabelledBy="lbl_enableFasFlag"
+                    formControlName="enableFasFlag">
+                  </dxc-checkbox>
                 </div>
               </div>
             </div>
+            <dxc-crud-table #crudgridcomponent dataNodeName="fieldlist" name="fieldList" formControlName="fieldList"
+              [sourceRequest]="kSourceRquest" [gridToolbar]="gridToolbarList" editMode="popup" [columns]="columns"
+              [editableColumns]="editableColumnsArray" uniqueIdentifier="rowId"
+              [label]="resources | resource: 'lbladdFieldSupp'" (customColumnRenderer)="customColumnRenderer($event)"
+              (formControlUpdater)="formControlUpdater($event)" [resource]="message" [parentForm]="claimsForm">
+            </dxc-crud-table>
           </div>
         </div>
       </div>

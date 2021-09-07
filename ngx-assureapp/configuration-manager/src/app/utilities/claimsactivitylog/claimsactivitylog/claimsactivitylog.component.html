@@ -1,15 +1,23 @@
 <dxc-modal-form [formName]="claimsActivityLogForm" [ariaLabel]="resources | resource: 'lblHeader'" novalidate>
-  <div class="form-group" [formGroup]="claimsActivityLogForm">
-    <div class="col-12 card-body-right-conten p-0">
-      <div class="card  claims-content-section card-content-align sys-content-main">
-        <div class="card-body">
-          <div class="row">
-            <div class="col-md-12 p-0">
-              <dxc-crud-table #crudgridcomponent formControlName="claimsActivityLogs" [columns]="columns"
-                dataNodeName="claimsActivityLogs" [editableColumns]="upsertFields" [gridToolbar]="gridToolbarList"
-                [sourceRequest]="claimsActivityLogReq" [parentForm]="claimsActivityLogForm"
-                uniqueIdentifier="logId" [resource]="message" (formControlUpdater)="formControlUpdater($event)">
-              </dxc-crud-table>
+  <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0" [markjsHighlight]="searchTerm"
+    [markjsConfig]="searchConfig" [scrollToFirstMarked]="true">
+    <div class="header">
+      <div class="pl-2 d-inline-block d-md-none d-block" id="header1" role="heading">
+        <h5>{{resources | resource: 'lblHeader'}}</h5>
+      </div>
+    </div>
+    <div class="card-body card-body-display card-body-main-content" [formGroup]="claimsActivityLogForm">
+      <div class="col-md-12 col-xl-12 mb-4 card-body-right-content p-0">
+        <div class="card card-content-align h-100">
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-12 p-0">
+                <dxc-crud-table #crudgridcomponent formControlName="claimsActivityLogs" [columns]="columns"
+                  dataNodeName="claimsActivityLogs" [editableColumns]="upsertFields" [gridToolbar]="gridToolbarList"
+                  [sourceRequest]="claimsActivityLogReq" [parentForm]="claimsActivityLogForm" uniqueIdentifier="logId"
+                  [resource]="message" (formControlUpdater)="formControlUpdater($event)">
+                </dxc-crud-table>
+              </div>
             </div>
           </div>
         </div>

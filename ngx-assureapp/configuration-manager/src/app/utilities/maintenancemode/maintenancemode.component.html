@@ -2,6 +2,9 @@
   <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0" [markjsHighlight]="searchTerm"
     [scrollToFirstMarked]="true">
     <div class="header">
+      <div class="pl-2 d-inline-block d-md-none d-block" id="header1" role="heading">
+        <h5>{{resources | resource: 'lblHeading'}}</h5>
+      </div>
       <div class="text-right float-right">
         <dxc-toolbar [toolBarList]="toolbarList" (onClick)="savemaintenancemodedata()"
           (searchClick)="searchClick($event)">
@@ -64,3 +67,4 @@
       </div>
     </div>
   </div>
+</dxc-modal-form>

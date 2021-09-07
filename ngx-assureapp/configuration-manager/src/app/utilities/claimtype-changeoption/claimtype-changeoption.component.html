@@ -1,15 +1,22 @@
 <dxc-modal-form [formName]="claimsForm" [ariaLabel]="resources | resource: 'lblClaimTypeChangeOption'" novalidate>
-  <div class="form-group" [formGroup]="claimsForm">
-    <div class="col-12 card-body-right-conten">
-      <div class="card  claims-content-section card-content-align sys-content-main">
-        <div class="card-body">
-          <div class="row">
-            <div class="col-md-12">
-              <dxc-crud-table #crudgridcomponent formControlName="claimTypeChangeOption" [sourceRequest]="claimtypegetReq" dataNodeName="claimType"
-                [columns]="columns" [editableColumns]="upsertFields" [gridToolbar]="gridToolbarList"
-                [resource]="message" [parentForm]="claimsForm"
-                (formControlUpdater)="formControlUpdater($event)" uniqueIdentifier="rowId">
-              </dxc-crud-table>
+  <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0">
+    <div class="header">
+      <div class="pl-2 d-inline-block d-md-none d-block" id="header1" role="heading">
+        <h5>{{resources | resource: 'lblClaimTypeChangeOption'}}</h5>
+      </div>
+    </div>
+    <div class="card-body card-body-display card-body-main-content" [formGroup]="claimsForm">
+      <div class="col-md-12 col-xl-12 mb-4 card-body-right-content p-0">
+        <div class="card card-content-align h-100">
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-12">
+                <dxc-crud-table #crudgridcomponent formControlName="claimTypeChangeOption"
+                  [sourceRequest]="claimtypegetReq" dataNodeName="claimType" [columns]="columns"
+                  [editableColumns]="upsertFields" [gridToolbar]="gridToolbarList" [resource]="message"
+                  [parentForm]="claimsForm" (formControlUpdater)="formControlUpdater($event)" uniqueIdentifier="rowId">
+                </dxc-crud-table>
+              </div>
             </div>
           </div>
         </div>
