@@ -433,7 +433,7 @@ export class MmseaMedicareComponent implements OnInit {
           label: this.config.configservice.Resource?.add,
           request: this.mMSEAMedicareCreateRequest,
           order: 1,
-          accessKey: "a"
+          accessKey: "c"
         },
         {
           rel: 'edit',
