@@ -519,13 +519,13 @@ div[data-tree-model] li {
 
 @supports (-ms-overflow-style: none) {
   .ps {
-    overflow: auto !important;
+    overflow: overlay !important;
   }
 }
 
 @media screen and (-ms-high-contrast: active), (-ms-high-contrast: none) {
   .ps {
-    overflow: auto !important;
+    overflow: overlay !important;
   }
 }
 
@@ -745,13 +745,13 @@ div[data-tree-model] li {
 
 @supports (-ms-overflow-style: none) {
   .ps {
-    overflow: auto !important;
+    overflow: overlay !important;
   }
 }
 
 @media screen and (-ms-high-contrast: active), (-ms-high-contrast: none) {
   .ps {
-    overflow: auto !important;
+    overflow: overlay !important;
   }
 }
 
@@ -1331,20 +1331,25 @@ input[type="search"] {
 /* Scrollbar Styling */
 
 ::-webkit-scrollbar {
-  width: 8px!important;
-  height: 8px!important;
+  width: 5px!important;
+  height: 5px!important;
 }
 
 ::-webkit-scrollbar-track {
-  -webkit-border-radius: 8px;
-  border-radius: 8px;
+  -webkit-border-radius: 4px;
+  border-radius: 4px;
   background-color: var(--icon_border_color) !important;
 }
 
 ::-webkit-scrollbar-thumb {
-  -webkit-border-radius: 8px;
-  border-radius: 8px;
+  -webkit-border-radius: 4px;
+  border-radius: 4px;
   background: var(--tab-underline-color) !important;
+}
+
+*:hover::-webkit-scrollbar {
+	width:10px !important;
+  height:10px !important;
 }
 
 .cursorText:focus {

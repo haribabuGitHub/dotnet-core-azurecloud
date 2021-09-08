@@ -14,7 +14,7 @@
     font-weight: bolder;
     }
     .coderel-avilitm{
-        overflow: auto;
+        overflow: overlay;
         width: 100%;
         height: 300px;
         padding: 0;
@@ -90,7 +90,7 @@
   .card-body-right-content {
     padding-left: 15px;
     padding-right: 0px;
-    overflow-y: auto;
+    overflow-y: overlay;
     margin: 0px !important;
     height: 100%;
   }
