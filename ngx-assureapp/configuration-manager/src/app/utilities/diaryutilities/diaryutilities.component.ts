@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { FormGroup, FormBuilder, FormControl, Validators } from '@angular/forms';
 import { MessageService } from './../../message.service';
 import { List } from 'immutable';
@@ -12,7 +12,7 @@ import { Button, ConfigurationsetupService } from '@dxc-technology/halstack-angu
   styleUrls: ['./diaryutilities.component.scss'],
   providers: [DiaryUtilitiesHelper],
 })
-export class DiaryutilitiesComponent implements OnInit {
+export class DiaryutilitiesComponent implements OnInit, OnDestroy {
   resources: { [key: string]: { description: string, type: string } } = {};
   getDiaryDetails: Subscription;
   saveTransfer: Subscription;
