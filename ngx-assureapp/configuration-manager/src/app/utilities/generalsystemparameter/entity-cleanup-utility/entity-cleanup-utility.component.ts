@@ -1,13 +1,15 @@
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, OnDestroy } from '@angular/core';
 import { DxcLabelComponent, DxcActivationCode } from '@dxc-technology/halstack-angular';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'app-entity-cleanup-utility',
   templateUrl: './entity-cleanup-utility.component.html',
   styleUrls: ['./entity-cleanup-utility.component.scss']
 })
-export class EntityCleanupUtilityComponent implements OnInit {
+export class EntityCleanupUtilityComponent implements OnInit, OnDestroy {
   @ViewChild('lbl_useEntityCleanUp', {static: true}) useEntityCleanUp: DxcLabelComponent;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
@@ -15,6 +17,7 @@ export class EntityCleanupUtilityComponent implements OnInit {
   label = '';
   activateValue = false;
   moduleName = '';
+  getUseEntityCleanUp: Subject<boolean> = new Subject();
   constructor() { }
 
   ngOnInit() {
@@ -27,7 +30,7 @@ export class EntityCleanupUtilityComponent implements OnInit {
       this.parentFormGroup.get('changePayeeName').setValue(false);
     }
 
-    this.parentFormGroup.get('useEntityCleanUp').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('useEntityCleanUp').valueChanges.pipe(takeUntil(this.getUseEntityCleanUp)).subscribe((val) => {
       if (val) {
         this.useEntityCleanUp.infoShow();
         this.parentFormGroup.get('changePayeeName').enable();
@@ -44,6 +47,10 @@ export class EntityCleanupUtilityComponent implements OnInit {
         this.parentFormGroup.get('changePayeeName').setValue(false);
       }
     });
+  }
+  ngOnDestroy(): void{
+    this.getUseEntityCleanUp.next();
+    this.getUseEntityCleanUp.complete();
   }
 
 

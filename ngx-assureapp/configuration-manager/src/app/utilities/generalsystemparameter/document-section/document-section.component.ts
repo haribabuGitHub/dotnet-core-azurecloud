@@ -1,16 +1,19 @@
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, OnDestroy } from '@angular/core';
 import { DxcActivationCode } from '@dxc-technology/halstack-angular';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'app-document-section',
   templateUrl: './document-section.component.html',
   styleUrls: ['./document-section.component.scss']
 })
-export class DocumentSectionComponent implements OnInit {
+export class DocumentSectionComponent implements OnInit, OnDestroy {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   isVisible = false;
+  getUseDocumentSearch: Subject<boolean> = new Subject();
   label = '';
   activateValue = false;
   moduleName = '';
@@ -50,7 +53,7 @@ export class DocumentSectionComponent implements OnInit {
       this.parentFormGroup.get('elasticSearchTikaOCRUrl').disable();
     }
 
-    this.parentFormGroup.get('useDocumentSearch').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('useDocumentSearch').valueChanges.pipe(takeUntil(this.getUseDocumentSearch)).subscribe((val) => {
       if (val) {
         this.isVisible = true;
         this.activateValue = true;
@@ -106,6 +109,10 @@ export class DocumentSectionComponent implements OnInit {
         this.parentFormGroup.get('elasticSearchTikaOCRUrl').disable();
       }
     });
+  }
+  ngOnDestroy(): void{
+    this.getUseDocumentSearch.next();
+    this.getUseDocumentSearch.complete();
   }
 
   onChange = (name, value) => {

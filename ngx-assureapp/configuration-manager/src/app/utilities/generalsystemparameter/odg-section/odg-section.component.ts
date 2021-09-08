@@ -1,18 +1,23 @@
 import { List } from 'immutable';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, OnDestroy } from '@angular/core';
 import { DxcActivationCode } from '@dxc-technology/halstack-angular';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'app-odg-section',
   templateUrl: './odg-section.component.html',
   styleUrls: ['./odg-section.component.scss']
 })
-export class OdgSectionComponent implements OnInit {
+export class OdgSectionComponent implements OnInit, OnDestroy {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   isVisible = false;
   label = '';
+  getOdgRiskScore: Subject<boolean> = new Subject();
+  getOdgTwEnable: Subject<boolean> = new Subject();
+  getOdgRcenable: Subject<boolean> = new Subject();
   activateValue = false;
   moduleName = '';
   constructor() { }
@@ -46,7 +51,7 @@ export class OdgSectionComponent implements OnInit {
 
 
 
-    this.parentFormGroup.get('odgRiskScoreEnable').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('odgRiskScoreEnable').valueChanges.pipe(takeUntil(this.getOdgRiskScore)).subscribe((val) => {
       if (val) {
         this.isVisible = true;
         this.activateValue = true;
@@ -64,7 +69,7 @@ export class OdgSectionComponent implements OnInit {
       }
     });
 
-    this.parentFormGroup.get('odgrtwEnable').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('odgrtwEnable').valueChanges.pipe(takeUntil(this.getOdgTwEnable)).subscribe((val) => {
       if (val) {
         this.isVisible = true;
         this.activateValue = true;
@@ -88,7 +93,7 @@ export class OdgSectionComponent implements OnInit {
         this.parentFormGroup.get('odgmtPwd').disable();
       }
     });
-    this.parentFormGroup.get('odgrcenable').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('odgrcenable').valueChanges.pipe(takeUntil(this.getOdgRcenable)).subscribe((val) => {
       if (val) {
         this.isVisible = true;
         this.activateValue = true;
@@ -106,7 +111,14 @@ export class OdgSectionComponent implements OnInit {
       }
     });
   }
-
+ngOnDestroy(): void{
+  this.getOdgRiskScore.next();
+  this.getOdgRiskScore.complete();
+  this.getOdgTwEnable.next();
+  this.getOdgTwEnable.complete();
+  this.getOdgRcenable.next();
+  this.getOdgRcenable.complete();
+}
 
   closeClick = (val: { [key: string]: string }) => {
     const moduleActiveCodeName = this.moduleName + DxcActivationCode;

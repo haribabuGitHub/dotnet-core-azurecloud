@@ -1,17 +1,19 @@
 import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
 import { List } from 'immutable';
 import { GeneralsystemparameterService } from './../helper.service';
-import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild }
+import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild, OnDestroy }
  from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { DxcActivationCode } from '@dxc-technology/halstack-angular';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'app-fraud-analytics-suite',
   templateUrl: './fraud-analytics-suite.component.html',
   styleUrls: ['./fraud-analytics-suite.component.scss']
 })
-export class FraudAnalyticsSuiteComponent implements OnInit, OnChanges {
+export class FraudAnalyticsSuiteComponent implements OnInit, OnChanges, OnDestroy {
 
   @ViewChild('lbl_enableFAS', {static: true}) enableFAS: any;
   @ViewChild('lbl_fileLocationSelection', {static: false})
@@ -20,6 +22,8 @@ export class FraudAnalyticsSuiteComponent implements OnInit, OnChanges {
   @Input() resources: { [key: string]: { description: string, type: string } };
   @Input() onLoad: boolean;
 
+  getEnableFAS:  Subject<boolean> = new Subject();
+  getFileLocation: Subject<boolean> = new Subject();
   fasSystemList: List<any>;
   fasFileLocationList: List<any>;
   isFTPLocation = false;
@@ -44,7 +48,7 @@ export class FraudAnalyticsSuiteComponent implements OnInit, OnChanges {
       this.isSharedLocation = false;
     }
 
-    this.parentFormGroup.get('fileLocationSelection').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('fileLocationSelection').valueChanges.pipe(takeUntil(this.getFileLocation)).subscribe((val) => {
       if (val == 2) {
        this.fileLocationSelection.infoShow();
         this.isFTPLocation = false;
@@ -59,7 +63,7 @@ export class FraudAnalyticsSuiteComponent implements OnInit, OnChanges {
         this.isSharedLocation = false;
       }
     });
-    this.parentFormGroup.get('enableFAS').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('enableFAS').valueChanges.pipe(takeUntil(this.getEnableFAS)).subscribe((val) => {
       if (val) {
         this.enableFAS.infoShow();
 
@@ -84,6 +88,12 @@ export class FraudAnalyticsSuiteComponent implements OnInit, OnChanges {
         this.moduleName = '';
       }
     });
+  }
+  ngOnDestroy(): void{
+    this.getEnableFAS.next();
+    this.getEnableFAS.complete();
+    this.getFileLocation.next();
+    this.getFileLocation.complete();
   }
 
 

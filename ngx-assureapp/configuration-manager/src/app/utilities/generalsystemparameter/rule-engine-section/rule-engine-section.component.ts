@@ -1,12 +1,14 @@
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, OnDestroy } from '@angular/core';
 import { DxcActivationCode } from '@dxc-technology/halstack-angular';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 @Component({
   selector: 'app-rule-engine-section',
   templateUrl: './rule-engine-section.component.html',
   styleUrls: ['./rule-engine-section.component.scss']
 })
-export class RuleEngineSectionComponent implements OnInit {
+export class RuleEngineSectionComponent implements OnInit, OnDestroy {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
 
@@ -14,10 +16,11 @@ export class RuleEngineSectionComponent implements OnInit {
   label = '';
   activateValue = false;
   moduleName = '';
+  getRuleEngine: Subject<boolean> = new Subject();
 
   constructor() { }
   ngOnInit() {
-    this.parentFormGroup.get('useRuleEngine').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('useRuleEngine').valueChanges.pipe(takeUntil(this.getRuleEngine)).subscribe((val) => {
       if (val) {
         this.isVisible = true;
         this.activateValue = true;
@@ -30,7 +33,10 @@ export class RuleEngineSectionComponent implements OnInit {
       }
     });
   }
-
+ngOnDestroy(): void{
+  this.getRuleEngine.next();
+  this.getRuleEngine.complete();
+}
   closeClick = (val: { [key: string]: string }) => {
     const moduleActiveCodeName = this.moduleName + DxcActivationCode;
     if (val.isValidCode) {

@@ -1,10 +1,12 @@
 import { IRequest, EMethod, Mode, GridMode, ELookupType, baseCodesPath } from '@dxc-technology/halstack-angular';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, OnDestroy } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
 import { GeneralsystemparameterService } from '../helper.service';
 import { List } from 'immutable';
 import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
+import { pipe, Subject, Subscription } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 
 const resourceRequest: IRequest = {
@@ -17,17 +19,17 @@ const resourceRequest: IRequest = {
   templateUrl: './digital360-section.component.html',
   styleUrls: ['./digital360-section.component.scss']
 })
-export class Digital360SectionComponent implements OnInit {
+export class Digital360SectionComponent implements OnInit, OnDestroy {
   @ViewChild('lbl_useDigital360', {static: true}) useDigital360: DxcLabelComponent;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   allowMultipleSelection = true;
- 
   lookupMode = Mode;
   GridModeValues = GridMode;
   lookupType = ELookupType;
   resourceRequest = resourceRequest;
   orghResource: IRequest;
+  getGlobal: Subject<boolean> = new Subject();
 
   constructor(private helper: GeneralsystemparameterService) {
 
@@ -47,7 +49,7 @@ export class Digital360SectionComponent implements OnInit {
       this.parentFormGroup.get('digital360Token').disable();
     }
 
-    this.parentFormGroup.get('useDigital360').valueChanges.subscribe((val) => {
+   this.parentFormGroup.get('useDigital360').valueChanges.pipe(takeUntil(this.getGlobal)).subscribe((val) => {
       if (val) {
         this.useDigital360.infoShow();
         this.parentFormGroup.get('digital360Url').enable();
@@ -58,6 +60,12 @@ export class Digital360SectionComponent implements OnInit {
         this.parentFormGroup.get('digital360Token').disable();
       }
     });
+  }
+  ngOnDestroy(): void {
+    this.getGlobal.next();
+    this.getGlobal.complete();
+    
+    
   }
 
 }

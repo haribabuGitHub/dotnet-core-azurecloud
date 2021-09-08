@@ -1,20 +1,23 @@
 import { GeneralsystemparameterService } from './../helper.service';
 import { List } from 'immutable';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild, OnDestroy } from '@angular/core';
 import { DxcActivationCode, DxcLabelComponent } from '@dxc-technology/halstack-angular';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'app-data-colection-section',
   templateUrl: './data-colection-section.component.html',
   styleUrls: ['./data-colection-section.component.scss']
 })
-export class DataColectionSectionComponent implements OnInit, OnChanges {
+export class DataColectionSectionComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('lbl_useIncidentCollection', { static: true }) useIncidentCollectionTextInfo: DxcLabelComponent;
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
-
+  getUseIncident: Subject<boolean> = new Subject();
+  getDataCollection: Subject<boolean> = new Subject();
   licenceOptions: List<any>;
   isVisible = false;
   label = '';
@@ -50,7 +53,7 @@ export class DataColectionSectionComponent implements OnInit, OnChanges {
       this.parentFormGroup.get('useDataCollectionTemplates').disable();
     }
 
-    this.parentFormGroup.get('useIncidentCollection').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('useIncidentCollection').valueChanges.pipe(takeUntil(this.getUseIncident)).subscribe((val) => {
       if (val == -2) {
         this.useIncidentCollectionTextInfo.infoShow();
        this.parentFormGroup.get('useDataCollectionTemplates').enable();
@@ -73,7 +76,7 @@ export class DataColectionSectionComponent implements OnInit, OnChanges {
       }
     });
 
-    this.parentFormGroup.get('useDataCollectionTemplates').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('useDataCollectionTemplates').valueChanges.pipe(takeUntil(this.getDataCollection)).subscribe((val) => {
       if (val) {
         this.isVisible = true;
         this.activateValue = true;
@@ -92,7 +95,12 @@ export class DataColectionSectionComponent implements OnInit, OnChanges {
       //this.licenceOptions = this.helper.licenceOptions;
     }
   }
-
+ngOnDestroy(): void{
+  this.getDataCollection.next();
+  this.getDataCollection.complete();
+  this.getUseIncident.next();
+  this.getUseIncident.complete();
+}
   closeClick = (val: { [key: string]: string }) => {
     const moduleActiveCodeName = this.moduleName + DxcActivationCode;
     if (this.moduleName == 'useIncidentCollection') {

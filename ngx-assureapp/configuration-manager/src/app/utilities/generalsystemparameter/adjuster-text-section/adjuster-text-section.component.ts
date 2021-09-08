@@ -7,8 +7,9 @@ import {
   GridMode, EUserLookupOptions, LocalStorageService
 } from '@dxc-technology/halstack-angular';
 import { HttpParams } from '@angular/common/http';
-import { Subscription } from 'rxjs';
+import { Subject, Subscription } from 'rxjs';
 import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
+import { take, takeUntil } from 'rxjs/operators';
 
 
 const resourceRequest: IRequest = {
@@ -63,8 +64,8 @@ export class AdjusterTextSectionComponent implements OnInit {
   @Input() resources: any;
   docAttachNotificationOptionList: List<any>;
   notifyAdjusterOptionList: List<any>;
-  documentAttachNotificationOptionSubscription: Subscription;
-
+  documentAttachNotificationOptionSubscription: Subject<boolean> =new Subject();
+  getAdjusterText: Subscription;
   isVisible = false;
   label = '';
   activateValue = false;
@@ -141,7 +142,7 @@ export class AdjusterTextSectionComponent implements OnInit {
       this.disabled = false;     
     }
 
-    this.documentAttachNotificationOptionSubscription = this.parentFormGroup.get('documentAttachNotificationOption').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('documentAttachNotificationOption').valueChanges.pipe(takeUntil(this.documentAttachNotificationOptionSubscription)).subscribe((val) => {
       if (val==0) {
         this.parentFormGroup.get('notifyAdjuterOption').disable();
         this.parentFormGroup.get('docAttachNotficationDefaultUserName').disable();
@@ -156,7 +157,7 @@ export class AdjusterTextSectionComponent implements OnInit {
       }
     });
 	
-	this.parentFormGroup.get('useAdjusterStatusTracking').valueChanges.subscribe((val) => {
+    this.getAdjusterText =	this.parentFormGroup.get('useAdjusterStatusTracking').valueChanges.pipe(take(1)).subscribe((val) => {
       if (val) {
         this.useAdjusterStatusTracking.infoShow();        
       } else {
@@ -165,11 +166,14 @@ export class AdjusterTextSectionComponent implements OnInit {
     });
   }
 
-  ngOnDistroy()
+  ngOnDestroy()
   {
-    this.documentAttachNotificationOptionSubscription.unsubscribe();
+    this.documentAttachNotificationOptionSubscription.next();
+    this.documentAttachNotificationOptionSubscription.complete();
+    if(this.getAdjusterText != null){
+      this.getAdjusterText.unsubscribe();
+    }
   }
   
-  onchange = () => {    
-  }
+ 
 }

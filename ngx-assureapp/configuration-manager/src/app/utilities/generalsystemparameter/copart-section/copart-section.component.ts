@@ -1,7 +1,7 @@
 import { FormGroup } from '@angular/forms';
 import { Component, OnInit, Input, OnDestroy } from '@angular/core';
-import { Subscription } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { Subject, Subscription } from 'rxjs';
+import { take, takeUntil } from 'rxjs/operators';
 import { DxcActivationCode } from '@dxc-technology/halstack-angular';
 
 
@@ -11,22 +11,19 @@ import { DxcActivationCode } from '@dxc-technology/halstack-angular';
   templateUrl: './copart-section.component.html',
   styleUrls: ['./copart-section.component.scss']
 })
-export class CopartSectionComponent implements OnInit, OnDestroy {
+export class CopartSectionComponent implements OnInit, OnDestroy{
   @Input() parentFormGroup: FormGroup;
   @Input() resources: any;
   @Input() onLoad: boolean;
-  checkCopartCriteriaSubscription: Subscription;
   isVisible = false;
   label = '';
+  getCopart: Subject<boolean> = new Subject();
   activateValue = false;
   moduleName = '';
+  checkCopartCriteriaSubscription: Subscription;
  
   constructor() { }
-  ngOnDestroy(): void {
-    if (this.checkCopartCriteriaSubscription != null) {
-      this.checkCopartCriteriaSubscription.unsubscribe();
-    }
-  }
+ 
 
 
   ngOnInit() {
@@ -76,7 +73,7 @@ export class CopartSectionComponent implements OnInit, OnDestroy {
     }
 
 
-    this.checkCopartCriteriaSubscription = this.parentFormGroup.get('useCopart').valueChanges.pipe(take(1)).subscribe((val) => {
+     this.parentFormGroup.get('useCopart').valueChanges.pipe(takeUntil(this.getCopart)).subscribe((val) => {
       if (val !== undefined && val) {
 
         this.isVisible = true;
@@ -124,6 +121,10 @@ export class CopartSectionComponent implements OnInit, OnDestroy {
        
       }
     });
+  }
+  ngOnDestroy(): void{
+    this.getCopart.next();
+    this.getCopart.complete();
   }
    closeClick = (val: { [key: string]: string }) => {
     const moduleActiveCodeName = this.moduleName + DxcActivationCode;

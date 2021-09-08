@@ -1,10 +1,12 @@
 import { IRequest, EMethod, Mode, GridMode, ELookupType, baseCodesPath } from '@dxc-technology/halstack-angular';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, ViewChild, OnDestroy } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
 import { GeneralsystemparameterService } from '../helper.service';
 import { List } from 'immutable';
 import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 const EventTypeRequest: IRequest = {
   url: '',
@@ -74,7 +76,7 @@ const GridStateRequest: IRequest = {
   templateUrl: './scope-section.component.html',
   styleUrls: ['./scope-section.component.scss']
 })
-export class ScopeSectionComponent implements OnInit {
+export class ScopeSectionComponent implements OnInit, OnDestroy {
   @ViewChild('lbl_useScope', {static: true}) useScope: DxcLabelComponent;
   @ViewChild('lbl_createClaim', {static: true}) createClaim: DxcLabelComponent;
   @Input() parentFormGroup: FormGroup;
@@ -117,6 +119,8 @@ export class ScopeSectionComponent implements OnInit {
   autoPopulateClaimDateRptOption: List<any>;
   assignAdjusterOption: any;
   orghLevel;
+  getCreateClaim: Subject<boolean> = new Subject();
+  getUseScope: Subject<boolean> = new Subject();
   constructor(private helper: GeneralsystemparameterService) {
 
     let url = '';
@@ -217,7 +221,7 @@ export class ScopeSectionComponent implements OnInit {
 
     }
 
-    this.parentFormGroup.get('useScope').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('useScope').valueChanges.pipe(takeUntil(this.getUseScope)).subscribe((val) => {
       if (val) {
         this.useScope.infoShow();
         //this.parentFormGroup.get('stratawareUserName').enable();
@@ -258,7 +262,7 @@ export class ScopeSectionComponent implements OnInit {
       this.parentFormGroup.get('claimTypeCode').disable();
       this.parentFormGroup.get('claimStatusCode').disable();
     }
-    this.parentFormGroup.get('createClaim').valueChanges.subscribe((val) => {
+    this.parentFormGroup.get('createClaim').valueChanges.pipe(takeUntil(this.getCreateClaim)).subscribe((val) => {
       if (val) {
         this.createClaim.infoShow();
         //this.parentFormGroup.get('enableSingleuser').enable();
@@ -281,6 +285,10 @@ export class ScopeSectionComponent implements OnInit {
     });
   }
 
+  ngOnDestroy(): void{
+    this.getCreateClaim.next();
+    this.getCreateClaim.complete();
+  }
   ngOnChanges(changes: SimpleChanges) {
     if (changes.onLoad && (changes.onLoad.currentValue !== changes.onLoad.previousValue)) {
       this.claimLobListOption = this.helper.claimLobListOption;

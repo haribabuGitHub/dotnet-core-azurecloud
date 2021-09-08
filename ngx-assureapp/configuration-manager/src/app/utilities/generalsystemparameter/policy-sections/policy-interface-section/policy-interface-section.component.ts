@@ -1,8 +1,8 @@
 import { GeneralsystemparameterService } from './../../helper.service';
 import { FormGroup } from '@angular/forms';
-import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild } from '@angular/core';
-import { pairwise, startWith } from 'rxjs/operators'
-import { Subscription} from 'rxjs'
+import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild, OnDestroy } from '@angular/core';
+import { pairwise, startWith, takeUntil } from 'rxjs/operators'
+import { Subject, Subscription} from 'rxjs'
 import { DxcConfirmationDialogService, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
 import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
 
@@ -12,7 +12,7 @@ import { DxcLabelComponent } from '@dxc-technology/halstack-angular';
   templateUrl: './policy-interface-section.component.html',
   styleUrls: ['./policy-interface-section.component.scss']
 })
-export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
+export class PolicyInterfaceSectionComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('lbl_usePolicyInterface', {static: true}) usePolicyInterface: DxcLabelComponent;
   getPolicySearchOptions: any;
   @Input() parentFormGroup: FormGroup;
@@ -21,6 +21,7 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
   isConfirmation = false;
   allowPolicySearchSubscription:Subscription;
   usePolicyInterfaceSubscription:Subscription;
+  getUsePolicy: Subject<boolean> = new Subject();
 
   constructor(private helper: GeneralsystemparameterService,
     private confirmationDialogService: DxcConfirmationDialogService,
@@ -71,7 +72,7 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
       this.parentFormGroup.get('allowPolicySearch').setValue(false);
     }
 
-    this.usePolicyInterfaceSubscription = this.parentFormGroup.get('usePolicyInterface').valueChanges.subscribe((val) => {
+    this.usePolicyInterfaceSubscription = this.parentFormGroup.get('usePolicyInterface').valueChanges.pipe(takeUntil(this.getUsePolicy)).subscribe((val) => {
       if (val !== undefined && val) {
         if(this.parentFormGroup.get('isFinancialkeyPolicyType').value) {
           this.parentFormGroup.get('allowPolicySearch').enable();
@@ -158,5 +159,7 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges {
   ngOnDestroy() {
     this.allowPolicySearchSubscription.unsubscribe();
     this.usePolicyInterfaceSubscription.unsubscribe();
+    this.getUsePolicy.next();
+    this.getUsePolicy.complete();
   }
 }
