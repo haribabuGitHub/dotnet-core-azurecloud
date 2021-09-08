@@ -1712,9 +1712,9 @@ namespace Claims.CodesAPI.Helpers
 
         private void StateCountryCaseSensitiveQuery(SysSettings sysSettings, CodeTypeRequestParam p_objRequest, StringBuilder querySQL, string escapeSequence)
         {
+            querySQL.Append("SELECT STATE_ROW_ID, STATE_ID, STATE_NAME STATENAME,COUNTRY_ID FROM STATES WHERE (DELETED_FLAG = 0 OR DELETED_FLAG IS NULL ) AND STATE_ROW_ID > 0 ");
             if (sysSettings.SearchCodeDescription == 0)
             {
-                querySQL.Append("SELECT STATE_ROW_ID, STATE_ID, STATE_NAME STATENAME,COUNTRY_ID FROM STATES WHERE (DELETED_FLAG = 0 OR DELETED_FLAG IS NULL )");
                 if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                 {
                     querySQL.Append(" AND STATE_ID LIKE '" + p_objRequest.LookupString + "'" + escapeSequence + " AND STATE_ID >= ~p_sIndex~");
@@ -1723,7 +1723,6 @@ namespace Claims.CodesAPI.Helpers
             }
             else
             {
-                querySQL.Append("SELECT STATE_ROW_ID, STATE_ID, STATE_NAME STATENAME,COUNTRY_ID FROM STATES WHERE (DELETED_FLAG = 0 OR DELETED_FLAG IS NULL) ");
                 if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                 {
                     querySQL.Append(" AND ((STATE_ID LIKE '" + p_objRequest.LookupString + "'" + escapeSequence + " AND STATE_ID >= ~p_sIndex~ ) OR (STATE_NAME like '%" + p_objRequest.LookupString + "'" + escapeSequence + "))");
@@ -1734,9 +1733,9 @@ namespace Claims.CodesAPI.Helpers
 
         private void StateCountryCaseInSensitiveQuery(SysSettings sysSettings, CodeTypeRequestParam p_objRequest, StringBuilder querySQL, string escapeSequence)
         {
+            querySQL.Append("SELECT STATE_ROW_ID, STATE_ID, STATE_NAME STATENAME,COUNTRY_ID FROM STATES WHERE (DELETED_FLAG = 0 OR DELETED_FLAG IS NULL ) AND STATE_ROW_ID > 0 ");
             if (sysSettings.SearchCodeDescription == 0)
             {
-                querySQL.Append("SELECT STATE_ROW_ID, STATE_ID, STATE_NAME STATENAME,COUNTRY_ID FROM STATES WHERE (DELETED_FLAG = 0 OR DELETED_FLAG IS NULL )");
                 if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                 {
                     querySQL.Append(" AND UPPER(STATE_ID) LIKE '" + p_objRequest.LookupString + "'" + escapeSequence + " AND UPPER(STATE_ID) >= ~p_sIndexupper~");
@@ -1745,7 +1744,6 @@ namespace Claims.CodesAPI.Helpers
             }
             else
             {
-                querySQL.Append("SELECT STATE_ROW_ID, STATE_ID, STATE_NAME STATENAME,COUNTRY_ID FROM STATES WHERE (DELETED_FLAG = 0 OR DELETED_FLAG IS NULL )");
                 if (!string.IsNullOrEmpty(p_objRequest.LookupString))
                 {
                     querySQL.Append(" AND ((UPPER(STATE_ID) LIKE '" + p_objRequest.LookupString + "'" + escapeSequence + " AND UPPER(STATE_ID) >= ~p_sIndexupper~) OR (UPPER(STATE_NAME) LIKE '%" + p_objRequest.LookupString + "'" + escapeSequence + "))");
