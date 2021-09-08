@@ -4,6 +4,7 @@
 namespace Search.API.Controllers
 {
     using System;
+    using Claims.Core.Handlers.AccessHandler;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
@@ -132,6 +133,7 @@ namespace Search.API.Controllers
         /// <returns>Search Results.</returns>
         [Route("{formname}", Name = "searchformresults")]
         [HttpPost]
+        [ModuleAuthorize(tableName: "")]
         public IActionResult GetSearchResults([FromBody] SearchRun searchRun)
         {
             string formname = this.Request.RouteValues["formname"].ToString();
@@ -156,7 +158,7 @@ namespace Search.API.Controllers
         /// </summary>
         /// <param name="searchRun">searchRun.</param>
         /// <returns>Search Results.</returns>
-        [Route("{formname}/views", Name = "searchformviews")]
+        [Route("{formname}/searchviews", Name = "searchformviews")]
         [HttpGet]
         public IActionResult GetSearchFormViews()
         {
@@ -169,7 +171,7 @@ namespace Search.API.Controllers
         /// </summary>
         /// <param name="viewId">search view id.</param>
         /// <returns>Search View Difinition.</returns>
-        [Route("{formname}/views/{viewId}", Name = "searchformviewdefinition")]
+        [Route("{formname}/searchview/{viewId}", Name = "searchformviewdefinition")]
         [HttpGet]
         public IActionResult GetSearchViewDefinition(int viewId)
         {
@@ -182,7 +184,7 @@ namespace Search.API.Controllers
         /// </summary>
         /// <param name="viewId">serach view id</param>
         /// <returns>Search Results.</returns>
-        [Route("{formname}/views/{viewId}", Name = "searchformviewoptions")]
+        [Route("{formname}/searchview/{viewId}", Name = "searchformviewoptions")]
         [HttpOptions]
         public IActionResult GetSearchViewsOptions(int viewId)
         {
@@ -197,6 +199,7 @@ namespace Search.API.Controllers
         /// <returns>Complete Search Dictionary.</returns>
         [Route("{formname}/flexiblesearchtemplate", Name = "flexiblesearchrequestremplate")]
         [HttpGet]
+        [ModuleAuthorize(tableName: "")]
         public IActionResult GetFlexibleSearchRequestTemplate()
         {
             string formname = this.Request.RouteValues["formname"].ToString();

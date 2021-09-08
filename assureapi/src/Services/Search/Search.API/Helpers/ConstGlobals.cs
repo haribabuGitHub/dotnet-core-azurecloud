@@ -144,9 +144,17 @@ namespace Search.API.Helpers
         /// The Bank Account Search
         /// </summary>
         public const int BANKACCOUNT_SEARCH = 30;
-    
+        /// <summary>
+        /// The fullmask.
+        /// </summary>
+        public const int FULLMASK = 1220400601;
+        /// <summary>
+        /// The ismaskon.
+        /// </summary>
+        public const int ISMASKON = 1220400600;
 
-       
+
+
 
     }
 }

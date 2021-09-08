@@ -28,11 +28,9 @@ namespace Search.API.Helpers
         /// <param name="connectionstring">The connection string.</param>
         /// <param name="clientIds">The client Ids identifier.</param>
         /// <param name="Userlogin">The User login identifier.</param>
-        
         private readonly UserLogin Userlogin = null;
         private readonly IConfiguration configuration;
         private readonly ConnectionStrings connectionStrings;
-
 
         /// <summary>
         /// Gets or sets the DSN identifier.
@@ -52,8 +50,7 @@ namespace Search.API.Helpers
         /// Gets the search View.
         /// </summary>
         /// <param name="outSearchJson">The out search.</param>
-        /// <param name="searchfields">Search fields.</param>
-        /// <param name="displayfields">The Display fields.</param>
+        /// <param name="objSearchRun">Search fields.</param>
         /// <param name="isPayAdvanceSearch">The is from payment advance search.</param>
         public void GetSearchJson(SearchRender outSearchJson, SearchRun objSearchRun, bool isPayAdvanceSearch = false)
         {
@@ -123,7 +120,6 @@ namespace Search.API.Helpers
             else
             {
                 this.FindBestSearchCase(outSearchJson, ref viewId, ref catId, ref bestSearchDone);
-
                 dictParams = new Dictionary<string, object>();
                 query = "SELECT DISTINCT SEARCH_VIEW.VIEW_ID, SEARCH_VIEW.VIEW_NAME FROM SEARCH_VIEW,SEARCH_VIEW_PERM " +
                 " WHERE SEARCH_VIEW.CAT_ID = ~CatID~ AND SEARCH_VIEW.VIEW_ID = ~ViewID~  AND SEARCH_VIEW.VIEW_ID > -100 " +
@@ -170,8 +166,6 @@ namespace Search.API.Helpers
             }
 
             objDictBuild = new StringBuilder();
-     
-
             this.SetDictBuild(bisDynamicSearch, objSearchRun, ref objDictBuild, viewId, catId, strDictResourceValues);
             if (objDictBuild.Length > 0)
             {
@@ -199,9 +193,8 @@ namespace Search.API.Helpers
                 arrTableSupp = searchSupp.Split('^');
                 countSupp = arrTableSupp.Length;
             }
-            this.SetfinalCount(countDict, ref finalCount, countSupp);
-          
 
+            this.SetfinalCount(countDict, ref finalCount, countSupp);
             objDataTable = new DataTable();
             objDataTable.Columns.Add("Content");
 
@@ -226,7 +219,6 @@ namespace Search.API.Helpers
             objExp.restrictTables = restrictTables;
             objExp.arrRestrictTables = arrRestrictTables;
             this.GetSearchDisplayFieldsData(objDataTable, objExp, catId, outSearchJson, objSearchRun);
-
             outSearchJson.Soundex = "0";
             outSearchJson.Views = lstviews;
             outSearchJson.Soundex = soundex;
