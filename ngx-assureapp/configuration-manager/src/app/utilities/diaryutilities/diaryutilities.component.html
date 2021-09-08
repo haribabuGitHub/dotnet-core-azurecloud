@@ -1,6 +1,6 @@
 <dxc-modal-form [formName]="claimsForm" [ariaLabel]="lblHeader">
   <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0">
-    <mat-tab-group #tabs animationDuration="900ms" class="mat-tab-group-height mat-tab-group-scroll">
+    <mat-tab-group #tabs animationDuration="900ms" class="mat-tab-group-height mat-tab-group-scroll" [markjsHighlight]="searchTerm" >
       <div class="form-group" [formGroup]="claimsForm">
         <div class="form-group" [formGroup]="transferFormGroup">
           <mat-tab name="transferdiary">
@@ -10,7 +10,8 @@
             </ng-template>
             <div class="header">
               <div class="text-right float-right">
-                <dxc-toolbar [toolBarList]="toolbarList" (onClick)="saveTransferDiary()">
+                <dxc-toolbar [toolBarList]="toolbarList" (onClick)="saveTransferDiary()"
+                (searchClick)="searchClick($event)">
                 </dxc-toolbar>
               </div>
             </div>
