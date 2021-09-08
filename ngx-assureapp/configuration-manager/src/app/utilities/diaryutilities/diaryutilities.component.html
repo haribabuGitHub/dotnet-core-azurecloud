@@ -15,9 +15,9 @@
                 </dxc-toolbar>
               </div>
             </div>
-           <div class="card-body card-body-display card-body-main-content">
+           <div class="card-body card-body-display card-body-main-content h-100 p-0">
            <div class="col-md-2 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section">
-            <div class="card claims-content-section card-body-padding">
+            <div class="card claims-content-section card-body-padding p-0">
               <dxc-label [text]="lblFromOwner" id="lbl_fromOwner">
               </dxc-label>
               <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_fromOwner" id="fromUser" [matTooltip]="lblFromOwner" margin="small" size="fitContent"
@@ -36,8 +36,8 @@
               </dxc-select>
             </div>
            </div>
-           <div class="col-md-10 col-xl-10 mb-4 card-body-right-content">
-            <div class="card sys-content-section card-content-align">
+           <div class="col-md-10 col-xl-10 mb-4 pr-0 card-body-right-content">
+            <div class="card sys-content-section h-100">
               <div class="card-body">
                 <dxc-sub-heading [heading]="lblDiaryStatus"
                                  [relationicon]="headicon">
@@ -92,13 +92,13 @@
               </dxc-toolbar>
             </div>
           </div>
-          <div class="card-body card-body-display card-body-main-content">
+          <div class="card-body card-body-display card-body-main-content h-100 p-0">
           <div class="col-md-2 col-sm-12 col-xs-12 mb-4 card-body-left-content sys-content-section">
-            <div class="card claims-content-section card-body-padding">
+            <div class="card claims-content-section card-body-padding p-0">
               <dxc-label id="lbl_diaryOwner" [text]="lblDiaryOwner"></dxc-label>
               <select aria-labelledby="lbl_diaryOwner"
                       formControlName="purgeDiary" multiple (change)="setSelected($event.target)"
-                      id="purgeDiary" name="purgeDiary" class="diaryOwner">
+                      id="purgeDiary" name="purgeDiary" class="diaryOwner p-0">
                 <option class="pl-2 pt-2" *ngFor="let owner of owners"
                         [value]="owner.userId">
                   {{owner.user}}
@@ -106,8 +106,8 @@
               </select>
             </div>
           </div>
-          <div class="col-md-10 col-xl-10 mb-4 card-body-right-content">
-            <div class="card sys-content-section card-content-align">
+          <div class="col-md-10 col-xl-10 mb-4 pr-0 card-body-right-content">
+            <div class="card sys-content-section h-100">
               <div class="card-body">
                 <dxc-sub-heading [heading]="lblDiaryStatus"
                                  [relationicon]="headicon">
