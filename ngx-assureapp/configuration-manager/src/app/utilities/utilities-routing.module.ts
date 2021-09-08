@@ -93,6 +93,10 @@ const routes: Routes = [{
       path: 'clientinformationsetup', data: { title: 'clientinformation' },
       loadChildren: () => import('./clientinformationsetup/clientinformationsetup.module').then(m => m.ClientinformationsetupModule)
     }, 
+    {   
+        path: 'diaryutilities', data: { title: 'diaryutilities' },
+        loadChildren: () => import('./diaryutilities/diaryutilities.module').then(m => m.DiaryutilitiesModule)
+      }, 
   ]
 }];
 

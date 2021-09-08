@@ -2,8 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { FormGroup, FormBuilder, FormControl, Validators } from '@angular/forms';
 import { MessageService } from './../../message.service';
 import { List } from 'immutable';
+import { Subscription } from 'rxjs';
 import { DiaryUtilitiesHelper } from './diaryutilities.helper';
-import { ConfigurationsetupService } from '@dxc-technology/halstack-angular';
+import { Button, ConfigurationsetupService } from '@dxc-technology/halstack-angular';
 
 @Component({
   selector: 'app-diaryutilities',
@@ -13,18 +14,21 @@ import { ConfigurationsetupService } from '@dxc-technology/halstack-angular';
 })
 export class DiaryutilitiesComponent implements OnInit {
   resources: { [key: string]: { description: string, type: string } } = {};
+  getDiaryDetails: Subscription;
+  saveTransfer: Subscription;
+  savePurge: Subscription;
+  resourceSubscription: Subscription;
   public claimsForm: FormGroup;
   transferFormGroup: FormGroup;
   purgeFormGroup: FormGroup;
-  sectionList = List<any>();
   diaryTab = true;
   owners: List<any>;
   fromUser: [0];
   toUser: [0];
-  diaryOwner: Array<any>;
+  diaryOwner: List<any>;
   purgeDiary : string;
   successMessage: string;
-  toolbarList: Array<any>;
+  toolbarList: List<Button>;
   searchTerm = '';
   userId : string;
   selectedValues: string;
@@ -39,6 +43,8 @@ export class DiaryutilitiesComponent implements OnInit {
   toolTipGo: string = '';
   lblDiaryOwner: string = '';
   lblHeader: string = '';
+  lblTransferDiary: string = '';
+  lblPurgeDiary: string = '';
   dataFormat = '';
   headicon: string = '';
 
@@ -46,7 +52,7 @@ export class DiaryutilitiesComponent implements OnInit {
     private messageService: MessageService,
     private config: ConfigurationsetupService,
     private formBuilder: FormBuilder,) {
-    this.helper.getPageResource(444).subscribe((response: any) => {
+    this.resourceSubscription = this.helper.getPageResource(444).subscribe((response: any) => {
       this.resources = response._embedded.pageResources;
       this.lblFromOwner = this.resources.lblFromOwner.description;
       this.lblToOwner = this.resources.lblToOwner.description;
@@ -59,10 +65,18 @@ export class DiaryutilitiesComponent implements OnInit {
       this.toolTipGo = this.resources.toolTipGo.description;
       this.lblDiaryOwner = this.resources.lblDiaryOwner.description;
       this.lblHeader = this.resources.lblHeader.description;
+      this.lblTransferDiary = this.resources.lblTransferDiary.description;
+      this.lblPurgeDiary = this.resources.lblPurgeDiary.description;
 
       this.helper.setResource(this.resources);
-      this.sectionList = this.helper.getSectionList().filter((x) => x.id != -1);
     });
+  }
+
+  ngOnDestroy(): void {
+    this.getDiaryDetails?.unsubscribe();
+    this.resourceSubscription?.unsubscribe();
+    this.saveTransfer?.unsubscribe();
+    this.savePurge?.unsubscribe();
   }
 
   setSelected(selectElement) {
@@ -87,13 +101,18 @@ export class DiaryutilitiesComponent implements OnInit {
 
   ngOnInit() {
     this.claimsForm = this.createFormBuilder();
-    this.toolbarList = [{ rel: 'SAVE', title: 'Save' }];
+    this.toolbarList = List([{ rel: 'SAVE', title: 'Save', iconName: 'save', order: 1 }]);
     this.dataFormat = this.config.configservice.Settings.userlocal["dateFormat"]
-    this.helper.getDiaryUtilities().subscribe((response) => {
+    this.getDiaryDetails = this.helper.getDiaryUtilities().subscribe((response) => {
       if (response._options && response._options.links) {
-        this.toolbarList = [];
+        this.toolbarList = List();
+        let counter = 1;
         response._options.links.forEach(link => {
-          this.toolbarList.push(link);
+          link.hidden = link.rel?.toLowerCase() != 'save'; 
+          link.label = link.rel?.toLowerCase();
+          link.iconName = link.rel?.toLowerCase();
+          link.order = counter++;
+          this.toolbarList = this.toolbarList.push(link);
         });
       }
       this.owners = response.owners;
@@ -152,7 +171,7 @@ export class DiaryutilitiesComponent implements OnInit {
       this.messageService.Error(this.resources.dateCompare.description);
       return false;
     }
-    this.helper.saveTransferDiary(this.transferFormGroup.value).subscribe((response) => {
+    this.saveTransfer = this.helper.saveTransferDiary(this.transferFormGroup.value).subscribe((response) => {
     });
   }
 
@@ -190,7 +209,7 @@ export class DiaryutilitiesComponent implements OnInit {
       return false;
     }
 
-    this.helper.savePurgeDiary(this.purgeFormGroup.value).subscribe((response) => {
+    this.savePurge = this.helper.savePurgeDiary(this.purgeFormGroup.value).subscribe((response) => {
       if (response) {
         this.messageService.Success(this.resources.successMessage.description);
       }

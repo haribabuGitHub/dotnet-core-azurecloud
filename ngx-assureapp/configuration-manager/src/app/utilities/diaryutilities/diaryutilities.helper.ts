@@ -8,13 +8,6 @@ import {
 } from '@dxc-technology/halstack-angular';
 import { Injectable } from '@angular/core';
 
-export interface ScriptType {
-  id: number;
-  label: string;
-  name: string;
-  iconName?: string;
-}
-
 @Injectable()
 export class DiaryUtilitiesHelper {
   parentFormGroup: FormGroup;
@@ -33,13 +26,6 @@ export class DiaryUtilitiesHelper {
 
   setResource = (resources: { [key: string]: { description: string, type: string } }) => {
     this.DiaryUtilitiesResources = resources;
-  }
-
-  getSectionList = (): List<ScriptType> => {
-    return List([
-      { id: 1, name: 'transferdiary', label: this.DiaryUtilitiesResources.lblTransferDiary.description, iconName: 'transform' },
-      { id: 2, name: 'purgediary', label: this.DiaryUtilitiesResources.lblPurgeDiary.description, iconName: 'remove_circle' }
-    ]);
   }
 
   getPageResource = (pageId: number):
