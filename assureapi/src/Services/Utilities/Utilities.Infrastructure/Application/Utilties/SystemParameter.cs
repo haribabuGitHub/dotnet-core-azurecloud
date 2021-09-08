@@ -508,8 +508,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objTempElement.InnerText = RMConfigurationManager.GetAppSetting(configKeys, "UseLCLOB", ConnectString, m_iClientId);
                     p_objXmlDocument.ChildNodes[0].AppendChild(objTempElement);
 
-                    objTempElement = p_objXmlDocument.CreateElement("USECLOUDEMAILSETTTING");
-                    objTempElement.InnerText = (!string.IsNullOrEmpty(smtpUserName) && !string.IsNullOrEmpty(smtpPassword)) ? "true" : "false";
+                    objTempElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//USECLOUDEMAILSETTTING");
+                    objTempElement = GetCloudEmailSetting(p_objXmlDocument, objTempElement);
+                    objTempElement.InnerText = (!string.IsNullOrEmpty(smtpUserName) && !string.IsNullOrEmpty(smtpPassword)) ? "True" : "False";
                     p_objXmlDocument.ChildNodes[0].AppendChild(objTempElement);
 
                     strSQLStmt.Append("SELECT FIN_HIST_EVAL FROM SYS_PARMS WHERE ROW_ID = 1");
@@ -716,6 +717,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("SystemParameter.Get.GetErr", m_iClientId), p_objEx);
             }
+        }
+
+        private static XmlElement GetCloudEmailSetting(XmlDocument p_objXmlDocument, XmlElement objTempElement)
+        {
+            if (objTempElement == null)
+            {
+                objTempElement = p_objXmlDocument.CreateElement("USECLOUDEMAILSETTTING");
+            }
+
+            return objTempElement;
         }
 
         private void SetOracleCaseInsValue(XmlElement objElm, DbConnection objCon)

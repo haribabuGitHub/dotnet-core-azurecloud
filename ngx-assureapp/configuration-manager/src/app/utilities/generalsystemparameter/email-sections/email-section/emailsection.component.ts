@@ -14,9 +14,15 @@ export class EmailsectionComponent implements OnInit {
 
   ngOnInit() {
     this.parentFormGroup.get('fileSizeLimitForOutlook').setValidators(phoneNumberValidator);
-    if (this.parentFormGroup.get('smtpSvr').value && this.parentFormGroup.get('smtpSvr').value != '') {
-      this.parentFormGroup.get('smtpSvr').disable();
-    }
+    if(this.parentFormGroup.get('useCloudEmailSetting').value)
+	{
+		this.parentFormGroup.get('smtpSvr').disable();
+	}
+	else
+	{
+		this.parentFormGroup.get('smtpSvr').enable();
+	}
+	
   }
 
   get fileSizeCtrl() {
