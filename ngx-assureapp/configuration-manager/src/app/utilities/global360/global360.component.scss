@@ -18,7 +18,7 @@
     height: calc(100% - 40px);
   }
    .card-body-right-content {
-     overflow-y: auto;
+     overflow-y: overlay;
      height: 100%;
    }
   
@@ -34,17 +34,17 @@
 }
   
   .claims-content-section {
-    overflow-x: auto;
+    overflow-x: overlay;
   }
 
   .sys-content-section {
     height: calc(100% - 80px);
-    overflow-x: auto;
+    overflow-x: overlay;
   }
   
   .sys-content-main {
     height: calc(100vh - 200px);
-    overflow: auto;
+    overflow: overlay;
   }
   
   

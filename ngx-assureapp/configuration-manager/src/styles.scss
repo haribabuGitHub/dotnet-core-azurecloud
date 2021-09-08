@@ -519,13 +519,13 @@ div[data-tree-model] li {
 
 @supports (-ms-overflow-style: none) {
   .ps {
-    overflow: auto !important;
+    overflow: overlay !important;
   }
 }
 
 @media screen and (-ms-high-contrast: active), (-ms-high-contrast: none) {
   .ps {
-    overflow: auto !important;
+    overflow: overlay !important;
   }
 }
 
@@ -755,13 +755,13 @@ div[data-tree-model] li {
 
 @supports (-ms-overflow-style: none) {
   .ps {
-    overflow: auto !important;
+    overflow: overlay !important;
   }
 }
 
 @media screen and (-ms-high-contrast: active), (-ms-high-contrast: none) {
   .ps {
-    overflow: auto !important;
+    overflow: overlay !important;
   }
 }
 
@@ -1024,38 +1024,42 @@ input[type="search"] {
 /* Scrollbar Styling */
 
 ::-webkit-scrollbar {
-  width: 8px !important;
-  height: 8px !important;
+  width: 5px !important;
+  height: 5px !important;
 }
 
 ::-webkit-scrollbar-track {
-  -webkit-border-radius: 8px;
-  border-radius: 8px;
+  -webkit-border-radius: 4px;
+  border-radius: 4px;
   background-color: var(--icon_border_color) !important;
 }
 
 ::-webkit-scrollbar-thumb {
-  -webkit-border-radius: 8px;
-  border-radius: 8px;
+  -webkit-border-radius: 4px;
+  border-radius: 4px;
   background: var(--tab-underline-color) !important;
+}
+
+*:hover::-webkit-scrollbar {
+	width:10px !important;
+  height:10px !important;
 }
 
 .mat-tab-group-scroll {
   height: calc(100vh - 50px);
   transition: width 1s;
-  overflow-y: auto;
+  overflow-y: overlay;
 }
 
 .sys-content-section {
   height: calc(100% - 80px);
-  overflow-x: auto;
+  overflow-x: overlay;
   overflow-y: hidden;
 }
 
 .sys-content-section:hover {
   height: calc(100% - 0px);
-  overflow-x: auto;
-  overflow-y: auto;
+  overflow: overlay;
 }
 
 .card-body-left-content {
@@ -1669,7 +1673,7 @@ h5,
 }
 
 #multichips .mat-chip-list-wrapper {
-  overflow-y: auto !important;
+  overflow-y: overlay !important;
   border: 1px solid var(--froala-toolbar-border-color) !important;
   background: var(--froala-toolbar-bg-color) !important;
   max-height: 100px !important;
@@ -2354,7 +2358,7 @@ dxc-select .mat-select-trigger {
 }
 
 .step-style {
-  overflow: auto;
+  overflow: overlay;
   width: 100%;
   height: 40vh;
   padding: 0;
@@ -2391,7 +2395,7 @@ dxc-baselookup {
 .card-body-right-content {
   padding-left: 15px;
   padding-right: 0;
-  overflow-y: auto;
+  overflow-y: overlay;
   margin: 0;
   height: 100%;
 }

@@ -4,7 +4,7 @@
   }
 
   .card-body-right-content{
-    overflow-y: auto;
+    overflow-y: overlay;
   }
 
   @media (max-width: 575px) {
