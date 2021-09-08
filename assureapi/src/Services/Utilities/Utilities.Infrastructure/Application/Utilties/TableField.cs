@@ -2197,26 +2197,27 @@
                     objCmd.CommandText = sqlSearch;
                     objCmd.ExecuteNonQuery();
                 }
-
-                sqlDisplay = "SELECT DISPLAY_CAT FROM SEARCH_DICTIONARY WHERE DISPLAY_CAT='OSHA Supplemental' ";
-
-                objCmd.CommandText = sqlDisplay;
-                using (objreader = DbFactory.GetDbReader(this.connString, sqlDisplay))
+                if (multiparam.fieldType == 6 && multiparam.systemTableName == "EVENT_X_OSHA_SUPP")
                 {
-                    if (!objreader.Read() && multiparam.fieldType == 6 && multiparam.systemTableName == "EVENT_X_OSHA_SUPP")
+                    sqlDisplay = "SELECT DISPLAY_CAT FROM SEARCH_DICTIONARY WHERE DISPLAY_CAT='OSHA Supplemental' ";
+
+                    objCmd.CommandText = sqlDisplay;
+                    using (objreader = DbFactory.GetDbReader(this.connString, sqlDisplay))
                     {
-                        sqlSearch = "INSERT INTO SEARCH_DICTIONARY(FIELD_ID,CAT_ID,FIELD_NAME,FIELD_DESC,FIELD_TABLE,DISPLAY_CAT,CODE_TABLE,FIELD_TYPE)"
-                        + "VALUES ( '" + fieldIdentifier + "',1,'" + fieldName + "','" + multiparam.userFieldName + "','"
-                        + multiparam.systemTableName.ToUpper().Trim() + "','OSHA Supplemental', 'YES_NO',3)";
+                        if (!objreader.Read())
+                        {
+                            sqlSearch = "INSERT INTO SEARCH_DICTIONARY(FIELD_ID,CAT_ID,FIELD_NAME,FIELD_DESC,FIELD_TABLE,DISPLAY_CAT,CODE_TABLE,FIELD_TYPE)"
+                            + "VALUES ( '" + fieldIdentifier + "',1,'" + fieldName + "','" + multiparam.userFieldName + "','"
+                            + multiparam.systemTableName.ToUpper().Trim() + "','OSHA Supplemental', 'YES_NO',3)";
 
-                        objCmd.CommandText = sqlSearch;
-                        objCmd.ExecuteNonQuery();
+                            objCmd.CommandText = sqlSearch;
+                            objCmd.ExecuteNonQuery();
+                        }
+
+
                     }
-
-
                 }
-
-
+           
             }
             else
             {
