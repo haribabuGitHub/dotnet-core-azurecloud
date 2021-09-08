@@ -113,6 +113,7 @@ export class SearchMessageSectionComponent implements OnInit, OnChanges {
     const form = obj.form;
     switch (action) {
       case EAction.ADD:
+        this.messageService.Success(this.resources.lblSavedSuccessfullyMsg.description);
         if (this.showAdminTrackingPages) {
           this.loadAdminTrackSearchConfirm(this.searchAdmCat, true);
         }
