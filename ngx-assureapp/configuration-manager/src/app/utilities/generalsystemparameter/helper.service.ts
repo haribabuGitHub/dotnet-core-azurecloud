@@ -87,6 +87,7 @@ export class GeneralsystemparameterService {
       orgTimeZoneLevel: [0],
       autoNumPin: [false],
       useMultipleAddresses: [false],
+      useCloudEmailSetting: [false],
       addModifyAddress: [{ value: false, disabled: false }],
       mulBodyInjIllMapping: [false],
       filterEntityByDate: [false],

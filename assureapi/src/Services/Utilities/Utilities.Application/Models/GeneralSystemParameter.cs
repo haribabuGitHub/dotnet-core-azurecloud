@@ -3332,5 +3332,13 @@ namespace Utilities.Application.Models
         [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ThemeColor']")]
         public string ThemeColor { get; set; }
 
+        /// <summary>
+        /// Gets or sets the UseCloudEmailSetting.
+        /// </summary>
+        /// <value>
+        /// The UseCloudEmailSetting.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/USECLOUDEMAILSETTTING")]
+        public bool UseCloudEmailSetting { get; set; }
     }
 }
