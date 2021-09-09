@@ -1,12 +1,6 @@
 ﻿
-namespace Search.API.Helpers
+namespace Search.Infrastructure.Helpers
 {
-    using System;
-    using System.Collections;
-    using System.Collections.Generic;
-    using System.Globalization;
-    using System.Text;
-    using System.Text.RegularExpressions;
     using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
@@ -15,45 +9,14 @@ namespace Search.API.Helpers
     using Claims.Security;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
-    using Search.Application.Models;
     using Search.API.Helpers;
+    using Search.Application.Models;
+    using System;
+    using System.Collections;
+    using System.Collections.Generic;
+    using System.Text;
+    using System.Text.RegularExpressions;
 
-    public enum SupplementalFieldTypes
-    {
-        SuppTypeText = 0,
-        SuppTypeNumber = 1,
-        SuppTypeCurrency = 2,
-        SuppTypeDate = 3,
-        SuppTypeTime = 4,
-        SuppTypeMemo = 5,
-        SuppTypeCode = 6,
-        SuppTypePrimaryKey = 7,
-        SuppTypeEntity = 8,
-        SuppTypeState = 9,
-        SuppTypeClaimLookup = 10,
-        SuppTypeFreeText = 11,
-        SuppTypeEventLookup = 12,
-        SuppTypeVehicleLookup = 13,
-        SuppTypeMultiCode = 14,
-        SuppTypeMultiState = 15,
-        SuppTypeMultiEntity = 16,
-        SuppTypeGrid = 17,
-        SuppTypePolicyTrackingLookup = 18,
-        SuppTypePolicyManagementLookup = 19,
-        SuppTypeSecondaryKey = 20,
-        SuppTypeAttachedRecord = 21,
-        SuppTypeUserLookup = 22,
-        SuppTypeHyperlink = 23,
-        SuppTypeHTML = 25,
-        SuppHistoryGrid = 26,
-        SuppTypeCheckBox = 31,
-        SuppTypeMultiTextCode = 34,
-        SuppTypeAttachmentIC = 35,
-        SuppTypeMultiEntityIC = 36,
-        SuppTypeProgressNoteIC = 40,
-        SuppTypeAdminTrackingLookup = 41,
-        SuppTypeEmail = 42
-    }
     /// <summary>
     /// Class for creating result list of search.
     /// </summary>
@@ -110,7 +73,7 @@ namespace Search.API.Helpers
 
             if (Convert.ToUInt64(objSearchRun.PageSize) < 1)
             {
-               objSearchRun.PageSize = Convert.ToString(this.GetRecordsPerPage());
+                objSearchRun.PageSize = Convert.ToString(this.GetRecordsPerPage());
             }
 
             bool ret = this.DoSearch(string.Empty, objSearchRun, ref objSearchResultList, isPayAdvanceSearch, isWFSearch);
@@ -135,20 +98,20 @@ namespace Search.API.Helpers
             sqlQuery.AppendFormat("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME = {0}", "~sSearchUserLimit~");
             dictParams.Add("sSearchUserLimit", "SRCH_USER_LIMIT");
             using (DbReader objReader = DbFactory.ExecuteReader(this.objUserLogin.objRiskmasterDatabase.ConnectionString, sqlQuery.ToString(), dictParams))
+            {
+                if (objReader.Read())
                 {
-                    if (objReader.Read())
-                    {
-                        returnValue = Conversion.ConvertObjToInt(objReader.GetValue("STR_PARM_VALUE"), this.objUserLogin.ClientId);
-                        if (returnValue < 10)
-                        {
-                            returnValue = 10;
-                    }
-                    }
-                    else
+                    returnValue = Conversion.ConvertObjToInt(objReader.GetValue("STR_PARM_VALUE"), this.objUserLogin.ClientId);
+                    if (returnValue < 10)
                     {
                         returnValue = 10;
                     }
                 }
+                else
+                {
+                    returnValue = 10;
+                }
+            }
 
             return returnValue;
         }
@@ -162,50 +125,28 @@ namespace Search.API.Helpers
         /// <param name="isPayAdvanceSearch">isPayAdvanceSearch.</param>
         /// <param name="isWFSearch">isWFSearch.</param>
         /// <returns>Search Results.</returns>
-        private bool DoSearch(string resultsPath, SearchRun objSearchRun, ref Results objSearchResultList, bool isPayAdvanceSearch,  bool isWFSearch = false)
+        private bool DoSearch(string resultsPath, SearchRun objSearchRun, ref Results objSearchResultList, bool isPayAdvanceSearch, bool isWFSearch = false)
         {
-            int numDisplay = 0;
-            int cnt = 0;
-            int viewId = 0;
-            string criteria = string.Empty;
-            string searchQueryFields = string.Empty;       ////display fields piggy backed onto criteria query
-            string searchJustFieldNames = string.Empty;
-            string criteriaAddendum = string.Empty;
-            List<string> arrlstQueryTables = null;
-            List<string> arrlstDisplayTables = null;
-            List<string> arrlstDisplayFields = null;
-            ArrayList arrlstColumnHeaders = null;
-            ArrayList arrlstFieldTypes = null;
-            List<Tuple<string, string>> orderbylist = null;
-            long results = 0;
-            SearchResults objSearchResults = null;
             LocalCache objCache = null;
             SysSettings objSysSettings = null;
-            List<string> arrlstTextSuppFields = null;
             string codeFieldRestrict = string.Empty;
-            bool settingOn = true;
-            SearchRender objGetSearchJSON = null;
-            bool includeSecondaryCritria = false;
-            int adminSearchCount = 0;
-            bool multiValues = false;
-            Field objField = null;
             try
             {
                 SearchXml objSearch = new SearchXml(this.objUserLogin, this.configuration, this.connectionStrings);
-                objSearchResults = new SearchResults(this.configuration, this.connectionStrings, this.objUserLogin);
+                SearchResults objSearchResults = new SearchResults(this.configuration, this.connectionStrings, this.objUserLogin);
                 ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
-                arrlstDisplayTables = new List<string>();
-                arrlstQueryTables = new List<string>();
-                arrlstDisplayFields = new List<string>();
-                arrlstTextSuppFields = new List<string>();
-                objGetSearchJSON = new SearchRender();
+                List<string> arrlstDisplayTables = new List<string>();
+                List<string> arrlstQueryTables = new List<string>();
+                List<string> arrlstDisplayFields = new List<string>();
+                List<string> arrlstTextSuppFields = new List<string>();
+                SearchRender objGetSearchJSON = new SearchRender();
                 objCache = new LocalCache(this.objUserLogin.objRiskmasterDatabase.ConnectionString, this.objUserLogin.ClientId, this.configuration, this.connectionStrings);
 
-                viewId = objResultListHelper.SetViewID(objSearchRun);
+                int viewId = objResultListHelper.SetViewID(objSearchRun);
                 objSysSettings = new SysSettings(this.objUserLogin.objRiskmasterDatabase.ConnectionString, this.objUserLogin.ClientId, this.configuration, this.connectionStrings);
 
                 this.SetDatabasetype(objSysSettings);
-                if (!string.IsNullOrEmpty(codeFieldRestrict))
+                if (!string.IsNullOrEmpty(objSearchRun.CodeFieldRestrict))
                 {
                     codeFieldRestrict = objResultListHelper.GetCodeFieldRestricted(objSearchRun);
                 }
@@ -213,17 +154,23 @@ namespace Search.API.Helpers
                 objGetSearchJSON.ViewID = viewId;
                 objGetSearchJSON.CatId = objSearchRun.CatId.ToString();
                 objSearch.GetSearchJson(objGetSearchJSON, objSearchRun, isPayAdvanceSearch);
+                string searchJustFieldNames = string.Empty;
                 switch (Convert.ToInt32(objGetSearchJSON.CatId))
                 {
                     case ConstGlobals.CLAIM_SEARCH:
                         objResultListHelper.AddUnique(arrlstQueryTables, "CLAIM");
                         searchJustFieldNames = "CLAIM.EVENT_ID,CLAIM.LINE_OF_BUS_CODE,CLAIM.CLAIM_ID";
-                        objResultListHelper.SetSearchQuertTable(objGetSearchJSON, arrlstQueryTables);
+                        objResultListHelper.SetSearchQueryTable(objGetSearchJSON, arrlstQueryTables);
 
                         break;
                 }
 
-                criteriaAddendum = searchJustFieldNames;
+                string criteriaAddendum = searchJustFieldNames;
+                Field objField;
+                string criteria = string.Empty;
+                bool settingOn = true;
+                bool includeSecondaryCritria = false;
+                int adminSearchCount = 0;
                 if (!Convert.ToBoolean(Convert.ToInt32(objSearchRun.LookUpId)))
                 {
                     var searchproperties = objGetSearchJSON.SearchFields;
@@ -249,12 +196,14 @@ namespace Search.API.Helpers
                 }
 
                 var displayproperties = objGetSearchJSON.DisplayFields;
-                numDisplay = displayproperties.Count;
-                arrlstColumnHeaders = new ArrayList(numDisplay);
-                arrlstFieldTypes = new ArrayList(numDisplay);
-                cnt = 0;
+                int numDisplay = displayproperties.Count;
+                bool multiValues = false;
+                ArrayList arrlstColumnHeaders = new ArrayList(numDisplay);
+                ArrayList arrlstFieldTypes = new ArrayList(numDisplay);
+                int cnt = 0;
                 objField = new Field();
-
+                string searchQueryFields = string.Empty;
+                List<Tuple<string, string>> orderbylist = null;
                 objGetSearchJSON.SearchFields.ForEach(displayproperty =>
                 {
                     objField = displayproperty;
@@ -277,7 +226,7 @@ namespace Search.API.Helpers
 
                 string completeData = string.Empty;
                 completeData = this.CallSearches(isWFSearch, orderbylist, objSearchRun, arrlstTextSuppFields, arrlstQueryTables, arrlstDisplayTables);
-                results = objSearchResults.GenJsonResults(resultsPath, objSearchRun, ref objSearchResultList, arrlstFieldTypes, arrlstColumnHeaders, completeData);
+                long results = objSearchResults.GenJsonResults(resultsPath, objSearchRun, ref objSearchResultList, arrlstFieldTypes, arrlstColumnHeaders, completeData);
                 return results != 0;
             }
             catch (Exception p_objException)
@@ -290,15 +239,6 @@ namespace Search.API.Helpers
                 {
                     objCache.Dispose();
                 }
-
-                objSearchResults = null;
-                arrlstQueryTables = null;
-                arrlstDisplayTables = null;
-                arrlstDisplayFields = null;
-                arrlstColumnHeaders = null;
-                arrlstFieldTypes = null;
-                objSysSettings = null;
-                arrlstTextSuppFields = null;
             }
         }
 
@@ -315,7 +255,7 @@ namespace Search.API.Helpers
 
         private string CallSearches(bool isWFSearch, List<Tuple<string, string>> orderbylist, SearchRun objSearchRun, List<string> arrlstTextSuppFields, List<string> arrlstQueryTables, List<string> arrlstDisplayTables)
         {
-            ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin,this.configuration,this.connectionStrings);
+            ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
 
             SearchResults objSearchResults = null;
             string completeData = string.Empty;
@@ -497,7 +437,7 @@ namespace Search.API.Helpers
                 }
                 else
                 {
-                    objResultListHelper.GetCriteriaOnOperaterBetween(objField, ref criteria,  searchValueEnd, searchValue, this.caseSen);
+                    objResultListHelper.GetCriteriaOnOperaterBetween(objField, ref criteria, searchValueEnd, searchValue, this.caseSen);
                 }
 
                 objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
@@ -581,21 +521,22 @@ namespace Search.API.Helpers
                 objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
                 if (searchValue != string.Empty || (includeSecondaryCritria && secondaryValue != string.Empty))
                 {
-                    if (searchValue.Contains("'"))
-                    {
-                        searchValue = searchValue.Replace("'", string.Empty);
-                    }
-
-                    if (secondaryValue.Contains("'"))
-                    {
-                        secondaryValue = searchValue.Replace("'", string.Empty);
-                    }
-
+                    searchValue = this.RemoveSingleQuotes(searchValue);
+                    secondaryValue = this.RemoveSingleQuotes(secondaryValue);
                     searchOperator = "LIKE";
                     objResultListHelper.GetCriteriaOnsearchValue(searchValue, ref criteria, searchOperator, objField, this.caseSen);
                     objResultListHelper.GetCriteriaOnsecondaryValue(secondaryValue, ref criteria, secondaryField, searchOperator, objField, includeSecondaryCritria, this.caseSen);
-               }
+                }
             }
+        }
+
+        private string RemoveSingleQuotes(string value)
+        {
+            if (value.Contains("'"))
+            {
+                value = value.Replace("'", string.Empty);
+            }
+            return value;
         }
 
         private string SetFieldName(Field objField, string searchOperator, ref bool includeSecondaryCritria, List<string> arrlstQueryTables, ref string secondaryField)
@@ -658,7 +599,7 @@ namespace Search.API.Helpers
 
         }
 
-        private void GetCriteriaOnEntityListType(Field objField, ref string criteria,  List<string> arrlstQueryTables, string criteriaAddendum)
+        private void GetCriteriaOnEntityListType(Field objField, ref string criteria, List<string> arrlstQueryTables, string criteriaAddendum)
         {
             string searchValue = string.Empty;
             string searchOperator;
@@ -720,7 +661,7 @@ namespace Search.API.Helpers
 
                 if (searchEntityTableId != string.Empty)
                 {
-                   searchValue = objResultListHelper.SetSearchValue(ref searchOperator, objField, searchEntityTableId);
+                    searchValue = objResultListHelper.SetSearchValue(ref searchOperator, objField, searchEntityTableId);
                 }
                 else
                 {
@@ -827,7 +768,7 @@ namespace Search.API.Helpers
         private void GetCriteriaOnCheckboxType(Field objField, ref string criteria, List<string> arrlstQueryTables, SearchRun objSearchRun)
         {
             string searchOperator;
-            string searchValue = string.Empty; 
+            string searchValue = string.Empty;
             long searchPolicyRestrict = 0;
             ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
 
@@ -839,26 +780,26 @@ namespace Search.API.Helpers
             searchOperator = objField.Operation;
             if ((objSearchRun.CatId != ConstGlobals.POLICY_SEARCH) || (searchPolicyRestrict == 0) || (objField.Name != "PRIMARY_POLICY_FLG") && (searchValue != string.Empty && searchValue != searchOperator))
             {
-                    if (criteria != string.Empty)
-                    {
-                        criteria += " AND ";
-                    }
+                if (criteria != string.Empty)
+                {
+                    criteria += " AND ";
+                }
 
-                    criteria = criteria + objField.Table + "." + objField.Name;
-                    if (Conversion.ConvertStrToDouble(searchValue) != 0)
+                criteria = criteria + objField.Table + "." + objField.Name;
+                if (Conversion.ConvertStrToDouble(searchValue) != 0)
+                {
+                    if (searchOperator == "=")
                     {
-                        if (searchOperator == "=")
-                        {
-                            criteria += " <> 0";
-                        }
-                        else
-                        {
-                            criteria += " = 0";
-                        }
+                        criteria += " <> 0";
                     }
+                    else
+                    {
+                        criteria += " = 0";
+                    }
+                }
 
                 objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
-                }
+            }
         }
 
         private string SetSearchQueryAndDisplayField(List<string> arrlstQueryTables, string searchQueryFields, Field objField, int cnt, List<string> arrlstDisplayTables, List<string> arrlstDisplayFields, bool multiValues)
@@ -922,7 +863,7 @@ namespace Search.API.Helpers
                     orgTableId = objCache.GetOrgTableId(Convert.ToInt32(searchValue));
                 }
 
-                this.GetcriteriaOrgLookUpType(ref criteria, searchValue, searchOperator,  objField, arrlstQueryTables, orgTableId);
+                this.GetcriteriaOrgLookUpType(ref criteria, searchValue, searchOperator, objField, arrlstQueryTables, orgTableId);
             }
         }
 
@@ -1047,12 +988,10 @@ namespace Search.API.Helpers
                 criteria += " AND ";
             }
 
-            ////for oracle case sens.
             if (this.caseSen == 1)
             {
 
                 criteria = criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " " + searchOperator + " " + searchValue.ToUpper();
-
             }
             else
             {
@@ -1122,15 +1061,7 @@ namespace Search.API.Helpers
 
         private void SetSearchValueofFieldTaxID(ref string searchOperator, ref string searchValue)
         {
-            if (searchOperator == "=")
-            {
-                searchOperator = "IN";
-            }
-            else if (searchOperator == "<>")
-            {
-                searchOperator = "NOT IN";
-            }
-
+            searchOperator = (searchOperator == "=") ? "IN" : "NOT IN";
             if (searchValue.IndexOf("-", 0) > -1)
             {
                 searchValue = searchValue.Replace("'", string.Empty);
@@ -1158,12 +1089,12 @@ namespace Search.API.Helpers
                     if (searchValue.Length > 10)
                     {
                         searchOperator = "IN";
-                        searchValue = "(" + this.SQLTextArg("(" + searchValue.Substring(0, 3) + ")" + " " + searchValue.Substring(3, 3) + "-" + searchValue.Substring(6, 4) + ext) + "," + this.SQLTextArg("(" + searchValue.Substring(0, 3) + ")" + " " + searchValue.Substring(3, 3) + "-" + searchValue.Substring(6, 4) + " " + ext) + ")";
+                        searchValue = this.ConstructWhereInOrNoInCluase(searchValue, ext);
                     }
                     else
                     {
                         searchOperator = "LIKE";
-                        searchValue = this.SQLTextArg("%(" + searchValue.Substring(0, 3) + ")" + " " + searchValue.Substring(3, 3) + "-" + searchValue.Substring(6, 4) + "%");
+                        searchValue = this.ConstructLikeOrNotLikeCluase(searchValue);
                     }
 
                     break;
@@ -1171,12 +1102,12 @@ namespace Search.API.Helpers
                     if (searchValue.Length > 10)
                     {
                         searchOperator = "NOT IN";
-                        searchValue = "(" + this.SQLTextArg("(" + searchValue.Substring(0, 3) + ")" + " " + searchValue.Substring(3, 3) + "-" + searchValue.Substring(6, 4) + ext) + "," + this.SQLTextArg("(" + searchValue.Substring(0, 3) + ")" + " " + searchValue.Substring(3, 3) + "-" + searchValue.Substring(6, 4) + " " + ext) + ")";
+                        searchValue = this.ConstructWhereInOrNoInCluase(searchValue, ext);
                     }
                     else
                     {
                         searchOperator = "NOT LIKE";
-                        searchValue = this.SQLTextArg("%(" + searchValue.Substring(0, 3) + ")" + " " + searchValue.Substring(3, 3) + "-" + searchValue.Substring(6, 4) + "%");
+                        searchValue = this.ConstructLikeOrNotLikeCluase(searchValue);
                     }
 
                     break;
@@ -1184,12 +1115,24 @@ namespace Search.API.Helpers
 
         }
 
+        private string ConstructWhereInOrNoInCluase(string searchValue, string ext)
+        {
+            searchValue = "(" + this.SQLTextArg("(" + searchValue.Substring(0, 3) + ")" + " " + searchValue.Substring(3, 3) + "-" + searchValue.Substring(6, 4) + ext) + "," + this.SQLTextArg("(" + searchValue.Substring(0, 3) + ")" + " " + searchValue.Substring(3, 3) + "-" + searchValue.Substring(6, 4) + " " + ext) + ")";
+            return searchValue;
+        }
+
+        private string ConstructLikeOrNotLikeCluase(string searchValue)
+        {
+            searchValue = this.SQLTextArg("%(" + searchValue.Substring(0, 3) + ")" + " " + searchValue.Substring(3, 3) + "-" + searchValue.Substring(6, 4) + "%");
+            return searchValue;
+        }
+
         private void GetCriteriaOnSSnType(Field objField, ref string criteria, List<string> arrlstQueryTables, string searchValue, string searchOperator)
         {
             ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
 
             if (searchValue != string.Empty && searchValue != searchOperator)
-            { 
+            {
                 this.SetSearchValueONSSnType(ref searchValue, ref searchOperator);
 
                 if (criteria != string.Empty)
@@ -1245,9 +1188,9 @@ namespace Search.API.Helpers
 
         private void GetCriteriaOnNumericType(Field objField, ref string criteria, List<string> arrlstQueryTables)
         {
-          string searchValue = (objField.SearchInputValue != null) ? objField.SearchInputValue.Replace(",", string.Empty).Trim().Replace("$", string.Empty) : objField.Operation;
-          string searchOperator = objField.Operation;
-          ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
+            string searchValue = (objField.SearchInputValue != null) ? objField.SearchInputValue.Replace(",", string.Empty).Trim().Replace("$", string.Empty) : objField.Operation;
+            string searchOperator = objField.Operation;
+            ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
 
             if (searchValue != string.Empty && searchValue != searchOperator)
             {
@@ -1323,7 +1266,7 @@ namespace Search.API.Helpers
             else
             {
                 if (searchValueEnd != string.Empty)
-                { 
+                {
                     criteria = this.caseSen == 1 ? criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " BETWEEN " + searchValue.ToUpper() + " AND " + searchValueEnd.ToUpper() + string.Empty : criteria + objField.Table + "." + objField.Name + " BETWEEN " + searchValue.ToUpper() + " AND " + searchValueEnd.ToUpper() + string.Empty;
                 }
                 else
@@ -1429,7 +1372,7 @@ namespace Search.API.Helpers
                 searchValue = objField.CodeList;
             }
 
-           string searchOperator = objField.Operation;
+            string searchOperator = objField.Operation;
             if (Conversion.ConvertStrToDouble(searchValue) != 0)
             {
                 if (searchOperator == "=")
@@ -1454,12 +1397,7 @@ namespace Search.API.Helpers
                 objResultListHelper.AddUnique(arrlstQueryTables, "SUPP_MULTI_VALUE " + alias);
             }
         }
-    
-        /// <summary>
-        /// SQLs the text argument.
-        /// </summary>
-        /// <param name="arg">The argument.</param>
-        /// <returns>Normalized SQL</returns>
+
         private string SQLTextArg(string arg)
         {
             string searchTmp;
@@ -1485,6 +1423,5 @@ namespace Search.API.Helpers
 
             return searchTmp;
         }
-
     }
 }

@@ -10,6 +10,8 @@
     using System;
     using System.Collections.Generic;
     using Search.Infrastructure.Interface;
+    using Search.Infrastructure.Adaptors;
+    using Search.Infrastructure.Helpers;
 
     /// <summary>
     /// SearchHelper class.
@@ -39,7 +41,7 @@
         /// <param name="configuration">configuration</param>
         /// <param name="connectionStrings">connectionStrings</param>
         /// <returns>Seach Results.</returns>
-        public APIResponse<Results> GetSearchResults(SearchRun objSearchRun, HttpRequest httpRequest, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname)
+        public ApiResponse<Results> GetSearchResults(SearchRun objSearchRun, HttpRequest httpRequest, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname)
         {
             int start = 0;
             string sortColumn = string.Empty;
@@ -84,7 +86,7 @@
             }
 
             start--;
-            APIResponse<Results> objSearchResponse = new APIResponse<Results>()
+            ApiResponse<Results> objSearchResponse = new ApiResponse<Results>()
             {
                 Embedded = objResult,
                 Links = NavigationLinkHelper.GetNavigationLinks(requestParams, start, pageSize, this.httpContextAccessor, Convert.ToInt32(objResult.AdditionalParams.TotalCount), configuration),
@@ -144,7 +146,7 @@
         /// <param name="connectionStrings">connectionStrings.</param>
         /// <param name="formname">form name.</param>
         /// <returns>list of serach views based on search categories.</returns>
-        public APIResponse<ViewList> GetSearchFormViews(HttpRequest request, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname)
+        public ApiResponse<ViewList> GetSearchFormViews(HttpRequest request, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname)
         {
             int catId = this.SearchFormName(ref formname);
             SearchOptions objSearchOptions = new SearchOptions(configuration, connectionStrings, userLogin, this.httpContextAccessor, this.linkGenerator, request);
@@ -161,7 +163,7 @@
         /// <param name="formname">form name.</param>
         /// <param name="viewId">viewId.</param>
         /// <returns>search view definition.</returns>
-        public APIResponse<SearchRunObject> GetSearchViewDefinition(HttpRequest request, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname, int viewId)
+        public ApiResponse<SearchRunObject> GetSearchViewDefinition(HttpRequest request, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname, int viewId)
         {
             int catId = this.SearchFormName(ref formname);
             SearchOptions objSearchOptions = new SearchOptions(configuration, connectionStrings, userLogin, this.httpContextAccessor, this.linkGenerator, request);

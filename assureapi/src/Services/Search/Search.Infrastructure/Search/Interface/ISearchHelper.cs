@@ -20,7 +20,7 @@
         /// <param name="configuration">configuration.</param>
         /// <param name="connectionStrings">connectionStrings.</param>
         /// <returns>search results.</returns>
-        public APIResponse<Results> GetSearchResults(SearchRun objSearchRun, HttpRequest httpRequest, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname);
+        public ApiResponse<Results> GetSearchResults(SearchRun objSearchRun, HttpRequest httpRequest, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname);
 
         /// <summary>
         /// Get Search View Definition based on search view name.
@@ -32,7 +32,7 @@
         /// <param name="formname">form name.</param>
         /// <param name="viewId">viewId.</param>
         /// <returns>search view definition.</returns>
-        public APIResponse<SearchRunObject> GetSearchViewDefinition(HttpRequest request, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname, int viewId);
+        public ApiResponse<SearchRunObject> GetSearchViewDefinition(HttpRequest request, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname, int viewId);
 
         /// <summary>
         /// search form options.
@@ -53,7 +53,7 @@
         /// <param name="connectionStrings">connectionStrings.</param>
         /// <param name="formname">form name.</param>
         /// <returns>list of serach views based on search categories.</returns>
-        public APIResponse<ViewList> GetSearchFormViews(HttpRequest request, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname);
+        public ApiResponse<ViewList> GetSearchFormViews(HttpRequest request, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname);
 
         /// <summary>
         /// search view options.

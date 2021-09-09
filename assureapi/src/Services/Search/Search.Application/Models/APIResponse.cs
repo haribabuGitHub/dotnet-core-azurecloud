@@ -6,7 +6,7 @@
     /// API Response.
     /// </summary>
     /// <typeparam name="T"> Type. </typeparam>
-    public class APIResponse<T>
+    public class ApiResponse<T>
     {
 
         [JsonProperty("_embedded")]

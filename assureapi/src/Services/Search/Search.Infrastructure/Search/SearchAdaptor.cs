@@ -1,15 +1,11 @@
-// <copyright company="CSC" file="SearchAdaptor.cs">
-// Copyright © 2016, CSC
-// [Copyright]
-// </copyright>
-namespace Search.API.Helpers
+namespace Search.Infrastructure.Adaptors
 {
-    using System;
+    using Claims.Models;
     using Claims.Security;
-    using Search.Application.Models;
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
-    using Claims.Models;
+    using Search.Application.Models;
+    using Search.Infrastructure.Helpers;
 
     /// <summary>
     /// The Adaptor Class

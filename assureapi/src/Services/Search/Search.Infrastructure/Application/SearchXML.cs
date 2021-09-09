@@ -1,5 +1,4 @@
-﻿
-namespace Search.API.Helpers
+﻿namespace Search.Infrastructure.Helpers
 {
     using System;
     using System.Collections.Generic;
@@ -16,9 +15,10 @@ namespace Search.API.Helpers
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
     using Search.Application.Models;
+    using Search.API.Helpers;
 
     /// <summary>
-    /// The Class used to generate the view
+    /// The Class used to generate the view.
     /// </summary>
     public class SearchXml
     {
@@ -370,38 +370,28 @@ namespace Search.API.Helpers
             switch (viewId)
             {
                 case 1:
-                    viewId = this.GetBestSearch("claim", this.Userlogin.UserId, this.Userlogin.GroupId);
-                    if (viewId == 0)
-                    {
-                        viewId = 1;
-                    }
-
+                    viewId = this.GetBestSuitedSearch("claim", this.Userlogin.UserId, this.Userlogin.GroupId);
                     break;
                 case 2:
-                    viewId = this.GetBestSearch("event", this.Userlogin.UserId, this.Userlogin.GroupId);
-                    if (viewId == 0)
-                    {
-                        viewId = 1;
-                    }
-
+                    viewId = this.GetBestSuitedSearch("event", this.Userlogin.UserId, this.Userlogin.GroupId);
                     break;
                 case 4:
-                    viewId = this.GetBestSearch("entity", this.Userlogin.UserId, this.Userlogin.GroupId);
-                    if (viewId == 0)
-                    {
-                        viewId = 1;
-                    }
-
+                    viewId = this.GetBestSuitedSearch("entity", this.Userlogin.UserId, this.Userlogin.GroupId);
                     break;
                 case 5:
-                    viewId = this.GetBestSearch("vehicle", this.Userlogin.UserId, this.Userlogin.GroupId);
-                    if (viewId == 0)
-                    {
-                        viewId = 1;
-                    }
-
+                    viewId = this.GetBestSuitedSearch("vehicle", this.Userlogin.UserId, this.Userlogin.GroupId);
                     break;
             }
+        }
+
+        private int GetBestSuitedSearch(string searchtype, int userId, int GroupId)
+        {
+            int viewId = this.GetBestSearch(searchtype, userId, GroupId);
+            if (viewId == 0)
+            {
+                viewId = 1;
+            }
+            return viewId;
         }
 
         private StringBuilder GetSuppleCollection(bool bisSystemSearch, List<Field> searchfields, Dictionary<string, string> strDictResourceValues, List<Field> displayfields, int viewId)
@@ -501,7 +491,6 @@ namespace Search.API.Helpers
 
                 objDictBuild = this.GetSuppleResource(query, strDictResourceValues, dictParams);
             }
-
             foreach (Field searchfield in displayfields)
             {
                 if (!searchfield.IsSupp)
@@ -517,9 +506,7 @@ namespace Search.API.Helpers
 
                 this.BindSuppleBuilderResult(query, strDictResourceValues, dictParams, objDictBuild);
             }
-
             return objDictBuild;
-
         }
 
         private StringBuilder GetSuppleResource(string query, Dictionary<string, string> strDictResourceValues, Dictionary<string, object> dictParams)
@@ -556,7 +543,6 @@ namespace Search.API.Helpers
                     }
                 }
             }
-
             return objDictBuild;
         }
 
@@ -596,7 +582,6 @@ namespace Search.API.Helpers
                     outSearchJson.SearchFields.Add(fields);
                 }
             }
-
         }
 
         private string[] ReturnArrCurrentData(string[] arrTableDictVal, ref bool displayOnly, ref int seqNum, ref int dispNum)
@@ -622,7 +607,6 @@ namespace Search.API.Helpers
                     displayOnly = true;
                 }
             }
-
             return arrCurrentData;
         }
 
@@ -646,7 +630,6 @@ namespace Search.API.Helpers
                     displayOnly = true;
                 }
             }
-
             return arrCurrentData;
         }
 
@@ -719,43 +702,36 @@ namespace Search.API.Helpers
                     {
                         fields.Mask = arrCurrentData[8];
                     }
-
                     fields.Type = "text";
                     break;
                 case 1:
-
                     fields.Type = "numeric";
                     break;
                 case 2:
-
                     fields.Type = "currency";
                     fields.CurrencySymbol = CultureInfo.CreateSpecificCulture(CommonFunctions.GetCulture(0, CommonFunctions.NavFormType.None, this.Userlogin.objRiskmasterDatabase.ConnectionString)).NumberFormat.CurrencySymbol;
                     break;
                 case 3:
-
                     fields.Type = "date";
                     break;
                 case 4:
-
                     fields.Type = "time";
                     break;
                 case 5:
 
                     fields.Type = "freecode";
-                    string CodeTable = objCache.GetTableName(Convert.ToInt32(arrCurrentData[9]));
-                    fields.CodeTable = CodeTable;
+                    fields.CodeTable = objCache.GetTableName(Convert.ToInt32(arrCurrentData[9]));
                     fields.Cols = "30";
                     fields.Rows = "5";
                     fields.Label = arrCurrentData[3];
                     dynamic params15 = new ExpandoObject();
-                    params15.tableName = CodeTable;
+                    params15.tableName = objCache.GetTableName(Convert.ToInt32(arrCurrentData[9]));
                     params15.sFieldName = arrCurrentData[5];
                     params15.fieldTitle = string.Empty;
-                    params15.desSearch = "";
-                    params15.sFilter = "";
+                    params15.desSearch = string.Empty;
+                    params15.sFilter = string.Empty;
                     params15.key = "codes";
                     fields.Params = params15;
-
                     break;
                 case 6:
                     string tableCodeTable = objCache.GetTableName(Convert.ToInt32(arrCurrentData[9]));
@@ -765,36 +741,32 @@ namespace Search.API.Helpers
                     dynamic params4 = new ExpandoObject();
                     params4.tableName = tableCodeTable;
                     params4.sFieldName = arrCurrentData[5];
-                    params4.fieldTitle = "";
-                    params4.desSearch = "";
-                    params4.sFilter = "";
+                    params4.fieldTitle = string.Empty;
+                    params4.desSearch = string.Empty;
+                    params4.sFilter = string.Empty;
                     params4.key = "codes";
                     fields.Params = params4;
                     break;
                 case 8:
                     this.GetFieldsOnLevel(arrCurrentData, fields, objCache);
-
                     break;
-                case 9:   ////State
-
+                case 9:
                     fields.CodeTable = "STATES";
                     fields.Type = "codelookuptext";
                     fields.Label = arrCurrentData[3];
                     dynamic params7 = new ExpandoObject();
                     params7.tableName = "STATES";
                     params7.sFieldName = arrCurrentData[5];
-                    params7.fieldTitle = "";
-                    params7.desSearch = "";
-                    params7.sFilter = "";
+                    params7.fieldTitle = string.Empty;
+                    params7.desSearch = string.Empty;
+                    params7.sFilter = string.Empty;
                     params7.key = "codes";
                     fields.Params = params7;
                     break;
                 case 11: ////search for free text field type in supplementals
-
                     fields.Type = "textml";
                     fields.Cols = "30";
                     fields.Rows = "5";
-
                     break;
                 case 14:   ////multicode
                     string tableMulti = objCache.GetTableName(Convert.ToInt32(arrCurrentData[9]));
@@ -811,7 +783,6 @@ namespace Search.API.Helpers
                     fields.Params = params11;
                     break;
                 case 15: ////multistate
-
                     fields.CodeTable = "STATES";
                     fields.Type = "codelookupmultitext";
                     fields.Label = arrCurrentData[3];
@@ -825,7 +796,6 @@ namespace Search.API.Helpers
                     fields.Params = params12;
                     break;
                 case 16: ////multientity
-
                     fields.Type = "entitylist";
                     fields.Label = arrCurrentData[3];
                     dynamic params13 = new ExpandoObject();
@@ -857,21 +827,15 @@ namespace Search.API.Helpers
                     }
 
                     break;
-                case 21:  ////attached record
+                case 21: 
                     fields.Type = "attachedrecord";
                     break;
-
-                case 22:
-
-                    ////fields.type = "userlookup";
+                case 22:                    
                     fields.MultiSelect = Convert.ToString(arrCurrentData[11]);
-                    fields.Type = fields.MultiSelect != "-1" ? "userlookuptext" : "userlookupmultitext";
-                    //// Check if the Field is for user or group
+                    fields.Type = fields.MultiSelect != "-1" ? "userlookuptext" : "userlookupmultitext";                    
                     this.GetFiledsOnGroups(fields, arrCurrentData);
                     break;
-
-                case 31: ////Check Box
-
+                case 31:
                     fields.Type = "checkbox";
                     break;
                 default:
@@ -979,24 +943,13 @@ namespace Search.API.Helpers
                     {
                         fields.Mask = arrCurrentData[7];
                     }
-
-                    if (fields.Name == "TAX_ID")
-                    {
-                        fields.Type = "ssn";
-                    }
-                    else
-                    {
-                        fields.Type = "text";
-                    }
-
+                    fields.Type = (fields.Name == "TAX_ID") ? "ssn" : "text";                    
                     break;
                 case 2:  ////Currency
                     fields.Type = "currency";
                     fields.CurrencySymbol = CultureInfo.CreateSpecificCulture(CommonFunctions.GetCulture(0, CommonFunctions.NavFormType.None, this.Userlogin.objRiskmasterDatabase.ConnectionString)).NumberFormat.CurrencySymbol;
-
                     break;
                 case 3:  ////Code
-
                     fields.CodeTable = arrCurrentData[8];
                     fields.Type = "codelookuptext";
                     fields.Label = arrCurrentData[3];
@@ -1023,11 +976,9 @@ namespace Search.API.Helpers
                     fields.Params = params2;
                     break;
                 case 5:  ////Flag
-
                     fields.Type = "checkbox";
                     break;
                 case 6:  ////State
-
                     fields.CodeTable = "STATES";
                     fields.Type = "codelookuptext";
                     fields.Label = arrCurrentData[3];
@@ -1041,11 +992,9 @@ namespace Search.API.Helpers
                     fields.Params = params3;
                     break;
                 case 7:  ////Date
-
                     fields.Type = "date";
                     break;
                 case 9:  ////Glossary
-
                     fields.CodeTable = arrCurrentData[8];
                     fields.Type = "tablelist";
                     query = this.GetQueryOnRestrictTables(restrictTables, arrRestrictTables, catId, arrCurrentData);
@@ -1056,27 +1005,22 @@ namespace Search.API.Helpers
                             TableValue tablevalues = new TableValue
                             {
                                 TableId = objReader.GetValue(0).ToString(),
-                                TableIdText = objReader.GetValue(1).ToString()
+                                TableIdText = objReader.GetValue(1).ToString(),
                             };
                             fields.TableValues.Add(tablevalues);
                         }
                     }
-
                     break;
                 case 10:  ////Free Text (memo)
-
                     fields.Type = "textml";
                     fields.Cols = "30";
                     fields.Rows = "5";
                     fields.SubTable = arrCurrentData[8];
-
                     break;
                 case 11:  ////Number
                     fields.Type = "numeric";
                     break;
-
                 case 14:
-
                     fields.CodeTable = arrCurrentData[8];
                     fields.Type = "codelookupmultitext";
                     fields.Label = arrCurrentData[3];
@@ -1089,9 +1033,7 @@ namespace Search.API.Helpers
                     params5.key = "codes";
                     fields.Params = params5;
                     break;
-
                 case 15:   ////multistate
-
                     fields.CodeTable = "STATES";
                     fields.Type = "codelookupmultitext";
                     fields.Label = arrCurrentData[3];
@@ -1104,24 +1046,16 @@ namespace Search.API.Helpers
                     params6.key = "codes";
                     fields.Params = params6;
                     break;
-
                 case 18:  ////Float
-
                     fields.Type = "double";
                     break;
-
                 case 21:  ////attached record
-
                     fields.Type = "attachedrecord";
                     break;
-
                 case 35:  ////time
-
                     fields.Type = "time";
                     break;
-
                 case 31: ////check Box
-
                     fields.Type = "checkbox";
                     break;
             }
@@ -1164,7 +1098,6 @@ namespace Search.API.Helpers
                 {
                     continue;
                 }
-
                 query.Length = 0;
                 dictParams = new Dictionary<string, object>();
                 query.Append("SELECT DISTINCT SEARCH_DICTIONARY.FIELD_ID,");
@@ -1211,9 +1144,7 @@ namespace Search.API.Helpers
                     objDictBuild.Append("^");
                     iseq++;
                 }
-
             }
-
             return objDictBuild;
         }
         private StringBuilder BindDynamicSearchDisplayFields(List<Field> displayfields, Dictionary<string, string> strDictResourceValues, int catId, int viewId)
@@ -1228,7 +1159,6 @@ namespace Search.API.Helpers
                 {
                     continue;
                 }
-
                 query.Length = 0;
                 dictParams = new Dictionary<string, object>();
                 query.Append("SELECT DISTINCT SEARCH_DICTIONARY.FIELD_ID,");
@@ -1274,9 +1204,7 @@ namespace Search.API.Helpers
                     objDictBuild.Append("^");
                     iseq++;
                 }
-
             }
-
             return objDictBuild;
         }
 
@@ -1322,7 +1250,6 @@ namespace Search.API.Helpers
                     }
                 }
             }
-
             return objDictBuild;
         }
 
@@ -1358,7 +1285,6 @@ namespace Search.API.Helpers
                 case "employee":  ////employee search
                 case "employee.lastname":
                 case "employees":
-
                     catId = 3;
                     break;
                 case "entity":
@@ -1397,7 +1323,6 @@ namespace Search.API.Helpers
                 case "displan": //// Adding "displan" to execute "Return to Search" in case of Disability Plan
                     catId = 11;
                     break;
-
                 case "policyenh":
                 case "policyenhal":
                 case "policyenhgl":
@@ -1454,7 +1379,6 @@ namespace Search.API.Helpers
                 if (objElem != null && objElem.GetAttribute("Cat_" + catId.ToString()) != string.Empty)
                 {
                     returnValue = Convert.ToInt32(objElem.GetAttribute("Cat_" + catId.ToString()));
-                    //// Check whether the view is present or not
                     query = new StringBuilder();
                     query.Append("SELECT * FROM SEARCH_VIEW WHERE VIEW_ID = ");
                     query.Append(returnValue);
@@ -1489,7 +1413,6 @@ namespace Search.API.Helpers
                     }
                 }
             }
-
             return returnValue;
         }
 
@@ -1587,7 +1510,6 @@ namespace Search.API.Helpers
                 case "displan": //// Adding "displan" to execute "Return to Search" in case of Disability Plan
                     searchName = "Disability Plan";
                     break;
-
                 case "policyenh":
                 case "policyenhal":
                 case "policyenhgl":
@@ -1602,7 +1524,6 @@ namespace Search.API.Helpers
                 case "admintracking":
                     searchName = "Admin Tracking";
                     break;
-
                 case "propertyunit":
                     searchName = "Property";
                     break;
@@ -1663,7 +1584,6 @@ namespace Search.API.Helpers
                     objPrefXml.LoadXml(xml);
                 }
             }
-
             return objPrefXml;
         }
 
@@ -1691,7 +1611,6 @@ namespace Search.API.Helpers
             dictParams.Add("UserID", this.Userlogin.UserId.ToString());
             dictParams.Add("GroupID", this.Userlogin.GroupId.ToString());
             return query;
-        }
-        
+        }        
     }
 }

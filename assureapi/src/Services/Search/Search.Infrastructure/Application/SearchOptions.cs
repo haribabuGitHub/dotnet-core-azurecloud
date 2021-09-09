@@ -1,21 +1,21 @@
-﻿using Claims.Common;
-using Claims.Db;
-using Claims.Models;
-using Claims.Security;
-using Claims.Settings;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.Configuration;
-using NJsonSchema;
-using NJsonSchema.Generation;
-using Search.Application.Models;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-
-namespace Search.API.Helpers
+﻿namespace Search.Infrastructure.Helpers
 {
+    using Claims.Common;
+    using Claims.Db;
+    using Claims.Models;
+    using Claims.Security;
+    using Claims.Settings;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.AspNetCore.Routing;
+    using Microsoft.Extensions.Configuration;
+    using NJsonSchema;
+    using NJsonSchema.Generation;
+    using Search.API.Helpers;
+    using Search.Application.Models;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Text;
     /// <summary>
     /// Contains methods for search options.
     /// </summary>
@@ -401,7 +401,7 @@ namespace Search.API.Helpers
         /// <param name="iCatId">searchCategoryId.</param>
         /// <param name="formname">formname.</param>
         /// <returns>search categories.</returns>
-        public APIResponse<ViewList> GetSearchFormViews(int iCatId, string formname)
+        public ApiResponse<ViewList> GetSearchFormViews(int iCatId, string formname)
         {
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             List<HrefLink> itemHrefs = new List<HrefLink>();
@@ -435,7 +435,7 @@ namespace Search.API.Helpers
 
             ViewList views = new ViewList { Views = lstViews };
             Dictionary<string, string> requestParams = NavigationLinkHelper.GetQueryStrings(this.request);
-            APIResponse<ViewList> viewResponse = new APIResponse<ViewList>
+            ApiResponse<ViewList> viewResponse = new ApiResponse<ViewList>
             {
                 Embedded = views,
                 Links = NavigationLinkHelper.GetSelfLink(requestParams, this.httpContextAccessor, itemHrefs, this.configuration),
@@ -460,7 +460,7 @@ namespace Search.API.Helpers
         /// <param name="viewId">search view name.</param>
         /// <param name="formname">form name.</param>
         /// <returns>Search Dictionary.</returns>
-        public APIResponse<SearchRunObject> GetSearchRunObject(int searchCategoryId, int viewId, string formname)
+        public ApiResponse<SearchRunObject> GetSearchRunObject(int searchCategoryId, int viewId, string formname)
         {
             Dictionary<string, string> requestParams = NavigationLinkHelper.GetQueryStrings(this.request);
             List<HrefLink> itemHref = new List<HrefLink>();
@@ -479,7 +479,7 @@ namespace Search.API.Helpers
                 objsearchRun.DisplayFields = this.GetSearchFields(searchCategoryId, viewId, formname, (int)SerachFieldItemType.DisplayField);
             }
             SearchRunObject objEmbedded = new SearchRunObject() { SearchRun = objsearchRun };
-            APIResponse<SearchRunObject> searchRunResponse = new APIResponse<SearchRunObject>
+            ApiResponse<SearchRunObject> searchRunResponse = new ApiResponse<SearchRunObject>
             {
                 Embedded = objEmbedded,
                 Links = NavigationLinkHelper.GetSelfLink(requestParams, this.httpContextAccessor, itemHref, this.configuration),
@@ -495,9 +495,7 @@ namespace Search.API.Helpers
         /// <param name="formname">form name.</param>
         /// <returns>Search Dictionary.</returns>
         public dynamic GetSearchRun(int searchCategoryId, int viewId, string formname)
-        {
-            Dictionary<string, string> requestParams = NavigationLinkHelper.GetQueryStrings(this.request);
-            List<HrefLink> itemHref = new List<HrefLink>();
+        {   
             SearchRun objsearchRun = new SearchRun();
             objsearchRun.ViewId = viewId;
             objsearchRun.CatId = searchCategoryId;
@@ -508,8 +506,6 @@ namespace Search.API.Helpers
             var response = new { _embedded = objsearchRun };
             return response;
         }
-
-       
 
         private StringBuilder GetQueryForSearchViewDef(int viewId, int searchFieldItemType, out Dictionary<string, object> dictParams)
         {

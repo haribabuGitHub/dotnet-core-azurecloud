@@ -1,5 +1,15 @@
-﻿namespace Search.API.Helpers
+﻿namespace Search.Infrastructure.Helpers
 {
+    using Claims.Cache;
+    using Claims.Common;
+    using Claims.Db;
+    using Claims.Models;
+    using Claims.Security;
+    using Claims.Security.RMApp;
+    using Claims.Settings;
+    using Microsoft.Extensions.Configuration;
+    using Search.API.Helpers;
+    using Search.Application.Models;
     using System;
     using System.Collections;
     using System.Collections.Generic;
@@ -8,17 +18,6 @@
     using System.IO;
     using System.Linq;
     using System.Text;
-    using System.Text.RegularExpressions;
-    using Claims.Cache;
-    using Claims.Common;
-    using Claims.Db;
-    using Claims.ExceptionTypes;
-    using Claims.Models;
-    using Claims.Security;
-    using Claims.Security.RMApp;
-    using Claims.Settings;
-    using Microsoft.Extensions.Configuration;
-    using Search.Application.Models;
 
     /// <summary>
     /// Class to generate search results.

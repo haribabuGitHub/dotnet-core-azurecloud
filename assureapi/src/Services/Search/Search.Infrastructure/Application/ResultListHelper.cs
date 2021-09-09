@@ -1,24 +1,64 @@
-﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Data;
-using System.Dynamic;
-using System.Globalization;
-using System.Text;
-using Claims.Common;
-using Claims.Db;
-using Claims.ExceptionTypes;
-using Claims.Models;
-using Claims.Security;
-using Claims.Settings;
-using Microsoft.Extensions.Configuration;
-using Search.Application.Models;
-
-namespace Search.API.Helpers
+﻿namespace Search.Infrastructure.Helpers
 {
+    using Claims.Common;
+    using Claims.Db;
+    using Claims.ExceptionTypes;
+    using Claims.Models;
+    using Claims.Security;
+    using Claims.Settings;
+    using Microsoft.Extensions.Configuration;
+    using Search.API.Helpers;
+    using Search.Application.Models;
+    using System;
+    using System.Collections;
+    using System.Collections.Generic;
+    using System.Globalization;
+    using System.Text;
+
+    /// <summary>
+    /// Result List Helper Class
+    /// </summary>
     internal class ResultListHelper
     {
-
+        /// <summary>
+        /// Enums
+        /// </summary>
+        internal enum SupplementalFieldTypes
+        {
+            SuppTypeText = 0,
+            SuppTypeNumber = 1,
+            SuppTypeCurrency = 2,
+            SuppTypeDate = 3,
+            SuppTypeTime = 4,
+            SuppTypeMemo = 5,
+            SuppTypeCode = 6,
+            SuppTypePrimaryKey = 7,
+            SuppTypeEntity = 8,
+            SuppTypeState = 9,
+            SuppTypeClaimLookup = 10,
+            SuppTypeFreeText = 11,
+            SuppTypeEventLookup = 12,
+            SuppTypeVehicleLookup = 13,
+            SuppTypeMultiCode = 14,
+            SuppTypeMultiState = 15,
+            SuppTypeMultiEntity = 16,
+            SuppTypeGrid = 17,
+            SuppTypePolicyTrackingLookup = 18,
+            SuppTypePolicyManagementLookup = 19,
+            SuppTypeSecondaryKey = 20,
+            SuppTypeAttachedRecord = 21,
+            SuppTypeUserLookup = 22,
+            SuppTypeHyperlink = 23,
+            SuppTypeHTML = 25,
+            SuppHistoryGrid = 26,
+            SuppTypeCheckBox = 31,
+            SuppTypeMultiTextCode = 34,
+            SuppTypeAttachmentIC = 35,
+            SuppTypeMultiEntityIC = 36,
+            SuppTypeProgressNoteIC = 40,
+            SuppTypeAdminTrackingLookup = 41,
+            SuppTypeEmail = 42
+        }
         internal readonly UserLogin Userlogin = null;
         internal readonly IConfiguration configuration;
         internal readonly ConnectionStrings connectionStrings;
@@ -123,7 +163,7 @@ namespace Search.API.Helpers
                 {
                     Dictionary<string, string> dicparms = new Dictionary<string, string>
                     {
-                        { "viewname", objSearchRun.ViewName }
+                        { "viewname", objSearchRun.ViewName },
                     };
                     objSearchRun.ViewId = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(this.Userlogin.objRiskmasterDatabase.ConnectionString, "SELECT VIEW_ID FROM SEARCH_VIEW WHERE VIEW_NAME=~viewname~", dicparms), this.Userlogin.ClientId);
                 }
@@ -213,28 +253,18 @@ namespace Search.API.Helpers
         {
             if (includeSecondaryCritria && secondaryValue != string.Empty)
             {
-                secondaryValue = secondaryValue.IndexOf("*", 0) > -1 ? secondaryValue.Replace("*", "%") : "%" + secondaryValue + "%";
-                if (secondaryValue != string.Empty)
-                {
-                    if (criteria != string.Empty)
-                    {
-                        criteria += " AND ";
-                    }
-
-                    if (caseSen == 1)
-                    {
-                        criteria = criteria + "(UPPER(LTRIM(RTRIM(" + objField.Table + "." + secondaryField + "))))" + searchOperator + " N'" + secondaryValue.ToUpper() + "'";
-                    }
-                    else
-                    {
-                        criteria = criteria + "(LTRIM(RTRIM(" + objField.Table + "." + secondaryField + ")))" + searchOperator + " N'" + secondaryValue + "'";
-                    }
-                }
+                criteria = this.GetCriteria(secondaryValue, objField.Table, secondaryField, searchOperator, caseSen);
             }
         }
 
         internal void GetCriteriaOnsearchValue(string searchValue, ref string criteria, string searchOperator, Field objField, int caseSen)
         {
+            criteria = this.GetCriteria(searchValue, objField.Table, objField.Name, searchOperator, caseSen);
+        }
+
+        private string GetCriteria(string searchValue, string table, string name, string searchOperator, int caseSen)
+        {
+            string criteria = string.Empty;
             searchValue = searchValue.IndexOf("*", 0) > -1 ? searchValue.Replace("*", "%") : "%" + searchValue + "%";
 
             if (searchValue != string.Empty)
@@ -246,13 +276,14 @@ namespace Search.API.Helpers
 
                 if (caseSen == 1)
                 {
-                    criteria = criteria + "(UPPER(LTRIM(RTRIM(" + objField.Table + "." + objField.Name + "))))" + searchOperator + " N'" + searchValue.ToUpper() + "'";
+                    criteria = criteria + "(UPPER(LTRIM(RTRIM(" + table + "." + name + "))))" + searchOperator + " N'" + searchValue.ToUpper() + "'";
                 }
                 else
                 {
-                    criteria = criteria + "(LTRIM(RTRIM(" + objField.Table + "." + objField.Name + ")))" + searchOperator + " N'" + searchValue + "'";
+                    criteria = criteria + "(LTRIM(RTRIM(" + table + "." + name + ")))" + searchOperator + " N'" + searchValue + "'";
                 }
             }
+            return criteria;
         }
 
         internal void SetArrlstFieldTypes(ArrayList arrlstFieldTypes, Field objField)
@@ -330,7 +361,7 @@ namespace Search.API.Helpers
             {
                 if (caseSen == 1)
                 {
-                    if ((Convert.ToInt32(objField.StartTime.Replace(":", ""))) > (Convert.ToInt32(objField.EndTime.Replace(":", ""))))
+                    if (Convert.ToInt32(objField.StartTime.Replace(":", string.Empty)) > Convert.ToInt32(objField.EndTime.Replace(":", string.Empty)))
                     {
                         criteria = criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " BETWEEN '" + Conversion.GetTime(searchValue) + "' AND '" + "235959" + "' OR '" + "UPPER(" + objField.Table + "." + objField.Name + ")" + " BETWEEN '" + "000000" + "' AND '" + Conversion.GetTime(searchValueEnd) + "'";
                     }
@@ -341,17 +372,16 @@ namespace Search.API.Helpers
                 }
                 else
                 {
-                    criteria = (Convert.ToInt32(objField.StartTime.Replace(":", ""))) > (Convert.ToInt32(objField.EndTime.Replace(":", ""))) ? criteria + objField.Table + "." + objField.Name + " BETWEEN '" + Conversion.GetTime(searchValue) + "' AND '" + "235959" + "'" + " OR " + objField.Table + "." + objField.Name + " BETWEEN '" + "000000" + "' AND '" + Conversion.GetTime(searchValueEnd) + "'" : criteria + objField.Table + "." + objField.Name + " BETWEEN '" + Conversion.GetTime(searchValue) + "' AND '" + Conversion.GetTime(searchValueEnd) + "'";
+                    criteria = Convert.ToInt32(objField.StartTime.Replace(":", string.Empty)) > Convert.ToInt32(objField.EndTime.Replace(":", string.Empty)) ? criteria + objField.Table + "." + objField.Name + " BETWEEN '" + Conversion.GetTime(searchValue) + "' AND '" + "235959" + "'" + " OR " + objField.Table + "." + objField.Name + " BETWEEN '" + "000000" + "' AND '" + Conversion.GetTime(searchValueEnd) + "'" : criteria + objField.Table + "." + objField.Name + " BETWEEN '" + Conversion.GetTime(searchValue) + "' AND '" + Conversion.GetTime(searchValueEnd) + "'";
                 }
             }
-
             else
             {
                 criteria = caseSen == 1 ? criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " >= '" + Conversion.GetTime(searchValue) + "'" : criteria + objField.Table + "." + objField.Name + " >= '" + Conversion.GetTime(searchValue) + "'";
             }
         }
 
-        internal void SetSearchQuertTable(SearchRender objGetSearchJSON, List<string> arrlstQueryTables)
+        internal void SetSearchQueryTable(SearchRender objGetSearchJSON, List<string> arrlstQueryTables)
         {
             objGetSearchJSON.DisplayFields.ForEach(objdisplayfields =>
             {
@@ -465,7 +495,7 @@ namespace Search.API.Helpers
                 dictParams = new Dictionary<string, object>
                 {
                     { "FieldTable", objField.Table },
-                    { "FieldName", objField.Name }
+                    { "FieldName", objField.Name },
                 };
                 int fieldTextType;
                 using DbReader objDBReader = DbFactory.ExecuteReader(this.Userlogin.objRiskmasterDatabase.ConnectionString, querySql.ToString(), dictParams);
