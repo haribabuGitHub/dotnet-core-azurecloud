@@ -170,7 +170,7 @@ namespace Utilities.API.Helpers
                 }
             }
 
-            if (!string.IsNullOrEmpty(strLabel))
+            if (!string.IsNullOrEmpty(strLabel) && strLabel !="0")
             {
                 switch (strLabel.ToString().ToUpper())
                 {
