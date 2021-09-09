@@ -38,6 +38,7 @@ export class MenuItemSectionComponent implements OnInit {
   resourceInstance: any;
   toolbarList: List<Button>;
   gridToolbarList: List<Button>;
+  formatColumns: {} = {};
 
   constructor(private helper: LocalizationService,
     private messageService: MessageService,
@@ -47,6 +48,11 @@ export class MenuItemSectionComponent implements OnInit {
     this.helper.resourceTypeOptions = 12;
     this.tempUrl = "localization/" + this.helper.languageCodeOptions.toString() + "/resourceitem/2/resourcetype/" + this.helper.resourceTypeOptions.toString();
     this.resourceEditRequest.url = this.helper.getUtilityPath(this.tempUrl);
+    this.formatColumns = {
+      'resourceValue': {
+        'type': 'link'
+      }
+    };
   }
 
   ngOnInit() {
@@ -275,14 +281,14 @@ export class MenuItemSectionComponent implements OnInit {
   private setGridToolbar() {
     this.gridToolbarList = List<Button>([
       {
-      rel: 'edit',
-      title: this.config.configservice.Resource?.gridRowEdit,
-      iconName: 'mode_edit',
-      label: this.config.configservice.Resource?.gridRowEdit,
-      request: this.resourceEditRequest,
-      order: 1,
-      accessKey: "e"
-    }]);
+        rel: 'edit',
+        title: this.config.configservice.Resource?.gridRowEdit,
+        iconName: 'mode_edit',
+        label: this.config.configservice.Resource?.gridRowEdit,
+        request: this.resourceEditRequest,
+        order: 1,
+        accessKey: "e"
+      }]);
   }
 
   ngOnDestroy() {
