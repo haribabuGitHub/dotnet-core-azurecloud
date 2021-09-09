@@ -138,7 +138,13 @@
             public string adminTrackDisplayld;
 
         }
+
         /// <summary>
+        /// Get Field Name.
+        /// </summary>
+        private readonly Func<eDatabaseType, string, string> GetFieldName = (databaseType, fieldName) => databaseType == eDatabaseType.DBMS_IS_ORACLE ? " UPPER(SYS_FIELD_NAME) = '" + fieldName.ToUpper() + "'" : " SYS_FIELD_NAME = '" + fieldName + "'";
+        
+		/// <summary>
         /// MetaDataStruct
         /// </summary>
         struct MetaDataStruct
@@ -2327,8 +2333,8 @@
                         if (multiparam.fieldId == 0)
                         {
                             fieldName = this.ExtendFieldName(multiparam.systemFieldName, multiparam.fieldType);
-                            string sQuery = "SELECT SYS_FIELD_NAME FROM SUPP_DICTIONARY WHERE SUPP_TABLE_NAME = '" + multiparam.systemTableName + "'";
-                            sQuery = sQuery + " AND SYS_FIELD_NAME = '" + fieldName + "'";
+                            string sQuery = "SELECT SYS_FIELD_NAME FROM SUPP_DICTIONARY WHERE SUPP_TABLE_NAME = '" + multiparam.systemTableName + "' AND ";
+                            sQuery += GetFieldName(objCon.DatabaseType, fieldName);
                             objCmd.CommandText = sQuery;
                             using (objreader = DbFactory.GetDbReader(this.ConnectString, sQuery))
                             {
