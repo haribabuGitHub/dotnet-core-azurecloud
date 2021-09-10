@@ -1,7 +1,6 @@
 ﻿namespace Search.Application.Models
 {
     using Claims.Models;
-    using System.Collections.Generic;
 
     /// <summary>
     /// Serach View Model.
@@ -38,15 +37,5 @@
         /// </summary>
         public Options Options { get; set; }
     }
-
-    /// <summary>
-    /// Search View List.
-    /// </summary>
-    public class ViewList
-    {
-        /// <summary>
-        /// Gets or Sets view list.
-        /// </summary>
-        public List<SearchView> Views { get; set; }
-    }
+    
 }
