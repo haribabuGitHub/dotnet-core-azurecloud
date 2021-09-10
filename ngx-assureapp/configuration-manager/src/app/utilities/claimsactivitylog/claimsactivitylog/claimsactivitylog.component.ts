@@ -203,7 +203,10 @@ export class ClaimsactivitylogComponent implements OnInit, OnDestroy {
     name: 'logTextHtmlComments',
     planeText: 'logText',
     fieldType: EFieldsType.textEditor,
-    columnSize: 9
+    columnSize: 6,
+    heightMin: '100',
+    heightMax: '101',
+    toolbarInline: false,
   };
 
   upsertFields: List<IFieldsBaseProperties> = List([
