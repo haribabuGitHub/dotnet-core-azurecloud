@@ -9,7 +9,7 @@ namespace Utilities.API.Helpers
     using System.Linq;
     using System.Net.Http;
     using System.Net.Http.Headers;
-    using System.Threading.Tasks;
+    using System.Text;
     using System.Xml;
     using Claims.Cache;
     using Claims.Common;
@@ -39,15 +39,13 @@ namespace Utilities.API.Helpers
             XmlDocument xml = new XmlDocument();
             xml.LoadXml(sreturnValue);
             AdaptorResponse adaptorResponse = xml.OuterXml.DeserializeXML<AdaptorResponse>();
-            var options = adaptorResponse.Document.CodeRelationships.Control.Where(x => x.Name == "lstComponentsCode").ToList().SelectMany(x => x.Label).ToList();
-            var clmTypeCodes = adaptorResponse.Document.CodeRelationships.Control.Where(x => x.Name == "lstClaimType").ToList().SelectMany(x => x.Label).ToList().OrderBy(x => x.Text).ToList();
+            var options = adaptorResponse.Document.CodeRelationships.Control.Where(x => x.Name == "lstComponentsCode").SelectMany(x => x.Label).ToList();
+            var clmTypeCodes = adaptorResponse.Document.CodeRelationships.Control.Where(x => x.Name == "lstClaimType").SelectMany(x => x.Label).OrderBy(x => x.Text).ToList();
 
-            AddRelatedLossComponentsList(objCodeRelationships.RelatedLossComponentsIds, options, ref objCodeRelationships);
-
-
+            this.AddRelatedLossComponentsList(objCodeRelationships.RelatedLossComponentsIds, options, ref objCodeRelationships);
             this.RenameControls(objCodeRelationships.RelationshipSubTypeList, objCodeRelationships.RelationshipSubType, ref objCodeRelationships);
 
-            if (!object.ReferenceEquals(objCodeRelationships.ComponentsCodeList, null))
+            if (objCodeRelationships.ComponentsCodeList is object)
             {
                 foreach (Codes code in objCodeRelationships.ComponentsCodeList)
                 {
@@ -66,15 +64,19 @@ namespace Utilities.API.Helpers
                 objCodeRelationships.AvailableLossComponentsList = newAvailComponents.OrderBy(x => x.Desc).ToList();
                 objCodeRelationships.AvailableLossComponentsList.RemoveAll(x => objCodeRelationships.RelatedLossComponentsList.Any(y => y.Id == x.Id));
                 objCodeRelationships.ClaimTypeCodeList = new List<Dictionary<string, object>>();
-                var record = new Dictionary<string, object>();
-                record.Add("value", 0);
-                record.Add("label", "-- Please Select --");
+                var record = new Dictionary<string, object>
+                {
+                    { "value", 0 },
+                    { "label", "-- Please Select --" },
+                };
                 objCodeRelationships.ClaimTypeCodeList.Insert(0, record);
                 foreach (var item in clmTypeCodes)
                 {
-                    record = new Dictionary<string, object>();
-                    record.Add("value", Convert.ToInt32(item.Value));
-                    record.Add("label", item.Text);
+                    record = new Dictionary<string, object>
+                    {
+                        { "value", Convert.ToInt32(item.Value) },
+                        { "label", item.Text },
+                    };
                     objCodeRelationships.ClaimTypeCodeList.Add(record);
                 }
 
@@ -96,10 +98,13 @@ namespace Utilities.API.Helpers
         internal void PreSaveCodeRelationships(CodeRelationships objCodeRelationships)
         {
             objCodeRelationships.RelatedLossComponentsIds = string.Empty;
+            StringBuilder strBuild = new StringBuilder();
             foreach (Codes code in objCodeRelationships.RelatedLossComponentsList)
             {
-                objCodeRelationships.RelatedLossComponentsIds += code.Id + ",";
+                strBuild.Append($"{code.Id},");
             }
+
+            objCodeRelationships.RelatedLossComponentsIds = strBuild.ToString();
         }
 
         /// <summary>
@@ -118,14 +123,12 @@ namespace Utilities.API.Helpers
                 doc.LoadXml(sreturnValue);
                 if (doc.SelectSingleNode("//control[@name='ClearPICache']") != null && Conversion.ConvertStrToBool(doc.SelectSingleNode("//control[@name='ClearPICache']").InnerText))
                 {
-                    HttpClient client = new HttpClient();
+                    using HttpClient client = new HttpClient();
                     string uri = configKeys.GetValue<string>("BaseUrl") + "RiskmasterAPI/menuconfiguration/configurations/personinvolved";
                     client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
                     client.DefaultRequestHeaders.Add("Authorization", request.Headers["Authorization"].ToString());
                     client.DefaultRequestHeaders.Add("ClientId", RMCryptography.EncryptString(clientId.ToString()));
-                    Task<HttpResponseMessage> reseponseMessage = default(Task<HttpResponseMessage>);
-                    reseponseMessage = client.DeleteAsync(uri);
-                    client = null;
+                    client.DeleteAsync(uri);
                 }
             }
             catch (Exception ex)
@@ -156,11 +159,9 @@ namespace Utilities.API.Helpers
         /// <param name="relationshipSubTypeList">relationshipSubTypeList.</param>
         /// <param name="relationshipSubType">relationshipSubType.</param>
         /// <param name="objCodeRelationships">objCodeRelationships.</param>
-        private void RenameControls(List<Dictionary<string, object>> relationshipSubTypeList, int relationshipSubType, ref CodeRelationships objCodeRelationships)
+        private void RenameControls(List<Dictionary<string, object>> relationshipSubTypeList, int relationshipSubType, ref CodeRelationships objCodeRelationships)
         {
             string strLabel = string.Empty;
-            string mappingTo = string.Empty;
-            string mappingWith = string.Empty;
             foreach (var item in relationshipSubTypeList)
             {
                 if (item.Values != null && Convert.ToInt32(item.Values.FirstOrDefault()) == relationshipSubType)
@@ -170,7 +171,7 @@ namespace Utilities.API.Helpers
                 }
             }
 
-            if (!string.IsNullOrEmpty(strLabel))
+            if (!string.IsNullOrEmpty(strLabel) && strLabel != "0")
             {
                 switch (strLabel.ToString().ToUpper())
                 {
@@ -180,13 +181,13 @@ namespace Utilities.API.Helpers
                         break;
                     default:
                         objCodeRelationships.MappingTo = strLabel.Substring(0, strLabel.LastIndexOf("To") - 1);
-                        objCodeRelationships.MappingWith = strLabel.Substring(strLabel.LastIndexOf("To") + 3);
+                        objCodeRelationships.MappingWith = strLabel[(strLabel.LastIndexOf("To") + 3) ..];
                         break;
                 }
             }
         }
 
-        private void AddRelatedLossComponentsList(string relatedLossComponentsIds, List<Label> options, ref CodeRelationships objCodeRelationships)
+        private void AddRelatedLossComponentsList(string relatedLossComponentsIds, List<Label> options, ref CodeRelationships objCodeRelationships)
         {
             if (!string.IsNullOrEmpty(relatedLossComponentsIds))
             {
@@ -196,9 +197,11 @@ namespace Utilities.API.Helpers
                 {
                     if (!string.IsNullOrEmpty(codeId.Trim()))
                     {
-                        code = new Codes();
-                        code.Id = Conversion.ConvertStrToInteger(codeId);
-                        code.Desc = options.Any(x => x.Value == code.Id.ToString()) ? options.First(x => x.Value == code.Id.ToString()).Text : "";
+                        code = new Codes
+                        {
+                            Id = Conversion.ConvertStrToInteger(codeId),
+                        };
+                        code.Desc = options.Any(x => x.Value == code.Id.ToString()) ? options.First(x => x.Value == code.Id.ToString()).Text : string.Empty;
                         if (!string.IsNullOrEmpty(code.Desc))
                         {
                             objCodeRelationships.RelatedLossComponentsList.Add(code);
