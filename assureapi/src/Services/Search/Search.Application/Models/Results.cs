@@ -1,0 +1,27 @@
+﻿using Claims.Models;
+
+namespace Search.Application.Models
+{
+
+    /// <summary>
+    /// Model to fetch the results of a particular search
+    /// </summary>
+    public class Results
+    {
+        /// <summary>
+        /// Gets or sets the list.
+        /// </summary>
+        /// <value>
+        /// The list.
+        /// </value>
+        public dynamic List { get; set; }
+
+        /// <summary>
+        /// Gets or sets the additional parameters.
+        /// </summary>
+        /// <value>
+        /// The additional parameters.
+        /// </value>
+        public SearchAdditionalParameters AdditionalParams { get; set; }
+    }
+}

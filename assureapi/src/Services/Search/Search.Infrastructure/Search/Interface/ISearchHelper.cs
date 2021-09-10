@@ -1,0 +1,79 @@
+﻿namespace Search.Infrastructure.Interface
+{
+    using Claims.Models;
+    using Claims.Security;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.Extensions.Configuration;
+    using Search.Application.Models;
+
+    /// <summary>
+    /// ISearchHelper.
+    /// </summary>
+    public interface ISearchHelper
+    {
+        /// <summary>
+        /// GetSearchResults.
+        /// </summary>
+        /// <param name="objSearchRun">objSearchRun.</param>
+        /// <param name="httpRequest">httpRequest.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <returns>search results.</returns>
+        public ApiResponse<Results> GetSearchResults(SearchRun objSearchRun, HttpRequest httpRequest, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname);
+
+        /// <summary>
+        /// Get Search View Definition based on search view name.
+        /// </summary>
+        /// <param name="request">request.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <param name="formname">form name.</param>
+        /// <param name="viewId">viewId.</param>
+        /// <returns>search view definition.</returns>
+        public ApiResponse<SearchRunObject> GetSearchViewDefinition(HttpRequest request, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname, int viewId);
+
+        /// <summary>
+        /// search form options.
+        /// </summary>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <param name="formname">formname.</param>
+        /// <returns>dynamic.</returns>
+        public dynamic SearchFormOptions(UserLogin userLogin, HttpRequest httpRequest, IConfiguration configuration, ConnectionStrings connectionStrings, string formname);
+
+        /// <summary>
+        /// search views.
+        /// </summary>
+        /// <param name="request">request.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <param name="formname">form name.</param>
+        /// <returns>list of serach views based on search categories.</returns>
+        public ApiResponse<ViewList> GetSearchFormViews(HttpRequest request, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname);
+
+        /// <summary>
+        /// search view options.
+        /// </summary>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <param name="formname">formname.</param>
+        /// <param name="viewId">view id.</param>
+        /// <returns>dynamic.</returns>
+        public dynamic SearchViewOptions(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname, int viewId);
+
+        /// <summary>
+        /// flexible search options.
+        /// </summary>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <param name="formname">formname.</param>
+        /// <returns>dynamic.</returns>
+        public dynamic FlexibleSearchOptions(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname);
+    }
+}

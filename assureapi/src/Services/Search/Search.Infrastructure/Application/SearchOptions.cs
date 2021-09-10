@@ -1,0 +1,534 @@
+﻿namespace Search.Infrastructure.Helpers
+{
+    using Claims.Common;
+    using Claims.Db;
+    using Claims.Models;
+    using Claims.Security;
+    using Claims.Settings;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.AspNetCore.Routing;
+    using Microsoft.Extensions.Configuration;
+    using NJsonSchema;
+    using NJsonSchema.Generation;
+    using Search.API.Helpers;
+    using Search.Application.Models;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Text;
+    /// <summary>
+    /// Contains methods for search options.
+    /// </summary>
+    public class SearchOptions
+    {
+        private readonly UserLogin userLogin;
+        private readonly IConfiguration configuration;
+        private readonly ConnectionStrings connectionStrings;
+        private readonly IHttpContextAccessor httpContextAccessor;
+        private readonly LinkGenerator linkGenerator;
+        private readonly HttpRequest request;
+        private const int CLAIM_SEARCH = 8000001;
+        private const int FLEXIBLE_SEARCH_OFFSET = 100;
+        private enum SerachFieldItemType
+        {
+            SearchField = 0,
+            DisplayField =1
+        }
+
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SearchOptions"/> class.
+        /// Get Search Options constructior.
+        /// </summary>
+        /// <param name="configuration">config keys.</param>
+        /// <param name="connectionStrings">connection string.</param>
+        /// <param name="userLogin">user login oject.</param>
+        /// <param name="httpContextAccessor">http context acceesor.</param>
+        /// <param name="generator">link generator.</param>
+        /// <param name="request">request.</param>
+        public SearchOptions(IConfiguration configuration, ConnectionStrings connectionStrings, UserLogin userLogin, IHttpContextAccessor httpContextAccessor, LinkGenerator generator, HttpRequest request)
+        {
+            this.configuration = configuration;
+            this.connectionStrings = connectionStrings;
+            this.userLogin = userLogin;
+            this.SysSettingsGlobal = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings);
+            this.httpContextAccessor = httpContextAccessor;
+            this.linkGenerator = generator;
+            this.request = request;
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SearchOptions"/> class.
+        /// Get Search Options constructior.
+        /// </summary>
+        /// <param name="configuration">config keys.</param>
+        /// <param name="connectionStrings">connection string.</param>
+        /// <param name="userLogin">user login oject.</param>
+        /// <param name="httpContextAccessor">http context acceesor.</param>
+        /// <param name="generator">link generator.</param>
+        public SearchOptions(IConfiguration configuration, ConnectionStrings connectionStrings, UserLogin userLogin, IHttpContextAccessor httpContextAccessor, LinkGenerator generator)
+        {
+            this.configuration = configuration;
+            this.connectionStrings = connectionStrings;
+            this.userLogin = userLogin;
+            this.SysSettingsGlobal = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings);
+            this.httpContextAccessor = httpContextAccessor;
+            this.linkGenerator = generator;            
+        }
+
+        /// <summary>
+        /// Gets or sets the system settings global.
+        /// </summary>
+        /// <value>
+        /// The system settings global.
+        /// </value>
+        public SysSettings SysSettingsGlobal
+        {
+            get;
+            set;
+        }
+
+        /// <summary>
+        /// Get Serach Fields for serach options.
+        /// </summary>search
+        /// <param name="iCatId">search category id.</param>
+        /// <param name="viewId">search view id.</param>
+        /// <param name="formname">search form name.</param>
+        /// <param name="searchFieldItemType">search field item type- 0 for searchfields, 1 for diaply fields.</param>
+        /// <returns>List of serach fields.</returns>
+        public List<Field> GetSearchFields(int iCatId, int viewId, string formname, int searchFieldItemType)
+        {
+            List<Field> searchFields = new List<Field>();
+            string sSQL;
+            Dictionary<string, object> dictParams;
+            bool isDynamicSearch = false;
+            if (iCatId == 0 && viewId != 0)
+            {
+                iCatId = this.GetCategoryIdFromSearchView(viewId, out isDynamicSearch);
+            }
+
+            if (viewId == 0 && iCatId != 20)
+            {
+                searchFields = this.GetCompleteSearchFields(iCatId, formname);
+            }
+            else if (viewId != 0)
+            {
+                sSQL = !isDynamicSearch ? this.GetQueryForSearchViewDef(viewId, searchFieldItemType,  out dictParams).ToString() : this.GetQueryForDynamicSearchDefinition(viewId, out dictParams).ToString();
+                using (DbReader objRdr = DbFactory.ExecuteReader(this.userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams))
+                {
+                    searchFields = this.GetFields(objRdr, formname);
+                }
+            }
+
+            return searchFields;
+        }
+
+        /// <summary>
+        /// Gets the sql query along with dictionary parameters to obtain serach view definition for dynamic search
+        /// </summary>
+        /// <param name="viewId">Search View ID</param>
+        /// <param name="dictParams">Dictionary object for sql query parameters</param>
+        /// <returns>returns string builder for sql query</returns>
+        public string GetQueryForDynamicSearchDefinition(int viewId, out Dictionary<string, object> dictParams)
+        {
+            dictParams = new Dictionary<string, object>();
+            StringBuilder query = new StringBuilder();
+            query.Append("SELECT DISTINCT SEARCH_DICTIONARY.FIELD_ID,");
+            query.Append(" SEARCH_DICTIONARY.FIELD_DESC,SEARCH_DICTIONARY.FIELD_NAME,SEARCH_DICTIONARY.FIELD_TABLE,SEARCH_DICTIONARY.FIELD_TYPE,");
+            query.Append(" SEARCH_DICTIONARY.OPT_MASK, SEARCH_DICTIONARY.CODE_TABLE,");
+            query.Append(" SEARCH_DICTIONARY.DISPLAY_CAT FROM SEARCH_VIEW,SEARCH_DICTIONARY,SEARCH_VIEW_PERM ");
+            query.AppendFormat(" WHERE SEARCH_VIEW.VIEW_ID = {0}", "~ViewID~");
+            query.Append(" AND SEARCH_DICTIONARY.CAT_ID = SEARCH_VIEW.CAT_ID ");
+            query.Append(" AND SEARCH_VIEW_PERM.VIEW_ID = SEARCH_VIEW_PERM.VIEW_ID ");
+            query.AppendFormat(" AND (SEARCH_VIEW_PERM.USER_ID = {0} OR SEARCH_VIEW_PERM.GROUP_ID = {1} OR (SEARCH_VIEW_PERM.USER_ID = 0 AND SEARCH_VIEW_PERM.GROUP_ID = 0))", "~UserID~", "~GroupID~");
+            query.Append(" ORDER BY DISPLAY_CAT,FIELD_DESC ");
+            dictParams.Add("ViewID", viewId.ToString());
+            dictParams.Add("UserID", this.userLogin.UserId.ToString());
+            dictParams.Add("GroupID", this.userLogin.GroupId.ToString());
+            return query.ToString();
+        }
+
+        /// <summary>
+        /// Gets the sql query along with dictionary parameters to obtain supplement fields based on supp table and supp field.
+        /// </summary>
+        /// <param name="suppFiledTable">Supp Table Name.</param>
+        /// <param name="dictParams">Dictionary object for sql query parameters</param>
+        /// <returns>returns string builder for sql query</returns>
+        public string GetQueryForSupplimentFields(string suppFiledTable, out Dictionary<string, object> dictParams)
+        {
+            dictParams = new Dictionary<string, object>();
+            string query = "SELECT DISTINCT SUPP_DICTIONARY.FIELD_ID," +
+                    " SUPP_DICTIONARY.USER_PROMPT,SUPP_DICTIONARY.SUPP_TABLE_NAME,SUPP_DICTIONARY.SYS_FIELD_NAME,SUPP_DICTIONARY.FIELD_TYPE," +
+                    " SUPP_DICTIONARY.CODE_FILE_ID,SUPP_DICTIONARY.MULTISELECT FROM SUPP_DICTIONARY WHERE " +
+                    " SUPP_DICTIONARY.DELETE_FLAG <> -1 AND FIELD_TYPE <> 7 AND FIELD_TYPE <> 20 AND FIELD_TYPE <> 4 AND FIELD_TYPE <> 17 AND FIELD_TYPE<> 25 AND FIELD_TYPE<> 23 AND FIELD_TYPE<> 26 AND FIELD_TYPE<> 41 AND SUPP_DICTIONARY.SUPP_TABLE_NAME =~SUPP_TABLE~ " +
+                    " ORDER BY USER_PROMPT";
+            dictParams.Add("SUPP_TABLE", suppFiledTable);
+            return query;
+        }
+
+        /// <summary>
+        /// Get Category id from search view name
+        /// </summary>
+        /// <param name="viewname">search view.</param>
+        /// <returns>category id.</returns>
+        private int GetCategoryIdFromSearchView(int viewId, out bool isDynamicSearch)
+        {
+            int iCatId = 0;
+            isDynamicSearch = false;
+            string sSQL = "SELECT CAT_ID,DYNAMIC_SEARCH FROM SEARCH_VIEW WHERE VIEW_ID = ~viewiD~ ";
+            Dictionary<string, object> dictParams = new Dictionary<string, object>
+            {
+                { "viewiD", viewId },
+            };
+
+            using (DbReader objReader = DbFactory.ExecuteReader(this.userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams))
+            {
+                if (objReader.Read())
+                {
+                    iCatId = objReader.GetInt32("CAT_ID");
+                    isDynamicSearch = objReader.GetBoolean("DYNAMIC_SEARCH");
+                }
+            }
+
+            return iCatId;
+        }
+
+        /// <summary>
+        /// Get Query for complate serach dictionary based on search type(category).
+        /// </summary>
+        /// <param name="iCatId">Search Category ID.</param>
+        /// <param name="dictParams">out parameter - dictionary parameters.</param>
+        /// <returns>retrn sql.</returns>
+        public string GetQueryForCompleteSearchDictionary(int iCatId, out Dictionary<string, object> dictParams)
+        {
+            dictParams = new Dictionary<string, object>();
+            string sSQL = "SELECT DISTINCT DISPLAY_CAT,FIELD_ID,FIELD_DESC,FIELD_TYPE,FIELD_TABLE,FIELD_NAME,CODE_TABLE FROM SEARCH_DICTIONARY WHERE CAT_ID = ~iCatId~ ";
+
+            if (iCatId == 2)
+            {
+                sSQL += "AND FIELD_TABLE != 'CLAIM' AND FIELD_TABLE != 'ADJUSTER_ENTITY' ";
+            }
+            if (!this.SysSettingsGlobal.UseClientProgram)
+            {
+                sSQL += "AND FIELD_TABLE != 'CLIENT_PROGRAM' AND FIELD_TABLE != 'CLIENT_PROGRAM_SUPP' ";
+            }
+            sSQL += " ORDER BY DISPLAY_CAT,FIELD_DESC";
+            dictParams.Add("iCatId", iCatId);
+            return sSQL;
+        }
+
+        private List<Field> GetCompleteSearchFields(int iCatId,string formname)
+        {
+            List<Field> searchFields;
+            string sSQL = this.GetQueryForCompleteSearchDictionary(iCatId, out Dictionary<string, object> dictParams);
+            using (DbReader objRdr = DbFactory.ExecuteReader(this.userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams))
+            {
+                searchFields = this.GetFields(objRdr, formname);
+            }
+
+            return searchFields;
+        }
+
+        private Link GenerateLink(string method, string rel, string routeName, object routeValue = null, JsonSchema schema = null, string title = "", string queryString = "")
+        {
+            var route = this.linkGenerator.GetUriByRouteValues(this.httpContextAccessor.HttpContext, routeName, routeValue);
+            Link link = new Link
+            {
+                Href = route + queryString,
+                Method = method,
+                Rel = rel,
+                Title = title,
+            };
+            if (schema != null)
+            {
+                var requiredFields = schema.ActualProperties.Where(x => x.Value.IsRequired).Select(x => char.ToLowerInvariant(x.Key[0]) + x.Key.Substring(1));
+                link.Schema = new { properties = schema.ActualProperties, required = requiredFields };
+            }
+
+            return link;
+        }
+
+        private List<Field> GetFields(DbReader objRdr, string formname)
+        {
+            List<string> multCurrFields = new List<string>() { "CLAIM_CURRENCY_AMOUNT", "PMT_CURRENCY_AMOUNT", "PMT_CURRENCY_INVOICE_AMOUNT", "PMT_CURRENCY_AUTO_DISCOUNT", "CLAIM_CURRENCY_INVOICE_AMOUNT", "CLAIM_CURRENCY_AUTO_DISCOUNT" };
+            string userPrompt;
+            string sSQL;
+            string sCatName;
+            string fieldname;
+            string fieldType;
+            List<Field> searchFields = new List<Field>();
+            while (objRdr.Read())
+            {
+                sCatName = objRdr.GetString("DISPLAY_CAT").ToString();
+                fieldname = objRdr.GetString("FIELD_NAME").ToString();
+                fieldType = objRdr.GetInt32("FIELD_TYPE").ToString();
+                int useMultiCurrency = this.SysSettingsGlobal.UseMultiCurrency;
+                if ((sCatName == "Liability Info") || (useMultiCurrency == 0 && (multCurrFields.IndexOf(fieldname) >= 0)))
+                {
+                    continue;
+                }
+                if (fieldType != "8")
+                {
+                    Field field = new Field
+                    {
+                        FieldType = objRdr.GetInt32("FIELD_TYPE").ToString(),
+                        Name = objRdr.GetString("FIELD_NAME").ToString(),
+                        Table = objRdr.GetString("FIELD_TABLE").ToString(),
+                        IsSupp = false,
+                        Text = objRdr.GetString("FIELD_DESC").ToString(),
+                        CodeTable = objRdr.GetString("CODE_TABLE").ToString(),
+                        Operation = "=",
+                        FieldLink = formname + "|" + objRdr.GetString("FIELD_TABLE").ToString() + "|" + objRdr.GetString("FIELD_NAME").ToString(),
+                    };
+                    searchFields.Add(field);
+                }
+                else
+                {
+                    sSQL = this.GetQueryForSupplimentFields(objRdr.GetString("FIELD_TABLE"), out Dictionary<string, object> dictParams);
+                    using (DbReader objRdrSupp = DbFactory.ExecuteReader(this.userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams))
+                    {
+                        while (objRdrSupp.Read())
+                        {
+                            userPrompt = objRdrSupp.GetString("USER_PROMPT");
+                            userPrompt = userPrompt.Replace("_", " ");
+                            Field field = new Field
+                            {
+                                FieldType = objRdr.GetInt32("FIELD_TYPE").ToString(),
+                                Text = userPrompt,
+                                Name = objRdrSupp.GetString("SYS_FIELD_NAME"),
+                                IsSupp = true,
+                                Table = objRdrSupp.GetString("SUPP_TABLE_NAME").ToString(),
+                                CodeTable = objRdrSupp.GetInt32("CODE_FILE_ID").ToString(),
+                                Operation = "=",
+                                FieldLink = formname + "|" + objRdr.GetString("FIELD_TABLE").ToString() + "|" + objRdr.GetString("FIELD_NAME").ToString(),
+                            };
+                            searchFields.Add(field);
+                        }
+                    }
+                }
+            }
+
+            return searchFields;
+        }
+        
+        #region Serach Form Options
+
+        /// <summary>
+        /// Search Category Options.
+        /// </summary>
+        /// <param name="formname">Search Category(formname).</param>
+        /// <param name="httpRequest">httpRequest.</param>
+        /// <returns>Dynamic.</returns>
+        public dynamic SearchFormOptions(string formname, HttpRequest httpRequest)
+        {
+            ResultList outResultList = new ResultList(this.userLogin, this.configuration, this.connectionStrings);
+
+            Dictionary<string, string> requestParams = NavigationLinkHelper.GetQueryStrings(httpRequest);
+            bool isCount = requestParams.ContainsKey("_count");
+            if (isCount)
+            {
+                requestParams.Remove("_count");
+            }
+            JsonSchemaGeneratorSettings setting = new JsonSchemaGeneratorSettings
+            {
+                FlattenInheritanceHierarchy = true,
+            };
+            List<Link> links = new List<Link>();
+            var schema = JsonSchema.FromType<SearchRun>(setting);
+            PageLinkBuilder paging = new PageLinkBuilder();
+            int start = NavigationLinkHelper.GetQueryString(httpRequest, "_start") != string.Empty ? Convert.ToInt32(NavigationLinkHelper.GetQueryString(httpRequest, "_start")) : 0;
+            int pageSize = outResultList.GetRecordsPerPage();
+            if (!string.IsNullOrEmpty(NavigationLinkHelper.GetQueryString(httpRequest, "_num")))
+            {
+                pageSize = Convert.ToInt32(NavigationLinkHelper.GetQueryString(httpRequest, "_num"));
+            }
+
+            start = start == 0 ? 0 : start / pageSize;
+            string qs = paging.PagingFromQueryStringNoCount(requestParams, start, pageSize);
+            links.Add(this.GenerateLink("GET", "FETCH", "searchformviews", new { formname = formname }, null, "get search views", string.Empty));
+            if (this.userLogin.IsAllowedEx(CLAIM_SEARCH, FLEXIBLE_SEARCH_OFFSET))
+            {
+                links.Add(this.GenerateLink("GET", "FETCH", "flexiblesearchrequestremplate", new { formname = formname }, null, "Get Flexible Search Request Template", string.Empty));
+            }
+
+            if (this.userLogin.IsAllowedEx(CLAIM_SEARCH))
+            {
+                links.Add(this.GenerateLink("POST", "POST", "searchformresults", new { formname = formname }, schema, "Do Search", qs));
+            }
+            var requiredFields = schema.ActualProperties.Where(x => x.Value.IsRequired).Select(x => char.ToLowerInvariant(x.Key[0]) + x.Key.Substring(1));
+            var myAnonymousType = new { links = links, properties = schema.ActualProperties, required = requiredFields, title = "Search Options" };
+            return myAnonymousType;
+        }
+
+        /// <summary>
+        /// Search View Options.
+        /// </summary>
+        /// <param name="formname">Search category(search form name).</param>
+        /// <param name="viewId">Search View.</param>
+        /// <returns>Dynamic.</returns>
+        public dynamic SearchFormViewOptions(string formname, int viewId)
+        {
+            List<Link> links = new List<Link>();
+            Link oLink = this.GenerateLink("GET", "FETCH", "searchformviewdefinition", new { formname = formname, viewId = viewId }, null, "search-view-definition");
+            links.Add(oLink);
+            if (this.userLogin.IsAllowedEx(CLAIM_SEARCH))
+            {
+                var schema = JsonSchema.FromType<SearchRun>();
+                links.Add(this.GenerateLink("POST", "POST", "searchformresults", new { formname = formname }, schema, "Do Search", string.Empty));
+            }
+
+            var myAnonymousType = new { links = links, title = "Search View Options" };
+            return myAnonymousType;
+        }
+
+        /// <summary>
+        /// Search View Options.
+        /// </summary>
+        /// <param name="formname">Search category(search form name).</param>
+        /// <returns>Dynamic.</returns>
+        public dynamic FlexibleSearchOptions(string formname)
+        {
+            List<Link> links = new List<Link>();
+            Link oLink = this.GenerateLink("GET", "FETCH", "flexiblesearchrequestremplate", new { formname = formname }, null, "Get Flexible Search Request Template");
+            links.Add(oLink);
+            var myAnonymousType = new { links = links, title = "Flexible Search Options" };
+            return myAnonymousType;
+        }
+
+        /// <summary>
+        /// Get search views.
+        /// </summary>
+        /// <param name="iCatId">searchCategoryId.</param>
+        /// <param name="formname">formname.</param>
+        /// <returns>search categories.</returns>
+        public ApiResponse<ViewList> GetSearchFormViews(int iCatId, string formname)
+        {
+            Dictionary<string, object> dictParams = new Dictionary<string, object>();
+            List<HrefLink> itemHrefs = new List<HrefLink>();
+            List<SearchView> lstViews = new List<SearchView>();
+            StringBuilder query = new StringBuilder();
+            query.Append("SELECT DISTINCT SEARCH_VIEW.VIEW_ID, SEARCH_VIEW.VIEW_NAME,SEARCH_VIEW.VIEW_DESC,SEARCH_VIEW.CAT_ID,SEARCH_VIEW.DYNAMIC_SEARCH FROM SEARCH_VIEW,SEARCH_VIEW_PERM ");
+            query.Append(" WHERE SEARCH_VIEW.CAT_ID = ~CatID~ ");
+            query.Append(" AND SEARCH_VIEW.VIEW_ID > -100 ");
+            query.Append(" AND SEARCH_VIEW.VIEW_ID = SEARCH_VIEW_PERM.VIEW_ID ");
+            query.Append(" AND (SEARCH_VIEW_PERM.USER_ID = ~UserID~ OR SEARCH_VIEW_PERM.GROUP_ID =~GroupID~ OR (SEARCH_VIEW_PERM.USER_ID = 0 AND SEARCH_VIEW_PERM.GROUP_ID = 0)) ");
+            query.Append(" AND SEARCH_VIEW.VIEW_NAME NOT IN ('workflow_claims','workflow_events','workflow_transaction') ");
+            dictParams.Add("UserID", this.userLogin.UserId.ToString());
+            dictParams.Add("GroupID", this.userLogin.GroupId.ToString());
+            dictParams.Add("CatID", iCatId.ToString());
+            using (DbReader objRdr = DbFactory.ExecuteReader(this.userLogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams))
+            {
+                while (objRdr.Read())
+                {
+                    SearchView view = new SearchView
+                    {
+                        CatId = objRdr.GetInt32("CAT_ID"),
+                        ViewId = objRdr.GetInt32("VIEW_ID"),
+                        ViewDesc = objRdr.GetString("VIEW_DESC").ToString(),
+                        SearchViewName = objRdr.GetString("VIEW_NAME").ToString(),
+                        IsDynamicSearch = objRdr.GetBoolean("DYNAMIC_SEARCH")
+                    };
+                    view.Options = new Options { Links = this.SearchFormViewLinks(formname, view.ViewId, ref itemHrefs) };
+                    lstViews.Add(view);
+                }
+            }
+
+            ViewList views = new ViewList { Views = lstViews };
+            Dictionary<string, string> requestParams = NavigationLinkHelper.GetQueryStrings(this.request);
+            ApiResponse<ViewList> viewResponse = new ApiResponse<ViewList>
+            {
+                Embedded = views,
+                Links = NavigationLinkHelper.GetSelfLink(requestParams, this.httpContextAccessor, itemHrefs, this.configuration),
+            };
+
+            return viewResponse;
+        }
+
+        private List<Link> SearchFormViewLinks(string formname, int viewId, ref List<HrefLink> itemHref)
+        {
+            List<Link> links = new List<Link>();
+            Link oLink = this.GenerateLink("GET", "FETCH", "searchformviewdefinition", new { formname = formname, viewId = viewId }, null, "Get search view definition");
+            links.Add(oLink);
+            itemHref.Add(new HrefLink { Href = oLink.Href });
+            return links;
+        }
+
+        /// <summary>
+        /// Gets complete serach dictionary.
+        /// </summary>
+        /// <param name="searchCategoryId">search category id.</param>
+        /// <param name="viewId">search view name.</param>
+        /// <param name="formname">form name.</param>
+        /// <returns>Search Dictionary.</returns>
+        public ApiResponse<SearchRunObject> GetSearchRunObject(int searchCategoryId, int viewId, string formname)
+        {
+            Dictionary<string, string> requestParams = NavigationLinkHelper.GetQueryStrings(this.request);
+            List<HrefLink> itemHref = new List<HrefLink>();
+            SearchRun objsearchRun = new SearchRun();
+            objsearchRun.ViewId = viewId;
+            objsearchRun.CatId = searchCategoryId;
+            objsearchRun.LookUpId = "0";
+            objsearchRun.ViewName = "test"; 
+            objsearchRun.SearchFields = this.GetSearchFields(searchCategoryId, viewId, formname, (int)SerachFieldItemType.SearchField);
+            if (viewId == 0 && searchCategoryId != 20)
+            {
+                objsearchRun.DisplayFields = objsearchRun.SearchFields;
+            }
+            else
+            {
+                objsearchRun.DisplayFields = this.GetSearchFields(searchCategoryId, viewId, formname, (int)SerachFieldItemType.DisplayField);
+            }
+            SearchRunObject objEmbedded = new SearchRunObject() { SearchRun = objsearchRun };
+            ApiResponse<SearchRunObject> searchRunResponse = new ApiResponse<SearchRunObject>
+            {
+                Embedded = objEmbedded,
+                Links = NavigationLinkHelper.GetSelfLink(requestParams, this.httpContextAccessor, itemHref, this.configuration),
+            };
+            return searchRunResponse;
+        }
+
+        /// <summary>
+        /// Gets complete serach dictionary.
+        /// </summary>
+        /// <param name="searchCategoryId">search category id.</param>
+        /// <param name="viewId">search view name.</param>
+        /// <param name="formname">form name.</param>
+        /// <returns>Search Dictionary.</returns>
+        public dynamic GetSearchRun(int searchCategoryId, int viewId, string formname)
+        {   
+            SearchRun objsearchRun = new SearchRun();
+            objsearchRun.ViewId = viewId;
+            objsearchRun.CatId = searchCategoryId;
+            objsearchRun.LookUpId = "0";
+            objsearchRun.ViewName = "test";
+            objsearchRun.SearchFields = this.GetSearchFields(searchCategoryId, viewId, formname, (int)SerachFieldItemType.SearchField);
+            objsearchRun.DisplayFields = objsearchRun.SearchFields;
+            var response = new { _embedded = objsearchRun };
+            return response;
+        }
+
+        private StringBuilder GetQueryForSearchViewDef(int viewId, int searchFieldItemType, out Dictionary<string, object> dictParams)
+        {
+            dictParams = new Dictionary<string, object>();
+            StringBuilder query = new StringBuilder();
+            query.Append("SELECT DISTINCT SEARCH_DICTIONARY.FIELD_ID,SEARCH_VIEW_DEF.SEQ_NUM,SEARCH_VIEW_DEF.VIEW_ID,");
+            query.Append(" SEARCH_DICTIONARY.FIELD_DESC,SEARCH_DICTIONARY.FIELD_NAME,SEARCH_DICTIONARY.FIELD_TABLE,SEARCH_DICTIONARY.FIELD_TYPE,");
+            query.Append(" SEARCH_DICTIONARY.OPT_MASK, SEARCH_DICTIONARY.CODE_TABLE,SEARCH_VIEW_DEF.ITEM_TYPE,SEARCH_VIEW_DEF.QUERY_FIELD_TYPE AS QUERY_FIELD_TYPE,");
+            query.Append(" SEARCH_DICTIONARY.DISPLAY_CAT, SEARCH_VIEW_DEF.IS_REQUIRED AS IS_REQUIRED FROM SEARCH_VIEW_DEF,SEARCH_DICTIONARY,SEARCH_VIEW_PERM");
+            query.AppendFormat(" WHERE SEARCH_VIEW_DEF.VIEW_ID = {0}", "~ViewID~");
+            query.AppendFormat(" AND SEARCH_VIEW_DEF.ITEM_TYPE = {0}", "~ItemType~");
+            query.Append(" AND SEARCH_VIEW_DEF.FIELD_ID = SEARCH_DICTIONARY.FIELD_ID AND SUPP_FIELD_FLAG = 0  AND SEARCH_DICTIONARY.FIELD_TYPE <> 8");
+            query.Append(" AND SEARCH_VIEW_DEF.VIEW_ID = SEARCH_VIEW_PERM.VIEW_ID");
+            query.AppendFormat(" AND (SEARCH_VIEW_PERM.USER_ID = {0} OR SEARCH_VIEW_PERM.GROUP_ID = {1} OR (SEARCH_VIEW_PERM.USER_ID = 0 AND SEARCH_VIEW_PERM.GROUP_ID = 0))", "~UserID~", "~GroupID~");
+            query.Append(" ORDER BY SEQ_NUM ");
+
+            dictParams.Add("ViewID", viewId.ToString());
+            dictParams.Add("ItemType", searchFieldItemType.ToString());
+            dictParams.Add("UserID", this.userLogin.UserId.ToString());
+            dictParams.Add("GroupID", this.userLogin.GroupId.ToString());
+            return query;
+        }
+        #endregion
+
+    }
+}
