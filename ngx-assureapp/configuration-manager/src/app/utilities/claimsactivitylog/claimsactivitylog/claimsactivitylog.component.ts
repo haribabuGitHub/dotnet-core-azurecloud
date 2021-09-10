@@ -204,9 +204,9 @@ export class ClaimsactivitylogComponent implements OnInit, OnDestroy {
     planeText: 'logText',
     fieldType: EFieldsType.textEditor,
     columnSize: 6,
-    heightMin: '100',
-    heightMax: '101',
-    toolbarInline: false,
+    minHeight: '100',
+    maxHeight: '101',
+    inlineToolbar: false,
   };
 
   upsertFields: List<IFieldsBaseProperties> = List([
