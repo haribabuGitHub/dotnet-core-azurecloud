@@ -63,6 +63,7 @@ export class LobparametersetupService {
   private onlstClaimType = List<any>();
   private onclaimDurationList = List<any>();
   private onorgForClaimCaptionLevelList = List<any>();
+  private editPermisison:boolean = false;
 
   constructor(private _reqResource: ResourceRequestService,
     private messageService: MessageService,
@@ -160,6 +161,14 @@ export class LobparametersetupService {
   setFormBuilder(value) {
     this.claimsForm.patchValue(value);
   }
+
+  get allowEdit(){
+    return this.editPermisison;
+  }
+  set allowEdit(value){
+    this.editPermisison = value;
+  }
+
 
   get claimClosedOptions() {
     return this.oncloseReserveOptionsList;

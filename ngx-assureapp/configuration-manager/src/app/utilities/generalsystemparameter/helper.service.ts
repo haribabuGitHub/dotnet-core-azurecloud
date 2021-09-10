@@ -42,6 +42,7 @@ export class GeneralsystemparameterService {
   private enhancedNotesThresholdOpt: List<any> = List<any>();
   private docAttachNotificationListOption = List<any>();
   private notifyAdjusterListOption = List<any>();
+  private editPermisison:boolean = false;
 
   constructor(private _reqResource: ResourceRequestService,
     private messageService: MessageService,
@@ -479,6 +480,13 @@ export class GeneralsystemparameterService {
     });
 
     return this.claimsForm;
+  }
+
+  get allowEdit(){
+    return this.editPermisison;
+  }
+  set allowEdit(value){
+    this.editPermisison = value;
   }
 
   get notesOptions() {

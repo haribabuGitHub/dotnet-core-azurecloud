@@ -61,7 +61,7 @@ export class TpaImportSectionComponent implements OnInit {
   isformValid = true;
   saveGeneralSystemDataSubscription: Subscription;
   isFromSaveTPAGrid = false;
-  gridToolbarList: List<Button>;
+  gridToolbarList: List<Button> = List<Button>();
   columns = ['tpaSystemName', 'tpaName'];
 
   private dataLoaded: boolean;
@@ -216,31 +216,33 @@ export class TpaImportSectionComponent implements OnInit {
   }
 
   private setGridToolbar() {
-    this.gridToolbarList = List<Button>([
-      {
-      rel: 'add',
-      title: this.config.configservice.Resource?.add,
-      iconName: 'add',
-      label: this.config.configservice.Resource?.add,
-      request: this.tpaCreateReq,
-      order: 1,
-      accessKey: "c"
-    }, {
-      rel: 'delete',
-      title: this.config.configservice.Resource?.gridRowDelete,
-      iconName: 'delete',
-      label: this.config.configservice.Resource?.gridRowDelete,
-      request: this.tpadeleteRequest,
-      order: 2,
-      accessKey: "d"
-    }, {
-      rel: 'reload',
-      title: this.config.configservice.Resource?.tltrefresh,
-      iconName: 'restore',
-      label: this.config.configservice.Resource?.tltrefresh,
-      order: 3,
-      accessKey: "r"
-    }]);
+    if (this.helper.allowEdit) {
+      this.gridToolbarList = List<Button>([
+        {
+          rel: 'add',
+          title: this.config.configservice.Resource?.add,
+          iconName: 'add',
+          label: this.config.configservice.Resource?.add,
+          request: this.tpaCreateReq,
+          order: 1,
+          accessKey: "c"
+        }, {
+          rel: 'delete',
+          title: this.config.configservice.Resource?.gridRowDelete,
+          iconName: 'delete',
+          label: this.config.configservice.Resource?.gridRowDelete,
+          request: this.tpadeleteRequest,
+          order: 2,
+          accessKey: "d"
+        }, {
+          rel: 'reload',
+          title: this.config.configservice.Resource?.tltrefresh,
+          iconName: 'restore',
+          label: this.config.configservice.Resource?.tltrefresh,
+          order: 3,
+          accessKey: "r"
+        }]);
+    }
   }
 
   ngOnDestroy() {

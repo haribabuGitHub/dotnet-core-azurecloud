@@ -43,13 +43,13 @@ export class GeneralsystemparameterComponent implements OnInit {
   hideSection = false;
   searchTerm = '';
   searchConfig = { separateWordSearch: false, exclude: ['mat-icon'] };
-  private currentSubSection:any;
-  private options:any;
+  private currentSubSection: any;
+  private options: any;
 
   @ViewChild('activationdialog', { read: ElementRef, static: false }) field: ElementRef;
   @ViewChild(MatTabGroup, { static: false }) tabGroup: MatTabGroup;
-  @ViewChild('sectionwithcrudgrid', {static: false}) sectionWithCrudGrid: any;
-  @ViewChild('tabs', {static: false}) tabs: MatTabGroup;
+  @ViewChild('sectionwithcrudgrid', { static: false }) sectionWithCrudGrid: any;
+  @ViewChild('tabs', { static: false }) tabs: MatTabGroup;
 
   public claimsForm: FormGroup;
 
@@ -74,8 +74,8 @@ export class GeneralsystemparameterComponent implements OnInit {
       });
   }
 
-  ngAfterViewInit(){
-    if(this.tabs){
+  ngAfterViewInit() {
+    if (this.tabs) {
       this.tabs._handleClick = this.interceptTabChange.bind(this);
     }
   }
@@ -122,14 +122,14 @@ export class GeneralsystemparameterComponent implements OnInit {
       this.helper.save(setting, action).subscribe((response) => {
         if (response !== undefined && response !== null &&
           response.errors !== undefined && (response.errors === null ||
-          response.errors.length === 0)) {
-            if(this.sectionWithCrudGrid && this.sectionWithCrudGrid.saveTPAGrid)
-              this.sectionWithCrudGrid.saveTPAGrid();
-            else{
-              this.claimsForm.markAsPristine();
-              this.claimsForm.markAsUntouched();
-              this.messageService.Success(this.resources.saveSuccessMsg.description);
-            }
+            response.errors.length === 0)) {
+          if (this.sectionWithCrudGrid && this.sectionWithCrudGrid.saveTPAGrid)
+            this.sectionWithCrudGrid.saveTPAGrid();
+          else {
+            this.claimsForm.markAsPristine();
+            this.claimsForm.markAsUntouched();
+            this.messageService.Success(this.resources.saveSuccessMsg.description);
+          }
         }
       });
 
@@ -149,8 +149,12 @@ export class GeneralsystemparameterComponent implements OnInit {
       if (response._options && response._options.links) {
         this.toolbarList = List();
         let counter = 1;
+        if (response._options.links.filter(link => { return (link.rel && link.rel.toLowerCase() == 'save') }).length > 0) {
+          this.helper.allowEdit = true;
+        }
         response._options.links.forEach(link => {
-          link.hidden = link.rel?.toLowerCase() != 'save'; link.label = link.rel?.toLowerCase();
+          link.hidden = link.rel?.toLowerCase() != 'save';
+          link.label = link.rel?.toLowerCase();
           link.iconName = link.rel?.toLowerCase();
           link.order = counter++;
           this.toolbarList = this.toolbarList.push(link);
@@ -193,16 +197,16 @@ export class GeneralsystemparameterComponent implements OnInit {
   }
 
   selectedSection = (item) => {
-    if(!(this.sectionWithCrudGrid && this.sectionWithCrudGrid.crudGridComponent && this.sectionWithCrudGrid.crudGridComponent.claimsForm.dirty)){
+    if (!(this.sectionWithCrudGrid && this.sectionWithCrudGrid.crudGridComponent && this.sectionWithCrudGrid.crudGridComponent.claimsForm.dirty)) {
       this.selectedSectionName = item.name;
       this.currentSubSection = Object.assign({}, item);
-    }else{
+    } else {
       this.confirmationDialogService.confirm(this.options);
       this.confirmationDialogService.confirmed().subscribe(confirmed => {
         if (confirmed) {
           this.selectedSectionName = item.name;
           this.currentSubSection = Object.assign({}, item);
-        }else{
+        } else {
           this.currentSelectionSection = Object.assign({}, this.currentSubSection ? this.currentSubSection : this.currentSelectionSection);
         }
       });
@@ -257,9 +261,9 @@ export class GeneralsystemparameterComponent implements OnInit {
     this.currentSelectionSection = this.systemSectionList.get(0);
     this.selectedSectionName = this.currentSelectionSection.name;
   }
-  
+
   private interceptTabChange(tab: MatTab, tabHeader: MatTabHeader, idx: number) {
-    if(this.sectionWithCrudGrid && this.sectionWithCrudGrid.crudGridComponent && this.sectionWithCrudGrid.crudGridComponent.claimsForm.dirty){
+    if (this.sectionWithCrudGrid && this.sectionWithCrudGrid.crudGridComponent && this.sectionWithCrudGrid.crudGridComponent.claimsForm.dirty) {
       this.confirmationDialogService.confirm(this.options);
       let tabArguments = arguments;
       this.confirmationDialogService.confirmed().subscribe(confirmed => {
@@ -267,7 +271,7 @@ export class GeneralsystemparameterComponent implements OnInit {
           return MatTabGroup.prototype._handleClick.apply(this.tabs, tabArguments);
         }
       });
-    }else{
+    } else {
       MatTabGroup.prototype._handleClick.apply(this.tabs, arguments);
     }
   }
