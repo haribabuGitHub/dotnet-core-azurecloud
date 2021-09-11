@@ -1,5 +1,17 @@
-﻿namespace Search.Infrastructure.Helpers
+﻿// <copyright file="SearchResults.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace Search.Infrastructure.Helpers
 {
+    using System;
+    using System.Collections;
+    using System.Collections.Generic;
+    using System.Data;
+    using System.Dynamic;
+    using System.IO;
+    using System.Linq;
+    using System.Text;
     using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
@@ -10,14 +22,6 @@
     using Microsoft.Extensions.Configuration;
     using Search.API.Helpers;
     using Search.Application.Models;
-    using System;
-    using System.Collections;
-    using System.Collections.Generic;
-    using System.Data;
-    using System.Dynamic;
-    using System.IO;
-    using System.Linq;
-    using System.Text;
 
     /// <summary>
     /// Class to generate search results.
@@ -29,9 +33,15 @@
         private readonly UserLogin userLogin;
         private readonly IConfiguration configuration;
         private readonly ConnectionStrings connectionStrings;
-        private string FromClause = string.Empty;
-        private string WhereClause = string.Empty;
+        private string fromClause = string.Empty;
+        private string whereClause = string.Empty;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SearchResults"/> class.
+        /// </summary>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <param name="userLogin">userLogin.</param>
         public SearchResults(IConfiguration configuration, ConnectionStrings connectionStrings, UserLogin userLogin)
         {
             this.configuration = configuration;
@@ -112,8 +122,8 @@
             string criteriaQuery = objSearchRun.Criteria;
             string justFieldNames = objSearchRun.SearchJustFieldNames;
 
-            this.WhereClause = string.Empty;
-            this.FromClause = "CLAIM";
+            this.whereClause = string.Empty;
+            this.fromClause = "CLAIM";
             this.tablelsadded.Add("CLAIM");
             using (LocalCache objLocalCache = new LocalCache(this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.ClientId, this.configuration, this.connectionStrings))
             {
@@ -149,19 +159,19 @@
         /// Generate the search results.
         /// </summary>
         /// <param name="outputPath">outputPath.</param>
-        /// <param name="objSearchRun">objSearchRun</param>
+        /// <param name="objSearchRun">objSearchRun.</param>
         /// <param name="objSearchResultList">The object search result list.</param>
         /// <param name="arrlstFieldTypes">arrlstFieldTypes.</param>
         /// <param name="arrlstColumnHeaders">arrlstColumnHeaders.</param>
         /// <param name="resultData">resultData.</param>
-        /// <returns>Search Results</returns>
+        /// <returns>Search Results.</returns>
         public long GenJsonResults(string outputPath, SearchRun objSearchRun, ref Results objSearchResultList, ArrayList arrlstFieldTypes, ArrayList arrlstColumnHeaders, string resultData)
         {
             int pageSize = Convert.ToInt32(objSearchRun.PageSize);
             long rowStart = Convert.ToInt32(objSearchRun.RowStart);
-            long catId = objSearchRun.CatId; 
+            long catId = objSearchRun.CatId;
             string sysEx = objSearchRun.SysEx;
-            int searchViewId = objSearchRun.ViewId; 
+            int searchViewId = objSearchRun.ViewId;
             string searchCatType;
             long claimCount;
             int fieldCount = 0;
@@ -175,8 +185,6 @@
             SearchAdditionalParameters objAdditionalParamters;
             List<IDictionary<string, object>> lstResponse;
             SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
-
-
             lstResponse = new List<IDictionary<string, object>>();
 
             if (rowStart == 0)
@@ -212,7 +220,7 @@
             objCache = new LocalCache(this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.ClientId, this.configuration, this.connectionStrings);
             objAdditionalParamters = new SearchAdditionalParameters
             {
-                UseEntityRole = this.SysSettingsGlobal.UseEntityRole.ToString()
+                UseEntityRole = this.SysSettingsGlobal.UseEntityRole.ToString(),
             };
             objSearchResultList = new Results();
             gridID = "search_" + searchViewId.ToString();
@@ -237,10 +245,11 @@
 
                 lstResponse.Add(objResponseJson);
             }
+
             searchCatType = catId switch
             {
                 ////Claim search
-                ConstGlobals.CLAIM_SEARCH => "claim",
+                ConstGlobals.CLAIMSEARCH => "claim",
                 _ => throw new Claims.ExceptionTypes.RMAppException("Search not identified"),
             };
             objSearchResultList.AdditionalParams = new SearchAdditionalParameters();
@@ -337,12 +346,12 @@
         {
             if (!string.IsNullOrEmpty(condition))
             {
-                if (this.WhereClause != string.Empty)
+                if (this.whereClause != string.Empty)
                 {
-                    this.WhereClause += " AND ";
+                    this.whereClause += " AND ";
                 }
 
-                this.WhereClause = this.WhereClause + " " + condition;
+                this.whereClause = this.whereClause + " " + condition;
             }
         }
 
@@ -353,7 +362,7 @@
             if (!this.tablelsadded.Contains(jointable))
             {
                 this.tablelsadded.Add(jointable);
-                this.FromClause += stemp;
+                this.fromClause += stemp;
             }
         }
 
@@ -363,7 +372,7 @@
             if (!this.tablelsadded.Contains(jointable.Trim()))
             {
                 this.tablelsadded.Add(jointable.Trim());
-                this.FromClause += stemp;
+                this.fromClause += stemp;
             }
         }
 
@@ -405,43 +414,29 @@
 
         private void AddClaimantinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables)
         {
-
             this.tablelist.Add("CLAIMANT");
             this.tablelist.Add("CLAIMANT_ENTITY");
             this.tablelist.Add("CLAIMANT_ATTORNEY");
             this.tablelist.Add("CLAIMANT_SUPP");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.CLAIM_ID", "CLAIMANT.CLAIM_ID", "CLAIMANT");
-
-
             this.tablelist.Add("CLAIMANT_ENTITY");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.CLAIMANT_EID", "CLAIMANT_ENTITY.ENTITY_ID", "ENTITY CLAIMANT_ENTITY");
-
-
             this.tablelist.Add("CLAIMANT_ATTORNEY");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.ATTORNEY_EID", "CLAIMANT_ATTORNEY.ENTITY_ID", "ENTITY CLAIMANT_ATTORNEY");
-
-
             this.tablelist.Add("CLAIMANT_SUPP");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIMANT.CLAIMANT_ROW_ID", "CLAIMANT_SUPP.CLAIMANT_ROW_ID", "CLAIMANT_SUPP");
         }
 
         private void AddAdjusterinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables)
         {
-
             this.tablelist.Add("ADJUSTER_ENTITY");
             this.tablelist.Add("ADJUST_DATED_TEXT");
             this.tablelist.Add("CLAIM_ADJ_SUPP");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.CLAIM_ID", "CLAIM_ADJUSTER.CLAIM_ID", "CLAIM_ADJUSTER");
-
-
             this.tablelist.Add("CLAIM_ADJ_SUPP");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_ADJUSTER.ADJ_ROW_ID", "CLAIM_ADJ_SUPP.ADJ_ROW_ID", "CLAIM_ADJ_SUPP");
-
-
             this.tablelist.Add("ADJUSTER_ENTITY");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_ADJUSTER.ADJUSTER_EID", "ADJUSTER_ENTITY.ENTITY_ID", "ENTITY ADJUSTER_ENTITY");
-
-
             this.tablelist.Add("ADJUST_DATED_TEXT");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_ADJUSTER.ADJ_ROW_ID", "ADJUST_DATED_TEXT.ADJ_ROW_ID", "ADJUST_DATED_TEXT");
         }
@@ -469,7 +464,6 @@
 
         private void AddUnitXclaiminClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, string criteria, LocalCache localCache)
         {
-
             this.tablelist.Add("UNIT_X_CLAIM");
             this.tablelist.Add("VEHICLE");
             this.tablelist.Add("UNIT_X_CLAIM_SUPP");
@@ -482,50 +476,31 @@
             this.tablelist.Add("UNTSALVAGE_OWNER_NAME");
             bool unitxclaimadded = this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.CLAIM_ID", "UNIT_X_CLAIM.CLAIM_ID", "UNIT_X_CLAIM");
 
-
             this.AddUnitXclaimQuotationinClaimSearch(arrLstDisplayTables, arrLstQueryTables, unitxclaimadded, criteria, localCache);
-
-
             this.tablelist.Add("POLICYHOLDER_ENTITY");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "UNIT_X_CLAIM.POLICYHOLDER_ENTITY", "POLICYHOLDER_ENTITY.ENTITY_ID", "ENTITY POLICYHOLDER_ENTITY");
-
-
             this.tablelist.Add("COMPANY_ENTITY");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "UNIT_X_CLAIM.COMPANY", "COMPANY_ENTITY.ENTITY_ID", "ENTITY COMPANY_ENTITY");
-
-
             this.tablelist.Add("VEHICLE");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "UNIT_X_CLAIM.UNIT_ID", "VEHICLE.UNIT_ID", "VEHICLE");
-
-
             this.tablelist.Add("UNIT_X_CLAIM_SUPP");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "UNIT_X_CLAIM.UNIT_ROW_ID", "UNIT_X_CLAIM_SUPP.UNIT_ROW_ID", "UNIT_X_CLAIM_SUPP");
-
-
             this.tablelist.Add("VEHICLE_ENTITY");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "UNIT_X_CLAIM.DRIVER_EID", "VEHICLE_ENTITY.ENTITY_ID", "ENTITY VEHICLE_ENTITY");
-
-            AddUnitSalvageinClaimSearch(arrLstDisplayTables, arrLstQueryTables);
+            this.AddUnitSalvageinClaimSearch(arrLstDisplayTables, arrLstQueryTables);
         }
 
         private void AddUnitSalvageinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables)
         {
-
             this.tablelist.Add("SALVAGE_UNIT");
             this.tablelist.Add("UNITSALVAGE_INPOSS_NAME");
             this.tablelist.Add("UNITSALVAGE_YARD_ADD");
             this.tablelist.Add("UNTSALVAGE_OWNER_NAME");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "UNIT_X_CLAIM.PARENT_ID", "UNIT_X_CLAIM.UNIT_ROW_ID", "SALVAGE SALVAGE_UNIT", " SALVAGE_UNIT.PARENT_NAME = 'UnitXClaim'");
-
-
             this.tablelist.Add("SALVAGE_UNIT");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "SALVAGE_UNIT.BUYER_EID", "UNTSALVAGE_OWNER_NAME.ENTITY_ID", "ENTITY UNTSALVAGE_OWNER_NAME");
-
-
             this.tablelist.Add("SALVAGE_UNIT");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "SALVAGE_UNIT.POSSESSION_OF", "UNITSALVAGE_INPOSS_NAME.ENTITY_ID", "ENTITY UNITSALVAGE_INPOSS_NAME");
-
-
             this.tablelist.Add("SALVAGE_UNIT");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "SALVAGE_UNIT.SALVAGE_YARD_ADDR_ID", "UNITSALVAGE_YARD_ADD.ADDRESS_ID", "ENTITY_X_ADDRESSES UNITSALVAGE_YARD_ADD");
         }
@@ -533,8 +508,6 @@
         private void AddPropertyQuotationinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables)
         {
             SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
-
-
             if (((objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_X_PROPERTY") && objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "CLAIM_X_QUOTATION"))
                     || (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_X_PROPERTY") && objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "CLAIM_QUOTATIONS_DETAILS"))
                     || (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_X_PROPERTY") && objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "QUOTATION_SUPP"))
@@ -542,7 +515,7 @@
                     || (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_X_PROPERTY") && objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_QUOTATIONS_DETAILS"))
                     || (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_X_PROPERTY") && objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "QUOTATION_SUPP")))
 
-                   && !(objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_X_QUOTATION")))
+                   && !objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_X_QUOTATION"))
             {
                 this.CreateInnerJoin("CLAIM.CLAIM_ID", "CLAIM_X_QUOTATION.CLAIM_ID", "CLAIM_X_QUOTATION");
             }
@@ -550,21 +523,16 @@
 
         private void AddPropertyinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables)
         {
-
             this.tablelist.Add("CLAIM_X_PROPERTY");
             this.tablelist.Add("PROPERTY_UNIT");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.PROP_ROW_ID", "CLAIM_X_PROPERTY.PROP_ROW_ID", "CLAIM_X_PROPERTY");
-
-
             this.tablelist.Add("PROPERTY_UNIT");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "PROPERTY_UNIT.PROPERTY_ID", "PROPERTY_UNIT.PROPERTY_ID", "PROPERTY_UNIT");
-
             this.AddPropertyQuotationinClaimSearch(arrLstDisplayTables, arrLstQueryTables);
         }
 
         private void AddPropertyLossinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables)
         {
-
             this.tablelist.Add("PROPERTY_OWNER_NAME");
             this.tablelist.Add("CLAIM_X_PROPERTYINVOLVED");
             this.tablelist.Add("CLAIM_X_PROPERTYLOSS_SUPP");
@@ -572,36 +540,22 @@
             this.tablelist.Add("PROPERTY_PHOLDER_NAME");
             this.tablelist.Add("CLAIM_X_PROPERTYLOSS");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.CLAIM_ID", "CLAIM_X_PROPERTYLOSS.CLAIM_ID", "CLAIM_X_PROPERTYLOSS");
-
-
-
             this.tablelist.Add("PROPERTY_OWNER_NAME");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_X_PROPERTYLOSS.OWNER", "PROPERTY_OWNER_NAME.ENTITY_ID", "ENTITY PROPERTY_OWNER_NAME");
-
-
             this.tablelist.Add("PROPERTY_PHOLDER_NAME");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_X_PROPERTYLOSS.POLICYHOLDER", "PROPERTY_PHOLDER_NAME.ENTITY_ID", "ENTITY PROPERTY_PHOLDER_NAME");
-
-
-
             this.tablelist.Add("CLAIM_X_PROPERTYLOSS_SUPP");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_X_PROPERTYLOSS.ROW_ID", "CLAIM_X_PROPERTYLOSS_SUPP.ROW_ID", "CLAIM_X_PROPERTYLOSS_SUPP");
-
-
             this.tablelist.Add("CLAIM_X_PROPERTYINVOLVED");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_X_PROPERTYLOSS.ROW_ID", "CLAIM_X_PROPERTYINVOLVED.ROW_ID", "CLAIM_X_PROPERTYINVOLVED");
-
-            AddPropertySalvageinClaimSearch(arrLstDisplayTables, arrLstQueryTables);
-
+            this.AddPropertySalvageinClaimSearch(arrLstDisplayTables, arrLstQueryTables);
         }
 
         private void AddPropertySalvageinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables)
         {
-
             this.tablelist.Add("SALVAGE");
             this.tablelist.Add("PROPSALVAGE_OWNER_NAME");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_X_PROPERTYLOSS.ROW_ID", "SALVAGE.PARENT_ID", "SALVAGE", " SALVAGE.PARENT_NAME = 'ClaimXPropertyLoss'");
-
             this.tablelist.Add("PROPSALVAGE_OWNER_NAME");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "SALVAGE.BUYER_EID", "PROPSALVAGE_OWNER_NAME.ENTITY_ID", "ENTITY PROPSALVAGE_OWNER_NAME");
         }
@@ -614,17 +568,13 @@
             this.tablelist.Add("LITIGATION_SUPP");
             this.tablelist.Add("EXPERT_ENTITY");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.CLAIM_ID", "CLAIM_X_LITIGATION.CLAIM_ID", "CLAIM_X_LITIGATION");
-
             this.tablelist.Add("LIT_ATTORNEY");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "LIT_ATTORNEY.ENTITY_ID", "CLAIM_X_LITIGATION.CO_ATTORNEY_EID", "ENTITY LIT_ATTORNEY");
-
             this.tablelist.Add("EXPERT");
             this.tablelist.Add("EXPERT_ENTITY");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_X_LITIGATION.LITIGATION_ROW_ID", "EXPERT.LITIGATION_ROW_ID", "EXPERT");
-
             this.tablelist.Add("EXPERT_ENTITY");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "EXPERT_ENTITY.ENTITY_ID", "EXPERT.EXPERT_EID", "ENTITY EXPERT_ENTITY");
-
             this.tablelist.Add("LITIGATION_SUPP");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_X_LITIGATION.LITIGATION_ROW_ID", "LITIGATION_SUPP.LITIGATION_ROW_ID", "LITIGATION_SUPP");
         }
@@ -633,8 +583,6 @@
         {
             this.tablelist.Add("COMMENTS_TEXTCLAIM");
             bool bcommentsadded = this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.CLAIM_ID", "COMMENTS_TEXTCLAIM.ATTACH_RECORDID", "COMMENTS_TEXT COMMENTS_TEXTCLAIM");
-
-
             if (bcommentsadded)
             {
                 string temp = string.Empty;
@@ -672,13 +620,11 @@
                 this.AppendWhereClause(" COMMENTS_TEXTCLAIM.ATTACH_TABLE LIKE 'CLAIM'  ");
                 this.AppendWhereClause(temp);
             }
-
         }
 
         private void AddProgressNotesinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, ref string queryFields)
         {
             SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
-
             if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "CLAIM_PRG_NOTE"))
             {
                 this.CreateInnerJoin("CLAIM.CLAIM_ID", "CLAIM_PRG_NOTE.CLAIM_ID", "CLAIM_PRG_NOTE");
@@ -782,7 +728,6 @@
 
         private void AddSubrogationinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables)
         {
-
             this.tablelist.Add("CLAIM_X_SUBRO");
             this.tablelist.Add("SUBRO_SPECIALIST_ENTITY");
             this.tablelist.Add("SUBRO_ADVPARTY_ENTITY");
@@ -1158,7 +1103,6 @@
 
         private void AddPIInSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables)
         {
-
             this.tablelist.Add("PI_ENTITY");
             this.tablelist.Add("PI_SUPP");
             this.tablelist.Add("PI_X_BODY_PART");
@@ -1187,7 +1131,6 @@
             this.tablelist.Add("PERSON_INVOLVED");
 
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "PERSON_INVOLVED.EVENT_ID", "EVENT.EVENT_ID", "PERSON_INVOLVED");
-
         }
 
         private void AddEventinSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, ref string criteriaQuery)
@@ -1222,7 +1165,7 @@
             SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
 
             if ((objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "PI_SUPP") && !objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "PI_SUPP")) ||
-                     objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "PI_ENTITY") || (objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "PERSON_INVOLVED")))
+                     objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "PI_ENTITY") || objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "PERSON_INVOLVED"))
             {
                 personInvIncluded = true;
             }
@@ -1253,14 +1196,12 @@
                 objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "STAFF_CERTS") ||
                 objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "PAT_PRI_PHYS"))
             {
-
                 this.CreateOuterJoin("CLAIM.CLAIM_ID", "CLAIM_X_LITIGATION.CLAIM_ID", "CLAIM_X_LITIGATION ");
                 this.CreateOuterJoin("CLAIM.CLAIM_ID", "CLAIM_X_POLICY.CLAIM_ID", "CLAIM_X_POLICY");
             }
 
-            if (personInvIncluded && this.FromClause.IndexOf("PERSON_INVOLVED") < 0)
+            if (personInvIncluded && this.fromClause.IndexOf("PERSON_INVOLVED") < 0)
             {
-
                 this.CreateOuterJoin("PERSON_INVOLVED.EVENT_ID", "EVENT.EVENT_ID", "PERSON_INVOLVED");
                 StringBuilder stringBuilder = new StringBuilder();
                 stringBuilder.Append(" ( ( UPPER(PERSON_INVOLVED.PARENT_TABLE_NAME) = '" + Globalization.PIParentComponent.CLAIM_X_LITIGATION + "' AND PERSON_INVOLVED.PARENT_ROW_ID = CLAIM_X_LITIGATION.LITIGATION_ROW_ID )");
@@ -1269,7 +1210,6 @@
                 stringBuilder.Append(" OR ( UPPER(PERSON_INVOLVED.PARENT_TABLE_NAME) = '" + Globalization.PIParentComponent.EVENT + "' AND PERSON_INVOLVED.PARENT_ROW_ID = EVENT.EVENT_ID ) )");
                 this.AppendWhereClause(stringBuilder.ToString());
             }
-
         }
 
         private void AddSuppMultiValueinSearch(List<string> arrLstDisplayTables, string searchcatname)
@@ -1310,17 +1250,14 @@
             justFieldNames = justFieldNames.Replace("ADJUSTER_ENTITY.ADJUSTER_TYPE", "CLAIM_ADJUSTER.ADJUSTER_TYPE");
 
             justFieldNames = justFieldNames.Replace("ADJUSTER_ENTITY.ADJUSTER_STATUS_CODE", "CLAIM_ADJUSTER.ADJUSTER_STATUS_CODE");
-
-
-            if (this.WhereClause.Contains("EVENT.EVENT_DESCRIPTION LIKE N'"))
+            if (this.whereClause.Contains("EVENT.EVENT_DESCRIPTION LIKE N'"))
             {
-                this.WhereClause = this.WhereClause.Replace("EVENT.EVENT_DESCRIPTION LIKE N'", "EVENT.EVENT_DESCRIPTION LIKE '%");
+                this.whereClause = this.whereClause.Replace("EVENT.EVENT_DESCRIPTION LIKE N'", "EVENT.EVENT_DESCRIPTION LIKE '%");
             }
-            this.WhereClause = this.WhereClause.Replace("ADJUSTER_ENTITY.CURRENT_ADJ_FLAG", "CLAIM_ADJUSTER.CURRENT_ADJ_FLAG");
-            this.WhereClause = this.WhereClause.Replace("ADJUSTER_ENTITY.ADJUSTER_TYPE", "CLAIM_ADJUSTER.ADJUSTER_TYPE");
-            this.WhereClause = this.WhereClause.Replace("ADJUSTER_ENTITY.ADJUSTER_STATUS_CODE", "CLAIM_ADJUSTER.ADJUSTER_STATUS_CODE");
 
-
+            this.whereClause = this.whereClause.Replace("ADJUSTER_ENTITY.CURRENT_ADJ_FLAG", "CLAIM_ADJUSTER.CURRENT_ADJ_FLAG");
+            this.whereClause = this.whereClause.Replace("ADJUSTER_ENTITY.ADJUSTER_TYPE", "CLAIM_ADJUSTER.ADJUSTER_TYPE");
+            this.whereClause = this.whereClause.Replace("ADJUSTER_ENTITY.ADJUSTER_STATUS_CODE", "CLAIM_ADJUSTER.ADJUSTER_STATUS_CODE");
             justFieldNames = justFieldNames.Replace("ADJUSTER_ENTITY.CURRENT_ADJ_FLAG", "CLAIM_ADJUSTER.CURRENT_ADJ_FLAG");
             justFieldNames = justFieldNames.Replace("ADJUSTER_ENTITY.ADJUSTER_TYPE", "CLAIM_ADJUSTER.ADJUSTER_TYPE");
             justFieldNames = justFieldNames.Replace("ADJUSTER_ENTITY.ADJUSTER_STATUS_CODE", "CLAIM_ADJUSTER.ADJUSTER_STATUS_CODE");
@@ -1343,14 +1280,11 @@
         /// <summary>
         /// Gets the result string.
         /// </summary>
-        /// <param name="pageNumber">The page number.</param>
-        /// <param name="objConn">The object connection.</param>
-        /// <param name="from">From query.</param>
-        /// <param name="fieldNames">The field names.</param>
-        /// <param name="whereResult">The where result.</param>
-        /// <param name="orderBy">The order by.</param>
-        /// <param name="hipaaColumn">The column.</param>
-        /// <returns>Result string</returns>
+        /// <param name="objSearchRun">objSearchRun.</param>
+        /// <param name="fieldNames">ThefieldNames.</param>
+        /// <param name="orderByList">orderByList.</param>
+        /// <param name="hipaaColumn">hipaaColumn.</param>
+        /// <returns>Result string.</returns>
         private string GetResultString(SearchRun objSearchRun, string fieldNames, List<Tuple<string, string>> orderByList, string hipaaColumn)
         {
             int countExtra = 0;
@@ -1380,7 +1314,7 @@
             }
 
             fieldNames = objSearchResultsHelper.ReplaceFieldName(fieldNames);
-            string sqlQuery1 = objSearchResultsHelper.PrepareOtherTempSQL(fieldNames, orderBy, rowStart, rowEnd, this.FromClause, this.WhereClause, this.PrintSearch);
+            string sqlQuery1 = objSearchResultsHelper.PrepareOtherTempSQL(fieldNames, orderBy, rowStart, rowEnd, this.fromClause, this.whereClause, this.PrintSearch);
             StringBuilder objSB = new StringBuilder();
 
             using (LocalCache objCache = new LocalCache(this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.ClientId, this.configuration, this.connectionStrings))
@@ -1400,8 +1334,8 @@
 
             if (rowStart >= 1)
             {
-                string sqlCount = "SELECT COUNT(1) FROM " + this.FromClause + " WHERE " + this.WhereClause;
-                this.TotalRecords = Conversion.ConvertStrToLong(Conversion.ConvertObjToStr((DbFactory.ExecuteScalar(this.userLogin.objRiskmasterDatabase.ConnectionString, sqlCount))));
+                string sqlCount = "SELECT COUNT(1) FROM " + this.fromClause + " WHERE " + this.whereClause;
+                this.TotalRecords = Conversion.ConvertStrToLong(Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(this.userLogin.objRiskmasterDatabase.ConnectionString, sqlCount)));
             }
 
             objSearchRun.TotalRecords = this.TotalRecords.ToString();
@@ -1420,7 +1354,7 @@
             {
                 if (arrlstArray[bound].ToString().IndexOf("SUPP_MULTI_VALUE") != -1)
                 {
-                    this.FromClause = string.IsNullOrEmpty(this.FromClause) ? arrlstArray[bound].ToString() : this.FromClause + "," + arrlstArray[bound];
+                    this.fromClause = string.IsNullOrEmpty(this.fromClause) ? arrlstArray[bound].ToString() : this.fromClause + "," + arrlstArray[bound];
                     this.AppendWhereClause(field + " = " + arrlstArray[bound].ToString().Substring(17) + ".RECORD_ID");
                 }
             }
@@ -1475,6 +1409,7 @@
                         {
                             sql.Append(" OR CLAIM.LINE_OF_BUS_CODE= " + lineOfBussiness);
                         }
+
                         continue;
                     }
 
@@ -1489,6 +1424,5 @@
 
             return sql.ToString();
         }
-
     }
 }

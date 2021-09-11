@@ -1,3 +1,7 @@
+// <copyright file="SearchAdaptor.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
 namespace Search.Infrastructure.Adaptors
 {
     using Claims.Models;
@@ -8,15 +12,21 @@ namespace Search.Infrastructure.Adaptors
     using Search.Infrastructure.Helpers;
 
     /// <summary>
-    /// The Adaptor Class
+    /// The Adaptor Class.
     /// </summary>
     public class SearchAdaptor
     {
-
         private readonly IConfiguration configuration;
         private readonly ConnectionStrings connectionStrings;
-
         private readonly UserLogin userLogin;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SearchAdaptor"/> class.
+        /// SearchAdaptor.
+        /// </summary>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
         public SearchAdaptor(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings)
         {
             this.configuration = configuration;
@@ -28,7 +38,7 @@ namespace Search.Infrastructure.Adaptors
         /// Gets results data information.
         /// </summary>
         /// <param name="outSearchRun">SearchRun.</param>
-        /// <param name="start">row start</param>
+        /// <param name="start">row start.</param>
         /// <param name="parentSysFormName">Parent SysFormName.</param>
         /// <param name="isPayAdvanceSearch">Pay Advance Search.</param>
         /// <returns>Out Results.</returns>
@@ -68,11 +78,17 @@ namespace Search.Infrastructure.Adaptors
             else
             {
                 if (string.IsNullOrEmpty(outSearchRun.FormName))
+                {
                     outSearchRun.TableRestrict = string.Empty;
+                }
                 else if (outSearchRun.FormName.ToLower() == "entity" || outSearchRun.FormName.ToLower() == "orghierarchy" || outSearchRun.FormName.ToLower() == "entitymaint")
+                {
                     outSearchRun.TableRestrict = string.Empty;
+                }
                 else
+                {
                     outSearchRun.TableRestrict = outSearchRun.FormName;
+                }
 
                 if (!string.IsNullOrEmpty(outSearchRun.FormName) && outSearchRun.FormName.ToLower() == "employee")
                 {

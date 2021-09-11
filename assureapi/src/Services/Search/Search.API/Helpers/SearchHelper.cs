@@ -1,5 +1,10 @@
-﻿namespace Search.API.Helpers
+﻿// <copyright file="SearchHelper.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+namespace Search.API.Helpers
 {
+    using System;
+    using System.Collections.Generic;
     using Claims.Common;
     using Claims.Models;
     using Claims.Security;
@@ -7,11 +12,9 @@
     using Microsoft.AspNetCore.Routing;
     using Microsoft.Extensions.Configuration;
     using Search.Application.Models;
-    using System;
-    using System.Collections.Generic;
-    using Search.Infrastructure.Interface;
     using Search.Infrastructure.Adaptors;
     using Search.Infrastructure.Helpers;
+    using Search.Infrastructure.Interface;
 
     /// <summary>
     /// SearchHelper class.
@@ -35,15 +38,16 @@
         /// <summary>
         /// GetSearchResults.
         /// </summary>
-        /// <param name="objSearchRun">objSearchRun</param>
-        /// <param name="httpRequest">httpRequest</param>
-        /// <param name="userLogin">userLogin</param>
-        /// <param name="configuration">configuration</param>
-        /// <param name="connectionStrings">connectionStrings</param>
+        /// <param name="objSearchRun">objSearchRun.</param>
+        /// <param name="httpRequest">httpRequest.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <param name="formname">formname.</param>
         /// <returns>Seach Results.</returns>
         public ApiResponse<Results> GetSearchResults(SearchRun objSearchRun, HttpRequest httpRequest, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname)
         {
-            int start = 0;
+            int start;
             string sortColumn = string.Empty;
             SearchResult result = new SearchResult();
             SearchAdaptor objSearchAdaptor = new SearchAdaptor(userLogin, configuration, connectionStrings);
@@ -98,13 +102,14 @@
         /// search form options.
         /// </summary>
         /// <param name="userLogin">userLogin.</param>
+        /// <param name="httpRequest">httpRequest.</param>
         /// <param name="configuration">configuration.</param>
         /// <param name="connectionStrings">connectionStrings.</param>
         /// <param name="formname">formname.</param>
         /// <returns>dynamic.</returns>
         public dynamic SearchFormOptions(UserLogin userLogin, HttpRequest httpRequest, IConfiguration configuration, ConnectionStrings connectionStrings, string formname)
         {
-            SearchOptions objSearchOptions = new SearchOptions(configuration, connectionStrings, userLogin, httpContextAccessor, linkGenerator);
+            SearchOptions objSearchOptions = new SearchOptions(configuration, connectionStrings, userLogin, this.httpContextAccessor, this.linkGenerator);
             return objSearchOptions.SearchFormOptions(formname, httpRequest);
         }
 
@@ -177,12 +182,13 @@
             {
                 case "CLAIMS":
                 case "CLAIM":
-                    catID = ConstGlobals.CLAIM_SEARCH;
+                    catID = ConstGlobals.CLAIMSEARCH;
                     formname = "CLAIM";
                     break;
                 default:
                     break;
             }
+
             return catID;
         }
     }

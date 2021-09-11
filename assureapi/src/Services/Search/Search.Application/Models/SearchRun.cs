@@ -1,10 +1,14 @@
-﻿using Newtonsoft.Json;
-using System.Collections.Generic;
+﻿// <copyright file="SearchRun.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
 
 namespace Search.Application.Models
 {
+    using System.Collections.Generic;
+    using Newtonsoft.Json;
+
     /// <summary>
-    /// Model describing search fields/display fields of a search
+    /// Model describing search fields/display fields of a search.
     /// </summary>
     public class SearchRun
     {
@@ -16,8 +20,8 @@ namespace Search.Application.Models
         /// </value>
         [JsonIgnore]
         public string PageNo { get; set; }
-		
-		 /// <summary>
+
+        /// <summary>
         /// Gets or sets the row Start.
         /// </summary>
         /// <value>
@@ -69,7 +73,7 @@ namespace Search.Application.Models
         /// The sort column.
         /// </value>
         [JsonIgnore]
-        public string SortColumn { get; set; } 
+        public string SortColumn { get; set; }
 
         /// <summary>
         /// Gets or sets the type of the field.
@@ -79,7 +83,6 @@ namespace Search.Application.Models
         /// </value>
         public int ViewId { get; set; }
 
-
         /// <summary>
         /// Gets or sets the type of the field.
         /// </summary>
@@ -87,7 +90,6 @@ namespace Search.Application.Models
         /// The type of the field.
         /// </value>
         public int CatId { get; set; }
-
 
         /// <summary>
         /// Gets or sets the view Name.
@@ -106,6 +108,7 @@ namespace Search.Application.Models
         /// </value>
         [JsonIgnore]
         public string FormName { get; set; }
+
         /// <summary>
         /// Gets or sets the type of the field.
         /// </summary>
@@ -129,7 +132,7 @@ namespace Search.Application.Models
         /// The code field restrict identifier.
         /// </value>
         public string CodeFieldRestrictId { get; set; }
-    
+
         /// <summary>
         /// Gets or sets the system ex.
         /// </summary>
@@ -137,7 +140,7 @@ namespace Search.Application.Models
         /// The system ex.
         /// </value>
         public string SysEx { get; set; }
-    
+
         /// <summary>
         /// Gets or sets the table identifier.
         /// </summary>
@@ -162,7 +165,7 @@ namespace Search.Application.Models
         /// </value>
         [JsonIgnore]
         public string SortFields { get; set; }
-      
+
         /// <summary>
         /// Gets or sets the search fields.
         /// </summary>
@@ -180,7 +183,6 @@ namespace Search.Application.Models
         /// </value>
         [JsonProperty(Required = Required.Always)]
         public List<Field> DisplayFields { get; set; }
-     
 
         /// <summary>
         /// Gets or sets the name of the search.
@@ -217,8 +219,7 @@ namespace Search.Application.Models
         [JsonIgnore]
         public string SearchQueryFields { get; set; }
 
-        #region Properties that not used as of now
-
+        // Properties that not used as of now
 
         /// <summary>
         /// Gets or sets the type of the field.
@@ -228,6 +229,7 @@ namespace Search.Application.Models
         /// </value>
         [JsonIgnore]
         public string UseFullEntitySearch { get; set; }
+
         /// <summary>
         /// Gets or sets the default search.
         /// </summary>
@@ -308,6 +310,7 @@ namespace Search.Application.Models
         /// </value>
         [JsonIgnore]
         public string SetToDefault { get; set; }
+
         /// <summary>
         /// Gets or sets the allow policy search.
         /// </summary>
@@ -325,6 +328,7 @@ namespace Search.Application.Models
         /// </value>
         [JsonIgnore]
         public string LangId { get; set; }
+
         /// <summary>
         /// Gets or sets the pi parent comp.
         /// </summary>
@@ -351,6 +355,7 @@ namespace Search.Application.Models
         /// </value>
         [JsonIgnore]
         public string Views { get; set; }
+
         /// <summary>
         /// Gets or sets the event date.
         /// </summary>
@@ -386,6 +391,7 @@ namespace Search.Application.Models
         /// </value>
         [JsonIgnore]
         public string Filter { get; set; }
+
         /// <summary>
         /// Gets or sets the row identifier.
         /// </summary>
@@ -423,13 +429,14 @@ namespace Search.Application.Models
         public string IfBack { get; set; }
 
         /// <summary>
-        /// Gets or sets the name of the form.
+        /// Gets or sets a value indicating whether gets or sets the name of the form.
         /// </summary>
         /// <value>
         /// The name of the form.
         /// </value>
         [JsonIgnore]
         public bool IsPayAdvanceSearch { get; set; }
+
         /// <summary>
         /// Gets or sets the type of the field.
         /// </summary>
@@ -438,6 +445,7 @@ namespace Search.Application.Models
         /// </value>
         [JsonIgnore]
         public int UserId { get; set; }
+
         /// <summary>
         /// Gets or sets the type of the field.
         /// </summary>
@@ -446,7 +454,7 @@ namespace Search.Application.Models
         /// </value>
         [JsonIgnore]
         public int GroupId { get; set; }
-     
+
         /// <summary>
         /// Gets or sets the type of the field.
         /// </summary>
@@ -480,7 +488,7 @@ namespace Search.Application.Models
         /// The type of the field.
         /// </value>
         [JsonIgnore]
-        public string PageId { get; set; }//remove as no ref found
+        public string PageId { get; set; } // remove as no ref found
 
         /// <summary>
         /// Gets or sets the type of the field.
@@ -489,7 +497,7 @@ namespace Search.Application.Models
         /// The type of the field.
         /// </value>
         [JsonIgnore]
-        public string ScreenFlag { get; set; }//remove as no ref found
+        public string ScreenFlag { get; set; } // remove as no ref found
 
         /// <summary>
         /// Gets or sets a value indicating whether.
@@ -517,9 +525,5 @@ namespace Search.Application.Models
         /// </value>
         [JsonIgnore]
         public string InProcess { get; set; }
-        #endregion
-
     }
-
-
 }

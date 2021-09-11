@@ -1,5 +1,16 @@
-﻿namespace Search.Infrastructure.Helpers
+﻿// <copyright file="SearchResultsHelper.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace Search.Infrastructure.Helpers
 {
+    using System;
+    using System.Collections;
+    using System.Collections.Generic;
+    using System.Data;
+    using System.Linq;
+    using System.Text;
+    using System.Text.RegularExpressions;
     using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
@@ -9,20 +20,22 @@
     using Claims.Settings;
     using Microsoft.Extensions.Configuration;
     using Search.API.Helpers;
-    using System;
-    using System.Collections;
-    using System.Collections.Generic;
-    using System.Data;
-    using System.Linq;
-    using System.Text;
-    using System.Text.RegularExpressions;
 
+    /// <summary>
+    /// SearchResultsHelper class.
+    /// </summary>
     internal class SearchResultsHelper
     {
         private readonly UserLogin userLogin;
         private readonly IConfiguration configuration;
         private readonly ConnectionStrings connectionStrings;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SearchResultsHelper"/> class.
+        /// </summary>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <param name="userLogin">userLogin.</param>
         internal SearchResultsHelper(IConfiguration configuration, ConnectionStrings connectionStrings, UserLogin userLogin)
         {
             this.configuration = configuration;
@@ -32,6 +45,9 @@
             this.DbConnection = DbFactory.GetDbConnection(userLogin.objRiskmasterDatabase.ConnectionString);
         }
 
+        /// <summary>
+        /// Gets or sets sysSettingsGlobal.
+        /// </summary>
         internal SysSettings SysSettingsGlobal { get; set; }
 
         /// <summary>
@@ -43,6 +59,7 @@
         /// Gets or sets the Database Type.
         /// </summary>
         internal string DatabaseType { get; set; }
+
         /// <summary>
         /// Replaces the special character to words.
         /// </summary>
@@ -66,6 +83,12 @@
         {
             this.DbConnection.ExecuteNonQuery(this.PrepareTempSQL(sqlQuery));
         }
+
+        /// <summary>
+        /// PrepareTempSQL.
+        /// </summary>
+        /// <param name="sqlQuery">sqlQuery.</param>
+        /// <returns>string.</returns>
         internal string PrepareTempSQL(string sqlQuery)
         {
             int position;
@@ -101,7 +124,7 @@
 
             ////Alter Index names on Oracle
 
-            if (this.DatabaseType == Constants.DB_ORACLE && (temp.Substring(0, 13) == "CREATE INDEX " && (temp.Substring(13, 1)) != " "))
+            if (this.DatabaseType == Constants.DB_ORACLE && (temp.Substring(0, 13) == "CREATE INDEX " && temp.Substring(13, 1) != " "))
             {
                 int index = temp.IndexOf("ON");
                 string name = string.Empty;
@@ -139,18 +162,25 @@
             querySql.Append(" ORDER BY CODES.SHORT_CODE,CODES_TEXT.CODE_DESC");
             dictParams = new Dictionary<string, object>
             {
-                { "TableID", tableId }
+                { "TableID", tableId },
             };
             return DbFactory.ExecuteDataSet(connectString, querySql.ToString(), dictParams, this.userLogin.ClientId);
         }
 
-
+        /// <summary>
+        /// DeleteOracleTables.
+        /// </summary>
+        /// <param name="sqlQuery">sqlQuery.</param>
         internal void DeleteOracleTables(string sqlQuery)
         {
             using DbConnection objconn = DbFactory.GetDbConnection(this.userLogin.objRiskmasterDatabase.ConnectionString);
             objconn.ExecuteNonQuery(sqlQuery);
         }
 
+        /// <summary>
+        /// GetTempUserData.
+        /// </summary>
+        /// <param name="temp">temp.</param>
         internal void GetTempUserData(ref string temp)
         {
             int position = temp.IndexOf("[");
@@ -192,6 +222,11 @@
                 temp = temp.Replace("|", " ");
             }
         }
+
+        /// <summary>
+        /// CleanupSearchStoredProcOracle.
+        /// </summary>
+        /// <param name="tableName">tableName.</param>
         internal void CleanupSearchStoredProcOracle(string tableName)
         {
             DbCommand objCommand;
@@ -218,6 +253,18 @@
             ////deb
             objCommand.ExecuteNonQuery();
         }
+
+        /// <summary>
+        /// PrepareOtherTempSQL.
+        /// </summary>
+        /// <param name="fieldNames">fieldNames.</param>
+        /// <param name="orderby">orderby.</param>
+        /// <param name="startindex">startindex.</param>
+        /// <param name="endindex">endindex.</param>
+        /// <param name="fromClause">fromClause.</param>
+        /// <param name="whereClause">whereClause.</param>
+        /// <param name="printSearch">printSearch.</param>
+        /// <returns>string.</returns>
         internal string PrepareOtherTempSQL(string fieldNames, string orderby, long startindex, long endindex, string fromClause, string whereClause, bool printSearch)
         {
             string temp = "SELECT " + fieldNames + ", ROW_NUMBER() OVER( ORDER BY " + orderby + ")  RNO FROM " + fromClause + " WHERE " + whereClause;
@@ -229,10 +276,23 @@
 
             return "SELECT * FROM  (" + temp + " )  RESULTS WHERE RESULTS.RNO >= " + startindex + " AND RESULTS.RNO <= " + endindex;
         }
+
+        /// <summary>
+        /// ExistsInArray.
+        /// </summary>
+        /// <param name="p_arrlstArray">p_arrlstArray.</param>
+        /// <param name="p_sItem">p_sItem.</param>
+        /// <returns>bool.</returns>
         internal bool ExistsInArray(List<string> p_arrlstArray, string p_sItem)
         {
             return p_arrlstArray.Contains(p_sItem);
         }
+
+        /// <summary>
+        /// ReplaceFieldName.
+        /// </summary>
+        /// <param name="fieldnames">fieldnames.</param>
+        /// <returns>string.</returns>
         internal string ReplaceFieldName(string fieldnames)
         {
             fieldnames = fieldnames.Replace("FUNDS.PMT_CURRENCY_AMOUNT", "CONCAT( CONCAT( FUNDS.PMT_CURRENCY_AMOUNT , '_') , FUNDS.PMT_CURRENCY_CODE)");
@@ -240,6 +300,14 @@
             return fieldnames;
         }
 
+        /// <summary>
+        /// GetLinkOnCategoryId.
+        /// </summary>
+        /// <param name="catId">catId.</param>
+        /// <param name="arrClaimSpecificData">arrClaimSpecificData.</param>
+        /// <param name="fieldCount">fieldCount.</param>
+        /// <param name="objCache">objCache.</param>
+        /// <param name="objResponseJson">objResponseJson.</param>
         internal void GetLinkOnCategoryId(long catId, ref string[] arrClaimSpecificData, ref int fieldCount, LocalCache objCache, IDictionary<string, object> objResponseJson)
         {
             if (catId == 1 && arrClaimSpecificData[0] != string.Empty)
@@ -259,11 +327,11 @@
                         { "href", "/riskmasterapi/events/" + eventId + "/claim" + shortCode.ToLower().ToString() + "/" + claimId },
                         { "method", "GET" },
                         { "recordId", Convert.ToString(claimId) },
-                        { "rel", "claim" + shortCode.ToLower().ToString() }
+                        { "rel", "claim" + shortCode.ToLower().ToString() },
                     };
                     var lstLinks = new List<Dictionary<string, string>>
                     {
-                        properties
+                        properties,
                     };
                     objResponseJson["links"] = lstLinks;
                     objResponseJson["searchType"] = "claim";
@@ -271,6 +339,13 @@
             }
         }
 
+        /// <summary>
+        /// GetClaimFilters.
+        /// </summary>
+        /// <param name="sql">sql.</param>
+        /// <param name="arr">arr.</param>
+        /// <param name="lineOfBussiness">lineOfBussiness.</param>
+        /// <param name="addBracket">addBracket.</param>
         internal void GetClaimFilters(StringBuilder sql, string[,] arr, string lineOfBussiness, ref int addBracket)
         {
             StringBuilder typeFilter = new StringBuilder();
@@ -299,6 +374,13 @@
             }
         }
 
+        /// <summary>
+        /// SettypeFilter.
+        /// </summary>
+        /// <param name="typeFilter1">typeFilter1.</param>
+        /// <param name="arr">arr.</param>
+        /// <param name="i">i.</param>
+        /// <param name="typeFilter2">typeFilter2.</param>
         internal void SettypeFilter(ref StringBuilder typeFilter1, string[,] arr, int i, ref StringBuilder typeFilter2)
         {
             if (arr[i, 0] == "0")
@@ -321,6 +403,15 @@
             typeFilter1.Append(arr[i, 0]);
         }
 
+        /// <summary>
+        /// Setsql.
+        /// </summary>
+        /// <param name="typeFilter">typeFilter.</param>
+        /// <param name="typeFilter1">typeFilter1.</param>
+        /// <param name="typeFilter2">typeFilter2.</param>
+        /// <param name="lineOfBussiness">lineOfBussiness.</param>
+        /// <param name="addBracket">addBracket.</param>
+        /// <param name="sql">sql.</param>
         internal void Setsql(StringBuilder typeFilter, StringBuilder typeFilter1, StringBuilder typeFilter2, string lineOfBussiness, ref int addBracket, ref StringBuilder sql)
         {
             StringBuilder claimLimitFilter = new StringBuilder();
@@ -353,6 +444,15 @@
             }
         }
 
+        /// <summary>
+        /// FormatDisplayField.
+        /// </summary>
+        /// <param name="moduleSpecificData">moduleSpecificData.</param>
+        /// <param name="col">col.</param>
+        /// <param name="arrlstFieldTypes">arrlstFieldTypes.</param>
+        /// <param name="objCache">objCache.</param>
+        /// <param name="langCode">langCode.</param>
+        /// <returns>string.</returns>
         internal string FormatDisplayField(string moduleSpecificData, int col, ArrayList arrlstFieldTypes, LocalCache objCache, string langCode = "1033")
         {
             string result = string.Empty;
@@ -435,6 +535,7 @@
                         {
                             isUser = true;
                         }
+
                         if (!isUser)
                         {
                             result = objCache.GetGroupName(Conversion.CastToType<int>(moduleSpecificData, out inSuccess), this.userLogin.DatabaseId);
@@ -453,6 +554,12 @@
             }
         }
 
+        /// <summary>
+        /// CaseORGH_LOOKUP.
+        /// </summary>
+        /// <param name="moduleSpecificData">moduleSpecificData.</param>
+        /// <param name="objCache">objCache.</param>
+        /// <returns>string.</returns>
         internal string CaseORGH_LOOKUP(string moduleSpecificData, LocalCache objCache)
         {
             string result;
@@ -469,6 +576,12 @@
             return result;
         }
 
+        /// <summary>
+        /// CaseENTITY.
+        /// </summary>
+        /// <param name="moduleSpecificData">moduleSpecificData.</param>
+        /// <param name="objCache">objCache.</param>
+        /// <returns>string.</returns>
         internal string CaseENTITY(string moduleSpecificData, LocalCache objCache)
         {
             string result;
@@ -480,6 +593,11 @@
             return result;
         }
 
+        /// <summary>
+        /// CaseSSN.
+        /// </summary>
+        /// <param name="moduleSpecificData">moduleSpecificData.</param>
+        /// <returns>string.</returns>
         internal string CaseSSN(string moduleSpecificData)
         {
             string result = string.Empty;
@@ -491,9 +609,16 @@
             {
                 result = moduleSpecificData.Replace("'", string.Empty);
             }
+
             return result;
         }
 
+        /// <summary>
+        /// CaseCODE_MULTILOOKUP.
+        /// </summary>
+        /// <param name="moduleSpecificData">moduleSpecificData.</param>
+        /// <param name="objCache">objCache.</param>
+        /// <returns>string.</returns>
         internal string CaseCODE_MULTILOOKUP(string moduleSpecificData, LocalCache objCache)
         {
             string result;
@@ -518,6 +643,11 @@
             return result;
         }
 
+        /// <summary>
+        /// CaseCURRENCY.
+        /// </summary>
+        /// <param name="moduleSpecificData">moduleSpecificData.</param>
+        /// <returns>string.</returns>
         internal string CaseCURRENCY(string moduleSpecificData)
         {
             string result = string.Empty;
@@ -545,7 +675,5 @@
 
             return result;
         }
-
-
     }
 }

@@ -1,4 +1,8 @@
-﻿namespace Search.Application.Models
+﻿// <copyright file="SearchView.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace Search.Application.Models
 {
     using Claims.Models;
 
@@ -28,7 +32,7 @@
         public string ViewDesc { get; set; }
 
         /// <summary>
-        /// Gets or Sets a value indicating wether search is marked as dynamic.
+        /// Gets or sets a value indicating whether gets or Sets a value indicating wether search is marked as dynamic.
         /// </summary>
         public bool IsDynamicSearch { get; set; }
 
@@ -37,5 +41,4 @@
         /// </summary>
         public Options Options { get; set; }
     }
-    
 }

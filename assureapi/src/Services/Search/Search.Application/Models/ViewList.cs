@@ -1,6 +1,11 @@
-﻿namespace Search.Application.Models
+﻿// <copyright file="ViewList.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace Search.Application.Models
 {
     using System.Collections.Generic;
+
     /// <summary>
     /// Search View List.
     /// </summary>

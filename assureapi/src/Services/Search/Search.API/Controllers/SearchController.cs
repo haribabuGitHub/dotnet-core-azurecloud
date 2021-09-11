@@ -1,6 +1,7 @@
-﻿/// <summary>
-/// SearchController.cs
-/// </summary>
+﻿// <copyright file="SearchController.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+/// <summary>
 namespace Search.API.Controllers
 {
     using System;
@@ -11,8 +12,8 @@ namespace Search.API.Controllers
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
-    using Search.Infrastructure.Interface;
     using Search.Application.Models;
+    using Search.Infrastructure.Interface;
 
     /// <summary>
     /// SearchController.
@@ -20,6 +21,35 @@ namespace Search.API.Controllers
     [ApiController]
     public class SearchController : ControllerBase
     {
+        private readonly ISearchHelper searchHelper;
+        private readonly ConnectionStrings connectionStringKeys;
+        private readonly IConfiguration configKeys;
+
+        /// <summary>
+        /// User Name.
+        /// </summary>
+        private string userName = string.Empty;
+
+        /// <summary>
+        /// Data source Name.
+        /// </summary>
+        private string dsnName = string.Empty;
+        private int? clientId;
+        private UserLogin userLogin = null;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SearchController"/> class.
+        /// </summary>
+        /// <param name="searchHelper">searchHelper.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStringProvider">connectionStringProvider.</param>
+        public SearchController(ISearchHelper searchHelper, IConfiguration configuration, IConnectionStringProvider connectionStringProvider)
+        {
+            this.searchHelper = searchHelper;
+            this.configKeys = configuration;
+            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
+        }
+
         /// <summary>
         /// Gets the userlogin.
         /// </summary>
@@ -97,35 +127,6 @@ namespace Search.API.Controllers
             }
         }
 
-        private readonly ISearchHelper searchHelper;
-        private readonly ConnectionStrings connectionStringKeys;
-        private readonly IConfiguration configKeys;
-
-        /// <summary>
-        /// User Name.
-        /// </summary>
-        private string userName = string.Empty;
-
-        /// <summary>
-        /// Data source Name.
-        /// </summary>
-        private string dsnName = string.Empty;
-        private int? clientId;
-        private UserLogin userLogin = null;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="SearchController"/> class.
-        /// </summary>
-        /// <param name="searchHelper">searchHelper.</param>
-        /// <param name="configuration">configuration.</param>
-        /// <param name="connectionStringProvider">connectionStringProvider.</param>
-        public SearchController(ISearchHelper searchHelper, IConfiguration configuration, IConnectionStringProvider connectionStringProvider)
-        {
-            this.searchHelper = searchHelper;
-            this.configKeys = configuration;
-            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
-        }
-
         /// <summary>
         /// Returns the search results.
         /// </summary>
@@ -182,7 +183,7 @@ namespace Search.API.Controllers
         /// <summary>
         /// Returns the search views options.
         /// </summary>
-        /// <param name="viewId">serach view id</param>
+        /// <param name="viewId">serach view id.</param>
         /// <returns>Search Results.</returns>
         [Route("{formname}/searchview/{viewId}", Name = "searchformviewoptions")]
         [HttpOptions]

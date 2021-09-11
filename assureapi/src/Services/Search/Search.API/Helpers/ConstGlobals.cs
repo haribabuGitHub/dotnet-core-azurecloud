@@ -1,28 +1,27 @@
-﻿// <copyright company="CSC" file="ConstGlobals.cs">
-// Copyright © 2016, CSC
-// [Copyright]
+﻿// <copyright file="ConstGlobals.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 namespace Search.API.Helpers
 {
     /// <summary>
-    /// Class declaring constants
+    /// Class declaring constants.
     /// </summary>
     public static class ConstGlobals
     {
         /// <summary>
-        ///Represents organizational hierarchy
-        /// </summary> 
-        public const int ORGHEI_SEARCH_PARAM = -3; 
-
-        /// <summary>
-        ///Represents organizational hierarchy
-        /// </summary> 
-        public const int CUSTOMHI_SEARCH_PARAM = -4;
-
-        /// <summary>
-        /// Claim search
+        /// Represents organizational hierarchy.
         /// </summary>
-        public const int CLAIM_SEARCH = 1; 
+        public const int OrgheiSearchParm = -3;
+
+        /// <summary>
+        /// Represents organizational hierarchy.
+        /// </summary>
+        /// public const int CUSTOMHISEARCHPARAM = -4;
+
+        /// <summary>
+        /// Claim search.
+        /// </summary>
+        public const int CLAIMSEARCH = 1;
 
         /// <summary>
         /// The partialmask.
@@ -30,131 +29,128 @@ namespace Search.API.Helpers
         public const int PARTIALMASK = 1220400602;
 
         /// <summary>
-        /// Event search
-        /// </summary> 
-        public const int EVENT_SEARCH = 2;
+        /// Event search.
+        /// </summary>
+        public const int EVENTSEARCH = 2;
 
         /// <summary>
-        /// Employee search
+        /// Employee search.
         /// </summary>
-        public const int EMPLOYEE_SEARCH = 3;
+        public const int EMPLOYEESEARCH = 3;
 
         /// <summary>
-        /// Entity search
+        /// Entity search.
         /// </summary>
-        public const int ENTITY_SEARCH = 4;
+        public const int ENTITYSEARCH = 4;
 
         /// <summary>
-        /// Vehicle search
+        /// Vehicle search.
         /// </summary>
-        public const int VEHICLE_SEARCH = 5;
+        public const int VEHICLESEARCH = 5;
 
         /// <summary>
-        /// Policy search
+        /// Policy search.
         /// </summary>
-        public const int POLICY_SEARCH = 6;
+        public const int POLICYSEARCH = 6;
 
         /// <summary>
-        /// Payment search
+        /// Payment search.
         /// </summary>
-        public const int PAYMENT_SEARCH = 7;
+        public const int PAYMENTSEARCH = 7;
 
         /// <summary>
-        /// Patient search
+        /// Patient search.
         /// </summary>
-        public const int PATIENT_SEARCH = 8;
+        public const int PATIENTSEARCH = 8;
 
         /// <summary>
-        /// Physician search
+        /// Physician search.
         /// </summary>
-        public const int PHYSICIAN_SEARCH = 9;
+        public const int PHYSICIANSEARCH = 9;
 
         /// <summary>
-        /// Medical Staff search
+        /// Medical Staff search.
         /// </summary>
-        public const int MED_STAFF_SEARCH = 10;
+        public const int MEDSTAFFSEARCH = 10;
 
         /// <summary>
-        /// Disability Plan search
+        /// Disability Plan search.
         /// </summary>
-        public const int DISP_PLAN_SEARCH = 11;
+        public const int DISPPLANSEARCH = 11;
 
         /// <summary>
-        /// Leave Plan search
+        /// Leave Plan search.
         /// </summary>
-        public const int LV_PLAN_SEARCH = 23;
+        public const int LVPLANSEARCH = 23;
 
         /// <summary>
-        /// Administrative Tracking search
+        /// Administrative Tracking search.
         /// </summary>
-        public const int AT_SEARCH = 20;
+        public const int ATSEARCH = 20;
 
         /// <summary>
-        /// Enhanced Policy Search
+        /// Enhanced Policy Search.
         /// </summary>
-        public const int ENHANCED_POLICY_SEARCH = 21;
+        public const int ENHANCEDPOLICYSEARCH = 21;
 
         /// <summary>
-        /// The property search
+        /// The property search.
         /// </summary>
-        public const int PROPERTY_SEARCH = 12;
+        public const int PROPERTYSEARCH = 12;
 
         /// <summary>
-        /// The diary search
+        /// The diary search.
         /// </summary>
-        public const int DIARY_SEARCH = 13;
+        public const int DIARYSEARCH = 13;
 
         /// <summary>
-        /// Catastrophe Search
+        /// Catastrophe Search.
         /// </summary>
-        public const int CATASTROPHE_SEARCH = 24;
+        public const int CATASTROPHESEARCH = 24;
 
         /// <summary>
-        /// Driver Search
+        /// Driver Search.
         /// </summary>
-        public const int DRIVER_SEARCH = 25;
+        public const int DRIVERSEARCH = 25;
 
         /// <summary>
-        /// The address search
+        /// The address search.
         /// </summary>
-        public const int ADDRESS_SEARCH = 26;
+        public const int ADDRESSSEARCH = 26;
 
         /// <summary>
-        /// The arbitration search
+        /// The arbitration search.
         /// </summary>
-        public const int ARBITRATION_SEARCH = 26;
-
-
-        /// <summary>
-        /// The Org. Hierarchy Search
-        /// </summary>
-        public const int ORGHIERARCH_SEARCH = 27;
+        public const int ARBITRATIONSEARCH = 26;
 
         /// <summary>
-        /// The Org. Hierarchy Search
+        /// The Org. Hierarchy Search.
         /// </summary>
-        public const int CUSTOMHIERARCH_SEARCH = 28;
+        public const int ORGHIERARCHSEARCH = 27;
 
         /// <summary>
-        /// The Client Program Search
+        /// The Org. Hierarchy Search.
         /// </summary>
-        public const int CLIENTPROGRAM_SEARCH = 29;
+        public const int CUSTOMHIERARCHSEARCH = 28;
 
         /// <summary>
-        /// The Bank Account Search
+        /// The Client Program Search.
         /// </summary>
-        public const int BANKACCOUNT_SEARCH = 30;
+        public const int CLIENTPROGRAMSEARCH = 29;
+
+        /// <summary>
+        /// The Bank Account Search.
+        /// </summary>
+        public const int BANKACCOUNTSEARCH = 30;
+
         /// <summary>
         /// The fullmask.
         /// </summary>
         public const int FULLMASK = 1220400601;
+
         /// <summary>
         /// The ismaskon.
         /// </summary>
         public const int ISMASKON = 1220400600;
-
-
-
-
     }
 }

@@ -1,4 +1,8 @@
-﻿namespace Search.Application.Models
+﻿// <copyright file="TableValue.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace Search.Application.Models
 {
     /// <summary>
     /// This is a Class.
