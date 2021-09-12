@@ -1,8 +1,11 @@
-﻿namespace Search.Application.Models
+﻿// <copyright file="Field.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace Search.Application.Models
 {
     using System.Collections.Generic;
     using Newtonsoft.Json;
-
 
     /// <summary>
     /// This is a Class.
@@ -19,13 +22,14 @@
         public string FieldType { get; set; }
 
         /// <summary>
-        /// Gets or sets the supplemental.
+        /// Gets or sets a value indicating whether gets or sets the supplemental.
         /// </summary>
         /// <value>
         /// The supplemental.
         /// </value>
         [JsonIgnore]
         public bool IsSupp { get; set; }
+
         /// <summary>
         /// Gets or sets the FieldLink.
         /// </summary>
@@ -193,7 +197,7 @@
         public string TabIndex { get; set; }
 
         /// <summary>
-        /// Gets or sets the Required.
+        /// Gets or sets a value indicating whether gets or sets the Required.
         /// </summary>
         /// <value>
         /// The  Required.
@@ -298,7 +302,7 @@
         public string UserGroups { get; set; }
 
         /// <summary>
-        /// Gets or sets the Group.
+        /// Gets or sets a value indicating whether gets or sets the Group.
         /// </summary>
         /// <value>
         /// The  Group.
@@ -307,7 +311,7 @@
         public bool Group { get; set; }
 
         /// <summary>
-        /// Gets or sets the User.
+        /// Gets or sets a value indicating whether gets or sets the User.
         /// </summary>
         /// <value>
         /// The  User.
@@ -316,10 +320,10 @@
         public bool User { get; set; }
 
         /// <summary>
-        /// Gets or sets the First.
+        /// Gets or sets a value indicating whether gets or sets the First.
         /// </summary>
         /// <value>
-        /// The  First.
+        /// Gets or Sets The  First.
         /// </value>
         [JsonIgnore]
         public bool First { get; set; }
@@ -332,5 +336,4 @@
         /// </value>
         public string SearchInputValue { get; set; }
     }
-
 }

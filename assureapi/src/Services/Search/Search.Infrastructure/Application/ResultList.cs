@@ -1,6 +1,14 @@
-﻿
+﻿// <copyright file="ResultList.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
 namespace Search.Infrastructure.Helpers
 {
+    using System;
+    using System.Collections;
+    using System.Collections.Generic;
+    using System.Text;
+    using System.Text.RegularExpressions;
     using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
@@ -11,11 +19,6 @@ namespace Search.Infrastructure.Helpers
     using Microsoft.Extensions.Configuration;
     using Search.API.Helpers;
     using Search.Application.Models;
-    using System;
-    using System.Collections;
-    using System.Collections.Generic;
-    using System.Text;
-    using System.Text.RegularExpressions;
 
     /// <summary>
     /// Class for creating result list of search.
@@ -24,25 +27,26 @@ namespace Search.Infrastructure.Helpers
     {
         private readonly IConfiguration configuration;
         private readonly ConnectionStrings connectionStrings;
+
         /// <summary>
-        /// The object user login
+        /// The object user login.
         /// </summary>
         private readonly UserLogin objUserLogin = null;
 
         /// <summary>
-        /// The page count
+        /// The page count.
         /// </summary>
         private readonly long pageCount = 0;
 
         /// <summary>
-        /// The attached record
+        /// The attached record.
         /// </summary>
         private string attachedRecord = string.Empty;
         private string databaseType = string.Empty;
         private int caseSen = 0;
 
         /// <summary>
-        /// The print search results
+        /// The print search results.
         /// </summary>
         private bool printSearchResults = false;
 
@@ -65,7 +69,7 @@ namespace Search.Infrastructure.Helpers
         /// <param name="objSearchRun">The object search run.</param>
         /// <param name="isPayAdvanceSearch">isPayAdvanceSearch.</param>
         /// <param name="isWFSearch">The restore.</param>
-        /// <returns>Search Results</returns>
+        /// <returns>Search Results.</returns>
         public Results SearchRun(SearchRun objSearchRun, bool isPayAdvanceSearch, bool isWFSearch = false)
         {
             Results objSearchResultList = null;
@@ -89,7 +93,7 @@ namespace Search.Infrastructure.Helpers
         /// <summary>
         /// Gets the records per page.
         /// </summary>
-        /// <returns>Records per Page</returns>
+        /// <returns>Records per Page.</returns>
         public int GetRecordsPerPage()
         {
             int returnValue = 0;
@@ -157,7 +161,7 @@ namespace Search.Infrastructure.Helpers
                 string searchJustFieldNames = string.Empty;
                 switch (Convert.ToInt32(objGetSearchJSON.CatId))
                 {
-                    case ConstGlobals.CLAIM_SEARCH:
+                    case ConstGlobals.CLAIMSEARCH:
                         objResultListHelper.AddUnique(arrlstQueryTables, "CLAIM");
                         searchJustFieldNames = "CLAIM.EVENT_ID,CLAIM.LINE_OF_BUS_CODE,CLAIM.CLAIM_ID";
                         objResultListHelper.SetSearchQueryTable(objGetSearchJSON, arrlstQueryTables);
@@ -213,6 +217,7 @@ namespace Search.Infrastructure.Helpers
                     {
                         return;
                     }
+
                     searchJustFieldNames = objResultListHelper.SetsearchJustFieldNames(searchJustFieldNames, objField, arrlstTextSuppFields, cnt, ref multiValues);
                     arrlstColumnHeaders.Add(objField.Text);
                     objResultListHelper.SetArrlstFieldTypes(arrlstFieldTypes, objField);
@@ -249,6 +254,7 @@ namespace Search.Infrastructure.Helpers
                 objConn.Open();
                 this.databaseType = objConn.DatabaseType.ToString();
             }
+
             this.caseSen = objSysSettings.OracleCaseIns;
             this.caseSen = ((this.databaseType == Constants.DB_ORACLE) && (this.caseSen == 1 || this.caseSen == -1)) ? 1 : 0;
         }
@@ -267,16 +273,17 @@ namespace Search.Infrastructure.Helpers
                 {
                     DbConnection = dbConnection,
                     TotalRecords = Convert.ToInt64(objSearchRun.TotalRecords),
-                    PrintSearch = this.printSearchResults
+                    PrintSearch = this.printSearchResults,
                 };
                 switch (objSearchRun.CatId)
                 {
-                    case ConstGlobals.CLAIM_SEARCH: //// Claim search
+                    case ConstGlobals.CLAIMSEARCH: //// Claim search
                         if (isWFSearch)
                         {
                             this.printSearchResults = true;
                             objSearchResults.PrintSearch = true;
                         }
+
                         if (objResultListHelper.EvaluateDistinct(objSearchRun.SearchJustFieldNames, arrlstTextSuppFields) == " DISTINCT ")
                         {
                             objSearchRun.SearchJustFieldNames = " DISTINCT " + objSearchRun.SearchJustFieldNames;
@@ -286,6 +293,7 @@ namespace Search.Infrastructure.Helpers
                         break;
                 }
             }
+
             return completeData;
         }
 
@@ -307,13 +315,14 @@ namespace Search.Infrastructure.Helpers
                 searchValue = string.Concat(array);
                 objField.Table = "ENTITY";
 
-                if (objSearchRun.CatId == ConstGlobals.CLIENTPROGRAM_SEARCH
+                if (objSearchRun.CatId == ConstGlobals.CLIENTPROGRAMSEARCH
                     && string.Equals(objSearchRun.FormName.ToLower(), "clientprog"))
                 {
                     objField.Name = "CLIENT_PROG_NUMBER";
                     objField.Table = "CLIENT_PROGRAM";
                 }
-                if (objSearchRun.CatId == ConstGlobals.BANKACCOUNT_SEARCH
+
+                if (objSearchRun.CatId == ConstGlobals.BANKACCOUNTSEARCH
                     && string.Equals(objSearchRun.FormName.ToLower(), "bankaccount"))
                 {
                     objField.Name = "ACCOUNT_NAME";
@@ -325,6 +334,7 @@ namespace Search.Infrastructure.Helpers
                     searchOperator = "LIKE";
                     searchValue = searchValue.Replace("*", "%");
                 }
+
                 if (this.caseSen == 1)
                 {
                     criteria = criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " " + searchOperator + " " + searchValue.ToUpper();
@@ -404,7 +414,6 @@ namespace Search.Infrastructure.Helpers
                         break;
                 }
             }
-
         }
 
         private void GetCaseCriteriaOnDate(Field objField, ref string criteria, List<string> arrlstQueryTables)
@@ -431,6 +440,7 @@ namespace Search.Infrastructure.Helpers
                 {
                     criteria += " AND ";
                 }
+
                 if (searchOperator != "BETWEEN")
                 {
                     objResultListHelper.GetCriteriaOnOperater(objField, ref criteria, searchOperator, searchValue, this.caseSen);
@@ -442,7 +452,6 @@ namespace Search.Infrastructure.Helpers
 
                 objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
             }
-
         }
 
         private void GetCriteriaOnMultiCodeType(Field objField, ref string criteria, List<string> arrlstQueryTables, string criteriaAddendum)
@@ -536,6 +545,7 @@ namespace Search.Infrastructure.Helpers
             {
                 value = value.Replace("'", string.Empty);
             }
+
             return value;
         }
 
@@ -595,8 +605,8 @@ namespace Search.Infrastructure.Helpers
                     objField.Name = "POLICY_NAME";
                     break;
             }
-            return secondaryValue;
 
+            return secondaryValue;
         }
 
         private void GetCriteriaOnEntityListType(Field objField, ref string criteria, List<string> arrlstQueryTables, string criteriaAddendum)
@@ -719,9 +729,7 @@ namespace Search.Infrastructure.Helpers
                 }
                 else
                 {
-
                     criteria = criteria + "(" + objField.Table + "." + objField.Name + " " + searchOperator + " " + searchValue.Insert(searchValue.Length - 1, "%") + " OR " + objField.Table + "." + objField.Name + " " + searchOperator + " " + searchValue.Insert(searchValue.Length - 1, "\r\n") + ")";
-
                 }
 
                 objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
@@ -778,7 +786,7 @@ namespace Search.Infrastructure.Helpers
             }
 
             searchOperator = objField.Operation;
-            if ((objSearchRun.CatId != ConstGlobals.POLICY_SEARCH) || (searchPolicyRestrict == 0) || (objField.Name != "PRIMARY_POLICY_FLG") && (searchValue != string.Empty && searchValue != searchOperator))
+            if ((objSearchRun.CatId != ConstGlobals.POLICYSEARCH) || (searchPolicyRestrict == 0) || ((objField.Name != "PRIMARY_POLICY_FLG") && (searchValue != string.Empty && searchValue != searchOperator)))
             {
                 if (criteria != string.Empty)
                 {
@@ -851,10 +859,9 @@ namespace Search.Infrastructure.Helpers
             }
 
             searchOperator = objField.Operation;
-            if (objSearchRun.CatId == ConstGlobals.AT_SEARCH)
+            if (objSearchRun.CatId == ConstGlobals.ATSEARCH)
             {
                 this.SetCriteriaForCatAT_SEARCH(searchValue, searchOperator, ref criteria, objField, arrlstQueryTables, ref adminSearchCount);
-
             }
             else
             {
@@ -937,7 +944,6 @@ namespace Search.Infrastructure.Helpers
             if ((searchValue != string.Empty) && (searchOperator != string.Empty) && (searchValue != searchOperator))
             {
                 this.GetSearchValueOnTextType(ref criteria, objField, searchValue, searchOperator, objSearchRun, searchTempValue, arrlstQueryTables);
-
             }
         }
 
@@ -982,7 +988,6 @@ namespace Search.Infrastructure.Helpers
 
         private void CriteriaTextType(ref string criteria, Field objField, string searchValue, string searchOperator)
         {
-
             if (criteria != string.Empty && !criteria.ToString().EndsWith("OR"))
             {
                 criteria += " AND ";
@@ -990,7 +995,6 @@ namespace Search.Infrastructure.Helpers
 
             if (this.caseSen == 1)
             {
-
                 criteria = criteria + "UPPER(" + objField.Table + "." + objField.Name + ")" + " " + searchOperator + " " + searchValue.ToUpper();
             }
             else
@@ -1006,15 +1010,18 @@ namespace Search.Infrastructure.Helpers
             {
                 searchValue = searchValue.ToUpper();
             }
+
             if (searchValue.IndexOf("*", 0) > -1 && searchOperator != "<>" && searchOperator != "=")
             {
                 if (criteria != string.Empty)
                 {
                     criteria += " AND ";
                 }
+
                 criteria = criteria + objField.Table + "." + objField.Name + " like " + searchValue.Replace("*", "%") + " OR ";
                 searchValue = searchValue.Replace("*", string.Empty);
             }
+
             if (searchValue.IndexOf("*", 0) > -1 && searchOperator == "<>")
             {
                 searchOperator = "NOT LIKE";
@@ -1112,7 +1119,6 @@ namespace Search.Infrastructure.Helpers
 
                     break;
             }
-
         }
 
         private string ConstructWhereInOrNoInCluase(string searchValue, string ext)
@@ -1164,7 +1170,6 @@ namespace Search.Infrastructure.Helpers
                 }
 
                 objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
-
             }
         }
 
@@ -1174,11 +1179,13 @@ namespace Search.Infrastructure.Helpers
             {
                 searchValue = searchValue.Replace("*", string.Empty);
             }
+
             if (searchValue.IndexOf("*", 0) > -1 && searchOperator == "<>")
             {
                 searchOperator = "NOT LIKE";
                 searchValue = searchValue.Replace("*", "%");
             }
+
             if (searchValue.IndexOf("*", 0) > -1)
             {
                 searchOperator = "LIKE";
@@ -1219,8 +1226,6 @@ namespace Search.Infrastructure.Helpers
             string searchValueEnd = string.Empty;
             string searchValue = string.Empty;
             ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
-
-
             string searchOperator = (!string.IsNullOrEmpty(objField.Operation)) ? objField.Operation.ToUpper() : objField.Operation;
             if (objField.StartCurrency != null)
             {
@@ -1236,9 +1241,7 @@ namespace Search.Infrastructure.Helpers
 
             if (searchValue != string.Empty)
             {
-
                 this.SetCriteriaCurrencyType(objField, ref criteria, searchOperator, searchValue, searchValueEnd);
-
                 objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
             }
         }
@@ -1290,7 +1293,11 @@ namespace Search.Infrastructure.Helpers
             searchOperator = objField.Operation;
             string temp = string.Empty;
 
-            objField.SearchInputValue = objField.SearchInputValue == null ? string.Empty : objField.SearchInputValue;
+            if (objField.SearchInputValue == null)
+            {
+                objField.SearchInputValue = string.Empty;
+            }
+
             if (Conversion.ConvertStrToDouble(searchValue) != 0 && searchValue != searchOperator)
             {
                 if (objField.Table == "WPA_DIARY_ENTRY" && (objField.Name == "NON_ROUTE_FLAG" || objField.Name == "NON_ROLL_FLAG"))
@@ -1333,7 +1340,7 @@ namespace Search.Infrastructure.Helpers
             searchOperator = objField.Operation;
             if (Conversion.ConvertStrToDouble(searchValue) != 0 && searchValue != searchOperator)
             {
-                if (objSearchRun.CatId == ConstGlobals.AT_SEARCH)
+                if (objSearchRun.CatId == ConstGlobals.ATSEARCH)
                 {
                     adminSearchCount++;
                     if (!string.IsNullOrWhiteSpace(criteria))

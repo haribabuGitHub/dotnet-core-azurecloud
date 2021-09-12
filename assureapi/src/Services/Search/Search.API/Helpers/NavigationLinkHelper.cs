@@ -1,15 +1,18 @@
-﻿using Claims.Common;
-using Claims.Models;
-using Ganss.XSS;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Configuration;
-using Search.Application.Models;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-
+﻿// <copyright file="NavigationLinkHelper.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
 namespace Search.API.Helpers
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using Claims.Common;
+    using Claims.Models;
+    using Ganss.XSS;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.Extensions.Configuration;
+    using Search.Application.Models;
+
     /// <summary>
     /// NavigationLinkHelper.
     /// </summary>
@@ -26,7 +29,7 @@ namespace Search.API.Helpers
         /// <param name="configuration">The configuration.</param>
         /// <param name="hrefs">The hrefs.</param>
         /// <returns>the object of PageNavigationLinks class.</returns>
-        internal static NavigationItems GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize,IHttpContextAccessor httpcontextaccessor, int total, IConfiguration configuration, List<HrefLink> hrefs = null)
+        internal static NavigationItems GetNavigationLinks(Dictionary<string, string> requestParams, int start, int pageSize, IHttpContextAccessor httpcontextaccessor, int total, IConfiguration configuration, List<HrefLink> hrefs = null)
         {
             var linkBuilder = new PageLinkBuilder(requestParams, start, pageSize, httpcontextaccessor, total, configuration);
 
@@ -37,7 +40,7 @@ namespace Search.API.Helpers
                 Next = new Next() { Href = linkBuilder.NextPage },
                 Prev = new Prev() { Href = linkBuilder.PreviousPage },
                 Self = new Self() { Href = linkBuilder.Self },
-                Item = hrefs
+                Item = hrefs,
             };
             return navigationLinks;
         }
@@ -84,6 +87,7 @@ namespace Search.API.Helpers
         /// <param name="requestParams">requestParams.</param>
         /// <param name="httpcontextaccessor">httpcontextaccessor.</param>
         /// <param name="hrefs">hrefs.</param>
+        /// <param name="configuration">configuration.</param>
         /// <returns>NavigationItems.</returns>
         internal static NavigationItems GetSelfLink(Dictionary<string, string> requestParams, IHttpContextAccessor httpcontextaccessor, List<HrefLink> hrefs, IConfiguration configuration)
         {
@@ -91,7 +95,7 @@ namespace Search.API.Helpers
             NavigationItems navigationLinks = new NavigationItems
             {
                 Self = new Self() { Href = linkBuilder.Self },
-                Item = hrefs
+                Item = hrefs,
             };
             return navigationLinks;
         }

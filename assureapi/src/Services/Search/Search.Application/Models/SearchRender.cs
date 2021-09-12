@@ -1,13 +1,16 @@
-﻿using System.Collections.Generic;
+﻿// <copyright file="SearchRender.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
 
 namespace Search.Application.Models
 {
+    using System.Collections.Generic;
+
     /// <summary>
-    /// Model to render the search view
+    /// Model to render the search view.
     /// </summary>
     public class SearchRender
     {
-
         /// <summary>
         /// Gets or sets the permission errors.
         /// </summary>
@@ -17,17 +20,17 @@ namespace Search.Application.Models
         public List<string> PermissionErrors { get; set; }
 
         /// <summary>
-        /// The search fields
+        /// Gets or sets the search fields.
         /// </summary>
         public List<Field> SearchFields { get; set; }
 
         /// <summary>
-        /// The display fields
+        /// Gets or sets the display fields.
         /// </summary>
         public List<Field> DisplayFields { get; set; }
 
         /// <summary>
-        /// The views
+        /// Gets or sets the views.
         /// </summary>
         public dynamic Views { get; set; }
 
@@ -120,24 +123,23 @@ namespace Search.Application.Models
         public string SearchName { get; set; }
 
         /// <summary>
-        /// Get user date format
+        /// Gets or sets get user date format.
         /// </summary>
         public string UserDateFormat { get; set; }
 
         /// <summary>
-        /// Allow View List
+        /// Gets or sets a value indicating whether allow View List.
         /// </summary>
         public bool IsAllowView { get; set; }
-        
+
         /// <summary>
-        /// Get Language Code
+        /// Gets or sets get Language Code.
         /// </summary>
         public string LangCode { get; set; }
 
         /// <summary>
-        /// Get Page Id
+        /// Gets or sets get Page Id.
         /// </summary>
         public string PageId { get; set; }
     }
-
 }

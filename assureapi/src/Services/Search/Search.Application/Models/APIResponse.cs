@@ -1,4 +1,7 @@
-﻿namespace Search.Application.Models
+﻿// <copyright file="APIResponse.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+namespace Search.Application.Models
 {
     using Newtonsoft.Json;
 
@@ -8,11 +11,10 @@
     /// <typeparam name="T"> Type. </typeparam>
     public class ApiResponse<T>
     {
-
-        [JsonProperty("_embedded")]
         /// <summary>
         /// Gets or sets Embedded.
         /// </summary>
+        [JsonProperty("_embedded")]
         public T Embedded { get; set; }
 
         /// <summary>

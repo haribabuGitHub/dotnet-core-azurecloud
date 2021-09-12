@@ -1,10 +1,13 @@
-﻿namespace Search.Application.Models
+﻿// <copyright file="SearchCategory.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace Search.Application.Models
 {
-    using System.Collections.Generic;
     using Claims.Models;
 
     /// <summary>
-    /// Serach Category Model
+    /// Serach Category Model.
     /// </summary>
     public class SearchCategory
     {
@@ -28,6 +31,4 @@
         /// </summary>
         public Options Options { get; set; }
     }
-
-
 }

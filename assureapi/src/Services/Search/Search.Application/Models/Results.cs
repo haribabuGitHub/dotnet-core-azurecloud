@@ -1,10 +1,11 @@
-﻿using Claims.Models;
+﻿// <copyright file="Results.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
 
 namespace Search.Application.Models
 {
-
     /// <summary>
-    /// Model to fetch the results of a particular search
+    /// Model to fetch the results of a particular search.
     /// </summary>
     public class Results
     {

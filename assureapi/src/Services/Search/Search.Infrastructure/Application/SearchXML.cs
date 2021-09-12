@@ -1,4 +1,8 @@
-﻿namespace Search.Infrastructure.Helpers
+﻿// <copyright file="SearchXML.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace Search.Infrastructure.Helpers
 {
     using System;
     using System.Collections.Generic;
@@ -14,8 +18,8 @@
     using Claims.Models;
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
-    using Search.Application.Models;
     using Search.API.Helpers;
+    using Search.Application.Models;
 
     /// <summary>
     /// The Class used to generate the view.
@@ -28,9 +32,22 @@
         /// <param name="connectionstring">The connection string.</param>
         /// <param name="clientIds">The client Ids identifier.</param>
         /// <param name="Userlogin">The User login identifier.</param>
-        private readonly UserLogin Userlogin = null;
+        private readonly UserLogin userlogin = null;
         private readonly IConfiguration configuration;
         private readonly ConnectionStrings connectionStrings;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SearchXml"/> class.
+        /// </summary>
+        /// <param name="userlogin">userlogin.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        public SearchXml(UserLogin userlogin, IConfiguration configuration, ConnectionStrings connectionStrings)
+        {
+            this.userlogin = userlogin;
+            this.connectionStrings = connectionStrings;
+            this.configuration = configuration;
+        }
 
         /// <summary>
         /// Gets or sets the DSN identifier.
@@ -39,11 +56,31 @@
         /// The DSN identifier.
         /// </value>
         public long DsnId { get; set; }
-        public SearchXml(UserLogin userlogin, IConfiguration configuration, ConnectionStrings connectionStrings)
+
+        /// <summary>
+        /// Gets the sql query along with dictionary parameters to obtain serach view definition.
+        /// </summary>
+        /// <param name="viewId">Search View ID.</param>
+        /// <param name="dictParams">Dictionary object for sql query parameters.</param>
+        /// <returns>returns string builder for sql query.</returns>
+        public StringBuilder GetQueryForSearchViewDef(int viewId, out Dictionary<string, object> dictParams)
         {
-            this.Userlogin = userlogin;
-            this.connectionStrings = connectionStrings;
-            this.configuration = configuration;
+            dictParams = new Dictionary<string, object>();
+            StringBuilder query = new StringBuilder();
+            query.Append("SELECT DISTINCT SEARCH_DICTIONARY.FIELD_ID,SEARCH_VIEW_DEF.SEQ_NUM,SEARCH_VIEW_DEF.VIEW_ID,");
+            query.Append(" SEARCH_DICTIONARY.FIELD_DESC,SEARCH_DICTIONARY.FIELD_NAME,SEARCH_DICTIONARY.FIELD_TABLE,SEARCH_DICTIONARY.FIELD_TYPE,");
+            query.Append(" SEARCH_DICTIONARY.OPT_MASK, SEARCH_DICTIONARY.CODE_TABLE,SEARCH_VIEW_DEF.ITEM_TYPE,SEARCH_VIEW_DEF.QUERY_FIELD_TYPE AS QUERY_FIELD_TYPE,");
+            query.Append(" SEARCH_DICTIONARY.DISPLAY_CAT, SEARCH_VIEW_DEF.IS_REQUIRED AS IS_REQUIRED FROM SEARCH_VIEW_DEF,SEARCH_DICTIONARY,SEARCH_VIEW_PERM");
+            query.AppendFormat(" WHERE SEARCH_VIEW_DEF.VIEW_ID = {0}", "~ViewID~");
+            query.Append(" AND SEARCH_VIEW_DEF.FIELD_ID = SEARCH_DICTIONARY.FIELD_ID AND SUPP_FIELD_FLAG = 0  AND SEARCH_DICTIONARY.FIELD_TYPE <> 8");
+            query.Append(" AND SEARCH_VIEW_DEF.VIEW_ID = SEARCH_VIEW_PERM.VIEW_ID");
+            query.AppendFormat(" AND (SEARCH_VIEW_PERM.USER_ID = {0} OR SEARCH_VIEW_PERM.GROUP_ID = {1} OR (SEARCH_VIEW_PERM.USER_ID = 0 AND SEARCH_VIEW_PERM.GROUP_ID = 0))", "~UserID~", "~GroupID~");
+            query.Append(" ORDER BY SEQ_NUM ");
+
+            dictParams.Add("ViewID", viewId.ToString());
+            dictParams.Add("UserID", this.userlogin.UserId.ToString());
+            dictParams.Add("GroupID", this.userlogin.GroupId.ToString());
+            return query;
         }
 
         /// <summary>
@@ -96,7 +133,7 @@
             query = string.Format("SELECT VIEW_NAME, CAT_ID,VIEW_AT_TABLE,CHECKBOX_FLAG,DYNAMIC_SEARCH FROM SEARCH_VIEW WHERE SEARCH_VIEW.VIEW_ID ={0}", "~Viewid~");
             dictParams.Add("Viewid", viewId.ToString());
 
-            using (DbReader objReader = DbFactory.ExecuteReader(this.Userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams))
+            using (DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams))
             {
                 while (objReader.Read())
                 {
@@ -112,6 +149,7 @@
                     bisDynamicSearch = objReader.GetBoolean("DYNAMIC_SEARCH");
                 }
             }
+
             if (viewId == 0)
             {
                 bisDynamicSearch = true;
@@ -128,10 +166,10 @@
                 " AND SEARCH_VIEW.VIEW_NAME NOT IN ('workflow_claims','workflow_events','workflow_transaction') ";
                 dictParams.Add("CatID", catId.ToString());
                 dictParams.Add("ViewID", viewId.ToString());
-                dictParams.Add("UserID", this.Userlogin.UserId.ToString());
-                dictParams.Add("GroupID", this.Userlogin.GroupId.ToString());
+                dictParams.Add("UserID", this.userlogin.UserId.ToString());
+                dictParams.Add("GroupID", this.userlogin.GroupId.ToString());
 
-                using (DbReader objReader = DbFactory.ExecuteReader(this.Userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams))
+                using (DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams))
                 {
                     if (objReader.Read())
                     {
@@ -223,6 +261,7 @@
             outSearchJson.Views = lstviews;
             outSearchJson.Soundex = soundex;
         }
+
         private void SetDictBuild(bool bisDynamicSearch, SearchRun objSearchRun, ref StringBuilder objDictBuild, int viewId, int catId, Dictionary<string, string> strDictResourceValues)
         {
             if (bisDynamicSearch)
@@ -235,6 +274,7 @@
                 objDictBuild.Append(this.BindSearchFields(viewId, strDictResourceValues).ToString());
             }
         }
+
         private void SetfinalCount(int countDict, ref int finalCount, int countSupp)
         {
             if (countDict >= 1)
@@ -247,10 +287,11 @@
                 finalCount += countSupp;
             }
         }
+
         private string GetRestrictTableData(string tableRestrict, ref string[] arrRestrictTables)
         {
             string restrictTables = string.Empty;
-            if (!string.IsNullOrEmpty(tableRestrict) &&  tableRestrict.Trim().Length > 0)
+            if (!string.IsNullOrEmpty(tableRestrict) && tableRestrict.Trim().Length > 0)
             {
                 arrRestrictTables = tableRestrict.Split(",".ToCharArray());
                 for (int index = 0; index < arrRestrictTables.Length; index++)
@@ -258,6 +299,7 @@
                     restrictTables = index == 0 ? "'" + arrRestrictTables[index] + "'" : restrictTables + ",'" + arrRestrictTables[index] + "'";
                 }
             }
+
             return restrictTables;
         }
 
@@ -350,7 +392,7 @@
                 Dictionary<string, object> dictParams = new Dictionary<string, object>();
                 query = string.Format("SELECT VIEW_NAME, CAT_ID,VIEW_AT_TABLE FROM SEARCH_VIEW WHERE SEARCH_VIEW.VIEW_ID ={0}", "~Viewid~");
                 dictParams.Add("Viewid", viewId.ToString());
-                using DbReader objReader = DbFactory.ExecuteReader(this.Userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams);
+                using DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams);
                 while (objReader.Read())
                 {
                     viewName = Convert.ToString(objReader.GetValue(0));
@@ -370,27 +412,28 @@
             switch (viewId)
             {
                 case 1:
-                    viewId = this.GetBestSuitedSearch("claim", this.Userlogin.UserId, this.Userlogin.GroupId);
+                    viewId = this.GetBestSuitedSearch("claim", this.userlogin.UserId, this.userlogin.GroupId);
                     break;
                 case 2:
-                    viewId = this.GetBestSuitedSearch("event", this.Userlogin.UserId, this.Userlogin.GroupId);
+                    viewId = this.GetBestSuitedSearch("event", this.userlogin.UserId, this.userlogin.GroupId);
                     break;
                 case 4:
-                    viewId = this.GetBestSuitedSearch("entity", this.Userlogin.UserId, this.Userlogin.GroupId);
+                    viewId = this.GetBestSuitedSearch("entity", this.userlogin.UserId, this.userlogin.GroupId);
                     break;
                 case 5:
-                    viewId = this.GetBestSuitedSearch("vehicle", this.Userlogin.UserId, this.Userlogin.GroupId);
+                    viewId = this.GetBestSuitedSearch("vehicle", this.userlogin.UserId, this.userlogin.GroupId);
                     break;
             }
         }
 
-        private int GetBestSuitedSearch(string searchtype, int userId, int GroupId)
+        private int GetBestSuitedSearch(string searchtype, int userId, int groupId)
         {
-            int viewId = this.GetBestSearch(searchtype, userId, GroupId);
+            int viewId = this.GetBestSearch(searchtype, userId, groupId);
             if (viewId == 0)
             {
                 viewId = 1;
             }
+
             return viewId;
         }
 
@@ -418,8 +461,8 @@
                 " ORDER BY SEARCH_VIEW_DEF.SEQ_NUM ";
 
                 dictParams.Add("ViewID", viewId.ToString());
-                dictParams.Add("UserID", this.Userlogin.UserId.ToString());
-                dictParams.Add("GroupID", this.Userlogin.GroupId.ToString());
+                dictParams.Add("UserID", this.userlogin.UserId.ToString());
+                dictParams.Add("GroupID", this.userlogin.GroupId.ToString());
 
                 objDictBuild = this.BindSuppleBuilderResult(query, strDictResourceValues, dictParams, objDictBuild);
             }
@@ -431,7 +474,7 @@
         {
             string catName;
             const string searchKey = "srh";
-            using (DbReader objReaderSupp = DbFactory.ExecuteReader(this.Userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams))
+            using (DbReader objReaderSupp = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams))
             {
                 while (objReaderSupp.Read())
                 {
@@ -486,11 +529,12 @@
                 dictParams = new Dictionary<string, object>
                 {
                     { "FNAME", searchfield.Name.ToString() },
-                    { "FTABLE", searchfield.Table.ToString() }
+                    { "FTABLE", searchfield.Table.ToString() },
                 };
 
                 objDictBuild = this.GetSuppleResource(query, strDictResourceValues, dictParams);
             }
+
             foreach (Field searchfield in displayfields)
             {
                 if (!searchfield.IsSupp)
@@ -501,11 +545,12 @@
                 dictParams = new Dictionary<string, object>
                 {
                     { "FNAME", searchfield.Name.ToString() },
-                    { "FTABLE", searchfield.Table.ToString() }
+                    { "FTABLE", searchfield.Table.ToString() },
                 };
 
                 this.BindSuppleBuilderResult(query, strDictResourceValues, dictParams, objDictBuild);
             }
+
             return objDictBuild;
         }
 
@@ -515,7 +560,7 @@
             StringBuilder objDictBuild = new StringBuilder();
             const string searchKey = "srh";
 
-            using (DbReader objReaderSupp = DbFactory.ExecuteReader(this.Userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams))
+            using (DbReader objReaderSupp = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams))
             {
                 while (objReaderSupp.Read())
                 {
@@ -543,6 +588,7 @@
                     }
                 }
             }
+
             return objDictBuild;
         }
 
@@ -607,6 +653,7 @@
                     displayOnly = true;
                 }
             }
+
             return arrCurrentData;
         }
 
@@ -630,6 +677,7 @@
                     displayOnly = true;
                 }
             }
+
             return arrCurrentData;
         }
 
@@ -687,7 +735,7 @@
 
         private void GetFieldsDataOnFieldType(string[] arrCurrentData, Field fields, long fieldType)
         {
-            LocalCache objCache = new LocalCache(this.Userlogin.objRiskmasterDatabase.ConnectionString, this.Userlogin.ClientId, this.configuration, this.connectionStrings);
+            LocalCache objCache = new LocalCache(this.userlogin.objRiskmasterDatabase.ConnectionString, this.userlogin.ClientId, this.configuration, this.connectionStrings);
             long level;
             switch (fieldType)
             {
@@ -702,6 +750,7 @@
                     {
                         fields.Mask = arrCurrentData[8];
                     }
+
                     fields.Type = "text";
                     break;
                 case 1:
@@ -709,7 +758,7 @@
                     break;
                 case 2:
                     fields.Type = "currency";
-                    fields.CurrencySymbol = CultureInfo.CreateSpecificCulture(CommonFunctions.GetCulture(0, CommonFunctions.NavFormType.None, this.Userlogin.objRiskmasterDatabase.ConnectionString)).NumberFormat.CurrencySymbol;
+                    fields.CurrencySymbol = CultureInfo.CreateSpecificCulture(CommonFunctions.GetCulture(0, CommonFunctions.NavFormType.None, this.userlogin.objRiskmasterDatabase.ConnectionString)).NumberFormat.CurrencySymbol;
                     break;
                 case 3:
                     fields.Type = "date";
@@ -763,12 +812,12 @@
                     params7.key = "codes";
                     fields.Params = params7;
                     break;
-                case 11: ////search for free text field type in supplementals
+                case 11: // search for free text field type in supplementals
                     fields.Type = "textml";
                     fields.Cols = "30";
                     fields.Rows = "5";
                     break;
-                case 14:   ////multicode
+                case 14: // multicode
                     string tableMulti = objCache.GetTableName(Convert.ToInt32(arrCurrentData[9]));
                     fields.CodeTable = tableMulti;
                     fields.Type = "codelookupmultitext";
@@ -776,9 +825,9 @@
                     dynamic params11 = new ExpandoObject();
                     params11.tableName = tableMulti;
                     params11.sFieldName = arrCurrentData[5];
-                    params11.fieldTitle = "";
-                    params11.desSearch = "";
-                    params11.sFilter = "";
+                    params11.fieldTitle = string.Empty;
+                    params11.desSearch = string.Empty;
+                    params11.sFilter = string.Empty;
                     params11.key = "codes";
                     fields.Params = params11;
                     break;
@@ -789,9 +838,9 @@
                     dynamic params12 = new ExpandoObject();
                     params12.tableName = "STATES";
                     params12.sFieldName = arrCurrentData[5];
-                    params12.fieldTitle = "";
-                    params12.desSearch = "";
-                    params12.sFilter = "";
+                    params12.fieldTitle = string.Empty;
+                    params12.desSearch = string.Empty;
+                    params12.sFilter = string.Empty;
                     params12.key = "codes";
                     fields.Params = params12;
                     break;
@@ -801,9 +850,9 @@
                     dynamic params13 = new ExpandoObject();
                     params13.tableName = arrCurrentData[4];
                     params13.sFieldName = arrCurrentData[5];
-                    params13.fieldTitle = "";
-                    params13.desSearch = "";
-                    params13.sFilter = "";
+                    params13.fieldTitle = string.Empty;
+                    params13.desSearch = string.Empty;
+                    params13.sFilter = string.Empty;
                     params13.key = "codes";
                     fields.Params = params13;
                     level = Convert.ToInt64(arrCurrentData[9]);
@@ -827,29 +876,30 @@
                     }
 
                     break;
-                case 21: 
+                case 21:
                     fields.Type = "attachedrecord";
                     break;
-                case 22:                    
+                case 22:
                     fields.MultiSelect = Convert.ToString(arrCurrentData[11]);
-                    fields.Type = fields.MultiSelect != "-1" ? "userlookuptext" : "userlookupmultitext";                    
+                    fields.Type = fields.MultiSelect != "-1" ? "userlookuptext" : "userlookupmultitext";
                     this.GetFiledsOnGroups(fields, arrCurrentData);
                     break;
                 case 31:
                     fields.Type = "checkbox";
                     break;
                 default:
-                    fields.Type = "";
+                    fields.Type = string.Empty;
                     break;
             }
         }
+
         private void GetFiledsOnGroups(Field fields, string[] arrCurrentData)
         {
             string query;
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             query = string.Format("SELECT USER_GROUP_IND FROM SUPP_USERGROUP_DICT WHERE FIELD_ID = {0}", "~FieldID~");
             dictParams.Add("FieldID", arrCurrentData[0]);
-            using (DbReader objReader = DbFactory.ExecuteReader(this.Userlogin.objRiskmasterDatabase.ConnectionString, query, dictParams))
+            using (DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, query, dictParams))
             {
                 if (objReader.Read())
                 {
@@ -872,9 +922,9 @@
             dynamic params8 = new ExpandoObject();
             params8.tableName = Convert.ToString(arrCurrentData[11]);
             params8.sFieldName = arrCurrentData[5];
-            params8.fieldTitle = "";
-            params8.desSearch = "";
-            params8.sFilter = "";
+            params8.fieldTitle = string.Empty;
+            params8.desSearch = string.Empty;
+            params8.sFilter = string.Empty;
             params8.key = "users";
             fields.Params = params8;
         }
@@ -892,9 +942,9 @@
                 dynamic params5 = new ExpandoObject();
                 params5.tableName = "orgh";
                 params5.sFieldName = arrCurrentData[5];
-                params5.fieldTitle = "";
-                params5.desSearch = "";
-                params5.sFilter = "";
+                params5.fieldTitle = string.Empty;
+                params5.desSearch = string.Empty;
+                params5.sFilter = string.Empty;
                 params5.key = "orgh";
                 fields.Params = params5;
             }
@@ -906,9 +956,9 @@
                 dynamic params6 = new ExpandoObject();
                 params6.tableName = "orgh";
                 params6.sFieldName = arrCurrentData[5];
-                params6.fieldTitle = "";
-                params6.desSearch = "";
-                params6.sFilter = "";
+                params6.fieldTitle = string.Empty;
+                params6.desSearch = string.Empty;
+                params6.sFilter = string.Empty;
                 params6.key = "orgh";
                 fields.Params = params6;
             }
@@ -920,85 +970,88 @@
                 {
                     fields.TableId = sTable;
                 }
+
                 fields.Type = "entity";
                 fields.Label = arrCurrentData[3];
                 dynamic params10 = new ExpandoObject();
                 params10.tableName = arrCurrentData[4];
                 params10.sFieldName = arrCurrentData[5];
-                params10.fieldTitle = "";
-                params10.desSearch = "";
-                params10.sFilter = "";
+                params10.fieldTitle = string.Empty;
+                params10.desSearch = string.Empty;
+                params10.sFilter = string.Empty;
                 params10.key = "codes";
                 fields.Params = params10;
             }
         }
+
         private void GetFieldsOnCurr(string[] arrCurrentData, Field fields, string restrictTables, int catId, string[] arrRestrictTables)
         {
             long curr = Convert.ToInt64(arrCurrentData[6]);
             string query;
             switch (curr)
             {
-                case 1:  ////Text
+                case 1:
                     if (arrCurrentData[7] != string.Empty)
                     {
                         fields.Mask = arrCurrentData[7];
                     }
-                    fields.Type = (fields.Name == "TAX_ID") ? "ssn" : "text";                    
+
+                    fields.Type = (fields.Name == "TAX_ID") ? "ssn" : "text";
                     break;
-                case 2:  ////Currency
+                case 2:
                     fields.Type = "currency";
-                    fields.CurrencySymbol = CultureInfo.CreateSpecificCulture(CommonFunctions.GetCulture(0, CommonFunctions.NavFormType.None, this.Userlogin.objRiskmasterDatabase.ConnectionString)).NumberFormat.CurrencySymbol;
+                    fields.CurrencySymbol = CultureInfo.CreateSpecificCulture(CommonFunctions.GetCulture(0, CommonFunctions.NavFormType.None, this.userlogin.objRiskmasterDatabase.ConnectionString)).NumberFormat.CurrencySymbol;
                     break;
-                case 3:  ////Code
+                case 3:
                     fields.CodeTable = arrCurrentData[8];
                     fields.Type = "codelookuptext";
                     fields.Label = arrCurrentData[3];
                     dynamic params1 = new ExpandoObject();
                     params1.tableName = arrCurrentData[8];
                     params1.sFieldName = arrCurrentData[4];
-                    params1.fieldTitle = "";
-                    params1.desSearch = "";
-                    params1.sFilter = "";
+                    params1.fieldTitle = string.Empty;
+                    params1.desSearch = string.Empty;
+                    params1.sFilter = string.Empty;
                     params1.key = "codes";
                     fields.Params = params1;
                     break;
-                case 4:  ////Org. Hierarchy
+                case 4:
                     fields.Level = "0";
                     fields.Type = "orghlookuptext";
                     fields.Label = arrCurrentData[3];
                     dynamic params2 = new ExpandoObject();
                     params2.tableName = "orgh";
                     params2.sFieldName = arrCurrentData[4];
-                    params2.fieldTitle = "";
-                    params2.desSearch = "";
-                    params2.sFilter = "";
+                    params2.fieldTitle = string.Empty;
+                    params2.desSearch = string.Empty;
+                    params2.sFilter = string.Empty;
                     params2.key = "orgh";
                     fields.Params = params2;
                     break;
-                case 5:  ////Flag
+                case 5: // Flag
                     fields.Type = "checkbox";
                     break;
-                case 6:  ////State
+                case 6: // State
                     fields.CodeTable = "STATES";
                     fields.Type = "codelookuptext";
                     fields.Label = arrCurrentData[3];
                     dynamic params3 = new ExpandoObject();
                     params3.tableName = "STATES";
                     params3.sFieldName = arrCurrentData[4];
-                    params3.fieldTitle = "";
-                    params3.desSearch = "";
-                    params3.sFilter = "";
+                    params3.fieldTitle = string.Empty;
+                    params3.desSearch = string.Empty;
+                    params3.sFilter = string.Empty;
                     params3.key = "codes";
                     fields.Params = params3;
                     break;
-                case 7:  ////Date
+                case 7: // Date
                     fields.Type = "date";
                     break;
-                case 9:  ////Glossary
+                case 9: // Glossary
                     fields.CodeTable = arrCurrentData[8];
                     fields.Type = "tablelist";
                     query = this.GetQueryOnRestrictTables(restrictTables, arrRestrictTables, catId, arrCurrentData);
-                    using (DbReader objReader = DbFactory.ExecuteReader(this.Userlogin.objRiskmasterDatabase.ConnectionString, query))
+                    using (DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, query))
                     {
                         while (objReader.Read())
                         {
@@ -1010,14 +1063,15 @@
                             fields.TableValues.Add(tablevalues);
                         }
                     }
+
                     break;
-                case 10:  ////Free Text (memo)
+                case 10: // Free Text (memo)
                     fields.Type = "textml";
                     fields.Cols = "30";
                     fields.Rows = "5";
                     fields.SubTable = arrCurrentData[8];
                     break;
-                case 11:  ////Number
+                case 11: // Number
                     fields.Type = "numeric";
                     break;
                 case 14:
@@ -1027,32 +1081,32 @@
                     dynamic params5 = new ExpandoObject();
                     params5.tableName = arrCurrentData[8];
                     params5.sFieldName = arrCurrentData[4];
-                    params5.fieldTitle = "";
-                    params5.desSearch = "";
-                    params5.sFilter = "";
+                    params5.fieldTitle = string.Empty;
+                    params5.desSearch = string.Empty;
+                    params5.sFilter = string.Empty;
                     params5.key = "codes";
                     fields.Params = params5;
                     break;
-                case 15:   ////multistate
+                case 15: // multistate
                     fields.CodeTable = "STATES";
                     fields.Type = "codelookupmultitext";
                     fields.Label = arrCurrentData[3];
                     dynamic params6 = new ExpandoObject();
                     params6.tableName = "STATES";
                     params6.sFieldName = arrCurrentData[4];
-                    params6.fieldTitle = "";
-                    params6.desSearch = "";
-                    params6.sFilter = "";
+                    params6.fieldTitle = string.Empty;
+                    params6.desSearch = string.Empty;
+                    params6.sFilter = string.Empty;
                     params6.key = "codes";
                     fields.Params = params6;
                     break;
-                case 18:  ////Float
+                case 18: // Float
                     fields.Type = "double";
                     break;
-                case 21:  ////attached record
+                case 21: // attached record
                     fields.Type = "attachedrecord";
                     break;
-                case 35:  ////time
+                case 35: // time
                     fields.Type = "time";
                     break;
                 case 31: ////check Box
@@ -1060,6 +1114,7 @@
                     break;
             }
         }
+
         private string GetQueryOnRestrictTables(string restrictTables, string[] arrRestrictTables, int catId, string[] arrCurrentData)
         {
             string query = "SELECT GLOSSARY.TABLE_ID,GLOSSARY_TEXT.TABLE_NAME FROM GLOSSARY,GLOSSARY_TEXT";
@@ -1083,6 +1138,7 @@
             {
                 query += " WHERE GLOSSARY_TEXT.TABLE_ID=GLOSSARY.TABLE_ID AND GLOSSARY.GLOSSARY_TYPE_CODE=7 ORDER BY GLOSSARY_TEXT.TABLE_NAME";
             }
+
             return query;
         }
 
@@ -1098,6 +1154,7 @@
                 {
                     continue;
                 }
+
                 query.Length = 0;
                 dictParams = new Dictionary<string, object>();
                 query.Append("SELECT DISTINCT SEARCH_DICTIONARY.FIELD_ID,");
@@ -1119,10 +1176,11 @@
                         searchfield.Name = sFieldLink[2];
                     }
                 }
+
                 dictParams.Add("FNAME", searchfield.Name.ToString());
                 dictParams.Add("FTABLE", searchfield.Table.ToString());
 
-                using DbReader objReader = DbFactory.ExecuteReader(this.Userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams);
+                using DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams);
                 while (objReader.Read())
                 {
                     string searchKey = string.Empty;
@@ -1145,8 +1203,10 @@
                     iseq++;
                 }
             }
+
             return objDictBuild;
         }
+
         private StringBuilder BindDynamicSearchDisplayFields(List<Field> displayfields, Dictionary<string, string> strDictResourceValues, int catId, int viewId)
         {
             int iseq = 1;
@@ -1159,6 +1219,7 @@
                 {
                     continue;
                 }
+
                 query.Length = 0;
                 dictParams = new Dictionary<string, object>();
                 query.Append("SELECT DISTINCT SEARCH_DICTIONARY.FIELD_ID,");
@@ -1181,10 +1242,11 @@
                         searchfield.Name = sFieldLink[2];
                     }
                 }
+
                 dictParams.Add("FNAME", searchfield.Name.ToString());
                 dictParams.Add("FTABLE", searchfield.Table.ToString());
 
-                using DbReader objReader = DbFactory.ExecuteReader(this.Userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams);
+                using DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams);
                 if (objReader.Read())
                 {
                     string searchKey = string.Empty;
@@ -1205,6 +1267,7 @@
                     iseq++;
                 }
             }
+
             return objDictBuild;
         }
 
@@ -1213,7 +1276,7 @@
             StringBuilder query;
             StringBuilder objDictBuild;
             query = this.GetQueryForSearchViewDef(viewId, out Dictionary<string, object> dictParams);
-            using (DbReader objReader = DbFactory.ExecuteReader(this.Userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams))
+            using (DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams))
             {
                 objDictBuild = new StringBuilder();
                 while (objReader.Read())
@@ -1250,6 +1313,7 @@
                     }
                 }
             }
+
             return objDictBuild;
         }
 
@@ -1260,7 +1324,7 @@
         /// <param name="userId">The user identifier.</param>
         /// <param name="groupId">The group identifier.</param>
         /// <param name="needDefaultEntitySearch">if set to <c>true</c> [need default entity search].</param>
-        /// <returns>View Id</returns>
+        /// <returns>View Id.</returns>
         private int GetBestSearch(string searchCat, int userId, int groupId, bool needDefaultEntitySearch = true)
         {
             int returnValue = 0;
@@ -1269,7 +1333,7 @@
             Dictionary<string, object> dictParams;
             switch (searchCat.ToLower())
             {
-                case "claimgc":  ////Claim search
+                case "claimgc": // Claim search
                 case "claimwc":
                 case "claimva":
                 case "claimdi":
@@ -1278,11 +1342,11 @@
                 case "claimhc":
                     catId = 1;
                     break;
-                case "event":  ////Event search
+                case "event": // Event search
                     catId = 2;
                     break;
                 case "piemployee":
-                case "employee":  ////employee search
+                case "employee": // employee search
                 case "employee.lastname":
                 case "employees":
                     catId = 3;
@@ -1292,25 +1356,25 @@
                 case "entitymaint":
                     catId = 4;
                     break;
-                case "vehicle":  ////vehicle search
+                case "vehicle": // vehicle search
                     catId = 5;
                     break;
-                case "policy":  ////policy search
+                case "policy": // policy search
                     catId = 6;
                     break;
-                case "payment":  ////payment search
+                case "payment": // payment search
                     catId = 7;
                     break;
                 case "pipatient":
-                case "patient":  ////patient search
+                case "patient": // patient search
                     catId = 8;
                     break;
                 case "piphysician":
-                case "physician":  ////physician search
+                case "physician": // physician search
                     catId = 9;
                     break;
                 case "pimedstaff":
-                case "medstaff":  ////medstaff search
+                case "medstaff": // medstaff search
                 case "staff":
                     catId = 10;
                     break;
@@ -1320,7 +1384,7 @@
                     break;
                 case "dp":
                 case "plan":
-                case "displan": //// Adding "displan" to execute "Return to Search" in case of Disability Plan
+                case "displan": // Adding "displan" to execute "Return to Search" in case of Disability Plan
                     catId = 11;
                     break;
                 case "policyenh":
@@ -1360,13 +1424,13 @@
                     catId = 28;
                     break;
                 case "clientprog":
-                    catId = Convert.ToInt32(ConstGlobals.CLIENTPROGRAM_SEARCH);
+                    catId = Convert.ToInt32(ConstGlobals.CLIENTPROGRAMSEARCH);
                     break;
                 case "bankaccount":
-                    catId = Convert.ToInt32(ConstGlobals.BANKACCOUNT_SEARCH);
+                    catId = Convert.ToInt32(ConstGlobals.BANKACCOUNTSEARCH);
                     break;
                 default:
-                    catId = 4; //// Changing the default search from admin tracking to standard entity search
+                    catId = 4; // Changing the default search from admin tracking to standard entity search
                     break;
             }
 
@@ -1382,7 +1446,7 @@
                     query = new StringBuilder();
                     query.Append("SELECT * FROM SEARCH_VIEW WHERE VIEW_ID = ");
                     query.Append(returnValue);
-                    using DbReader objRdr = DbFactory.GetDbReader(this.Userlogin.objRiskmasterDatabase.ConnectionString, query.ToString());
+                    using DbReader objRdr = DbFactory.GetDbReader(this.userlogin.objRiskmasterDatabase.ConnectionString, query.ToString());
                     if (objRdr.Read())
                     {
                         return returnValue;
@@ -1402,7 +1466,7 @@
             dictParams.Add("CatID", catId.ToString());
             dictParams.Add("UserId", userId.ToString());
             dictParams.Add("GroupId", groupId.ToString());
-            using (DbReader objReader = DbFactory.ExecuteReader(this.Userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams))
+            using (DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams))
             {
                 while (objReader.Read())
                 {
@@ -1413,6 +1477,7 @@
                     }
                 }
             }
+
             return returnValue;
         }
 
@@ -1423,17 +1488,17 @@
             {
                 if (isPayAdvanceSearch)
                 {
-                    viewId = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(this.Userlogin.objRiskmasterDatabase.ConnectionString, "SELECT VIEW_ID FROM SEARCH_VIEW WHERE VIEW_NAME = 'Transaction History Search' AND CAT_ID = 7"), this.Userlogin.ClientId);
+                    viewId = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(this.userlogin.objRiskmasterDatabase.ConnectionString, "SELECT VIEW_ID FROM SEARCH_VIEW WHERE VIEW_NAME = 'Transaction History Search' AND CAT_ID = 7"), this.userlogin.ClientId);
 
                     if (viewId <= 0)
                     {
-                        viewId = this.GetBestSearch(formName, this.Userlogin.UserId, this.Userlogin.GroupId);
+                        viewId = this.GetBestSearch(formName, this.userlogin.UserId, this.userlogin.GroupId);
                         bestSearchDone = true;
                     }
                 }
                 else
                 {
-                    viewId = this.GetBestSearch(formName, this.Userlogin.UserId, this.Userlogin.GroupId);
+                    viewId = this.GetBestSearch(formName, this.userlogin.UserId, this.userlogin.GroupId);
                     bestSearchDone = true;
                 }
             }
@@ -1449,13 +1514,13 @@
         /// Gets the name of the search.
         /// </summary>
         /// <param name="searchCat">The search cat.</param>
-        /// <returns>Search Name</returns>
+        /// <returns>Search Name.</returns>
         private string GetSearchName(string searchCat)
         {
             string searchName;
             switch (searchCat.ToLower())
             {
-                case "claimgc":  ////Claim search
+                case "claimgc": // Claim search
                 case "claimwc":
                 case "claimva":
                 case "claimdi":
@@ -1464,11 +1529,11 @@
                 case "claimhc":
                     searchName = "Claim";
                     break;
-                case "event":  ////Event search
+                case "event": // Event search
                     searchName = "Event";
                     break;
                 case "piemployee":
-                case "employee":  ////employee search
+                case "employee": // employee search
                 case "employee.lastname":
                 case "employees":
 
@@ -1479,25 +1544,25 @@
                 case "entitymaint":
                     searchName = "Entity";
                     break;
-                case "vehicle":  ////vehicle search
+                case "vehicle": // vehicle search
                     searchName = "Vehicle";
                     break;
-                case "policy":  ////policy search
+                case "policy": // policy search
                     searchName = "Policy Tracking";
                     break;
-                case "payment":  ////payment search
+                case "payment": // payment search
                     searchName = "Payment";
                     break;
                 case "pipatient":
-                case "patient":  ////patient search
+                case "patient": // patient search
                     searchName = "Patient";
                     break;
                 case "piphysician":
-                case "physician":  ////physician search
+                case "physician": // physician search
                     searchName = "Physician";
                     break;
                 case "pimedstaff":
-                case "medstaff":  ////medstaff search
+                case "medstaff": // medstaff search
                 case "staff":
                     searchName = "Medical Staff";
                     break;
@@ -1507,7 +1572,7 @@
                     break;
                 case "dp":
                 case "plan":
-                case "displan": //// Adding "displan" to execute "Return to Search" in case of Disability Plan
+                case "displan": // Adding "displan" to execute "Return to Search" in case of Disability Plan
                     searchName = "Disability Plan";
                     break;
                 case "policyenh":
@@ -1563,7 +1628,7 @@
         /// Gets the user preference node.
         /// </summary>
         /// <param name="userId">The user identifier.</param>
-        /// <returns>User ID</returns>
+        /// <returns>User ID.</returns>
         private XmlDocument GetUserPrefNode(int userId)
         {
             StringBuilder sql;
@@ -1574,9 +1639,9 @@
             sql = new StringBuilder();
             sql.AppendFormat("SELECT PREF_XML FROM USER_PREF_XML WHERE USER_ID = {0}", "~UserId~");
             dictParams.Add("UserId", userId.ToString());
-            using (DbReader objReader = DbFactory.ExecuteReader(this.Userlogin.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams))
+            using (DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams))
             {
-                if(objReader.Read() && ((Convert.ToString(objReader.GetValue("PREF_XML")) != null) || (Convert.ToString(objReader.GetValue("PREF_XML")) != string.Empty) || objReader.GetValue("PREF_XML") != System.DBNull.Value))
+                if (objReader.Read() && ((Convert.ToString(objReader.GetValue("PREF_XML")) != null) || (Convert.ToString(objReader.GetValue("PREF_XML")) != string.Empty) || objReader.GetValue("PREF_XML") != System.DBNull.Value))
                 {
                     objPrefXml = new XmlDocument();
                     xml = Convert.ToString(objReader.GetValue("PREF_XML"));
@@ -1584,33 +1649,8 @@
                     objPrefXml.LoadXml(xml);
                 }
             }
+
             return objPrefXml;
         }
-
-        /// <summary>
-        /// Gets the sql query along with dictionary parameters to obtain serach view definition
-        /// </summary>
-        /// <param name="viewId">Search View ID</param>
-        /// <param name="dictParams">Dictionary object for sql query parameters</param>
-        /// <returns>returns string builder for sql query</returns>
-        public StringBuilder GetQueryForSearchViewDef(int viewId, out Dictionary<string, object> dictParams)
-        {
-            dictParams = new Dictionary<string, object>();
-            StringBuilder query = new StringBuilder();
-            query.Append("SELECT DISTINCT SEARCH_DICTIONARY.FIELD_ID,SEARCH_VIEW_DEF.SEQ_NUM,SEARCH_VIEW_DEF.VIEW_ID,");
-            query.Append(" SEARCH_DICTIONARY.FIELD_DESC,SEARCH_DICTIONARY.FIELD_NAME,SEARCH_DICTIONARY.FIELD_TABLE,SEARCH_DICTIONARY.FIELD_TYPE,");
-            query.Append(" SEARCH_DICTIONARY.OPT_MASK, SEARCH_DICTIONARY.CODE_TABLE,SEARCH_VIEW_DEF.ITEM_TYPE,SEARCH_VIEW_DEF.QUERY_FIELD_TYPE AS QUERY_FIELD_TYPE,");
-            query.Append(" SEARCH_DICTIONARY.DISPLAY_CAT, SEARCH_VIEW_DEF.IS_REQUIRED AS IS_REQUIRED FROM SEARCH_VIEW_DEF,SEARCH_DICTIONARY,SEARCH_VIEW_PERM");
-            query.AppendFormat(" WHERE SEARCH_VIEW_DEF.VIEW_ID = {0}", "~ViewID~");
-            query.Append(" AND SEARCH_VIEW_DEF.FIELD_ID = SEARCH_DICTIONARY.FIELD_ID AND SUPP_FIELD_FLAG = 0  AND SEARCH_DICTIONARY.FIELD_TYPE <> 8");
-            query.Append(" AND SEARCH_VIEW_DEF.VIEW_ID = SEARCH_VIEW_PERM.VIEW_ID");
-            query.AppendFormat(" AND (SEARCH_VIEW_PERM.USER_ID = {0} OR SEARCH_VIEW_PERM.GROUP_ID = {1} OR (SEARCH_VIEW_PERM.USER_ID = 0 AND SEARCH_VIEW_PERM.GROUP_ID = 0))", "~UserID~", "~GroupID~");
-            query.Append(" ORDER BY SEQ_NUM ");
-
-            dictParams.Add("ViewID", viewId.ToString());
-            dictParams.Add("UserID", this.Userlogin.UserId.ToString());
-            dictParams.Add("GroupID", this.Userlogin.GroupId.ToString());
-            return query;
-        }        
     }
 }

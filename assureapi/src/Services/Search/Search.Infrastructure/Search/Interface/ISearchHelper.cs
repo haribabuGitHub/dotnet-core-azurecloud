@@ -1,4 +1,8 @@
-﻿namespace Search.Infrastructure.Interface
+﻿// <copyright file="ISearchHelper.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace Search.Infrastructure.Interface
 {
     using Claims.Models;
     using Claims.Security;
@@ -19,6 +23,7 @@
         /// <param name="userLogin">userLogin.</param>
         /// <param name="configuration">configuration.</param>
         /// <param name="connectionStrings">connectionStrings.</param>
+        /// <param name="formname">formname.</param>
         /// <returns>search results.</returns>
         public ApiResponse<Results> GetSearchResults(SearchRun objSearchRun, HttpRequest httpRequest, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname);
 
@@ -38,6 +43,7 @@
         /// search form options.
         /// </summary>
         /// <param name="userLogin">userLogin.</param>
+        /// <param name="httpRequest">httpRequest.</param>
         /// <param name="configuration">configuration.</param>
         /// <param name="connectionStrings">connectionStrings.</param>
         /// <param name="formname">formname.</param>
