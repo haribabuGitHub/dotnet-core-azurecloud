@@ -1007,8 +1007,7 @@ namespace Search.Infrastructure.Helpers
         /// Gets the code field restricted.
         /// </summary>
         /// <param name="objSearchRun">The object search run.</param>
-        /// <returns>string.</returns>
-        internal string GetCodeFieldRestricted(SearchRun objSearchRun)
+        internal void GetCodeFieldRestricted(SearchRun objSearchRun)
         {
             string codeFieldRestrictID = string.Empty;
             string codeFieldRestrict = string.Empty;
@@ -1047,8 +1046,6 @@ namespace Search.Infrastructure.Helpers
                     objSearchRun.SearchFields.Add(objfield);
                 }
             }
-
-            return codeFieldRestrict;
         }
 
         /// <summary>

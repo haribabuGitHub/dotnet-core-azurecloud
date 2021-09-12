@@ -1,7 +1,6 @@
 ﻿// <copyright file="SearchController.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
-/// <summary>
 namespace Search.API.Controllers
 {
     using System;
