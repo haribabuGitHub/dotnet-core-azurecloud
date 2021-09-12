@@ -133,7 +133,6 @@ namespace Search.Infrastructure.Helpers
         {
             LocalCache objCache = null;
             SysSettings objSysSettings = null;
-            string codeFieldRestrict = string.Empty;
             try
             {
                 SearchXml objSearch = new SearchXml(this.objUserLogin, this.configuration, this.connectionStrings);
@@ -152,7 +151,7 @@ namespace Search.Infrastructure.Helpers
                 this.SetDatabasetype(objSysSettings);
                 if (!string.IsNullOrEmpty(objSearchRun.CodeFieldRestrict))
                 {
-                    codeFieldRestrict = objResultListHelper.GetCodeFieldRestricted(objSearchRun);
+                    objResultListHelper.GetCodeFieldRestricted(objSearchRun);
                 }
 
                 objGetSearchJSON.ViewID = viewId;
