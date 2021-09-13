@@ -199,6 +199,11 @@ export class AutoFroiAccordSetupComponent implements OnInit, OnDestroy {
         this.claimsForm.markAsTouched();
         this.claimsForm.markAsDirty();
       }
+      if(itm != null)
+			{
+		    this.claimsForm.value.selectedAvilableCodes = this.claimsForm.value.selectedAvilableCodes.filter(elements => elements !== itm[0].value);
+			  this.claimsForm.controls.selectedAvilableCodes.setValue(this.claimsForm.controls.selectedAvilableCodes.value.filter(elemnObj => elemnObj !== itm[0].value));
+			}
     }
     return false;
   }
@@ -215,6 +220,11 @@ export class AutoFroiAccordSetupComponent implements OnInit, OnDestroy {
         this.claimsForm.markAsTouched();
         this.claimsForm.markAsDirty();
       }
+      if(itm != null)
+			{
+		    this.claimsForm.value.selectedRelatedCodes = this.claimsForm.value.selectedRelatedCodes.filter(elements => elements !== itm[0].value);
+			  this.claimsForm.controls.selectedRelatedCodes.setValue(this.claimsForm.controls.selectedRelatedCodes.value.filter(elemnObj => elemnObj !== itm[0].value));
+			}
     }
 
     return false;
