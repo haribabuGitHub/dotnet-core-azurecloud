@@ -84,7 +84,7 @@ export class DiaryutilitiesComponent implements OnInit, OnDestroy {
       for (var i = 0; i < selectElement.options.length; i++) {
       var optionElement = selectElement.options[i];
       if (optionElement.selected == true) { 
-          this.userId = optionElement.value.slice(4, optionElement.value.length-1)
+          this.userId = optionElement.value.split(":")[1].slice(2, optionElement.value.split(":")[1].length - 1)
           this.purgeDiary = (this.purgeDiary != undefined) ? (this.purgeDiary + ' ' + this.userId) : this.userId;
         }
       }
