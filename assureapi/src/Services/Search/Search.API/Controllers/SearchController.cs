@@ -199,7 +199,7 @@ namespace Search.API.Controllers
         /// <returns>Complete Search Dictionary.</returns>
         [Route("{formname}/flexiblesearchtemplate", Name = "flexiblesearchrequestremplate")]
         [HttpGet]
-        [ModuleAuthorize(tableName: "")]
+        [ModuleAuthorize(tableName: "", smsFunctionName: "flexiblesearch")]
         public IActionResult GetFlexibleSearchRequestTemplate()
         {
             string formname = this.Request.RouteValues["formname"].ToString();
