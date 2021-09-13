@@ -60,7 +60,7 @@
             </div>
             <div class="form-row">
               <div class="col-md-6 mb-3 form-group">
-                <dxc-label id="lbl_dynamicSearch" [text]="resources | resource: 'lblDynamicSearch'">
+                <dxc-label id="lbl_dynamicSearch" [text]="resources | resource: 'lblDynamicSearch'" infotooltip="true" [infotooltiptext]="resources | resource: 'ttlUseDynamicSearch'">   
                 </dxc-label>
                 <div>
                   <dxc-checkbox class="mt-0" labelPosition="after" id="dynamicSearch" ariaLabelledBy="lbl_dynamicSearch"
