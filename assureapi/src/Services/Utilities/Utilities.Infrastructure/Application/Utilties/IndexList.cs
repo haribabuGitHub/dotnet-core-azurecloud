@@ -138,35 +138,17 @@
             {
                 XmlNode objNode = objXmlDocument.SelectSingleNode("//control[@name='SysTableName']");
                 string tableName = objNode.InnerText;
-                DbConnection objConn = null;
                 objNode = objXmlDocument.SelectSingleNode("//control[@name='AvlFieldsList']");
-                string sqlCommand = string.Empty;
-                Dictionary<string, string> dictParams = new Dictionary<string, string>();
-                using (objConn = DbFactory.GetDbConnection(this.connString))
+                DataSet objDataSet = DbFactory.GetDataSet(this.connString, "SELECT * FROM " + tableName + " WHERE 1=2", this.clientId);
+                foreach (DataColumn objCol in objDataSet.Tables[0].Columns)
                 {
-                    objConn.Open();
-                    switch (objConn.DatabaseType)
-                    {
-                        case eDatabaseType.DBMS_IS_SQLSRVR:
-                            sqlCommand = string.Format("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME  ={0}", "~tableName~");
-                            break;
-                        case eDatabaseType.DBMS_IS_ORACLE:
-                            sqlCommand = string.Format("SELECT COLUMN_NAME FROM ALL_TAB_COLUMNS WHERE TABLE_NAME ={0}", "~tableName~");
-                            break;
-                    }
-
-                    dictParams.Add("tableName", tableName);
-                    using DataSet objDataIndexName = DbFactory.ExecuteDataSet(this.connString, sqlCommand, dictParams, this.clientId);
-                    foreach (DataRow objRow in objDataIndexName.Tables[0].Rows)
-                    {
-                        XmlElement objElement = objXmlDocument.CreateElement("option");
-                        objElement.SetAttribute("value", objRow["COLUMN_NAME"].ToString());
-                        objElement.SetAttribute("label", objRow["COLUMN_NAME"].ToString());
-                        objElement.InnerText = objRow["COLUMN_NAME"].ToString();
-                        objNode.AppendChild(objElement);
-                    }
+                    XmlElement objElement = objXmlDocument.CreateElement("option");
+                    objElement.SetAttribute("value", objCol.ColumnName);
+                    objElement.SetAttribute("label", objCol.ColumnName);
+                    objElement.InnerText = objCol.ColumnName;
+                    objNode.AppendChild(objElement);
                 }
-
+                
                 return objXmlDocument;
             }
             catch (Exception objException)
