@@ -3168,66 +3168,6 @@ namespace Utilities.Application.Models
         /// Gets or sets the UseWorkflow Activation Code.
         /// </summary>
         public string UseWorkflowActivationCode { get; set; }
-
-         /// <summary>
-        /// Gets or sets the Activation code to enable OneInc .
-        /// </summary>
-	
-		 public string UseOneIncActivationCode { get; set; } 
-
-        /// <summary>
-        /// Gets or sets the UseOneInc.
-        /// </summary>
-        /// <value>
-        /// UseOneInc.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='UseOneInc']")]
-        public bool UseOneInc { get; set; }
-         /// <summary>
-        /// Gets or sets the OneIncUrl.
-        /// </summary>
-        /// <value>
-        /// OneIncUrl.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='OneIncUrl']")]
-        public string OneIncUrl { get; set; }
-
-         /// <summary>
-        /// Gets or sets the OneIncUserId.
-        /// </summary>
-        /// <value>
-        /// OneIncUserId.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='OneIncUserId']")]
-        public string OneIncUserId { get; set; }
-
-        /// <summary>
-        /// Gets or sets the OneIncPwd.
-        /// </summary>
-        /// <value>
-        /// OneIncPwd.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='OneIncPwd']")]
-        public string OneIncPwd { get; set; }
-
-         /// <summary>
-        /// Gets or sets the OneIncClientId.
-        /// </summary>
-        /// <value>
-        /// OneIncClientId.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='OneIncClientId']")]
-        public string OneIncClientId { get; set; }
-
-        /// <summary>
-        /// Gets or sets the OneIncMicroserviceUrl.
-        /// </summary>
-        /// <value>
-        /// OneIncMicroserviceUrl.
-        /// </value>
-        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='OneIncMicroserviceUrl']")]
-        public string OneIncMicroserviceUrl { get; set; }
-
           /// <summary>
         /// Gets or sets the Activation code to enable Verisk .
         /// </summary>

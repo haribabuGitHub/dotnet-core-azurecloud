@@ -386,14 +386,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 { "CopartApsAuthUrl", "CPRT_APS_AUTH_URL"},
                 { "CopartApsUrl", "CPRT_APS_URL"},
                 {"CopartApsUserName", "CPRT_APS_USERNAME"},
-                {"CopartApsPwd", "CPRT_APS_PWD"},
-                {"UseOneInc", "USE_ONE_INC"},
-                {"OneIncUrl", "ONE_INC_URL"},
-                {"OneIncUserId", "ONE_INC_USER_ID"},
-                {"OneIncPwd", "ONE_INC_PWD"},
-                {"OneIncClientId", "ONE_INC_CLIENT_ID"},
-                {"OneIncMicroserviceUrl", "MICROSERVICE_URL"},
-
+                {"CopartApsPwd", "CPRT_APS_PWD"},                
                 {"UseVerisk", "USE_VERISK"},
                 {"VeriskAuthToken", "VERISK_AUTH_TOKEN"},
                 {"HailService", "HAIL_SERVICE"},
@@ -4793,49 +4786,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 throw new RMAppException(Globalization.GetString("SystemParameter.UseCopart.Err", m_iClientId), p_objEx);
             }
         }
-
-         /// Use One Inc Using Licensing
-        /// </summary>
-        /// <param name="p_objXmlDoc"></param>
-        /// <param name="clientDsn"></param>
-        /// <returns></returns> 
-        public XmlDocument UseOneInc(XmlDocument p_objXmlDoc, string clientDsn)
-        {
-            string sPwd = string.Empty;
-            string sPwdKey = string.Empty;
-            XmlNode objNode;
-            try
-            {
-                objNode = p_objXmlDoc.SelectSingleNode("//control[@name='Password']");
-
-                if (objNode != null)
-                {
-                    sPwd = RMCryptography.EncryptString(objNode.InnerText);
-                    sPwdKey = objNode.InnerText;
-                }
-                if (File.Exists(umFilepath) && (sPwd == RMCryptography.EncryptString(USE_MASTER_KEY)))
-                {
-                        IsUseMaster = true;
-                }
-                if (sPwdKey == RMUTIL.GetSettingPass(clientDsn, "SYSONEINC", ConnectString, m_iClientId, configKeys, connectionStrings) || IsUseMaster)
-                {
-                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "-1";
-                }
-                else
-                {
-                    p_objXmlDoc.SelectSingleNode("//control[@name='Success']").InnerText = "0";
-                    p_objXmlDoc.SelectSingleNode("//control[@name='Value']").InnerText = "OneInc license";
-                }
-
-                p_objXmlDoc.SelectSingleNode("//control[@name='Password']").InnerText = "";
-                return p_objXmlDoc;
-            }
-            catch (Exception p_objEx)
-            {
-                throw new RMAppException(Globalization.GetString("SystemParameter.UseOneInc.Err", m_iClientId), p_objEx);
-            }
-        }
-
+       
          /// Use Verisk Using Licensing
         /// </summary>
         /// <param name="p_objXmlDoc"></param>
