@@ -345,6 +345,7 @@ export class InterfaceCodeMappingComponent implements OnInit {
   };
 
   private setGridToolbar(allowAdd) {
+    if(allowAdd){
     this.gridToolbarList = List<any>([
       {
         rel: 'delete',
@@ -353,8 +354,9 @@ export class InterfaceCodeMappingComponent implements OnInit {
         label: this.config.configservice.Resource?.gridRowDelete,
         request: this.tpsdeleteRequest,
         order: 2
+      
       }]);
-    if (allowAdd) {
+     
       this.gridToolbarList = this.gridToolbarList.push({
         rel: 'add',
         title: this.config.configservice.Resource?.add,
