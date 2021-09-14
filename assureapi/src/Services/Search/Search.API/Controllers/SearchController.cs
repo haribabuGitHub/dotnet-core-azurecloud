@@ -147,6 +147,7 @@ namespace Search.API.Controllers
         /// <returns>Search Results.</returns>
         [Route("{formname}", Name = "searchformoptions")]
         [HttpOptions]
+        [ModuleAuthorize(tableName: "")]
         public IActionResult GetSearchFormOptions()
         {
             string formname = this.Request.RouteValues["formname"].ToString();
@@ -160,6 +161,7 @@ namespace Search.API.Controllers
         /// <returns>Search Results.</returns>
         [Route("{formname}/searchviews", Name = "searchformviews")]
         [HttpGet]
+        [ModuleAuthorize(tableName: "")]
         public IActionResult GetSearchFormViews()
         {
             string formname = this.Request.RouteValues["formname"].ToString();
@@ -173,6 +175,7 @@ namespace Search.API.Controllers
         /// <returns>Search View Difinition.</returns>
         [Route("{formname}/searchview/{viewId}", Name = "searchformviewdefinition")]
         [HttpGet]
+        [ModuleAuthorize(tableName: "")]
         public IActionResult GetSearchViewDefinition(int viewId)
         {
             string formname = this.Request.RouteValues["formname"].ToString();
@@ -186,6 +189,7 @@ namespace Search.API.Controllers
         /// <returns>Search Results.</returns>
         [Route("{formname}/searchview/{viewId}", Name = "searchformviewoptions")]
         [HttpOptions]
+        [ModuleAuthorize(tableName: "")]
         public IActionResult GetSearchViewsOptions(int viewId)
         {
             string formname = this.Request.RouteValues["formname"].ToString();
