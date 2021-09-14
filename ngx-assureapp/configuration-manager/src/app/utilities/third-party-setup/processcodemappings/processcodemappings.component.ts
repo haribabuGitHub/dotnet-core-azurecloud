@@ -237,6 +237,7 @@ export class ProcesscodemappingsComponent implements OnInit {
   };
 
   private setGridToolbar(allowAdd) {
+    if (allowAdd){
     this.gridToolbarList = List<Button>([
       {    
       rel: 'delete',
@@ -247,7 +248,7 @@ export class ProcesscodemappingsComponent implements OnInit {
       order: 3,
       accessKey: "d"
     }]);
-    if (allowAdd) {
+     
       this.gridToolbarList = this.gridToolbarList.push({   
         rel: 'add',
         title: this.config.configservice.Resource?.add,

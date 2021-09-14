@@ -8,7 +8,6 @@ namespace Claims.UtilitiesAPI.Controllers
     using System.Collections.Generic;
     using System.Linq;
     using System.Xml;
-    using Claims.BusinessAdaptor.RMUtilities.Intefaces;
     using Claims.BusinessAdaptor.RMUtilities.Intefaces.ThirdPartySetup;
     using Claims.Common;
     using Claims.Core.Handlers.AccessHandler;
@@ -231,7 +230,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>List of Available interfaces.</returns>
         [HttpDelete]
         [Route("{interfaceid:int}", Name = "removeinterfaces")]
-        [ModuleAuthorize(permissionType: "delete")]
+        [ModuleAuthorize(permissionType: "update")]
         public IActionResult ThirdPartyInterfaces([FromRoute] int interfaceid)
         {
             XmlDocument xmlTemplate = new XmlDocument();
@@ -319,7 +318,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>List of Available interfaces.</returns>
         [HttpDelete]
         [Route("processcodemapping/{processId:int}/processcode/{processcode:int}", Name = "RemoveCodeMapping")]
-        [ModuleAuthorize(permissionType: "delete")]
+        [ModuleAuthorize(permissionType: "update")]
         public IActionResult RemoveCodeMapping([FromRoute] int processId, [FromRoute] int processcode)
         {
             XmlDocument xmlTemplate = new XmlDocument();
@@ -856,7 +855,7 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <returns>List of Available interfaces.</returns>
         [HttpDelete]
         [Route("tpa/{processid:int}/recordid/{recordid:int}", Name = "RemoveTPACodeMapping")]
-        [ModuleAuthorize(permissionType: "delete")]
+        [ModuleAuthorize(permissionType: "update")]
         public IActionResult TPACodeMapping([FromRoute]int processid, [FromRoute]int recordid)
         {
             XmlDocument xmlTemplate = new XmlDocument();
