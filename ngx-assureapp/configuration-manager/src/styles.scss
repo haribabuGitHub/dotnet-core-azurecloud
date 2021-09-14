@@ -1284,7 +1284,7 @@ td.mat-cell {
 .mat-tab-body-content {
   max-height: inherit;
   overflow: hidden !important;
-  overflow-y: hidden !important;
+  overflow-y: auto !important;
 }
 
 .mat-form-field-appearance-fill .mat-form-field-infix {
