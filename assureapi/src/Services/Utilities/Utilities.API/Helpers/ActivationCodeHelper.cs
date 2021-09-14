@@ -86,16 +86,7 @@ namespace Utilities.API.Helpers
                 objGeneralSystemParameter.UseCopartActivationCode = string.Empty;
                 lstLicenseModule.Add(objActivationCodeParams);
             }
-
-            if (objGeneralSystemParameter.UseOneInc && Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_ONE_INC")) != objGeneralSystemParameter.UseOneInc && this.CheckActivationCode("USEONEINC", objGeneralSystemParameter.UseOneIncActivationCode, userLogin))
-            {
-                objActivationCodeParams = new ActivationCodeParams();
-                objActivationCodeParams.ModuleName = "USEONEINC";
-                objActivationCodeParams.ActivationCode = objGeneralSystemParameter.UseOneIncActivationCode;
-                objGeneralSystemParameter.UseOneIncActivationCode = string.Empty;
-                lstLicenseModule.Add(objActivationCodeParams);
-            }
-
+			
             if (objGeneralSystemParameter.UseVerisk && Conversion.ConvertStrToBool(objSettings.RetrieveSystemSettings("USE_VERISK")) != objGeneralSystemParameter.UseVerisk && this.CheckActivationCode("USEVERISK", objGeneralSystemParameter.UseVeriskActivationCode, userLogin))
             {
                 objActivationCodeParams = new ActivationCodeParams();
@@ -241,9 +232,6 @@ namespace Utilities.API.Helpers
                     break;
                 case "USECOPART":
                     methodName = "SystemParameterAdaptor.UseCopart";
-                    break;
-                case "USEONEINC":
-                    methodName = "SystemParameterAdaptor.UseOneInc";
                     break;
                 case "USEVERISK":
                     methodName = "SystemParameterAdaptor.UseVerisk";
