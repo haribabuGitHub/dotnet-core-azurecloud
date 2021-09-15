@@ -654,7 +654,7 @@
 
                 base.Get();
                 GetXmlInfo(objSysSettings, ref objXmlDocument, sysFieldName, systemTableName);
-                
+
 
                 FetchXmlDetails(ref objXmlDocument, ref objNode, rowId);
                 FetchPolicyPermission(ref objXmlDocument, userLogin);
@@ -1265,11 +1265,10 @@
                 }
             }
         }
-        private void SetNode2(ref XmlDocument objXmlDocument, ref SecondNodeStruct secondNode, int fieldTypeId, ref FourthNodeStruct fourthNode)
+        private void SetNode2(ref XmlDocument objXmlDocument, ref SecondNodeStruct secondNode, int fieldTypeId, ref FourthNodeStruct fourthNode, ref ThirdNodeStruct thirdNode)
         {
             XmlNode objNode = null;
             secondNode.codeFileId = 0;
-            ThirdNodeStruct thirdNode = new ThirdNodeStruct();
             SetNode3(ref objXmlDocument, ref thirdNode, ref fourthNode);
             objNode = objXmlDocument.SelectSingleNode("//control[@name='IsPattern']");
             if (objNode != null)
@@ -1382,7 +1381,7 @@
 
             //setNode2
 
-            SetNode2(ref objXmlDocument, ref secondNode, nodeStruct.fieldTypeId, ref fourthNode);
+            SetNode2(ref objXmlDocument, ref secondNode, nodeStruct.fieldTypeId, ref fourthNode, ref thirdNode);
 
         }
 
