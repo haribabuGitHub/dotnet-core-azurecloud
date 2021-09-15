@@ -139,16 +139,21 @@
                 XmlNode objNode = objXmlDocument.SelectSingleNode("//control[@name='SysTableName']");
                 string tableName = objNode.InnerText;
                 objNode = objXmlDocument.SelectSingleNode("//control[@name='AvlFieldsList']");
-                DataSet objDataSet = DbFactory.GetDataSet(this.connString, "SELECT * FROM " + tableName + " WHERE 1=2", this.clientId);
-                foreach (DataColumn objCol in objDataSet.Tables[0].Columns)
+
+                string sqlCommand = string.Format("SELECT * FROM {0} WHERE 1 = 2", tableName);
+                using (DbReader reader = DbFactory.GetDbReader(this.connString, sqlCommand))
                 {
-                    XmlElement objElement = objXmlDocument.CreateElement("option");
-                    objElement.SetAttribute("value", objCol.ColumnName);
-                    objElement.SetAttribute("label", objCol.ColumnName);
-                    objElement.InnerText = objCol.ColumnName;
-                    objNode.AppendChild(objElement);
+                    for (int i = 0; i < reader.FieldCount; i++)
+                    {
+                        XmlElement objElement = objXmlDocument.CreateElement("option");
+                        objElement.SetAttribute("value", reader.GetName(i));
+                        objElement.SetAttribute("label", reader.GetName(i));
+                        objElement.InnerText = reader.GetName(i);
+                        objNode.AppendChild(objElement);
+                    }
+
                 }
-                
+
                 return objXmlDocument;
             }
             catch (Exception objException)
