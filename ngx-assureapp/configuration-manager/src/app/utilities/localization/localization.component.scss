@@ -35,7 +35,7 @@ textarea.cdk-textarea-autosize {
     display: inline-flex;
     vertical-align: middle;
 }
-.card-body-main-content {  
+.card-body-main-content {
     height: calc(100% - 44px) !important;
 }
 
@@ -44,155 +44,307 @@ textarea.cdk-textarea-autosize {
 /* Portrait and Landscape */
 @media only screen and (min-device-width: 320px) and (max-device-width: 480px) and (-webkit-min-device-pixel-ratio: 2) {
     .mob-icon-globle {
-      position: relative;
-      top: 3rem;
-      right: 16rem;
-      font-size: 2rem;
-      font-weight: bold;
-  }
-  .card-body-main-content {
-    height: calc(100% - 8rem) !important;
-  }
-  @-moz-document url-prefix() { 
-    .sys-content-section{
-        overflow-y: scroll !important;
+        position: relative;
+        top: 3rem;
+        right: 16rem;
+        font-size: 2rem;
+        font-weight: bold;
     }
-  }
-  }
-  
-  /* Portrait */
-  @media only screen and (min-device-width: 320px) and (max-device-width: 480px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: portrait) {
-    @-moz-document url-prefix() { 
-        .sys-content-section{
+    .card-body-main-content {
+        height: calc(100% - 10rem) !important;
+    }
+    @-moz-document url-prefix() {
+        .sys-content-section {
+            overflow-y: scroll !important;
+            height: calc(100% + 2rem) !important;
+        }
+    }
+    @-moz-document url-prefix() {
+        .sys-content-section:hover {
+            height: calc(100% + 2rem) !important;
+        }
+    }
+    @-moz-document url-prefix() {
+        .supp-grid-scroll {
+            height: calc(100vh + 15rem) !important;
+        }
+    }
+}
+
+/* Portrait */
+@media only screen and (min-device-width: 320px) and (max-device-width: 480px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: portrait) {
+    @-moz-document url-prefix() {
+        .sys-content-section {
             overflow-y: scroll !important;
         }
-      }
-  }
-  
-  /* Landscape */
-  @media only screen and (min-device-width: 320px) and (max-device-width: 480px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: landscape) {
-    @-moz-document url-prefix() { 
-        .sys-content-section{
+    }
+    @-moz-document url-prefix() {
+        .sys-content-section:hover {
+            height: calc(100% + 2rem) !important;
+        }
+    }
+    @-moz-document url-prefix() {
+        .supp-grid-scroll {
+            height: calc(100vh + 15rem) !important;
+        }
+    }
+}
+
+/* Landscape */
+@media only screen and (min-device-width: 320px) and (max-device-width: 480px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: landscape) {
+    @-moz-document url-prefix() {
+        .sys-content-section {
             overflow-y: scroll !important;
         }
-      }
-  }
-  
-  /* ----------- iPhone 5, 5S, 5C and 5SE ----------- */
-  
-  /* Portrait and Landscape */
-  @media only screen and (min-device-width: 320px) and (max-device-width: 568px) and (-webkit-min-device-pixel-ratio: 2) {
-    @-moz-document url-prefix() { 
-        .sys-content-section{
+    }
+    @-moz-document url-prefix() {
+        .sys-content-section:hover {
+            height: calc(100% + 2rem) !important;
+        }
+    }
+    @-moz-document url-prefix() {
+        .supp-grid-scroll {
+            height: calc(100vh + 15rem) !important;
+        }
+    }
+}
+
+/* ----------- iPhone 5, 5S, 5C and 5SE ----------- */
+
+/* Portrait and Landscape */
+@media only screen and (min-device-width: 320px) and (max-device-width: 568px) and (-webkit-min-device-pixel-ratio: 2) {
+    @-moz-document url-prefix() {
+        .sys-content-section {
             overflow-y: scroll !important;
         }
-      }
-  }
-  
-  /* Portrait */
-  @media only screen and (min-device-width: 320px) and (max-device-width: 568px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: portrait) {
-    @-moz-document url-prefix() { 
-        .sys-content-section{
+    }
+    @-moz-document url-prefix() {
+        .sys-content-section:hover {
+            height: calc(100% + 2rem) !important;
+        }
+    }
+    @-moz-document url-prefix() {
+        .supp-grid-scroll {
+            height: calc(100vh + 15rem) !important;
+        }
+    }
+}
+
+/* Portrait */
+@media only screen and (min-device-width: 320px) and (max-device-width: 568px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: portrait) {
+    @-moz-document url-prefix() {
+        .sys-content-section {
             overflow-y: scroll !important;
         }
-      }
-  }
-  
-  /* Landscape */
-  @media only screen and (min-device-width: 320px) and (max-device-width: 568px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: landscape) {
-    @-moz-document url-prefix() { 
-        .sys-content-section{
+    }
+    @-moz-document url-prefix() {
+        .sys-content-section:hover {
+            height: calc(100% + 2rem) !important;
+        }
+    }
+    @-moz-document url-prefix() {
+        .supp-grid-scroll {
+            height: calc(100vh + 15rem) !important;
+        }
+    }
+}
+
+/* Landscape */
+@media only screen and (min-device-width: 320px) and (max-device-width: 568px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: landscape) {
+    @-moz-document url-prefix() {
+        .sys-content-section {
             overflow-y: scroll !important;
         }
-      }
-  }
-  
-  /* ----------- iPhone 6, 6S, 7 and 8 ----------- */
-  
-  /* Portrait and Landscape */
-  @media only screen and (min-device-width: 375px) and (max-device-width: 667px) and (-webkit-min-device-pixel-ratio: 2) {
-    @-moz-document url-prefix() { 
-        .sys-content-section{
-            overflow-y: scroll !important;
+    }
+    @-moz-document url-prefix() {
+        .sys-content-section:hover {
+            height: calc(100% + 2rem) !important;
         }
-      }
-  }
-  
-  /* Portrait */
-  @media only screen and (min-device-width: 375px) and (max-device-width: 667px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: portrait) {
-    @-moz-document url-prefix() { 
-        .sys-content-section{
-            overflow-y: scroll !important;
+    }
+    @-moz-document url-prefix() {
+        .supp-grid-scroll {
+            height: calc(100vh + 15rem) !important;
         }
-      }
-  }
-  
-  /* Landscape */
-  @media only screen and (min-device-width: 375px) and (max-device-width: 667px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: landscape) {
-    @-moz-document url-prefix() { 
-        .sys-content-section{
+    }
+}
+
+/* ----------- iPhone 6, 6S, 7 and 8 ----------- */
+
+/* Portrait and Landscape */
+@media only screen and (min-device-width: 375px) and (max-device-width: 667px) and (-webkit-min-device-pixel-ratio: 2) {
+    @-moz-document url-prefix() {
+        .sys-content-section {
             overflow-y: scroll !important;
+            height: calc(100% + 2rem) !important;
         }
-      }
-  }
-  
-  /* ----------- iPhone 6+, 7+ and 8+ ----------- */
-  
-  /* Portrait and Landscape */
-  @media only screen and (min-device-width: 414px) and (max-device-width: 736px) and (-webkit-min-device-pixel-ratio: 3) {
-    @-moz-document url-prefix() { 
-        .sys-content-section{
+    }
+    @-moz-document url-prefix() {
+        .sys-content-section:hover {
+            height: calc(100% + 2rem) !important;
+        }
+    }
+    @-moz-document url-prefix() {
+        .supp-grid-scroll {
+            height: calc(100vh + 15rem) !important;
+        }
+    }
+}
+
+/* Portrait */
+@media only screen and (min-device-width: 375px) and (max-device-width: 667px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: portrait) {
+    @-moz-document url-prefix() {
+        .sys-content-section {
             overflow-y: scroll !important;
+            height: calc(100% + 2rem) !important;
         }
-      }
-  }
-  
-  /* Portrait */
-  @media only screen and (min-device-width: 414px) and (max-device-width: 736px) and (-webkit-min-device-pixel-ratio: 3) and (orientation: portrait) {
-    @-moz-document url-prefix() { 
-        .sys-content-section{
+    }
+    @-moz-document url-prefix() {
+        .sys-content-section:hover {
+            height: calc(100% + 2rem) !important;
+        }
+    }
+    @-moz-document url-prefix() {
+        .supp-grid-scroll {
+            height: calc(100vh + 15rem) !important;
+        }
+    }
+}
+
+/* Landscape */
+@media only screen and (min-device-width: 375px) and (max-device-width: 667px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: landscape) {
+    @-moz-document url-prefix() {
+        .sys-content-section {
             overflow-y: scroll !important;
+            height: calc(100% + 2rem) !important;
         }
-      }
-  }
-  
-  /* Landscape */
-  @media only screen and (min-device-width: 414px) and (max-device-width: 736px) and (-webkit-min-device-pixel-ratio: 3) and (orientation: landscape) {
-    @-moz-document url-prefix() { 
-        .sys-content-section{
+    }
+    @-moz-document url-prefix() {
+        .sys-content-section:hover {
+            height: calc(100% + 2rem) !important;
+        }
+    }
+    @-moz-document url-prefix() {
+        .supp-grid-scroll {
+            height: calc(100vh + 15rem) !important;
+        }
+    }
+}
+
+/* ----------- iPhone 6+, 7+ and 8+ ----------- */
+
+/* Portrait and Landscape */
+@media only screen and (min-device-width: 414px) and (max-device-width: 736px) and (-webkit-min-device-pixel-ratio: 3) {
+    @-moz-document url-prefix() {
+        .sys-content-section {
             overflow-y: scroll !important;
+            height: calc(100% + 2rem) !important;
         }
-      }
-  }
-  
-  /* ----------- iPhone X ----------- */
-  
-  /* Portrait and Landscape */
-  @media only screen and (min-device-width: 375px) and (max-device-width: 812px) and (-webkit-min-device-pixel-ratio: 3) {
-    @-moz-document url-prefix() { 
-        .sys-content-section{
+    }
+    @-moz-document url-prefix() {
+        .sys-content-section:hover {
+            height: calc(100% + 2rem) !important;
+        }
+    }
+}
+
+/* Portrait */
+@media only screen and (min-device-width: 414px) and (max-device-width: 736px) and (-webkit-min-device-pixel-ratio: 3) and (orientation: portrait) {
+    @-moz-document url-prefix() {
+        .sys-content-section {
             overflow-y: scroll !important;
+            height: calc(100% + 2rem) !important;
         }
-      }
-  }
-  
-  /* Portrait */
-  @media only screen and (min-device-width: 375px) and (max-device-width: 812px) and (-webkit-min-device-pixel-ratio: 3) and (orientation: portrait) {
-    @-moz-document url-prefix() { 
-        .sys-content-section{
+    }
+    @-moz-document url-prefix() {
+        .sys-content-section:hover {
+            height: calc(100% + 2rem) !important;
+        }
+    }
+    @-moz-document url-prefix() {
+        .supp-grid-scroll {
+            height: calc(100vh + 15rem) !important;
+        }
+    }
+}
+
+/* Landscape */
+@media only screen and (min-device-width: 414px) and (max-device-width: 736px) and (-webkit-min-device-pixel-ratio: 3) and (orientation: landscape) {
+    @-moz-document url-prefix() {
+        .sys-content-section {
             overflow-y: scroll !important;
+            height: calc(100% + 2rem) !important;
         }
-      }
-  }
-  
-  /* Landscape */
-  @media only screen and (min-device-width: 375px) and (max-device-width: 812px) and (-webkit-min-device-pixel-ratio: 3) and (orientation: landscape) {
-    @-moz-document url-prefix() { 
-        .sys-content-section{
+    }
+    @-moz-document url-prefix() {
+        .sys-content-section:hover {
+            height: calc(100% + 2rem) !important;
+        }
+    }
+    @-moz-document url-prefix() {
+        .supp-grid-scroll {
+            height: calc(100vh + 15rem) !important;
+        }
+    }
+}
+
+/* ----------- iPhone X ----------- */
+
+/* Portrait and Landscape */
+@media only screen and (min-device-width: 375px) and (max-device-width: 812px) and (-webkit-min-device-pixel-ratio: 3) {
+    @-moz-document url-prefix() {
+        .sys-content-section {
             overflow-y: scroll !important;
+            height: calc(100% + 2rem) !important;
         }
-      }
-  }
-  
-  
-  
+    }
+    @-moz-document url-prefix() {
+        .sys-content-section:hover {
+            height: calc(100% + 2rem) !important;
+        }
+    }
+    @-moz-document url-prefix() {
+        .supp-grid-scroll {
+            height: calc(100vh + 15rem) !important;
+        }
+    }
+}
+
+/* Portrait */
+@media only screen and (min-device-width: 375px) and (max-device-width: 812px) and (-webkit-min-device-pixel-ratio: 3) and (orientation: portrait) {
+    @-moz-document url-prefix() {
+        .sys-content-section {
+            overflow-y: scroll !important;
+            height: calc(100% + 2rem) !important;
+        }
+    }
+    @-moz-document url-prefix() {
+        .sys-content-section:hover {
+            height: calc(100% + 2rem) !important;
+        }
+    }
+    @-moz-document url-prefix() {
+        .supp-grid-scroll {
+            height: calc(100vh + 15rem) !important;
+        }
+    }
+}
+
+/* Landscape */
+@media only screen and (min-device-width: 375px) and (max-device-width: 812px) and (-webkit-min-device-pixel-ratio: 3) and (orientation: landscape) {
+    @-moz-document url-prefix() {
+        .sys-content-section {
+            overflow-y: scroll !important;
+            height: calc(100% + 2rem) !important;
+        }
+    }
+    @-moz-document url-prefix() {
+        .sys-content-section:hover {
+            height: calc(100% + 2rem) !important;
+        }
+    }
+    @-moz-document url-prefix() {
+        .supp-grid-scroll {
+            height: calc(100vh + 15rem) !important;
+        }
+    }
+}

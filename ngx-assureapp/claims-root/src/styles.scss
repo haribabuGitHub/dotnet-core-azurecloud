@@ -15,6 +15,8 @@ html {
 
 *:not(.ag-grid *){
   scroll-behavior: smooth !important;
+  scrollbar-color: var(--tab-underline-color) var(--tab-underline-color);
+  scrollbar-width: thin;
 }
 
 form {
@@ -1404,11 +1406,15 @@ input[type="search"] {
 .clear {
   clear: both;
 }
-.crud-scroll {
-  scrollbar-color: var(--tab-underline-color) var(--tab-underline-color);
-  scrollbar-width: thin;
+@-moz-document url-prefix() {
+  .sys-content-section {
+    overflow-x: overlay;
+    overflow-y: hidden;
+  }
 }
-.mat-tab-group-scroll {
-  scrollbar-color: var(--tab-underline-color) var(--tab-underline-color);
-  scrollbar-width: thin;
+@-moz-document url-prefix() {
+  .sys-content-section:hover {
+    height: calc(100% - 0px);
+    overflow: auto;
+  }
 }
