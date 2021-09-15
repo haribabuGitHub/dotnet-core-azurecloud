@@ -27,7 +27,7 @@ namespace Search.Infrastructure.Helpers
     public class SearchOptions
     {
         private const int CLAIMSEARCH = 8000001;
-        private const int FLEXIBLESEARCHOFFSET = 100;
+        private const int FLEXIBLESEARCHCLAIM = 8100001;
         private readonly UserLogin userLogin;
         private readonly IConfiguration configuration;
         private readonly ConnectionStrings connectionStrings;
@@ -107,7 +107,7 @@ namespace Search.Infrastructure.Helpers
             objsearchRun.ViewId = viewId;
             objsearchRun.CatId = searchCategoryId;
             objsearchRun.LookUpId = "0";
-            objsearchRun.ViewName = "test";
+            objsearchRun.ViewName = viewId != 0 ? this.GetSearchViewName(viewId) : string.Empty;
             objsearchRun.SearchFields = this.GetSearchFields(searchCategoryId, viewId, formname, (int)SerachFieldItemType.SearchField);
             if (viewId == 0 && searchCategoryId != 20)
             {
@@ -166,10 +166,9 @@ namespace Search.Infrastructure.Helpers
             List<Field> searchFields = new List<Field>();
             string sSQL;
             Dictionary<string, object> dictParams;
-            bool isDynamicSearch = false;
             if (iCatId == 0 && viewId != 0)
             {
-                iCatId = this.GetCategoryIdFromSearchView(viewId, out isDynamicSearch);
+                iCatId = this.GetCategoryIdFromSearchView(viewId);
             }
 
             if (viewId == 0 && iCatId != 20)
@@ -178,6 +177,7 @@ namespace Search.Infrastructure.Helpers
             }
             else if (viewId != 0)
             {
+                bool isDynamicSearch = this.IsDynamicSearchView(viewId);
                 sSQL = !isDynamicSearch ? this.GetQueryForSearchViewDef(viewId, searchFieldItemType,  out dictParams).ToString() : this.GetQueryForDynamicSearchDefinition(viewId, out dictParams).ToString();
                 using (DbReader objRdr = DbFactory.ExecuteReader(this.userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams))
                 {
@@ -204,7 +204,7 @@ namespace Search.Infrastructure.Helpers
             query.Append(" SEARCH_DICTIONARY.DISPLAY_CAT FROM SEARCH_VIEW,SEARCH_DICTIONARY,SEARCH_VIEW_PERM ");
             query.AppendFormat(" WHERE SEARCH_VIEW.VIEW_ID = {0}", "~ViewID~");
             query.Append(" AND SEARCH_DICTIONARY.CAT_ID = SEARCH_VIEW.CAT_ID ");
-            query.Append(" AND SEARCH_VIEW_PERM.VIEW_ID = SEARCH_VIEW_PERM.VIEW_ID ");
+            query.Append(" AND SEARCH_VIEW.VIEW_ID = SEARCH_VIEW_PERM.VIEW_ID ");
             query.AppendFormat(" AND (SEARCH_VIEW_PERM.USER_ID = {0} OR SEARCH_VIEW_PERM.GROUP_ID = {1} OR (SEARCH_VIEW_PERM.USER_ID = 0 AND SEARCH_VIEW_PERM.GROUP_ID = 0))", "~UserID~", "~GroupID~");
             query.Append(" ORDER BY DISPLAY_CAT,FIELD_DESC ");
             dictParams.Add("ViewID", viewId.ToString());
@@ -265,15 +265,12 @@ namespace Search.Infrastructure.Helpers
             start = start == 0 ? 0 : start / pageSize;
             string qs = paging.PagingFromQueryStringNoCount(requestParams, start, pageSize);
             linkoptions.Add(this.GenerateLink("GET", "FETCH", "searchformviews", new { formname = searchformname }, null, "get search views", string.Empty));
-            if (this.userLogin.IsAllowedEx(CLAIMSEARCH, FLEXIBLESEARCHOFFSET))
+            if (this.userLogin.IsAllowedEx(FLEXIBLESEARCHCLAIM))
             {
                 linkoptions.Add(this.GenerateLink("GET", "FETCH", "flexiblesearchrequestremplate", new { formname = searchformname }, null, "Get Flexible Search Request Template", string.Empty));
             }
 
-            if (this.userLogin.IsAllowedEx(CLAIMSEARCH))
-            {
-                linkoptions.Add(this.GenerateLink("POST", "POST", "searchformresults", new { formname = searchformname }, schema, "Do Search", qs));
-            }
+            linkoptions.Add(this.GenerateLink("POST", "POST", "searchformresults", new { formname = searchformname }, schema, "Do Search", qs));
 
             var requiredFields = schema.ActualProperties.Where(x => x.Value.IsRequired).Select(x => char.ToLowerInvariant(x.Key[0]) + x.Key.Substring(1));
             var myAnonymousType = new { links = linkoptions, properties = schema.ActualProperties, required = requiredFields, title = "Search Options" };
@@ -389,11 +386,10 @@ namespace Search.Infrastructure.Helpers
         /// </summary>
         /// <param name="viewId">search view id.</param>
         /// <returns>category id.</returns>
-        private int GetCategoryIdFromSearchView(int viewId, out bool isDynamicSearch)
+        private int GetCategoryIdFromSearchView(int viewId)
         {
             int iCatId = 0;
-            isDynamicSearch = false;
-            string sSQL = "SELECT CAT_ID,DYNAMIC_SEARCH FROM SEARCH_VIEW WHERE VIEW_ID = ~viewiD~ ";
+            string sSQL = "SELECT CAT_ID FROM SEARCH_VIEW WHERE VIEW_ID = ~viewiD~ ";
             Dictionary<string, object> dictParams = new Dictionary<string, object>
             {
                 { "viewiD", viewId },
@@ -404,11 +400,35 @@ namespace Search.Infrastructure.Helpers
                 if (objReader.Read())
                 {
                     iCatId = objReader.GetInt32("CAT_ID");
-                    isDynamicSearch = objReader.GetBoolean("DYNAMIC_SEARCH");
                 }
             }
 
             return iCatId;
+        }
+
+        /// <summary>
+        /// Is Dynamic search .
+        /// </summary>
+        /// <param name="viewId">search view id.</param>
+        /// <returns>category id.</returns>
+        private bool IsDynamicSearchView(int viewId)
+        {
+            bool isDynamicSearch = false;
+            string sSQL = "SELECT DYNAMIC_SEARCH FROM SEARCH_VIEW WHERE VIEW_ID = ~viewiD~ ";
+            Dictionary<string, object> dictParams = new Dictionary<string, object>
+            {
+                { "viewiD", viewId },
+            };
+
+            using (DbReader objReader = DbFactory.ExecuteReader(this.userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams))
+            {
+                if (objReader.Read())
+                {
+                    isDynamicSearch = objReader.GetBoolean("DYNAMIC_SEARCH");
+                }
+            }
+
+            return isDynamicSearch;
         }
 
         private List<Field> GetCompleteSearchFields(int iCatId, string formname)
@@ -535,6 +555,30 @@ namespace Search.Infrastructure.Helpers
             dictParams.Add("UserID", this.userLogin.UserId.ToString());
             dictParams.Add("GroupID", this.userLogin.GroupId.ToString());
             return query;
+        }
+
+        /// <summary>
+        /// Get search view name from view id.
+        /// </summary>
+        /// <param name="viewId">search view id.</param>
+        private string GetSearchViewName(int viewId)
+        {
+            string searchViewName = string.Empty;
+            string sSQL = "SELECT VIEW_NAME FROM SEARCH_VIEW WHERE VIEW_ID = ~viewiD~ ";
+            Dictionary<string, object> dictParams = new Dictionary<string, object>
+            {
+                { "viewiD", viewId },
+            };
+
+            using (DbReader objReader = DbFactory.ExecuteReader(this.userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams))
+            {
+                if (objReader.Read())
+                {
+                    searchViewName = objReader.GetString("VIEW_NAME").ToString();
+                }
+            }
+
+            return searchViewName;
         }
     }
 }
