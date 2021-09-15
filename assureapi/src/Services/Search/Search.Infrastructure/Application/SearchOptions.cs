@@ -446,9 +446,10 @@ namespace Search.Infrastructure.Helpers
         private Link GenerateLink(string method, string rel, string routeName, object routeValue = null, JsonSchema schema = null, string title = "", string queryString = "")
         {
             var route = this.linkGenerator.GetUriByRouteValues(this.httpContextAccessor.HttpContext, routeName, routeValue);
+            var href = CommonFunctions.FormatHref(route, this.configuration, this.httpContextAccessor.HttpContext.Request.IsHttps) + queryString;
             Link link = new Link
             {
-                Href = route + queryString,
+                Href = href,
                 Method = method,
                 Rel = rel,
                 Title = title,

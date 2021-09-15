@@ -18,6 +18,7 @@ namespace Search.Infrastructure.Helpers
     using Claims.Models;
     using Claims.Security;
     using Claims.Settings;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Search.API.Helpers;
 
@@ -308,7 +309,8 @@ namespace Search.Infrastructure.Helpers
         /// <param name="fieldCount">fieldCount.</param>
         /// <param name="objCache">objCache.</param>
         /// <param name="objResponseJson">objResponseJson.</param>
-        internal void GetLinkOnCategoryId(long catId, ref string[] arrClaimSpecificData, ref int fieldCount, LocalCache objCache, IDictionary<string, object> objResponseJson)
+        /// <param name="httpContextAccessor">HttpContextAccessor.</param>
+        internal void GetLinkOnCategoryId(long catId, ref string[] arrClaimSpecificData, ref int fieldCount, LocalCache objCache, IDictionary<string, object> objResponseJson, IHttpContextAccessor httpContextAccessor)
         {
             if (catId == 1 && arrClaimSpecificData[0] != string.Empty)
             {
@@ -317,6 +319,11 @@ namespace Search.Infrastructure.Helpers
                 int claimId = Convert.ToInt32(arrClaimSpecificData[2]);
                 arrClaimSpecificData = arrClaimSpecificData.Skip(2).ToArray();
                 fieldCount = arrClaimSpecificData.Length - 1;
+                var request = httpContextAccessor.HttpContext;
+                bool isHttps = request.Request.IsHttps;
+                var scheme = CommonFunctions.GetServerRequestScheme(this.configuration, isHttps);
+
+                string baseRequestUrl = string.Concat(scheme, "://", request.Request.Host.ToUriComponent());
                 if (eventId > 0 && claimId > 0 && catId == 1)
                 {
                     string shortCode = string.Empty;
@@ -324,7 +331,7 @@ namespace Search.Infrastructure.Helpers
                     objCache.GetCodeInfo(lobCode, ref shortCode, ref shortCodeDes);
                     var properties = new Dictionary<string, string>
                     {
-                        { "href", "/riskmasterapi/events/" + eventId + "/claim" + shortCode.ToLower().ToString() + "/" + claimId },
+                        { "href", baseRequestUrl + "/riskmasterapi/events/" + eventId + "/claim" + shortCode.ToLower().ToString() + "/" + claimId },
                         { "method", "GET" },
                         { "recordId", Convert.ToString(claimId) },
                         { "rel", "claim" + shortCode.ToLower().ToString() },

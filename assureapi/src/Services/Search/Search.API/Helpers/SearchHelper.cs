@@ -62,7 +62,7 @@ namespace Search.API.Helpers
             bool isPayAdvanceSearch = Conversion.ConvertStrToBool(CommonFunctions.GetQueryString(httpRequest, "isPayAdvanceSearch"));
             objSearchRun.CatId = this.SearchFormName(ref formname);
             objSearchRun.FormName = formname;
-            Results objResult = objSearchAdaptor.SearchRun(objSearchRun, pageStart, parentSysFormName, isPayAdvanceSearch);
+            Results objResult = objSearchAdaptor.SearchRun(objSearchRun, pageStart, parentSysFormName, isPayAdvanceSearch, this.httpContextAccessor);
             result.SearchResults = objResult;
 
             Dictionary<string, string> requestParams = NavigationLinkHelper.GetQueryStrings(httpRequest);

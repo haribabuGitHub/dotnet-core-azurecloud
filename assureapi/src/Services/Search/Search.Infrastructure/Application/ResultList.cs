@@ -16,6 +16,7 @@ namespace Search.Infrastructure.Helpers
     using Claims.Models;
     using Claims.Security;
     using Claims.Settings;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Search.API.Helpers;
     using Search.Application.Models;
@@ -68,9 +69,10 @@ namespace Search.Infrastructure.Helpers
         /// </summary>
         /// <param name="objSearchRun">The object search run.</param>
         /// <param name="isPayAdvanceSearch">isPayAdvanceSearch.</param>
+        /// <param name="httpContextAccessor">HttpContextAccessor.</param>
         /// <param name="isWFSearch">The restore.</param>
         /// <returns>Search Results.</returns>
-        public Results SearchRun(SearchRun objSearchRun, bool isPayAdvanceSearch, bool isWFSearch = false)
+        public Results SearchRun(SearchRun objSearchRun, bool isPayAdvanceSearch, IHttpContextAccessor httpContextAccessor, bool isWFSearch = false)
         {
             Results objSearchResultList = null;
             ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
@@ -80,7 +82,7 @@ namespace Search.Infrastructure.Helpers
                 objSearchRun.PageSize = Convert.ToString(this.GetRecordsPerPage());
             }
 
-            bool ret = this.DoSearch(string.Empty, objSearchRun, ref objSearchResultList, isPayAdvanceSearch, isWFSearch);
+            bool ret = this.DoSearch(string.Empty, objSearchRun, ref objSearchResultList, isPayAdvanceSearch, httpContextAccessor, isWFSearch);
 
             if (ret && this.pageCount > 0)
             {
@@ -127,9 +129,10 @@ namespace Search.Infrastructure.Helpers
         /// <param name="objSearchRun">The object search run.</param>
         /// <param name="objSearchResultList">The object search result list.</param>
         /// <param name="isPayAdvanceSearch">isPayAdvanceSearch.</param>
+        /// <param name="httpContextAccessor">HttpContextAccessor.</param>
         /// <param name="isWFSearch">isWFSearch.</param>
         /// <returns>Search Results.</returns>
-        private bool DoSearch(string resultsPath, SearchRun objSearchRun, ref Results objSearchResultList, bool isPayAdvanceSearch, bool isWFSearch = false)
+        private bool DoSearch(string resultsPath, SearchRun objSearchRun, ref Results objSearchResultList, bool isPayAdvanceSearch, IHttpContextAccessor httpContextAccessor, bool isWFSearch = false)
         {
             LocalCache objCache = null;
             SysSettings objSysSettings = null;
@@ -230,7 +233,7 @@ namespace Search.Infrastructure.Helpers
 
                 string completeData = string.Empty;
                 completeData = this.CallSearches(isWFSearch, orderbylist, objSearchRun, arrlstTextSuppFields, arrlstQueryTables, arrlstDisplayTables);
-                long results = objSearchResults.GenJsonResults(resultsPath, objSearchRun, ref objSearchResultList, arrlstFieldTypes, arrlstColumnHeaders, completeData);
+                long results = objSearchResults.GenJsonResults(resultsPath, objSearchRun, ref objSearchResultList, arrlstFieldTypes, arrlstColumnHeaders, completeData, httpContextAccessor);
                 return results != 0;
             }
             catch (Exception p_objException)
