@@ -289,13 +289,15 @@ export class IndexesComponent implements OnInit, OnChanges {
       iconName: 'add',
       label: this.config.configservice.Resource?.add,
       request: this.fkCreateRequest,
-      order: 1
+      order: 1,
+      accessKey: "c"
     }, {   
       rel: 'reload',
       title: this.config.configservice.Resource?.tltrefresh,
       iconName: 'restore',
       label: this.config.configservice.Resource?.tltrefresh,
-      order: 2
+      order: 2,
+      accessKey: "r"
     }]);
   }
 

@@ -353,8 +353,8 @@ export class InterfaceCodeMappingComponent implements OnInit {
         iconName: 'delete',
         label: this.config.configservice.Resource?.gridRowDelete,
         request: this.tpsdeleteRequest,
-        order: 2
-      
+        order: 2,
+        accessKey: "d"
       }]);
      
       this.gridToolbarList = this.gridToolbarList.push({
@@ -363,7 +363,8 @@ export class InterfaceCodeMappingComponent implements OnInit {
         iconName: 'add',
         label: this.config.configservice.Resource?.add,
         request: this.tpscreateReq,
-        order: 1
+        order: 1,
+        accessKey: "c"
       });
 
       this.gridToolbarList = this.gridToolbarList.push({
@@ -371,7 +372,8 @@ export class InterfaceCodeMappingComponent implements OnInit {
         title: this.config.configservice.Resource?.tltrefresh,
         iconName: 'restore',
         label: this.config.configservice.Resource?.tltrefresh,
-        order: 3
+        order: 3,
+        accessKey: "r"
       });
     }
   }
