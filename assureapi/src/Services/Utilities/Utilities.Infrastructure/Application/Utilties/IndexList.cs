@@ -138,33 +138,20 @@
             {
                 XmlNode objNode = objXmlDocument.SelectSingleNode("//control[@name='SysTableName']");
                 string tableName = objNode.InnerText;
-                DbConnection objConn = null;
                 objNode = objXmlDocument.SelectSingleNode("//control[@name='AvlFieldsList']");
-                string sqlCommand = string.Empty;
-                Dictionary<string, string> dictParams = new Dictionary<string, string>();
-                using (objConn = DbFactory.GetDbConnection(this.connString))
-                {
-                    objConn.Open();
-                    switch (objConn.DatabaseType)
-                    {
-                        case eDatabaseType.DBMS_IS_SQLSRVR:
-                            sqlCommand = string.Format("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME  ={0}", "~tableName~");
-                            break;
-                        case eDatabaseType.DBMS_IS_ORACLE:
-                            sqlCommand = string.Format("SELECT COLUMN_NAME FROM ALL_TAB_COLUMNS WHERE TABLE_NAME ={0}", "~tableName~");
-                            break;
-                    }
 
-                    dictParams.Add("tableName", tableName);
-                    using DataSet objDataIndexName = DbFactory.ExecuteDataSet(this.connString, sqlCommand, dictParams, this.clientId);
-                    foreach (DataRow objRow in objDataIndexName.Tables[0].Rows)
+                string sqlCommand = string.Format("SELECT * FROM {0} WHERE 1 = 2", tableName);
+                using (DbReader reader = DbFactory.GetDbReader(this.connString, sqlCommand))
+                {
+                    for (int i = 0; i < reader.FieldCount; i++)
                     {
                         XmlElement objElement = objXmlDocument.CreateElement("option");
-                        objElement.SetAttribute("value", objRow["COLUMN_NAME"].ToString());
-                        objElement.SetAttribute("label", objRow["COLUMN_NAME"].ToString());
-                        objElement.InnerText = objRow["COLUMN_NAME"].ToString();
+                        objElement.SetAttribute("value", reader.GetName(i));
+                        objElement.SetAttribute("label", reader.GetName(i));
+                        objElement.InnerText = reader.GetName(i);
                         objNode.AppendChild(objElement);
                     }
+
                 }
 
                 return objXmlDocument;
