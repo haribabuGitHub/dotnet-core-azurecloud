@@ -768,7 +768,7 @@ namespace Claims.Application.RMUtilities
             objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='PhoneFormats']");
             if (objElm != null)
             {
-                sTemp = objElm.InnerText == "0" ? "0" : Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(this.connectString, "SELECT PHONE_FORMAT_DESC FROM PHONE_FORMAT_LIST WHERE PH_ROWID = " + objElm.InnerText));
+                sTemp = (string.IsNullOrEmpty(objElm.InnerText) || objElm.InnerText == "0") ? "0" : Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(this.connectString, "SELECT PHONE_FORMAT_DESC FROM PHONE_FORMAT_LIST WHERE PH_ROWID = " + objElm.InnerText));
                 if (sTemp != "0")
                 {
                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='PhoneFormatsValue']");
@@ -776,8 +776,37 @@ namespace Claims.Application.RMUtilities
                 }
             }
 
+            GstFields(ref p_objXmlDocument, ref multiParamStruct);
             SaveInnerXmlList(p_objXmlDocument, sTemp, multiParamStruct);
-            
+
+        }
+
+        private static void GstFields(ref XmlDocument p_objXmlDocument, ref MultiParamStruct multiParamStruct)
+        {
+            XmlElement objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='UseGST']");
+            if (objElm != null)
+            {
+                multiParamStruct.useGST = Conversion.ConvertStrToBool(objElm.InnerText);
+            }
+
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='GSTNLength']");
+            if (objElm != null)
+            {
+                multiParamStruct.iGSTNLength = Conversion.ConvertStrToInteger(objElm.InnerText);
+            }
+
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='GSTRate']");
+            if (objElm != null)
+            {
+                multiParamStruct.dblGSTRate = Conversion.ConvertStrToDouble(objElm.InnerText);
+            }
+
+            objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='AutoCalcDescAdj']");
+            if (objElm != null)
+            {
+                multiParamStruct.autocalcDescAdj = Conversion.ConvertStrToBool(objElm.InnerText);
+            }
+
         }
 
         private void SaveInnerXmlList(XmlDocument p_objXmlDocument, string sTemp, MultiParamStruct multiParamStruct)
@@ -828,7 +857,7 @@ namespace Claims.Application.RMUtilities
             objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='ZipCodeFormats']");
             if (objElm != null)
             {
-                sTemp = objElm.InnerText == "0" ? "0" : Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(this.connectString, "select ZIPCODE_FORMAT_DESC FROM ZIPCODE_FORMAT_LIST where ZIPCODE_ROWID = " + objElm.InnerText));
+                sTemp = (string.IsNullOrEmpty(objElm.InnerText) || objElm.InnerText == "0") ? "0" : Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(this.connectString, "select ZIPCODE_FORMAT_DESC FROM ZIPCODE_FORMAT_LIST where ZIPCODE_ROWID = " + objElm.InnerText));
 
                 if (sTemp != "0")
                 {
