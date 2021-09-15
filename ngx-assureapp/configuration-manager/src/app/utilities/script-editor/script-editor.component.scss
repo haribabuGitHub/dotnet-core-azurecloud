@@ -29,7 +29,7 @@
 
 .card-body-main-content {
   padding: 10px 0px 5px;
-  height: 100% !important;
+  height: 100% !important;  
 }
 
 .card-body-left-content {
@@ -47,13 +47,15 @@
   height: 100%;
 }
 
-.card-body-padding { height: 100%; 
+.card-body-padding {
+  height: 100%;
   padding: 0px !important;
 }
 
 .card-content-align {
   padding: 0px !important;
   height: 100% !important;
+  overflow: overlay;
 }
 
 .mat-tab-body-wrapper {
@@ -64,7 +66,7 @@
   content: "";
   width: 26px;
   height: 26px;
-  background:var(--mat-icon-color) !important;
+  background: var(--mat-icon-color) !important;
   position: relative;
   border-radius: 50%;
   position: absolute;
@@ -88,7 +90,7 @@
   content: "";
   width: 24px;
   height: 24px;
-  background: #6F2C91;
+  background: #6f2c91;
   position: relative;
   border-radius: 50%;
   position: absolute;
@@ -114,28 +116,31 @@
 }
 
 .card-selection {
-  border: .1rem solid #145388 !important;
+  border: 0.1rem solid #145388 !important;
 }
 .float-next dxc-button {
-  width:40px !important;
+  width: 40px !important;
 }
 .script-editor button {
-    background-color: #6f2c91 !important;
-    border-color: #00558d !important;
-    color: #fff!important;
-    width: 58px;
-    height: 37px;
-    box-shadow: 3px 3px 3px rgb(0 0 0 / 50%);
-    display: inline-block;
-    white-space: nowrap;
-    text-decoration: none;
-    padding: 0rem;
-    min-width: auto;
-    border-radius: 4px;
-    min-height: auto;
-    line-height: 19px;
-    margin-left: -2rem !important;
+  background-color: #6f2c91 !important;
+  border-color: #00558d !important;
+  color: #fff !important;
+  width: 58px;
+  height: 37px;
+  box-shadow: 3px 3px 3px rgb(0 0 0 / 50%);
+  display: inline-block;
+  white-space: nowrap;
+  text-decoration: none;
+  padding: 0rem;
+  min-width: auto;
+  border-radius: 4px;
+  min-height: auto;
+  line-height: 19px;
+  margin-left: -2rem !important;
 }
 .mat-tab-group-height {
   height: calc(100% - 44px) !important;
+}
+.float-next {
+  padding-bottom: 1rem;
 }
