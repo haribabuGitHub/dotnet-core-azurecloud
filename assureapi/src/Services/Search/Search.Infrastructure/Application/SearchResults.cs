@@ -19,6 +19,7 @@ namespace Search.Infrastructure.Helpers
     using Claims.Security;
     using Claims.Security.RMApp;
     using Claims.Settings;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Search.API.Helpers;
     using Search.Application.Models;
@@ -164,8 +165,9 @@ namespace Search.Infrastructure.Helpers
         /// <param name="arrlstFieldTypes">arrlstFieldTypes.</param>
         /// <param name="arrlstColumnHeaders">arrlstColumnHeaders.</param>
         /// <param name="resultData">resultData.</param>
+        /// <param name="httpContextAccessor">HttpContextAccessor.</param>
         /// <returns>Search Results.</returns>
-        public long GenJsonResults(string outputPath, SearchRun objSearchRun, ref Results objSearchResultList, ArrayList arrlstFieldTypes, ArrayList arrlstColumnHeaders, string resultData)
+        public long GenJsonResults(string outputPath, SearchRun objSearchRun, ref Results objSearchResultList, ArrayList arrlstFieldTypes, ArrayList arrlstColumnHeaders, string resultData, IHttpContextAccessor httpContextAccessor)
         {
             int pageSize = Convert.ToInt32(objSearchRun.PageSize);
             long rowStart = Convert.ToInt32(objSearchRun.RowStart);
@@ -229,7 +231,7 @@ namespace Search.Infrastructure.Helpers
                 dynamic dynamicExpando = new ExpandoObject();
                 var objResponseJson = dynamicExpando as IDictionary<string, object>;
                 arrClaimSpecificData = arrClaimWholeData[claimCount].Split(arrClaimSpecificDataSeparator, System.StringSplitOptions.None);
-                objSearchResultsHelper.GetLinkOnCategoryId(catId, ref arrClaimSpecificData, ref fieldCount, objCache, objResponseJson);
+                objSearchResultsHelper.GetLinkOnCategoryId(catId, ref arrClaimSpecificData, ref fieldCount, objCache, objResponseJson, httpContextAccessor);
 
                 if (arrClaimSpecificData[0].Length == 0)
                 {

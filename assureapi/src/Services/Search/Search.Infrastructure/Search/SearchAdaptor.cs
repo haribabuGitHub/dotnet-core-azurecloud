@@ -7,6 +7,7 @@ namespace Search.Infrastructure.Adaptors
     using Claims.Models;
     using Claims.Security;
     using Claims.Settings;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Search.Application.Models;
     using Search.Infrastructure.Helpers;
@@ -41,8 +42,9 @@ namespace Search.Infrastructure.Adaptors
         /// <param name="start">row start.</param>
         /// <param name="parentSysFormName">Parent SysFormName.</param>
         /// <param name="isPayAdvanceSearch">Pay Advance Search.</param>
+        /// <param name="httpContextAccessor">HttpContextAccessor.</param>
         /// <returns>Out Results.</returns>
-        public Results SearchRun(SearchRun outSearchRun, string start, string parentSysFormName, bool isPayAdvanceSearch)
+        public Results SearchRun(SearchRun outSearchRun, string start, string parentSysFormName, bool isPayAdvanceSearch, IHttpContextAccessor httpContextAccessor)
         {
             Results outResult;
             ResultList outResultList;
@@ -65,7 +67,7 @@ namespace Search.Infrastructure.Adaptors
             }
 
             outResultList = new ResultList(this.userLogin, this.configuration, this.connectionStrings);
-            outResult = outResultList.SearchRun(outSearchRun, isPayAdvanceSearch);
+            outResult = outResultList.SearchRun(outSearchRun, isPayAdvanceSearch, httpContextAccessor);
             return outResult;
         }
 
