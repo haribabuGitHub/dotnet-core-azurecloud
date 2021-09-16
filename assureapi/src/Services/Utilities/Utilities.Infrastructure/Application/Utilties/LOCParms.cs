@@ -1433,6 +1433,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 XmlNode objNode = p_objXmlDocument.SelectSingleNode(".//SelectedLineOfBusiness");
                 if (objNode != null && objNode.InnerText != null)
                     sLobCode = objNode.InnerText;
+                PolicyFields(p_objXmlDocument);
 
                 bPreviousAllocateFundsAuto = Conversion.ConvertObjToBool(DbFactory.ExecuteScalar(m_sDSN, "SELECT ALLOCATION_FUNDSAUTO FROM SYS_PARMS_LOB WHERE LINE_OF_BUS_CODE=" + sLobCode), m_iClientId);
 
@@ -1549,6 +1550,36 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("LOCParms.Save.Error", m_iClientId), p_objEx);
+            }
+        }
+
+        private void PolicyFields(XmlDocument p_objXmlDocument)
+        {
+            XmlNode objNode = p_objXmlDocument.SelectSingleNode(".//UseEnhPol");
+            SetFieldValues(objNode);
+
+            objNode = p_objXmlDocument.SelectSingleNode(".//IsPolicyFilter");
+            SetFieldValues(objNode);
+            
+            objNode = p_objXmlDocument.SelectSingleNode(".//DisablePaymentDateValidation");
+            SetFieldValues(objNode);
+
+            objNode = p_objXmlDocument.SelectSingleNode(".//ShowRecoveryReserveRowWhenDeductibleIsOn");
+            SetFieldValues(objNode);
+            
+            objNode = p_objXmlDocument.SelectSingleNode(".//PreventPrintZeroCheck");
+            SetFieldValues(objNode);
+            
+            objNode = p_objXmlDocument.SelectSingleNode(".//AllowToApplyDedPayments");
+            SetFieldValues(objNode);
+           
+        }
+
+        private void SetFieldValues(XmlNode objNode)
+        {
+            if (objNode != null && string.IsNullOrEmpty(objNode.InnerText))
+            {
+                objNode.InnerText = "0";
             }
         }
 
@@ -1787,11 +1818,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     string temp = Conversion.ConvertStrToBool(objNode.InnerText.Trim()) ? "-1" : "0";
                     sTemp = (objNode.InnerText != null) ? temp : "0";
                 }
-                sSql = string.Join(string.Format(" {0} = {1},", sValue2, sTemp == "" ? "null" : "'" + sTemp + "'"), sSql);
+                sSql += String.Format(" {0} = {1},", sValue2, sTemp == "" ? "null" : "'" + sTemp + "'");
             }
             else if (objNode.InnerText != null)
             {
-                sSql = string.Join(string.Format(" {0} = {1},", sValue2, objNode.InnerText.ToUpper() == "" ? "null" : "'" + objNode.InnerText + "'"), sSql);
+                sSql += String.Format(" {0} = {1},", sValue2, objNode.InnerText.ToUpper() == "" ? "null" : "'" + objNode.InnerText + "'");
             }
         }
 
