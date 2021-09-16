@@ -128,10 +128,21 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objNode.InnerText = objCache.GetCodeId("CTTOTT", "CODE_REL_TYPE").ToString();
                     }
 
+                    this.LoadRelationShipType(objXmlDocument, objsettings, objCache);
+
                     objNode = objXmlDocument.SelectSingleNode("//control[@name='cboRelationshipType']");
+
+                    if (objNode.InnerText == "")
+                    {
+                        XmlNode objNode1 = objXmlDocument.SelectSingleNode("//control[@name='lstRelationshipType']");
+                        if (objNode1.HasChildNodes)
+                        {
+                            objNode.InnerText = objNode1.FirstChild.Attributes["value"].Value;
+                        }
+                    }
+
                     relationshipId = objNode.InnerText;
 
-                    this.LoadRelationShipType(objXmlDocument, objsettings, objCache);
 
                     this.GetValuesFromXML(ref objNode, ref tableId1, ref tableId2, relationshipId, ref subTableId, ref coverageToReserve, objCache);
 
@@ -175,7 +186,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     this.LoadRelationShipSubType(objXmlDocument, subTableId);
 
                     objNode = objXmlDocument.SelectSingleNode("//control[@name='cboRelationshipSubType']");
-                    if (objNode.InnerText == "0")
+                    if (objNode.InnerText == "")
                     {
                         XmlNode objNode1 = objXmlDocument.SelectSingleNode("//control[@name='lstRelationshipSubType']");
                         if (objNode1.HasChildNodes)
