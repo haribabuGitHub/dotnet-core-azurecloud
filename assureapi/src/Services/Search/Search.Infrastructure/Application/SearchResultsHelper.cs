@@ -275,7 +275,7 @@ namespace Search.Infrastructure.Helpers
                 return temp;
             }
 
-            return "SELECT * FROM  (" + temp + " )  RESULTS WHERE RESULTS.RNO >= " + startindex + " AND RESULTS.RNO <= " + endindex;
+            return "SELECT * FROM  (" + temp + " )  RESULTS WHERE RESULTS.RNO >= " + startindex + " AND RESULTS.RNO <= " + endindex + " ORDER BY  RESULTS.RNO ASC " ;
         }
 
         /// <summary>
