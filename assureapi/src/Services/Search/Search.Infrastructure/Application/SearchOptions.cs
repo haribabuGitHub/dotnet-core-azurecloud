@@ -350,9 +350,9 @@ namespace Search.Infrastructure.Helpers
             query.Append(" AND SEARCH_VIEW.VIEW_ID = SEARCH_VIEW_PERM.VIEW_ID ");
             query.Append(" AND (SEARCH_VIEW_PERM.USER_ID = ~UserID~ OR SEARCH_VIEW_PERM.GROUP_ID =~GroupID~ OR (SEARCH_VIEW_PERM.USER_ID = 0 AND SEARCH_VIEW_PERM.GROUP_ID = 0)) ");
             query.Append(" AND SEARCH_VIEW.VIEW_NAME NOT IN ('workflow_claims','workflow_events','workflow_transaction') ");
+            dictParams.Add("CatID", iCatId.ToString());
             dictParams.Add("UserID", this.userLogin.UserId.ToString());
             dictParams.Add("GroupID", this.userLogin.GroupId.ToString());
-            dictParams.Add("CatID", iCatId.ToString());
             using (DbReader objRdr = DbFactory.ExecuteReader(this.userLogin.objRiskmasterDatabase.ConnectionString, query.ToString(), dictParams))
             {
                 while (objRdr.Read())
