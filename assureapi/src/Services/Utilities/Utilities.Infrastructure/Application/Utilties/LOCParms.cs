@@ -1433,7 +1433,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 XmlNode objNode = p_objXmlDocument.SelectSingleNode(".//SelectedLineOfBusiness");
                 if (objNode != null && objNode.InnerText != null)
                     sLobCode = objNode.InnerText;
-                objNode = PolicyFields(p_objXmlDocument);
+                PolicyFields(p_objXmlDocument);
 
                 bPreviousAllocateFundsAuto = Conversion.ConvertObjToBool(DbFactory.ExecuteScalar(m_sDSN, "SELECT ALLOCATION_FUNDSAUTO FROM SYS_PARMS_LOB WHERE LINE_OF_BUS_CODE=" + sLobCode), m_iClientId);
 
@@ -1553,50 +1553,34 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        private static XmlNode PolicyFields(XmlDocument p_objXmlDocument)
+        private void PolicyFields(XmlDocument p_objXmlDocument)
         {
             XmlNode objNode = p_objXmlDocument.SelectSingleNode(".//UseEnhPol");
-            if (objNode != null)
-            {
-                SetFieldValues(objNode);
-            }
+            SetFieldValues(objNode);
 
             objNode = p_objXmlDocument.SelectSingleNode(".//IsPolicyFilter");
-            if (objNode != null)
-            {
-                SetFieldValues(objNode);
-            }
-
+            SetFieldValues(objNode);
+            
             objNode = p_objXmlDocument.SelectSingleNode(".//DisablePaymentDateValidation");
-            if (objNode != null)
-            {
-                SetFieldValues(objNode);
-            }
+            SetFieldValues(objNode);
 
             objNode = p_objXmlDocument.SelectSingleNode(".//ShowRecoveryReserveRowWhenDeductibleIsOn");
-            if (objNode != null)
-            {
-                SetFieldValues(objNode);
-            }
-
+            SetFieldValues(objNode);
+            
             objNode = p_objXmlDocument.SelectSingleNode(".//PreventPrintZeroCheck");
-            if (objNode != null)
-            {
-                SetFieldValues(objNode);
-            }
-
+            SetFieldValues(objNode);
+            
             objNode = p_objXmlDocument.SelectSingleNode(".//AllowToApplyDedPayments");
-            if (objNode != null)
-            {
-                SetFieldValues(objNode);
-            }
-
-            return objNode;
+            SetFieldValues(objNode);
+           
         }
 
-        private static void SetFieldValues(XmlNode objNode)
+        private void SetFieldValues(XmlNode objNode)
         {
-            objNode.InnerText = string.IsNullOrEmpty(objNode.InnerText) ? "0" : objNode.InnerText;
+            if (objNode != null && string.IsNullOrEmpty(objNode.InnerText))
+            {
+                objNode.InnerText = "0";
+            }
         }
 
         private void UpdateSysParmsLOBForDisPayment(ref string sSql, ref bool bClm_AdjTxtDisabled, string sLobCode, XmlNode objNode, ArrayList alQuery)
