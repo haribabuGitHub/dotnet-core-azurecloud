@@ -164,7 +164,7 @@ namespace ClaimsUtilitiesActLogTestProject
         {
             this.mockIHttpContextAccessor.Object.HttpContext.Request.RouteValues.Add("logId", 1);
             ClaimsActivityLog claimsActivityLog = new ClaimsActivityLog();
-            OkObjectResult result = this.controller.EditClaimsActivityLog(0, claimsActivityLog) as OkObjectResult;
+            OkObjectResult result = this.controller.EditClaimsActivityLog(claimsActivityLog, 0) as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not null.");
         }

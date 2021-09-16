@@ -362,8 +362,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
         internal void SaveResources(ResourceOption objResourceItem, string baseLangCode, string viewConStr, string userName, int clientId)
         {
             Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
-            string sql;
-            int count;
             switch (objResourceItem.ResourceKey)
             {
                 case "MDIMenuXML":
@@ -470,44 +468,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
             int count;
             if (objResourceItem.PageId == "GlobalMessages")
             {
-                sql = string.Format("SELECT COUNT(GLOBAL_RESOURCE_ID) FROM GLOBAL_RESOURCE WHERE GLOBAL_RESOURCE_ID={0} AND RESOURCE_KEY='{1}' AND LANGUAGE_ID={2}", objResourceItem.ResourceId, objResourceItem.ResourceKey, objResourceItem.LanguageId);
-                count = Convert.ToInt32(DbFactory.ExecuteScalar(viewConStr, sql));
-
-                if (count != 0)
-                {
-                    DbWriter dbWriter = DbFactory.GetDbWriter(viewConStr);
-                    dbWriter.Tables.Add("GLOBAL_RESOURCE");
-                    dbWriter.Where.Add(string.Format("GLOBAL_RESOURCE_ID={0}", objResourceItem.ResourceId));
-                    dbWriter.Where.Add(string.Format("AND RESOURCE_KEY='{0}'", objResourceItem.ResourceKey));
-                    dbWriter.Where.Add(string.Format("AND LANGUAGE_ID={0}", objResourceItem.LanguageId));
-                    dbWriter.Fields.Add("RESOURCE_VALUE", objResourceItem.ResourceValue);
-                    dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
-                    dbWriter.Fields.Add("ADDED_BY_USER", userName);
-                    dbWriter.Execute();
-                }
-                else
-                {
-                    DbWriter dbWriter = DbFactory.GetDbWriter(viewConStr);
-                    eDatabaseType dbType = DbFactory.GetDatabaseType(viewConStr);
-                    dbWriter.Tables.Add("GLOBAL_RESOURCE");
-                    if (dbType == eDatabaseType.DBMS_IS_ORACLE)
-                    {
-                        dbWriter.Fields.Add("GLOBAL_RESOURCE_ID", DbFactory.ExecuteScalar(viewConStr, "SELECT SEQ_GLOBAL_RESOURCE_ID.NEXTVAL FROM DUAL"));
-                    }
-
-                    dbWriter.Fields.Add("DATA_SOURCE_ID", 0);
-                    dbWriter.Fields.Add("LANGUAGE_ID", objResourceItem.LanguageId);
-                    dbWriter.Fields.Add("RESOURCE_KEY", objResourceItem.ResourceKey);
-                    dbWriter.Fields.Add("RESOURCE_TYPE", objResourceItem.ResourceType);
-                    dbWriter.Fields.Add("RESOURCE_VALUE", objResourceItem.ResourceValue);
-                    dbWriter.Fields.Add("DTTM_RCD_ADDED", Conversion.ToDbDateTime(DateTime.Now));
-                    dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
-                    dbWriter.Fields.Add("ADDED_BY_USER", userName);
-                    dbWriter.Execute();
-
-                    sql = string.Format("SELECT GLOBAL_RESOURCE_ID FROM GLOBAL_RESOURCE WHERE RESOURCE_KEY='{0}' AND LANGUAGE_ID={1}", objResourceItem.ResourceKey, objResourceItem.LanguageId);
-                    objResourceItem.ResourceId = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(viewConStr, sql), clientId);
-                }
+                this.SaveGlobalMessages(objResourceItem, viewConStr, userName, clientId);
             }
             else
             {
@@ -539,7 +500,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     dbWriter.Fields.Add("ADDED_BY_USER", userName);
                     dbWriter.Execute();
 
-                    sql = string.Format("SELECT LOCAL_RESOURCE_ID FROM LOCAL_RESOURCE WHERE RESOURCE_KEY=~Resource_Key~ AND LANGUAGE_ID=~Language_Code~  AND PAGE_ID=~Page_Id~");
+                    sql = "SELECT LOCAL_RESOURCE_ID FROM LOCAL_RESOURCE WHERE RESOURCE_KEY=~Resource_Key~ AND LANGUAGE_ID=~Language_Code~  AND PAGE_ID=~Page_Id~";
                     sqlParameters.Add("Resource_Key", objResourceItem.ResourceKey);
                     sqlParameters.Add("Language_Code", objResourceItem.LanguageId);
                     sqlParameters.Add("Page_Id", objResourceItem.PageId);
@@ -558,6 +519,64 @@ namespace Utilities.API.Helpers.LocalizationSetup
                     dbWriter.Fields.Add("ADDED_BY_USER", userName);
                     dbWriter.Execute();
                 }
+            }
+        }
+
+        private void SaveGlobalMessages(ResourceOption objResourceItem, string viewConStr, string userName, int clientId)
+        {
+            string sql = "SELECT COUNT(GLOBAL_RESOURCE_ID) FROM GLOBAL_RESOURCE WHERE GLOBAL_RESOURCE_ID=~ResourceId~ AND RESOURCE_KEY=~ResourceKey~";
+            Dictionary<string, object> parameters = new Dictionary<string, object>
+                {
+                    { "ResourceId", objResourceItem.ResourceId },
+                    { "ResourceKey", objResourceItem.ResourceKey },
+                };
+
+            int count = Convert.ToInt32(DbFactory.ExecuteScalar(viewConStr, sql, parameters));
+
+            if (count.Equals(default))
+            {
+                return;
+            }
+
+            sql = "SELECT COUNT(GLOBAL_RESOURCE_ID) FROM GLOBAL_RESOURCE WHERE GLOBAL_RESOURCE_ID=~ResourceId~ AND RESOURCE_KEY=~ResourceKey~ AND LANGUAGE_ID=~LanguageId~";
+            parameters.Add("LanguageId", objResourceItem.LanguageId);
+
+            count = Convert.ToInt32(DbFactory.ExecuteScalar(viewConStr, sql, parameters));
+
+            if (count != 0)
+            {
+                DbWriter dbWriter = DbFactory.GetDbWriter(viewConStr);
+                dbWriter.Tables.Add("GLOBAL_RESOURCE");
+                dbWriter.Where.Add(string.Format("GLOBAL_RESOURCE_ID={0}", objResourceItem.ResourceId));
+                dbWriter.Where.Add(string.Format("AND RESOURCE_KEY='{0}'", objResourceItem.ResourceKey));
+                dbWriter.Where.Add(string.Format("AND LANGUAGE_ID={0}", objResourceItem.LanguageId));
+                dbWriter.Fields.Add("RESOURCE_VALUE", objResourceItem.ResourceValue);
+                dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
+                dbWriter.Fields.Add("ADDED_BY_USER", userName);
+                dbWriter.Execute();
+            }
+            else
+            {
+                DbWriter dbWriter = DbFactory.GetDbWriter(viewConStr);
+                eDatabaseType dbType = DbFactory.GetDatabaseType(viewConStr);
+                dbWriter.Tables.Add("GLOBAL_RESOURCE");
+                if (dbType == eDatabaseType.DBMS_IS_ORACLE)
+                {
+                    dbWriter.Fields.Add("GLOBAL_RESOURCE_ID", DbFactory.ExecuteScalar(viewConStr, "SELECT SEQ_GLOBAL_RESOURCE_ID.NEXTVAL FROM DUAL"));
+                }
+
+                dbWriter.Fields.Add("DATA_SOURCE_ID", 0);
+                dbWriter.Fields.Add("LANGUAGE_ID", objResourceItem.LanguageId);
+                dbWriter.Fields.Add("RESOURCE_KEY", objResourceItem.ResourceKey);
+                dbWriter.Fields.Add("RESOURCE_TYPE", objResourceItem.ResourceType);
+                dbWriter.Fields.Add("RESOURCE_VALUE", objResourceItem.ResourceValue);
+                dbWriter.Fields.Add("DTTM_RCD_ADDED", Conversion.ToDbDateTime(DateTime.Now));
+                dbWriter.Fields.Add("DTTM_RCD_LAST_UPD", Conversion.ToDbDateTime(DateTime.Now));
+                dbWriter.Fields.Add("ADDED_BY_USER", userName);
+                dbWriter.Execute();
+
+                sql = string.Format("SELECT GLOBAL_RESOURCE_ID FROM GLOBAL_RESOURCE WHERE RESOURCE_KEY='{0}' AND LANGUAGE_ID={1}", objResourceItem.ResourceKey, objResourceItem.LanguageId);
+                objResourceItem.ResourceId = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(viewConStr, sql), clientId);
             }
         }
 
