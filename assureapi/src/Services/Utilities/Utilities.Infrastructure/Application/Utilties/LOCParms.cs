@@ -1433,6 +1433,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 XmlNode objNode = p_objXmlDocument.SelectSingleNode(".//SelectedLineOfBusiness");
                 if (objNode != null && objNode.InnerText != null)
                     sLobCode = objNode.InnerText;
+                objNode = PolicyFields(p_objXmlDocument);
 
                 bPreviousAllocateFundsAuto = Conversion.ConvertObjToBool(DbFactory.ExecuteScalar(m_sDSN, "SELECT ALLOCATION_FUNDSAUTO FROM SYS_PARMS_LOB WHERE LINE_OF_BUS_CODE=" + sLobCode), m_iClientId);
 
@@ -1550,6 +1551,52 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("LOCParms.Save.Error", m_iClientId), p_objEx);
             }
+        }
+
+        private static XmlNode PolicyFields(XmlDocument p_objXmlDocument)
+        {
+            XmlNode objNode = p_objXmlDocument.SelectSingleNode(".//UseEnhPol");
+            if (objNode != null)
+            {
+                SetFieldValues(objNode);
+            }
+
+            objNode = p_objXmlDocument.SelectSingleNode(".//IsPolicyFilter");
+            if (objNode != null)
+            {
+                SetFieldValues(objNode);
+            }
+
+            objNode = p_objXmlDocument.SelectSingleNode(".//DisablePaymentDateValidation");
+            if (objNode != null)
+            {
+                SetFieldValues(objNode);
+            }
+
+            objNode = p_objXmlDocument.SelectSingleNode(".//ShowRecoveryReserveRowWhenDeductibleIsOn");
+            if (objNode != null)
+            {
+                SetFieldValues(objNode);
+            }
+
+            objNode = p_objXmlDocument.SelectSingleNode(".//PreventPrintZeroCheck");
+            if (objNode != null)
+            {
+                SetFieldValues(objNode);
+            }
+
+            objNode = p_objXmlDocument.SelectSingleNode(".//AllowToApplyDedPayments");
+            if (objNode != null)
+            {
+                SetFieldValues(objNode);
+            }
+
+            return objNode;
+        }
+
+        private static void SetFieldValues(XmlNode objNode)
+        {
+            objNode.InnerText = string.IsNullOrEmpty(objNode.InnerText) ? "0" : objNode.InnerText;
         }
 
         private void UpdateSysParmsLOBForDisPayment(ref string sSql, ref bool bClm_AdjTxtDisabled, string sLobCode, XmlNode objNode, ArrayList alQuery)
@@ -1787,11 +1834,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     string temp = Conversion.ConvertStrToBool(objNode.InnerText.Trim()) ? "-1" : "0";
                     sTemp = (objNode.InnerText != null) ? temp : "0";
                 }
-                sSql = string.Join(string.Format(" {0} = {1},", sValue2, sTemp == "" ? "null" : "'" + sTemp + "'"), sSql);
+                sSql += String.Format(" {0} = {1},", sValue2, sTemp == "" ? "null" : "'" + sTemp + "'");
             }
             else if (objNode.InnerText != null)
             {
-                sSql = string.Join(string.Format(" {0} = {1},", sValue2, objNode.InnerText.ToUpper() == "" ? "null" : "'" + objNode.InnerText + "'"), sSql);
+                sSql += String.Format(" {0} = {1},", sValue2, objNode.InnerText.ToUpper() == "" ? "null" : "'" + objNode.InnerText + "'");
             }
         }
 
