@@ -539,8 +539,8 @@ namespace Search.Infrastructure.Helpers
         /// <param name="objSearchRun">objSearchRun.</param>
         /// <param name="cnt">cnt.</param>
         /// <param name="arrlstFieldTypes">arrlstFieldTypes.</param>
-        /// <returns>List.</returns>
-        internal void SetOrderByList(Field objField, SearchRun objSearchRun, int cnt, ArrayList arrlstFieldTypes,ref  List<Tuple<string, string>> orderbylist)
+        /// <param name="orderbylist">orderbylist.</param>
+        internal void SetOrderByList(Field objField, SearchRun objSearchRun, int cnt, ArrayList arrlstFieldTypes, ref List<Tuple<string, string>> orderbylist)
         {
             string sort1 = string.Empty;
             string sort2 = string.Empty;
