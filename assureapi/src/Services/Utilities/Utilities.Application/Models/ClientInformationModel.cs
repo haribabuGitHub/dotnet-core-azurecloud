@@ -5,6 +5,7 @@
 namespace Utilities.Application.Models
 {
     using Claims.Models;
+    using Newtonsoft.Json;
     using System.Collections.Generic;
 
     /// <summary>
@@ -19,8 +20,9 @@ namespace Utilities.Application.Models
         /// <value>
         /// The row identifier.
         /// </value>
+        [JsonIgnore]
         [Mapping(rmARef = "/Instance/Document/form/group/displaycolumn/control[@name ='RowId']")]
-        public int RowId { get; set; }
+        public int RowId { get; set; } = 1;
 
         /// <summary>
         /// Gets or sets the name of the client.
