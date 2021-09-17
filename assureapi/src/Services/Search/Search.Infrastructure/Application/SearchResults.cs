@@ -280,7 +280,7 @@ namespace Search.Infrastructure.Helpers
 
             foreach (Tuple<string, string> orderby in orderByList)
             {
-                if (searchOrderBy.Length == 0)
+                if (searchOrderBy.Length > 0)
                 {
                     searchOrderBy.Append(",");
                 }
@@ -1300,9 +1300,7 @@ namespace Search.Infrastructure.Helpers
             }
 
             long rowEnd = (rowStart - 1) + pageSize;
-
-            string orderBy = this.FormatOrderBy(orderByList);
-
+            string orderBy = orderByList != null ? this.FormatOrderBy(orderByList) : string.Empty;
             if ((!string.IsNullOrEmpty(hipaaColumn)) && fieldNames.ToUpper().Contains(hipaaColumn))
             {
                 if (orderBy.Length > 0)

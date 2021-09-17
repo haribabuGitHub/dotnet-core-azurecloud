@@ -210,6 +210,8 @@ namespace Search.Infrastructure.Helpers
                 objField = new Field();
                 string searchQueryFields = string.Empty;
                 List<Tuple<string, string>> orderbylist = null;
+                orderbylist = new List<Tuple<string, string>>();
+
                 objGetSearchJSON.SearchFields.ForEach(displayproperty =>
                 {
                     objField = displayproperty;
@@ -224,7 +226,7 @@ namespace Search.Infrastructure.Helpers
                     arrlstColumnHeaders.Add(objField.Text);
                     objResultListHelper.SetArrlstFieldTypes(arrlstFieldTypes, objField);
                     searchQueryFields = this.SetSearchQueryAndDisplayField(arrlstQueryTables, searchQueryFields, objField, cnt, arrlstDisplayTables, arrlstDisplayFields, multiValues);
-                    orderbylist = objResultListHelper.SetOrderByList(objField, objSearchRun, cnt, arrlstFieldTypes);
+                    objResultListHelper.SetOrderByList(objField, objSearchRun, cnt, arrlstFieldTypes, ref orderbylist);
                 });
 
                 objSearchRun.SearchQueryFields = searchQueryFields;
