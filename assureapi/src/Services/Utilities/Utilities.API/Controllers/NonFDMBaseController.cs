@@ -712,7 +712,7 @@ namespace Utilities.API.Controllers
             }
             else if (oTargetObject is XElement element)
             {
-                element.Value = value == "0" ? string.Empty : value;
+                element.Value = value;
                 if (sAttributeName != string.Empty)
                 {
                     element.SetAttributeValue("name", sAttributeName);
