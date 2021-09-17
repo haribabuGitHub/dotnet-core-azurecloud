@@ -159,19 +159,21 @@ export class CheckOutputSectionComponent implements OnInit, OnChanges {
     if (action == EAction.FORMDIRTY) {
       this.parentFormGroup.markAsDirty();
     } else {
-      obj.columns.forEach((col) => {
-        switch (col.name.toLowerCase()) {
-          case 'distributiontype':
-            if (action == EAction.ADD)
-              col.options = col.options.filter(({ value }) => value !== rowData.distributionType);
-            else if (action == EAction.DELETE) {
-              let options = [...col.options];
-              options.push({ value: parseInt(rowData.distributionType), label: rowData.distributionTypeName });
-              col.options = options;
-            }
-            break;
-        }
-      });
+      if (obj.columns) {
+        obj.columns.forEach((col) => {
+          switch (col.name.toLowerCase()) {
+            case 'distributiontype':
+              if (action == EAction.ADD)
+                col.options = col.options.filter(({ value }) => value !== rowData.distributionType);
+              else if (action == EAction.DELETE) {
+                let options = [...col.options];
+                options.push({ value: parseInt(rowData.distributionType), label: rowData.distributionTypeName });
+                col.options = options;
+              }
+              break;
+          }
+        });
+      }
     }
   }
 
