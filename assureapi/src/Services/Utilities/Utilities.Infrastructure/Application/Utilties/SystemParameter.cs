@@ -2634,7 +2634,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             string sSQL ;
             XmlElement objElm;
-            string apiHitCount =string.Empty;
+            string apiHitCount;
             sSQL = "UPDATE PARMS_NAME_VALUE  SET STR_PARM_VALUE = '";
             objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='UseToken']");
             if (objElm != null)
@@ -2651,15 +2651,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     case "-2":
                         objCon.ExecuteNonQuery(sSQL + "-2' WHERE PARM_NAME = 'USE_TOKEN'"); // Lice
                         objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TokenApiHit']");
-                        if (objElm != null)
+                        if (objElm != null && !string.IsNullOrEmpty(objElm.InnerText))
                         {
-                            long hitCount = Conversion.ConvertObjToInt64(objElm.InnerText, m_iClientId);
-                            if (hitCount > 0 || hitCount == -1)
-                            {
-                                objElm.InnerText = "0";
-                                apiHitCount = this.UpdateApiHitCount(hitCount);
-                                
-                            }
+                            apiHitCount =  this.UpdateGetApiHitCount(objElm);
                             objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//systemcontrol[@name='TokenApiHitCount']");
                             if (objElm != null)
                             {
@@ -2674,6 +2668,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 }
             }
+        }
+
+        private string UpdateGetApiHitCount(XmlElement objElm)
+        {
+            string apiHitCount =string.Empty;
+            long hitCount = Conversion.ConvertObjToInt64(objElm.InnerText, m_iClientId);
+            if (hitCount > 0 || hitCount == -1)
+            {
+                objElm.InnerText = "0";
+                apiHitCount = this.UpdateApiHitCount(hitCount);
+            }
+            return apiHitCount;
         }
 
         private void UpdateTempAccessValue(XmlDocument p_objXmlDocument, DbConnection objCon)
