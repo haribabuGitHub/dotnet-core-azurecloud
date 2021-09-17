@@ -111,10 +111,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         private string m_sDSN;
         private readonly string m_sUserName = string.Empty;
-        /// <summary>
-        /// Language code of the user logged in
-        /// </summary>
-        private readonly int m_iLangCode = 0;
+        
         private readonly int m_iClientId = 0;
 
         /// <summary>
@@ -1392,7 +1389,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                        " WHERE SYS_RES_COLL_IN_RSV_INCR_BAL.RES_TYPE_CODE = CODES_TEXT.CODE_ID AND " +
                        " CODES_TEXT.CODE_ID = CODES.CODE_ID AND CODES_TEXT.LANGUAGE_CODE = {0} AND CODES.DELETED_FLAG <> -1 " +
                        " AND SYS_RES_COLL_IN_RSV_INCR_BAL.LINE_OF_BUS_CODE = {1} AND SYS_RES_COLL_IN_RSV_INCR_BAL.COLL_IN_RSV_BAL={2} " +
-                       " ORDER BY CODES_TEXT.CODE_DESC", m_iLangCode, sLobCode, sRsvIncrCode);
+                       " ORDER BY CODES_TEXT.CODE_DESC", this.LanguageCode, sLobCode, sRsvIncrCode);
                 using (objReader = DbFactory.GetDbReader(m_sDSN, sSQL))
                 {
                     while (objReader.Read())
