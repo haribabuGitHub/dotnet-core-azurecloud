@@ -597,11 +597,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     strSQLStmt.Remove(0, strSQLStmt.Length);
 
                     strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_CLIENT_PROGRAM'");
-                    this.GetNodeAttributeValue(p_objXmlDocument, strSQLStmt.ToString(), "//systemcontrol[@name='UseCLUEReportingFields']", objCon, caseType);
+                    this.GetNodeAttributeValue(p_objXmlDocument, strSQLStmt.ToString(), "//systemcontrol[@name='UseClientProgram']", objCon, caseType);
                     strSQLStmt.Remove(0, strSQLStmt.Length);
 
                     strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='USE_CLAIM_DEL_TOOL'");
-                    this.GetNodeAttributeValue(p_objXmlDocument, strSQLStmt.ToString(), "//systemcontrol[@name='UseCLUEReportingFields']", objCon, caseType);
+                    this.GetNodeAttributeValue(p_objXmlDocument, strSQLStmt.ToString(), "//systemcontrol[@name='UseClaimDelTool']", objCon, caseType);
                     strSQLStmt.Remove(0, strSQLStmt.Length);
                     strSQLStmt.Append("SELECT STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME='ENB_CUSTOM_HIERARHCY'");
                     this.GetNodeAttributeValue(p_objXmlDocument, strSQLStmt.ToString(), "//control[@name='EnableCustomHierarchy']", objCon, caseType);
