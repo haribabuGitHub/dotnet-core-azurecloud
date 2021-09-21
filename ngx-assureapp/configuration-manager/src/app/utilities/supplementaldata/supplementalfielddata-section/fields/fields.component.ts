@@ -1303,7 +1303,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.enablecontrols(sourceFieldValue,orghType,codelookupType);
+          this.disableFieldTypeControls(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = false;
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
@@ -1508,7 +1508,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.enablecontrols(sourceFieldValue,orghType,codelookupType);
+          this.disableFieldTypeControls(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = false;
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
@@ -1744,7 +1744,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.enablecontrols(sourceFieldValue,orghType,codelookupType);
+          this.disableFieldTypeControls(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = false;
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
@@ -1762,7 +1762,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.enablecontrols(sourceFieldValue,orghType,codelookupType);
+          this.disableFieldTypeControls(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = false;
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
@@ -1780,7 +1780,7 @@ export class FieldsComponent implements OnInit, OnChanges {
           gridfield.get(0).visible = false;
           patternType.get(0).visible = false;
           inputFormat.get(0).visible = false;
-          this.enablecontrols(sourceFieldValue,orghType,codelookupType);
+          this.disableFieldTypeControls(sourceFieldValue,orghType,codelookupType);
           codeId.get(0).visible = true;
           chksearchable.get(0).visible = false;
           htmlconfig.get(0).visible = false;
@@ -2217,4 +2217,12 @@ export class FieldsComponent implements OnInit, OnChanges {
       });
     }
   }
+  
+     disableFieldTypeControls(sourceFieldValue: any, orghType: any, codelookupType: any) {
+    if (this.pagetitle === 'supplementaltables' || this.pagetitle === 'admintables' || this.pagetitle === 'systemadmintables') {
+      sourceFieldValue.get(0).disabled = true;
+      orghType.get(0).disabled = true;
+      codelookupType.get(0).disabled = true;
+    }
+  } 
 }
