@@ -1201,6 +1201,7 @@ export class FieldsComponent implements OnInit, OnChanges {
         case '41':
         case '26':
         case '35':
+		case '36':
         case '40':
           if (this.pagetitle === 'supplementaltables') {
             this.sourceField.disabled = true;
