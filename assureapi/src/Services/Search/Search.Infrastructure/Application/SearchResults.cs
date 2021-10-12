@@ -128,6 +128,7 @@ namespace Search.Infrastructure.Helpers
             this.tablelsadded.Add("CLAIM");
             using (LocalCache objLocalCache = new LocalCache(this.userLogin.objRiskmasterDatabase.ConnectionString, this.userLogin.ClientId, this.configuration, this.connectionStrings))
             {
+                this.AddClaimSuppinSearch(arrLstDisplayTables, arrLstQueryTables);
                 this.AddEventinClaimSearch(arrLstDisplayTables, arrLstQueryTables, ref criteriaQuery);
                 this.AddClaimantinClaimSearch(arrLstDisplayTables, arrLstQueryTables);
                 this.AddAdjusterinClaimSearch(arrLstDisplayTables, arrLstQueryTables);
@@ -1103,6 +1104,12 @@ namespace Search.Infrastructure.Helpers
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "PERSON_INVOLVED.PI_EID", "STAFF_CERTS.STAFF_EID", "STAFF_CERTS");
         }
 
+        private void AddClaimSuppinSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables)
+        {
+            this.tablelist.Add("CLAIM_SUPP");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.CLAIM_ID", "CLAIM_SUPP.CLAIM_ID", "CLAIM_SUPP");
+        }
+
         private void AddPIInSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables)
         {
             this.tablelist.Add("PI_ENTITY");
@@ -1225,7 +1232,7 @@ namespace Search.Infrastructure.Helpers
                     switch (searchcatname.ToUpper())
                     {
                         case "CLAIM":
-                            this.CreateOuterJoin("CLAIM.CLAIM_ID", multiCodeTableAlias + ".RECORD_ID", "SUPP_MULTI_VALUE" + multiCodeTableAlias);
+                            this.CreateOuterJoin("CLAIM.CLAIM_ID", multiCodeTableAlias + ".RECORD_ID", "SUPP_MULTI_VALUE" + " " + multiCodeTableAlias);
                             this.AppendWhereClause(multiCodeTableAlias + ".FIELD_ID = " + fieldId);
                             break;
                         default:

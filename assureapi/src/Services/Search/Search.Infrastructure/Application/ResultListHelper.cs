@@ -539,8 +539,9 @@ namespace Search.Infrastructure.Helpers
         /// <param name="objSearchRun">objSearchRun.</param>
         /// <param name="cnt">cnt.</param>
         /// <param name="arrlstFieldTypes">arrlstFieldTypes.</param>
+        /// <param name="sortOrder">sortOrder.</param>
         /// <param name="orderbylist">orderbylist.</param>
-        internal void SetOrderByList(Field objField, SearchRun objSearchRun, int cnt, ArrayList arrlstFieldTypes, ref List<Tuple<string, string>> orderbylist)
+        internal void SetOrderByList(Field objField, SearchRun objSearchRun, int cnt, ArrayList arrlstFieldTypes, string sortOrder, ref List<Tuple<string, string>> orderbylist)
         {
             string sort1 = string.Empty;
             string sort2 = string.Empty;
@@ -575,7 +576,15 @@ namespace Search.Infrastructure.Helpers
                         ||
                     string.Equals(objField.Table + "." + objField.Name, sort3, StringComparison.InvariantCultureIgnoreCase))
             {
-                orderby = Tuple.Create(objField.Table + "." + objField.Name, arrlstFieldTypes[cnt - 1].ToString());
+                if (sortOrder == "desc")
+                {
+                    orderby = Tuple.Create(objField.Table + "." + objField.Name + " DESC", arrlstFieldTypes[cnt - 1].ToString());
+                }
+                else
+                {
+                    orderby = Tuple.Create(objField.Table + "." + objField.Name + " ASC", arrlstFieldTypes[cnt - 1].ToString());
+                }
+
                 orderbylist.Add(orderby);
             }
         }
