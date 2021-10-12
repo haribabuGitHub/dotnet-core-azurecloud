@@ -704,7 +704,7 @@ namespace Search.Infrastructure.Helpers
                     objField.EndDate = obj1.EndDate;
                     objField.EndTime = obj1.EndTime;
                     objField.CodeList = obj1.CodeList;
-                    objField.CodeId = obj1.CodeId;
+                    objField.ShortCode = obj1.ShortCode;
                     objField.TableID = obj1.TableID;
                     objField.TableValues = obj1.TableValues;
                     objField.FirstName = obj1.FirstName;

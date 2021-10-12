@@ -1286,6 +1286,7 @@ namespace Search.Infrastructure.Helpers
             string searchValue = string.Empty;
             string searchOperator;
             ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
+            objField.CodeId = this.GetCodeIdFromShortCode(objField);
 
             if (objField.CodeId != null)
             {
@@ -1431,6 +1432,20 @@ namespace Search.Infrastructure.Helpers
             }
 
             return searchTmp;
+        }
+
+        private string GetCodeIdFromShortCode(Field objField)
+        {
+            LocalCache objCache = new LocalCache(this.objUserLogin.objRiskmasterDatabase.ConnectionString, this.objUserLogin.ClientId, this.configuration, this.connectionStrings);
+
+            if (!string.IsNullOrEmpty(objField.ShortCode))
+            {
+                return objCache.GetCodeId(objField.ShortCode, objField.CodeTable).ToString();
+            }
+            else
+            {
+                return string.Empty;
+            }
         }
     }
 }
