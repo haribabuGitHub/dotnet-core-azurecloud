@@ -1,0 +1,37 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+    <Authors>DXC Technology</Authors>
+    <Company>DXC Technology</Company>
+    <Product>Claims</Product>
+    <Version>21.2.0</Version>
+    <Copyright>© DXC Technology</Copyright>
+    <Description>Claims.Cache encapsulates the entities to maintain the state in cache.</Description>
+    <NeutralLanguage></NeutralLanguage>
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    <CodeAnalysisRuleSet>..\..\.sonarlint\cfmanagercsharp.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="..\..\.sonarlint\cfmanager\CSharp\SonarLint.xml" Link="SonarLint.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Claims.Db" Version="21.2.0" />
+    <PackageReference Include="EnyimMemcachedCore" Version="2.4.3" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="3.1.10" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="3.1.6" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="3.1.6" />
+    <PackageReference Include="StackExchange.Redis.Extensions.Binary" Version="6.3.4" />
+    <PackageReference Include="StackExchange.Redis.Extensions.Core" Version="6.3.4" />
+    <PackageReference Include="StackExchange.Redis.Extensions.Jil" Version="6.3.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\CommonLibs\Claims.CoreLib\Claims.CoreLib.csproj" />
+    <!--<ProjectReference Include="..\Claims.Db\Claims.Db.csproj" />-->
+    <ProjectReference Include="..\..\CommonLibs\Claims.Models\Claims.Models.csproj" />
+  </ItemGroup>
+
+</Project>

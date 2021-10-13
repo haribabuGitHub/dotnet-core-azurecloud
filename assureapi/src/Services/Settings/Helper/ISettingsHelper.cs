@@ -1,14 +1,10 @@
-﻿using Claims.Security;
-using Microsoft.Extensions.Configuration;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-
-namespace SettingsAPI.Helper
+﻿namespace SettingsAPI.Helper
 {
-    public interface IHelper
+    using Claims.Security;
+    using Microsoft.Extensions.Configuration;
+    using System.Collections;
+
+    public interface ISettingsHelper
     {
         public string GetAppkeys(string keyname,UserLogin UserLogin, int ClientId, IConfiguration configKeys);
         public bool ClearCachedKeys(int ClientId, IConfiguration configKeys);

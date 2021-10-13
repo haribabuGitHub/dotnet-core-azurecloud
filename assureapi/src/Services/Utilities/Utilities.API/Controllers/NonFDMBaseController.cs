@@ -14,6 +14,7 @@ namespace Utilities.API.Controllers
     using System.Xml.Linq;
     using System.Xml.XPath;
     using Claims.Common;
+    using Claims.Core;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
@@ -25,7 +26,6 @@ namespace Utilities.API.Controllers
     using Microsoft.AspNetCore.Mvc.Controllers;
     using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.FileProviders;
     using Microsoft.Extensions.Primitives;
     using Utilities.API.Helpers;
     using Utilities.Application.Models;
@@ -42,31 +42,6 @@ namespace Utilities.API.Controllers
         /// </summary>
         private static readonly object LockObject = new object();
 
-        /// <summary>
-        /// Gets or sets Request Scheme.
-        /// </summary>
-        private readonly bool isHttps = false;
-
-        /// <summary>
-        /// Action Descriptor CollectionProvider.
-        /// </summary>
-        private readonly IActionDescriptorCollectionProvider actionDescriptorProvider;
-
-        /// <summary>
-        /// Hosting Env.
-        /// </summary>
-        private readonly IWebHostEnvironment hostingEnv;
-
-        /// <summary>
-        /// The view model.
-        /// </summary>
-        private readonly ViewModel viewModel = default;
-
-        /// <summary>
-        /// Connection String List.
-        /// </summary>
-        private readonly ConnectionStrings connectionStringKeys;
-
         /// <summary>The common service.</summary>
         private readonly ICommonService commonService;
 
@@ -76,9 +51,44 @@ namespace Utilities.API.Controllers
         private readonly bool isFirst = false;
 
         /// <summary>
-        /// AppSetting Keys.
+        /// Shared services.
         /// </summary>
-        private readonly IConfiguration configKeys;
+        private readonly ISharedServices sharedService;
+
+        /// <summary>
+        /// Gets a value indicating whether is https.
+        /// </summary>
+        protected bool IsHttps => this.sharedService.HttpContextAccessor.HttpContext.Request.IsHttps;
+
+        /// <summary>
+        /// Gets http context accessor.
+        /// </summary>
+        protected IHttpContextAccessor HttpContextAccessor => this.sharedService.HttpContextAccessor;
+
+        /// <summary>
+        /// Gets action Descriptor CollectionProvider.
+        /// </summary>
+        protected IActionDescriptorCollectionProvider ActionDescriptorProvider => this.sharedService.ActionDescriptorCollectionProvider;
+
+        /// <summary>
+        /// Gets hosting environment.
+        /// </summary>
+        protected IWebHostEnvironment HostEnvironment => this.sharedService.WebHostEnvironment;
+
+        /// <summary>
+        /// The view model.
+        /// </summary>
+        private readonly ViewModel viewModel = default;
+
+        /// <summary>
+        /// Gets connection string list.
+        /// </summary>
+        protected ConnectionStrings ConnectionStrings => this.sharedService.ConnectionStringProvider.GetConnectionStrings();
+
+        /// <summary>
+        /// Gets configuration.
+        /// </summary>
+        protected IConfiguration Configuration => this.sharedService.Configuration;
 
         /// <summary>
         /// The user login.
@@ -128,27 +138,11 @@ namespace Utilities.API.Controllers
         /// <summary>
         /// Initializes a new instance of the <see cref="NonFdmBaseController"/> class.
         /// </summary>
-        /// <param name="configuration">Appsetting Keys.</param>
-        /// <param name="connectionStringProvider">connectionString List.</param>
-        /// <param name="env">Hosting Env.</param>
-        /// <param name="actionDescriptorProvider">Action Descriptor Provider.</param>
-        /// <param name="httpContextAccessor">Http Context Accessor.</param>
-        /// <param name="fileProvider">File provider.</param>
+        /// <param name="sharedServices">The shared services.</param>
         /// <param name="commonService">The common service.</param>
-        protected NonFdmBaseController(
-            IConfiguration configuration,
-            IConnectionStringProvider connectionStringProvider,
-            IWebHostEnvironment env,
-            IActionDescriptorCollectionProvider actionDescriptorProvider,
-            IHttpContextAccessor httpContextAccessor,
-            IFileProvider fileProvider,
-            ICommonService commonService)
+        protected NonFdmBaseController( ISharedServices sharedServices, ICommonService commonService)
         {
-            this.configKeys = configuration;
-            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
-            this.hostingEnv = env;
-            this.actionDescriptorProvider = actionDescriptorProvider;
-            this.isHttps = httpContextAccessor.HttpContext.Request.IsHttps;
+            this.sharedService = sharedServices ?? throw new ArgumentNullException(nameof(sharedServices));
             this.commonService = commonService;
         }
 
@@ -164,7 +158,7 @@ namespace Utilities.API.Controllers
             {
                 if (this.userLogin is null)
                 {
-                    this.userLogin = this.Request.HttpContext.Items["UserLogin"] as UserLogin is null ? new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStringKeys) : this.Request.HttpContext.Items["UserLogin"] as UserLogin;
+                    this.userLogin = this.Request.HttpContext.Items["UserLogin"] as UserLogin is null ? new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings) : this.Request.HttpContext.Items["UserLogin"] as UserLogin;
                 }
 
                 return this.userLogin;
@@ -180,7 +174,7 @@ namespace Utilities.API.Controllers
             {
                 if (!this.clientId.HasValue)
                 {
-                    if (this.configKeys.GetValue<bool>("CloudDeployed"))
+                    if (this.Configuration.GetValue<bool>("CloudDeployed"))
                     {
                         this.clientId = this.Request.Headers.TryGetValue("clientId", out StringValues value) ?
                         Convert.ToInt32(RMCryptography.DecryptString(value)) : 0;
@@ -320,7 +314,7 @@ namespace Utilities.API.Controllers
                 {
                     if (this.xDoc is null)
                     {
-                        this.xDoc = XDocument.Load(Path.Combine(this.hostingEnv.ContentRootPath, Path.Combine("App_Data", "SecurityPermissions.xml")));
+                        this.xDoc = XDocument.Load(Path.Combine(this.HostEnvironment.ContentRootPath, Path.Combine("App_Data", "SecurityPermissions.xml")));
                     }
 
                     return this.xDoc;
@@ -344,7 +338,7 @@ namespace Utilities.API.Controllers
             {
                 if (this.viewModel is object)
                 {
-                    APIMessage message = default;
+                    ApiMessage message = default;
                     foreach (XmlNode node in xmlReturnErrorTest.SelectNodes("//MsgStatus/ExtendedStatus"))
                     {
                         this.AddViewModelError(node, ref message);
@@ -455,7 +449,7 @@ namespace Utilities.API.Controllers
             {
                 if (utilityHelper.GetSecuritySettings(Convert.ToInt32(entry.Value), 0, this.ClientId, this.UserLogin))
                 {
-                    string httpVerb = this.actionDescriptorProvider.ActionDescriptors.Items.OfType<ControllerActionDescriptor>().Where(p => p.ControllerName == this.ControllerContext.ActionDescriptor.ControllerName && p.AttributeRouteInfo.Name == entry.Key)
+                    string httpVerb = this.ActionDescriptorProvider.ActionDescriptors.Items.OfType<ControllerActionDescriptor>().Where(p => p.ControllerName == this.ControllerContext.ActionDescriptor.ControllerName && p.AttributeRouteInfo.Name == entry.Key)
                                  .Select(a => new
                                  {
                                      HttpMethods = string.Join(", ", a.ActionConstraints?.OfType<HttpMethodActionConstraint>().SingleOrDefault()?.HttpMethods ?? new string[] { "any" }),
@@ -464,7 +458,7 @@ namespace Utilities.API.Controllers
                     {
                         link = new Link
                         {
-                            Href = CommonFunctions.FormatHref(this.Url.Link(entry.Key, null), this.configKeys, this.isHttps),
+                            Href = CommonFunctions.FormatHref(this.Url.Link(entry.Key, null), this.Configuration, this.IsHttps),
                             Method = httpVerb,
                             Rel = this.GetRel(httpVerb),
                         };
@@ -1388,11 +1382,11 @@ namespace Utilities.API.Controllers
         /// </summary>
         /// <param name="node">node.</param>
         /// <param name="message">message.</param>
-        private void AddViewModelError(XmlNode node, ref APIMessage message)
+        private void AddViewModelError(XmlNode node, ref ApiMessage message)
         {
             if (node.SelectSingleNode("//ExtendedStatusDesc") is object)
             {
-                message = new APIMessage
+                message = new ApiMessage
                 {
                     Message = node.SelectSingleNode("//ExtendedStatusDesc").InnerText,
                     Type = MessageType.ERROR,

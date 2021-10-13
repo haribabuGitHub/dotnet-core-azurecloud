@@ -17,7 +17,6 @@ namespace Utilities.API.Helpers
     using Claims.Security.Encryption;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.Logging;
     using Utilities.Application.Models;
     using Utilities.Application.Models.CodeRelationship;
 
@@ -115,25 +114,18 @@ namespace Utilities.API.Helpers
         /// <param name="configKeys">The configKeys.</param>
         /// <param name="request">The Request.</param>
         /// <param name="logger">The logger.</param>
-        internal void ClearPICache(string sreturnValue, int clientId, IConfiguration configKeys, HttpRequest request, ILogger logger)
+        internal void ClearPICache(string sreturnValue, int clientId, IConfiguration configKeys, HttpRequest request)
         {
-            try
+            XmlDocument doc = new XmlDocument();
+            doc.LoadXml(sreturnValue);
+            if (doc.SelectSingleNode("//control[@name='ClearPICache']") != null && Conversion.ConvertStrToBool(doc.SelectSingleNode("//control[@name='ClearPICache']").InnerText))
             {
-                XmlDocument doc = new XmlDocument();
-                doc.LoadXml(sreturnValue);
-                if (doc.SelectSingleNode("//control[@name='ClearPICache']") != null && Conversion.ConvertStrToBool(doc.SelectSingleNode("//control[@name='ClearPICache']").InnerText))
-                {
-                    using HttpClient client = new HttpClient();
-                    string uri = configKeys.GetValue<string>("BaseUrl") + "RiskmasterAPI/menuconfiguration/configurations/personinvolved";
-                    client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                    client.DefaultRequestHeaders.Add("Authorization", request.Headers["Authorization"].ToString());
-                    client.DefaultRequestHeaders.Add("ClientId", RMCryptography.EncryptString(clientId.ToString()));
-                    client.DeleteAsync(uri);
-                }
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, ex.Message);
+                using HttpClient client = new HttpClient();
+                string uri = configKeys.GetValue<string>("BaseUrl") + "RiskmasterAPI/menuconfiguration/configurations/personinvolved";
+                client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                client.DefaultRequestHeaders.Add("Authorization", request.Headers["Authorization"].ToString());
+                client.DefaultRequestHeaders.Add("ClientId", RMCryptography.EncryptString(clientId.ToString()));
+                _ = client.DeleteAsync(uri);
             }
         }
 

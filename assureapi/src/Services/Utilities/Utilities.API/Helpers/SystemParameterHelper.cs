@@ -11,23 +11,22 @@ namespace Utilities.API.Helpers
     using System.Linq;
     using System.Net.Http;
     using System.Net.Http.Headers;
+    using System.Text;
     using System.Xml;
     using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
+    using Claims.ExceptionTypes;
+    using Claims.JwtAuthenticator;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
-    using Utilities.API.Controllers;
-    using Utilities.Application.Models;
     using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
-    using Claims.JwtAuthenticator;
-    using System.Text;
+    using Utilities.Application.Models;
 
-    // <summary>
+    /// <summary>
     /// SystemParameter Helper Class.
     /// </summary>
     internal class SystemParameterHelper
@@ -42,7 +41,7 @@ namespace Utilities.API.Helpers
         /// <param name="connectionStringKeys">connectionString Keys.</param>
         /// <param name="authToken">Authentication Token.</param>
         /// <param name="logger">Logger Instance to log Errors.</param>
-        internal void LoadGeneralSystemParameter(GeneralSystemParameter generalSystemParameter, LocalCache objCache, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken, ILogger<GeneralSystemParameterController> logger)
+        internal void LoadGeneralSystemParameter(GeneralSystemParameter generalSystemParameter, LocalCache objCache, UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, string authToken)
         {
             UtilitiesHelper objHelper = new UtilitiesHelper();
             generalSystemParameter.TxtDaysnHours = (generalSystemParameter.EnhNoteTime > 0) ? generalSystemParameter.EnhNoteTime + " hours" : generalSystemParameter.EnhNoteTime + " hour";
@@ -67,7 +66,7 @@ namespace Utilities.API.Helpers
             objHelper.SetUserInfo(generalSystemParameter, generalSystemParameter.StratawareUserID, userLogin.DatabaseId, connectionStringKeys.RMXSecurity, objCache);
             objHelper.SetDocAttachmentDeafultUserInfo(generalSystemParameter, generalSystemParameter.DocAttachNotficationDefaultUser, userLogin, connectionStringKeys.RMXSecurity, objCache);
             this.LoadTandEBankAcc(generalSystemParameter, userLogin);
-            this.LoadDropDownLists(generalSystemParameter, userLogin, configKeys, authToken, logger);
+            this.LoadDropDownLists(generalSystemParameter, userLogin, configKeys, authToken);
         }
 
         /// <summary>
@@ -115,7 +114,7 @@ namespace Utilities.API.Helpers
             }
             catch (Exception p_objEx)
             {
-                throw new Exception(Globalization.GetString("SystemParameter.LoadTandEBankAcc.Err", objUserLogin.ClientId), p_objEx);
+                throw new RMAppException(Globalization.GetString("SystemParameter.LoadTandEBankAcc.Err", objUserLogin.ClientId), p_objEx);
             }
         }
 
@@ -126,9 +125,8 @@ namespace Utilities.API.Helpers
         /// <param name="objUserLogin">UserLogin Instance.</param>
         /// <param name="configKeys">AppSetting Keys.</param>
         /// <param name="authToken">Authentication  Token.</param>
-        /// <param name="logger">Logger Instance to log Errors.</param>
         /// <param name="connectionStringKeys">The connectionStringKeys.</param>
-        internal void PostSave(GeneralSystemParameter objGeneralSystemParameter, UserLogin objUserLogin, IConfiguration configKeys, string authToken, ILogger<GeneralSystemParameterController> logger, ConnectionStrings connectionStringKeys)
+        internal void PostSave(GeneralSystemParameter objGeneralSystemParameter, UserLogin objUserLogin, IConfiguration configKeys, string authToken, ConnectionStrings connectionStringKeys)
         {
             this.UpdatePrefXML(objGeneralSystemParameter.IgnoreSSNChecking, objUserLogin);
             this.ProcessWorkflowAudience(objGeneralSystemParameter.UseWorkflow, objGeneralSystemParameter.WorkflowUrl, objUserLogin.ClientId, connectionStringKeys.SessionDataSource);
@@ -139,12 +137,10 @@ namespace Utilities.API.Helpers
             }
             catch (Exception)
             {
-                logger.LogError(Globalization.GetString("SysSettings.Delete", objUserLogin.ClientId, objUserLogin.objUser.NlsCode.ToString()));
-                APIMessage objApiMessage = new APIMessage();
+                ApiMessage objApiMessage = new ApiMessage();
                 objApiMessage.Message = Globalization.GetString("SysSettings.Delete", objUserLogin.ClientId, objUserLogin.objUser.NlsCode.ToString());
                 objApiMessage.Type = MessageType.ERROR;
                 objGeneralSystemParameter.Errors.Add(objApiMessage);
-                return;
             }
         }
 
@@ -193,10 +189,15 @@ namespace Utilities.API.Helpers
 
         private void ProcessWorkflowAudience(bool useWorkFlow, string workflowUrl, int clientId, string sessionConnectionString)
         {
+            if (string.IsNullOrEmpty(workflowUrl))
+            {
+                return;
+            }
+
             string audienceName = "WORKFLOW";
-            string allowedOrigin = string.Empty;
             try
             {
+                string allowedOrigin;
                 try
                 {
                     Uri uriAddress = new Uri(workflowUrl);
@@ -232,7 +233,7 @@ namespace Utilities.API.Helpers
 
                 if (result.Equals(default(int)))
                 {
-                    JwtAuthHelper jwtAuthHelper = new JwtAuthHelper(RMCryptography.EncryptString(clientId.ToString()), connectionString);
+                    JwtAuthHelper jwtAuthHelper = new JwtAuthHelper(connectionString);
 
                     int intRowID = default(int);
                     bool bRowId = int.TryParse(DbFactory.ExecuteScalar(connectionString, "SELECT MAX(ID) FROM JWT_AUDIENCE_CONFIG").ToString(), out intRowID);
@@ -315,7 +316,7 @@ namespace Utilities.API.Helpers
         /// <param name="configKeys">The configuration keys.</param>
         /// <param name="authToken">The authentication token.</param>
         /// <param name="logger">The logger.</param>
-        private void LoadDropDownLists(GeneralSystemParameter objGeneralSystemParameter, UserLogin objUserLogin, IConfiguration configKeys, string authToken, ILogger logger)
+        private void LoadDropDownLists(GeneralSystemParameter objGeneralSystemParameter, UserLogin objUserLogin, IConfiguration configKeys, string authToken)
         {
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
             dynamic objItem = null;
@@ -342,7 +343,7 @@ namespace Utilities.API.Helpers
                         }
                         else
                         {
-                            APIMessage objApiMessage = new APIMessage();
+                            ApiMessage objApiMessage = new ApiMessage();
                             objApiMessage.Message = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ? Globalization.GetString("ResourceAPI.Get", objUserLogin.ClientId, objUserLogin.objUser.NlsCode.ToString()) + " - " + response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result;
                             objApiMessage.Type = MessageType.ERROR;
                             objGeneralSystemParameter.Errors.Add(objApiMessage);
@@ -400,8 +401,7 @@ namespace Utilities.API.Helpers
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, ex.Message);
-                APIMessage objApiMessage = new APIMessage();
+                ApiMessage objApiMessage = new ApiMessage();
                 objApiMessage.Message = ex.Message;
                 objApiMessage.Type = MessageType.ERROR;
                 objGeneralSystemParameter.Errors.Add(objApiMessage);
@@ -410,11 +410,10 @@ namespace Utilities.API.Helpers
 
         private void IncidentCollectionList(Dictionary<string, object> filteredResoureItem, ref GeneralSystemParameter objGeneralSystemParameter)
         {
-            dynamic objItem = null;
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
             foreach (var item in filteredResoureItem)
             {
-                objItem = new ExpandoObject() as IDictionary<string, object>;
+                dynamic objItem = new ExpandoObject() as IDictionary<string, object>;
                 switch (item.Key)
                 {
                     case "incidentCollection:option1":
@@ -504,11 +503,10 @@ namespace Utilities.API.Helpers
 
         private void ClaimLobList(Dictionary<string, object> filteredResoureItem, ref GeneralSystemParameter objGeneralSystemParameter)
         {
-            dynamic objItem = null;
             List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
             foreach (var item in filteredResoureItem)
             {
-                objItem = new ExpandoObject() as IDictionary<string, object>;
+                dynamic objItem = new ExpandoObject();
                 switch (item.Key)
                 {
                     case "claimLob:option1":

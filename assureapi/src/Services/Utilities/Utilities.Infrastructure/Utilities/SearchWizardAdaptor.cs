@@ -2,18 +2,20 @@ namespace Utilities.Infrastructure
 {
     using System;
     using System.Xml;
-    using Utilities.Infrastructure.Common;
-    using Utilities.Infrastructure.UtilitiesAdaptor;
     using Claims.Common;
     using Claims.ExceptionTypes;
-    using Utilities.Infrastructure.Interfaces;
+    using Claims.Models;
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
-    using Claims.Models;
+    using NetCore.AutoRegisterDi;
+    using Utilities.Infrastructure.Common;
+    using Utilities.Infrastructure.Interfaces;
+    using Utilities.Infrastructure.UtilitiesAdaptor;
 
     /// <summary>
     /// This class is used to call the application layer component for RM Utilities	which implements the functionality of Search Wizard Form.
     /// </summary>
+    [RegisterAsTransient]
     public class SearchWizardAdaptor : BusinessAdaptorBase, ISearchWizardAdaptor
     {
         #region Constructor

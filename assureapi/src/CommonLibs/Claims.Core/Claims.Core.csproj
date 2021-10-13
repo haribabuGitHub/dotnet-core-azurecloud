@@ -1,0 +1,45 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+    <Company>DXC Technology</Company>
+    <Authors>DXC Technology</Authors>
+    <Product>Claims</Product>
+    <Version>21.2.0</Version>
+    <Copyright>© DXC Technology</Copyright>
+    <Description>Claims.Core encapsulates the entities, handlers and piplines which used to configure all claims microservices.</Description>
+    <NeutralLanguage></NeutralLanguage>
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    <CodeAnalysisRuleSet>..\..\.sonarlint\cfmanagercsharp.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="localstorage\**" />
+    <EmbeddedResource Remove="localstorage\**" />
+    <None Remove="localstorage\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="..\..\.sonarlint\cfmanager\CSharp\SonarLint.xml" Link="SonarLint.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="HtmlSanitizer" Version="5.0.331" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="3.1.6" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="3.1.7" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="3.1.10" />
+    <PackageReference Include="Portable.BouncyCastle" Version="1.8.5.2" />
+    <PackageReference Include="Serilog.AspNetCore" Version="3.2.0" />
+    <PackageReference Include="Serilog.Enrichers.Environment" Version="2.1.3" />
+    <PackageReference Include="Serilog.Settings.Configuration" Version="3.1.0" />
+    <PackageReference Include="Steeltoe.Extensions.Logging.DynamicLogger" Version="3.0.0" />
+    <PackageReference Include="Steeltoe.Management.EndpointCore" Version="3.0.0" />
+    <PackageReference Include="Steeltoe.Management.TracingCore" Version="3.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\CommonLibs\Claims.Security\Claims.Security.csproj" />
+    <ProjectReference Include="..\Claims.Models\Claims.Models.csproj" />
+  </ItemGroup>
+
+</Project>

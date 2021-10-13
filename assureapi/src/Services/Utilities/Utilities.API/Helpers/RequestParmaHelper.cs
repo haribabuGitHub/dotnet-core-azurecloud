@@ -329,99 +329,92 @@ namespace Utilities.API.Helpers
                </form>
             ");
 
-            try
+            using (XmlReader reader = templateObject.CreateReader())
             {
-                using (XmlReader reader = templateObject.CreateReader())
+                xmlNodeDoc.Load(reader);
+            }
+
+            if (suppmentalsFieldsInput.SourceField != null)
+            {
+                for (int count = 0; count < suppmentalsFieldsInput.SourceField.Count; count++)
                 {
-                    xmlNodeDoc.Load(reader);
-                }
-
-                if (suppmentalsFieldsInput.SourceField != null)
-                {
-                    for (int count = 0; count < suppmentalsFieldsInput.SourceField.Count; count++)
-                    {
-                        XmlNode objXmlNode = xmlNodeDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='SourceField']");
-
-                        objNewElement = xmlNodeDoc.CreateElement("option");
-                        string[] splitString = suppmentalsFieldsInput.SourceField[count].Value.Split(new char[] { ',' });
-                        objNewElement.SetAttribute("value", splitString[0].Trim());
-                        objNewElement.SetAttribute("label", suppmentalsFieldsInput.SourceField[count].Text);
-                        objNewElement.SetAttribute("fieldname", splitString[1].Trim());
-                        objNewElement.InnerText = suppmentalsFieldsInput.SourceField[count].Text;
-                        objXmlNode.AppendChild(objNewElement);
-                    }
-                }
-
-                XmlElement objXmlSourceElement = (XmlElement)xmlNodeDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='SourceField']");
-                AppendSourceField(suppmentalsFieldsInput, ref objXmlSourceElement, ref xmlNodeDoc, ref associationField, ref objectXmlNode);
-
-                if (string.Equals(suppmentalsFieldsInput.TableName, "EVENT_SUPP") || string.Equals(suppmentalsFieldsInput.TableName, "CLAIM_SUPP")
-                    || string.Equals(suppmentalsFieldsInput.TableName, "PROPERTY_UNIT_SUPP") || string.Equals(suppmentalsFieldsInput.TableName, "VEHICLE_SUPP")
-                    || string.Equals(suppmentalsFieldsInput.TableType, "8"))
-                {
-                    ListItem item = new ListItem
-                    {
-                        Text = "Attachment (for Data Collection)",
-                        Value = "35",
-                    };
-                    if (!suppmentalsFieldsInput.FieldType.Any(x => x.Value == "35"))
-                    {
-                        suppmentalsFieldsInput.FieldType.Add(item);
-                    }
-
-                    EventClaimSupp(ref suppmentalsFieldsInput);
-                }
-
-                for (int count = 0; count < suppmentalsFieldsInput.FieldType.Count; count++)
-                {
-                    XmlNode objXmlNode = xmlNodeDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='FieldType']");
+                    XmlNode objXmlNode = xmlNodeDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='SourceField']");
 
                     objNewElement = xmlNodeDoc.CreateElement("option");
-                    objNewElement.SetAttribute("value", suppmentalsFieldsInput.FieldType[count].Value);
-                    objNewElement.SetAttribute("label", suppmentalsFieldsInput.FieldType[count].Text);
-                    objNewElement.InnerText = suppmentalsFieldsInput.FieldType[count].Text;
+                    string[] splitString = suppmentalsFieldsInput.SourceField[count].Value.Split(new char[] { ',' });
+                    objNewElement.SetAttribute("value", splitString[0].Trim());
+                    objNewElement.SetAttribute("label", suppmentalsFieldsInput.SourceField[count].Text);
+                    objNewElement.SetAttribute("fieldname", splitString[1].Trim());
+                    objNewElement.InnerText = suppmentalsFieldsInput.SourceField[count].Text;
                     objXmlNode.AppendChild(objNewElement);
                 }
-
-                AppendFieldType(suppmentalsFieldsInput, ref objXmlSourceElement, ref xmlNodeDoc);
-
-                if (suppmentalsFieldsInput.CodeFileId != null)
-                {
-                    for (int count = 0; count < suppmentalsFieldsInput.CodeFileId.Count; count++)
-                    {
-                        XmlNode objXmlNode = xmlNodeDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='CodeFileId']");
-
-                        objNewElement = xmlNodeDoc.CreateElement("option");
-                        objNewElement.SetAttribute("value", suppmentalsFieldsInput.CodeFileId[count].Value);
-                        objNewElement.SetAttribute("label", suppmentalsFieldsInput.CodeFileId[count].Text);
-                        objNewElement.InnerText = suppmentalsFieldsInput.CodeFileId[count].Text;
-                        objXmlNode.AppendChild(objNewElement);
-                    }
-                }
-
-                ApppendFieldCodeId(suppmentalsFieldsInput, ref objXmlSourceElement, ref xmlNodeDoc);
-
-                if (suppmentalsFieldsInput.LineOfBusinessSuppGrid != null)
-                {
-                    for (int count = 0; count < suppmentalsFieldsInput.LineOfBusinessSuppGrid.Count; count++)
-                    {
-                        XmlNode objXmlNode = xmlNodeDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='LineOfBusinessSuppGrid']");
-
-                        objNewElement = xmlNodeDoc.CreateElement("option");
-                        objNewElement.SetAttribute("value", suppmentalsFieldsInput.LineOfBusinessSuppGrid[count].Value);
-                        objNewElement.SetAttribute("label", suppmentalsFieldsInput.LineOfBusinessSuppGrid[count].Text);
-                        objNewElement.InnerText = suppmentalsFieldsInput.LineOfBusinessSuppGrid[count].Text;
-
-                        objXmlNode.AppendChild(objNewElement);
-                    }
-                }
-
-                AppendXmlNodeControl(associationField, isEditMode, suppmentalsFieldsInput, ref objXmlSourceElement, ref xmlNodeDoc, ref objectXmlNode);
             }
-            catch (Exception ex)
+
+            XmlElement objXmlSourceElement = (XmlElement)xmlNodeDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='SourceField']");
+            AppendSourceField(suppmentalsFieldsInput, ref objXmlSourceElement, ref xmlNodeDoc, ref associationField, ref objectXmlNode);
+
+            if (string.Equals(suppmentalsFieldsInput.TableName, "EVENT_SUPP") || string.Equals(suppmentalsFieldsInput.TableName, "CLAIM_SUPP")
+                || string.Equals(suppmentalsFieldsInput.TableName, "PROPERTY_UNIT_SUPP") || string.Equals(suppmentalsFieldsInput.TableName, "VEHICLE_SUPP")
+                || string.Equals(suppmentalsFieldsInput.TableType, "8"))
             {
-                throw;
+                ListItem item = new ListItem
+                {
+                    Text = "Attachment (for Data Collection)",
+                    Value = "35",
+                };
+                if (!suppmentalsFieldsInput.FieldType.Any(x => x.Value == "35"))
+                {
+                    suppmentalsFieldsInput.FieldType.Add(item);
+                }
+
+                EventClaimSupp(ref suppmentalsFieldsInput);
             }
+
+            for (int count = 0; count < suppmentalsFieldsInput.FieldType.Count; count++)
+            {
+                XmlNode objXmlNode = xmlNodeDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='FieldType']");
+
+                objNewElement = xmlNodeDoc.CreateElement("option");
+                objNewElement.SetAttribute("value", suppmentalsFieldsInput.FieldType[count].Value);
+                objNewElement.SetAttribute("label", suppmentalsFieldsInput.FieldType[count].Text);
+                objNewElement.InnerText = suppmentalsFieldsInput.FieldType[count].Text;
+                objXmlNode.AppendChild(objNewElement);
+            }
+
+            AppendFieldType(suppmentalsFieldsInput, ref objXmlSourceElement, ref xmlNodeDoc);
+
+            if (suppmentalsFieldsInput.CodeFileId != null)
+            {
+                for (int count = 0; count < suppmentalsFieldsInput.CodeFileId.Count; count++)
+                {
+                    XmlNode objXmlNode = xmlNodeDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='CodeFileId']");
+
+                    objNewElement = xmlNodeDoc.CreateElement("option");
+                    objNewElement.SetAttribute("value", suppmentalsFieldsInput.CodeFileId[count].Value);
+                    objNewElement.SetAttribute("label", suppmentalsFieldsInput.CodeFileId[count].Text);
+                    objNewElement.InnerText = suppmentalsFieldsInput.CodeFileId[count].Text;
+                    objXmlNode.AppendChild(objNewElement);
+                }
+            }
+
+            ApppendFieldCodeId(suppmentalsFieldsInput, ref objXmlSourceElement, ref xmlNodeDoc);
+
+            if (suppmentalsFieldsInput.LineOfBusinessSuppGrid != null)
+            {
+                for (int count = 0; count < suppmentalsFieldsInput.LineOfBusinessSuppGrid.Count; count++)
+                {
+                    XmlNode objXmlNode = xmlNodeDoc.SelectSingleNode("form/group/displaycolumn/control[@name ='LineOfBusinessSuppGrid']");
+
+                    objNewElement = xmlNodeDoc.CreateElement("option");
+                    objNewElement.SetAttribute("value", suppmentalsFieldsInput.LineOfBusinessSuppGrid[count].Value);
+                    objNewElement.SetAttribute("label", suppmentalsFieldsInput.LineOfBusinessSuppGrid[count].Text);
+                    objNewElement.InnerText = suppmentalsFieldsInput.LineOfBusinessSuppGrid[count].Text;
+
+                    objXmlNode.AppendChild(objNewElement);
+                }
+            }
+
+            AppendXmlNodeControl(associationField, isEditMode, suppmentalsFieldsInput, ref objXmlSourceElement, ref xmlNodeDoc, ref objectXmlNode);
 
             return xmlNodeDoc;
         }

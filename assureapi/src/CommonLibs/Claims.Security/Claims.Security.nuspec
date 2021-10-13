@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package >
+  <metadata>
+    <id>$id$</id>
+    <version>$version$</version>
+    <title>$title$</title>
+    <authors>$author$</authors>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <description>$description$</description>
+    <copyright>$copyright$</copyright>
+    <dependencies>
+      <group targetFramework=".NETCoreApp3.1">
+        <dependency id="AWSSDK.Core" version="3.3.104.29" />
+        <dependency id="AWSSDK.S3" version="3.3.110.27" />
+        <dependency id="Microsoft.Extensions.Configuration" version="3.1.10" />
+        <dependency id="Microsoft.AspNetCore.Owin" version="3.1.1" />
+        <dependency id="Portable.BouncyCastle" version="1.8.5.2" />
+        <dependency id="System.IdentityModel.Tokens.Jwt" version="5.6.0" />
+      </group>
+    </dependencies>
+    <references>
+      <group targetFramework=".NETCoreApp3.1">
+        <reference file="Claims.Cache.dll" />
+      </group>
+    </references>
+  </metadata>
+  <files>
+    <file src="bin\Debug\*.dll" target="lib" />
+    <file src="bin\Debug\*.pdb" target="lib" />
+    <file src="tools\**\*.*" exclude="**\*.log" />
+  </files>
+</package>

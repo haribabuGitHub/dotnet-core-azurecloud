@@ -212,11 +212,5 @@ namespace Utilities.Application.Models.LocalizationSetup
         /// The Search Group List.
         /// </value>
         public List<IDictionary<string, object>> SelectedAdminTrackType { get; set; }
-
-        /// <summary>
-        /// Gets or sets link options.
-        /// </summary>
-        [JsonProperty("_options")]
-        public Options Options { get; set; } = new Options();
     }
 }

@@ -6,15 +6,10 @@ namespace Utilities.API.Controllers
 {
     using System.Xml.Linq;
     using Claims.Cache;
+    using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
     using Claims.ExceptionTypes;
-    using Claims.Models;
-    using Microsoft.AspNetCore.Hosting;
-    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.AspNetCore.Mvc.Infrastructure;
-    using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.Logging;
     using Utilities.API.Helpers;
     using Utilities.Application.Models;
 
@@ -25,45 +20,14 @@ namespace Utilities.API.Controllers
     [ApiController]
     public class CodeRelationshipsController : NonFdmBaseController
     {
-        /// <summary>
-        /// logger.
-        /// </summary>
-        private readonly ILogger<CodeRelationshipsController> logger;
-
-        /// <summary>
-        /// AppSetting Keys.
-        /// </summary>
-        private readonly IConfiguration configKeys;
-
-        /// <summary>
-        /// Connection String List.
-        /// </summary>
-        private readonly ConnectionStrings connectionStringKeys;
-
         /// <summary>
         /// Initializes a new instance of the <see cref="CodeRelationshipsController"/> class.
         /// </summary>
-        /// <param name="configuration">AppSetting Configuration.</param>
-        /// <param name="connectionStringProvider">ConnectionString List.</param>
-        /// <param name="logger">Logger.</param>
-        /// <param name="hostingEnv">Hosting Env.</param>
-        /// <param name="actionDescriptorProvider">Action Descriptor Provider.</param>
-        /// <param name="httpContextAccessor">Http Context Accessor.</param>
-        /// <param name="fileProvider">File Provider.</param>
+        /// <param name="sharedServices">The shared services.</param>
         /// <param name="commonService">The common service.</param>
-        public CodeRelationshipsController(
-          IConfiguration configuration,
-          IConnectionStringProvider connectionStringProvider,
-          ILogger<CodeRelationshipsController> logger,
-          IWebHostEnvironment hostingEnv,
-          IActionDescriptorCollectionProvider actionDescriptorProvider,
-          IHttpContextAccessor httpContextAccessor,
-          ICommonService commonService)
-          : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, null, commonService)
+        public CodeRelationshipsController(ISharedServices sharedServices, ICommonService commonService)
+          : base(sharedServices, commonService)
         {
-            this.configKeys = configuration;
-            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
-            this.logger = logger;
         }
 
         /// <summary>
@@ -78,13 +42,14 @@ namespace Utilities.API.Controllers
             XElement xmlTemplate = null;
             CodeRelationships objCodeRelationships = new CodeRelationships();
             CodeRelationshipsHelper objCodeRelationshipsHelper = new CodeRelationshipsHelper();
-            this.CallCWS("CodeRelationshipsAdaptor.Get", xmlTemplate, out string sreturnValue, true, true, objCodeRelationships);
+            string sreturnValue;
+            this.CallCWS("CodeRelationshipsAdaptor.Get", xmlTemplate, out sreturnValue, true, true, objCodeRelationships);
             if (this.Errors.Count > 0)
             {
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
-            using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
+            using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.Configuration, this.ConnectionStrings))
             {
                 objCodeRelationshipsHelper.LoadCodeRelationships(objCodeRelationships, objCache, sreturnValue);
             }
@@ -111,7 +76,7 @@ namespace Utilities.API.Controllers
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
-            using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
+            using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.Configuration, this.ConnectionStrings))
             {
                 objCodeRelationshipsHelper.LoadCodeRelationships(objCodeRelationships, objCache, sreturnValue);
             }
@@ -140,7 +105,7 @@ namespace Utilities.API.Controllers
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
-            using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
+            using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.Configuration, this.ConnectionStrings))
             {
                 objCodeRelationshipsHelper.LoadCodeRelationships(objCodeRelationships, objCache, sreturnValue);
             }
@@ -171,7 +136,7 @@ namespace Utilities.API.Controllers
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
-            using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
+            using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.Configuration, this.ConnectionStrings))
             {
                 objCodeRelationshipsHelper.LoadCodeRelationships(objCodeRelationships, objCache, sreturnValue);
             }
@@ -198,11 +163,10 @@ namespace Utilities.API.Controllers
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
-            objCodeRelationshipsHelper.ClearPICache(sreturnValue, this.ClientId, this.configKeys, this.Request, this.logger);
-
+            objCodeRelationshipsHelper.ClearPICache(sreturnValue, this.ClientId, this.Configuration, this.Request);
             var codeRelInput = objCodeRelationshipsHelper.SetCodeRelationInput(objCodeRelationships);
             this.CallCWS("CodeRelationshipsAdaptor.GetRelatedLossComponents", xmlTemplate, out sreturnValue, true, true, codeRelInput);
-            using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
+            using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.Configuration, this.ConnectionStrings))
             {
                 objCodeRelationshipsHelper.LoadCodeRelationships(objCodeRelationships, objCache, sreturnValue);
             }

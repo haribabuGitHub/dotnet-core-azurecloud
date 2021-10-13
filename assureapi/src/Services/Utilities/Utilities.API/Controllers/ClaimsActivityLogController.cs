@@ -6,6 +6,7 @@ namespace Utilities.API.Controllers
     using System.Collections.Generic;
     using Claims.Cache;
     using Claims.Common;
+    using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
     using Claims.Models;
     using Microsoft.AspNetCore.Hosting;
@@ -25,36 +26,14 @@ namespace Utilities.API.Controllers
     {
         private readonly IClaimsActivityLog claimsActivityLogSetup;
 
-        /// <summary>
-        /// AppSetting keys.
-        /// </summary>
-        private readonly IConfiguration configKeys;
-
-        /// <summary>
-        /// Connection string list.
-        /// </summary>
-        private readonly ConnectionStrings connectionStringKeys;
-
-        /// <summary>
-        /// Connection String List.
-        /// </summary>
-        private readonly IHttpContextAccessor httpContextAccessor;
-
         /// <summary>Initializes a new instance of the <see cref="ClaimsActivityLogController" /> class.</summary>
         /// <param name="claimsActivityLog">The claims activity log.</param>
-        /// <param name="configuration">The configuration.</param>
-        /// <param name="connectionStringProvider">The connection string provider.</param>
-        /// <param name="hostingEnv">The hosting env.</param>
-        /// <param name="actionDescriptorProvider">The action descriptor provider.</param>
-        /// <param name="httpContextAccessor">The HTTP context accessor.</param>
+        /// <param name="sharedServices">The shared services.</param>
         /// <param name="commonService">The common service.</param>
-        public ClaimsActivityLogController(IClaimsActivityLog claimsActivityLog, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, IHttpContextAccessor httpContextAccessor, ICommonService commonService)
-    : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, null, commonService)
+        public ClaimsActivityLogController(IClaimsActivityLog claimsActivityLog, ISharedServices sharedServices, ICommonService commonService)
+    : base(sharedServices, commonService)
         {
             this.claimsActivityLogSetup = claimsActivityLog;
-            this.configKeys = configuration;
-            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
-            this.httpContextAccessor = httpContextAccessor;
         }
 
         /// <summary>Gets the claims activity logs.</summary>
@@ -69,13 +48,13 @@ namespace Utilities.API.Controllers
         {
             string format = "all";
             ClaimsActivityLogMapping objClaimsActivityLogMapping = new ClaimsActivityLogMapping();
-            LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
+            LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.Configuration, this.ConnectionStrings);
             List<ClaimsActivityLog> listClaimsActivityLogs = this.claimsActivityLogSetup.GetClaimsActivityLogs(this.UserLogin, objCache);
             List<ClaimsActivityLogTable> listClaimActivityLogSTable = this.claimsActivityLogSetup.GetClaimsActivityLogTables(this.UserLogin);
             objClaimsActivityLogMapping.Embedded = new ClaimsActivityLogList() { ClaimsActivityLogs = listClaimsActivityLogs };
             objClaimsActivityLogMapping.Tables = new ClaimsTableList() { ClaimsTablelist = listClaimActivityLogSTable };
             int listCount = (listClaimsActivityLogs != null) ? listClaimsActivityLogs.Count : 0;
-            objClaimsActivityLogMapping.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), 0, listCount, this.httpContextAccessor, listCount, this.configKeys, format);
+            objClaimsActivityLogMapping.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), 0, listCount, this.HttpContextAccessor, listCount, this.Configuration, format);
             objClaimsActivityLogMapping.Options = this.CreateAccessLinks("claimsactivitylog");
             return new OkObjectResult(objClaimsActivityLogMapping);
         }
@@ -91,7 +70,7 @@ namespace Utilities.API.Controllers
 
         public IActionResult GetClaimsActivityLog([FromRoute] int logId)
         {
-            LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
+            LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.Configuration, this.ConnectionStrings);
             ClaimsActivityLog claimsActivityLog = this.claimsActivityLogSetup.GetClaimsActivityLog(logId, this.UserLogin, objCache);
             return new OkObjectResult(claimsActivityLog);
         }

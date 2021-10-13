@@ -51,14 +51,14 @@ namespace SecurityTestProject
         [Test]
         public void TestDecryptionException()
         {
-            Assert.Throws<DTGCryptFormatException>(() => RMCryptography.DecryptString(invalidString), "Invalid text is decrypted successfully");
+            Assert.Throws<DtgCryptFormatException>(() => RMCryptography.DecryptString(invalidString), "Invalid text is decrypted successfully");
         }
 
         [Test]
         public void TestModifiedDecryptionException()
         {
             string lowerCaseEncrypt = RMCryptography.EncryptString(lowerCaseValue);
-            Assert.Throws<DTGCryptFormatException>(() => RMCryptography.DecryptString(lowerCaseEncrypt + invalidString), "Modified encrypted text is decrypted successfully");
+            Assert.Throws<DtgCryptFormatException>(() => RMCryptography.DecryptString(lowerCaseEncrypt + invalidString), "Modified encrypted text is decrypted successfully");
         }
 
         [Test]

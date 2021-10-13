@@ -20,10 +20,12 @@
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
     using Utilities.Application;
+    using NetCore.AutoRegisterDi;
 
     /// <summary>
     /// Script Model.
     /// </summary>
+    [RegisterAsTransient]
     public class ScriptModel : IScriptModel
     {
         /// <summary>
@@ -295,7 +297,7 @@
                         }
                         else
                         {
-                            APIMessage objApiMessage = new APIMessage();
+                            ApiMessage objApiMessage = new ApiMessage();
                             objApiMessage.Message = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ? Globalization.GetString("ResourceAPI.Get", objUserLogin.ClientId, objUserLogin.objUser.NlsCode.ToString()) + " - " + response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result;
                             objApiMessage.Type = MessageType.ERROR;
                             scriptEditorModelList.Errors.Add(objApiMessage);

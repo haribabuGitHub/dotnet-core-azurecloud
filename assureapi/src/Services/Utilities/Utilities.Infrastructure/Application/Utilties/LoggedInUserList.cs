@@ -75,7 +75,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objNode?.InnerText != null)
                 {
                     string sSession = objNode.InnerText;
-                    RMSessionManager.RemoveSession(m_sDSN, sSession, string.Empty);
+                    RMSessionManager.RemoveSession(m_sDSN, sSession);
                     bReturn = true;
                 }
             }

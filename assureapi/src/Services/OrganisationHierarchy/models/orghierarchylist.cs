@@ -5,10 +5,9 @@
 //-----------------------------------------------------------------------
 namespace Claims.OrganisationHierarchyAPI.Models
 {
+    using System.Collections.Generic;
     using Claims.Models;
     using Newtonsoft.Json;
-    using Claims.Models;
-    using System.Collections.Generic;
 
     /// <summary>
     /// OrgHierarchyList class.

@@ -7,13 +7,9 @@ namespace Utilities.API.Controllers
     using System.Collections.Generic;
     using System.Linq;
     using Claims.Common;
+    using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
-    using Claims.Models;
-    using Microsoft.AspNetCore.Hosting;
-    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.AspNetCore.Mvc.Infrastructure;
-    using Microsoft.Extensions.Configuration;
     using Utilities.Application.Interfaces;
     using Utilities.Application.Models;
 
@@ -27,28 +23,16 @@ namespace Utilities.API.Controllers
         /// <summary>The  maximum rate setup interface.</summary>
         private readonly IFLMaxRate fLMaxRateSetup;
 
-        /// <summary>The configuration keys.</summary>
-        private readonly IConfiguration configKeys;
-
-        /// <summary>the httpContextAccessor. </summary>
-        private readonly IHttpContextAccessor httpContextAccessor;
-
         /// <summary>Initializes a new instance of the <see cref="FLMaxRateController" /> class.</summary>
         /// <param name="maxRateSetup">The maximum rate setup.</param>
-        /// <param name="configuration">The configuration.</param>
-        /// <param name="connectionStringProvider">The connection string provider.</param>
-        /// <param name="httpContextAccessor">The HTTP context accessor.</param>
-        /// <param name="hostingEnv">The hosting env.</param>
-        /// <param name="actionDescriptorProvider">The action descriptor provider.</param>
+        /// <param name="sharedServices">The shared services.</param>
         /// <param name="commonService">The common service.</param>
         /// <exception cref="ArgumentNullException">maxRateSetup.</exception>
         public FLMaxRateController(
-          IFLMaxRate maxRateSetup, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IHttpContextAccessor httpContextAccessor, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, ICommonService commonService)
-           : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, null, commonService)
+          IFLMaxRate maxRateSetup, ISharedServices sharedServices, ICommonService commonService)
+           : base(sharedServices, commonService)
         {
             this.fLMaxRateSetup = maxRateSetup ?? throw new ArgumentNullException(nameof(maxRateSetup));
-            this.configKeys = configuration;
-            this.httpContextAccessor = httpContextAccessor;
         }
 
         /// <summary>Gets the maximum rates.</summary>
@@ -63,7 +47,7 @@ namespace Utilities.API.Controllers
             FLMaxRateMapping objMaxRateMapping = new FLMaxRateMapping();
             int recordCount = (objfLMaxRateSetupList != null) ? objfLMaxRateSetupList.Count : 0;
             objMaxRateMapping.Embedded = new FLMaxRateList() { FLMaxRates = objfLMaxRateSetupList?.OrderBy(x => x.Year).ToList() };
-            objMaxRateMapping.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), 0, recordCount, this.httpContextAccessor, recordCount, this.configKeys, format);
+            objMaxRateMapping.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), 0, recordCount, this.HttpContextAccessor, recordCount, this.Configuration, format);
             objMaxRateMapping.Options = this.CreateAccessLinks("flmaxrate");
             return new OkObjectResult(objMaxRateMapping);
         }
@@ -109,8 +93,8 @@ namespace Utilities.API.Controllers
         }
 
         /// <summary>Updates the maximum rate.</summary>
-        /// <param name="rateId">The  maximum rate.</param>
         /// <param name="fLMaxRateSetup">The  maximum rate object.</param>
+        /// <param name="rateId">The  maximum rate.</param>
         /// <returns>Updated maximum rate object.</returns>
         [Route("{rateId:int}", Name = "flmaxrate_edit")]
         [HttpPut]

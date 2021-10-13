@@ -34,7 +34,7 @@ namespace Settings.API.Controllers
         /// <param name="codesListManager">codesListManager.</param>
         /// <param name="configuration">configuration.</param>
         /// <param name="connectionStringProvider">connectionStringProvider.</param>
-        public SettingsController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IFileProvider fileProvider,IHelper helper)
+        public SettingsController(IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IFileProvider fileProvider,ISettingsHelper helper)
         {
             this.configKeys = configuration;
             this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
@@ -127,7 +127,7 @@ namespace Settings.API.Controllers
         /// <summary>
         /// Gets or sets Request Scheme.
         /// </summary>
-        private readonly IHelper _helper;
+        private readonly ISettingsHelper _helper;
         private readonly IConfiguration configKeys;
 
         /// <summary>

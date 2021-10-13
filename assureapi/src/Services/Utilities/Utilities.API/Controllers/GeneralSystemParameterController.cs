@@ -4,27 +4,20 @@
 
 namespace Utilities.API.Controllers
 {
-    using System;
     using System.Collections.Generic;
     using System.Xml.Linq;
     using Claims.Cache;
     using Claims.Common;
+    using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
     using Claims.ExceptionTypes;
     using Claims.Models;
-    using Claims.Security;
     using Claims.Settings;
+    using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Primitives;
     using Utilities.API.Helpers;
     using Utilities.Application.Models;
-    using Microsoft.AspNetCore.Authorization;
-    using Microsoft.AspNetCore.Hosting;
-    using Microsoft.AspNetCore.Http;
-    using Microsoft.AspNetCore.Mvc;
-    using Microsoft.AspNetCore.Mvc.Infrastructure;
-    using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.FileProviders;
-    using Microsoft.Extensions.Logging;
-    using Microsoft.Extensions.Primitives;
 
     /// <summary>
     /// GeneralSystemParameter Controller.
@@ -35,52 +28,13 @@ namespace Utilities.API.Controllers
     public class GeneralSystemParameterController : NonFdmBaseController
     {
         /// <summary>
-        /// logger.
-        /// </summary>
-        private readonly ILogger<GeneralSystemParameterController> logger;
-
-        /// <summary>
-        /// Connection String List.
-        /// </summary>
-        private readonly IHttpContextAccessor httpContextAccessor;
-
-        /// <summary>
-        /// AppSetting keys.
-        /// </summary>
-        private IConfiguration configKeys;
-
-        /// <summary>
-        /// Connection string list.
-        /// </summary>
-        private ConnectionStrings connectionStringKeys;
-
-        /// <summary>
         /// Initializes a new instance of the <see cref="GeneralSystemParameterController"/> class.
         /// </summary>
-        /// <param name="configuration">AppSetting keys.</param>
-        /// <param name="connectionStringProvider">Connection string list.</param>
-        /// <param name="logger">Logger.</param>
-        /// <param name="hostingEnv">Hosting Env.</param>
-        /// <param name="actionDescriptorProvider">Action Descriptor Provider.</param>j
-        /// <param name="httpContextAccessor">Http Context Accessor.</param>
-        /// <param name="fileProvider">File provider.</param>
+        /// <param name="sharedServices">The shared services.</param>
         /// <param name="commonService">The common service.</param>
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Constructor has 8 parameters, which is greater than the 7 authorized.", Justification = "Don't count base constructor parameter in the threshold.")]
-        public GeneralSystemParameterController(
-            IConfiguration configuration,
-            IConnectionStringProvider connectionStringProvider,
-            ILogger<GeneralSystemParameterController> logger,
-            IWebHostEnvironment hostingEnv,
-            IActionDescriptorCollectionProvider actionDescriptorProvider,
-            IHttpContextAccessor httpContextAccessor,
-            IFileProvider fileProvider,
-            ICommonService commonService)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider, commonService)
+        public GeneralSystemParameterController(ISharedServices sharedServices, ICommonService commonService)
+            : base(sharedServices, commonService)
         {
-            this.configKeys = configuration;
-            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
-            this.logger = logger;
-            this.httpContextAccessor = httpContextAccessor;
         }
 
         /// <summary>
@@ -110,9 +64,9 @@ namespace Utilities.API.Controllers
                     throw new RMAppException(this.Errors[0].ErrorDescription);
                 }
 
-                using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
+                using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.Configuration, this.ConnectionStrings))
                 {
-                    objHelper.LoadGeneralSystemParameter(generalSystemParameter, objCache, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
+                    objHelper.LoadGeneralSystemParameter(generalSystemParameter, objCache, this.UserLogin, this.Configuration, this.ConnectionStrings, this.AuthenticationToken);
                 }
 
                 return new OkObjectResult(generalSystemParameter);
@@ -133,7 +87,7 @@ namespace Utilities.API.Controllers
             string sreturnValue = string.Empty;
             SystemParameterHelper objSystemParameterHelper = new SystemParameterHelper();
             ActivationCodeHelper objHelper = new ActivationCodeHelper();
-            List<ActivationCodeParams> licenseModules = objHelper.PreSaveValidation(generalSystemParameter, this.UserLogin, this.configKeys, this.connectionStringKeys);
+            List<ActivationCodeParams> licenseModules = objHelper.PreSaveValidation(generalSystemParameter, this.UserLogin, this.Configuration, this.ConnectionStrings);
 
             foreach (ActivationCodeParams activationCodeParams in licenseModules)
             {
@@ -143,11 +97,11 @@ namespace Utilities.API.Controllers
                 {
                     if (activationCodeParams.ActivationValue == "extendevaluationmode")
                     {
-                        throw new Exception(Globalization.GetString("SystemParameter.IncorrectActivationCode.ExtendEvalDays", this.ClientId, this.UserLogin.objUser.NlsCode.ToString()));
+                        throw new RMAppException(Globalization.GetString("SystemParameter.IncorrectActivationCode.ExtendEvalDays", this.ClientId, this.UserLogin.objUser.NlsCode.ToString()));
                     }
                     else
                     {
-                        throw new Exception(string.Format(Globalization.GetString("SystemParameter.IncorrectActivationCode", this.ClientId, this.UserLogin.objUser.NlsCode.ToString()), activationCodeParams.ActivationValue));
+                        throw new RMAppException(string.Format(Globalization.GetString("SystemParameter.IncorrectActivationCode", this.ClientId, this.UserLogin.objUser.NlsCode.ToString()), activationCodeParams.ActivationValue));
                     }
                 }
             }
@@ -155,13 +109,13 @@ namespace Utilities.API.Controllers
             this.CallCWS("SystemParameterAdaptor.Save", xmlTemplate, out sreturnValue, true, true, generalSystemParameter);
             if (this.Errors.Count > 0)
             {
-                throw new Exception(this.Errors[0].ErrorDescription);
+                throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
-            objSystemParameterHelper.PostSave(generalSystemParameter, this.UserLogin, this.configKeys, this.AuthenticationToken, this.logger, this.connectionStringKeys);
-            using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys))
+            objSystemParameterHelper.PostSave(generalSystemParameter, this.UserLogin, this.Configuration, this.AuthenticationToken, this.ConnectionStrings);
+            using (LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.Configuration, this.ConnectionStrings))
             {
-                objSystemParameterHelper.LoadGeneralSystemParameter(generalSystemParameter, objCache, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
+                objSystemParameterHelper.LoadGeneralSystemParameter(generalSystemParameter, objCache, this.UserLogin, this.Configuration, this.ConnectionStrings, this.AuthenticationToken);
             }
 
             return new OkObjectResult(generalSystemParameter);
@@ -185,11 +139,11 @@ namespace Utilities.API.Controllers
             {
                 if (objActivationCodeParams.ModuleName.ToLower() == "extendevaluationmode")
                 {
-                    throw new Exception(Globalization.GetString("SystemParameter.IncorrectActivationCode.ExtendEvalDays", this.ClientId, this.UserLogin.objUser.NlsCode.ToString()));
+                    throw new RMAppException(Globalization.GetString("SystemParameter.IncorrectActivationCode.ExtendEvalDays", this.ClientId, this.UserLogin.objUser.NlsCode.ToString()));
                 }
                 else
                 {
-                    throw new Exception(string.Format(Globalization.GetString("SystemParameter.IncorrectActivationCode", this.ClientId, this.UserLogin.objUser.NlsCode.ToString()), objActivationCodeParams.ActivationValue));
+                    throw new RMAppException(string.Format(Globalization.GetString("SystemParameter.IncorrectActivationCode", this.ClientId, this.UserLogin.objUser.NlsCode.ToString()), objActivationCodeParams.ActivationValue));
                 }
             }
 
@@ -204,7 +158,7 @@ namespace Utilities.API.Controllers
         [HttpDelete]
         public IActionResult ClearSysSettings()
         {
-            SysSettings objSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.configKeys, this.connectionStringKeys);
+            SysSettings objSettings = new SysSettings(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.Configuration, this.ConnectionStrings);
             return new OkObjectResult(objSettings.SaveSystemSettings());
         }
 
@@ -225,7 +179,7 @@ namespace Utilities.API.Controllers
                 Embedded = tpaCodeList,
             };
             short start = 0;
-            tpaCodes.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), start, tpaCodeList.TPACodeMappings.Count, this.httpContextAccessor, tpaCodeList.TPACodeMappings.Count, this.configKeys, format);
+            tpaCodes.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), start, tpaCodeList.TPACodeMappings.Count, this.HttpContextAccessor, tpaCodeList.TPACodeMappings.Count, this.Configuration, format);
             return new OkObjectResult(tpaCodes);
         }
 
@@ -239,7 +193,7 @@ namespace Utilities.API.Controllers
         public IActionResult AddTPACodeMappings([FromBody]TPACodeMapping tpaCodeMapping)
         {
             TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
-            objTPAHelper.AddNewMapping(tpaCodeMapping, this.UserLogin, this.configKeys, this.connectionStringKeys);
+            objTPAHelper.AddNewMapping(tpaCodeMapping, this.UserLogin, this.Configuration, this.ConnectionStrings);
             return new OkObjectResult(true);
         }
 
@@ -265,7 +219,7 @@ namespace Utilities.API.Controllers
         public IActionResult GetClaimDeletionUsers()
         {
             TPACodeMappingHelper objTPAHelper = new TPACodeMappingHelper();
-            return new OkObjectResult(objTPAHelper.LoadClaimDeletionUsers(this.UserLogin, this.connectionStringKeys.RMXSecurity));
+            return new OkObjectResult(objTPAHelper.LoadClaimDeletionUsers(this.UserLogin, this.ConnectionStrings.RMXSecurity));
         }
 
         /// <summary>
@@ -292,7 +246,7 @@ namespace Utilities.API.Controllers
         {
             string key = string.Format("FUNC_ID_{0}", groupId);
             bool success = default(bool);
-            LocalCache localCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.UserLogin.ClientId, this.configKeys, this.connectionStringKeys);
+            LocalCache localCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.UserLogin.ClientId, this.Configuration, this.ConnectionStrings);
             localCache.RemoveAnyKeyFromCache(key);
             success = true;
             return new OkObjectResult(success);

@@ -4,6 +4,7 @@
 namespace ClaimTypeChangeOptionTestProject
 {
     using System.Collections.Generic;
+    using Claims.Core;
     using Claims.Models;
     using Claims.Security;
     using Microsoft.AspNetCore.Hosting;
@@ -114,7 +115,15 @@ namespace ClaimTypeChangeOptionTestProject
 
             UserLogin userLoginMock = new UserLogin(0, this.mockConfiguration.Object, connectionStrings);
             context.Items.Add("UserLogin", userLoginMock);
-            this.controller = new ClaimTypeChangeOptionController(this.claimTypeChangeOptionsAdaptor.Object, this.claimTypeChangeOptionAdaptor.Object, this.mockConfiguration.Object, this.mockConnectionStringsProvider.Object, this.hostingEnv.Object, this.actionDescriptorProvider.Object, this.mockIHttpContextAccessor.Object)
+
+            Mock<ISharedServices> mockSharedservices = new Mock<ISharedServices>();
+            mockSharedservices.Setup(x => x.Configuration).Returns(this.mockConfiguration.Object);
+            mockSharedservices.Setup(x => x.ConnectionStringProvider).Returns(this.mockConnectionStringsProvider.Object);
+            mockSharedservices.Setup(x => x.HttpContextAccessor).Returns(this.mockIHttpContextAccessor.Object);
+            mockSharedservices.Setup(x => x.WebHostEnvironment).Returns(this.hostingEnv.Object);
+            mockSharedservices.Setup(x => x.ActionDescriptorCollectionProvider).Returns(this.actionDescriptorProvider.Object);
+
+            this.controller = new ClaimTypeChangeOptionController(this.claimTypeChangeOptionsAdaptor.Object, this.claimTypeChangeOptionAdaptor.Object, mockSharedservices.Object)
             {
                 ControllerContext = new ControllerContext()
                 {

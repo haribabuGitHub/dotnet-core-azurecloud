@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using Utilities.Infrastructure;
 using Utilities.Application.Models.MaintenanceMode;
 using Utilities.API;
+using Claims.Core;
 
 namespace ClaimsUtilitiesMaintenanceModeTestProject
 {
@@ -56,10 +57,15 @@ namespace ClaimsUtilitiesMaintenanceModeTestProject
             
             UserLogin userLoginMock = new UserLogin(0, mockConfiguration.Object, connectionStrings);
             context.Items.Add("UserLogin", userLoginMock);
-           
-            controller = new MaintenanceModeController(maintenanceModeAdaptor.Object, mockIHttpContextAccessor.Object,
-                mockConfiguration.Object, mockConnectionStringsProvider.Object, hostingEnv.Object,
-                actionDescriptorProvider.Object, null, commonServiceMock.Object)
+
+            Mock<ISharedServices> mockSharedservices = new Mock<ISharedServices>();
+            mockSharedservices.Setup(x => x.Configuration).Returns(this.mockConfiguration.Object);
+            mockSharedservices.Setup(x => x.ConnectionStringProvider).Returns(this.mockConnectionStringsProvider.Object);
+            mockSharedservices.Setup(x => x.HttpContextAccessor).Returns(this.mockIHttpContextAccessor.Object);
+            mockSharedservices.Setup(x => x.WebHostEnvironment).Returns(this.hostingEnv.Object);
+            mockSharedservices.Setup(x => x.ActionDescriptorCollectionProvider).Returns(this.actionDescriptorProvider.Object);
+
+            controller = new MaintenanceModeController(maintenanceModeAdaptor.Object, mockSharedservices.Object, commonServiceMock.Object)
             {
                 ControllerContext = new ControllerContext()
                 {

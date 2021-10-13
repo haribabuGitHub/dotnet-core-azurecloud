@@ -1,0 +1,34 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+    <Company>DXC Technology</Company>
+    <Authors>DXC Technology</Authors>
+    <Product>Claims</Product>
+    <Version>21.2.0</Version>
+    <Copyright>© DXC Technology</Copyright>
+    <Description>Claims.Security encapsulates the entities related to claims application security and users.</Description>
+    <NeutralLanguage></NeutralLanguage>
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    <CodeAnalysisRuleSet>..\..\.sonarlint\cfmanagercsharp.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="..\..\.sonarlint\cfmanager\CSharp\SonarLint.xml" Link="SonarLint.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--<PackageReference Include="AWSSDK.Core" Version="3.3.104.29" />-->
+    <!--<PackageReference Include="AWSSDK.S3" Version="3.3.110.27" />-->
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="3.1.10" />
+    <PackageReference Include="Microsoft.AspNetCore.Owin" Version="3.1.1" />
+    <PackageReference Include="Portable.BouncyCastle" Version="1.8.5.2" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="5.6.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\CommonLibs\Claims.Cache\Claims.Cache.csproj" />
+    <ProjectReference Include="..\..\CommonLibs\Claims.Common\Claims.Common.csproj" />
+  </ItemGroup>
+
+</Project>

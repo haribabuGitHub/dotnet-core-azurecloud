@@ -1606,7 +1606,6 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             }
             else
             {
-                int levelId;
                 if (entityId != 1012)
                 {
                     switch (entityId)
@@ -1615,19 +1614,19 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
                             this.sSQL = "SELECT ENTITY_ID,ABBREVIATION,LAST_NAME,ENTITY_TABLE_ID,ADDR1,ADDR2,CITY,STATE_ID,COUNTRY_CODE,ZIP_CODE,DELETED_FLAG, EFFECTIVE_DATE, EXPIRATION_DATE, ADDED_BY_USER, UPDATED_BY_USER, DTTM_RCD_ADDED, DTTM_RCD_LAST_UPD FROM ENTITY WHERE ENTITY_TABLE_ID=" + entityId + " AND DELETED_FLAG = 0 ";
                             break;
                         case 1006:
-                            Enity1005(entityId);
+                            this.Enity1005(entityId);
                             break;
                         case 1007:
-                            Entity1007(entityId);
+                            this.Entity1007(entityId);
                             break;
                         case 1008:
-                            Entity1008(entityId);
+                            this.Entity1008(entityId);
                             break;
                         case 1009:
-                            Entity1009(entityId);
+                            this.Entity1009(entityId);
                             break;
                         case 1010:
-                            Entity1010(entityId);
+                            this.Entity1010(entityId);
                             break;
                         case 1011:
                             Entity1011(entityId);
@@ -2460,7 +2459,6 @@ namespace Claims.OrganisationHierarchyAPI.Helpers
             string sSql = string.Empty;
             string sIds = string.Empty;
             DbReader odbreader = null;
-            int caseSensitive = 0;
             if (string.Compare(item.Key.ToUpper(), "ZIP", true) == 0)
             {
                 return string.Format(" UPPER(ZIP_CODE) LIKE '%{0}%' ", item.Value.ToUpper());

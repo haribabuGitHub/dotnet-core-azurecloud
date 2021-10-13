@@ -328,7 +328,7 @@ namespace Claims.CodesAPI.Helpers
         {
             Dictionary<string, object> sqlParameters = new Dictionary<string, object>();
             StringBuilder sReturn = new StringBuilder();
-            string sBaseLangCode = RMConfigurationManager.GetAppSetting(this.configuration, "RMABaseLangCodeWithCulture", string.Empty, clientId, 0, authToken).ToString().Split('|')[0];
+            string sBaseLangCode = RMConfigurationManager.GetAppSetting(this.configuration, "RMABaseLangCodeWithCulture", clientId, 0, authToken).ToString().Split('|')[0];
             int iIndex = p_sSQL.IndexOf("ORDER BY");
             int iOrderIndex = -1;
             string sOrderByCmd = p_sSQL[iIndex..];
@@ -1216,9 +1216,9 @@ namespace Claims.CodesAPI.Helpers
                             tmpcode.Desc = sCodeDesc;
                             this.BillReviewTranType(p_sFormName, p_sTableName, sCodeId, ref tmpcode);
                             tmpcode.ParentShortCode = sParentCode;
-                            tmpcode.parentDesc = this.LocalCache.GetCodeDesc(this.LocalCache.GetRelatedCodeId(Conversion.ConvertStrToInteger(sCodeId)));
+                            tmpcode.ParentDesc = this.LocalCache.GetCodeDesc(this.LocalCache.GetRelatedCodeId(Conversion.ConvertStrToInteger(sCodeId)));
                             tmpcode.ShortCode = sShortCode;
-                            tmpcode.Parent = sParentCode + " " + tmpcode.parentDesc;
+                            tmpcode.Parent = sParentCode + " " + tmpcode.ParentDesc;
                             retCodes.Codes.Add(tmpcode);
                         }
 
@@ -1393,9 +1393,9 @@ namespace Claims.CodesAPI.Helpers
                 tmpcode.Id = Conversion.ConvertStrToInteger(sCodeId);
                 tmpcode.Desc = sCodeDesc;
                 tmpcode.ParentShortCode = sParentCode;
-                tmpcode.parentDesc = this.LocalCache.GetCodeDesc(this.LocalCache.GetRelatedCodeId(Conversion.ConvertStrToInteger(sCodeId)));
+                tmpcode.ParentDesc = this.LocalCache.GetCodeDesc(this.LocalCache.GetRelatedCodeId(Conversion.ConvertStrToInteger(sCodeId)));
                 tmpcode.ShortCode = sShortCode;
-                tmpcode.Parent = sParentCode + " " + tmpcode.parentDesc;
+                tmpcode.Parent = sParentCode + " " + tmpcode.ParentDesc;
                 retCodes.Codes.Add(tmpcode);
             }
         }
@@ -1662,9 +1662,9 @@ namespace Claims.CodesAPI.Helpers
                 tmpcode.Desc = sCodeDesc;
                 tmpcode.ParentShortCode = sParentCode.ToString();
                 int codeCountry = this.LocalCache.GetCodeId(sParentCode, "COUNTRY");
-                tmpcode.parentDesc = this.LocalCache.GetCodeDesc(codeCountry);
+                tmpcode.ParentDesc = this.LocalCache.GetCodeDesc(codeCountry);
                 _ = DbFactory.ExecuteScalar(this.connectionString, "SELECT RES_STATUS_CODE FROM RESERVE_CURRENT WHERE CLAIM_ID=" + iClaimid + " AND RESERVE_TYPE_CODE=" + this.LocalCache.GetRelatedCodeId(Conversion.ConvertStrToInteger(sCodeId)));
-                tmpcode.Parent = tmpcode.ParentShortCode + " " + tmpcode.parentDesc;
+                tmpcode.Parent = tmpcode.ParentShortCode + " " + tmpcode.ParentDesc;
                 tmpcode.ShortCode = sShortCode;
                 retCodes.Codes.Add(tmpcode);
             }
@@ -2121,7 +2121,7 @@ namespace Claims.CodesAPI.Helpers
         /// <returns>bool.</returns>
         internal bool IsMultiLingual(IConfiguration configuration)
         {
-            string useMultiLingual = RMConfigurationManager.GetAppSetting(configuration, "UseMultiLingual", this.connectionString, this.clientId, this.langCode, this.authToken).ToString();
+            string useMultiLingual = RMConfigurationManager.GetAppSetting(configuration, "UseMultiLingual", this.clientId, this.langCode, this.authToken).ToString();
             return useMultiLingual == "true";
         }
     }

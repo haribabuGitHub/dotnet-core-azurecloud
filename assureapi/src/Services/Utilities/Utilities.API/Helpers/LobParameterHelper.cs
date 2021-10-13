@@ -280,7 +280,7 @@ namespace Utilities.API.Helpers
                     }
                     else
                     {
-                        APIMessage objApiMessage = new APIMessage
+                        ApiMessage objApiMessage = new ApiMessage
                         {
                             Message = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ? Globalization.GetString("ResourceAPI.Get", objUserLogin.ClientId, objUserLogin.objUser.NlsCode.ToString()) + " - " + response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result,
                             Type = MessageType.ERROR,
@@ -354,7 +354,7 @@ namespace Utilities.API.Helpers
             catch (Exception ex)
             {
                 logger.LogError(ex, ex.Message);
-                APIMessage objApiMessage = new APIMessage
+                ApiMessage objApiMessage = new ApiMessage
                 {
                     Message = ex.Message,
                     Type = MessageType.ERROR,

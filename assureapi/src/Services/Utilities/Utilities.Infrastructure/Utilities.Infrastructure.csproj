@@ -11,9 +11,11 @@
 
   <ItemGroup>
     <PackageReference Include="AWSSDK.S3" Version="3.5.4.3" />
+    <PackageReference Include="NetCore.AutoRegisterDi" Version="2.1.0" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\CommonLibs\Claims.Core\Claims.Core.csproj" />
     <ProjectReference Include="..\Utilities.Application\Utilities.Application.csproj" />
   </ItemGroup>
 

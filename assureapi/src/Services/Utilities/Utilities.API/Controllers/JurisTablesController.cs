@@ -6,21 +6,14 @@ namespace Utilities.API.Controllers
 {
     using System;
     using System.Collections.Generic;
-    using Utilities.Infrastructure;
     using Claims.Common;
+    using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
-    using Claims.Models;
-    using Claims.Security;
-    using Claims.Security.Encryption;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Configuration;
     using Utilities.API.Helpers;
     using Utilities.Application.Models.Supplements;
-    using Microsoft.AspNetCore.Hosting;
-    using Microsoft.AspNetCore.Http;
-    using Microsoft.AspNetCore.Mvc;
-    using Microsoft.AspNetCore.Mvc.Infrastructure;
-    using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.Primitives;
-    using Microsoft.Extensions.FileProviders;
+    using Utilities.Infrastructure;
 
     /// <summary>
     /// JurisTables Controller.
@@ -30,109 +23,27 @@ namespace Utilities.API.Controllers
     public class JurisTablesController : NonFdmBaseController
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="JurisTablesController"/> class.
-        /// </summary>
-        /// <param name="tableManagerAdaptor">The TableManagerAdaptor.</param>
-        /// <param name="jurisdictionalDataAdaptor">The jurisdictionalDataAdaptor.</param>
-        /// <param name="httpContextAccessor">The httpContextAccessor.</param>
-        /// <param name="configuration">The configuration.</param>
-        /// <param name="connectionStringProvider">The connectionStringProvider.</param>
-        /// <param name="hostingEnv">The hostingEnv.</param>
-        /// <param name="actionDescriptorProvider">The actionDescriptorProvider.</param>
-        /// <param name="commonService">The common service.</param>
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Constructor has 9 parameters, which is greater than the 7 authorized.", Justification = "Don't count base constructor parameter in the threshold.")]
-        public JurisTablesController(ITableManagerAdaptor tableManagerAdaptor, IJurisdictionalDataAdaptor jurisdictionalDataAdaptor, IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, IFileProvider fileProvider, ICommonService commonService)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider, commonService)
-        {
-            this.tableManagerAdaptor = tableManagerAdaptor ?? throw new ArgumentNullException(nameof(tableManagerAdaptor));
-            this.jurisdictionalDataAdaptor = jurisdictionalDataAdaptor ?? throw new ArgumentNullException(nameof(jurisdictionalDataAdaptor));
-            this.configKeys = configuration;
-            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
-        }
-
-        /// <summary>
         /// The tableManagerAdaptor Interface.
         /// </summary>
-        public ITableManagerAdaptor tableManagerAdaptor;
+        private readonly ITableManagerAdaptor tableManagerAdaptor;
 
         /// <summary>
         /// The jurisdictionalDataAdaptor Interface.
         /// </summary>
-        public IJurisdictionalDataAdaptor jurisdictionalDataAdaptor;
-
-        public int? clientId;
-        /// <summary>
-        /// The user login.
-        /// </summary>
-        private UserLogin userLogin = null;
-
-        private readonly IConfiguration configKeys;
+        private readonly IJurisdictionalDataAdaptor jurisdictionalDataAdaptor;
 
         /// <summary>
-        /// Connection String List.
+        /// Initializes a new instance of the <see cref="JurisTablesController"/> class.
         /// </summary>
-        private readonly ConnectionStrings connectionStringKeys;
-
-        private string userName;
-        private string userDsn;
-
-        private new int ClientId
+        /// <param name="tableManagerAdaptor">The TableManagerAdaptor.</param>
+        /// <param name="jurisdictionalDataAdaptor">The jurisdictionalDataAdaptor.</param>
+        /// <param name="sharedServices">The shared services.</param>
+        /// <param name="commonService">The common service.</param>
+        public JurisTablesController(ITableManagerAdaptor tableManagerAdaptor, IJurisdictionalDataAdaptor jurisdictionalDataAdaptor, ISharedServices sharedServices, ICommonService commonService)
+            : base(sharedServices, commonService)
         {
-            get
-            {
-                if (!this.clientId.HasValue)
-                {
-                    this.clientId = this.configKeys.GetValue<bool>("CloudDeployed") ? (this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : default) : default;
-                }
-
-                return this.clientId.Value;
-            }
-        }
-
-        /// <summary>
-        /// Gets the user login.
-        /// </summary>
-        /// <value>
-        /// The user login.
-        /// </value>
-        private new UserLogin UserLogin
-        {
-            get
-            {
-                if (object.ReferenceEquals(this.userLogin, null))
-                {
-                    this.userLogin = this.Request.HttpContext.Items["UserLogin"] as UserLogin ??
-                        new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
-                }
-
-                return this.userLogin;
-            }
-        }
-
-        private new string UserName
-        {
-            get
-            {
-                if (string.IsNullOrEmpty(this.userName))
-                {
-                    this.userName = this.Request.Headers["username"].ToString();
-                }
-
-                return this.userName;
-            }
-        }
-
-        private string UserDsn
-        {
-            get
-            {
-                if (string.IsNullOrEmpty(this.userDsn))
-                {
-                    this.userDsn = this.Request.Headers["dsnname"].ToString();
-                }
-
-                return this.userDsn;
-            }
+            this.tableManagerAdaptor = tableManagerAdaptor ?? throw new ArgumentNullException(nameof(tableManagerAdaptor));
+            this.jurisdictionalDataAdaptor = jurisdictionalDataAdaptor ?? throw new ArgumentNullException(nameof(jurisdictionalDataAdaptor));
         }
 
         /// <summary>
@@ -144,7 +55,7 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetJurisTables()
         {
-            SupplementalListResponse jurisListResponse = SupplementalsHelper.GetjurisdictiontableList(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.jurisdictionalDataAdaptor);
+            SupplementalListResponse jurisListResponse = SupplementalsHelper.GetjurisdictiontableList(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.jurisdictionalDataAdaptor);
             jurisListResponse.Options = this.CreateAccessLinks(string.Empty);
             return this.Ok(jurisListResponse);
         }
@@ -160,8 +71,7 @@ namespace Utilities.API.Controllers
         {
             tablename = tablename.ToUpper();
             string tableType = "9";
-            SupplementalsFieldsResponse jurisFieldsResponse = SupplementalsHelper.GetSupplementalIndexes(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableType);
-
+            SupplementalsFieldsResponse jurisFieldsResponse = SupplementalsHelper.GetSupplementalIndexes(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.tableManagerAdaptor, tablename, tableType);
             return this.Ok(jurisFieldsResponse);
         }
 
@@ -176,8 +86,7 @@ namespace Utilities.API.Controllers
         {
             tablename = tablename.ToUpper();
             string tableType = "9";
-            SupplementalsFieldsResponse jurisFieldsResponse = SupplementalsHelper.GetSupplementalControls(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableType);
-
+            SupplementalsFieldsResponse jurisFieldsResponse = SupplementalsHelper.GetSupplementalControls(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.tableManagerAdaptor, tablename, tableType);
             return this.Ok(jurisFieldsResponse);
         }
 
@@ -200,13 +109,12 @@ namespace Utilities.API.Controllers
                 editMode = true;
             }
 
-            if (string.IsNullOrEmpty(tablename) || string.IsNullOrEmpty(tableId))
+            if (string.IsNullOrEmpty(tablename))
             {
                 return this.Ok(new SuccessResponse() { MsgStatus = new MsgStatus() { MsgStatusCd = "Invalid Request" } });
             }
 
-            SupplementalsDataFieldsResponse response = new SupplementalsDataFieldsResponse();
-            response = SupplementalsHelper.GetSupplementalFieldData(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, rowId, tablename, tableId, editMode);
+            SupplementalsDataFieldsResponse response = SupplementalsHelper.GetSupplementalFieldData(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.tableManagerAdaptor, rowId, tablename, tableId, editMode);
             return this.Ok(response);
         }
 
@@ -220,14 +128,11 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult UpdateJurisFieldData([FromBody] SupplementalsDataFieldsResponse jurisFieldsInput)
         {
-            SupplementalsDataFieldsResponse response = new SupplementalsDataFieldsResponse();
             string tablename = (string)this.Request.RouteValues["tablename"];
             string tableId = "9";
             int controlId = Conversion.ConvertStrToInteger((string)this.Request.RouteValues["controlId"]);
-            string supplementalXml = this.configKeys.GetValue<string>("FileDirectory:SupplementalXml");
-
-            response = SupplementalsHelper.UpdateFieldData(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, controlId, tablename, tableId, supplementalXml, jurisFieldsInput);
-
+            string supplementalXml = this.Configuration.GetValue<string>("FileDirectory:SupplementalXml");
+            SupplementalsDataFieldsResponse response = SupplementalsHelper.UpdateFieldData(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.tableManagerAdaptor, controlId, tablename, tableId, supplementalXml, jurisFieldsInput);
             return this.Ok(response);
         }
 
@@ -241,8 +146,7 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult SaveJurisIndexes([FromBody] SupplementalsIndexParams jurisIndexParams)
         {
-            Dictionary<string, string> requestParams = new Dictionary<string, string>();
-            requestParams = RequestParmaHelper.GetQueryStrings(this.Request);
+            Dictionary<string, string> requestParams = RequestParmaHelper.GetQueryStrings(this.Request);
             SupplementalsIndexParams objRequest = CommonHelper.DictionaryToObject<SupplementalsIndexParams>(requestParams);
             string tablename = (string)this.Request.RouteValues["tablename"];
             objRequest.SysTableName = tablename;
@@ -254,7 +158,7 @@ namespace Utilities.API.Controllers
                 return this.Ok(new SuccessResponse() { MsgStatus = new MsgStatus() { MsgStatusCd = "Invalid Request" } });
             }
 
-            SuccessResponse successResponse = SupplementalsHelper.SaveSupplementalIndexes(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, objRequest);
+            SuccessResponse successResponse = SupplementalsHelper.SaveSupplementalIndexes(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.tableManagerAdaptor, objRequest);
 
             return this.Ok(successResponse);
         }
@@ -270,9 +174,9 @@ namespace Utilities.API.Controllers
         {
             string tablename = (string)this.Request.RouteValues["tablename"];
             string tableId = "9";
-            string supplementalXml = this.configKeys.GetValue<string>("FileDirectory:SupplementalXml");
+            string supplementalXml = this.Configuration.GetValue<string>("FileDirectory:SupplementalXml");
 
-            SuccessResponse response = SupplementalsHelper.SaveSupplementalPowerviews(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.tableManagerAdaptor, tablename, tableId, supplementalXml, this.AuthenticationToken);
+            SuccessResponse response = SupplementalsHelper.SaveSupplementalPowerviews(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.tableManagerAdaptor, tablename, tableId, supplementalXml, this.AuthenticationToken);
 
             return this.Ok(response);
         }

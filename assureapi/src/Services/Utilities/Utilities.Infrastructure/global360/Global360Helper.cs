@@ -367,7 +367,7 @@ namespace Utilities.Infrastructure.Global360
             }
             catch (Exception)
             {
-                List<ProdAPIMessage> messagesfunds = JsonConvert.DeserializeObject<List<ProdAPIMessage>>(recordsaved);
+                List<ProdApiMessage> messagesfunds = JsonConvert.DeserializeObject<List<ProdApiMessage>>(recordsaved);
                 serror = string.Join(",", messagesfunds.Select(x => x.Message).ToArray());
                 recordidentifier = "Error_" + Conversion.ToDbDateTime(DateTime.Now);
                 haserror = true;
@@ -791,30 +791,16 @@ namespace Utilities.Infrastructure.Global360
                     }
                     break;
                 case "CODE":
-                    if (defaultvalue)
-                    {
                         dynamic codes = new ExpandoObject();
-                        codes.id = Conversion.ConvertStrToInteger(spropertyvalue);
+                        codes.id = defaultvalue ? Conversion.ConvertStrToInteger(spropertyvalue) : GetCodeIdfromDesc(spropertyvalue, tableid, multiparam.userLogin);
                         codes.desc = string.Empty;
                         codes.ShortCode = localCache.GetShortCode(codes.id);
                         return codes;
-                    }
-                    else
-                    {
-                        dynamic codes = new ExpandoObject();
-                        codes.id = GetCodeIdfromDesc(spropertyvalue, tableid, multiparam.userLogin);
-                        codes.desc = string.Empty;
-                        codes.ShortCode = localCache.GetShortCode(codes.id);
-                        return codes;
-                    }
-                    break;
                 case "ORGHIERARCHY":
                     dynamic orgheirarchy = new ExpandoObject();
                     orgheirarchy.id = Conversion.ConvertStrToInteger(spropertyvalue);
                     orgheirarchy.desc = string.Empty;
                     return orgheirarchy;
-
-                    break;
                 case "INT":
 
                     if (!string.IsNullOrEmpty(spropertyvalue))
@@ -826,7 +812,6 @@ namespace Utilities.Infrastructure.Global360
 
                 default:
                     return spropertyvalue;
-                    break;
             }
             return null;
         }
@@ -886,7 +871,7 @@ namespace Utilities.Infrastructure.Global360
         {
             try
             {
-                string dummymeeting = RMConfigurationManager.GetAppSetting(configuration, "360GlobalNetDummyMeeting", userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId) + Claims.Common.Conversion.ToDbDateTime(Claims.Common.Conversion.GetOverRideDate(userLogin.ClientId, configuration, connectionStrings));
+                string dummymeeting = RMConfigurationManager.GetAppSetting(configuration, "360GlobalNetDummyMeeting", userLogin.ClientId) + Claims.Common.Conversion.ToDbDateTime(Claims.Common.Conversion.GetOverRideDate(userLogin.ClientId, configuration, connectionStrings));
 
                 dynamic digital360Meeting = new ExpandoObject();
                 digital360Meeting.externalId = dummymeeting;
@@ -1440,20 +1425,16 @@ namespace Utilities.Infrastructure.Global360
             {
                 case 0:
                     return "TEXT";
-                    break;
                 case 3:
                     return "DATE";
-                    break;
                 case 6:
                 case 9:
                     return "CODE";
-                    break;
                 case 31:
                     return "CHECKBOX";
-                    break;
-
+                default:
+                    return string.Empty;
             }
-            return string.Empty;
         }
         private string Call360API(UserLogin userLogin, string apiurl, string sJsonString, string httpVerb, IConfiguration configuration, ConnectionStrings connectionStrings)
         {
@@ -1605,11 +1586,9 @@ namespace Utilities.Infrastructure.Global360
                 case "DATE":
                 case "TIME":
                     return "true";
-                    break;
                 case "ORGHIERARCHY":
                 case "CODE":
                     return value.id;
-                    break;
                 default:
                     return Conversion.ConvertObjToStr(value);
             }
@@ -1636,14 +1615,12 @@ namespace Utilities.Infrastructure.Global360
                     department.ShortCode = localCache.GetEntityAbbreviation(department.Id);
                     department.Desc = localCache.GetEntityLastName(department.Id);
                     return department;
-                    break;
                 case "CODE":
                     Codes codes = new Codes();
                     codes.Id = Conversion.ConvertStrToInteger(value);
                     codes.ShortCode = localCache.GetShortCode(codes.Id);
                     codes.Desc = localCache.GetCodeDesc(codes.Id, userLogin.objUser.NlsCode);
                     return codes;
-                    break;
                 case "CHECKBOX":
                     return Conversion.ConvertStrToBool(value);
                 case "DATE":

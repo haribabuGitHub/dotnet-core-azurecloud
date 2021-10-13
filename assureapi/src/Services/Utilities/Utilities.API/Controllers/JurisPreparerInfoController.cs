@@ -4,14 +4,9 @@
 namespace Utilities.API.Controllers
 {
     using System;
+    using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
-    using Claims.Models;
-    using Microsoft.AspNetCore.Hosting;
-    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.AspNetCore.Mvc.Infrastructure;
-    using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.FileProviders;
     using Utilities.API.Helpers;
     using Utilities.Application.Models;
     using Utilities.Infrastructure.Interfaces;
@@ -29,33 +24,15 @@ namespace Utilities.API.Controllers
         private readonly IJurisPreparerInfoAdaptor jurisPreparerInfoAdaptor;
 
         /// <summary>
-        /// configKeys.
-        /// </summary>
-        private readonly IConfiguration configKeys;
-
-        /// <summary>
-        /// Connection String List.
-        /// </summary>
-        private readonly ConnectionStrings connectionStringKeys;
-
-        /// <summary>
         /// Initializes a new instance of the <see cref="JurisPreparerInfoController"/> class.
         /// </summary>
         /// <param name="jurisPreparerInfoAdaptor">The jurisPreparerInfoAdaptor.</param>
-        /// <param name="httpContextAccessor">The httpContextAccessor.</param>
-        /// <param name="configuration">The configuration.</param>
-        /// <param name="connectionStringProvider">The connectionStringProvider.</param>
-        /// <param name="hostingEnv">The hostingEnv.</param>
-        /// <param name="actionDescriptorProvider">The actionDescriptorProvider.</param>
-        /// <param name="fileProvider">The fileProvider.</param>
+        /// <param name="sharedServices">The shared services.</param>
         /// <param name="commonService">The common service.</param>
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Constructor has 8 parameters, which is greater than the 7 authorized.", Justification = "Don't count base constructor parameter in the threshold.")]
-        public JurisPreparerInfoController(IJurisPreparerInfoAdaptor jurisPreparerInfoAdaptor, IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, IFileProvider fileProvider, ICommonService commonService)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider, commonService)
+        public JurisPreparerInfoController(IJurisPreparerInfoAdaptor jurisPreparerInfoAdaptor, ISharedServices sharedServices, ICommonService commonService)
+            : base(sharedServices, commonService)
         {
             this.jurisPreparerInfoAdaptor = jurisPreparerInfoAdaptor ?? throw new ArgumentNullException(nameof(jurisPreparerInfoAdaptor));
-            this.configKeys = configuration;
-            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
         }
 
         /// <summary>
@@ -67,7 +44,7 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetPreparerDetails()
         {
-            JurisPreparerDetails jurisPreparerDetails = new JurisPreparerInfoHelper().GetJurisPreparerInfo(this.UserLogin, this.configKeys, this.connectionStringKeys, this.jurisPreparerInfoAdaptor);
+            JurisPreparerDetails jurisPreparerDetails = new JurisPreparerInfoHelper().GetJurisPreparerInfo(this.UserLogin, this.Configuration, this.ConnectionStrings, this.jurisPreparerInfoAdaptor);
             jurisPreparerDetails.Options = this.CreateAccessLinks("jurispreparerinfo");
             return new OkObjectResult(jurisPreparerDetails);
         }

@@ -497,9 +497,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objCon.Open();
                     objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='OracleCaseIns']");
                     SetOracleCaseInsValue(objElm, objCon);
-                    objTempElement = p_objXmlDocument.CreateElement("USELCLOB");
-                    objTempElement.InnerText = RMConfigurationManager.GetAppSetting(configKeys, "UseLCLOB", ConnectString, m_iClientId);
-                    p_objXmlDocument.ChildNodes[0].AppendChild(objTempElement);
 
                     objTempElement = (XmlElement)p_objXmlDocument.SelectSingleNode("//USECLOUDEMAILSETTTING");
                     objTempElement = GetCloudEmailSetting(p_objXmlDocument, objTempElement);
@@ -3041,16 +3038,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private void UpdateCheckOptions()
         {
             string sSql;
-            try
-            {
-                sSql = "UPDATE CHECK_OPTIONS SET PRINT_EOB_STUB = 0, PRINT_STUB_DETAIL = 0, PRT_CLMNT_EOB = 0, PRT_PAYEE_EOB = 0, PRT_EOB_DESC = 0, EOB_DESC_NEXT = 0";
-                DbFactory.ExecuteNonQuery(this.ConnectString, sSql);
-            }
-            catch (Exception p_objEx)
-            {
-                Log.Write(p_objEx.Message + " Stack Trace: " + p_objEx.StackTrace, Log.LOG_CATEGORY_DEFAULT, m_iClientId);
-                throw;
-            }
+            sSql = "UPDATE CHECK_OPTIONS SET PRINT_EOB_STUB = 0, PRINT_STUB_DETAIL = 0, PRT_CLMNT_EOB = 0, PRT_PAYEE_EOB = 0, PRT_EOB_DESC = 0, EOB_DESC_NEXT = 0";
+            DbFactory.ExecuteNonQuery(this.ConnectString, sSql);
         }
 
         /// <summary>
@@ -3845,57 +3834,41 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private void RunSql(string p_sSql, DbConnection p_objConnection)
         {
-            try
-            {
-                p_objConnection.ExecuteNonQuery(p_sSql);
-            }
-            catch (Exception p_objEx)
-            {
-                Log.Write(p_objEx.Message + " Stack Trace: " + p_objEx.StackTrace, Log.LOG_CATEGORY_DEFAULT, m_iClientId);
-                throw;
-            }
+            p_objConnection.ExecuteNonQuery(p_sSql);
         }
 
         private void ExcecuteScript(string p_sScriptFilePath, DbConnection p_objConn)
         {
             string sContent;
             bool bIsProceed;
-            StringBuilder sSQL= new StringBuilder();
-            try
+            StringBuilder sSQL = new StringBuilder();
+            using StreamReader objReader = File.OpenText(p_sScriptFilePath);
+            while (true)
             {
-                using StreamReader objReader = File.OpenText(p_sScriptFilePath);
-                while (true)
+                if ((sContent = objReader.ReadLine()) != null && sContent.Trim() != "")
                 {
-                    if ((sContent = objReader.ReadLine()) != null && sContent.Trim() != "")
+
+                    bIsProceed = true;
+
+                    if (sContent.ToUpper().Trim() != "GO" && sContent.ToUpper().Trim() != "/")
                     {
+                        bIsProceed = false;
 
-                        bIsProceed = true;
-
-                        if (sContent.ToUpper().Trim() != "GO" && sContent.ToUpper().Trim() != "/")
-                        {
-                            bIsProceed = false;
-
-                            sSQL.Append(" ");
-                            sSQL.Append(sContent);
-                        }
-
-                        if (bIsProceed)
-                        {
-                            RunSql(sSQL.ToString(), p_objConn);
-                            sSQL.Remove(0,sSQL.Length);
-                        }
-
+                        sSQL.Append(" ");
+                        sSQL.Append(sContent);
                     }
-                    else
-                        break;
+
+                    if (bIsProceed)
+                    {
+                        RunSql(sSQL.ToString(), p_objConn);
+                        sSQL.Remove(0, sSQL.Length);
+                    }
+
                 }
-                objReader.Close();
+                else
+                    break;
             }
-            catch (Exception p_objEx)
-            {
-                Log.Write(p_objEx.Message + " Stack Trace: " + p_objEx.StackTrace, Log.LOG_CATEGORY_DEFAULT, m_iClientId);
-                throw;
-            }
+            objReader.Close();
         }
 
         private void GetTMUserNameList(ref XmlDocument p_objXmlDocument)

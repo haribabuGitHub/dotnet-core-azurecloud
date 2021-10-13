@@ -144,48 +144,42 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 			}
 		}
 
-        /// <summary>
-        /// Update Local Cache with new width and height
-        /// for controls
-        /// </summary>
-        /// <param name="p_objXmlDoc"></param>
-        public void UpdateLocalCache(XmlDocument p_objXmlDoc)
-        {
-            int iTextMLCols = 0;
-            int iTextMLRows = 0;
-            int iFreeCodeCols = 0;
-            int iFreeCodeRows = 0;
-            int iReadOnlyMemoCols = 0;
-            int iReadOnlyMemoRows = 0;
-            int iMemoCols = 0;
-            int iMemoRows = 0;
-            LocalCache objLocalCache = null;          
-                       
-            try
-            {             
-                SetRowCol(p_objXmlDoc, ref iTextMLCols, ref iTextMLRows, "//TextML/");
-                SetRowCol(p_objXmlDoc, ref iFreeCodeCols, ref iFreeCodeRows, "//FreeCode/");
-                SetRowCol(p_objXmlDoc, ref iReadOnlyMemoCols, ref iReadOnlyMemoRows, "//ReadOnlyMemo/");
-                SetRowCol(p_objXmlDoc, ref iMemoCols, ref iMemoRows, "//Memo/");
-
-                objLocalCache = new LocalCache(m_connectionString, m_iClientId, configKeys, connectionStrings);
-                objLocalCache.UpdateWidthHeight(iTextMLCols, iTextMLRows, iFreeCodeCols, iFreeCodeRows, iReadOnlyMemoCols, iReadOnlyMemoRows, iMemoCols, iMemoRows);
-                
-            }
-            catch (Exception p_objEx)
-            {
-               
-                throw new RMAppException(Globalization.GetString("RMAdminSettings.SaveAdminConfig.Err", m_iClientId), p_objEx); 
-            }
-            finally
-            {
-                if (objLocalCache != null)
-                {
-                    objLocalCache.Dispose();
-                    objLocalCache = null;
-                }
-            }
-        }
+		/// <summary>
+		/// Update Local Cache with new width and height
+		/// for controls
+		/// </summary>
+		/// <param name="p_objXmlDoc"></param>
+		public void UpdateLocalCache(XmlDocument p_objXmlDoc)
+		{
+			int iTextMLCols = 0;
+			int iTextMLRows = 0;
+			int iFreeCodeCols = 0;
+			int iFreeCodeRows = 0;
+			int iReadOnlyMemoCols = 0;
+			int iReadOnlyMemoRows = 0;
+			int iMemoCols = 0;
+			int iMemoRows = 0;
+			try
+			{
+				SetRowCol(p_objXmlDoc, ref iTextMLCols, ref iTextMLRows, "//TextML/");
+				SetRowCol(p_objXmlDoc, ref iFreeCodeCols, ref iFreeCodeRows, "//FreeCode/");
+				SetRowCol(p_objXmlDoc, ref iReadOnlyMemoCols, ref iReadOnlyMemoRows, "//ReadOnlyMemo/");
+				SetRowCol(p_objXmlDoc, ref iMemoCols, ref iMemoRows, "//Memo/");
+				using LocalCache objLocalCache = new LocalCache(m_connectionString, m_iClientId, configKeys, connectionStrings);
+				objLocalCache.UpdateWidthHeight("WIDTH_TEXTML", iTextMLCols);
+				objLocalCache.UpdateWidthHeight("WIDTH_FREECODE", iFreeCodeCols);
+				objLocalCache.UpdateWidthHeight("WIDTH_READONLYMEMO", iReadOnlyMemoCols);
+				objLocalCache.UpdateWidthHeight("WIDTH_MEMO", iMemoCols);
+				objLocalCache.UpdateWidthHeight("HEIGHT_TEXTML", iTextMLRows);
+				objLocalCache.UpdateWidthHeight("HEIGHT_FREECODE", iFreeCodeRows);
+				objLocalCache.UpdateWidthHeight("HEIGHT_READONLYMEMO", iReadOnlyMemoRows);
+				objLocalCache.UpdateWidthHeight("HEIGHT_MEMO", iMemoRows);
+			}
+			catch (Exception p_objEx)
+			{
+				throw new RMAppException(Globalization.GetString("RMAdminSettings.SaveAdminConfig.Err", m_iClientId), p_objEx);
+			}
+		}
 
         /// <summary>
         /// Sets control variables for columns and Rows

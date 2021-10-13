@@ -18,7 +18,6 @@ namespace Claims.ResourceAPI.Controllers
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.FileProviders;
     using Microsoft.Extensions.Primitives;
 
     /// <summary>
@@ -107,7 +106,7 @@ namespace Claims.ResourceAPI.Controllers
             {
                 if (!this.clientId.HasValue)
                 {
-                    this.clientId = this.configKeys.GetValue<bool>("CloudDeployed") ? (this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : default(int)) : default(int);
+                    this.clientId = this.configKeys.GetValue<bool>("CloudDeployed") ? (this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : 0) : 0;
                 }
 
                 return this.clientId.Value;
@@ -197,8 +196,7 @@ namespace Claims.ResourceAPI.Controllers
         public IActionResult GetOptionsResourceByPageId(int pageid)
         {
             PageLinkBuilder pageLinkBuilder = new PageLinkBuilder();
-            Dictionary<string, string> requestParams = new Dictionary<string, string>();
-            requestParams = CommonFunctions.GetQueryStrings(this.Request);
+            Dictionary<string, string> requestParams = CommonFunctions.GetQueryStrings(this.Request);
             int start = CommonFunctions.GetQueryString(this.Request, "_start") != string.Empty ? Convert.ToInt32(CommonFunctions.GetQueryString(this.Request, "_start")) : 0;
             List<Link> links = new List<Link>();
             Link link = new Link();
@@ -262,8 +260,7 @@ namespace Claims.ResourceAPI.Controllers
         public IActionResult GetOptionGlobalResources()
         {
             PageLinkBuilder pageLinkBuilder = new PageLinkBuilder();
-            Dictionary<string, string> requestParams = new Dictionary<string, string>();
-            requestParams = CommonFunctions.GetQueryStrings(this.Request);
+            Dictionary<string, string> requestParams = CommonFunctions.GetQueryStrings(this.Request);
             int start = CommonFunctions.GetQueryString(this.Request, "_start") != string.Empty ? Convert.ToInt32(CommonFunctions.GetQueryString(this.Request, "_start")) : 0;
             List<Link> links = new List<Link>();
             Link link = new Link();
@@ -387,17 +384,15 @@ namespace Claims.ResourceAPI.Controllers
         [Route("resources/{key}", Name = "DeleteResources")]
         public IActionResult DeleteResources(string key)
         {
-            bool success = default(bool);
             LocalCache localCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.UserLogin.ClientId, this.configKeys, this.connectionStringKeys);
             localCache.RemoveAnyKeyFromCache(key);
-            success = true;
+            bool success = true;
             return new OkObjectResult(success);
         }
 
         private void ProcessQueryData(out string format, out int pageSize, out int start)
         {
-            Dictionary<string, string> requestParams = new Dictionary<string, string>();
-            requestParams = CommonFunctions.GetQueryStrings(this.Request);
+            Dictionary<string, string> requestParams = CommonFunctions.GetQueryStrings(this.Request);
             format = this.Request.Query.TryGetValue("format", out StringValues sformat) ? Convert.ToString(sformat) : string.Empty;
             pageSize = requestParams.ContainsKey("_num") == true ? Convert.ToInt32(requestParams["_num"]) : this.pageSize;
             start = 0;

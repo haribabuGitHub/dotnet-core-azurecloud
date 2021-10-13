@@ -475,7 +475,14 @@
             string sFileName = ("Client_" + RMCryptography.EncryptString(clientId.ToString()) + "_" + DSNId);
             if (File.Exists(filePath + strbkSlash + sGmailAuthFileName))
             {
-                CommonFunctions.InsertTempFileIntoDB(configKeys, sFileName, sConnStr, clientId,
+                Dictionary<string, object> parameters = new Dictionary<string, object>
+                {
+                    { "configuration", configKeys },
+                    { "filename", sFileName },
+                    { "connectionstring", sConnStr },
+                    { "clientid", clientId }
+                };
+                CommonFunctions.InsertTempFileIntoDB(parameters,
                     CommonFunctions.StorageType.Permanent, "", CommonFunctions.FileType.None, 0, File.ReadAllBytes(filePath + strbkSlash + sGmailAuthFileName));
                
             }
@@ -494,7 +501,7 @@
             bool bResult = false;
             string sConnStr = this.objrmaUtility.GetConnectionString();
             string sFileName = ("Client_" + RMCryptography.EncryptString(iClientId.ToString()) + "_" + sDSNId);
-            MemoryStream fileMemoryStream = CommonFunctions.RetreiveTempFileFromDB(configKeys, sFileName, "", sConnStr, iClientId,
+            MemoryStream fileMemoryStream = CommonFunctions.RetreiveTempFileFromDB(configKeys, sFileName, sConnStr, iClientId,
                 CommonFunctions.StorageType.Permanent, "");
             if (fileMemoryStream != null && !bFileExistLocal)
             {

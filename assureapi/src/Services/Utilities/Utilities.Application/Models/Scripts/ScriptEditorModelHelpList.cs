@@ -18,7 +18,7 @@
         /// <summary>
         /// Error Message.
         /// </summary>
-        public List<APIMessage> Errors { get; set; }
+        public List<ApiMessage> Errors { get; set; }
 
         /// <summary>
         /// Gets or sets Embedded.

@@ -106,7 +106,7 @@ namespace Utilities.API.Helpers
             }
             catch (Exception ex)
             {
-                APIMessage objApiMessage = new APIMessage
+                ApiMessage objApiMessage = new ApiMessage
                 {
                     Message = ex.Message,
                     Type = MessageType.ERROR,
