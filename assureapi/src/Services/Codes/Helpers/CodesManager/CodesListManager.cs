@@ -260,7 +260,7 @@ namespace Claims.CodesAPI.Helpers
 
                         this.IncidentQuery(p_objRequest.IsIncident, querySQL);
                         this.SplitTransTypeFilterQuery(ref p_objRequest, iLOB, querySQL, objColLobSettings);
-                        this.TransTypeSkipLobCheck(p_objRequest, querySQL, objCache, objConn, iLOB, sessionClaimId);
+                        this.TransTypeSkipLobCheck(p_objRequest, querySQL, objCache, iLOB, sessionClaimId);
 
                         this.TransTypePolicy(p_objRequest, querySQL, sysSettings, bIsFirstFinal, lClaimantEid);
                         querySQL.Append(" AND GLOSSARY.TABLE_ID = CODES.TABLE_ID ");
@@ -796,7 +796,7 @@ namespace Claims.CodesAPI.Helpers
             if (sysSettings.UseResFilter == false && bIsFirstFinal)
             {
                 string sPolSql = "SELECT POLICY_SYSTEM_ID FROM POLICY WHERE POLICY_ID=" + p_objRequest.PolicyId;
-                using (DbConnection objConn = DbFactory.GetDbConnection(m_sConnectionString))
+                using (DbConnection objConn = DbFactory.GetDbConnection(this.m_sConnectionString))
                 {
                     objConn.Open();
                     iPolSystemId = objConn.ExecuteInt(sPolSql);
@@ -1137,8 +1137,7 @@ namespace Claims.CodesAPI.Helpers
             }
         }
 
-        private void TransTypeSkipLobCheck(CodeTypeRequestParam p_objRequest, StringBuilder querySQL, LocalCache objCache, DbConnection objConn,
-                                            int iLOB, int sessionClaimId)
+        private void TransTypeSkipLobCheck(CodeTypeRequestParam p_objRequest, StringBuilder querySQL, LocalCache objCache, int iLOB, int sessionClaimId)
         {
             if (p_objRequest.SkipLobCheck)
             {
@@ -1164,7 +1163,7 @@ namespace Claims.CodesAPI.Helpers
                 {
                     sPolSql = "SELECT POLICY.POLICY_SYSTEM_ID, POLICY_X_WEB.POLICY_SYSTEM_CODE FROM POLICY, POLICY_X_WEB";
                     sPolSql = sPolSql + " WHERE POLICY_ID=" + p_objRequest.PolicyId + " AND POLICY_X_WEB.POLICY_SYSTEM_ID=POLICY.POLICY_SYSTEM_ID";
-                    using (objConn = DbFactory.GetDbConnection(m_sConnectionString))
+                    using (DbConnection objConn = DbFactory.GetDbConnection(m_sConnectionString))
                     {
                         objConn.Open();
 
@@ -1197,7 +1196,7 @@ namespace Claims.CodesAPI.Helpers
                 if (objColLobSettings[iLOB].ResByClmType && sessionClaimId > 0 && (!string.IsNullOrEmpty(p_objRequest.SessionClaimId)))
                 {
                     int iClaimTypeCode = 0;
-                    using (DbConnection objConn = DbFactory.GetDbConnection(m_sConnectionString))
+                    using (DbConnection objConn = DbFactory.GetDbConnection(this.m_sConnectionString))
                     {
                         objConn.Open();
                         iClaimTypeCode = objConn.ExecuteInt("SELECT CLAIM_TYPE_CODE FROM CLAIM WHERE CLAIM_ID = " + sessionClaimId);

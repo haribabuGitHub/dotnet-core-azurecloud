@@ -331,9 +331,6 @@ namespace Claims.Common
             
             OracleConnection orclCon = null;
             OracleCommand orclCmd = null;
-            int offset = 0;
-            byte[] b_Buffer = null;
-            int BUFFER_LENGTH = 32768;
             BinaryReader b_Reader = null;
             try
             {

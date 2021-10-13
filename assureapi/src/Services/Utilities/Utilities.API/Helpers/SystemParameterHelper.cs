@@ -129,7 +129,7 @@ namespace Utilities.API.Helpers
         internal void PostSave(GeneralSystemParameter objGeneralSystemParameter, UserLogin objUserLogin, IConfiguration configKeys, string authToken, ConnectionStrings connectionStringKeys)
         {
             this.UpdatePrefXML(objGeneralSystemParameter.IgnoreSSNChecking, objUserLogin);
-            this.ProcessWorkflowAudience(objGeneralSystemParameter.UseWorkflow, objGeneralSystemParameter.WorkflowUrl, objUserLogin.ClientId, connectionStringKeys.SessionDataSource);
+            this.ProcessWorkflowAudience(objGeneralSystemParameter.UseWorkflow, objGeneralSystemParameter.WorkflowUrl, connectionStringKeys.SessionDataSource);
 
             try
             {
@@ -187,7 +187,7 @@ namespace Utilities.API.Helpers
             }
         }
 
-        private void ProcessWorkflowAudience(bool useWorkFlow, string workflowUrl, int clientId, string sessionConnectionString)
+        private void ProcessWorkflowAudience(bool useWorkFlow, string workflowUrl, string sessionConnectionString)
         {
             if (string.IsNullOrEmpty(workflowUrl))
             {
