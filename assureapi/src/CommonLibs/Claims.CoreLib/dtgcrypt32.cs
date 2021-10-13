@@ -784,7 +784,7 @@ namespace Claims.Security.Encryption
 
 		internal uint[] ComputeHash(byte[] byteArray, string sAuthPwd)
 		{
-			CSCMD5 oHash = new CSCMD5();
+			CscMD5 oHash = new CscMD5();
 
 			if (sAuthPwd != AUTHKEY)
 				throw(new DtgCryptException("Invalid Authorization Key. You don't have permission to use this library."));

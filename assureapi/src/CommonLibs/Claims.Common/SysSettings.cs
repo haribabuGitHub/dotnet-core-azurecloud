@@ -113,7 +113,6 @@ namespace Claims.Settings
         /// successful otherwise returns false and throws exception</returns>
         internal bool LoadSystemSettings(string paramName = "")
         {
-            SystemSettings oSysSettings;
             StringBuilder sql = new StringBuilder();
             try
             {
@@ -129,7 +128,7 @@ namespace Claims.Settings
                 {
                     while (rdr.Read())
                     {
-                        oSysSettings = PopulateSysSettings(rdr, m_DataTable);
+                        PopulateSysSettings(rdr, m_DataTable);
                     }
                 }
             }
@@ -144,14 +143,13 @@ namespace Claims.Settings
             return true;
         }
 
-        private SystemSettings PopulateSysSettings(DbReader rdr, DataTable m_DataTable)
+        private void PopulateSysSettings(DbReader rdr, DataTable m_DataTable)
         {
-            SystemSettings oSysSettings = null;
             DataRow[] rows;
             string key = string.Format("{0}_{1}", rdr.GetString("PARM_NAME"), this.m_sConnectString);
             if (!SysSettings.m_Settings.ContainsKey(key))
             {
-                oSysSettings = new SystemSettings();
+                SystemSettings oSysSettings = new SystemSettings();
                 rows = m_DataTable.Select("ColumnName='ROW_ID'");
                 if (rows.GetLength(0) == 1)
                 {
@@ -184,8 +182,6 @@ namespace Claims.Settings
                 oSysSettings.DataChanged = false;
                 m_Settings.Add(key, oSysSettings);
             }
-
-            return oSysSettings;
         }
 
         /// <summary>       
@@ -564,7 +560,7 @@ namespace Claims.Settings
                     SaveReserveStatus(blnDataSaved, objCache);
                     SaveSubPro(oSysSettings, blnDataSaved);
 
-                    if (blnDataSaved && oSysSettings.ParamKey == "RMX_VP_ENABLE" && oSysSettings.ParamValue == "-1")
+                    if (oSysSettings.ParamKey == "RMX_VP_ENABLE" && oSysSettings.ParamValue == "-1")
                     {
                         DbConnection objconn = null;
                         using (objconn = DbFactory.GetDbConnection(m_sConnectString))

@@ -30,7 +30,7 @@ namespace Claims.Security.Encryption
 	///      will, on average, change half of the output bits.
 	/// </summary>
 	/// 
-	public class CSCMD5
+	public class CscMD5
 	{
 		const uint InitA = 0x01234567;
 		const uint InitB = 0x89ABCDEF;
@@ -39,11 +39,8 @@ namespace Claims.Security.Encryption
 
 		const int MaxLastBlock = 56;
 
-		public CSCMD5()
+		public CscMD5()
 		{
-			//
-			// TODO: Add constructor logic here
-			//
 		}
 
 		//////////////////////////////////////////////////////////////////////////
@@ -83,7 +80,7 @@ namespace Claims.Security.Encryption
 		//      (IN) int s      Rotation length
 		//      RETURNS:    number n rotated left by s bits
 		uint RotateLeft (uint n, int s)
-		{  return (uint)((n << s) | (n >> (32 - s)));  }
+		{  return (n << s) | (n >> (32 - s));  }
 		//------------------------------------------------------------------------
 
 		//  Round 1 Transformation
@@ -131,8 +128,9 @@ namespace Claims.Security.Encryption
 
             //  Round 1
             FF(out uint a, b, c, d, M[0], 7, 0xd76aa478);    // Step 1
+#pragma warning disable S2234 // Parameters should be passed in the correct order
             FF(out d,a,b,c, M[1],  12, 0xe8c7b756);    // Step 2
-			FF(out c,d,a,b, M[2],  17, 0x242070db);    // Step 3
+            FF(out c,d,a,b, M[2],  17, 0x242070db);    // Step 3
 			FF(out b,c,d,a, M[3],  22, 0xc1bdceee);    // Step 4
 			FF(out a,b,c,d, M[4],   7, 0xf57c0faf);    // Step 5
 			FF(out d,a,b,c, M[5],  12, 0x4787c62a);    // Step 6
@@ -200,18 +198,20 @@ namespace Claims.Security.Encryption
 			II(out d,a,b,c, M[11], 10, 0xbd3af235);    // Step 62
 			II(out c,d,a,b, M[2],  15, 0x2ad7d2bb);    // Step 63
 			II(out b,c,d,a, M[9],  21, 0xeb86d391);    // Step 64
-
+#pragma warning restore S2234 // Parameters should be passed in the correct order
 			H1 += a;  H2 += b;  H3 += c;  H4 += d;
 		}
-		//------------------------------------------------------------------------
+        //------------------------------------------------------------------------
 
-		//  MD5Hash
-		//      Compute MD5 hash value
-		//      (IN) void * buffer          Data buffer to hash
-		//      (IN) WORD length            Length of buffer
-		//      (OUT) unsigned long * H     MD5 Hash value
-		public uint[] MD5Hash (byte[] buffer, uint length)
-		{
+        //  MD5Hash
+        //      Compute MD5 hash value
+        //      (IN) void * buffer          Data buffer to hash
+        //      (IN) WORD length            Length of buffer
+        //      (OUT) unsigned long * H     MD5 Hash value
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
+        public uint[] MD5Hash (byte[] buffer, uint length)
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
+        {
 			int pos = 0;
 			uint dataLen = length;
 			uint[] HashBuf = new uint[16];   // Used for hashing a block
@@ -279,7 +279,6 @@ namespace Claims.Security.Encryption
 
 					byte1 = buffer[bytePos + 0];
 					byte2 = byte3 = byte4 = 0;
-					//if ((bytePos) < buffer.Length) byte1 = buffer[bytePos + 0];
 					if ((bytePos + 1) < buffer.Length) byte2 = buffer[bytePos + 1];
 					if ((bytePos + 2) < buffer.Length) byte3 = buffer[bytePos + 2];
 					if ((bytePos + 3) < buffer.Length) byte4 = buffer[bytePos + 3];

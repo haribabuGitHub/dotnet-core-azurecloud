@@ -130,28 +130,8 @@ namespace Claims.Common
         /// <returns>the string value.</returns>
         public string PagingFromQueryString(Dictionary<string, string> requestParams, int pageNo, int pageSize, long count = 0, string format = "")
         {
-            bool countExist = requestParams.ContainsKey("_count");
-            bool numExist = requestParams.ContainsKey("_num");
-            if (countExist)
-            {
-                requestParams["_count"] = count.ToString();
-            }
-            else
-            {
-                requestParams.Add("_count", count.ToString());
-            }
-
-            if (!format.Equals("all", StringComparison.InvariantCultureIgnoreCase))
-            {
-                if (numExist)
-                {
-                    requestParams["_num"] = pageSize.ToString();
-                }
-                else
-                {
-                    requestParams.Add("_num", pageSize.ToString());
-                }
-            }
+            this.AddCount(requestParams, count);
+            this.AddNum(requestParams, pageSize, format);
 
             StringBuilder sb = new StringBuilder();
             foreach (var obj in requestParams)
@@ -170,6 +150,35 @@ namespace Claims.Common
             }
 
             return "?" + sb.ToString().TrimEnd('&');
+        }
+
+        private void AddNum(Dictionary<string, string> requestParams, int pageSize, string format)
+        {
+            bool numExist = requestParams.ContainsKey("_num");
+            if (!format.Equals("all", StringComparison.InvariantCultureIgnoreCase))
+            {
+                if (numExist)
+                {
+                    requestParams["_num"] = pageSize.ToString();
+                }
+                else
+                {
+                    requestParams.Add("_num", pageSize.ToString());
+                }
+            }
+        }
+
+        private void AddCount(Dictionary<string, string> requestParams, long count)
+        {
+            bool countExist = requestParams.ContainsKey("_count");
+            if (countExist)
+            {
+                requestParams["_count"] = count.ToString();
+            }
+            else
+            {
+                requestParams.Add("_count", count.ToString());
+            }
         }
 
         public string PagingFromQueryStringNoCount(Dictionary<string, string> requestParams, int pageNo, int pageSize)

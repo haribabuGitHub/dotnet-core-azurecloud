@@ -246,19 +246,13 @@ namespace Claims.Models
         /// </value>
         public string Key { get; set; }
 
-        private bool IsShowCodesInMultiplePages = true;
-
         /// <summary>
         /// Gets or sets a value indicating whether [show codes in multiple pages].
         /// </summary>
         /// <value>
         /// <c>true</c> if [show codes in multiple pages]; otherwise, <c>false</c>.
         /// </value>
-        public bool ShowCodesInMultiplePages
-        {
-            get { return IsShowCodesInMultiplePages; }
-            set { IsShowCodesInMultiplePages = value; }
-        }
+        public bool ShowCodesInMultiplePages { get; set; } = true;
 
         /// <summary>
         /// This is incident field
@@ -269,11 +263,6 @@ namespace Claims.Models
         ///  Gets or sets Index.
         /// </summary>
         public string Index { get; set; }
-
-        /// <summary>
-        /// Gets or sets sFieldName.
-        /// </summary>
-        public string sFieldName { get; set; }
 
         /// <summary>
         /// Gets or sets the lob.

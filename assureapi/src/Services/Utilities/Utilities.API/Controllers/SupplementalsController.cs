@@ -34,16 +34,6 @@ namespace Utilities.API.Controllers
         private readonly ITableManagerAdaptor tableManagerAdaptor;
 
         /// <summary>
-        /// The jurisdictionalDataAdaptor Interface.
-        /// </summary>
-        private readonly IJurisdictionalDataAdaptor jurisdictionalDataAdaptor;
-
-        /// <summary>
-        /// The administrativeTrackingAdaptor Interface.
-        /// </summary>
-        private readonly IAdministrativeTrackingAdaptor administrativeTrackingAdaptor;
-
-        /// <summary>
         /// Initializes a new instance of the <see cref="SupplementalsController"/> class.
         /// </summary>
         /// <param name="tableManagerAdaptor">The TableManagerAdaptor.</param>
@@ -57,8 +47,6 @@ namespace Utilities.API.Controllers
         {
             this.tableManagerAdaptor = tableManagerAdaptor ?? throw new ArgumentNullException(nameof(tableManagerAdaptor));
             this.supplementalDataAdaptor = supplementalDataAdaptor ?? throw new ArgumentNullException(nameof(supplementalDataAdaptor));
-            this.administrativeTrackingAdaptor = administrativeTrackingAdaptor ?? throw new ArgumentNullException(nameof(administrativeTrackingAdaptor));
-            this.jurisdictionalDataAdaptor = jurisdictionalDataAdaptor ?? throw new ArgumentNullException(nameof(jurisdictionalDataAdaptor));
         }
 
         /// <summary>
@@ -115,9 +103,6 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetFieldData()
         {
-
-            Dictionary<string, string> requestParams = RequestParmaHelper.GetQueryStrings(this.Request);
-            SuppDataFieldsParams objRequest = CommonHelper.DictionaryToObject<SuppDataFieldsParams>(requestParams);
             bool editMode = false;
             string tablename = (string)this.Request.RouteValues["tablename"];
             string tableId = "6";
@@ -172,12 +157,17 @@ namespace Utilities.API.Controllers
             return this.Ok(response);
         }
 
+        /// <summary>
+        /// Get supplemental grid data.
+        /// </summary>
+        /// <param name="supplementalGridInput">Supplemental grid input.</param>
+        /// <returns>Supplemental Grid.</returns>
         [Route("grids/{gridId}/fields")]
         [HttpPost]
         public IActionResult GetSupplementalGridData([FromBody] SupplementalGridInput supplementalGridInput)
         {
             int rowId = Conversion.ConvertStrToInteger((string)this.Request.RouteValues["gridId"]);
-            SupplementalGrid response = SupplementalsHelper.GetGridfields(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.tableManagerAdaptor, supplementalGridInput, rowId , this.HttpContextAccessor);
+            SupplementalGrid response = SupplementalsHelper.GetGridfields(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.tableManagerAdaptor, supplementalGridInput, rowId, this.HttpContextAccessor);
             return this.Ok(response);
         }
 
@@ -265,13 +255,13 @@ namespace Utilities.API.Controllers
         {
             string sysTableName = this.Request.Query.TryGetValue("sysTableName", out StringValues sysTable) ? Convert.ToString(sysTable.ToString()) : string.Empty;
             string tableType = this.Request.Query.TryGetValue("tableType", out StringValues tabletype) ? Convert.ToString(tabletype.ToString()) : string.Empty;
-            bool chkAllFASReportable = this.Request.Query.TryGetValue("enableFas", out StringValues fasFlag) ? Conversion.ConvertStrToBool(fasFlag) : false;
+            bool chkAllFASReportable = this.Request.Query.TryGetValue("enableFas", out StringValues fasFlag) && Conversion.ConvertStrToBool(fasFlag);
             SuccessResponse response = SupplementalsHelper.UpdateAllFASFields(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.tableManagerAdaptor, sysTableName, tableType, chkAllFASReportable);
             return this.Ok(response);
         }
 
         /// <summary>
-        /// delete admintrackingtable
+        /// delete admintrackingtable.
         /// </summary>
         /// <param name="tableName">Table name.</param>
         /// <param name="systemTable">System table name.</param>

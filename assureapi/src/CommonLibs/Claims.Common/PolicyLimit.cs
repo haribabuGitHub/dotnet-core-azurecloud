@@ -151,7 +151,11 @@ namespace Claims.Common.Financials
             return 0;
         }
 
+#pragma warning disable S3776 // Cognitive Complexity of methods should not be too high
+#pragma warning disable S107 // Methods should not have too many parameters
         public void GetPolicyCoverageLimits(string sPolicyKey, string sCoverageKey, string sCovIdsFromPolicyKey, string sCovIdsfromCoverageKey, int iCurrentCoverageId, string sCovIdsonPolicy, string sMappedPolicyLimitTypes, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+#pragma warning restore S107 // Methods should not have too many parameters
+#pragma warning restore S3776 // Cognitive Complexity of methods should not be too high
         {
             double dblDedCollAggOnPol = 0;
             double dblDedCollAggOnCvg = 0;

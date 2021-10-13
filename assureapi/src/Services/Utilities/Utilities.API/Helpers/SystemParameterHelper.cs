@@ -208,7 +208,7 @@ namespace Utilities.API.Helpers
                     allowedOrigin = workflowUrl;
                 }
 
-                this.ProcessAudience(useWorkFlow, audienceName, allowedOrigin, clientId, sessionConnectionString);
+                this.ProcessAudience(useWorkFlow, audienceName, allowedOrigin, sessionConnectionString);
             }
             catch
             {
@@ -216,7 +216,7 @@ namespace Utilities.API.Helpers
             }
         }
 
-        private bool ProcessAudience(bool useWorkFlow, string audienceName, string allowedOrigin, int clientId, string connectionString)
+        private bool ProcessAudience(bool useWorkFlow, string audienceName, string allowedOrigin, string connectionString)
         {
             bool success = false;
             StringBuilder sSQL = new StringBuilder();

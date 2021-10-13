@@ -98,7 +98,6 @@ namespace Claims.Security.Authentication
                         }
                         else
                         {
-                            bAccountLockStatus = true;
                             p_blnIsValidUser = false;
                             p_sMessage = (int)Constants.ACCOUNT_STATUS.Locked + "|" + Globalization.GetString("LoginAdaptor.AuthorizeUserAccount.UserAccountLocked", p_iClientId);
                             return;

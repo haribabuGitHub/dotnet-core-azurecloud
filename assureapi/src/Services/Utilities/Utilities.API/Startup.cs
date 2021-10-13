@@ -13,7 +13,6 @@ namespace Utilities.API
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
-    using NetCore.AutoRegisterDi;
     using Serilog;
     using Utilities.API.Helpers;
     using Utilities.API.Helpers.LocalizationSetup;

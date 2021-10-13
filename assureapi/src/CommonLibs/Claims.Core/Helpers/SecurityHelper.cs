@@ -6,7 +6,6 @@ namespace Claims.Core.Helpers
 {
     using System;
     using System.Collections.Generic;
-    using System.Text;
     using Claims.Db;
     using Claims.Security;
     using Claims.Settings;
@@ -26,7 +25,7 @@ namespace Claims.Core.Helpers
         /// <returns>security prefix.</returns>
         internal string GetSecurityPrefix(string formName)
         {
-            string securityPrefix = string.Empty;
+            string securityPrefix;
             switch (formName)
             {
                 case "claimgc":
@@ -58,7 +57,7 @@ namespace Claims.Core.Helpers
         /// <returns>security prefix.</returns>
         internal string GetSecurityPrefix(string controllerName, RouteData routeData, UserLogin userLogin)
         {
-            string securityPrifix = string.Empty;
+            string securityPrifix;
             switch (controllerName)
             {
                 case "claimgc":
@@ -104,7 +103,7 @@ namespace Claims.Core.Helpers
 
         private string ClaimantCode(int formId, UserLogin userLogin)
         {
-            string sql = string.Empty;
+            string sql;
             Dictionary<string, int> objParms = new Dictionary<string, int>();
             string lob = string.Empty;
             try
@@ -129,71 +128,14 @@ namespace Claims.Core.Helpers
             }
         }
 
-
-        /// <summary>
-        /// Get Function name.
-        /// </summary>
-        /// <param name="funcId">funcId.</param>
-        /// <param name="iClientId">iClientId.</param>
-        /// <param name="secConnString">secConnString.</param>
-        /// <returns>Function name.</returns>
-        internal string GetFunctionName(string funcId, int iClientId, string secConnString)
+        private static bool CheckSettings(bool settingEnabled)
         {
-            string sReturnValue = string.Empty;
-            string funcName = string.Empty;
-            StringBuilder sSql = null;
-            DbConnection objDbConn = null;
-            string sSecurityDsn = string.Empty;
-            try
+            if (!settingEnabled)
             {
-                sSecurityDsn = secConnString;
-                objDbConn = DbFactory.GetDbConnection(sSecurityDsn);
-                objDbConn.Open();
-                sSql = new StringBuilder();
-                if (objDbConn.DatabaseType != eDatabaseType.DBMS_IS_ORACLE)
-                {
-                    sSql.Append(" WITH ctefunction_list ");
-                    sSql.Append(" AS ( ");
-                    sSql.Append(" SELECT FUNCTION_NAME, FUNC_ID, PARENT_ID FROM FUNCTION_LIST ");
-                    sSql.AppendFormat(" WHERE FUNC_ID = {0}", funcId);
-                    sSql.Append(" UNION ALL");
-                    sSql.Append(" SELECT a.FUNCTION_NAME , a.FUNC_ID , a.PARENT_ID from FUNCTION_LIST a ");
-                    sSql.Append(" INNER JOIN ctefunction_list c ");
-                    sSql.Append(" ON a.FUNC_ID = c.PARENT_ID) ");
-                    sSql.Append(" SELECT STUFF(REPLACE((SELECT '#!' + LTRIM(RTRIM(FUNCTION_NAME)) AS 'data()' FROM ctefunction_list t2 ORDER BY t2.FUNC_ID ASC FOR XML PATH('')),' #!','--> '), 1, 2, '')");
-                    sSql.Append(" AS FUNCTION_NAME ");
-                }
-                else
-                {
-                    sSql.Append(" SELECT LISTAGG(FUNCTION_NAME, '--> ') WITHIN GROUP (ORDER BY FUNC_ID) AS FUNCTION_NAME ");
-                    sSql.Append(" FROM ( SELECT FUNCTION_NAME, FUNC_ID, PARENT_ID ");
-                    sSql.Append(" FROM FUNCTION_LIST ");
-                    sSql.AppendFormat(" START WITH FUNCTION_LIST.FUNC_ID = {0}", funcId);
-                    sSql.Append(" CONNECT BY PRIOR PARENT_ID = FUNC_ID ) ");
-                }
-
-                using (DbReader objReader = DbFactory.GetDbReader(sSecurityDsn, sSql.ToString()))
-                {
-                    while (objReader.Read())
-                    {
-                        funcName = Convert.ToString(objReader["FUNCTION_NAME"]);
-                    }
-                }
-            }
-            catch (Exception e)
-            {
-                throw new Exception(e.Message, e);
-            }
-            finally
-            {
-                sSql = null;
-                if (objDbConn != null)
-                {
-                    objDbConn.Dispose();
-                }
+                return true;
             }
 
-            return funcName;
+            return false;
         }
 
         /// <summary>
@@ -262,40 +204,16 @@ namespace Claims.Core.Helpers
             return validFlag;
         }
 
-        private static bool CheckSettings(bool settingEnabled)
-        {
-            if (!settingEnabled)
-            {
-                return true;
-            }
-
-            return false;
-        }
-
         /// <summary>
         /// Get SecuritySettings.
         /// </summary>
         /// <param name="moduleName">ModuleName.</param>
         /// <param name="accessLevel">AccessLevel.</param>
-        /// <param name="clientId">clientId.</param>
         /// <param name="objUserLogin">objUserLogin.</param>
         /// <returns>SecuritySettings.</returns>
-        internal bool GetSecuritySettings(int moduleName, int accessLevel, int clientId, UserLogin objUserLogin)
+        internal bool GetSecuritySettings(int moduleName, int accessLevel, UserLogin objUserLogin)
         {
-            bool isAllowed = false;
-            try
-            {
-                if (objUserLogin.IsAllowedEx(moduleName, accessLevel))
-                {
-                    isAllowed = true;
-                }
-            }
-            catch (Exception e)
-            {
-                throw e;
-            }
-
-            return isAllowed;
+            return objUserLogin.IsAllowedEx(moduleName, accessLevel);
         }
 
         internal string SearchFormName(string formname)
