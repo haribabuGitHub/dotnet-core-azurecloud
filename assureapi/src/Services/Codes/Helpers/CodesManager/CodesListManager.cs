@@ -1163,7 +1163,7 @@ namespace Claims.CodesAPI.Helpers
                 {
                     sPolSql = "SELECT POLICY.POLICY_SYSTEM_ID, POLICY_X_WEB.POLICY_SYSTEM_CODE FROM POLICY, POLICY_X_WEB";
                     sPolSql = sPolSql + " WHERE POLICY_ID=" + p_objRequest.PolicyId + " AND POLICY_X_WEB.POLICY_SYSTEM_ID=POLICY.POLICY_SYSTEM_ID";
-                    using (DbConnection objConn = DbFactory.GetDbConnection(m_sConnectionString))
+                    using (DbConnection objConn = DbFactory.GetDbConnection(this.m_sConnectionString))
                     {
                         objConn.Open();
 
