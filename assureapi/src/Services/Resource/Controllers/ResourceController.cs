@@ -106,7 +106,15 @@ namespace Claims.ResourceAPI.Controllers
             {
                 if (!this.clientId.HasValue)
                 {
-                    this.clientId = this.configKeys.GetValue<bool>("CloudDeployed") ? (this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : 0) : 0;
+                    if (this.configKeys.GetValue<bool>("CloudDeployed"))
+                    {
+                        this.clientId = this.Request.Headers.TryGetValue("clientId", out StringValues value) ?
+                        Convert.ToInt32(RMCryptography.DecryptString(value)) : 0;
+                    }
+                    else
+                    {
+                        this.clientId = default(int);
+                    }
                 }
 
                 return this.clientId.Value;

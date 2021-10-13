@@ -230,7 +230,7 @@ namespace Claims.Common
             localAuthToken = authToken;
             localClientId = p_iClientId;
             localJsonConfig = jsonConfig;
-            Hashtable objDictSection = new Hashtable();
+            Hashtable objDictSection;
             try
             {
                 using var httpClient = new HttpClient();
@@ -247,6 +247,7 @@ namespace Claims.Common
                 if (response.Result.IsSuccessStatusCode)
                 {
                     objDictSection = JsonConvert.DeserializeObject<Hashtable>(response.Result.Content.ReadAsStringAsync().Result);
+                    return objDictSection;
                 }
                 else
                 {
@@ -263,7 +264,7 @@ namespace Claims.Common
                 // Don't throw in case of exception.
             }
 
-            return objDictSection;
+            return new Hashtable();
         }
 
         /// <summary>

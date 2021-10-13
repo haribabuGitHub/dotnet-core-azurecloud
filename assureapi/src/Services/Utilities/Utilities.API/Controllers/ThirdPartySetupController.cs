@@ -36,12 +36,16 @@ namespace Claims.UtilitiesAPI.Controllers
         /// <summary>
         /// ITPACodeMappingAdaptor.
         /// </summary>
+#pragma warning disable S1450 // Private fields only used as local variables in methods should become local variables
         private ITPACodeMappingAdaptor tPACodeMapping;
+#pragma warning restore S1450 // Private fields only used as local variables in methods should become local variables
 
         /// <summary>
         /// ProcessCodeMappingAdaptor.
         /// </summary>
+#pragma warning disable S1450 // Private fields only used as local variables in methods should become local variables
         private ITPSProcessCodeMappingAdaptor processCodeMappingAdaptor;
+#pragma warning restore S1450 // Private fields only used as local variables in methods should become local variables
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ThirdPartySetupController"/> class.
@@ -84,8 +88,10 @@ namespace Claims.UtilitiesAPI.Controllers
                 xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForAllMappings();
                 bool returnStatus = this.tPACodeMapping.GetAvailableProcess(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
                 TpaInterfaces tpaInterfaces = xmlDocumentOut.OuterXml.DeserializeXML<TpaInterfaces>();
-                ListResponse<AvailableProcessList> listResponse = new ListResponse<AvailableProcessList>();
-                listResponse.Links = new NavigationLinks();
+                ListResponse<AvailableProcessList> listResponse = new ListResponse<AvailableProcessList>
+                {
+                    Links = new NavigationLinks(),
+                };
                 FormatThirdPartyMappings formatThirdPartyMappings = new FormatThirdPartyMappings();
                 listResponse.Embedded = formatThirdPartyMappings.ProcessList(tpaInterfaces);
                 listResponse.Options = this.CreateAccessLinks(string.Empty);
@@ -548,8 +554,9 @@ namespace Claims.UtilitiesAPI.Controllers
                 }
                 else
                 {
-                    thirdPartyProcess.CodeTypeValue = "";
+                    thirdPartyProcess.CodeTypeValue = string.Empty;
                 }
+
                 xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForRMCodeTypes(thirdPartyProcess);
                 bReturnStatus = this.tPACodeMapping.GetRMCodeTypes(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
                 formatThirdPartyMappings.FormatRMCodeTypes(xmlDocumentOut, ref mappedCodesDetails);
@@ -650,6 +657,7 @@ namespace Claims.UtilitiesAPI.Controllers
             {
                 return this.Ok(businessAdaptorErrors);
             }
+
             return this.Ok(mappedCodesDetails);
         }
 

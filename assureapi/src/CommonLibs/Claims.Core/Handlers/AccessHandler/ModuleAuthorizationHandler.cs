@@ -11,7 +11,6 @@ namespace Claims.Core.Handlers.AccessHandler
     using System.Text;
     using System.Text.Json;
     using System.Threading.Tasks;
-    using System.Xml;
     using System.Xml.Linq;
     using Claims.Core.Helpers;
     using Claims.Db;
@@ -96,7 +95,7 @@ namespace Claims.Core.Handlers.AccessHandler
         {
             get
             {
-                return object.ReferenceEquals(this.httpContext.Items["UserLogin"] as UserLogin, null) ? new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStringKeys) : this.httpContext.Items["UserLogin"] as UserLogin;
+                return !(this.httpContext.Items["UserLogin"] is UserLogin) ? new UserLogin(this.UserName, this.DSNName, this.ClientId, this.configKeys, this.connectionStringKeys) : this.httpContext.Items["UserLogin"] as UserLogin;
             }
         }
 
@@ -107,7 +106,12 @@ namespace Claims.Core.Handlers.AccessHandler
         {
             get
             {
-                return this.configKeys.GetValue<bool>("CloudDeployed") ? (this.httpContext.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : default(int)) : default(int);
+                if (this.configKeys.GetValue<bool>("CloudDeployed"))
+                {
+                    return this.httpContext.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : default;
+                }
+
+                return default;
             }
         }
 
@@ -120,7 +124,7 @@ namespace Claims.Core.Handlers.AccessHandler
             {
                 lock (LockObject)
                 {
-                    if (object.ReferenceEquals(this.dict, null))
+                    if (this.dict is null)
                     {
                         this.dict = this.LoadSecurityPermissions();
                     }
@@ -167,13 +171,11 @@ namespace Claims.Core.Handlers.AccessHandler
             if (this.httpContext.User.Identity.IsAuthenticated)
             {
                 var endpoint = context.Resource as RouteEndpoint;
-                var descriptor = endpoint?.Metadata?
-                    .SingleOrDefault(md => md is ControllerActionDescriptor) as ControllerActionDescriptor;
-
                 var accessTypeAttribute = endpoint?.Metadata?
                     .FirstOrDefault(md => md is ModuleAuthorizeAttribute) as ModuleAuthorizeAttribute;
 
-                if (descriptor == null)
+                if (!(endpoint?.Metadata?
+                    .SingleOrDefault(md => md is ControllerActionDescriptor) is ControllerActionDescriptor descriptor))
                 {
                     throw new InvalidOperationException("Unable to retrieve current action descriptor.");
                 }
@@ -233,7 +235,7 @@ namespace Claims.Core.Handlers.AccessHandler
                         object objRequest = Newtonsoft.Json.JsonConvert.DeserializeObject(bodyData, currentObj.GetType());
                         tableName = this.GetTableName(objRequest, accessTypeAttribute);
                         recordId = string.Empty;
-                        if (!object.ReferenceEquals(objRequest.GetType().GetProperty(accessTypeAttribute.RecordId), null))
+                        if (objRequest.GetType().GetProperty(accessTypeAttribute.RecordId) is object)
                         {
                             recordId = this.GetRecordId(objRequest, accessTypeAttribute);
                         }
@@ -267,7 +269,6 @@ namespace Claims.Core.Handlers.AccessHandler
             finally
             {
                 this.authorizeHelper = null;
-                userLogin = null;
                 this.requestParams = null;
             }
         }
@@ -313,19 +314,19 @@ namespace Claims.Core.Handlers.AccessHandler
             {
                 if (this.httpContext.Request.Method == "GET")
                 {
-                    securityPrefix = securityPrefix + "_view";
+                    securityPrefix += "_view";
                 }
                 else if (this.httpContext.Request.Method == "POST")
                 {
-                    securityPrefix = securityPrefix + "_add";
+                    securityPrefix += "_add";
                 }
                 else if (this.httpContext.Request.Method == "PUT" || this.httpContext.Request.Method == "PATCH")
                 {
-                    securityPrefix = securityPrefix + "_update";
+                    securityPrefix += "_update";
                 }
                 else if (this.httpContext.Request.Method == "DELETE")
                 {
-                    securityPrefix = securityPrefix + "_delete";
+                    securityPrefix += "_delete";
                 }
 
                 if (this.SecurityPermissions.Any(p => p.Key == securityPrefix))
@@ -368,8 +369,10 @@ namespace Claims.Core.Handlers.AccessHandler
 
                 if (!string.IsNullOrEmpty(sql))
                 {
-                    Dictionary<string, object> objDictParms = new Dictionary<string, object>();
-                    objDictParms.Add("DOCID", recordId);
+                    Dictionary<string, object> objDictParms = new Dictionary<string, object>
+                    {
+                        { "DOCID", recordId },
+                    };
 
                     using (var objRdr = DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, sql, objDictParms))
                     {
@@ -450,10 +453,11 @@ namespace Claims.Core.Handlers.AccessHandler
 
         private string GetAccessLevel(string recordId, UserLogin userLogin, string sql, string formName, string smsFuncName)
         {
-            Dictionary<string, object> objDictParms = new Dictionary<string, object>();
-            objDictParms.Add("RECORDID", recordId);
+            Dictionary<string, object> objDictParms = new Dictionary<string, object>
+            {
+                { "RECORDID", recordId },
+            };
             string module = formName;
-            string level = string.Empty;
             List<string> excludeTables = new List<string>() { "claim", "event", "policy", "entity", "funds" };
 
             if (formName != "event" && formName != "policy" && !string.IsNullOrEmpty(sql))
@@ -485,6 +489,7 @@ namespace Claims.Core.Handlers.AccessHandler
                 }
             }
 
+            string level;
             if (!string.IsNullOrEmpty(formName) && !excludeTables.Contains(formName) && module != formName && (smsFuncName != "notes" || (smsFuncName == "notes" && formName == "claimant")))
             {
                 level = module + "_" + formName + "_" + smsFuncName;
@@ -503,7 +508,6 @@ namespace Claims.Core.Handlers.AccessHandler
 
         private Dictionary<string, string> GetQueryStrings(HttpRequest request, bool includeHtmlFragment = false)
         {
-            // return request.Query.ToDictionary(kv => kv.Key, kv => includeHtmlFragment ? kv.Value : Sanitizer.GetSafeHtmlFragment(kv.Value), StringComparer.OrdinalIgnoreCase);
             return request.Query.ToDictionary(kv => kv.Key, kv => includeHtmlFragment ? Convert.ToString(kv.Value) : new HtmlSanitizer().Sanitize(kv.Value));
         }
 
@@ -526,18 +530,13 @@ namespace Claims.Core.Handlers.AccessHandler
             }
         }
 
-        private string GetSecurityParameterValue(string smsFuncName, ControllerActionDescriptor controllerActionDescriptor, string actionName, UserLogin userLogin, SecurityHelper securityHelper , string bodyData)
+        private string GetSecurityParameterValue(string smsFuncName, ControllerActionDescriptor controllerActionDescriptor, string actionName, UserLogin userLogin, SecurityHelper securityHelper, string bodyData)
         {
             if (smsFuncName.Equals("mdi", StringComparison.InvariantCultureIgnoreCase))
             {
-                if (this.httpContext.GetRouteData().Values.ContainsKey("zoneName"))
-                {
-                    return this.GetValidAccessLevel(securityHelper.GetSecurityPrefix(controllerActionDescriptor.RouteValues["zoneName"].ToString(), this.httpContext.GetRouteData(), userLogin));
-                }
-                else
-                {
-                    return this.GetValidAccessLevel(securityHelper.GetSecurityPrefix(smsFuncName, this.httpContext.GetRouteData(), userLogin));
-                }
+                return this.httpContext.GetRouteData().Values.ContainsKey("zoneName") ?
+                    this.GetValidAccessLevel(securityHelper.GetSecurityPrefix(controllerActionDescriptor.RouteValues["zoneName"].ToString(), this.httpContext.GetRouteData(), userLogin))
+                    : this.GetValidAccessLevel(securityHelper.GetSecurityPrefix(smsFuncName, this.httpContext.GetRouteData(), userLogin));
             }
             else if (smsFuncName.Equals("common", StringComparison.InvariantCultureIgnoreCase) && actionName.Equals("getrestriction", StringComparison.InvariantCultureIgnoreCase))
             {
@@ -545,36 +544,27 @@ namespace Claims.Core.Handlers.AccessHandler
             }
             else if (smsFuncName.Equals("search", StringComparison.InvariantCultureIgnoreCase) || smsFuncName.Equals("flexiblesearch", StringComparison.InvariantCultureIgnoreCase))
             {
-                if (!string.IsNullOrEmpty(bodyData))
-                {
-                    object currentObj = Activator.CreateInstance(controllerActionDescriptor.Parameters[0].ParameterType);
-                    object objRequest = Newtonsoft.Json.JsonConvert.DeserializeObject(bodyData, currentObj.GetType());
-                    string viewId = Convert.ToString(!object.ReferenceEquals(objRequest.GetType().GetProperty("ViewId"), null) ? objRequest.GetType().GetProperty("ViewId").GetValue(objRequest) : "0");
-                    string viewName = Convert.ToString(!object.ReferenceEquals(objRequest.GetType().GetProperty("ViewName"), null) ? objRequest.GetType().GetProperty("ViewName").GetValue(objRequest) : string.Empty);
-                    if (viewId == "0" && string.IsNullOrEmpty(viewName))
-                    {
-                        smsFuncName = "flexiblesearch";
-                    }
-                }
-                this.AccessLevel = securityHelper.SearchFormName(this.httpContext.GetRouteData().Values["formName"].ToString());
-                return this.GetValidAccessLevel(smsFuncName);
+                return GetSearchAccessLevel(ref smsFuncName, controllerActionDescriptor, securityHelper, bodyData);
             }
-            else
-            {
-                return this.GetValidAccessLevel(securityHelper.GetSecurityPrefix(smsFuncName, this.httpContext.GetRouteData(), this.UserLogin));
-            }
+
+            return this.GetValidAccessLevel(securityHelper.GetSecurityPrefix(smsFuncName, this.httpContext.GetRouteData(), this.UserLogin));
         }
 
-        private string GetFunctionName(string sFuncId, int clientId, string connectionRMXSecurity, SecurityHelper securityHelper)
+        private string GetSearchAccessLevel(ref string smsFuncName, ControllerActionDescriptor controllerActionDescriptor, SecurityHelper securityHelper, string bodyData)
         {
-            if (!string.IsNullOrEmpty(sFuncId))
+            if (!string.IsNullOrEmpty(bodyData))
             {
-                return securityHelper.GetFunctionName(sFuncId, clientId, connectionRMXSecurity);
+                object currentObj = Activator.CreateInstance(controllerActionDescriptor.Parameters[0].ParameterType);
+                object objRequest = Newtonsoft.Json.JsonConvert.DeserializeObject(bodyData, currentObj.GetType());
+                string viewId = Convert.ToString(objRequest.GetType().GetProperty("ViewId") is object ? objRequest.GetType().GetProperty("ViewId").GetValue(objRequest) : "0");
+                string viewName = Convert.ToString(objRequest.GetType().GetProperty("ViewName") is object ? objRequest.GetType().GetProperty("ViewName").GetValue(objRequest) : string.Empty);
+                if (viewId == "0" && string.IsNullOrEmpty(viewName))
+                {
+                    smsFuncName = "flexiblesearch";
+                }
             }
-            else
-            {
-                return string.Empty;
-            }
+            this.AccessLevel = securityHelper.SearchFormName(this.httpContext.GetRouteData().Values["formName"].ToString());
+            return this.GetValidAccessLevel(smsFuncName);
         }
 
         private async Task<Tuple<bool, bool>> CheckAuthority(string smsFuncName, UserLogin userLogin, SecurityHelper securityHelper, string sFuncId)
@@ -597,7 +587,7 @@ namespace Claims.Core.Handlers.AccessHandler
                 return Tuple.Create(false, false);
             }
 
-            if (securityHelper.GetSecuritySettings(Convert.ToInt32(sFuncId), 0, this.ClientId, this.UserLogin))
+            if (securityHelper.GetSecuritySettings(Convert.ToInt32(sFuncId), 0, this.UserLogin))
             {
                 return Tuple.Create(false, true);
             }
@@ -648,7 +638,7 @@ namespace Claims.Core.Handlers.AccessHandler
                 return Tuple.Create(true, false);
             }
 
-            if (securityHelper.GetSecuritySettings(Convert.ToInt32(sFuncId), 0, this.ClientId, this.UserLogin))
+            if (securityHelper.GetSecuritySettings(Convert.ToInt32(sFuncId), 0, this.UserLogin))
             {
                 return Tuple.Create(true, true);
             }
@@ -661,12 +651,9 @@ namespace Claims.Core.Handlers.AccessHandler
 
         private void SetRecordId(ModuleAuthorizeAttribute accessTypeAttribute, ref string recordId)
         {
-            if (string.IsNullOrEmpty(recordId) && this.httpContext.GetRouteData().Values.Count > 0)
+            if (string.IsNullOrEmpty(recordId) && this.httpContext.GetRouteData().Values.Count > 0 && !string.Equals(accessTypeAttribute.TableName, "claim_adjuster"))
             {
-                if (!string.Equals(accessTypeAttribute.TableName, "claim_adjuster"))
-                {
-                    recordId = Convert.ToString(this.httpContext.GetRouteData().Values[accessTypeAttribute.RecordId]) != "0" ? Convert.ToString(this.httpContext.GetRouteData().Values[accessTypeAttribute.RecordId]) : string.Empty;
-                }
+                recordId = Convert.ToString(this.httpContext.GetRouteData().Values[accessTypeAttribute.RecordId]) != "0" ? Convert.ToString(this.httpContext.GetRouteData().Values[accessTypeAttribute.RecordId]) : string.Empty;
             }
         }
 
@@ -688,7 +675,7 @@ namespace Claims.Core.Handlers.AccessHandler
 
         private string GetTableName(object objRequest, ModuleAuthorizeAttribute accessTypeAttribute)
         {
-            return Convert.ToString(!object.ReferenceEquals(objRequest.GetType().GetProperty(accessTypeAttribute.TableName), null) ? objRequest.GetType().GetProperty(accessTypeAttribute.TableName).GetValue(objRequest) : string.Empty);
+            return Convert.ToString(objRequest.GetType().GetProperty(accessTypeAttribute.TableName) is object ? objRequest.GetType().GetProperty(accessTypeAttribute.TableName).GetValue(objRequest) : string.Empty);
         }
 
         private string GetRecordId(object objRequest, ModuleAuthorizeAttribute accessTypeAttribute)
@@ -700,7 +687,7 @@ namespace Claims.Core.Handlers.AccessHandler
         {
             if (smsFuncName == "search")
             {
-                accessLevel = Convert.ToString(!object.ReferenceEquals(objRequest.GetType().GetProperty(this.AccessLevel), null) ? objRequest.GetType().GetProperty(this.AccessLevel).GetValue(objRequest) : string.Empty);
+                accessLevel = Convert.ToString(objRequest.GetType().GetProperty(this.AccessLevel) is object ? objRequest.GetType().GetProperty(this.AccessLevel).GetValue(objRequest) : string.Empty);
                 if (!string.IsNullOrEmpty(accessLevel))
                 {
                     this.AccessLevel = accessLevel;

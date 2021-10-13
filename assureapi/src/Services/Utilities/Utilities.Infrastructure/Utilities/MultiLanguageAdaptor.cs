@@ -54,18 +54,11 @@ namespace Utilities.Infrastructure
         /// <returns></returns>
         public bool GetSelectedMultiLanguageInfo(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            XmlElement objElement = null;
-            string sPageID = string.Empty;
             string sLangId = string.Empty;
             MultiLanguage objML;
             try
             {
-
-                objElement = (XmlElement)p_objXmlIn.SelectSingleNode("//PageId");
-                if (objElement != null)
-                    sPageID = objElement.InnerText;
-
-                objElement = (XmlElement)p_objXmlIn.SelectSingleNode("//LangId");
+                XmlElement objElement = (XmlElement)p_objXmlIn.SelectSingleNode("//LangId");
                 if (objElement != null)
                     sLangId = objElement.InnerText;
 
@@ -82,11 +75,8 @@ namespace Utilities.Infrastructure
             {
                 throw new RMAppException(Globalization.GetString("MultiLanguage.GetSelectedMultiLanguageInfo.Error", base.ClientId, sLangId), p_objException);
             }
-            finally
-            {
-                objML = null;
-            }
         }
+
         /// <summary>
         /// Update Language
         /// </summary>
@@ -100,8 +90,7 @@ namespace Utilities.Infrastructure
 
             try
             {
-                XmlElement objElement = (XmlElement)p_objXmlIn.SelectSingleNode("//PageId");
-                objElement = (XmlElement)p_objXmlIn.SelectSingleNode("//LangId");
+                XmlElement objElement = (XmlElement)p_objXmlIn.SelectSingleNode("//LangId");
                 if (objElement != null)
                 {
                     sLangId = objElement.InnerText;

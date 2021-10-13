@@ -118,17 +118,6 @@ namespace Claims.Common
         /// <summary>
         /// Used to get individual Binary items by name.
         /// </summary>
-        public byte[] GetBinaryItem(string name)
-        {
-            if (m_BinaryItems.ContainsKey(name))
-                return (m_BinaryItems[name] as BinaryItem).Bytes;
-
-            return null;
-        }
-
-        /// <summary>
-        /// Used to get individual Binary items by name.
-        /// </summary>
         public void SetBinaryItem(string name, byte[] bytes, int p_iClientId)
         {
             if (m_BinaryItems.ContainsKey(name)) //Existing Item

@@ -8,12 +8,7 @@ namespace Utilities.API.Controllers
     using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
     using Claims.ExceptionTypes;
-    using Claims.Models;
-    using Microsoft.AspNetCore.Hosting;
-    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.AspNetCore.Mvc.Infrastructure;
-    using Microsoft.Extensions.Configuration;
     using Utilities.Application.Interfaces;
     using Utilities.Application.Models.AutoFroiAccord;
 

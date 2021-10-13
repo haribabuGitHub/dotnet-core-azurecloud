@@ -141,69 +141,38 @@ namespace Claims.Settings
 				if (oFY.DataChanged)
 				{
 					try
-					{
+                    {
                         DbTransaction objTrans;
-                        if (objConn == null)
-                        {
-                            objConn = DbFactory.GetDbConnection(this.m_sConnectString);
-                            objConn.Open();
-                            objTrans = objConn.BeginTransaction();
-                            writer = DbFactory.GetDbWriter(objConn);
-                        }
-                        else
-                        {
-                            objTrans = objConn.BeginTransaction();
-                            writer.Reset(true);   //keep connection open
-                        }
+                        objTrans = this.GetTransaction(ref objConn, ref writer);
                         writer.Tables.Add("FISCAL_YEAR");
-						if (!oFY.IsNew)
-						{
-							writer.Where.Add("FISCAL_YEAR=" + oFY.FiscalYear);
-							writer.Where.Add("LINE_OF_BUS_CODE=" + oFY.LineOfBusCode);
-							writer.Where.Add("ORG_EID=" + oFY.OrgEid);
-						}
-						writer.Fields.Add("FISCAL_YEAR", oFY.FiscalYear);
-						writer.Fields.Add("LINE_OF_BUS_CODE", oFY.LineOfBusCode);
-						writer.Fields.Add("ORG_EID", oFY.OrgEid);
-						writer.Fields.Add("FY_START_DATE", oFY.FyStartDate);
-						writer.Fields.Add("FY_END_DATE", oFY.FyEndDate);
-						writer.Fields.Add("QTR1_START_DATE", oFY.Qtr1StartDate);
-						writer.Fields.Add("QTR1_END_DATE", oFY.Qtr1EndDate);
-						writer.Fields.Add("QTR2_START_DATE", oFY.Qtr2StartDate);
-						writer.Fields.Add("QTR2_END_DATE", oFY.Qtr2EndDate);
-						writer.Fields.Add("QTR3_START_DATE", oFY.Qtr3StartDate);
-						writer.Fields.Add("QTR3_END_DATE", oFY.Qtr3EndDate);
-						writer.Fields.Add("QTR4_START_DATE", oFY.Qtr4StartDate);
-						writer.Fields.Add("QTR4_END_DATE", oFY.Qtr4EndDate);
-						writer.Fields.Add("NUM_PERIODS", oFY.NumPeriods);
-						writer.Fields.Add("WEEK_END_DAY", oFY.WeekEndDay);
-						writer.Fields.Add("COUNTRY_CODE", oFY.CountryCode);
-						writer.Execute(objTrans);
-						foreach (FYSettings.CPeriod oPeriod in oFY.Periods)
-						{
-							if (oPeriod.DataChanged)
-							{
-								writer.Tables.Add("FISCAL_YEAR_PERIOD");
-								if (!oPeriod.IsNew)
-								{
-									writer.Where.Add("FISCAL_YEAR=" + oPeriod.FiscalYear);
-									writer.Where.Add("LINE_OF_BUS_CODE=" + oPeriod.LineOfBusCode);
-									writer.Where.Add("ORG_EID=" + oPeriod.OrgEid);
-								}
-								writer.Fields.Add("FISCAL_YEAR", oPeriod.FiscalYear);
-								writer.Fields.Add("LINE_OF_BUS_CODE", oPeriod.LineOfBusCode);
-								writer.Fields.Add("ORG_EID", oPeriod.OrgEid);
-								writer.Fields.Add("PERIOD_NUMBER", oPeriod.PeriodNumber);
-								writer.Fields.Add("PERIOD_START_DATE", oPeriod.PeriodStartDate);
-								writer.Fields.Add("PERIOD_END_DATE", oPeriod.PeriodEndDate);
-								writer.Execute(objTrans);
-								oPeriod.DataChanged = false;
-							}
-						}
-						objTrans.Commit();
-						oFY.DataChanged = false;
-					}
-					catch (Exception e)
+                        if (!oFY.IsNew)
+                        {
+                            writer.Where.Add("FISCAL_YEAR=" + oFY.FiscalYear);
+                            writer.Where.Add("LINE_OF_BUS_CODE=" + oFY.LineOfBusCode);
+                            writer.Where.Add("ORG_EID=" + oFY.OrgEid);
+                        }
+                        writer.Fields.Add("FISCAL_YEAR", oFY.FiscalYear);
+                        writer.Fields.Add("LINE_OF_BUS_CODE", oFY.LineOfBusCode);
+                        writer.Fields.Add("ORG_EID", oFY.OrgEid);
+                        writer.Fields.Add("FY_START_DATE", oFY.FyStartDate);
+                        writer.Fields.Add("FY_END_DATE", oFY.FyEndDate);
+                        writer.Fields.Add("QTR1_START_DATE", oFY.Qtr1StartDate);
+                        writer.Fields.Add("QTR1_END_DATE", oFY.Qtr1EndDate);
+                        writer.Fields.Add("QTR2_START_DATE", oFY.Qtr2StartDate);
+                        writer.Fields.Add("QTR2_END_DATE", oFY.Qtr2EndDate);
+                        writer.Fields.Add("QTR3_START_DATE", oFY.Qtr3StartDate);
+                        writer.Fields.Add("QTR3_END_DATE", oFY.Qtr3EndDate);
+                        writer.Fields.Add("QTR4_START_DATE", oFY.Qtr4StartDate);
+                        writer.Fields.Add("QTR4_END_DATE", oFY.Qtr4EndDate);
+                        writer.Fields.Add("NUM_PERIODS", oFY.NumPeriods);
+                        writer.Fields.Add("WEEK_END_DAY", oFY.WeekEndDay);
+                        writer.Fields.Add("COUNTRY_CODE", oFY.CountryCode);
+                        writer.Execute(objTrans);
+                        this.UpdatePeriod(writer, oFY, objTrans);
+                        objTrans.Commit();
+                        oFY.DataChanged = false;
+                    }
+                    catch (Exception e)
 					{
 						throw new DataModelException(Globalization.GetString("ColFYSettings.SaveSettings.DataError", m_iClientId), e);
 					}
@@ -212,74 +181,164 @@ namespace Claims.Settings
 			return true;
 		}
 
-		/// <summary>
-		/// Load all fiscal years that meet desired combination of FY,LOB,Org.
-		/// </summary>
-		/// <returns>True if success</returns>
-		internal bool LoadSettings(string sFY, int iLob, int iOrgEid, int iCountryCode = 0)
-		{
+        private void UpdatePeriod(DbWriter writer, FYSettings oFY, DbTransaction objTrans)
+        {
+            foreach (FYSettings.CPeriod oPeriod in oFY.Periods)
+            {
+                if (oPeriod.DataChanged)
+                {
+                    writer.Tables.Add("FISCAL_YEAR_PERIOD");
+                    if (!oPeriod.IsNew)
+                    {
+                        writer.Where.Add("FISCAL_YEAR=" + oPeriod.FiscalYear);
+                        writer.Where.Add("LINE_OF_BUS_CODE=" + oPeriod.LineOfBusCode);
+                        writer.Where.Add("ORG_EID=" + oPeriod.OrgEid);
+                    }
+                    writer.Fields.Add("FISCAL_YEAR", oPeriod.FiscalYear);
+                    writer.Fields.Add("LINE_OF_BUS_CODE", oPeriod.LineOfBusCode);
+                    writer.Fields.Add("ORG_EID", oPeriod.OrgEid);
+                    writer.Fields.Add("PERIOD_NUMBER", oPeriod.PeriodNumber);
+                    writer.Fields.Add("PERIOD_START_DATE", oPeriod.PeriodStartDate);
+                    writer.Fields.Add("PERIOD_END_DATE", oPeriod.PeriodEndDate);
+                    writer.Execute(objTrans);
+                    oPeriod.DataChanged = false;
+                }
+            }
+        }
+
+        private DbTransaction GetTransaction(ref DbConnection objConn, ref DbWriter writer)
+        {
+            DbTransaction objTrans;
+            if (objConn == null)
+            {
+                objConn = DbFactory.GetDbConnection(this.m_sConnectString);
+                objConn.Open();
+                objTrans = objConn.BeginTransaction();
+                writer = DbFactory.GetDbWriter(objConn);
+            }
+            else
+            {
+                objTrans = objConn.BeginTransaction();
+                writer.Reset(true);   //keep connection open
+            }
+
+            return objTrans;
+        }
+
+        /// <summary>
+        /// Load all fiscal years that meet desired combination of FY,LOB,Org.
+        /// </summary>
+        /// <returns>True if success</returns>
+        internal bool LoadSettings(string sFY, int iLob, int iOrgEid, int iCountryCode = 0)
+        {
             m_col = new Hashtable();
             StringBuilder sbSQL = new StringBuilder("SELECT * FROM FISCAL_YEAR");
+            sbSQL.Append(sFY.Length == 4 ? " WHERE FISCAL_YEAR='" + sFY + "' AND" : " WHERE");
+            sbSQL.Append(iLob == 0 ? " (LINE_OF_BUS_CODE=" + iLob + " OR LINE_OF_BUS_CODE IS NULL)" : " LINE_OF_BUS_CODE=" + iLob);
+            sbSQL.Append(iOrgEid == 0 ? " AND (ORG_EID=" + iOrgEid + " OR ORG_EID IS NULL)" : " AND ORG_EID=" + iOrgEid);
 
-			//if user does not pass fy arg he wants all of them, but always restrict by LOB and OrgEid
-			if (sFY.Length == 4)
-				sbSQL.Append(" WHERE FISCAL_YEAR='" + sFY + "' AND");
-			else
-				sbSQL.Append(" WHERE");
+            if (iCountryCode == 0)
+            {
+                SysSettings objSettings = new SysSettings(m_sConnectString, m_iClientId, localConfig, connectionStrings);
+                sbSQL.Append(" AND COUNTRY_CODE=" + objSettings.DefaultCountry);
+            }
+            else
+            {
+                sbSQL.Append(" AND COUNTRY_CODE=" + iCountryCode);
+            }
 
-			if (iLob == 0)
-				sbSQL.Append(" (LINE_OF_BUS_CODE=" + iLob + " OR LINE_OF_BUS_CODE IS NULL)");
-			else
-				sbSQL.Append(" LINE_OF_BUS_CODE=" + iLob);
+            this.LoadFiscalYear(sbSQL);
 
-			if (iOrgEid == 0)
-				sbSQL.Append(" AND (ORG_EID=" + iOrgEid + " OR ORG_EID IS NULL)");
-			else
-				sbSQL.Append(" AND ORG_EID=" + iOrgEid);
+            //for each fy object grab related records in fiscal_year_period
+            foreach (object obj in m_col)
+            {
+                FYSettings oFY = (FYSettings)((System.Collections.DictionaryEntry)obj).Value;
+                sbSQL = new StringBuilder("SELECT * FROM FISCAL_YEAR_PERIOD");
+                sbSQL.Append(oFY.FiscalYear.Length == 4 ? " WHERE FISCAL_YEAR='" + oFY.FiscalYear + "' AND" : "WHERE");
+                sbSQL.Append(oFY.LineOfBusCode == 0 ? " (LINE_OF_BUS_CODE=0 OR LINE_OF_BUS_CODE IS NULL)" : " LINE_OF_BUS_CODE=" + oFY.LineOfBusCode);
+                sbSQL.Append(oFY.OrgEid == 0 ? " AND (ORG_EID=0 OR ORG_EID IS NULL)" : " AND ORG_EID=" + oFY.OrgEid);
 
+                if (iCountryCode == 0)
+                {
+                    SysSettings objSettings = new SysSettings(m_sConnectString, m_iClientId, localConfig, connectionStrings);
+                    sbSQL.Append(" AND COUNTRY_CODE=" + objSettings.DefaultCountry);
+                }
+                else
+                {
+                    sbSQL.Append(" AND COUNTRY_CODE=" + iCountryCode);
+                }
 
-			if (iCountryCode == 0)
-			{
-				SysSettings objSettings = new SysSettings(m_sConnectString, m_iClientId, localConfig, connectionStrings);
-				sbSQL.Append(" AND COUNTRY_CODE=" + objSettings.DefaultCountry);
-			}
-			else
-			{
-				sbSQL.Append(" AND COUNTRY_CODE=" + iCountryCode);
-			}
+                this.LoadFiscalYearPeriod(sbSQL, oFY);
+            }
+            return true;
+        }
 
-            DbReader rdr;
+        private void LoadFiscalYearPeriod(StringBuilder sbSQL, FYSettings oFY)
+        {
             try
             {
-                using (rdr = DbFactory.GetDbReader(m_sConnectString, sbSQL.ToString()))
+                using (DbReader rdr = DbFactory.GetDbReader(m_sConnectString, sbSQL.ToString()))
                 {
                     if (rdr != null)
                     {
+                        //create collection of period objects for this fiscal year|lob|org combination
+                        FYSettings.CColPeriods oColPeriods = oFY.Periods;
                         while (rdr.Read())
                         {
-                            FYSettings oFY = new FYSettings
+                            FYSettings.CPeriod oPeriod = new FYSettings.CPeriod
                             {
-                                FyStartDate = rdr.GetString("FY_START_DATE"),
-                                FyEndDate = rdr.GetString("FY_END_DATE"),
-                                Qtr1StartDate = rdr.GetString("QTR1_START_DATE"),
-                                Qtr1EndDate = rdr.GetString("QTR1_END_DATE"),
-                                Qtr2StartDate = rdr.GetString("QTR2_START_DATE"),
-                                Qtr2EndDate = rdr.GetString("QTR2_END_DATE"),
-                                Qtr3StartDate = rdr.GetString("QTR3_START_DATE"),
-                                Qtr3EndDate = rdr.GetString("QTR3_END_DATE"),
-                                Qtr4StartDate = rdr.GetString("QTR4_START_DATE"),
-                                Qtr4EndDate = rdr.GetString("QTR4_END_DATE"),
-                                NumPeriods = rdr.GetInt32("NUM_PERIODS"),
-                                WeekEndDay = rdr.GetInt32("WEEK_END_DAY"),
                                 FiscalYear = rdr.GetString("FISCAL_YEAR"),
-                                CountryCode = rdr.GetInt32("COUNTRY_CODE"),
                                 LineOfBusCode = rdr.GetInt32("LINE_OF_BUS_CODE"),
                                 OrgEid = rdr.GetInt32("ORG_EID"),
-                                DataChanged = false
+                                PeriodEndDate = rdr.GetString("PERIOD_END_DATE"),
+                                PeriodNumber = rdr.GetInt32("PERIOD_NUMBER"),
+                                CountryCode = rdr.GetInt32("COUNTRY_CODE"),
+                                PeriodStartDate = rdr.GetString("PERIOD_START_DATE")
                             };
-                            string sKey = oFY.FiscalYear + "|" + oFY.LineOfBusCode.ToString() + "|" + oFY.OrgEid.ToString();
-                            m_col.Add(sKey, oFY);
+                            oColPeriods.AddExisting(oPeriod);
                         }
+                    }
+                }
+
+                oFY.DataChanged = false;
+            }
+            catch (Exception e)
+            {
+                throw new DataModelException(Globalization.GetString("ColFYSettings.LoadSettings.DataError", m_iClientId), e);
+            }
+        }
+
+        private void LoadFiscalYear(StringBuilder sbSQL)
+        {
+            try
+            {
+                using DbReader rdr = DbFactory.GetDbReader(m_sConnectString, sbSQL.ToString());
+                if (rdr != null)
+                {
+                    while (rdr.Read())
+                    {
+                        FYSettings oFY = new FYSettings
+                        {
+                            FyStartDate = rdr.GetString("FY_START_DATE"),
+                            FyEndDate = rdr.GetString("FY_END_DATE"),
+                            Qtr1StartDate = rdr.GetString("QTR1_START_DATE"),
+                            Qtr1EndDate = rdr.GetString("QTR1_END_DATE"),
+                            Qtr2StartDate = rdr.GetString("QTR2_START_DATE"),
+                            Qtr2EndDate = rdr.GetString("QTR2_END_DATE"),
+                            Qtr3StartDate = rdr.GetString("QTR3_START_DATE"),
+                            Qtr3EndDate = rdr.GetString("QTR3_END_DATE"),
+                            Qtr4StartDate = rdr.GetString("QTR4_START_DATE"),
+                            Qtr4EndDate = rdr.GetString("QTR4_END_DATE"),
+                            NumPeriods = rdr.GetInt32("NUM_PERIODS"),
+                            WeekEndDay = rdr.GetInt32("WEEK_END_DAY"),
+                            FiscalYear = rdr.GetString("FISCAL_YEAR"),
+                            CountryCode = rdr.GetInt32("COUNTRY_CODE"),
+                            LineOfBusCode = rdr.GetInt32("LINE_OF_BUS_CODE"),
+                            OrgEid = rdr.GetInt32("ORG_EID"),
+                            DataChanged = false
+                        };
+                        string sKey = oFY.FiscalYear + "|" + oFY.LineOfBusCode.ToString() + "|" + oFY.OrgEid.ToString();
+                        m_col.Add(sKey, oFY);
                     }
                 }
             }
@@ -287,76 +346,8 @@ namespace Claims.Settings
             {
                 throw new DataModelException(Globalization.GetString("ColFYSettings.LoadSettings.DataError", m_iClientId), e);
             }
-
-            //for each fy object grab related records in fiscal_year_period
-            foreach (object obj in m_col)
-			{
-				FYSettings oFY = (FYSettings)((System.Collections.DictionaryEntry)obj).Value;
-				sbSQL = new StringBuilder("SELECT * FROM FISCAL_YEAR_PERIOD");
-				if (oFY.FiscalYear.Length == 4)
-					sbSQL.Append(" WHERE FISCAL_YEAR='" + oFY.FiscalYear + "' AND");
-				else
-					sbSQL.Append(" WHERE");
-
-				if (oFY.LineOfBusCode == 0)
-					sbSQL.Append(" (LINE_OF_BUS_CODE=0 OR LINE_OF_BUS_CODE IS NULL)");
-				else
-					sbSQL.Append(" LINE_OF_BUS_CODE=" + oFY.LineOfBusCode);
-
-				if (oFY.OrgEid == 0)
-				{
-					sbSQL.Append(" AND (ORG_EID=0 OR ORG_EID IS NULL)");
-				}
-				else
-				{
-					sbSQL.Append(" AND ORG_EID=" + oFY.OrgEid);
-				}
-
-				if (iCountryCode == 0)
-				{
-					SysSettings objSettings = new SysSettings(m_sConnectString, m_iClientId, localConfig, connectionStrings);
-					sbSQL.Append(" AND COUNTRY_CODE=" + objSettings.DefaultCountry);
-				}
-				else
-				{
-					sbSQL.Append(" AND COUNTRY_CODE=" + iCountryCode);
-				}
-
-				try
-				{
-					using (rdr = DbFactory.GetDbReader(m_sConnectString, sbSQL.ToString()))
-					{
-						if (rdr != null)
-						{
-							//create collection of period objects for this fiscal year|lob|org combination
-							FYSettings.CColPeriods oColPeriods = oFY.Periods;
-							while (rdr.Read())
-							{
-                                FYSettings.CPeriod oPeriod = new FYSettings.CPeriod
-                                {
-                                    FiscalYear = rdr.GetString("FISCAL_YEAR"),
-                                    LineOfBusCode = rdr.GetInt32("LINE_OF_BUS_CODE"),
-                                    OrgEid = rdr.GetInt32("ORG_EID"),
-                                    PeriodEndDate = rdr.GetString("PERIOD_END_DATE"),
-                                    PeriodNumber = rdr.GetInt32("PERIOD_NUMBER"),
-                                    CountryCode = rdr.GetInt32("COUNTRY_CODE"),
-                                    PeriodStartDate = rdr.GetString("PERIOD_START_DATE")
-                                };
-                                oColPeriods.AddExisting(oPeriod);
-							}
-						}
-					}
-
-					oFY.DataChanged = false;
-				}
-				catch (Exception e)
-				{
-					throw new DataModelException(Globalization.GetString("ColFYSettings.LoadSettings.DataError", m_iClientId), e);
-				}
-			}
-			return true;
-		}
-	}
+        }
+    }
 
 	/// <summary></summary>
 	public class FYSettings

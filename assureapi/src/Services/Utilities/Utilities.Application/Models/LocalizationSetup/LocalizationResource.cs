@@ -4,7 +4,6 @@
 
 namespace Utilities.Application.Models.LocalizationSetup
 {
-    using Newtonsoft.Json;
     using System.Collections.Generic;
     using Utilities.Application.Models;
 

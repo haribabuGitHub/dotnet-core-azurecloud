@@ -56,39 +56,9 @@ namespace Utilities.API.Controllers
         private readonly ISharedServices sharedService;
 
         /// <summary>
-        /// Gets a value indicating whether is https.
-        /// </summary>
-        protected bool IsHttps => this.sharedService.HttpContextAccessor.HttpContext.Request.IsHttps;
-
-        /// <summary>
-        /// Gets http context accessor.
-        /// </summary>
-        protected IHttpContextAccessor HttpContextAccessor => this.sharedService.HttpContextAccessor;
-
-        /// <summary>
-        /// Gets action Descriptor CollectionProvider.
-        /// </summary>
-        protected IActionDescriptorCollectionProvider ActionDescriptorProvider => this.sharedService.ActionDescriptorCollectionProvider;
-
-        /// <summary>
-        /// Gets hosting environment.
-        /// </summary>
-        protected IWebHostEnvironment HostEnvironment => this.sharedService.WebHostEnvironment;
-
-        /// <summary>
         /// The view model.
         /// </summary>
         private readonly ViewModel viewModel = default;
-
-        /// <summary>
-        /// Gets connection string list.
-        /// </summary>
-        protected ConnectionStrings ConnectionStrings => this.sharedService.ConnectionStringProvider.GetConnectionStrings();
-
-        /// <summary>
-        /// Gets configuration.
-        /// </summary>
-        protected IConfiguration Configuration => this.sharedService.Configuration;
 
         /// <summary>
         /// The user login.
@@ -140,7 +110,7 @@ namespace Utilities.API.Controllers
         /// </summary>
         /// <param name="sharedServices">The shared services.</param>
         /// <param name="commonService">The common service.</param>
-        protected NonFdmBaseController( ISharedServices sharedServices, ICommonService commonService)
+        protected NonFdmBaseController(ISharedServices sharedServices, ICommonService commonService)
         {
             this.sharedService = sharedServices ?? throw new ArgumentNullException(nameof(sharedServices));
             this.commonService = commonService;
@@ -158,12 +128,42 @@ namespace Utilities.API.Controllers
             {
                 if (this.userLogin is null)
                 {
-                    this.userLogin = this.Request.HttpContext.Items["UserLogin"] as UserLogin is null ? new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings) : this.Request.HttpContext.Items["UserLogin"] as UserLogin;
+                    this.userLogin = !(this.Request.HttpContext.Items["UserLogin"] is UserLogin) ? new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings) : this.Request.HttpContext.Items["UserLogin"] as UserLogin;
                 }
 
                 return this.userLogin;
             }
         }
+
+        /// <summary>
+        /// Gets a value indicating whether is https.
+        /// </summary>
+        protected bool IsHttps => this.sharedService.HttpContextAccessor.HttpContext.Request.IsHttps;
+
+        /// <summary>
+        /// Gets http context accessor.
+        /// </summary>
+        protected IHttpContextAccessor HttpContextAccessor => this.sharedService.HttpContextAccessor;
+
+        /// <summary>
+        /// Gets action Descriptor CollectionProvider.
+        /// </summary>
+        protected IActionDescriptorCollectionProvider ActionDescriptorProvider => this.sharedService.ActionDescriptorCollectionProvider;
+
+        /// <summary>
+        /// Gets hosting environment.
+        /// </summary>
+        protected IWebHostEnvironment HostEnvironment => this.sharedService.WebHostEnvironment;
+
+        /// <summary>
+        /// Gets connection string list.
+        /// </summary>
+        protected ConnectionStrings ConnectionStrings => this.sharedService.ConnectionStringProvider.GetConnectionStrings();
+
+        /// <summary>
+        /// Gets configuration.
+        /// </summary>
+        protected IConfiguration Configuration => this.sharedService.Configuration;
 
         /// <summary>
         /// Gets clientid.
@@ -254,7 +254,7 @@ namespace Utilities.API.Controllers
             {
                 if (this.errors is null)
                 {
-                    this.errors = this.Request.HttpContext.Items["Errors"] as BusinessAdaptorErrors is null ? new BusinessAdaptorErrors(this.ClientId) : this.Request.HttpContext.Items["Errors"] as BusinessAdaptorErrors;
+                    this.errors = !(this.Request.HttpContext.Items["Errors"] is BusinessAdaptorErrors) ? new BusinessAdaptorErrors(this.ClientId) : this.Request.HttpContext.Items["Errors"] as BusinessAdaptorErrors;
                 }
 
                 return this.errors;

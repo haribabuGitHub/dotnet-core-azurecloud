@@ -361,17 +361,6 @@ namespace Claims.Common
                     orclCmd.ExecuteNonQuery();
 
                     OracleBlob myLob = (OracleBlob)orclCmd.Parameters[0].Value;
-
-                    if (b_Buffer is object)
-                    {
-                        while (b_Buffer.Length > 0)
-                        {
-                            myLob.Write(b_Buffer, offset, b_Buffer.Length);
-                            b_Buffer = b_Reader.ReadBytes(BUFFER_LENGTH);
-                        }
-
-                        myLob.Write(b_Buffer, offset, b_Buffer.Length);
-                    }
                     
                     if (sTableName == "PMT_DOCUMENT_STORAGE")
                     {

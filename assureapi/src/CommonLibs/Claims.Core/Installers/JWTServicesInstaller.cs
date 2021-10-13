@@ -224,7 +224,9 @@
 
         private readonly Func<IConfiguration, RSACryptoServiceProvider> GetCognitoKey = (configuration) =>
          {
+#pragma warning disable S4426 // Cryptographic keys should be robust
              RSACryptoServiceProvider rsa = new RSACryptoServiceProvider();
+#pragma warning restore S4426 // Cryptographic keys should be robust
              rsa.ImportParameters(
                            new RSAParameters()
                            {
