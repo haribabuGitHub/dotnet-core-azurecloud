@@ -2144,6 +2144,10 @@
     <item id="view" funcid="59151" />
     <item id="update" funcid="59152" />
   </coderelationships>
+	<exchangeratesetup funcid="724500">
+		<item id="view" funcid="724501" />
+		<item id="update" funcid="724502" />
+	</exchangeratesetup>
   <maintenancemode funcid="59450">
 	 <item id="view" funcid="59451" />
 	 <item id="update" funcid="59452" />
