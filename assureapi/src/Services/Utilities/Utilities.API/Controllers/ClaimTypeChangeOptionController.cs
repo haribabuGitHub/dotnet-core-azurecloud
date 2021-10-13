@@ -4,6 +4,7 @@
 namespace Utilities.API.Controllers
 {
     using Claims.Common;
+    using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
     using Claims.Models;
     using Microsoft.AspNetCore.Hosting;
@@ -25,21 +26,6 @@ namespace Utilities.API.Controllers
     public class ClaimTypeChangeOptionController : NonFdmBaseController
     {
         /// <summary>
-        /// AppSetting keys.
-        /// </summary>
-        private readonly IConfiguration configKeys;
-
-        /// <summary>
-        /// Connection string list.
-        /// </summary>
-        private readonly ConnectionStrings connectionStringKeys;
-
-        /// <summary>
-        /// Connection String List.
-        /// </summary>
-        private readonly IHttpContextAccessor httpContextAccessor;
-
-        /// <summary>
         ///  The  ClaimTypeChangeOptions interface.</summary>
         /// </summary>
         private readonly IClaimTypeChangeOptionsAdaptor claimTypeChangeOptions;
@@ -54,19 +40,12 @@ namespace Utilities.API.Controllers
         /// </summary>
         /// <param name="claimTypeChangeOptions">The ClaimTypeChangeOptions.</param>
         /// <param name="claimTypeChangeOption">The ClaimTypeChangeOption.</param>
-        /// <param name="configuration">The configuration.</param>
-        /// <param name="connectionStringProvider">he connection string provider.</param>
-        /// <param name="hostingEnv">The hosting env.</param>
-        /// <param name="actionDescriptorProvider">The action descriptor provider.</param>
-        /// <param name="httpContextAccessor">The HTTP context accessor.</param>
-        public ClaimTypeChangeOptionController(IClaimTypeChangeOptionsAdaptor claimTypeChangeOptions, IClaimTypeChangeOptionAdaptor claimTypeChangeOption, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, IHttpContextAccessor httpContextAccessor)
-        : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, null, null)
+        /// <param name="sharedServices">The shared services.</param>
+        public ClaimTypeChangeOptionController(IClaimTypeChangeOptionsAdaptor claimTypeChangeOptions, IClaimTypeChangeOptionAdaptor claimTypeChangeOption, ISharedServices sharedServices)
+        : base(sharedServices, null)
         {
             this.claimTypeChangeOptions = claimTypeChangeOptions;
             this.claimTypeChangeOption = claimTypeChangeOption;
-            this.configKeys = configuration;
-            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
-            this.httpContextAccessor = httpContextAccessor;
         }
 
         /// <summary>Gets the ClaimTypechangeoption.</summary>
@@ -79,10 +58,10 @@ namespace Utilities.API.Controllers
             string format = "all";
             ClaimTypeChangeOption objClaimTypeChangeOption = new ClaimTypeChangeOption();
             ListClaimType lstclaimtypeout;
-            lstclaimtypeout = ClaimTypeChangeHelper.GetClaimTypeList(this.UserLogin, this.configKeys, this.connectionStringKeys, this.claimTypeChangeOptions);
+            lstclaimtypeout = ClaimTypeChangeHelper.GetClaimTypeList(this.UserLogin, this.Configuration, this.ConnectionStrings, this.claimTypeChangeOptions);
             objClaimTypeChangeOption.Embedded = lstclaimtypeout;
             int listCount = (lstclaimtypeout.ClaimType != null) ? lstclaimtypeout.ClaimType.Count : 0;
-            objClaimTypeChangeOption.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), 0, listCount, this.httpContextAccessor, listCount, this.configKeys, format);
+            objClaimTypeChangeOption.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), 0, listCount, this.HttpContextAccessor, listCount, this.Configuration, format);
             objClaimTypeChangeOption.Options = this.CreateAccessLinks("claimtypechangeoption");
             return new OkObjectResult(objClaimTypeChangeOption);
         }
@@ -96,7 +75,7 @@ namespace Utilities.API.Controllers
         public IActionResult CreateClaimType(ClaimType claimtype)
         {
             ClaimType responseClaimType;
-            responseClaimType = ClaimTypeChangeHelper.SaveClaimType(this.UserLogin, this.configKeys, this.connectionStringKeys, this.claimTypeChangeOption, claimtype);
+            responseClaimType = ClaimTypeChangeHelper.SaveClaimType(this.UserLogin, this.Configuration, this.ConnectionStrings, this.claimTypeChangeOption, claimtype);
             return new OkObjectResult(responseClaimType);
         }
 
@@ -109,7 +88,7 @@ namespace Utilities.API.Controllers
         public IActionResult UpdateClaimType(ClaimType claimtype)
         {
             ClaimType responseClaimType;
-            responseClaimType = ClaimTypeChangeHelper.UpdateClaimType(this.UserLogin, this.configKeys, this.connectionStringKeys, this.claimTypeChangeOption, claimtype);
+            responseClaimType = ClaimTypeChangeHelper.UpdateClaimType(this.UserLogin, this.Configuration, this.ConnectionStrings, this.claimTypeChangeOption, claimtype);
             return new OkObjectResult(responseClaimType);
         }
 
@@ -123,7 +102,7 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult DeleteClaimType([FromRoute] int rowId)
         {
-            ClaimTypeChangeHelper.DeleteClaimType(this.UserLogin, this.configKeys, this.connectionStringKeys, this.claimTypeChangeOption, rowId);
+            ClaimTypeChangeHelper.DeleteClaimType(this.UserLogin, this.Configuration, this.ConnectionStrings, this.claimTypeChangeOption, rowId);
             return new OkObjectResult(true);
         }
     }

@@ -1,17 +1,15 @@
-﻿using Claims.Cache;
-using Claims.Db;
-using Claims.Security;
-using Microsoft.Extensions.Configuration;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Configuration;
-using System.Linq;
-using System.Threading.Tasks;
-
-namespace SettingsAPI.Helper
+﻿namespace SettingsAPI.Helper
 {
-    public class Helper : IHelper
+    using System;
+    using System.Collections;
+    using System.Collections.Generic;
+    using System.Configuration;
+    using Claims.Cache;
+    using Claims.Db;
+    using Claims.Security;
+    using Microsoft.Extensions.Configuration;
+
+    public class SettingsHelper : ISettingsHelper
     {
         /// <summary>
         /// GetAppkeys

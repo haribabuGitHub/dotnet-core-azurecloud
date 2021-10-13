@@ -5,6 +5,7 @@
 namespace Utilities.API.Controllers
 {
     using System.Xml.Linq;
+    using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
     using Claims.ExceptionTypes;
     using Claims.Models;
@@ -28,21 +29,13 @@ namespace Utilities.API.Controllers
 
         /// <summary>Initializes a new instance of the <see cref="AutoFroiAcordController" /> class.</summary>
         /// <param name="autoFroi">The automatic froi.</param>
-        /// <param name="configuration">The configuration.</param>
-        /// <param name="connectionStringProvider">The connection string provider.</param>
-        /// <param name="hostingEnv">The hosting env.</param>
-        /// <param name="actionDescriptorProvider">The action descriptor provider.</param>
-        /// <param name="httpContextAccessor">The HTTP context accessor.</param>
+        /// <param name="sharedServices">The shared services.</param>
         /// <param name="commonService">The common service.</param>
         public AutoFroiAcordController(
             IAutoFroiAcord autoFroi,
-            IConfiguration configuration,
-            IConnectionStringProvider connectionStringProvider,
-            IWebHostEnvironment hostingEnv,
-            IActionDescriptorCollectionProvider actionDescriptorProvider,
-            IHttpContextAccessor httpContextAccessor,
+            ISharedServices sharedServices,
             ICommonService commonService)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, null, commonService)
+            : base(sharedServices, commonService)
         {
             this.autoFroiAcord = autoFroi;
         }

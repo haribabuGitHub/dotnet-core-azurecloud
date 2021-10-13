@@ -52,40 +52,38 @@
             string sRegion = config.GetValue<string>("Region");
             string accessKey = config.GetValue<string>("AWSAccessKey");
             string secretKey = config.GetValue<string>("AWSSecretKey");
-            using (IAmazonS3 client = new AmazonS3Client(accessKey, secretKey, RegionEndpoint.GetBySystemName(sRegion)))
+            using IAmazonS3 client = new AmazonS3Client(accessKey, secretKey, RegionEndpoint.GetBySystemName(sRegion));
+            try
             {
-                try
+                StringBuilder sbMessage = new StringBuilder();
+                sbMessage.AppendFormat("Timestamp: {0}", DateTime.Now);
+                sbMessage.AppendLine();
+                sbMessage.AppendFormat("Message: {0}", exception is null ? state.ToString() : exception?.Message);
+                sbMessage.AppendLine();
+                if (exception is object && !string.IsNullOrEmpty(exception.StackTrace))
                 {
-                    StringBuilder sbMessage = new StringBuilder();
-                    sbMessage.AppendFormat("Timestamp: {0}", DateTime.Now);
+                    sbMessage.Append("StackTrace: " + exception?.StackTrace);
                     sbMessage.AppendLine();
-                    sbMessage.AppendFormat("Message: {0}", exception is null ? state.ToString() : exception?.Message);
-                    sbMessage.AppendLine();
-                    if (exception is object && !string.IsNullOrEmpty(exception.StackTrace))
-                    {
-                        sbMessage.Append("StackTrace: " + exception?.StackTrace);
-                        sbMessage.AppendLine();
-                    }
-
-                    sbMessage.Append("EventId: " + eventId);
-                    sbMessage.AppendLine();
-
-                    byte[] file = Encoding.ASCII.GetBytes(Convert.ToString(sbMessage));
-                    string sErrorlogKey = $"rmAErrorlog_ClaimsAPI{DateTime.Now:yyyyMMddhhmmss}";
-                    IAsyncResult asyncResult;
-                    PutObjectRequest request = new PutObjectRequest()
-                    {
-                        BucketName = BUCKET_NAME,
-                        Key = @"Logs/ " + LOG_CATEGORY_BUSINESSLAYER + @"/" + sErrorlogKey + ".log",
-                        ContentType = "application/octet-stream",
-                        InputStream = new MemoryStream(file),
-                    };
-
-                    asyncResult = client.PutObjectAsync(request);
                 }
-                catch (AmazonS3Exception)
+
+                sbMessage.Append("EventId: " + eventId);
+                sbMessage.AppendLine();
+
+                byte[] file = Encoding.ASCII.GetBytes(Convert.ToString(sbMessage));
+                string sErrorlogKey = $"rmAErrorlog_ClaimsAPI{DateTime.Now:yyyyMMddhhmmss}";
+                PutObjectRequest request = new PutObjectRequest()
                 {
-                }
+                    BucketName = BUCKET_NAME,
+                    Key = @"Logs/ " + LOG_CATEGORY_BUSINESSLAYER + @"/" + sErrorlogKey + ".log",
+                    ContentType = "application/octet-stream",
+                    InputStream = new MemoryStream(file),
+                };
+
+                _ = client.PutObjectAsync(request);
+            }
+            catch (AmazonS3Exception)
+            {
+                // Don't throw exception in case of failure.
             }
         }
     }

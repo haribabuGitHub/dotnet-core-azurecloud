@@ -10,19 +10,13 @@ namespace Claims.UtilitiesAPI.Controllers
     using System.Xml;
     using Claims.BusinessAdaptor.RMUtilities.Intefaces.ThirdPartySetup;
     using Claims.Common;
+    using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
-    using Claims.Security.Encryption;
-    using Microsoft.AspNetCore.Hosting;
-    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.AspNetCore.Mvc.Infrastructure;
-    using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.FileProviders;
     using Microsoft.Extensions.Logging;
-    using Microsoft.Extensions.Primitives;
     using Utilities.API;
     using Utilities.API.Controllers;
     using Utilities.API.Helpers;
@@ -40,112 +34,33 @@ namespace Claims.UtilitiesAPI.Controllers
     public class ThirdPartySetupController : NonFdmBaseController
     {
         /// <summary>
-        /// AppSetting Keys.
-        /// </summary>
-        private readonly IConfiguration configKeys;
-
-        /// <summary>
-        /// Connection String List.
-        /// </summary>
-        private readonly ConnectionStrings connectionStringKeys;
-
-        /// <summary>
-        /// Connection String List.
-        /// </summary>
-        private readonly IHttpContextAccessor httpContextAccessor;
-
-        public int? clientId;
-        private string userName;
-        private string userDsn;
-
-        /// <summary>
-        /// The ClientId.
-        /// </summary>
-        private new int ClientId
-        {
-            get
-            {
-                if (!this.clientId.HasValue)
-                {
-                    this.clientId = this.configKeys.GetValue<bool>("CloudDeployed") ? (this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : default) : default;
-                }
-
-                return this.clientId.Value;
-            }
-        }
-
-        /// <summary>
-        /// The UserName.
-        /// </summary>
-        private new string UserName
-        {
-            get
-            {
-                if (string.IsNullOrEmpty(this.userName))
-                {
-                    this.userName = this.Request.Headers["username"].ToString();
-                }
-
-                return this.userName;
-            }
-        }
-
-        /// <summary>
-        /// The UserDsn.
-        /// </summary>
-        private string UserDsn
-        {
-            get
-            {
-                if (string.IsNullOrEmpty(this.userDsn))
-                {
-                    this.userDsn = this.Request.Headers["dsnname"].ToString();
-                }
-
-                return this.userDsn;
-            }
-        }
-
-        /// <summary>
         /// ITPACodeMappingAdaptor.
         /// </summary>
-        public ITPACodeMappingAdaptor tPACodeMapping;
+        private ITPACodeMappingAdaptor tPACodeMapping;
 
         /// <summary>
         /// ProcessCodeMappingAdaptor.
         /// </summary>
-        public ITPSProcessCodeMappingAdaptor ProcessCodeMappingAdaptor;
+        private ITPSProcessCodeMappingAdaptor processCodeMappingAdaptor;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ThirdPartySetupController"/> class.
         /// </summary>
         /// <param name="tPACodeMapping">tPACodeMapping.</param>
         /// <param name="processCodeMapping">processCodeMapping.</param>
-        /// <param name="configuration">configuration.</param>
-        /// <param name="connectionStringProvider">connectionStringProvider.</param>
+        /// <param name="sharedServices">The shared Services.</param>
         /// <param name="logger">logger.</param>
-        /// <param name="hostingEnv">hostingEnv.</param>
-        /// <param name="actionDescriptorProvider">actionDescriptorProvider.</param>
-        /// <param name="httpContextAccessor">httpContextAccessor.</param>
         /// <param name="commonService">The commonService.</param>
         public ThirdPartySetupController(
             ITPACodeMappingAdaptor tPACodeMapping,
             ITPSProcessCodeMappingAdaptor processCodeMapping,
-            IConfiguration configuration,
-            IConnectionStringProvider connectionStringProvider,
+            ISharedServices sharedServices,
             ILogger<ThirdPartySetupController> logger,
-            IWebHostEnvironment hostingEnv,
-            IActionDescriptorCollectionProvider actionDescriptorProvider,
-            IHttpContextAccessor httpContextAccessor,
-            IFileProvider fileProvider,
             ICommonService commonService)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider, commonService)
+            : base(sharedServices, commonService)
         {
             this.tPACodeMapping = tPACodeMapping;
-            this.configKeys = configuration;
-            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
-            this.httpContextAccessor = httpContextAccessor;
-            this.ProcessCodeMappingAdaptor = processCodeMapping;
+            this.processCodeMappingAdaptor = processCodeMapping;
         }
 
         /// <summary>
@@ -162,9 +77,9 @@ namespace Claims.UtilitiesAPI.Controllers
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.ClientId);
             try
             {
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
+                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings);
                 TPACodeMappingAdaptor tPACodeMappingAdaptor = new TPACodeMappingAdaptor();
-                tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.configKeys, this.connectionStringKeys);
+                tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.Configuration, this.ConnectionStrings);
                 this.tPACodeMapping = tPACodeMappingAdaptor;
                 xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForAllMappings();
                 bool returnStatus = this.tPACodeMapping.GetAvailableProcess(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
@@ -198,9 +113,9 @@ namespace Claims.UtilitiesAPI.Controllers
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.ClientId);
             try
             {
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
+                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings);
                 TPACodeMappingAdaptor tPACodeMappingAdaptor = new TPACodeMappingAdaptor();
-                tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.configKeys, this.connectionStringKeys);
+                tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.Configuration, this.ConnectionStrings);
                 this.tPACodeMapping = tPACodeMappingAdaptor;
                 xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForAdd(tpaInterface);
                 bool returnStatus = this.tPACodeMapping.AddNewProcess(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
@@ -238,9 +153,9 @@ namespace Claims.UtilitiesAPI.Controllers
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.ClientId);
             try
             {
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
+                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings);
                 TPACodeMappingAdaptor tPACodeMappingAdaptor = new TPACodeMappingAdaptor();
-                tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.configKeys, this.connectionStringKeys);
+                tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.Configuration, this.ConnectionStrings);
                 this.tPACodeMapping = tPACodeMappingAdaptor;
                 xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForDeletion(interfaceid);
                 bool returnStatus = this.tPACodeMapping.DeleteProcessMapping(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
@@ -279,26 +194,26 @@ namespace Claims.UtilitiesAPI.Controllers
             {
                 TPAProcessCodeMapping tPAProcessCodeMapping = new TPAProcessCodeMapping();
                 FormatThirdPartyMappings formatThirdPartyMappings = new FormatThirdPartyMappings();
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
+                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings);
                 TPSProcessCodeMappingAdaptor tPACodeMappingAdaptor = new TPSProcessCodeMappingAdaptor();
-                tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.configKeys, this.connectionStringKeys);
-                this.ProcessCodeMappingAdaptor = tPACodeMappingAdaptor;
+                tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.Configuration, this.ConnectionStrings);
+                this.processCodeMappingAdaptor = tPACodeMappingAdaptor;
                 xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForProcessName(processId);
                 bool bReturnStatus = false;
-                bool returnStatus = this.ProcessCodeMappingAdaptor.GetProcessName(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
+                bool returnStatus = this.processCodeMappingAdaptor.GetProcessName(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
                 if (returnStatus)
                 {
                     formatThirdPartyMappings.SetProcessTableName(xmlDocumentOut, ref tPAProcessCodeMapping);
                     xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForTableTypes();
                     xmlDocumentOut = new XmlDocument();
-                    bReturnStatus = this.ProcessCodeMappingAdaptor.GetTableDetails(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
+                    this.processCodeMappingAdaptor.GetTableDetails(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
                     formatThirdPartyMappings.FormatTablesDetails(xmlDocumentOut, ref tPAProcessCodeMapping);
                     xmlDocumentOut = new XmlDocument();
                     xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForTableMappings(processId);
-                    bReturnStatus = this.ProcessCodeMappingAdaptor.GetTableMapping(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
+                    bReturnStatus = this.processCodeMappingAdaptor.GetTableMapping(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
                     if (bReturnStatus)
                     {
-                        formatThirdPartyMappings.FormatProcessMappings(xmlDocumentOut, ref tPAProcessCodeMapping, this.Request, this.httpContextAccessor, this.configKeys);
+                        formatThirdPartyMappings.FormatProcessMappings(xmlDocumentOut, ref tPAProcessCodeMapping, this.Request, this.HttpContextAccessor, this.Configuration);
                     }
                 }
 
@@ -328,12 +243,12 @@ namespace Claims.UtilitiesAPI.Controllers
             {
                 TPAProcessCodeMapping tPAProcessCodeMapping = new TPAProcessCodeMapping();
                 FormatThirdPartyMappings formatThirdPartyMappings = new FormatThirdPartyMappings();
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
+                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings);
                 TPSProcessCodeMappingAdaptor tPACodeMappingAdaptor = new TPSProcessCodeMappingAdaptor();
-                tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.configKeys, this.connectionStringKeys);
-                this.ProcessCodeMappingAdaptor = tPACodeMappingAdaptor;
+                tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.Configuration, this.ConnectionStrings);
+                this.processCodeMappingAdaptor = tPACodeMappingAdaptor;
                 xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForDeletion(processId, processcode);
-                bool returnStatus = this.ProcessCodeMappingAdaptor.DeleteTableMapping(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
+                bool returnStatus = this.processCodeMappingAdaptor.DeleteTableMapping(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
                 if (returnStatus && businessAdaptorErrors.Count <= 0)
                 {
                     return this.Ok(true);
@@ -371,30 +286,30 @@ namespace Claims.UtilitiesAPI.Controllers
             try
             {
                 FormatThirdPartyMappings formatThirdPartyMappings = new FormatThirdPartyMappings();
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
+                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings);
                 TPSProcessCodeMappingAdaptor tPACodeMappingAdaptor = new TPSProcessCodeMappingAdaptor();
-                tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.configKeys, this.connectionStringKeys);
-                this.ProcessCodeMappingAdaptor = tPACodeMappingAdaptor;
+                tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.Configuration, this.ConnectionStrings);
+                this.processCodeMappingAdaptor = tPACodeMappingAdaptor;
                 xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForAdd(processId, progessMappings);
-                bool returnStatus = this.ProcessCodeMappingAdaptor.AddNewTableMapping(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
+                bool returnStatus = this.processCodeMappingAdaptor.AddNewTableMapping(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
                 if (returnStatus)
                 {
                     xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForProcessName(processId);
                     bool bReturnStatus = false;
-                    returnStatus = this.ProcessCodeMappingAdaptor.GetProcessName(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
+                    returnStatus = this.processCodeMappingAdaptor.GetProcessName(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
                     if (returnStatus)
                     {
                         formatThirdPartyMappings.SetProcessTableName(xmlDocumentOut, ref tPAProcessCodeMapping);
                         xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForTableTypes();
                         xmlDocumentOut = new XmlDocument();
-                        bReturnStatus = this.ProcessCodeMappingAdaptor.GetTableDetails(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
+                        this.processCodeMappingAdaptor.GetTableDetails(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
                         formatThirdPartyMappings.FormatTablesDetails(xmlDocumentOut, ref tPAProcessCodeMapping);
                         xmlDocumentOut = new XmlDocument();
                         xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForTableMappings(processId);
-                        bReturnStatus = this.ProcessCodeMappingAdaptor.GetTableMapping(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
+                        bReturnStatus = this.processCodeMappingAdaptor.GetTableMapping(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
                         if (bReturnStatus)
                         {
-                            formatThirdPartyMappings.FormatProcessMappings(xmlDocumentOut, ref tPAProcessCodeMapping, this.Request, this.httpContextAccessor, this.configKeys);
+                            formatThirdPartyMappings.FormatProcessMappings(xmlDocumentOut, ref tPAProcessCodeMapping, this.Request, this.HttpContextAccessor, this.Configuration);
                         }
                     }
 
@@ -426,9 +341,9 @@ namespace Claims.UtilitiesAPI.Controllers
             ThirdPartyProcess thirdPartyProcess = new ThirdPartyProcess();
             try
             {
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
+                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings);
                 TPACodeMappingAdaptor tPACodeMappingAdaptor = new TPACodeMappingAdaptor();
-                tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.configKeys, this.connectionStringKeys);
+                tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.Configuration, this.ConnectionStrings);
                 this.tPACodeMapping = tPACodeMappingAdaptor;
                 MappedCodesDetails mappedCodesDetails = new MappedCodesDetails();
                 xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForProcessTypes();
@@ -443,7 +358,7 @@ namespace Claims.UtilitiesAPI.Controllers
                     mappedCodesDetails.IsTpaProcess = true;
                     xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForTPATypes();
                     string sSelTPAType = string.Empty;
-                    bReturnStatus = this.tPACodeMapping.GetTPASystem(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
+                    this.tPACodeMapping.GetTPASystem(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
                     formatThirdPartyMappings.FormatTPASystem(xmlDocumentOut, ref mappedCodesDetails);
                     if (mappedCodesDetails.TPAImportNames != null && mappedCodesDetails.TPAImportNames.Count > 0)
                     {
@@ -457,7 +372,7 @@ namespace Claims.UtilitiesAPI.Controllers
 
                 thirdPartyProcess.ProcessNamesText = mappedCodesDetails.ProcessNames.FirstOrDefault().Label;
                 xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForCodeTypes(thirdPartyProcess);
-                bReturnStatus = this.tPACodeMapping.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
+                this.tPACodeMapping.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
                 formatThirdPartyMappings.FormatCodeTypes(xmlDocumentOut, ref mappedCodesDetails);
                 if (mappedCodesDetails.CodeType != null && mappedCodesDetails.CodeType.Count > 0)
                 {
@@ -469,7 +384,7 @@ namespace Claims.UtilitiesAPI.Controllers
                 }
 
                 xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForRMCodeTypes(thirdPartyProcess);
-                bReturnStatus = this.tPACodeMapping.GetRMCodeTypes(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
+                this.tPACodeMapping.GetRMCodeTypes(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
                 formatThirdPartyMappings.FormatRMCodeTypes(xmlDocumentOut, ref mappedCodesDetails);
                 if (mappedCodesDetails.RMCodeType != null && mappedCodesDetails.RMCodeType.Count > 0)
                 {
@@ -488,9 +403,9 @@ namespace Claims.UtilitiesAPI.Controllers
                 }
 
                 xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForAllMappings();
-                bReturnStatus = this.tPACodeMapping.GetAvailableProcess(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
+                this.tPACodeMapping.GetAvailableProcess(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
                 formatThirdPartyMappings.FormatProcessList(xmlDocumentOut, ref mappedCodesDetails);
-                formatThirdPartyMappings.AssignSelectedValues(ref mappedCodesDetails, this.Request, this.httpContextAccessor, this.configKeys);
+                formatThirdPartyMappings.AssignSelectedValues(ref mappedCodesDetails, this.Request, this.HttpContextAccessor, this.Configuration);
                 return this.Ok(mappedCodesDetails);
             }
             catch
@@ -518,9 +433,9 @@ namespace Claims.UtilitiesAPI.Controllers
             MappedCodesDetails mappedCodesDetails = new MappedCodesDetails();
             try
             {
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
+                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings);
                 TPACodeMappingAdaptor tPACodeMappingAdaptor = new TPACodeMappingAdaptor();
-                tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.configKeys, this.connectionStringKeys);
+                tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.Configuration, this.ConnectionStrings);
                 this.tPACodeMapping = tPACodeMappingAdaptor;
                 xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForProcessTypes();
 
@@ -577,7 +492,7 @@ namespace Claims.UtilitiesAPI.Controllers
                     formatThirdPartyMappings.FormatMappedCodesDetails(xmlDocumentOut, mappedCodesDetails.IsTpaProcess, ref mappedCodesDetails);
                 }
 
-                formatThirdPartyMappings.AssignSelectedValues(ref mappedCodesDetails, this.Request, this.httpContextAccessor, this.configKeys);
+                formatThirdPartyMappings.AssignSelectedValues(ref mappedCodesDetails, this.Request, this.HttpContextAccessor, this.Configuration);
             }
             catch
             {
@@ -607,9 +522,9 @@ namespace Claims.UtilitiesAPI.Controllers
             MappedCodesDetails mappedCodesDetails = new MappedCodesDetails();
             try
             {
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
+                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings);
                 TPACodeMappingAdaptor tPACodeMappingAdaptor = new TPACodeMappingAdaptor();
-                tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.configKeys, this.connectionStringKeys);
+                tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.Configuration, this.ConnectionStrings);
                 this.tPACodeMapping = tPACodeMappingAdaptor;
                 xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForProcessTypes();
                 this.tPACodeMapping.GetProcessTypes(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
@@ -654,7 +569,7 @@ namespace Claims.UtilitiesAPI.Controllers
                     formatThirdPartyMappings.FormatMappedCodesDetails(xmlDocumentOut, mappedCodesDetails.IsTpaProcess, ref mappedCodesDetails);
                 }
 
-                formatThirdPartyMappings.AssignSelectedValues(ref mappedCodesDetails, this.Request, this.httpContextAccessor, this.configKeys);
+                formatThirdPartyMappings.AssignSelectedValues(ref mappedCodesDetails, this.Request, this.HttpContextAccessor, this.Configuration);
             }
             catch
             {
@@ -685,9 +600,9 @@ namespace Claims.UtilitiesAPI.Controllers
             MappedCodesDetails mappedCodesDetails = new MappedCodesDetails();
             try
             {
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
+                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings);
                 TPACodeMappingAdaptor tPACodeMappingAdaptor = new TPACodeMappingAdaptor();
-                tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.configKeys, this.connectionStringKeys);
+                tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.Configuration, this.ConnectionStrings);
                 this.tPACodeMapping = tPACodeMappingAdaptor;
                 xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForProcessTypes();
                 this.tPACodeMapping.GetProcessTypes(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
@@ -729,7 +644,7 @@ namespace Claims.UtilitiesAPI.Controllers
                     formatThirdPartyMappings.FormatMappedCodesDetails(xmlDocumentOut, mappedCodesDetails.IsTpaProcess, ref mappedCodesDetails);
                 }
 
-                formatThirdPartyMappings.AssignSelectedValues(ref mappedCodesDetails, this.Request, this.httpContextAccessor, this.configKeys);
+                formatThirdPartyMappings.AssignSelectedValues(ref mappedCodesDetails, this.Request, this.HttpContextAccessor, this.Configuration);
             }
             catch
             {
@@ -760,9 +675,9 @@ namespace Claims.UtilitiesAPI.Controllers
             MappedCodesDetails mappedCodesDetails = new MappedCodesDetails();
             try
             {
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
+                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings);
                 TPACodeMappingAdaptor tPACodeMappingAdaptor = new TPACodeMappingAdaptor();
-                tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.configKeys, this.connectionStringKeys);
+                tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.Configuration, this.ConnectionStrings);
                 this.tPACodeMapping = tPACodeMappingAdaptor;
                 xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForProcessTypes();
                 this.tPACodeMapping.GetProcessTypes(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
@@ -797,7 +712,7 @@ namespace Claims.UtilitiesAPI.Controllers
                     formatThirdPartyMappings.FormatMappedCodesDetails(xmlDocumentOut, mappedCodesDetails.IsTpaProcess, ref mappedCodesDetails);
                 }
 
-                formatThirdPartyMappings.AssignSelectedValues(ref mappedCodesDetails, this.Request, this.httpContextAccessor, this.configKeys);
+                formatThirdPartyMappings.AssignSelectedValues(ref mappedCodesDetails, this.Request, this.HttpContextAccessor, this.Configuration);
             }
             catch
             {
@@ -822,9 +737,9 @@ namespace Claims.UtilitiesAPI.Controllers
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.ClientId);
             try
             {
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
+                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings);
                 TPACodeMappingAdaptor tPACodeMappingAdaptor = new TPACodeMappingAdaptor();
-                tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.configKeys, this.connectionStringKeys);
+                tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.Configuration, this.ConnectionStrings);
                 this.tPACodeMapping = tPACodeMappingAdaptor;
                 xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForSave(mappedCodes);
                 bool returnStatus = this.tPACodeMapping.SaveTPACodeInfo(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);
@@ -865,9 +780,9 @@ namespace Claims.UtilitiesAPI.Controllers
             {
                 bool returnStatus = false;
                 FormatThirdPartyMappings formatThirdPartyMappings = new FormatThirdPartyMappings();
-                UserLogin objUserLogin = new UserLogin(this.UserName, this.UserDsn, this.ClientId, this.configKeys, this.connectionStringKeys);
+                UserLogin objUserLogin = new UserLogin(this.UserName, this.DSNName, this.ClientId, this.Configuration, this.ConnectionStrings);
                 TPACodeMappingAdaptor tPACodeMappingAdaptor = new TPACodeMappingAdaptor();
-                tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.configKeys, this.connectionStringKeys);
+                tPACodeMappingAdaptor.SetSecurityInfo(objUserLogin, this.ClientId, this.Configuration, this.ConnectionStrings);
                 this.tPACodeMapping = tPACodeMappingAdaptor;
                 xmlTemplate = ThirdPartySetupHelper.GetMessageTemplateForMappingDeletion(processid, recordid);
                 returnStatus = this.tPACodeMapping.DeleteTPACodeMapping(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors);

@@ -4,6 +4,7 @@
 namespace ClaimsUtilitiesFLMaxRateTestProject
 {
     using System.Collections.Generic;
+    using Claims.Core;
     using Claims.Models;
     using Claims.Security;
     using Microsoft.AspNetCore.Hosting;
@@ -84,8 +85,14 @@ namespace ClaimsUtilitiesFLMaxRateTestProject
             UserLogin userLoginMock = new UserLogin(0, this.mockConfiguration.Object, connectionStrings);
             context.Items.Add("UserLogin", userLoginMock);
             Mock<ICommonService> commonServiceMock = new Mock<ICommonService>();
+            Mock<ISharedServices> mockSharedservices = new Mock<ISharedServices>();
+            mockSharedservices.Setup(x => x.Configuration).Returns(this.mockConfiguration.Object);
+            mockSharedservices.Setup(x => x.ConnectionStringProvider).Returns(this.mockConnectionStringsProvider.Object);
+            mockSharedservices.Setup(x => x.HttpContextAccessor).Returns(this.mockIHttpContextAccessor.Object);
+            mockSharedservices.Setup(x => x.WebHostEnvironment).Returns(this.hostingEnv.Object);
+            mockSharedservices.Setup(x => x.ActionDescriptorCollectionProvider).Returns(this.actionDescriptorProvider.Object);
             this.controller = new FLMaxRateController(
-                this.iFLMaxRateSetup.Object, this.mockConfiguration.Object, this.mockConnectionStringsProvider.Object, this.mockIHttpContextAccessor.Object, this.hostingEnv.Object, this.actionDescriptorProvider.Object, commonServiceMock.Object)
+                this.iFLMaxRateSetup.Object, mockSharedservices.Object, commonServiceMock.Object)
             {
                 ControllerContext = new ControllerContext()
                 {

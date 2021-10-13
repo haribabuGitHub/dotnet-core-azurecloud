@@ -5,19 +5,17 @@
 namespace Utilities.API.Controllers
 {
     using System;
-    using System.Collections.Generic;
     using Claims.Core.Handlers.AccessHandler;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
-    using Utilities.Application.Models.Global360;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.AspNetCore.Routing;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
     using Utilities.Application;
+    using Utilities.Application.Models.Global360;
 
     /// <summary>
     /// The Global360Controller.

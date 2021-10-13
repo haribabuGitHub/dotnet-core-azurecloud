@@ -157,7 +157,6 @@ namespace Utilities.Infrastructure.Common
                 m_LangCode = userLogin.objUser.NlsCode;
                 m_ConfigKeys = configJson;
                 m_ConnectionStringKeys = ConnectionStringKeys;
-                //RMConfigurationManager.GetPaperVisionSettings(m_connectionString, m_ClientId); To Do .NET Core Implementation //To do - >Net Core implementaion
             }
         } 
     }

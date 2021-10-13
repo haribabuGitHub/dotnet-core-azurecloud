@@ -5,13 +5,9 @@
 namespace Utilities.API.Controllers
 {
     using System;
+    using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
-    using Claims.Models;
-    using Microsoft.AspNetCore.Hosting;
-    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.AspNetCore.Mvc.Infrastructure;
-    using Microsoft.Extensions.Configuration;
     using Utilities.API.Helpers;
     using Utilities.Application.Models;
     using Utilities.Infrastructure.Interfaces;
@@ -29,31 +25,15 @@ namespace Utilities.API.Controllers
         private readonly IFroiPreparerInfoAdaptor froiPreparerInfoAdaptor;
 
         /// <summary>
-        /// configKeys.
-        /// </summary>
-        private readonly IConfiguration configKeys;
-
-        /// <summary>
-        /// Connection String List.
-        /// </summary>
-        private readonly ConnectionStrings connectionStringKeys;
-
-        /// <summary>
         /// Initializes a new instance of the <see cref="FroiPreparerInfoController"/> class.
         /// </summary>
         /// <param name="froiPreparerInfoAdaptor">The froiPreparerInfoAdaptor.</param>
-        /// <param name="httpContextAccessor">The httpContextAccessor.</param>
-        /// <param name="configuration">The configuration.</param>
-        /// <param name="connectionStringProvider">The connectionStringProvider.</param>
-        /// <param name="hostingEnv">The hostingEnv.</param>
-        /// <param name="actionDescriptorProvider">The actionDescriptorProvider.</param>
+        /// <param name="sharedServices">The shared services.</param>
         /// <param name="commonService">The commonService.</param>
-        public FroiPreparerInfoController(IFroiPreparerInfoAdaptor froiPreparerInfoAdaptor, IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, ICommonService commonService)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, null, commonService)
+        public FroiPreparerInfoController(IFroiPreparerInfoAdaptor froiPreparerInfoAdaptor, ISharedServices sharedServices, ICommonService commonService)
+            : base(sharedServices, commonService)
         {
             this.froiPreparerInfoAdaptor = froiPreparerInfoAdaptor ?? throw new ArgumentNullException(nameof(froiPreparerInfoAdaptor));
-            this.configKeys = configuration;
-            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
         }
 
         /// <summary>
@@ -80,7 +60,7 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult SaveFROIPreparerDetails([FromBody] FroiPreparerDetails objPreparerdetails)
         {
-            return new OkObjectResult(new FroiPreparerInfoHelper().SaveFROIPreparerInfo(this.UserLogin, this.configKeys, this.connectionStringKeys, this.froiPreparerInfoAdaptor, objPreparerdetails));
+            return new OkObjectResult(new FroiPreparerInfoHelper().SaveFROIPreparerInfo(this.UserLogin, this.Configuration, this.ConnectionStrings, this.froiPreparerInfoAdaptor, objPreparerdetails));
         }
     }
 }

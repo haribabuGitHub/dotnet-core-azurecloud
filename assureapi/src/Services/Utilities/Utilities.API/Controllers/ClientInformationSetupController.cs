@@ -7,6 +7,7 @@ namespace Utilities.API.Controllers
     using System;
     using System.Collections.Generic;
     using Claims.Common;
+    using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
     using Claims.ExceptionTypes;
     using Claims.Models;
@@ -34,38 +35,15 @@ namespace Utilities.API.Controllers
         private readonly IClientInformationSetup clientInformationSetup;
 
         /// <summary>
-        /// the httpContextAccessor.
-        /// </summary>
-        private readonly IHttpContextAccessor httpContextAccessor;
-
-        /// <summary>
-        /// AppSetting Keys.
-        /// </summary>
-        private readonly IConfiguration configKeys;
-
-        /// <summary>
-        /// Connection String List.
-        /// </summary>
-        private readonly ConnectionStrings connectionStringKeys;
-
-        /// <summary>
         /// Initializes a new instance of the <see cref="ClientInformationSetupController"/> class.
         /// </summary>
         /// <param name="clientInformationSetup">Client Information Setup.</param>
-        /// <param name="configuration">configuration.</param>
-        /// <param name="connectionStringProvider">connectionStringProvider.</param>
-        /// <param name="hostingEnv">hostingEnv.</param>
-        /// <param name="actionDescriptorProvider">actionDescriptorProvider.</param>
-        /// <param name="httpContextAccessor">httpContextAccessor.</param>
-        /// <param name="fileProvider">fileProvider.</param>
+        /// <param name="sharedServices">the shared services.</param>
         /// <param name="commonService">the commonservice.</param>
-        public ClientInformationSetupController(IClientInformationSetup clientInformationSetup, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, IHttpContextAccessor httpContextAccessor, ICommonService commonService)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, null, commonService)
+        public ClientInformationSetupController(IClientInformationSetup clientInformationSetup, ISharedServices sharedServices, ICommonService commonService)
+            : base(sharedServices, commonService)
         {
             this.clientInformationSetup = clientInformationSetup ?? throw new ArgumentNullException(nameof(clientInformationSetup));
-            this.configKeys = configuration;
-            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
-            this.httpContextAccessor = httpContextAccessor;
         }
 
         /// <summary>
@@ -84,7 +62,7 @@ namespace Utilities.API.Controllers
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
-            new ClientInformationSetup().LoadData(this.UserLogin, this.configKeys, clientInformation, this.AuthenticationToken, this.connectionStringKeys);
+            new ClientInformationSetup().LoadData(this.UserLogin, this.Configuration, clientInformation, this.AuthenticationToken, this.ConnectionStrings);
             return new OkObjectResult(clientInformation);
         }
 
@@ -119,10 +97,10 @@ namespace Utilities.API.Controllers
         {
             string format = "all";
             MmseaMedicare mmseaMedicare = new MmseaMedicare();
-            List<CmmseaModel> lstMMSEAMedicare = this.clientInformationSetup.GetMMSEAMedicareList(this.UserLogin, this.configKeys, this.connectionStringKeys);
+            List<CmmseaModel> lstMMSEAMedicare = this.clientInformationSetup.GetMMSEAMedicareList(this.UserLogin, this.Configuration, this.ConnectionStrings);
             mmseaMedicare.Embedded = new MmseaMedicareList() { MMSEAList = lstMMSEAMedicare };
             int count = lstMMSEAMedicare != null && lstMMSEAMedicare.Count > 0 ? mmseaMedicare.Embedded.MMSEAList.Count : 0;
-            mmseaMedicare.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), 0, count, this.httpContextAccessor, count, this.configKeys, format);
+            mmseaMedicare.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), 0, count, this.HttpContextAccessor, count, this.Configuration, format);
             return new OkObjectResult(mmseaMedicare);
         }
 
@@ -136,7 +114,7 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult AddMMSEAMedicare([FromBody] CmmseaModel cmmseaModel)
         {
-            bool success = this.clientInformationSetup.CreateMMSEAMedicareList(cmmseaModel, this.UserLogin, this.configKeys, this.connectionStringKeys);
+            bool success = this.clientInformationSetup.CreateMMSEAMedicareList(cmmseaModel, this.UserLogin, this.Configuration, this.ConnectionStrings);
             return new OkObjectResult(success);
         }
 
@@ -152,7 +130,7 @@ namespace Utilities.API.Controllers
         public IActionResult UpdateMMSEAMedicare([FromBody] CmmseaModel cmmseaModel, [FromRoute] int rowId)
         {
             cmmseaModel.EntMMSEARowID = rowId;
-            bool success = this.clientInformationSetup.SaveMMSEAMedicareList(cmmseaModel, this.UserLogin, this.configKeys, this.connectionStringKeys);
+            bool success = this.clientInformationSetup.SaveMMSEAMedicareList(cmmseaModel, this.UserLogin, this.Configuration, this.ConnectionStrings);
             return new OkObjectResult(success);
         }
 
@@ -166,7 +144,7 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult DeleteMMSEAMedicare([FromRoute] int rowId)
         {
-            bool success = this.clientInformationSetup.DeleteMMSEAMedicareRow(rowId, this.UserLogin, this.configKeys, this.connectionStringKeys);
+            bool success = this.clientInformationSetup.DeleteMMSEAMedicareRow(rowId, this.UserLogin, this.Configuration, this.ConnectionStrings);
             return new OkObjectResult(success);
         }
     }

@@ -4,6 +4,7 @@
 
 namespace ClaimsUtilitiesQueryDesignerTestProject
 {
+    using Claims.Core;
     using Claims.Models;
     using Claims.Security;
     using Microsoft.AspNetCore.Hosting;
@@ -72,7 +73,14 @@ namespace ClaimsUtilitiesQueryDesignerTestProject
             UserLogin userLoginMock = new UserLogin(0, this.mockConfiguration.Object, connectionStrings);
             context.Items.Add("UserLogin", userLoginMock);
 
-            this.controller = new QueryDesignerController(this.queryDesignerAdaptor.Object, this.searchWizardAdaptor.Object, this.mockIHttpContextAccessor.Object, this.mockConfiguration.Object, this.mockConnectionStringsProvider.Object, this.hostingEnv.Object, this.actionDescriptorProvider.Object, this.logger.Object, null, commonServiceMock.Object)
+            Mock<ISharedServices> mockSharedservices = new Mock<ISharedServices>();
+            mockSharedservices.Setup(x => x.Configuration).Returns(this.mockConfiguration.Object);
+            mockSharedservices.Setup(x => x.ConnectionStringProvider).Returns(this.mockConnectionStringsProvider.Object);
+            mockSharedservices.Setup(x => x.HttpContextAccessor).Returns(this.mockIHttpContextAccessor.Object);
+            mockSharedservices.Setup(x => x.WebHostEnvironment).Returns(this.hostingEnv.Object);
+            mockSharedservices.Setup(x => x.ActionDescriptorCollectionProvider).Returns(this.actionDescriptorProvider.Object);
+
+            this.controller = new QueryDesignerController(this.queryDesignerAdaptor.Object, this.searchWizardAdaptor.Object, mockSharedservices.Object, this.logger.Object, commonServiceMock.Object)
             {
                 ControllerContext = new ControllerContext()
                 {

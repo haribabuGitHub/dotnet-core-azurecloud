@@ -1,22 +1,23 @@
 namespace Utilities.Infrastructure
 {
+    using Claims.Common;
+    using Claims.ExceptionTypes;
+    using Claims.Models;
+    using Claims.Security;
+    using Microsoft.Extensions.Configuration;
+    using NetCore.AutoRegisterDi;
     using System;
     using System.Xml;
     using Utilities.Infrastructure.Common;
-    using Utilities.Infrastructure.UtilitiesAdaptor;
-    using Claims.Common;
-    using Claims.ExceptionTypes;
-    using Claims.Security;
-    using Microsoft.Extensions.Configuration;
-    using Claims.Models;
     using Utilities.Infrastructure.Interfaces;
-
+    using Utilities.Infrastructure.UtilitiesAdaptor;
 
     /// <summary>	
     ///	This class is used to call the application layer component for RM Utilities
     ///	which implements the functionality of Query Designer Form.
     /// </summary>
-    public class QueryDesignerAdaptor:BusinessAdaptorBase, IQueryDesignerAdaptor
+    [RegisterAsTransient]
+    public class QueryDesignerAdaptor : BusinessAdaptorBase, IQueryDesignerAdaptor
 	{
 		#region Constructor
 		/// <summary>

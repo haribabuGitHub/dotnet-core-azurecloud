@@ -201,7 +201,7 @@ namespace Claims.CodesAPI.Controllers
                 {
                     userid = this.UserLogin.UserId,
                     OrgSec = this.UserLogin.objRiskmasterDatabase.OrgSecFlag,
-                    bIsMobileAdjuster = p_objRequest.bIsMobileAdjuster,
+                    bIsMobileAdjuster = p_objRequest.IsMobileAdjuster,
                     DBID = this.UserLogin.objRiskmasterDatabase.DataSourceId.ToString(),
                 };
                 string tempTableName = !string.IsNullOrEmpty(p_objRequest.TableName) ? p_objRequest.TableName.Replace("'", "''") : string.Empty;

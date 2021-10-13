@@ -18,6 +18,7 @@ namespace Claims.CommonAPI
  
         public static IHostBuilder CreateHostBuilder(string[] args, IConfiguration configuration) =>
             Host.CreateDefaultBuilder(args)
+            .UseDefaultServiceProvider((context, options)=> { options.ValidateScopes = true; })
                 .ConfigureWebHostDefaults(webBuilder =>
                 {
                     webBuilder.UseStartup<Startup>().UseConfiguration(configuration);

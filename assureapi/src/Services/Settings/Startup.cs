@@ -43,7 +43,7 @@ namespace SharedFileAPI
         /// <param name="services">Service collection interface.</param>
         public void ConfigureServices(IServiceCollection services)
         {
-            services.AddTransient<IHelper, Helper>();
+            services.AddTransient<ISettingsHelper, SettingsHelper>();
             services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
         }
 

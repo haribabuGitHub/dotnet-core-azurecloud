@@ -5,14 +5,9 @@
 namespace Utilities.API.Controllers
 {
     using System;
+    using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
-    using Claims.Models;
-    using Microsoft.AspNetCore.Hosting;
-    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.AspNetCore.Mvc.Infrastructure;
-    using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.FileProviders;
     using Microsoft.Extensions.Logging;
     using Utilities.API.Helpers.QueryDesigner;
     using Utilities.Application.Models.QueryDesigner;
@@ -31,16 +26,7 @@ namespace Utilities.API.Controllers
         /// </summary>
         private readonly ILogger<QueryDesignerController> logger;
         private readonly IQueryDesignerAdaptor queryDesignerAdaptor;
-
         private readonly ISearchWizardAdaptor searchWizardAdaptor;
-
-        private readonly IConfiguration configKeys;
-
-        /// <summary>
-        /// Connection String List.
-        /// </summary>
-        private readonly ConnectionStrings connectionStringKeys;
-
         private readonly string pageId = "255";
 
         /// <summary>
@@ -48,23 +34,14 @@ namespace Utilities.API.Controllers
         /// </summary>
         /// <param name="queryDesignerAdaptor">The queryDesignerAdaptor.</param>
         /// <param name="searchWizardAdaptor">The searchWizardAdaptor.</param>
-        /// <param name="httpContextAccessor">The httpContextAccessor.</param>
-        /// <param name="configuration">The configuration.</param>
-        /// <param name="connectionStringProvider">The connectionStringProvider.</param>
-        /// <param name="hostingEnv">The hostingEnv.</param>
-        /// <param name="actionDescriptorProvider">The actionDescriptorProvider.</param>
+        /// <param name="sharedServices">The shared services.</param>
         /// <param name="logger">Logger.</param>
-        /// <param name="fileProvider">The fileProvider.</param>
-        /// <param name="commonService">The commonService.</param>
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Constructor has 10 parameters, which is greater than the 7 authorized.", Justification = "Don't count base constructor parameter in the threshold.")]
-        public QueryDesignerController(IQueryDesignerAdaptor queryDesignerAdaptor, ISearchWizardAdaptor searchWizardAdaptor, IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, ILogger<QueryDesignerController> logger, IFileProvider fileProvider, ICommonService commonService)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider, commonService)
+        /// <param name="commonService">The common service.</param>
+        public QueryDesignerController(IQueryDesignerAdaptor queryDesignerAdaptor, ISearchWizardAdaptor searchWizardAdaptor, ISharedServices sharedServices, ILogger<QueryDesignerController> logger, ICommonService commonService)
+            : base(sharedServices, commonService)
         {
             this.queryDesignerAdaptor = queryDesignerAdaptor ?? throw new ArgumentNullException(nameof(queryDesignerAdaptor));
             this.searchWizardAdaptor = searchWizardAdaptor ?? throw new ArgumentNullException(nameof(searchWizardAdaptor));
-
-            this.configKeys = configuration;
-            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.logger = logger;
         }
 
@@ -85,7 +62,7 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetQueryDesignerList()
         {
-            QuerySearchListResponse querySearchListResponse = QueryDesignerHelper.GetQuerySearchList(this.UserLogin, this.configKeys, this.connectionStringKeys, this.queryDesignerAdaptor, this.pageId);
+            QuerySearchListResponse querySearchListResponse = QueryDesignerHelper.GetQuerySearchList(this.UserLogin, this.Configuration, this.ConnectionStrings, this.queryDesignerAdaptor, this.pageId);
             if (this.UserLogin.objRiskmasterDatabase.ConnectionString != string.Empty)
             {
                 querySearchListResponse.Options = this.CreateAccessLinks(string.Empty);
@@ -105,7 +82,7 @@ namespace Utilities.API.Controllers
         public IActionResult DeleteSearchView([FromRoute]string searchViewId)
         {
             bool success;
-            success = QueryDesignerHelper.DeleteSearch(this.UserLogin, this.configKeys, this.connectionStringKeys, this.queryDesignerAdaptor, searchViewId);
+            success = QueryDesignerHelper.DeleteSearch(this.UserLogin, this.Configuration, this.ConnectionStrings, this.queryDesignerAdaptor, searchViewId);
             return this.Ok(success);
         }
 
@@ -124,7 +101,7 @@ namespace Utilities.API.Controllers
                 return this.Ok(null);
             }
 
-            Document searchWizard = SearchWizardHelper.GetQuerySearchStep1(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.searchWizardAdaptor, this.LanguageCode, searchViewId);
+            Document searchWizard = SearchWizardHelper.GetQuerySearchStep1(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.searchWizardAdaptor, this.LanguageCode, searchViewId);
             return this.Ok(searchWizard);
         }
 
@@ -140,8 +117,8 @@ namespace Utilities.API.Controllers
         public IActionResult GetQueryDesignerStep2([FromRoute]string searchViewId, SearchStepInput searchStepInput)
         {
             searchStepInput.View = searchViewId;
-            Document searchWizard = SearchWizardHelper.GetQuerySearchStep2(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.searchWizardAdaptor, this.LanguageCode, searchStepInput);
-            SearchWizardHelper.LoadDropDownLists(searchWizard, this.UserLogin, this.configKeys, this.AuthenticationToken, this.logger);
+            Document searchWizard = SearchWizardHelper.GetQuerySearchStep2(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.searchWizardAdaptor, this.LanguageCode, searchStepInput);
+            SearchWizardHelper.LoadDropDownLists(searchWizard, this.UserLogin, this.Configuration, this.AuthenticationToken, this.logger);
             return this.Ok(searchWizard);
         }
 
@@ -155,7 +132,7 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetQueryDesignerStep4([FromRoute]string searchViewId)
         {
-            Document querySearchListResponse = SearchWizardHelper.GetQuerySearchStep4(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.searchWizardAdaptor,  this.LanguageCode, searchViewId);
+            Document querySearchListResponse = SearchWizardHelper.GetQuerySearchStep4(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.searchWizardAdaptor,  this.LanguageCode, searchViewId);
             return this.Ok(querySearchListResponse);
         }
 
@@ -170,7 +147,7 @@ namespace Utilities.API.Controllers
         public IActionResult GetAdminTrackingStep([FromRoute]string searchViewId, SearchStepInput searchStepInput)
         {
             searchStepInput.View = searchViewId;
-            Document querySearchListResponse = SearchWizardHelper.GetAdminTrackingStep(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.searchWizardAdaptor, this.LanguageCode,  searchStepInput);
+            Document querySearchListResponse = SearchWizardHelper.GetAdminTrackingStep(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.searchWizardAdaptor, this.LanguageCode,  searchStepInput);
             return this.Ok(querySearchListResponse);
         }
 
@@ -189,7 +166,7 @@ namespace Utilities.API.Controllers
                 return this.Ok(false);
             }
 
-            Document searchWizard = SearchWizardHelper.SearchSave(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.searchWizardAdaptor, this.LanguageCode, searchStepInput);
+            Document searchWizard = SearchWizardHelper.SearchSave(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.searchWizardAdaptor, this.LanguageCode, searchStepInput);
             return this.Ok(searchWizard);
         }
 
@@ -208,7 +185,7 @@ namespace Utilities.API.Controllers
                 return this.Ok(null);
             }
 
-            SearchStepInput searchWizard = SearchWizardHelper.GetSearchStepDetails(this.UserLogin, this.ClientId, this.configKeys, this.connectionStringKeys, this.searchWizardAdaptor, this.LanguageCode, searchViewId);
+            SearchStepInput searchWizard = SearchWizardHelper.GetSearchStepDetails(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.searchWizardAdaptor, this.LanguageCode, searchViewId);
             return this.Ok(searchWizard);
         }
     }

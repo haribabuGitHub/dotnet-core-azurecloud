@@ -21,10 +21,10 @@
             string convertedAspx = "";
             StringBuilder ConvertedAspx = new StringBuilder(convertedAspx);
             XmlDocument ViewXml = new XmlDocument();
-            string viewXml = request.viewXml;
-            bool bReadOnly = request.breadonly;
-            bool bTopDown = request.bTopDown;
-            string divName = request.divName;
+            string viewXml = request.ViewXml;
+            bool bReadOnly = request.IsReadOnly;
+            bool bTopDown = request.IsTopDown;
+            string divName = request.DivName;
             ViewXml.LoadXml(viewXml);
 			try
 			{
@@ -32,7 +32,7 @@
                 objPowerViewUpgrade = new PowerViewUpgrade(base.ClientId, configKeys, connectionStringKeys);
                 objPowerViewUpgrade.UpgradeXmlTagToAspxForm(bReadOnly,bTopDown,ViewXml,divName,out ConvertedAspx);
                 convertedAspx = ConvertedAspx.ToString();
-                objReturn.convertedAspx = convertedAspx;
+                objReturn.ConvertedAspx = convertedAspx;
 				return true;
 
 			}
@@ -55,12 +55,12 @@
         public bool FetchJurisdictionalData(PVUpgradeData request, out PVUpgradeData objReturn, ref BusinessAdaptorErrors p_objErrOut)
         {
             string jurisdictionalAspx = "";
-            int stateID = request.stateID;
+            int stateID = request.StateId;
             objReturn = new PVUpgradeData();
             try
             {
                 PowerViewUpgrade.FetchJurisdictionalData(stateID, DSNID, out jurisdictionalAspx, base.ClientId, configKeys, connectionStringKeys);
-                objReturn.jurisdictionalAspx = jurisdictionalAspx;
+                objReturn.JurisdictionalAspx = jurisdictionalAspx;
                 return true;
 
             }

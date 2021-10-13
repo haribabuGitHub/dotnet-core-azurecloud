@@ -1,21 +1,17 @@
-﻿namespace Utilities.API.Controllers
+﻿// <copyright file="UtilitiesController.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
+namespace Utilities.API.Controllers
 {
     using System;
-    using System.Collections.Generic;
-    using Claims.Common;
-    using System.Linq;
-    using System.Net.Http;
     using System.Threading.Tasks;
-    using Claims.Models;
+    using Claims.Common;
+    using Claims.Core;
+    using Claims.ExceptionTypes;
+    using Microsoft.AspNetCore.Mvc;
     using Utilities.API.Helpers;
     using Utilities.Application.Models;
-    using Microsoft.AspNetCore.Hosting;
-    using Microsoft.AspNetCore.Http;
-    using Microsoft.AspNetCore.Mvc;
-    using Microsoft.AspNetCore.Mvc.Infrastructure;
-    using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.FileProviders;
-    using Claims.ExceptionTypes;
 
     /// <summary>
     /// UtilitiesController Controller.
@@ -25,43 +21,13 @@
     public class UtilitiesController : NonFdmBaseController
     {
         /// <summary>
-        /// AppSetting Keys.
-        /// </summary>
-        private readonly IConfiguration configKeys;
-
-        /// <summary>
-        /// Connection String List.
-        /// </summary>
-        private readonly ConnectionStrings connectionStringKeys;
-
-        private readonly IHttpContextAccessor httpContextAccessor;
-
-        private readonly IWebHostEnvironment hostingEnv;
-
-        /// <summary>
         /// Initializes a new instance of the <see cref="UtilitiesController"/> class.
         /// </summary>
-        /// <param name="configuration">configuration.</param>
-        /// <param name="connectionStringProvider">connectionStringProvider.</param>
-        /// <param name="hostingEnv">hostingEnv.</param>
-        /// <param name="actionDescriptorProvider">actionDescriptorProvider.</param>
-        /// <param name="httpContextAccessor">httpContextAccessor.</param>
-        /// <param name="fileProvider">File provider.</param>
+        /// <param name="sharedServices">The shared services.</param>
         /// <param name="commonService">The commonService.</param>
-        public UtilitiesController(
-            IConfiguration configuration,
-            IConnectionStringProvider connectionStringProvider,
-            IWebHostEnvironment hostingEnv,
-            IActionDescriptorCollectionProvider actionDescriptorProvider,
-            IHttpContextAccessor httpContextAccessor,
-            IFileProvider fileProvider,
-            ICommonService commonService)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider, commonService)
+        public UtilitiesController(ISharedServices sharedServices, ICommonService commonService)
+            : base(sharedServices, commonService)
         {
-            this.configKeys = configuration;
-            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
-            this.httpContextAccessor = httpContextAccessor;
-            this.hostingEnv = hostingEnv;
         }
 
         /// <summary>
@@ -76,8 +42,8 @@
             MenuList menuList = null;
             try
             {
-                menuList = objHelper.GetMenu(this.hostingEnv, this.UserLogin, this.configKeys, this.connectionStringKeys);
-                menuList.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), 0, menuList.Embedded.MenuList.Count, this.httpContextAccessor, menuList.Embedded.MenuList.Count, this.configKeys);
+                menuList = objHelper.GetMenu(this.HostEnvironment, this.UserLogin, this.Configuration, this.ConnectionStrings);
+                menuList.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), 0, menuList.Embedded.MenuList.Count, this.HttpContextAccessor, menuList.Embedded.MenuList.Count, this.Configuration);
             }
             catch (Exception ex)
             {

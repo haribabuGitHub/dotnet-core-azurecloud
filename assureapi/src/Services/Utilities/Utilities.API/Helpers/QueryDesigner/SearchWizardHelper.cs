@@ -221,7 +221,7 @@ namespace Utilities.API.Helpers.QueryDesigner
             catch (Exception ex)
             {
                 logger.LogError(ex, ex.Message);
-                APIMessage objApiMessage = new APIMessage
+                ApiMessage objApiMessage = new ApiMessage
                 {
                     Message = ex.Message,
                     Type = MessageType.ERROR,
@@ -507,7 +507,7 @@ namespace Utilities.API.Helpers.QueryDesigner
             }
             else
             {
-                APIMessage objApiMessage = new APIMessage
+                ApiMessage objApiMessage = new ApiMessage
                 {
                     Message = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ? Globalization.GetString("ResourceAPI.Get", objUserLogin.ClientId, objUserLogin.objUser.NlsCode.ToString()) + " - " + response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result,
                     Type = MessageType.ERROR,

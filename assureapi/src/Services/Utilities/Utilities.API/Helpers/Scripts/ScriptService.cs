@@ -5,11 +5,13 @@
     using System.IO;
     using System.Linq;
     using System.Xml.Linq;
-    using Utilities.Application.Models.Scripts;
-    using Utilities.Application;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
+    using NetCore.AutoRegisterDi;
+    using Utilities.Application;
+    using Utilities.Application.Models.Scripts;
 
+    [RegisterAsTransient]
     public class ScriptService : IScriptService
     {
         private XDocument xDoc;

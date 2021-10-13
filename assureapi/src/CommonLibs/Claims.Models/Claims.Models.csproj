@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+    <PackageTags></PackageTags>
+    <PackageReleaseNotes></PackageReleaseNotes>
+    <Company>DXC Technology</Company>
+    <Authors>DXC Technology</Authors>
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    <Version>21.2.0</Version>
+    <Copyright>© DXC Technology</Copyright>
+    <Description>Claims.Models encapsulates the properties, attributes and enums related to claims microservice and applications.</Description>
+    <NeutralLanguage></NeutralLanguage>
+    <CodeAnalysisRuleSet>..\..\.sonarlint\cfmanagercsharp.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="..\..\.sonarlint\cfmanager\CSharp\SonarLint.xml" Link="SonarLint.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MongoDB.Bson" Version="2.10.4" />
+    <PackageReference Include="Newtonsoft.Json" Version="12.0.3" />
+  </ItemGroup>
+
+</Project>

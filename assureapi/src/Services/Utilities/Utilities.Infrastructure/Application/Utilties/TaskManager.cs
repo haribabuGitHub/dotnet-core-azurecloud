@@ -2427,7 +2427,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objTmpElement.AppendChild(objArgElement);
 
             }
-            else if (!(IsLoginAdmin(p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText)) && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText == TASK_BES || (p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText == TASK_HIST_TRACK && p_objXmlDoc.SelectSingleNode("//SubTaskValue").InnerText != "2" && Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(configKeys, "IsDBARequired", m_sDbConnstring, m_iClientId)) && DbFactory.GetDbConnection(m_sDbConnstring).DatabaseType != eDatabaseType.DBMS_IS_ORACLE) || string.Equals(p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText, TASK_CLAIM_BALANCING, StringComparison.OrdinalIgnoreCase))
+            else if (!(IsLoginAdmin(p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText)) && p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText == TASK_BES || (p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText == TASK_HIST_TRACK && p_objXmlDoc.SelectSingleNode("//SubTaskValue").InnerText != "2" && Conversion.ConvertStrToBool(RMConfigurationManager.GetAppSetting(configKeys, "IsDBARequired", m_iClientId)) && DbFactory.GetDbConnection(m_sDbConnstring).DatabaseType != eDatabaseType.DBMS_IS_ORACLE) || string.Equals(p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText, TASK_CLAIM_BALANCING, StringComparison.OrdinalIgnoreCase))
             {
 
                 throw new RMAppException(string.Format(Globalization.GetString("Utilities.Infrastructure.UtilitiesAdaptor.TaskManager.IsloginAdmin.Error", m_iClientId), p_objXmlDoc.SelectSingleNode("//SystemModuleName").InnerText));
@@ -6702,7 +6702,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objTmp.InnerText = "Job State Id";
                 objTmpElement.AppendChild(objTmp);
 
-                if (string.Equals(RMConfigurationManager.GetAppSetting(configKeys, "ShowNonMigratedTMJobs", m_sDbConnstring, m_iClientId), "true", StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(RMConfigurationManager.GetAppSetting(configKeys, "ShowNonMigratedTMJobs", m_iClientId), "true", StringComparison.OrdinalIgnoreCase))
                 {
                     sSQL = string.Format("SELECT JOB_ID, TASK_TYPE_ID, JOB_STATE_ID, START_DTTM, END_DTTM, JOB_NAME FROM TM_JOBS WHERE TM_DSNID = {0} OR TM_DSNID = 0 ORDER BY START_DTTM DESC", m_iDataSourceId);
                 }
@@ -6754,7 +6754,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objTmpElement.AppendChild(objTmp);
 
 
-                if (string.Equals(RMConfigurationManager.GetAppSetting(configKeys, "ShowNonMigratedTMJobs", m_sDbConnstring, m_iClientId), "true", StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(RMConfigurationManager.GetAppSetting(configKeys, "ShowNonMigratedTMJobs", m_iClientId), "true", StringComparison.OrdinalIgnoreCase))
 
                 {
                     if (FilterTaskTypeId.Equals(0))
@@ -7032,7 +7032,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
 
                 objArrayList = new ArrayList();
-                if (string.Equals(RMConfigurationManager.GetAppSetting(configKeys, "ShowNonMigratedTMJobs", m_sDbConnstring, m_iClientId), "true", StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(RMConfigurationManager.GetAppSetting(configKeys, "ShowNonMigratedTMJobs", m_iClientId), "true", StringComparison.OrdinalIgnoreCase))
 
                 {
                     sSQL = string.Format("SELECT SCHEDULE_ID, TASK_TYPE_ID, SCHEDULE_TYPE_ID, NEXT_RUN_DTTM, TASK_NAME FROM TM_SCHEDULE WHERE TM_DSNID = {0} OR TM_DSNID = 0 ORDER BY TASK_NAME ", m_iDataSourceId);

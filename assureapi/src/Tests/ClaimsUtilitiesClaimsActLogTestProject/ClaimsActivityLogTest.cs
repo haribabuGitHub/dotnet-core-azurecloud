@@ -5,6 +5,7 @@ namespace ClaimsUtilitiesActLogTestProject
 {
     using System.Collections.Generic;
     using Claims.Cache;
+    using Claims.Core;
     using Claims.Models;
     using Claims.Security;
     using Microsoft.AspNetCore.Hosting;
@@ -97,7 +98,13 @@ namespace ClaimsUtilitiesActLogTestProject
             UserLogin userLoginMock = new UserLogin(0, this.mockConfiguration.Object, connectionStrings);
             context.Items.Add("UserLogin", userLoginMock);
             Mock<ICommonService> commonServiceMock = new Mock<ICommonService>();
-            this.controller = new ClaimsActivityLogController(this.iClaimsActivityLog.Object, this.mockConfiguration.Object, this.mockConnectionStringsProvider.Object, this.hostingEnv.Object, this.actionDescriptorProvider.Object, this.mockIHttpContextAccessor.Object, commonServiceMock.Object)
+            Mock<ISharedServices> mockSharedservices = new Mock<ISharedServices>();
+            mockSharedservices.Setup(x => x.Configuration).Returns(this.mockConfiguration.Object);
+            mockSharedservices.Setup(x => x.ConnectionStringProvider).Returns(this.mockConnectionStringsProvider.Object);
+            mockSharedservices.Setup(x => x.HttpContextAccessor).Returns(this.mockIHttpContextAccessor.Object);
+            mockSharedservices.Setup(x => x.WebHostEnvironment).Returns(this.hostingEnv.Object);
+            mockSharedservices.Setup(x => x.ActionDescriptorCollectionProvider).Returns(this.actionDescriptorProvider.Object);
+            this.controller = new ClaimsActivityLogController(this.iClaimsActivityLog.Object, mockSharedservices.Object, commonServiceMock.Object)
             {
                 ControllerContext = new ControllerContext()
                 {

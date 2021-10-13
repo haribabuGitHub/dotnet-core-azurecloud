@@ -12,6 +12,7 @@ using Moq;
 using NUnit.Framework;
 using System.Collections.Generic;
 using Utilities.API;
+using Claims.Core;
 
 namespace ScriptsEditorTestProject
 {
@@ -49,8 +50,14 @@ namespace ScriptsEditorTestProject
             connectionStringKeys.Setup((x) => x.GetConnectionStrings()).Returns(connectionStrings());
             UserLogin userLoginMock = new UserLogin(0, configKeys.Object, connectionStringKeys.Object.GetConnectionStrings());
             context.Items.Add("UserLogin", userLoginMock);
+            Mock<ISharedServices> mockSharedservices = new Mock<ISharedServices>();
+            mockSharedservices.Setup(x => x.Configuration).Returns(this.configKeys.Object);
+            mockSharedservices.Setup(x => x.ConnectionStringProvider).Returns(this.connectionStringKeys.Object);
+            mockSharedservices.Setup(x => x.HttpContextAccessor).Returns(this.mockIHttpContextAccessor.Object);
+            mockSharedservices.Setup(x => x.WebHostEnvironment).Returns(this.hostingEnv.Object);
+            mockSharedservices.Setup(x => x.ActionDescriptorCollectionProvider).Returns(this.actionDescriptorProvider.Object);
 
-            controller = new ScriptTemplatesController(scriptTemplate.Object, configKeys.Object, connectionStringKeys.Object,mockIHttpContextAccessor.Object, hostingEnv.Object, actionDescriptorProvider.Object,null, commonServiceMock.Object)
+            controller = new ScriptTemplatesController(scriptTemplate.Object, mockSharedservices.Object, commonServiceMock.Object)
             {
                 ControllerContext = new ControllerContext()
                 {

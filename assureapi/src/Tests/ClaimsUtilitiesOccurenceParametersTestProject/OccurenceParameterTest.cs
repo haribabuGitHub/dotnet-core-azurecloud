@@ -1,10 +1,12 @@
-// <copyright file="OccurenceParametersTest.cs" company="PlaceholderCompany">
+// <copyright file="OccurenceParameterTest.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
 namespace ClaimsUtilitiesOccurenceParametersTestProject
 {
+    using System.Collections.Generic;
     using Claims.Cache;
+    using Claims.Core;
     using Claims.Models;
     using Claims.Security;
     using Microsoft.AspNetCore.Hosting;
@@ -15,19 +17,17 @@ namespace ClaimsUtilitiesOccurenceParametersTestProject
     using Microsoft.AspNetCore.Mvc.Infrastructure;
     using Microsoft.AspNetCore.Mvc.Routing;
     using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.Logging;
     using Moq;
     using NUnit.Framework;
-    using System.Collections.Generic;
     using Utilities.API;
     using Utilities.API.Controllers;
     using Utilities.Application.Models;
     using Utilities.Infrastructure.Interfaces;
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="OccurenceParameterTest"/> class.
+    /// The occurence parameter test.
     /// </summary>
-    public class OccurenceParametersTest
+    public class OccurenceParameterTest
     {
         private readonly string returnResponse = "<ResultMessage><MsgStatus><MsgStatusCd>Success</MsgStatusCd></MsgStatus><Document><form><group><displaycolumn><control type=\"\" name=\"FacilityName\">kiran</control><control type =\"\" name=\"FacilityAddress\">maharastra</control><control type =\"\" name=\"Address2\">andapura</control><control type =\"\" name=\"City\">abc</control><control type =\"\" name=\"StateZip\">raichur</control><control type =\"\" name=\"HCFANumber\">hussian</control><control type =\"\" name=\"ContactPerson\">afzalmohammed</control><control type =\"\" name=\"FacilityPhone\">9945020280</control><control type =\"\" name=\"FallEventCategId\">106</control><control type =\"\" name=\"MedicationId\">107</control><control type =\"\" name=\"SentinelId\"> 9533 9629</control><control type =\"\" name=\"EquipmentId\">109</control></displaycolumn></group></form></Document></ResultMessage>";
 
@@ -122,7 +122,13 @@ namespace ClaimsUtilitiesOccurenceParametersTestProject
             this.occurenceParameterhelper.Setup(a => a.LoadEventConfiguartion(It.IsAny<LocalCache>(), null));
             UserLogin userLoginMock = new UserLogin(0, mockConfiguration.Object, connectionStrings);
             context.Items.Add("UserLogin", userLoginMock);
-            this.controller = new OccurenceParamController(this.occurenceParameterhelper.Object, this.mockIHttpContextAccessor.Object, this.mockConfiguration.Object, this.mockConnectionStringsProvider.Object, this.hostingEnv.Object, this.actionDescriptorProvider.Object, null, commonServiceMock.Object)
+            Mock<ISharedServices> mockSharedservices = new Mock<ISharedServices>();
+            mockSharedservices.Setup(x => x.Configuration).Returns(this.mockConfiguration.Object);
+            mockSharedservices.Setup(x => x.ConnectionStringProvider).Returns(this.mockConnectionStringsProvider.Object);
+            mockSharedservices.Setup(x => x.HttpContextAccessor).Returns(this.mockIHttpContextAccessor.Object);
+            mockSharedservices.Setup(x => x.WebHostEnvironment).Returns(this.hostingEnv.Object);
+            mockSharedservices.Setup(x => x.ActionDescriptorCollectionProvider).Returns(this.actionDescriptorProvider.Object);
+            this.controller = new OccurenceParamController(this.occurenceParameterhelper.Object, mockSharedservices.Object, commonServiceMock.Object)
             {
                 ControllerContext = new ControllerContext()
                 {

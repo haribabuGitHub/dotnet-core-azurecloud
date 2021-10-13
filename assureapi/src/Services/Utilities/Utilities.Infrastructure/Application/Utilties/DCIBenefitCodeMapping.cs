@@ -71,9 +71,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 connectionStrings = ConnectionStringKeys;
                 this.Initialize();
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                Log.Write(p_objEx.Message + " Stack Trace: " + p_objEx.StackTrace, Log.LOG_CATEGORY_DEFAULT, m_iClientId);
                 throw;
             }
             catch (Exception p_objEx)
@@ -99,9 +98,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 connectionStrings = ConnectionStringKeys;
                 this.Initialize();
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                Log.Write(p_objEx.Message + " Stack Trace: " + p_objEx.StackTrace, Log.LOG_CATEGORY_DEFAULT,m_iClientId);
                 throw;
             }
             catch (Exception p_objEx)
@@ -125,9 +123,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 InitFields(arrFields);
                 base.ChildArray = arrChilds;
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                Log.Write(p_objEx.Message + " Stack Trace: " + p_objEx.StackTrace, Log.LOG_CATEGORY_DEFAULT, m_iClientId);
                 throw;
             }
             catch (Exception p_objEx)
@@ -163,7 +160,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (Exception p_objEx)
             {
-                Log.Write(p_objEx.Message + " Stack Trace: " + p_objEx.StackTrace, Log.LOG_CATEGORY_DEFAULT, m_iClientId);
                 throw new RMAppException(Globalization.GetString("DCIBenefitCodeMapping.GetsBenefitAmountBysBenefitCode.Error", m_iClientId), p_objEx);
             }          
 
@@ -188,9 +184,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 arrlstSql.Add(sSQL);
                 UTILITY.Save(arrlstSql, base.ConnectString, m_iClientId);               
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                Log.Write(p_objEx.Message + " Stack Trace: " + p_objEx.StackTrace, Log.LOG_CATEGORY_DEFAULT, m_iClientId);
                 throw;
             }
             catch (Exception p_objEx)
@@ -284,9 +279,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objElement.InnerText = Conversion.ConvertObjToStr(sValue1);
                 objNode.AppendChild(objElement);
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                Log.Write(p_objEx.Message + " Stack Trace: " + p_objEx.StackTrace, Log.LOG_CATEGORY_DEFAULT, m_iClientId);
                 throw;
             }
             catch (Exception p_objEx)
@@ -342,9 +336,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 UTILITY.Save(arrlstSql, base.ConnectString, m_iClientId);
                 bReturnValue = true;
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                Log.Write(p_objEx.Message + " Stack Trace: " + p_objEx.StackTrace, Log.LOG_CATEGORY_DEFAULT, m_iClientId);
                 throw;
             }
             catch (Exception p_objEx)
@@ -422,9 +415,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 UpdateAllBenefitAmountForBenefitCode(sValue1, sValue3);
                 bReturnValue = true;
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                Log.Write(p_objEx.Message + " Stack Trace: " + p_objEx.StackTrace, Log.LOG_CATEGORY_DEFAULT, m_iClientId);
                 throw;
             }
             catch (Exception p_objEx)

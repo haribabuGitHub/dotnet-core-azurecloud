@@ -61,12 +61,14 @@ namespace Utilities.API.Helpers.LocalizationSetup
                 {
                     while (objReader.Read())
                     {
-                        objUserMessage = new Dictionary<string, object>();
-                        objUserMessage.Add("resourceKey", objReader.GetString("RESOURCE_KEY"));
-                        objUserMessage.Add("resourceValue", objReader.GetString("RESOURCE_VALUE"));
-                        objUserMessage.Add("resourceId", objReader.GetInt32("LOCAL_RESOURCE_ID"));
-                        objUserMessage.Add("resourceType", objReader.GetInt32("RESOURCE_TYPE"));
-                        objUserMessage.Add("pageId", pageId);
+                        objUserMessage = new Dictionary<string, object>
+                        {
+                            { "resourceKey", objReader.GetString("RESOURCE_KEY") },
+                            { "resourceValue", objReader.GetString("RESOURCE_VALUE") },
+                            { "resourceId", objReader.GetInt32("LOCAL_RESOURCE_ID") },
+                            { "resourceType", objReader.GetInt32("RESOURCE_TYPE") },
+                            { "pageId", pageId },
+                        };
                         lstMLMessage.Add(objUserMessage);
                     }
                 }
@@ -1053,7 +1055,6 @@ namespace Utilities.API.Helpers.LocalizationSetup
         {
             StringBuilder sbSql = new StringBuilder();
             DbReader objReader;
-            string sXml;
             string sPageName = Convert.ToString(DbFactory.ExecuteScalar(connectionStringKeys.ViewDataSource, "SELECT PAGE_NAME FROM PAGE_INFO WHERE PAGE_ID=" + pageId));
             sbSql.Append(string.Format("SELECT VIEW_XML, UX_VIEW_XML FROM NET_VIEW_FORMS WHERE VIEW_ID = {0} AND LOWER(FORM_NAME)='{1}' AND DATA_SOURCE_ID='{2}'", Constants.Views.BASE_VIEWID, sPageName.ToLower().Substring(0, sPageName.ToLower().IndexOf(".aspx")) + ".xml", objUserLogin.DatabaseId));
             XmlDocument objXMLlstFields = new XmlDocument();

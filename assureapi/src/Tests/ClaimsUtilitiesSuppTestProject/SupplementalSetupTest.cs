@@ -5,6 +5,7 @@
 namespace ClaimsUtilitiesSuppTestProject
 {
     using System.Collections.Generic;
+    using Claims.Core;
     using Claims.Models;
     using Claims.Security;
     using Microsoft.AspNetCore.Hosting;
@@ -89,24 +90,25 @@ namespace ClaimsUtilitiesSuppTestProject
             this.tableManagerAdaptor = new Mock<ITableManagerAdaptor>();
             UserLogin userLoginMock = new UserLogin(0, this.mockConfiguration, connectionStrings);
             this.context.Items.Add("UserLogin", userLoginMock);
+            Mock<ISharedServices> mockSharedservices = new Mock<ISharedServices>();
+            mockSharedservices.Setup(x => x.Configuration).Returns(this.mockConfiguration);
+            mockSharedservices.Setup(x => x.ConnectionStringProvider).Returns(this.mockConnectionStringsProvider.Object);
+            mockSharedservices.Setup(x => x.HttpContextAccessor).Returns(this.mockIHttpContextAccessor.Object);
+            mockSharedservices.Setup(x => x.WebHostEnvironment).Returns(this.hostingEnv.Object);
+            mockSharedservices.Setup(x => x.ActionDescriptorCollectionProvider).Returns(this.actionDescriptorProvider.Object);
+
             this.controller = new SupplementalsController(
                 this.tableManagerAdaptor.Object,
                 this.supplementalDataAdaptor.Object,
                 this.jurisdictionalDataAdaptor.Object,
                 this.administrativeTrackingAdaptor.Object,
-                this.mockIHttpContextAccessor.Object,
-                this.mockConfiguration,
-                this.mockConnectionStringsProvider.Object,
-                this.hostingEnv.Object,
-                this.actionDescriptorProvider.Object,
-                null,
+                mockSharedservices.Object,
                 commonServiceMock.Object)
             {
                 ControllerContext = new ControllerContext()
                 {
                     HttpContext = this.context,
                 },
-                clientId = 0,
             };
 
             this.controller.ControllerContext.ActionDescriptor = new ControllerActionDescriptor { ControllerName = "supplementals" };
@@ -327,24 +329,21 @@ namespace ClaimsUtilitiesSuppTestProject
             var suppAdaptorMock = new Mock<ISupplementalDataAdaptor>();
             var adminAdaptorMock = new Mock<IAdministrativeTrackingAdaptor>();
             var jurisAdatorMock = new Mock<IJurisdictionalDataAdaptor>();
-            this.controller.administrativeTrackingAdaptor = adminAdaptorMock.Object;
-            this.controller.jurisdictionalDataAdaptor = jurisAdatorMock.Object;
-            this.controller.supplementalDataAdaptor = suppAdaptorMock.Object;
-            this.controller.tableManagerAdaptor = tbAdaptorMock.Object;
         }
 
         private void SetUpAdministrativeTracking()
         {
+            Mock<ISharedServices> mockSharedservices = new Mock<ISharedServices>();
+            mockSharedservices.Setup(x => x.Configuration).Returns(this.mockConfiguration);
+            mockSharedservices.Setup(x => x.ConnectionStringProvider).Returns(this.mockConnectionStringsProvider.Object);
+            mockSharedservices.Setup(x => x.HttpContextAccessor).Returns(this.mockIHttpContextAccessor.Object);
+            mockSharedservices.Setup(x => x.WebHostEnvironment).Returns(this.hostingEnv.Object);
+            mockSharedservices.Setup(x => x.ActionDescriptorCollectionProvider).Returns(this.actionDescriptorProvider.Object);
             Mock<ICommonService> commonServiceMock = new Mock<ICommonService>();
             this.adminTrackingController = new AdminTablesController(
                 this.tableManagerAdaptor.Object,
                 new Mock<IAdministrativeTrackingAdaptor>().Object,
-                this.mockIHttpContextAccessor.Object,
-                this.mockConfiguration,
-                this.mockConnectionStringsProvider.Object,
-                this.hostingEnv.Object,
-                this.actionDescriptorProvider.Object,
-                null,
+                mockSharedservices.Object,
                 commonServiceMock.Object)
             {
                 ControllerContext = new ControllerContext()

@@ -1,5 +1,6 @@
 namespace LocalizationSetupTestProject
 {
+    using Claims.Core;
     using Claims.Models;
     using Claims.Security;
     using Microsoft.AspNetCore.Hosting;
@@ -25,7 +26,6 @@ namespace LocalizationSetupTestProject
         private Mock<IConfiguration> configKeys;
         private Mock<IConnectionStringProvider> connectionStringKeys;
         private Mock<IHttpContextAccessor> mockIHttpContextAccessor;
-        private Mock<ILogger<LocalizationController>> logger;
 
         [SetUp]
         public void Setup()
@@ -42,14 +42,17 @@ namespace LocalizationSetupTestProject
             hostingEnv = new Mock<IWebHostEnvironment>();
             configKeys = new Mock<IConfiguration>();
             connectionStringKeys = new Mock<IConnectionStringProvider>();
-            logger = new Mock<ILogger<LocalizationController>>();
             connectionStringKeys.Setup((x) => x.GetConnectionStrings()).Returns(connectionStrings());
             UserLogin userLoginMock = new UserLogin(0, configKeys.Object, connectionStringKeys.Object.GetConnectionStrings());
             context.Items.Add("UserLogin", userLoginMock);
-
-            controller = new LocalizationController(localization.Object,configKeys.Object,connectionStringKeys.Object, hostingEnv.Object,
-                actionDescriptorProvider.Object, mockIHttpContextAccessor.Object, logger.Object,null, commonServiceMock.Object
-                )
+            Mock<ISharedServices> mockSharedservices = new Mock<ISharedServices>();
+            mockSharedservices.Setup(x => x.Configuration).Returns(this.configKeys.Object);
+            mockSharedservices.Setup(x => x.ConnectionStringProvider).Returns(this.connectionStringKeys.Object);
+            mockSharedservices.Setup(x => x.HttpContextAccessor).Returns(this.mockIHttpContextAccessor.Object);
+            mockSharedservices.Setup(x => x.WebHostEnvironment).Returns(this.hostingEnv.Object);
+            mockSharedservices.Setup(x => x.ActionDescriptorCollectionProvider).Returns(this.actionDescriptorProvider.Object);
+            this.mockIHttpContextAccessor.Setup(x => x.HttpContext).Returns(context);
+            controller = new LocalizationController(localization.Object,mockSharedservices.Object, commonServiceMock.Object)
             {
                 ControllerContext = new ControllerContext()
                 {
@@ -226,7 +229,6 @@ namespace LocalizationSetupTestProject
         public void GetGlobalFormats_Test()
         {
             OkObjectResult result = controller.GetGlobalFormats() as OkObjectResult;
-            List<IDictionary<string, object>> resources = result.Value as List<IDictionary<string, object>>;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not ok");
         }
@@ -243,5 +245,4 @@ namespace LocalizationSetupTestProject
             Assert.IsNotNull(result.Value, "the response is not null.");
         }
     }
-    
 }

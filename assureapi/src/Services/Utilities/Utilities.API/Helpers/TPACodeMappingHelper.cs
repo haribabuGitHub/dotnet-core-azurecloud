@@ -82,7 +82,7 @@ namespace Utilities.API.Helpers
 
                 if (iTPACount > 0)
                 {
-                    APIMessage objApiMessage = new APIMessage();
+                    ApiMessage objApiMessage = new ApiMessage();
                     objApiMessage.Message = Globalization.GetString("TPACodeMappingAdaptorTPAAlreadyExist", userLogin.ClientId, userLogin.objUser.NlsCode.ToString());
                     objApiMessage.Type = MessageType.ERROR;
                     tpaCodeMapping.Errors.Add(objApiMessage);
@@ -168,7 +168,6 @@ namespace Utilities.API.Helpers
             Hashtable objHashForms = null;
             Hashtable objHashUsers = null;
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
-            UserGroup objUserGroup;
 
             try
             {
@@ -220,9 +219,9 @@ namespace Utilities.API.Helpers
 
                 return objClaimDeletion;
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -451,10 +450,9 @@ namespace Utilities.API.Helpers
 
                 return true;
             }
-            catch (RMAppException p_objRMExp)
+            catch (RMAppException)
             {
-                Log.Write(p_objRMExp.Message + " Stack Trace: " + p_objRMExp.StackTrace, Log.LOG_CATEGORY_DEFAULT, userLogin.ClientId);
-                throw p_objRMExp;
+                throw;
             }
             catch (Exception p_objExp)
             {

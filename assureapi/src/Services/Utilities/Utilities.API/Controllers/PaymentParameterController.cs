@@ -4,23 +4,17 @@
 
 namespace Utilities.API.Controllers
 {
-    using System;
     using System.Collections.Generic;
     using System.Xml;
     using System.Xml.Linq;
     using Claims.Common;
+    using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
     using Claims.ExceptionTypes;
-    using Claims.Models;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Logging;
     using Utilities.API.Helpers;
     using Utilities.Application.Models;
-    using Microsoft.AspNetCore.Hosting;
-    using Microsoft.AspNetCore.Http;
-    using Microsoft.AspNetCore.Mvc;
-    using Microsoft.AspNetCore.Mvc.Infrastructure;
-    using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.FileProviders;
-    using Microsoft.Extensions.Logging;
 
     /// <summary>
     /// Payment Parameter Setup Controller.
@@ -35,47 +29,15 @@ namespace Utilities.API.Controllers
         private readonly ILogger<PaymentParameterController> logger;
 
         /// <summary>
-        /// AppSetting Keys.
-        /// </summary>
-        private readonly IConfiguration configKeys;
-
-        /// <summary>
-        /// Connection String List.
-        /// </summary>
-        private readonly ConnectionStrings connectionStringKeys;
-
-        /// <summary>
-        /// Connection String List.
-        /// </summary>
-        private readonly IHttpContextAccessor httpContextAccessor;
-
-        /// <summary>
         /// Initializes a new instance of the <see cref="PaymentParameterController"/> class.
         /// </summary>
-        /// <param name="configuration">AppSetting Configuration.</param>
-        /// <param name="connectionStringProvider">ConnectionString List.</param>
+        /// <param name="sharedServices">The shared services.</param>
         /// <param name="logger">Logger.</param>
-        /// <param name="hostingEnv">Hosting Env.</param>
-        /// <param name="actionDescriptorProvider">Action Descriptor Provider.</param>
-        /// <param name="httpContextAccessor">Http Context Accessor.</param>
-        /// <param name="fileProvider">File provider.</param>
         /// <param name="commonService">The commonService.</param>
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Constructor has 8 parameters, which is greater than the 7 authorized.", Justification = "Don't count base constructor parameter in the threshold.")]
-        public PaymentParameterController(
-            IConfiguration configuration,
-            IConnectionStringProvider connectionStringProvider,
-            ILogger<PaymentParameterController> logger,
-            IWebHostEnvironment hostingEnv,
-            IActionDescriptorCollectionProvider actionDescriptorProvider,
-            IHttpContextAccessor httpContextAccessor,
-            IFileProvider fileProvider,
-            ICommonService commonService)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider, commonService)
+        public PaymentParameterController(ISharedServices sharedServices, ILogger<PaymentParameterController> logger, ICommonService commonService)
+            : base(sharedServices, commonService)
         {
-            this.configKeys = configuration;
-            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
             this.logger = logger;
-            this.httpContextAccessor = httpContextAccessor;
         }
 
         /// <summary>
@@ -97,7 +59,7 @@ namespace Utilities.API.Controllers
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
-            objHelper.LoadPaymentParameter(objPaymentParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
+            objHelper.LoadPaymentParameter(objPaymentParameter, this.UserLogin, this.Configuration, this.ConnectionStrings, this.AuthenticationToken, this.logger);
 
             return new OkObjectResult(objPaymentParameter);
         }
@@ -122,8 +84,8 @@ namespace Utilities.API.Controllers
                 throw new RMAppException(this.Errors[0].ErrorDescription);
             }
 
-            objHelper.LoadPaymentParameter(objPaymentParameter, this.UserLogin, this.configKeys, this.connectionStringKeys, this.AuthenticationToken, this.logger);
-            new UtilitiesHelper().ClearSysSettings(this.UserLogin.ClientId, this.configKeys, this.AuthenticationToken, "riskmasterapi/syssettings/clear");
+            objHelper.LoadPaymentParameter(objPaymentParameter, this.UserLogin, this.Configuration, this.ConnectionStrings, this.AuthenticationToken, this.logger);
+            new UtilitiesHelper().ClearSysSettings(this.UserLogin.ClientId, this.Configuration, this.AuthenticationToken, "riskmasterapi/syssettings/clear");
             return new OkObjectResult(objPaymentParameter);
         }
 
@@ -148,7 +110,7 @@ namespace Utilities.API.Controllers
                 Embedded = scheduleDateList,
             };
             short start = 0;
-            scheduleDates.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), start, objScheduleDateDataModel.ScheduleDays.Count, this.httpContextAccessor, objScheduleDateDataModel.ScheduleDays.Count, this.configKeys, format);
+            scheduleDates.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), start, objScheduleDateDataModel.ScheduleDays.Count, this.HttpContextAccessor, objScheduleDateDataModel.ScheduleDays.Count, this.Configuration, format);
             return new OkObjectResult(scheduleDates);
         }
 
@@ -248,7 +210,7 @@ namespace Utilities.API.Controllers
                 Embedded = financialKeyList,
             };
             short start = 0;
-            financialKeys.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), start, objFinancialKeyDataModel.FinancialKeys.Count, this.httpContextAccessor, objFinancialKeyDataModel.FinancialKeys.Count, this.configKeys, format);
+            financialKeys.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), start, objFinancialKeyDataModel.FinancialKeys.Count, this.HttpContextAccessor, objFinancialKeyDataModel.FinancialKeys.Count, this.Configuration, format);
             return new OkObjectResult(financialKeys);
         }
 

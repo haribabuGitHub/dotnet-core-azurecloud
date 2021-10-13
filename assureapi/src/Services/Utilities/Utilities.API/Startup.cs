@@ -5,6 +5,7 @@
 namespace Utilities.API
 {
     using Claims.BusinessAdaptor.RMUtilities.Intefaces.ThirdPartySetup;
+    using Claims.Core;
     using Claims.Core.Handlers;
     using Claims.Core.Installers;
     using Microsoft.AspNetCore.Builder;
@@ -12,6 +13,7 @@ namespace Utilities.API
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
+    using NetCore.AutoRegisterDi;
     using Serilog;
     using Utilities.API.Helpers;
     using Utilities.API.Helpers.LocalizationSetup;
@@ -77,6 +79,7 @@ namespace Utilities.API
             services.AddTransient<IAutoFroiAcord, AutoFroiSetupHelper>();
             services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
             services.AddTransient<ICommonService, CommonService>();
+            services.AddSingleton<ISharedServices, SharedServices>();
         }
 
         /// <summary>

@@ -609,7 +609,7 @@ namespace ClaimsAPI
         {
             try
             {
-                authentication.AuthenticationError = new APIMessage();
+                authentication.AuthenticationError = new ApiMessage();
                 string strMessage = string.Empty;
 
                 if (!authentication.SkipCaptch && useCaptcha && !RMCryptography.DecryptString(authentication.CaptchaInformation.Info).Equals(authentication.CaptchaText))
@@ -957,7 +957,7 @@ namespace ClaimsAPI
                     int activeConcurrentUserCount = activeUsers.Where(x => !namedUsers.Contains(x)).Count();
                     if (activeConcurrentUserCount >= concurrentUserCount)
                     {
-                        authentication.AuthenticationError = new APIMessage();
+                        authentication.AuthenticationError = new ApiMessage();
                         authentication.AuthenticationError.Type = MessageType.INFO;
                         authentication.AuthenticationError.Message = "AuthenticationError.CountExceeds.Error";
                         return isLicenceLimitPassed;
@@ -1002,7 +1002,7 @@ namespace ClaimsAPI
                     }
                     else
                     {
-                        authentication.AuthenticationError = new APIMessage();
+                        authentication.AuthenticationError = new ApiMessage();
                         authentication.AuthenticationError.Type = MessageType.IGNORERROR;
                         authentication.AuthenticationError.Message = "AuthenticationError.SessionAlreadyExists";
                         return false;
@@ -1249,7 +1249,7 @@ namespace ClaimsAPI
         {
             try
             {
-                Claims.JwtAuthenticator.RMJwtManager objRMJwtManager = new Claims.JwtAuthenticator.RMJwtManager(this.configuration, this.connectionStrings);
+                Claims.JwtAuthenticator.RMJwtManager objRMJwtManager = new Claims.JwtAuthenticator.RMJwtManager(this.connectionStrings, configuration);
                 oJwtRequirement.Audience = string.IsNullOrEmpty(oJwtRequirement.Audience) ? "rmAUX" : oJwtRequirement.Audience;
                 return objRMJwtManager.CreateJwt(oJwtRequirement);
             }
@@ -1320,7 +1320,7 @@ namespace ClaimsAPI
 
         internal bool LoadUserFromToken(string token)
         {
-            Claims.JwtAuthenticator.RMJwtManager objRMJwtManager = new Claims.JwtAuthenticator.RMJwtManager(this.configuration, this.connectionStrings);
+            Claims.JwtAuthenticator.RMJwtManager objRMJwtManager = new Claims.JwtAuthenticator.RMJwtManager(this.connectionStrings, configuration);
             if (objRMJwtManager.TryGetUserDataFromJwt(token, this.clientId, out string userName, out string dsnName))
             {
                 UserLogin userLogin = new UserLogin(userName, dsnName, this.clientId, this.configuration, this.connectionStrings);

@@ -69,9 +69,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				connectionStrings = ConnectionStringKeys;
 				this.Initialize(); 
 			}
-			catch(RMAppException p_objEx)
+			catch(RMAppException)
 			{
-                Log.Write(p_objEx.Message + " Stack Trace: " + p_objEx.StackTrace, Log.LOG_CATEGORY_DEFAULT, m_iClientId);
                 throw;
             }
 			catch (Exception p_objEx)
@@ -97,9 +96,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				connectionStrings = ConnectionStringKeys;
 				this.Initialize(); 
 			}
-			catch(RMAppException p_objEx)
+			catch(RMAppException)
 			{
-                Log.Write(p_objEx.Message + " Stack Trace: " + p_objEx.StackTrace, Log.LOG_CATEGORY_DEFAULT, m_iClientId);
                 throw;
             }
 			catch (Exception p_objEx)
@@ -123,9 +121,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				InitFields(arrFields);
 				base.ChildArray = arrChilds;	
 			}
-			catch(RMAppException p_objEx)
+			catch(RMAppException)
 			{
-                Log.Write(p_objEx.Message + " Stack Trace: " + p_objEx.StackTrace, Log.LOG_CATEGORY_DEFAULT, m_iClientId);
                 throw;
             }
 			catch (Exception p_objEx)
@@ -267,7 +264,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
             catch (RMAppException p_objEx)
             {
-                Log.Write(p_objEx.Message + " Stack Trace: " + p_objEx.StackTrace, Log.LOG_CATEGORY_DEFAULT, m_iClientId);
                 throw;
             }
             catch (Exception p_objEx)
@@ -375,9 +371,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 UTILITY.Save(arrlstSql, base.ConnectString, m_iClientId);
                 bReturnValue = true;
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                Log.Write(p_objEx.Message + " Stack Trace: " + p_objEx.StackTrace, Log.LOG_CATEGORY_DEFAULT, m_iClientId);
                 throw;
             }
             catch (Exception p_objEx)
@@ -465,9 +460,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 base.Save(objQuery);
                 bReturnValue = true;
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                Log.Write(p_objEx.Message + " Stack Trace: " + p_objEx.StackTrace, Log.LOG_CATEGORY_DEFAULT, m_iClientId);
                 throw;
             }
             catch (Exception p_objEx)

@@ -7,12 +7,11 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging;
 using Moq;
 using NUnit.Framework;
-using System.Collections.Generic;
-using Utilities.Application.Models.Scripts;
 using Utilities.API;
+using Claims.Core;
+using Microsoft.AspNetCore.Mvc.Controllers;
 
 namespace ScriptsEditorTestProject
 {
@@ -24,7 +23,6 @@ namespace ScriptsEditorTestProject
         private Mock<IConnectionStringProvider> connectionStringKeys;
         private Mock<IHttpContextAccessor> mockIHttpContextAccessor;
         private Mock<IWebHostEnvironment> hostingEnv;
-        private Mock<ILogger<ScriptsController>> logger;
         private Mock<IActionDescriptorCollectionProvider> actionDescriptorProvider;
 
         [SetUp]
@@ -41,19 +39,23 @@ namespace ScriptsEditorTestProject
 
             hostingEnv = new Mock<IWebHostEnvironment>();
             actionDescriptorProvider = new Mock<IActionDescriptorCollectionProvider>();
-            logger = new Mock<ILogger<ScriptsController>>();
-
             script = new Mock<IScript>();
             configKeys = new Mock<IConfiguration>();
             connectionStringKeys = new Mock<IConnectionStringProvider>();
             connectionStringKeys.Setup((x) => x.GetConnectionStrings()).Returns(connectionStrings());
             UserLogin userLoginMock = new UserLogin(0, configKeys.Object, connectionStringKeys.Object.GetConnectionStrings());
             context.Items.Add("UserLogin", userLoginMock);
-
-            controller = new ScriptsController(script.Object, configKeys.Object, connectionStringKeys.Object, mockIHttpContextAccessor.Object, hostingEnv.Object, actionDescriptorProvider.Object,null, commonServiceMock.Object)
+            Mock<ISharedServices> mockSharedservices = new Mock<ISharedServices>();
+            mockSharedservices.Setup(x => x.Configuration).Returns(this.configKeys.Object);
+            mockSharedservices.Setup(x => x.ConnectionStringProvider).Returns(this.connectionStringKeys.Object);
+            mockSharedservices.Setup(x => x.HttpContextAccessor).Returns(this.mockIHttpContextAccessor.Object);
+            mockSharedservices.Setup(x => x.WebHostEnvironment).Returns(this.hostingEnv.Object);
+            mockSharedservices.Setup(x => x.ActionDescriptorCollectionProvider).Returns(this.actionDescriptorProvider.Object);
+            controller = new ScriptsController(script.Object, mockSharedservices.Object, commonServiceMock.Object)
             {
                 ControllerContext = new ControllerContext()
                 {
+                ActionDescriptor = new ControllerActionDescriptor { ControllerName = "flmaxrate" },
                     HttpContext = context,
                 }
             };
@@ -63,7 +65,6 @@ namespace ScriptsEditorTestProject
         public void ScriptGet_Test()
         {
             OkObjectResult result = controller.GetScript(0) as OkObjectResult;
-            Script templates = result.Value as Script;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not ok");
         }

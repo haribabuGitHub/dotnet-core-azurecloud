@@ -6,6 +6,7 @@ namespace ClaimsUtilitiesJurisPreparerInfoTestProject
 {
     using System.Collections.Generic;
     using System.Xml;
+    using Claims.Core;
     using Claims.Models;
     using Claims.Security;
     using Microsoft.AspNetCore.Hosting;
@@ -116,15 +117,15 @@ namespace ClaimsUtilitiesJurisPreparerInfoTestProject
             this.jurisPreparerInfoAdaptor = new Mock<IJurisPreparerInfoAdaptor>();
             UserLogin userLoginMock = new UserLogin(0, this.mockConfiguration.Object, connectionStrings);
             this.context.Items.Add("UserLogin", userLoginMock);
+            Mock<ISharedServices> mockSharedservices = new Mock<ISharedServices>();
+            mockSharedservices.Setup(x => x.Configuration).Returns(this.mockConfiguration.Object);
+            mockSharedservices.Setup(x => x.ConnectionStringProvider).Returns(this.mockConnectionStringsProvider.Object);
+            mockSharedservices.Setup(x => x.HttpContextAccessor).Returns(this.mockIHttpContextAccessor.Object);
+            mockSharedservices.Setup(x => x.WebHostEnvironment).Returns(this.hostingEnv.Object);
+            mockSharedservices.Setup(x => x.ActionDescriptorCollectionProvider).Returns(this.actionDescriptorProvider.Object);
+
             this.controller = new JurisPreparerInfoController(
-                this.jurisPreparerInfoAdaptor.Object,
-                this.mockIHttpContextAccessor.Object,
-                this.mockConfiguration.Object,
-                this.mockConnectionStringsProvider.Object,
-                this.hostingEnv.Object,
-                this.actionDescriptorProvider.Object,
-                null,
-                commonServiceMock.Object)
+                this.jurisPreparerInfoAdaptor.Object, mockSharedservices.Object, commonServiceMock.Object)
             {
                 ControllerContext = new ControllerContext()
                 {

@@ -11,7 +11,7 @@ namespace Utilities.Application.Models
         /// </summary>
         protected ViewModel()
         {
-            this.Errors = new List<APIMessage>();
+            this.Errors = new List<ApiMessage>();
         }
 
         /// <summary>
@@ -20,7 +20,7 @@ namespace Utilities.Application.Models
         /// <value>
         /// The errors.
         /// </value>
-        public List<APIMessage> Errors { get; set; }
+        public List<ApiMessage> Errors { get; set; }
 
         /// <summary>
         /// Gets or sets the errors.

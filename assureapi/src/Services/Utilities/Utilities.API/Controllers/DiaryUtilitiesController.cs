@@ -7,6 +7,7 @@ namespace Utilities.API.Controllers
     using System;
     using System.Xml;
     using System.Xml.Linq;
+    using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
     using Claims.Models;
     using Microsoft.AspNetCore.Authorization;
@@ -29,20 +30,10 @@ namespace Utilities.API.Controllers
         /// <summary>
         /// Initializes a new instance of the <see cref="DiaryUtilitiesController"/> class.
         /// </summary>
-        /// <param name="configuration">AppSetting Configuration.</param>
-        /// <param name="connectionStringProvider">ConnectionString List.</param>
-        /// <param name="hostingEnv">Hosting Env.</param>
-        /// <param name="actionDescriptorProvider">Action Descriptor Provider.</param>
-        /// <param name="httpContextAccessor">Http Context Accessor.</param>
+        /// <param name="sharedServices">The shared services.</param>
         /// <param name="commonService">The common service.</param>
-        public DiaryUtilitiesController(
-            IConfiguration configuration,
-            IConnectionStringProvider connectionStringProvider,
-            IWebHostEnvironment hostingEnv,
-            IActionDescriptorCollectionProvider actionDescriptorProvider,
-            IHttpContextAccessor httpContextAccessor,
-            ICommonService commonService)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, null, commonService)
+        public DiaryUtilitiesController(ISharedServices sharedServices, ICommonService commonService)
+            : base(sharedServices, commonService)
         {
         }
 

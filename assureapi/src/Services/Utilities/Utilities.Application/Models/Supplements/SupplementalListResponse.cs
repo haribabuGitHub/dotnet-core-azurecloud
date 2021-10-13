@@ -32,12 +32,6 @@ namespace Utilities.Application.Models.Supplements
         public string IsSystemTable { get; set; }
 
         /// <summary>
-        /// Gets or sets link options.
-        /// </summary>
-        [JsonProperty("_options")]
-        public Options Options { get; set; } = new Options();
-
-        /// <summary>
         /// Gets or sets enable Fas.
         /// </summary>
         public bool EnableFas { get; set; }

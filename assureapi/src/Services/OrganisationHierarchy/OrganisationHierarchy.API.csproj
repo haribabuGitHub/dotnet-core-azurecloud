@@ -31,9 +31,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Claims.Cache" Version="21.2.0" />
+    <!--<PackageReference Include="Claims.Cache" Version="21.2.0" />
     <PackageReference Include="Claims.Common" Version="21.2.0" />
-    <PackageReference Include="Claims.Core" Version="21.2.0" />
+    <PackageReference Include="Claims.Core" Version="21.2.0" />-->
     <PackageReference Include="EnterpriseLibrary.Data.NetCore" Version="6.0.1313" />
     <PackageReference Include="EnyimMemcachedCore" Version="2.4.3" />
     <PackageReference Include="HtmlSanitizer" Version="5.0.331" />
@@ -42,7 +42,7 @@
     <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="3.1.10" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="3.1.6" />
     <PackageReference Include="Microsoft.Extensions.FileProviders.Abstractions" Version="3.1.10" />
-    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.9.10" />
+    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.11.1" />
     <PackageReference Include="NJsonSchema" Version="10.1.24" />
     <PackageReference Include="Oracle.ManagedDataAccess.Core" Version="2.19.80" />
     <PackageReference Include="Portable.BouncyCastle" Version="1.8.5.2" />
@@ -61,6 +61,12 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\CommonLibs\Claims.Cache\Claims.Cache.csproj" />
+    <ProjectReference Include="..\..\CommonLibs\Claims.Common\Claims.Common.csproj" />
+    <ProjectReference Include="..\..\CommonLibs\Claims.Core\Claims.Core.csproj" />
   </ItemGroup>
 
 </Project>

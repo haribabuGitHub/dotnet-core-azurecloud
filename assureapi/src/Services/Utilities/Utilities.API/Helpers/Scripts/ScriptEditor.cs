@@ -18,13 +18,15 @@ namespace Utilities.API.Helpers.Scripts
     using Claims.Security;
     using Claims.Security.Encryption;
     using Microsoft.Extensions.Configuration;
+    using NetCore.AutoRegisterDi;
     using Newtonsoft.Json;
     using Utilities.Application;
     using Utilities.Application.Models.Scripts;
-
+    
     /// <summary>
     /// Script Ediot.
     /// </summary>
+    [RegisterAsTransient]
     public class ScriptEditor : IScript
     {
         private const string DEFAULTSUBCODE = @"Sub {0}{1}( obj{1} As Riskmaster.Datamodel.{1} )
@@ -197,8 +199,8 @@ End Sub";
         /// <returns>Saved Script.</returns>
         public async Task<Script> SaveScript(Script script, UserLogin userLogin, string authenticationToken)
         {
-            APIMessage apiMessage = await this.CompileScript(script, userLogin, authenticationToken);
-            script.Errors = new List<APIMessage>
+            ApiMessage apiMessage = await this.CompileScript(script, userLogin, authenticationToken);
+            script.Errors = new List<ApiMessage>
             {
                 apiMessage,
             };
@@ -271,9 +273,9 @@ End Sub";
         /// <param name="userLogin">User Login Object.</param>
         /// <param name="authenticationToken">Auth Token.</param>
         /// <returns>Message.</returns>
-        private Task<APIMessage> CompileScript(Script script, UserLogin userLogin, string authenticationToken)
+        private Task<ApiMessage> CompileScript(Script script, UserLogin userLogin, string authenticationToken)
         {
-            APIMessage apiMessage;
+            ApiMessage apiMessage;
 
             using (var httpClient = new HttpClient())
             {
@@ -301,7 +303,7 @@ End Sub";
                 var response = httpClient.PostAsync("riskmasterapi/scripteditor/execute", content);
                 if (response.Result.IsSuccessStatusCode)
                 {
-                    apiMessage = JsonConvert.DeserializeObject<APIMessage>(response.Result.Content.ReadAsStringAsync().Result);
+                    apiMessage = JsonConvert.DeserializeObject<ApiMessage>(response.Result.Content.ReadAsStringAsync().Result);
                 }
                 else
                 {

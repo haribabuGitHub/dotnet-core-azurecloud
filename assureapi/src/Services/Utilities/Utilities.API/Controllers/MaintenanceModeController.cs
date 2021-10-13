@@ -5,14 +5,9 @@
 namespace Utilities.API.Controllers
 {
     using System;
+    using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
-    using Claims.Models;
-    using Microsoft.AspNetCore.Hosting;
-    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.AspNetCore.Mvc.Infrastructure;
-    using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.FileProviders;
     using Utilities.API.Helpers;
     using Utilities.Application.Models.MaintenanceMode;
     using Utilities.Infrastructure;
@@ -24,13 +19,6 @@ namespace Utilities.API.Controllers
     [ApiController]
     public class MaintenanceModeController : NonFdmBaseController
     {
-        private readonly IConfiguration configKeys;
-
-        /// <summary>
-        /// Connection String List.
-        /// </summary>
-        private readonly ConnectionStrings connectionStringKeys;
-
         /// <summary>
         /// The maintenanceModeAdaptor Interface.
         /// </summary>
@@ -40,20 +28,12 @@ namespace Utilities.API.Controllers
         /// Initializes a new instance of the <see cref="MaintenanceModeController"/> class.
         /// </summary>
         /// <param name="maintenanceModeAdaptor">The maintenanceModeAdaptor.</param>
-        /// <param name="httpContextAccessor">The httpContextAccessor.</param>
-        /// <param name="configuration">The configuration.</param>
-        /// <param name="connectionStringProvider">The connectionStringProvider.</param>
-        /// <param name="hostingEnv">The hostingEnv.</param>
-        /// <param name="actionDescriptorProvider">The actionDescriptorProvider.</param>
-        /// <param name="fileProvider">The fileProvider.</param>
+        /// <param name="sharedServices">The shared services.</param>
         /// <param name="commonService">The common service.</param>
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Constructor has 8 parameters, which is greater than the 7 authorized.", Justification = "Don't count base constructor parameter in the threshold.")]
-        public MaintenanceModeController(IMaintenanceModeAdaptor maintenanceModeAdaptor, IHttpContextAccessor httpContextAccessor, IConfiguration configuration, IConnectionStringProvider connectionStringProvider, IWebHostEnvironment hostingEnv, IActionDescriptorCollectionProvider actionDescriptorProvider, IFileProvider fileProvider, ICommonService commonService)
-            : base(configuration, connectionStringProvider, hostingEnv, actionDescriptorProvider, httpContextAccessor, fileProvider, commonService)
+        public MaintenanceModeController(IMaintenanceModeAdaptor maintenanceModeAdaptor, ISharedServices sharedServices, ICommonService commonService)
+            : base(sharedServices, commonService)
         {
             this.maintenanceModeAdaptor = maintenanceModeAdaptor ?? throw new ArgumentNullException(nameof(maintenanceModeAdaptor));
-            this.configKeys = configuration;
-            this.connectionStringKeys = connectionStringProvider.GetConnectionStrings();
         }
 
         /// <summary>
@@ -65,7 +45,7 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetMaintenance()
         {
-            MaintenanceMode maintenanceModeListResponse = MaintenanceModeHelper.GetMaintenanceMode(this.UserLogin, this.configKeys, this.connectionStringKeys, this.maintenanceModeAdaptor);
+            MaintenanceMode maintenanceModeListResponse = MaintenanceModeHelper.GetMaintenanceMode(this.UserLogin, this.Configuration, this.ConnectionStrings, this.maintenanceModeAdaptor);
             return this.Ok(maintenanceModeListResponse);
         }
 
@@ -81,7 +61,7 @@ namespace Utilities.API.Controllers
         {
             bool result;
 
-            result = MaintenanceModeHelper.SaveMaintenanceStatus(this.UserLogin, this.configKeys, this.connectionStringKeys, this.maintenanceModeAdaptor, maintenanceModeSave);
+            result = MaintenanceModeHelper.SaveMaintenanceStatus(this.UserLogin, this.Configuration, this.ConnectionStrings, this.maintenanceModeAdaptor, maintenanceModeSave);
 
             return this.Ok(result);
         }

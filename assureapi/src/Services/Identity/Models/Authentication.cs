@@ -201,7 +201,7 @@
         /// <value>
         /// Authentication Error message in Error Code, Error Msg, Error Msg Type.
         /// </value>
-        public APIMessage AuthenticationError { get; set; }
+        public ApiMessage AuthenticationError { get; set; }
 
         /// <summary>
         /// Gets or sets the SSO Config.

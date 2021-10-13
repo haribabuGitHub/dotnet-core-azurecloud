@@ -1,7 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Xml;
 using Claims.Application.RMUtilities;
 using Claims.ExceptionTypes;
@@ -57,10 +54,10 @@ namespace Utilities.Infrastructure
         /// <returns></returns>
         public bool GetSelectedMultiLanguageInfo(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            MultiLanguage objML = null; 		
             XmlElement objElement = null;
             string sPageID = string.Empty;
             string sLangId = string.Empty;
+            MultiLanguage objML;
             try
             {
 
@@ -83,7 +80,7 @@ namespace Utilities.Infrastructure
             }
             catch (Exception p_objException)
             {
-                throw new Exception(Globalization.GetString("MultiLanguage.GetSelectedMultiLanguageInfo.Error", base.ClientId, sLangId), p_objException);
+                throw new RMAppException(Globalization.GetString("MultiLanguage.GetSelectedMultiLanguageInfo.Error", base.ClientId, sLangId), p_objException);
             }
             finally
             {
@@ -99,22 +96,18 @@ namespace Utilities.Infrastructure
         /// <returns></returns>
         public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            MultiLanguage objML = null;
-            XmlElement objElement = null;
-            string sPageID = string.Empty;
             string sLangId = string.Empty;
 
             try
             {
-                objElement = (XmlElement)p_objXmlIn.SelectSingleNode("//PageId");
-                if (objElement != null)
-                    sPageID = objElement.InnerText;
-
+                XmlElement objElement = (XmlElement)p_objXmlIn.SelectSingleNode("//PageId");
                 objElement = (XmlElement)p_objXmlIn.SelectSingleNode("//LangId");
                 if (objElement != null)
+                {
                     sLangId = objElement.InnerText;
+                }
 
-                objML = new MultiLanguage(loginName, connectionString, base.ClientId, configKeys, connectionStringKeys);
+                MultiLanguage objML = new MultiLanguage(loginName, connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objML.Save(p_objXmlIn);
                 return true;
 
@@ -126,11 +119,7 @@ namespace Utilities.Infrastructure
             }
             catch (Exception p_objException)
             {
-                throw new Exception(Globalization.GetString("MultiLanguage.Save.Error", base.ClientId, sLangId), p_objException);
-            }
-            finally
-            {
-                objML = null;
+                throw new RMAppException(Globalization.GetString("MultiLanguage.Save.Error", base.ClientId, sLangId), p_objException);
             }
         }
         /// <summary>
@@ -142,10 +131,9 @@ namespace Utilities.Infrastructure
         /// <returns></returns>
         public bool GetFormatLists(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            MultiLanguage objML = null; 			
             try
             {
-                objML = new MultiLanguage(loginName, connectionString, base.ClientId, configKeys, connectionStringKeys);
+                MultiLanguage objML = new MultiLanguage(loginName, connectionString, base.ClientId, configKeys, connectionStringKeys);
                 p_objXmlOut = objML.GetFormatLists(p_objXmlIn);
                 return true;
             }
@@ -158,10 +146,6 @@ namespace Utilities.Infrastructure
             {
                 p_objErrOut.Add(p_objException, Globalization.GetString("MultiLanguageAdaptor.GetSelectedMultiLanguageInfo.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objML = null;
             }
         }
     }

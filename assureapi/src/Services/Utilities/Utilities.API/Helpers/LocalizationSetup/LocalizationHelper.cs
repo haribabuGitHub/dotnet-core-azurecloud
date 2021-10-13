@@ -366,7 +366,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
             }
             catch (Exception)
             {
-                APIMessage objApiMessage = new APIMessage();
+                ApiMessage objApiMessage = new ApiMessage();
                 objApiMessage.Message = Globalization.GetString("ResourceAPI.Get", userLogin.ClientId, userLogin.objUser.NlsCode.ToString());
                 objApiMessage.Type = MessageType.ERROR;
                 objGlobalFormat.Errors.Add(objApiMessage);
@@ -407,7 +407,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
                         }
                         else
                         {
-                            APIMessage objApiMessage = new APIMessage();
+                            ApiMessage objApiMessage = new ApiMessage();
                             objApiMessage.Message = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ? Globalization.GetString("ResourceAPI.Get", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()) + " - " + response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result;
                             objApiMessage.Type = MessageType.ERROR;
                             localizationResource.Errors.Add(objApiMessage);
@@ -520,7 +520,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
             }
             catch (Exception)
             {
-                APIMessage objApiMessage = new APIMessage();
+                ApiMessage objApiMessage = new ApiMessage();
                 objApiMessage.Message = Globalization.GetString("ResourceAPI.Get", userLogin.ClientId, userLogin.objUser.NlsCode.ToString());
                 objApiMessage.Type = MessageType.ERROR;
                 localizationResource.Errors.Add(objApiMessage);
@@ -542,7 +542,7 @@ namespace Utilities.API.Helpers.LocalizationSetup
             }
             else
             {
-                APIMessage objApiMessage = new APIMessage();
+                ApiMessage objApiMessage = new ApiMessage();
                 objApiMessage.Message = string.IsNullOrEmpty(response.Result.Content.ReadAsStringAsync().Result) ? Globalization.GetString("ResourceAPI.Get", userLogin.ClientId, userLogin.objUser.NlsCode.ToString()) + " - " + response.Result.ReasonPhrase : response.Result.Content.ReadAsStringAsync().Result;
                 objApiMessage.Type = MessageType.ERROR;
                 objGlobalFormat.Errors.Add(objApiMessage);
