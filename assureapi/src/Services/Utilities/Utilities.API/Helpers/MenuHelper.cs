@@ -138,6 +138,11 @@ namespace Utilities.API.Helpers
         private const int ADMINTRACKFUNCID = 640000;
 
         /// <summary>
+        /// Exchange Rate Func Id.
+        /// </summary>
+        private const int EXCHNAGERATEFUNCID = 724500;
+
+        /// <summary>
         /// System Admintables Func Id.
         /// </summary>
         private const int SYSTEMADMINTRACKFUNCID = 650000;
@@ -327,6 +332,7 @@ namespace Utilities.API.Helpers
                 "localization" => objHelper.GetSecuritySettings(LOCALIZATION, 1, userLogin.ClientId, userLogin),
                 "jurispreparerinfo" => objHelper.GetSecuritySettings(JURISPPREPARERFUNCID, 1, userLogin.ClientId, userLogin),
                 "flmaxrate" => objHelper.GetSecuritySettings(FLMAXRATEFUNCID, 1, userLogin.ClientId, userLogin),
+                "exchangeratesetup" => objSettings.UseMultiCurrency == -1 && objHelper.GetSecuritySettings(EXCHNAGERATEFUNCID, 1, userLogin.ClientId, userLogin),
                 "occurenceparameter" => objHelper.GetSecuritySettings(OPSFUNCID, 1, userLogin.ClientId, userLogin),
                 "froipreparerinfo" => objHelper.GetSecuritySettings(FROIPPREPARERFUNCID, 1, userLogin.ClientId, userLogin),
                 "claimtypechangeoption" => objHelper.GetSecuritySettings(CLAIMTYPE, 1, userLogin.ClientId, userLogin),
