@@ -26,6 +26,7 @@
       <item title='Client Information Setup' visible='True' active='True'  sysName='UTILITIES' sysModuleName='clientinformationsetup' href='/utilities/clientinformationsetup'/>
     </item>
 	<item title='Technicians' iconName='perm_data_setting' visible='True' active='True' sysName='UTILITIES' href="">
+		<item title="Leave History and Record Update" visible="True" active="True" sysName='UTILITIES' sysModuleName="leaveplan" params="" href="/utilities/leaveplan"/>
 		<item title="Maintenance Mode" visible="True" active="True" sysName='UTILITIES' sysModuleName="maintenancemode" params="" href="/utilities/maintenancemode"/>
 	</item>
     <item title='UI Admins' iconName='view_quilt' visible='True' active='True' sysName='UTILITIES' href="">

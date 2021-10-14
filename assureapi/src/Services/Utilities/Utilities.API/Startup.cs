@@ -63,6 +63,7 @@ namespace Utilities.API
             services.AddTransient<IAdministrativeTrackingAdaptor, AdministrativeTrackingAdaptor>();
             services.AddTransient<ITableManagerAdaptor, TableManagerAdaptor>();
             services.AddTransient<IMaintenanceModeAdaptor, MaintenanceModeAdaptor>();
+            services.AddTransient<ILeavePlanAdaptor, LeavePlanAdaptor>();
             services.AddTransient<IJurisdictionalDataAdaptor, JurisdictionalDataAdaptor>();
             services.AddScoped<ILocalization, LocalizationSetup>();
             services.AddTransient<ITPACodeMappingAdaptor, TPACodeMappingAdaptor>();
