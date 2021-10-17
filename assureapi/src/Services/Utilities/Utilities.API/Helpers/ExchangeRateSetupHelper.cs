@@ -3,255 +3,212 @@
 // </copyright>
 namespace Utilities.API.Helpers
 {
-    using System;
     using System.Collections.Generic;
     using System.Text;
-    using Claims.Cache;
+    using System.Xml;
+    using System.Xml.Linq;
     using Claims.Common;
-    using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
+    using Microsoft.Extensions.Configuration;
     using Utilities.Application.Models;
+    using Utilities.Infrastructure.Common;
     using Utilities.Infrastructure.Interfaces;
 
     /// <summary>
     /// ExchangeRateSetupHelper.
     /// </summary>
-    public class ExchangeRateSetupHelper : IExchangeRateSetup
+    public static class ExchangeRateSetupHelper
     {
         /// <summary>
-        /// GetMultiCurrency.
+        /// Get the ExchangeRate List.
         /// </summary>
-        /// <param name="userLogin"> UserLogin.</param>
-        /// <param name="objCache"> LocalCache.</param>
-        /// <returns>The MultiCurrency.</returns>
-        public List<ExchangeRateSetup> GetMultiCurrency(UserLogin userLogin, LocalCache objCache)
+        /// <param name="objUserLogin">The Userlogin.</param>
+        /// <param name="configKeys">The Configuration Keys.</param>
+        /// <param name="connectionStringKeys">The Connectionsstring Keys.</param>
+        /// <param name="exchangerate">The exchangerate.</param>
+        /// <returns>The Exchangerate List.</returns>
+        internal static ExchangeRateMapping GetExchangeRateList(UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, IExchangeRateSetup exchangerate)
         {
-            List<ExchangeRateSetup> multicurrency = new List<ExchangeRateSetup>();
-            string shortCode = string.Empty;
-            string description = string.Empty;
-            StringBuilder sql = new StringBuilder();
-            try
+            ExchangeRateMapping objExchangeRateMapping = new ExchangeRateMapping();
+
+            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
+            XmlDocument xmlDocumentOut = new XmlDocument();
+            XmlDocument xmlTemplate = GetMessageTemplate();
+            exchangerate.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, objUserLogin.ClientId, configKeys, connectionStringKeys);
+
+            if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
             {
-                sql.Append("SELECT CURR_ROW_ID, SOURCE_CURRENCY_CODE, DESTINATION_CURRENCY_CODE, EXCHANGE_RATE FROM CURRENCY_RATE ORDER BY CURR_ROW_ID ASC");
-                using (DbReader rd = DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, sql.ToString()))
+                XmlDocument xmlServiceDoc = new XmlDocument();
+                xmlServiceDoc.LoadXml(xmlDocumentOut.OuterXml);
+                List<ExchangeRateSetup> currencylist = new List<ExchangeRateSetup>();
+
+                foreach (XmlNode objListHead in xmlServiceDoc.SelectNodes("//ExchangeRateList/listrow"))
                 {
-                    while (rd.Read())
+                    XmlNode rowId = objListHead.SelectSingleNode("./CurrencyRowId");
+                    XmlNode sourceCurrency = objListHead.SelectSingleNode("./SourceCurrency");
+                    XmlNode destinationCurrency = objListHead.SelectSingleNode("./DestinationCurrency");
+                    XmlNode exchangeRate = objListHead.SelectSingleNode("./ExchangeRate");
+
+                    ExchangeRateSetup listItem = new ExchangeRateSetup()
                     {
-                        ExchangeRateSetup multiCurrency = new ExchangeRateSetup
-                        {
-                            RowId = rd.GetInt32("CURR_ROW_ID"),
-                            SourceCurrencyId = rd.GetInt32("SOURCE_CURRENCY_CODE"),
-                        };
-                        objCache.GetCodeInfo(rd.GetInt32("SOURCE_CURRENCY_CODE"), ref shortCode, ref description);
-                        multiCurrency.SourceCurrency = shortCode + " " + description;
-
-                        multiCurrency.DestinationCurrencyId = rd.GetInt32("DESTINATION_CURRENCY_CODE");
-                        objCache.GetCodeInfo(rd.GetInt32("DESTINATION_CURRENCY_CODE"), ref shortCode, ref description);
-                        multiCurrency.DestinationCurrency = shortCode + " " + description;
-
-                        multiCurrency.ExchangeRate = Conversion.ConvertObjToStr(rd.GetDouble("EXCHANGE_RATE"));
-
-                        multicurrency.Add(multiCurrency);
-                    }
-                }
-
-                return multicurrency;
-            }
-            catch (RMAppException rma_objEx)
-            {
-                throw new RMAppException(Globalization.GetString("MultiCurrency.GetMultiCurrency.GeneralError", userLogin.ClientId), rma_objEx);
-            }
-            catch (Exception p_objEx)
-            {
-                throw new RMAppException(Globalization.GetString("MultiCurrency.GetMultiCurrency.GeneralError", userLogin.ClientId), p_objEx);
-            }
-        }
-
-        /// <summary>
-        /// CreateExchangeRate.
-        /// </summary>
-        /// <param name="multicurrency"> MultiCurrency.</param>
-        /// <param name="userlogin"> UserLogin.</param>
-        /// <returns>The MultiCurrency.</returns>
-        public ExchangeRateSetup CreateExchangeRate(ExchangeRateSetup multicurrency, UserLogin userlogin)
-        {
-            this.DuplicateEntryCheck(multicurrency, userlogin);
-            StringBuilder sql = new StringBuilder();
-            Dictionary<string, object> dictParams = new Dictionary<string, object>();
-            try
-            {
-                string sQl = "SELECT COUNT(*) FROM CURRENCY_RATE WHERE SOURCE_CURRENCY_CODE = ~sourcecode~ AND DESTINATION_CURRENCY_CODE = ~destinationcode~";
-                dictParams.Add("sourcecode", multicurrency.SourceCurrencyId);
-                dictParams.Add("destinationcode", multicurrency.DestinationCurrencyId);
-                int rowCount = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(userlogin.objRiskmasterDatabase.ConnectionString, sQl, dictParams), userlogin.ClientId);
-
-                if (rowCount > 0)
-                {
-                    ApiMessage objApiMessage = new ApiMessage
-                    {
-                        Message = Globalization.GetString("ExchangeRateAlreadyExist", userlogin.ClientId, userlogin.objUser.NlsCode.ToString()),
-                        Type = MessageType.ERROR,
+                        RowId = Conversion.ConvertStrToInteger(rowId.InnerText),
+                        SourceCurrency = sourceCurrency.InnerText,
+                        DestinationCurrency = destinationCurrency.InnerText,
+                        SourceCurrencyId = Conversion.ConvertStrToInteger(sourceCurrency.Attributes["codeid"].Value),
+                        DestinationCurrencyId = Conversion.ConvertStrToInteger(destinationCurrency.Attributes["codeid"].Value),
+                        ExchangeRate = exchangeRate.InnerText,
                     };
-                    multicurrency.Errors.Add(objApiMessage);
+                    currencylist.Add(listItem);
                 }
-                else
-                {
-                    dictParams.Clear();
-                    sql.Append("INSERT INTO CURRENCY_RATE(CURR_ROW_ID, SOURCE_CURRENCY_CODE, DESTINATION_CURRENCY_CODE, EXCHANGE_RATE, DTTM_RCD_ADDED, ADDED_BY_USER, UPDATED_BY_USER) VALUES (~rowid~,~sourcecode~,~destinationcode~,~exchangerate~,~dttmrcdadded~,~addedbyuser~,~updatedbyuser~)");
-                    string username = userlogin.LoginName;
-                    string dttmrc = Conversion.ToDbDateTime(DateTime.Now);
-                    double displayexchange = Conversion.ConvertObjToDouble(multicurrency.ExchangeRate, userlogin.ClientId);
-                    dictParams.Add("rowid", multicurrency.RowId);
-                    dictParams.Add("sourcecode", multicurrency.SourceCurrencyId);
-                    dictParams.Add("destinationcode", multicurrency.DestinationCurrencyId);
-                    dictParams.Add("addedbyuser", username);
-                    dictParams.Add("dttmrcdadded", dttmrc);
-                    dictParams.Add("updatedbyuser", username);
-                    dictParams.Add("exchangerate", displayexchange);
-                    DbFactory.ExecuteNonQuery(userlogin.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams);
-                    if (multicurrency.SourceCurrencyId == multicurrency.DestinationCurrencyId)
-                    {
-                        if (displayexchange == 1)
-                        {
-                            return multicurrency;
-                        }
-                        else
-                        {
-                            ApiMessage objApiMessage = new ApiMessage
-                            {
-                                Message = Globalization.GetString("ExchangeRateShouldBe'1'ForSameCurrencies", userlogin.ClientId, userlogin.objUser.NlsCode.ToString()),
-                                Type = MessageType.ERROR,
-                            };
-                            multicurrency.Errors.Add(objApiMessage);
-                        }
-                    }
-                }
-            }
-            catch (RMAppException rma_objEx)
-            {
-                throw new RMAppException(Globalization.GetString("MultiCurrency.GetMultiCurrency.GeneralError", userlogin.ClientId), rma_objEx);
-            }
-            catch (Exception p_objEx)
-            {
-                throw new RMAppException(Globalization.GetString("MultiCurrency.Save.Err", userlogin.ClientId), p_objEx);
+
+                objExchangeRateMapping.Embedded = new ExchangeRateSetupList() { ExchangeRateSetups = currencylist };
             }
 
-            return multicurrency;
+            if (businessAdaptorErrors.Count > 0)
+            {
+                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
+            }
+
+            return objExchangeRateMapping;
         }
 
         /// <summary>
-        /// UpdateExchangeRate.
+        /// Save the ExchangeRate.
         /// </summary>
-        /// <param name="rowId">Row Id.</param>
-        /// <param name="multicurrency"> MultiCurrency.</param>
-        /// <param name="userlogin"> UserLogin.</param>
-        /// <returns>The MultiCurrency.</returns>
-        public ExchangeRateSetup UpdateExchangeRate(int rowId, ExchangeRateSetup multicurrency, UserLogin userlogin)
+        /// <param name="objUserLogin">The Userlogin.</param>
+        /// <param name="clientId">The ClientId.</param>
+        /// <param name="configKeys">The Configuration Keys.</param>
+        /// <param name="connectionStringKeys">The Connectionsstring Keys.</param>
+        /// <param name="exchangerate">The exchangerate.</param>
+        /// <param name="exchangeRateSetup">The exchangerateSetup.</param>
+        /// <returns>Save ExchangeRate.</returns>
+        internal static ExchangeRateSetup SaveExchangeRate(UserLogin objUserLogin, int clientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, IExchangeRateSetup exchangerate, ExchangeRateSetup exchangeRateSetup)
         {
-            StringBuilder sql = new StringBuilder();
-            Dictionary<string, object> dictParams = new Dictionary<string, object>();
-            try
-            {
-                this.DuplicateExchangeRateEntryCheck(multicurrency, userlogin);
-                sql.Append("UPDATE CURRENCY_RATE SET SOURCE_CURRENCY_CODE = ~sourcecode~, DESTINATION_CURRENCY_CODE = ~destinationcode~ ,EXCHANGE_RATE = ~exchangerate~ WHERE CURR_ROW_ID = ~rowid~");
+            ExchangeRateSetup querySearchListResponse = new ExchangeRateSetup();
+            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(clientId);
+            XmlDocument xmlDocumentOut = new XmlDocument();
+            XmlDocument xmlTemplate = GetMessageTemplateforSave(exchangeRateSetup);
 
-                string username = userlogin.LoginName;
-                string dttmrc = Conversion.ToDbDateTime(DateTime.Now);
-                double displayexchange = Conversion.ConvertObjToDouble(multicurrency.ExchangeRate, userlogin.ClientId);
-                dictParams.Add("rowid", multicurrency.RowId);
-                dictParams.Add("sourcecode", multicurrency.SourceCurrencyId);
-                dictParams.Add("destinationcode", multicurrency.DestinationCurrencyId);
-                dictParams.Add("addedbyuser", username);
-                dictParams.Add("dttmrcdadded", dttmrc);
-                dictParams.Add("updatedbyuser", username);
-                dictParams.Add("exchangerate", displayexchange);
-                DbFactory.ExecuteNonQuery(userlogin.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams);
-            }
-            catch (Exception p_objEx)
+            exchangerate.Save(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, clientId, configKeys, connectionStringKeys);
+            if (businessAdaptorErrors.Count > 0)
             {
-                throw new RMAppException(Globalization.GetString("MultiCurrency.Save.Err", userlogin.ClientId), p_objEx);
+                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
             }
 
-            return multicurrency;
+            return querySearchListResponse;
         }
 
         /// <summary>
-        /// DeleteExchangeRate.
+        /// Delete the ExchangeRate.
         /// </summary>
-        /// <param name="rowId"> Row Id.</param>
-        /// <param name="userlogin"> UserLogin.</param>
-        public void DeleteExchangeRate(int rowId, UserLogin userlogin)
+        /// <param name="objUserLogin">The Userlogin.</param>
+        /// <param name="configKeys">The Configuration Keys.</param>
+        /// <param name="connectionStringKeys">The Connectionsstring Keys.</param>
+        /// <param name="exchangerate">The exchangerate.</param>
+        /// <param name="viewId">The viewId.</param>
+        /// <returns>true if deleted.</returns>
+        internal static bool DeleteExchangeRate(UserLogin objUserLogin, IConfiguration configKeys, ConnectionStrings connectionStringKeys, IExchangeRateSetup exchangerate, int viewId)
         {
-            StringBuilder deleteSqlQuery = new StringBuilder();
-            Dictionary<string, int> dictParams = new Dictionary<string, int>();
-            try
+            bool success;
+            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(objUserLogin.ClientId);
+            XmlDocument xmlDocumentOut = new XmlDocument();
+            XmlDocument xmlTemplate = GetMessageTemplateforDelete(viewId);
+            success = exchangerate.Delete(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, objUserLogin.ClientId, configKeys, connectionStringKeys);
+
+            if (businessAdaptorErrors.Count > 0)
             {
-                deleteSqlQuery = deleteSqlQuery.Append("DELETE FROM CURRENCY_RATE WHERE CURR_ROW_ID = ~rowid~");
-                dictParams.Add("rowid", rowId);
-                DbFactory.ExecuteNonQuery(userlogin.objRiskmasterDatabase.ConnectionString, deleteSqlQuery.ToString(), dictParams);
+                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
             }
-            catch (Exception p_objEx)
-            {
-                throw new RMAppException(Globalization.GetString("MultiCurrency.Delete.Err", userlogin.ClientId), p_objEx);
-            }
+
+            return success;
         }
 
         /// <summary>
-        /// DuplicateEntryCheckforUpdation.
+        /// Get message template for delete.
         /// </summary>
-        /// <param name="multicurrency"> MultiCurrency.</param>
-        /// <param name="userLogin"> UserLogin.</param>
-        public void DuplicateExchangeRateEntryCheck(ExchangeRateSetup multicurrency, UserLogin userLogin)
+        /// <param name="selectedRowId">The SelectedRowid.</param>
+        /// <returns>Message Template.</returns>
+        internal static XmlDocument GetMessageTemplateforDelete(int selectedRowId)
         {
-            StringBuilder sql = new StringBuilder();
-            Dictionary<string, object> dictParams = new Dictionary<string, object>();
-            try
+            XmlDocument xmlNodeDoc = new XmlDocument();
+            StringBuilder sXml = new StringBuilder("<MultiCurrency>");
+            sXml = sXml.Append("<control name='MultiCurrencySetupGrid'>");
+            sXml = sXml.Append(selectedRowId.ToString());
+            sXml = sXml.Append("</control>");
+            sXml = sXml.Append("</MultiCurrency>");
+            XElement oTemplate = XElement.Parse(sXml.ToString());
+            using (XmlReader reader = oTemplate.CreateReader())
             {
-                sql.Append("SELECT CURR_ROW_ID, SOURCE_CURRENCY_CODE, DESTINATION_CURRENCY_CODE, EXCHANGE_RATE FROM CURRENCY_RATE WHERE CURR_ROW_ID = ~rowId~ AND SOURCE_CURRENCY_CODE = ~sourcecode~ AND DESTINATION_CURRENCY_CODE = ~destinationcode~ AND EXCHANGE_RATE = ~exchangerate~");
-                dictParams.Add("rowId", multicurrency.RowId);
-                dictParams.Add("sourcecode", multicurrency.SourceCurrencyId);
-                dictParams.Add("destinationcode", multicurrency.DestinationCurrencyId);
-                dictParams.Add("exchangerate", multicurrency.ExchangeRate);
+                xmlNodeDoc.Load(reader);
+            }
 
-                using DbReader rd = DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams);
-                if (rd.Read() && (multicurrency.RowId == Conversion.ConvertObjToInt(rd.GetValue("CURR_ROW_ID"), userLogin.ClientId)) && (multicurrency.SourceCurrencyId == Conversion.ConvertObjToInt(rd.GetValue("SOURCE_CURRENCY_CODE"), userLogin.ClientId)) && (multicurrency.DestinationCurrencyId == Conversion.ConvertObjToInt(rd.GetValue("DESTINATION_CURRENCY_CODE"), userLogin.ClientId)))
-                {
-                    throw new RMAppException(Globalization.GetString("MultiCurrency.Duplicate.Error", userLogin.ClientId));
-                }
-            }
-            catch (RMAppException rma_objEx)
-            {
-                throw new RMAppException(Globalization.GetString("MultiCurrency.Duplicate.Error", userLogin.ClientId), rma_objEx);
-            }
+            return xmlNodeDoc;
         }
 
         /// <summary>
-        /// DuplicateEntryCheckforCreation.
+        /// Get message template for save.
         /// </summary>
-        /// <param name="multicurrency"> MultiCurrency.</param>
-        /// <param name="userLogin"> UserLogin.</param>
-        public void DuplicateEntryCheck(ExchangeRateSetup multicurrency, UserLogin userLogin)
+        /// <param name="exchangeRateSetup">The exchangeRateSetup.</param>
+        /// <returns>Message Template for delete.</returns>
+        internal static XmlDocument GetMessageTemplateforSave(ExchangeRateSetup exchangeRateSetup)
         {
-            StringBuilder sql = new StringBuilder();
-            Dictionary<string, object> dictParams = new Dictionary<string, object>();
-            try
+            XmlDocument xmlNodeDoc = new XmlDocument();
+            StringBuilder sXml = new StringBuilder("<form name='MultiCurrencySetup' title='MultiCurrency'>");
+            sXml = sXml.Append("<group name='MultiCurrencySetup' title='MultiCurrency'>");
+            sXml = sXml.Append("<displaycolumn>");
+            sXml = sXml.Append("<control name='CurrencyRowId' type='id'>");
+            sXml = sXml.Append(exchangeRateSetup.RowId != 0 ? exchangeRateSetup.RowId.ToString() : string.Empty);
+            sXml = sXml.Append("</control>");
+            sXml = sXml.Append("<control name='SourceCurrencyId' type='id'>");
+            sXml = sXml.Append(exchangeRateSetup.SourceCurrencyId.ToString());
+            sXml = sXml.Append("</control>");
+            sXml = sXml.Append("<control name='DestinationCurrencyId' type='id'>");
+            sXml = sXml.Append(exchangeRateSetup.DestinationCurrencyId.ToString());
+            sXml = sXml.Append("</control>");
+            sXml = sXml.Append("<control name='SourceCurrency' type='code' codeid='" + exchangeRateSetup.SourceCurrencyId + @"'>");
+            sXml = sXml.Append(exchangeRateSetup.SourceCurrency);
+            sXml = sXml.Append("</control>");
+            sXml = sXml.Append("<control name='DestinationCurrency' type='code' codeid='" + exchangeRateSetup.DestinationCurrencyId + @"'>");
+            sXml = sXml.Append(exchangeRateSetup.DestinationCurrency);
+            sXml = sXml.Append("</control>");
+            sXml = sXml.Append("<control name='ExchangeRate' type='numeric'>");
+            sXml = sXml.Append(exchangeRateSetup.ExchangeRate);
+            sXml = sXml.Append("</control>");
+            sXml = sXml.Append("</displaycolumn>");
+            sXml = sXml.Append("</group></form>");
+            XElement oTemplate = XElement.Parse(sXml.ToString());
+            using (XmlReader reader = oTemplate.CreateReader())
             {
-                sql.Append("SELECT CURR_ROW_ID, SOURCE_CURRENCY_CODE, DESTINATION_CURRENCY_CODE, EXCHANGE_RATE FROM CURRENCY_RATE WHERE CURR_ROW_ID = ~rowId~");
-                dictParams.Add("rowId", multicurrency.RowId);
-                dictParams.Add("sourcecode", multicurrency.SourceCurrencyId);
-                dictParams.Add("destinationcode", multicurrency.DestinationCurrencyId);
-                using DbReader rd = DbFactory.ExecuteReader(userLogin.objRiskmasterDatabase.ConnectionString, sql.ToString(), dictParams);
-                if (rd.Read() && (multicurrency.RowId != Conversion.ConvertObjToInt(rd.GetValue("CURR_ROW_ID"), userLogin.ClientId)))
-                {
-                    throw new RMAppException(Globalization.GetString("MultiCurrency.Duplicate.Error", userLogin.ClientId));
-                }
+                xmlNodeDoc.Load(reader);
             }
-            catch (RMAppException rma_objEx)
+
+            return xmlNodeDoc;
+        }
+
+        /// <summary>
+        /// Get message template.
+        /// </summary>
+        /// <returns>Message Template.</returns>
+        internal static XmlDocument GetMessageTemplate()
+        {
+            XmlDocument xmlNodeDoc = new XmlDocument();
+            StringBuilder sXml = new StringBuilder("<ExchangeRates>");
+            sXml = sXml.Append("<ExchangeRateList>");
+            sXml = sXml.Append("<listhead>");
+            sXml = sXml.Append("<CurrencyRowId>Row Id</CurrencyRowId>");
+            sXml = sXml.Append("<SourceCurrency>Source Currency</SourceCurrency>");
+            sXml = sXml.Append("<DestinationCurrency>Destination Currency</DestinationCurrency>");
+            sXml = sXml.Append("<ExchangeRate>Exchange Rate</ExchangeRate>");
+            sXml = sXml.Append("</listhead></ExchangeRateList></ExchangeRates>");
+            XElement oTemplate = XElement.Parse(sXml.ToString());
+            using (XmlReader reader = oTemplate.CreateReader())
             {
-                throw new RMAppException(Globalization.GetString("MultiCurrency.Duplicate.Error", userLogin.ClientId), rma_objEx);
+                xmlNodeDoc.Load(reader);
             }
+
+            return xmlNodeDoc;
         }
     }
 }

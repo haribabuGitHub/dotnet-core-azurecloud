@@ -66,7 +66,7 @@ namespace Utilities.API
             services.AddTransient<IJurisdictionalDataAdaptor, JurisdictionalDataAdaptor>();
             services.AddScoped<ILocalization, LocalizationSetup>();
             services.AddTransient<ITPACodeMappingAdaptor, TPACodeMappingAdaptor>();
-            services.AddTransient<IExchangeRateSetup, ExchangeRateSetupHelper>();
+            services.AddTransient<IExchangeRateSetup, MultiCurrencyAdaptor>();
             services.AddTransient<ITPSProcessCodeMappingAdaptor, TPSProcessCodeMappingAdaptor>();
             services.AddTransient<IJurisPreparerInfoAdaptor, JurisPreparerInfoAdaptor>();
             services.AddTransient<IFLMaxRate, FLMaxRateHelper>();

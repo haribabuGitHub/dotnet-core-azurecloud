@@ -4,46 +4,63 @@
 
 namespace Utilities.Infrastructure.Interfaces
 {
-    using Claims.Cache;
+    using Claims.Models;
     using Claims.Security;
-    using System.Collections.Generic;
-    using Utilities.Application.Models;
+    using Microsoft.Extensions.Configuration;
+    using System.Xml;
+    using Utilities.Infrastructure.Common;
 
     /// <summary>
     /// The interface for exchangeratesetup.
     /// </summary>
     public interface IExchangeRateSetup
     {
-        /// <summary>
-        /// Create Exchange Rate.
-        /// </summary>
-        /// <param name="multicurrency">The multicurrency object.</param>
-        /// <param name="userlogin">The userlogin object.</param>
-        /// <returns>CreateExchangeRate.</returns>
-        public ExchangeRateSetup CreateExchangeRate(ExchangeRateSetup multicurrency, UserLogin userlogin);
 
         /// <summary>
-        /// Update Exchange Rate.
+        /// This function xml containing data to be shown on screen
         /// </summary>
-        /// <param name="rowId">The row id.</param>
-        /// <param name="multicurrency">The multicurrency object.</param>
-        /// <param name="userlogin">The userlogin object.</param>
-        /// <returns>UpdateExchangeRate.</returns>
-        public ExchangeRateSetup UpdateExchangeRate(int rowId, ExchangeRateSetup multicurrency, UserLogin userlogin);
+        /// <param name="p_objXmlIn">Input parameters as xml</param>
+        /// <param name="p_objXmlOut">Result as Output xml
+        ///	Input structure is as follows-:
+        ///	<MultiCurrency><MultiCurrencyId></MultiCurrencyId></MultiCurrency>
+        /// </param>
+        /// <param name="p_objErrOut">Error(s) encountered while executing the function</param>
+        /// <returns>Success -True or Failure -false in execution of the function</returns>
+        public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys);
 
         /// <summary>
-        /// Delete Exchange Rate.
+        /// Saves the Multi Currency information
         /// </summary>
-        /// <param name="rowId">The row id.</param>
-        /// <param name="userlogin">The userlogin object.</param>
-        public void DeleteExchangeRate(int rowId, UserLogin userlogin);
+        /// <param name="p_objXmlIn">Input parameters as xml</param>
+        /// <param name="p_objXmlOut">Result as Output xml
+        /// </param>
+        /// <param name="p_objErrOut">Error(s) encountered while executing the function</param>
+        /// <returns>Success -True or Failure -false in execution of the function</returns>
+        public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys);
 
         /// <summary>
-        /// Get MultiCurrency.
+        /// Deletes the Multi Currency information
         /// </summary>
-        /// <param name="userLogin">The userlogin object.</param>
-        /// <param name="objCache">The cache object.</param>
-        /// <returns>Get MultiCurrency.</returns>
-        public List<ExchangeRateSetup> GetMultiCurrency(UserLogin userLogin, LocalCache objCache);
+        /// <param name="p_objXmlIn">Input parameters as xml</param>
+        /// <param name="p_objXmlOut">Result as Output xml
+        /// </param>
+        /// <param name="p_objErrOut">Error(s) encountered while executing the function</param>
+        /// <returns>Success -True or Failure -false in execution of the function</returns>
+        public bool Delete(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys);
+
+
+        /// <summary>
+        ///		This method is a wrapper to Riskmaster.Application.MultiCurrencyAdaptor.GetSelectedMultiCurrencyInfo() method.		
+        /// </summary>
+        /// <param name="p_objXmlIn">Input XML document
+        /// </param>
+        /// <param name="p_objXmlOut">XML containing the results        
+        /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+        /// <returns>True/False for success or failure of the function</returns>
+
+        public bool GetSelectedMultiCurrencyInfo(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys);
+
+
+
     }
 }
