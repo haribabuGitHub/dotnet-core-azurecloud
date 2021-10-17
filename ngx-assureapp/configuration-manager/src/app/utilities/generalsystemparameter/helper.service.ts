@@ -286,6 +286,7 @@ export class GeneralsystemparameterService {
       odgmtUserName: [{ value: '', disabled: true }, Validators.required],
       odgmtPwd: [{ value: '', disabled: true }, Validators.required],
       useDigital360: [false],
+      open360GlobalNetInSepWindow: [false],
       digital360Url: [{ value: '', disabled: true }, Validators.required],
       useWorkflow: [false],
       workflowUrl: [{ value: '', disabled: true }, Validators.required],

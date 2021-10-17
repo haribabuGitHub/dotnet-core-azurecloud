@@ -2036,6 +2036,15 @@ namespace Utilities.Application.Models
         public bool UseDigital360 { get; set; }
 
         /// <summary>
+        /// Gets or sets the Open360GlobalNetInSepWindow.
+        /// </summary>
+        /// <value>
+        /// The Open360GlobalNetInSepWindow.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='Open360GlobalNetInSepWindow']")]
+        public bool Open360GlobalNetInSepWindow { get; set; }
+
+        /// <summary>
         /// Gets or sets the Digital360Url.
         /// </summary>
         /// <value>
