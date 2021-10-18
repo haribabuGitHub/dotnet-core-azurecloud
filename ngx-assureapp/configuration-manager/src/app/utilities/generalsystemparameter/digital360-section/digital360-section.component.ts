@@ -42,11 +42,14 @@ export class Digital360SectionComponent implements OnInit, OnDestroy {
       this.parentFormGroup.get('digital360Url').enable();
       //this.parentFormGroup.get('digital360OrganizationId').enable();
       this.parentFormGroup.get('digital360Token').enable();
+      this.parentFormGroup.get('open360GlobalNetInSepWindow').enable();
     }
     else {
 
       this.parentFormGroup.get('digital360Url').disable();
       this.parentFormGroup.get('digital360Token').disable();
+       this.parentFormGroup.get('open360GlobalNetInSepWindow').disable();
+       this.parentFormGroup.get('open360GlobalNetInSepWindow').setValue(false);
     }
 
    this.parentFormGroup.get('useDigital360').valueChanges.pipe(takeUntil(this.getGlobal)).subscribe((val) => {
@@ -54,10 +57,12 @@ export class Digital360SectionComponent implements OnInit, OnDestroy {
         this.useDigital360.infoShow();
         this.parentFormGroup.get('digital360Url').enable();
         this.parentFormGroup.get('digital360Token').enable();
+        this.parentFormGroup.get('open360GlobalNetInSepWindow').enable();
       } else {
         this.useDigital360.infoHide();
         this.parentFormGroup.get('digital360Url').disable();
         this.parentFormGroup.get('digital360Token').disable();
+        this.parentFormGroup.get('open360GlobalNetInSepWindow').disable();
       }
     });
   }
