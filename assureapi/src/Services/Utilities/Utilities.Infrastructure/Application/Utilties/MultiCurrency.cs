@@ -456,18 +456,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private void SaveValidateXMLData(XmlDocument p_objXmlDocument)
         {
-            string sSourceCurrencyId = string.Empty;
-            string sDestinationCurrencyId = string.Empty;
-            string sExchangeRate = string.Empty;
-            XmlElement objElm = null;
-            Double dExchangeRate = 0;
-            string sSQL = string.Empty;
+            double dExchangeRate;
+            string sSQL;
             Dictionary<string, string> strDictParams = new Dictionary<string, string>();
             MultiParamStruct multiParamStruct;
-           
-                multiParamStruct = new MultiParamStruct();
-                objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='CurrencyRowId']");
-                if (objElm != null)
+
+            multiParamStruct = new MultiParamStruct();
+            XmlElement objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='CurrencyRowId']");
+            if (objElm != null)
                     multiParamStruct.sRowId = objElm.InnerText;
 
                 objElm = (XmlElement)p_objXmlDocument.SelectSingleNode("//control[@name='SourceCurrency']");
