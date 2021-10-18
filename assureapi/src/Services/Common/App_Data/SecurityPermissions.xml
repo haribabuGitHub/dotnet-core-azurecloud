@@ -2206,4 +2206,8 @@
     <item id="view" funcid="770001" />
     <item id="update" funcid="770002" />
   </diaryutilities>
+	<transreservemapping funcid="7300000">
+		<item id="view" funcid="7300001" />
+		<item id="update" funcid="7300002" />
+	</transreservemapping>
 </rm>
