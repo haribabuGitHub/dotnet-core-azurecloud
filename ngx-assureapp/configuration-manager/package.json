@@ -27,7 +27,7 @@
     "@angular/router": "10.2.0",
     "@ctrl/ngx-codemirror": "2.2.1",
     "@ctrl/tinycolor": "^3.4.0",
-    "@dxc-technology/halstack-angular": "^21.3.0",
+    "@dxc-technology/halstack-angular": "^1.0.0",
     "@material-extended/mde": "^2.2.2",
     "@mdi/font": "^5.5.55",
     "@ng-bootstrap/ng-bootstrap": "^5.1.5",
