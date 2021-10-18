@@ -1,30 +1,34 @@
 ﻿namespace Utilities.Infrastructure
 {
     using System;
-    using System.IO;
-    using System.Text;
     using System.Xml;
     using Utilities.Infrastructure.Common;
     using Utilities.Infrastructure.UtilitiesAdaptor;
     using Claims.Common;
     using Claims.ExceptionTypes;
+    using Claims.Security;
+    using Microsoft.Extensions.Configuration;
+    using Claims.Models;
 
-    public class AutoDiscTransReserveMappingAdapter : BusinessAdaptorBase
+    public class AutoDiscTransReserveMappingAdapter : BusinessAdaptorBase, ITransReserveMappingAdaptor
     {
 
         #region Constructor
         public AutoDiscTransReserveMappingAdapter() { }
-		#endregion
+        #endregion
 
 
 
-        public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys
+)
         {
-            AutoDiscTransReserveMapping objAutoDiscTransReserveMapping = null;
+            AutoDiscTransReserveMapping objAutoDiscTransReserveMapping;
             try
             {
-                objAutoDiscTransReserveMapping = new AutoDiscTransReserveMapping(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);
-                objAutoDiscTransReserveMapping.LanguageCode = base.userLogin.objUser.NlsCode; 
+                objAutoDiscTransReserveMapping = new AutoDiscTransReserveMapping(userLogin.LoginName, userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configJson, ConnectionStringKeys)
+                {
+                    LanguageCode = userLogin.objUser.NlsCode
+                };
                 p_objXmlOut = objAutoDiscTransReserveMapping.Get();
                 return true;
             }
@@ -35,22 +39,18 @@
             }
             catch (Exception p_objException)
             {
-                p_objErrOut.Add(p_objException, Globalization.GetString("AutoDiscTransReserveMapping.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                p_objErrOut.Add(p_objException, Globalization.GetString("AutoDiscTransReserveMapping.Get.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objAutoDiscTransReserveMapping = null;
             }
         }
 
-        public bool DeleteMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        public bool DeleteMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            AutoDiscTransReserveMapping objAutoDiscTransReserveMapping = null;
+            AutoDiscTransReserveMapping objAutoDiscTransReserveMapping;
             try
             {
 
-                objAutoDiscTransReserveMapping = new AutoDiscTransReserveMapping(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objAutoDiscTransReserveMapping = new AutoDiscTransReserveMapping(userLogin.LoginName, userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configJson, ConnectionStringKeys);
                 objAutoDiscTransReserveMapping.DeleteMapping(p_objXmlIn);
                 return true;
 
@@ -62,23 +62,19 @@
             }
             catch (Exception p_objException)
             {
-                p_objErrOut.Add(p_objException, Globalization.GetString("AutoDiscTransReserveMapping.DeleteMapping.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                p_objErrOut.Add(p_objException, Globalization.GetString("AutoDiscTransReserveMapping.DeleteMapping.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objAutoDiscTransReserveMapping = null;
             }
         }
 
 
-        public bool SaveMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        public bool SaveMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            AutoDiscTransReserveMapping objAutoDiscTransReserveMapping = null;
+            AutoDiscTransReserveMapping objAutoDiscTransReserveMapping;
             try
             {
 
-                objAutoDiscTransReserveMapping = new AutoDiscTransReserveMapping(userLogin.LoginName, connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objAutoDiscTransReserveMapping = new AutoDiscTransReserveMapping(userLogin.LoginName, userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configJson, ConnectionStringKeys);
                 objAutoDiscTransReserveMapping.SaveMapping(p_objXmlIn);
                 return true;
 
@@ -90,14 +86,13 @@
             }
             catch (Exception p_objException)
             {
-                p_objErrOut.Add(p_objException, Globalization.GetString("AutoDiscTransReserveMapping.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                p_objErrOut.Add(p_objException, Globalization.GetString("AutoDiscTransReserveMapping.Save.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objAutoDiscTransReserveMapping = null;
-            }
         }
+
+
+
 
     }
 }

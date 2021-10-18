@@ -80,6 +80,8 @@ namespace Utilities.API
             services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
             services.AddTransient<ICommonService, CommonService>();
             services.AddSingleton<ISharedServices, SharedServices>();
+            services.AddTransient<ITransReserveMappingAdaptor, AutoDiscTransReserveMappingAdapter>();
+            services.AddTransient<ITransReserveMapping, TransReserveTypeMapppingHelper>();
         }
 
         /// <summary>

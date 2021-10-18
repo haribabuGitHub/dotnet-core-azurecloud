@@ -213,6 +213,11 @@ namespace Utilities.API.Helpers
         private const int DIARYUTILITIES = 770000;
 
         /// <summary>
+        /// Trans Reserve Mapping.
+        /// </summary>
+        private const int TRANSRESERVEMAPPINGFUNCID = 7300000;
+
+        /// <summary>
         /// Lock Object.
         /// </summary>
         private static readonly object LockObject = new object();
@@ -340,6 +345,7 @@ namespace Utilities.API.Helpers
                 "claimsactivitylog" => objHelper.GetSecuritySettings(CLAIMSACTIVITYLOGFUNCID, 1, userLogin.ClientId, userLogin),
                 "clientinformationsetup" => objHelper.GetSecuritySettings(CLIENTINFORMATIONSETUPFUNCID, 1, userLogin.ClientId, userLogin),
                 "diaryutilities" => objHelper.GetSecuritySettings(DIARYUTILITIES, 1, userLogin.ClientId, userLogin),
+                "transreservemapping" => objHelper.GetSecuritySettings(TRANSRESERVEMAPPINGFUNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;
