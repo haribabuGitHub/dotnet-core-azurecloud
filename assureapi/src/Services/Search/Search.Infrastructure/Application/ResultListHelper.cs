@@ -539,8 +539,9 @@ namespace Search.Infrastructure.Helpers
         /// <param name="objSearchRun">objSearchRun.</param>
         /// <param name="cnt">cnt.</param>
         /// <param name="arrlstFieldTypes">arrlstFieldTypes.</param>
+        /// <param name="sortOrder">sortOrder.</param>
         /// <param name="orderbylist">orderbylist.</param>
-        internal void SetOrderByList(Field objField, SearchRun objSearchRun, int cnt, ArrayList arrlstFieldTypes, ref List<Tuple<string, string>> orderbylist)
+        internal void SetOrderByList(Field objField, SearchRun objSearchRun, int cnt, ArrayList arrlstFieldTypes, string sortOrder, ref List<Tuple<string, string>> orderbylist)
         {
             string sort1 = string.Empty;
             string sort2 = string.Empty;
@@ -575,7 +576,15 @@ namespace Search.Infrastructure.Helpers
                         ||
                     string.Equals(objField.Table + "." + objField.Name, sort3, StringComparison.InvariantCultureIgnoreCase))
             {
-                orderby = Tuple.Create(objField.Table + "." + objField.Name, arrlstFieldTypes[cnt - 1].ToString());
+                if (sortOrder == "desc")
+                {
+                    orderby = Tuple.Create(objField.Table + "." + objField.Name + " DESC", arrlstFieldTypes[cnt - 1].ToString());
+                }
+                else
+                {
+                    orderby = Tuple.Create(objField.Table + "." + objField.Name + " ASC", arrlstFieldTypes[cnt - 1].ToString());
+                }
+
                 orderbylist.Add(orderby);
             }
         }
@@ -695,7 +704,7 @@ namespace Search.Infrastructure.Helpers
                     objField.EndDate = obj1.EndDate;
                     objField.EndTime = obj1.EndTime;
                     objField.CodeList = obj1.CodeList;
-                    objField.CodeId = obj1.CodeId;
+                    objField.ShortCode = obj1.ShortCode;
                     objField.TableID = obj1.TableID;
                     objField.TableValues = obj1.TableValues;
                     objField.FirstName = obj1.FirstName;

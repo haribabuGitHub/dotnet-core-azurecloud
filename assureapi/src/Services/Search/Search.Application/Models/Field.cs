@@ -97,7 +97,16 @@ namespace Search.Application.Models
         /// <value>
         /// The code identifier.
         /// </value>
+        [JsonIgnore]
         public string CodeId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the code identifier.
+        /// </summary>
+        /// <value>
+        /// The code identifier.
+        /// </value>
+        public string ShortCode { get; set; }
 
         /// <summary>
         /// Gets or sets the table identifier.

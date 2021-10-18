@@ -50,8 +50,10 @@ namespace Search.API.Helpers
             int start;
             string sortColumn = string.Empty;
             SearchResult result = new SearchResult();
+            ResultList resultList = new ResultList(userLogin, configuration, connectionStrings);
             SearchAdaptor objSearchAdaptor = new SearchAdaptor(userLogin, configuration, connectionStrings);
             string pageStart = CommonFunctions.GetQueryString(httpRequest, "_start") != string.Empty ? CommonFunctions.GetQueryString(httpRequest, "_start") : "0";
+            string sortOrder = CommonFunctions.GetQueryString(httpRequest, "_sortorder");
             if (!string.IsNullOrEmpty(NavigationLinkHelper.GetQueryString(httpRequest, "_sort")))
             {
                 sortColumn = NavigationLinkHelper.GetQueryString(httpRequest, "_sort");
@@ -62,12 +64,14 @@ namespace Search.API.Helpers
             bool isPayAdvanceSearch = Conversion.ConvertStrToBool(CommonFunctions.GetQueryString(httpRequest, "isPayAdvanceSearch"));
             objSearchRun.CatId = this.SearchFormName(ref formname);
             objSearchRun.FormName = formname;
-            Results objResult = objSearchAdaptor.SearchRun(objSearchRun, pageStart, parentSysFormName, isPayAdvanceSearch, this.httpContextAccessor);
-            result.SearchResults = objResult;
+            if (Convert.ToUInt64(objSearchRun.PageSize) < 1)
+            {
+                objSearchRun.PageSize = Convert.ToString(resultList.GetRecordsPerPage());
+            }
 
-            Dictionary<string, string> requestParams = NavigationLinkHelper.GetQueryStrings(httpRequest);
             int pageSize = Convert.ToInt32(objSearchRun.PageSize);
-            if (!string.IsNullOrEmpty(NavigationLinkHelper.GetQueryString(httpRequest, "_num")))
+            Dictionary<string, string> requestParams = NavigationLinkHelper.GetQueryStrings(httpRequest);
+            if (!string.IsNullOrEmpty(NavigationLinkHelper.GetQueryString(httpRequest, "_num")) && Convert.ToInt32(NavigationLinkHelper.GetQueryString(httpRequest, "_num")) != 0)
             {
                 pageSize = Convert.ToInt32(NavigationLinkHelper.GetQueryString(httpRequest, "_num"));
             }
@@ -90,6 +94,9 @@ namespace Search.API.Helpers
             }
 
             start--;
+            Results objResult = objSearchAdaptor.SearchRun(objSearchRun, pageStart, parentSysFormName, isPayAdvanceSearch, this.httpContextAccessor, pageSize, sortOrder);
+            result.SearchResults = objResult;
+
             ApiResponse<Results> objSearchResponse = new ApiResponse<Results>()
             {
                 Embedded = objResult,
