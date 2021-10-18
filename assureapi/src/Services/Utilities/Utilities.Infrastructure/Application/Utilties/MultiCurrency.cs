@@ -89,13 +89,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         objRowTxt.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("CURR_ROW_ID"));
                         objLstRow.AppendChild(objRowTxt);
 
-
+                        sSourceCurrencyId = Conversion.ConvertObjToStr(objRead.GetValue("SOURCE_CURRENCY_CODE"));
                         objRowTxt = p_objXmlDocument.CreateElement("SourceCurrency");
                         objRowTxt.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("SOURCE"));
                         objRowTxt.SetAttribute("codeid", sSourceCurrencyId);
                         objLstRow.AppendChild(objRowTxt);
 
-
+                        sDestinationCurrencyId = Conversion.ConvertObjToStr(objRead.GetValue("DESTINATION_CURRENCY_CODE"));
                         objRowTxt = p_objXmlDocument.CreateElement("DestinationCurrency");
                         objRowTxt.InnerText = Conversion.ConvertObjToStr(objRead.GetValue("DESTINATION"));
                         objRowTxt.SetAttribute("codeid", sDestinationCurrencyId);
@@ -482,7 +482,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objElm != null)
                     multiParamStruct.sExchangeRate = objElm.InnerText;
 
-                dExchangeRate = Conversion.ConvertStrToDouble(sExchangeRate);
+                dExchangeRate = Conversion.ConvertStrToDouble(multiParamStruct.sExchangeRate);
                 if (!dExchangeRate.Equals(0))
                 {
                     multiParamStruct.sExchangeRate = Conversion.FormatExchangeRate(dExchangeRate);
@@ -492,7 +492,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objElm != null)
                     multiParamStruct.sExchangeRateDate = objElm.InnerText;
 
-                multiParamStruct.sInverseRowId = GetExistingInverseRateRowId(sSourceCurrencyId, sDestinationCurrencyId);
+                multiParamStruct.sInverseRowId = GetExistingInverseRateRowId(multiParamStruct.sSourceCurrencyId, multiParamStruct.sDestinationCurrencyId);
                 if (multiParamStruct.sRowId != "")
                 {
                     sSQL = SaveSqlDataResultWithRowID(multiParamStruct , strDictParams);
@@ -517,6 +517,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 using (DbConnection objConn = DbFactory.GetDbConnection(m_sConnectString))
                 {
+                    objConn.Open();
                     string sLastUpdatedDttm = Conversion.GetDateTime(DateTime.Now.ToString("yyyyMMddHHmmss"));
                     string sLastUpdated = Conversion.GetDate(DateTime.Now.ToString("yyyyMMdd"));
                     iNextUIDHist = Claims.Common.Utilities.GetNextUID(m_sConnectString, "CURRENCY_RATE_HIST", m_iClientId);
@@ -535,7 +536,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         strDictParams.Add("DestinationCurrency", multiParamStruct.sDestinationCurrencyId);
                     }
 
-                    if (multiParamStruct.sExchangeRateDate == "")
+                    if (string.IsNullOrEmpty(multiParamStruct.sExchangeRateDate))
                     {
                         sSQL = string.Format("UPDATE CURRENCY_RATE SET SOURCE_CURRENCY_CODE = {0} , DESTINATION_CURRENCY_CODE = {1} , EXCHANGE_RATE = {2}, EFFECTIVE_DATE = {3}, DTTM_RCD_ADDED = {4}, UPDATED_BY_USER='{5}' WHERE CURR_ROW_ID = {6}", "~SourceCurrency~", "~DestinationCurrency~", multiParamStruct.sExchangeRate, sLastUpdated, sLastUpdatedDttm, m_sUserName, multiParamStruct.sRowId);
                         
@@ -564,6 +565,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             
                 using (DbConnection objConn = DbFactory.GetDbConnection(m_sConnectString))
                 {
+                    objConn.Open();
                     iNextUID = Claims.Common.Utilities.GetNextUID(m_sConnectString, "CURRENCY_RATE", m_iClientId);
                     sbSql = sbSql.Append("INSERT INTO CURRENCY_RATE");
 
@@ -579,7 +581,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sbSql = sbSql.Append(multiParamStruct.sExchangeRate);
 
                     sbSql = sbSql.Append(",");
-                    sbSql = sbSql.Append(multiParamStruct.sExchangeRateDate == "" ? "NULL" : multiParamStruct.sExchangeRateDate);
+                    sbSql = sbSql.Append(string.IsNullOrEmpty(multiParamStruct.sExchangeRateDate) ? "NULL" : multiParamStruct.sExchangeRateDate);
 
                     sbSql = sbSql.Append(",");
                     sbSql = sbSql.Append("'" + Conversion.GetDate(DateTime.Now.ToString("yyyyMMdd")) + "'");
@@ -608,7 +610,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     sbSqlHist = sbSqlHist.Append(",");
                     sbSqlHist = sbSqlHist.Append(multiParamStruct.sExchangeRate);
                     sbSqlHist = sbSqlHist.Append(",");
-                    sbSqlHist = sbSqlHist.Append(multiParamStruct.sExchangeRateDate == "" ? "NULL" : multiParamStruct.sExchangeRateDate);
+                    sbSqlHist = sbSqlHist.Append(string.IsNullOrEmpty(multiParamStruct.sExchangeRateDate) ? "NULL" : multiParamStruct.sExchangeRateDate);
                     sbSqlHist = sbSqlHist.Append(",");
                     sbSqlHist = sbSqlHist.Append("'" + Conversion.GetDate(DateTime.Now.ToString("yyyyMMdd")) + "'");
                     sbSqlHist = sbSqlHist.Append(",");
@@ -654,7 +656,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         sISql = sISql.Append(",");
                         sISql = sISql.Append(multiParamStruct.sInverseExchangeRate);
                         sISql = sISql.Append(",");
-                        sISql = sISql.Append(multiParamStruct.sExchangeRateDate == "" ? "NULL" : multiParamStruct.sExchangeRateDate);
+                        sISql = sISql.Append(string.IsNullOrEmpty(multiParamStruct.sExchangeRateDate) ? "NULL" : multiParamStruct.sExchangeRateDate);
                         sISql = sISql.Append(",");
                         sISql = sISql.Append("'" + Conversion.GetDate(DateTime.Now.ToString("yyyyMMdd")) + "'");
                         sISql = sISql.Append(",");
@@ -682,7 +684,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         sbSqlHist = sbSqlHist.Append(",");
                         sbSqlHist = sbSqlHist.Append(multiParamStruct.sInverseExchangeRate);
                         sbSqlHist = sbSqlHist.Append(",");
-                        sbSqlHist = sbSqlHist.Append(multiParamStruct.sExchangeRateDate == "" ? "NULL" : multiParamStruct.sExchangeRateDate);
+                        sbSqlHist = sbSqlHist.Append(string.IsNullOrEmpty(multiParamStruct.sExchangeRateDate) ? "NULL" : multiParamStruct.sExchangeRateDate);
                         sbSqlHist = sbSqlHist.Append(",");
                         sbSqlHist = sbSqlHist.Append("'" + Conversion.GetDate(DateTime.Now.ToString("yyyyMMdd")) + "'");
                         sbSqlHist = sbSqlHist.Append(",");
