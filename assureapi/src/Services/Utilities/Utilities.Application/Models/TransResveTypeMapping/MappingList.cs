@@ -1,5 +1,4 @@
-﻿using System;
-// <copyright file="MappingList.cs" company="PlaceholderCompany">
+﻿// <copyright file="MappingList.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
