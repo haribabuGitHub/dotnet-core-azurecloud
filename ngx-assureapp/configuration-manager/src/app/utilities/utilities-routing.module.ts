@@ -28,6 +28,12 @@ const routes: Routes = [{
       loadChildren: () => import('./maintenancemode/maintenancemode.module')
         .then(m => m.MaintenancemodeModule)
     },
+    
+    {
+      path: 'exchangeratesetup', data: { title: 'exchangeratesetupparm' },
+      loadChildren: () => import('./exchangeratesetup/exchangeratesetup.module')
+        .then(m => m.ExchangeratesetupModule)
+    },
     {
       path: 'supplementaldata', data: { title: 'supplementaldata', tabletype: '6' },
       loadChildren: () => import('./supplementaldata/supplemental.module').then(m => m.SupplementalModule)
