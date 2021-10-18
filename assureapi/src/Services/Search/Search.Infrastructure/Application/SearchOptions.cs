@@ -113,11 +113,7 @@ namespace Search.Infrastructure.Helpers
             {
                 objsearchRun.DisplayFields = objsearchRun.SearchFields;
             }
-            else
-            {
-                objsearchRun.DisplayFields = this.GetSearchFields(searchCategoryId, viewId, formname, (int)SerachFieldItemType.DisplayField);
-            }
-
+            
             SearchRunObject objEmbedded = new SearchRunObject() { SearchRun = objsearchRun };
             ApiResponse<SearchRunObject> searchRunResponse = new ApiResponse<SearchRunObject>
             {
@@ -319,7 +315,11 @@ namespace Search.Infrastructure.Helpers
             objsearchRun.LookUpId = "0";
             objsearchRun.ViewName = "test";
             objsearchRun.SearchFields = this.GetSearchFields(searchCategoryId, viewId, formname, (int)SerachFieldItemType.SearchField);
-            objsearchRun.DisplayFields = objsearchRun.SearchFields;
+            if (viewId == 0 && searchCategoryId != 20)
+            {
+                objsearchRun.DisplayFields = objsearchRun.SearchFields;
+            }
+
             var response = new { _embedded = objsearchRun };
             return response;
         }

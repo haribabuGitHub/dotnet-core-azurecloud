@@ -211,7 +211,7 @@ namespace Search.Infrastructure.Helpers
                 searchDict = objDictBuild.ToString();
             }
 
-            objDictBuild = this.GetSuppleCollection(bisDynamicSearch, objSearchRun.SearchFields, strDictResourceValues, objSearchRun.DisplayFields, viewId);
+            objDictBuild = this.GetSuppleCollection(bisDynamicSearch, objSearchRun, strDictResourceValues, viewId);
 
             if (objDictBuild.Length > 0)
             {
@@ -267,7 +267,10 @@ namespace Search.Infrastructure.Helpers
             if (bisDynamicSearch)
             {
                 objDictBuild.Append(this.BindDynamicSearchQueryFields(objSearchRun.SearchFields, strDictResourceValues, catId, viewId).ToString());
-                objDictBuild.Append(this.BindDynamicSearchDisplayFields(objSearchRun.DisplayFields, strDictResourceValues, catId, viewId).ToString());
+                if (viewId == 0)
+                {
+                    objDictBuild.Append(this.BindDynamicSearchDisplayFields(objSearchRun.DisplayFields, strDictResourceValues, catId, viewId).ToString());
+                }
             }
             else
             {
@@ -437,7 +440,7 @@ namespace Search.Infrastructure.Helpers
             return viewId;
         }
 
-        private StringBuilder GetSuppleCollection(bool bisSystemSearch, List<Field> searchfields, Dictionary<string, string> strDictResourceValues, List<Field> displayfields, int viewId)
+        private StringBuilder GetSuppleCollection(bool bisSystemSearch, SearchRun objSearchRun, Dictionary<string, string> strDictResourceValues, int viewId)
         {
             StringBuilder objDictBuild = new StringBuilder();
             string query;
@@ -445,7 +448,7 @@ namespace Search.Infrastructure.Helpers
 
             if (bisSystemSearch)
             {
-                objDictBuild = this.BindSuppleFileds(searchfields, strDictResourceValues, displayfields);
+                objDictBuild = this.BindSuppleFileds(objSearchRun, strDictResourceValues);
             }
             else
             {
@@ -506,12 +509,12 @@ namespace Search.Infrastructure.Helpers
             return objDictBuild;
         }
 
-        private StringBuilder BindSuppleFileds(List<Field> searchfields, Dictionary<string, string> strDictResourceValues, List<Field> displayfields)
+        private StringBuilder BindSuppleFileds(SearchRun objSearchRun, Dictionary<string, string> strDictResourceValues)
         {
             string query;
             StringBuilder objDictBuild = new StringBuilder();
             Dictionary<string, object> dictParams;
-
+            List<Field> searchfields = objSearchRun.SearchFields;
             query = "SELECT DISTINCT SUPP_DICTIONARY.FIELD_ID," +
                 " SUPP_DICTIONARY.USER_PROMPT,SUPP_DICTIONARY.SUPP_TABLE_NAME,SUPP_DICTIONARY.SYS_FIELD_NAME,SUPP_DICTIONARY.FIELD_TYPE," +
                 " SUPP_DICTIONARY.CODE_FILE_ID,SUPP_DICTIONARY.MULTISELECT FROM SUPP_DICTIONARY WHERE " +
@@ -535,20 +538,24 @@ namespace Search.Infrastructure.Helpers
                 objDictBuild = this.GetSuppleResource(query, strDictResourceValues, dictParams);
             }
 
-            foreach (Field searchfield in displayfields)
+            if (objSearchRun.ViewId == 0)
             {
-                if (!searchfield.IsSupp)
+                List<Field> displayfields = objSearchRun.DisplayFields;
+                foreach (Field searchfield in displayfields)
                 {
-                    continue;
-                }
+                    if (!searchfield.IsSupp)
+                    {
+                        continue;
+                    }
 
-                dictParams = new Dictionary<string, object>
+                    dictParams = new Dictionary<string, object>
                 {
                     { "FNAME", searchfield.Name.ToString() },
                     { "FTABLE", searchfield.Table.ToString() },
                 };
 
-                this.BindSuppleBuilderResult(query, strDictResourceValues, dictParams, objDictBuild);
+                    this.BindSuppleBuilderResult(query, strDictResourceValues, dictParams, objDictBuild);
+                }
             }
 
             return objDictBuild;
