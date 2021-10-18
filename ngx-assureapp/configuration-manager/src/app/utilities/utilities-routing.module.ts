@@ -97,6 +97,10 @@ const routes: Routes = [{
         path: 'diaryutilities', data: { title: 'diaryutilities' },
         loadChildren: () => import('./diaryutilities/diaryutilities.module').then(m => m.DiaryutilitiesModule)
       }, 
+      {   
+        path: 'transreservemappings', data: { title: 'transreservemappingparm' },
+        loadChildren: () => import('./transreservemapping/transreservemapping.module').then(m => m.TransreservemappingModule)
+      }
   ]
 }];
 
