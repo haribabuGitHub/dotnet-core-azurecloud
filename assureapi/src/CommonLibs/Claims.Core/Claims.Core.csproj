@@ -1,15 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>netcoreapp3.1</TargetFramework>
-    <Company>DXC Technology</Company>
-    <Authors>DXC Technology</Authors>
-    <Product>Claims</Product>
-    <Version>21.2.0</Version>
-    <Copyright>© DXC Technology</Copyright>
+    <TargetFramework>$(NetCoreTargetVersion)</TargetFramework>
     <Description>Claims.Core encapsulates the entities, handlers and piplines which used to configure all claims microservices.</Description>
     <NeutralLanguage></NeutralLanguage>
-    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <CodeAnalysisRuleSet>..\..\.sonarlint\cfmanagercsharp.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
 
@@ -39,7 +33,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\CommonLibs\Claims.Security\Claims.Security.csproj" />
-    <ProjectReference Include="..\Claims.Models\Claims.Models.csproj" />
   </ItemGroup>
 
 </Project>
