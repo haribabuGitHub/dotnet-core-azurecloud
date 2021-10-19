@@ -1,14 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>netcoreapp3.1</TargetFramework>
-    <PackageTags></PackageTags>
-    <PackageReleaseNotes></PackageReleaseNotes>
-    <Company>DXC Technology</Company>
-    <Authors>DXC Technology</Authors>
-    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-    <Version>21.2.0</Version>
-    <Copyright>© DXC Technology</Copyright>
+    <TargetFramework>$(NetCoreTargetVersion)</TargetFramework>
     <Description>Claims.Models encapsulates the properties, attributes and enums related to claims microservice and applications.</Description>
     <NeutralLanguage></NeutralLanguage>
     <CodeAnalysisRuleSet>..\..\.sonarlint\cfmanagercsharp.ruleset</CodeAnalysisRuleSet>
