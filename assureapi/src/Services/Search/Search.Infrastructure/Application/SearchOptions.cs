@@ -181,7 +181,13 @@ namespace Search.Infrastructure.Helpers
                 sSQL = !isDynamicSearch ? this.GetQueryForSearchViewDef(viewId, searchFieldItemType,  out dictParams).ToString() : this.GetQueryForDynamicSearchDefinition(viewId, out dictParams).ToString();
                 using (DbReader objRdr = DbFactory.ExecuteReader(this.userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams))
                 {
-                    searchFields = this.GetFields(objRdr, formname);
+                    this.GetFields(objRdr, formname, ref searchFields);
+                }
+
+                sSQL = !isDynamicSearch ? this.GetQueryForSearchViewDefSupplemental(viewId, searchFieldItemType, out dictParams).ToString() : this.GetQueryForDynamicSearchDefinition(viewId, out dictParams).ToString();
+                using (DbReader objRdr = DbFactory.ExecuteReader(this.userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams))
+                {
+                    this.GetSupplFields(objRdr, formname, ref searchFields);
                 }
             }
 
@@ -433,11 +439,11 @@ namespace Search.Infrastructure.Helpers
 
         private List<Field> GetCompleteSearchFields(int iCatId, string formname)
         {
-            List<Field> searchFields;
+            List<Field> searchFields = new List<Field>();
             string sSQL = this.GetQueryForCompleteSearchDictionary(iCatId, out Dictionary<string, object> dictParams);
             using (DbReader objRdr = DbFactory.ExecuteReader(this.userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams))
             {
-                searchFields = this.GetFields(objRdr, formname);
+                this.GetFields(objRdr, formname, ref searchFields);
             }
 
             return searchFields;
@@ -463,7 +469,7 @@ namespace Search.Infrastructure.Helpers
             return link;
         }
 
-        private List<Field> GetFields(DbReader objRdr, string formname)
+        private List<Field> GetFields(DbReader objRdr, string formname, ref List<Field> searchFields)
         {
             List<string> multCurrFields = new List<string>() { "CLAIM_CURRENCY_AMOUNT", "PMT_CURRENCY_AMOUNT", "PMT_CURRENCY_INVOICE_AMOUNT", "PMT_CURRENCY_AUTO_DISCOUNT", "CLAIM_CURRENCY_INVOICE_AMOUNT", "CLAIM_CURRENCY_AUTO_DISCOUNT" };
             string userPrompt;
@@ -471,7 +477,6 @@ namespace Search.Infrastructure.Helpers
             string sCatName;
             string fieldname;
             string fieldType;
-            List<Field> searchFields = new List<Field>();
             while (objRdr.Read())
             {
                 sCatName = objRdr.GetString("DISPLAY_CAT").ToString();
@@ -527,6 +532,31 @@ namespace Search.Infrastructure.Helpers
             return searchFields;
         }
 
+        private List<Field> GetSupplFields(DbReader objRdrSupp, string formname, ref List<Field> searchFields)
+        {
+            string userPrompt;
+
+            while (objRdrSupp.Read())
+            {
+                userPrompt = objRdrSupp.GetString("USER_PROMPT");
+                userPrompt = userPrompt.Replace("_", " ");
+                Field field = new Field
+                {
+                    FieldType = objRdrSupp.GetInt32("FIELD_TYPE").ToString(),
+                    Text = userPrompt,
+                    Name = objRdrSupp.GetString("SYS_FIELD_NAME"),
+                    IsSupp = true,
+                    Table = objRdrSupp.GetString("SUPP_TABLE_NAME").ToString(),
+                    CodeTable = objRdrSupp.GetInt32("CODE_FILE_ID").ToString(),
+                    Operation = "=",
+                    FieldLink = formname + "|" + objRdrSupp.GetString("SUPP_TABLE_NAME").ToString() + "|" + objRdrSupp.GetString("SYS_FIELD_NAME").ToString(),
+                };
+                searchFields.Add(field);
+            }
+
+            return searchFields;
+        }
+
         private List<Link> SearchFormViewLinks(string searchformname, int searchviewId, ref List<HrefLink> itemHref)
         {
             List<Link> links = new List<Link>();
@@ -550,6 +580,29 @@ namespace Search.Infrastructure.Helpers
             query.Append(" AND SEARCH_VIEW_DEF.VIEW_ID = SEARCH_VIEW_PERM.VIEW_ID");
             query.AppendFormat(" AND (SEARCH_VIEW_PERM.USER_ID = {0} OR SEARCH_VIEW_PERM.GROUP_ID = {1} OR (SEARCH_VIEW_PERM.USER_ID = 0 AND SEARCH_VIEW_PERM.GROUP_ID = 0))", "~UserID~", "~GroupID~");
             query.Append(" ORDER BY SEQ_NUM ");
+
+            dictParams.Add("ViewID", viewId.ToString());
+            dictParams.Add("ItemType", searchFieldItemType.ToString());
+            dictParams.Add("UserID", this.userLogin.UserId.ToString());
+            dictParams.Add("GroupID", this.userLogin.GroupId.ToString());
+            return query;
+        }
+
+        private StringBuilder GetQueryForSearchViewDefSupplemental(int viewId, int searchFieldItemType, out Dictionary<string, object> dictParams)
+        {
+            dictParams = new Dictionary<string, object>();
+            StringBuilder query = new StringBuilder();
+
+            query.Append("SELECT DISTINCT SUPP_DICTIONARY.FIELD_ID,SEARCH_VIEW_DEF.SEQ_NUM,SEARCH_VIEW_DEF.VIEW_ID,");
+            query.Append(" SUPP_DICTIONARY.USER_PROMPT,SUPP_DICTIONARY.SUPP_TABLE_NAME,SUPP_DICTIONARY.SYS_FIELD_NAME,SUPP_DICTIONARY.FIELD_TYPE,");
+            query.Append(" SUPP_DICTIONARY.IS_PATTERNED,SUPP_DICTIONARY.PATTERN,SUPP_DICTIONARY.CODE_FILE_ID,SEARCH_VIEW_DEF.ITEM_TYPE,");
+            query.Append(" SUPP_DICTIONARY.MULTISELECT ,SEARCH_VIEW_DEF.IS_REQUIRED  AS IS_REQUIRED FROM SEARCH_VIEW_DEF,SUPP_DICTIONARY,SEARCH_VIEW_PERM");
+            query.AppendFormat(" WHERE SEARCH_VIEW_DEF.VIEW_ID = {0}", "~ViewID~");
+            query.AppendFormat(" AND SEARCH_VIEW_DEF.ITEM_TYPE = {0}", "~ItemType~");
+            query.Append(" AND  SEARCH_VIEW_DEF.FIELD_ID = SUPP_DICTIONARY.FIELD_ID AND SUPP_FIELD_FLAG <> 0 AND SEARCH_VIEW_DEF.VIEW_ID = SEARCH_VIEW_PERM.VIEW_ID ");
+            query.Append(" AND SUPP_DICTIONARY.DELETE_FLAG <> -1");
+            query.AppendFormat(" AND (SEARCH_VIEW_PERM.USER_ID = {0} OR SEARCH_VIEW_PERM.GROUP_ID = {1} OR (SEARCH_VIEW_PERM.USER_ID = 0 AND SEARCH_VIEW_PERM.GROUP_ID = 0))", "~UserID~", "~GroupID~");
+            query.Append(" ORDER BY SEARCH_VIEW_DEF.SEQ_NUM ");
 
             dictParams.Add("ViewID", viewId.ToString());
             dictParams.Add("ItemType", searchFieldItemType.ToString());

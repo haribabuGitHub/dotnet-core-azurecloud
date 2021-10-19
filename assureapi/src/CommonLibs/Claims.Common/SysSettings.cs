@@ -6916,6 +6916,23 @@ namespace Claims.Settings
 
 
         ///<summary>
+        ///Description : Property to access m_bOpen360GlobalNetInSepWindow
+        ///</summary>
+        public bool Open360GlobalNetInSepWindow
+        {
+            get
+            {
+                bool m_bOpen360GlobalNetInSepWindow = Conversion.CastToType<Int32>(RetrieveSystemSettings("GLOBAL360NET_SEP_WIN"), out blnSuccess) != 0;
+                if (blnSuccess)
+                    return m_bOpen360GlobalNetInSepWindow;
+                RaiseCastFaliure();
+                return default;
+            }
+        }
+
+
+
+        ///<summary>
         ///Property to access m_sDigital360Url.
         /// </summary>
         public string Digital360Url

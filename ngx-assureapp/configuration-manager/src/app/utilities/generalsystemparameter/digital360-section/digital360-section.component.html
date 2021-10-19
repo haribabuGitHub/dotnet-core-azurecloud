@@ -9,7 +9,16 @@
         </dxc-checkbox>
       </div>
     </div>
-  </div>
+    <div class="col-md-3">
+      <dxc-label id="lbl_open360GlobalNetInSepWindow" [text]="resources | resource: 'lblOpen360GlobalNetInSepWindow'">
+      </dxc-label>
+      <div>
+        <dxc-checkbox id="open360GlobalNetInSepWindow"  labelPosition="after" ariaLabelledBy="lbl_open360GlobalNetInSepWindow"
+          formControlName="open360GlobalNetInSepWindow"></dxc-checkbox>
+      </div>
+   </div>
+</div>
+
   <div class="row">
     <div class="col-md-3">
       <dxc-label [text]="resources | resource: 'lblDigital360Url'" id="lbl_digital360Url"

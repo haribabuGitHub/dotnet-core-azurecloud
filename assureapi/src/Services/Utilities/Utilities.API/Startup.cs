@@ -67,7 +67,7 @@ namespace Utilities.API
             services.AddTransient<IJurisdictionalDataAdaptor, JurisdictionalDataAdaptor>();
             services.AddScoped<ILocalization, LocalizationSetup>();
             services.AddTransient<ITPACodeMappingAdaptor, TPACodeMappingAdaptor>();
-            services.AddTransient<IExchangeRateSetup, ExchangeRateSetupHelper>();
+            services.AddTransient<IExchangeRateSetup, MultiCurrencyAdaptor>();
             services.AddTransient<ITPSProcessCodeMappingAdaptor, TPSProcessCodeMappingAdaptor>();
             services.AddTransient<IJurisPreparerInfoAdaptor, JurisPreparerInfoAdaptor>();
             services.AddTransient<IFLMaxRate, FLMaxRateHelper>();
@@ -81,6 +81,8 @@ namespace Utilities.API
             services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
             services.AddTransient<ICommonService, CommonService>();
             services.AddSingleton<ISharedServices, SharedServices>();
+            services.AddTransient<ITransReserveMappingAdaptor, AutoDiscTransReserveMappingAdapter>();
+            services.AddTransient<ITransReserveMapping, TransReserveTypeMapppingHelper>();
         }
 
         /// <summary>

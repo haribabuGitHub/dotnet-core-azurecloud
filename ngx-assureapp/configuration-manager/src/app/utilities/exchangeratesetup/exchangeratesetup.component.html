@@ -1,0 +1,20 @@
+<dxc-modal-form [formName]="exchangeRateSetupForm" [ariaLabel]="headerLabel" novalidate>
+    <div class="form-group h-100" [formGroup]="exchangeRateSetupForm">
+      <div class="col-12 h-100 p-0">
+        <div class="card  claims-content-section card-content-align sys-content-main h-100">
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-12">
+                <dxc-crud-table #crudgridcomponent formControlName="exchangeRateSetups"
+                  [columns]="columns" dataNodeName="exchangeRateSetups" [gridToolbar]="gridToolbarList"
+                  [editableColumns]="upsertFields" [sourceRequest]="exchangeRateSetupReq"
+                  [parentForm]="exchangeRateSetupForm" uniqueIdentifier="rowId"
+                  [resource]="message" (formControlUpdater)="formControlUpdater($event)">
+                </dxc-crud-table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+</dxc-modal-form>

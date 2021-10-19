@@ -70,19 +70,16 @@ namespace Search.Infrastructure.Helpers
         /// <param name="objSearchRun">The object search run.</param>
         /// <param name="isPayAdvanceSearch">isPayAdvanceSearch.</param>
         /// <param name="httpContextAccessor">HttpContextAccessor.</param>
+        /// <param name="pageSize">pageSize.</param>
+        /// <param name="sortOrder">sortOrder.</param>
         /// <param name="isWFSearch">The restore.</param>
         /// <returns>Search Results.</returns>
-        public Results SearchRun(SearchRun objSearchRun, bool isPayAdvanceSearch, IHttpContextAccessor httpContextAccessor, bool isWFSearch = false)
+        public Results SearchRun(SearchRun objSearchRun, bool isPayAdvanceSearch, IHttpContextAccessor httpContextAccessor, int pageSize, string sortOrder, bool isWFSearch = false)
         {
             Results objSearchResultList = null;
             ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
-
-            if (Convert.ToUInt64(objSearchRun.PageSize) < 1)
-            {
-                objSearchRun.PageSize = Convert.ToString(this.GetRecordsPerPage());
-            }
-
-            bool ret = this.DoSearch(string.Empty, objSearchRun, ref objSearchResultList, isPayAdvanceSearch, httpContextAccessor, isWFSearch);
+            objSearchRun.PageSize = pageSize.ToString();
+            bool ret = this.DoSearch(string.Empty, objSearchRun, ref objSearchResultList, isPayAdvanceSearch, httpContextAccessor, sortOrder, isWFSearch);
 
             if (ret && this.pageCount > 0)
             {
@@ -130,9 +127,10 @@ namespace Search.Infrastructure.Helpers
         /// <param name="objSearchResultList">The object search result list.</param>
         /// <param name="isPayAdvanceSearch">isPayAdvanceSearch.</param>
         /// <param name="httpContextAccessor">HttpContextAccessor.</param>
+       /// <param name="sortOrder">sortOrder.</param>
         /// <param name="isWFSearch">isWFSearch.</param>
         /// <returns>Search Results.</returns>
-        private bool DoSearch(string resultsPath, SearchRun objSearchRun, ref Results objSearchResultList, bool isPayAdvanceSearch, IHttpContextAccessor httpContextAccessor, bool isWFSearch = false)
+        private bool DoSearch(string resultsPath, SearchRun objSearchRun, ref Results objSearchResultList, bool isPayAdvanceSearch, IHttpContextAccessor httpContextAccessor, string sortOrder, bool isWFSearch = false)
         {
             LocalCache objCache = null;
             SysSettings objSysSettings = null;
@@ -226,7 +224,7 @@ namespace Search.Infrastructure.Helpers
                     arrlstColumnHeaders.Add(objField.Text);
                     objResultListHelper.SetArrlstFieldTypes(arrlstFieldTypes, objField);
                     searchQueryFields = this.SetSearchQueryAndDisplayField(arrlstQueryTables, searchQueryFields, objField, cnt, arrlstDisplayTables, arrlstDisplayFields, multiValues);
-                    objResultListHelper.SetOrderByList(objField, objSearchRun, cnt, arrlstFieldTypes, ref orderbylist);
+                    objResultListHelper.SetOrderByList(objField, objSearchRun, cnt, arrlstFieldTypes, sortOrder, ref orderbylist);
                 });
 
                 objSearchRun.SearchQueryFields = searchQueryFields;
@@ -1288,6 +1286,7 @@ namespace Search.Infrastructure.Helpers
             string searchValue = string.Empty;
             string searchOperator;
             ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
+            objField.CodeId = this.GetCodeIdFromShortCode(objField);
 
             if (objField.CodeId != null)
             {
@@ -1433,6 +1432,20 @@ namespace Search.Infrastructure.Helpers
             }
 
             return searchTmp;
+        }
+
+        private string GetCodeIdFromShortCode(Field objField)
+        {
+            LocalCache objCache = new LocalCache(this.objUserLogin.objRiskmasterDatabase.ConnectionString, this.objUserLogin.ClientId, this.configuration, this.connectionStrings);
+
+            if (!string.IsNullOrEmpty(objField.ShortCode))
+            {
+                return objCache.GetCodeId(objField.ShortCode, objField.CodeTable).ToString();
+            }
+            else
+            {
+                return string.Empty;
+            }
         }
     }
 }

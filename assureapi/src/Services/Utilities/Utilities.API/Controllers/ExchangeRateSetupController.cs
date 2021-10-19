@@ -5,12 +5,10 @@
 namespace Utilities.API.Controllers
 {
     using System;
-    using System.Collections.Generic;
-    using Claims.Cache;
-    using Claims.Common;
     using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
     using Microsoft.AspNetCore.Mvc;
+    using Utilities.API.Helpers;
     using Utilities.Application.Models;
     using Utilities.Infrastructure.Interfaces;
 
@@ -49,16 +47,9 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetMultiCurrency()
         {
-            string format = "all";
-            ExchangeRateMapping objExchangeRateMapping = new ExchangeRateMapping();
-            List<ExchangeRateSetup> currencylist;
-            LocalCache objCache = new LocalCache(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.ClientId, this.Configuration, this.ConnectionStrings);
-            currencylist = this.exchangerate.GetMultiCurrency(this.UserLogin, objCache);
-            objExchangeRateMapping.Embedded = new ExchangeRateSetupList() { ExchangeRateSetups = currencylist };
-            int listCount = (currencylist != null) ? currencylist.Count : 0;
-            objExchangeRateMapping.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), 0, listCount, this.HttpContextAccessor, listCount, this.Configuration, format);
+            ExchangeRateMapping objExchangeRateMapping = ExchangeRateSetupHelper.GetExchangeRateList(this.UserLogin, this.Configuration, this.ConnectionStrings, this.exchangerate);
             objExchangeRateMapping.Options = this.CreateAccessLinks("exchangeratesetup");
-            return new OkObjectResult(objExchangeRateMapping);
+            return this.Ok(objExchangeRateMapping);
         }
 
         /// <summary>
@@ -71,8 +62,9 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult CreateExchangeRate([FromBody] ExchangeRateSetup exchangeratesetup)
         {
-            ExchangeRateSetup objExchangeRateSetup = this.exchangerate.CreateExchangeRate(exchangeratesetup, this.UserLogin);
-            return new OkObjectResult(objExchangeRateSetup);
+            exchangeratesetup.RowId = 0;
+            ExchangeRateSetup objExchangeRateSetup = ExchangeRateSetupHelper.SaveExchangeRate(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.exchangerate, exchangeratesetup);
+            return this.Ok(objExchangeRateSetup);
         }
 
         /// <summary>
@@ -85,8 +77,9 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult DeleteExchangeRate([FromRoute] int rowId)
         {
-            this.exchangerate.DeleteExchangeRate(rowId, this.UserLogin);
-            return new OkObjectResult(true);
+            bool success;
+            success = ExchangeRateSetupHelper.DeleteExchangeRate(this.UserLogin, this.Configuration, this.ConnectionStrings, this.exchangerate, rowId);
+            return this.Ok(success);
         }
 
         /// <summary>
@@ -100,8 +93,9 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult UpdateExchangeRate([FromRoute] int rowId, [FromBody] ExchangeRateSetup exchangeratesetup)
         {
-            ExchangeRateSetup objExchangeRateSetup = this.exchangerate.UpdateExchangeRate(rowId, exchangeratesetup, this.UserLogin);
-            return new OkObjectResult(objExchangeRateSetup);
+            exchangeratesetup.RowId = rowId;
+            ExchangeRateSetup objExchangeRateSetup = ExchangeRateSetupHelper.SaveExchangeRate(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.exchangerate, exchangeratesetup);
+            return this.Ok(objExchangeRateSetup);
         }
     }
 }

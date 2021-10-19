@@ -43,8 +43,10 @@ namespace Search.Infrastructure.Adaptors
         /// <param name="parentSysFormName">Parent SysFormName.</param>
         /// <param name="isPayAdvanceSearch">Pay Advance Search.</param>
         /// <param name="httpContextAccessor">HttpContextAccessor.</param>
+        /// <param name="pageSize">pageSize.</param>
+        /// <param name="sortOrder">sortOrder.</param>
         /// <returns>Out Results.</returns>
-        public Results SearchRun(SearchRun outSearchRun, string start, string parentSysFormName, bool isPayAdvanceSearch, IHttpContextAccessor httpContextAccessor)
+        public Results SearchRun(SearchRun outSearchRun, string start, string parentSysFormName, bool isPayAdvanceSearch, IHttpContextAccessor httpContextAccessor, int pageSize, string sortOrder)
         {
             Results outResult;
             ResultList outResultList;
@@ -67,7 +69,7 @@ namespace Search.Infrastructure.Adaptors
             }
 
             outResultList = new ResultList(this.userLogin, this.configuration, this.connectionStrings);
-            outResult = outResultList.SearchRun(outSearchRun, isPayAdvanceSearch, httpContextAccessor);
+            outResult = outResultList.SearchRun(outSearchRun, isPayAdvanceSearch, httpContextAccessor, pageSize, sortOrder);
             return outResult;
         }
 

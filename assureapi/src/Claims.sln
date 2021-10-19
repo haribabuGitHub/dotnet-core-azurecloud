@@ -1,4 +1,4 @@
-﻿
+
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 16
 VisualStudioVersion = 16.0.29503.13
@@ -109,7 +109,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SearchTestProject", "Tests\
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesExchangeRateTestProject", "Tests\ClaimsUtilitiesExchangeRateTestProject\ClaimsUtilitiesExchangeRateTestProject.csproj", "{1EB9B124-C299-424F-91BC-988BF5F7E505}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesLeavePlanTestProject", "Tests\ClaimsUtilitiesLeavePlanTestProject\ClaimsUtilitiesLeavePlanTestProject.csproj", "{9ADC70E9-A005-4ED1-AB9D-E2AB7A2123FC}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ClaimsUtilitiesTransReserveMapping", "Tests\ClaimsUtilitiesTransReserveMapping\ClaimsUtilitiesTransReserveMapping.csproj", "{35A441D3-A7BE-4052-847E-E4A655FFC165}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -269,10 +269,10 @@ Global
 		{1EB9B124-C299-424F-91BC-988BF5F7E505}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{1EB9B124-C299-424F-91BC-988BF5F7E505}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{1EB9B124-C299-424F-91BC-988BF5F7E505}.Release|Any CPU.Build.0 = Release|Any CPU
-		{9ADC70E9-A005-4ED1-AB9D-E2AB7A2123FC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{9ADC70E9-A005-4ED1-AB9D-E2AB7A2123FC}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{9ADC70E9-A005-4ED1-AB9D-E2AB7A2123FC}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{9ADC70E9-A005-4ED1-AB9D-E2AB7A2123FC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{35A441D3-A7BE-4052-847E-E4A655FFC165}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{35A441D3-A7BE-4052-847E-E4A655FFC165}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{35A441D3-A7BE-4052-847E-E4A655FFC165}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{35A441D3-A7BE-4052-847E-E4A655FFC165}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -325,7 +325,7 @@ Global
 		{6211FF43-FAF2-4D50-A315-EC177D25DF8F} = {8CA52503-90E2-4BFA-9FDA-574A92154B44}
 		{4930A45F-CCA4-47A5-922C-906F5BE90311} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
 		{1EB9B124-C299-424F-91BC-988BF5F7E505} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
-		{9ADC70E9-A005-4ED1-AB9D-E2AB7A2123FC} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
+		{35A441D3-A7BE-4052-847E-E4A655FFC165} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {E86A54D0-FCE3-494C-A867-F3DC02044DE5}

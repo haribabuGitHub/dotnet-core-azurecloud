@@ -280,6 +280,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 { "AllowEditingOfEnhNotesPdfReport", "ENH_NOTE_PDF_EDITING" },
                 { "EnhNotesPDFReportEditingPassword", "ENH_NOTE_PDF_PASWORD" },
                 { "UseDigital360", "USE_DIGITAL_360" },
+                { "Open360GlobalNetInSepWindow", "GLOBAL360NET_SEP_WIN" },
                 { "Digital360Url", "DIGITAL_360_URL" },
                 { "Digital360Token", "DIGITAL_360_TOKEN" },
                 { "UseScope", "USE_SCOPE" },

@@ -28,6 +28,12 @@ const routes: Routes = [{
       loadChildren: () => import('./maintenancemode/maintenancemode.module')
         .then(m => m.MaintenancemodeModule)
     },
+    
+    {
+      path: 'exchangeratesetup', data: { title: 'exchangeratesetupparm' },
+      loadChildren: () => import('./exchangeratesetup/exchangeratesetup.module')
+        .then(m => m.ExchangeratesetupModule)
+    },
     {
       path: 'supplementaldata', data: { title: 'supplementaldata', tabletype: '6' },
       loadChildren: () => import('./supplementaldata/supplemental.module').then(m => m.SupplementalModule)
@@ -97,6 +103,10 @@ const routes: Routes = [{
         path: 'diaryutilities', data: { title: 'diaryutilities' },
         loadChildren: () => import('./diaryutilities/diaryutilities.module').then(m => m.DiaryutilitiesModule)
       }, 
+      {   
+        path: 'transreservemappings', data: { title: 'transreservemappingparm' },
+        loadChildren: () => import('./transreservemapping/transreservemapping.module').then(m => m.TransreservemappingModule)
+      }
   ]
 }];
 
