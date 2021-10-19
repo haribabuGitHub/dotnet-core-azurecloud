@@ -92,6 +92,16 @@
   .mat-card-subtitle {
     word-break: break-word;
   }
+
+ .mat-chip-list-wrapper{
+   width: 90%;
+ }
+ .mat-form-field-appearance-legacy .mat-form-field-underline {
+  width: 100% !important;
+}
+.mat-width {
+  right: 2px !important;
+}
 }
 
 /* Portrait */
@@ -190,6 +200,15 @@
       scrollbar-width: thin;
     }
   }
+ .mat-chip-list-wrapper{
+  width: 90%;
+}
+.mat-form-field-appearance-legacy .mat-form-field-underline {
+  width: 100% !important;
+}
+.mat-width {
+  right: 2px !important;
+}
 }
 
 /* Landscape */
@@ -282,6 +301,16 @@
     margin-top: 2rem !important;
     margin-left: 0rem !important;
   }
+ 
+ .mat-chip-list-wrapper{
+  width: 90%;
+}
+.mat-form-field-appearance-legacy .mat-form-field-underline {
+  width: 100% !important;
+}
+.mat-width {
+  right: 2px !important;
+}
 }
 
 /* ----------- iPhone 5, 5S, 5C and 5SE ----------- */
@@ -376,6 +405,15 @@
     margin-top: 2rem !important;
     margin-left: 2.2rem !important;
   }
+  .mat-chip-list-wrapper{
+    width: 90%;
+  }
+  .mat-form-field-appearance-legacy .mat-form-field-underline {
+    width: 100% !important;
+  }
+  .mat-width {
+    right: 2px !important;
+  } 
 }
 
 /* Portrait */
@@ -465,7 +503,17 @@
     margin-top: 2rem !important;
     margin-left: 2.2rem !important;
   }
+  .mat-chip-list-wrapper{
+    width: 90%;
+  }
+  .mat-form-field-appearance-legacy .mat-form-field-underline {
+    width: 100% !important;
+  }
+  .mat-width {
+    right: 2px !important;
+  }
 }
+
 
 /* Landscape */
 @media only screen and (min-device-width: 320px) and (max-device-width: 568px) and (-webkit-min-device-pixel-ratio: 2) and (orientation: landscape) {
@@ -561,7 +609,17 @@
     margin-top: 2rem !important;
     margin-left: 2.2rem !important;
   }
+  .mat-chip-list-wrapper{
+    width: 90%;
+  }
+  .mat-form-field-appearance-legacy .mat-form-field-underline {
+    width: 100% !important;
+  }
+  .mat-width {
+    right: 2px !important;
+  }
 }
+
 
 /* ----------- iPhone 6, 6S, 7 and 8 ----------- */
 
@@ -648,6 +706,16 @@
     margin-top: 2rem !important;
     margin-left: 2.8rem !important;
   }
+  .mat-chip-list-wrapper{
+    width: 90%;
+  }
+  .mat-form-field-appearance-legacy .mat-form-field-underline {
+    width: 100% !important;
+  }
+  .mat-width {
+    right: 2px !important;
+  }
+
 }
 
 /* Portrait */
@@ -739,6 +807,15 @@
     min-width: calc(100% - 61px) !important;
     margin-top: 2rem !important;
     margin-left: 2.8rem !important;
+  }
+  .mat-chip-list-wrapper{
+    width: 90%;
+  }
+  .mat-form-field-appearance-legacy .mat-form-field-underline {
+    width: 100% !important;
+  }
+  .mat-width {
+    right: 2px !important;
   }
 }
 
@@ -832,6 +909,16 @@
     margin-top: 2rem !important;
     margin-left: 2.8rem !important;
   }
+  .mat-chip-list-wrapper{
+    width: 90%;
+  }
+  .mat-form-field-appearance-legacy .mat-form-field-underline {
+    width: 100% !important;
+  }
+  .mat-width {
+    right: 2px !important;
+  }
+ 
 }
 
 /* ----------- iPhone 6+, 7+ and 8+ ----------- */
@@ -911,6 +998,15 @@
     min-width: calc(100% - 24px) !important;
     margin-top: 2rem !important;
     margin-left: 0rem !important;
+  }
+  .mat-chip-list-wrapper{
+    width: 90%;
+  }
+  .mat-form-field-appearance-legacy .mat-form-field-underline {
+    width: 100% !important;
+  }
+  .mat-width {
+    right: 2px !important;
   }
 }
 
@@ -1004,6 +1100,15 @@
     margin-top: 2rem !important;
     margin-left: 0rem !important;
   }
+  .mat-chip-list-wrapper{
+    width: 90%;
+  }
+  .mat-form-field-appearance-legacy .mat-form-field-underline {
+    width: 100% !important;
+  }
+  .mat-width {
+    right: 2px !important;
+  }
 }
 
 /* Landscape */
@@ -1095,6 +1200,15 @@
     min-width: calc(100% - 24px) !important;
     margin-top: 2rem !important;
     margin-left: 0rem !important;
+  }
+  .mat-chip-list-wrapper{
+    width: 90%;
+  }
+  .mat-form-field-appearance-legacy .mat-form-field-underline {
+    width: 100% !important;
+  }
+  .mat-width {
+    right: 2px !important;
   }
 }
 
@@ -1189,6 +1303,15 @@
     min-width: calc(100% - 60px) !important;
     margin-top: 2rem !important;
     margin-left: 3rem !important;
+  }
+  .mat-chip-list-wrapper{
+    width: 90%;
+  }
+  .mat-form-field-appearance-legacy .mat-form-field-underline {
+    width: 100% !important;
+  }
+  .mat-width {
+    right: 2px !important;
   }
 }
 
@@ -1285,6 +1408,15 @@
     margin-top: 2rem !important;
     margin-left: 3rem !important;
   }
+  .mat-chip-list-wrapper{
+    width: 90%;
+  }
+  .mat-form-field-appearance-legacy .mat-form-field-underline {
+    width: 100% !important;
+  }
+  .mat-width {
+    right: 2px !important;
+  }
 }
 
 /* Landscape */
@@ -1376,6 +1508,15 @@
     min-width: calc(100% - 60px) !important;
     margin-top: 2rem !important;
     margin-left: 3rem !important;
+  }
+  .mat-chip-list-wrapper{
+    width: 90%;
+  }
+  .mat-form-field-appearance-legacy .mat-form-field-underline {
+    width: 100% !important;
+  }
+  .mat-width {
+    right: 2px !important;
   }
 }
 @media (max-width: 575px) {
