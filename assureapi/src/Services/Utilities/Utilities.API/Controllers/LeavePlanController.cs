@@ -7,9 +7,7 @@ namespace Utilities.API.Controllers
     using System;
     using Claims.Core;
     using Claims.Core.Handlers.AccessHandler;
-    using Claims.Models;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Extensions.Configuration;
     using Utilities.API.Helpers;
     using Utilities.Application.Models.LeavePlan;
     using Utilities.Infrastructure;
@@ -49,7 +47,7 @@ namespace Utilities.API.Controllers
         public IActionResult LoadLeavePlans()
         {
             LeavePlanList leavePlanListResponse = LeavePlanHelper.LoadLeavePlans(this.UserLogin, this.Configuration, this.ConnectionStrings, this.leavePlanAdaptor);
-            leavePlanListResponse.Options = this.CreateAccessLinks(string.Empty);
+            leavePlanListResponse.Options = this.CreateAccessLinks("leaveplan");
             return this.Ok(leavePlanListResponse);
         }
 

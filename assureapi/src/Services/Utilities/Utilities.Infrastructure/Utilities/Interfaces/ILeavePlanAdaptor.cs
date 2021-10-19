@@ -19,7 +19,7 @@ namespace Utilities.Infrastructure
 		///		The structure of the output XML document would be as in  in Riskmaster.Application.SupportScreens.MaintenanceMode.xml
 		/// <param name="objErrOut">Collection of Errors/Messages</param>		
 		/// <returns>True/False for success or failure of the function</returns>		
-		public bool LoadLeavePlans(ref XmlDocument objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys);
+		public bool LoadLeavePlans(ref XmlDocument objXmlOut, ref BusinessAdaptorErrors objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys);
 		
 		/// <summary>
 		///		This method is a wrapper to Riskmaster.Application.LeavePlan.UpdateLeaveHistory() method.		
@@ -30,7 +30,7 @@ namespace Utilities.Infrastructure
 		///		The structure of the output XML document would be as in  in Riskmaster.Application.SupportScreens.MaintenanceMode.xml
 		/// <param name="objErrOut">Collection of Errors/Messages</param>		
 		/// <returns>True/False for success or failure of the function</returns>		
-		public bool UpdateLeaveHistory(int planId, ref XmlDocument objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys);
+		public bool UpdateLeaveHistory(int planId, ref XmlDocument objXmlOut, ref BusinessAdaptorErrors objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys);
 		
 		/// <summary>
 		///		This method is a wrapper to Riskmaster.Application.LeavePlan.UpdateLeaveRecords() method.		
@@ -41,6 +41,6 @@ namespace Utilities.Infrastructure
 		///		The structure of the output XML document would be as in  in Riskmaster.Application.SupportScreens.MaintenanceMode.xml
 		/// <param name="objErrOut">Collection of Errors/Messages</param>		
 		/// <returns>True/False for success or failure of the function</returns>		
-		public bool UpdateLeaveRecords(int planId, ref XmlDocument objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys);
+		public bool UpdateLeaveRecords(int planId, ref XmlDocument objXmlOut, ref BusinessAdaptorErrors objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys);
 	}
 }

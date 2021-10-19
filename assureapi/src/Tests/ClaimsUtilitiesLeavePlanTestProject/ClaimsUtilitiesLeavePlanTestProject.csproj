@@ -14,8 +14,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Services\Utilities\Utilities.API\Utilities.API.csproj" />
-  </ItemGroup>
+	  <ProjectReference Include="..\..\Services\Common\Common.API.csproj" />
+	</ItemGroup>
 
   <ItemGroup>
     <None Update="oracleconnectionstring.json">

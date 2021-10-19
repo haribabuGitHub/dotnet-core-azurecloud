@@ -4,9 +4,7 @@
 
 namespace Utilities.Application.Models.LeavePlan
 {
-    using System.Collections.Generic;
     using System.Xml.Serialization;
-    using Claims.Models;
 
     [XmlRoot(ElementName = "LeavePlan")]
     public class LeavePlan

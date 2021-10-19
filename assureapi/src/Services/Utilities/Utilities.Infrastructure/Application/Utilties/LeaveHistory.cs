@@ -1,15 +1,12 @@
 ﻿namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     using System;
-    using System.Collections.Generic;
-    using System.Text;
     using System.Xml;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
-    using Claims.Settings;
     using Microsoft.Extensions.Configuration;
     using Claims.Cache;
     using Conversion = Claims.Common.Conversion;    
@@ -26,7 +23,7 @@
         /// </summary>
         private const string ROOT_TAG = "<LeaveHistory></LeaveHistory>";
                 
-        private readonly int clientId = 0;
+        private readonly int clientId;
         /// <summary>
         /// IConfiguration Service.
         /// </summary>
@@ -54,31 +51,31 @@
         /// <summary>
         /// Eligibility Date
         /// </summary>
-        public string DateElig { get; set; } = "";
+        public string DateElig { get; set; } = string.Empty;
         /// <summary>
         /// Time frame start Date.
         /// </summary>
-        public string DateTFStart { get; set; } = "";
+        public string DateTFStart { get; set; } = string.Empty;
         /// <summary>
         /// Time frame end Date.
         /// </summary>
-        public string DateTFEnd { get; set; } = "";
+        public string DateTFEnd { get; set; } = string.Empty;
         /// <summary>
         /// Added By User.
         /// </summary>
-        public string AddedByUser { get; set; } = "";
+        public string AddedByUser { get; set; } = string.Empty;
         /// <summary>
         /// Date time added.
         /// </summary>
-        public string DttmRcdAdded { get; set; } = "";
+        public string DttmRcdAdded { get; set; } = string.Empty;
         /// <summary>
         /// Updated By User.
         /// </summary>
-        public string UpdatedByUser { get; set; } = "";
+        public string UpdatedByUser { get; set; } = string.Empty;
         /// <summary>
         /// Date time last updated.
         /// </summary>
-        public string DttmRcdLastUpd { get; set; } = "";
+        public string DttmRcdLastUpd { get; set; } = string.Empty;
         /// <summary>
         /// Hours Worked.
         /// </summary>

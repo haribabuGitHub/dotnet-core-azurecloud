@@ -1,15 +1,12 @@
 ﻿namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     using System;
-    using System.Collections.Generic;
-    using System.Text;
     using System.Xml;
     using Claims.Common;
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
-    using Claims.Settings;
     using Microsoft.Extensions.Configuration;
     using Conversion = Claims.Common.Conversion;
 

@@ -1,18 +1,14 @@
 ﻿namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     using System;
-    using System.Collections.Generic;
     using System.Text;
-    using System.Xml;
     using Claims.Common;
     using Claims.Cache;
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
-    using Claims.Settings;
     using Microsoft.Extensions.Configuration;
-    using Conversion = Claims.Common.Conversion;
 
     public class UpdateLeaveRecords : UtilitiesUIListBase
     {
@@ -117,57 +113,26 @@
 
                     while (objRdrStatus.Read())
                     {
-                        int iStatusCode;
-                        if (objRdrStatus.GetInt32("STATUS_CODE_TYPE") == iClaimStatus)
-                        {
-                            if (sSQL_ClaimStatus.Length < 0)
-                            {
-                                iStatusCode = objRdrStatus.GetInt32("STATUS_CODE");
-                                sSQL_ClaimStatus.Append(" AND(CLAIM.CLAIM_STATUS_CODE) IN(" + iStatusCode);
-                            }
-                            else
-                            {
-                                iStatusCode = objRdrStatus.GetInt32("STATUS_CODE");
-                                sSQL_ClaimStatus.Append(", " + iStatusCode);
-                            }
-                        }
-                        else if (objRdrStatus.GetInt32("STATUS_CODE_TYPE") == iLeaveStatus)
-                        {
-                            if (sSQL_LeaveStatus.Length < 0)
-                            {
-                                iStatusCode = objRdrStatus.GetInt32("STATUS_CODE");
-                                sSQL_LeaveStatus.Append(" AND (CLAIM_LEAVE.LEAVE_STATUS_CODE) IN(" + iStatusCode);
-                            }
-                            else
-                            {
-                                iStatusCode = objRdrStatus.GetInt32("STATUS_CODE");
-                                sSQL_LeaveStatus.Append(", " + iStatusCode);
-                            }
-                        }
+                        GetStatus(objRdrStatus, iClaimStatus, iLeaveStatus, ref sSQL_ClaimStatus, ref sSQL_LeaveStatus);
                     }
 
                     sSQL.Clear();
                     sSQL.Append("SELECT LEAVE_ROW_ID, PI_EID,PI_ROW_ID FROM (CLAIM INNER JOIN CLAIM_LEAVE ON CLAIM.CLAIM_ID = CLAIM_LEAVE.CLAIM_ID) INNER JOIN PERSON_INVOLVED ON CLAIM.EVENT_ID = PERSON_INVOLVED.EVENT_ID ");
                     sSQL.Append(" WHERE(CLAIM_LEAVE.LP_ROW_ID = " + iLeavePlan + ")");
-
-                    if (sSQL_ClaimStatus.Length < 0)
-                        sSQL.Append( sSQL_ClaimStatus + ")");
-
-                    if (sSQL_LeaveStatus.Length < 0)
-                        sSQL.Append( sSQL_LeaveStatus + ")");                       
+                    GetClaimSqlString(sSQL, ref sSQL_ClaimStatus, ref sSQL_LeaveStatus);
 
                     objReader = DbFactory.GetDbReader(ConnectString, sSQL.ToString());
-                    
+
                     while (objReader.Read())
                     {
                         int iEmpID = objReader.GetInt32("PI_EID");
                         int iPiRowId = objReader.GetInt32("PI_ROW_ID");
 
                         objLeaveElig.LeaveRowId = objReader.GetInt32("LEAVE_ROW_ID");
-                                                
+
                         if (objLeaveElig.LoadData(iEmpID, iLeavePlan, iPiRowId))
                             objLeaveElig.SaveData();
-                    }                    
+                    }
                 }
                 bRetVal = true;
             }
@@ -203,6 +168,61 @@
                 }
             }
             return bRetVal;
+        }
+
+
+        /// <summary>
+        /// GetClaimSqlString
+        /// </summary>
+        /// <param name="sSQL"></param>
+        /// <param name="sSQL_ClaimStatus"></param>
+        /// <param name="sSQL_LeaveStatus"></param>
+        private static void GetClaimSqlString(StringBuilder sSQL,ref StringBuilder sSQL_ClaimStatus,ref StringBuilder sSQL_LeaveStatus)
+        {
+            if (sSQL_ClaimStatus.Length < 0)
+                sSQL.Append(sSQL_ClaimStatus + ")");
+
+            if (sSQL_LeaveStatus.Length < 0)
+                sSQL.Append(sSQL_LeaveStatus + ")");
+        }
+
+        /// <summary>
+        /// GetStatus
+        /// </summary>
+        /// <param name="objRdrStatus"></param>
+        /// <param name="iClaimStatus"></param>
+        /// <param name="iLeaveStatus"></param>
+        /// <param name="sSQL_ClaimStatus"></param>
+        /// <param name="sSQL_LeaveStatus"></param>
+        private static void GetStatus(DbReader objRdrStatus, int iClaimStatus, int iLeaveStatus,ref  StringBuilder sSQL_ClaimStatus,ref  StringBuilder sSQL_LeaveStatus)
+        {
+            int iStatusCode;
+            if (objRdrStatus.GetInt32("STATUS_CODE_TYPE") == iClaimStatus)
+            {
+                if (sSQL_ClaimStatus.Length < 0)
+                {
+                    iStatusCode = objRdrStatus.GetInt32("STATUS_CODE");
+                    sSQL_ClaimStatus.Append(" AND(CLAIM.CLAIM_STATUS_CODE) IN(" + iStatusCode);
+                }
+                else
+                {
+                    iStatusCode = objRdrStatus.GetInt32("STATUS_CODE");
+                    sSQL_ClaimStatus.Append(", " + iStatusCode);
+                }
+            }
+            else if (objRdrStatus.GetInt32("STATUS_CODE_TYPE") == iLeaveStatus)
+            {
+                if (sSQL_LeaveStatus.Length < 0)
+                {
+                    iStatusCode = objRdrStatus.GetInt32("STATUS_CODE");
+                    sSQL_LeaveStatus.Append(" AND (CLAIM_LEAVE.LEAVE_STATUS_CODE) IN(" + iStatusCode);
+                }
+                else
+                {
+                    iStatusCode = objRdrStatus.GetInt32("STATUS_CODE");
+                    sSQL_LeaveStatus.Append(", " + iStatusCode);
+                }
+            }
         }
     }
 }

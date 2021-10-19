@@ -6,9 +6,7 @@ namespace Utilities.Application.Models.LeavePlan
 {
     using System.Collections.Generic;
     using System.Xml.Serialization;
-    using Claims.Models;
     using Newtonsoft.Json;
-    using Utilities.Application.Models;
     using Options = Options;
 
     [XmlRoot(ElementName = "LeavePlanList")]

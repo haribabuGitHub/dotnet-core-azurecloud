@@ -8,13 +8,11 @@ namespace Utilities.API.Helpers
     using System.Collections.Generic;
     using System.Xml;
     using System.Xml.Linq;
-    using Claims.Common;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
     using Utilities.Application.Models.LeavePlan;
-    using Utilities.Application.Models.MaintenanceMode;
     using Utilities.Infrastructure;
     using Utilities.Infrastructure.Common;
 

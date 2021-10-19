@@ -1,16 +1,12 @@
 ﻿namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
     using System;
-    using System.Collections.Generic;
-    using System.Text;
-    using System.Xml;
     using Claims.Common;
     using Claims.Cache;
     using Claims.Db;
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
-    using Claims.Settings;
     using Microsoft.Extensions.Configuration;
     using Conversion = Claims.Common.Conversion;
 
@@ -29,12 +25,7 @@
 		/// </summary>
 		private const string LV_WEEKS = "ww";
 
-		#region Variables Declaration
-
-		/// <summary>
-		/// Holds the Connection String.
-		/// </summary>
-		private readonly string m_sConnectionString = "";
+		#region Variables Declaration		
         private readonly int m_iClientId = 0;
 		private readonly int clientId = 0;
 		/// <summary>
@@ -138,54 +129,14 @@
                 if (sEligPrdType == "w")
 					sEligPrdType = "ww";
 				if (iFirstMonthFlag == 0)
-				{
-					switch (sEligPrdType.ToLower())
-					{
-						case LV_DAYS:
-							sEligForLeaveDate = Convert.ToDateTime(sDateHired).AddDays(iEligNumber).ToString();
-							break;
-						case LV_WEEKS:
-							sEligForLeaveDate = Convert.ToDateTime(sDateHired).AddDays(iEligNumber * 7).ToString();
-							break;
-						case LV_MONTHS:
-							sEligForLeaveDate = Convert.ToDateTime(sDateHired).AddMonths(iEligNumber).ToString();
-							break;
-						default:
-							break;
-					}
-				}
-				else 
-				{
-					if (Convert.ToDateTime(sDateHired).Day != 1)
-					{
-                        int iMonth = Convert.ToDateTime(sDateHired).Month;
-                        int iYear = Convert.ToDateTime(sDateHired).Year;
-                        if (iMonth == 12)
-						{
-							iMonth = 1;
-							iYear += 1;
-						}
-						else
-						{
-							iMonth += 1;
-						}
-						sEligForLeaveDate = iMonth + "/01/" + iYear;
-					}
-					switch (sEligPrdType.ToLower())
-					{
-						case LV_DAYS:
-							sEligForLeaveDate = Convert.ToDateTime(sEligForLeaveDate).AddDays(iEligNumber).ToString();
-							break;
-						case LV_WEEKS:
-							sEligForLeaveDate = Convert.ToDateTime(sEligForLeaveDate).AddDays(iEligNumber * 7).ToString();
-							break;
-						case LV_MONTHS:
-							sEligForLeaveDate = Convert.ToDateTime(sEligForLeaveDate).AddMonths(iEligNumber).ToString();
-							break;
-						default:
-							break;
-					}
-				}
+                {
+                    sEligForLeaveDate = GetEligDateWhenZeroFlag(sDateHired, iEligNumber, sEligPrdType, sEligForLeaveDate);
+                }
+                else
+                {
+                    sEligForLeaveDate = GetDateCalculated(sDateHired, sEligForLeaveDate);
+                    sEligForLeaveDate = GetEligLeaveDate(iEligNumber, sEligPrdType, sEligForLeaveDate);
+                }
 
 
 				DateEligForLeave = Conversion.GetDate(sEligForLeaveDate);
@@ -211,14 +162,96 @@
 		}
 
 		/// <summary>
-		/// Calculate the maximum number of leave hours for the employee in the 
-		/// timeframe.
+		/// GetDateCalculated
 		/// </summary>
-		/// <param name="iWeeklyHours"></param>
-		/// <param name="iAllowedNumber"></param>
-		/// <param name="sAllowedPrdType"></param>
+		/// <param name="sDateHired"></param>
+		/// <param name="sEligForLeaveDate"></param>
 		/// <returns></returns>
-		private double GetMaxDurHours(double p_dWeeklyHours, int iAllowedNumber, string sAllowedPrdType)
+		private static string GetDateCalculated(string sDateHired, string sEligForLeaveDate)
+        {
+            if (Convert.ToDateTime(sDateHired).Day != 1)
+            {
+                int iMonth = Convert.ToDateTime(sDateHired).Month;
+                int iYear = Convert.ToDateTime(sDateHired).Year;
+                if (iMonth == 12)
+                {
+                    iMonth = 1;
+                    iYear += 1;
+                }
+                else
+                {
+                    iMonth += 1;
+                }
+                sEligForLeaveDate = iMonth + "/01/" + iYear;
+            }
+
+            return sEligForLeaveDate;
+        }
+
+        /// <summary>
+        /// GetEligLeaveDate
+        /// </summary>
+        /// <param name="iEligNumber"></param>
+        /// <param name="sEligPrdType"></param>
+        /// <param name="sEligForLeaveDate"></param>
+        /// <returns></returns>
+        private static string GetEligLeaveDate(int iEligNumber, string sEligPrdType, string sEligForLeaveDate)
+        {
+            switch (sEligPrdType.ToLower())
+            {
+                case LV_DAYS:
+                    sEligForLeaveDate = Convert.ToDateTime(sEligForLeaveDate).AddDays(iEligNumber).ToString();
+                    break;
+                case LV_WEEKS:
+                    sEligForLeaveDate = Convert.ToDateTime(sEligForLeaveDate).AddDays(iEligNumber * 7).ToString();
+                    break;
+                case LV_MONTHS:
+                    sEligForLeaveDate = Convert.ToDateTime(sEligForLeaveDate).AddMonths(iEligNumber).ToString();
+                    break;
+                default:
+                    break;
+            }
+
+            return sEligForLeaveDate;
+        }
+
+		/// <summary>
+		/// GetEligDateWhenZeroFlag
+		/// </summary>
+		/// <param name="sDateHired"></param>
+		/// <param name="iEligNumber"></param>
+		/// <param name="sEligPrdType"></param>
+		/// <param name="sEligForLeaveDate"></param>
+		/// <returns></returns>
+		private static string GetEligDateWhenZeroFlag(string sDateHired, int iEligNumber, string sEligPrdType, string sEligForLeaveDate)
+        {
+            switch (sEligPrdType.ToLower())
+            {
+                case LV_DAYS:
+                    sEligForLeaveDate = Convert.ToDateTime(sDateHired).AddDays(iEligNumber).ToString();
+                    break;
+                case LV_WEEKS:
+                    sEligForLeaveDate = Convert.ToDateTime(sDateHired).AddDays(iEligNumber * 7).ToString();
+                    break;
+                case LV_MONTHS:
+                    sEligForLeaveDate = Convert.ToDateTime(sDateHired).AddMonths(iEligNumber).ToString();
+                    break;
+                default:
+                    break;
+            }
+
+            return sEligForLeaveDate;
+        }
+
+        /// <summary>
+        /// Calculate the maximum number of leave hours for the employee in the 
+        /// timeframe.
+        /// </summary>
+        /// <param name="iWeeklyHours"></param>
+        /// <param name="iAllowedNumber"></param>
+        /// <param name="sAllowedPrdType"></param>
+        /// <returns></returns>
+        private double GetMaxDurHours(double p_dWeeklyHours, int iAllowedNumber, string sAllowedPrdType)
 		{
             double dAllowedNumber;
             if (sAllowedPrdType == LV_DAYS)
@@ -276,23 +309,8 @@
                 bool bResult = objLeavePlan.LoadData(p_iLeavePlanID);
 
                 if (bResult)
-				{
-                    string sSQL = "";
-                    sSQL = "SELECT DATE_HIRED,WEEKLY_HOURS FROM PERSON_INVOLVED";
-					sSQL = sSQL + " WHERE PI_ROW_ID=" + p_iPiRowId;
-
-					objConn = DbFactory.GetDbConnection(m_sConnectionString);
-					objConn.Open();
-
-                    DbReader objReader;
-                    using (objReader = objConn.ExecuteReader(sSQL))
-                    {
-                        if (objReader.Read())
-                        {
-                            sDateHired = objReader.GetString("DATE_HIRED");
-                            dWeeklyHours = objReader.GetDouble("WEEKLY_HOURS");
-                        }
-                    }
+                {
+                    objConn = GetDateAndHour(p_iPiRowId, ref sDateHired, ref dWeeklyHours);
 
                     objLocalCache.GetCodeInfo(objLeavePlan.BenePeriodType, ref sBenePrdType, ref sBenePrdTypeDesc);
 					objLocalCache.GetCodeInfo(objLeavePlan.AllowedPeriodType, ref sAllowedPrdType, ref sAllowedPrdTypeDesc);
@@ -313,24 +331,7 @@
 						HoursUsed = objLeaveHist.HoursUsed;
 
                         string sEligStatusCode = GetEligStatus(sDateHired, HoursWorked, objLeavePlan.EligBeneNumber, sBenePrdType, objLeavePlan.BeneFirstFlag, DateElig, objLeavePlan.EligHours);
-
-                        if (sEligStatusCode == "E")
-							EligStatusCode = iEligibleStatus;
-						else
-							EligStatusCode = iIneligibleStatus;
-
-						MaxDurHours = GetMaxDurHours(dWeeklyHours, objLeavePlan.AllowedNumber, sAllowedPrdType.ToLower()); 
-
-						if (MaxDurHours > 0)
-						{
-							HoursAvail = MaxDurHours - HoursUsed;
-							if (HoursAvail < 0)
-								HoursAvail = 0;
-						}
-						else
-							HoursAvail = 0;
-
-
+                        CalculateHours(sAllowedPrdType, dWeeklyHours, objLeavePlan, iIneligibleStatus, iEligibleStatus, sEligStatusCode);
 
 						bRetVal = true;
 					}
@@ -358,11 +359,65 @@
 
 		}
 
-		/// <summary>
-		/// Saves the data to CLAIM_LEAVE table.Called from UpdateLeaveRecords.cs
-		/// </summary>
-		/// <returns></returns>
-		public bool SaveData()
+        /// <summary>
+        /// CalculateHours
+        /// </summary>
+        /// <param name="sAllowedPrdType"></param>
+        /// <param name="dWeeklyHours"></param>
+        /// <param name="objLeavePlan"></param>
+        /// <param name="iIneligibleStatus"></param>
+        /// <param name="iEligibleStatus"></param>
+        /// <param name="sEligStatusCode"></param>
+        private void CalculateHours(string sAllowedPrdType, double dWeeklyHours, LeavePlan objLeavePlan, int iIneligibleStatus, int iEligibleStatus, string sEligStatusCode)
+        {
+            EligStatusCode = sEligStatusCode == "E" ? iEligibleStatus : iIneligibleStatus;
+
+            MaxDurHours = GetMaxDurHours(dWeeklyHours, objLeavePlan.AllowedNumber, sAllowedPrdType.ToLower());
+
+            if (MaxDurHours > 0)
+            {
+                HoursAvail = MaxDurHours - HoursUsed;
+                if (HoursAvail < 0)
+                    HoursAvail = 0;
+            }
+            else
+                HoursAvail = 0;
+        }
+
+        /// <summary>
+        /// GetDateAndHour
+        /// </summary>
+        /// <param name="p_iPiRowId"></param>
+        /// <param name="sDateHired"></param>
+        /// <param name="dWeeklyHours"></param>
+        /// <returns></returns>
+        private DbConnection GetDateAndHour(int p_iPiRowId, ref string sDateHired, ref double dWeeklyHours)
+        {
+            DbConnection objConn;
+            string sSQL = "SELECT DATE_HIRED,WEEKLY_HOURS FROM PERSON_INVOLVED";
+            sSQL = sSQL + " WHERE PI_ROW_ID=" + p_iPiRowId;
+
+            objConn = DbFactory.GetDbConnection(ConnectString);
+            objConn.Open();
+
+            DbReader objReader;
+            using (objReader = objConn.ExecuteReader(sSQL))
+            {
+                if (objReader.Read())
+                {
+                    sDateHired = objReader.GetString("DATE_HIRED");
+                    dWeeklyHours = objReader.GetDouble("WEEKLY_HOURS");
+                }
+            }
+
+            return objConn;
+        }
+
+        /// <summary>
+        /// Saves the data to CLAIM_LEAVE table.Called from UpdateLeaveRecords.cs
+        /// </summary>
+        /// <returns></returns>
+        public bool SaveData()
 		{
 			bool bRetVal = false;
 			bool bUpdate = false;
@@ -374,7 +429,7 @@
                 sSQL += " FROM CLAIM_LEAVE";
 				sSQL = sSQL + " WHERE LEAVE_ROW_ID = " + LeaveRowId;
 
-				objConn = DbFactory.GetDbConnection(m_sConnectionString);
+				objConn = DbFactory.GetDbConnection(ConnectString);
 				objConn.Open();
                 DbReader objReader;
                 using (objReader = objConn.ExecuteReader(sSQL))
@@ -385,7 +440,7 @@
                 if (objConn != null)
 					objConn.Dispose();
 
-				objConn = DbFactory.GetDbConnection(m_sConnectionString);
+				objConn = DbFactory.GetDbConnection(ConnectString);
 				objConn.Open();
 
 				objDbWriter = DbFactory.GetDbWriter(objConn);
@@ -408,7 +463,7 @@
 				}
 				else
 				{
-					LeaveRowId = Utilities.GetNextUID(m_sConnectionString, "CLAIM_LEAVE", m_iClientId);
+					LeaveRowId = Utilities.GetNextUID(ConnectString, "CLAIM_LEAVE", m_iClientId);
 					objDbWriter.Fields.Add("LEAVE_ROW_ID", LeaveRowId);
 				}
 				objDbWriter.Execute();
