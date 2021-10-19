@@ -1,15 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>netcoreapp3.1</TargetFramework>
-    <Company>DXC Technology</Company>
-    <Authors>DXC Technology</Authors>
-    <Product>Claims</Product>
-    <Version>21.2.0</Version>
-    <Copyright>© DXC Technology</Copyright>
+    <TargetFramework>$(NetCoreTargetVersion)</TargetFramework>
     <Description>Claims.Security encapsulates the entities related to claims application security and users.</Description>
     <NeutralLanguage></NeutralLanguage>
-    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <CodeAnalysisRuleSet>..\..\.sonarlint\cfmanagercsharp.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
 

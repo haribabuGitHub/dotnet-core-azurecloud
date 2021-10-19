@@ -1,27 +1,27 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>netcoreapp3.1</TargetFramework>
+    <TargetFramework>$(NetCoreTargetVersion)</TargetFramework>
     <CodeAnalysisRuleSet>..\..\..\.sonarlint\cfmanagercsharp.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
 
   <ItemGroup>
     <AdditionalFiles Include="..\..\..\.sonarlint\cfmanager\CSharp\SonarLint.xml" Link="SonarLint.xml" />
   </ItemGroup>
-<ItemGroup>
-  <!--<PackageReference Include="Claims.Cache" Version="21.2.0" />
+  <ItemGroup>
+    <!--<PackageReference Include="Claims.Cache" Version="21.2.0" />
   <PackageReference Include="Claims.Common" Version="21.2.0" />
   <PackageReference Include="Claims.Core" Version="21.2.0" />
   <PackageReference Include="Claims.Security" Version="21.2.0" />-->
-  <PackageReference Include="DocumentFormat.OpenXml" Version="2.10.1" />
-  <PackageReference Include="Google.Apis.Gmail.v1" Version="1.45.0.1950" />
-  <PackageReference Include="Microsoft.AspNet.WebApi.Client" Version="5.2.7" />
-  <PackageReference Include="GrapeCity.Documents.Pdf" Version="3.1.0.508" />
-</ItemGroup>
-<ItemGroup>
-  <ProjectReference Include="..\..\..\CommonLibs\Claims.Cache\Claims.Cache.csproj" />
-  <ProjectReference Include="..\..\..\CommonLibs\Claims.Common\Claims.Common.csproj" />
-  <ProjectReference Include="..\..\..\CommonLibs\Claims.Core\Claims.Core.csproj" />
-  <ProjectReference Include="..\..\..\CommonLibs\Claims.Security\Claims.Security.csproj" />
-</ItemGroup>
+    <PackageReference Include="DocumentFormat.OpenXml" Version="2.10.1" />
+    <PackageReference Include="Google.Apis.Gmail.v1" Version="1.45.0.1950" />
+    <PackageReference Include="Microsoft.AspNet.WebApi.Client" Version="5.2.7" />
+    <PackageReference Include="GrapeCity.Documents.Pdf" Version="3.1.0.508" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\CommonLibs\Claims.Cache\Claims.Cache.csproj" />
+    <ProjectReference Include="..\..\..\CommonLibs\Claims.Common\Claims.Common.csproj" />
+    <ProjectReference Include="..\..\..\CommonLibs\Claims.Core\Claims.Core.csproj" />
+    <ProjectReference Include="..\..\..\CommonLibs\Claims.Security\Claims.Security.csproj" />
+  </ItemGroup>
 </Project>

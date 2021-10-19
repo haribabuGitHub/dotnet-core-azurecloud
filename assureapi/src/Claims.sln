@@ -44,6 +44,7 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{D0E46733-A14D-4877-8425-7286DB77C545}"
 	ProjectSection(SolutionItems) = preProject
 		.env = .env
+		Directory.Build.props = Directory.Build.props
 		nuget.config = nuget.config
 	EndProjectSection
 EndProject
@@ -109,7 +110,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SearchTestProject", "Tests\
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesExchangeRateTestProject", "Tests\ClaimsUtilitiesExchangeRateTestProject\ClaimsUtilitiesExchangeRateTestProject.csproj", "{1EB9B124-C299-424F-91BC-988BF5F7E505}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ClaimsUtilitiesTransReserveMapping", "Tests\ClaimsUtilitiesTransReserveMapping\ClaimsUtilitiesTransReserveMapping.csproj", "{35A441D3-A7BE-4052-847E-E4A655FFC165}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesTransReserveMapping", "Tests\ClaimsUtilitiesTransReserveMapping\ClaimsUtilitiesTransReserveMapping.csproj", "{35A441D3-A7BE-4052-847E-E4A655FFC165}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
