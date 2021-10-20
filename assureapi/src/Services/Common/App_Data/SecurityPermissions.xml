@@ -2152,6 +2152,10 @@
 	 <item id="view" funcid="59451" />
 	 <item id="update" funcid="59452" />
   </maintenancemode>
+  <leaveplan funcid="59460">
+	 <item id="view" funcid="59461" />
+	 <item id="update" funcid="59462" />
+  </leaveplan>
    <thirdpartysetup funcid="59200">
     <item id="view" funcid="59201" />
     <item id="update" funcid="59202" />

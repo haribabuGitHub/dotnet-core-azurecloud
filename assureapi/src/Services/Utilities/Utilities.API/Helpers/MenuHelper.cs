@@ -163,6 +163,11 @@ namespace Utilities.API.Helpers
         private const int MMFUNCID = 59450;
 
         /// <summary>
+        /// Leave Plan Func Id.
+        /// </summary>
+        private const int LPFUNCID = 59460;
+
+        /// <summary>
         /// Third Party Setup Func Id.
         /// </summary>
         private const int TPSFUNCID = 59200;
@@ -332,6 +337,7 @@ namespace Utilities.API.Helpers
                 "digital360setup" => objSettings.UseDigital360 && objHelper.GetSecuritySettings(GLOBAL360FUNCID, 1, userLogin.ClientId, userLogin),
                 "coderelationships" => objHelper.GetSecuritySettings(CRFUNCID, 1, userLogin.ClientId, userLogin),
                 "maintenancemode" => objHelper.GetSecuritySettings(MMFUNCID, 1, userLogin.ClientId, userLogin),
+                "leaveplan" => objHelper.GetSecuritySettings(LPFUNCID, 1, userLogin.ClientId, userLogin),
                 "thirdpartysetup" => objHelper.GetSecuritySettings(TPSFUNCID, 1, userLogin.ClientId, userLogin),
                 "scripteditor" => objSettings.UseScriptEditor && objHelper.GetSecuritySettings(SCRIPTEDITOR, 1, userLogin.ClientId, userLogin),
                 "localization" => objHelper.GetSecuritySettings(LOCALIZATION, 1, userLogin.ClientId, userLogin),
