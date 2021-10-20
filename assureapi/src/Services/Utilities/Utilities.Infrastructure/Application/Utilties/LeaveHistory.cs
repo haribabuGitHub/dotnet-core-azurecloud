@@ -397,14 +397,6 @@
                     }
                 }
 
-                if (objConn != null)
-                {
-                    objConn.Dispose();
-                }
-
-                objConn = DbFactory.GetDbConnection(ConnectString);
-                objConn.Open();
-
                 objDbWriter = DbFactory.GetDbWriter(objConn);
 
                 objDbWriter.Tables.Add("CLAIM_LV_X_HIST");
