@@ -25,9 +25,8 @@
 		/// </summary>
 		private const string LV_WEEKS = "ww";
 
-		#region Variables Declaration		
-        private readonly int m_iClientId = 0;
-		private readonly int clientId = 0;
+        #region Variables Declaration		
+        private readonly int clientId;
 		/// <summary>
 		/// IConfiguration Service.
 		/// </summary>
@@ -124,18 +123,19 @@
 		{
             try
             {
-				sDateHired = Conversion.GetDBDateFormat(sDateHired, "MM/dd/yyyy");
-                string sEligForLeaveDate = sDateHired;
+				sDateHired = Conversion.GetDBDateFormat(sDateHired, "MM/dd/yyyy");                
+                string sEligForLeaveDate;
                 if (sEligPrdType == "w")
 					sEligPrdType = "ww";
 				if (iFirstMonthFlag == 0)
                 {
-                    sEligForLeaveDate = GetEligDateWhenZeroFlag(sDateHired, iEligNumber, sEligPrdType, sEligForLeaveDate);
+                    sEligForLeaveDate = GetEligDateWhenZeroFlag(iEligNumber, sEligPrdType, sDateHired);
                 }
                 else
                 {
-                    sEligForLeaveDate = GetDateCalculated(sDateHired, sEligForLeaveDate);
-                    sEligForLeaveDate = GetEligLeaveDate(iEligNumber, sEligPrdType, sEligForLeaveDate);
+                    sEligForLeaveDate = GetDateCalculated(sDateHired);
+                    sDateHired = sEligForLeaveDate;
+                    sEligForLeaveDate = GetEligDateWhenZeroFlag(iEligNumber, sEligPrdType, sDateHired);
                 }
 
 
@@ -167,8 +167,9 @@
 		/// <param name="sDateHired"></param>
 		/// <param name="sEligForLeaveDate"></param>
 		/// <returns></returns>
-		private static string GetDateCalculated(string sDateHired, string sEligForLeaveDate)
+		private static string GetDateCalculated(string sDateHired)
         {
+            string sEligForLeaveDate = sDateHired;
             if (Convert.ToDateTime(sDateHired).Day != 1)
             {
                 int iMonth = Convert.ToDateTime(sDateHired).Month;
@@ -188,32 +189,32 @@
             return sEligForLeaveDate;
         }
 
-        /// <summary>
-        /// GetEligLeaveDate
-        /// </summary>
-        /// <param name="iEligNumber"></param>
-        /// <param name="sEligPrdType"></param>
-        /// <param name="sEligForLeaveDate"></param>
-        /// <returns></returns>
-        private static string GetEligLeaveDate(int iEligNumber, string sEligPrdType, string sEligForLeaveDate)
-        {
-            switch (sEligPrdType.ToLower())
-            {
-                case LV_DAYS:
-                    sEligForLeaveDate = Convert.ToDateTime(sEligForLeaveDate).AddDays(iEligNumber).ToString();
-                    break;
-                case LV_WEEKS:
-                    sEligForLeaveDate = Convert.ToDateTime(sEligForLeaveDate).AddDays(iEligNumber * 7).ToString();
-                    break;
-                case LV_MONTHS:
-                    sEligForLeaveDate = Convert.ToDateTime(sEligForLeaveDate).AddMonths(iEligNumber).ToString();
-                    break;
-                default:
-                    break;
-            }
+        ///// <summary>
+        ///// GetEligLeaveDate
+        ///// </summary>
+        ///// <param name="iEligNumber"></param>
+        ///// <param name="sEligPrdType"></param>
+        ///// <param name="sEligForLeaveDate"></param>
+        ///// <returns></returns>
+        //private static string GetEligLeaveDate(int iEligNumber, string sEligPrdType, string sEligForLeaveDate)
+        //{
+        //    switch (sEligPrdType.ToLower())
+        //    {
+        //        case LV_DAYS:
+        //            sEligForLeaveDate = Convert.ToDateTime(sEligForLeaveDate).AddDays(iEligNumber).ToString();
+        //            break;
+        //        case LV_WEEKS:
+        //            sEligForLeaveDate = Convert.ToDateTime(sEligForLeaveDate).AddDays(iEligNumber * 7).ToString();
+        //            break;
+        //        case LV_MONTHS:
+        //            sEligForLeaveDate = Convert.ToDateTime(sEligForLeaveDate).AddMonths(iEligNumber).ToString();
+        //            break;
+        //        default:
+        //            break;
+        //    }
 
-            return sEligForLeaveDate;
-        }
+        //    return sEligForLeaveDate;
+        //}
 
 		/// <summary>
 		/// GetEligDateWhenZeroFlag
@@ -223,8 +224,10 @@
 		/// <param name="sEligPrdType"></param>
 		/// <param name="sEligForLeaveDate"></param>
 		/// <returns></returns>
-		private static string GetEligDateWhenZeroFlag(string sDateHired, int iEligNumber, string sEligPrdType, string sEligForLeaveDate)
+		//private static string GetEligDateWhenZeroFlag(string sDateHired, int iEligNumber, string sEligPrdType, string sEligForLeaveDate)
+        private static string GetEligDateWhenZeroFlag(int iEligNumber, string sEligPrdType, string sDateHired)
         {
+            string sEligForLeaveDate = string.Empty;
             switch (sEligPrdType.ToLower())
             {
                 case LV_DAYS:
@@ -343,7 +346,7 @@
 			}
 			catch (Exception p_objEx)
 			{
-				throw new RMAppException(Globalization.GetString("LeaveElig.LoadData.Err", m_iClientId), p_objEx);
+				throw new RMAppException(Globalization.GetString("LeaveElig.LoadData.Err", clientId), p_objEx);
 			}
 			finally
 			{
@@ -463,7 +466,7 @@
 				}
 				else
 				{
-					LeaveRowId = Utilities.GetNextUID(ConnectString, "CLAIM_LEAVE", m_iClientId);
+					LeaveRowId = Utilities.GetNextUID(ConnectString, "CLAIM_LEAVE", clientId);
 					objDbWriter.Fields.Add("LEAVE_ROW_ID", LeaveRowId);
 				}
 				objDbWriter.Execute();
@@ -471,7 +474,7 @@
 			}
 			catch (Exception p_objEx)
 			{
-				throw new RMAppException(Globalization.GetString("LeaveElig.SaveData.Err", m_iClientId), p_objEx);
+				throw new RMAppException(Globalization.GetString("LeaveElig.SaveData.Err", clientId), p_objEx);
 			}
 			finally
 			{
