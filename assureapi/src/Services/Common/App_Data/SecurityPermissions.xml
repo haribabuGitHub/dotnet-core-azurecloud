@@ -2148,6 +2148,10 @@
 		<item id="view" funcid="724501" />
 		<item id="update" funcid="724502" />
 	</exchangeratesetup>
+		<worklossrestrictions funcid="79540">
+		<item id="view" funcid="79541" />
+		<item id="update" funcid="79542" />
+	</worklossrestrictions>
   <maintenancemode funcid="59450">
 	 <item id="view" funcid="59451" />
 	 <item id="update" funcid="59452" />

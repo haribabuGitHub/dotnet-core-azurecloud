@@ -24,7 +24,8 @@
 	  <item title='Claims Activity Log Setup' visible='True' active='True' sysName='UTILITIES' sysModuleName='claimsactivitylog' href='/utilities/claimsactivitylog'/>
       <item title='Client Information Setup' visible='True' active='True'  sysName='UTILITIES' sysModuleName='clientinformationsetup' href='/utilities/clientinformationsetup'/>
 		<item title='Auto Discount Transaction-Reserve Mapping' visible='True' active='True' sysName='UTILITIES' sysModuleName='transreservemapping' href='/utilities/transreservemappings'/>
-    </item>
+		<item title='Work Loss/Restrictions Mapping' visible='True' active='True'  sysName='UTILITIES' sysModuleName='worklossrestrictions' href='/utilities/worklossrestrictions'/>
+	</item>
 	<item title='Technicians' iconName='perm_data_setting' visible='True' active='True' sysName='UTILITIES' href="">
 		<item title="Leave History and Record Update" visible="True" active="True" sysName='UTILITIES' sysModuleName="leaveplan" params="" href="/utilities/leaveplan"/>
 		<item title="Maintenance Mode" visible="True" active="True" sysName='UTILITIES' sysModuleName="maintenancemode" params="" href="/utilities/maintenancemode"/>
