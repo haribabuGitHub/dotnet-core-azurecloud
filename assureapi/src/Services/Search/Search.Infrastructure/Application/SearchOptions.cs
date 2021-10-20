@@ -469,7 +469,7 @@ namespace Search.Infrastructure.Helpers
             return link;
         }
 
-        private List<Field> GetFields(DbReader objRdr, string formname, ref List<Field> searchFields)
+        private void GetFields(DbReader objRdr, string formname, ref List<Field> searchFields)
         {
             List<string> multCurrFields = new List<string>() { "CLAIM_CURRENCY_AMOUNT", "PMT_CURRENCY_AMOUNT", "PMT_CURRENCY_INVOICE_AMOUNT", "PMT_CURRENCY_AUTO_DISCOUNT", "CLAIM_CURRENCY_INVOICE_AMOUNT", "CLAIM_CURRENCY_AUTO_DISCOUNT" };
             string userPrompt;
@@ -528,11 +528,9 @@ namespace Search.Infrastructure.Helpers
                     }
                 }
             }
-
-            return searchFields;
         }
 
-        private List<Field> GetSupplFields(DbReader objRdrSupp, string formname, ref List<Field> searchFields)
+        private void GetSupplFields(DbReader objRdrSupp, string formname, ref List<Field> searchFields)
         {
             string userPrompt;
 
@@ -553,8 +551,6 @@ namespace Search.Infrastructure.Helpers
                 };
                 searchFields.Add(field);
             }
-
-            return searchFields;
         }
 
         private List<Link> SearchFormViewLinks(string searchformname, int searchviewId, ref List<HrefLink> itemHref)
