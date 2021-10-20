@@ -383,8 +383,11 @@
                         bUpdate = true;
                     }
                 }
+                
                 if (objConn != null)
+                {
                     objConn.Dispose();
+                }
 
                 objConn = DbFactory.GetDbConnection(ConnectString);
                 objConn.Open();

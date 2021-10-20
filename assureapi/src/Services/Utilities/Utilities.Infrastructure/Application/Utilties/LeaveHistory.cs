@@ -396,8 +396,11 @@
                         bUpdate = true;
                     }
                 }
+
                 if (objConn != null)
+                {
                     objConn.Dispose();
+                }
 
                 objConn = DbFactory.GetDbConnection(ConnectString);
                 objConn.Open();
@@ -417,13 +420,11 @@
 
                 if (bUpdate)
                 {
-                    // Update existing record				
                     objDbWriter.Where.Add(" LP_ROW_ID=" + LPRowId);
                     objDbWriter.Where.Add(" AND EMPLOYEE_EID=" + EmployeeEid);
                 }
                 else
                 {
-                    // Insert new record
                     LHRowId = Utilities.GetNextUID(ConnectString, "CLAIM_LV_X_HIST", clientId);
                     objDbWriter.Fields.Add("LH_ROW_ID", LHRowId);
                     objDbWriter.Fields.Add("ADDED_BY_USER", AddedByUser);
