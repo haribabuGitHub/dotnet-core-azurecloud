@@ -28,7 +28,11 @@ const routes: Routes = [{
       loadChildren: () => import('./maintenancemode/maintenancemode.module')
         .then(m => m.MaintenancemodeModule)
     },
-    
+    {
+      path: 'leaveplan', data: { title: 'leaveplan' },
+      loadChildren: () => import('./leaveplan/leaveplan.module')
+        .then(m => m.LeavePlanModule)
+    },
     {
       path: 'exchangeratesetup', data: { title: 'exchangeratesetupparm' },
       loadChildren: () => import('./exchangeratesetup/exchangeratesetup.module')

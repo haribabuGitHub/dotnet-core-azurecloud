@@ -1,0 +1,49 @@
+<dxc-modal-form [formName]="claimsForm" [ariaLabel]="resources | resource: 'lblHeader'" novalidate>
+  <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0">
+    <div class="header">
+      <div class="text-right float-right" *ngIf="isUpdatePermission">
+        <dxc-button mode="secondary" size="small" class="row-icons back-screen"
+          [ariaLabel]="resources | resource: 'ttlUpdateLeaveHistory'"
+          [matTooltip]="resources | resource: 'ttlUpdateLeaveHistory'"
+          [title]="resources | resource: 'ttlUpdateLeaveHistory'" (onClick)="updateleavehistory()">
+          <dxc-button-icon>
+            <span class="icon-dxc-wrapper">
+              <mat-icon class="mat-icon material-icons">more_time</mat-icon>
+            </span>
+          </dxc-button-icon>
+        </dxc-button>
+        <dxc-button mode="secondary" size="small" class="row-icons back-screen"
+          [ariaLabel]="resources | resource: 'ttlUpdateLeaveRecords'"
+          [matTooltip]="resources | resource: 'ttlUpdateLeaveRecords'"
+          [title]="resources | resource: 'ttlUpdateLeaveRecords'" (onClick)="updateleaverecords()">
+          <dxc-button-icon>
+            <span class="icon-dxc-wrapper">
+              <mat-icon class="mat-icon material-icons">list_alt</mat-icon>
+            </span>
+          </dxc-button-icon>
+        </dxc-button>
+      </div>
+    </div>
+    <div class="col-md-12 col-xl-12 mb-4 px-0 card-body-main-content">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="form-group" [formGroup]="claimsForm">
+            <div class="row">
+              <div class="col-md-3">
+                <dxc-label id="lblUpdateSelected" [text]="resources | resource : 'lblUpdateSelected'"></dxc-label>
+                <div>
+                  <dxc-select [customHandler]="false" id="leavePlansListOptions" tabIndexValue="-1" tabindex="0"
+                    aria-labelledby="lblUpdateSelected" sizes="fitContent" margin="small" formControlName="leavePlans">
+                    <dxc-select-option *ngFor="let leavePlansListOptions of leavePlansList"
+                      value="{{leavePlansListOptions.value}}" label="{{leavePlansListOptions.label}}">
+                    </dxc-select-option>
+                  </dxc-select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</dxc-modal-form>
