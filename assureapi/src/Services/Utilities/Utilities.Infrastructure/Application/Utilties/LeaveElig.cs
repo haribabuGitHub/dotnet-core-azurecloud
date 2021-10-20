@@ -189,42 +189,13 @@
             return sEligForLeaveDate;
         }
 
-        ///// <summary>
-        ///// GetEligLeaveDate
-        ///// </summary>
-        ///// <param name="iEligNumber"></param>
-        ///// <param name="sEligPrdType"></param>
-        ///// <param name="sEligForLeaveDate"></param>
-        ///// <returns></returns>
-        //private static string GetEligLeaveDate(int iEligNumber, string sEligPrdType, string sEligForLeaveDate)
-        //{
-        //    switch (sEligPrdType.ToLower())
-        //    {
-        //        case LV_DAYS:
-        //            sEligForLeaveDate = Convert.ToDateTime(sEligForLeaveDate).AddDays(iEligNumber).ToString();
-        //            break;
-        //        case LV_WEEKS:
-        //            sEligForLeaveDate = Convert.ToDateTime(sEligForLeaveDate).AddDays(iEligNumber * 7).ToString();
-        //            break;
-        //        case LV_MONTHS:
-        //            sEligForLeaveDate = Convert.ToDateTime(sEligForLeaveDate).AddMonths(iEligNumber).ToString();
-        //            break;
-        //        default:
-        //            break;
-        //    }
-
-        //    return sEligForLeaveDate;
-        //}
-
 		/// <summary>
 		/// GetEligDateWhenZeroFlag
 		/// </summary>
 		/// <param name="sDateHired"></param>
 		/// <param name="iEligNumber"></param>
 		/// <param name="sEligPrdType"></param>
-		/// <param name="sEligForLeaveDate"></param>
 		/// <returns></returns>
-		//private static string GetEligDateWhenZeroFlag(string sDateHired, int iEligNumber, string sEligPrdType, string sEligForLeaveDate)
         private static string GetEligDateWhenZeroFlag(int iEligNumber, string sEligPrdType, string sDateHired)
         {
             string sEligForLeaveDate = string.Empty;
