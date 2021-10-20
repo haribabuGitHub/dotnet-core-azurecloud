@@ -392,7 +392,9 @@
                 using (objReader = objConn.ExecuteReader(sSQL))
                 {
                     if (objReader.Read())
+                    {
                         bUpdate = true;
+                    }
                 }
                 if (objConn != null)
                     objConn.Dispose();
