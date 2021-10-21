@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
-import { IRequest, EMethod, ResourceRequestService, baseResourcePath, IDropdownOption, IDropdownProperties, EFieldsType, ITextInputProperties, ICodeLookupProperties, ELookupType, Mode, GridMode, baseCodesPath, ICheckboxProperties, IOrghLookupProperties, DefaultColumnSize } from '@dxc-technology/halstack-angular';
+import { IRequest, EMethod, ResourceRequestService, baseResourcePath, IDropdownOption, IDropdownProperties, EFieldsType, 
+  ITextInputProperties, ICodeLookupProperties, ELookupType, Mode, GridMode, baseCodesPath, 
+  ICheckboxProperties, IOrghLookupProperties, DefaultColumnSize ,DxcConfirmationDialogService} from '@dxc-technology/halstack-angular';
 import { Observable } from 'rxjs';
 import { FormBuilder, FormGroup, FormControl, Validators } from '@angular/forms';
 
@@ -8,7 +10,8 @@ const global360ResourcePageId = 1470000;
 export class Global360DataService {
   global360Form: FormGroup;
   constructor(private _reqResource: ResourceRequestService,
-    private fb: FormBuilder) { }
+    private fb: FormBuilder,
+    private confirmationDialogService: DxcConfirmationDialogService) { }
 
   createFormBuilder() {
     this.global360Form = this.fb.group({
@@ -38,6 +41,14 @@ export class Global360DataService {
   getExistingTemplateMapping(templateId){
     const _request: IRequest = {
       url: 'Global360/templates/'+ templateId,
+      methodtype: EMethod.GET
+    };
+    return this._reqResource.utilityResource(_request).toPromise();
+  }
+
+  getExistingTemplate(templateId){
+    const _request: IRequest = {
+      url: 'Global360/360templates/'+ templateId,
       methodtype: EMethod.GET
     };
     return this._reqResource.utilityResource(_request).toPromise();
@@ -143,6 +154,15 @@ export class Global360DataService {
     const _request: IRequest = {
       url: 'Global360/templates',
       methodtype: EMethod.POST,
+      body: templateObj
+    };
+    return this._reqResource.utilityResource(_request);
+  }
+
+  updateTemplate(templateObj): Observable<any> {
+    const _request: IRequest = {
+      url: 'Global360/templates/'+templateObj.templateId,
+      methodtype: EMethod.PUT,
       body: templateObj
     };
     return this._reqResource.utilityResource(_request);
@@ -288,8 +308,17 @@ export class Global360DataService {
     return request;
   }
 
-  claimResource(request: IRequest) {
-    return this._reqResource.claimResource(request);
+  getGlobalNetTemplates() {
+    const _request: IRequest = {
+      url: 'Global360/360Templates',
+      methodtype: EMethod.GET
+    }
+    return this._reqResource.claimResource(_request).toPromise();
+  }
+
+  confirmationDialog(options: any) {
+    this.confirmationDialogService.confirm(options);
+    return this.confirmationDialogService.confirmed();
   }
 
 }

@@ -3,5 +3,7 @@ export interface MappingStep {
     type: string;
     instruction: string;
     isShown: boolean;
-    _embedded: any
+    _embedded: any;
+    subType: string;
+    fieldName: string;
 }

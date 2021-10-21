@@ -1,3 +1,5 @@
+import { ICodes } from '@dxc-technology/halstack-angular';
+
 export interface TemplateMapping {
     title: string;
     templateId: number;
@@ -12,4 +14,6 @@ export interface GridMapping {
     fieldId: number;
     isSupplemental: boolean;
     useDefault: boolean;
+    label: string;
+    mappingType: ICodes
 }

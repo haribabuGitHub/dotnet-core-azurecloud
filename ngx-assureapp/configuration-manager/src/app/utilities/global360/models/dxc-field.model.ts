@@ -5,4 +5,5 @@ export interface DxcField {
     controlType: string;
     required: boolean;
     codeTable: string;
+    childObject: boolean;
 }
