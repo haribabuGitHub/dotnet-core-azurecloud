@@ -6,11 +6,15 @@ namespace Utilities.Infrastructure
     using Utilities.Infrastructure.UtilitiesAdaptor;
     using Claims.Common;
     using Claims.ExceptionTypes;
+    using Utilities.Infrastructure.Interfaces;
+    using Claims.Models;
+    using Microsoft.Extensions.Configuration;
+    using Claims.Security;
 
     /// <summary>
     /// This class is used to call the application layer component for WorkLossRestriction class  
     /// </summary>
-    public class WorkLossRestrictionAdaptor : BusinessAdaptorBase
+    public class WorkLossRestrictionAdaptor : BusinessAdaptorBase, IWorkLossRestriction
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="WorkLossRestrictionAdaptor"/> class.
@@ -31,7 +35,7 @@ namespace Utilities.Infrastructure
         /// <returns>Success -True or Failure -false in execution of the function</returns>
         public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
         {
-            WorkLossRestriction objOption = null;
+            WorkLossRestriction objOption;
             try
             {
                 objOption = new WorkLossRestriction(connectionString, base.ClientId, configKeys, connectionStringKeys);
@@ -49,10 +53,6 @@ namespace Utilities.Infrastructure
                 p_objErrOut.Add(p_objException, Globalization.GetString("WorkLossRestrictionAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
                 return false;
             }
-            finally
-            {
-                objOption = null;
-            }
         }
 
         /// <summary>
@@ -65,12 +65,12 @@ namespace Utilities.Infrastructure
         /// </param>
         /// <param name="p_objErrOut">Error(s) encountered while executing the function</param>
         /// <returns>Success -True or Failure -false in execution of the function</returns>
-        public bool Delete(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        public bool Delete(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            WorkLossRestriction objOption = null;
+            WorkLossRestriction objOption;
             try
             {
-                objOption = new WorkLossRestriction(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objOption = new WorkLossRestriction(userLogin.objRiskmasterDatabase.ConnectionString, clientId, configJson, ConnectionStringKeys);
                 objOption.Delete(p_objXmlIn);
                 return true;
             }
@@ -81,12 +81,8 @@ namespace Utilities.Infrastructure
             }
             catch (Exception p_objException)
             {
-                p_objErrOut.Add(p_objException, Globalization.GetString("WorkLossRestrictionAdaptor.Delete.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                p_objErrOut.Add(p_objException, Globalization.GetString("WorkLossRestrictionAdaptor.Delete.Error", clientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objOption = null;
             }
         }
 
@@ -100,12 +96,12 @@ namespace Utilities.Infrastructure
         /// </param>
         /// <param name="p_objErrOut">Error(s) encountered while executing the function</param>
         /// <returns>Success -True or Failure -false in execution of the function</returns>
-        public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            WorkLossRestriction objOption = null;
+            WorkLossRestriction objOption;
             try
             {
-                objOption = new WorkLossRestriction(connectionString, base.ClientId, configKeys, connectionStringKeys);
+                objOption = new WorkLossRestriction(userLogin.objRiskmasterDatabase.ConnectionString, clientId, configJson, ConnectionStringKeys);
                 objOption.Save(p_objXmlIn);
                 return true;
             }
@@ -116,12 +112,8 @@ namespace Utilities.Infrastructure
             }
             catch (Exception p_objException)
             {
-                p_objErrOut.Add(p_objException, Globalization.GetString("WorkLossRestrictionAdaptor.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                p_objErrOut.Add(p_objException, Globalization.GetString("WorkLossRestrictionAdaptor.Save.Error", clientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objOption = null;
             }
         }
     }

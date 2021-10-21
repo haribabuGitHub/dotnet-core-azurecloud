@@ -68,6 +68,8 @@ namespace Utilities.API
             services.AddScoped<ILocalization, LocalizationSetup>();
             services.AddTransient<ITPACodeMappingAdaptor, TPACodeMappingAdaptor>();
             services.AddTransient<IExchangeRateSetup, MultiCurrencyAdaptor>();
+            services.AddTransient<IWorkLossRestrictions, WorkLossRestrictionsAdaptor>();
+            services.AddTransient<IWorkLossRestriction, WorkLossRestrictionAdaptor>();
             services.AddTransient<ITPSProcessCodeMappingAdaptor, TPSProcessCodeMappingAdaptor>();
             services.AddTransient<IJurisPreparerInfoAdaptor, JurisPreparerInfoAdaptor>();
             services.AddTransient<IFLMaxRate, FLMaxRateHelper>();

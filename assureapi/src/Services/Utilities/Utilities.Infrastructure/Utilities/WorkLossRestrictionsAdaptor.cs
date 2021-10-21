@@ -6,11 +6,15 @@ namespace Utilities.Infrastructure
     using Utilities.Infrastructure.UtilitiesAdaptor;
     using Claims.Common;
     using Claims.ExceptionTypes;
+    using Utilities.Infrastructure.Interfaces;
+    using Microsoft.Extensions.Configuration;
+    using Claims.Security;
+    using Claims.Models;
 
     /// <summary>
     ///  Safeway - Auto Create Work Loss/Restrictions 
     /// </summary>
-    public class WorkLossRestrictionsAdaptor : BusinessAdaptorBase
+    public class WorkLossRestrictionsAdaptor : BusinessAdaptorBase, IWorkLossRestrictions
     {
         #region Constructor
         /// <summary>
@@ -31,12 +35,12 @@ namespace Utilities.Infrastructure
         ///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.WorkLossRestrictions.xml
         /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
         /// <returns>True/False for success or failure of the function</returns>
-        public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            WorkLossRestrictions objClmTyp = null; 			
+            WorkLossRestrictions objClmTyp; 			
             try
             {
-                objClmTyp = new WorkLossRestrictions(connectionString, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
+                objClmTyp = new WorkLossRestrictions(userLogin.objRiskmasterDatabase.ConnectionString, clientId, userLogin, configJson, ConnectionStringKeys);
                 p_objXmlOut = objClmTyp.Get(p_objXmlIn);
                 return true;
             }
@@ -47,12 +51,8 @@ namespace Utilities.Infrastructure
             }
             catch (Exception p_objException)
             {
-                p_objErrOut.Add(p_objException, Globalization.GetString("WorkLossRestrictionsAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                p_objErrOut.Add(p_objException, Globalization.GetString("WorkLossRestrictionsAdaptor.Get.Error", clientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objClmTyp = null;
             }
         }
         #endregion

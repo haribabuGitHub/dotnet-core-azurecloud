@@ -103,6 +103,11 @@ namespace Utilities.API.Helpers
         private const int PAYMENTFUNCID = 420000;
 
         /// <summary>
+        /// WOrk Loss Restrictions Id.
+        /// </summary>
+        private const int WORKLOSSID = 79540;
+
+        /// <summary>
         /// Supplemental Func Id.
         /// </summary>
         private const int SUPPLEMENTALFUNCID = 630000;
@@ -332,6 +337,7 @@ namespace Utilities.API.Helpers
                 "SysAdministrativeTracking" => objHelper.GetSecuritySettings(SYSTEMADMINTRACKFUNCID, 1, userLogin.ClientId, userLogin),
                 "SupplementalData" => objHelper.GetSecuritySettings(SUPPLEMENTALFUNCID, 1, userLogin.ClientId, userLogin),
                 "JurisdictionalData" => objHelper.GetSecuritySettings(JURISDICTIONFUNCID, 1, userLogin.ClientId, userLogin),
+                "worklossrestrictions" => objHelper.GetSecuritySettings(WORKLOSSID, 1, userLogin.ClientId, userLogin),
                 "querydesigner" => objHelper.GetSecuritySettings(QUERYDESIGNER, 1, userLogin.ClientId, userLogin),
                 "generalsystemparametersetup" => objHelper.GetSecuritySettings(GSPFUNCID, 1, userLogin.ClientId, userLogin),
                 "digital360setup" => objSettings.UseDigital360 && objHelper.GetSecuritySettings(GLOBAL360FUNCID, 1, userLogin.ClientId, userLogin),
