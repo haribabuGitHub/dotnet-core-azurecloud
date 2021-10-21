@@ -198,7 +198,6 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
   }
 
   resetGrid() {
-    debugger;
     this.gridData = [];
     this.gridMappingData = [];
     this.templateMappingForm.get('crudGridList').setValue('');
@@ -317,7 +316,6 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
       }
 
       case EAction.ONLOAD: {
-        debugger;
         let stepsField = this.gridEditableColumns.find(x => x.name == 'steps') as IDropdownProperties;
         let dxcField = this.gridEditableColumns.find(x => x.name == 'dxcfields') as IDropdownProperties;
         stepsField.options = [];
@@ -404,8 +402,6 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
   }
 
   addControl(event: any, addData: boolean = false) {
-    debugger;
-
     if (event.data['dxcfields'] || event.data['steps']) {
       if(!event.data['dxcfields'].controlType){
           event.data['dxcfields'] = event.data['dxcfields'] !== '' ? this.dxcFields.find(x => x.fieldId == event.data['dxcfields']) : '';
@@ -636,7 +632,6 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
   }
 
   addOptionalControl(field: any, form: FormGroup, data: any = null) {
-    debugger;
     if (field) {
       let basefield: IFieldsBaseProperties;
       let resourcekey: string = '';
