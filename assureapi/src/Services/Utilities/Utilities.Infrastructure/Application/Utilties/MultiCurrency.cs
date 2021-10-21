@@ -535,16 +535,28 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     if (string.IsNullOrEmpty(multiParamStruct.sExchangeRateDate))
                     {
                         sSQL = string.Format("UPDATE CURRENCY_RATE SET SOURCE_CURRENCY_CODE = {0} , DESTINATION_CURRENCY_CODE = {1} , EXCHANGE_RATE = {2}, EFFECTIVE_DATE = {3}, DTTM_RCD_ADDED = {4}, UPDATED_BY_USER='{5}' WHERE CURR_ROW_ID = {6}", "~SourceCurrency~", "~DestinationCurrency~", multiParamStruct.sExchangeRate, sLastUpdated, sLastUpdatedDttm, m_sUserName, multiParamStruct.sRowId);
+                    if (!string.IsNullOrEmpty(multiParamStruct.sInverseRowId))
+                    {
+                        sISQL = string.Format("UPDATE CURRENCY_RATE SET DESTINATION_CURRENCY_CODE = {0} , SOURCE_CURRENCY_CODE = {1} , EXCHANGE_RATE = {2}, EFFECTIVE_DATE = {3}, DTTM_RCD_ADDED = {4}, UPDATED_BY_USER='{5}' WHERE SOURCE_CURRENCY_CODE = {1} AND DESTINATION_CURRENCY_CODE = {0}", " ~SourceCurrency~", "~DestinationCurrency~", multiParamStruct.sInverseExchangeRate, sLastUpdated, sLastUpdatedDttm, m_sUserName);
                         
+                    }
                         sSQLHist = string.Format("INSERT INTO CURRENCY_RATE_HIST(ROW_ID,CR_SOURCE_CURRENCY_CODE,CR_DESTINATION_CURRENCY_CODE,CR_EXCHANGE_RATE,CR_CURR_ROW_ID,CR_EXCHANGE_RATE_DATE,CR_EFFECTIVE_DATE,CR_DTTM_RCD_ADDED,CR_ADDED_BY_USER,CR_UPDATED_BY_USER,DTTM_RCD_ADDED,ADDED_BY_USER) SELECT {0},{1},{2},'{3}',CURR_ROW_ID,EXCHANGE_RATE_DATE,'{4}','{5}','{6}','{6}','{5}','{6}' FROM CURRENCY_RATE where CURR_ROW_ID={7}", iNextUIDHist, "~SourceCurrency~", "~DestinationCurrency~", multiParamStruct.sExchangeRate, sLastUpdated, sLastUpdatedDttm, m_sUserName, multiParamStruct.sRowId);
                     }
                     else
                     {
                         sSQL = string.Format("UPDATE CURRENCY_RATE SET SOURCE_CURRENCY_CODE = {0} , DESTINATION_CURRENCY_CODE = {1} , EXCHANGE_RATE = {2}, EFFECTIVE_DATE = {3}, DTTM_RCD_ADDED = {4}, EXCHANGE_RATE_DATE={5}, UPDATED_BY_USER='{6}' WHERE CURR_ROW_ID = {7}", "~SourceCurrency~", "~DestinationCurrency~", multiParamStruct.sExchangeRate, sLastUpdated, sLastUpdatedDttm, multiParamStruct.sExchangeRateDate, m_sUserName, multiParamStruct.sRowId);
-
+                    if (!string.IsNullOrEmpty(multiParamStruct.sInverseRowId))
+                    {
+                        sISQL = string.Format("UPDATE CURRENCY_RATE SET DESTINATION_CURRENCY_CODE = {0} , SOURCE_CURRENCY_CODE = {1} , EXCHANGE_RATE = {2}, EFFECTIVE_DATE = {3}, DTTM_RCD_ADDED = {4}, EXCHANGE_RATE_DATE={5}, UPDATED_BY_USER='{6}' WHERE CURR_ROW_ID = {7}", "~SourceCurrency~", "~DestinationCurrency~", multiParamStruct.sInverseExchangeRate, sLastUpdated, sLastUpdatedDttm, multiParamStruct.sExchangeRateDate, m_sUserName, multiParamStruct.sInverseRowId);
+                        
+                    }
                         sSQLHist = string.Format("INSERT INTO CURRENCY_RATE_HIST(ROW_ID,CR_SOURCE_CURRENCY_CODE,CR_DESTINATION_CURRENCY_CODE,CR_EXCHANGE_RATE,CR_CURR_ROW_ID,CR_EXCHANGE_RATE_DATE,CR_EFFECTIVE_DATE,CR_DTTM_RCD_ADDED,CR_ADDED_BY_USER,CR_UPDATED_BY_USER,DTTM_RCD_ADDED,ADDED_BY_USER) SELECT {0},{1},{2},'{3}',CURR_ROW_ID,'{4}','{5}','{6}','{7}','{7}','{6}','{7}' FROM CURRENCY_RATE where CURR_ROW_ID={8}", iNextUIDHist, "~SourceCurrency~", "~DestinationCurrency~", multiParamStruct.sExchangeRate, multiParamStruct.sExchangeRateDate, sLastUpdated, sLastUpdatedDttm, m_sUserName, multiParamStruct.sRowId);//pkandhari 
                     }
 
+                if (!string.IsNullOrEmpty(sISQL))
+                {
+                    DbFactory.ExecuteNonQuery(m_sConnectString, sISQL, strDictParams);
+                }
                     DbFactory.ExecuteNonQuery(m_sConnectString, sSQLHist, strDictParams);//nkalra5 RMA-49377
                 }
                 return sSQL;
