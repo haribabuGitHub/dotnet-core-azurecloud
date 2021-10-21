@@ -251,7 +251,17 @@ export class ExchangeratesetupComponent implements OnInit, OnDestroy {
           obj.error.isError = true;
           obj.error.msg = this.resources.lblinvalidexchangerate.description;
           return false;
-        } 		
+        } 
+	else if(form.value.sourceCurrencyId.id > 0 && form.value.destinationCurrencyId.id > 0)
+		{
+			if(form.value.sourceCurrencyId.id == form.value.destinationCurrencyId.id && form.value.exchangeRate > 1)
+			{
+				 obj.error.isError = true;
+                 obj.error.msg = this.resources.lblSameCurrencyRate.description;
+                 return false;
+			}
+			
+		}		
         this.validate(form, obj.error);
         this.exchangeRateSetupUpdateReq.url = this.helper.getUtilityPath("exchangeratesetup/{rowId}").replace('{rowId}',form.value.rowId);
         break; 
