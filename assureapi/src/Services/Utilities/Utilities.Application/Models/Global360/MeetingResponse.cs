@@ -6,6 +6,7 @@ namespace Utilities.Application.Models.Global360
 {
     using System.Collections.Generic;
     using Newtonsoft.Json;
+    using Utilities.Application.Models;
 
     /// <summary>
     /// MeetingResponse.
