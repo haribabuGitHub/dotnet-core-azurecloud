@@ -181,7 +181,6 @@ namespace Search.Application.Models
         /// <value>
         /// The search fields.
         /// </value>
-        [JsonProperty(Required = Required.Always)]
         public List<Field> DisplayFields { get; set; }
 
         /// <summary>
