@@ -107,9 +107,10 @@ namespace Search.Infrastructure.Helpers
             objsearchRun.ViewId = viewId;
             objsearchRun.CatId = searchCategoryId;
             objsearchRun.LookUpId = "0";
+            bool isDynamicSearch = this.IsDynamicSearchView(objsearchRun.ViewId);
             objsearchRun.ViewName = viewId != 0 ? this.GetSearchViewName(viewId) : string.Empty;
             objsearchRun.SearchFields = this.GetSearchFields(searchCategoryId, viewId, formname, (int)SerachFieldItemType.SearchField);
-            if (viewId == 0 && searchCategoryId != 20)
+            if ((viewId == 0 && searchCategoryId != 20) || isDynamicSearch)
             {
                 objsearchRun.DisplayFields = objsearchRun.SearchFields;
             }
@@ -180,10 +181,14 @@ namespace Search.Infrastructure.Helpers
                     this.GetFields(objRdr, formname, ref searchFields);
                 }
 
-                sSQL = !isDynamicSearch ? this.GetQueryForSearchViewDefSupplemental(viewId, searchFieldItemType, out dictParams).ToString() : this.GetQueryForDynamicSearchDefinition(viewId, out dictParams).ToString();
-                using (DbReader objRdr = DbFactory.ExecuteReader(this.userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams))
+                if (!isDynamicSearch)
                 {
-                    this.GetSupplFields(objRdr, formname, ref searchFields);
+                    sSQL = this.GetQueryForSearchViewDefSupplemental(viewId, searchFieldItemType, out dictParams).ToString();
+
+                    using (DbReader objRdr = DbFactory.ExecuteReader(this.userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams))
+                    {
+                        this.GetSupplFields(objRdr, formname, ref searchFields);
+                    }
                 }
             }
 
@@ -417,7 +422,7 @@ namespace Search.Infrastructure.Helpers
         /// </summary>
         /// <param name="viewId">search view id.</param>
         /// <returns>category id.</returns>
-        private bool IsDynamicSearchView(int viewId)
+        public bool IsDynamicSearchView(int viewId)
         {
             bool isDynamicSearch = false;
             string sSQL = "SELECT DYNAMIC_SEARCH FROM SEARCH_VIEW WHERE VIEW_ID = ~viewiD~ ";
