@@ -53,7 +53,7 @@ def addStageBuildClaimsRoot() {
 		sh """
 			cd ./ngx-assureapp/claims-root			
 			npm install			
-			npm run build --base-href=""			
+			npm run build -- --base-href=''			
 		"""
 		sh """
             mkdir -p dist
