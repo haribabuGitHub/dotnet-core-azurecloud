@@ -422,7 +422,7 @@ namespace Search.Infrastructure.Helpers
         /// </summary>
         /// <param name="viewId">search view id.</param>
         /// <returns>category id.</returns>
-        public bool IsDynamicSearchView(int viewId)
+        private bool IsDynamicSearchView(int viewId)
         {
             bool isDynamicSearch = false;
             string sSQL = "SELECT DYNAMIC_SEARCH FROM SEARCH_VIEW WHERE VIEW_ID = ~viewiD~ ";
