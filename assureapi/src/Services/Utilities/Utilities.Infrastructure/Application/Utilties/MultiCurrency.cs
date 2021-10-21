@@ -499,7 +499,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
                 DbFactory.ExecuteNonQuery(m_sConnectString, sSQL, strDictParams);
 
-                SaveInverseSQlData(multiParamStruct, sSQL, strDictParams);
+                SaveInverseSQlData(multiParamStruct, strDictParams);
             
         }
 
@@ -626,7 +626,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 return sSQL;
         }
 
-        private void SaveInverseSQlData(MultiParamStruct multiParamStruct, string sISQL, Dictionary<string, string> strDictParams)
+        private void SaveInverseSQlData(MultiParamStruct multiParamStruct, Dictionary<string, string> strDictParams)
         {
             string sSQLHist = string.Empty;
             StringBuilder sbSqlHist = null;
@@ -638,7 +638,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 using (DbConnection objConn = DbFactory.GetDbConnection(m_sConnectString))
                 {
                     objConn.Open();
-                    if (string.IsNullOrEmpty(multiParamStruct.sInverseRowId) && multiParamStruct.sSourceCurrencyId != multiParamStruct.sDestinationCurrencyId)
+                string sISQL = string.Empty;
+                if (string.IsNullOrEmpty(multiParamStruct.sInverseRowId) && multiParamStruct.sSourceCurrencyId != multiParamStruct.sDestinationCurrencyId)
                     {
                         iNextUID = Claims.Common.Utilities.GetNextUID(m_sConnectString, "CURRENCY_RATE", m_iClientId);
                         sISql = sISql.Append("INSERT INTO CURRENCY_RATE");
