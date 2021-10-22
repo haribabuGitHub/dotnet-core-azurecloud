@@ -398,6 +398,10 @@ namespace Utilities.API.Helpers
                 filteredResoureItem.Clear();
                 filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("fasLocationList")).ToDictionary(x => x.Key, x => x.Value);
                 this.FASFileLocationList(filteredResoureItem, ref objGeneralSystemParameter);
+
+                filteredResoureItem = ((JToken)resourceData.First()).ToObject<IDictionary<string, object>>().Where(x => x.Key.Contains("importToolFileLocationList")).ToDictionary(x => x.Key, x => x.Value);
+                this.ImportToolFileLocationList(filteredResoureItem, ref objGeneralSystemParameter);
+                filteredResoureItem.Clear();
             }
             catch (Exception ex)
             {
@@ -870,6 +874,33 @@ namespace Utilities.API.Helpers
             }
 
             objGeneralSystemParameter.FASFileLocationList = lstItem;
+        }
+
+        private void ImportToolFileLocationList(Dictionary<string, object> filteredResoureItem, ref GeneralSystemParameter objGeneralSystemParameter)
+        {
+            dynamic objItem = null;
+            List<IDictionary<string, object>> lstItem = new List<IDictionary<string, object>>();
+            foreach (var item in filteredResoureItem)
+            {
+                objItem = new ExpandoObject() as IDictionary<string, object>;
+                switch (item.Key)
+                {
+                    case "importToolFileLocationList:option0":
+                        objItem.value = 0;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    case "importToolFileLocationList:option1":
+                        objItem.value = 1;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
+                    default:
+                        break;
+                }
+            }
+
+            objGeneralSystemParameter.ImportToolFileLocationList = lstItem;
         }
 
         private void NotifyAdjusterOptionList(Dictionary<string, object> filteredResoureItem, ref GeneralSystemParameter objGeneralSystemParameter)

@@ -32,6 +32,7 @@ export class GeneralsystemparameterService {
   private assignAdjusterOptionList = List<any>();
   private claimLobListOptionList = List<any>();
   private fasFileLocationOptionList = List<any>();
+  private importToolFileLocationOptionList = List<any>();
   private fasSystemOptionList = List<any>();
   private jurisInPolicyTrackingList = List<any>();
   private licenceOptionsList = List<any>();
@@ -108,6 +109,7 @@ export class GeneralsystemparameterService {
       wcEmployeeNumPrefix: [''],
       autoNumBankEmp: [false],
       fasFileLocationList: [],
+      importToolFileLocationList:[],
       excludeHolidays: [false],
       allowEditWCEmp: [false],
       ignoreSSNChecking: [false],
@@ -336,6 +338,18 @@ export class GeneralsystemparameterService {
       useEntityRole: [false],
       stratawareConsumerUrl: [''],
       stratwareServiceUrl: [''],
+      useImportTool:[false],
+      useExtractTool:[false],
+      importToolServer: [''],
+      importToolUserId: [''],
+      importToolPassword: [''],
+      importToolFolderLocation: [''],
+      importToolFileLocSelection:[''],
+      importToolStagingDatabase:[''],
+      importToolSharedLocation:[''],
+      importToolStagingConnectionStr:[''],
+      importToolFolder:[''],
+
 
       //execSummaryinOfflineMode: [false],
       //fasLocationFileList: [],
@@ -531,6 +545,13 @@ export class GeneralsystemparameterService {
   set fasFileLocationOption(val) {
     this.fasFileLocationOptionList = val;
   }
+get importToolFileLocationOption() {
+  return this.importToolFileLocationOptionList;
+}
+
+set importToolFileLocationOption(val) {
+  this.importToolFileLocationOptionList = val;
+}
 
   get bankAccountOption() {
     return this.bankAccountOptionList;
@@ -658,6 +679,7 @@ export class GeneralsystemparameterService {
 
   getThidPartySectionList(resource) {
     const thirdPartySectionList = List<any>([
+      { name: 'importtoolsmodule', title: resource.importtoolsmodule.description },
       { name: 'digital360module', title: resource.digital360module.description },
       { name: 'amalimodule', title: resource.amalimodule.description },
       { name: 'odgmodule', title: resource.odgmodule.description },
