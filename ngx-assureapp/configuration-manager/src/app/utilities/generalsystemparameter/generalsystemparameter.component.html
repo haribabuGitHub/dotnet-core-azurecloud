@@ -367,6 +367,10 @@
                     [parentFormGroup]="claimsForm"></app-premonition-section>
                     
                 </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'importtoolsmodule'">
+                  <app-import-tool [onLoad]="isFormDataLoaded" [resources]="resources"
+                    [parentFormGroup]="claimsForm"></app-import-tool>                  
+                </ng-container>
                  <ng-container *ngIf="selectedSectionName === 'copartsettingmodule'">
                   <app-copart-section [onLoad]="isFormDataLoaded" [resources]="resources"
                     [parentFormGroup]="claimsForm"></app-copart-section>

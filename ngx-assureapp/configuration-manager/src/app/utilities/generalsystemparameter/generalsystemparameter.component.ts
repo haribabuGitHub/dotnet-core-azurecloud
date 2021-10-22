@@ -190,6 +190,8 @@ export class GeneralsystemparameterComponent implements OnInit {
     this.helper.EnhancedNotesThresholdOption = response.enhancedNotesThresholdList;
     this.helper.docAttachNotificationOptionList = response.docAttachNotificationOptionList;
     this.helper.notifyAdjusterOptionList = response.notifyAdjusterOptionList;
+    this.helper.importToolFileLocationOption = response.importToolFileLocationList;
+    this.helper.importToolFileLocationOption = response.importToolFileLocationList;
   }
 
   searchClick = (value) => {

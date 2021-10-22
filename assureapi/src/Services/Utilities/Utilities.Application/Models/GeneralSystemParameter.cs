@@ -2063,6 +2063,108 @@ namespace Utilities.Application.Models
         public string Digital360Token { get; set; }
 
         /// <summary>
+        /// Gets or sets the EnableImportTool.
+        /// </summary>
+        /// <value>
+        /// The EnableImportTool.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='EnableImportTool']")]
+        public bool EnableImportTool { get; set; }
+
+        /// <summary>
+        /// Gets or sets the EnableExtractTool.
+        /// </summary>
+        /// <value>
+        /// The EnableExtractTool.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='EnableExtractTool']")]
+        public bool EnableExtractTool { get; set; }
+
+        /// <summary>
+        /// Gets or sets the ImportToolFileLocSelection.
+        /// </summary>
+        /// <value>
+        /// The ImportToolFileLocSelection.
+        /// </value>
+
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ImportToolFileLocSelection']")]
+        public string ImportToolFileLocSelection { get; set; }
+
+        /// <summary>
+        /// Gets or sets the ImportToolFileLocationList.
+        /// </summary>
+        /// <value>
+        /// The ImportToolFileLocationList.
+        /// </value>
+        public List<IDictionary<string, object>> ImportToolFileLocationList { get; set; }
+
+        /// <summary>
+        /// Gets or sets the ImportToolSharedLocation.
+        /// </summary>
+        /// <value>
+        /// The ImportToolSharedLocation.
+        /// </value>
+
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ImportToolSharedLocation']")]
+        public string ImportToolSharedLocation { get; set; }
+
+        /// <summary>
+        /// Gets or sets the ImportToolServer.
+        /// </summary>
+        /// <value>
+        /// The ImportToolServer.
+        /// </value>
+
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ImportToolServer']")]
+        public string ImportToolServer { get; set; }
+
+        /// <summary>
+        /// Gets or sets the ImportToolUserId.
+        /// </summary>
+        /// <value>
+        /// The ImportToolUserId.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ImportToolUserId']")]
+        public string ImportToolUserId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the ImportToolPassword.
+        /// </summary>
+        /// <value>
+        /// The ImportToolPassword.
+        /// </value>
+
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ImportToolPassword']")]
+        public string ImportToolPassword { get; set; }
+
+        /// <summary>
+        /// Gets or sets the ImportToolFolder.
+        /// </summary>
+        /// <value>
+        /// The ImportToolFolder.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ImportToolFolder']")]
+        public string ImportToolFolder { get; set; }
+        /// <summary>
+        /// Gets or sets the ImportToolStagingConnectionStr.
+        /// </summary>
+        /// <value>
+        /// The ImportToolStagingConnectionStr.
+        /// </value>
+
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ImportToolStagingConnectionStr']")]
+        public string ImportToolStagingConnectionStr { get; set; }
+
+        /// <summary>
+        /// Gets or sets the ImportToolStagingDatabase.
+        /// </summary>
+        /// <value>
+        /// The ImportToolStagingDatabase.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ImportToolStagingDatabase']")]
+        public string ImportToolStagingDatabase { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether [use Scope].
         /// </summary>
         /// <value>
