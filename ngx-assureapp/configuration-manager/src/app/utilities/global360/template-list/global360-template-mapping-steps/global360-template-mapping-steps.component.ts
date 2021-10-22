@@ -7,11 +7,7 @@ import { IFieldsBaseProperties, EFieldsType, EAction, IDropdownOption, ICodes,IR
 import { DxcCrudTableComponent } from '@dxc-technology/halstack-angular';
 import { List } from 'immutable';
 import { HttpClient } from '@angular/common/http';
-import { GridMapping, TemplateMapping } from '../../models/template-mapping.model';
-import {Template} from '../../models/template.model';
-import { Contact } from '../../models/contact.model';
-import { MappingStep } from '../../models/step.model';
-import { DxcField } from '../../models/dxc-field.model';
+import { GridMapping, TemplateMapping, Contact, Template, MappingStep, DxcField } from '../../models/template-mapping.model';
 import { Subscription } from 'rxjs';
 import { Router, ActivatedRoute } from '@angular/router';
 import { take } from 'rxjs/operators';
@@ -37,7 +33,7 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
   @Input() data: any;
   @Input() onLoad: boolean;
   @ViewChild('crudgridcomponent', { static: false }) crudGridComponent: DxcCrudTableComponent;
-
+  public templateMappingForm: FormGroup;
   subscriptions: Subscription = new Subscription();
   templatesStepsResponse: any;
   templateId: number = 0;
@@ -68,10 +64,7 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
   contactOptions: IDropdownOption[] = [];
   locationOptions: IDropdownOption[] = [];
 
-  templateMappingForm: FormGroup = new FormGroup({
-    crudGridList: new FormControl(''),
-    template: new FormControl('')
-  })
+  
   dxcFields: DxcField[] = [];
   steps: MappingStep[] = [];
   getResourceSubscription: Subscription;
@@ -112,7 +105,7 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
       }
       
     });
-    
+    this.templateMappingForm = this.global360DataService.createTemplateMappingFormBuilder();
     let promises: Promise<any>[] = [
       this.global360DataService.getGlobalNetTemplates(),
       this.global360DataService.getRmaFieldList('CLAIM')
@@ -236,7 +229,7 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
         'steps': data.useDefault ? optUseDefault.value : selectedStep,
         'stepsColumn': data.useDefault ? optUseDefault.label : selectedStep,
         'selectedValue': data.selectedValue,
-        'selectedValueColumn': (data.useDefault || data.label) ? this.getSelectedValueColumn(selectedDxcFieldObj, data, selectedStepObj) : this.lblNotApplicable
+        'selectedValueColumn': (data.useDefault || data.label) ? this.global360DataService.getSelectedValueColumn(selectedDxcFieldObj, data, selectedStepObj, this.resources) : this.lblNotApplicable
       }
       this.gridData.push(gdata);
       this.gridMappingData.push(data);
@@ -245,61 +238,6 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
    
     this.templateMappingForm.get('crudGridList').setValue(this.gridData);
     this.cdr.detectChanges();
-  }
-
-  getSelectedValueColumn(dxcField: DxcField, data: GridMapping, step: MappingStep): string {
-    let selectedValue: any = '';
-
-    if (!data.useDefault) {
-      if (step && step.type && data.label) {
-        switch (step.type.toLowerCase()) {
-          case 'location': {
-            selectedValue = this.resources[data.label].description;
-            break;
-          }
-
-          case 'form': {
-            selectedValue = data.label;
-            break;
-          }
-
-          case 'contact': {
-            selectedValue = data.label;
-            break;
-          }
-        }
-      }
-      else {
-        selectedValue = data.selectedValue;
-      }
-    }
-    else {
-      selectedValue = data.selectedValue;
-      switch (dxcField.controlType.toLowerCase()) {
-        case 'attachment':
-        case 'orghierarchy':
-        case 'code': {
-          return (selectedValue as ICodes).shortCode + " " + (selectedValue as ICodes).desc
-        }
-        case 'text': {
-          return selectedValue;
-        }
-
-        case 'checkbox': {
-          return String(selectedValue);
-        }
-
-        case 'date':
-        case 'time': {
-          return this.lblNotApplicable;
-        }
-        default:
-          return selectedValue;
-      }
-    }
-
-    return selectedValue;
-
   }
 
   formControlUpdater(event) {
@@ -349,7 +287,7 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
       }
 
       case EAction.BEFORESAVE: {
-        this.validate(event.columns, event.form, event.error);
+        this.validateControls(event.columns, event.form, event.error);
         break;
       }
 
@@ -446,59 +384,11 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
     }
   }
 
-  validate(fields: IFieldsBaseProperties[], form: FormGroup, error: { isError: boolean, msg: string }) {
+  validateControls(fields: IFieldsBaseProperties[], form: FormGroup, error: { isError: boolean, msg: string }) {
     if (this.templateMappingForm.value.crudGridList.length == 0) {
       this.gridMappingData = [];
     }
-    fields.forEach(field => {
-      let fieldValue = form.get(field.name).value;
-      switch (field.fieldType) {
-        case EFieldsType.orghLookup:
-        case EFieldsType.codeLookup: {
-          if (!Object.keys(fieldValue).includes('id')) {
-            error.isError = true;
-            error.msg = this.resources.selectMappingValue.description + ' ' + this.resources.gridFieldsColumn.description;
-          }
-          break;
-        }
-
-        case EFieldsType.dropdown: {
-          let fieldValueObj = Object.assign({} , ...this.dxcFields.filter(x => x.fieldId == fieldValue)) ;
-          if (field.name == 'dxcfields') {
-            if (!fieldValueObj) {
-              error.isError = true;
-              error.msg = this.resources.pleaseSelectOption.description.replace('Select', 'select') + ' ' + this.resources.gridFieldsColumn.description;
-            }
-            else {
-              let stepsValue = form.get('steps').value;
-              if (this.gridMappingData.findIndex(x => x.isSupplemental == (fieldValueObj as GridMapping).isSupplemental && x.fieldId == (fieldValueObj as GridMapping).fieldId) > -1 && !this.isEdit && (fieldValueObj as DxcField).controlType != 'attachment') {// && (fieldValue as DxcField).childObject) {
-                error.isError = true;
-                error.msg = this.resources.mappingExists.description + ' ' + this.resources.gridFieldsColumn.description;
-              }
-              else if ((fieldValueObj as DxcField).controlType && (fieldValueObj as DxcField).controlType.toLowerCase() == 'attachment' && stepsValue == 'N/A') {
-                error.isError = true;
-                error.msg = this.resources.msgNoUseDefaultWithAttachment.description;
-              }
-            }
-          }
-          else {
-            if (!fieldValueObj) {
-              error.isError = true;
-              error.msg = this.resources.selectMappingValue.description + ' ' + this.resources.gridFieldsColumn.description;
-            }
-          }
-          break;
-        }
-
-        case EFieldsType.textInput: {
-          if (field.visible && !fieldValue) {
-            error.isError = true;
-            error.msg = this.resources.enterMappingValue.description + ' ' + this.resources.gridFieldsColumn.description;
-          }
-          break;
-        }
-      }
-    })
+    this.global360DataService.validate(fields, form, error, this.resources, this.dxcFields, this.gridMappingData, this.isEdit);
   }
 
   registerGridValue(event) {
@@ -736,14 +626,6 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
     }
     return true;
   }
-
-  // useDefaultModified(currentValue: boolean): boolean {
-  //   if (currentValue == this.previousUseDefaultValue) {
-  //     return false;
-  //   }
-  //   this.previousUseDefaultValue = currentValue;
-  //   return true;
-  // }
 
   stepModified(currentValue: any): boolean {
     if(!currentValue.type){
