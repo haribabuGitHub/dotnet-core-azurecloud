@@ -2218,4 +2218,8 @@
 		<item id="view" funcid="7300001" />
 		<item id="update" funcid="7300002" />
 	</transreservemapping>
+    <checkstubtext funcid="7900000">
+		<item id="view" funcid="7900001" />
+		<item id="update" funcid="7900002" />
+	</checkstubtext>
 </rm>
