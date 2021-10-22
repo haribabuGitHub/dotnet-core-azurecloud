@@ -20,27 +20,27 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Fields mapping with database fields
         /// </summary>
-        private string[,] arrFields = {
-			{"RowId", "CHKSTBTXT_ROW_ID"},
-			{"StateId","STATE_ID"},
-			{"TransTypeCode","TRANS_TYPE_CODE"},
-			{"CheckStubText","CHECK_STUB_TEXT"}	
-									  };
-       
+        private readonly string[,] arrFields = {
+            {"RowId", "CHKSTBTXT_ROW_ID"},
+            {"StateId","STATE_ID"},
+            {"TransTypeCode","TRANS_TYPE_CODE"},
+            {"CheckStubText","CHECK_STUB_TEXT"}
+                                      };
+
         #endregion
 
-        private int m_iClientId = 0;
-        private UserLogin m_UserLogin;
+        private readonly int m_iClientId = 0;
+        private readonly UserLogin m_UserLogin;
 
         /// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration configKeys;
+		private readonly IConfiguration configKeys;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
-        private ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
 
         #region Constructor
         /// <summary>
@@ -59,9 +59,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 connectionStrings = ConnectionStringKeys;
                 this.Initialize();
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -80,9 +80,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 base.InitFields(arrFields);
                 base.Initialize();
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -92,7 +92,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         #endregion
 
         #region Public Functions
-        
+
         /// <summary>
         /// Function Gets data to populate Screen
         /// </summary>
@@ -100,7 +100,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>Xml containing the data to be populated on screen</returns>
         public XmlDocument Get(XmlDocument p_objXmlDocument)
         {
-            XmlNode objNode = null;
+            XmlNode objNode;
             try
             {
                 XMLDoc = p_objXmlDocument;
@@ -114,10 +114,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("CheckStubText.Get.Err", m_iClientId), p_objEx);
             }
-            finally
-            {
-               			objNode = null;
-            }
         }
 
         /// <summary>
@@ -128,13 +124,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public XmlDocument Save(XmlDocument p_objXmlDocument)
         {
             XmlNodeList objXmlNodeList;
-            DbConnection objConn = null;
             XmlDocument p_objXmlOut;
-            int iNextRowId = 0;
-             DbTransaction objTran = null;
-            DbCommand objCommand = null;
-            StringBuilder sbSQL = new StringBuilder();
-            DbWriter writer = null;
             try
             {
                 objXmlNodeList = p_objXmlDocument.GetElementsByTagName("control");
@@ -149,30 +139,27 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 XmlNode objCheckStubNode = p_objXmlDocument.SelectSingleNode("//control[@name='CheckStubText']");
                 string s_CheckStubText = objCheckStubNode.InnerText;
 
-                XmlNode objRowIdNode = p_objXmlDocument.SelectSingleNode("//control[@name='RowId']");
-                string sRowId = objRowIdNode.InnerText;
-
                 foreach (string State in s_StateList)
                 {
                     foreach (string TransType in s_TransTypeCodeList)
                     {
-                        if (!String.IsNullOrEmpty(sRowId))
+                        if (!(string.IsNullOrEmpty(State) || string.IsNullOrEmpty(TransType)))
                         {
-                            objConn = DbFactory.GetDbConnection(this.ConnectString);
+                            DbConnection objConn = DbFactory.GetDbConnection(this.ConnectString);
                             objConn.Open();
-                            objCommand = objConn.CreateCommand();
-                            objTran = objConn.BeginTransaction();
+                            DbCommand objCommand = objConn.CreateCommand();
+                            DbTransaction objTran = objConn.BeginTransaction();
                             objCommand.Transaction = objTran;
                             objCommand.CommandType = CommandType.Text;
-                            objCommand.CommandText = " Delete from CHK_STUB_TEXT_MAP where CHKSTBTXT_ROW_ID =" + sRowId;
+                            objCommand.CommandText = " Delete from CHK_STUB_TEXT_MAP where STATE_ID =" + State + " AND TRANS_TYPE_CODE =" + TransType;
                             objCommand.ExecuteNonQuery();
                             objTran.Commit();
                             objConn.Dispose();
 
                         }
-                        iNextRowId = Claims.Common.Utilities.GetNextUID(this.ConnectString, "CHK_STUB_TEXT_MAP", m_iClientId);
-                        
-                        writer = DbFactory.GetDbWriter(this.ConnectString);
+                        int iNextRowId = Claims.Common.Utilities.GetNextUID(this.ConnectString, "CHK_STUB_TEXT_MAP", m_iClientId);
+
+                        DbWriter writer = DbFactory.GetDbWriter(this.ConnectString);
                         writer.Tables.Add("CHK_STUB_TEXT_MAP");
                         writer.Fields.Add("CHKSTBTXT_ROW_ID", iNextRowId);
                         writer.Fields.Add("STATE_ID", (!string.IsNullOrEmpty(State) ? Conversion.ConvertStrToInteger(State) : 0));
@@ -188,9 +175,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 p_objXmlOut = objCheckStubtext.Get(p_objXmlIn);
                 return p_objXmlOut;
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -198,7 +185,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
 
         }
-        
+
         /// <summary>
         /// Deletes the Claim type inaanaation
         /// </summary>
@@ -211,16 +198,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             try
             {
                 base.Delete();
-                CheckStubTexts objCheckStubtext = null; 	
+                CheckStubTexts objCheckStubtext = null;
                 XmlDocument p_objXmlIn = GetXmlTemplate();
                 objCheckStubtext = new CheckStubTexts(base.ConnectString, m_iClientId, m_UserLogin, configKeys, connectionStrings);
                 p_objXmlOut = objCheckStubtext.Get(p_objXmlIn);
 
                 return p_objXmlOut;
             }
-            catch (RMAppException p_objEx)
+            catch (RMAppException)
             {
-                throw p_objEx;
+                throw;
             }
             catch (Exception p_objEx)
             {
@@ -246,4 +233,3 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
     }
 }
-
