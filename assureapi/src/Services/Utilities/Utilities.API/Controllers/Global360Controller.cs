@@ -14,7 +14,7 @@ namespace Utilities.API.Controllers
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Primitives;
-    using Utilities.Application;
+    using Utilities.Application.Interfaces;
     using Utilities.Application.Models.Global360;
 
     /// <summary>
@@ -28,8 +28,22 @@ namespace Utilities.API.Controllers
         /// <summary>
         /// The httpContextAccessor.
         /// </summary>
-        private IHttpContextAccessor httpContextAccessor;
-        public readonly IGlobal360 global360;
+        private readonly IHttpContextAccessor httpContextAccessor;
+
+        /// <summary>
+        /// The global360.
+        /// </summary>
+        private readonly IGlobal360 global360;
+
+        /// <summary>
+        /// configKeys.
+        /// </summary>
+        private readonly IConfiguration configKeys;
+
+        /// <summary>
+        /// connectionStringKeys.
+        /// </summary>
+        private readonly ConnectionStrings connectionStringKeys;
 
         /// <summary>
         /// User Name.
@@ -40,10 +54,12 @@ namespace Utilities.API.Controllers
         /// Data source Name.
         /// </summary>
         private string dsnName = string.Empty;
-        private IConfiguration configKeys;
 
-        private ConnectionStrings connectionStringKeys;
-        public int? clientId;
+        /// <summary>
+        /// clientId.
+        /// </summary>
+        private int? clientId;
+
         private UserLogin userLogin = null;
 
         /// <summary>
@@ -124,7 +140,15 @@ namespace Utilities.API.Controllers
             {
                 if (!this.clientId.HasValue)
                 {
-                    this.clientId = this.configKeys.GetValue<bool>("CloudDeployed") ? (this.Request.Headers.TryGetValue("clientId", out StringValues value) ? Convert.ToInt32(RMCryptography.DecryptString(value)) : default(int)) : default(int);
+                    if (this.configKeys.GetValue<bool>("CloudDeployed"))
+                    {
+                        this.clientId = this.Request.Headers.TryGetValue("clientId", out StringValues value) ?
+                        Convert.ToInt32(RMCryptography.DecryptString(value)) : 0;
+                    }
+                    else
+                    {
+                        this.clientId = default(int);
+                    }
                 }
 
                 return this.clientId.Value;
@@ -147,7 +171,7 @@ namespace Utilities.API.Controllers
         /// <summary>
         /// Create Claim from Global360.
         /// </summary>
-        /// <param name="meetingref">Input object.</param>
+        /// <param name="global360Record">Input object.</param>
         /// <returns>Meeting object.</returns>
         [Route("Meetings", Name = "360meeting_claimcreate")]
         [HttpPost]
@@ -194,20 +218,6 @@ namespace Utilities.API.Controllers
         }
 
         /// <summary>
-        /// Get360Templates.
-        /// </summary>
-        /// <param name="brand">brand.</param>
-        /// <returns>template list.</returns>
-        [Route("360templates", Name = "360template_update")]
-        [HttpPost]
-        [ModuleAuthorize(permissionType: "update", smsFunctionName: "global360")]
-        public IActionResult Get360Templates(Digital360Brand brand)
-        {
-
-            return new OkObjectResult(this.global360.Get360Template(this.UserLogin, this.configKeys, this.connectionStringKeys, brand.Href, "CLAIM"));
-        }
-
-        /// <summary>
         /// Get360Brand.
         /// </summary>
         /// <returns>Brand List.</returns>
@@ -216,19 +226,6 @@ namespace Utilities.API.Controllers
         public IActionResult Get360Brand()
         {
             return new OkObjectResult(this.global360.Get360Brands(this.UserLogin, this.configKeys, this.connectionStringKeys));
-        }
-
-        /// <summary>
-        /// RequestForEvidence.
-        /// </summary>
-        /// <param name="templateStepsRequest">templateStepsRequest.</param>
-        /// <returns>Request for evidence Template description.</returns>
-        [ModuleAuthorize(permissionType: "update", smsFunctionName: "global360")]
-        [Route("RequestForEvidence", Name = "360RequestForEvidence_submit")]
-        [HttpPost]
-        public IActionResult SubmitRequestForEvidence(RequestForEvidence templateStepsRequest)
-        {
-            return new OkObjectResult(this.global360.RequestForEvidence(this.UserLogin, templateStepsRequest, this.configKeys, this.connectionStringKeys));
         }
 
         /// <summary>
@@ -301,6 +298,22 @@ namespace Utilities.API.Controllers
         }
 
         /// <summary>
+        /// save template information.
+        /// </summary>
+        /// <param name="template">Assure claims template object.</param>
+        /// <returns>Template object.</returns>
+        [Route("templates/{templateid}", Name = "template_update")]
+        [HttpPut]
+        [ModuleAuthorize(permissionType: "update", smsFunctionName: "global360")]
+        public IActionResult UpdateTemplate(Template template)
+        {
+            int templateid = Convert.ToInt32(this.Request.RouteValues["templateid"]);
+            template.TemplateId = templateid;
+            this.global360.SaveTemplateConfiguration(this.UserLogin, template);
+            return new OkObjectResult(true);
+        }
+
+        /// <summary>
         /// GetAssureClaimFieldList.
         /// </summary>
         /// <param name="parentname">parent name.</param>
@@ -327,16 +340,39 @@ namespace Utilities.API.Controllers
             return new OkObjectResult(this.global360.GetContinuationID(this.UserLogin));
         }
 
-        [Route("continuationid/{continuationid}", Name = "continuationid_update")]
-        [HttpPut]
         /// <summary>
         /// UpdateContinuationID.
         /// </summary>
-        /// <param name="continuationid">continuationid.param>
-        /// <returns></returns>
+        /// <param name="continuationid">continuationid.</param>
+        /// <returns>Continuation ID Updated.</returns>
+        [Route("continuationid/{continuationid}", Name = "continuationid_update")]
+        [HttpPut]
         public IActionResult UpdateContinuationID(string continuationid)
         {
             return new OkObjectResult(this.global360.UpdateContinuationID(this.UserLogin, continuationid));
+        }
+
+        /// <summary>
+        /// UpdateContinuationID.
+        /// </summary>
+        /// <param name="templateid">templateid.</param>
+        /// <returns>Get Templates.</returns>
+        [Route("360Templates/{templateid}", Name = "SpecificTemplate")]
+        [HttpGet]
+        public IActionResult GlobalNetTemplates(int templateid)
+        {
+            return new OkObjectResult(this.global360.GetGlobalNetTemplateList(this.UserLogin, this.configKeys, this.connectionStringKeys, templateid));
+        }
+
+        /// <summary>
+        /// UpdateContinuationID.
+        /// </summary>
+        /// <returns>Template List.</returns>
+        [Route("360Templates", Name = "TemplateList")]
+        [HttpGet]
+        public IActionResult GlobalNetTemplates()
+        {
+            return new OkObjectResult(this.global360.GetGlobalNetTemplateList(this.UserLogin, this.configKeys, this.connectionStringKeys, 0));
         }
 
         /// <summary>
