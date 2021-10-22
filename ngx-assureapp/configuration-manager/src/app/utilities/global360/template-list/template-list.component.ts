@@ -40,7 +40,7 @@ export class TemplateListComponent implements OnInit {
     )
   }
 
-  navigateToMappingScreen(selectedTemplate){
+  onEditButtonClick(selectedTemplate){
     const url = 'mappingTemplateSteps';
     this.router.navigate([url], {
       relativeTo: this.route, queryParams:

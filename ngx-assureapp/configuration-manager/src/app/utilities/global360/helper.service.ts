@@ -1,22 +1,33 @@
 import { Injectable } from '@angular/core';
-import { IRequest, EMethod, ResourceRequestService, baseResourcePath, IDropdownOption, IDropdownProperties, EFieldsType, ITextInputProperties, ICodeLookupProperties, ELookupType, Mode, GridMode, baseCodesPath, ICheckboxProperties, IOrghLookupProperties, DefaultColumnSize } from '@dxc-technology/halstack-angular';
+import { IRequest, EMethod, ResourceRequestService, baseResourcePath, IDropdownOption, IDropdownProperties, EFieldsType, 
+  ITextInputProperties, ICodeLookupProperties, ELookupType, Mode, GridMode, baseCodesPath, IFieldsBaseProperties,
+  ICheckboxProperties, IOrghLookupProperties, DefaultColumnSize ,DxcConfirmationDialogService, ICodes} from '@dxc-technology/halstack-angular';
 import { Observable } from 'rxjs';
 import { FormBuilder, FormGroup, FormControl, Validators } from '@angular/forms';
+import { GridMapping, MappingStep, DxcField } from '../global360/models/template-mapping.model';
 
 const global360ResourcePageId = 1470000;
 @Injectable()
 export class Global360DataService {
   global360Form: FormGroup;
+  templateMappingForm: FormGroup;
   constructor(private _reqResource: ResourceRequestService,
-    private fb: FormBuilder) { }
+    private fb: FormBuilder,
+    private confirmationDialogService: DxcConfirmationDialogService) { }
 
   createFormBuilder() {
     this.global360Form = this.fb.group({
       addNew: new FormControl('', Validators.required),
       query: new FormControl('')
     });
-
     return this.global360Form;
+  }
+  createTemplateMappingFormBuilder() {
+    this.templateMappingForm = this.fb.group({
+      crudGridList: new FormControl(''),
+      template: new FormControl('')
+    })
+    return this.templateMappingForm;
   }
 
   getResource(): Observable<any> {
@@ -38,6 +49,14 @@ export class Global360DataService {
   getExistingTemplateMapping(templateId){
     const _request: IRequest = {
       url: 'Global360/templates/'+ templateId,
+      methodtype: EMethod.GET
+    };
+    return this._reqResource.utilityResource(_request).toPromise();
+  }
+
+  getExistingTemplate(templateId){
+    const _request: IRequest = {
+      url: 'Global360/360templates/'+ templateId,
       methodtype: EMethod.GET
     };
     return this._reqResource.utilityResource(_request).toPromise();
@@ -143,6 +162,15 @@ export class Global360DataService {
     const _request: IRequest = {
       url: 'Global360/templates',
       methodtype: EMethod.POST,
+      body: templateObj
+    };
+    return this._reqResource.utilityResource(_request);
+  }
+
+  updateTemplate(templateObj): Observable<any> {
+    const _request: IRequest = {
+      url: 'Global360/templates/'+templateObj.templateId,
+      methodtype: EMethod.PUT,
       body: templateObj
     };
     return this._reqResource.utilityResource(_request);
@@ -288,8 +316,125 @@ export class Global360DataService {
     return request;
   }
 
-  claimResource(request: IRequest) {
-    return this._reqResource.claimResource(request);
+  getGlobalNetTemplates() {
+    const _request: IRequest = {
+      url: 'Global360/360Templates',
+      methodtype: EMethod.GET
+    }
+    return this._reqResource.claimResource(_request).toPromise();
+  }
+
+  confirmationDialog(options: any) {
+    this.confirmationDialogService.confirm(options);
+    return this.confirmationDialogService.confirmed();
+  }
+
+  getSelectedValueColumn(dxcField: DxcField, data: GridMapping, step: MappingStep, resources: any): string {
+    let selectedValue: any = '';
+
+    if (!data.useDefault) {
+      if (step && step.type && data.label) {
+        switch (step.type.toLowerCase()) {
+          case 'location': {
+            selectedValue = resources[data.label].description;
+            break;
+          }
+
+          case 'form': {
+            selectedValue = data.label;
+            break;
+          }
+
+          case 'contact': {
+            selectedValue = data.label;
+            break;
+          }
+        }
+      }
+      else {
+        selectedValue = data.selectedValue;
+      }
+    }
+    else {
+      selectedValue = data.selectedValue;
+      switch (dxcField.controlType.toLowerCase()) {
+        case 'attachment':
+        case 'orghierarchy':
+        case 'code': {
+          return (selectedValue as ICodes).shortCode + " " + (selectedValue as ICodes).desc
+        }
+        case 'text': {
+          return selectedValue;
+        }
+
+        case 'checkbox': {
+          return String(selectedValue);
+        }
+
+        case 'date':
+        case 'time': {
+          return resources.lblNotApplicable.description;
+        }
+        default:
+          return selectedValue;
+      }
+    }
+
+    return selectedValue;
+
+  }
+
+  validate(fields: IFieldsBaseProperties[], form: FormGroup, error: { isError: boolean, msg: string }, resources: any, 
+    dxcFields: DxcField[], gridMappingData: GridMapping[], isEdit: boolean) {
+    fields.forEach(field => {
+      let fieldValue = form.get(field.name).value;
+      switch (field.fieldType) {
+        case EFieldsType.orghLookup:
+        case EFieldsType.codeLookup: {
+          if (!Object.keys(fieldValue).includes('id')) {
+            error.isError = true;
+            error.msg = resources.selectMappingValue.description + ' ' + resources.gridFieldsColumn.description;
+          }
+          break;
+        }
+
+        case EFieldsType.dropdown: {
+          let fieldValueObj = Object.assign({} , ...dxcFields.filter(x => x.fieldId == fieldValue)) ;
+          if (field.name == 'dxcfields') {
+            if (!fieldValueObj) {
+              error.isError = true;
+              error.msg = resources.pleaseSelectOption.description.replace('Select', 'select') + ' ' + resources.gridFieldsColumn.description;
+            }
+            else {
+              let stepsValue = form.get('steps').value;
+              if (gridMappingData.findIndex(x => x.isSupplemental == (fieldValueObj as GridMapping).isSupplemental && x.fieldId == (fieldValueObj as GridMapping).fieldId) > -1 && !isEdit && (fieldValueObj as DxcField).controlType != 'attachment') {// && (fieldValue as DxcField).childObject) {
+                error.isError = true;
+                error.msg = resources.mappingExists.description + ' ' + resources.gridFieldsColumn.description;
+              }
+              else if ((fieldValueObj as DxcField).controlType && (fieldValueObj as DxcField).controlType.toLowerCase() == 'attachment' && stepsValue == 'N/A') {
+                error.isError = true;
+                error.msg = resources.msgNoUseDefaultWithAttachment.description;
+              }
+            }
+          }
+          else {
+            if (!fieldValueObj) {
+              error.isError = true;
+              error.msg = resources.selectMappingValue.description + ' ' + resources.gridFieldsColumn.description;
+            }
+          }
+          break;
+        }
+
+        case EFieldsType.textInput: {
+          if (field.visible && !fieldValue) {
+            error.isError = true;
+            error.msg = resources.enterMappingValue.description + ' ' + resources.gridFieldsColumn.description;
+          }
+          break;
+        }
+      }
+    })
   }
 
 }

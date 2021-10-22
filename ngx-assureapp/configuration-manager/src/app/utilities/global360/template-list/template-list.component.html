@@ -1,7 +1,8 @@
 <div class="form-group" [formGroup]="parentFormGroup">
 
   <div class="mb-2">
-     <dxc-button mode="secondary" size="small" [matTooltip]="resources | resource: 'lblAddNew'" [ariaLabel]="resources | resource: 'lblAddNew'" [routerLink]="['requestforevidence']">
+     <dxc-button mode="secondary" size="small" [matTooltip]="resources | resource: 'lblAddNew'" [ariaLabel]="resources | resource: 'lblAddNew'" 
+     [routerLink]="['mappingTemplateSteps']">
       <dxc-button-icon>
         <span class="icon-dxc-wrapper">
           <mat-icon class="mat-icon material-icons">add_box</mat-icon>
@@ -13,7 +14,7 @@
     id="listSearch">
   <div class="row ml-2 mt-4">
     <ng-container *ngFor="let list of this.tablelist | searchBy : 'title' : this.parentFormGroup.get('query').value">
-      <mat-card class="template-card w-25 h-100 mr-2 mb-2" (click)="navigateToMappingScreen(list)">
+      <mat-card class="template-card w-25 h-100 mr-2 mb-2">
         <mat-card-header>
           <mat-card-title title="{{list.title}}" class="card-title">
             {{list.title}}</mat-card-title>
@@ -28,6 +29,14 @@
                 </span>
               </dxc-button-icon>
             </dxc-button>
+           <dxc-button mode="secondary" size="small" (click)="onEditButtonClick(list); $event.stopPropagation()" [border]="false"
+           [ariaLabel]="resources | resource: 'lblEdit'" [matTooltip]="resources | resource: 'lblEdit'">
+            <dxc-button-icon>
+              <span class="icon-dxc-wrapper">
+                <mat-icon class="mat-icon material-icons">edit</mat-icon>
+              </span>
+            </dxc-button-icon>
+          </dxc-button>
           </div>
         </mat-card-actions>
       </mat-card>
