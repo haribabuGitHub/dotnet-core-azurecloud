@@ -66,7 +66,7 @@ namespace Utilities.API.Controllers
         /// <returns>
         ///   CheckStubText Created.
         /// </returns>
-        [Route("", Name = "checksubtext_update")]
+        [Route("", Name = "checkstubtext_update")]
         [HttpPost]
         [ModuleAuthorize(permissionType: "update")]
 
@@ -83,7 +83,7 @@ namespace Utilities.API.Controllers
         /// <param name="checkStubText">The check stub text.</param>
         /// <param name="rowId">The row identifier.</param>
         /// <returns>CheckStubText.</returns>
-        [Route("{rowId:int}", Name = "checksubtext_edit")]
+        [Route("{rowId:int}", Name = "checkstubtext_edit")]
         [HttpPut]
         [ModuleAuthorize(permissionType: "update")]
 
