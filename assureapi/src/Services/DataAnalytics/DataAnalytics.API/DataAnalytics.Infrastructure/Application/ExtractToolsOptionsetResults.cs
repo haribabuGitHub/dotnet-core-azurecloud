@@ -42,18 +42,12 @@ namespace DataAnalytics.Infrastructure.Application
         /// <returns>Response message</returns>
         public ApiResponse<Results> SaveOptionset(ExtractToolsOptionset extractToolOptionset)
         {
-            int iOptionsetId = 0;
-            XmlDocument objXml = new XmlDocument();
-            objXml.LoadXml(extractToolOptionset.TMData);
-            if (!object.ReferenceEquals(objXml.SelectSingleNode("//OptionsetId"), null))
-            {
-                iOptionsetId = CCL.Conversion.ConvertObjectToInt(objXml.SelectSingleNode("//OptionsetId").InnerText);
-            }
             DbWriter dbWriter = DbFactory.GetDbWriter(this.connectionStrings.TaskManagerDataSource);
             string sOptionsetName = extractToolOptionset.OptionsetName;
+            int iOptionsetId = extractToolOptionset.OptionSetID;
             string sJsonString = JsonConvert.SerializeObject(extractToolOptionset);
             var jObject = JsonConvert.DeserializeObject<JObject>(sJsonString);
-            jObject.Property("TMData").Remove();
+            jObject.Property("OptionSetID").Remove();
             jObject.Property("OptionsetName").Remove();
             sJsonString = jObject.ToString();
 

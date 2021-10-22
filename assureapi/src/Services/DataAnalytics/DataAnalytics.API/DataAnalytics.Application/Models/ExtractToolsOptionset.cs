@@ -12,12 +12,12 @@ namespace DataAnalytics.Application.Models
     public class ExtractToolsOptionset
     {
         /// <summary>
-        /// Gets or sets the task manager data.
+        /// Gets or sets the optionset Id.
         /// </summary>
         /// <value>
-        /// The task manager data.
+        /// The OptionSet Id.
         /// </value>
-        public string TMData { get; set; }
+        public int OptionSetID { get; set; }
 
         /// <summary>
         /// Gets or sets the optionset name.
