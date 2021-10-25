@@ -133,8 +133,8 @@ namespace DataAnalytics.API.Controllers
         [Route("{formname}/savesettings", Name = "extracttoolsformsavesettings")]
         [HttpPost]        
         public IActionResult SaveSettings([FromBody] ExtractToolsOptionset importToolOptionset)
-        {   
-            return new OkObjectResult(this.extractToolsOptionsetHelper.SaveOptionsetSettings(importToolOptionset, this.UserLogin, this.connectionStringKeys));
+        { 
+            return Ok(this.extractToolsOptionsetHelper.SaveOptionsetSettings(importToolOptionset, this.UserLogin, this.connectionStringKeys));
         }
     }
 }

@@ -5,6 +5,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <AdditionalFiles Include="..\..\..\.sonarlint\cfmanager\CSharp\SonarLint.xml" Link="SonarLint.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\CommonLibs\Claims.Core\Claims.Core.csproj" />
     <ProjectReference Include="..\..\..\CommonLibs\Claims.Models\Claims.Models.csproj" />
     <ProjectReference Include="..\..\..\CommonLibs\Claims.Security\Claims.Security.csproj" />
   </ItemGroup>
