@@ -1359,8 +1359,6 @@ namespace Claims.Settings
         private string m_sImportToolFolder;
         private string m_sImportToolStagingConnectionStr;
         private string m_sImportToolStagingDatabase;
-        private bool m_iEnableImportTool;
-        private bool m_iEnableExtractTool;
 
         private string m_CopartThirdPartyInterface;
         private string m_CopartCompanyCode;
@@ -5112,7 +5110,7 @@ namespace Claims.Settings
         {
             get
             {
-                m_iEnableImportTool = Conversion.CastToType<Int32>(RetrieveSystemSettings("ENABLE_IMPORT_TOOL"), out blnSuccess) != 0;
+                bool m_iEnableImportTool = Conversion.CastToType<Int32>(RetrieveSystemSettings("ENABLE_IMPORT_TOOL"), out blnSuccess) != 0;
                 if (blnSuccess)
                     return m_iEnableImportTool;
                 RaiseCastFaliure();
@@ -5123,7 +5121,7 @@ namespace Claims.Settings
         {
             get
             {
-                m_iEnableExtractTool = Conversion.CastToType<Int32>(RetrieveSystemSettings("ENABLE_EXTRACT_TOOL"), out blnSuccess) != 0;
+                bool m_iEnableExtractTool = Conversion.CastToType<Int32>(RetrieveSystemSettings("ENABLE_EXTRACT_TOOL"), out blnSuccess) != 0;
                 if (blnSuccess)
                     return m_iEnableExtractTool;
                 RaiseCastFaliure();
