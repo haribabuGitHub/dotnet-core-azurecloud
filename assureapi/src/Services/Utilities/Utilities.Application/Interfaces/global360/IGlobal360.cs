@@ -59,17 +59,6 @@ namespace Utilities.Application.Interfaces
         /// <returns>Meeting response from 360.</returns>
         public MeetingResponse CreateMeeting(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string externalid, string meetinghref, string tablename);
 
-        ///// <summary>
-        ///// Get 360 template list.
-        ///// </summary>
-        ///// <param name="userLogin">user login object.</param>
-        ///// <param name="configuration">configuration object.</param>
-        ///// <param name="connectionStrings">connection strings object.</param>
-        ///// <param name="meetinghref">Meeting Link.</param>
-        ///// <param name="tablename">Assure Claims table.</param>
-        ///// <returns>List of templates.</returns>
-        //public Digital360Templates Get360Template(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, Digital360Brand digital360Brand, string tablename);
-
         /// <summary>
         /// Get assure claim field list.
         /// </summary>
@@ -113,17 +102,7 @@ namespace Utilities.Application.Interfaces
         /// <param name="connectionStrings">connection strings object.</param>
         /// <returns>List of Brands in Global 360.</returns>
         public BrandResponse Get360Brands(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings);
-
-        ///// <summary>
-        ///// RequestForEvidence.
-        ///// </summary>
-        ///// <param name="userLogin">user login object</param>
-        ///// <param name="templateStepsRequest">Request for Evidence object.</param>
-        ///// <param name="configuration">configuration object.</param>
-        ///// <param name="connectionStrings">connections string object.</param>
-        ///// <returns>Template schema.</returns>
-        //public dynamic RequestForEvidence(UserLogin userLogin, RequestForEvidence templateStepsRequest, IConfiguration configuration, ConnectionStrings connectionStrings);
-
+      
         /// <summary>
         /// Get List of Templates configured in Assure Claims.
         /// </summary>
