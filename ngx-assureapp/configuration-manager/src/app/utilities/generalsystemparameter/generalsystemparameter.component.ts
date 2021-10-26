@@ -1,11 +1,13 @@
 import { MatTabGroup, MatTabHeader, MatTab } from '@angular/material/tabs';
 import { MessageService } from './../../message.service';
-import { DxcResizeService, DxcConfirmationDialogService, ConfigurationsetupService, Button } from '@dxc-technology/halstack-angular';
-import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
+import { DxcResizeService, DxcConfirmationDialogService, ConfigurationsetupService, Button, DxcLabelComponent } from '@dxc-technology/halstack-angular';
+import { Component, OnInit, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { List, OrderedMap } from 'immutable';
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
 import { GeneralsystemparameterService } from './helper.service';
 import { delay } from 'rxjs/operators';
+import { Subscription } from 'rxjs';
+
 
 enum Tab {
   system,
@@ -21,7 +23,7 @@ enum Tab {
   styleUrls: ['./generalsystemparameter.component.scss'],
   providers: [GeneralsystemparameterService]
 })
-export class GeneralsystemparameterComponent implements OnInit {
+export class GeneralsystemparameterComponent implements OnInit, OnDestroy {
   resources: any;
   isDivVisible = false;
   toolbarList: List<Button>;
@@ -45,12 +47,16 @@ export class GeneralsystemparameterComponent implements OnInit {
   searchConfig = { separateWordSearch: false, exclude: ['mat-icon'] };
   private currentSubSection: any;
   private options: any;
+  rateOrgLevel: any;
+  bankOptions: any;
+  useAllTransType:any;
+  resourceSubscription: Subscription;
 
   @ViewChild('activationdialog', { read: ElementRef, static: false }) field: ElementRef;
   @ViewChild(MatTabGroup, { static: false }) tabGroup: MatTabGroup;
   @ViewChild('sectionwithcrudgrid', { static: false }) sectionWithCrudGrid: any;
   @ViewChild('tabs', { static: false }) tabs: MatTabGroup;
-
+  @ViewChild('lbl_useTnE', { static: true }) useTnE: DxcLabelComponent;
   public claimsForm: FormGroup;
 
 
@@ -85,6 +91,7 @@ export class GeneralsystemparameterComponent implements OnInit {
   }
   submit = (action) => {
     if (this.claimsForm.dirty) {
+
       if (this.claimsForm.invalid) {
         const controlKeys = Object.keys(this.claimsForm.controls);
         // // Object.keys(this.claimsForm.controls).forEach((key) => {
@@ -168,9 +175,27 @@ export class GeneralsystemparameterComponent implements OnInit {
         cancelText: this.config.configservice.Resource.cancelButtonText,
         confirmText: this.config.configservice.Resource.okayButtonText?.toUpperCase()
       };
-    });
+    })
 
     this.visible = true;
+   this.resourceSubscription = this.claimsForm.get('useTnE').valueChanges.subscribe((val) => {
+      if (val) {
+        this.claimsForm.get('rateOrgLvl').enable();
+        this.claimsForm.get('bankAccount').enable();
+        this.claimsForm.get('useAllTransTypes').enable();
+      } else {
+        this.claimsForm.get('rateOrgLvl').disable();
+        this.claimsForm.get('bankAccount').disable();
+        this.claimsForm.get('useAllTransTypes').disable();
+      }
+    });
+  }
+  
+  setFormBuilder(value) {
+    this.claimsForm.get('useTnE').setValue(value.useTnE);
+    this.claimsForm.get('rateOrgLvl').setValue(value.rateOrgLevel);
+    this.claimsForm.get('bankAccount').setValue(value.bankOptions);    
+    this.claimsForm.get('useAllTransTypes').setValue(value.useAllTransType);
   }
 
   bindControl(response) {
@@ -190,12 +215,23 @@ export class GeneralsystemparameterComponent implements OnInit {
     this.helper.EnhancedNotesThresholdOption = response.enhancedNotesThresholdList;
     this.helper.docAttachNotificationOptionList = response.docAttachNotificationOptionList;
     this.helper.notifyAdjusterOptionList = response.notifyAdjusterOptionList;
-    this.helper.importToolFileLocationOption = response.importToolFileLocationList;
-    this.helper.importToolFileLocationOption = response.importToolFileLocationList;
   }
 
   searchClick = (value) => {
     this.searchTerm = value;
+  }
+  
+  ngOnDestroy(): void {
+    if(this.resourceSubscription)this.resourceSubscription.unsubscribe();
+  }
+
+  createFormBuilder() {
+    return this.claimsForm = this.fb.group({
+      useTnE: [false],
+      rateOrgLevel: '',
+      bankOptions: '',
+      useAllTransType: ''
+    })
   }
 
   selectedSection = (item) => {
