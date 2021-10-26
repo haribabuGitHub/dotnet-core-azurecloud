@@ -272,7 +272,7 @@
 
 		private static int GetNextUIDFromDB(DbConnection p_oDBConnection, string p_sTableName, DbTransaction p_objTrans, int p_iClientId, out int iTableID, out int iOrigUID)
 		{
-			DbReader objDbReader = p_oDBConnection.ExecuteReader("SELECT TABLE_ID, NEXT_UNIQUE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = '" + p_sTableName + "'", p_objTrans);
+			using DbReader objDbReader = p_oDBConnection.ExecuteReader("SELECT TABLE_ID, NEXT_UNIQUE_ID FROM GLOSSARY WHERE SYSTEM_TABLE_NAME = '" + p_sTableName + "'", p_objTrans);
 			if (!objDbReader.Read())
 			{
 				throw new RMAppException(Globalization.GetString("Utilities.GetNextUID.Exception.NoSuchTable", p_iClientId));
