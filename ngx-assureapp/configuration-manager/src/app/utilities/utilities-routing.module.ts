@@ -38,6 +38,11 @@ const routes: Routes = [{
       loadChildren: () => import('./exchangeratesetup/exchangeratesetup.module')
         .then(m => m.ExchangeratesetupModule)
     },
+	{
+      path: 'worklossrestrictions', data: { title: 'worklossrestrictionsparm' },
+      loadChildren: () => import('./worklossrestrictions/worklossrestrictions.module')
+        .then(m => m.WorklossrestrictionsModule)
+    },
     {
       path: 'supplementaldata', data: { title: 'supplementaldata', tabletype: '6' },
       loadChildren: () => import('./supplementaldata/supplemental.module').then(m => m.SupplementalModule)
