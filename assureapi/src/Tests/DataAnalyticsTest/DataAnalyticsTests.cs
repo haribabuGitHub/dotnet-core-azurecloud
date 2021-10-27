@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using Claims.Models;
+﻿using Claims.Models;
 using Claims.Security;
 using DataAnalytics.API.Controllers;
 using DataAnalytics.Application.Models;
