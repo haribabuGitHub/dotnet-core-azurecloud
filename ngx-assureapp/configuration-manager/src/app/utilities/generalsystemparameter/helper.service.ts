@@ -612,6 +612,7 @@ set importToolFileLocationOption(val) {
 
   getsystemSectionList(resource) {
     const systemSectionList = List<any>([
+      { name: 'importtoolsmodule', title: resource.importtoolsmodule.description },
       { name: 'claimsetting', title: resource.claimsetting.description },
       { name: 'generaldocumentsettingmodule', title: resource.documentsettingmodule.description },
       { name: 'emailsetting', title: resource.emailsetting.description },
@@ -679,7 +680,6 @@ set importToolFileLocationOption(val) {
 
   getThidPartySectionList(resource) {
     const thirdPartySectionList = List<any>([
-      { name: 'importtoolsmodule', title: resource.importtoolsmodule.description },
       { name: 'digital360module', title: resource.digital360module.description },
       { name: 'amalimodule', title: resource.amalimodule.description },
       { name: 'odgmodule', title: resource.odgmodule.description },
