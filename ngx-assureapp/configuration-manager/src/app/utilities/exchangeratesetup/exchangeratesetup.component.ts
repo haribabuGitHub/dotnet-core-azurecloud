@@ -208,7 +208,7 @@ export class ExchangeratesetupComponent implements OnInit, OnDestroy {
       name: 'exchangeRate',
       valueProperty: 'exchangeRate',
       fieldType: EFieldsType.number,
-      decimalPlace: 4,
+      decimalPlace: 5,
       allowDecimal: true,
       maxValue: -1,
       minValue: 1,
