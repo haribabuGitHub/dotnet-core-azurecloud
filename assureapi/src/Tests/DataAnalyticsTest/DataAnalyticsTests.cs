@@ -57,8 +57,7 @@ namespace DataAnalyticsTest
         [Test]
         public void Test_GetExtractToolsResults()
         {
-            ExtractToolsOptionset objExtractToolsOptionset = new ExtractToolsOptionset();
-            this.mockIHttpContextAccessor.Object.HttpContext.Request.RouteValues.Add("formname", "claims");
+            ExtractToolsOptionset objExtractToolsOptionset = new ExtractToolsOptionset();            
             OkObjectResult result = controller.SaveSettings(objExtractToolsOptionset) as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNull(result.Value);

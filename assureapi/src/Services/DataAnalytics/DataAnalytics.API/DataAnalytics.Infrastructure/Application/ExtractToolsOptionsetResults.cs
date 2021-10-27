@@ -80,9 +80,9 @@ namespace DataAnalytics.Infrastructure.Application
 
             dbWriter.Execute();
 
-            Results objResults = new();
+            Results objResults = new Results();
             Globalization.GetString("dataanalytics.saveoptions", m_iClientId);
-            ApiResponse<Results> objTaskResponse = new()
+            ApiResponse<Results> objTaskResponse = new ApiResponse<Results>()
             {
                 Embedded = objResults
             };

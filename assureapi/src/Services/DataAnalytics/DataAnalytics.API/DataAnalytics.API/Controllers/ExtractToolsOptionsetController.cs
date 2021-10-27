@@ -18,6 +18,7 @@ namespace DataAnalytics.API.Controllers
     /// ExtractToolsOptionsetController.
     /// </summary>
     [ApiController]
+    [Route("extracttools/optionset")]
     public class ExtractToolsOptionsetController : ControllerBase
     {
         private readonly IExtractToolsOptionsetHelper extractToolsOptionsetHelper;
@@ -130,7 +131,7 @@ namespace DataAnalytics.API.Controllers
         /// Saves the Option Set
         /// </summary>
         /// <returns>Option Set Save Status</returns>
-        [Route("{formname}/savesettings", Name = "extracttoolsformsavesettings")]
+        [Route("", Name = "extracttoolsformsavesettings")]
         [HttpPost]        
         public IActionResult SaveSettings([FromBody] ExtractToolsOptionset importToolOptionset)
         { 
