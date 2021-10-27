@@ -13,6 +13,12 @@
         public string Title { get; set; }
 
         /// <summary>
+        /// Gets or Sets the Title.
+        /// </summary>
+        [JsonProperty("type")]
+        public string Type { get; set; }
+
+        /// <summary>
         /// Gets or Sets the FieldName.
         /// </summary>
         [JsonProperty("fieldName")]
@@ -34,9 +40,22 @@
         [JsonProperty("evidence")]
         public List<Global360StepsEvidence> Evidence { get; set; }
     }
+    public class StepEvidenceLink
+    {
+        /// <summary>
+        /// Gets or Sets self link.
+        /// </summary>
+        public Self Self { get; set; }
 
+    }
     public class Global360StepsEvidence
     {
+        /// <summary>
+        /// Gets or Sets the value.
+        /// </summary>
+        [JsonProperty("_links")]
+        public StepEvidenceLink Link { get; set; }
+
         /// <summary>
         /// Gets or Sets the value.
         /// </summary>
@@ -47,6 +66,6 @@
         /// Gets or Sets the Values.
         /// </summary>
         [JsonProperty("values")]
-        public object Values { get; set; }
+        public dynamic Values { get; set; }
     }
 }

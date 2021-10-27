@@ -353,6 +353,17 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 { "CanvasDocumentType", "CANVAS_DOCUMENT_TYPE" },
                 { "NoteType", "NOTE_TYPE_ID" },
 
+                { "EnableImportTool", "ENABLE_IMPORT_TOOL" },
+                { "EnableExtractTool", "ENABLE_EXTRACT_TOOL"  },
+                { "ImportToolSharedLocation", "IT_SHARED_LOCATION" },
+                { "ImportToolServer", "IT_SFTP_SERVER" },
+                { "ImportToolUserId", "IT_SFTP_USER_ID" },
+                { "ImportToolFileLocSelection", "IT_FILE_LOCATION" },
+                { "ImportToolPassword", "IT_SFTP_PASSWORD" },
+                { "ImportToolFolder", "IT_SFTP_FOLDER" },
+                { "ImportToolStagingConnectionStr", "IT_STAG_CONN" },
+                { "ImportToolStagingDatabase", "IT_STAG_DB" },
+
                 { "ElasticSearchLimit", "ELASTIC_LIMIT" },
                 { "ElasticIndexName", "ELASTIC_INDEX_NAME" },
                 { "ElasticSearchPWD", "ELASTIC_SEARCH_PWD" },

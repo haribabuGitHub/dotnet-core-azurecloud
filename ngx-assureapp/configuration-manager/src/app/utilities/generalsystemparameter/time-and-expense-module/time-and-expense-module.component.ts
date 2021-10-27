@@ -4,7 +4,8 @@ import { Component, OnInit, Input, SimpleChanges, OnChanges, OnDestroy } from '@
 import { DxcActivationCode } from '@dxc-technology/halstack-angular';
 import { FormGroup } from '@angular/forms';
 import { takeUntil } from 'rxjs/operators';
-import { Subject } from 'rxjs';
+import { Subject, Subscription } from 'rxjs';
+
 
 @Component({
   selector: 'app-time-and-expense-module',
@@ -23,11 +24,12 @@ export class TimeAndExpenseModuleComponent implements OnInit, OnChanges, OnDestr
   activateValue = false;
   moduleName = '';
   getUseTnE: Subject<boolean> = new Subject();
+  resourceSubscription: Subscription;
 
   constructor(private helper: GeneralsystemparameterService) { }
 
   ngOnInit() {
-    this.parentFormGroup.get('useTnE').valueChanges.pipe(takeUntil(this.getUseTnE)).subscribe((val) => {
+    this.resourceSubscription = this.parentFormGroup.get('useTnE').valueChanges.pipe(takeUntil(this.getUseTnE)).subscribe((val) => {
       if (val) {
         this.isVisible = true;
         this.activateValue = true;
@@ -37,12 +39,15 @@ export class TimeAndExpenseModuleComponent implements OnInit, OnChanges, OnDestr
         this.isVisible = false;
         this.activateValue = false;
         this.moduleName = '';
+      
       }
     });
   }
+
 ngOnDestroy(): void{
   this.getUseTnE.next();
   this.getUseTnE.complete();
+  if(this.resourceSubscription)this.resourceSubscription.unsubscribe();
 }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -52,9 +57,8 @@ ngOnDestroy(): void{
     }
   }
 
-  onChange = () => {
+  onChange = () => {}
 
-  }
 
   closeClick = (val: { [key: string]: string }) => {
     const moduleActiveCodeName = this.moduleName + DxcActivationCode;
@@ -69,6 +73,7 @@ ngOnDestroy(): void{
     this.label = '';
     this.activateValue = false;
     this.isVisible = false;
+       
   }
 
 }

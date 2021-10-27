@@ -2,6 +2,8 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
+using Claims.Models;
+
 namespace Utilities.Application.Models.Global360
 {
     /// <summary>
@@ -10,9 +12,19 @@ namespace Utilities.Application.Models.Global360
     public class TemplateMapping
     {
         /// <summary>
+        /// Gets or sets MappingType.
+        /// </summary>
+        public Codes MappingType { get; set; }
+
+        /// <summary>
         /// Gets or sets SelectedValue.
         /// </summary>
         public object SelectedValue { get; set; }
+
+        /// <summary>
+        /// Gets or sets Label.
+        /// </summary>
+        public object Label { get; set; }
 
         /// <summary>
         /// Gets or sets rowId.

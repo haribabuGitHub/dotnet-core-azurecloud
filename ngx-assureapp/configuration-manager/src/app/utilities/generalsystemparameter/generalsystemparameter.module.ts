@@ -67,6 +67,7 @@ import { PapervisionSectionComponent } from '../generalsystemparameter/papervisi
 import { MediainterfaceSectionComponent } from '../generalsystemparameter/mediainterface-section/mediainterface-section.component';
 import { PremonitionSectionComponent } from '../generalsystemparameter/premonition-section/premonition-section.component';
 import { CopartSectionComponent } from '../generalsystemparameter/copart-section/copart-section.component';
+import { ImportToolComponent } from '../generalsystemparameter/import-tool/import-tool.component';
 import {
   DxcPageErrorsModule, DxcActivationCodeModule,
   DxcButtonModule, DxcCheckboxModule,
@@ -185,7 +186,8 @@ import { VeriskSectionComponent } from './verisk-section/verisk-section.componen
     MediainterfaceSectionComponent,
     WorkflowSectionComponent,
     UserInterfaceSectionComponent,
-    VeriskSectionComponent
+    VeriskSectionComponent,
+    ImportToolComponent
   ]
 })
 export class GeneralsystemparameterModule { }
