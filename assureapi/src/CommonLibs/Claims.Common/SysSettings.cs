@@ -1350,15 +1350,17 @@ namespace Claims.Settings
         private bool useCountyOfOriginForPrem;
         private string m_DocAttachEmailBodyFormat;
         private string m_DocAttachEmailSubjectFormat;
-        private string importToolFileLocSelection;
-        private string importToolSharedLocation;
-        private string importToolServer;
-        private string importToolUserId;
-        private string importToolPassword;
-        private string importToolFolder;
-        private string importToolStagingConnectionStr;
-        private string importToolStagingDatabase;
-		private string m_CopartThirdPartyInterface;
+
+        private string m_sImportToolFileLocSelection;
+        private string m_sImportToolSharedLocation;
+        private string m_sImportToolServer;
+        private string m_sImportToolUserId;
+        private string m_sImportToolPassword;
+        private string m_sImportToolFolder;
+        private string m_sImportToolStagingConnectionStr;
+        private string m_sImportToolStagingDatabase;
+
+        private string m_CopartThirdPartyInterface;
         private string m_CopartCompanyCode;
         private string m_CopartSellerCodeAppraised;
         private string m_CopartVendorCode;
@@ -5104,7 +5106,28 @@ namespace Claims.Settings
                 return default;
             }
         }
-
+        public bool EnableImportTool
+        {
+            get
+            {
+                bool m_iEnableImportTool = Conversion.CastToType<Int32>(RetrieveSystemSettings("ENABLE_IMPORT_TOOL"), out blnSuccess) != 0;
+                if (blnSuccess)
+                    return m_iEnableImportTool;
+                RaiseCastFaliure();
+                return default;
+            }
+        }
+        public bool EnableExtractTool
+        {
+            get
+            {
+                bool m_iEnableExtractTool = Conversion.CastToType<Int32>(RetrieveSystemSettings("ENABLE_EXTRACT_TOOL"), out blnSuccess) != 0;
+                if (blnSuccess)
+                    return m_iEnableExtractTool;
+                RaiseCastFaliure();
+                return default;
+            }
+        }
         /// <summary>
         ///Property to access m_sImportToolFileLocSelection.
         /// </summary>
@@ -5114,13 +5137,13 @@ namespace Claims.Settings
             {
                 try
                 {
-                    importToolFileLocSelection = (Convert.ToString(RetrieveSystemSettings("IT_FILE_LOCATION"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_FILE_LOCATION")) : string.Empty;
+                    m_sImportToolFileLocSelection = (Convert.ToString(RetrieveSystemSettings("IT_FILE_LOCATION"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_FILE_LOCATION")) : string.Empty;
                 }
                 catch (Exception ee)
                 {
                     RaiseCastFaliure(ee);
                 }
-                return importToolFileLocSelection;
+                return m_sImportToolFileLocSelection;
             }
         }
 
@@ -5133,13 +5156,13 @@ namespace Claims.Settings
             {
                 try
                 {
-                    importToolSharedLocation = (Convert.ToString(RetrieveSystemSettings("IT_SHARED_LOCATION"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_SHARED_LOCATION")) : string.Empty;
+                    m_sImportToolSharedLocation = (Convert.ToString(RetrieveSystemSettings("IT_SHARED_LOCATION"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_SHARED_LOCATION")) : string.Empty;
                 }
                 catch (Exception ee)
                 {
                     RaiseCastFaliure(ee);
                 }
-                return importToolSharedLocation;
+                return m_sImportToolSharedLocation;
             }
         }
 
@@ -5152,13 +5175,13 @@ namespace Claims.Settings
             {
                 try
                 {
-                    importToolServer = (Convert.ToString(RetrieveSystemSettings("IT_SFTP_SERVER"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_SFTP_SERVER")) : string.Empty;
+                    m_sImportToolServer = (Convert.ToString(RetrieveSystemSettings("IT_SFTP_SERVER"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_SFTP_SERVER")) : string.Empty;
                 }
                 catch (Exception ee)
                 {
                     RaiseCastFaliure(ee);
                 }
-                return importToolServer;
+                return m_sImportToolServer;
             }
         }
 
@@ -5171,13 +5194,13 @@ namespace Claims.Settings
             {
                 try
                 {
-                    importToolUserId = (Convert.ToString(RetrieveSystemSettings("IT_SFTP_USER_ID"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_SFTP_USER_ID")) : string.Empty;
+                    m_sImportToolUserId = (Convert.ToString(RetrieveSystemSettings("IT_SFTP_USER_ID"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_SFTP_USER_ID")) : string.Empty;
                 }
                 catch (Exception ee)
                 {
                     RaiseCastFaliure(ee);
                 }
-                return importToolUserId;
+                return m_sImportToolUserId;
             }
         }
 
@@ -5190,15 +5213,15 @@ namespace Claims.Settings
             {
                 try
                 {
-                    importToolPassword = (Convert.ToString(RetrieveSystemSettings("IT_SFTP_PASSWORD"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_SFTP_PASSWORD")) : string.Empty;
-                    if (!string.IsNullOrEmpty(importToolPassword))
-                    { importToolPassword = RMCryptography.DecryptString(importToolPassword); }
+                    m_sImportToolPassword = (Convert.ToString(RetrieveSystemSettings("IT_SFTP_PASSWORD"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_SFTP_PASSWORD")) : string.Empty;
+                    if (!string.IsNullOrEmpty(m_sImportToolPassword))
+                    { m_sImportToolPassword = RMCryptography.DecryptString(m_sImportToolPassword); }
                 }
                 catch (Exception ee)
                 {
                     RaiseCastFaliure(ee);
                 }
-                return importToolPassword;
+                return m_sImportToolPassword;
             }
         }
 
@@ -5212,13 +5235,13 @@ namespace Claims.Settings
             {
                 try
                 {
-                    importToolStagingConnectionStr = (Convert.ToString(RetrieveSystemSettings("IT_STAG_CONN"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_STAG_CONN")) : string.Empty;
+                    m_sImportToolStagingConnectionStr = (Convert.ToString(RetrieveSystemSettings("IT_STAG_CONN"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_STAG_CONN")) : string.Empty;
                 }
                 catch (Exception ee)
                 {
                     RaiseCastFaliure(ee);
                 }
-                return importToolStagingConnectionStr;
+                return m_sImportToolStagingConnectionStr;
             }
         }
 
@@ -5232,13 +5255,13 @@ namespace Claims.Settings
             {
                 try
                 {
-                    importToolFolder = (Convert.ToString(RetrieveSystemSettings("IT_SFTP_FOLDER"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_SFTP_FOLDER")) : string.Empty;
+                    m_sImportToolFolder = (Convert.ToString(RetrieveSystemSettings("IT_SFTP_FOLDER"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_SFTP_FOLDER")) : string.Empty;
                 }
                 catch (Exception ee)
                 {
                     RaiseCastFaliure(ee);
                 }
-                return importToolFolder;
+                return m_sImportToolFolder;
             }
         }
 
@@ -5252,13 +5275,13 @@ namespace Claims.Settings
             {
                 try
                 {
-                    importToolStagingDatabase = (Convert.ToString(RetrieveSystemSettings("IT_STAG_DB"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_STAG_DB")) : string.Empty;
+                    m_sImportToolStagingDatabase = (Convert.ToString(RetrieveSystemSettings("IT_STAG_DB"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_STAG_DB")) : string.Empty;
                 }
                 catch (Exception ee)
                 {
                     RaiseCastFaliure(ee);
                 }
-                return importToolStagingDatabase;
+                return m_sImportToolStagingDatabase;
             }
         }
 

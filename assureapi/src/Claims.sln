@@ -118,6 +118,7 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "DataAnalytics", "DataAnalytics", "{7B645D5D-80AD-4788-A61A-E958D688030A}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DataAnalytics.API", "Services\DataAnalytics\DataAnalytics.API\DataAnalytics.API.csproj", "{5CB17E57-ABF4-4CA9-85FA-3F70E9FF17EA}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ClaimsUtilitiesCheckStubTextTestProject", "Tests\ClaimsUtilitiesCheckStubTextTestProject\ClaimsUtilitiesCheckStubTextTestProject.csproj", "{E22805B8-3053-4776-8617-621ACF636D91}">>>>>>> master
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -293,6 +294,10 @@ Global
 		{5CB17E57-ABF4-4CA9-85FA-3F70E9FF17EA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{5CB17E57-ABF4-4CA9-85FA-3F70E9FF17EA}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{5CB17E57-ABF4-4CA9-85FA-3F70E9FF17EA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E22805B8-3053-4776-8617-621ACF636D91}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E22805B8-3053-4776-8617-621ACF636D91}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E22805B8-3053-4776-8617-621ACF636D91}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E22805B8-3053-4776-8617-621ACF636D91}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -350,6 +355,7 @@ Global
 		{7CD8A8C6-F0A4-4D8F-9C99-EAA309FEBF5E} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
 		{7B645D5D-80AD-4788-A61A-E958D688030A} = {B7CEF0B9-8BF2-414B-AFBD-0946A472F960}
 		{5CB17E57-ABF4-4CA9-85FA-3F70E9FF17EA} = {7B645D5D-80AD-4788-A61A-E958D688030A}
+		{E22805B8-3053-4776-8617-621ACF636D91} = {B455E6E7-A8AA-497E-B514-38AD6E5535D6}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {E86A54D0-FCE3-494C-A867-F3DC02044DE5}

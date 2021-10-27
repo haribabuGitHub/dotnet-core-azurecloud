@@ -4,12 +4,13 @@
       <dxc-label id="lbl_useTnE" [text]="resources | resource: 'lblUseTnE'"></dxc-label>
       <div>
         <dxc-checkbox id="useTnE" ariaLabelledBy="lbl_useTnE" labelPosition="after" (onChange)="onChange()"
-          formControlName="useTnE">
+         formControlName="useTnE">
         </dxc-checkbox>
       </div>
     </div>
     <div class="col-md-3">
-      <dxc-label id="lbl_bankAccount" [text]="resources | resource: 'lblBankAccount'"></dxc-label>
+      <dxc-label id="lbl_bankAccount" [text]="resources | resource: 'lblBankAccount'">
+    </dxc-label>
       <div>
        <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_bankAccount" id="bankAccount" sizes="fitContent" margin="small"
           formControlName="bankAccount">
@@ -19,7 +20,8 @@
       </div>
     </div>
     <div class="col-md-3">
-      <dxc-label id="lbl_rateOrgLvl" [text]="resources | resource: 'lblRateOrgLvl'"></dxc-label>
+      <dxc-label id="lbl_rateOrgLvl" [text]="resources | resource: 'lblRateOrgLvl'">
+    </dxc-label>
       <div>
        <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_rateOrgLvl" id="rateOrgLvl" formControlName="rateOrgLvl" sizes="fitContent"
           margin="small">
@@ -32,7 +34,7 @@
       <dxc-label id="lbl_useAllTransTypes" [text]="resources | resource: 'lblShwAllTransTypes'"></dxc-label>
       <div>
         <dxc-checkbox id="useAllTransTypes" ariaLabelledBy="lbl_useAllTransTypes" labelPosition="after"
-          (onChange)="onChange()" formControlName="useAllTransTypes">
+         (onChange)="onChange()" formControlName="useAllTransTypes">
         </dxc-checkbox>
       </div>
     </div>

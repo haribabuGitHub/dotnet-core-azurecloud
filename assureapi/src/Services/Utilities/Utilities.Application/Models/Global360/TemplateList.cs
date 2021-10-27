@@ -1,23 +1,20 @@
-﻿namespace Utilities.Application.Models.Global360
+﻿using System.Collections.Generic;
+
+namespace Utilities.Application.Models.Global360
 {
-    using Claims.Models;
-    using Newtonsoft.Json;
-
-    public class Response<T>
+    public class TemplateList
     {
-        /// <summary>
-        /// Gets or sets the Embedded.
-        /// </summary>
-        /// <value>
-        /// The Embedded.
-        /// </value>
-        [JsonProperty("_embedded")]
-        public T Embedded { get; set; }
+        public List<TemplateResponse> Templates { get; set; }
+    }
 
-        /// <summary>
-        /// Gets or sets Links.
-        /// </summary>
-        [JsonProperty("_links")]
-        public NavigationLinks Links { get; set; }
+    public class TemplateResponse
+    {
+        public string Name { get; set; }
+
+        public string ExternalId { get; set; }
+        public List<GlobalNetItemDetails> Contacts { get; set; }
+
+        public List<string> Location { get; set; }
+        public List<GlobalNetSteps> Steps { get; set; }
     }
 }

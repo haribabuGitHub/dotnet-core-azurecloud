@@ -14,25 +14,25 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     /// </summary>
     public class CheckStubTexts : UtilitiesUIListBase
     {
-        int m_iClientId = 0;
+        readonly int m_iClientId = 0;
         /// <summary>
         /// Database field array
         /// </summary>
-        private string[,] arrFields = {
-			{"StateId","STATE_ID"},
-			{"TransTypeCode","TRANS_TYPE_CODE"},
-			{"CheckStubText","CHECK_STUB_TEXT"}		
-									  };
+        private readonly string[,] arrFields = {
+            {"StateId","STATE_ID"},
+            {"TransTypeCode","TRANS_TYPE_CODE"},
+            {"CheckStubText","CHECK_STUB_TEXT"}
+                                      };
 
         /// <summary>
 		/// IConfiguration Service
 		/// </summary>
-		private IConfiguration localConfig;
+		private readonly IConfiguration localConfig;
 
         /// <summary>
         /// Connection String List property
         /// </summary>
-        private ConnectionStrings connectionStrings;
+        private readonly ConnectionStrings connectionStrings;
 
         /// <summary>
         /// Default constructor
@@ -68,40 +68,32 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>Xml structure and output data</returns>
         public XmlDocument Get(XmlDocument p_objXmlDocument)
         {
-            XmlNodeList objNodLst = null;
-            LocalCache objCache = null;
-            int iStateID = 0;
-            XmlElement XmlStateId = null;
-            
+            XmlNodeList objNodLst;
             try
             {
                 XMLDoc = p_objXmlDocument;
                 base.Get();
-                objCache = new LocalCache(base.ConnectString,m_iClientId, localConfig, connectionStrings);
+                LocalCache objCache = new LocalCache(base.ConnectString, m_iClientId, localConfig, connectionStrings);
                 objNodLst = p_objXmlDocument.GetElementsByTagName("listrow");
                 foreach (XmlElement objElm in objNodLst)
                 {
-                    XmlStateId = (XmlElement)objElm.GetElementsByTagName("StateId")[0];
-                   if (XmlStateId.InnerText != "")
-                   {
-                       iStateID = Convert.ToInt32(XmlStateId.InnerText);
-                       XmlStateId.SetAttribute("codeid", XmlStateId.InnerText);
-                       string p_SAbb = string.Empty;
-                       string p_SAbb2 = string.Empty;
-                       objCache.GetStateInfo(iStateID, ref p_SAbb, ref p_SAbb2);
-                       XmlStateId.InnerText = p_SAbb + " " + p_SAbb2;
-                   }
-               }
-               
+                    XmlElement XmlStateId = (XmlElement)objElm.GetElementsByTagName("StateId")[0];
+                    if (XmlStateId.InnerText != "")
+                    {
+                        int iStateID = Convert.ToInt32(XmlStateId.InnerText);
+                        XmlStateId.SetAttribute("codeid", XmlStateId.InnerText);
+                        string p_SAbb = string.Empty;
+                        string p_SAbb2 = string.Empty;
+                        objCache.GetStateInfo(iStateID, ref p_SAbb, ref p_SAbb2);
+                        XmlStateId.InnerText = p_SAbb + " " + p_SAbb2;
+                    }
+                }
+
                 return p_objXmlDocument;
             }
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("CheckStubTexts.Get.Err", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                objNodLst = null;
             }
         }
     }

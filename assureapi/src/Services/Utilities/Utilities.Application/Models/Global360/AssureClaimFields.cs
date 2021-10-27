@@ -15,6 +15,11 @@ namespace Utilities.Application.Models.Global360
         public int FieldId { get; set; }
 
         /// <summary>
+        /// /// Gets or sets a value indicating whether  Field is ChildObject or not. .
+        /// </summary>
+        public bool ChildObject { get; set; }
+
+        /// <summary>
         /// Gets or sets if field is supplemental or not.
         /// </summary>
         public bool IsSupplemental { get; set; }

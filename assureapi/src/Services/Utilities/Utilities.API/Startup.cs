@@ -85,6 +85,8 @@ namespace Utilities.API
             services.AddSingleton<ISharedServices, SharedServices>();
             services.AddTransient<ITransReserveMappingAdaptor, AutoDiscTransReserveMappingAdapter>();
             services.AddTransient<ITransReserveMapping, TransReserveTypeMapppingHelper>();
+            services.AddTransient<ICheckStubTextsAdaptor, CheckStubTextsAdaptor>();
+            services.AddTransient<ICheckStubTextAdaptor, CheckStubTextAdaptor>();
         }
 
         /// <summary>

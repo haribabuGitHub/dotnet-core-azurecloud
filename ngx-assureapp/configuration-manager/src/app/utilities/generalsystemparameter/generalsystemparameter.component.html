@@ -50,6 +50,10 @@
                   <app-generalsection [resources]="resources" [parentFormGroup]="claimsForm">
                   </app-generalsection>
                 </ng-container>
+                <ng-container *ngIf="selectedSectionName === 'importtoolsmodule'">
+                  <app-import-tool [onLoad]="isFormDataLoaded" [resources]="resources"
+                    [parentFormGroup]="claimsForm"></app-import-tool>                  
+                </ng-container>
                 <ng-container *ngIf="selectedSectionName === 'uisettings'">
                   <app-user-interface-section [onLoad]="isFormDataLoaded" [resources]="resources"
                     [parentFormGroup]="claimsForm">

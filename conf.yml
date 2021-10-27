@@ -15,6 +15,9 @@ repositoryName: "AssureClaimsDev"
 
 pipelineType: "UI_PIPELINE"
 
+build_scriptName: "build"
+build_scriptParams: "-- --base-href=''"
+
 #### Artifactory
 artifactoryCredentials: "riskmaster-jenkins-ci"
 artifactRepository: "riskmaster-jenkins-ci-generic"
