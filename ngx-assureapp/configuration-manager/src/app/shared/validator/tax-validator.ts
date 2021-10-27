@@ -18,7 +18,7 @@ export class taxValidatorDirective implements Validator {
 export function taxValidator(messageService, config): ValidatorFn {
     return (control: AbstractControl): { [key: string]: any } | null => {
         let returnValue = null;
-        let success = true;
+        let success = false;
         if (typeof control.value == null)
             return null;
         if (control.value.toString().length == 0)
@@ -26,8 +26,8 @@ export function taxValidator(messageService, config): ValidatorFn {
         if (control.value == "###-##-####" || control.value === 0 || control.value === '')
             return returnValue;
         let validValue = stripNonDigits(control.value.toString());
-        if (validValue.length != 9) {
-            messageService.Error(config.enterValidSSN);
+        if (validValue.length == 9 || validValue.length =='') {
+            success = true;
             return null;
         }
         if (validValue.length == 11) {
