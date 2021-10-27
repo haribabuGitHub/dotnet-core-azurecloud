@@ -9,6 +9,7 @@ using DataAnalytics.Application.Models;
 using Claims.Models;
 using CCL = Claims.CoreLib;
 using Claims.Db;
+using Claims.Common;
 
 namespace DataAnalytics.Infrastructure.Application
 {
@@ -16,8 +17,15 @@ namespace DataAnalytics.Infrastructure.Application
     /// Class for extract tools optionset settings.
     /// </summary>
     public class ExtractToolsOptionsetResults
-    {        
+    {
+        /// <summary>
+        /// connectionStrings 
+        /// </summary>
         private readonly ConnectionStrings connectionStrings;
+        /// <summary>
+        /// Client ID for multi-tenant environment, cloud
+        /// </summary>
+        private readonly int m_iClientId = 0;
         /// <summary>
         /// The object user login.
         /// </summary>
@@ -28,10 +36,12 @@ namespace DataAnalytics.Infrastructure.Application
         /// </summary>
         /// <param name="userLogin">The user login.</param>
         /// <param name="connectionStrings">The connection strings.</param>
-        public ExtractToolsOptionsetResults(UserLogin userLogin, ConnectionStrings connectionStrings)
+        public ExtractToolsOptionsetResults(UserLogin userLogin, ConnectionStrings connectionStrings,int p_iClientId)
         {   
             this.connectionStrings = connectionStrings;
-            this.objUserLogin = userLogin;            
+            this.objUserLogin = userLogin;
+            m_iClientId = p_iClientId;
+
         }
              
         /// <summary>
@@ -71,7 +81,7 @@ namespace DataAnalytics.Infrastructure.Application
             dbWriter.Execute();
 
             Results objResults = new();
-            objResults.Message = "Extract tool Optionset saved successfully.";
+            Globalization.GetString("dataanalytics.saveoptions", m_iClientId);
             ApiResponse<Results> objTaskResponse = new()
             {
                 Embedded = objResults

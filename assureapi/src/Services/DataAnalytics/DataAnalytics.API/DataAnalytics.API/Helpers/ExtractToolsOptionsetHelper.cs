@@ -23,8 +23,8 @@ namespace DataAnalytics.API.Helpers
         /// <returns>Optioset Results.</returns>
         public ApiResponse<Results> SaveOptionsetSettings(ExtractToolsOptionset extractToolsOptionset, UserLogin userLogin, ConnectionStrings connectionStrings)
         {
-                ExtractToolsOptionsetResults objExtractToolsOptionsetResults = new(userLogin, connectionStrings);
-                return objExtractToolsOptionsetResults.SaveOptionset(extractToolsOptionset);           
+            ExtractToolsOptionsetResults objExtractToolsOptionsetResults = new(userLogin, connectionStrings, userLogin.ClientId);
+            return objExtractToolsOptionsetResults.SaveOptionset(extractToolsOptionset);
         }
     }
 }

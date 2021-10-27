@@ -16,10 +16,10 @@ namespace DataAnalytics.Infrastructure.Interface
         /// <summary>
         /// SaveOptionsetSettings
         /// </summary>
-        /// <param name="extractToolsOptionset"></param>
-        /// <param name="userLogin"></param>
-        /// <param name="connectionStrings"></param>
-        /// <returns>Response Message</returns>
+        /// <param name="extractToolsOptionset">extractToolsOptionset.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <returns>Response Message.</returns>
         public ApiResponse<Results> SaveOptionsetSettings(ExtractToolsOptionset extractToolsOptionset, UserLogin userLogin, ConnectionStrings connectionStrings);
     }
 }
