@@ -118,6 +118,11 @@ namespace Utilities.API.Helpers
         private const int JURISDICTIONFUNCID = 660000;
 
         /// <summary>
+        /// Check Stub Text Setup.
+        /// </summary>
+        private const int CHECKSTUBTEXTFUNCID = 7900000;
+
+        /// <summary>
         /// Froi Preparer Info.
         /// </summary>
         private const int FROIPPREPARERFUNCID = 900000;
@@ -358,6 +363,7 @@ namespace Utilities.API.Helpers
                 "clientinformationsetup" => objHelper.GetSecuritySettings(CLIENTINFORMATIONSETUPFUNCID, 1, userLogin.ClientId, userLogin),
                 "diaryutilities" => objHelper.GetSecuritySettings(DIARYUTILITIES, 1, userLogin.ClientId, userLogin),
                 "transreservemapping" => objHelper.GetSecuritySettings(TRANSRESERVEMAPPINGFUNCID, 1, userLogin.ClientId, userLogin),
+                "checkstubtext" => objHelper.GetSecuritySettings(CHECKSTUBTEXTFUNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;

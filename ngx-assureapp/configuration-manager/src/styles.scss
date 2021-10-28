@@ -2366,6 +2366,13 @@ dxc-select .mat-select-trigger {
   border-color: var(--searchbackground);
 }
 
+.alert{
+  border: 1px solid var(--leftMenuItem-color) !important;
+  color: var(--label-color);
+  background-color: var(--icon_border_color) !important;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+}
+
 dxc-baselookup {
   .mat-form-field.mat-form-field-hide-placeholder {
     .mat-form-field-infix {
