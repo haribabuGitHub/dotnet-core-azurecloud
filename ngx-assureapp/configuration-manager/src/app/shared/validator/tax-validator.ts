@@ -27,8 +27,13 @@ export function taxValidator(messageService, config): ValidatorFn {
             return returnValue;
         let validValue = stripNonDigits(control.value.toString());
         if (validValue.length == 9 || validValue.length =='') {
-            success = true;
-            return null;
+            validValue = validValue.substr(0, 3) + "-" + validValue.substr(3, 2) + "-" + validValue.substr(5, 4);
+                if (control.value.toString() != validValue) {
+                    control.setValue(validValue);
+                }
+                success = false;
+            
+            return returnValue;
         }
         if (validValue.length == 11) {
             if (validValue.charAt(3) != "-" || (validValue.charAt(6) != "-" && validValue.charAt(7) != "-")){
@@ -41,6 +46,7 @@ export function taxValidator(messageService, config): ValidatorFn {
             if (validValue.charAt(2) != "-") {
                 success = false;
             }
+            return returnValue;
         }
         if (success) {
             validValue = validValue.substr(0, 3) + "-" + validValue.substr(3, 2) + "-" + validValue.substr(5, 4);
