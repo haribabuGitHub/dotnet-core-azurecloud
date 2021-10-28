@@ -36,7 +36,7 @@ namespace Utilities.Infrastructure.Global360
     {
         private const string APIsuffix = "/services/v3/meeting/";
         private bool bAttachmentExists = false;
-        private readonly List<Tuple<string, string, string>> attachmentlinks = null;
+        private List<Tuple<string, string, string>> attachmentlinks = null;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Global360Helper"/> class.
@@ -296,7 +296,9 @@ namespace Utilities.Infrastructure.Global360
             string parentname ;
             string uri;
             List<int> templateidlist = null;
-            
+            string formName = string.Empty;
+
+
             int irecordid = 0;
             string smeetingresponse = this.Call360API(multiparam.userLogin, APIsuffix + multiparam.meetinghref, string.Empty, "GET", multiparam.configuration, multiparam.connectionStrings);
             MeetingResponse meetingResponse = JsonConvert.DeserializeObject<MeetingResponse>(smeetingresponse);
@@ -321,7 +323,8 @@ namespace Utilities.Infrastructure.Global360
                     Digital360Model rmAobject = JsonConvert.DeserializeObject<Digital360Model>(sresponse);
                     if (rmAobject.InputObject != null)
                     {
-                        claimsRecord = CreateRecordSwitch(multiparam, rmAobject, ref mappingrowid, out uri);
+                        claimsRecord = CreateRecordSwitch(multiparam, ref formName, rmAobject, ref mappingrowid, out uri);
+                        multiparam.formane = formName; 
                         if (claimsRecord != null)
                         {
                             return claimsRecord;
@@ -423,7 +426,7 @@ namespace Utilities.Infrastructure.Global360
             return claimsRecord;
         }
 
-        private ClaimsRecord CreateRecordSwitch(Global360MultiParamStruct multiparam, Digital360Model rmAobject, ref int mappingrowid, out string uri)
+        private ClaimsRecord CreateRecordSwitch(Global360MultiParamStruct multiparam, ref string formName, Digital360Model rmAobject, ref int mappingrowid, out string uri)
         {
             uri = string.Empty;
             ClaimsRecord claimsRecord = null;
@@ -436,7 +439,7 @@ namespace Utilities.Infrastructure.Global360
                     {
                         lineofbuscode = multiparam.localCache.GetShortCode(Conversion.ConvertObjToInt(((IDictionary<string, object>)((IDictionary<string, object>)rmAobject.InputObject)["lineOfBusCode"])["id"], multiparam.userLogin.ClientId));
                     }
-                    multiparam.formane = "claim" + lineofbuscode.ToLower();
+                    formName = "claim" + lineofbuscode.ToLower();
                     if (string.IsNullOrEmpty(lineofbuscode))
                     {
                         string errormeetingid = "Error_" + Conversion.ToDbDateTime(DateTime.Now);
@@ -461,7 +464,7 @@ namespace Utilities.Infrastructure.Global360
                     break;
                 case "EVENT":
                     uri = "events/";
-                    multiparam.formane = "event";
+                    formName = "event";
                     break;
             }
             return claimsRecord;
@@ -509,7 +512,9 @@ namespace Utilities.Infrastructure.Global360
         {
             if (templateid > 0)
             {
-                Dictionary<string, Tuple<string, string>> global360value = null;
+                attachmentlinks = new List<Tuple<string, string, string>>();
+                templateidlist = new List<int>();
+                Dictionary<string, Tuple<string, string>> global360value = new Dictionary<string, Tuple<string, string>>();
                 templateidlist.Add(templateid);
                 requestforevidence.Steps.ForEach(
                    x =>
@@ -533,7 +538,7 @@ namespace Utilities.Infrastructure.Global360
                            }
                            else
                            {
-                               global360value = UpdateGlobal360Obj(x);
+                               UpdateGlobal360Obj(x , ref global360value);
                            }
                        }
                    });
@@ -542,10 +547,9 @@ namespace Utilities.Infrastructure.Global360
             }
         }
 
-        private Dictionary<string, Tuple<string, string>> UpdateGlobal360Obj(Global360Steps x)
+        private void UpdateGlobal360Obj(Global360Steps x , ref Dictionary<string, Tuple<string, string>> global360value)
         {
             Tuple<string, string> stepinfo = null;
-            Dictionary<string, Tuple<string, string>> global360value = new Dictionary<string, Tuple<string, string>>();
             if (!string.Equals(x.Type, "contact", StringComparison.InvariantCultureIgnoreCase) && !string.Equals(x.Type, "address", StringComparison.InvariantCultureIgnoreCase) && x.StepEmbedded.Evidence.Count > 0)
             {
                 if (x.StepEmbedded.Evidence[0].Values != null)
@@ -558,8 +562,6 @@ namespace Utilities.Infrastructure.Global360
                     global360value.Add(x.FieldName, stepinfo);
                 }
             }
-
-            return global360value;
         }
 
         private void UpdateStepInfo(Global360Steps x, ref Dictionary<string, Tuple<string, string>> global360value)
@@ -1182,7 +1184,7 @@ namespace Utilities.Infrastructure.Global360
                 string duplicationcriteria = RMConfigurationManager.GetAppSetting(multiparam.configuration, "360EntityDuplicationCriteria", multiparam.userLogin.ClientId);
                 foreach (int templateid in templateidlist)
                 {
-                    using (DataSet dataset = DbFactory.GetDataSet(multiparam.userLogin.objRiskmasterDatabase.ConnectionString, "SELECT GLOBAL360_DICTIONARY.FIELD_NAME, GLOBAL360_MAPPING.LABEL,GLOBAL360_MAPPING.TEMPLATE_STEP FROM GLOBAL360_MAPPING INNER JOIN GLOBAL360_DICTIONARY ON GLOBAL360_MAPPING.FIELD_ID=GLOBAL360_DICTIONARY.FIELD_ID  WHERE GLOBAL360_DICTIONARY.CHILD_OBJECT<>0 AND GLOBAL360_DICTIONARY.CHILD_OBJECT IS NOT NULL  AND  GLOBAL360_MAPPING.TEMPLATE_ID=" + templateid + " AND GLOBAL360_MAPPING.MAPPING_TYPE=" + multiparam.localCache.GetCodeId("CON", "360GLOBALNET_MAPPING_TYPE"), multiparam.userLogin.ClientId))
+                    using (DataSet dataset = DbFactory.GetDataSet(multiparam.userLogin.objRiskmasterDatabase.ConnectionString, "SELECT GLOBAL360_DICTIONARY.FIELD_NAME, GLOBAL360_MAPPING.LABEL FROM GLOBAL360_MAPPING INNER JOIN GLOBAL360_DICTIONARY ON GLOBAL360_MAPPING.FIELD_ID=GLOBAL360_DICTIONARY.FIELD_ID  WHERE GLOBAL360_DICTIONARY.CHILD_OBJECT<>0 AND GLOBAL360_DICTIONARY.CHILD_OBJECT IS NOT NULL  AND  GLOBAL360_MAPPING.TEMPLATE_ID=" + templateid + " AND GLOBAL360_MAPPING.MAPPING_TYPE=" + multiparam.localCache.GetCodeId("CON", "360GLOBALNET_MAPPING_TYPE"), multiparam.userLogin.ClientId))
                     {
                         if (dataset.Tables != null && dataset.Tables.Count > 0)
                         {
@@ -1199,28 +1201,28 @@ namespace Utilities.Infrastructure.Global360
             foreach (DataRow dataRow in dataset.Tables[0].Rows)
             {
                 string label = dataRow["LABEL"].ToString();
-                string templatestep = dataRow["TEMPLATE_STEP"].ToString();
                 string fieldname = dataRow["FIELD_NAME"].ToString();
 
-                if (string.Equals(templatestep, "CONTACTS", StringComparison.InvariantCultureIgnoreCase))
-                {
-                    Global360Contact global360Contact = meetingResponse.Data.Contacts.FirstOrDefault<Global360Contact>(x => string.Equals(x.Label, label, StringComparison.InvariantCultureIgnoreCase));
-                    if (global360Contact != null)
-                    {
-                        int entityid = GetDuplicateEntity(global360Contact, multiparam.userLogin, duplicationcriteria);
 
-                        switch (fieldname.ToUpper())
-                        {
-                            case "CLAIMANT":
-                                if (parentname.Contains("CLAIM", StringComparison.InvariantCultureIgnoreCase))
-                                {
-                                    SaveClaimant(multiparam, global360Contact, recordid, entityid, eventid, parentname);
-                                }
-                                break;
-                            case "PI":
-                                SavePiObject(multiparam, global360Contact, recordid, parentname, eventid, entityid);
-                                break;
-                        }
+                Global360Contact global360Contact = meetingResponse.Data.Contacts.FirstOrDefault<Global360Contact>(x => string.Equals(x.Label, label, StringComparison.InvariantCultureIgnoreCase));
+                if (global360Contact != null)
+                {
+                    int entityid = 0;
+                    if (!String.IsNullOrEmpty(duplicationcriteria))
+                    {
+                        entityid = GetDuplicateEntity(global360Contact, multiparam.userLogin, duplicationcriteria);
+                    }
+                    switch (fieldname.ToUpper())
+                    {
+                        case "CLAIMANT":
+                            if (parentname.Contains("CLAIM", StringComparison.InvariantCultureIgnoreCase))
+                            {
+                                SaveClaimant(multiparam, global360Contact, recordid, entityid, eventid, parentname);
+                            }
+                            break;
+                        case "PI":
+                            SavePiObject(multiparam, global360Contact, recordid, parentname, eventid, entityid);
+                            break;
                     }
                 }
             }
