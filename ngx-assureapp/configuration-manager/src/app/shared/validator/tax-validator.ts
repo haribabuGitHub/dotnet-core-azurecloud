@@ -18,7 +18,7 @@ export class taxValidatorDirective implements Validator {
 export function taxValidator(messageService, config): ValidatorFn {
     return (control: AbstractControl): { [key: string]: any } | null => {
         let returnValue = null;
-        let success = false;
+        let success = true;
         if (typeof control.value == null)
             return null;
         if (control.value.toString().length == 0)
@@ -26,15 +26,11 @@ export function taxValidator(messageService, config): ValidatorFn {
         if (control.value == "###-##-####" || control.value === 0 || control.value === '')
             return returnValue;
         let validValue = stripNonDigits(control.value.toString());
-        if (validValue.length == 9 || validValue.length =='') {
-            validValue = validValue.substr(0, 3) + "-" + validValue.substr(3, 2) + "-" + validValue.substr(5, 4);
-                if (control.value.toString() != validValue) {
-                    control.setValue(validValue);
-                }
-                success = false;
-            
-            return returnValue;
-        }
+        if (validValue.length != 9) {
+            messageService.Error(config.enterValidSSN);
+            control.setValue('');
+            return null;
+            }
         if (validValue.length == 11) {
             if (validValue.charAt(3) != "-" || (validValue.charAt(6) != "-" && validValue.charAt(7) != "-")){
                 success = false;
@@ -46,7 +42,6 @@ export function taxValidator(messageService, config): ValidatorFn {
             if (validValue.charAt(2) != "-") {
                 success = false;
             }
-            return returnValue;
         }
         if (success) {
             validValue = validValue.substr(0, 3) + "-" + validValue.substr(3, 2) + "-" + validValue.substr(5, 4);
