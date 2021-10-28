@@ -28,8 +28,9 @@ export function taxValidator(messageService, config): ValidatorFn {
         let validValue = stripNonDigits(control.value.toString());
         if (validValue.length != 9) {
             messageService.Error(config.enterValidSSN);
+            control.setValue('');
             return null;
-        }
+            }
         if (validValue.length == 11) {
             if (validValue.charAt(3) != "-" || (validValue.charAt(6) != "-" && validValue.charAt(7) != "-")){
                 success = false;
