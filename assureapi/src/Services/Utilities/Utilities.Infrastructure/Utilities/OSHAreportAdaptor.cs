@@ -1,0 +1,50 @@
+namespace Claims.BusinessAdaptor
+{
+    using Claims.Models;
+    using Claims.Security;
+    using System.Xml;
+    using System.Xml.Linq;
+    using Utilities.Application.Models;
+    using Utilities.Infrastructure;
+    using Utilities.Infrastructure.Common;
+    using Utilities.Infrastructure.UtilitiesAdaptor;
+
+    /// <summary>	
+    ///	This class is used to call the application layer component for AssignLayouts class
+    /// </summary>
+    public class OshaReportAdaptor : BusinessAdaptorBase,IOshaReportAdaptor
+    {
+        public OshaReportAdaptor()
+        {
+            
+        }
+
+        /// <summary>
+        /// gets OSHA reports in queue
+        /// </summary>
+        /// <param name="p_objXmlIn">input XML.</param>
+        /// <param name="p_objXmlOut">Output JSon.</param>
+        /// <param name="p_objErrOut">Error Object.</param>
+        /// <param name="userLogin">User Login.</param>
+        /// <param name="connectionstrings">connectionstrings.</param>
+        /// <returns></returns>
+        public OshaReports GetJobDetails(XElement p_objXmlIn, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, ConnectionStrings connectionstring)
+        {
+            OshaReport objSM = new OshaReport(userLogin, connectionstring, base.ClientId);
+            XmlDocument docReq = new XmlDocument();
+            OshaReports p_objXmlOut=null;
+            docReq.LoadXml(p_objXmlIn.ToString());
+            objSM.GetJobDetails(docReq, ref p_objXmlOut);
+            return p_objXmlOut;
+        }
+
+        public bool DeleteJobs(XElement p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, ConnectionStrings connectionstring)
+        {
+            OshaReport objSM = new OshaReport(userLogin, connectionstring, base.ClientId);
+            XmlDocument docReq = new XmlDocument();
+            docReq.LoadXml(p_objXmlIn.ToString());
+            bool sValue = objSM.DeleteJobs(docReq);
+            return sValue;
+        }
+    }
+}

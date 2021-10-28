@@ -115,7 +115,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesLeavePlanTes
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesWorkLossRestrictions", "Tests\ClaimsUtilitiesWorkLossRestrictions\ClaimsUtilitiesWorkLossRestrictions.csproj", "{7CD8A8C6-F0A4-4D8F-9C99-EAA309FEBF5E}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ClaimsUtilitiesCheckStubTextTestProject", "Tests\ClaimsUtilitiesCheckStubTextTestProject\ClaimsUtilitiesCheckStubTextTestProject.csproj", "{E22805B8-3053-4776-8617-621ACF636D91}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesCheckStubTextTestProject", "Tests\ClaimsUtilitiesCheckStubTextTestProject\ClaimsUtilitiesCheckStubTextTestProject.csproj", "{E22805B8-3053-4776-8617-621ACF636D91}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ClaimsUtilitiesOSHATestProject", "Tests\ClaimsUtilitiesOSHATestProject\ClaimsUtilitiesOSHATestProject.csproj", "{57C993E9-F46C-406D-AC31-F50462E6D9D8}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -291,6 +293,10 @@ Global
 		{E22805B8-3053-4776-8617-621ACF636D91}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{E22805B8-3053-4776-8617-621ACF636D91}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{E22805B8-3053-4776-8617-621ACF636D91}.Release|Any CPU.Build.0 = Release|Any CPU
+		{57C993E9-F46C-406D-AC31-F50462E6D9D8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{57C993E9-F46C-406D-AC31-F50462E6D9D8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{57C993E9-F46C-406D-AC31-F50462E6D9D8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{57C993E9-F46C-406D-AC31-F50462E6D9D8}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
