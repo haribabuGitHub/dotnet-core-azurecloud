@@ -4,6 +4,7 @@
 
 namespace Utilities.API
 {
+    using Claims.BusinessAdaptor;
     using Claims.BusinessAdaptor.RMUtilities.Intefaces.ThirdPartySetup;
     using Claims.Core;
     using Claims.Core.Handlers;
@@ -87,6 +88,7 @@ namespace Utilities.API
             services.AddTransient<ITransReserveMapping, TransReserveTypeMapppingHelper>();
             services.AddTransient<ICheckStubTextsAdaptor, CheckStubTextsAdaptor>();
             services.AddTransient<ICheckStubTextAdaptor, CheckStubTextAdaptor>();
+            services.AddTransient<IOshaReportAdaptor, OshaReportAdaptor>();
         }
 
         /// <summary>
