@@ -216,8 +216,7 @@ export class WorklossrestrictionsComponent implements OnInit, OnDestroy {
   
     customColumnRenderer = (data, scope) => {
     data.lineofBusinessId = parseInt(data.lineofBusinessId);
-	data.recordType = data.recordType == '0' ? this.resources.recordtype_option1?.description : this.resources.recordtype_option2?.description;  
-
+	
   }
   formControlUpdater = (obj) => {
     const action = obj.action;
@@ -232,7 +231,7 @@ export class WorklossrestrictionsComponent implements OnInit, OnDestroy {
         break;
       case EAction.ONLOAD:
 	      form.get(this.lineofBusinessField.name).setValue(243);
-          form.get(this.recordTypeField.name).setValue(0);
+          form.get(this.recordTypeField.name).setValue(this.recordTypeField.options[0].value);
 		  
 		  let lobfields = editableColumns.filter(({ name }) => name === 'lineofBusinessId').toArray()[0];
         if (lobfields.options.length == 0) {
@@ -250,9 +249,8 @@ export class WorklossrestrictionsComponent implements OnInit, OnDestroy {
           obj.error.msg = this.resources.lbltransactionrequired.description;
           return false;
         }
-		let recordTypeValue = form.value.recordType == '0' ? this.resources.recordtype_option1?.description : this.resources.recordtype_option2?.description;
 		let duplicateRecord = obj.data.filter(item => item.lineofBusinessId == form.value.lineofBusinessId &&
-		item.transactionTypeId == form.value.transactionTypeId.id && item.recordType == recordTypeValue);
+		item.transactionTypeId == form.value.transactionTypeId.id && item.recordType == form.value.recordType);
           if(duplicateRecord.length > 0)
 		  {
 			   obj.error.isError = true;
