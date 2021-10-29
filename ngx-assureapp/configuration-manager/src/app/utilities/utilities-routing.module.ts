@@ -33,6 +33,10 @@ const routes: Routes = [{
       loadChildren: () => import('./leaveplan/leaveplan.module')
         .then(m => m.LeavePlanModule)
     },
+	{
+      path: 'reportaccessrights', data: { title: 'reportaccessrights' },
+      loadChildren: () => import('./reportaccessrights/reportaccessrights.module').then(m => m.ReportaccessrightsModule)
+    },
     {
       path: 'exchangeratesetup', data: { title: 'exchangeratesetupparm' },
       loadChildren: () => import('./exchangeratesetup/exchangeratesetup.module')
