@@ -44,22 +44,6 @@ namespace Utilities.Application.Models.CheckStubText
         public string State { get; set; }
 
         /// <summary>
-        /// Gets or sets the jurisdiction.
-        /// </summary>
-        /// <value>
-        /// The jurisdiction.
-        /// </value>
-        public string Jurisdiction { get; set; }
-
-        /// <summary>
-        /// Gets or sets the type of the transaction.
-        /// </summary>
-        /// <value>
-        /// The type of the transaction.
-        /// </value>
-        public string TransactionType { get; set; }
-
-        /// <summary>
         /// Gets or sets the trans type identifier.
         /// </summary>
         /// <value>

@@ -5,6 +5,7 @@
 namespace Utilities.API.Helpers
 {
     using System.Collections.Generic;
+    using System.Linq;
     using System.Text;
     using System.Xml;
     using System.Xml.Linq;
@@ -48,6 +49,8 @@ namespace Utilities.API.Helpers
         /// <returns>XmlDocument.</returns>
         internal static XmlDocument SaveTemplate(CheckStubText checkStubText)
         {
+            checkStubText.ListStateId = checkStubText.ListStateCode.Select(c => c.Id).ToList();
+            checkStubText.ListTransTypeId = checkStubText.ListTransTypeCode.Select(c => c.Id).ToList();
             string states = string.Join(' ', checkStubText.ListStateId);
             string transtypes = string.Join(' ', checkStubText.ListTransTypeId);
             XmlDocument xmlNodeDoc = new XmlDocument();
@@ -114,13 +117,13 @@ namespace Utilities.API.Helpers
                     checkStubText.StateId = item.StateId.Codeid;
                     checkStubText.State = item.StateId.Text;
                     checkStubText.TransTypeId = item.TransTypeCode.Codeid;
-                    checkStubText.TransactionType = item.TransTypeCode.Text;
+                    checkStubText.TransType = item.TransTypeCode.Text;
                     checkStubText.StubText = item.CheckStubText;
                     checkStubText.ListStateId = new List<int>();
                     checkStubText.ListStateId.Add(checkStubText.StateId);
                     checkStubText.ListTransTypeId = new List<int>();
                     checkStubText.ListTransTypeId.Add(checkStubText.TransTypeId);
-                    Codes transtypecode = new Codes() { Id = checkStubText.TransTypeId, Desc = checkStubText.TransactionType };
+                    Codes transtypecode = new Codes() { Id = checkStubText.TransTypeId, Desc = checkStubText.TransType };
                     Codes statecode = new Codes() { Id = checkStubText.StateId, Desc = checkStubText.State };
                     checkStubText.ListTransTypeCode.Add(transtypecode);
                     checkStubText.ListStateCode.Add(statecode);
