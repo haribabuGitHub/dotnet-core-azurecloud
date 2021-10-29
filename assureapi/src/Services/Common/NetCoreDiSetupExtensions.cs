@@ -15,7 +15,7 @@
     using Utilities.API.Controllers.Scripts;
     using Utilities.Application;
     using Utilities.Infrastructure.Common;
-
+    using DataAnalytics.API.Controllers;
     public static class NetCoreDiSetupExtensions
     {
         public static void RegisterServiceLayerDi(this IServiceCollection services, IConfiguration configuration)
@@ -29,6 +29,7 @@
             ,Assembly.GetAssembly(typeof(SettingsHelper))
             ,Assembly.GetAssembly(typeof(SharedServices))
             ,Assembly.GetAssembly(typeof(SearchController))
+            ,Assembly.GetAssembly(typeof(ExtractToolsOptionsetController))
             };
 
             services
