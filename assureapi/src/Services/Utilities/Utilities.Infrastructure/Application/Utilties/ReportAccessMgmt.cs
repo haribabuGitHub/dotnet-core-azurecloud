@@ -59,12 +59,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             string sUserId = "";
             string sReportId = "";
-            ArrayList objQuerySm;
             ArrayList objQueryOsha;
             XmlNode objTempNode;
             try
             {
-                objQuerySm = new ArrayList();
                 objQueryOsha = new ArrayList();
                 objTempNode = p_objXmlDocument.SelectSingleNode("/RemoveReportAccessRightsList/Reports");
                 if (objTempNode != null && objTempNode.InnerText != null)
