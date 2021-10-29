@@ -71,7 +71,8 @@
         <dxc-label id="lbl_importToolStagingDatabase" [text]="resources | resource: 'lblImportToolStagingDatabase'" [required]="this.parentFormGroup.get('useImportTool').value">
         </dxc-label>
         <div>
-          <dxc-input-text id="importToolStagingDatabase" ariaLabelledBy="lbl_importToolStagingDatabase" formControlName="importToolStagingDatabase">
+          <dxc-input-text id="importToolStagingDatabase" labelPosition="after" ariaLabelledBy="lbl_importToolStagingDatabase" [ariaRequired]="this.parentFormGroup.get('useImportTool').value"
+          formControlName="importToolStagingDatabase">
           </dxc-input-text>
         </div>
       </div>
@@ -79,7 +80,8 @@
         <dxc-label id="lbl_importToolStagingConnectionStr" [text]="resources | resource: 'lblImportToolStagingConnectionStr'" [required]="this.parentFormGroup.get('useImportTool').value">
         </dxc-label>
         <div>
-          <dxc-input-text id="importToolStagingConnectionStr" ariaLabelledBy="lbl_importToolStagingConnectionStr" formControlName="importToolStagingConnectionStr">
+          <dxc-input-text id="importToolStagingConnectionStr" labelPosition="after" ariaLabelledBy="lbl_importToolStagingConnectionStr" [ariaRequired]="this.parentFormGroup.get('useImportTool').value"
+           formControlName="importToolStagingConnectionStr">
           </dxc-input-text>
         </div>
       </div>
@@ -97,7 +99,8 @@
         <dxc-label id="lbl_importToolStagingDatabase" [text]="resources | resource: 'lblImportToolStagingDatabase'" [required]="this.parentFormGroup.get('useImportTool').value">
         </dxc-label>
         <div>
-          <dxc-input-text id="importToolStagingDatabase" ariaLabelledBy="lbl_importToolStagingDatabase" formControlName="importToolStagingDatabase">
+          <dxc-input-text id="importToolStagingDatabase" labelPosition="after" ariaLabelledBy="lbl_importToolStagingDatabase" [ariaRequired]="this.parentFormGroup.get('useImportTool').value"
+          formControlName="importToolStagingDatabase">
           </dxc-input-text>
         </div>
       </div>
@@ -105,7 +108,8 @@
         <dxc-label id="lbl_importToolStagingConnectionStr" [text]="resources | resource: 'lblImportToolStagingConnectionStr'" [required]="this.parentFormGroup.get('useImportTool').value">
         </dxc-label>
         <div>
-          <dxc-input-text id="importToolStagingConnectionStr" ariaLabelledBy="lbl_importToolStagingConnectionStr" formControlName="importToolStagingConnectionStr">
+          <dxc-input-text id="importToolStagingConnectionStr" labelPosition="after" [ariaRequired]="this.parentFormGroup.get('useImportTool').value" ariaLabelledBy="lbl_importToolStagingConnectionStr" 
+           formControlName="importToolStagingConnectionStr">
           </dxc-input-text>
         </div>
       </div>
