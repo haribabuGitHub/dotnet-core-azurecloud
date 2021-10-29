@@ -345,9 +345,9 @@ export class GeneralsystemparameterService {
       importToolPassword: [''],
       importToolFolderLocation: [''],
       importToolFileLocSelection:[''],
-      importToolStagingDatabase:[''],
+      importToolStagingDatabase:[{ value: '', disabled: true }, Validators.required],
       importToolSharedLocation:[''],
-      importToolStagingConnectionStr:[''],
+      importToolStagingConnectionStr:[{ value: '', disabled: true }, Validators.required],
       importToolFolder:[''],
 
 
