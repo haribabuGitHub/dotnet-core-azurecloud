@@ -118,6 +118,11 @@ namespace Utilities.API.Helpers
         private const int JURISDICTIONFUNCID = 660000;
 
         /// <summary>
+        /// Check Stub Text Setup.
+        /// </summary>
+        private const int CHECKSTUBTEXTFUNCID = 7900000;
+
+        /// <summary>
         /// Froi Preparer Info.
         /// </summary>
         private const int FROIPPREPARERFUNCID = 900000;
@@ -171,6 +176,11 @@ namespace Utilities.API.Helpers
         /// Leave Plan Func Id.
         /// </summary>
         private const int LPFUNCID = 59460;
+
+        /// <summary>
+        /// Report Access Rights Func Id.
+        /// </summary>
+        private const int RARFUNCID = 59470;
 
         /// <summary>
         /// Third Party Setup Func Id.
@@ -344,6 +354,7 @@ namespace Utilities.API.Helpers
                 "coderelationships" => objHelper.GetSecuritySettings(CRFUNCID, 1, userLogin.ClientId, userLogin),
                 "maintenancemode" => objHelper.GetSecuritySettings(MMFUNCID, 1, userLogin.ClientId, userLogin),
                 "leaveplan" => objHelper.GetSecuritySettings(LPFUNCID, 1, userLogin.ClientId, userLogin),
+                "reportaccessrights" => objHelper.GetSecuritySettings(RARFUNCID, 1, userLogin.ClientId, userLogin),
                 "thirdpartysetup" => objHelper.GetSecuritySettings(TPSFUNCID, 1, userLogin.ClientId, userLogin),
                 "scripteditor" => objSettings.UseScriptEditor && objHelper.GetSecuritySettings(SCRIPTEDITOR, 1, userLogin.ClientId, userLogin),
                 "localization" => objHelper.GetSecuritySettings(LOCALIZATION, 1, userLogin.ClientId, userLogin),
@@ -358,6 +369,7 @@ namespace Utilities.API.Helpers
                 "clientinformationsetup" => objHelper.GetSecuritySettings(CLIENTINFORMATIONSETUPFUNCID, 1, userLogin.ClientId, userLogin),
                 "diaryutilities" => objHelper.GetSecuritySettings(DIARYUTILITIES, 1, userLogin.ClientId, userLogin),
                 "transreservemapping" => objHelper.GetSecuritySettings(TRANSRESERVEMAPPINGFUNCID, 1, userLogin.ClientId, userLogin),
+                "checkstubtext" => objHelper.GetSecuritySettings(CHECKSTUBTEXTFUNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;

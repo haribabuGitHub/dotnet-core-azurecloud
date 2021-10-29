@@ -1,0 +1,110 @@
+﻿// <copyright file="OshaReportQueueHelper.cs" company="DXC">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+//-----------------------------------------------------------------------
+
+namespace Utilities.API.Helpers
+{
+    using System.Text;
+    using System.Xml;
+    using System.Xml.Linq;
+    using Claims.ExceptionTypes;
+    using Claims.Models;
+    using Claims.Security;
+    using Utilities.Application.Models;
+    using Utilities.Infrastructure;
+    using Utilities.Infrastructure.Common;
+
+    /// <summary>
+    /// OshaReportQueueHelper.
+    /// </summary>
+    public class OshaReportQueueHelper
+    {
+        private readonly UserLogin userLogin;
+        private readonly ConnectionStrings connectionStr;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="OshaReportQueueHelper"/> class.
+        /// </summary>
+        /// <param name="userLogin">The Userlogin object.</param>
+        /// <param name="connectionString">Connection string.</param>
+        public OshaReportQueueHelper(UserLogin userLogin, ConnectionStrings connectionString)
+        {
+            this.userLogin = userLogin;
+            this.connectionStr = connectionString;
+        }
+
+        /// <summary>
+        /// Get OSHA Reports in queue.
+        /// </summary>
+        /// <param name="type">The Osha Report type.</param>
+        /// <param name="oshaReportAdaptor">The Osha Report Adaptor.</param>
+        /// <returns>report json object.</returns>
+        internal OshaReports GetOshaReportQueue(string type, IOshaReportAdaptor oshaReportAdaptor)
+        {
+            OshaReports objreport;
+            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.userLogin.ClientId);
+            XElement xmlTemplate = this.InputXmlForOshaReportQueue(type);
+            objreport = oshaReportAdaptor.GetJobDetails(xmlTemplate, ref businessAdaptorErrors, this.userLogin, this.connectionStr);
+            if (businessAdaptorErrors.Count > 0)
+            {
+                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
+            }
+
+            return objreport;
+        }
+
+        /// <summary>
+        /// Delete OSHA reports in queue.
+        /// </summary>
+        /// <param name="jobId">The job Id.</param>
+        /// <param name="oshaReportAdaptor">Interface instance.</param>
+        /// <returns>Deleted Message.</returns>
+        internal bool DeleteOshaReportQueue(int jobId, IOshaReportAdaptor oshaReportAdaptor)
+        {
+            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.userLogin.ClientId);
+            XmlDocument xmlDocumentOut = new XmlDocument();
+            XElement xmlTemplate = this.DeleteXmlForOshaReportQueue(jobId);
+            bool isDeleted = oshaReportAdaptor.DeleteJobs(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, this.userLogin, this.connectionStr);
+            if (businessAdaptorErrors.Count > 0)
+            {
+                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
+            }
+
+            return isDeleted;
+        }
+
+        /// <summary>
+        /// InputXmlForOshaReportQueue.
+        /// </summary>
+        /// <param name="type">report type.</param>
+        /// <returns>InputDoc For OSHA Report.</returns>
+        internal XElement InputXmlForOshaReportQueue(string type)
+        {
+            StringBuilder sXml = new StringBuilder("<Message>");
+            sXml.Append("<Document><ParmaList><JobId></JobId><JobName></JobName><JobDesc></JobDesc>");
+            sXml.Append("<OutputPathURL></OutputPathURL><StartDTTM></StartDTTM><Assigned></Assigned>");
+            sXml.Append("<AssignedDTTM></AssignedDTTM><Complete></Complete><CompleteDTTM></CompleteDTTM>");
+            sXml.Append("<ErrorFlag></ErrorFlag>");
+            sXml.Append("<MenuRequestType>" + type.Trim() + " </MenuRequestType>");
+            sXml.Append("</ParmaList></Document></Message>");
+            XElement oTemplate = XElement.Parse(sXml.ToString());
+            return oTemplate;
+        }
+
+        /// <summary>
+        /// DeleteXmlForOshaReportQueue.
+        /// </summary>
+        /// <param name="jobIds">The job Id.</param>
+        /// <returns>InputDoc For delete OSHA Report.</returns>
+        internal XElement DeleteXmlForOshaReportQueue(int jobIds)
+        {
+            StringBuilder sXml = new StringBuilder("<Message>");
+            sXml.Append("<Document><Job>");
+            sXml.Append("<JobIds>" + jobIds + "</JobIds>");
+            sXml.Append("</Job></Document></Message>");
+            XElement oTemplate = XElement.Parse(sXml.ToString());
+            return oTemplate;
+        }
+    }
+}

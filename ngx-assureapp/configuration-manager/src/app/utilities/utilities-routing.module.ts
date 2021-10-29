@@ -83,6 +83,10 @@ const routes: Routes = [{
       path: 'flmaxrate', data: { title: 'flmaxrateparm' },
       loadChildren: () => import('./flmaxrate/flmaxrate.module').then(m => m.FlmaxrateModule)
     },
+	    {   
+      path: 'checkstubtext', data: { title: 'checkstubtextsetupparm' },
+      loadChildren: () => import('./checkstubtext/checkstubtext.module').then(m => m.CheckstubtextModule)
+    },
     {
       path: 'claimsactivitylog', data: { title: 'claimsactivitylogsetupparm' },
       loadChildren: () => import('./claimsactivitylog/claimsactivitylog.module').then(m => m.ClaimsactivitylogModule)

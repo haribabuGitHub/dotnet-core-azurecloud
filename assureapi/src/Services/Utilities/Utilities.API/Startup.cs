@@ -4,6 +4,7 @@
 
 namespace Utilities.API
 {
+    using Claims.BusinessAdaptor;
     using Claims.BusinessAdaptor.RMUtilities.Intefaces.ThirdPartySetup;
     using Claims.Core;
     using Claims.Core.Handlers;
@@ -64,6 +65,8 @@ namespace Utilities.API
             services.AddTransient<ITableManagerAdaptor, TableManagerAdaptor>();
             services.AddTransient<IMaintenanceModeAdaptor, MaintenanceModeAdaptor>();
             services.AddTransient<ILeavePlanAdaptor, LeavePlanAdaptor>();
+            services.AddTransient<IGrantReportAccessRightsAdaptor, GrantReportAccessAdaptor>();
+            services.AddTransient<IRemoveReportAccessRightsAdaptor, ReportAccessMgmtAdaptor>();
             services.AddTransient<IJurisdictionalDataAdaptor, JurisdictionalDataAdaptor>();
             services.AddScoped<ILocalization, LocalizationSetup>();
             services.AddTransient<ITPACodeMappingAdaptor, TPACodeMappingAdaptor>();
@@ -87,6 +90,7 @@ namespace Utilities.API
             services.AddTransient<ITransReserveMapping, TransReserveTypeMapppingHelper>();
             services.AddTransient<ICheckStubTextsAdaptor, CheckStubTextsAdaptor>();
             services.AddTransient<ICheckStubTextAdaptor, CheckStubTextAdaptor>();
+            services.AddTransient<IOshaReportAdaptor, OshaReportAdaptor>();
         }
 
         /// <summary>
