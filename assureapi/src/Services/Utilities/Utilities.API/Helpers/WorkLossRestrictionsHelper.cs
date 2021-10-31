@@ -194,12 +194,12 @@ namespace Utilities.API.Helpers
                 switch (item.Key)
                 {
                     case "recordtype_option1":
-                        objItem.value = 0;
+                        objItem.value = "Work Loss";
                         objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         lstItem.Add(objItem);
                         break;
                     case "recordtype_option2":
-                        objItem.value = 1;
+                        objItem.value = "Restrictions";
                         objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         lstItem.Add(objItem);
                         break;
