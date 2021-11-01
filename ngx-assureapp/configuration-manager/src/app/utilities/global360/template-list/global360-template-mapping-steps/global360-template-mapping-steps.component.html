@@ -1,18 +1,16 @@
 <dxc-modal-form [formName]="templateMappingForm" [ariaLabel]="resources | resource: 'hdrTemplateMapping'">
   <div class="form-group" [formGroup]="templateMappingForm">
-
-    <div class="row">
       <div class="col-md-12">
         <div id="hdrTempMapping" class="d-inline-block pl-2" role="heading"
           [attr.aria-label]="resources | resource: 'hdrTemplateMapping'">
           <h5>{{resources | resource: 'hdrTemplateMapping'}}</h5>
         </div>
         <div class="pr-4 text-right float-right mb-2">
-           <dxc-button mode="secondary" size="small" *ngIf="!isViewMode" [ariaLabel]="resources | resource: 'savett'" [matTooltip]="resources | resource: 'savett'" (onClick)="onSaveButtonClick()">
+           <dxc-button mode="secondary" size="small" class="back-screen" *ngIf="!isViewMode" [ariaLabel]="resources | resource: 'savett'" [matTooltip]="resources | resource: 'savett'" (onClick)="onSaveButtonClick()">
             <dxc-button-icon>
-              <span class="icon-dxc-wrapper">
-                <mat-icon class="mat-icon material-icons">save</mat-icon>
-              </span>
+              <mat-icon class="material-icons material-icons-clr material-icons-content-main"
+              role="button" aria-hidden="false">save
+            </mat-icon>
             </dxc-button-icon>
           </dxc-button>
            <dxc-button mode="secondary" size="small" class="back-screen" *ngIf="templateId > 0" [ariaLabel]="resources | resource: 'lblPreviousPage'" [matTooltip]="resources | resource: 'lblPreviousPage'"
@@ -25,7 +23,7 @@
           </dxc-button>
         </div>
       </div>
-      <div class="col-12  mb-4 card-body-right-content">
+      <div class="col-md-12  mb-4 card-body-right-content">
         <div class="card  claims-content-section card-content-align sys-content-main">
           <div class="card-body">
             <div class="row">
@@ -57,7 +55,5 @@
           </div>
         </div>
       </div>
-
-    </div>
-  </div>
+   </div>
 </dxc-modal-form>
