@@ -252,6 +252,11 @@ export class ExchangeratesetupComponent implements OnInit, OnDestroy {
           obj.error.msg = this.resources.lblinvalidexchangerate.description;
           return false;
         } 
+		else if(Number.isInteger(form.value.exchangeRate) && form.value.exchangeRate.toString().length > 5) {
+          obj.error.isError = true;
+          obj.error.msg = this.resources.lblvalidrate.description;
+          return false;
+        } 
 	else if(form.value.sourceCurrencyId.id > 0 && form.value.destinationCurrencyId.id > 0)
 		{
 			if(form.value.sourceCurrencyId.id == form.value.destinationCurrencyId.id && form.value.exchangeRate > 1)
