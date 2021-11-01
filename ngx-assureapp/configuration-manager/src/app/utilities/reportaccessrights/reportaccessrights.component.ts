@@ -78,6 +78,8 @@ export class ReportaccessrightsComponent implements OnInit, OnDestroy {
         userName: this.resources.lblUser.description,
         reportName: this.resources.lblReport.description,
         reportDesc: this.resources.lblReportDesc.description,
+        validateuserList :this.resources.userRequired.description,
+        validatereportList :this.resources.reportRequired.description,
       }
     });
 
@@ -199,18 +201,6 @@ reportDesc: INumberProperties = {
         this.reportAccessRightsForm.markAsPristine();
         this.reportAccessRightsForm.markAsUntouched();
         this.messageService.Success(this.resources.saveSuccess.description);
-        break;
-      case EAction.BEFORESAVE:
-        if (obj.form.value.userList.length === 0 || obj.form.value.userList === '') {
-          this.messageService.Error(this.resources.indexNameErrorMsg?.description);
-          obj.form.setErrors({ 'invalid': true });
-          return false;
-        }
-        if (obj.form.value.reportNames.length === 0 || obj.form.value.reportNames === '') {
-          this.messageService.Error(this.resources.indexNameErrorMsg?.description);
-          obj.form.setErrors({ 'invalid': true });
-          return false;
-        }
         break;        
         case EAction.ONLOAD:      
 		  
