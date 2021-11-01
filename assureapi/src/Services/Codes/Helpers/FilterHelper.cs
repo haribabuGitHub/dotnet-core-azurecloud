@@ -135,10 +135,11 @@ namespace Claims.CodesAPI.Helpers
                         string columnName = GetColumnName(key, filterParams);
                         filters = " " + filters + columnName + " LIKE '%" + filtervalue + "%' ";
                     }
-                }
 
-                count = count + 1;
+                    count += 1;
+                }
             }
+
             return filters;
         }
 
