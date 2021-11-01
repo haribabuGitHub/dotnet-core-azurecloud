@@ -2226,4 +2226,8 @@
 		<item id="view" funcid="7900001" />
 		<item id="update" funcid="7900002" />
 	</checkstubtext>
+	<claimtypevsacordform funcid="8200000">
+		<item id="view" funcid="8200001" />
+		<item id="update" funcid="8200002" />
+	</claimtypevsacordform>
 </rm>

@@ -90,6 +90,7 @@ namespace Utilities.API
             services.AddTransient<ITransReserveMapping, TransReserveTypeMapppingHelper>();
             services.AddTransient<ICheckStubTextsAdaptor, CheckStubTextsAdaptor>();
             services.AddTransient<ICheckStubTextAdaptor, CheckStubTextAdaptor>();
+            services.AddTransient<IClaimTypeVsAcordFormSetupAdaptor, ClaimTypeVsAcordFormSetupAdaptor>();
             services.AddTransient<IOshaReportAdaptor, OshaReportAdaptor>();
         }
 
