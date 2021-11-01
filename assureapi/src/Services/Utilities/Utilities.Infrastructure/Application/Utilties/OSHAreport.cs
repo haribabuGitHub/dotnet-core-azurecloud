@@ -203,8 +203,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             DbCommand objCommand;
             DbConnection objConn;
             objConn = DbFactory.GetDbConnection(m_sConnectionStrTM);
-            objCommand = objConn.CreateCommand();
             objConn.Open();
+            objCommand = objConn.CreateCommand();
             if (sTMJobIDs != string.Empty)
             {
 
