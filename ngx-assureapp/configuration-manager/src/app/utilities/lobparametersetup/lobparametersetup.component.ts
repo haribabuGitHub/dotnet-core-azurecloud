@@ -118,7 +118,8 @@ export class LobparametersetupComponent implements OnInit {
           this.helper.allowEdit = true;
         }
         response._options.links.forEach(link => {
-          link.hidden = link.rel?.toLowerCase() != 'save'; link.label = link.rel?.toLowerCase();
+          link.hidden = link.rel?.toLowerCase() != 'save'; 
+          link.label = this.config.configservice.Resource?.save,
           link.iconName = link.rel?.toLowerCase();
           link.title = 'save';
           link.order = counter++;
