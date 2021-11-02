@@ -114,7 +114,7 @@ namespace Claims.CodesAPI.Helpers
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             string subordinatesLoginNameForLoggedInUser = string.Empty;
             SystemUserList<List<UserList>> objSystemUserList = new SystemUserList<List<UserList>>();
-            string filterString = "loginName,name,lastName,firstName,userType,text";
+            string filterString = "loginName,name,lastName,firstName,groupName,text";
             this.GetRequestView(ref p_objRequest);
 
             try
@@ -658,6 +658,7 @@ namespace Claims.CodesAPI.Helpers
                             sbSql.Append("  AND (USER_TABLE.FIRST_NAME LIKE '%' + ~p_sLookupString~ + '%' )");
                             break;
                         case "usertype":
+                        case "groupname":
                             UserGroupsHelper userGroupsHelper = new UserGroupsHelper();
                             userGroupsHelper.GetUserTypeId(objUserLogin, lookupString, ref objUserId);
                             sbSql.Append("  AND (");
