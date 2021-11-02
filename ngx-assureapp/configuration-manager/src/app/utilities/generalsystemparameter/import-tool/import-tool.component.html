@@ -71,8 +71,8 @@
         <dxc-label id="lbl_importToolStagingDatabase" [text]="resources | resource: 'lblImportToolStagingDatabase'" [required]="this.parentFormGroup.get('useImportTool').value">
         </dxc-label>
         <div>
-          <dxc-input-text id="importToolStagingDatabase" labelPosition="after" ariaLabelledBy="lbl_importToolStagingDatabase" [ariaRequired]="this.parentFormGroup.get('useImportTool').value"
-          formControlName="importToolStagingDatabase">
+          <dxc-input-text id="importToolStagingDatabase" labelPosition="after" [ariaRequired]="this.parentFormGroup.get('useImportTool').value" 
+          ariaLabelledBy="lbl_importToolStagingDatabase" formControlName="importToolStagingDatabase">
           </dxc-input-text>
         </div>
       </div>
@@ -91,8 +91,7 @@
         <dxc-label id="lbl_extractToolFilepath" [text]="resources | resource: 'lblExtractToolFilepath'"[required]="this.parentFormGroup.get('useExtractTool').value">
         </dxc-label>
         <div>
-          <dxc-input-text id="extractToolFilepath" labelPosition="after" [ariaRequired]="this.parentFormGroup.get('useExtractTool').value"
-           ariaLabelledBy="lbl_extractToolFilepath" formControlName="importExtractToolFilepath">
+          <dxc-input-text id="extractToolFilepath" labelPosition="after" ariaLabelledBy="lbl_extractToolFilepath" formControlName="importExtractToolFilepath">
           </dxc-input-text>
         </div>
       </div>
@@ -100,8 +99,7 @@
         <dxc-label id="lbl_extractToolBucketName" [text]="resources | resource: 'lblExtractToolBucketName'"[required]="this.parentFormGroup.get('useExtractTool').value">
         </dxc-label>
         <div>
-          <dxc-input-text id="extractToolBucketName" labelPosition="after" [ariaRequired]="this.parentFormGroup.get('useExtractTool').value"
-          ariaLabelledBy="lbl_extractToolBucketName" formControlName="importExtractToolBucketName">
+          <dxc-input-text id="extractToolBucketName" labelPosition="after" ariaLabelledBy="lbl_extractToolBucketName" formControlName="importExtractToolBucketName">
           </dxc-input-text>
         </div>
       </div>
@@ -109,8 +107,7 @@
         <dxc-label id="lbl_extractToolAccesKey" [text]="resources | resource: 'lblExtractToolAccesKey'" [required]="this.parentFormGroup.get('useExtractTool').value">
         </dxc-label>
         <div>
-          <dxc-input-text id="extractToolAccesKey" labelPosition="after" [ariaRequired]="this.parentFormGroup.get('useExtractTool').value"
-          ariaLabelledBy="lbl_extractToolAccesKey" formControlName="importExtractToolAccesKey">
+          <dxc-input-text id="extractToolAccesKey" labelPosition="after" ariaLabelledBy="lbl_extractToolAccesKey" formControlName="importExtractToolAccesKey">
           </dxc-input-text>
         </div>
       </div>
@@ -118,8 +115,7 @@
         <dxc-label id="lbl_extractToolSecretKey" [text]="resources | resource: 'lblExtractToolSecretKey'" [required]="this.parentFormGroup.get('useExtractTool').value">
         </dxc-label>
         <div>
-          <dxc-input-text id="extractToolSecretKey" labelPosition="after" [ariaRequired]="this.parentFormGroup.get('useExtractTool').value"
-           ariaLabelledBy="lbl_extractToolSecretKey" formControlName="importExtractToolSecretKey">
+          <dxc-input-text id="extractToolSecretKey" labelPosition="after" ariaLabelledBy="lbl_extractToolSecretKey" formControlName="importExtractToolSecretKey">
           </dxc-input-text>
         </div>
       </div>
@@ -127,12 +123,12 @@
         <dxc-label id="lbl_extractToolRegion" [text]="resources | resource: 'lblExtractToolRegion'" [required]="this.parentFormGroup.get('useExtractTool').value">
         </dxc-label>
         <div>
-          <dxc-input-text id="extractToolRegion" labelPosition="after" [ariaRequired]="this.parentFormGroup.get('useExtractTool').value"
-           ariaLabelledBy="lbl_extractToolRegion" formControlName="importExtractToolRegion">
+          <dxc-input-text id="extractToolRegion" labelPosition="after" ariaLabelledBy="lbl_extractToolRegion" formControlName="importExtractToolRegion">
           </dxc-input-text>
         </div>
       </div>
     </div>
+    
     <div class="row" *ngIf="parentFormGroup.get('useImportTool').value||parentFormGroup.get('useExtractTool').value">
       <div class="col-md-3" *ngIf="isSharedLocation">
         <dxc-label id="lbl_importToolSharedLocation" [text]="resources | resource: 'lblImportToolSharedLocation'">
