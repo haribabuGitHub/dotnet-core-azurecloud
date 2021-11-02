@@ -1103,9 +1103,7 @@ namespace Search.Infrastructure.Helpers
         /// <param name="arrlstQueryTables">arrlstQueryTables.</param>
         internal void SetCriteriaTABLELIST(SearchRun objSearchRun, ref string criteria, string searchValue, string searchOperator, Field objField, List<string> arrlstQueryTables)
         {
-            long entityTableRestrict = 0;
-
-            if ((objSearchRun.CatId != ConstGlobals.ENTITYSEARCH) || (entityTableRestrict <= 0) || ((objField.Name != "ENTITY_TABLE_ID") && (!(entityTableRestrict >= 1005 && entityTableRestrict <= 1012) && (criteria != string.Empty))))
+            if ((objSearchRun.CatId != ConstGlobals.ENTITYSEARCH) || (objSearchRun.EntityTableRestrict <= 0) || ((objField.Name != "ENTITY_TABLE_ID") && (!(objSearchRun.EntityTableRestrict >= 1005 && objSearchRun.EntityTableRestrict <= 1012) && (criteria != string.Empty))))
             {
                 if (Conversion.ConvertStrToDouble(searchValue) != 0 && searchValue != searchOperator)
                 {

@@ -192,6 +192,10 @@ namespace Search.API.Helpers
                     catID = ConstGlobals.CLAIMSEARCH;
                     formname = "CLAIM";
                     break;
+                case "ENTITY":
+                    catID = ConstGlobals.ENTITYSEARCH;
+                    formname = "ENTITY";
+                    break;
                 default:
                     break;
             }

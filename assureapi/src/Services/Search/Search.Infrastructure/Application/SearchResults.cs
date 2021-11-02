@@ -38,6 +38,16 @@ namespace Search.Infrastructure.Helpers
         private string whereClause = string.Empty;
 
         /// <summary>
+        /// The phone numbers included.
+        /// </summary>
+        private bool phoneNumbersIncluded = false;
+
+        /// <summary>
+        /// The addresses included.
+        /// </summary>
+        private bool addressesIncluded = false;
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="SearchResults"/> class.
         /// </summary>
         /// <param name="configuration">configuration.</param>
@@ -65,6 +75,30 @@ namespace Search.Infrastructure.Helpers
         public string DatabaseType { get; set; }
 
         /// <summary>
+        /// Gets or sets the select org levels.
+        /// </summary>
+        /// <value>
+        /// The select org levels.
+        /// </value>
+        public string SelOrgLevels { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets the name of the table.
+        /// </summary>
+        /// <value>
+        /// The name of the table.
+        /// </value>
+        public string TableName { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Gets or sets a value indicating whether this instance is org sec.
+        /// </summary>
+        /// <value>
+        /// <c>true</c> if this instance is org sec; otherwise, <c>false</c>.
+        /// </value>
+        public bool IsOrgSec { get; set; } = false;
+
+        /// <summary>
         /// Gets or sets a value indicating whether print search.
         /// </summary>
         public bool PrintSearch { get; set; }
@@ -83,15 +117,6 @@ namespace Search.Infrastructure.Helpers
         /// <value>
         /// The select org levels.
         /// </value>
-        public string SelOrgLevels { get; set; }
-
-        /// <summary>
-        /// Gets or sets the name of the table.
-        /// </summary>
-        /// <value>
-        /// The name of the table.
-        /// </value>
-        public string TableName { get; set; }
 
         /// <summary>
         /// Gets or sets the pi parent comp.
@@ -155,6 +180,94 @@ namespace Search.Infrastructure.Helpers
             }
 
             claimData = this.GetResultString(objSearchRun, justFieldNames, orderBy, "CLAIM.CLAIM_ID");
+        }
+
+        /// <summary>
+        /// Does the entity search.
+        /// </summary>
+        /// <param name="orderBy">The order by.</param>
+        /// <param name="arrLstQueryTables">The array list query tables.</param>
+        /// <param name="arrLstDisplayTables">The array list display tables.</param>
+        /// <param name="p_sEntityData">p_sEntityData.</param>
+        /// <param name="objSearchRun">objSearchRun.</param>
+        public void DoEntitySearch(List<Tuple<string, string>> orderBy, List<string> arrLstQueryTables, List<string> arrLstDisplayTables, ref string p_sEntityData, SearchRun objSearchRun)
+        {
+            string criteriaQuery = objSearchRun.Criteria;
+            string justFieldNames = objSearchRun.SearchJustFieldNames;
+
+            this.whereClause = string.Empty;
+            this.fromClause = "ENTITY";
+            this.tablelsadded.Add("ENTITY");
+
+            string where = string.Empty;
+
+            this.SetWhereClauseExcludedRole(objSearchRun);
+
+            if (this.SysSettingsGlobal.StatusActive)
+            {
+                string presentDate = Conversion.ToDbDate(Conversion.GetOverRideDate(this.userLogin.ClientId, this.configuration, this.connectionStrings));
+                where = where + " ( ENTITY.EFFECTIVE_DATE <='" + presentDate + "'  OR ENTITY.EFFECTIVE_DATE IS NULL OR ENTITY.EFFECTIVE_DATE ='')";
+                where = where + " AND ( ENTITY.EXPIRATION_DATE >='" + presentDate + "'  OR ENTITY.EXPIRATION_DATE IS NULL OR ENTITY.EXPIRATION_DATE ='')";
+                this.AppendWhereClause(where);
+            }
+            else
+            {
+                justFieldNames = justFieldNames + ",[ENTITY_TEMP].EFFECTIVE_DATE EFFDATE,[ENTITY_TEMP].EXPIRATION_DATE EXPDATE";
+            }
+
+            this.SetWhereClauseOnEntityTableRestrict(objSearchRun, criteriaQuery);
+            this.SetWhereClauseOnOrgSec();
+            this.AddEntityChildInEnitySearch(arrLstDisplayTables, arrLstQueryTables, objSearchRun);
+
+            ////Now Supplimental Multi-Code Field allowed
+            this.CreateSMVAlias(arrLstQueryTables, "ENTITY.ENTITY_ID");
+            ////add on actual criteria
+            if (criteriaQuery.Trim() != string.Empty)
+            {
+                this.whereClause = this.whereClause + criteriaQuery;
+                this.AppendWhereClause(this.whereClause);
+            }
+
+            if (this.addressesIncluded && !this.phoneNumbersIncluded)
+            {
+                justFieldNames += ",ENTITY_X_ADDRESSES.ADDRESS_ID";
+            }
+            else if (this.phoneNumbersIncluded && !this.addressesIncluded)
+            {
+                justFieldNames += ",ADDRESS_X_PHONEINFO.PHONE_ID";
+            }
+
+            if (this.SelOrgLevels != string.Empty)
+            {
+                if (this.SysSettingsGlobal.UseEnhPolFlag == 0)
+                {
+                    this.tablelist.Add("POLICY p");
+                    this.tablelist.Add("POLICY_X_INSURED pxi");
+                }
+                else
+                {
+                    this.tablelist.Add("POLICY_ENH p");
+                    this.tablelist.Add("POLICY_X_INSRD_ENH pxi");
+                }
+
+                if (this.TableName == "INSURERS")
+                {
+                    where = " entity.entity_id = p.insurer_eid AND p.policy_id = pxi.policy_id AND pxi.insured_eid IN (" + this.SelOrgLevels + ")";
+                    this.AppendWhereClause(where);
+                }
+                else if (this.TableName == "BROKER")
+                {
+                    where = "  entity.entity_id = p.BROKER_EID AND p.policy_id = pxi.policy_id AND pxi.insured_eid IN (" + this.SelOrgLevels + ")";
+                    this.AppendWhereClause(where);
+                }
+            }
+
+            if (!this.SysSettingsGlobal.StatusActive)
+            {
+                justFieldNames = justFieldNames + ", ENTITY.EFFECTIVE_DATE, ENTITY.EXPIRATION_DATE ";
+            }
+
+            p_sEntityData = this.GetResultString(objSearchRun, justFieldNames, orderBy, "ENTITY.ENTITY_ID");
         }
 
         /// <summary>
@@ -253,6 +366,8 @@ namespace Search.Infrastructure.Helpers
             {
                 ////Claim search
                 ConstGlobals.CLAIMSEARCH => "claim",
+                ConstGlobals.ENTITYSEARCH => "entity",
+
                 _ => throw new Claims.ExceptionTypes.RMAppException("Search not identified"),
             };
             objSearchResultList.AdditionalParams = new SearchAdditionalParameters();
@@ -269,6 +384,197 @@ namespace Search.Infrastructure.Helpers
             objSearchResultList.AdditionalParams = objAdditionalParamters;
 
             return ((this.TotalRecords - 1) / pageSize) + 1;
+        }
+
+        private void SetWhereClauseExcludedRole(SearchRun objSearchRun)
+        {
+            string where = " ENTITY.ENTITY_ID > 0 AND ENTITY.DELETED_FLAG = 0";
+            if (!this.SysSettingsGlobal.UseEntityRole && !string.IsNullOrEmpty(this.PiParentComp))
+            {
+                string excludedRole = CommonFunctions.GetPIIncludedRoles(this.userLogin.objRiskmasterDatabase.ConnectionString, this.PiParentComp, true, false, true);
+
+                if (!string.IsNullOrEmpty(excludedRole))
+                {
+                    if (objSearchRun.EntityTableRestrict > 0)
+                    {
+                        where = string.Concat(where, " AND ENTITY.ENTITY_TABLE_ID IN (", excludedRole, ",", objSearchRun.EntityTableRestrict, ")");
+                    }
+                    else
+                    {
+                        where = string.Concat(where, " AND ENTITY.ENTITY_TABLE_ID IN (", excludedRole, ")");
+                    }
+                }
+            }
+
+            this.AppendWhereClause(where);
+        }
+
+        private void SetWhereClauseOnEntityTableRestrict(SearchRun objSearchRun, string criteriaQuery)
+        {
+            string where;
+            if (objSearchRun.EntityTableRestrict >= 1005 && objSearchRun.EntityTableRestrict <= 1012)
+            {
+                where = " ENTITY.ENTITY_TABLE_ID = " + objSearchRun.EntityTableRestrict;
+                this.AppendWhereClause(where);
+            }
+            else if (objSearchRun.EntityTableRestrict > 0 && !this.SysSettingsGlobal.UseEntityRole)
+            {
+                where = "  ENTITY.ENTITY_TABLE_ID = {0}" + objSearchRun.EntityTableRestrict;
+                this.AppendWhereClause(where);
+            }
+            else if (objSearchRun.EntityTableRestrict == -1 || objSearchRun.EntityTableRestrict == 0)
+            {
+                this.GetTableID(criteriaQuery);
+                if (objSearchRun.SysEx != null)
+                {
+                    this.GetDataToFilterOtherPeople(objSearchRun);
+                }
+                else if (objSearchRun.EntityTableRestrict == -1)
+                {
+                    if (this.SysSettingsGlobal.UseEntityRole)
+                    {
+                        where = " (ENTITY.ENTITY_TABLE_ID=0) ";
+                    }
+                    else
+                    {
+                        where = "  (ENTITY.ENTITY_TABLE_ID < 1005 OR ENTITY.ENTITY_TABLE_ID > 1012) ";
+                    }
+
+                    this.AppendWhereClause(where);
+                }
+            }
+            else if (objSearchRun.EntityTableRestrict == ConstGlobals.OrgheiSearchParm)
+            {
+                where = " (ENTITY.ENTITY_TABLE_ID >= 1005 AND ENTITY.ENTITY_TABLE_ID <= 1012)";
+                this.AppendWhereClause(where);
+            }
+        }
+
+        private void GetDataToFilterOtherPeople(SearchRun objSearchRun)
+        {
+            bool filterOtherPeople = false;
+            string where;
+            if (objSearchRun.SysEx != string.Empty && objSearchRun.SysEx.IndexOf("bFunds") != -1)
+            {
+                using (DbReader objReader = this.DbConnection.ExecuteReader("SELECT * FROM SYS_PARMS"))
+                {
+                    if (objReader.Read())
+                    {
+                        filterOtherPeople = Convert.ToBoolean(objReader.GetValue("FILTER_OTH_PEOPLE"));
+                    }
+                }
+
+                if (this.SysSettingsGlobal.UseEntityRole)
+                {
+                    where = " (ENTITY.ENTITY_TABLE_ID = 0)";
+                    this.AppendWhereClause(where);
+                }
+                else
+                {
+                    if (filterOtherPeople)
+                    {
+                        where = " ((ENTITY.ENTITY_TABLE_ID < 1005 OR ENTITY.ENTITY_TABLE_ID > 1012) AND ENTITY.ENTITY_TABLE_ID <> 1046)"; ////mwc 05/13/2003
+                    }
+                    else
+                    {
+                        where = " (ENTITY.ENTITY_TABLE_ID < 1005 OR ENTITY.ENTITY_TABLE_ID > 1012)";
+                    }
+
+                    this.AppendWhereClause(where);
+                }
+            }
+        }
+
+        private void GetTableID(string criteriaQuery)
+        {
+            string tableId;
+            string stableIds = string.Empty;
+            if (this.TableName == "PHYSICIANS,MEDICAL_STAFF,EMPLOYEES" && criteriaQuery == string.Empty && this.SysSettingsGlobal.PhysicianSearchFlag)
+            {
+                using (DbReader objReader = this.DbConnection.ExecuteReader("SELECT GLOSSARY.TABLE_ID,GLOSSARY_TEXT.TABLE_NAME FROM GLOSSARY,GLOSSARY_TEXT WHERE GLOSSARY.TABLE_ID = GLOSSARY_TEXT.TABLE_ID  AND GLOSSARY.SYSTEM_TABLE_NAME IN ( 'PHYSICIANS','MEDICAL_STAFF','EMPLOYEES' ) ORDER BY GLOSSARY_TEXT.TABLE_NAME"))
+                {
+                    while (objReader.Read())
+                    {
+                        tableId = objReader.GetValue(0).ToString();
+                        stableIds = stableIds + tableId + ",";
+                    }
+                }
+
+                stableIds = stableIds[0..^1];
+                string where = "  ENTITY.ENTITY_TABLE_ID IN (" + stableIds + ")";
+                this.AppendWhereClause(where);
+            }
+        }
+
+        private void SetWhereClauseOnOrgSec()
+        {
+            bool entityAdmin = false;
+
+            if (this.IsOrgSec)
+            {
+                string sqlAdmin = "SELECT GROUP_ENTITIES FROM ORG_SECURITY INNER JOIN GROUP_MAP ON ORG_SECURITY.GROUP_ID = GROUP_MAP.SUPER_GROUP_ID INNER JOIN ORG_SECURITY_USER ON GROUP_MAP.GROUP_ID = ORG_SECURITY_USER.GROUP_ID WHERE USER_ID = " + this.userLogin.UserId;
+                using (DbReader objDBReader = this.DbConnection.ExecuteReader(sqlAdmin))
+                {
+                    while (objDBReader.Read())
+                    {
+                        entityAdmin = objDBReader["GROUP_ENTITIES"].ToString() == "<ALL>";
+                    }
+                }
+            }
+
+            if (this.IsOrgSec && !entityAdmin)
+            {
+                string where = " SEC_DEPT_EID IN (SELECT ENTITY_ID FROM ENTITY_MAP,ORG_SECURITY_USER,GROUP_MAP WHERE ORG_SECURITY_USER.GROUP_ID=GROUP_MAP.GROUP_ID AND GROUP_MAP.SUPER_GROUP_ID = ENTITY_MAP.GROUP_ID AND ORG_SECURITY_USER.USER_ID=" + this.userLogin.UserId + ")";
+                this.AppendWhereClause(where);
+            }
+        }
+
+        /// <summary>
+        /// AddEntitySupinEnitySearch.
+        /// </summary>
+        /// <param name="arrLstDisplayTables">arrLstDisplayTables.</param>
+        /// <param name="arrLstQueryTables">arrLstQueryTables.</param>
+        /// <param name="objSearchRun">objSearchRun.</param>
+        private void AddEntityChildInEnitySearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables, SearchRun objSearchRun)
+        {
+            if (objSearchRun.EntityTableRestrict == ConstGlobals.CUSTOMHIERARCHSEARCH)
+            {
+                this.tablelist.Add("GLOSSARY");
+                this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "ENTITY.ENTITY_TABLE_ID", "GLOSSARY.TABLE_ID", "GLOSSARY", " GLOSSARY.GLOSSARY_TYPE_CODE=11 ");
+            }
+
+            this.tablelist.Add("ENTITY_SUPP");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "ENTITY.ENTITY_ID", "ENTITY_SUPP.ENTITY_ID", "ENTITY_SUPP");
+            this.tablelist.Add("ENT_X_CONTACTINFO");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "ENTITY.ENTITY_ID", "ENT_X_CONTACTINFO.ENTITY_ID", "ENT_X_CONTACTINFO");
+            this.tablelist.Add("ENT_X_OPERATINGAS");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "ENTITY.ENTITY_ID", "ENT_X_OPERATINGAS.ENTITY_ID", "ENT_X_OPERATINGAS");
+            this.tablelist.Add("ADDRESS_X_PHONEINFO");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "ENTITY.ENTITY_ID", "ADDRESS_X_PHONEINFO.ENTITY_ID", "ADDRESS_X_PHONEINFO");
+            this.tablelist.Add("ENTITY_X_ADDRESSES");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "ENTITY.ENTITY_ID", "ENTITY_X_ADDRESSES.ENTITY_ID", "ENTITY_X_ADDRESSES");
+            this.tablelist.Add("ADDRESS");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "ENTITY_X_ADDRESSES.ADDRESS_ID", "ADDRESS.ADDRESS_ID", "ADDRESS");
+            this.tablelist.Add("ENTITY_X_CODELICEN");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "ENTITY.ENTITY_ID", "ENTITY_X_CODELICEN.ENTITY_ID", "ENTITY_X_CODELICEN");
+            this.tablelist.Add("ENT_ID_TYPE");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "ENTITY.ENTITY_ID", "ENT_ID_TYPE.ENTITY_ID", "ENT_ID_TYPE", " AND ENT_ID_TYPE.DELETED_FLAG = 0");
+            if (this.SysSettingsGlobal.UseEntityRole)
+            {
+                this.tablelist.Add("ENTITY_X_CATEGORY");
+                this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "ENTITY.ENTITY_ID", "ENTITY_X_CATEGORY.ENTITY_ID", "ENTITY_X_CATEGORY");
+            }
+
+            SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
+            if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "ADDRESS_X_PHONEINFO"))
+            {
+                this.phoneNumbersIncluded = true;
+            }
+
+            if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "ENTITY_X_ADDRESSES") || objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "ADDRESS"))
+            {
+                this.addressesIncluded = true;
+            }
         }
 
         private string FormatOrderBy(List<Tuple<string, string>> orderByList)

@@ -207,6 +207,15 @@ namespace Search.Application.Models
         /// The name of the search.
         /// </value>
         [JsonIgnore]
+        public long EntityTableRestrict { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the search.
+        /// </summary>
+        /// <value>
+        /// The name of the search.
+        /// </value>
+        [JsonIgnore]
         public string SearchJustFieldNames { get; set; }
 
         /// <summary>
