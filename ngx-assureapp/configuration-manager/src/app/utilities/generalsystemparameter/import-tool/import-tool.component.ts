@@ -50,12 +50,7 @@ export class ImportToolComponent implements OnInit,OnChanges, OnDestroy {
     this.parentFormGroup.get('useImportTool').valueChanges.pipe(takeUntil(this.getImportTool)).subscribe((val) => {
       if (val) {
         this.importToolFileLocationList = this.importToolFileLocationList.filter(x => x.value != '2');
-        if (this.parentFormGroup.get('useExtractTool').value) { 
           this.enableDisableControls(this.stagingArray,true);
-        }
-        else{ 
-          this.enableDisableControls(this.stagingArray,true);        
-        }
       }
        else {
         if (this.parentFormGroup.get('useExtractTool').value){
