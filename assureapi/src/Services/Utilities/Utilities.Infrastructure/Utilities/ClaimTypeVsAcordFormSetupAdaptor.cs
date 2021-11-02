@@ -1,22 +1,24 @@
 namespace Claims.BusinessAdaptor
 {
-    using System;
-    using System.IO;
-    using System.Text;
-    using System.Xml;
-    using Utilities.Infrastructure.Common;
-    using Utilities.Infrastructure.UtilitiesAdaptor;
-    using Claims.Common;
-    using Claims.ExceptionTypes;
+	using System;
+	using System.Xml;
+	using Utilities.Infrastructure.Common;
+	using Utilities.Infrastructure.UtilitiesAdaptor;
+	using Claims.Common;
+	using Claims.ExceptionTypes;
+	using Claims.Security;
+	using Microsoft.Extensions.Configuration;
+	using Claims.Models;
+	using Utilities.Infrastructure;
 
-	
+
 	/// <summary>	
 	///	This class is used to call the application layer component for ClaimTypeVsAcordFormSetup class
 	/// </summary>
-	public class ClaimTypeVsAcordFormSetupAdaptor:BusinessAdaptorBase
+	public class ClaimTypeVsAcordFormSetupAdaptor : BusinessAdaptorBase, IClaimTypeVsAcordFormSetupAdaptor
 	{
 		#region Constructor
-		public ClaimTypeVsAcordFormSetupAdaptor(){}
+		public ClaimTypeVsAcordFormSetupAdaptor() { }
 		#endregion
 
 		#region Public Function
@@ -53,31 +55,29 @@ namespace Claims.BusinessAdaptor
 		/// </param>
 		/// <param name="p_objErrOut">Error(s) encountered while executing the function</param>
 		/// <returns>Success -True or Failure -false in execution of the function</returns>
-		public bool Get(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut)
+		public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys)
 		{
-			ClaimTypeVsAcordFormSetup objFormSetup=null;			
+			ClaimTypeVsAcordFormSetup objFormSetup;
 			try
 			{
-                objFormSetup = new ClaimTypeVsAcordFormSetup(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);
-                objFormSetup.LanguageCode = base.userLogin.objUser.NlsCode; 
-				p_objXmlOut=objFormSetup.Get();
-				
+				objFormSetup = new ClaimTypeVsAcordFormSetup(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.LoginName, userLogin.ClientId, configJson, connectionStringKeys)
+				{
+					LanguageCode = userLogin.objUser.NlsCode
+				};
+				p_objXmlOut = objFormSetup.Get();
+
 				return true;
 
 			}
-			catch( RMAppException p_objException )
+			catch (RMAppException p_objException)
 			{
-				p_objErrOut.Add(p_objException,BusinessAdaptorErrorType.Error);
+				p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			catch(Exception p_objException)
-			{			
-				p_objErrOut.Add(p_objException,Globalization.GetString("ClaimTypeVsAcordFormSetupAdaptor.Get.Error", base.ClientId),BusinessAdaptorErrorType.Error);
-				return false;
-			}
-			finally
+			catch (Exception p_objException)
 			{
-				objFormSetup=null;
+				p_objErrOut.Add(p_objException, Globalization.GetString("ClaimTypeVsAcordFormSetupAdaptor.Get.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);
+				return false;
 			}
 		}
 		/// <summary>
@@ -113,31 +113,27 @@ namespace Claims.BusinessAdaptor
 		/// </param>
 		/// <param name="p_objErrOut">Error(s) encountered while executing the function</param>
 		/// <returns>Success -True or Failure -false in execution of the function</returns>
-		public bool DeleteMapping(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut)
+		public bool DeleteMapping(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys)
 		{
-			ClaimTypeVsAcordFormSetup objFormSetup=null;				
+			ClaimTypeVsAcordFormSetup objFormSetup;
 			try
 			{
 
-                objFormSetup = new ClaimTypeVsAcordFormSetup(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);			
+				objFormSetup = new ClaimTypeVsAcordFormSetup(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.LoginName, userLogin.ClientId, configJson, connectionStringKeys);
 				objFormSetup.DeleteMapping(p_objXmlIn);
-				
+
 				return true;
 
 			}
-			catch( RMAppException p_objException )
+			catch (RMAppException p_objException)
 			{
-				p_objErrOut.Add(p_objException,BusinessAdaptorErrorType.Error);
+				p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			catch(Exception p_objException)
+			catch (Exception p_objException)
 			{
-                p_objErrOut.Add(p_objException, Globalization.GetString("ClaimTypeVsAcordFormSetupAdaptor.DeleteMapping.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+				p_objErrOut.Add(p_objException, Globalization.GetString("ClaimTypeVsAcordFormSetupAdaptor.DeleteMapping.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objFormSetup=null;
 			}
 		}
 		/// <summary>
@@ -173,31 +169,27 @@ namespace Claims.BusinessAdaptor
 		/// </param>
 		/// <param name="p_objErrOut">Error(s) encountered while executing the function</param>
 		/// <returns>Success -True or Failure -false in execution of the function</returns>
-		public bool Save(XmlDocument p_objXmlIn,ref XmlDocument p_objXmlOut,ref BusinessAdaptorErrors p_objErrOut)
+		public bool Save(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, IConfiguration configJson, ConnectionStrings connectionStringKeys)
 		{
-			ClaimTypeVsAcordFormSetup objFormSetup=null;				
+			ClaimTypeVsAcordFormSetup objFormSetup;
 			try
 			{
 
-                objFormSetup = new ClaimTypeVsAcordFormSetup(connectionString, userLogin.LoginName, base.ClientId, configKeys, connectionStringKeys);			
+				objFormSetup = new ClaimTypeVsAcordFormSetup(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.LoginName, userLogin.ClientId, configJson, connectionStringKeys);
 				objFormSetup.Save(p_objXmlIn);
-				
+
 				return true;
 
 			}
-			catch( RMAppException p_objException )
+			catch (RMAppException p_objException)
 			{
-				p_objErrOut.Add(p_objException,BusinessAdaptorErrorType.Error);
+				p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
 				return false;
 			}
-			catch(Exception p_objException)
+			catch (Exception p_objException)
 			{
-                p_objErrOut.Add(p_objException, Globalization.GetString("ClaimTypeVsAcordFormSetupAdaptor.Save.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+				p_objErrOut.Add(p_objException, Globalization.GetString("ClaimTypeVsAcordFormSetupAdaptor.Save.Error", userLogin.ClientId), BusinessAdaptorErrorType.Error);
 				return false;
-			}
-			finally
-			{
-				objFormSetup=null;
 			}
 		}
 		#endregion

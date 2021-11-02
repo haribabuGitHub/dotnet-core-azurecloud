@@ -399,7 +399,7 @@ export class Global360DataService {
         }
 
         case EFieldsType.dropdown: {
-          let fieldValueObj = Object.assign({} , ...dxcFields.filter(x => x.fieldId == fieldValue)) ;
+          let fieldValueObj = fieldValue == '' ? '' : Object.assign({} , ...dxcFields.filter(x => x.fieldId == fieldValue));
           if (field.name == 'dxcfields') {
             if (!fieldValueObj) {
               error.isError = true;

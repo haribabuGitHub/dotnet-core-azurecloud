@@ -38,7 +38,7 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
   templatesStepsResponse: any;
   templateId: number = 0;
   isViewMode: boolean = false;
-  resources: any
+  resources: any;
   gridData: any[] = [];
   gridColumns: string[] = ['action', 'mappingTypeColumn', 'stepsColumn', 'dxcfieldsColumn', 'selectedValueColumn'];
   fixedControls: string[] = ['mappingType', 'steps', 'dxcfields', 'rowId']
@@ -260,6 +260,7 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
         dxcField.options = [];
         this.removeOptionalControls(event.form, event.data);
         this.previousDxcFieldValue = null;
+        this.previousStepValue = null;
         this.previousUseDefaultValue = false;
         this.cdr.detectChanges();
         break;
@@ -268,6 +269,9 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
       case EAction.EDIT: {
         this.isEdit = true;
         let shortCode: string = (event.data.mappingType as ICodes).desc.split(' ')[0];
+        if(!shortCode){
+          shortCode = (event.data.mappingType as ICodes).desc.split(' ')[1];
+        }
         this.populateStepsDxcfieldDropdown(shortCode);
         this.addControl(event, true);
         this.cdr.detectChanges();
@@ -308,12 +312,7 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
     this.dxcFieldAllOptions.push(optPleaseSelect);
     switch (shortCode.toUpperCase()) {
       case 'CON': {
-        this.steps.filter(x => x.type == 'contact').forEach(x => {
-          if (x.fieldName) {
-            this.stepsAllOptions.push({ value: x.fieldName, label: x.fieldName });
-          }
-        });
-        stepsField.options =  this.stepsAllOptions.filter(x => x.value != 'N/A');
+        stepsField.options =  this.stepsAllOptions;
         this.dxcFields.filter(x => x.childObject == true).forEach(x => {
           this.dxcFieldAllOptions.push({ value: x.fieldId, label: x.displayName });
         });
@@ -341,19 +340,20 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
 
   addControl(event: any, addData: boolean = false) {
     if (event.data['dxcfields'] || event.data['steps']) {
+      let dxcFieldObj : any;
       if(!event.data['dxcfields'].controlType){
-          event.data['dxcfields'] = event.data['dxcfields'] !== '' ? this.dxcFields.find(x => x.fieldId == event.data['dxcfields']) : '';
+        dxcFieldObj = event.data['dxcfields'] !== '' ? this.dxcFields.find(x => x.fieldId == event.data['dxcfields']) : '';
       }
       if(event.data['steps'].type){
           event.data['steps'] = event.data['steps'].fieldName;
       }
       this.removeOptionalControls(event.form, event.data);
-      if ((event.data['dxcfields'] && (event.data['dxcfields'] as DxcField).controlType.toLowerCase() == 'attachment')) {
+      if ((dxcFieldObj && dxcFieldObj.controlType.toLowerCase() == 'attachment')) {
         if (addData) {
-          this.addOptionalControl(event.data['dxcfields'], event.form, event.data);
+          this.addOptionalControl(dxcFieldObj, event.form, event.data);
         }
         else {
-          this.addOptionalControl(event.data['dxcfields'], event.form);
+          this.addOptionalControl(dxcFieldObj, event.form);
         }
       }
       else {
@@ -373,11 +373,42 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
           }
         }
         else if (event.data.steps == optUseDefault.value) {
-          if (addData) {
-            this.addOptionalControl(event.data['dxcfields'], event.form, event.data);
+          let shortCode: string = '';
+          if(this.isEdit){
+              shortCode = (event.data.mappingType as ICodes).desc.split(' ')[0];
+              if(!shortCode){
+                shortCode = (event.data.mappingType as ICodes).desc.split(' ')[1];
+              }
+          }else{
+              shortCode = event.data.mappingType.shortCode;
           }
-          else {
-            this.addOptionalControl(event.data['dxcfields'], event.form);
+          switch (shortCode.toUpperCase()) {
+            case 'CON':
+            case 'CONTACTS':
+            {
+              let selectedStepsObj = {
+                type : 'contact',
+                fieldName : optUseDefault.value
+              }
+              if (addData) {
+                this.addOptionalControl(selectedStepsObj, event.form, event.data);
+              }
+              else {
+                this.addOptionalControl(selectedStepsObj, event.form);
+              }
+              break;
+            }
+            case 'STE':
+            case 'STEPS':
+            {
+              if (addData) {
+                this.addOptionalControl(dxcFieldObj, event.form, event.data);
+              }
+              else {
+                this.addOptionalControl(dxcFieldObj, event.form);
+              }
+              break;
+            }
           }
         }
       }
@@ -394,15 +425,9 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
   registerGridValue(event) {
     let optionalColumn: IFieldsBaseProperties = (event.columns as List<IFieldsBaseProperties>).find(x => !this.fixedControls.includes(x.name));
     let selectedValue: any = '';
-    if(event.data.steps != 'N/A'){
-      event.data.steps = Object.assign({} , ...this.steps.filter(x => x.fieldName == event.data.steps));
-    }
-    event.data.dxcfields = Object.assign({} , ...this.dxcFields.filter(x => x.fieldId == event.data.dxcfields));
-
     if (optionalColumn) {
-
       if (optionalColumn.name == 'label') {
-        selectedValue = event.data['steps'].fieldName;
+        selectedValue = event.data.steps == 'N/A' ? event.data.selectedValueColumn : event.data.steps;
       }
       else {
         switch (optionalColumn.fieldType) {
@@ -429,14 +454,13 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
       }
     }
     else {
-      selectedValue = event.data.steps.fieldName;
+      selectedValue = event.data.steps;
     }
-
     let gridMapping: GridMapping = {
-      fieldId: event.data.dxcfields.fieldId,
-      useDefault: (optionalColumn && optionalColumn.name != 'label') ? true : false,
+      fieldId: event.data.dxcfields,
+      useDefault: (optionalColumn && (optionalColumn.name != 'label' || event.data['mappingTypeColumn'].split(' ')[0].toUpperCase() == 'CON')) ? true : false,
       rowId: event.data.rowId,
-      isSupplemental: event.data.dxcfields.isSupplemental,
+      isSupplemental: Object.assign({} , ...this.dxcFields.filter(x => x.fieldId == event.data.dxcfields)).isSupplemental,
       selectedValue: selectedValue,
       label: (optionalColumn && optionalColumn.name == 'label') ? event.data['label'] : '',
       mappingType: {
@@ -628,14 +652,14 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
   }
 
   stepModified(currentValue: any): boolean {
-    if(!currentValue.type){
+    if(!currentValue.type && currentValue != optUseDefault.value){
        currentValue = currentValue !== '' ? Object.assign({},...this.steps.filter(x => x.fieldName == currentValue)) : '';
     }
     if (!this.previousStepValue && !currentValue) {
       this.cdr.detectChanges();
       return false;
     }
-    if (this.previousStepValue && (this.previousStepValue.fieldName == currentValue.fieldName)) {
+    if (this.previousStepValue && currentValue && (this.previousStepValue.fieldName == currentValue.fieldName)) {
       return false;
     }
     this.previousStepValue = currentValue;
