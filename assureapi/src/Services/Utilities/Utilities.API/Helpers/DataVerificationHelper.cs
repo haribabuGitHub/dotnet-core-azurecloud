@@ -261,6 +261,10 @@
             {
                 return sysSettings.ImportToolServer + "--" + sysSettings.ImportToolUserId + "--" + sysSettings.ImportToolPassword + "--" + sysSettings.ImportToolFolder;
             }
+            else if (sysSettings.ImportToolFileLocSelection.Equals("S3(AWS Storage)", StringComparison.InvariantCultureIgnoreCase))
+            {
+                return sysSettings.ImportExtractToolAccesKey + "--" + sysSettings.ImportExtractToolBucketName + "--" + sysSettings.ImportExtractToolFilepath + "--" + sysSettings.ImportExtractToolRegion + "--" + sysSettings.ImportExtractToolSecretKey;
+            }
 
             return sysSettings.ImportToolSharedLocation;
         }

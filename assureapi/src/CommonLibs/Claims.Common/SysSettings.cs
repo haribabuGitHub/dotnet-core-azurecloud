@@ -5284,6 +5284,81 @@ namespace Claims.Settings
                 return m_sImportToolStagingDatabase;
             }
         }
+        /// <summary>
+        /// <summary>
+        ///Property to access m_sExtractToolFilepath.
+        /// </summary>
+        public string ImportExtractToolFilepath
+        {
+            get
+            {
+                string m_sExtractToolFilepath = Convert.ToString(RetrieveSystemSettings("IT_ET_S3_FILEPATH")) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_ET_S3_FILEPATH")) : string.Empty;
+                if (blnSuccess)
+                    return m_sExtractToolFilepath;
+                RaiseCastFaliure();
+                return default;
+            }
+        }
+        /// <summary>
+        /// <summary>
+        ///Property to access m_sExtractToolBucketName.
+        /// </summary>
+        public string ImportExtractToolBucketName
+        {
+            get
+            {
+                string m_sExtractToolBucketName = Convert.ToString(RetrieveSystemSettings("IT_ET_S3_BUCKET")) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_ET_S3_BUCKET")) : string.Empty;
+                if (blnSuccess)
+                    return m_sExtractToolBucketName;
+                RaiseCastFaliure();
+                return default;
+            }
+        }
+        /// <summary>
+        /// <summary>
+        ///Property to access m_sExtractToolAccesKey.
+        /// </summary>
+        public string ImportExtractToolAccesKey
+        {
+            get
+            {
+                string m_sExtractToolAccesKey = Convert.ToString(RetrieveSystemSettings("IT_ET_S3_ACCESS")) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_ET_S3_ACCESS")) : string.Empty;
+                if (blnSuccess)
+                    return m_sExtractToolAccesKey;
+                RaiseCastFaliure();
+                return m_sExtractToolAccesKey;
+            }
+        }
+        /// <summary>
+        /// <summary>
+        ///Property to access m_sExtractToolSecretKey.
+        /// </summary>
+        public string ImportExtractToolSecretKey
+        {
+            get
+            {
+                string m_sExtractToolSecretKey = (Convert.ToString(RetrieveSystemSettings("IT_ET_S3_SECRET"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_ET_S3_SECRET")) : string.Empty;
+                if (blnSuccess)
+                    return m_sExtractToolSecretKey;
+                RaiseCastFaliure();
+                return m_sExtractToolSecretKey;
+            }
+        }
+        /// <summary>
+        /// <summary>
+        ///Property to access m_sExtractToolRegion.
+        /// </summary>
+        public string ImportExtractToolRegion
+        {
+            get
+            {
+                string m_sExtractToolRegion = (Convert.ToString(RetrieveSystemSettings("IT_ET_S3_REGION"))) != string.Empty ? Convert.ToString(RetrieveSystemSettings("IT_ET_S3_REGION")) : string.Empty;
+                if (blnSuccess)
+                    return m_sExtractToolRegion;
+                RaiseCastFaliure();
+                return m_sExtractToolRegion;
+            }
+        }
 
 
         public string EvaluationModeTime

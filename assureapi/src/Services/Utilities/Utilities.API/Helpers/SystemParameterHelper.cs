@@ -895,6 +895,11 @@ namespace Utilities.API.Helpers
                         objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
                         lstItem.Add(objItem);
                         break;
+                    case "importToolFileLocationList:option2":
+                        objItem.value = 2;
+                        objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                        lstItem.Add(objItem);
+                        break;
                     default:
                         break;
                 }

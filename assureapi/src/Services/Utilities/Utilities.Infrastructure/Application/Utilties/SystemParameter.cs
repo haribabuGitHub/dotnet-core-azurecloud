@@ -363,6 +363,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 { "ImportToolFolder", "IT_SFTP_FOLDER" },
                 { "ImportToolStagingConnectionStr", "IT_STAG_CONN" },
                 { "ImportToolStagingDatabase", "IT_STAG_DB" },
+                { "ImportExtractToolFilepath","IT_ET_S3_FILEPATH" },
+                { "ImportExtractToolBucketName","IT_ET_S3_BUCKET" },
+                { "ImportExtractToolAccesKey","IT_ET_S3_ACCESS" },
+                { "ImportExtractToolSecretKey","IT_ET_S3_SECRET" },
+                { "ImportExtractToolRegion","IT_ET_S3_REGION" },
+
 
                 { "ElasticSearchLimit", "ELASTIC_LIMIT" },
                 { "ElasticIndexName", "ELASTIC_INDEX_NAME" },
