@@ -3,9 +3,16 @@ import { List } from 'immutable';
 import { GeneralsystemparameterService } from './../helper.service';
 import { Component, OnInit, Input, SimpleChanges, OnChanges, ViewChild, OnDestroy }
  from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { FormGroup, Validators } from '@angular/forms';
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
+
+enum Tab {
+  SFTP,
+  SharedPath,
+  S3,
+  NONE
+}
 
 @Component({
   selector: 'app-import-tool',
@@ -21,109 +28,106 @@ export class ImportToolComponent implements OnInit,OnChanges, OnDestroy {
   @Input() parentFormGroup: FormGroup;
   @Input() resources: { [key: string]: { description: string, type: string } };
   @Input() onLoad: boolean;
-
+  tabList = Tab;
+  fileLocation : number;
   getImportTool:  Subject<boolean> = new Subject();
   getExtractTool:  Subject<boolean> = new Subject();
   getImportToolFileLocation: Subject<boolean> = new Subject();
   importToolFileLocationList: List<any>;
-  isSFTPLocation = false;
-  isSharedLocation = false;
   checkedImport : any;
-
-  constructor(private helper: GeneralsystemparameterService) {
-
+  s3Fields:string[]=['importExtractToolFilepath','importExtractToolBucketName','importExtractToolAccesKey','importExtractToolSecretKey','importExtractToolRegion'];
+  stagingFields:string[]=['importToolStagingDatabase','importToolStagingConnectionStr'];
+  constructor(private helper: GeneralsystemparameterService) {   
    }
-
   ngOnInit() {
     if (this.parentFormGroup.get('useImportTool').value) {
       if (this.parentFormGroup.get('useExtractTool').value) {
-        this.parentFormGroup.get('importToolStagingDatabase').enable();
-        this.parentFormGroup.get('importToolStagingConnectionStr').enable();
+        this.enableDisableControls(this.stagingFields,true); 
       }
-      this.parentFormGroup.get('importToolStagingDatabase').enable();
-      this.parentFormGroup.get('importToolStagingConnectionStr').enable();  
-      this.parentFormGroup.get('importToolServer').enable();
-      this.parentFormGroup.get('importToolUserId').enable();
-      this.parentFormGroup.get('importToolPassword').enable();
-      this.parentFormGroup.get('importToolFolder').enable();
-      this.parentFormGroup.get('importToolStagingDatabase').enable();
-      this.parentFormGroup.get('importToolSharedLocation').enable();   
+      this.enableDisableControls(this.stagingFields,true);
+    }
+    else{
+      this.enableDisableControls(this.s3Fields,true);
+      this.enableDisableControls(this.stagingFields,false);
     }
     this.parentFormGroup.get('useImportTool').valueChanges.pipe(takeUntil(this.getImportTool)).subscribe((val) => {
       if (val) {
-        this.parentFormGroup.get('importToolStagingDatabase').enable();
-        this.parentFormGroup.get('importToolStagingConnectionStr').enable();      
-       } 
+        this.importToolFileLocationList = this.importToolFileLocationList.filter(x => x.value != '2');
+        this.enableDisableControls(this.stagingFields,true);
+      }
        else {
-        this.parentFormGroup.get('importToolStagingDatabase').disable();
-        this.parentFormGroup.get('importToolStagingConnectionStr').disable();
+        if (this.parentFormGroup.get('useExtractTool').value){
+          this.importToolFileLocationList = this.helper.importToolFileLocationOption;        
+          this.useImportTool.infoHide();
+          this.enableDisableControls(this.s3Fields,true);
+          this.enableDisableControls(this.stagingFields,false);
+        }
       }
     });
-
     if (this.parentFormGroup.get('useExtractTool').value) {
       if (this.parentFormGroup.get('useImportTool').value) {
-        this.parentFormGroup.get('importToolStagingDatabase').enable();
-        this.parentFormGroup.get('importToolStagingConnectionStr').enable();
-      }
-      this.parentFormGroup.get('importToolStagingDatabase').disable();
-      this.parentFormGroup.get('importToolStagingConnectionStr').disable(); 
+        this.enableDisableControls(this.stagingFields,true);
+      }    
+      this.enableDisableControls(this.s3Fields,true);
+      this.enableDisableControls(this.stagingFields,false);
     }
-
-    else {
-      this.parentFormGroup.get('importToolStagingDatabase').enable();
-      this.parentFormGroup.get('importToolStagingConnectionStr').enable();  
-      
+    else {    
+      this.enableDisableControls(this.stagingFields,true);
     }
     this.parentFormGroup.get('useExtractTool').valueChanges.pipe(takeUntil(this.getExtractTool)).subscribe((val) => {
       if (val) {
+        this.importToolFileLocationList = this.helper.importToolFileLocationOption;  
         this.checkedImport = this.parentFormGroup.get('useImportTool').value;
         if (this.checkedImport ==true) {
-          this.parentFormGroup.get('importToolStagingDatabase').enable();
-          this.parentFormGroup.get('importToolStagingConnectionStr').enable();
+          this.enableDisableControls(this.stagingFields,true);
+          this.importToolFileLocationList = this.importToolFileLocationList.filter(x => x.value != '2');
         }
         else{
-          this.parentFormGroup.get('importToolStagingDatabase').disable();
-          this.parentFormGroup.get('importToolStagingConnectionStr').disable();
-        }
-       
+          this.enableDisableControls(this.s3Fields,true);
+          this.enableDisableControls(this.stagingFields,false);
+        }      
        } 
        else {
-        this.parentFormGroup.get('importToolStagingDatabase').enable();
-        this.parentFormGroup.get('importToolStagingConnectionStr').enable();      
+        this.importToolFileLocationList = this.importToolFileLocationList.filter(x => x.value != '2'); 
+        this.enableDisableControls(this.stagingFields,true);
       }
     });
-
-    if (this.parentFormGroup.get('importToolFileLocSelection').value ==0) {
-      this.isSharedLocation = true;
-      this.isSFTPLocation = false;
-    }  else if(this.parentFormGroup.get('importToolFileLocSelection').value ==1){
-      this.isSharedLocation = false;
-      this.isSFTPLocation = true;
-    } else{
-      this.isSFTPLocation = false;
-      this.isSharedLocation = false;
-    }
     this.parentFormGroup.get('importToolFileLocSelection').valueChanges.pipe(takeUntil(this.getImportTool)).subscribe((val) => {
-       if (val ==0) {
-         this.isSFTPLocation = false;
-         this.isSharedLocation = true;
-       }else if (val == 1) {
-        this.isSFTPLocation = true;
-        this.isSharedLocation = false;
-      } else {
-        this.isSFTPLocation = false;
-        this.isSharedLocation = false;
+       if (val == this.tabList.SharedPath) {
+        this.fileLocation = this.tabList.SharedPath;
+         this.setS3Validations(false);
+       }
+       else if (val == this.tabList.SFTP) {
+        this.fileLocation = this.tabList.SFTP;
+        this.setS3Validations(false);
       }
-    });
-    this.parentFormGroup.get('useImportTool').valueChanges.pipe(takeUntil(this.getImportTool)).subscribe((val) => {
-      if (val) {
-        if (this.parentFormGroup.get('useExtractTool').value) {
-          this.parentFormGroup.get('importToolStagingDatabase').enable();
-          this.parentFormGroup.get('importToolStagingConnectionStr').enable();
-        }
-
-      } else {
-        this.useImportTool.infoHide();
+      else if (val == this.tabList.S3) {
+        this.fileLocation = this.tabList.S3;
+        this.setS3Validations(true);
+      }     
+      else {
+        this.fileLocation = this.tabList.NONE;
+        this.setS3Validations(false);
+      }
+    });   
+  }
+  enableDisableControls(enableControls, enable){
+    enableControls.forEach(element => {
+    if(enable)
+    this.parentFormGroup.get(element).enable();
+    else
+    this.parentFormGroup.get(element).disable();
+    });    
+  }
+  setS3Validations(validationRequired){
+    this.s3Fields.forEach(element => {
+      if(validationRequired){
+        this.parentFormGroup.get(element).setValidators([Validators.required]);
+        this.parentFormGroup.get(element).updateValueAndValidity();
+      }
+      else{
+        this.parentFormGroup.get(element).setValidators([]);
+        this.parentFormGroup.get(element).updateValueAndValidity();
       }
     });
   }
@@ -141,7 +145,6 @@ export class ImportToolComponent implements OnInit,OnChanges, OnDestroy {
     }
   }
   onChange(event, type) {
-
   }
 }
 

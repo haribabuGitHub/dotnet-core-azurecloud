@@ -349,6 +349,11 @@ export class GeneralsystemparameterService {
       importToolSharedLocation:[''],
       importToolStagingConnectionStr:[{ value: '', disabled: true }, Validators.required],
       importToolFolder:[''],
+      importExtractToolFilepath:[{ value: '', disabled: true }, Validators.required],
+      importExtractToolBucketName:[{ value: '', disabled: true }, Validators.required],
+      importExtractToolAccesKey:[{ value: '', disabled: true }, Validators.required],
+      importExtractToolSecretKey:[{ value: '', disabled: true }, Validators.required],
+      importExtractToolRegion:[{ value: '', disabled: true }, Validators.required],
 
 
       //execSummaryinOfflineMode: [false],

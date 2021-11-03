@@ -2165,6 +2165,51 @@ namespace Utilities.Application.Models
         public string ImportToolStagingDatabase { get; set; }
 
         /// <summary>
+        /// Gets or sets the ImportExtractToolFilepath.
+        /// </summary>
+        /// <value>
+        /// The ImportExtractToolFilepath.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ImportExtractToolFilepath']")]
+        public string ImportExtractToolFilepath { get; set; }
+
+        /// <summary>
+        /// Gets or sets the ImportExtractToolBucketName.
+        /// </summary>
+        /// <value>
+        /// The ImportExtractToolBucketName.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ImportExtractToolBucketName']")]
+        public string ImportExtractToolBucketName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the ImportExtractToolAccesKey.
+        /// </summary>
+        /// <value>
+        /// The ImportExtractToolAccesKey.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ImportExtractToolAccesKey']")]
+        public string ImportExtractToolAccesKey { get; set; }
+
+        /// <summary>
+        /// Gets or sets the ImportExtractToolSecretKey.
+        /// </summary>
+        /// <value>
+        /// The ImportExtractToolSecretKey.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ImportExtractToolSecretKey']")]
+        public string ImportExtractToolSecretKey { get; set; }
+
+        /// <summary>
+        /// Gets or sets the ImportExtractToolRegion.
+        /// </summary>
+        /// <value>
+        /// The ImportExtractToolRegion.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/form/SystemSettings/group/displaycolumn/systemcontrol[@name ='ImportExtractToolRegion']")]
+        public string ImportExtractToolRegion { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether [use Scope].
         /// </summary>
         /// <value>

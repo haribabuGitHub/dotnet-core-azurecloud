@@ -8789,6 +8789,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     sTemp = objSettings.ImportToolServer + "--" + objSettings.ImportToolUserId + "--" + objSettings.ImportToolPassword + "--" + objSettings.ImportToolFolder;
                 }
+                else if (objSettings.ImportToolFileLocSelection.Equals("S3(AWS Storage)", StringComparison.InvariantCultureIgnoreCase))
+                {
+                    sTemp = objSettings.ImportExtractToolAccesKey + "--" + objSettings.ImportExtractToolBucketName + "--" + objSettings.ImportExtractToolFilepath + "--" + objSettings.ImportExtractToolRegion + "--" + objSettings.ImportExtractToolSecretKey;
+                }
                 else
                 {
                     sTemp = objSettings.ImportToolSharedLocation;
