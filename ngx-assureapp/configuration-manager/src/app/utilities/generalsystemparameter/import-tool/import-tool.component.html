@@ -35,7 +35,7 @@
         </div>    
     </div>
     <div class="row" *ngIf="parentFormGroup.get('useImportTool').value||parentFormGroup.get('useExtractTool').value">
-      <div class="col-md-3" *ngIf="isSFTPLocation">
+      <div class="col-md-3" *ngIf="fileLocation == tabList.SFTP">
         <dxc-label id="lbl_importToolServer" [text]="resources | resource: 'lblImportToolServer'">
         </dxc-label>
         <div>
@@ -43,7 +43,7 @@
           </dxc-input-text>
         </div>
       </div>
-      <div class="col-md-3" *ngIf="isSFTPLocation">
+      <div class="col-md-3" *ngIf="fileLocation == tabList.SFTP">
         <dxc-label id="lbl_importToolUserId" [text]="resources | resource: 'lblImportToolUserId'">
         </dxc-label>
         <div>
@@ -51,7 +51,7 @@
           </dxc-input-text>
         </div>
       </div>
-      <div class="col-md-3" *ngIf="isSFTPLocation">
+      <div class="col-md-3" *ngIf="fileLocation == tabList.SFTP">
         <dxc-label id="lbl_importToolPassword" [text]="resources | resource: 'lblImportToolPassword'">
         </dxc-label>
         <div>
@@ -59,7 +59,7 @@
           </dxc-input-text>
         </div>
       </div>
-      <div class="col-md-3" *ngIf="isSFTPLocation">
+      <div class="col-md-3" *ngIf="fileLocation == tabList.SFTP">
         <dxc-label id="lbl_importToolFolder" [text]="resources | resource: 'lblImportToolFolderLocation'">
         </dxc-label>
         <div>
@@ -67,7 +67,7 @@
           </dxc-input-text>
         </div>
       </div>
-      <div class="col-md-3" *ngIf="isSFTPLocation">
+      <div class="col-md-3" *ngIf="fileLocation == tabList.SFTP">
         <dxc-label id="lbl_importToolStagingDatabase" [text]="resources | resource: 'lblImportToolStagingDatabase'" [required]="this.parentFormGroup.get('useImportTool').value">
         </dxc-label>
         <div>
@@ -76,7 +76,7 @@
           </dxc-input-text>
         </div>
       </div>
-      <div class="col-md-3" *ngIf="isSFTPLocation">
+      <div class="col-md-3" *ngIf="fileLocation == tabList.SFTP">
         <dxc-label id="lbl_importToolStagingConnectionStr" [text]="resources | resource: 'lblImportToolStagingConnectionStr'" [required]="this.parentFormGroup.get('useImportTool').value">
         </dxc-label>
         <div>
@@ -87,7 +87,7 @@
       </div>
     </div>
     <div class="row" *ngIf="!(parentFormGroup.get('useImportTool').value) && parentFormGroup.get('useExtractTool').value">
-      <div class="col-md-3" *ngIf="isS3Location">
+      <div class="col-md-3" *ngIf="fileLocation == tabList.S3">
         <dxc-label id="lbl_extractToolFilepath" [text]="resources | resource: 'lblExtractToolFilepath'"[required]="this.parentFormGroup.get('useExtractTool').value">
         </dxc-label>
         <div>
@@ -95,7 +95,7 @@
           </dxc-input-text>
         </div>
       </div>
-      <div class="col-md-3" *ngIf="isS3Location">
+      <div class="col-md-3" *ngIf="fileLocation == tabList.S3">
         <dxc-label id="lbl_extractToolBucketName" [text]="resources | resource: 'lblExtractToolBucketName'"[required]="this.parentFormGroup.get('useExtractTool').value">
         </dxc-label>
         <div>
@@ -103,7 +103,7 @@
           </dxc-input-text>
         </div>
       </div>
-      <div class="col-md-3" *ngIf="isS3Location">
+      <div class="col-md-3" *ngIf="fileLocation == tabList.S3">
         <dxc-label id="lbl_extractToolAccesKey" [text]="resources | resource: 'lblExtractToolAccesKey'" [required]="this.parentFormGroup.get('useExtractTool').value">
         </dxc-label>
         <div>
@@ -111,7 +111,7 @@
           </dxc-input-text>
         </div>
       </div>
-      <div class="col-md-3" *ngIf="isS3Location">
+      <div class="col-md-3" *ngIf="fileLocation == tabList.S3">
         <dxc-label id="lbl_extractToolSecretKey" [text]="resources | resource: 'lblExtractToolSecretKey'" [required]="this.parentFormGroup.get('useExtractTool').value">
         </dxc-label>
         <div>
@@ -119,7 +119,7 @@
           </dxc-input-text>
         </div>
       </div>
-      <div class="col-md-3" *ngIf="isS3Location">
+      <div class="col-md-3" *ngIf="fileLocation == tabList.S3">
         <dxc-label id="lbl_extractToolRegion" [text]="resources | resource: 'lblExtractToolRegion'" [required]="this.parentFormGroup.get('useExtractTool').value">
         </dxc-label>
         <div>
@@ -130,7 +130,7 @@
     </div>
     
     <div class="row" *ngIf="parentFormGroup.get('useImportTool').value||parentFormGroup.get('useExtractTool').value">
-      <div class="col-md-3" *ngIf="isSharedLocation">
+      <div class="col-md-3" *ngIf="fileLocation == tabList.SharedPath">
         <dxc-label id="lbl_importToolSharedLocation" [text]="resources | resource: 'lblImportToolSharedLocation'">
         </dxc-label>
         <div>
@@ -138,21 +138,19 @@
           </dxc-input-text>
         </div>
       </div>
-      <div class="col-md-3" *ngIf="isSharedLocation">
+      <div class="col-md-3" *ngIf="fileLocation == tabList.SharedPath">
         <dxc-label id="lbl_importToolStagingDatabase" [text]="resources | resource: 'lblImportToolStagingDatabase'" [required]="this.parentFormGroup.get('useImportTool').value">
         </dxc-label>
         <div>
-          <dxc-input-text id="importToolStagingDatabase" labelPosition="after" ariaLabelledBy="lbl_importToolStagingDatabase" [ariaRequired]="this.parentFormGroup.get('useImportTool').value"
-          formControlName="importToolStagingDatabase">
+          <dxc-input-text id="importToolStagingDatabase" labelPosition="after" [ariaRequired]="this.parentFormGroup.get('useImportTool').value" ariaLabelledBy="lbl_importToolStagingDatabase" formControlName="importToolStagingDatabase">
           </dxc-input-text>
         </div>
       </div>
-      <div class="col-md-3" *ngIf="isSharedLocation">
+      <div class="col-md-3" *ngIf="fileLocation == tabList.SharedPath">
         <dxc-label id="lbl_importToolStagingConnectionStr" [text]="resources | resource: 'lblImportToolStagingConnectionStr'" [required]="this.parentFormGroup.get('useImportTool').value">
         </dxc-label>
         <div>
-          <dxc-input-text id="importToolStagingConnectionStr" labelPosition="after" [ariaRequired]="this.parentFormGroup.get('useImportTool').value" ariaLabelledBy="lbl_importToolStagingConnectionStr" 
-           formControlName="importToolStagingConnectionStr">
+          <dxc-input-text id="importToolStagingConnectionStr" labelPosition="after" [ariaRequired]="this.parentFormGroup.get('useImportTool').value" ariaLabelledBy="lbl_importToolStagingConnectionStr" formControlName="importToolStagingConnectionStr">
           </dxc-input-text>
         </div>
       </div>
