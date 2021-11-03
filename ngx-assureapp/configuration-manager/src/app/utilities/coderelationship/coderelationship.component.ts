@@ -4,7 +4,7 @@ import { FormBuilder, FormGroup, Validators, FormControl } from "@angular/forms"
 import { List } from 'immutable';
 import { MessageService } from './../../message.service';
 import { Observable, Subscription } from 'rxjs';
-import { Button, DxcConfirmationDialogService } from '@dxc-technology/halstack-angular';
+import { Button, ConfigurationsetupService, DxcConfirmationDialogService } from '@dxc-technology/halstack-angular';
 import { MatTabGroup } from '@angular/material/tabs';
 import { MatTabHeader } from '@angular/material/tabs';
 import { MatTab } from '@angular/material/tabs/tab';
@@ -61,6 +61,7 @@ export class CodeRelationshipComponent implements OnInit {
   @ViewChild('tabs', { static: false }) tabs: MatTabGroup;
 
   constructor(public fb: FormBuilder, private codeRelationDataService: CodeRelationDataService,
+    private config: ConfigurationsetupService,
     private messageService: MessageService, private confirmationDialogService: DxcConfirmationDialogService,
   ) {
   }
@@ -103,7 +104,8 @@ export class CodeRelationshipComponent implements OnInit {
         this.toolbarList = List();
         let counter = 1;
         response._options.links.forEach(link => {
-          link.hidden = link.rel?.toLowerCase() != 'save'; link.label = link.rel?.toLowerCase();
+          link.hidden = link.rel?.toLowerCase() != 'save';
+          link.label = this.config.configservice.Resource?.save;
           link.iconName = link.rel?.toLowerCase();
           link.order = counter++;
           this.toolbarList = this.toolbarList.push(link);
