@@ -4,8 +4,8 @@
 using Claims.Models;
 using Claims.Security;
 using DataAnalytics.Application.Models;
-using DataAnalytics.Infrastructure.Interface;
 using DataAnalytics.Infrastructure.Application;
+using DataAnalytics.Infrastructure.Interface;
 
 namespace DataAnalytics.API.Helpers
 {
@@ -25,6 +25,19 @@ namespace DataAnalytics.API.Helpers
         {
             ExtractToolsOptionsetResults objExtractToolsOptionsetResults = new ExtractToolsOptionsetResults(userLogin, connectionStrings, userLogin.ClientId);
             return objExtractToolsOptionsetResults.SaveOptionset(extractToolsOptionset);
+        }
+        /// <summary>
+        /// Get Option Set.
+        /// </summary>
+        /// <param name="iOptionsetId">iOptionsetId.</param>
+        /// <param name="sTaskType">sTaskType.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <returns></returns>
+        public ExtractToolsOptionset GetOptionsetSettings(int iOptionsetId, string sTaskType, UserLogin userLogin, ConnectionStrings connectionStrings)
+        {
+            ExtractToolsOptionsetResults objExtractToolsOptionsetResults = new ExtractToolsOptionsetResults(userLogin, connectionStrings, userLogin.ClientId);
+            return objExtractToolsOptionsetResults.GetOptionSet(iOptionsetId, sTaskType);
         }
     }
 }
