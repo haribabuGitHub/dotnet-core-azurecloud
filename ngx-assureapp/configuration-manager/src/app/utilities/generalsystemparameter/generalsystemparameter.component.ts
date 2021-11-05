@@ -161,7 +161,7 @@ export class GeneralsystemparameterComponent implements OnInit, OnDestroy {
         }
         response._options.links.forEach(link => {
           link.hidden = link.rel?.toLowerCase() != 'save';
-          link.label = link.rel?.toLowerCase();
+          link.label = this.config.configservice.Resource?.save;
           link.iconName = link.rel?.toLowerCase();
           link.order = counter++;
           this.toolbarList = this.toolbarList.push(link);
