@@ -733,6 +733,7 @@ namespace Claims.CodesAPI.Helpers
                     sbSql.Append(" AND (UPPER(USER_TABLE.FIRST_NAME) LIKE '%' || UPPER(~p_sLookupString~) || '%' )");
                     break;
                 case "usertype":
+                case "groupname":
                     UserGroupsHelper userGroupsHelper = new UserGroupsHelper();
                     userGroupsHelper.GetUserTypeId(objUserLogin, lookupString, ref objUserId);
                     sbSql.Append("  AND (");
