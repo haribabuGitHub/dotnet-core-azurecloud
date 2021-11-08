@@ -8,8 +8,8 @@ import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 
 enum Tab {
-  SFTP,
   SharedPath,
+  SFTP,
   S3,
   NONE
 }
