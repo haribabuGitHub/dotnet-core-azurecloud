@@ -49,8 +49,7 @@ namespace DataAnalytics.Infrastructure.Application
         /// <param name="the object extractToolOptionset"></param>
         /// <returns>Response message</returns>
         public ApiResponse<Results> SaveOptionset(ExtractToolsOptionset extractToolOptionset)
-        {
-            DbWriter dbWriter = DbFactory.GetDbWriter(this.connectionStrings.TaskManagerDataSource);
+        {   
             string sOptionsetName = extractToolOptionset.OptionsetName;
             int iOptionsetId = extractToolOptionset.OptionSetID;
             string sJsonString = JsonConvert.SerializeObject(extractToolOptionset);
@@ -59,11 +58,7 @@ namespace DataAnalytics.Infrastructure.Application
             jObject.Property("OptionsetName").Remove();
             sJsonString = jObject.ToString();
             Optionset os = new Optionset(this.objUserLogin, this.connectionStrings, this.m_iClientId);
-
-
-            os.SaveOptionSetJson(sOptionsetName, iOptionsetId, sJsonString, "");//come back for taask type
-
-
+            os.SaveOptionSetJson(sOptionsetName, iOptionsetId, sJsonString, extractToolOptionset.ModuleName);//come back for taask type
             Results objResults = new Results();
             objResults.Message =Globalization.GetString("dataanalytics.saveoptions", m_iClientId);
             ApiResponse<Results> objTaskResponse = new ApiResponse<Results>()
