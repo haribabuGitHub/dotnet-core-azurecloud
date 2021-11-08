@@ -2,14 +2,13 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
+using Claims.Common;
+using Claims.Db;
+using Claims.Models;
 using Claims.Security;
+using DataAnalytics.Application.Models;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using DataAnalytics.Application.Models;
-using Claims.Models;
-using CCL = Claims.CoreLib;
-using Claims.Db;
-using Claims.Common;
 
 namespace DataAnalytics.Infrastructure.Application
 {
@@ -59,29 +58,14 @@ namespace DataAnalytics.Infrastructure.Application
             jObject.Property("OptionSetID").Remove();
             jObject.Property("OptionsetName").Remove();
             sJsonString = jObject.ToString();
+            Optionset os = new Optionset(this.objUserLogin, this.connectionStrings, this.m_iClientId);
 
-            dbWriter.Tables.Add("TM_OPTIONSET");
-            dbWriter.Fields.Add("OPTIONSET_NAME", sOptionsetName);
 
-            dbWriter.Fields.Add("JSON_STRING", sJsonString);
-            dbWriter.Fields.Add("DSNID", this.objUserLogin.DatabaseId);
-            dbWriter.Fields.Add("TASK_TYPE", this.GetTaskType());
-            dbWriter.Fields.Add("DTTM_LAST_RUN", null);
+            os.SaveOptionSetJson(sOptionsetName, iOptionsetId, sJsonString, "");//come back for taask type
 
-            if (iOptionsetId == 0)
-            {
-                iOptionsetId = this.GetNextOptionsetId();
-                dbWriter.Fields.Add("OPTIONSET_ID", iOptionsetId);
-            }
-            else
-            {
-                dbWriter.Where.Add("OPTIONSET_ID= " + iOptionsetId);
-            }
-
-            dbWriter.Execute();
 
             Results objResults = new Results();
-            Globalization.GetString("dataanalytics.saveoptions", m_iClientId);
+            objResults.Message =Globalization.GetString("dataanalytics.saveoptions", m_iClientId);
             ApiResponse<Results> objTaskResponse = new ApiResponse<Results>()
             {
                 Embedded = objResults
@@ -89,21 +73,17 @@ namespace DataAnalytics.Infrastructure.Application
             return objTaskResponse;
         }
         /// <summary>
-        /// The GetNextOptionsetId
+        /// Get OptionSet for Extract Tool
         /// </summary>
-        /// <returns>NextOptionsetId</returns>
-        private int GetNextOptionsetId()
+        /// <param name="iOptionsetId">iOptionsetId.</param>
+        /// <param name="sTaskType">sTaskType.</param>
+        /// <returns></returns>
+        public ExtractToolsOptionset GetOptionSet(int iOptionsetId, string sTaskType)
         {
-            return (CCL.Conversion.ConvertObjectToInt(DbFactory.ExecuteScalar(this.connectionStrings.TaskManagerDataSource, "SELECT MAX(OPTIONSET_ID) FROM TM_OPTIONSET")) + 1);
-        }
-
-        /// <summary>
-        /// The TaskType Name
-        /// </summary>
-        /// <returns>Task Type</returns>
-        private int GetTaskType()
-        {
-            return CCL.Conversion.ConvertObjectToInt(DbFactory.ExecuteScalar(this.connectionStrings.TaskManagerDataSource, "SELECT TASK_TYPE_ID FROM TM_TASK_TYPE WHERE SYSTEM_MODULE_NAME = 'MBRsettings'"));
+            Optionset os = new Optionset(this.objUserLogin, this.connectionStrings, this.m_iClientId);
+            string sJsonString = os.GetOptionsetJson(iOptionsetId, sTaskType);
+            ExtractToolsOptionset optionSet = JsonConvert.DeserializeObject<ExtractToolsOptionset>(sJsonString);
+            return optionSet;
         }
 
     }

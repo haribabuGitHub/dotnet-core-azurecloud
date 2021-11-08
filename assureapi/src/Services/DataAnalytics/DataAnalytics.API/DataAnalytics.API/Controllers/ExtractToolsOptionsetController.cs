@@ -2,15 +2,15 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
-using Microsoft.AspNetCore.Mvc;
-using System;
+using Claims.Models;
+using Claims.Security;
+using Claims.Security.Encryption;
 using DataAnalytics.Application.Models;
 using DataAnalytics.Infrastructure.Interface;
-using Claims.Models;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
-using Claims.Security;
 using Microsoft.Extensions.Primitives;
-using Claims.Security.Encryption;
+using System;
 
 namespace DataAnalytics.API.Controllers
 {
@@ -133,9 +133,21 @@ namespace DataAnalytics.API.Controllers
         /// <returns>Option Set Save Status</returns>
         [Route("", Name = "extracttoolsformsavesettings")]
         [HttpPost]        
-        public IActionResult SaveSettings([FromBody] ExtractToolsOptionset importToolOptionset)
+        public IActionResult SaveSettings([FromBody] ExtractToolsOptionset extractOptionset)
         { 
-            return Ok(this.extractToolsOptionsetHelper.SaveOptionsetSettings(importToolOptionset, this.UserLogin, this.connectionStringKeys));
+            return Ok(this.extractToolsOptionsetHelper.SaveOptionsetSettings(extractOptionset, this.UserLogin, this.connectionStringKeys));
+        }
+        /// <summary>
+        /// GetOptionSet.
+        /// </summary>
+        /// <param name="taskType">taskType.</param>
+        /// <param name="optionsetId">optionsetId.</param>
+        /// <returns></returns>
+        [Route("{tasktype}/{optionsetId}", Name = "extracttoolsformgetsettings")]
+        [HttpGet]
+        public IActionResult GetSettings(string taskType, int optionsetId)
+        {
+            return Ok(this.extractToolsOptionsetHelper.GetOptionsetSettings(optionsetId, taskType,this.UserLogin, this.connectionStringKeys));
         }
     }
 }
