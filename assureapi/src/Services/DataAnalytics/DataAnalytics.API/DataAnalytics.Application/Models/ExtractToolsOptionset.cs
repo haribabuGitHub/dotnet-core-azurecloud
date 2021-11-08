@@ -33,6 +33,12 @@ namespace DataAnalytics.Application.Models
         /// <value>
         /// The optioset field.
         /// </value>
+
+
+        public string ModuleName { get; set; }
+        /// <summary>
+        /// Gets or sets the OptionsetField Module Name
+        /// </summary>
         public List<OptionsetField> Fields { get; set; }
     }
 
