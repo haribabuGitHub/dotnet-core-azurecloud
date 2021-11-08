@@ -11,7 +11,6 @@ enum Tab {
   SharedPath,
   SFTP,
   S3,
-  NONE
 }
 
 @Component({
@@ -56,6 +55,7 @@ export class ImportToolComponent implements OnInit,OnChanges, OnDestroy {
         this.enableDisableControls(this.stagingFields,true);
       }
        else {
+        this.setStagingValidations(false);
         if (this.parentFormGroup.get('useExtractTool').value){
           this.importToolFileLocationList = this.helper.importToolFileLocationOption;        
           this.useImportTool.infoHide();
@@ -79,6 +79,7 @@ export class ImportToolComponent implements OnInit,OnChanges, OnDestroy {
         this.importToolFileLocationList = this.helper.importToolFileLocationOption;  
         this.checkedImport = this.parentFormGroup.get('useImportTool').value;
         if (this.checkedImport ==true) {
+          this.setStagingValidations(true);
           this.enableDisableControls(this.stagingFields,true);
           this.importToolFileLocationList = this.importToolFileLocationList.filter(x => x.value != '2');
         }
@@ -90,6 +91,7 @@ export class ImportToolComponent implements OnInit,OnChanges, OnDestroy {
        else {
         this.importToolFileLocationList = this.importToolFileLocationList.filter(x => x.value != '2'); 
         this.enableDisableControls(this.stagingFields,true);
+        this.setS3Validations(false);
       }
     });
     this.parentFormGroup.get('importToolFileLocSelection').valueChanges.pipe(takeUntil(this.getImportTool)).subscribe((val) => {
@@ -106,7 +108,6 @@ export class ImportToolComponent implements OnInit,OnChanges, OnDestroy {
         this.setS3Validations(true);
       }     
       else {
-        this.fileLocation = this.tabList.NONE;
         this.setS3Validations(false);
       }
     });   
@@ -118,6 +119,18 @@ export class ImportToolComponent implements OnInit,OnChanges, OnDestroy {
     else
     this.parentFormGroup.get(element).disable();
     });    
+  }
+  setStagingValidations(validationRequired){
+    this.stagingFields.forEach(element => {
+      if(validationRequired){
+        this.parentFormGroup.get(element).setValidators([Validators.required]);
+        this.parentFormGroup.get(element).updateValueAndValidity();
+      }
+      else{
+        this.parentFormGroup.get(element).setValidators([]);
+        this.parentFormGroup.get(element).updateValueAndValidity();
+      }
+    });
   }
   setS3Validations(validationRequired){
     this.s3Fields.forEach(element => {
