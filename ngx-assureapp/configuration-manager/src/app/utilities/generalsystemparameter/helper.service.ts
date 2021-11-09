@@ -617,7 +617,7 @@ set importToolFileLocationOption(val) {
 
   getsystemSectionList(resource) {
     const systemSectionList = List<any>([
-      { name: 'importtoolsmodule', title: resource.importtoolsmodule.description },
+      
       { name: 'claimsetting', title: resource.claimsetting.description },
       { name: 'generaldocumentsettingmodule', title: resource.documentsettingmodule.description },
       { name: 'emailsetting', title: resource.emailsetting.description },
@@ -649,6 +649,7 @@ set importToolFileLocationOption(val) {
       { name: 'billingmodule', title: resource.billingmodule.description },
       { name: 'casemgt', title: resource.casemgtsection.description },
       { name: 'papervision', title: resource.papervision.description },
+      { name: 'importtoolsmodule', title: resource.importtoolsmodule.description },
       { name: 'mediainterface', title: resource.mediainterface.description },
       { name: 'claimdeletion', title: resource.claimdeletion.description },
       { name: 'claimdesktop', title: resource.claimdesktop.description },
