@@ -28,6 +28,8 @@ namespace Search.Infrastructure.Helpers
     {
         private const int CLAIMSEARCH = 8000001;
         private const int FLEXIBLESEARCHCLAIM = 8100001;
+        private const int ENTITYSEARCH = 8000004;
+        private const int FLEXIBLESEARCHENTITY = 8100004;
         private readonly UserLogin userLogin;
         private readonly IConfiguration configuration;
         private readonly ConnectionStrings connectionStrings;
@@ -114,7 +116,7 @@ namespace Search.Infrastructure.Helpers
             {
                 objsearchRun.DisplayFields = objsearchRun.SearchFields;
             }
-            
+
             SearchRunObject objEmbedded = new SearchRunObject() { SearchRun = objsearchRun };
             ApiResponse<SearchRunObject> searchRunResponse = new ApiResponse<SearchRunObject>
             {
@@ -175,7 +177,7 @@ namespace Search.Infrastructure.Helpers
             else if (viewId != 0)
             {
                 bool isDynamicSearch = this.IsDynamicSearchView(viewId);
-                sSQL = !isDynamicSearch ? this.GetQueryForSearchViewDef(viewId, searchFieldItemType,  out dictParams).ToString() : this.GetQueryForDynamicSearchDefinition(viewId, out dictParams).ToString();
+                sSQL = !isDynamicSearch ? this.GetQueryForSearchViewDef(viewId, searchFieldItemType, out dictParams).ToString() : this.GetQueryForDynamicSearchDefinition(viewId, out dictParams).ToString();
                 using (DbReader objRdr = DbFactory.ExecuteReader(this.userLogin.objRiskmasterDatabase.ConnectionString, sSQL, dictParams))
                 {
                     this.GetFields(objRdr, formname, ref searchFields);
@@ -277,6 +279,11 @@ namespace Search.Infrastructure.Helpers
                 linkoptions.Add(this.GenerateLink("GET", "FETCH", "flexiblesearchrequestremplate", new { formname = searchformname }, null, "Get Flexible Search Request Template", string.Empty));
             }
 
+            if (this.userLogin.IsAllowedEx(FLEXIBLESEARCHENTITY))
+            {
+                linkoptions.Add(this.GenerateLink("GET", "FETCH", "flexiblesearchrequestremplate", new { formname = searchformname }, null, "Get Flexible Search Request Template", string.Empty));
+            }
+
             linkoptions.Add(this.GenerateLink("POST", "POST", "searchformresults", new { formname = searchformname }, schema, "Do Search", qs));
 
             var requiredFields = schema.ActualProperties.Where(x => x.Value.IsRequired).Select(x => char.ToLowerInvariant(x.Key[0]) + x.Key.Substring(1));
@@ -296,6 +303,12 @@ namespace Search.Infrastructure.Helpers
             Link oLink = this.GenerateLink("GET", "FETCH", "searchformviewdefinition", new { formname = searchformname, viewId = viewId }, null, "search-view-definition");
             linkoptions.Add(oLink);
             if (this.userLogin.IsAllowedEx(CLAIMSEARCH))
+            {
+                var schema = JsonSchema.FromType<SearchRun>();
+                linkoptions.Add(this.GenerateLink("POST", "POST", "searchformresults", new { formname = searchformname }, schema, "Do Search", string.Empty));
+            }
+
+            if (this.userLogin.IsAllowedEx(ENTITYSEARCH))
             {
                 var schema = JsonSchema.FromType<SearchRun>();
                 linkoptions.Add(this.GenerateLink("POST", "POST", "searchformresults", new { formname = searchformname }, schema, "Do Search", string.Empty));

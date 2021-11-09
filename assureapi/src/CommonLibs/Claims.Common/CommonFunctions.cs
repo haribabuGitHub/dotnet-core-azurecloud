@@ -20,7 +20,7 @@ namespace Claims.Common
     {
         private static CacheTable m_Cache = null;
 
-        public enum StorageType 
+        public enum StorageType
         {
             Temporary = 1,
             Permanent = 2
@@ -70,6 +70,56 @@ namespace Claims.Common
                 throw new RMAppException(Globalization.GetString("CommonFunctions.InsertTempFileIntoDB", p_iClientId), p_objEx);
             }
             return iRowId;
+        }
+        public static string GetPIIncludedRoles(string p_connString, string sPiParentTableName, bool bOnlyOtherRolesNeeded, bool isAddNew, bool bIncludeOrgHierarchy = false)
+        {
+
+            string sbSql = string.Empty;
+            StringBuilder sList = new StringBuilder();
+            sbSql = " SELECT G.SYSTEM_TABLE_NAME PARENT_COMPONENT, GT.TABLE_ID EXCLUDED_ID " +
+                               " FROM CODE_X_CODE CXC " +
+                               " INNER JOIN GLOSSARY G ON G.TABLE_ID = CXC.CODE1 " +
+                               " INNER JOIN GLOSSARY GT ON GT.TABLE_ID = CXC.CODE2 " +
+                               " INNER JOIN CODES C ON C.CODE_ID = CXC.REL_TYPE_CODE ";
+            if (!isAddNew)
+            {
+                sbSql = sbSql + " WHERE C.SHORT_CODE = 'RCCRT' ";
+            }
+            else
+            {
+
+                sbSql = sbSql + " WHERE C.SHORT_CODE = 'RCCRTN' ";
+            }
+            Dictionary<string, string> parms = new Dictionary<string, string>
+                        {
+                            { "SPiParentTableName", sPiParentTableName.ToUpper() },
+                        };
+
+            if (bOnlyOtherRolesNeeded)
+                sbSql = string.Concat(sbSql, " AND GT.SYSTEM_TABLE_NAME NOT IN ('EMPLOYEES', 'DRIVERS', 'MEDICAL_STAFF', 'PHYSICIANS', 'PATIENTS', 'WITNESS') ");
+
+
+
+            sbSql = string.Concat(sbSql, " AND CXC.DELETED_FLAG = 0 " +
+                            " AND UPPER(G.SYSTEM_TABLE_NAME) = ~SPiParentTableName~" +
+                            " ORDER BY G.SYSTEM_TABLE_NAME ");
+
+
+            using (DbReader objReader = DbFactory.ExecuteReader(p_connString, sbSql.ToString(), parms))
+            {
+                while (objReader.Read())
+                {
+                    if (sList.ToString() == "")
+                        sList.Append(objReader.GetValue("EXCLUDED_ID"));
+                    else
+                    {
+                        sList.Append(",");
+                        sList.Append(objReader.GetValue("EXCLUDED_ID"));
+                    }
+                }
+
+                return sList.ToString();
+            }
         }
 
         public static string HTMLCustomEncode(string inputString)
@@ -297,7 +347,7 @@ namespace Claims.Common
             }
         }
 
-        public enum CurrencyTypeSelected 
+        public enum CurrencyTypeSelected
         {
             None = 1,
             BaseCurrencyTypeSelected = 2,
@@ -306,7 +356,7 @@ namespace Claims.Common
             All = 5
         }
 
-        public enum NavFormType 
+        public enum NavFormType
         {
             None = 1,
             Reserve = 2,
@@ -343,7 +393,7 @@ namespace Claims.Common
             return script.GetMethod().DeclaringType.Assembly.ToString().Contains(Key);
         }
 
-        
+
         public static string ConvertCurrencyByShortCodeFormat(int iCurrencyCode, double dAmt, string p_sConnString, int p_iClientId)
         {
             string sRet = string.Empty;
@@ -936,7 +986,7 @@ namespace Claims.Common
             }
             return (!string.IsNullOrEmpty(sKeyId) ? sReturnMsg : p_sKeyValue);
         }
-        
+
         /// <summary>
         /// Update the error message according to the base language code 
         /// </summary>

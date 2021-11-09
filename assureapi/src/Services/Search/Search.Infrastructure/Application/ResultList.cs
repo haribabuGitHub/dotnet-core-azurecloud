@@ -9,6 +9,7 @@ namespace Search.Infrastructure.Helpers
     using System.Collections.Generic;
     using System.Text;
     using System.Text.RegularExpressions;
+    using System.Xml;
     using Claims.Cache;
     using Claims.Common;
     using Claims.Db;
@@ -63,6 +64,14 @@ namespace Search.Infrastructure.Helpers
             this.connectionStrings = connectionStrings;
             this.configuration = configuration;
         }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether this instance is Hierarchy section.
+        /// </summary>
+        /// <value>
+        /// <c>true</c> if this instance is org sec; otherwise, <c>false</c>.
+        /// </value>
+        public bool IsOrgSec { get; set; } = false;
 
         /// <summary>
         /// Searches the run.
@@ -127,7 +136,7 @@ namespace Search.Infrastructure.Helpers
         /// <param name="objSearchResultList">The object search result list.</param>
         /// <param name="isPayAdvanceSearch">isPayAdvanceSearch.</param>
         /// <param name="httpContextAccessor">HttpContextAccessor.</param>
-       /// <param name="sortOrder">sortOrder.</param>
+        /// <param name="sortOrder">sortOrder.</param>
         /// <param name="isWFSearch">isWFSearch.</param>
         /// <returns>Search Results.</returns>
         private bool DoSearch(string resultsPath, SearchRun objSearchRun, ref Results objSearchResultList, bool isPayAdvanceSearch, IHttpContextAccessor httpContextAccessor, string sortOrder, bool isWFSearch = false)
@@ -165,6 +174,12 @@ namespace Search.Infrastructure.Helpers
                         objResultListHelper.AddUnique(arrlstQueryTables, "CLAIM");
                         searchJustFieldNames = "CLAIM.EVENT_ID,CLAIM.LINE_OF_BUS_CODE,CLAIM.CLAIM_ID";
                         objResultListHelper.SetSearchQueryTable(objGetSearchJSON, arrlstQueryTables);
+
+                        break;
+                    case ConstGlobals.ENTITYSEARCH:
+                        objResultListHelper.AddUnique(arrlstQueryTables, "ENTITY");
+                        searchJustFieldNames = "ENTITY.ENTITY_ID";
+                        this.SetEntityTableRestrict(objSearchRun, objSysSettings, objCache);
 
                         break;
                 }
@@ -230,6 +245,11 @@ namespace Search.Infrastructure.Helpers
                 objSearchRun.SearchQueryFields = searchQueryFields;
                 objSearchRun.SearchJustFieldNames = searchJustFieldNames;
                 objSearchRun.Criteria = criteria;
+                if (!objSysSettings.StatusActive && objSearchRun.CatId == ConstGlobals.ENTITYSEARCH)
+                {
+                    arrlstColumnHeaders.Add(CommonFunctions.FilterBusinessMessage(Globalization.GetString("ResultList.DoSearch.lblStatus", this.objUserLogin.ClientId), this.objUserLogin.objUser.NlsCode.ToString(), this.configuration));
+                    arrlstFieldTypes.Add("textml");
+                }
 
                 string completeData = string.Empty;
                 completeData = this.CallSearches(isWFSearch, orderbylist, objSearchRun, arrlstTextSuppFields, arrlstQueryTables, arrlstDisplayTables);
@@ -247,6 +267,37 @@ namespace Search.Infrastructure.Helpers
                     objCache.Dispose();
                 }
             }
+        }
+
+        private void SetEntityTableRestrict(SearchRun objSearchRun, SysSettings objSysSettings, LocalCache objCache)
+        {
+            if (Conversion.CastToType<int>(objSearchRun.TableRestrict, out _) > 0 || Conversion.CastToType<int>(objSearchRun.TableRestrict, out _) == ConstGlobals.OrgheiSearchParm)
+            {
+                objSearchRun.EntityTableRestrict = Conversion.CastToType<int>(objSearchRun.TableRestrict, out _);
+            }
+            else if (objSearchRun.TableRestrict == "-1")
+            {
+                objSearchRun.EntityTableRestrict = Conversion.CastToType<int>(objSearchRun.TableRestrict, out _);
+            }
+            else
+            {
+                this.SetTableRestrict(objSearchRun, objSysSettings, objCache);
+            }
+        }
+
+        private void SetTableRestrict(SearchRun objSearchRun, SysSettings objSysSettings, LocalCache objCache)
+        {
+            if (!objSysSettings.UseEntityRole)
+            {
+                objSearchRun.TableRestrict = string.IsNullOrEmpty(objSearchRun.FormName) ? string.Empty : ((string.Equals(objSearchRun.FormName.ToLower(), "entity") || string.Equals(objSearchRun.FormName.ToLower(), "orghierarchy") || string.Equals(objSearchRun.FormName.ToLower(), "entitymaint")) ? string.Empty : string.Equals(objSearchRun.FormName.ToLower(), "employee") ? "EMPLOYEES" : objSearchRun.FormName);
+
+                if (!objSysSettings.PhysicianSearchFlag && objSearchRun.TableRestrict == "PHYSICIANS,MEDICAL_STAFF,EMPLOYEES")
+                {
+                    objSearchRun.TableRestrict = "PHYSICIANS";
+                }
+            }
+
+            objSearchRun.EntityTableRestrict = objCache.GetTableId(objSearchRun.TableRestrict);
         }
 
         private void SetDatabasetype(SysSettings objSysSettings)
@@ -276,6 +327,7 @@ namespace Search.Infrastructure.Helpers
                     DbConnection = dbConnection,
                     TotalRecords = Convert.ToInt64(objSearchRun.TotalRecords),
                     PrintSearch = this.printSearchResults,
+                    IsOrgSec = this.IsOrgSec,
                 };
                 switch (objSearchRun.CatId)
                 {
@@ -293,10 +345,162 @@ namespace Search.Infrastructure.Helpers
 
                         objSearchResults.DoClaimSearch(orderbylist, arrlstQueryTables, arrlstDisplayTables, ref completeData, objSearchRun);  ////Mits 18356
                         break;
+                    case ConstGlobals.ENTITYSEARCH: ////Entity search
+
+                        if (objSearchRun.TableRestrict != null)
+                        {
+                            objSearchResults.TableName = objSearchRun.TableRestrict.Trim();
+                        }
+
+                        if (objSearchRun.PiParentComp != null)
+                        {
+                            objSearchResults.PiParentComp = objSearchRun.PiParentComp;
+                        }
+
+                        if (objSearchResults.TableName == "INSURERS" || objSearchResults.TableName == "BROKER")
+                        {
+                            objSearchResults.SelOrgLevels = this.GetOHUmbrella(objSearchRun, objSearchRun.TableRestrict.Trim());
+                        }
+
+                        objSearchResults.DoEntitySearch(orderbylist, arrlstQueryTables, arrlstDisplayTables, ref completeData, objSearchRun);
+                        break;
                 }
             }
 
             return completeData;
+        }
+
+        private string GetOHUmbrella(SearchRun objSearch, string tableName)
+        {
+            string listText = string.Empty;
+            string inClause = string.Empty;
+            string[] arrFields;
+            int num;
+            ArrayList arrDeptList;
+            string all = string.Empty;
+            XmlDocument objXmlAutoCheck = new XmlDocument();
+            string strContent = RMSessionManager.GetCustomContent(this.objUserLogin.ClientId, this.configuration, this.connectionStrings);
+            if (!string.IsNullOrEmpty(strContent))
+            {
+                objXmlAutoCheck.LoadXml(strContent);
+                switch (tableName)
+                {
+                    case "INSURERS":
+                        all = objXmlAutoCheck.SelectSingleNode("//RMAdminSettings/SpecialSettings/AllInsurers").InnerText;
+                        break;
+                    case "BROKER":
+                        all = objXmlAutoCheck.SelectSingleNode("//RMAdminSettings/SpecialSettings/AllBrokers").InnerText;
+                        break;
+                }
+            }
+
+            if (all != "-1")
+            {
+                arrDeptList = new ArrayList();
+                if (objSearch.SelOrgLevels != null)
+                {
+                    listText = objSearch.SelOrgLevels;
+                }
+
+                LocalCache objCache = new LocalCache(this.objUserLogin.objRiskmasterDatabase.ConnectionString, this.objUserLogin.ClientId, this.configuration, this.connectionStrings);
+                if (listText.Trim() != string.Empty)
+                {
+                    arrFields = listText.Split(',');
+                    if (arrFields.Length > 0)
+                    {
+                        for (int i = 0; i < arrFields.Length; i++)
+                        {
+                            num = Convert.ToInt32(arrFields[i].ToString());
+                            this.EnumDepts(num, arrDeptList, objCache);
+                        }
+                    }
+                }
+
+                this.SetInCause(ref inClause, arrDeptList, objCache);
+            }
+
+            return inClause;
+        }
+
+        private void SetInCause(ref string inClause, ArrayList arrDeptList, LocalCache objCache)
+        {
+            long totalCount = 0;
+            for (int i = 0; i < arrDeptList.Count; i++)
+            {
+                if (Convert.ToInt32(arrDeptList[i]) != 0 && objCache.GetOrgTableId(Convert.ToInt32(arrDeptList[i])) <= 1008)
+                {
+                    if (totalCount > 500)
+                    {
+                        totalCount = 0;
+                        inClause += ",";
+                    }
+                    else
+                    {
+                        if (inClause.Length != 0)
+                        {
+                            inClause = inClause + ",";
+                        }
+                    }
+
+                    inClause = inClause + arrDeptList[i];
+                    totalCount = totalCount + 1;
+                }
+            }
+        }
+
+        private void EnumDepts(int entityId, ArrayList arrDeptList, LocalCache objLocalCache)
+        {
+            int deptId;
+            int enumEntityId;
+            int parentId = 0;
+            string abbr = string.Empty;
+            string searchName = string.Empty;
+            try
+            {
+                int tableId = objLocalCache.GetOrgTableId(entityId);
+                if (arrDeptList.IndexOf(entityId) < 0)
+                {
+                    arrDeptList.Add(entityId);
+                }
+
+                string orgTableName = Conversion.EntityTableIdToOrgTableName(tableId);
+                Dictionary<string, string> dicparms = new Dictionary<string, string>
+                    {
+                        { "OrgTableName", orgTableName },
+                        { "EntityId", entityId.ToString() },
+                    };
+
+                int clientIds = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(this.objUserLogin.objRiskmasterDatabase.ConnectionString, string.Format("SELECT CLIENT_EID FROM ORG_HIERARCHY WHERE {0}_EID={1}", "~OrgTableName~", "~EntityId~"), dicparms), this.objUserLogin.ClientId);
+
+                using (DbReader objDBReader = DbFactory.ExecuteReader(this.objUserLogin.objRiskmasterDatabase.ConnectionString, string.Format("SELECT DEPARTMENT_EID FROM ORG_HIERARCHY WHERE {0}_EID={1}", "~OrgTableName~", "~EntityId~"), dicparms))
+                {
+                    while (objDBReader.Read())
+                    {
+                        deptId = Convert.ToInt32(objDBReader["DEPARTMENT_EID"]);
+                        if (arrDeptList.IndexOf(deptId) < 0)
+                        {
+                            arrDeptList.Add(deptId);
+                        }
+
+                        enumEntityId = deptId;
+                        while (enumEntityId != clientIds && enumEntityId != 0)
+                        {
+                            tableId = objLocalCache.GetOrgTableId(enumEntityId);
+                            objLocalCache.GetParentOrgInfo(deptId, tableId - 1, ref abbr, ref searchName, ref parentId);
+                            if (arrDeptList.IndexOf(parentId) < 0)
+                            {
+                                arrDeptList.Add(parentId);
+                            }
+
+                            enumEntityId = parentId;
+                        }
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
         }
 
         private void SetQuickLookupCriteria(ref string criteria, SearchRun objSearchRun, Field objField, List<string> arrlstQueryTables)

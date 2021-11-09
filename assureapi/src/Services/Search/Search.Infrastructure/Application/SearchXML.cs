@@ -616,8 +616,7 @@ namespace Search.Infrastructure.Helpers
                 fields = new Field();
                 arrTableDictVal = objDataTable.Rows[cnt]["Content"].ToString().Split('~');
                 arrCurrentData = this.ReturnArrCurrentData(arrTableDictVal, ref displayOnly, ref seqNum, ref dispNum);
-
-                if ((objExp.isPayAdvanceSearch && arrCurrentData[4] == "CLAIM_NUMBER") || ((!displayOnly) && (objSearchRun.TableRestrict != string.Empty && objSearchRun.TableRestrict != "-1" && objSearchRun.TableRestrict != "-4" && objSearchRun.TableRestrict != "otherpeople") && (arrCurrentData == arrTableDictVal) && ((string.Compare(objSearchRun.FormName, "orghierarchy", true) != 0 || string.Compare(objExp.formName, "customhierarchy", true) != 0) && ((arrCurrentData[4] == "ENTITY_TABLE_ID" && objExp.arrRestrictTables.Length < 2) || arrCurrentData[4] == "PRIMARY_POLICY_FLG"))) || (arrCurrentData[0] == string.Empty) || (arrCurrentData[6] == "41"))
+                if (objExp.arrRestrictTables != null && ((objExp.isPayAdvanceSearch && arrCurrentData[4] == "CLAIM_NUMBER") || ((!displayOnly) && (objSearchRun.TableRestrict != string.Empty && objSearchRun.TableRestrict != "-1" && objSearchRun.TableRestrict != "-4" && objSearchRun.TableRestrict != "otherpeople") && (arrCurrentData == arrTableDictVal) && ((string.Compare(objSearchRun.FormName, "orghierarchy", true) != 0 || string.Compare(objExp.formName, "customhierarchy", true) != 0) && ((arrCurrentData[4] == "ENTITY_TABLE_ID" && objExp.arrRestrictTables.Length < 2) || arrCurrentData[4] == "PRIMARY_POLICY_FLG"))) || (arrCurrentData[0] == string.Empty) || (arrCurrentData[6] == "41")))
                 {
                     continue;
                 }
@@ -1057,18 +1056,21 @@ namespace Search.Infrastructure.Helpers
                 case 9: // Glossary
                     fields.CodeTable = arrCurrentData[8];
                     fields.Type = "tablelist";
+                    List<TableValue> lstTableValues = new List<TableValue>();
                     query = this.GetQueryOnRestrictTables(restrictTables, arrRestrictTables, catId, arrCurrentData);
                     using (DbReader objReader = DbFactory.ExecuteReader(this.userlogin.objRiskmasterDatabase.ConnectionString, query))
                     {
                         while (objReader.Read())
                         {
-                            TableValue tablevalues = new TableValue
-                            {
-                                TableId = objReader.GetValue(0).ToString(),
-                                TableIdText = objReader.GetValue(1).ToString(),
-                            };
-                            fields.TableValues.Add(tablevalues);
+                            TableValue tablevalues = new TableValue();
+
+                            tablevalues.TableId = objReader.GetValue(0).ToString();
+                            tablevalues.TableIdText = objReader.GetValue(1).ToString();
+
+                            lstTableValues.Add(tablevalues);
                         }
+
+                        fields.TableValues = lstTableValues;
                     }
 
                     break;
