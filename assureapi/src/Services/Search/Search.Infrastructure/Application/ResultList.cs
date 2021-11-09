@@ -289,21 +289,22 @@ namespace Search.Infrastructure.Helpers
         {
             if (!objSysSettings.UseEntityRole)
             {
-                if (string.IsNullOrEmpty(objSearchRun.FormName))
+                switch (objSearchRun.FormName.ToLower())
                 {
-                    objSearchRun.TableRestrict = string.Empty;
-                }
-                else if (string.Equals(objSearchRun.FormName.ToLower(), "entity") || string.Equals(objSearchRun.FormName.ToLower(), "orghierarchy") || string.Equals(objSearchRun.FormName.ToLower(), "entitymaint"))
-                {
-                    objSearchRun.TableRestrict = string.Empty;
-                }
-                else if (string.Equals(objSearchRun.FormName.ToLower(), "employee"))
-                {
-                    objSearchRun.TableRestrict = "EMPLOYEES";
-                }
-                else
-                {
-                    objSearchRun.TableRestrict = objSearchRun.FormName;
+                    case "":
+                        objSearchRun.TableRestrict = string.Empty;
+                        break;
+                    case "entity":
+                    case "orghierarchy":
+                    case "entitymaint":
+                        objSearchRun.TableRestrict = string.Empty;
+                        break;
+                    case "employee":
+                        objSearchRun.TableRestrict = "EMPLOYEES";
+                        break;
+                    default:
+                        objSearchRun.TableRestrict = objSearchRun.FormName;
+                        break;
                 }
 
                 if (!objSysSettings.PhysicianSearchFlag && objSearchRun.TableRestrict == "PHYSICIANS,MEDICAL_STAFF,EMPLOYEES")
