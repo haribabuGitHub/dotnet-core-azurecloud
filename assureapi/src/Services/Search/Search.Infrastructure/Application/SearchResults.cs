@@ -488,6 +488,7 @@ namespace Search.Infrastructure.Helpers
         private void GetTableID(string criteriaQuery)
         {
             string tableId;
+            StringBuilder sbtableIds = new StringBuilder();
             string stableIds = string.Empty;
             if (this.TableName == "PHYSICIANS,MEDICAL_STAFF,EMPLOYEES" && criteriaQuery == string.Empty && this.SysSettingsGlobal.PhysicianSearchFlag)
             {
@@ -496,10 +497,11 @@ namespace Search.Infrastructure.Helpers
                     while (objReader.Read())
                     {
                         tableId = objReader.GetValue(0).ToString();
-                        stableIds = stableIds + tableId + ",";
+                        sbtableIds.Append(tableId + ",");
                     }
                 }
 
+                stableIds = sbtableIds.ToString();
                 stableIds = stableIds[0..^1];
                 string where = "  ENTITY.ENTITY_TABLE_ID IN (" + stableIds + ")";
                 this.AppendWhereClause(where);

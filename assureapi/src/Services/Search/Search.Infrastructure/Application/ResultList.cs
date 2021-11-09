@@ -289,7 +289,22 @@ namespace Search.Infrastructure.Helpers
         {
             if (!objSysSettings.UseEntityRole)
             {
-                objSearchRun.TableRestrict = string.IsNullOrEmpty(objSearchRun.FormName) ? string.Empty : ((string.Equals(objSearchRun.FormName.ToLower(), "entity") || string.Equals(objSearchRun.FormName.ToLower(), "orghierarchy") || string.Equals(objSearchRun.FormName.ToLower(), "entitymaint")) ? string.Empty : string.Equals(objSearchRun.FormName.ToLower(), "employee") ? "EMPLOYEES" : objSearchRun.FormName);
+                if (string.IsNullOrEmpty(objSearchRun.FormName))
+                {
+                    objSearchRun.TableRestrict = string.Empty;
+                }
+                else if (string.Equals(objSearchRun.FormName.ToLower(), "entity") || string.Equals(objSearchRun.FormName.ToLower(), "orghierarchy") || string.Equals(objSearchRun.FormName.ToLower(), "entitymaint"))
+                {
+                    objSearchRun.TableRestrict = string.Empty;
+                }
+                else if (string.Equals(objSearchRun.FormName.ToLower(), "employee"))
+                {
+                    objSearchRun.TableRestrict = "EMPLOYEES";
+                }
+                else
+                {
+                    objSearchRun.TableRestrict = objSearchRun.FormName;
+                }
 
                 if (!objSysSettings.PhysicianSearchFlag && objSearchRun.TableRestrict == "PHYSICIANS,MEDICAL_STAFF,EMPLOYEES")
                 {
@@ -373,11 +388,11 @@ namespace Search.Infrastructure.Helpers
         private string GetOHUmbrella(SearchRun objSearch, string tableName)
         {
             string listText = string.Empty;
-            string inClause = string.Empty;
             string[] arrFields;
             int num;
             ArrayList arrDeptList;
             string all = string.Empty;
+            StringBuilder inClause = new StringBuilder();
             XmlDocument objXmlAutoCheck = new XmlDocument();
             string strContent = RMSessionManager.GetCustomContent(this.objUserLogin.ClientId, this.configuration, this.connectionStrings);
             if (!string.IsNullOrEmpty(strContent))
@@ -419,10 +434,10 @@ namespace Search.Infrastructure.Helpers
                 this.SetInCause(ref inClause, arrDeptList, objCache);
             }
 
-            return inClause;
+            return inClause.ToString();
         }
 
-        private void SetInCause(ref string inClause, ArrayList arrDeptList, LocalCache objCache)
+        private void SetInCause(ref StringBuilder inClause, ArrayList arrDeptList, LocalCache objCache)
         {
             long totalCount = 0;
             for (int i = 0; i < arrDeptList.Count; i++)
@@ -432,17 +447,18 @@ namespace Search.Infrastructure.Helpers
                     if (totalCount > 500)
                     {
                         totalCount = 0;
-                        inClause += ",";
+                        inClause.Append(",");
                     }
                     else
                     {
                         if (inClause.Length != 0)
                         {
-                            inClause = inClause + ",";
+                            inClause.Append(",");
                         }
                     }
 
-                    inClause = inClause + arrDeptList[i];
+                    inClause.Append(arrDeptList[i]);
+
                     totalCount = totalCount + 1;
                 }
             }
@@ -455,51 +471,45 @@ namespace Search.Infrastructure.Helpers
             int parentId = 0;
             string abbr = string.Empty;
             string searchName = string.Empty;
-            try
-            {
-                int tableId = objLocalCache.GetOrgTableId(entityId);
-                if (arrDeptList.IndexOf(entityId) < 0)
-                {
-                    arrDeptList.Add(entityId);
-                }
 
-                string orgTableName = Conversion.EntityTableIdToOrgTableName(tableId);
-                Dictionary<string, string> dicparms = new Dictionary<string, string>
+            int tableId = objLocalCache.GetOrgTableId(entityId);
+            if (arrDeptList.IndexOf(entityId) < 0)
+            {
+                arrDeptList.Add(entityId);
+            }
+
+            string orgTableName = Conversion.EntityTableIdToOrgTableName(tableId);
+            Dictionary<string, string> dicparms = new Dictionary<string, string>
                     {
                         { "OrgTableName", orgTableName },
                         { "EntityId", entityId.ToString() },
                     };
 
-                int clientIds = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(this.objUserLogin.objRiskmasterDatabase.ConnectionString, string.Format("SELECT CLIENT_EID FROM ORG_HIERARCHY WHERE {0}_EID={1}", "~OrgTableName~", "~EntityId~"), dicparms), this.objUserLogin.ClientId);
+            int clientIds = Conversion.ConvertObjToInt(DbFactory.ExecuteScalar(this.objUserLogin.objRiskmasterDatabase.ConnectionString, string.Format("SELECT CLIENT_EID FROM ORG_HIERARCHY WHERE {0}_EID={1}", "~OrgTableName~", "~EntityId~"), dicparms), this.objUserLogin.ClientId);
 
-                using (DbReader objDBReader = DbFactory.ExecuteReader(this.objUserLogin.objRiskmasterDatabase.ConnectionString, string.Format("SELECT DEPARTMENT_EID FROM ORG_HIERARCHY WHERE {0}_EID={1}", "~OrgTableName~", "~EntityId~"), dicparms))
+            using (DbReader objDBReader = DbFactory.ExecuteReader(this.objUserLogin.objRiskmasterDatabase.ConnectionString, string.Format("SELECT DEPARTMENT_EID FROM ORG_HIERARCHY WHERE {0}_EID={1}", "~OrgTableName~", "~EntityId~"), dicparms))
+            {
+                while (objDBReader.Read())
                 {
-                    while (objDBReader.Read())
+                    deptId = Convert.ToInt32(objDBReader["DEPARTMENT_EID"]);
+                    if (arrDeptList.IndexOf(deptId) < 0)
                     {
-                        deptId = Convert.ToInt32(objDBReader["DEPARTMENT_EID"]);
-                        if (arrDeptList.IndexOf(deptId) < 0)
+                        arrDeptList.Add(deptId);
+                    }
+
+                    enumEntityId = deptId;
+                    while (enumEntityId != clientIds && enumEntityId != 0)
+                    {
+                        tableId = objLocalCache.GetOrgTableId(enumEntityId);
+                        objLocalCache.GetParentOrgInfo(deptId, tableId - 1, ref abbr, ref searchName, ref parentId);
+                        if (arrDeptList.IndexOf(parentId) < 0)
                         {
-                            arrDeptList.Add(deptId);
+                            arrDeptList.Add(parentId);
                         }
 
-                        enumEntityId = deptId;
-                        while (enumEntityId != clientIds && enumEntityId != 0)
-                        {
-                            tableId = objLocalCache.GetOrgTableId(enumEntityId);
-                            objLocalCache.GetParentOrgInfo(deptId, tableId - 1, ref abbr, ref searchName, ref parentId);
-                            if (arrDeptList.IndexOf(parentId) < 0)
-                            {
-                                arrDeptList.Add(parentId);
-                            }
-
-                            enumEntityId = parentId;
-                        }
+                        enumEntityId = parentId;
                     }
                 }
-            }
-            catch (Exception)
-            {
-                throw;
             }
         }
 
