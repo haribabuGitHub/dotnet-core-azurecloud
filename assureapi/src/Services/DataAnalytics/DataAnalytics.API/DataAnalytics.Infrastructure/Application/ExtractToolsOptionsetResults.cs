@@ -3,7 +3,6 @@
 // </copyright>
 
 using Claims.Common;
-using Claims.Db;
 using Claims.Models;
 using Claims.Security;
 using DataAnalytics.Application.Models;
