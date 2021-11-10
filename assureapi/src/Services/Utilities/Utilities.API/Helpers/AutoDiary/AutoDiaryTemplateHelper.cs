@@ -173,53 +173,21 @@ namespace Utilities.API.Helpers.AutoDiary
         /// <param name="diaryWizardNode">The diaryWizardNode.</param>
         private static void Fill4Step(AutoDiaryInput autoDiaryInput, XmlNode diaryWizardNode)
         {
-            XmlElement objXmlSourceElement = (XmlElement)diaryWizardNode.SelectSingleNode("Escalate_Highestlevel");
-            if (objXmlSourceElement != null)
-            {
-                SetInnerText(objXmlSourceElement, autoDiaryInput.EscalateHighestlevel.ToString());
-            }
+            SetInnerText(diaryWizardNode, "Escalate_Highestlevel", autoDiaryInput.EscalateHighestlevel.ToString());
 
-            objXmlSourceElement = (XmlElement)diaryWizardNode.SelectSingleNode("Security_Mgmt_Relationship");
-            if (objXmlSourceElement != null)
-            {
-                SetInnerText(objXmlSourceElement, autoDiaryInput.SecurityRelationship ? "1" : "0");
-            }
+            SetInnerText(diaryWizardNode, "Security_Mgmt_Relationship", autoDiaryInput.SecurityRelationship ? "1" : "0");
 
-            objXmlSourceElement = (XmlElement)diaryWizardNode.SelectSingleNode("UsersNotified/UsersNotifiedIdList");
-            if (objXmlSourceElement != null)
-            {
-                SetInnerText(objXmlSourceElement, autoDiaryInput.UsersNotifiedIdList);
-            }
+            SetInnerText(diaryWizardNode, "UsersNotified/UsersNotifiedIdList", autoDiaryInput.UsersNotifiedIdList);
 
-            objXmlSourceElement = (XmlElement)diaryWizardNode.SelectSingleNode("UsersNotified/UsersNotifiedNameList");
-            if (objXmlSourceElement != null)
-            {
-                SetInnerText(objXmlSourceElement, autoDiaryInput.UsersNotifiedNameList);
-            }
+            SetInnerText(diaryWizardNode, "UsersNotified/UsersNotifiedNameList", autoDiaryInput.UsersNotifiedNameList);
 
-            objXmlSourceElement = (XmlElement)diaryWizardNode.SelectSingleNode("UsersRouted/UsersRoutedIdList");
-            if (objXmlSourceElement != null)
-            {
-                SetInnerText(objXmlSourceElement, autoDiaryInput.UsersRoutedIdList);
-            }
+            SetInnerText(diaryWizardNode, "UsersRouted/UsersRoutedIdList", autoDiaryInput.UsersRoutedIdList);
 
-            objXmlSourceElement = (XmlElement)diaryWizardNode.SelectSingleNode("UsersRouted/UsersRoutedNameList");
-            if (objXmlSourceElement != null)
-            {
-                SetInnerText(objXmlSourceElement, autoDiaryInput.UsersRoutedNameList);
-            }
+            SetInnerText(diaryWizardNode, "UsersRouted/UsersRoutedNameList", autoDiaryInput.UsersRoutedNameList);
 
-            objXmlSourceElement = (XmlElement)diaryWizardNode.SelectSingleNode("UsersRouted/ReRoutedDays");
-            if (objXmlSourceElement != null)
-            {
-                SetInnerText(objXmlSourceElement, autoDiaryInput.ReRoutedDays.ToString());
-            }
+            SetInnerText(diaryWizardNode, "UsersRouted/ReRoutedDays", autoDiaryInput.ReRoutedDays.ToString());
 
-            objXmlSourceElement = (XmlElement)diaryWizardNode.SelectSingleNode("NotificationDays");
-            if (objXmlSourceElement != null)
-            {
-                SetInnerText(objXmlSourceElement, autoDiaryInput.NotificationDays.ToString());
-            }
+            SetInnerText(diaryWizardNode, "NotificationDays", autoDiaryInput.NotificationDays.ToString());
         }
 
         /// <summary>
@@ -229,29 +197,13 @@ namespace Utilities.API.Helpers.AutoDiary
         /// <param name="diaryWizardNode">The diaryWizardNode.</param>
         private static void FillStep5(AutoDiaryInput autoDiaryInput, XmlNode diaryWizardNode)
         {
-            XmlElement objXmlSourceElement = (XmlElement)diaryWizardNode.SelectSingleNode("EstTime");
-            if (objXmlSourceElement != null)
-            {
-                SetInnerText(objXmlSourceElement, autoDiaryInput.EstimationTime.ToString());
-            }
+            SetInnerText(diaryWizardNode, "EstTime", autoDiaryInput.EstimationTime.ToString());
 
-            objXmlSourceElement = (XmlElement)diaryWizardNode.SelectSingleNode("MinsHrs");
-            if (objXmlSourceElement != null)
-            {
-                SetInnerText(objXmlSourceElement, autoDiaryInput.MinsHrs.ToString());
-            }
+            SetInnerText(diaryWizardNode, "MinsHrs", autoDiaryInput.MinsHrs.ToString());
 
-            objXmlSourceElement = (XmlElement)diaryWizardNode.SelectSingleNode("TimeAssoFlag");
-            if (objXmlSourceElement != null)
-            {
-                SetInnerText(objXmlSourceElement, autoDiaryInput.TimeAssoiated.ToString());
-            }
+            SetInnerText(diaryWizardNode, "TimeAssoFlag", autoDiaryInput.TimeAssoiated.ToString());
 
-            objXmlSourceElement = (XmlElement)diaryWizardNode.SelectSingleNode("ExportToEmailFlag");
-            if (objXmlSourceElement != null)
-            {
-                SetInnerText(objXmlSourceElement, autoDiaryInput.ExportToEmail.ToString());
-            }
+            SetInnerText(diaryWizardNode, "ExportToEmailFlag", autoDiaryInput.ExportToEmail.ToString());
         }
 
         /// <summary>
@@ -261,23 +213,11 @@ namespace Utilities.API.Helpers.AutoDiary
         /// <param name="diaryWizardNode">The diaryWizardNode.</param>
         private static void FillStep6(AutoDiaryInput autoDiaryInput, XmlNode diaryWizardNode)
         {
-            XmlElement objXmlSourceElement = (XmlElement)diaryWizardNode.SelectSingleNode("WorkActivity/WorkActivityIdList");
-            if (objXmlSourceElement != null)
-            {
-                SetInnerText(objXmlSourceElement, autoDiaryInput.WorkActivityIdList);
-            }
+            SetInnerText(diaryWizardNode, "WorkActivity/WorkActivityIdList", autoDiaryInput.WorkActivityIdList);
 
-            objXmlSourceElement = (XmlElement)diaryWizardNode.SelectSingleNode("WorkActivity/WorkActivityNameList");
-            if (objXmlSourceElement != null)
-            {
-                SetInnerText(objXmlSourceElement, autoDiaryInput.WorkActivityNameList);
-            }
+            SetInnerText(diaryWizardNode, "WorkActivity/WorkActivityNameList", autoDiaryInput.WorkActivityNameList);
 
-            objXmlSourceElement = (XmlElement)diaryWizardNode.SelectSingleNode("Instruction");
-            if (objXmlSourceElement != null)
-            {
-                SetInnerText(objXmlSourceElement, autoDiaryInput.Instruction);
-            }
+            SetInnerText(diaryWizardNode, "Instruction", autoDiaryInput.Instruction);
         }
 
         /// <summary>
@@ -288,47 +228,33 @@ namespace Utilities.API.Helpers.AutoDiary
         private static void FillStep3(XmlDocument autoDiaryDoc, AutoDiaryInput autoDiaryInput)
         {
             XmlNode sendDiariesToNode = autoDiaryDoc.SelectSingleNode("DiaryWizard/SendDiariesTo");
-            XmlElement objXmlSourceElement;
             if (sendDiariesToNode != null)
             {
-                objXmlSourceElement = (XmlElement)sendDiariesToNode.SelectSingleNode("UserCreated");
-                SetInnerText(objXmlSourceElement, autoDiaryInput.UserCreated ? "1" : "0");
+                SetInnerText(sendDiariesToNode, "UserCreated", autoDiaryInput.UserCreated ? "1" : "0");
 
-                objXmlSourceElement = (XmlElement)sendDiariesToNode.SelectSingleNode("UserModified");
-                SetInnerText(objXmlSourceElement, autoDiaryInput.UserModified ? "1" : "0");
+                SetInnerText(sendDiariesToNode, "UserModified", autoDiaryInput.UserModified ? "1" : "0");
 
-                objXmlSourceElement = (XmlElement)sendDiariesToNode.SelectSingleNode("AdjAssig");
-                SetInnerText(objXmlSourceElement, autoDiaryInput.AdjAssiged ? "1" : "0");
+                SetInnerText(sendDiariesToNode, "AdjAssig", autoDiaryInput.AdjAssiged ? "1" : "0");
 
-                objXmlSourceElement = (XmlElement)sendDiariesToNode.SelectSingleNode("AdjAssigSupervisor");
-                SetInnerText(objXmlSourceElement, autoDiaryInput.AdjAssigSupervisor ? "1" : "0");
+                SetInnerText(sendDiariesToNode, "AdjAssigSupervisor", autoDiaryInput.AdjAssigSupervisor ? "1" : "0");
 
-                objXmlSourceElement = (XmlElement)sendDiariesToNode.SelectSingleNode("SendUsersIdList");
-                SetInnerText(objXmlSourceElement, autoDiaryInput.SendUsersIdList);
+                SetInnerText(sendDiariesToNode, "SendUsersIdList", autoDiaryInput.SendUsersIdList);
 
-                objXmlSourceElement = (XmlElement)sendDiariesToNode.SelectSingleNode("SendUsersNameList");
-                SetInnerText(objXmlSourceElement, autoDiaryInput.SendUsersNameList);
+                SetInnerText(sendDiariesToNode, "SendUsersNameList", autoDiaryInput.SendUsersNameList);
 
-                objXmlSourceElement = (XmlElement)sendDiariesToNode.SelectSingleNode("SendGroupsIdList");
-                SetInnerText(objXmlSourceElement, autoDiaryInput.SendGroupsIdList);
+                SetInnerText(sendDiariesToNode, "SendGroupsIdList", autoDiaryInput.SendGroupsIdList);
 
-                objXmlSourceElement = (XmlElement)sendDiariesToNode.SelectSingleNode("SendGroupsNameList");
-                SetInnerText(objXmlSourceElement, autoDiaryInput.SendGroupsNameList);
+                SetInnerText(sendDiariesToNode, "SendGroupsNameList", autoDiaryInput.SendGroupsNameList);
 
-                objXmlSourceElement = (XmlElement)sendDiariesToNode.SelectSingleNode("GroupsNotifiedIdList");
-                SetInnerText(objXmlSourceElement, autoDiaryInput.GroupsNotifiedIdList);
+                SetInnerText(sendDiariesToNode, "GroupsNotifiedIdList", autoDiaryInput.GroupsNotifiedIdList);
 
-                objXmlSourceElement = (XmlElement)sendDiariesToNode.SelectSingleNode("GroupsNotifiedNameList");
-                SetInnerText(objXmlSourceElement, autoDiaryInput.GroupsNotifiedNameList);
+                SetInnerText(sendDiariesToNode, "GroupsNotifiedNameList", autoDiaryInput.GroupsNotifiedNameList);
 
-                objXmlSourceElement = (XmlElement)sendDiariesToNode.SelectSingleNode("GroupsRoutedIdList");
-                SetInnerText(objXmlSourceElement, autoDiaryInput.GroupsRoutedIdList);
+                SetInnerText(sendDiariesToNode, "GroupsRoutedIdList", autoDiaryInput.GroupsRoutedIdList);
 
-                objXmlSourceElement = (XmlElement)sendDiariesToNode.SelectSingleNode("GroupsRoutedNameList");
-                SetInnerText(objXmlSourceElement, autoDiaryInput.GroupsRoutedNameList);
+                SetInnerText(sendDiariesToNode, "GroupsRoutedNameList", autoDiaryInput.GroupsRoutedNameList);
 
-                objXmlSourceElement = (XmlElement)sendDiariesToNode.SelectSingleNode("Flag");
-                SetInnerText(objXmlSourceElement, autoDiaryInput.FlagValue.ToString());
+                SetInnerText(sendDiariesToNode, "Flag", autoDiaryInput.FlagValue.ToString());
             }
         }
 
@@ -361,75 +287,56 @@ namespace Utilities.API.Helpers.AutoDiary
         private static void FillStep1(XmlDocument autoDiaryDoc, AutoDiaryInput autoDiaryInput, out XmlNode diaryWizardNode)
         {
             diaryWizardNode = autoDiaryDoc.SelectSingleNode("DiaryWizard");
-            XmlElement objXmlSourceElement;
 
             // step1
             if (diaryWizardNode != null)
             {
-                objXmlSourceElement = (XmlElement)diaryWizardNode.SelectSingleNode("DefId");
-                if (objXmlSourceElement != null)
-                {
-                    SetInnerText(objXmlSourceElement, autoDiaryInput.DefinationId.ToString());
-                }
+                SetInnerText(diaryWizardNode, "DefId", autoDiaryInput.DefinationId.ToString());
 
-                objXmlSourceElement = (XmlElement)diaryWizardNode.SelectSingleNode("DiaryTemplate");
-                if (objXmlSourceElement != null)
-                {
-                    SetAttributes(objXmlSourceElement, "selectedname", autoDiaryInput.DiaryTemplateName);
-                    SetAttributes(objXmlSourceElement, "selectedid", autoDiaryInput.DiaryTemplateId.ToString());
-                }
+                SetAttributes(diaryWizardNode, "DiaryTemplate", "selectedname", autoDiaryInput.DiaryTemplateName);
+                SetAttributes(diaryWizardNode, "DiaryTemplate", "selectedid", autoDiaryInput.DiaryTemplateId.ToString());
 
-                objXmlSourceElement = (XmlElement)diaryWizardNode.SelectSingleNode("DiaryName");
-                if (objXmlSourceElement != null)
-                {
-                    SetInnerText(objXmlSourceElement, autoDiaryInput.DiaryName);
-                }
+                SetInnerText(diaryWizardNode, "DiaryName", autoDiaryInput.DiaryName);
 
-                objXmlSourceElement = (XmlElement)diaryWizardNode.SelectSingleNode("DiaryDate");
-                if (objXmlSourceElement != null)
-                {
-                    SetInnerText(objXmlSourceElement, autoDiaryInput.DiaryDate);
-                }
+                SetInnerText(diaryWizardNode, "DiaryDate", autoDiaryInput.DiaryDate);
 
-                objXmlSourceElement = (XmlElement)diaryWizardNode.SelectSingleNode("NoOfDays");
-                if (objXmlSourceElement != null)
-                {
-                    SetInnerText(objXmlSourceElement, autoDiaryInput.NumberOfDays.ToString());
-                }
+                SetInnerText(diaryWizardNode, "NoOfDays", autoDiaryInput.NumberOfDays.ToString());
 
-                objXmlSourceElement = (XmlElement)diaryWizardNode.SelectSingleNode("PriorityLevel");
-                if (objXmlSourceElement != null)
-                {
-                    SetAttributes(objXmlSourceElement, "selectedid", autoDiaryInput.PriorityLevel.ToString());
-                }
+                SetAttributes(diaryWizardNode, "PriorityLevel", "selectedid", autoDiaryInput.PriorityLevel.ToString());
 
-                objXmlSourceElement = (XmlElement)diaryWizardNode.SelectSingleNode("DefIndex");
-                if (objXmlSourceElement != null)
-                {
-                    SetInnerText(objXmlSourceElement, autoDiaryInput.DefinationIndex.ToString());
-                }
+                SetInnerText(diaryWizardNode, "DefIndex", autoDiaryInput.DefinationIndex.ToString());
             }
         }
 
         /// <summary>
-        /// Set inner text.
+        /// Set Inner Text.
         /// </summary>
-        /// <param name="objXmlSourceElement">XmlSourceElement Object.</param>
-        /// <param name="value">Value.</param>
-        private static void SetInnerText(XmlElement objXmlSourceElement, string value)
+        /// <param name="node">The node.</param>
+        /// <param name="path">The Path.</param>
+        /// <param name="value">The Value.</param>
+        private static void SetInnerText(XmlNode node, string path, string value)
         {
-            objXmlSourceElement.InnerText = value;
+            XmlElement objXmlSourceElement = (XmlElement)node.SelectSingleNode(path);
+            if (objXmlSourceElement is object)
+            {
+                objXmlSourceElement.InnerText = value;
+            }
         }
 
         /// <summary>
         /// Set Attributes.
         /// </summary>
-        /// <param name="objXmlSourceElement">XmlSourceElement Object.</param>
-        /// <param name="attributeName">attributeName.</param>
-        /// <param name="value">Value.</param>
-        private static void SetAttributes(XmlElement objXmlSourceElement, string attributeName, string value)
+        /// <param name="node">The Node.</param>
+        /// <param name="path">The Path.</param>
+        /// <param name="attributeName">The Attribute Names.</param>
+        /// <param name="value">The Value.</param>
+        private static void SetAttributes(XmlNode node, string path, string attributeName, string value)
         {
-            objXmlSourceElement.Attributes[attributeName].Value = value;
+            XmlElement objXmlSourceElement = (XmlElement)node.SelectSingleNode(path);
+            if (objXmlSourceElement is object)
+            {
+                objXmlSourceElement.Attributes[attributeName].Value = value;
+            }
         }
     }
 }
