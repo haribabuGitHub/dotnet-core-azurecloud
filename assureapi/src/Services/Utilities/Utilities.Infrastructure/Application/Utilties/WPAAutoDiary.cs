@@ -12,20 +12,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 	/// <summary>
 	///Purpose :   WPA Auto Diary Setup List Form 
 	/// </summary>
-	public class WPAAutoDiary : UtilitiesUIListBase 
+	public class WpaAutoDiary : UtilitiesUIListBase 
 	{
 		/// <summary>
 		/// String array for database field mapping
 		/// </summary>
-		private string[,] arrFields = {
+		private readonly string[,] arrFields = {
 			{"AutoName","AUTO_NAME"}
 			};
-        private int m_iClientId = 0;
+        private readonly int m_iClientId = 0;
 		/// <summary>
 		/// Default constructor with connection string
 		/// </summary>
 		/// <param name="p_sConnString">Connection String</param>
-        public WPAAutoDiary(string p_sConnString, int p_iClientId, UserLogin p_UserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys) : base(p_sConnString, p_iClientId, p_UserLogin, configJson, ConnectionStringKeys)
+        public WpaAutoDiary(string p_sConnString, int p_iClientId, UserLogin p_UserLogin, IConfiguration configJson, ConnectionStrings ConnectionStringKeys) : base(p_sConnString, p_iClientId, p_UserLogin, configJson, ConnectionStringKeys)
 		{
             m_iClientId = p_iClientId;
 			ConnectString = p_sConnString;
@@ -67,20 +67,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 		/// <summary>
 		/// Deletes a particular Auto Diary Definition
 		/// </summary>
-		/// <param name="p_objXmlDoc">Input xml document</param>
 		/// <returns>Returns the list</returns>
-		public void Delete(XmlDocument p_objXmlDoc)
+		public void Delete(int AutoDiaryId)
 		{
 			int iAutoId=0;
 			DbConnection objConn = null;
 			DbTransaction objTran=null;
-			DbCommand objCommand=null;
-			XmlElement objElm=null;
+			DbCommand objCommand;
 			try
 			{
-				objElm = (XmlElement) p_objXmlDoc.SelectSingleNode("//AutoDiaryId");
-				if(objElm!=null)
-					iAutoId = Conversion.ConvertStrToInteger(objElm.InnerText);
+				iAutoId = AutoDiaryId;
 					if(iAutoId>0)
 					{						
 						objConn = DbFactory.GetDbConnection(base.ConnectString);
@@ -116,14 +112,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 				if(objConn != null)
 				{
 					objConn.Dispose();
-					objConn = null;
 				}
-				if(objTran!=null)
+				if (objTran!=null)
 				{
 					objTran.Dispose();
-					objTran=null;
 				}
-				objCommand=null;
 			}
 		}
 	}
