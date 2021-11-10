@@ -365,7 +365,7 @@ namespace Utilities.API.Helpers
                 "localization" => objHelper.GetSecuritySettings(LOCALIZATION, 1, userLogin.ClientId, userLogin),
                 "jurispreparerinfo" => objHelper.GetSecuritySettings(JURISPPREPARERFUNCID, 1, userLogin.ClientId, userLogin),
                 "flmaxrate" => objHelper.GetSecuritySettings(FLMAXRATEFUNCID, 1, userLogin.ClientId, userLogin),
-				"autodiary" => objHelper.GetSecuritySettings(AUTODIARYFUNCID, 1, userLogin.ClientId, userLogin),
+                "autodiary" => objHelper.GetSecuritySettings(AUTODIARYFUNCID, 1, userLogin.ClientId, userLogin),
                 "exchangeratesetup" => objSettings.UseMultiCurrency == -1 && objHelper.GetSecuritySettings(EXCHNAGERATEFUNCID, 1, userLogin.ClientId, userLogin),
                 "occurenceparameter" => objHelper.GetSecuritySettings(OPSFUNCID, 1, userLogin.ClientId, userLogin),
                 "froipreparerinfo" => objHelper.GetSecuritySettings(FROIPPREPARERFUNCID, 1, userLogin.ClientId, userLogin),
