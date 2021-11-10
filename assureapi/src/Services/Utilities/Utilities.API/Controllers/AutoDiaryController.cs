@@ -111,7 +111,7 @@ namespace Utilities.API.Controllers
         /// <param name="autoDiaryId">autoDiary Id.</param>
         /// <param name="autoDiaryInput">The  autoDiaryInput object.</param>
         /// <returns>Update auto diary.</returns>
-        [Route("{autoDiaryId:int}", Name = "_edit")]
+        [Route("{autoDiaryId:int}", Name = "autodiary_edit")]
         [HttpPut]
 
         [ModuleAuthorize(permissionType: "update")]
