@@ -155,7 +155,7 @@ namespace Utilities.API.Helpers
 		/// <summary>
         /// AutoDiary Func Id.
         /// </summary>
-        private const int AUTODIARYFUNCID = 724500;
+        private const int AUTODIARYFUNCID = 724600;
 
         /// <summary>
         /// System Admintables Func Id.
