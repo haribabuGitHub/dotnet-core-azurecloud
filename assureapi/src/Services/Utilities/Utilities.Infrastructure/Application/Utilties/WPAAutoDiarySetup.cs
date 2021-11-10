@@ -17,7 +17,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     /// <summary>
     ///Purpose :   WPA Auto Diary Setup Wizard Form 
     /// </summary>
-    public class WPAAutoDiarySetup
+    public class WpaAutoDiarySetup
     {
         private static Dictionary<string, Dictionary<string, string>> xFilters = null;
 
@@ -51,7 +51,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <summary>
         /// Private variable for connection string
         /// </summary>
-        readonly string m_sConnStr = "";
+        readonly string m_sConnStr;
 
         /// <summary>
         /// Dsn Id
@@ -76,12 +76,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="p_sUser">User Name</param>
         /// <param name="p_sPwd">Password</param>
         /// <param name="p_sDsn">Dsn Name</param>
-        public WPAAutoDiarySetup(string p_sUser, string p_sPwd, string p_sDsn, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
+        public WpaAutoDiarySetup(string p_sUser, string p_sPwd, string p_sDsn, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys, UserLogin userLogin)
         {
             objInfoSet = new InfoSetting();
             objInfoDef = new InfoDefinition();
             m_iClientId = p_iClientId;
-            objUserLogin = new UserLogin(p_sUser, p_sPwd, p_sDsn, m_iClientId, configJson, ConnectionStringKeys);
+            objUserLogin = userLogin;
             m_sConnStr = objUserLogin.objRiskmasterDatabase.ConnectionString;
             m_iDbType = (int)objUserLogin.objRiskmasterDatabase.DbType;
             m_iDsnId = objUserLogin.objRiskmasterDatabase.DataSourceId;
@@ -181,7 +181,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (iDefId > 0)
                     LoadInfoSet(p_objXmlDoc, iDefId);
 
-                if (!(objInfoSet.Index > 0))
+                if (objInfoSet.Index <= 0)
                     LoadInfoDef(p_objXmlDoc, -1);
 
                 objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//DiaryTemplate/level[@value='" + objInfoSet.Index + "']");
@@ -247,14 +247,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private void CreateElementone(int iDefId, ref XmlDocument p_objXmlDoc)
         {
-            XmlElement objNewElm = null;
-            XmlElement objAvlFltrs = null;
-
-            objAvlFltrs = (XmlElement)p_objXmlDoc.SelectSingleNode("//Filters/AvlFilters");
-
+            XmlElement objAvlFltrs = (XmlElement)p_objXmlDoc.SelectSingleNode("//Filters/AvlFilters");
             for (int iCtr = 0; iCtr <= objInfoDef.NumFilters - 1; iCtr++)
             {
-                objNewElm = p_objXmlDoc.CreateElement("level");
+                XmlElement objNewElm = p_objXmlDoc.CreateElement("level");
                 objNewElm.SetAttribute("templateid", objInfoDef.FilterDef[iCtr].TemplateId.ToString());
                 objNewElm.SetAttribute("id", objInfoDef.FilterDef[iCtr].ID.ToString());
                 objNewElm.SetAttribute("name", objInfoDef.FilterDef[iCtr].Name);
@@ -279,11 +275,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private void CheckUser(DataSet objDs, string flag, XmlElement objElm, ref XmlDocument p_objXmlDoc)
         {
             string[] arrStrng = null;
+            string sTempId = string.Empty;
             string sTempName = string.Empty;
-            string sTempId = "";
-            XmlElement objNewElm = null;
-            sTempId = string.Empty;
-            sTempName = string.Empty;
             arrStrng = objInfoSet.SendUsers.Split(',');
             for (int iCtr = 0; iCtr <= arrStrng.Length - 2; iCtr++)
             {
@@ -291,10 +284,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objDs.Tables[0].DefaultView.RowFilter = "DSNID = " + m_iDsnId + " AND USER_ID=" + arrStrng[iCtr];
                 if (objDs.Tables[0].DefaultView.Count > 0)
                 {
-                    sTempName = sTempName + objDs.Tables[0].DefaultView[0]["LOGIN_NAME"].ToString() + "|";
-                    objNewElm = p_objXmlDoc.CreateElement("level");
+                    sTempName = $"{sTempName}{objDs.Tables[0].DefaultView[0]["LOGIN_NAME"]}|";
+                    XmlElement objNewElm = p_objXmlDoc.CreateElement("level");
                     objNewElm.SetAttribute("id", arrStrng[iCtr]);
-                    sTempId = sTempId + arrStrng[iCtr] + "|";
+                    sTempId = $"{sTempId}{arrStrng[iCtr]}|";
                     objNewElm.SetAttribute("type", flag);
                     objNewElm.SetAttribute("name", objDs.Tables[0].DefaultView[0]["LOGIN_NAME"].ToString());
                     objElm.AppendChild(objNewElm);
@@ -312,11 +305,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private void CheckGroup(DataSet objDsGroups, string flag, XmlElement objElm, ref XmlDocument p_objXmlDoc)
         {
             string[] arrStrng = null;
-            string sTempName = string.Empty;
-            string sTempId = "";
             XmlElement objNewElm = null;
-            sTempId = string.Empty;
-            sTempName = string.Empty;
+            string sTempId = string.Empty;
+            string sTempName = string.Empty;
             arrStrng = objInfoSet.SendGroups.Split(',');
             for (int iCtr = 0; iCtr <= arrStrng.Length - 2; iCtr++)
             {
@@ -328,10 +319,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objDsGroups.Tables[0].DefaultView.Count > 0)
                 {
 
-                    sTempId = sTempId + arrStrng[iCtr] + "|";
+                    sTempId = $"{sTempId}{arrStrng[iCtr]}|";
 
                     objNewElm.SetAttribute("name", objDsGroups.Tables[0].DefaultView[0]["GROUP_NAME"].ToString());
-                    sTempName = sTempName + objDsGroups.Tables[0].DefaultView[0]["GROUP_NAME"].ToString() + "|";
+                    sTempName = $"{sTempName}{objDsGroups.Tables[0].DefaultView[0]["GROUP_NAME"]}|";
                 }
                 objElm.AppendChild(objNewElm);
             }
@@ -347,9 +338,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private void CreateXMLDoc(ref XmlDocument p_objXmlDoc)
         {
-
-            string sSecDsn = "";
-            sSecDsn = connectionStrings.RMXSecurity;
+            string sSecDsn = connectionStrings.RMXSecurity;
             XmlElement objElm = null;
 
             using (DataSet objDs = DbFactory.GetDataSet(sSecDsn, "SELECT * FROM USER_DETAILS_TABLE", m_iClientId))
@@ -453,23 +442,21 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private void CreateElementActivities(ref XmlDocument p_objXmlDoc)
         {
             string[] arrStrng = null;
-            string sTempName = string.Empty;
-            string sTempId = "";
             XmlElement objNewElm = null;
             XmlElement objElm = null;
             objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//WorkActivity/WorkActivityLevelList");
             if (objInfoSet.Activities != null)
             {
-                sTempId = string.Empty;
-                sTempName = string.Empty;
+                string sTempId = string.Empty;
+                string sTempName = string.Empty;
                 arrStrng = objInfoSet.Activities.Split(',');
                 for (int iCtr = 0; iCtr <= arrStrng.Length - 2; iCtr++)
                 {
                     objNewElm = p_objXmlDoc.CreateElement("level");
                     objNewElm.SetAttribute("id", arrStrng[iCtr].Substring(0, arrStrng[iCtr].IndexOf("|")));
-                    sTempId = sTempId + arrStrng[iCtr].Substring(0, arrStrng[iCtr].IndexOf("|")) + "|";
+                    sTempId = $"{sTempId}{arrStrng[iCtr].Substring(0, arrStrng[iCtr].IndexOf("|"))}|";
                     objNewElm.SetAttribute("name", arrStrng[iCtr].Substring(arrStrng[iCtr].IndexOf("|") + 1, arrStrng[iCtr].Length - arrStrng[iCtr].IndexOf("|") - 1));
-                    sTempName = sTempName + arrStrng[iCtr].Substring(arrStrng[iCtr].IndexOf("|") + 1, arrStrng[iCtr].Length - arrStrng[iCtr].IndexOf("|") - 1) + "|";
+                    sTempName = $"{sTempName}{arrStrng[iCtr].Substring(arrStrng[iCtr].IndexOf("|") + 1, arrStrng[iCtr].Length - arrStrng[iCtr].IndexOf("|") - 1)}|";
                     objElm.AppendChild(objNewElm);
                 }
                 if (sTempId.Length > 0)
@@ -556,16 +543,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private void CreateSelFltrs(ref XmlDocument p_objXmlDoc)
         {
-            XmlElement objNewElm = null;
-            XmlElement objFltrElm = null;
-            XmlElement objSelFltrs = null;
-            objSelFltrs = (XmlElement)p_objXmlDoc.SelectSingleNode("//Filters/SelectedFilters");
+            XmlElement objSelFltrs = (XmlElement)p_objXmlDoc.SelectSingleNode("//Filters/SelectedFilters");
             for (int iCtr = 0; iCtr <= objInfoSet.NumFilters - 1; iCtr++)
             {
-                objFltrElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//Filters/AvlFilters/level[@id='" + objInfoSet.FilterSet[iCtr].Number + "']");
+                XmlElement objFltrElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//Filters/AvlFilters/level[@id='" + objInfoSet.FilterSet[iCtr].Number + "']");
                 if (objFltrElm != null)
                 {
-                    objNewElm = p_objXmlDoc.CreateElement("level");
+                    XmlElement objNewElm = p_objXmlDoc.CreateElement("level");
                     objNewElm.SetAttribute("id", objFltrElm.GetAttribute("id"));
                     objNewElm.SetAttribute("templateid", objInfoSet.Index.ToString());
                     objNewElm.SetAttribute("name", objFltrElm.GetAttribute("name"));
@@ -588,50 +572,40 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         private void CreateElement(ref XmlDocument p_objXmlDoc, int iDefId)
         {
             XmlElement objElm = null;
-            string sTempName = string.Empty;
-            try
+            if (iDefId > 0)
             {
-                if (iDefId > 0)
-                {
 
-                    CreateSelFltrs(ref p_objXmlDoc);
+                CreateSelFltrs(ref p_objXmlDoc);
 
-                    CreateElementobj(ref p_objXmlDoc);
-                }
-
-                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SendDiariesTo/EventSuppUser");
-                if (objElm != null)
-                {
-                    objElm.InnerText = (objInfoSet.SendSuppField == -1 || objInfoSet.SendSuppField == 1) ? "1" : "0";
-
-                }
-
-                string sPrevious = string.Empty;
-                bool bLastItemRequired = false;
-                Dictionary<string, string> temp = null;
-                XmlNodeList(ref p_objXmlDoc, out sPrevious, out bLastItemRequired, out temp);
-
-                objElm = p_objXmlDoc.SelectSingleNode("//Filters/*/level") as XmlElement;
-
-                if (objElm != null && objElm.HasAttribute("templateid") && bLastItemRequired == true)
-                {
-
-                    Dictionary<string, string> temp4 = new Dictionary<string, string>();
-                    foreach (KeyValuePair<string, string> kv in temp)
-                    {
-                        temp4.Add(kv.Key, kv.Value);
-                    }
-                    Filters.Add(sPrevious, temp4);
-
-                }
+                CreateElementobj(ref p_objXmlDoc);
             }
-            catch (Exception)
+
+            objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SendDiariesTo/EventSuppUser");
+            if (objElm != null)
             {
-                throw;
+                objElm.InnerText = (objInfoSet.SendSuppField == -1 || objInfoSet.SendSuppField == 1) ? "1" : "0";
+
+            }
+
+            string sPrevious = string.Empty;
+            XmlNodeList(ref p_objXmlDoc, out sPrevious, out bool bLastItemRequired, out Dictionary<string, string> temp);
+
+            objElm = p_objXmlDoc.SelectSingleNode("//Filters/*/level") as XmlElement;
+
+            if (objElm != null && objElm.HasAttribute("templateid") && bLastItemRequired)
+            {
+
+                Dictionary<string, string> temp4 = new Dictionary<string, string>();
+                foreach (KeyValuePair<string, string> kv in temp)
+                {
+                    temp4.Add(kv.Key, kv.Value);
+                }
+                Filters.Add(sPrevious, temp4);
+
             }
         }
 
-        private void SaveobjElements(MultiParamsStruct multiparameters, ref XmlDocument p_objXmlDoc)
+        private void SaveobjElements(ref MultiParamsStruct multiparameters, ref XmlDocument p_objXmlDoc)
         {
             XmlElement objElm = null;
 
@@ -689,17 +663,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     multiparameters.iRowId = Claims.Common.Utilities.GetNextUID(m_sConnStr, "WPA_AUTO_SET", m_iClientId);
                 }
             }
-            catch (Exception)
-            {
-                throw;
-            }
             finally
             {
                 objElm = null;
             }
         }
 
-        private void SaveobjElement(MultiParamsStruct multiparameters, ref XmlDocument p_objXmlDoc)
+        private void SaveobjElement(ref MultiParamsStruct multiparameters, ref XmlDocument p_objXmlDoc)
         {
             XmlElement objElm = null;
             try
@@ -747,18 +717,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objElm != null)
                     multiparameters.iSendAdjSupervisor = Conversion.ConvertStrToInteger(objElm.InnerText);
 
-                SaveobjElements(multiparameters, ref p_objXmlDoc);
+                SaveobjElements(ref multiparameters, ref p_objXmlDoc);
 
             }
-            catch (Exception)
+            catch (Exception p_objEx)
             {
-                throw;
+                throw new RMAppException(Globalization.GetString("WPAAutoDiarySetup.Save.Err", m_iClientId), p_objEx);
             }
-            finally
-            {
-                objElm = null;
-            }
-
         }
 
 
@@ -769,9 +734,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>Saved xml document</returns>
         public XmlDocument Save(XmlDocument p_objXmlDoc)
         {
-            DbCommand objCommand = null;
             DbTransaction objTran = null;
-            XmlNodeList objNodLst = null;
             string[] arrIds;
             string[] arrNames;
             MultiParamsStruct multiparameters = new MultiParamsStruct();
@@ -801,11 +764,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             multiparameters.sInstruct = "";
             multiparameters.sProcDt = "";
             multiparameters.sSendSupName = "";
+            XmlNodeList objNodLst;
+            DbCommand objCommand;
             try
             {
-                SaveobjElement(multiparameters, ref p_objXmlDoc);
+                SaveobjElement(ref multiparameters, ref p_objXmlDoc);
                 using (DbConnection objConn = DbFactory.GetDbConnection(m_sConnStr))
                 {
+                    objConn.Open();
                     objCommand = objConn.CreateCommand();
                     objCommand.CommandText = "DELETE FROM WPA_AUTO_SET WHERE AUTO_ROW_ID = " + multiparameters.iRowId;
                     objCommand.ExecuteNonQuery();
@@ -904,11 +870,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 if (objTran != null)
                 {
                     objTran.Dispose();
-                    objTran = null;
                 }
-
-                objNodLst = null;
-                objCommand = null;
             }
         }
 
@@ -1010,7 +972,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     if (objRdr != null && objRdr.Read())
                     {
-                        WPAAUTO objAuto = new WPAAUTO(m_sConnStr);
                         LoadInfoDef(p_objXml, objRdr.GetInt32("DEF_INDEX"));
                         objInfoSet.Name = objRdr.GetString("AUTO_NAME");
                         p_objXml.SelectSingleNode("//DiaryName").InnerText = objRdr.GetString("AUTO_NAME");
@@ -1054,14 +1015,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 }
 
                 objInfoSet.NumFilters = iFilter;
+                StringBuilder activitieNames = new StringBuilder();
                 using (DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, "SELECT * FROM WPA_AUTO_ACT WHERE AUTO_ID = " + p_ID))
                 {
                     if (objRdr != null)
                     {
                         while (objRdr.Read())
                         {
-                            objInfoSet.Activities += objRdr.GetInt32("ACTIVITY_CODE") + "|" + objRdr.GetString("ACTIVITY_TEXT") + ",";
+                            activitieNames.Append(objRdr.GetInt32("ACTIVITY_CODE") + "|" + objRdr.GetString("ACTIVITY_TEXT") + ",");
                         }
+                        objInfoSet.Activities = activitieNames.ToString();
                     }
                 }
                 //Get Activities
@@ -1111,7 +1074,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        private void LoadInfoDefMultiparam(MultiParamStruct multiparam, XmlDocument p_objXml, string sLine, int p_ID, ref int iInfoNum, ref XmlElement objNewTmplate)
+        private void LoadInfoDefMultiparam(ref MultiParamStruct multiparam, XmlDocument p_objXml, string sLine, int p_ID, ref int iInfoNum, ref XmlElement objNewTmplate)
         {
 
             if (p_ID > 0)
@@ -1157,7 +1120,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        private bool LoadInfoFile(MultiParamStruct multiparam, XmlDocument p_objXml, string sLine, int p_ID, XmlElement objTmplate, ref int iInfoNum, ref XmlElement objNewTmplate)
+        private bool LoadInfoFile(ref MultiParamStruct multiparam, XmlDocument p_objXml, string sLine, int p_ID, XmlElement objTmplate, ref int iInfoNum, ref XmlElement objNewTmplate)
         {
             if (sLine.Substring(0, 1) == "[")
             {
@@ -1172,14 +1135,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     if (multiparam.bEnd)
                         return true;
-                    LoadInfoDefMultiparam(multiparam, p_objXml, sLine, p_ID, ref iInfoNum, ref objNewTmplate);
+                    LoadInfoDefMultiparam(ref multiparam, p_objXml, sLine, p_ID, ref iInfoNum, ref objNewTmplate);
                 }
             }
             else
             {
-                bool isFilterSkipped = string.IsNullOrEmpty(objInfoDef.Name)
-                    ? false
-                    : ((objInfoDef.Name.ToUpper() == "POLICY REVIEW") &&
+                bool isFilterSkipped = !string.IsNullOrEmpty(objInfoDef.Name)
+&& ((objInfoDef.Name.ToUpper() == "POLICY REVIEW") &&
                     !(!multiparam.bUseEnhPolforAL || !multiparam.bUseEnhPolforGL || !multiparam.bUseEnhPolforPC || !multiparam.bUseEnhPolforWC));
                 if (!isFilterSkipped)
                 {
@@ -1204,8 +1166,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         continue;
                     }
 
-                    test = LoadInfoFile(multiparam, p_objXml, sLine, p_ID, objTmplate, ref iInfoNum, ref objNewTmplate);
-                    if (test == true)
+                    test = LoadInfoFile(ref multiparam, p_objXml, sLine, p_ID, objTmplate, ref iInfoNum, ref objNewTmplate);
+                    if (test)
                         break;
 
                 }
@@ -1237,33 +1199,24 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             const int LOB_FOR_WC = 243;
             const int LOB_FOR_VA = 242;
             const int LOB_FOR_PC = 845;
-            ColLobSettings objLobSettings = null;
-            string sFileName = "";
-
-            XmlElement objTmplate = null;
             XmlElement objNewTmplate = null;
-            XmlElement objDiaryTemp = null;
-            XmlElement objAvlFltrs = null;
-            Claims.Settings.SysSettings objSys = null;
+            Claims.Settings.SysSettings objSys;
             int iInfoNum = 0;
             try
             {
                 objInfoDef.NumFilters = 0;
                 objSys = new Claims.Settings.SysSettings(m_sConnStr, m_iClientId, configKeys, connectionStrings);
-                objLobSettings = new ColLobSettings(m_sConnStr, m_iClientId);
-                multiparam.bUseEnhPolforAL = objLobSettings[LOB_FOR_VA].UseEnhPolFlag == -1 ? true : false;
-                multiparam.bUseEnhPolforGL = objLobSettings[LOB_FOR_GC].UseEnhPolFlag == -1 ? true : false;
-                multiparam.bUseEnhPolforPC = objLobSettings[LOB_FOR_PC].UseEnhPolFlag == -1 ? true : false;
-                multiparam.bUseEnhPolforWC = objLobSettings[LOB_FOR_WC].UseEnhPolFlag == -1 ? true : false;
+                ColLobSettings objLobSettings = new ColLobSettings(m_sConnStr, m_iClientId);
+                multiparam.bUseEnhPolforAL = objLobSettings[LOB_FOR_VA].UseEnhPolFlag == -1;
+                multiparam.bUseEnhPolforGL = objLobSettings[LOB_FOR_GC].UseEnhPolFlag == -1;
+                multiparam.bUseEnhPolforPC = objLobSettings[LOB_FOR_PC].UseEnhPolFlag == -1;
+                multiparam.bUseEnhPolforWC = objLobSettings[LOB_FOR_WC].UseEnhPolFlag == -1;
                 objSys = null;
-                RMConfigurator objRMconfig = new RMConfigurator(configKeys);
-                sFileName = String.Format(@"{0}\{1}", RMConfigurator.CombineFilePath(objRMconfig.AppFilesPath, "WPA"), UTILITY.GetConfigUtilitySettings(m_sConnStr, m_iClientId, configKeys)["WPAInfoDevFile"]);
+                string sFileName = string.Format("{0}\\wpainfo.def", UTILITY.GetAppFilesDirectory("WPA", this.configKeys));
                 objInfoDef.FilterDef = new FilterDefinition[182];
 
-                objTmplate = (XmlElement)p_objXml.SelectSingleNode("//DiaryTemplate");
-                objAvlFltrs = (XmlElement)p_objXml.SelectSingleNode("//Filters/AvlFilters");
-
-                objDiaryTemp = p_objXml.CreateElement("AutoDiaryTemplate");
+                XmlElement objTmplate = (XmlElement)p_objXml.SelectSingleNode("//DiaryTemplate");
+                XmlElement objDiaryTemp = p_objXml.CreateElement("AutoDiaryTemplate");
                 p_objXml.DocumentElement.AppendChild(objDiaryTemp);
 
                 if (File.Exists(sFileName))
@@ -1278,14 +1231,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("WPAAutoDiarySetup.LoadInfoDef.Err", m_iClientId), p_objEx);
             }
-            finally
-            {
-                objTmplate = null;
-                objNewTmplate = null;
-                objDiaryTemp = null;
-                objAvlFltrs = null;
-                objSys = null;
-            }
         }
 
 
@@ -1299,7 +1244,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 if (p_ID > 0)
                 {
-                    if (multiparam.bEnd == true)
+                    if (multiparam.bEnd)
                     {
                         objNewTmplate.SetAttribute("value", sValue);
                         objTmplate.AppendChild(objNewTmplate);
@@ -1324,9 +1269,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         {
             if (sValue.Substring(0, 1) == "[")
             {
-                string sTmp = "";
                 multiparam.iPtr = sValue.IndexOf("]");
-                sTmp = sValue.Substring(2, multiparam.iPtr - 2);
+                string sTmp = sValue.Substring(2, multiparam.iPtr - 2);
                 sValue = sValue.Substring(0, multiparam.iPtr + 1);
                 switch (sTmp.ToUpper())
                 {
@@ -1366,13 +1310,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private void LoadInfoDefSwitch(MultiParamStruct multiparam, string sLine, XmlElement objNewTmplate, XmlElement objTmplate, ref int p_ID)
         {
-            string sValue = "";
             multiparam.iPtr = sLine.IndexOf("=");
             if (sLine.Substring(0, 2) == "//" || multiparam.iPtr == 0)
                 multiparam.iPtr = 1;
 
             multiparam.sKeyWord = sLine.Substring(0, multiparam.iPtr);
-            sValue = sLine.Substring(multiparam.iPtr + 1, sLine.Length - multiparam.iPtr - 1).Trim();
+            string sValue = sLine.Substring(multiparam.iPtr + 1, sLine.Length - multiparam.iPtr - 1).Trim();
             switch (multiparam.sKeyWord.ToUpper())
             {
                 case "DATABASE":
@@ -1461,19 +1404,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         public XmlDocument GetAutoDiaryWorkActivities(XmlDocument p_objXmlDoc, UserLogin objUser)
         {
-            XmlElement objDiary = null;
             int iDiaryId = 0;
-            XmlDocument objReturnDoc = null;
-
-            XmlElement objRootElement = null;
-            XmlElement objChildElement = null;
-
-            
-            string sSQL = string.Empty;
-
+            XmlElement objRootElement;
+            XmlElement objChildElement;
+            XmlDocument objReturnDoc;
             try
             {
-                objDiary = (XmlElement)p_objXmlDoc.SelectSingleNode("//DiaryId");
+                XmlElement objDiary = (XmlElement)p_objXmlDoc.SelectSingleNode("//DiaryId");
                 if (objDiary != null)
                     iDiaryId = Conversion.ConvertStrToInteger(objDiary.InnerText);
 
@@ -1491,16 +1428,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 else { DateforDB = " TO_CHAR(sysdate,'YYYYMMDD')"; }
 
 
-                sSQL = "SELECT CODES.CODE_ID, CODES.SHORT_CODE, CODES_TEXT.CODE_DESC FROM CODES, CODES_TEXT, GLOSSARY " +
-                    " WHERE GLOSSARY.SYSTEM_TABLE_NAME = 'WPA_ACTIVITIES' " +
-                    " AND CODES.CODE_ID = CODES_TEXT.CODE_ID " +
-                    " AND CODES.TABLE_ID = GLOSSARY.TABLE_ID " +
-                    " AND (CODES.DELETED_FLAG=0 OR CODES.DELETED_FLAG IS NULL)" +
-                    " AND (CODES_TEXT.LANGUAGE_CODE = 1033) " +
-                    " AND (GLOSSARY.DELETED_FLAG=0 OR GLOSSARY.DELETED_FLAG IS NULL) " +
-                    " AND (NULLIF(codes.EFF_END_DATE,'NULL') >= " + DateforDB + " or CODES.EFF_END_DATE IS NULL) " +
-                    "AND (NULLIF(CODES.EFF_START_DATE,'NULL') <= " + DateforDB + " or CODES.EFF_START_DATE IS NULL or CODES.EFF_START_DATE = 'NULL') " +
-                    " ORDER BY CODES_TEXT.CODE_DESC";
+                string sSQL = "SELECT CODES.CODE_ID, CODES.SHORT_CODE, CODES_TEXT.CODE_DESC FROM CODES, CODES_TEXT, GLOSSARY " +
+        " WHERE GLOSSARY.SYSTEM_TABLE_NAME = 'WPA_ACTIVITIES' " +
+        " AND CODES.CODE_ID = CODES_TEXT.CODE_ID " +
+        " AND CODES.TABLE_ID = GLOSSARY.TABLE_ID " +
+        " AND (CODES.DELETED_FLAG=0 OR CODES.DELETED_FLAG IS NULL)" +
+        " AND (CODES_TEXT.LANGUAGE_CODE = 1033) " +
+        " AND (GLOSSARY.DELETED_FLAG=0 OR GLOSSARY.DELETED_FLAG IS NULL) " +
+        " AND (NULLIF(codes.EFF_END_DATE,'NULL') >= " + DateforDB + " or CODES.EFF_END_DATE IS NULL) " +
+        "AND (NULLIF(CODES.EFF_START_DATE,'NULL') <= " + DateforDB + " or CODES.EFF_START_DATE IS NULL or CODES.EFF_START_DATE = 'NULL') " +
+        " ORDER BY CODES_TEXT.CODE_DESC";
                 StringBuilder sbSQL = null;
                 sbSQL = CommonFunctions.PrepareMultilingualQuery(sSQL, "WPA_ACTIVITIES", objUser.objUser.NlsCode, configKeys);
                 using (DbReader objRdr = DbFactory.GetDbReader(m_sConnStr, sbSQL.ToString()))
@@ -1528,24 +1465,16 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 throw new RMAppException(Globalization.GetString("WPAAutoDiarySetup.GetAutoDiaryWorkActivities.Err", m_iClientId), p_objEx);
             }
-            finally
-            {               
-                objReturnDoc = null;
-                objRootElement = null;
-                objChildElement = null;
-            }
         }
 
         private void FillSuppCombo(ref XmlDocument p_objXmlDoc)
         {
-            string sSQL = string.Empty;
-            XmlElement objSuppField = null;
-            XmlElement objNewElm = null;
-
+            XmlElement objSuppField;
+            XmlElement objNewElm;
             try
             {
-                sSQL = "SELECT SYS_FIELD_NAME,CODE_FILE_ID FROM SUPP_DICTIONARY WHERE FIELD_TYPE = 8 AND";
-                sSQL = sSQL + " SUPP_TABLE_NAME = 'EVENT_SUPP' AND DELETE_FLAG = 0";
+                string sSQL = "SELECT SYS_FIELD_NAME,CODE_FILE_ID FROM SUPP_DICTIONARY WHERE FIELD_TYPE = 8 AND";
+                sSQL += " SUPP_TABLE_NAME = 'EVENT_SUPP' AND DELETE_FLAG = 0";
 
                 objSuppField = (XmlElement)p_objXmlDoc.SelectSingleNode("//SendDiariesTo/SuppField");
 
@@ -1576,11 +1505,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             catch (Exception p_objEx)
             {
                 throw new RMAppException(Globalization.GetString("WPAAutoDiarySetup.Get.Error", m_iClientId), p_objEx);
-            }
-            finally
-            {
-                objSuppField = null;
-                objNewElm = null;
             }
         }
     }

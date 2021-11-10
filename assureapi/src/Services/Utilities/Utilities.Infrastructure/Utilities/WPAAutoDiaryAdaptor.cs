@@ -6,17 +6,21 @@ namespace Utilities.Infrastructure
     using Utilities.Infrastructure.UtilitiesAdaptor;
     using Claims.Common;
     using Claims.ExceptionTypes;
+    using Utilities.Infrastructure.Interfaces;
+    using Claims.Security;
+    using Microsoft.Extensions.Configuration;
+    using Claims.Models;
 
     /// <summary>
     /// This class is used to call the application layer component for RM Utilities which implements the functionality of WPA Auto Diary Setup form.
     /// </summary>
-    public class WPAAutoDiaryAdaptor : BusinessAdaptorBase
+    public class WpaAutoDiaryAdaptor : BusinessAdaptorBase, IAutoDiaryAdaptor
     {
         #region Constructor
         /// <summary>
         /// Default Constructor
         /// </summary>
-        public WPAAutoDiaryAdaptor() { }
+        public WpaAutoDiaryAdaptor() { }
 
         #endregion
 
@@ -26,68 +30,59 @@ namespace Utilities.Infrastructure
         /// <summary>
         ///		This method is a wrapper to Riskmaster.Application.RMUtilities.WPAAutoDiary.Get() method.		
         /// </summary>
-        /// <param name="p_objXmlIn">Input XML document
+        /// <param name="xmlInput">Input XML document
         /// </param>
-        /// <param name="p_objXmlOut">XML containing the results
+        /// <param name="xmlOutput">XML containing the results
         ///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.WPAAutoDiary.xml
-        /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+        /// <param name="errorOutput">Collection of Errors/Messages</param>		
         /// <returns>True/False for success or failure of the function</returns>
-        public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        public bool Get(XmlDocument xmlInput, ref XmlDocument xmlOutput, ref BusinessAdaptorErrors errorOutput, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            WPAAutoDiary objAuto = null;
+            WpaAutoDiary objAuto;
             try
             {
-                objAuto = new WPAAutoDiary(connectionString, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
-                p_objXmlOut = objAuto.Get(p_objXmlIn);
+                objAuto = new WpaAutoDiary(userLogin.objRiskmasterDatabase.ConnectionString, clientId, userLogin, configJson, connectionStringKeys);
+                xmlOutput = objAuto.Get(xmlInput);
                 return true;
             }
-            catch (RMAppException p_objException)
+            catch (RMAppException exceptionObject)
             {
-                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                errorOutput.Add(exceptionObject, BusinessAdaptorErrorType.Error);
                 return false;
             }
-            catch (Exception p_objException)
+            catch (Exception exceptionObject)
             {
-                p_objErrOut.Add(p_objException, Globalization.GetString("WPAAutoDiaryAdaptor.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                errorOutput.Add(exceptionObject, Globalization.GetString("WPAAutoDiaryAdaptor.Get.Error", clientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objAuto = null;
             }
         }
 
         /// <summary>
         ///		This method is a wrapper to Riskmaster.Application.RMUtilities.WPAAutoDiary.Delete() method.		
         /// </summary>
-        /// <param name="p_objXmlIn">Input XML document
+        /// <param name="xmlInput">Input XML document
         /// </param>
-        /// <param name="p_objXmlOut">XML containing the results
+        /// <param name="xmlOutput">XML containing the results
         ///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.WPAAutoDiary.xml
-        /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
+        /// <param name="errorOutput">Collection of Errors/Messages</param>		
         /// <returns>True/False for success or failure of the function</returns>
-        public bool Delete(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        public bool Delete(ref XmlDocument xmlOutput, ref BusinessAdaptorErrors errorOutput, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys, int AutoDiaryId)
         {
-            WPAAutoDiary objAuto = null;
             try
             {
-                objAuto = new WPAAutoDiary(connectionString, base.ClientId, base.userLogin, configKeys, connectionStringKeys);
-                objAuto.Delete(p_objXmlIn);
+                WpaAutoDiary objAuto = new WpaAutoDiary(userLogin.objRiskmasterDatabase.ConnectionString, clientId, userLogin, configJson, connectionStringKeys);
+                objAuto.Delete(AutoDiaryId);
                 return true;
             }
-            catch (RMAppException p_objException)
+            catch (RMAppException exceptionObject)
             {
-                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                errorOutput.Add(exceptionObject, BusinessAdaptorErrorType.Error);
                 return false;
             }
-            catch (Exception p_objException)
+            catch (Exception exceptionObject)
             {
-                p_objErrOut.Add(p_objException, Globalization.GetString("WPAAutoDiaryAdaptor.Delete.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                errorOutput.Add(exceptionObject, Globalization.GetString("WPAAutoDiaryAdaptor.Delete.Error", clientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objAuto = null;
             }
         }
 

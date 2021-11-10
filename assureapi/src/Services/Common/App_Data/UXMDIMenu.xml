@@ -49,7 +49,8 @@
     <item title='Tools and Designers' iconName='settings_applications' visible='True' active='True' sysName='UTILITIES' href="" isHideSmall="true">
 
       <item title='Query Designer' visible='True' active='True' sysName='UTILITIES' sysModuleName='querydesigner' href='/utilities/querydesigner'></item>
-
+      <item title='Auto Diary Setup' visible='True' active='True' sysName='UTILITIES' sysModuleName='autodiary' href='/utilities/autodiary'></item>
+      
       <item title='Script Editor' visible='True' active='True'  sysName='UTILITIES' sysModuleName='scripteditor' href='/utilities/scripteditor' params='?smpage=adminreportqueue' isHideSmall="true"></item>
       <item title='Diary Utilities' visible='True' active='True' sysName='UTILITIES' sysModuleName='diaryutilities' href='/utilities/diaryutilities'></item>
     </item>

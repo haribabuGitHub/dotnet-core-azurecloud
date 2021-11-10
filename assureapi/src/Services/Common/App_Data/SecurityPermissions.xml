@@ -2152,6 +2152,10 @@
 		<item id="view" funcid="79541" />
 		<item id="update" funcid="79542" />
 	</worklossrestrictions>
+		<autodiary funcid="724600">
+		<item id="view" funcid="724601" />
+		<item id="update" funcid="724602" />
+	</autodiary>
   <maintenancemode funcid="59450">
 	 <item id="view" funcid="59451" />
 	 <item id="update" funcid="59452" />
