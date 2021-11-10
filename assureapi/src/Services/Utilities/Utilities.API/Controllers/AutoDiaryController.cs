@@ -50,7 +50,7 @@ namespace Utilities.API.Controllers
         [Route("", Name = "autodiary_view")]
         [HttpGet]
 
-       // [ModuleAuthorize(permissionType: "view")]
+        [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetAutoDiaries()
         {
             AutoDiaryListResponse autoDiaryListResponse = AutoDiaryHelper.GetAutoDiaryList(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.autoDiaryAdaptor);
@@ -66,7 +66,7 @@ namespace Utilities.API.Controllers
         [Route("{autoDiaryId}", Name = "autodiary_update1")]
         [HttpDelete]
 
-        // [ModuleAuthorize(permissionType: "update")]
+        [ModuleAuthorize(permissionType: "update")]
         public IActionResult DeleteAutoDiary([FromRoute]int autoDiaryId)
         {
             bool success = AutoDiaryHelper.DeleteAutoDiary(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.autoDiaryAdaptor, autoDiaryId);
@@ -81,7 +81,7 @@ namespace Utilities.API.Controllers
         [Route("{autoDiaryId}/steps", Name = "autodiary_view2")]
         [HttpGet]
 
-        // [ModuleAuthorize(permissionType: "view")]
+        [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetAutoDiarySteps([FromRoute]string autoDiaryId)
         {
             DiaryWizard autoDiaryWizard = AutoDiaryWizardHelper.GetDiarySteps(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.autoDiaryWizardAdaptor, autoDiaryId);
@@ -97,7 +97,7 @@ namespace Utilities.API.Controllers
         [Route("", Name = "autodiary_update")]
         [HttpPost]
 
-        // [ModuleAuthorize(permissionType: "update")]
+        [ModuleAuthorize(permissionType: "update")]
         public IActionResult SaveAutoDiary([FromBody]AutoDiaryInput autoDiaryInput)
         {
             autoDiaryInput.DiaryId = 0;
@@ -114,7 +114,7 @@ namespace Utilities.API.Controllers
         [Route("{autoDiaryId:int}", Name = "_edit")]
         [HttpPut]
 
-        // [ModuleAuthorize(permissionType: "update")]
+        [ModuleAuthorize(permissionType: "update")]
         public IActionResult UpdateAutoDiary([FromRoute] int autoDiaryId, [FromBody] AutoDiaryInput autoDiaryInput)
         {
             autoDiaryInput.DiaryId = autoDiaryId;
