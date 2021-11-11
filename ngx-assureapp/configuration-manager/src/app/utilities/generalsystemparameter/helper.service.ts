@@ -348,7 +348,6 @@ export class GeneralsystemparameterService {
       importToolStagingDatabase:[{ value: '', disabled: true }, Validators.required],
       importToolSharedLocation:[''],
       importToolStagingConnectionStr:[{ value: '', disabled: true }, Validators.required],
-      importToolFolder:[''],
       importExtractToolFilepath:[{ value: '', disabled: true }, Validators.required],
       importExtractToolBucketName:[{ value: '', disabled: true }, Validators.required],
       importExtractToolAccesKey:[{ value: '', disabled: true }, Validators.required],
