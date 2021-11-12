@@ -93,6 +93,12 @@ export class ClaimsactivitylogComponent implements OnInit, OnDestroy {
           }
         });
       }
+      this.upsertFields = List([
+        this.tableNameField,
+        this.operationField,
+        this.activityTypeField,
+        this.logField
+      ]);
     });
 
     let url = '';
@@ -234,7 +240,6 @@ export class ClaimsactivitylogComponent implements OnInit, OnDestroy {
         let tableNameField = editableColumns.filter(({ name }) => name === this.tableNameField.name);
         if (tableNameField.count() > 0) {
           tableNameField.get(0).visible = true;
-          tableNameField.get(0).options = [...this.claimsActivityLogForm.value.tables];
           if (tableNameField.get(0).options.length > 0) {
             form.get(this.tableNameField.name).setValue(tableNameField.get(0).options[0].value);
           }

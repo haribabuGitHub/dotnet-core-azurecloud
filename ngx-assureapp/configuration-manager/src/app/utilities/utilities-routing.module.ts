@@ -91,6 +91,10 @@ const routes: Routes = [{
       path: 'checkstubtext', data: { title: 'checkstubtextsetupparm' },
       loadChildren: () => import('./checkstubtext/checkstubtext.module').then(m => m.CheckstubtextModule)
     },
+    {   
+      path: 'claimtypevsacordform', data: { title: 'claimtypevsacordformparm' },
+      loadChildren: () => import('./claimtypevsacordform/claimtypevsacordform.module').then(m => m.ClaimtypevsacordformModule)
+    },
     {
       path: 'claimsactivitylog', data: { title: 'claimsactivitylogsetupparm' },
       loadChildren: () => import('./claimsactivitylog/claimsactivitylog.module').then(m => m.ClaimsactivitylogModule)

@@ -218,7 +218,8 @@ export class TransreservemappingComponent implements OnInit, OnDestroy {
       iconName: 'add',
       label: this.config.configservice.Resource?.add,
       request: this.transreservemappingCreateReq,
-      order: 0
+      order: 0,
+      accessKey: "c"
     },
     {   
       rel: 'delete',
@@ -226,14 +227,16 @@ export class TransreservemappingComponent implements OnInit, OnDestroy {
       iconName: 'delete',
       label: this.config.configservice.Resource?.gridRowDelete,
       request: this.transreservemappingDeleteRequest,
-      order: 3
+      order: 3,
+      accessKey: "d"
     },
     {   
       rel: 'reload',
       title: this.config.configservice.Resource?.tltrefresh,
       iconName: 'restore',
       label: this.config.configservice.Resource?.tltrefresh,
-      order: 4
+      order: 4,
+      accessKey: "r"
     }]);
   }
 }

@@ -11,6 +11,7 @@
           <div class="card-body">
             <div class="row">
               <div class="col-md-12 p-0">
+                <div class="alert" role="alert">{{resources | resource: 'lblnote'}}</div>
                 <dxc-crud-table #crudgridcomponent formControlName="transReserveMapping" [columns]="columns"
                   dataNodeName="transReserveMapping" [editableColumns]="upsertFields" [gridToolbar]="gridToolbarList"
                   [sourceRequest]="transreservemappingReq" [parentForm]="transreservemappingForm" uniqueIdentifier="mapRowId"
