@@ -8,12 +8,20 @@ namespace Utilities.Application.Models.ClaimTypeVsAcordForm
     public class ClaimTypeVsAcordForm : ViewModel
     {
         /// <summary>
+        /// Gets or sets the Rowid.
+        /// </summary>
+        /// <value>
+        /// The Row Identifier.
+        /// </value>
+        public int RowId { get; set; }
+
+        /// <summary>
         /// Gets or sets the acord from.
         /// </summary>
         /// <value>
         /// The acord from.
         /// </value>
-        public string AcordFrom { get; set; }
+        public string AcordForm { get; set; }
 
         /// <summary>
         /// Gets or sets the acord from code.
@@ -21,7 +29,7 @@ namespace Utilities.Application.Models.ClaimTypeVsAcordForm
         /// <value>
         /// The acord from code.
         /// </value>
-        public string AcordFromCode { get; set; }
+        public int AcordFormCode { get; set; }
 
         /// <summary>
         /// Gets or sets the type of the claim.
@@ -37,6 +45,6 @@ namespace Utilities.Application.Models.ClaimTypeVsAcordForm
         /// <value>
         /// The claim type code.
         /// </value>
-        public string ClaimTypeCode { get; set; }
+        public int ClaimTypeCode { get; set; }
     }
 }

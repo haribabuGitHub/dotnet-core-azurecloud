@@ -151,8 +151,8 @@ namespace Utilities.API.Helpers
         /// Exchange Rate Func Id.
         /// </summary>
         private const int EXCHNAGERATEFUNCID = 724500;
-		
-		/// <summary>
+
+        /// <summary>
         /// AutoDiary Func Id.
         /// </summary>
         private const int AUTODIARYFUNCID = 724600;
@@ -241,6 +241,11 @@ namespace Utilities.API.Helpers
         /// Trans Reserve Mapping.
         /// </summary>
         private const int TRANSRESERVEMAPPINGFUNCID = 7300000;
+
+        /// <summary>
+        /// Claim type Vs Acord Form Mapping.
+        /// </summary>
+        private const int CLAIMTYPEVSACFORMFUNCID = 8200000;
 
         /// <summary>
         /// Lock Object.
@@ -376,6 +381,7 @@ namespace Utilities.API.Helpers
                 "diaryutilities" => objHelper.GetSecuritySettings(DIARYUTILITIES, 1, userLogin.ClientId, userLogin),
                 "transreservemapping" => objHelper.GetSecuritySettings(TRANSRESERVEMAPPINGFUNCID, 1, userLogin.ClientId, userLogin),
                 "checkstubtext" => objHelper.GetSecuritySettings(CHECKSTUBTEXTFUNCID, 1, userLogin.ClientId, userLogin),
+                "claimtypevsacordform" => objHelper.GetSecuritySettings(CLAIMTYPEVSACFORMFUNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;

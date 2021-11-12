@@ -74,15 +74,15 @@ namespace Utilities.API.Controllers
         /// <summary>
         /// Deletes the mapping.
         /// </summary>
-        /// <param name="acordFromCode">acordFromCode.</param>
+        /// <param name="acordFormCode">acordFormCode.</param>
         /// <param name="claimTypeCode">claimTypeCode.</param>
         /// <returns>Return status.</returns>
         [HttpDelete]
-        [Route("acordFromCode/{acordFromCode:int}/claimTypeCode/{claimTypeCode:int}", Name = "claimtypevsacordform_delete")]
+        [Route("acordFormCode/{acordFormCode:int}/claimTypeCode/{claimTypeCode:int}", Name = "claimtypevsacordform_delete")]
         [ModuleAuthorize(permissionType: "update")]
-        public IActionResult DeleteMapping([FromRoute] int acordFromCode, [FromRoute] int claimTypeCode)
+        public IActionResult DeleteMapping([FromRoute] int acordFormCode, [FromRoute] int claimTypeCode)
         {
-            bool returnStatus = ClaimTypeVsAcordFormHelper.DeleteClaimTypeVsAcordForms(this.claimTypeVsAcordFormSetupAdaptor, this.UserLogin, this.Configuration, this.ConnectionStrings, acordFromCode.ToString(), claimTypeCode.ToString());
+            bool returnStatus = ClaimTypeVsAcordFormHelper.DeleteClaimTypeVsAcordForms(this.claimTypeVsAcordFormSetupAdaptor, this.UserLogin, this.Configuration, this.ConnectionStrings, acordFormCode.ToString(), claimTypeCode.ToString());
             return this.Ok(returnStatus);
         }
     }

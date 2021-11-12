@@ -4,6 +4,7 @@
 
 namespace Utilities.API.Helpers
 {
+    using System;
     using System.Collections.Generic;
     using System.Text;
     using System.Xml;
@@ -68,7 +69,7 @@ namespace Utilities.API.Helpers
             StringBuilder xml = new StringBuilder();
             XmlDocument xmlNodeDoc = new XmlDocument();
             xml.Append("<ClaimTypeVsAcordFormSetup>");
-            xml.Append("<ACORDFormSel>" + claimTypeVsAcordForm.AcordFromCode + "</ACORDFormSel>");
+            xml.Append("<ACORDFormSel>" + claimTypeVsAcordForm.AcordFormCode + "</ACORDFormSel>");
             xml.Append(" <ClaimTypeSel>" + claimTypeVsAcordForm.ClaimTypeCode + "</ClaimTypeSel>");
             xml.Append("</ClaimTypeVsAcordFormSetup>");
             XElement oTemplate = XElement.Parse(xml.ToString());
@@ -192,6 +193,7 @@ namespace Utilities.API.Helpers
                 }
             }
 
+            comboItems.RemoveAll(item => item.Value == string.Empty);
             return comboItems;
         }
 
@@ -208,15 +210,17 @@ namespace Utilities.API.Helpers
             };
             if (listrow != null && listrow.Count > 0)
             {
+                int count = 0;
                 foreach (var item in listrow)
                 {
                     string[] codes = item.Value.Split("_");
                     claimTypeVsAcordFormList.ClaimTypeVsAcordForms.Add(new ClaimTypeVsAcordForm()
                     {
-                        AcordFrom = item.Rowtextaccord.Title,
-                        AcordFromCode = codes[0],
+                        RowId = ++count,
+                        AcordForm = item.Rowtextaccord.Title,
+                        AcordFormCode = Convert.ToInt32(codes[0]),
                         ClaimType = item.Rowtextclaim.Title,
-                        ClaimTypeCode = codes[1],
+                        ClaimTypeCode = Convert.ToInt32(codes[1]),
                     });
                 }
             }
