@@ -124,6 +124,8 @@ export class CheckstubtextComponent implements OnInit, OnDestroy {
         jurisdiction: this.resources.lblstate.description,
         transactionType: this.resources.lbltransType.description,
         validatestubText: this.resources.stubTextReqError.description,
+        validatelistStateCode: this.resources.stateReqError.description,
+        validatelistTransTypeCode: this.resources.transReqError.description,
       }
     });
 
