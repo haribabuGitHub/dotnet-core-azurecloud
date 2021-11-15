@@ -33,10 +33,10 @@ namespace Utilities.API.Helpers.AutoDiary
                         <SelectedFilters></SelectedFilters>
                       </Filters>
                       <SendDiariesTo>
-                        <UserCreated></UserCreated>
-                        <UserModified></UserModified>
-                        <AdjAssig></AdjAssig>
-                        <AdjAssigSupervisor></AdjAssigSupervisor>
+                        <UserCreated>0</UserCreated>
+                        <UserModified>0</UserModified>
+                        <AdjAssig>0</AdjAssig>
+                        <AdjAssigSupervisor>0</AdjAssigSupervisor>
                         <EventSuppUser></EventSuppUser>
                         <SuppField selectedid='' selectedname=''></SuppField>
                         <OtherUsers></OtherUsers>

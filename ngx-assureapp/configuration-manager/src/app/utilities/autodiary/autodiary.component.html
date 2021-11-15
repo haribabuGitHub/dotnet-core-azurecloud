@@ -1,0 +1,131 @@
+<dxc-modal-form class="modal-from-group" [formName]="claimsForm"
+  [ariaLabel]="resources | resource: 'lblAutoDiaryHeader'" novalidate>
+  <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0" [markjsHighlight]="searchTerm"
+    [scrollToFirstMarked]="true">
+    <div class="header">
+
+
+      <div class="text-right float-right pt-1" *ngIf="!showWizard && isUpdatePermission">
+        <dxc-button mode="secondary" class="back-screen" size="small" matTooltip="{{resources | resource: 'ttNew'}}"
+          tooltip-placement="bottom-left" (onClick)="createDiary()">
+          <dxc-button-icon>
+            <span class="icon-dxc-wrapper">
+              <mat-icon class="material-icons material-icons-clr material-icons-content-main"
+                [attr.aria-label]="resources | resource: 'ttNew'" role="button" aria-hidden="false">add
+              </mat-icon>
+            </span>
+          </dxc-button-icon>
+        </dxc-button>
+      </div>
+      <div class="text-right float-right" *ngIf="!showWizard">
+        <dxc-toolbar (searchClick)="searchClick($event)">
+        </dxc-toolbar>
+      </div>
+      <div class="pr-4 text-right float-right mb-2" *ngIf="showWizard">
+        <dxc-button mode="secondary" class="back-screen" size="small"
+          matTooltip="{{resources | resource: 'backButton'}}" tooltip-placement="bottom-left" (onClick)="backScreen()">
+          <dxc-button-icon>
+            <span class="icon-dxc-wrapper">
+              <mat-icon class="material-icons material-icons-clr material-icons-content-main"
+                [attr.aria-label]="resources | resource: 'backButton'" role="button" aria-hidden="false">
+                keyboard_backspace</mat-icon>
+            </span>
+          </dxc-button-icon>
+        </dxc-button>
+      </div>
+    </div>
+    <div class="form-grouph-100" [formGroup]="claimsForm">
+      <div class="card-body card-body-display card-body-main-content h-100 pb-0">
+
+        <div class="col-md-12 col-xl-12 card-body-right-content m-0 pr-0 overflow-auto pl-2 h-100">
+          <div class="card sys-content-section card-content-align">
+            <div class="card-body">
+              <div>
+                <div id="search-box" class="pl-2 px-2 pt-2 m-2" *ngIf="!showWizard">
+                  <input type="text" class="form-control" placeholder="{{resources | resource: 'hdrFindDiary'}}"
+                    formControlName="query" role="combobox" id="listSearch">
+                </div>
+                <section class="collapsible-section menu-section" id="style-7">
+                  <div class="collapsible-section-items">
+                    <div id="all-services" class="three-column-section">
+                      <div>
+                        <div class="c-xs-12 c-s-4 all-services-column row px-3">
+						<h3 class="rma-service-group-heading" *ngIf="showWizard && diaryId > 0">
+                                <span class="pl-4 alignIcon pt-2">
+                                  <mat-icon class="material-icons material-icons-clr material-icons-content-main">
+                                    casino</mat-icon>
+                                </span>
+                               
+                                <span tabindex="0" class="search-icon-text">
+                                  {{diaryName}}
+                                </span>
+                              </h3>
+                          <div *ngIf="!showWizard">
+                            <div class="row ml-1 mt-2">
+                              <ng-container
+                                *ngFor="let subLink of pageData | searchBy :'autoName' : this.claimsForm.get('query').value">
+                                <mat-card class="example-card matcard-list mx-2 mb-2">
+                                  <mat-card-header>
+                                    <mat-card-title id="id_{{subLink?.autoName}}" tabindex="0"
+                                      class="card-title matcard-heading" matTooltip="{{subLink?.autoName}}"
+                                      attr.aria-label="{{subLink?.autoName}}">
+                                      {{subLink?.autoName}}</mat-card-title>
+                                  </mat-card-header>
+                                  <mat-card-actions class="pt-4 ml-3 pb-0 mb-0">
+                                    <div *ngIf="isUpdatePermission">
+                                      <a href="javascript:void(0);" target="_self"
+                                        [matTooltip]="resources | resource: 'ttEdit'"
+                                        (click)="open(subLink?.autoName,subLink?.rowId)"
+                                        attr.aria-label="{{resources.ttEdit.description}}" role="button">
+                                        <mat-icon class="material-icons material-icons-clr material-icons-content-main">
+                                          edit
+                                        </mat-icon>
+                                      </a>
+                                      <a href="javascript:void(0);" target="_self"
+                                        [matTooltip]="resources | resource: 'ttDelete'"
+                                        (click)="deleteDiary(subLink?.rowId)"
+                                        attr.aria-label="{{resources.ttDelete.description}}" role="button">
+                                        <mat-icon class="material-icons material-icons-clr material-icons-content-main">
+                                          delete
+                                        </mat-icon>
+                                      </a>
+
+                                    </div>
+                                  </mat-card-actions>
+                                </mat-card>
+                              </ng-container>
+                            </div>
+                          </div>
+                          <div class="mat-tab-body-wrapper">
+                            <div class="mat-tab-body ng-tns-c66-0 mat-tab-body-active ng-star-inserted" role="tabpanel"
+                              id="mat-tab-content-0-0" aria-labelledby="mat-tab-label-0-0">
+                              <div
+                                class="mat-tab-body-content ng-trigger ng-trigger-translateTab supplemental-card-body">
+                                <div class="w-100 card-body-right-content">
+                                  <div class="card  claims-content-section card-content-align sys-content-main">
+                                    <div class="card-body">
+                                      <ng-container *ngIf="showWizard">
+
+                                        <app-autodiarywizard [diaryId]=diaryId class="wizard-width"
+                                          [parentFormGroup]=claimsForm>
+                                        </app-autodiarywizard>
+                                      </ng-container>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</dxc-modal-form>

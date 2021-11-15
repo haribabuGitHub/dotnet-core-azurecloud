@@ -503,7 +503,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//DiaryDate");
             if (objElm != null)
-                objElm.InnerText = Conversion.GetUIDate(objInfoSet.ProcessDate, objUserLogin.objUser.NlsCode.ToString(), m_iClientId, configKeys, connectionStrings);
+                objElm.InnerText = objInfoSet.ProcessDate;
             objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SendDiariesTo/AdjAssigSupervisor");
             if (objElm != null)
             {
