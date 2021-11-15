@@ -58,8 +58,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// </summary>
         readonly int m_iDsnId = 0;
         private readonly int m_iClientId = 0;
-        readonly UserLogin objUserLogin = null;
-
+        
         /// <summary>
         /// IConfiguration Service
         /// </summary>
@@ -78,6 +77,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="p_sDsn">Dsn Name</param>
         public WpaAutoDiarySetup(string p_sUser, string p_sPwd, string p_sDsn, int p_iClientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys, UserLogin userLogin)
         {
+            UserLogin objUserLogin;
             objInfoSet = new InfoSetting();
             objInfoDef = new InfoDefinition();
             m_iClientId = p_iClientId;
