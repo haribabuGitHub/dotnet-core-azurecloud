@@ -1,0 +1,117 @@
+﻿// <copyright file="FormatHelper.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+namespace Claims.ResourceAPI.Helpers
+{
+    using System;
+    using Claims.Common;
+    using Claims.Db;
+    using Claims.Models;
+    using Claims.ResourceAPI.Models.Formats;
+    using Claims.ResourceAPI.Resources;
+    using Claims.Security;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.Extensions.Configuration;
+
+    /// <summary>
+    /// ResourceProvider class.
+    /// </summary>
+    public class FormatHelper : IFormats
+    {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="FormatHelper"/> class.
+        /// </summary>
+        public FormatHelper()
+        {
+        }
+
+        /// <summary>
+        /// Gets the global resources.
+        /// </summary>
+        /// <param name="connectionString">connectionString.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="request">The request.</param>
+        /// <param name="httpContextAccessor">The HTTP context accessor.</param>
+        /// <param name="userLogin">The user login.</param>
+        /// <param name="connectionStringKeys">The connection string keys.</param>
+        /// <returns>
+        /// the object of GlobalResourcesHalModel class.
+        /// </returns>
+        public Formats GetFormats(string connectionString, IConfiguration configuration, HttpRequest request, IHttpContextAccessor httpContextAccessor, UserLogin userLogin, ConnectionStrings connectionStringKeys)
+        {
+            Formats formatHalModel = new Formats();
+            Settings setting = this.GetSettings(connectionString, userLogin, configuration, connectionStringKeys);
+            formatHalModel.Settings = setting;
+
+            return formatHalModel;
+        }
+
+        /// <summary>
+        /// Gets the Settings.
+        /// </summary>
+        /// <param name="connectionString">The connectionString.</param>
+        /// <param name="userLogin">The user login.</param>
+        /// <param name="configuration">The configuration.</param>
+        /// <param name="connectionStringKeys">The connectionStringKeys.</param>
+        /// <returns>Settings object.</returns>
+        public Settings GetSettings(string connectionString, UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStringKeys)
+        {
+            Settings settings = new Settings();
+
+            DbReader objReader;
+            string toasterDisplayTime = RMConfigurationManager.GetAppSetting(configuration, "toasterDisplayTime").ToString();
+            if (!string.IsNullOrEmpty(toasterDisplayTime))
+            {
+                settings.ToasterDisplayTime = toasterDisplayTime;
+            }
+
+            using (objReader = DbFactory.ExecuteReader(connectionString, "SELECT DTG_PRODUCT, DTG_VERSION, RELEASE_NUMBER, PRODUCT_BUILD from SYS_PARMS"))
+            {
+                while (objReader.Read())
+                {
+                    string verNumber = Conversion.ConvertObjToStr(objReader.GetValue("RELEASE_NUMBER"));
+                    string patchSet = objReader.GetString("PRODUCT_BUILD");
+                    settings.BuildVersion = string.Format("{2}-{0}{3}-{1}", Conversion.ConvertObjToStr(objReader.GetValue("DTG_VERSION")), verNumber.Length > 9 ? verNumber.Substring(0, 9) : verNumber, objReader.GetString("DTG_PRODUCT"), string.IsNullOrEmpty(patchSet) ? string.Empty : string.Format(" {0}", patchSet));
+                }
+            }
+
+            using (objReader = DbFactory.ExecuteReader(connectionStringKeys.RMXSecurity, "SELECT L.LANG_ID,L.DATEFORMAT,L.LANGUAGE_NAME,L.CULTURE FROM SYS_LANGUAGES L INNER JOIN USER_TABLE U ON L.LANG_ID=U.NLS_CODE WHERE U.USER_ID=" + userLogin.UserId))
+            {
+                Userlocal userlocal = new Userlocal();
+                while (objReader.Read())
+                {
+                    userlocal.LanguageId = Convert.ToString(objReader["LANG_ID"]);
+                    userlocal.DateFormat = Convert.ToString(objReader["DATEFORMAT"]);
+                    userlocal.LanguageName = Convert.ToString(objReader["LANGUAGE_NAME"]);
+                    userlocal.Culture = Convert.ToString(objReader["CULTURE"]);
+                }
+
+                settings.Userlocal = userlocal;
+            }
+
+            using (objReader = DbFactory.ExecuteReader(connectionString, "SELECT PARM_NAME, STR_PARM_VALUE FROM PARMS_NAME_VALUE WHERE PARM_NAME IN ('TYPEAHEAD_OTHERS', 'TYPEAHEAD_ENTITY', 'THEME_COLOR', 'USE_THEME_DARK_MODE' ) "))
+            {
+                while (objReader.Read())
+                {
+                    switch (Conversion.ConvertObjToStr(objReader["PARM_NAME"]).ToLower())
+                    {
+                        case "typeahead_others":
+                            settings.TypeaheadOthers = Conversion.ConvertObjToStr(objReader["STR_PARM_VALUE"]);
+                            break;
+                        case "typeahead_entity":
+                            settings.TypeaheadEntity = Conversion.ConvertObjToStr(objReader["STR_PARM_VALUE"]);
+                            break;
+                        case "theme_color":
+                            settings.ThemeColor = Conversion.ConvertObjToStr(objReader["STR_PARM_VALUE"]);
+                            break;
+                        case "use_theme_dark_mode":
+                            settings.UseThemeDarkMode = Conversion.ConvertObjToBool(objReader["STR_PARM_VALUE"], userLogin.ClientId);
+                            break;
+                    }
+                }
+            }
+
+            return settings;
+        }
+    }
+}

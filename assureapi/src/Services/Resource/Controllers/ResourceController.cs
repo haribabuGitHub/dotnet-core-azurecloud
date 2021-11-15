@@ -398,6 +398,19 @@ namespace Claims.ResourceAPI.Controllers
             return new OkObjectResult(success);
         }
 
+
+        /// <summary>
+        /// Gets the LastUpdated.
+        /// </summary>
+        /// <returns>LastUpdate.</returns>
+        [HttpGet]
+        [Route("resources/lastupdated", Name = "GetLastUpdated")]
+        public IActionResult GetLastUpdated()
+        {
+            LastUpdated resourceLastUpdatedResponse = this.resource.GetLastUpdated(this.UserLogin.objRiskmasterDatabase.ConnectionString, this.configKeys, this.Request, this.httpContextAccessor, this.UserLogin, this.connectionStringKeys);
+            return this.Ok(resourceLastUpdatedResponse);
+        }
+
         private void ProcessQueryData(out string format, out int pageSize, out int start)
         {
             Dictionary<string, string> requestParams = CommonFunctions.GetQueryStrings(this.Request);

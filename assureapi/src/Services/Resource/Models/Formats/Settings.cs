@@ -1,0 +1,67 @@
+﻿// <copyright file="Settings.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+namespace Claims.ResourceAPI.Models.Formats
+{
+    /// <summary>
+    /// Settings model class.
+    /// </summary>
+    public partial class Settings
+    {
+        /// <summary>
+        /// Gets or sets the ToasterDisplayTime.
+        /// </summary>
+        /// <value>
+        /// The ToasterDisplayTime.
+        /// </value>
+        public string ToasterDisplayTime { get; set; }
+
+        /// <summary>
+        /// Gets or sets the BuildVersion.
+        /// </summary>
+        /// <value>
+        /// The BuildVersion.
+        /// </value>
+        public string BuildVersion { get; set; }
+
+        /// <summary>
+        /// Gets or sets the Userlocal.
+        /// </summary>
+        /// <value>
+        /// The Userlocal.
+        /// </value>
+        public Userlocal Userlocal { get; set; }
+
+        /// <summary>
+        /// Gets or sets the ThemeColor.
+        /// </summary>
+        /// <value>
+        /// The ThemeColor.
+        /// </value>
+        public string ThemeColor { get; set; }
+
+        /// <summary>
+        /// Gets or sets the TypeaheadEntity.
+        /// </summary>
+        /// <value>
+        /// The TypeaheadEntity.
+        /// </value>
+        public string TypeaheadEntity { get; set; }
+
+        /// <summary>
+        /// Gets or sets the TypeaheadOthers.
+        /// </summary>
+        /// <value>
+        /// The TypeaheadOthers.
+        /// </value>
+        public string TypeaheadOthers { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether gets or sets the UseThemeDarkMode.
+        /// </summary>
+        /// <value>
+        /// The UseThemeDarkMode.
+        /// </value>
+        public bool UseThemeDarkMode { get; set; }
+    }
+}
