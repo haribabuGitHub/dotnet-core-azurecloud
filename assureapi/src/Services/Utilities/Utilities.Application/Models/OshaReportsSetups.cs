@@ -6,7 +6,7 @@ namespace Utilities.Application.Models
     /// <summary>
     /// OSHA Reports Details class.
     /// </summary>
-    public class OshaReportsSetups : ViewModel
+    public class OshaReportsSetups
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="OshaReportsSetups"/> class.
