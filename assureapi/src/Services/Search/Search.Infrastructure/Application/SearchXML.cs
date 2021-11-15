@@ -650,6 +650,7 @@ namespace Search.Infrastructure.Helpers
             {
                 if (arrTableDictVal[10] == Convert.ToString(0))
                 {
+                    seqNum += 1;
                     arrCurrentData = arrTableDictVal;
                 }
                 else
@@ -691,7 +692,6 @@ namespace Search.Infrastructure.Helpers
         {
             int search = 11;
             int suppl = 13;
-
             if (arrTableDictVal.Length == search || arrTableDictVal.Length == search + 1)
             {
                 fields.FieldType = arrCurrentData[6];

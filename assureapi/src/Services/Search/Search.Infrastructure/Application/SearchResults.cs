@@ -212,12 +212,13 @@ namespace Search.Infrastructure.Helpers
             }
             else
             {
-                justFieldNames = justFieldNames + ",[ENTITY_TEMP].EFFECTIVE_DATE EFFDATE,[ENTITY_TEMP].EXPIRATION_DATE EXPDATE";
+                justFieldNames = justFieldNames + ",ENTITY.EFFECTIVE_DATE EFFDATE,ENTITY.EXPIRATION_DATE EXPDATE";
             }
 
             this.SetWhereClauseOnEntityTableRestrict(objSearchRun, criteriaQuery);
             this.SetWhereClauseOnOrgSec();
             this.AddEntityChildInEnitySearch(arrLstDisplayTables, arrLstQueryTables, objSearchRun);
+            this.AddSuppMultiValueinSearch(arrLstDisplayTables, "ENTITY");
 
             ////Now Supplimental Multi-Code Field allowed
             this.CreateSMVAlias(arrLstQueryTables, "ENTITY.ENTITY_ID");
@@ -1060,7 +1061,7 @@ namespace Search.Infrastructure.Helpers
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_X_SUBRO.SUB_ADV_ADJUSTER_EID", "SUBRO_ADJUSTER_ENTITY.ENTITY_ID", "ENTITY SUBRO_ADJUSTER_ENTITY");
 
             this.tablelist.Add("SUBROGATION_SUPP");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_X_SUBRO.SUBROGATION_SUPP", "SUBROGATION_SUPP.SUBROGATION_ROW_ID", "SUBROGATION_SUPP");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM_X_SUBRO.SUBROGATION_ROW_ID", "SUBROGATION_SUPP.SUBROGATION_ROW_ID", "SUBROGATION_SUPP");
         }
 
         private void AddPolicyinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables)
@@ -1541,7 +1542,11 @@ namespace Search.Infrastructure.Helpers
                     {
                         case "CLAIM":
                             this.CreateOuterJoin("CLAIM.CLAIM_ID", multiCodeTableAlias + ".RECORD_ID", "SUPP_MULTI_VALUE" + " " + multiCodeTableAlias);
-                            this.AppendWhereClause(multiCodeTableAlias + ".FIELD_ID = " + fieldId);
+                            this.AppendWhereClause("CLAIM.CLAIM_ID =  " + multiCodeTableAlias + ".RECORD_ID");
+                            break;
+                        case "ENTITY":
+                            this.CreateOuterJoin("ENTITY.ENTITY_ID", multiCodeTableAlias + ".RECORD_ID", "SUPP_MULTI_VALUE" + " " + multiCodeTableAlias);
+                            this.AppendWhereClause("ENTITY.ENTITY_ID =  " + multiCodeTableAlias + ".RECORD_ID");
                             break;
                         default:
                             break;
