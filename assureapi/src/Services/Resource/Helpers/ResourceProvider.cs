@@ -3,12 +3,10 @@
 // </copyright>
 namespace Claims.ResourceAPI.Helpers
 {
-    using System;
     using System.Collections.Generic;
-    using System.Dynamic;
-    using System.Linq;
     using Claims.Cache;
     using Claims.Common;
+    using Claims.Db;
     using Claims.Models;
     using Claims.ResourceAPI.Models;
     using Claims.ResourceAPI.Resources;
@@ -110,6 +108,27 @@ namespace Claims.ResourceAPI.Helpers
             }
 
             return globalResourcesHalModel;
+        }
+
+        /// <summary>
+        /// Gets the Last Updated Date.
+        /// </summary>
+        /// <param name="connectionString">connectionString.</param>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="request">The request.</param>
+        /// <param name="httpContextAccessor">The HTTP context accessor.</param>
+        /// <param name="userLogin">The user login.</param>
+        /// <param name="connectionStringKeys">The connection string keys.</param>
+        /// <returns>
+        /// the object of LastUpdated class.
+        /// </returns>
+        public LastUpdated GetLastUpdated(string connectionString, IConfiguration configuration, HttpRequest request, IHttpContextAccessor httpContextAccessor, UserLogin userLogin, ConnectionStrings connectionStringKeys)
+        {
+            LastUpdated lastUpdatedHalModel = new LastUpdated
+            {
+                LastUpdatedDate = Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(connectionStringKeys.ViewDataSource, "SELECT MAX (DTTM_RCD_LAST_UPD) FROM GLOBAL_RESOURCE")),
+            };
+            return lastUpdatedHalModel;
         }
     }
 }

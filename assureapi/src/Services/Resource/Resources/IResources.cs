@@ -4,7 +4,6 @@
 namespace Claims.ResourceAPI.Resources
 {
     using System.Collections.Generic;
-    using Claims.Common;
     using Claims.Models;
     using Claims.ResourceAPI.Models;
     using Claims.Security;
@@ -53,5 +52,17 @@ namespace Claims.ResourceAPI.Resources
         /// <param name="connectionStringKeys">The connection string keys.</param>
         /// <returns>the object of GlobalResourcesHalModel class.</returns>
         public GlobalResources GetGlobalResources(string connectionString, IConfiguration configuration, string format, int start, int pageSize, HttpRequest request, IHttpContextAccessor httpContextAccessor, UserLogin userLogin, ConnectionStrings connectionStringKeys);
+
+        /// <summary>
+        /// Gets the Last Updated Date.
+        /// </summary>
+        /// <param name="connectionString">The connection string.</param>
+        /// <param name="configuration">The configuration.</param>
+        /// <param name="request">The request.</param>
+        /// <param name="httpContextAccessor">The HTTP context accessor.</param>
+        /// <param name="userLogin">The user login.</param>
+        /// <param name="connectionStringKeys">The connection string keys.</param>
+        /// <returns>the object of Last Update Model class.</returns>
+        public LastUpdated GetLastUpdated(string connectionString, IConfiguration configuration, HttpRequest request, IHttpContextAccessor httpContextAccessor, UserLogin userLogin, ConnectionStrings connectionStringKeys);
     }
 }

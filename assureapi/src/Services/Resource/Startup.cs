@@ -44,6 +44,7 @@ namespace Claims.ResourceAPI
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddTransient<IResources, ResourceProvider>();
+            services.AddTransient<IFormats, FormatHelper>();
             services.InstallServicesInAssembly(this.Configuration, typeof(Claims.Core.ConnectionStringProvider));
         }
 
