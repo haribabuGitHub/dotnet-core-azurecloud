@@ -22,13 +22,13 @@ export class FooterComponent implements OnInit {
     if (this.config.configservice.Settings.viewname) {
       this.arialLabelView = this.config.configservice.Settings.viewname + '  ' + this.currentView;
     } else {
-      this.arialLabelView = this.config.configservice.Resource.currentViewName + '  ' + this.currentView;
+      this.arialLabelView = this.config.configservice.Resources.currentViewName?.description + '  ' + this.currentView;
     }
 
     if (this.config.configservice.Settings.viewname) {
       this.arialLabelDSN = this.config.configservice.Settings.dsn + '  ' + this.currentDSN;
     } else {
-      this.arialLabelDSN = this.config.configservice.Resource.currentDsnName + '  ' + this.currentDSN;
+      this.arialLabelDSN = this.config.configservice.Resources.currentDsnName?.description + '  ' + this.currentDSN;
     }
   }
   helpZone = () => {

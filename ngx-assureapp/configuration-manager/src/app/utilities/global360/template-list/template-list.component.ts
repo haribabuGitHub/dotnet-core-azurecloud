@@ -54,10 +54,10 @@ export class TemplateListComponent implements OnInit {
 
   onDeleteButtonClick(template) {
     const options = {
-      title: this.config.configservice.Resource.confirmation,
-      message: this.config.configservice.Resource.confirmDeleteMsg,
-      cancelText: this.config.configservice.Resource.cancelButtonText,
-      confirmText: this.config.configservice.Resource.okayButtonText,
+      title: this.config.configservice.Resources.confirmation?.description,
+      message: this.config.configservice.Resources.confirmDeleteMsg?.description,
+      cancelText: this.config.configservice.Resources.cancelButtonText?.description,
+      confirmText: this.config.configservice.Resources.okayButtonText?.description,
       dialogwidth: '60vw'
     };
     this.confirmationDialogService.confirm(options);

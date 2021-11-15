@@ -1,7 +1,7 @@
 <div>
   <h5 id="DivHeader" role="heading" [attr.aria-label]="forbiddenError" aria-describedby="mesgbox" focus-if="true"
     class="header Errheader">{{forbiddenError}}</h5>
-  <h1 style="font-weight : bold;"> {{config.configservice.Resource.forbiddenMessage}} </h1>
+  <h1 style="font-weight : bold;"> {{config.configservice.Resources.forbiddenMessage?.description}} </h1>
   <p> {{forbiddenError}} </p>
   <div id="mesgbox" class="forbidden">{{errorMessage}}</div>
 </div>

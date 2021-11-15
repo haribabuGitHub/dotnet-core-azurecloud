@@ -285,17 +285,17 @@ export class IndexesComponent implements OnInit, OnChanges {
     this.gridToolbarList = List<any>([
       {  
     rel: 'add',
-      title: this.config.configservice.Resource?.add,
+      title: this.config.configservice.Resources?.add?.description,
       iconName: 'add',
-      label: this.config.configservice.Resource?.add,
+      label: this.config.configservice.Resources?.add?.description,
       request: this.fkCreateRequest,
       order: 1,
       accessKey: "c"
     }, {   
       rel: 'reload',
-      title: this.config.configservice.Resource?.tltrefresh,
+      title: this.config.configservice.Resources?.tltrefresh?.description,
       iconName: 'restore',
-      label: this.config.configservice.Resource?.tltrefresh,
+      label: this.config.configservice.Resources?.tltrefresh?.description,
       order: 2,
       accessKey: "r"
     }]);

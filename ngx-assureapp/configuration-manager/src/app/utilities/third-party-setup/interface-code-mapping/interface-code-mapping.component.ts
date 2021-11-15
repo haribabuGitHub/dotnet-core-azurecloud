@@ -349,9 +349,9 @@ export class InterfaceCodeMappingComponent implements OnInit {
     this.gridToolbarList = List<any>([
       {
         rel: 'delete',
-        title: this.config.configservice.Resource?.gridRowDelete,
+        title: this.config.configservice.Resources?.gridRowDelete?.description,
         iconName: 'delete',
-        label: this.config.configservice.Resource?.gridRowDelete,
+        label: this.config.configservice.Resources?.gridRowDelete?.description,
         request: this.tpsdeleteRequest,
         order: 2,
         accessKey: "d"
@@ -359,9 +359,9 @@ export class InterfaceCodeMappingComponent implements OnInit {
      
       this.gridToolbarList = this.gridToolbarList.push({
         rel: 'add',
-        title: this.config.configservice.Resource?.add,
+        title: this.config.configservice.Resources?.add?.description,
         iconName: 'add',
-        label: this.config.configservice.Resource?.add,
+        label: this.config.configservice.Resources?.add?.description,
         request: this.tpscreateReq,
         order: 1,
         accessKey: "c"
@@ -369,9 +369,9 @@ export class InterfaceCodeMappingComponent implements OnInit {
 
       this.gridToolbarList = this.gridToolbarList.push({
         rel: 'reload',
-        title: this.config.configservice.Resource?.tltrefresh,
+        title: this.config.configservice.Resources?.tltrefresh?.description,
         iconName: 'restore',
-        label: this.config.configservice.Resource?.tltrefresh,
+        label: this.config.configservice.Resources?.tltrefresh?.description,
         order: 3,
         accessKey: "r"
       });

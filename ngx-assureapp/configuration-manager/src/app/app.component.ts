@@ -15,6 +15,7 @@ export class AppComponent implements OnInit {
   isDarkThemeOn = false;
   selectedTheme = 'light';
   selectedThemeColor = '#a970e8';
+  lastUpdated: boolean;
 
   constructor(
     @Inject("ThemeService") private themeService: ThemeService,
@@ -23,13 +24,11 @@ export class AppComponent implements OnInit {
     private config: ConfigurationsetupService
   ) {
     sessionStorage.setItem('session', this.localStorageService.get('session'));
-    this.inititalThemeSetup();
-    this.mainService.getGlobalResource().subscribe((resource) => {
-      this.config.configservice.GlobalResource = resource._embedded.globalResources;
-    })
+    this.inititalThemeSetup(); 
+    this.resorcesCheck();            
+      
     this.mainService.getSettings().subscribe((response) => {
       this.config.configservice.Settings = response.settings;
-      this.config.configservice.Resource = response.commonValidations;
       this.setThemeMode();
       this.setThemeColor();
       this.updatePropertyColor();
@@ -147,6 +146,33 @@ export class AppComponent implements OnInit {
       this.selectedTheme = selectedTheme;
       this.isDarkThemeOn = selectedTheme == 'dark';
       this.updatePropertyColor();
+    }
+  }
+
+  private resorcesCheck = () => {
+    if(self==top){ 
+      this.mainService.getLastUpdate().subscribe((resource) => {
+        if(resource.lastUpdatedDate != this.localStorageService.get('lastUpdate')){
+
+        this.localStorageService.set('lastUpdate', resource.lastUpdatedDate);
+        this.lastUpdated = true;
+        }
+
+        if(this.localStorageService.get('globalResources') == null || this.lastUpdated){    
+          this.mainService.getGlobalResource().subscribe((resource) => {
+            this.localStorageService.set('globalResources', resource._embedded.globalResources);
+            this.config.configservice.Resources = resource._embedded.globalResources;
+          })}  
+
+          if(this.localStorageService.get('globalResources') != null )
+        {this.config.configservice.Resources=this.localStorageService.get('globalResources')}
+
+      }) 
+    }
+    else
+    {
+      if(this.localStorageService.get('globalResources') != null )
+        {this.config.configservice.Resources=this.localStorageService.get('globalResources')}
     }
   }
 

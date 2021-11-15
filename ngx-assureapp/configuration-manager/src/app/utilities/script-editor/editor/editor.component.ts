@@ -239,10 +239,10 @@ export class EditorComponent implements OnInit {
   private backToScript = () => {
     if (this.editorForm.dirty) {
       const options = {
-        title: this.config.configservice.Resource.confirmation,
-        message: this.config.configservice.Resource.cancelChanges,
-        cancelText: this.config.configservice.Resource.cancelButtonText,
-        confirmText: this.config.configservice.Resource.confirmTitle
+        title: this.config.configservice.Resources.confirmation?.description,
+        message: this.config.configservice.Resources.cancelChanges?.description,
+        cancelText: this.config.configservice.Resources.cancelButtonText?.description,
+        confirmText: this.config.configservice.Resources.confirmTitle?.description
       };
 
       this.confirmationDialogService.confirm(options);
@@ -278,7 +278,7 @@ export class EditorComponent implements OnInit {
         });
 
         if (!isformValid) {
-          this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
+          this.messageService.Error(this.config.configservice.Resources.mandatoryFieldValidationUX?.description);
           return false;
         }
       }

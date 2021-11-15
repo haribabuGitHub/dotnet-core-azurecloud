@@ -89,7 +89,7 @@ export class AutoFroiAccordSetupComponent implements OnInit, OnDestroy {
         let counter = 1;
         response._options.links.forEach(link => {
           link.hidden = link.rel?.toLowerCase() != 'save';
-          link.label = this.config.configservice.Resource?.save,
+          link.label = this.config.configservice.Resources?.save?.description,
           link.iconName = link.rel?.toLowerCase();
           link.order = counter++;
           this.toolbarList = this.toolbarList.push(link);
@@ -105,7 +105,7 @@ export class AutoFroiAccordSetupComponent implements OnInit, OnDestroy {
     return this.claimsForm = this.fb.group({
       chkEmailFroi: [false],
       chkEmailAcord: [false],
-      emailFrom: ['', { validators: emailValidator(this.messageService, this.config.configservice.Resource), 'updateOn': 'blur' }],
+      emailFrom: ['', { validators: emailValidator(this.messageService, this.config.configservice.Resources), 'updateOn': 'blur' }],
       selectedAvilableCodes: [],
       selectedRelatedCodes: [],
     });

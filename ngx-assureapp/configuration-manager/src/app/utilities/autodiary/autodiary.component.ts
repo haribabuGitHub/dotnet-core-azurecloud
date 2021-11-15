@@ -78,9 +78,9 @@ export class AutoDiaryComponent implements OnInit {
     if (this.child && this.child.claimsForm.dirty) {
       const options = {
         title: this.config.configservice.Resources.confirmation?.description,
-        message: this.config.configservice.Resources.CancelChanges?.description,
+        message: this.config.configservice.Resources.cancelChanges?.description,
         cancelText: this.config.configservice.Resources.cancelButtonText?.description,
-        confirmText: this.config.configservice.Resources.ConfirmTitle?.description,
+        confirmText: this.config.configservice.Resources.confirmTitle?.description,
         dialogwidth: '60vw'
       };
       this.confirmationDialogService.confirm(options);
@@ -114,7 +114,7 @@ export class AutoDiaryComponent implements OnInit {
   deleteDiary = (diaryId) => {
     const options = {
       title: this.config.configservice.Resources.confirmation?.description,
-      message: this.config.configservice.Resources.ConfirmDeleteMsg?.description,
+      message: this.config.configservice.Resources.confirmDeleteMsg?.description,
       cancelText: this.config.configservice.Resources.cancelButtonText?.description,
       confirmText: this.config.configservice.Resources.okayButtonText?.description,
       dialogwidth: '60vw'

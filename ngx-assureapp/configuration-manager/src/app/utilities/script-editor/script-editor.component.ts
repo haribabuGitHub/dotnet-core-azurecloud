@@ -156,10 +156,10 @@ export class ScriptEditorComponent implements OnInit {
 
   deleteScript = (script) => {
     const options = {
-      title: this.config.configservice.Resource.confirmation,
-      message: this.config.configservice.Resource.confirmDeleteMsg,
-      cancelText: this.config.configservice.Resource.cancelButtonText,
-      confirmText: this.config.configservice.Resource.okayButtonText,
+      title: this.config.configservice.Resources.confirmation?.description,
+      message: this.config.configservice.Resources.confirmDeleteMsg?.description,
+      cancelText: this.config.configservice.Resources.cancelButtonText?.description,
+      confirmText: this.config.configservice.Resources.okayButtonText?.description,
       dialogwidth: '60vw'
     };
     this.confirmationDialogService.confirm(options);
@@ -191,10 +191,10 @@ export class ScriptEditorComponent implements OnInit {
         .description.replace("#scriptmodel#", this.currentModelType.label)
         .replace('#scripttype#', this.currentScriptType.label);
       const options = {
-        title: this.config.configservice.Resource.confirmation,
+        title: this.config.configservice.Resources.confirmation?.description,
         message: message,
-        cancelText: this.config.configservice.Resource.cancelButtonText,
-        confirmText: this.config.configservice.Resource.okayButtonText,
+        cancelText: this.config.configservice.Resources.cancelButtonText?.description,
+        confirmText: this.config.configservice.Resources.okayButtonText?.description,
         dialogwidth: '60vw'
       };
       this.confirmationDialogService.confirm(options);

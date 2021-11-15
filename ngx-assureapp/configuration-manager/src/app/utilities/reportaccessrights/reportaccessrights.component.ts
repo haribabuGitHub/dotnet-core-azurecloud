@@ -217,27 +217,27 @@ reportDesc: INumberProperties = {
     this.gridToolbarList = List<Button>([
       {   
       rel: 'add',
-      title: this.config.configservice.Resource?.add,
+      title: this.config.configservice.Resources?.add?.description,
       iconName: 'add',
-      label: this.config.configservice.Resource?.add,
+      label: this.config.configservice.Resources?.add?.description,
       request: this.reportAccessRightsCreateReq,
       order: 0,
       accessKey: "c"
     },    
     {   
       rel: 'delete',
-      title: this.config.configservice.Resource?.gridRowDelete,
+      title: this.config.configservice.Resources?.gridRowDelete?.description,
       iconName: 'delete',
-      label: this.config.configservice.Resource?.gridRowDelete,
+      label: this.config.configservice.Resources?.gridRowDelete?.description,
       request: this.reportAccessRightsDeleteRequest,
       order: 3,
       accessKey: "d"
     },
     {   
       rel: 'reload',
-      title: this.config.configservice.Resource?.tltrefresh,
+      title: this.config.configservice.Resources?.tltrefresh?.description,
       iconName: 'restore',
-      label: this.config.configservice.Resource?.tltrefresh,
+      label: this.config.configservice.Resources?.tltrefresh?.description,
       order: 4,
       accessKey: "r"
     }]);

@@ -43,8 +43,7 @@ export class AppInitializer {
         ThemeColors: result[0].ThemeColors,
         ThemeMode: result[0].ThemeMode,
         Settings: {},
-        Resource: {},
-        GlobalResource: {}
+        Resources: {}
       });
     }).catch((err: any) => {
       this.configService.config({
@@ -65,8 +64,7 @@ export class AppInitializer {
         "UNDO": "undo",   "create": "add",
         "CREATE": "add" },
         Settings: {},
-        Resource: {},
-        GlobalResource:{}
+        Resources: {},
       });
     });
     // return this.http

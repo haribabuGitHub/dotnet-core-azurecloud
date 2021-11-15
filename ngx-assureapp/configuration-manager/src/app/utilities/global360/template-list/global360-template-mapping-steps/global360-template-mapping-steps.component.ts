@@ -715,33 +715,33 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
     this.gridToolbarList = List<Button>([
       {
         rel: 'add',
-        title: this.config.configservice.Resource?.add,
+      title: this.config.configservice.Resources?.add?.description,
         iconName: 'add',
-        label: this.config.configservice.Resource?.add,
+      label: this.config.configservice.Resources?.add?.description,
         order: 1,
         accessKey: "c"
       },
       {
         rel: 'edit',
-        title: this.config.configservice.Resource?.gridRowEdit,
+      title: this.config.configservice.Resources?.gridRowEdit?.description,
         iconName: 'mode_edit',
-        label: this.config.configservice.Resource?.gridRowEdit,
+      label: this.config.configservice.Resources?.gridRowEdit?.description,
         order: 2,
         accessKey: "e"
       },
       {
         rel: 'delete',
-        title: this.config.configservice.Resource?.gridRowDelete,
+      title: this.config.configservice.Resources?.gridRowDelete?.description,
         iconName: 'delete',
-        label: this.config.configservice.Resource?.gridRowDelete,
+      label: this.config.configservice.Resources?.gridRowDelete?.description,
         order: 3,
         accessKey: "d"
       },
       {
         rel: 'reload',
-        title: this.config.configservice.Resource?.tltrefresh,
+      title: this.config.configservice.Resources?.tltrefresh?.description,
         iconName: 'restore',
-        label: this.config.configservice.Resource?.tltrefresh,
+      label: this.config.configservice.Resources?.tltrefresh?.description,
         order: 4,
         accessKey: "r"
       }]);

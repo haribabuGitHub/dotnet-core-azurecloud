@@ -122,8 +122,8 @@ export class ClaimOptionsSectionComponent implements OnInit {
           const options = {
             title: this.resources.lblMultipleClass.description,
             message: this.resources.useDisabilityMessage.description,
-            cancelText: this.config.configservice.Resource.cancelButtonText,
-            confirmText: this.config.configservice.Resource.okayButtonText
+            cancelText: this.config.configservice.Resources.cancelButtonText?.description,
+            confirmText: this.config.configservice.Resources.okayButtonText?.description
           };
           this.confirmationDialogService.confirm(options);
           this.confirmationDialogSubscription = this.confirmationDialogService.confirmed().subscribe(confirmed => {

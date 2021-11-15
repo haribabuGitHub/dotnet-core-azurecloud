@@ -103,7 +103,7 @@ export class GeneralsystemparameterComponent implements OnInit, OnDestroy {
             && this.claimsForm.controls[controlKeys[i]].errors != null) {
             if (this.claimsForm.controls[controlKeys[i]].errors.required) {
               this.isformValid = false;
-              this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX, '', controlKeys[i]);
+              this.messageService.Error(this.config.configservice.Resources.mandatoryFieldValidationUX?.description, '', controlKeys[i]);
               const currentTabSelection = this.helper.tabSectionFocus(controlKeys[i], this.tabGroup, this.resources);
               setTimeout(() => {
                 this.currentSelectionSection = currentTabSelection;
@@ -161,7 +161,7 @@ export class GeneralsystemparameterComponent implements OnInit, OnDestroy {
         }
         response._options.links.forEach(link => {
           link.hidden = link.rel?.toLowerCase() != 'save';
-          link.label = this.config.configservice.Resource?.save;
+          link.label = this.config.configservice.Resources?.save?.description;
           link.iconName = link.rel?.toLowerCase();
           link.order = counter++;
           this.toolbarList = this.toolbarList.push(link);
@@ -170,10 +170,10 @@ export class GeneralsystemparameterComponent implements OnInit, OnDestroy {
       this.bindControl(response);
       this.isFormDataLoaded = true;
       this.options = {
-        title: this.config.configservice.Resource.confirmation,
-        message: this.config.configservice.Resource.crudGridReloadConfirmationMsg,
-        cancelText: this.config.configservice.Resource.cancelButtonText,
-        confirmText: this.config.configservice.Resource.okayButtonText?.toUpperCase()
+        title: this.config.configservice.Resources.confirmation?.description,
+        message: this.config.configservice.Resources.crudGridReloadConfirmationMsg?.description,
+        cancelText: this.config.configservice.Resources.cancelButtonText?.description,
+        confirmText: this.config.configservice.Resources.okayButtonText?.description?.toUpperCase()
       };
     })
 

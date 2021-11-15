@@ -71,7 +71,7 @@ export class FroiJurisPreparerinfoComponent implements OnInit, OnDestroy {
           let counter = 1;
           response._options.links.forEach(link => {
             link.hidden = link.rel?.toLowerCase() != 'save';
-            link.label = this.config.configservice.Resource?.save,
+            link.label = this.config.configservice.Resources?.save?.description,
             link.iconName = link.rel?.toLowerCase();
             link.order = counter++;
             this.toolbarList = this.toolbarList.push(link);
@@ -98,7 +98,7 @@ export class FroiJurisPreparerinfoComponent implements OnInit, OnDestroy {
           if (this.claimsForm.controls[controlKeys[i]].status !== 'VALID'
             && this.claimsForm.controls[controlKeys[i]].errors != null) {
             if (this.claimsForm.controls[controlKeys[i]].errors.required) {
-              this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX, '', controlKeys[i]);
+              this.messageService.Error(this.config.configservice.Resources.mandatoryFieldValidationUX?.description, '', controlKeys[i]);
               return false;
               break;
             }

@@ -561,9 +561,9 @@ export class SearchMessageSectionComponent implements OnInit, OnChanges {
     this.gridToolbarList = List<Button>([
       {
         rel: 'edit',
-        title: this.config.configservice.Resource?.gridRowEdit,
+        title: this.config.configservice.Resources?.gridRowEdit?.description,
         iconName: 'mode_edit',
-        label: this.config.configservice.Resource?.gridRowEdit,
+        label: this.config.configservice.Resources?.gridRowEdit?.description,
         request: this.resourceEditRequest,
         order: 1,
         accessKey: "e"
