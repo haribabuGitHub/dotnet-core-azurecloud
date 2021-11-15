@@ -34,7 +34,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         ///<Summary>
         /// Gets the details of OSHA Jobs
         ///</Summary>
-        public bool GetJobDetails(XmlDocument p_objXmlDocIn, ref OshaReports p_objXmlDocOut)
+        public bool GetJobDetails(XmlDocument p_objXmlDocIn, ref List<Job> p_objXmlDocOut)
         {
             string sSQL;
             string sMenuRequestType = string.Empty;
@@ -67,13 +67,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             return true;
         }
 
-        private OshaReports GetReports(string sSQL, string sMenuRequestType)
+        private List<Job> GetReports(string sSQL, string sMenuRequestType)
         {
-            OshaReports p_objXmlDocOut = new OshaReports();
+            List<Job> JobDetails = null;
             string user;
             string userId;
             DbReader objReader;
-            p_objXmlDocOut.JobDetails = new List<Job>();
+            JobDetails = new List<Job>();
             Dictionary<string, string> userDetails = new Dictionary<string, string>();
             objReader = DbFactory.GetDbReader(m_sConnectionStrTM, sSQL);
             while (objReader.Read())
@@ -109,10 +109,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                     job.User = user;
                 }
-                p_objXmlDocOut.JobDetails.Add(job);
+                JobDetails.Add(job);
             }
 
-            return p_objXmlDocOut;
+            return JobDetails;
         }
 
         private string GetUser(string userId, ref Dictionary<string, string> userDetails)

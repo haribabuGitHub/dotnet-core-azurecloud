@@ -5,7 +5,11 @@
 namespace Utilities.API.Controllers
 {
     using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using Claims.Common;
     using Claims.Core;
+    using Claims.Core.Handlers.AccessHandler;
     using Microsoft.AspNetCore.Mvc;
     using Utilities.API.Helpers;
     using Utilities.Application.Models;
@@ -39,23 +43,31 @@ namespace Utilities.API.Controllers
         /// GetOshareportQueue.
         /// </summary>
         /// <returns>List of OSHA Report queue.</returns>
-        [Route("", Name = "oshareportsqueue_view")]
+        [Route("", Name = "oshareportqueue_view")]
         [HttpGet]
+        [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetReportsInQueue()
         {
             OshaReportQueueHelper oshaReportQueueHelper = new OshaReportQueueHelper(this.UserLogin, this.ConnectionStrings);
             string type = "adminreportqueue";
-            OshaReports objreport = oshaReportQueueHelper.GetOshaReportQueue(type, this.oshaReportAdaptor);
-            return this.Ok(objreport);
+            List<Job> objreport = oshaReportQueueHelper.GetOshaReportQueue(type, this.oshaReportAdaptor);
+            string format = "all";
+            OshaReportsSetups objOshaReports = new OshaReportsSetups();
+            int recordCount = (objreport != null) ? objreport.Count : 0;
+            objOshaReports.Embedded = new OshaReportsList() { OshaReportsSetups = objreport?.OrderBy(x => x.JobId).ToList() };
+            objOshaReports.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), 0, recordCount, this.HttpContextAccessor, recordCount, this.Configuration, format);
+            objOshaReports.Options = this.CreateAccessLinks("oshareportqueue");
+            return this.Ok(objOshaReports);
         }
 
         /// <summary>
-        /// OshaReportsQueue_delete.
+        /// OshaReportQueue_delete.
         /// </summary>
         /// <param name="jobId">The  maximum rate.</param>
         /// <returns>delete OSHA Report queue.</returns>
-        [Route("{jobId:int}", Name = "oshareportsqueue_delete")]
+        [Route("{jobId:int}", Name = "oshareportqueue_update")]
         [HttpDelete]
+        [ModuleAuthorize(permissionType: "update")]
         public IActionResult DeleteReport([FromRoute] int jobId)
         {
             OshaReportQueueHelper oshaReportQueueHelper = new OshaReportQueueHelper(this.UserLogin, this.ConnectionStrings);

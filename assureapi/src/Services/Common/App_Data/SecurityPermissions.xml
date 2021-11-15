@@ -2234,4 +2234,8 @@
 		<item id="view" funcid="8200001" />
 		<item id="update" funcid="8200002" />
 	</claimtypevsacordform>
+ <oshareportqueue funcid="9200000">
+    <item id="view" funcid="9200001" />
+    <item id="update" funcid="9200002" />
+  </oshareportqueue>
 </rm>
