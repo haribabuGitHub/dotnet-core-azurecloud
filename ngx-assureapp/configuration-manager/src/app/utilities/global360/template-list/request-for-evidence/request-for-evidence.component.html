@@ -2,7 +2,7 @@
   <div class="form-group mx-lg-5 my-3" [formGroup]="evidenceForm">
 
     <div class="row">
-      <div id="hdrRequestForEvidence" class="col-md-11 ml-1" role="heading" *ngIf="!isNavigateToMappingScreen"
+      <div id="hdrRequestForEvidence" class="col-md-11 ml-1" role="heading"
         [attr.aria-label]="resources | resource: 'lblRequestForEvidence'">
         <h5>{{resources | resource: 'lblRequestForEvidence'}}</h5>
       </div>
@@ -11,18 +11,9 @@
         <div class="card  claims-content-section card-content-align sys-content-main">
 
           <div class="card-body">
-            <ng-container *ngIf="!isNavigateToMappingScreen">
+            <ng-container>
               <div class="mb-3 nextBtnRight">
-
-                 <dxc-button mode="secondary" size="small" *ngIf="!isComponentOpenFromClaims" [ariaLabel]="resources | resource: 'lblNextPage'" [matTooltip]="resources | resource: 'lblNextPage'"
-                  (onClick)="onFormSubmit()">
-                  <dxc-button-icon>
-                    <span class="icon-dxc-wrapper">
-                      <mat-icon class="mat-icon material-icons">keyboard_arrow_right</mat-icon>
-                    </span>
-                  </dxc-button-icon>
-                </dxc-button>
-                 <dxc-button mode="secondary" size="small" *ngIf="isComponentOpenFromClaims" [ariaLabel]="resources | resource: 'savett'" [matTooltip]="resources | resource: 'savett'"
+                 <dxc-button mode="secondary" size="small" [ariaLabel]="resources | resource: 'savett'" [matTooltip]="resources | resource: 'savett'"
                   (onClick)="onFormSubmit()">
                   <dxc-button-icon>
                     <span class="icon-dxc-wrapper">
@@ -30,7 +21,6 @@
                     </span>
                   </dxc-button-icon>
                 </dxc-button>
-
               </div>
 
               <div class="row">
@@ -40,7 +30,7 @@
                   <div>
                    <dxc-select [customHandler]="false" [attr.aria-required]="true" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_brand" id="brand" sizes="fitContent"
                       margin="small" formControlName="brand" (onChange)="brandOnChanged($event)">
-                      <dxc-select-option *ngFor="let brand of brandList" value="{{brand.value}}"
+                      <dxc-select-option *ngFor="let brand of brandListOptions" value="{{brand.value}}"
                         label="{{brand.label}}">
                       </dxc-select-option>
                     </dxc-select>
@@ -54,7 +44,7 @@
                    <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0"  [attr.aria-required]="true" aria-labelledby="lbl_TempList" id="ddlTempList" sizes=""
                       margin="small" formControlName="template" (onChange)="templateOnChanged($event)"
                       disabled="{{isDisable}}">
-                      <dxc-select-option *ngFor="let template of templateList" value="{{template.value}}"
+                      <dxc-select-option *ngFor="let template of templateListOptions" value="{{template.value}}"
                         label="{{template.label}}">
                       </dxc-select-option>
                     </dxc-select>
@@ -146,10 +136,6 @@
                 </div>
               </dxc-dialog>
             </ng-container>
-            <ng-container *ngIf="isNavigateToMappingScreen">
-              <app-global360-template-mapping-steps [data]="requestMappingObj"></app-global360-template-mapping-steps>
-            </ng-container>
-
           </div>
         </div>
       </div>
