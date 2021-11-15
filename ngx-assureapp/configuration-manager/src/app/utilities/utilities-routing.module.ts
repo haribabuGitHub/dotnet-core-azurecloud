@@ -127,6 +127,10 @@ const routes: Routes = [{
       {   
         path: 'transreservemappings', data: { title: 'transreservemappingparm' },
         loadChildren: () => import('./transreservemapping/transreservemapping.module').then(m => m.TransreservemappingModule)
+      },
+      {
+        path: 'oshareportqueue', data: { title: 'oshareportparm' },
+        loadChildren: () => import('./oshareports/oshareportqueue.module').then(m => m.OshaReportModule)
       }
   ]
 }];

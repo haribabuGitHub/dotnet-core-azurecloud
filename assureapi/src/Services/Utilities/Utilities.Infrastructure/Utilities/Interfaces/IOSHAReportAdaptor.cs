@@ -1,5 +1,6 @@
 using Claims.Models;
 using Claims.Security;
+using System.Collections.Generic;
 using System.Xml;
 using System.Xml.Linq;
 using Utilities.Application.Models;
@@ -20,7 +21,7 @@ namespace Utilities.Infrastructure
 		/// <param name="objErrOut">Collection of Errors/Messages</param>		
 		/// <returns>True/False for success or failure of the function</returns>
 		
-		public OshaReports GetJobDetails(XElement p_objXmlIn, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, ConnectionStrings connectionstring);
+		public List<Job> GetJobDetails(XElement p_objXmlIn, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, ConnectionStrings connectionstring);
 
 		public bool DeleteJobs(XElement p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, ConnectionStrings connectionstring);
 	}

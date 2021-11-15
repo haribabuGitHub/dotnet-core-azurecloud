@@ -68,5 +68,17 @@
         /// Job progress message.
         /// </summary>
         public string ProgressMsg { get; set; }
+        /// <summary>
+        /// Job run date time.
+        /// </summary>
+        public string StartDate { get; set; }
+        /// <summary>
+        /// Job run status.
+        /// </summary>
+        public string JobStatus { get; set; }
+        /// <summary>
+        /// Job message status color.
+        /// </summary>
+        public string ForeColor { get; set; }
     }
 }

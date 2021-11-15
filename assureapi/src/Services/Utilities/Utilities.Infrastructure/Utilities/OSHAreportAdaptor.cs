@@ -2,6 +2,7 @@ namespace Claims.BusinessAdaptor
 {
     using Claims.Models;
     using Claims.Security;
+    using System.Collections.Generic;
     using System.Xml;
     using System.Xml.Linq;
     using Utilities.Application.Models;
@@ -28,11 +29,11 @@ namespace Claims.BusinessAdaptor
         /// <param name="userLogin">User Login.</param>
         /// <param name="connectionstrings">connectionstrings.</param>
         /// <returns></returns>
-        public OshaReports GetJobDetails(XElement p_objXmlIn, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, ConnectionStrings connectionstring)
+        public List<Job> GetJobDetails(XElement p_objXmlIn, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, ConnectionStrings connectionstring)
         {
             OshaReport objSM = new OshaReport(userLogin, connectionstring, base.ClientId);
             XmlDocument docReq = new XmlDocument();
-            OshaReports p_objXmlOut=null;
+            List<Job> p_objXmlOut =null;
             docReq.LoadXml(p_objXmlIn.ToString());
             objSM.GetJobDetails(docReq, ref p_objXmlOut);
             return p_objXmlOut;

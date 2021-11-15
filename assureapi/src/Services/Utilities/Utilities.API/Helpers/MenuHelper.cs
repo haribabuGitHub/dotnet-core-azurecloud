@@ -246,6 +246,11 @@ namespace Utilities.API.Helpers
         /// Claim type Vs Acord Form Mapping.
         /// </summary>
         private const int CLAIMTYPEVSACFORMFUNCID = 8200000;
+		
+		/// <summary>
+        /// OSHA Report Queue.
+        /// </summary>
+        private const int OSHAREPORTFUNCID = 9200000;
 
         /// <summary>
         /// Lock Object.
@@ -382,6 +387,7 @@ namespace Utilities.API.Helpers
                 "transreservemapping" => objHelper.GetSecuritySettings(TRANSRESERVEMAPPINGFUNCID, 1, userLogin.ClientId, userLogin),
                 "checkstubtext" => objHelper.GetSecuritySettings(CHECKSTUBTEXTFUNCID, 1, userLogin.ClientId, userLogin),
                 "claimtypevsacordform" => objHelper.GetSecuritySettings(CLAIMTYPEVSACFORMFUNCID, 1, userLogin.ClientId, userLogin),
+                "oshareportqueue" => objHelper.GetSecuritySettings(OSHAREPORTFUNCID, 1, userLogin.ClientId, userLogin),
                 _ => true,
             };
             return isAllowed;

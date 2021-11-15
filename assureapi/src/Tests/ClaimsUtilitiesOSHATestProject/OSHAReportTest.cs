@@ -27,7 +27,7 @@ namespace ClaimsUtilitiesOSHAReportTestProject
     /// <summary>OSHA reports in queue Class.</summary>
     public class OSHAReportTest
     {
-        private readonly OshaReports objlist = new () { JobDetails = new List<Job> { new Job { JobId = " ", JobDesc = " ", JobName = " " } } };
+        private readonly List<Job> objlist = new List<Job>() { new Job { JobId = " ", JobDesc = " ", JobName = " " } };
 
         private OshaReportsQueueController controller;
         private IConfiguration mockConfiguration;
@@ -121,12 +121,12 @@ namespace ClaimsUtilitiesOSHAReportTestProject
         {
             this.iOshaReportAdaptor.Setup(a => a.GetJobDetails(It.IsAny<XElement>(), ref It.Ref<BusinessAdaptorErrors>.IsAny, It.IsAny<UserLogin>(), It.IsAny<ConnectionStrings>())).Returns(this.objlist);
             OkObjectResult result = this.controller.GetReportsInQueue() as OkObjectResult;
-            OshaReports oshaReortsModel = result.Value as OshaReports;
+            List<Job> oshaReortsModel = ((OshaReportsSetups)result.Value).Embedded.OshaReportsSetups;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNotNull(result, "the response is not null.");
-            Assert.IsNotNull(oshaReortsModel.JobDetails, "the details property is not null.");
-            Assert.IsNotNull(oshaReortsModel.JobDetails[0].JobName, "the Job name property is not null.");
-            Assert.AreNotEqual(default(int), oshaReortsModel.JobDetails.Count);
+            Assert.IsNotNull(oshaReortsModel[0].JobDesc, "the details property is not null.");
+            Assert.IsNotNull(oshaReortsModel[0].JobName, "the Job name property is not null.");
+            Assert.AreNotEqual(default(int), oshaReortsModel.Count);
         }
 
         /// <summary>Tests the delete OSHA Report in queue.</summary>

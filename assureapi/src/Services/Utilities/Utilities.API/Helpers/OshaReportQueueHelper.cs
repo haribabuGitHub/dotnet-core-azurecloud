@@ -5,6 +5,7 @@
 
 namespace Utilities.API.Helpers
 {
+    using System.Collections.Generic;
     using System.Text;
     using System.Xml;
     using System.Xml.Linq;
@@ -40,12 +41,17 @@ namespace Utilities.API.Helpers
         /// <param name="type">The Osha Report type.</param>
         /// <param name="oshaReportAdaptor">The Osha Report Adaptor.</param>
         /// <returns>report json object.</returns>
-        internal OshaReports GetOshaReportQueue(string type, IOshaReportAdaptor oshaReportAdaptor)
+        internal List<Job> GetOshaReportQueue(string type, IOshaReportAdaptor oshaReportAdaptor)
         {
-            OshaReports objreport;
+            List<Job> objreport;
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.userLogin.ClientId);
             XElement xmlTemplate = this.InputXmlForOshaReportQueue(type);
             objreport = oshaReportAdaptor.GetJobDetails(xmlTemplate, ref businessAdaptorErrors, this.userLogin, this.connectionStr);
+            if (objreport != null && objreport.Count > 0)
+            {
+                this.BindData(ref objreport);
+            }
+
             if (businessAdaptorErrors.Count > 0)
             {
                 throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
@@ -72,6 +78,42 @@ namespace Utilities.API.Helpers
             }
 
             return isDeleted;
+        }
+
+        /// <summary>
+        /// Bind status/startdate time.
+        /// </summary>
+        /// <param name="objdata">list object.</param>
+        internal void BindData(ref List<Job> objdata)
+        {
+            int count = 0;
+            foreach (Job objJob in objdata)
+            {
+                objdata[count].StartDate = !string.IsNullOrEmpty(objJob.StartDTTM) ? "Run @ " + objJob.StartDTTM : "Run Immediately";
+
+                if (objJob.Assigned.Equals("0"))
+                {
+                    objdata[count].JobStatus = "Waiting";
+                    objdata[count].ForeColor = "Gray";
+                }
+                else if (objJob.Complete.Equals("0"))
+                {
+                    objdata[count].JobStatus = string.Format("<b style='color:Blue'>Running (Started @ {0} {1})</b>", objJob.AssignedDTTM, objJob.ProgressMsg);
+                    objdata[count].ForeColor = "Blue";
+                }
+                else if (objJob.ErrorFlag.Equals("-1"))
+                {
+                    objdata[count].JobStatus = string.Format("<b style='color:Red'>Error occured {0})</b>", objJob.ErrorMsg);
+                    objdata[count].ForeColor = "Red";
+                }
+                else
+                {
+                    objdata[count].JobStatus = string.Format("<b style='color:green'>Complete (Started @ {0} and Completed @ {1})</b>", objJob.AssignedDTTM, objJob.CompleteDTTM);
+                    objdata[count].ForeColor = "Green";
+                }
+
+                count += 1;
+            }
         }
 
         /// <summary>

@@ -1,0 +1,38 @@
+<dxc-modal-form [formName]="oshareportqueueForm" [ariaLabel]="resources | resource: 'lblHeader'" novalidate>
+  <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0">
+    <div class="header">
+      <div class="pl-2 d-inline-block d-md-none d-block" id="header1" role="heading">
+        <h5>{{resources | resource: 'lblHeader'}}</h5>
+      </div>
+    </div>
+    <div class="card-body card-body-display card-body-main-content" [formGroup]="oshareportqueueForm">
+      <div class="col-md-12 col-xl-12 mb-4 card-body-right-content p-0">
+        <div class="card card-content-align h-100">
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-12">
+                <dxc-crud-table #crudgridcomponent formControlName="oshaReportsSetups" (action)="gridEventHandler($event)"
+                  [columns]="columns" dataNodeName="oshaReportsSetups" [formatColumns]="formatColumns" [gridToolbar]="gridToolbarList"
+                  [editableColumns]="upsertFields" [sourceRequest]="oshareportsGetReq"
+                  [parentForm]="oshareportqueueForm" uniqueIdentifier="jobId" [rowSelection]="'multi'"
+                  [resource]="message" >
+                </dxc-crud-table>
+              </div>
+              <div class="col-md-12">
+                <p>{{resources | resource: 'lblnote1'}}</p><br>
+                <p>{{resources | resource: 'lblnote2'}}</p><br>
+                <p>{{resources | resource: 'lblnote3'}}</p><br>
+                <p>{{resources | resource: 'lblnote4'}}</p><br>
+                <a name="faqbtn" id="faqbtn" attr.aria-label="Frequently Asked Questions" role="button" class=""
+                  skipLocationChange="true"
+                   routerLink="" [queryParams]=" ">
+                   Frequently Asked Questions (FAQ).
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</dxc-modal-form>
