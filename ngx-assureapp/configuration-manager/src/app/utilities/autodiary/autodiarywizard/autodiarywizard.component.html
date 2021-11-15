@@ -287,7 +287,7 @@
                 </dxc-label>
                 <div>
                   <dxc-number id="notificationDays" ariaLabelledBy="lbl_notificationDays"
-                    formControlName="notificationDays" min="0" max="100">
+                    formControlName="notificationDays" minValue="0" maxValue="100">
                   </dxc-number>
                 </div>
               </div>
@@ -345,8 +345,8 @@
                 <dxc-label id="lbl_rerouteDays" [text]="resources | resource: 'lblReRouteDays'">
                 </dxc-label>
                 <div>
-                  <dxc-number id="rerouteDays" ariaLabelledBy="lbl_rerouteDays" formControlName="rerouteDays" min="0"
-                    max="100">
+                  <dxc-number id="rerouteDays" ariaLabelledBy="lbl_rerouteDays" formControlName="rerouteDays" 
+                    minValue="0" maxValue="100">
                   </dxc-number>
                 </div>
               </div>
@@ -382,7 +382,7 @@
                 </dxc-label>
                 <div>
                   <dxc-number id="totalTasktime" ariaLabelledBy="lbl_totalTasktime" formControlName="totalTasktime"
-                    min="0" max="100">
+                    minValue="0" maxValue="100">
                   </dxc-number>
                 </div>
               </div>
