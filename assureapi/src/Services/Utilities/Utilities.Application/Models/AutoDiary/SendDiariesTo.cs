@@ -16,25 +16,25 @@ namespace Utilities.Application.Models.AutoDiary
         /// Gets or sets User created.
         /// </summary>
         [XmlElement(ElementName = "UserCreated")]
-        public string UserCreated { get; set; }
+        public bool UserCreated { get; set; }
 
         /// <summary>
         /// Gets or sets User Modified.
         /// </summary>
         [XmlElement(ElementName = "UserModified")]
-        public string UserModified { get; set; }
+        public bool UserModified { get; set; }
 
         /// <summary>
         /// Gets or sets Ajuster Assigned.
         /// </summary>
         [XmlElement(ElementName = "AdjAssig")]
-        public string AdjAssig { get; set; }
+        public bool AdjAssig { get; set; }
 
         /// <summary>
         /// Gets or sets AdjAssigSupervisor.
         /// </summary>
         [XmlElement(ElementName = "AdjAssigSupervisor")]
-        public string AdjAssigSupervisor { get; set; }
+        public bool AdjAssigSupervisor { get; set; }
 
         /// <summary>
         /// Gets or sets EventSuppUser.

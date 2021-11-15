@@ -104,6 +104,11 @@ const routes: Routes = [{
       loadChildren: () => import('./querydesigner/querydesigner.module')
         .then(m => m.QuerydesignerModule)
     },
+	{
+      path: 'autodiary', data: { title: 'autodiaryparm' },
+      loadChildren: () => import('./autodiary/autodiary.module')
+        .then(m => m.AutodiaryModule)
+    },
     {
       path: 'occurenceparameter', data: { title: 'occurencesetupparm' },
       loadChildren: () => import('./occurenceparameter/occurenceparameter.module').then(m => m.OccurenceparameterModule)

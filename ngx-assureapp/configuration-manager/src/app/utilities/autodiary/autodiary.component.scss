@@ -1,0 +1,143 @@
+.example-card {
+  width: 201px;
+}
+
+.card-title {
+  word-break: break-word;
+  font-size: 17px;
+}
+
+.mat-card-header {
+  height: 50px;
+}
+
+.material-icons-content-main {
+  font-size: 23px !important;
+  cursor: pointer;
+}
+
+.matcard-heading {
+  display: -webkit-box;
+  max-width: 100%;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.matcard-list {
+  height: 127px;
+}
+
+.device-section {
+  position: absolute !important;
+  z-index: 3 !important;
+}
+
+@media (max-width: 575px) {
+  .card-body-display {
+    display: block !important;
+  }
+}
+
+@media (max-width: 991px) {
+  .card-body-display {
+    display: block !important;
+  }
+}
+
+.menuFav {
+  border-right: 1px solid #545b64;
+  height: 100vh;
+}
+
+.alignIcon {
+  vertical-align: middle;
+  line-height: 1.3;
+}
+
+.rma-service-group-heading {
+  font-weight: 600;
+  font-size: 14px !important;
+}
+
+::ng-deep.mat-tab-body {
+  height: 100% !important;
+}
+
+.mat-tab-body-content {
+  max-height: inherit;
+}
+
+.card-body {
+  max-height: inherit;
+}
+
+.mat-tab-group-height {
+  height: calc(100% - 40px);
+}
+
+.card-body-padding {
+  height: 100%;
+  padding: 0px !important;
+}
+
+.card-content-align {
+  padding: 0px !important;
+  height: 100% !important;
+}
+
+.icon-dxc .icon-dxc-wrapper {
+  padding: unset;
+  display: inline-block;
+}
+
+.mat-button-wrapper {
+  padding: unset !important;
+  display: inline-block !important;
+  line-height: 0 !important;
+}
+
+.mat-tab-body-wrapper {
+  height: 100% !important;
+}
+
+.search-card-body {
+  transform: none;
+}
+
+.search-back-icon {
+  text-align: center;
+  border-bottom: 1px solid lightgray;
+}
+
+.search-arrow-icon {
+  text-align: center;
+}
+
+.alignIcon {
+  vertical-align: middle;
+}
+
+.label-span-position {
+  width: 100%;
+}
+
+.wizard-width {
+  width: -webkit-fill-available;
+}
+
+.mat-tab-body-wrapper {
+  display: contents !important;
+}
+
+.card-body-right-content {
+  padding-left: 15px;
+  padding-right: 0;
+  overflow-y: auto;
+  margin: 0 !important;
+}
+
+.form-grouph-100 {
+  height: calc(100% - 44px);
+}
