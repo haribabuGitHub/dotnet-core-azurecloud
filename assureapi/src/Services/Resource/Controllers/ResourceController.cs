@@ -398,7 +398,6 @@ namespace Claims.ResourceAPI.Controllers
             return new OkObjectResult(success);
         }
 
-
         /// <summary>
         /// Gets the LastUpdated.
         /// </summary>
