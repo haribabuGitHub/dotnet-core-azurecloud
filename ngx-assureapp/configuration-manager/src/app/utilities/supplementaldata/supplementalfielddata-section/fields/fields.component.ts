@@ -2190,9 +2190,9 @@ export class FieldsComponent implements OnInit, OnChanges {
     this.gridToolbarList = List<Button>([
       {
         rel: 'edit',
-        title: this.config.configservice.Resource?.gridRowEdit,
+        title: this.config.configservice.Resources?.gridRowEdit?.description,
         iconName: 'mode_edit',
-        label: this.config.configservice.Resource?.gridRowEdit,
+        label: this.config.configservice.Resources?.gridRowEdit?.description,
         request: this.kCreateRequest,
         order: 2,
         accessKey: "e"
@@ -2200,9 +2200,9 @@ export class FieldsComponent implements OnInit, OnChanges {
     if (this.addRequired) {
       this.gridToolbarList = this.gridToolbarList.push({   
         rel: 'add',
-        title: this.config.configservice.Resource?.add,
+        title: this.config.configservice.Resources?.add?.description,
         iconName: 'add',
-        label: this.config.configservice.Resource?.add,
+        label: this.config.configservice.Resources?.add?.description,
         request: this.kCreateRequest,
         order: 1,
         accessKey: "c"
@@ -2210,9 +2210,9 @@ export class FieldsComponent implements OnInit, OnChanges {
 
       this.gridToolbarList = this.gridToolbarList.push({   
         rel: 'reload',
-        title: this.config.configservice.Resource?.tltrefresh,
+        title: this.config.configservice.Resources?.tltrefresh?.description,
         iconName: 'restore',
-        label: this.config.configservice.Resource?.tltrefresh,
+        label: this.config.configservice.Resources?.tltrefresh?.description,
         order: 3,
         accessKey: "r"
       });

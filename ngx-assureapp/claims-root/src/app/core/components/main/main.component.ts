@@ -34,6 +34,8 @@ export class MainComponent implements OnInit {
   selectedTheme = 'light';
 
   selectedThemeColor = '#a970e8';
+  resourcesLastUpdatedValue: any;
+  lastUpdated: boolean;
 
   constructor(private router: Router,
     private activatedRoute: ActivatedRoute,
@@ -90,11 +92,28 @@ export class MainComponent implements OnInit {
 
     this.mainService.getSettings().subscribe((response) => {
       this.config.configservice.Settings = response.settings;
-      this.config.configservice.Resource = response.commonValidations;
       this.setThemeMode();
       this.setThemeColor();
       this.updatePropertyColor();
-    });
+    });    
+
+    this.mainService.getLastUpdate().subscribe((resource) => {
+      this.resourcesLastUpdatedValue = resource.lastUpdateDate;
+      if(this.resourcesLastUpdatedValue != this.localStorageService.get('lastUpdate')){
+
+      this.localStorageService.set('lastUpdate', resource.lastUpdateDate);
+      this.lastUpdated = true;
+      }
+
+      if(this.localStorageService.get('globalResources') == null || this.lastUpdated){    
+        this.mainService.getGlobalResource().subscribe((resource) => {
+          this.localStorageService.set('globalResources', resource._embedded.globalResources);
+          this.config.configservice.Resources = resource._embedded.globalResources;
+        })} 
+        
+        if(this.localStorageService.get('globalResources') != null )
+        {this.config.configservice.Resources=this.localStorageService.get('globalResources')}
+    }) 
   }
 
   setOpacity(hexColor: String, newOpacity: number) {

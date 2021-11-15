@@ -948,37 +948,37 @@ set importToolFileLocationOption(val) {
 
     if (formgroup.controls.amaliEnable.value && formgroup.controls.amaliClaimUrl.value === '') {
       isValidFormObj.currentSelection = this.tabSectionFocus('amaliClaimUrl', tabGroup, resources);
-      this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX, '', 'amaliClaimUrl');
+      this.messageService.Error(this.config.configservice.Resources.mandatoryFieldValidationUX?.description, '', 'amaliClaimUrl');
       isValidFormObj.isValidForm = false;
     }
     if (formgroup.controls.amaliEnable.value && formgroup.controls.amaliTokenUrl.value === '') {
       isValidFormObj.currentSelection = this.tabSectionFocus('amaliTokenUrl', tabGroup, resources);
-      this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX, '', 'amaliTokenUrl');
+      this.messageService.Error(this.config.configservice.Resources.mandatoryFieldValidationUX?.description, '', 'amaliTokenUrl');
       isValidFormObj.isValidForm = false;
     }
     if (formgroup.controls.amaliEnable.value && formgroup.controls.amaliUserName.value === '') {
       isValidFormObj.currentSelection = this.tabSectionFocus('amaliUserName', tabGroup, resources);
-      this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX, '', 'amaliUserName');
+      this.messageService.Error(this.config.configservice.Resources.mandatoryFieldValidationUX?.description, '', 'amaliUserName');
       isValidFormObj.isValidForm = false;
     }
     if (formgroup.controls.amaliEnable.value && formgroup.controls.amaliPassword.value === '') {
       isValidFormObj.currentSelection = this.tabSectionFocus('amaliPassword', tabGroup, resources);
-      this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX, '', 'amaliPassword');
+      this.messageService.Error(this.config.configservice.Resources.mandatoryFieldValidationUX?.description, '', 'amaliPassword');
       isValidFormObj.isValidForm = false;
     }
     if (formgroup.controls.amaliEnable.value && formgroup.controls.amaliBankAcc.value <= 0) {
       isValidFormObj.currentSelection = this.tabSectionFocus('amaliBankAcc', tabGroup, resources);
-      this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX, '', 'amaliBankAcc');
+      this.messageService.Error(this.config.configservice.Resources.mandatoryFieldValidationUX?.description, '', 'amaliBankAcc');
       isValidFormObj.isValidForm = false;
     }
     if (formgroup.controls.amaliEnable.value && ( formgroup.controls.amaliReserveType.value.id == null || formgroup.controls.amaliReserveType.value.id <= 0)) {
       isValidFormObj.currentSelection = this.tabSectionFocus('amaliReserveType', tabGroup, resources);
-      this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX, '', 'amaliReserveType');
+      this.messageService.Error(this.config.configservice.Resources.mandatoryFieldValidationUX?.description, '', 'amaliReserveType');
       isValidFormObj.isValidForm = false;
     }
     if (formgroup.controls.amaliEnable.value && (formgroup.controls.amaliTransType.value.id == null || formgroup.controls.amaliTransType.value.id <= 0)) {
       isValidFormObj.currentSelection = this.tabSectionFocus('amaliTransType', tabGroup, resources);
-      this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX, '', 'amaliTransType');
+      this.messageService.Error(this.config.configservice.Resources.mandatoryFieldValidationUX?.description, '', 'amaliTransType');
       isValidFormObj.isValidForm = false;
     }
 

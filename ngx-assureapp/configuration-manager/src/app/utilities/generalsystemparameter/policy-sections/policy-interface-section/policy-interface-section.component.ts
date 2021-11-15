@@ -121,8 +121,8 @@ export class PolicyInterfaceSectionComponent implements OnInit, OnChanges, OnDes
           const options = {
             title: this.resources.allowPolicySearchHeadingMessage.description,
             message: this.resources.allowPolicySearchMessage.description,
-            cancelText: this.config.configservice.Resource.cancelButtonText,
-            confirmText: this.config.configservice.Resource.okayButtonText
+            cancelText: this.config.configservice.Resources.cancelButtonText?.description,
+            confirmText: this.config.configservice.Resources.okayButtonText?.description
           };
           this.confirmationDialogService.confirm(options);
           this.confirmationDialogService.confirmed().subscribe(confirmed => {

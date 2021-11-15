@@ -26,9 +26,9 @@ export class SidenavComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit(): void {
     this.interval = setInterval(() => {
-      if (this.config.configservice && this.config.configservice.Resource && this.config.configservice.Resource.workProgress) {
+      if (this.config.configservice && this.config.configservice.Resources && this.config.configservice.Resources.workProgress.description) {
         this.leftAccordList = [{
-          "title": this.config.configservice.Resource?.workProgress,
+          "title": this.config.configservice.Resources?.workProgress?.description,
           "active": true,
           "ref": "workprogress"
         }];
@@ -68,7 +68,7 @@ export class SidenavComponent implements OnInit, AfterViewInit {
         }
 
       } catch (ex) {
-        console.log(this.config.configservice.Resource.dirtyCheck, ex);
+        console.log(this.config.configservice.Resources.dirtyCheck?.description, ex);
       }
     });
   }
@@ -93,10 +93,10 @@ export class SidenavComponent implements OnInit, AfterViewInit {
       this.routeNavigationService.setscreenCloseNavigate(workScreen);
     } else {
       const options = {
-        title: this.config.configservice.Resource.confirmation,
-        message: this.config.configservice.Resource.cancelChanges,
-        cancelText: this.config.configservice.Resource.cancelButtonText,
-        confirmText: this.config.configservice.Resource.confirmTitle
+        title: this.config.configservice.Resources.confirmation?.description,
+        message: this.config.configservice.Resources.cancelChanges?.description,
+        cancelText: this.config.configservice.Resources.cancelButtonText?.description,
+        confirmText: this.config.configservice.Resources.confirmTitle?.description
       };
 
       this.dxcConfirmationDialogService.confirm(options);

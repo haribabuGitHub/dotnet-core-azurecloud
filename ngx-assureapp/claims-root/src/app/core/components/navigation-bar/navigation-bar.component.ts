@@ -78,10 +78,10 @@ export class NavigationBarComponent implements OnInit, OnDestroy {
       this.toasterConfig.Clear();
     } else {
       const options = {
-        title: this.config.configservice.Resource.confirmation,
-        message: this.config.configservice.Resource.cancelChanges,
-        cancelText: this.config.configservice.Resource.cancelButtonText,
-        confirmText: this.config.configservice.Resource.confirmTitle
+        title: this.config.configservice.Resources.confirmation?.description,
+        message: this.config.configservice.Resources.cancelChanges?.description,
+        cancelText: this.config.configservice.Resources.cancelButtonText?.description,
+        confirmText: this.config.configservice.Resources.confirmTitle?.description
       };
 
       this.dxcConfirmationDialogService.confirm(options);
@@ -115,10 +115,10 @@ export class NavigationBarComponent implements OnInit, OnDestroy {
       this.routeNavigationService.setscreenCloseNavigate(this.currentRoute[this.currentRoute.length - 1]);
     } else {
       const options = {
-        title: this.config.configservice.Resource.confirmation,
-        message: this.config.configservice.Resource.cancelChanges,
-        cancelText: this.config.configservice.Resource.cancelButtonText,
-        confirmText: this.config.configservice.Resource.confirmTitle
+        title: this.config.configservice.Resources.confirmation?.description,
+        message: this.config.configservice.Resources.cancelChanges?.description,
+        cancelText: this.config.configservice.Resources.cancelButtonText?.description,
+        confirmText: this.config.configservice.Resources.confirmTitle?.description
       };
 
       this.dxcConfirmationDialogService.confirm(options);
@@ -151,10 +151,10 @@ export class NavigationBarComponent implements OnInit, OnDestroy {
       this.currentRoute = [];
     } else {
       const options = {
-        title: this.config.configservice.Resource.confirmation,
-        message: this.config.configservice.Resource.cancelChanges,
-        cancelText: this.config.configservice.Resource.cancelButtonText,
-        confirmText: this.config.configservice.Resource.confirmTitle
+        title: this.config.configservice.Resources.confirmation?.description,
+        message: this.config.configservice.Resources.cancelChanges?.description,
+        cancelText: this.config.configservice.Resources.cancelButtonText?.description,
+        confirmText: this.config.configservice.Resources.confirmTitle?.description
       };
 
       this.dxcConfirmationDialogService.confirm(options);

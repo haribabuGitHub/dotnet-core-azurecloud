@@ -51,7 +51,7 @@ export class AppInitializer {
         ThemeColors: result[0].ThemeColors,
         ThemeMode: result[0].ThemeMode,
         Settings: {},
-        Resource: {}
+        Resources: {}
       });
       if (result[0].hasOwnProperty('RMASERVERMAPPING') &&
         result[0].RMASERVERMAPPING.length > 0) {
@@ -88,7 +88,7 @@ export class AppInitializer {
         REQUIRED: RequiredFormat.BORDER,
         ButtonIcon: { "save": "save", "SAVE": "save" },
         Settings: {},
-        Resource: {}
+        Resources: {}
       });
       console.log('Error', err);
     });

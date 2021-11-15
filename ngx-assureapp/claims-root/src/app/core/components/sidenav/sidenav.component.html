@@ -11,14 +11,14 @@
             <div class="single-item-content deleteIconPostion">
               <span class="close-icon float-left">
                 <i class="mdi mdi-close-circle active " routerlinkactive="active" tabindex="0"
-                  attr.aria-label="{{config.configservice.Resource?.closes + workScreen.title}}"
-                  [matTooltip]="config.configservice.Resource?.closes" (click)="closeScreen(workScreen)" role="button"></i>
+                  attr.aria-label="{{config.configservice.Resources?.closes.description + workScreen.title}}"
+                  [matTooltip]="config.configservice.Resources?.closes.description" (click)="closeScreen(workScreen)" role="button"></i>
               </span>
               <span class="left-side-item-content float-left">
                 <a href="javascript:void(0);" tabindex="0" target="_self" routerlinkactive="active" role="listitem"
                   class="active px-0 d-inline-block w-100 text-left" (click)="selected(workScreen)"
-                  matTooltip="{{workScreen.title + (workScreen.dirty ? ' ' + config.configservice.Resource?.lblDataChanged : '')}}"
-                  attr.aria-label="{{workScreen.title + (workScreen.dirty ? ' ' + config.configservice.Resource?.lblDataChanged : '')}}"
+                  matTooltip="{{workScreen.title + (workScreen.dirty ? ' ' + config.configservice.Resources?.lblDataChanged.description : '')}}"
+                  attr.aria-label="{{workScreen.title + (workScreen.dirty ? ' ' + config.configservice.Resources?.lblDataChanged.description : '')}}"
                   *ngIf="workScreen.title !== ''" attr.aria-expanded="{{workScreen?.screenId === currentselectionId}}">
                   <span class="menu-links pl-2"
                     [ngClass]="{'activeScreen': workScreen.dirty}">{{workScreen.title}}</span>
@@ -28,7 +28,7 @@
           </li>
         </ul>
         <div *ngIf="!workScreen || (workScreen && workScreen.length <= 0)" class="text-left px-3 text-muted" tabindex="0">
-          {{config.configservice.Resource?.activeWindow}}
+          {{config.configservice.Resources?.activeWindow.description}}
         </div>
       </dxc-accordion>
     </div>

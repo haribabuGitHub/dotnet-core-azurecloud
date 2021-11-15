@@ -567,7 +567,7 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
         });
 
         if (!this.isformValid) {
-          this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
+          this.messageService.Error(this.config.configservice.Resources.mandatoryFieldValidationUX?.description);
           return false;
         }
       }
@@ -604,33 +604,33 @@ export class FinancialKeySectionComponent implements OnInit, OnChanges, AfterVie
     this.gridToolbarList = List<Button>([
       {
         rel: 'add',
-        title: this.config.configservice.Resource?.add,
+        title: this.config.configservice.Resources?.add?.description,
         iconName: 'add',
-        label: this.config.configservice.Resource?.add,
+        label: this.config.configservice.Resources?.add?.description,
         request: this.fkCreateRequest,
         order: 1,
         accessKey: "c"
       }, {
         rel: 'edit',
-        title: this.config.configservice.Resource?.gridRowEdit,
+        title: this.config.configservice.Resources?.gridRowEdit?.description,
         iconName: 'mode_edit',
-        label: this.config.configservice.Resource?.gridRowEdit,
+        label: this.config.configservice.Resources?.gridRowEdit?.description,
         request: this.fkCreateRequest,
         order: 2,
         accessKey: "e"
       }, {
         rel: 'delete',
-        title: this.config.configservice.Resource?.gridRowDelete,
+        title: this.config.configservice.Resources?.gridRowDelete?.description,
         iconName: 'delete',
-        label: this.config.configservice.Resource?.gridRowDelete,
+        label: this.config.configservice.Resources?.gridRowDelete?.description,
         request: this.fkDeleteRequest,
         order: 3,
         accessKey: "d"
       }, {
         rel: 'reload',
-        title: this.config.configservice.Resource?.tltrefresh,
+        title: this.config.configservice.Resources?.tltrefresh?.description,
         iconName: 'restore',
-        label: this.config.configservice.Resource?.tltrefresh,
+        label: this.config.configservice.Resources?.tltrefresh?.description,
         order: 4,
         accessKey: "r"
       }]);

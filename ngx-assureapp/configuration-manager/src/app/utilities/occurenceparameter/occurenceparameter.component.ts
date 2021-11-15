@@ -65,10 +65,10 @@ export class OccurenceparameterComponent implements OnInit,OnDestroy {
     this.lblheader = response._embedded.pageResources.lblOccurenceParameterHeading.description;
     this.bindControlOptions(this.resources);
     this.options = {
-      title: this.config.configservice.Resource.confirmation,
-      message: this.config.configservice.Resource.crudGridReloadConfirmationMsg,
-      cancelText: this.config.configservice.Resource.cancelButtonText,
-      confirmText: this.config.configservice.Resource.okayButtonText?.toUpperCase()
+      title: this.config.configservice.Resources.confirmation?.description,
+      message: this.config.configservice.Resources.crudGridReloadConfirmationMsg?.description,
+      cancelText: this.config.configservice.Resources.cancelButtonText?.description,
+      confirmText: this.config.configservice.Resources.okayButtonText?.description?.toUpperCase()
     };
     });
     this.helper.getSettings().pipe(takeUntil(this.resourceSubscription)).
@@ -78,7 +78,7 @@ export class OccurenceparameterComponent implements OnInit,OnDestroy {
         let counter = 1;
         response._options.links.forEach(link => {
           link.hidden = link.rel?.toLowerCase() != 'save'; 
-          link.label = this.config.configservice.Resource?.save,
+          link.label = this.config.configservice.Resources?.save.description,
           link.iconName = link.rel?.toLowerCase();
           link.order = counter++;
           this.toolbarList = this.toolbarList.push(link);
@@ -120,7 +120,7 @@ export class OccurenceparameterComponent implements OnInit,OnDestroy {
       });
 
       if (!this.isformValid) {
-        this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
+        this.messageService.Error(this.config.configservice.Resources.mandatoryFieldValidationUX?.description);
         return false;
       }
     }

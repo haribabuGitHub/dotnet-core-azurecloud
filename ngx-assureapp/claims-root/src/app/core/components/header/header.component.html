@@ -11,8 +11,8 @@
     <ul class="navbar-nav navbar-nav-left d-none d-sm-block" role="menu">
       <li class="nav-item nav-profile px-2">
         <a id="fullscreen-button" class="nav-link p-0 m-0" href="javascript:void(0);"
-          attr.aria-label="{{config.configservice.Resource.lblDsn + ' ' + currentDSN}}" tabindex="0" role="menuitem"
-          matTooltip="{{config.configservice.Resource.lblDsn + ' ' + currentDSN}}" aria-haspopup="true"
+          attr.aria-label="{{config.configservice.Resources.lblDsn?.description + ' ' + currentDSN}}" tabindex="0" role="menuitem"
+          matTooltip="{{config.configservice.Resources.lblDsn?.description + ' ' + currentDSN}}" aria-haspopup="true"
           [attr.aria-expanded]="false">
           <i class="mdi mdi-database mdi-icon-color"></i>
           <span class="m-1">{{currentDSN}} </span>
@@ -20,8 +20,8 @@
       </li>
       <li class="nav-item nav-profile px-2">
         <a id="fullscreen-button" class="nav-link p-0 m-0" href="javascript:void(0);"
-          attr.aria-label="{{config.configservice.Resource.lblView + ' ' + currentView}}" tabindex="0" role="menuitem"
-          matTooltip="{{config.configservice.Resource.lblView + ' ' + currentView}}" aria-haspopup="true"
+          attr.aria-label="{{config.configservice.Resources.currentViewName?.description + ' ' + currentView}}" tabindex="0" role="menuitem"
+          matTooltip="{{config.configservice.Resources.currentViewName?.description + ' ' + currentView}}" aria-haspopup="true"
           [attr.aria-expanded]="false">
           <i class="mdi mdi-camera-metering-partial mdi-icon-color"></i>
           <span class="m-1">{{currentView}}</span>
@@ -33,8 +33,8 @@
         <ul class="navbar-nav navbar-nav-left d-sm-block" role="menu">
           <li class="nav-item nav-profile px-2">
             <a id="userProfile" class="nav-link px-0 pt-0 pb-0 mr-0 ml-0" href="javascript:void(0);"
-              attr.aria-label="{{useLoginName + ' ' + config.configservice.Resource.profile}}" tabindex="0"
-              role="menuitem" matTooltip="{{useLoginName + ' ' + config.configservice.Resource.profile}}"
+              attr.aria-label="{{useLoginName + ' ' + config.configservice.Resources.profile?.description}}" tabindex="0"
+              role="menuitem" matTooltip="{{useLoginName + ' ' + config.configservice.Resources.profile?.description}}"
               aria-haspopup="true" [attr.aria-expanded]="false">
               <img *ngIf="!showDefaultImage" [src]="userPhoto" class="thumbnail mx-2" alt="">
               <mat-icon *ngIf="showDefaultImage" class="mat-icon material-icons" aria-hidden="true">person_outline
@@ -46,8 +46,8 @@
           </li>
           <li class="nav-item nav-profile px-2">
             <a id="notificationButton" class="nav-link px-0 pt-0 pb-0 mr-0 ml-0" href="javascript:void(0);"
-              [attr.aria-label]="config.configservice.Resource.changeTheme" tabindex="0" role="menuitem"
-              (click)="openTheme()" [matTooltip]="config.configservice.Resource.changeTheme" aria-haspopup="true"
+              [attr.aria-label]="config.configservice.Resources.changeTheme?.description" tabindex="0" role="menuitem"
+              (click)="openTheme()" [matTooltip]="config.configservice.Resources.changeTheme?.description" aria-haspopup="true"
               [attr.aria-expanded]="isThemeOpen">
               <mat-icon class="mat-icon material-icons mat-icon-no-color notranslate" aria-hidden="true">
                 auto_fix_high
@@ -57,8 +57,8 @@
           </li>
           <li class="nav-item nav-profile px-2">
             <a id="menuButton" class="nav-link px-0 pt-0 pb-0 mr-0 ml-0" href="javascript:void(0);"
-              [attr.aria-label]="config.configservice.Resource.menu" tabindex="0" role="button" (click)="open()"
-              [matTooltip]="config.configservice.Resource.menu" aria-haspopup="true" [attr.aria-expanded]="isMenuOpen">
+              [attr.aria-label]="config.configservice.Resources.menu?.description" tabindex="0" role="button" (click)="open()"
+              [matTooltip]="config.configservice.Resources.menu?.description" aria-haspopup="true" [attr.aria-expanded]="isMenuOpen">
               <mat-icon class="mat-icon material-icons mat-icon-no-color notranslate" aria-hidden="true">
                 list
               </mat-icon>
@@ -66,8 +66,8 @@
           </li>
           <li class="nav-item nav-profile px-2">
             <a id="logoutButton" class="nav-link px-0 pt-0 pb-0 mr-0 ml-0" href="javascript:void(0);"
-              [attr.aria-label]="config.configservice.Resource.logout" (click)="logout()"
-              [matTooltip]="config.configservice.Resource.logout" role="menuitem">
+              [attr.aria-label]="config.configservice.Resources.logout?.description" (click)="logout()"
+              [matTooltip]="config.configservice.Resources.logout?.description" role="menuitem">
               <mat-icon class="mat-icon material-icons mat-icon-no-color notranslate" aria-hidden="true">
                 login
               </mat-icon>
@@ -79,10 +79,10 @@
           </app-theme-palette> -->
           <dxc-theme-palette class="w-100" [isThemeOpen]="isThemeOpen" [colorShades]="colorShades"
             [themeColors]="themeColors" [isDarkMode]="themeMode"
-            [label]="config.configservice.Resource?.lblColorPalette"
-            [switchLabel]="config.configservice.Resource?.lblIsDarkMode"
-            [themePaletteLabel]="config.configservice.Resource?.changeTheme"
-            [closeLabel]="config.configservice.Resource?.closes" (themeOpenChanged)="themeOpenChanged($event)"
+            [label]="config.configservice.Resources.lblColorPalette?.description"
+            [switchLabel]="config.configservice.Resources.lblIsDarkMode?.description"
+            [themePaletteLabel]="config.configservice.Resources.changeTheme?.description"
+            [closeLabel]="config.configservice.Resources.closes?.description" (themeOpenChanged)="themeOpenChanged($event)"
             (themeModeChanged)="themeModeChange($event)" (themeColorChanged)="changeThemeColor($event)">
           </dxc-theme-palette>
         </div>

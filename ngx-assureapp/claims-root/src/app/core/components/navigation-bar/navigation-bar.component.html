@@ -19,15 +19,15 @@
       <div class="float-md-right">
         <span class="d-inline-block float-md-left pt-2">
           <a href="javascript:void(0);" target="_self" tabindex="0" class="mr-2 view-icon" (click)="refresh()" role="button"
-            [matTooltip]="config.configservice.Resource.reload"
-            [attr.aria-label]="config.configservice.Resource.reload">
+            [matTooltip]="config.configservice.Resources.reload?.description"
+            [attr.aria-label]="config.configservice.Resources.reload?.description">
             <mat-icon class="mat-icon material-icons mat-icon-no-color" style="color: #020202c7;">
               refresh
             </mat-icon>
           </a>
           <a href="javascript:void(0);" target="_self" tabindex="0" class="mr-2 view-icon" role="button"
-            [matTooltip]="config.configservice.Resource.closes" (click)="close()"
-            [attr.aria-label]="config.configservice.Resource.closes">
+            [matTooltip]="config.configservice.Resources.closes?.description" (click)="close()"
+            [attr.aria-label]="config.configservice.Resources.closes?.description">
             <mat-icon class="mat-icon material-icons mat-icon-no-color" style="color: #020202c7;">
               close
             </mat-icon>

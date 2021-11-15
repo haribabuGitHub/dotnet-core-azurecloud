@@ -262,7 +262,7 @@ export class DeductiblesMappingSectionComponent implements OnInit {
         });
 
         if (!this.isformValid) {
-          this.messageService.Error(this.config.configservice.Resource.mandatoryFieldValidationUX);
+          this.messageService.Error(this.config.configservice.Resources.mandatoryFieldValidationUX?.description);
           return false;
         }
       }
@@ -297,26 +297,26 @@ export class DeductiblesMappingSectionComponent implements OnInit {
       this.gridToolbarList = List<Button>([
         {
           rel: 'add',
-          title: this.config.configservice.Resource?.add,
+          title: this.config.configservice.Resources?.add?.description,
           iconName: 'add',
-          label: this.config.configservice.Resource?.add,
+          label: this.config.configservice.Resources?.add?.description,
           request: this.deductibleMappingCreateRequest,
           order: 1,
           accessKey: "c"
         },
         {
           rel: 'delete',
-          title: this.config.configservice.Resource?.gridRowDelete,
+          title: this.config.configservice.Resources?.gridRowDelete?.description,
           iconName: 'delete',
-          label: this.config.configservice.Resource?.gridRowDelete,
+          label: this.config.configservice.Resources?.gridRowDelete?.description,
           request: this.deductibleMappingDeleteRequest,
           order: 2,
           accessKey: "d"
         }, {
           rel: 'reload',
-          title: this.config.configservice.Resource?.tltrefresh,
+          title: this.config.configservice.Resources?.tltrefresh?.description,
           iconName: 'restore',
-          label: this.config.configservice.Resource?.tltrefresh,
+          label: this.config.configservice.Resources?.tltrefresh?.description,
           order: 3,
           accessKey: "r"
         }]);

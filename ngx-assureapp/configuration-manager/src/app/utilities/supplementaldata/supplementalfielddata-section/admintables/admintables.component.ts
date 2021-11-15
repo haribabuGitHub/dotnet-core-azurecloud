@@ -114,10 +114,10 @@ export class AdmintablesComponent implements OnInit, OnChanges {
     if(this.claimsForm.dirty)
 	{
 	    const options = {
-       title: this.config.configservice.Resource.confirmation,
-       message: this.config.configservice.Resource.cancelChanges,
-       cancelText: this.config.configservice.Resource.cancelButtonText,
-       confirmText: this.config.configservice.Resource.confirmTitle,
+       title: this.config.configservice.Resources.confirmation?.description,
+       message: this.config.configservice.Resources.cancelChanges?.description,
+       cancelText: this.config.configservice.Resources.cancelButtonText?.description,
+       confirmText: this.config.configservice.Resources.confirmTitle?.description,
       dialogwidth: '60vw'
     };
     this.confirmationDialogService.confirm(options);
