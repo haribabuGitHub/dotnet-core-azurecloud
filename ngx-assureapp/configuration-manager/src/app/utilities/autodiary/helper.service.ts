@@ -41,7 +41,7 @@ export class AutoDiaryService {
 
 
       diaryTemplate: [0],
-      autoDiaryName: [''],
+      autoDiaryName: ['', Validators.required],
       priorityLevel: [0],
       dueDays: [0],
       diaryDate: [''],
