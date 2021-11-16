@@ -50,6 +50,12 @@ export class NavigationBarComponent implements OnInit, OnDestroy {
       this.setCurrentworkScreen();
     });
 
+    this.routeNavigationService.getscreenCloseNavigate().subscribe(closeScreen => {
+       if (this.currentRoute && this.currentRoute.indexOf(closeScreen) != -1) {
+          this.currentRoute.splice(this.currentRoute.indexOf(closeScreen), 1);
+        }
+    });
+
     this.router.routeReuseStrategy.shouldReuseRoute = () => { return false; }
   }
 
