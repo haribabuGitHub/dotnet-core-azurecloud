@@ -110,5 +110,64 @@ namespace SearchTestProject
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNull(result.Value);
         }
+
+
+        [Test]
+        public void Test_GetEntitySearchResults()
+        {
+            SearchRun objSearchRun = new SearchRun();
+            this.mockIHttpContextAccessor.Object.HttpContext.Request.RouteValues.Add("formname", "entity");
+            OkObjectResult result = controller.GetSearchResults(objSearchRun) as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNull(result.Value);
+        }
+
+        [Test]
+        public void Test_GetEntitySearchFormOptions()
+        {
+            this.mockIHttpContextAccessor.Object.HttpContext.Request.RouteValues.Add("formname", "entity");
+            OkObjectResult result = controller.GetSearchFormOptions() as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNull(result.Value);
+        }
+
+        [Test]
+        public void Test_GetEntitySearchFormViews()
+        {
+            this.mockIHttpContextAccessor.Object.HttpContext.Request.RouteValues.Add("formname", "entity");
+            OkObjectResult result = controller.GetSearchFormViews() as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNull(result.Value);
+        }
+
+        [Test]
+        public void Test_GetEntitySearchViewDefinition()
+        {
+            int viewId = 0;
+            this.mockIHttpContextAccessor.Object.HttpContext.Request.RouteValues.Add("formname", "entity");
+            OkObjectResult result = controller.GetSearchViewDefinition(viewId) as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNull(result.Value);
+        }
+
+        [Test]
+        public void Test_GetEntitySearchViewsOptions()
+        {
+            int viewId = 0;
+            this.mockIHttpContextAccessor.Object.HttpContext.Request.RouteValues.Add("formname", "entity");
+            OkObjectResult result = controller.GetSearchViewsOptions(viewId) as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNull(result.Value);
+        }
+
+        [Test]
+        public void Test_GetEntityDynamicSearchRequestTemplate()
+        {
+            this.mockIHttpContextAccessor.Object.HttpContext.Request.RouteValues.Add("formname", "entity");
+            OkObjectResult result = controller.GetFlexibleSearchRequestTemplate() as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNull(result.Value);
+        }
     }
+
 }
