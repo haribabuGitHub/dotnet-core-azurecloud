@@ -69,7 +69,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
         private List<Job> GetReports(string sSQL, string sMenuRequestType)
         {
-            List<Job> JobDetails = null;
+            List<Job> JobDetails;
             string user;
             string userId;
             DbReader objReader;
@@ -87,7 +87,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 };
                 string StartDTTM = Conversion.ConvertObjToStr(objReader.GetValue("START_DTTM"));
 
-                job.StartDTTM = string.IsNullOrEmpty(StartDTTM) ? string.Empty : StartDTTM;
+                job.StartDTTM = string.IsNullOrEmpty(StartDTTM) ? string.Empty : Conversion.ToDate(StartDTTM).ToString();
                 job.Assigned = Conversion.ConvertObjToStr(objReader.GetValue("ASSIGNED"));
                 job.AssignedDTTM = Conversion.ToDate(Conversion.ConvertObjToStr(objReader.GetValue("ASSIGNED_DTTM"))).ToString();
                 job.Complete = Conversion.ConvertObjToStr(objReader.GetValue("COMPLETE"));

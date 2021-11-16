@@ -54,7 +54,7 @@ namespace Utilities.API.Controllers
             string format = "all";
             OshaReportsSetups objOshaReports = new OshaReportsSetups();
             int recordCount = (objreport != null) ? objreport.Count : 0;
-            objOshaReports.Embedded = new OshaReportsList() { OshaReportsSetups = objreport?.OrderBy(x => x.JobId).ToList() };
+            objOshaReports.Embedded = new OshaReportsList() { OshaReportsSetups = objreport?.OrderByDescending(x => x.JobId).ToList() };
             objOshaReports.Links = CommonFunctions.GetNavigationLinks(CommonFunctions.GetQueryStrings(this.Request), 0, recordCount, this.HttpContextAccessor, recordCount, this.Configuration, format);
             objOshaReports.Options = this.CreateAccessLinks("oshareportqueue");
             return this.Ok(objOshaReports);
