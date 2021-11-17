@@ -4,6 +4,7 @@
 
 namespace Utilities.Application.Models.AutoDiary
 {
+    using System.Collections.Generic;
     using System.Xml.Serialization;
 
     /// <summary>
@@ -16,7 +17,7 @@ namespace Utilities.Application.Models.AutoDiary
         /// Gets or sets level.
         /// </summary>
         [XmlElement(ElementName = "level")]
-        public Level Level { get; set; }
+        public List<Level> Level { get; set; }
 
         /// <summary>
         /// Gets or stes Selectedname.
@@ -29,6 +30,12 @@ namespace Utilities.Application.Models.AutoDiary
         /// </summary>
         [XmlAttribute(AttributeName = "selectedid")]
         public string Selectedid { get; set; }
+
+        /// <summary>
+        /// Gets or sets Text.
+        /// </summary>
+        [XmlText]
+        public string Text { get; set; }
     }
 
 

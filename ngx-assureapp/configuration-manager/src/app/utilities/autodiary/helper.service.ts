@@ -46,6 +46,8 @@ export class AutoDiaryService {
       dueDays: [0],
       diaryDate: [''],
       sendDiaryFlag: [false],
+      eventSuppUser: [false],
+      suppEventFields: [0],
       sendlastDiaryFlag: [false],
       sendAdjusterDiaryFlag: [false],
       sendSupervisorDiaryFlag: [false],

@@ -40,7 +40,7 @@ namespace Utilities.Application.Models.AutoDiary
         /// Gets or sets EventSuppUser.
         /// </summary>
         [XmlElement(ElementName = "EventSuppUser")]
-        public int EventSuppUser { get; set; }
+        public bool EventSuppUser { get; set; }
 
         /// <summary>
         /// Gets or sets SuppField.

@@ -83,6 +83,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
   selectedDiaryWorkActivityList: any[] = [];
   escalateHighestlevelList: any;
   minsHrslList: any;
+  eventSuppFields: any;
   intervalList: any;
   popupVisible = false;
   fieldOptions: any;
@@ -196,6 +197,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
         this.diaryStepDetails = data;
         this.diaryTemplateList = data.diaryTemplate.level;
         this.priorityLevelList = data.priorityLevelList;
+		this.eventSuppFields = data.sendDiariesTo.suppField.level;
         this.escalateHighestlevelList = data.escalateHighestlevelList;
         this.notifySecurityMgmtUserList = data.notifySecurityMgmtUserList;
         this.minsHrslList = data.minsHrslList;
@@ -214,7 +216,8 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
           this.claimsForm.get('sendlastDiaryFlag').setValue(this.diaryStepDetails.sendDiariesTo.userModified);
           this.claimsForm.get('sendAdjusterDiaryFlag').setValue(this.diaryStepDetails.sendDiariesTo.adjAssig);
           this.claimsForm.get('sendSupervisorDiaryFlag').setValue(this.diaryStepDetails.sendDiariesTo.adjAssigSupervisor);
-          
+	      this.claimsForm.get('eventSuppUser').setValue(this.diaryStepDetails.sendDiariesTo.eventSuppUser);
+          this.claimsForm.get('suppEventFields').setValue(this.diaryStepDetails.sendDiariesTo.suppField.selectedid);
 
         }
         else {
