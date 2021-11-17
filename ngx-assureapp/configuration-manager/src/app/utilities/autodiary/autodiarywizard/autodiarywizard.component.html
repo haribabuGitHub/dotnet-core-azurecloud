@@ -223,6 +223,33 @@
 
 
             </div>
+			
+			<div class="form-row" *ngIf="this.claimsForm.get('diaryTemplate').value=='2'">
+                   <div class="col-md-6 mb-3 form-group">
+                <dxc-label id="lbl_eventSuppUser" [text]="resources | resource: 'sendEventSuppUser'">
+                </dxc-label>
+                <div>
+                  <dxc-checkbox class="mt-0" labelPosition="after" id="eventSuppUser" ariaLabelledBy="lbl_eventSuppUser"
+                   formControlName="eventSuppUser">
+                  </dxc-checkbox>
+                </div>
+              </div>
+             <div class="col-md-6 mb-3 form-group" *ngIf="this.claimsForm.get('eventSuppUser').value">
+                <dxc-label id="lbl_suppEventFields" [text]="resources | resource: 'lblSuppFields'">
+                </dxc-label>
+                <div>
+                 <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_suppEventFields" id="suppEventFields" sizes="fitContent"
+                    margin="small" formControlName="suppEventFields">
+                    <dxc-select-option *ngFor="let eventSuppFieldsName of eventSuppFields" value="{{eventSuppFieldsName.id}}"
+                      label="{{eventSuppFieldsName.text}}">
+                    </dxc-select-option>
+                  </dxc-select>
+                </div>
+              </div>			  
+						   
+					  
+
+                </div>
             <div class="form-row">
               <div class="col-md-6 mb-3 form-group">
                 <dxc-label id="lbl_tmUsersList" [text]="resources | resource: 'lblOtherUsers'">

@@ -78,6 +78,11 @@ namespace Utilities.Application.Models.AutoDiary
         [XmlAttribute(AttributeName = "username")]
         public string UserName { get; set; }
 
+        /// <summary>
+        /// Gets or sets text.
+        /// </summary>
+        [XmlText]
+        public string Text { get; set; }
     }
 
 
