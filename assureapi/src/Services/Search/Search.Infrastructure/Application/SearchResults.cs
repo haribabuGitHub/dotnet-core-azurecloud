@@ -225,8 +225,7 @@ namespace Search.Infrastructure.Helpers
             ////add on actual criteria
             if (criteriaQuery.Trim() != string.Empty)
             {
-                this.whereClause = this.whereClause + criteriaQuery;
-                this.AppendWhereClause(this.whereClause);
+                this.AppendWhereClause(criteriaQuery);
             }
 
             if (this.addressesIncluded && !this.phoneNumbersIncluded)
@@ -546,6 +545,13 @@ namespace Search.Infrastructure.Helpers
                 this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "ENTITY.ENTITY_TABLE_ID", "GLOSSARY.TABLE_ID", "GLOSSARY", " GLOSSARY.GLOSSARY_TYPE_CODE=11 ");
             }
 
+            SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
+            if (objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "ENTITY_X_ADDRESSES") || objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "ADDRESS"))
+            {
+                arrLstDisplayTables.Add("ENTITY_X_ADDRESSES");
+                this.addressesIncluded = true;
+            }
+
             this.tablelist.Add("ENTITY_SUPP");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "ENTITY.ENTITY_ID", "ENTITY_SUPP.ENTITY_ID", "ENTITY_SUPP");
             this.tablelist.Add("ENT_X_CONTACTINFO");
@@ -561,22 +567,16 @@ namespace Search.Infrastructure.Helpers
             this.tablelist.Add("ENTITY_X_CODELICEN");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "ENTITY.ENTITY_ID", "ENTITY_X_CODELICEN.ENTITY_ID", "ENTITY_X_CODELICEN");
             this.tablelist.Add("ENT_ID_TYPE");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "ENTITY.ENTITY_ID", "ENT_ID_TYPE.ENTITY_ID", "ENT_ID_TYPE", " AND ENT_ID_TYPE.DELETED_FLAG = 0");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "ENTITY.ENTITY_ID", "ENT_ID_TYPE.ENTITY_ID", "ENT_ID_TYPE", "  ENT_ID_TYPE.DELETED_FLAG = 0");
             if (this.SysSettingsGlobal.UseEntityRole)
             {
                 this.tablelist.Add("ENTITY_X_CATEGORY");
                 this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "ENTITY.ENTITY_ID", "ENTITY_X_CATEGORY.ENTITY_ID", "ENTITY_X_CATEGORY");
             }
 
-            SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
             if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "ADDRESS_X_PHONEINFO"))
             {
                 this.phoneNumbersIncluded = true;
-            }
-
-            if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "ENTITY_X_ADDRESSES") || objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "ADDRESS"))
-            {
-                this.addressesIncluded = true;
             }
         }
 
