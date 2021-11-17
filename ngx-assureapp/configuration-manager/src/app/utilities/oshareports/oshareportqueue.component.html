@@ -1,16 +1,29 @@
-<dxc-modal-form [formName]="oshareportqueueForm" [ariaLabel]="resources | resource: 'lblHeader'" novalidate>
+<dxc-modal-form [formName]="oshareportqueueForm" [ariaLabel]="resources | resource: 'lblmainHeader'" novalidate>
   <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0">
     <div class="header">
       <div class="pl-2 d-inline-block d-md-none d-block" id="header1" role="heading">
-        <h5>{{resources | resource: 'lblHeader'}}</h5>
+        <h6>{{resources | resource: 'lblmainHeader'}}</h6>
       </div>
     </div>
     <div class="card-body card-body-display card-body-main-content" [formGroup]="oshareportqueueForm">
       <div class="col-md-12 col-xl-12 mb-4 card-body-right-content p-0">
         <div class="card card-content-align h-100">
-          <div class="card-body">
-            <div class="row">
-              <div class="col-md-12">
+          <div class="text-muted">
+              <h5 id="header1" tabindex="" class="pl-2 d-inline-block" role="heading"
+                [attr.aria-label]="resources | resource: 'lblHeader'">
+              {{resources | resource: 'lblHeader'}}
+            </h5>  
+            <div class="row">        
+              <div class="col-md-12 text-muted">
+                <h6 class="rma-service-group-heading">
+                  <span class="alignIcon pt-2">
+                    <mat-icon class="material-icons material-icons-clr material-icons-content-main">
+                      casino</mat-icon>
+                  </span>
+                  <span tabindex="0" class="search-icon-text">
+                    {{resources | resource: 'lblaccordhead'}}
+                  </span>
+                </h6>
                 <dxc-crud-table #crudgridcomponent formControlName="oshaReportsSetups" (action)="gridEventHandler($event)"
                   [columns]="columns" dataNodeName="oshaReportsSetups" [formatColumns]="formatColumns" [gridToolbar]="gridToolbarList"
                   [editableColumns]="upsertFields" [sourceRequest]="oshareportsGetReq"
@@ -18,7 +31,7 @@
                   [resource]="message" >
                 </dxc-crud-table>
               </div>
-              <div class="col-md-12">
+              <div class="col-md-12 text-muted">
                 <p>{{resources | resource: 'lblnote1'}}</p>
                 <p>{{resources | resource: 'lblnote2'}}</p>
                 <p>{{resources | resource: 'lblnote3'}}</p>

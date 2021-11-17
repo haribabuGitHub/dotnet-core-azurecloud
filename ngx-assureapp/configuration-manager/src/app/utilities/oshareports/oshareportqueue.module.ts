@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { MatIconModule } from '@angular/material/icon';
 import { OshaReportComponent } from './oshareportqueue.component';
 import { OshaReportSetupRoutes } from './oshareportqueue-routing.module';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -10,6 +11,7 @@ import {DxcCrudTableModule,DxcModalFormModule,DxcTextareaModule,DxcResourceModul
   imports: [
     CommonModule,
     OshaReportSetupRoutes,
+    MatIconModule,
     DxcCrudTableModule,
     DxcModalFormModule,
     DxcTextareaModule,
