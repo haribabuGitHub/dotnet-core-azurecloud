@@ -27,7 +27,7 @@ export function taxValidator(messageService, config): ValidatorFn {
             return returnValue;
         let validValue = stripNonDigits(control.value.toString());
         if (validValue.length != 9) {
-            messageService.Error(config.enterValidSSN);
+            messageService.Error(config.enterValidSSN?.description);
             control.setValue('');
             return null;
             }
@@ -54,7 +54,7 @@ export function taxValidator(messageService, config): ValidatorFn {
             if (control.value.toString() != validValue) {
                 control.setValue(validValue);
             }
-            messageService.Error(config.enterValidSSN);
+            messageService.Error(config.enterValidSSN?.description);
         }
         return returnValue;
     }
