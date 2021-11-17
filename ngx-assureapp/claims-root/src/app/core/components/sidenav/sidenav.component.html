@@ -3,19 +3,19 @@
     <div class="scroll ps ps--active-y">
       <dxc-accordion [label]="accord.title" (onClick)="workInProgress($event, accord)"
         *ngFor="let accord of leftAccordList" [isExpanded]="accord.active">
-        <ul class="list-unstyled" *ngIf="workScreen && workScreen.length > 0" tabindex="0"
+        <ul class="list-unstyled" *ngIf="workScreen && workScreen.length > 0" tabindex="0" role="tablist"
           [attr.aria-label]="accord.title">
           <li [ngClass]="{'highlightsectionBorder': workScreen.dirty}" class="item mb-1"
             *ngFor="let workScreen of workScreen; let i = index;"
-            [class.highlightsection]="workScreen?.screenId === currentselectionId" role="list">
+            [class.highlightsection]="workScreen?.screenId === currentselectionId">
             <div class="single-item-content deleteIconPostion">
               <span class="close-icon float-left">
-                <i class="mdi mdi-close-circle active " routerlinkactive="active" tabindex="0"
+                <a href="javascript:void(0);" target="_self"  class="mdi mdi-close-circle active " routerlinkactive="active" tabindex="0"
                   attr.aria-label="{{config.configservice.Resources?.closes.description + workScreen.title}}"
-                  [matTooltip]="config.configservice.Resources?.closes.description" (click)="closeScreen(workScreen)" role="button"></i>
+                  [matTooltip]="config.configservice.Resources?.closes.description" (click)="closeScreen(workScreen)" role="button"></a>
               </span>
               <span class="left-side-item-content float-left">
-                <a href="javascript:void(0);" tabindex="0" target="_self" routerlinkactive="active" role="listitem"
+                <a href="javascript:void(0);" tabindex="0" target="_self" routerlinkactive="active" role="tab"
                   class="active px-0 d-inline-block w-100 text-left" (click)="selected(workScreen)"
                   matTooltip="{{workScreen.title + (workScreen.dirty ? ' ' + config.configservice.Resources?.lblDataChanged.description : '')}}"
                   attr.aria-label="{{workScreen.title + (workScreen.dirty ? ' ' + config.configservice.Resources?.lblDataChanged.description : '')}}"
