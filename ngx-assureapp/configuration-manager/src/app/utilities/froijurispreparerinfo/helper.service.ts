@@ -124,6 +124,6 @@ export class FroiJurisPreparerInfoService {
                 mask = res[1];
             }
         }
-        messageService.Error(config.configservice.Resource.validPhoneNoCheck + " " + config.configservice.Resource.example + mask + " " + config.configservice.Resource.phoneExtension + " " + extn);    
+        messageService.Error(config.configservice.Resource.validPhoneNoCheck?.description + " " + config.configservice.Resource.example?.description + mask + " " + config.configservice.Resource.phoneExtension?.description + " " + extn);    
       }
 }

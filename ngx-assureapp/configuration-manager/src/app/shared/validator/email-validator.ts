@@ -41,7 +41,7 @@ export function emailValidator(messageService, config): ValidatorFn {
             if (control.value.toString() != validValue) {
                 control.setValue(validValue);
             }
-            messageService.Error(config.enterValidEmail);
+            messageService.Error(config.enterValidEmail?.description);
         }
         return returnValue;
     }

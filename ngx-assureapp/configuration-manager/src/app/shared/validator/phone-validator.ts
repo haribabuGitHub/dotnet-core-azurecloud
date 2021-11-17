@@ -36,7 +36,7 @@ export function phoneValidator(messageService, config) : ValidatorFn {
             }
             validValue = '';
             returnValue = { error: 'Invalid number.' };
-            messageService.Error(config.validPhoneNoCheck + " " + config.example + mask + " " + config.phoneExtension + " " + extn);
+            messageService.Error(config.validPhoneNoCheck?.description + " " + config.example?.description + mask + " " + config.phoneExtension?.description + " " + extn);
         }
 
         if (control.value != validValue) {

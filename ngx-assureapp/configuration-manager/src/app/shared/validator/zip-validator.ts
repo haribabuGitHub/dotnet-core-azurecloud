@@ -42,7 +42,7 @@ export function zipValidator(messageService, config): ValidatorFn {
                 var mask = "#####";
                 validValue = '';
                 returnValue = { error: '' };
-                messageService.Error(config.validZipCodeCheck +' ' + config.example + mask + " or " + sDefaultmsg);
+                messageService.Error(config.validZipCodeCheck?.description +' ' + config.example?.description + mask + " or " + sDefaultmsg);
             }
         } 
         
