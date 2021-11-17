@@ -27,6 +27,7 @@
 		<item title='Work Loss/Restrictions Mapping' visible='True' active='True'  sysName='UTILITIES' sysModuleName='worklossrestrictions' href='/utilities/worklossrestrictions'/>
 	<item title='Check Stub Text Setup' visible='True' active='True' sysName='UTILITIES' sysModuleName='checkstubtext' href='/utilities/checkstubtext'/>
 		<item title='Claim Type Versus ACORD Form Mapping' visible='True' active='True' sysName='UTILITIES' sysModuleName='claimtypevsacordform' href='/utilities/claimtypevsacordform'/>
+		<item title='NCCI Class Code and State Relationship' visible='True' active='True' sysName='UTILITIES' sysModuleName='nccistatemappings' href='/utilities/nccistatemappings'/>
 	</item>
 	<item title='Technicians' iconName='perm_data_setting' visible='True' active='True' sysName='UTILITIES' href="">
 		<item title="Leave History and Record Update" visible="True" active="True" sysName='UTILITIES' sysModuleName="leaveplan" params="" href="/utilities/leaveplan"/>

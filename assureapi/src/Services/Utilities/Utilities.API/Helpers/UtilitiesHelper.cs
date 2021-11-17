@@ -8,22 +8,24 @@ namespace Utilities.API.Helpers
     using System.Collections.Generic;
     using System.Dynamic;
     using System.Linq;
+    using System.Net;
     using System.Net.Http;
     using System.Net.Http.Headers;
+    using System.Reflection;
     using System.Text;
     using System.Xml.Linq;
     using Claims.Cache;
-    using Claims.Common;
     using Claims.Db;
     using Claims.Models;
     using Claims.Security;
     using Claims.Security.Encryption;
     using Claims.Settings;
-    using Utilities.Application.Models;
-    using Microsoft.AspNetCore.Hosting;
+    using Ganss.XSS;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Routing;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json.Linq;
+    using Utilities.Application.Models;
     using Conversion = Claims.Common.Conversion;
 
     /// <summary>
@@ -132,6 +134,47 @@ namespace Utilities.API.Helpers
     /// </summary>
     internal class UtilitiesHelper
     {
+        /// <summary>
+        /// Dictionary To Object.
+        /// </summary>
+        /// <typeparam name="T">Generic Type.</typeparam>
+        /// <param name="dict">dict.</param>
+        /// <returns>Object.</returns>
+        internal static T DictionaryToObject<T>(IDictionary<string, string> dict)
+            where T : new()
+        {
+            var t = new T();
+            PropertyInfo[] properties = t.GetType().GetProperties();
+
+            foreach (PropertyInfo property in properties)
+            {
+                if (!dict.Any(x => x.Key.Equals(property.Name, StringComparison.InvariantCultureIgnoreCase)))
+                {
+                    continue;
+                }
+
+                KeyValuePair<string, string> item = dict.First(x => x.Key.Equals(property.Name, StringComparison.InvariantCultureIgnoreCase));
+                Type tPropertyType = t.GetType().GetProperty(property.Name).PropertyType;
+                Type newT = Nullable.GetUnderlyingType(tPropertyType) ?? tPropertyType;
+                object newA = Convert.ChangeType(WebUtility.HtmlDecode(item.Value), newT);
+                t.GetType().GetProperty(property.Name).SetValue(t, newA, null);
+            }
+
+            return t;
+        }
+
+        /// <summary>
+        /// Get Query Strings.
+        /// </summary>
+        /// <param name="request">request.</param>
+        /// <param name="includeHtmlFragment">includeHtmlFragment.</param>
+        /// <returns>Dictionary.</returns>
+        internal static Dictionary<string, string> GetQueryStrings(HttpRequest request, bool includeHtmlFragment = false)
+        {
+            HtmlSanitizer objHtmlSanitizer = new HtmlSanitizer();
+            return request.Query.Keys.ToDictionary(k => k, v => includeHtmlFragment ? request.Query[v].ToString() : objHtmlSanitizer.Sanitize(request.Query[v].ToString()), StringComparer.OrdinalIgnoreCase);
+        }
+
         /// <summary>
         /// Sets CodeList Details.
         /// </summary>

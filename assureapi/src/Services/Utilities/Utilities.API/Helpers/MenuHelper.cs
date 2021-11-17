@@ -188,6 +188,11 @@ namespace Utilities.API.Helpers
         private const int RARFUNCID = 59470;
 
         /// <summary>
+        /// NCCI Func Id.
+        /// </summary>
+        private const int NCCIFUNCID = 59480;
+
+        /// <summary>
         /// Third Party Setup Func Id.
         /// </summary>
         private const int TPSFUNCID = 59200;
@@ -370,6 +375,7 @@ namespace Utilities.API.Helpers
                 "maintenancemode" => objHelper.GetSecuritySettings(MMFUNCID, 1, userLogin.ClientId, userLogin),
                 "leaveplan" => objHelper.GetSecuritySettings(LPFUNCID, 1, userLogin.ClientId, userLogin),
                 "reportaccessrights" => objHelper.GetSecuritySettings(RARFUNCID, 1, userLogin.ClientId, userLogin),
+                "nccistatemappings" => objHelper.GetSecuritySettings(NCCIFUNCID, 1, userLogin.ClientId, userLogin),
                 "thirdpartysetup" => objHelper.GetSecuritySettings(TPSFUNCID, 1, userLogin.ClientId, userLogin),
                 "scripteditor" => objSettings.UseScriptEditor && objHelper.GetSecuritySettings(SCRIPTEDITOR, 1, userLogin.ClientId, userLogin),
                 "localization" => objHelper.GetSecuritySettings(LOCALIZATION, 1, userLogin.ClientId, userLogin),

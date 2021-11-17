@@ -1,3 +1,7 @@
+// <copyright file="Program.cs" company="PlaceholderCompany">
+// Copyright (c) PlaceholderCompany. All rights reserved.
+// </copyright>
+
 namespace Utilities.API
 {
     using System;
@@ -6,8 +10,15 @@ namespace Utilities.API
     using Microsoft.Extensions.Hosting;
     using Serilog;
 
+    /// <summary>
+    /// Program.
+    /// </summary>
     public class Program
     {
+        /// <summary>
+        /// Main method.
+        /// </summary>
+        /// <param name="args">args.</param>
         public static void Main(string[] args)
         {
             var configuration = new ConfigurationBuilder()
@@ -33,6 +44,11 @@ namespace Utilities.API
             }
         }
 
+        /// <summary>
+        /// Create HostBuilder.
+        /// </summary>
+        /// <param name="args">args.</param>
+        /// <returns>HostBuilder.</returns>
         public static IHostBuilder CreateHostBuilder(string[] args) =>
             Host.CreateDefaultBuilder(args)
             .UseSerilog()
