@@ -66,6 +66,18 @@ namespace Utilities.Application.Models.AutoDiary
         [XmlAttribute(AttributeName = "templateid")]
         public int Templateid { get; set; }
 
+        /// <summary>
+        /// Gets or sets usertype.
+        /// </summary>
+        [XmlAttribute(AttributeName = "usertype")]
+        public string UserType { get; set; }
+
+        /// <summary>
+        /// Gets or sets UserName.
+        /// </summary>
+        [XmlAttribute(AttributeName = "username")]
+        public string UserName { get; set; }
+
     }
 
 

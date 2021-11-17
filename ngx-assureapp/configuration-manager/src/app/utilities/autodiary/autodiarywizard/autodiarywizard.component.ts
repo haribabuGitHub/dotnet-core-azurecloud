@@ -112,6 +112,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
   displayFieldDescription: any;
   displayDescription: any;
   dataFormat = '';
+  dataLoadedforStep3: boolean;
   public modelRequest: IRequest = {
     url: '',
     methodtype: EMethod.GET
@@ -176,6 +177,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+	this.dataLoadedforStep3 = false;
     if (this.config.configservice && this.config.configservice.Settings && this.config.configservice.Settings.userlocal) {
       this.dataFormat = this.config.configservice.Settings.userlocal["dateFormat"];
     }
@@ -212,15 +214,14 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
           this.claimsForm.get('sendlastDiaryFlag').setValue(this.diaryStepDetails.sendDiariesTo.userModified);
           this.claimsForm.get('sendAdjusterDiaryFlag').setValue(this.diaryStepDetails.sendDiariesTo.adjAssig);
           this.claimsForm.get('sendSupervisorDiaryFlag').setValue(this.diaryStepDetails.sendDiariesTo.adjAssigSupervisor);
-          this.claimsForm.get('tmUsersList').setValue(this.diaryStepDetails.sendDiariesTo.sendUsers.level);
-
+          
 
         }
         else {
           this.claimsForm.get('diaryTemplate').setValue(1);
           this.claimsForm.get('priorityLevel').setValue(1);
           this.claimsForm.get('escalationLevel').setValue(1);
-          this.claimsForm.get('tmUsersList').setValue(this.diaryStepDetails.sendDiariesTo.sendUsers.level);
+          this.claimsForm.get('tmUsersList').setValue([]);
           this.claimsForm.get('selectedUser').setValue([]);
           this.claimsForm.get('rerouteUser').setValue([]);
         }
@@ -236,7 +237,10 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
         this.stepDetails('step2', stepper);
         break;
       case '2':
-        this.stepDetails('step3', stepper);
+        if(!this.dataLoadedforStep3)
+		{
+		 this.stepDetails('step3', stepper);	
+		}
         break;
       case '3':
         this.stepDetails('step4', stepper);
@@ -278,6 +282,16 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
         }
         break;
       case 'step3':
+	    if(this.diaryId > 0)
+		{
+			  this.selectedUser = [];
+			    for (let value of this.diaryStepDetails.sendDiariesTo.sendUsers.level) {
+                this.selectedUser.push({ name: value.userName, type: value.userType, id: value.id });
+                }
+	  
+	        this.claimsForm.controls.tmUsersList.setValue(this.selectedUser); 
+		}
+		this.dataLoadedforStep3 = true; 
         stepper.selectedIndex = 2;
         break;
       case 'step4':
