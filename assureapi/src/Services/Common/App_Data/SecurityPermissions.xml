@@ -2168,6 +2168,10 @@
 	 <item id="view" funcid="59471" />
 	 <item id="update" funcid="59472" />	 
   </reportaccessrights>
+  <nccistatemappings funcid="59480">
+	<item id="view" funcid="59481" />
+  	<item id="update" funcid="59482" />
+  </nccistatemappings>
    <thirdpartysetup funcid="59200">
     <item id="view" funcid="59201" />
     <item id="update" funcid="59202" />

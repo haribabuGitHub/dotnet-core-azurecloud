@@ -76,6 +76,7 @@ namespace Utilities.API
             services.AddTransient<IWorkLossRestrictions, WorkLossRestrictionsAdaptor>();
             services.AddTransient<IWorkLossRestriction, WorkLossRestrictionAdaptor>();
             services.AddTransient<ITPSProcessCodeMappingAdaptor, TPSProcessCodeMappingAdaptor>();
+            services.AddTransient<INcciStateManagersAdaptor, NcciStateManagersAdaptor>();
             services.AddTransient<IJurisPreparerInfoAdaptor, JurisPreparerInfoAdaptor>();
             services.AddTransient<IFLMaxRate, FLMaxRateHelper>();
             services.AddTransient<IOccurenceParameter, OccurenceParmHelper>();
