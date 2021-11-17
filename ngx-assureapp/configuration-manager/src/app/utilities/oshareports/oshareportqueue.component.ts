@@ -96,6 +96,7 @@ export class OshaReportComponent implements OnInit, OnDestroy {
     this.resourceSubscription = this.helper.getResource().pipe(take(1)).subscribe((data: any) => {
       this.resources = data._embedded.pageResources;
       this.message = {
+        deleteSuccess: this.resources.alrtdelete.description,
         appheader: this.resources.lblHeader.description,
         accordheader: this.resources.lblaccordhead.description,
         jobName: this.resources.lblcoljob.description,
