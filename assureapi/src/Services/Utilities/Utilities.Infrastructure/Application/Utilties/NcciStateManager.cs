@@ -412,8 +412,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>True/False</returns>
         public XmlDocument AddCodeRelationshipData(XmlDocument p_objXmlDocument)
         {
-            XmlNodeList objXmlNodeList;
-            bool bResult = false;
             CodeRelationshipModel objCodeRelationshipModel;
             try
             {
@@ -425,7 +423,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 List<IDictionary<string, object>> relationshipType = GetRelationshipTypeAll("CODE_REL_TYPE", "NCCTOST");
                 objCodeRelationshipModel.RelationshipTypeId = relationshipType != null && relationshipType.Count > 0 ? relationshipType[0].Values.OfType<int>().Single() : 0;
 
-                objXmlNodeList = p_objXmlDocument.GetElementsByTagName("control");
                 XmlNode objPrimaryIdNode = p_objXmlDocument.SelectSingleNode("//control[@name='PrimaryCodeId']");
                 string s_Primary = objPrimaryIdNode.Attributes["codeid"].Value;                
                 int[] ncciIdsParams = s_Primary.Split(',').Select(int.Parse).ToArray();
@@ -451,7 +448,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 if (!ValidateCodeRelationship(objCodeRelationshipModel, this.objUserLogin, ncciIdsParams, stateIdsParams, ref message) && message == string.Empty)
                 {
-                    bResult = AddCodeRelationship(objCodeRelationshipModel, ncciIdsParams, stateIdsParams, ref message);
+                    AddCodeRelationship(objCodeRelationshipModel, ncciIdsParams, stateIdsParams, ref message);
                 }
                 
                 return p_objXmlDocument;
@@ -469,8 +466,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>True/False</returns>
         public XmlDocument UpdateCodeRelationshipData(XmlDocument p_objXmlDocument)
         {
-            XmlNodeList objXmlNodeList;
-            bool bResult = false;
             CodeRelationshipModel objCodeRelationshipModel;            
             try
             {
@@ -482,7 +477,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 List<IDictionary<string, object>> relationshipType = GetRelationshipTypeAll("CODE_REL_TYPE", "NCCTOST");
                 objCodeRelationshipModel.RelationshipTypeId = relationshipType != null && relationshipType.Count > 0 ? relationshipType[0].Values.OfType<int>().Single() : 0;
 
-                objXmlNodeList = p_objXmlDocument.GetElementsByTagName("control");
                 XmlNode objPrimaryIdNode = p_objXmlDocument.SelectSingleNode("//control[@name='PrimaryCodeId']");
                 string s_Primary = objPrimaryIdNode.Attributes["codeid"].Value;
                 int[] ncciIdsParams = s_Primary.Split(',').Select(int.Parse).ToArray();
@@ -508,7 +502,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
                 if (!ValidateCodeRelationshipUpdate(objCodeRelationshipModel, this.objUserLogin, ncciIdsParams, stateIdsParams, ref message) && message == string.Empty)
                 {
-                    bResult = UpdateCodeRelationship(objCodeRelationshipModel, ncciIdsParams, stateIdsParams, ref message);
+                    UpdateCodeRelationship(objCodeRelationshipModel, ncciIdsParams, stateIdsParams, ref message);
                 }
                 
                 return p_objXmlDocument;
@@ -587,7 +581,6 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <returns>true/false.</returns>
         public bool ValidateCodeRelationshipUpdate(CodeRelationshipModel objCodeRelationshipModel, UserLogin objUserLogin, int[] ncciIdsParams, int[] stateIdsParams, ref string message)
         {
-            bool hasMapping = false;
             Dictionary<string, object> dictParams = new Dictionary<string, object>();
             Dictionary<string, object> dictParamsNcci = new Dictionary<string, object>();
             
@@ -626,14 +619,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     int countcheck = Convert.ToInt32(DbFactory.ExecuteScalar(objUserLogin.objRiskmasterDatabase.ConnectionString, sbSQL.ToString(), dictParams));
                     if (!countcheck.Equals(0))
                     {
-                        hasMapping = true;
                         message = Globalization.GetString("CodeRelationshipController.ValidateCodeRelationship.errorMessage1", objUserLogin.ClientId, objUserLogin.objUser.NlsCode.ToString());
-                        return hasMapping;
+                        return true;
                     }
-
-                    // check for table codes dates
-                    if (!hasMapping)
-                    {
+                    
                         DataTable dtable = new DataTable();
                         string ncciSql = ValidateNcciDatesSql("ALL");
                         dictParamsNcci.Add("CODE1", ncciIdsParams[0]);
@@ -646,22 +635,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             string effStartDateUI = Conversion.GetUIDate(effStartDate, objUserLogin.objUser.NlsCode.ToString(), objUserLogin.ClientId, this.configKeys, this.connectionStrings);
                             string effEndDateUI = Conversion.GetUIDate(effEndDate, objUserLogin.objUser.NlsCode.ToString(), objUserLogin.ClientId, this.configKeys, this.connectionStrings);
                             return this.ValidateData(effStartDate, effEndDate, effStartDateUI, effEndDateUI, objCodeRelationshipModel, dtable, ref message);
-                        }
-                    }
-                    else
-                    {
-                        dictParams.Add("CODE1", ncciIdsParams[0]);
-                        dictParams.Add("CODE2", stateIdsParams[0]);
-                        dictParams.Add("REL_TYPE_CODE", objCodeRelationshipModel.RelationshipTypeId);
-                        countcheck = Convert.ToInt32(DbFactory.ExecuteScalar(objUserLogin.objRiskmasterDatabase.ConnectionString, sbSQL.ToString(), dictParams));
-
-                        if (!countcheck.Equals(0))
-                        {
-                            hasMapping = true;
-                            message = Globalization.GetString("CodeRelationshipController.ValidateCodeRelationship.errorMessage2", objUserLogin.ClientId, objUserLogin.objUser.NlsCode.ToString());
-                            return hasMapping;
-                        }
-                    }
+                        }    
                 }
             }
             catch
@@ -670,7 +644,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 throw;
             }
 
-            return hasMapping;
+            return false;
         }
 
         private void AddDictionary(CodeRelationshipModel objCodeRelationshipModel, Dictionary<string, object> dictParams, int[] stateIdsParams)
