@@ -284,11 +284,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objDs.Tables[0].DefaultView.RowFilter = "DSNID = " + m_iDsnId + " AND USER_ID=" + arrStrng[iCtr];
                 if (objDs.Tables[0].DefaultView.Count > 0)
                 {
+                    string sSQL = "SELECT USER_DETAILS_TABLE.USER_ID,USER_TABLE.LAST_NAME,USER_TABLE.FIRST_NAME " +
+                " FROM USER_DETAILS_TABLE,USER_TABLE" +
+                " WHERE USER_DETAILS_TABLE.DSNID = " + m_iDsnId + " AND USER_DETAILS_TABLE.USER_ID=" + arrStrng[iCtr] +
+                    " AND USER_DETAILS_TABLE.USER_ID = USER_TABLE.USER_ID";
+                    GetUserName(sSQL, out string userName);
+
                     sTempName = $"{sTempName}{objDs.Tables[0].DefaultView[0]["LOGIN_NAME"]}|";
                     XmlElement objNewElm = p_objXmlDoc.CreateElement("level");
                     objNewElm.SetAttribute("id", arrStrng[iCtr]);
                     sTempId = $"{sTempId}{arrStrng[iCtr]}|";
                     objNewElm.SetAttribute("type", flag);
+                    objNewElm.SetAttribute("username", userName);
+                    objNewElm.SetAttribute("usertype", "user");
                     objNewElm.SetAttribute("name", objDs.Tables[0].DefaultView[0]["LOGIN_NAME"].ToString());
                     objElm.AppendChild(objNewElm);
                 }
@@ -302,6 +310,29 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             ((XmlElement)p_objXmlDoc.SelectSingleNode("//SendDiariesTo/SendUsersIdList")).InnerText = sTempId;
             ((XmlElement)p_objXmlDoc.SelectSingleNode("//SendDiariesTo/SendUsersNameList")).InnerText = sTempName;
         }
+
+        private void GetUserName(string sSQL, out string userName)
+        {
+            userName = string.Empty;
+            DbReader objRdr = DbFactory.GetDbReader(connectionStrings.RMXSecurity, sSQL);
+            if (objRdr.Read())
+            {
+                string lastName = objRdr.GetString("LAST_NAME");
+                string firstName = objRdr.GetString("FIRST_NAME");
+                if (lastName != "")
+                {
+                    userName = lastName + ", " + firstName;
+                }
+                else
+                {
+                    userName = firstName;
+                }
+            
+
+            }
+            
+        }
+
         private void CheckGroup(DataSet objDsGroups, string flag, XmlElement objElm, ref XmlDocument p_objXmlDoc)
         {
             string[] arrStrng = null;
@@ -314,7 +345,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objDsGroups.Tables[0].DefaultView.RowFilter = "GROUP_ID=" + arrStrng[iCtr];
                 objNewElm = p_objXmlDoc.CreateElement("level");
                 objNewElm.SetAttribute("id", arrStrng[iCtr]);
-
+                objNewElm.SetAttribute("usertype", "group");
                 objNewElm.SetAttribute("type", flag);
                 if (objDsGroups.Tables[0].DefaultView.Count > 0)
                 {
