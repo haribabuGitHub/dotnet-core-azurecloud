@@ -272,12 +272,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             CreateElement(ref p_objXmlDoc, iDefId);
         }
 
-        private void CheckUser(DataSet objDs, string flag, XmlElement objElm, ref XmlDocument p_objXmlDoc)
+        private void CheckUser(DataSet objDs, string flag, XmlElement objElm, string userObject, string userIdPath, string userNamePath, ref XmlDocument p_objXmlDoc)
         {
             string[] arrStrng = null;
             string sTempId = string.Empty;
             string sTempName = string.Empty;
-            arrStrng = objInfoSet.SendUsers.Split(',');
+            arrStrng = userObject.Split(',');
             for (int iCtr = 0; iCtr <= arrStrng.Length - 2; iCtr++)
             {
 
@@ -307,8 +307,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             if (sTempName.Length > 0)
                 sTempName = sTempName.Substring(0, sTempName.Length - 1);
 
-            ((XmlElement)p_objXmlDoc.SelectSingleNode("//SendDiariesTo/SendUsersIdList")).InnerText = sTempId;
-            ((XmlElement)p_objXmlDoc.SelectSingleNode("//SendDiariesTo/SendUsersNameList")).InnerText = sTempName;
+            ((XmlElement)p_objXmlDoc.SelectSingleNode(userIdPath)).InnerText = sTempId;
+            ((XmlElement)p_objXmlDoc.SelectSingleNode(userNamePath)).InnerText = sTempName;
         }
 
         private void GetUserName(string sSQL, out string userName)
@@ -377,21 +377,21 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SendDiariesTo/SendUsers");
                 if (objInfoSet.SendUsers != null)
                 {
-                    CheckUser(objDs, "1", objElm, ref p_objXmlDoc);
+                    CheckUser(objDs, "1", objElm, objInfoSet.SendUsers, "//SendDiariesTo/SendUsersIdList", "//SendDiariesTo/SendUsersNameList", ref p_objXmlDoc);
                 }
 
 
                 objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//UsersNotified/UsersNotifiedLevelList");
                 if (objInfoSet.NotifyUsers != null)
                 {
-                    CheckUser(objDs, "2", objElm, ref p_objXmlDoc);
+                    CheckUser(objDs, "2", objElm, objInfoSet.NotifyUsers, "//UsersNotified/UsersNotifiedIdList", "//UsersNotified/UsersNotifiedNameList", ref p_objXmlDoc);
                 }
 
 
                 objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//UsersRouted/UsersRoutedLevels");
                 if (objInfoSet.RouteUsers != null)
                 {
-                    CheckUser(objDs, "3", objElm, ref p_objXmlDoc);
+                    CheckUser(objDs, "3", objElm, objInfoSet.RouteUsers, "//UsersRouted/UsersRoutedIdList", "//UsersRouted/UsersRoutedNameList",  ref p_objXmlDoc);
                 }
             }
 
@@ -768,33 +768,35 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             DbTransaction objTran = null;
             string[] arrIds;
             string[] arrNames;
-            MultiParamsStruct multiparameters = new MultiParamsStruct();
-            multiparameters.iRowId = 0;
-            multiparameters.iDefIndex = 0;
-            multiparameters.iSendCreate = 0;
-            multiparameters.iSendUpdate = 0;
-            multiparameters.iSendAdj = 0;
+            MultiParamsStruct multiparameters = new MultiParamsStruct
+            {
+                iRowId = 0,
+                iDefIndex = 0,
+                iSendCreate = 0,
+                iSendUpdate = 0,
+                iSendAdj = 0,
 
-            multiparameters.iSendAdjSupervisor = 0;
+                iSendAdjSupervisor = 0,
 
-            multiparameters.iSendNotifyDys = 0;
-            multiparameters.iRouteDays = 0;
-            multiparameters.iPriority = 0;
-            multiparameters.iTaskEst = 0;
-            multiparameters.iTaskEstTyp = 0;
-            multiparameters.iTimBillable = 0;
-            multiparameters.iExpSchedule = 0;
-            multiparameters.iExpEmail = 0;
-            multiparameters.iBstPracId = 0;
-            multiparameters.iDueDays = 0;
-            multiparameters.iSendSupFlds = 0;
-            multiparameters.iSecurityMgmtRelationship = 0;
-            multiparameters.iEscalate_Highestlevel = 0;
-            multiparameters.sAutoName = "";
-            multiparameters.sDefName = "";
-            multiparameters.sInstruct = "";
-            multiparameters.sProcDt = "";
-            multiparameters.sSendSupName = "";
+                iSendNotifyDys = 0,
+                iRouteDays = 0,
+                iPriority = 0,
+                iTaskEst = 0,
+                iTaskEstTyp = 0,
+                iTimBillable = 0,
+                iExpSchedule = 0,
+                iExpEmail = 0,
+                iBstPracId = 0,
+                iDueDays = 0,
+                iSendSupFlds = 0,
+                iSecurityMgmtRelationship = 0,
+                iEscalate_Highestlevel = 0,
+                sAutoName = "",
+                sDefName = "",
+                sInstruct = "",
+                sProcDt = "",
+                sSendSupName = ""
+            };
             XmlNodeList objNodLst;
             DbCommand objCommand;
             try
@@ -1215,17 +1217,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public XmlDocument LoadInfoDef(XmlDocument p_objXml, int p_ID)
         {
 
-            MultiParamStruct multiparam = new MultiParamStruct();
-            multiparam.iPtr = 0;
-            multiparam.iFilterNum = -1;
-            multiparam.iNumFilters = 0;
-            multiparam.iDbType = 0;
-            multiparam.bEnd = false;
-            multiparam.sKeyWord = "";
-            multiparam.bUseEnhPolforGL = false;
-            multiparam.bUseEnhPolforAL = false;
-            multiparam.bUseEnhPolforPC = false;
-            multiparam.bUseEnhPolforWC = false;
+            MultiParamStruct multiparam = new MultiParamStruct
+            {
+                iPtr = 0,
+                iFilterNum = -1,
+                iNumFilters = 0,
+                iDbType = 0,
+                bEnd = false,
+                sKeyWord = "",
+                bUseEnhPolforGL = false,
+                bUseEnhPolforAL = false,
+                bUseEnhPolforPC = false,
+                bUseEnhPolforWC = false
+            };
             const int LOB_FOR_GC = 241;
             const int LOB_FOR_WC = 243;
             const int LOB_FOR_VA = 242;
