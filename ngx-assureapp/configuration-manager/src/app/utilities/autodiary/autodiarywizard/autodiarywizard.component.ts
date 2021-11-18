@@ -186,7 +186,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
     }
 	
 	this.useEventSubscription = this.claimsForm.get('eventSuppUser').valueChanges.pipe(takeUntil(this.getEventFields)).subscribe((val) => {
-      if (val !== undefined && val) {
+      if (val != null && val) {
 		  this.claimsForm.get('suppEventFields').enable();
 	  }
 	  else
@@ -242,7 +242,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
           this.claimsForm.get('rerouteUser').setValue([]);
         }
 		
-	    if (this.claimsForm.get('eventSuppUser').value !== undefined &&
+	    if (this.claimsForm.get('eventSuppUser').value != null &&
           this.claimsForm.get('eventSuppUser').value) {
 		  this.claimsForm.get('suppEventFields').enable();
 	    }
