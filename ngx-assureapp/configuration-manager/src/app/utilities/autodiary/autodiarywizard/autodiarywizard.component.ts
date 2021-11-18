@@ -114,6 +114,8 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
   displayDescription: any;
   dataFormat = '';
   dataLoadedforStep3: boolean;
+  useEventSubscription:Subscription;
+  getEventFields: Subject<boolean> = new Subject();
   public modelRequest: IRequest = {
     url: '',
     methodtype: EMethod.GET
@@ -182,6 +184,16 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
     if (this.config.configservice && this.config.configservice.Settings && this.config.configservice.Settings.userlocal) {
       this.dataFormat = this.config.configservice.Settings.userlocal["dateFormat"];
     }
+	
+	this.useEventSubscription = this.claimsForm.get('eventSuppUser').valueChanges.pipe(takeUntil(this.getEventFields)).subscribe((val) => {
+      if (val !== undefined && val) {
+		  this.claimsForm.get('suppEventFields').enable();
+	  }
+	  else
+	  {
+		 this.claimsForm.get('suppEventFields').disable(); 
+	  }
+	});
 
     this.formSubscription = this.claimsForm.valueChanges.subscribe((val) => {
       if (this.claimsForm.dirty && !this.parentFormGroup.dirty) {
@@ -229,6 +241,15 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
           this.claimsForm.get('selectedUser').setValue([]);
           this.claimsForm.get('rerouteUser').setValue([]);
         }
+		
+	    if (this.claimsForm.get('eventSuppUser').value !== undefined &&
+          this.claimsForm.get('eventSuppUser').value) {
+		  this.claimsForm.get('suppEventFields').enable();
+	    }
+	    else
+	    {
+		this.claimsForm.get('suppEventFields').disable();
+	    }
 
       })
 
@@ -557,6 +578,9 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
     if (this.formSubscription != null) {
       this.formSubscription.unsubscribe();
     }
+	this.useEventSubscription.unsubscribe();
+    this.getEventFields.next();
+    this.getEventFields.complete();
   }
 
 
