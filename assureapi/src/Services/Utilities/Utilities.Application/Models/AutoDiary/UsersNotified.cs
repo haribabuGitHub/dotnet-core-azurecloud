@@ -16,7 +16,7 @@ namespace Utilities.Application.Models.AutoDiary
         /// Gets or sets UsersNotifiedLevelList.
         /// </summary>
         [XmlElement(ElementName = "UsersNotifiedLevelList")]
-        public string UsersNotifiedLevelList { get; set; }
+        public UsersNotifiedLevelList UsersNotifiedLevelList { get; set; }
 
         /// <summary>
         /// Get or sets UsersNotifiedIdList.

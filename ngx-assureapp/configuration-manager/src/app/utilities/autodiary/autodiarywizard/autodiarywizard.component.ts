@@ -196,6 +196,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
       .subscribe((data: any) => {
         this.diaryStepDetails = data;
         this.diaryTemplateList = data.diaryTemplate.level;
+		this.diaryTemplateList = this.diaryTemplateList.sort((a, b) => a.name.localeCompare(b.name));
         this.priorityLevelList = data.priorityLevelList;
 		this.eventSuppFields = data.sendDiariesTo.suppField.level;
         this.escalateHighestlevelList = data.escalateHighestlevelList;
