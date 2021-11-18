@@ -59,7 +59,7 @@ namespace Claims.ResourceAPI.Helpers
             Settings settings = new Settings();
 
             DbReader objReader;
-            string toasterDisplayTime = RMConfigurationManager.GetAppSetting(configuration, "toasterDisplayTime").ToString();
+            string toasterDisplayTime = configuration.GetValue<string>("toasterDisplayTime");
             if (!string.IsNullOrEmpty(toasterDisplayTime))
             {
                 settings.ToasterDisplayTime = toasterDisplayTime;
