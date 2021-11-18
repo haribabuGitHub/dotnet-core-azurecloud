@@ -410,6 +410,7 @@ namespace Search.Infrastructure.Helpers
             {
                 case 14:
                 case 15:
+                    break;
                 case 16:
                     if (!objField.IsSupp)
                     {
