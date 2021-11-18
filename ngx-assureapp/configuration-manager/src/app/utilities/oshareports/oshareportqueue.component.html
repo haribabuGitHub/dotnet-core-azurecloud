@@ -8,7 +8,7 @@
     <div class="card-body card-body-display card-body-main-content" [formGroup]="oshareportqueueForm">
       <div class="card col-md-12 col-xl-12 mb-4 card-body-right-content p-0">        
           <div class="text-muted">
-              <h5 id="header1" tabindex="" class="pl-2 d-inline-block" role="heading"
+              <h5 id="header1" tabindex="0" class="pl-2 d-inline-block" role="heading"
                 [attr.aria-label]="resources | resource: 'lblHeader'">
               {{resources | resource: 'lblHeader'}}
             </h5>                      
@@ -35,8 +35,8 @@
                 <p>{{resources | resource: 'lblnote3'}}</p>
                 <p>{{resources | resource: 'lblnote4'}}</p>
                 <a name="faqbtn" id="faqbtn" attr.aria-label="Frequently Asked Questions" role="button" class=""
-                  skipLocationChange="true"
-                   routerLink="" [queryParams]=" ">
+                  skipLocationChange="true" 
+                   [routerLink]="['faq']" [queryParams]=" ">
                    Frequently Asked Questions (FAQ).
                 </a>
               </div>            

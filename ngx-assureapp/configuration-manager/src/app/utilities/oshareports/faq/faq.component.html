@@ -1,0 +1,65 @@
+<dxc-modal-form [formName]="FAQForm"  novalidate>
+	
+	<div class="form-group" [formGroup]="FAQForm" >
+		<div class="mb-2 mt-3 btnhieght float-right bk-btn-m-l2">
+			<dxc-button mode="secondary" size="small" class="back-screen" [ariaLabel]="resources | resource: 'ttlback'" [matTooltip]="resources | resource: 'ttlback'"
+			  (onClick)="backScreen()">
+			  <dxc-button-icon>
+				<span class="icon-dxc-wrapper">
+				  <mat-icon class="mat-icon material-icons">keyboard_backspace</mat-icon>
+				</span>
+			  </dxc-button-icon>
+			</dxc-button>
+		  </div>
+		<h4>OSHA Reports - FAQ</h4>
+		<h5>Questions and Answers</h5>
+<p><b>Q.) How do I run an available report?</b><br>
+To begin running an available report, click on the 'Available Reports' menu item from the left hand menu, then click on the desired report name.</p>
+<p><b>Q.) How do I make a report 'available'?</b><br>
+To make a report show up in the available reports list, use the 'Post New Report' menu item.</p>
+<p><b>Q.) What does it mean to 'Post' a report?</b><br>
+This refers to the process of making a saved Sortmaster report available for internet users to run directly through this web site.</p>
+<p><b>Q.) The 'Post New Report' page is asking for me to find a file. Why?</b><br>
+Currently the main way to create Sortmaster reports is the desktop product. These reports are saved to a '.smr' file. The page is expecting you to find the .smr file containing the report you want to post.</p>
+<p><b>Q.) What is a 'Job' and how is it different from a 'Report'?</b><br>
+A 'Report' is the set of stored rules for retrieving data along with notes about what additional criteria you may specifiy. Once you have requested that this 'Report' be run and specified all criteria required,then a copy of the 'Report' is made which includes all your specified information. This copy is called a 'Job'. Jobs are automatically submitted to the reporting server(s) 'Job Queue' to be run. You will find the list of 'Jobs' by clicking the 'Job Queue' menu item to the left. </p>
+<p><b>Q.) What is the 'Job Queue'?</b><br>
+The 'Job Queue' is a list of reports that have become 'Jobs'.This screen shows several things of interest.
+<ul style="list-style-type:none;">
+	<li>The activities of the reporting server.</li>
+	<li>The status of the currently running 'Job'.</li>
+	<li>The list of 'Jobs' that are waiting to run.</li>
+	<li>The list of 'Jobs' that are completed and links to the results.</li>
+</ul>
+See the previous question & answer to understand the distinction between 'Jobs' and 'Reports'.
+<br>
+<p><b>Q.) What does it mean to 'Schedule a Report'?</b><br>
+A report can be set up in the system to run automatically on a recurring basis. For example, once each week on Sunday nights it might be good to have a particular financial or status report run so that it can be reviewed on Monday. This can be accomplished by clicking the 'Schedule Reports' menu item at the left.</p>
+<p><b>Q.) When I follow the link from an emailed report notification I don't see my report results. Why?</b><br>
+A report can be set to run with a notification sent at completion. Based on your selections, this notice can include the report as an attachment, a link, or not at all. The linked option provides a link directly to the report output page. However, if you are not logged in when it is clicked the system will return access denied or force you back to the login screen. This is done by design to protect the report data from anyone who could illicitly get a copy of the link. What you can do is login, then return to your email program and click the link again. It will now open directly.</p>
+<p><b>Q.) Where is my Report Output actually stored?</b><br>
+Reports are generated in a temporary area on the Reporting Server. They are then moved automatically into the document path where all your other files are stored.</p>
+<p><b>Q.) What does it mean to 'Archive' report output from the 'Job Queue'?</b><br>
+Report output can take up disk space and make the 'Job Queue' exceptionally long. 'Archiving' report output removes the 'Job' entry from the 'Job Queue' and moves the report output into the folder of your choice under the 'Files' section of RMNet. You can get to the 'Files' section of RMNet by clicking the blue 'Files' button above this page. It is recommended that you 'Archive' the output you want to keep and delete any that you no longer need. This will keep the 'Job Queue' shorter.</p>
+
+<p><b>Tips and Tricks</b></p>
+<ul >
+<li>The 'Job Queue' refreshes every few seconds automatically.  If you do not feel like waiting you can click the refresh button on the page.  
+	This will immediately update just this frame rather than using the browser refresh button which will navigate away from the "Report Queue" page.</li>
+	<li>An Optional Output Name can be given to any report output.  This can be usefull to give meaningfull names to the output files. 
+		The provided name will be at the beginning of the report output file.  A UniqueId is used by the system to make sure that output from one 
+		report does not over-write output from any other report.  The file extension is used by the system to track the file format.Thus the resulting 
+		file names will be constructed as follows:
+		OutputFileName = [OutputName]+[UniqueId]+[.Extension]</li>
+		<li>SortMaster.Net Reports support email notification and delivery! The reporting server
+			can be configured to allow the sending of email.  If this has been done
+			on your installation of SortMaster.Net, then you can have the system send notification of report completion, 
+			a link to the results or an attachment containing the results.  
+			This mail can also include a small message of your own and may be sent to 
+			as many people as you want.  You can even deliver to non-SortMasterNet users!</li>
+</ul>
+
+
+        
+	</div>
+</dxc-modal-form>
