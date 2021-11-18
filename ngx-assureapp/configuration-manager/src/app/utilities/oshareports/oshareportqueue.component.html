@@ -6,14 +6,12 @@
       </div>
     </div>
     <div class="card-body card-body-display card-body-main-content" [formGroup]="oshareportqueueForm">
-      <div class="col-md-12 col-xl-12 mb-4 card-body-right-content p-0">
-        <div class="card card-content-align h-100">
+      <div class="card col-md-12 col-xl-12 mb-4 card-body-right-content p-0">        
           <div class="text-muted">
               <h5 id="header1" tabindex="" class="pl-2 d-inline-block" role="heading"
                 [attr.aria-label]="resources | resource: 'lblHeader'">
               {{resources | resource: 'lblHeader'}}
-            </h5>  
-            <div class="row">        
+            </h5>                      
               <div class="col-md-12 text-muted">
                 <h6 class="rma-service-group-heading">
                   <span class="alignIcon pt-2">
@@ -31,7 +29,7 @@
                   [resource]="message" >
                 </dxc-crud-table>
               </div>
-              <div class="col-md-12 text-muted">
+              <div class="row text-muted my-4 mx-4">
                 <p>{{resources | resource: 'lblnote1'}}</p>
                 <p>{{resources | resource: 'lblnote2'}}</p>
                 <p>{{resources | resource: 'lblnote3'}}</p>
@@ -41,10 +39,8 @@
                    routerLink="" [queryParams]=" ">
                    Frequently Asked Questions (FAQ).
                 </a>
-              </div>
-            </div>
-          </div>
-        </div>
+              </div>            
+          </div>        
       </div>
     </div>
   </div>
