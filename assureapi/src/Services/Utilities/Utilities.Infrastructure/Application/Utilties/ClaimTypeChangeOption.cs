@@ -133,6 +133,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             DbConnection objConn = null;
             int iLobCode = 0;
             int iSourceClaimCode = 0;
+			int iDestinationClaimCode = 0;
             int iTrigTypeCode = 0;
             int iIncSchChecks = 0;
             string sSql = string.Empty;
@@ -150,7 +151,12 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     iSourceClaimCode = Convert.ToInt32(objXmlNode.Attributes["codeid"].Value);
                 }
-                objXmlNode = p_objXmlDocument.SelectSingleNode("//control[@name='TrigType']");
+				objXmlNode = p_objXmlDocument.SelectSingleNode("//control[@name='NewClaimType']");
+				if (objXmlNode != null && objXmlNode.Attributes["codeid"] != null)
+				{
+					iDestinationClaimCode = Convert.ToInt32(objXmlNode.Attributes["codeid"].Value);
+				}
+				objXmlNode = p_objXmlDocument.SelectSingleNode("//control[@name='TrigType']");
                 if (objXmlNode != null && objXmlNode.Attributes["codeid"]!=null)
                 {
                     iTrigTypeCode = Convert.ToInt32(objXmlNode.Attributes["codeid"].Value);
@@ -163,16 +169,20 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                         iIncSchChecks = Convert.ToInt32(objXmlNode.Attributes["codeid"].Value);
                     }
                 }
-                sSql = "SELECT COUNT(*) FROM CL_CHG_OPTIONS WHERE LOB=" + iLobCode + "AND SOURCE_CLAIM_TYPE=" + iSourceClaimCode + "AND TRIG_TRANS_TYPE=" + iTrigTypeCode + "AND INC_SCHEDULED_CHECKS=" + iIncSchChecks;
+                sSql = "SELECT COUNT(*) FROM CL_CHG_OPTIONS WHERE LOB=" + iLobCode + "AND SOURCE_CLAIM_TYPE=" + iSourceClaimCode + "AND DEST_CLAIM_TYPE=" + iDestinationClaimCode + "AND TRIG_TRANS_TYPE=" + iTrigTypeCode + "AND INC_SCHEDULED_CHECKS=" + iIncSchChecks;
                 objConn = DbFactory.GetDbConnection(ConnectString);
                 objConn.Open();
                 iRecord=Convert.ToInt32(objConn.ExecuteScalar(sSql));
-                objConn.Dispose();
-                if (iRecord > 0)
+                if (iRecord == 0)
                 {
-                    throw new RMAppException(Globalization.GetString("ClaimTypeChangeOption.UniqueIndex.Error", m_iClientId));
+					base.Save();
                 }
-				base.Save();
+				else
+                {
+					sSql = "SELECT CLCHGOPT_ROW_ID FROM CL_CHG_OPTIONS WHERE LOB=" + iLobCode + "AND SOURCE_CLAIM_TYPE=" + iSourceClaimCode + "AND DEST_CLAIM_TYPE=" + iDestinationClaimCode + "AND TRIG_TRANS_TYPE=" + iTrigTypeCode + "AND INC_SCHEDULED_CHECKS=" + iIncSchChecks;
+					string sSql2 = "UPDATE CL_CHG_OPTIONS SET LOB = " + iLobCode + ", SOURCE_CLAIM_TYPE = " + iSourceClaimCode + ", DEST_CLAIM_TYPE = " + iDestinationClaimCode + ", TRIG_TRANS_TYPE = " + iTrigTypeCode + ", INC_SCHEDULED_CHECKS = " + iIncSchChecks + "WHERE CLCHGOPT_ROW_ID =(" +sSql+")";
+					objConn.ExecuteNonQuery(sSql2);
+				}				
 				bReturnValue=true;
 				return bReturnValue;
 			}
