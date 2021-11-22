@@ -568,7 +568,7 @@ namespace Search.Infrastructure.Helpers
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "ENTITY.ENTITY_ID", "ENTITY_X_CODELICEN.ENTITY_ID", "ENTITY_X_CODELICEN");
             this.tablelist.Add("ENT_ID_TYPE");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "ENTITY.ENTITY_ID", "ENT_ID_TYPE.ENTITY_ID", "ENT_ID_TYPE", "  ENT_ID_TYPE.DELETED_FLAG = 0");
-            if (this.SysSettingsGlobal.UseEntityRole || objSearchRun.ViewId == 0)
+            if (this.SysSettingsGlobal.UseEntityRole)
             {
                 this.tablelist.Add("ENTITY_X_CATEGORY");
                 this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "ENTITY.ENTITY_ID", "ENTITY_X_CATEGORY.ENTITY_ID", "ENTITY_X_CATEGORY");
