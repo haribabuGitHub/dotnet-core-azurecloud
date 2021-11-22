@@ -120,6 +120,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
   useNotifyUserSubscription:Subscription;
   getEventFields: Subject<boolean> = new Subject();
   getNotifyFields: Subject<boolean> = new Subject();
+  dataLoadedforStep6: boolean;
   public modelRequest: IRequest = {
     url: '',
     methodtype: EMethod.GET
@@ -139,10 +140,10 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
       .subscribe((response: any) => {
         this.resources = response._embedded.pageResources;
         this.moveAllButton = this.resources.btnMoveAll?.description;
-        this.availableFieldDescription = this.resources.lblAvlFields?.description;
-        this.searchFieldDescription = this.resources.lblSearchFields?.description;
-        this.displayFieldDescription = this.resources.lblfieldsDisplay?.description;
-        this.displayDescription = this.resources.lblfieldsDisplay1?.description;
+        this.availableFieldDescription = this.resources.lblAvailFilter?.description;
+        this.searchFieldDescription = this.resources.lblSelectedFilter?.description;
+        this.displayFieldDescription = this.resources.lblAvailActivities?.description;
+        this.displayDescription = this.resources.lblSelectedActivities?.description;
 
       });
 
@@ -186,6 +187,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
   ngOnInit() {
 	this.dataLoadedforStep3 = false;
 	this.dataLoadedforStep4 = false;
+	this.dataLoadedforStep6 = false;
     if (this.config.configservice && this.config.configservice.Settings && this.config.configservice.Settings.userlocal) {
       this.dataFormat = this.config.configservice.Settings.userlocal["dateFormat"];
     }
@@ -259,6 +261,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
 		  this.claimsForm.get('notifyUser').setValue(this.diaryStepDetails.securityMgmtRelationship);
 		  this.claimsForm.get('notificationDays').setValue(this.diaryStepDetails.notificationDays);
  		  this.claimsForm.get('rerouteDays').setValue(this.diaryStepDetails.usersRouted.reRoutedDays);
+                  this.claimsForm.get('autoDiaryInstruction').setValue(this.diaryStepDetails.instruction);
           
         }
         else {
@@ -320,7 +323,10 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
         this.stepDetails('step5', stepper);
         break;
       case '5':
-        this.stepDetails('step6', stepper);
+        if(!this.dataLoadedforStep6)
+		{
+		 this.stepDetails('step6', stepper);	
+		}
         break;
 
     }
@@ -389,6 +395,26 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
         stepper.selectedIndex = 4;
         break;
       case 'step6':
+	
+		if(this.diaryId > 0 && this.diaryStepDetails.workActivity.workActivityLevelList.level.length > 0)
+		  {
+			 this.diaryStepDetails.workActivity.workActivityLevelList.level.forEach(element => {
+          if (element != null) {
+            	element.text = element.name; 
+			
+          }
+        });
+		
+		  this.selectedDiaryWorkActivityList = this.diaryStepDetails.workActivity.workActivityLevelList.level;
+		  var activityList = this.diaryStepDetails.workActivity.workActivityIdList.split('|');
+		   for (let item of activityList)
+		   {
+			  this.autoDiaryWorkActivityList = this.autoDiaryWorkActivityList.filter((x) => x.id != item);
+
+		   }
+		  
+		  }
+		this.dataLoadedforStep6 = true; 
         stepper.selectedIndex = 5;
         break;
 
