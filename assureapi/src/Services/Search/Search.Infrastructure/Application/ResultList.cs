@@ -1022,6 +1022,10 @@ namespace Search.Infrastructure.Helpers
                         criteria += " = 0";
                     }
                 }
+                else
+                {
+                    criteria += " = 0";
+                }
 
                 objResultListHelper.AddUnique(arrlstQueryTables, objField.Table);
             }
