@@ -114,8 +114,12 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
   displayDescription: any;
   dataFormat = '';
   dataLoadedforStep3: boolean;
+  dataLoadedforStep4: boolean;
+  routeUser: any;
   useEventSubscription:Subscription;
+  useNotifyUserSubscription:Subscription;
   getEventFields: Subject<boolean> = new Subject();
+  getNotifyFields: Subject<boolean> = new Subject();
   public modelRequest: IRequest = {
     url: '',
     methodtype: EMethod.GET
@@ -181,6 +185,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
 	this.dataLoadedforStep3 = false;
+	this.dataLoadedforStep4 = false;
     if (this.config.configservice && this.config.configservice.Settings && this.config.configservice.Settings.userlocal) {
       this.dataFormat = this.config.configservice.Settings.userlocal["dateFormat"];
     }
@@ -192,6 +197,20 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
 	  else
 	  {
 		 this.claimsForm.get('suppEventFields').disable(); 
+	  }
+	});
+	
+	this.useNotifyUserSubscription = this.claimsForm.get('notifyUser').valueChanges.pipe(takeUntil(this.getNotifyFields)).subscribe((val) => {
+      if (val != null && val == 1) {
+		  this.claimsForm.get('escalationLevel').enable();
+		  if (this.diaryId == 0 || this.claimsForm.get('escalationLevel').value == '') {
+		  this.claimsForm.get('escalationLevel').setValue(2);
+		  }
+	  }
+	  else
+	  {
+		 this.claimsForm.get('escalationLevel').disable(); 
+		 this.claimsForm.get('escalationLevel').setValue('');
 	  }
 	});
 
@@ -231,15 +250,26 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
           this.claimsForm.get('sendSupervisorDiaryFlag').setValue(this.diaryStepDetails.sendDiariesTo.adjAssigSupervisor);
 	      this.claimsForm.get('eventSuppUser').setValue(this.diaryStepDetails.sendDiariesTo.eventSuppUser);
           this.claimsForm.get('suppEventFields').setValue(this.diaryStepDetails.sendDiariesTo.suppField.selectedid);
-
+          this.claimsForm.get('totalTasktime').setValue(this.diaryStepDetails.estTime);
+ 		  this.claimsForm.get('selectedInterval').setValue(this.diaryStepDetails.minsHrs);
+ 		  this.claimsForm.get('billableDiaryTime').setValue(this.diaryStepDetails.timeAssoFlag);
+ 		  this.claimsForm.get('emailDiary').setValue(this.diaryStepDetails.exportToEmailFlag); 
+		  
+		  this.claimsForm.get('escalationLevel').setValue(this.diaryStepDetails.escalateHighestlevel);
+		  this.claimsForm.get('notifyUser').setValue(this.diaryStepDetails.securityMgmtRelationship);
+		  this.claimsForm.get('notificationDays').setValue(this.diaryStepDetails.notificationDays);
+ 		  this.claimsForm.get('rerouteDays').setValue(this.diaryStepDetails.usersRouted.reRoutedDays);
+          
         }
         else {
           this.claimsForm.get('diaryTemplate').setValue(1);
           this.claimsForm.get('priorityLevel').setValue(1);
-          this.claimsForm.get('escalationLevel').setValue(1);
           this.claimsForm.get('tmUsersList').setValue([]);
           this.claimsForm.get('selectedUser').setValue([]);
           this.claimsForm.get('rerouteUser').setValue([]);
+		  this.claimsForm.get('selectedInterval').setValue(0);
+ 		  this.claimsForm.get('billableDiaryTime').setValue(0);
+ 		  this.claimsForm.get('emailDiary').setValue(0);
         }
 		
 	    if (this.claimsForm.get('eventSuppUser').value != null &&
@@ -251,6 +281,19 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
 		this.claimsForm.get('suppEventFields').disable();
 	    }
 
+		if (this.claimsForm.get('notifyUser').value != null &&
+          this.claimsForm.get('notifyUser').value == 1) {
+		  this.claimsForm.get('escalationLevel').enable();
+		  if (this.diaryId == 0 || this.claimsForm.get('escalationLevel').value == '') {
+		  this.claimsForm.get('escalationLevel').setValue(2);
+		  }
+	    }
+	    else
+	    {
+		this.claimsForm.get('escalationLevel').disable();
+		this.claimsForm.get('escalationLevel').setValue('');
+		
+	    }
       })
 
   }
@@ -268,7 +311,10 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
 		}
         break;
       case '3':
-        this.stepDetails('step4', stepper);
+	    if(!this.dataLoadedforStep4)
+		{
+		 this.stepDetails('step4', stepper);	
+		}
         break;
       case '4':
         this.stepDetails('step5', stepper);
@@ -320,6 +366,23 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
         stepper.selectedIndex = 2;
         break;
       case 'step4':
+	    if(this.diaryId > 0)
+		{
+			  this.routeUser = [];
+			    for (let value of this.diaryStepDetails.usersNotified.usersNotifiedLevelList.level) {
+                this.routeUser.push({ name: value.userName, type: value.userType, id: value.id });
+                }
+	  
+	        this.claimsForm.controls.selectedUser.setValue(this.routeUser); 
+			
+			this.routeUser = [];
+			    for (let value of this.diaryStepDetails.usersRouted.usersRoutedLevels.level) {
+                this.routeUser.push({ name: value.userName, type: value.userType, id: value.id });
+                }
+	  
+	        this.claimsForm.controls.rerouteUser.setValue(this.routeUser); 
+		} 
+		this.dataLoadedforStep4 = true; 
         stepper.selectedIndex = 3;
         break;
       case 'step5':
@@ -579,8 +642,11 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
       this.formSubscription.unsubscribe();
     }
 	this.useEventSubscription.unsubscribe();
-    this.getEventFields.next();
+    this.useNotifyUserSubscription.unsubscribe();
+	this.getEventFields.next();
     this.getEventFields.complete();
+	this.getNotifyFields.next();
+    this.getNotifyFields.complete();
   }
 
 

@@ -84,7 +84,7 @@ namespace Utilities.API.Helpers.AutoDiary
         {
             DiaryListRow listDiaryRow = new DiaryListRow
             {
-                AutoDiaryList = listrow.ToList(),
+                AutoDiaryList = listrow.OrderBy(x => x.AutoName).ToList(),
             };
             return listDiaryRow;
         }
