@@ -162,12 +162,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     iTrigTypeCode = Convert.ToInt32(objXmlNode.Attributes["codeid"].Value);
                 }
                 objXmlNode = p_objXmlDocument.SelectSingleNode("//control[@name='IncSchChecks']");
-                if (objXmlNode != null && objXmlNode.Attributes["codeid"] != null)
+                if (objXmlNode != null && objXmlNode.Attributes["codeid"] != null && (!string.IsNullOrEmpty(objXmlNode.Attributes["codeid"].Value)))
                 {
-                    if (!string.IsNullOrEmpty(objXmlNode.Attributes["codeid"].Value))
-                    {
-                        iIncSchChecks = Convert.ToInt32(objXmlNode.Attributes["codeid"].Value);
-                    }
+                    iIncSchChecks = Convert.ToInt32(objXmlNode.Attributes["codeid"].Value);
                 }
                 sSql = "SELECT COUNT(*) FROM CL_CHG_OPTIONS WHERE LOB=" + iLobCode + "AND SOURCE_CLAIM_TYPE=" + iSourceClaimCode + "AND DEST_CLAIM_TYPE=" + iDestinationClaimCode + "AND TRIG_TRANS_TYPE=" + iTrigTypeCode + "AND INC_SCHEDULED_CHECKS=" + iIncSchChecks;
                 objConn = DbFactory.GetDbConnection(ConnectString);
