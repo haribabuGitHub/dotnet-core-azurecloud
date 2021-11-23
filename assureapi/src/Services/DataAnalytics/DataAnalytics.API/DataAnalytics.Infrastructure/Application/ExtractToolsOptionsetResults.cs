@@ -2,12 +2,12 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
+using System.Collections.Generic;
 using Claims.Common;
 using Claims.Models;
 using Claims.Security;
 using DataAnalytics.Application.Models;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 
 namespace DataAnalytics.Infrastructure.Application
 {
@@ -47,38 +47,35 @@ namespace DataAnalytics.Infrastructure.Application
         /// </summary>
         /// <param name="the object extractToolOptionset"></param>
         /// <returns>Response message</returns>
-        public ApiResponse<Results> SaveOptionset(ExtractToolsOptionset extractToolOptionset)
-        {   
-            string sOptionsetName = extractToolOptionset.OptionsetName;
-            int iOptionsetId = extractToolOptionset.OptionSetID;
-            string sJsonString = JsonConvert.SerializeObject(extractToolOptionset);
-            var jObject = JsonConvert.DeserializeObject<JObject>(sJsonString);
-            jObject.Property("OptionSetID").Remove();
-            jObject.Property("OptionsetName").Remove();
-            sJsonString = jObject.ToString();
-            Optionset os = new Optionset(this.objUserLogin, this.connectionStrings, this.m_iClientId);
-            os.SaveOptionSetJson(sOptionsetName, iOptionsetId, sJsonString, extractToolOptionset.ModuleName);//come back for taask type
+        public ApiResponse<Results> SaveOptionset(ExtractToolOptions extractToolOption)
+        {
+            string sOptionsetName = extractToolOption.OptionsetName;
+            int iOptionsetId = extractToolOption.OptionSetID;
+            Dictionary<string, dynamic> dictParam = new Dictionary<string, dynamic>();
+            dictParam.Add(extractToolOption.ModuleName, extractToolOption.optionSet);
+            string sJsonString = JsonConvert.SerializeObject(dictParam);
+            OptionsetResults os = new OptionsetResults(this.objUserLogin, this.connectionStrings, this.m_iClientId);
+            os.SaveOptionSetJson(sOptionsetName, iOptionsetId, sJsonString, extractToolOption.TaskTypeId);//come back for taask type
             Results objResults = new Results();
-            objResults.Message =Globalization.GetString("dataanalytics.saveoptions", m_iClientId);
+            objResults.Message = Globalization.GetString("dataanalytics.saveoptions", m_iClientId);
             ApiResponse<Results> objTaskResponse = new ApiResponse<Results>()
             {
                 Embedded = objResults
             };
             return objTaskResponse;
         }
+      
         /// <summary>
         /// Get OptionSet for Extract Tool
         /// </summary>
         /// <param name="iOptionsetId">iOptionsetId.</param>
-        /// <param name="sTaskType">sTaskType.</param>
         /// <returns></returns>
-        public ExtractToolsOptionset GetOptionSet(int iOptionsetId, string sTaskType)
+        public Dictionary<string, ExtractToolsOptionset> GetOptionSet(int iOptionsetId)
         {
-            Optionset os = new Optionset(this.objUserLogin, this.connectionStrings, this.m_iClientId);
-            string sJsonString = os.GetOptionsetJson(iOptionsetId, sTaskType);
-            ExtractToolsOptionset optionSet = JsonConvert.DeserializeObject<ExtractToolsOptionset>(sJsonString);
-            return optionSet;
+            OptionsetResults os = new OptionsetResults(this.objUserLogin, this.connectionStrings, this.m_iClientId);
+            string sJsonString = os.GetOptionsetJson(iOptionsetId);
+            Dictionary<string, ExtractToolsOptionset> dOptionSet = JsonConvert.DeserializeObject<Dictionary<string, ExtractToolsOptionset>>(sJsonString);
+            return dOptionSet;
         }
-
     }
 }

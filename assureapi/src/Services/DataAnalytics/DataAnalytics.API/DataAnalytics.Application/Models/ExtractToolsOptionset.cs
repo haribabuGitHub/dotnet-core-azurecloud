@@ -11,35 +11,27 @@ namespace DataAnalytics.Application.Models
     /// </summary>
     public class ExtractToolsOptionset
     {
-        /// <summary>
-        /// Gets or sets the optionset Id.
-        /// </summary>
-        /// <value>
-        /// The OptionSet Id.
-        /// </value>
-        public int OptionSetID { get; set; }
-
-        /// <summary>
-        /// Gets or sets the optionset name.
-        /// </summary>
-        /// <value>
-        /// The optionset name.
-        /// </value>
-        public string OptionsetName { get; set; }
-
-        /// <summary>
-        /// Gets or sets the list of optionset fields.
-        /// </summary>
-        /// <value>
-        /// The optioset field.
-        /// </value>
-
-
-        public string ModuleName { get; set; }
+        public List<AdditionalSetting> additionalSetting { get; set; }
         /// <summary>
         /// Gets or sets the OptionsetField Module Name
         /// </summary>
-        public List<OptionsetField> Fields { get; set; }
+        public List<OptionsetField> SearchFields { get; set; }
+
+        /// <summary>
+        /// Gets or sets the OptionsetField Module Name
+        /// </summary>
+        public List<OptionsetDisplayField> DisplayFields { get; set; }
+
+    }
+    public class OptionsetDisplayField
+    {
+        public string FieldLink { get; set; }
+        public bool visible { get; set; }
     }
 
+    public class AdditionalSetting
+    {
+        public string Key { get; set; }
+        public string Value { get; set; }
+    }
 }

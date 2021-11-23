@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 namespace DataAnalytics.Infrastructure.Application
 {
-    public class Optionset
+    public class OptionsetResults
     {
 
         /// <summary>
@@ -27,7 +27,7 @@ namespace DataAnalytics.Infrastructure.Application
         /// </summary>
         /// <param name="userLogin">The user login.</param>
         /// <param name="connectionStrings">The connection strings.</param>
-        public Optionset(UserLogin userLogin, ConnectionStrings connectionStrings, int p_iClientId)
+        public OptionsetResults(UserLogin userLogin, ConnectionStrings connectionStrings, int p_iClientId)
         {
             this.connectionStrings = connectionStrings;
             this.objUserLogin = userLogin;
@@ -40,15 +40,11 @@ namespace DataAnalytics.Infrastructure.Application
         /// <param name="iOptionsetId">iOptionsetId.</param>
         /// <param name="sTaskType">sTaskType.</param>
         /// <returns></returns>
-        public string GetOptionsetJson(int iOptionsetId, string sTaskType)
+        public string GetOptionsetJson(int iOptionsetId)
         {          
-            int iTaskType = 0;
-            iTaskType = GetTaskType(sTaskType);
             Dictionary<string, object>  dictParams = new Dictionary<string, object>();
             dictParams.Add("optionsetid", iOptionsetId);
-            dictParams.Add("dsnid", this.objUserLogin.DatabaseId);
-            dictParams.Add("tasktype", iTaskType);
-            string sSql = "SELECT JSON_STRING FROM TM_OPTIONSET WHERE OPTIONSET_ID = ~optionsetid~ AND DSNID = ~dsnid~ AND TASK_TYPE = ~tasktype~";
+            string sSql = "SELECT JSON_STRING FROM TM_OPTIONSET WHERE OPTIONSET_ID = ~optionsetid~";
             return Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(this.connectionStrings.TaskManagerDataSource, sSql, dictParams));            
         }
 
@@ -59,14 +55,14 @@ namespace DataAnalytics.Infrastructure.Application
         /// <param name="iOptionsetId">iOptionsetId.</param>
         /// <param name="sJsonString">sJsonString.</param>
         /// <param name="sTaskType">sTaskType.</param>
-        public void SaveOptionSetJson(string sOptionsetName, int iOptionsetId, string sJsonString, string sTaskType)
+        public void SaveOptionSetJson(string sOptionsetName, int iOptionsetId, dynamic sJsonString, int iTaskTypeId)
         {
             DbWriter dbWriter = DbFactory.GetDbWriter(this.connectionStrings.TaskManagerDataSource);
             dbWriter.Tables.Add("TM_OPTIONSET");
             dbWriter.Fields.Add("OPTIONSET_NAME", sOptionsetName);
             dbWriter.Fields.Add("JSON_STRING", sJsonString);
             dbWriter.Fields.Add("DSNID", this.objUserLogin.DatabaseId);
-            dbWriter.Fields.Add("TASK_TYPE", this.GetTaskType(sTaskType));
+            dbWriter.Fields.Add("TASK_TYPE", iTaskTypeId);
             dbWriter.Fields.Add("DTTM_LAST_RUN", null);
 
             if (iOptionsetId == 0)

@@ -6,6 +6,7 @@ using Claims.Security;
 using DataAnalytics.Application.Models;
 using DataAnalytics.Infrastructure.Application;
 using DataAnalytics.Infrastructure.Interface;
+using System.Collections.Generic;
 
 namespace DataAnalytics.API.Helpers
 {
@@ -21,11 +22,12 @@ namespace DataAnalytics.API.Helpers
         /// <param name="userLogin">userLogin.</param>
         /// <param name="connectionStrings">connectionStrings.</param>
         /// <returns>Optioset Results.</returns>
-        public ApiResponse<Results> SaveOptionsetSettings(ExtractToolsOptionset extractToolsOptionset, UserLogin userLogin, ConnectionStrings connectionStrings)
+        public ApiResponse<Results> SaveOptionsetSettings(ExtractToolOptions extractToolsOptionset, UserLogin userLogin, ConnectionStrings connectionStrings)
         {
             ExtractToolsOptionsetResults objExtractToolsOptionsetResults = new ExtractToolsOptionsetResults(userLogin, connectionStrings, userLogin.ClientId);
             return objExtractToolsOptionsetResults.SaveOptionset(extractToolsOptionset);
         }
+  
         /// <summary>
         /// Get Option Set.
         /// </summary>
@@ -34,10 +36,10 @@ namespace DataAnalytics.API.Helpers
         /// <param name="userLogin">userLogin.</param>
         /// <param name="connectionStrings">connectionStrings.</param>
         /// <returns></returns>
-        public ExtractToolsOptionset GetOptionsetSettings(int iOptionsetId, string sTaskType, UserLogin userLogin, ConnectionStrings connectionStrings)
+        public Dictionary<string, ExtractToolsOptionset> GetOptionsetSettings(int iOptionsetId, UserLogin userLogin, ConnectionStrings connectionStrings)
         {
             ExtractToolsOptionsetResults objExtractToolsOptionsetResults = new ExtractToolsOptionsetResults(userLogin, connectionStrings, userLogin.ClientId);
-            return objExtractToolsOptionsetResults.GetOptionSet(iOptionsetId, sTaskType);
+            return objExtractToolsOptionsetResults.GetOptionSet(iOptionsetId);
         }
     }
 }
