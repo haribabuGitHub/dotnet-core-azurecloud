@@ -115,15 +115,7 @@ export class Global360DataService {
   getUtilityPath(href: string): string {
     return this._reqResource.createUtiltyPath(href);
   }
-
-  getSettings(): Observable<any> {
-    const _request: IRequest = {
-      url: 'resource/formats',
-      methodtype: EMethod.GET
-    };
-    return this._reqResource.claimAPIResource(_request);
-  }
-
+  
   getMeetingFrom360(parentname,refernceid): Observable<any> {
     const _request: IRequest = {
       url: 'Global360/meetings/' + parentname + '/' + refernceid,
