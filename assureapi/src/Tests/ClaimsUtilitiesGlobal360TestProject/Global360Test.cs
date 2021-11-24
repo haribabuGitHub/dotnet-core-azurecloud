@@ -12,6 +12,7 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using NUnit.Framework;
 using Utilities.Application.Models.Global360;
+using Utilities.Application.Interfaces;
 
 namespace ClaimsUtilitiesGlobal360TestProject
 {
@@ -64,7 +65,6 @@ namespace ClaimsUtilitiesGlobal360TestProject
                 {
                     HttpContext = context,
                 },
-                clientId = 0,
             };
 
         }
@@ -104,24 +104,6 @@ namespace ClaimsUtilitiesGlobal360TestProject
             Assert.AreEqual(200, result.StatusCode);
         }
 
-       
-
-
-        [Test]
-        public void Test_Get360Templates()
-        {
-            Digital360Brand brand = new Digital360Brand();
-            brand.Title = "DXC";
-            brand.Description = "Create a meeting with brand 'DXC'";
-            brand.Href = "/services/v3/meeting/?brandId=TbZnKJDft8yHmTtGjN2S3YFD";
-
-
-            OkObjectResult result = controller.Get360Templates(brand) as OkObjectResult;
-            Assert.AreEqual(200, result.StatusCode);
-            Assert.IsNotNull(result, "the response is not null");
-        }
-
-
         [Test]
         public void Test_Get360Brand()
         {
@@ -142,18 +124,6 @@ namespace ClaimsUtilitiesGlobal360TestProject
             templateStepsRequest.Inputobject = null;
 
             OkObjectResult result = controller.SubmitRequestForEvidenceforRecord(templateStepsRequest) as OkObjectResult;
-            Assert.AreEqual(200, result.StatusCode);
-            Assert.IsNull(result.Value, "the response is  null.");
-        }
-
-
-        [Test]
-        public void Test_SubmitRequestForEvidence()
-        {
-            RequestForEvidence templateStepsRequest = new RequestForEvidence();
-            templateStepsRequest.Href = "/services/v3/meeting/Lh8T4XdYwwrhLn3bkmN5M7mX/requestForEvidence/?template=BK92F4jdwxLddgWSS853zqmf&version=Yg-hk3VqJusShrCPtfb6Hw";
-            templateStepsRequest.Inputobject =null;
-            OkObjectResult result = controller.SubmitRequestForEvidence(templateStepsRequest) as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNull(result.Value, "the response is  null.");
         }
@@ -218,10 +188,56 @@ namespace ClaimsUtilitiesGlobal360TestProject
         [Test]
         public void Test_UpdateContinuationID()
         {
-            Global360Record Global360Record = new Global360Record();
             OkObjectResult result = controller.UpdateContinuationID("testcontinuationid") as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);
         }
 
+        public void Test_GetErrorMettings()
+        {
+            OkObjectResult result = controller.GetErrorMettings() as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNotNull(result, "the response is not null.");
+        }
+
+        public void Test_GetMeetingUrl()
+        {
+            OkObjectResult result = controller.GetMeetingUrl("rmaclaim66653") as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNotNull(result, "the response is not null.");
+
+        }
+
+        public void Test_UpdateTemplate()
+        {
+            Template Template = new Template();
+
+            OkObjectResult result = controller.UpdateTemplate(Template) as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNotNull(result.Value, "the response is not null.");
+        }
+
+
+        public void Test_GlobalNetTemplates()
+        {
+            OkObjectResult result = controller.GlobalNetTemplates() as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNotNull(result, "the response is not null.");
+        }
+
+        public void Test_GlobalNetTemplatesMeetingId()
+        {
+            OkObjectResult result = controller.GlobalNetTemplates(0) as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNotNull(result, "the response is not null.");
+        }
+
+
+        public void Test_DeleteTemplate()
+        {
+            OkObjectResult result = controller.DeleteTemplate(0) as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNotNull(result, "the response is not null.");
+        }
+        
     }
 }
