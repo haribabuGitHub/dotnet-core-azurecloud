@@ -205,14 +205,14 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
 	this.useNotifyUserSubscription = this.claimsForm.get('notifyUser').valueChanges.pipe(takeUntil(this.getNotifyFields)).subscribe((val) => {
       if (val != null && val == 1) {
 		  this.claimsForm.get('escalationLevel').enable();
-		  if (this.diaryId == 0 || this.claimsForm.get('escalationLevel').value == '') {
+		  if (this.diaryId == 0 || this.claimsForm.get('escalationLevel').value == 0) {
 		  this.claimsForm.get('escalationLevel').setValue(2);
 		  }
 	  }
 	  else
 	  {
 		 this.claimsForm.get('escalationLevel').disable(); 
-		 this.claimsForm.get('escalationLevel').setValue('');
+		 this.claimsForm.get('escalationLevel').setValue(0);
 	  }
 	});
 
@@ -287,14 +287,14 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
 		if (this.claimsForm.get('notifyUser').value != null &&
           this.claimsForm.get('notifyUser').value == 1) {
 		  this.claimsForm.get('escalationLevel').enable();
-		  if (this.diaryId == 0 || this.claimsForm.get('escalationLevel').value == '') {
+		  if (this.diaryId == 0 || this.claimsForm.get('escalationLevel').value == 0) {
 		  this.claimsForm.get('escalationLevel').setValue(2);
 		  }
 	    }
 	    else
 	    {
 		this.claimsForm.get('escalationLevel').disable();
-		this.claimsForm.get('escalationLevel').setValue('');
+		this.claimsForm.get('escalationLevel').setValue(0);
 		
 	    }
       })
