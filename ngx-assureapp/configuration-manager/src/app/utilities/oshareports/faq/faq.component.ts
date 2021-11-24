@@ -35,7 +35,8 @@ export class FAQComponent implements OnInit {
   elem:any;
   ttback: string = 'back';
   resourceSubscription: Subscription;
-  
+  osharFaqPageId = 1007;
+
   constructor(private helper: OshareportsService, private route: ActivatedRoute, private router: Router, private config: ConfigurationsetupService, private fb: FormBuilder) {
 
   }
@@ -45,7 +46,7 @@ export class FAQComponent implements OnInit {
       
     });
 
-    this.resourceSubscription = this.helper.getResource().pipe(take(1)).subscribe((data: any) => {
+    this.resourceSubscription = this.helper.getResource(this.osharFaqPageId).pipe(take(1)).subscribe((data: any) => {
       this.resources = data._embedded.pageResources;
        this.message = {
          ttlback: this.resources.ttlback.description,
