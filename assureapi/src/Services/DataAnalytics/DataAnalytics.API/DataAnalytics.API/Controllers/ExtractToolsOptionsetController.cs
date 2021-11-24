@@ -133,7 +133,7 @@ namespace DataAnalytics.API.Controllers
         /// <returns>Option Set Save Status</returns>
         [Route("", Name = "extracttoolsformsavesettings")]
         [HttpPost]        
-        public IActionResult SaveSettings([FromBody] ExtractToolsOptionset extractOptionset)
+        public IActionResult SaveSettings([FromBody] ExtractToolOptions extractOptionset)
         { 
             return Ok(this.extractToolsOptionsetHelper.SaveOptionsetSettings(extractOptionset, this.UserLogin, this.connectionStringKeys));
         }
@@ -143,11 +143,24 @@ namespace DataAnalytics.API.Controllers
         /// <param name="taskType">taskType.</param>
         /// <param name="optionsetId">optionsetId.</param>
         /// <returns></returns>
-        [Route("{tasktype}/{optionsetId}", Name = "extracttoolsformgetsettings")]
+        [Route("{optionsetId}", Name = "extracttoolsformgetsettings")]
         [HttpGet]
-        public IActionResult GetSettings(string taskType, int optionsetId)
+        public IActionResult GetSettings(int optionsetId)
         {
-            return Ok(this.extractToolsOptionsetHelper.GetOptionsetSettings(optionsetId, taskType,this.UserLogin, this.connectionStringKeys));
+            return Ok(this.extractToolsOptionsetHelper.GetOptionsetSettings(optionsetId,this.UserLogin, this.connectionStringKeys));
+        }
+
+        /// <summary>
+        /// GetOptionSet.
+        /// </summary>
+        /// <param name="taskType">taskType.</param>
+        /// <param name="optionsetId">optionsetId.</param>
+        /// <returns></returns>
+        [Route("", Name = "extracttoolsformgetsettingsoptions")]
+        [HttpOptions]
+        public IActionResult GetSettingsOptions(int optionsetId)
+        {
+            return Ok(this.extractToolsOptionsetHelper.GetOptionsetSettings(optionsetId, this.UserLogin, this.connectionStringKeys));
         }
     }
 }

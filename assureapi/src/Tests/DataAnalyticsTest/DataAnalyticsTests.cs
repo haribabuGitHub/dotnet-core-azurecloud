@@ -55,10 +55,20 @@ namespace DataAnalyticsTest
         }
 
         [Test]
-        public void Test_GetExtractToolsResults()
+        public void Test_SaveExtractToolsResults()
         {
-            ExtractToolsOptionset objExtractToolsOptionset = new ExtractToolsOptionset();            
+            ExtractToolOptions objExtractToolsOptionset = new ExtractToolOptions();            
             OkObjectResult result = controller.SaveSettings(objExtractToolsOptionset) as OkObjectResult;
+            Assert.AreEqual(200, result.StatusCode);
+            Assert.IsNull(result.Value);
+        }
+
+        [Test]
+        public void Test_GetExtractToolOptions()
+        {
+            int optionsetId = 1;            
+            this.mockIHttpContextAccessor.Object.HttpContext.Request.RouteValues.Add("optionsetId", optionsetId);
+            OkObjectResult result = controller.GetSettings(optionsetId) as OkObjectResult;
             Assert.AreEqual(200, result.StatusCode);
             Assert.IsNull(result.Value);
         }

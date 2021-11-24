@@ -5,6 +5,7 @@
 using Claims.Models;
 using Claims.Security;
 using DataAnalytics.Application.Models;
+using System.Collections.Generic;
 
 namespace DataAnalytics.Infrastructure.Interface
 {
@@ -20,17 +21,16 @@ namespace DataAnalytics.Infrastructure.Interface
         /// <param name="userLogin">userLogin.</param>
         /// <param name="connectionStrings">connectionStrings.</param>
         /// <returns>Response Message.</returns>
-        public ApiResponse<Results> SaveOptionsetSettings(ExtractToolsOptionset extractToolsOptionset, UserLogin userLogin, ConnectionStrings connectionStrings);
+        public ApiResponse<Results> SaveOptionsetSettings(ExtractToolOptions extractToolsOptionset, UserLogin userLogin, ConnectionStrings connectionStrings);
 
 
         /// <summary>
         /// Get Option Set.
         /// </summary>
         /// <param name="iOptionsetId">iOptionsetId.</param>
-        /// <param name="sTaskType">sTaskType.</param>
         /// <param name="userLogin">userLogin.</param>
         /// <param name="connectionStrings">connectionStrings.</param>
         /// <returns></returns>
-        public ExtractToolsOptionset GetOptionsetSettings(int iOptionsetId, string sTaskType, UserLogin userLogin, ConnectionStrings connectionStrings);
+        public Dictionary<string, ExtractToolsOptionset> GetOptionsetSettings(int iOptionsetId, UserLogin userLogin, ConnectionStrings connectionStrings);
     }
 }

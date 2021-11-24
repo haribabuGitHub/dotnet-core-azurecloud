@@ -3,67 +3,51 @@
     public class OptionsetField
     {
         /// <summary>
-        /// Gets or sets field link name.
+        /// Gets or sets the Field Link
         /// </summary>
-        /// <value>
-        /// The field link.
-        /// </value>
         public string FieldLink { get; set; }
         /// <summary>
-        /// Gets or sets the key.
+        /// Gets or sets the Key
         /// </summary>
-        /// <value>
-        /// The key.
-        /// </value>
+
         public string Key { get; set; }
         /// <summary>
-        /// Gets or sets the opration types.
+        /// Gets or sets the Operation
         /// </summary>
-        /// <value>
-        /// The opration.
-        /// </value>
         public string Operation { get; set; }
         /// <summary>
-        /// Gets or sets the start date.
+        /// Gets or sets the Start Date
         /// </summary>
-        /// <value>
-        /// The start date.
-        /// </value>
         public string StartDate { get; set; }
         /// <summary>
-        /// Gets or sets the end date.
+        /// Gets or sets the End Date
         /// </summary>
-        /// <value>
-        /// The end date.
-        /// </value>
         public string EndDate { get; set; }
         /// <summary>
-        /// Gets or sets the start time.
+        /// Gets or sets the Start Time
         /// </summary>
-        /// <value>
-        /// The start time.
-        /// </value>
         public string StartTime { get; set; }
         /// <summary>
-        /// Gets or sets the end time.
+        /// Gets or sets the End Time
         /// </summary>
-        /// <value>
-        /// The end time.
-        /// </value>
         public string EndTime { get; set; }
         /// <summary>
-        /// Gets or sets the short code.
+        ///Gets or sets the Short Code
         /// </summary>
-        /// <value>
-        /// The short code.
-        /// </value>
-        public string ShortCode { get; set; }
+        public string CodeList { get; set; }
         /// <summary>
-        /// Gets or sets the search input value.
+        /// Gets or sets the Search Input Value
+        /// </summary>
+        public string SearchInputValue { get; set; }
+
+        /// <summary>
+        /// Gets or sets the code table.
         /// </summary>
         /// <value>
-        /// The search input value.
+        /// The code table.
         /// </value>
-        public string SearchInputValue { get; set; }
+        public string CodeTable { get; set; }
+
+
     }
 }
