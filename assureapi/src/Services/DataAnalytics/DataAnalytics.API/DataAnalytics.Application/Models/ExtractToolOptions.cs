@@ -1,7 +1,4 @@
-﻿using System.Collections.Generic;
-using DataAnalytics.Application.Models;
-
-namespace DataAnalytics.Application.Models
+﻿namespace DataAnalytics.Application.Models
 {
     /// <summary>
     /// This is a ExtractToolOptions Class.
