@@ -138,6 +138,11 @@ namespace Utilities.API.Helpers.AutoDiary
                     objItem = new ExpandoObject() as IDictionary<string, object>;
                     switch (item.Key)
                     {
+                        case "escalateDiary_option0":
+                            objItem.value = 0;
+                            objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
+                            lstItem.Add(objItem);
+                            break;
                         case "escalateDiary_option1":
                             objItem.value = 2;
                             objItem.label = ((JContainer)((JObject)item.Value).First).First.ToString();
