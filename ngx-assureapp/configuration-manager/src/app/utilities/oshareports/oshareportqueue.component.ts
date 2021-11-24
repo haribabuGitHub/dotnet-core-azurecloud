@@ -62,6 +62,7 @@ export class OshaReportComponent implements OnInit, OnDestroy {
   columns: Array<string>;
   gridToolbarList: List<Button>;
   formatColumns: {} = {};
+  oshareportPageId = 1006;
 
   constructor(private helper: OshareportsService, private messageService: MessageService, private config: ConfigurationsetupService, private fb: FormBuilder) {
     this.oshareportsGetReq.url = this.helper.getUtilityPath('oshareportsqueue')
@@ -93,7 +94,7 @@ export class OshaReportComponent implements OnInit, OnDestroy {
       oshaReportsSetups: new FormControl('')
     });
 
-    this.resourceSubscription = this.helper.getResource().pipe(take(1)).subscribe((data: any) => {
+    this.resourceSubscription = this.helper.getResource(this.oshareportPageId).pipe(take(1)).subscribe((data: any) => {
       this.resources = data._embedded.pageResources;
       this.message = {
         deleteSuccess: this.resources.alrtdelete.description,

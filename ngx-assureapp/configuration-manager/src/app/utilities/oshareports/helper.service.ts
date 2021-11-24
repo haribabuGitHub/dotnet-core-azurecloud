@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { IRequest, EMethod,  ResourceRequestService, baseResourcePath } from '@dxc-technology/halstack-angular';
 import { Observable } from 'rxjs';
 
-const oshareportPageId = 1006;
+
 
 @Injectable({
   providedIn: 'root'
@@ -15,7 +15,7 @@ export class OshareportsService {
     return this._reqResource.createUtiltyPath(href);
   }
 
-  getResource(): Observable<any> {
+  getResource(oshareportPageId): Observable<any> {
   const _request: IRequest = {
     url: baseResourcePath.replace('{pageid}', oshareportPageId.toString()),
     methodtype: EMethod.GET
