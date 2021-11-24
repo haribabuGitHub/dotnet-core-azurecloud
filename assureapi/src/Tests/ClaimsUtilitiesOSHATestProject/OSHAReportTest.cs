@@ -119,7 +119,7 @@ namespace ClaimsUtilitiesOSHAReportTestProject
         [Test]
         public void Test_GetReportsinQueue()
         {
-            this.iOshaReportAdaptor.Setup(a => a.GetJobDetails(It.IsAny<XElement>(), ref It.Ref<BusinessAdaptorErrors>.IsAny, It.IsAny<UserLogin>(), It.IsAny<ConnectionStrings>())).Returns(this.objlist);
+            this.iOshaReportAdaptor.Setup(a => a.GetJobDetails(It.IsAny<XElement>(), ref It.Ref<BusinessAdaptorErrors>.IsAny, It.IsAny<UserLogin>(), It.IsAny<ConnectionStrings>(), It.IsAny<IConfiguration>())).Returns(this.objlist);
             OkObjectResult result = this.controller.GetReportsInQueue() as OkObjectResult;
             List<Job> oshaReortsModel = ((OshaReportsSetups)result.Value).Embedded.OshaReportsSetups;
             Assert.AreEqual(200, result.StatusCode);

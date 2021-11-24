@@ -48,7 +48,7 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetReportsInQueue()
         {
-            OshaReportQueueHelper oshaReportQueueHelper = new OshaReportQueueHelper(this.UserLogin, this.ConnectionStrings);
+            OshaReportQueueHelper oshaReportQueueHelper = new OshaReportQueueHelper(this.UserLogin, this.ConnectionStrings, this.Configuration);
             string type = "adminreportqueue";
             List<Job> objreport = oshaReportQueueHelper.GetOshaReportQueue(type, this.oshaReportAdaptor);
             string format = "all";
@@ -70,9 +70,25 @@ namespace Utilities.API.Controllers
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult DeleteReport([FromRoute] int jobId)
         {
-            OshaReportQueueHelper oshaReportQueueHelper = new OshaReportQueueHelper(this.UserLogin, this.ConnectionStrings);
+            OshaReportQueueHelper oshaReportQueueHelper = new OshaReportQueueHelper(this.UserLogin, this.ConnectionStrings, this.Configuration);
             bool isDeleted = oshaReportQueueHelper.DeleteOshaReportQueue(jobId, this.oshaReportAdaptor);
             return new OkObjectResult(isDeleted);
+        }
+
+        /// <summary>
+        /// Gets the dowloaded file base code.
+        /// </summary>
+        /// <param name="jobId">JobId identifier.</param>
+        /// <param name="outputFileName">File name to be downloaded.</param>
+        /// <returns>Return downloaded file object.</returns>
+        [Route("download/{jobId:int}/{outputFileName}")]
+        [HttpGet]
+        public IActionResult GetCodeListTypes([FromRoute] int jobId, [FromRoute] string outputFileName)
+        {
+            OshaReportQueueHelper oshaReportQueueHelper = new OshaReportQueueHelper(this.UserLogin, this.ConnectionStrings, this.Configuration);
+            OSHAReport documentOut = oshaReportQueueHelper.DownloadOshaReportQueue(jobId, outputFileName, this.oshaReportAdaptor);
+
+            return new OkObjectResult(documentOut);
         }
     }
 }

@@ -56,12 +56,17 @@ export class OshaReportComponent implements OnInit, OnDestroy {
   oshareportsDeleteRequest: IRequest = OshareportsDeleteRequest;
   resources: any;
   elem:any;
+  fileBase64: string;
+  filename:string;
+  oshaSelctedRowValue: any;
   resourceSubscription: Subscription;
   dataSubscription: Subscription;
   allowUpdate: boolean = false;
   columns: Array<string>;
   gridToolbarList: List<Button>;
   formatColumns: {} = {};
+  jobId :any;
+  outputFileName:any;
   oshareportPageId = 1006;
 
   constructor(private helper: OshareportsService, private messageService: MessageService, private config: ConfigurationsetupService, private fb: FormBuilder) {
@@ -97,7 +102,6 @@ export class OshaReportComponent implements OnInit, OnDestroy {
     this.resourceSubscription = this.helper.getResource(this.oshareportPageId).pipe(take(1)).subscribe((data: any) => {
       this.resources = data._embedded.pageResources;
       this.message = {
-        deleteSuccess: this.resources.alrtdelete.description,
         appheader: this.resources.lblHeader.description,
         accordheader: this.resources.lblaccordhead.description,
         jobName: this.resources.lblcoljob.description,
@@ -120,14 +124,18 @@ export class OshaReportComponent implements OnInit, OnDestroy {
   }
 
   gridEventHandler(gridArg) {
-    if (gridArg) {
-    this.elem = document.createElement("a");
-    document.body.appendChild(this.elem);
-    this.elem.href = gridArg.outputPathURL;
-    this.elem.download = "file";
-    this.elem.click();
-    document.body.removeChild(this.elem);
-    }
+    this.oshaSelctedRowValue = gridArg;
+    this.jobId=gridArg.jobId;
+    this.outputFileName = "smpdfrep1.pdf";
+      this.helper.DwnloadReportsqueue(this.jobId,this.outputFileName).pipe(take(1)).subscribe((response: any) => {
+          this.fileBase64 = response.reportbase64;
+          this.filename = response.reportName;
+          const source = `data:application/pdf;base64,${this.fileBase64}`;
+          const link = document.createElement("a");
+          link.href = source;
+          link.download = `${this.filename}.pdf`
+          link.click();
+        });
   }
 
   jobName: ITextInputProperties = {
