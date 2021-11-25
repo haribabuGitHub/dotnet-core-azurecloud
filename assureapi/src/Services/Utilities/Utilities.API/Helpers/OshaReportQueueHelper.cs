@@ -5,6 +5,7 @@
 
 namespace Utilities.API.Helpers
 {
+    using System;
     using System.Collections.Generic;
     using System.Text;
     using System.Xml;
@@ -114,6 +115,16 @@ namespace Utilities.API.Helpers
                 {
                     objdata[count].JobStatus = string.Format("<b style='color:green'>Complete (Started @ {0} and Completed @ {1})</b>", objJob.AssignedDTTM, objJob.CompleteDTTM);
                     objdata[count].ForeColor = "Green";
+                }
+
+                if (objJob.OutputPath.ToLower().Contains("driver"))
+                {
+                    var splits = objJob.OutputPath.Split(new string[] { "PWD=", @";\" }, StringSplitOptions.None);
+                    if (splits.Length >= 2)
+                    {
+                        string password = splits[1];
+                        objdata[count].OutputPath = objJob.OutputPath.Replace(password, "****");
+                    }
                 }
 
                 count += 1;
