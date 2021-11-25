@@ -32,7 +32,7 @@ namespace Claims.BusinessAdaptor
         /// <returns></returns>
         public List<Job> GetJobDetails(XElement p_objXmlIn, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, ConnectionStrings connectionstring, IConfiguration configKeys)
         {
-            OshaReport objSM = new OshaReport(userLogin, connectionstring, base.ClientId, configKeys);
+            Utilities.Infrastructure.UtilitiesAdaptor.OshaReport objSM = new Utilities.Infrastructure.UtilitiesAdaptor.OshaReport(userLogin, connectionstring, base.ClientId, configKeys);
             XmlDocument docReq = new XmlDocument();
             List<Job> p_objXmlOut =null;
             docReq.LoadXml(p_objXmlIn.ToString());
@@ -42,16 +42,16 @@ namespace Claims.BusinessAdaptor
 
         public bool DeleteJobs(XElement p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, ConnectionStrings connectionstring, IConfiguration configKeys)
         {
-            OshaReport objSM = new OshaReport(userLogin, connectionstring, base.ClientId, configKeys);
+            Utilities.Infrastructure.UtilitiesAdaptor.OshaReport objSM = new Utilities.Infrastructure.UtilitiesAdaptor.OshaReport(userLogin, connectionstring, base.ClientId, configKeys);
             XmlDocument docReq = new XmlDocument();
             docReq.LoadXml(p_objXmlIn.ToString());
             bool sValue = objSM.DeleteJobs(docReq);
             return sValue;
         }
 
-        public bool DownloadOshaReportQueue(XElement p_objXmlIn, ref OSHAReport p_objOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, ConnectionStrings connectionstring, IConfiguration configKeys)
+        public bool DownloadOshaReportQueue(XElement p_objXmlIn, ref Utilities.Application.Models.OshaReport p_objOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, ConnectionStrings connectionstring, IConfiguration configKeys)
         {
-            OshaReport objSM = new OshaReport(userLogin, connectionstring, base.ClientId , configKeys);
+            Utilities.Infrastructure.UtilitiesAdaptor.OshaReport objSM = new Utilities.Infrastructure.UtilitiesAdaptor.OshaReport(userLogin, connectionstring, base.ClientId , configKeys);
             XmlDocument docReq = new XmlDocument();
             docReq.LoadXml(p_objXmlIn.ToString());
             bool sValue = objSM.GetReportsDatabyJobID(docReq, ref p_objOut);

@@ -1,6 +1,6 @@
-<dxc-modal-form [formName]="FAQForm"  novalidate>
+<dxc-modal-form class="faq-hieght" [formName]="FAQForm"  novalidate>
 	
-	<div class="form-group text-muted" [formGroup]="FAQForm" >
+	<div class="form-group px-4 pt-1 text-muted" [formGroup]="FAQForm" >
 		<div class="mb-2 mt-3 btnhieght float-right bk-btn-m-l2">
 			<dxc-button mode="secondary" size="small" class="back-screen" [ariaLabel]="resources | resource: 'ttlback'" [matTooltip]="resources | resource: 'ttlback'"
 			  (onClick)="backScreen()">
@@ -25,7 +25,7 @@
 {{resources | resource: 'lblAns5'}}</p>
 <p><b>{{resources | resource: 'lblQues6'}}</b><br>
 {{resources | resource: 'lblAns6'}}
-<ul style="list-style-type:none;">
+<ul style="list-style-type:none;" class="text-muted">
 	<li>{{resources | resource: 'lbllistitem1'}}</li>
 	<li>{{resources | resource: 'lbllistitem2'}}</li>
 	<li>{{resources | resource: 'lbllistitem3'}}</li>
@@ -43,7 +43,7 @@
 {{resources | resource: 'lblAns10'}}</p>
 
 <p><b>{{resources | resource: 'lbltips'}}</b></p>
-<ul >
+<ul class="text-muted">
 <li>{{resources | resource: 'lbllistitem6'}}</li>
 <li>{{resources | resource: 'lbllistitem7'}}</li>
 <li>{{resources | resource: 'lbllistitem8'}}</li>

@@ -86,7 +86,7 @@ namespace Utilities.API.Controllers
         public IActionResult GetCodeListTypes([FromRoute] int jobId, [FromQuery] string fileName)
         {
             OshaReportQueueHelper oshaReportQueueHelper = new OshaReportQueueHelper(this.UserLogin, this.ConnectionStrings, this.Configuration);
-            OSHAReport documentOut = oshaReportQueueHelper.DownloadOshaReportQueue(jobId, fileName, this.oshaReportAdaptor);
+            OshaReport documentOut = oshaReportQueueHelper.DownloadOshaReportQueue(jobId, fileName, this.oshaReportAdaptor);
             return this.Ok(documentOut);
         }
     }
