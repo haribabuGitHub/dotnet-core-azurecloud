@@ -3,7 +3,7 @@ import { Subscription } from 'rxjs';
 import { FormBuilder, FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Global360DataService } from './../../helper.service';
 import { MessageService } from './../../../../message.service';
-import {​​​​​​​​ Router,ActivatedRoute}​​​​​​​​ from'@angular/router';
+import {​​​​​​​​ ActivatedRoute}​​​​​​​​ from'@angular/router';
 
 
 
@@ -73,7 +73,6 @@ export class RequestForEvidenceComponent implements OnInit {
     private global360DataService: Global360DataService,
     private confirmationDialogService: DxcConfirmationDialogService,
     private messageService: MessageService,
-    private router: Router,
     private route: ActivatedRoute,
     private sanitize : DomSanitizer) { 
       this.routeSubscription = this.route.queryParams.subscribe(
@@ -93,7 +92,7 @@ export class RequestForEvidenceComponent implements OnInit {
     }
 
   ngOnInit() {
-      this.getMeetingFrom360(this.parentFormName,this.referenceId);
+      this.getMeetingFrom360();
       this.getResourceSubscription = this.global360DataService.getResource().subscribe((response: any) => {
       this.resources = response._embedded.pageResources;
     });
@@ -107,8 +106,8 @@ export class RequestForEvidenceComponent implements OnInit {
     })
   }
 
-  getMeetingFrom360(FormName,ReferenceId){
-    this.getMeetingFrom360Subscription = this.global360DataService.getMeetingFrom360(FormName,ReferenceId).subscribe((response : any) =>
+  getMeetingFrom360(){
+    this.getMeetingFrom360Subscription = this.global360DataService.getMeetingFrom360(this.parentFormName,this.referenceId).subscribe((response : any) =>
     {
       if(response.externalId){
         this.isBrandListDropdownVisible = false;
@@ -149,6 +148,17 @@ export class RequestForEvidenceComponent implements OnInit {
    this.createMeetingSubscription = this.global360DataService.createMeeting(meetingInputObj,this.parentFormName,this.referenceId).subscribe((response :any) =>
    {
     if (response !== undefined && response !== null) {
+      let mainDivElem : any;
+      let meetingId = response._links.self.href.split('/')[4];
+      if(window.parent){
+        mainDivElem = window.parent.document.getElementById('frmData');
+      }
+      if(meetingId && mainDivElem){
+        let inputElm = document.createElement("input");
+        inputElm.setAttribute('id', 'global360MeetingId');
+        inputElm.setAttribute('value', meetingId);
+        mainDivElem.appendChild(inputElm);
+      }
       this.templateListforRecord(this.parentFormName,this.referenceId);
     }
    })
@@ -167,6 +177,11 @@ export class RequestForEvidenceComponent implements OnInit {
       if (response !== undefined && response !== null) {
         this.evidenceForm.reset();
         this.allSchema = [];
+        this.templateListOptions = [];
+        this.isBrandListDropdownVisible = false;
+        this.evidenceForm.get('brand').setValidators(null);
+        this.evidenceForm.get('brand').updateValueAndValidity();
+        this.templateListforRecord(this.parentFormName,this.referenceId);
         this.messageService.Success(this.resources.lblSavedSuccessfully.description);
       }
     })
@@ -217,8 +232,14 @@ export class RequestForEvidenceComponent implements OnInit {
     this.allSchema = []
     this.schemaObj = [];
     this.allOneOfSchema = [];
+    let reqSchemaArr = [];
+    if(e.schema && e.schema.required){
+      e.schema.required.forEach(element => {
+      reqSchemaArr.push({[element] : e.schema.properties[element]});
+      });
+    }
 
-    for (var scmObj in e.schema.properties) {
+    for (var scmObj in Object.assign({}, ...reqSchemaArr)) {
       if (e.schema.properties[scmObj].type == "array") {
         let SchemaArray = {};
         let vaidation = {};
@@ -229,6 +250,10 @@ export class RequestForEvidenceComponent implements OnInit {
         let oneOfCollection = [];
 
         for (var itmIndx in e.schema.properties[scmObj].items) {
+
+          if(e.schema.properties[scmObj].items[itmIndx].required.length == 1 && e.schema.properties[scmObj].items[itmIndx].required[0] == 'id'){
+            continue;
+          }
 
           SchemaArray = [e.schema.properties[scmObj].items[itmIndx].properties]
           vaidation = [e.schema.properties[scmObj].items[itmIndx].required];
@@ -496,8 +521,22 @@ export class RequestForEvidenceComponent implements OnInit {
       case 'state':
         returnValue=this.entityViewModelObj["stateId"].desc;
       break;
+      case 'phonemobile' :
+        returnValue = this.setPhoneDetails();
+        break;
     }
    return returnValue;
+  }
+
+  setPhoneDetails(){
+    let returnValue = '';
+    if(this.entityViewModelObj.contactPhoneType.shortCode== 'M'){
+      returnValue = this.entityViewModelObj.contactPhone;
+    }
+    else {
+	    returnValue = this.entityViewModelObj.phone1 ? this.entityViewModelObj.phone1 : this.entityViewModelObj.phone2;
+    }
+    return returnValue;
   }
 
   ngOnDestroy(){
