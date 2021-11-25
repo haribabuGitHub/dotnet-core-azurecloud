@@ -57,7 +57,6 @@ export class OshaReportComponent implements OnInit, OnDestroy {
   resources: any;
   elem:any;
   fileBase64: string;
-  filename:string;
   filetype:string;
   oshaSelctedRowValue: any;
   resourceSubscription: Subscription;
@@ -66,8 +65,6 @@ export class OshaReportComponent implements OnInit, OnDestroy {
   columns: Array<string>;
   gridToolbarList: List<Button>;
   formatColumns: {} = {};
-  jobId :any;
-  outputFileName:any;
   oshareportPageId = 1006;
 
   constructor(private helper: OshareportsService, private messageService: MessageService, private config: ConfigurationsetupService, private fb: FormBuilder) {
@@ -126,18 +123,18 @@ export class OshaReportComponent implements OnInit, OnDestroy {
 
   gridEventHandler(gridArg) {
     this.oshaSelctedRowValue = gridArg;
-    this.jobId=gridArg.jobId;
+    var jobId =gridArg.jobId;
     this.filetype=gridArg.outputType;
-    this.outputFileName = gridArg.outputPath.split("\\");
-    this.outputFileName =this.outputFileName[this.outputFileName.length - 1];
-      this.helper.DwnloadReportsqueue(this.jobId,this.outputFileName).pipe(take(1)).subscribe((response: any) => {
+    var outputFileName = gridArg.outputPath.split("\\");
+    outputFileName = outputFileName[outputFileName.length - 1];
+      this.helper.DwnloadReportsqueue(jobId,outputFileName).pipe(take(1)).subscribe((response: any) => {
           this.fileBase64 = response.reportbase64;
-          this.filename = response.reportName;
           const source = `data:application/octet-stream;base64,${this.fileBase64}`;
           const link = document.createElement("a");
           link.href = source;
-          link.download = `${this.filename}.${this.filetype}`
+          link.download = `${response.reportName}.${this.filetype}`
           link.click();
+          link.remove();
         });
   }
 
