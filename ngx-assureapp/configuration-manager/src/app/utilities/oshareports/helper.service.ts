@@ -30,4 +30,11 @@ export class OshareportsService {
     };
     return this._reqResource.utilityResource(_request);
   }
+  DwnloadReportsqueue(jobId,outputFileName): Observable<any> {
+    const _request: IRequest = {
+        url: 'oshareportsqueue/'+ jobId +"/download?fileName="+ outputFileName,
+        methodtype: EMethod.GET
+    };
+    return this._reqResource.utilityResource(_request);
+  }
 }

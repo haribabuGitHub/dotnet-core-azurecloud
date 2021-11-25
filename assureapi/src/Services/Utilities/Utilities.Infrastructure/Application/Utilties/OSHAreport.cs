@@ -3,12 +3,15 @@ using Claims.Db;
 using Claims.ExceptionTypes;
 using Claims.Models;
 using Claims.Security;
+using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Threading.Tasks;
 using System.Xml;
 using Utilities.Application.Models;
+using Utilities.Infrastructure.FileStorage;
 
 namespace Utilities.Infrastructure.UtilitiesAdaptor
 {
@@ -17,19 +20,25 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     /// </summary>
     public class OshaReport
 	{
-		public OshaReport(UserLogin userLogin, ConnectionStrings connectionstring, int p_iClientId)
+		public OshaReport(UserLogin objuserLogin, ConnectionStrings connectionstring, int p_iClientId , IConfiguration configuration)
 		{
-            m_sUserID = userLogin.objUser.UserId.ToString();
+            m_sUserID = objuserLogin.UserId.ToString();
             m_sConnectionStrTM = connectionstring.TaskManagerDataSource;
             m_sConnectionStrSecurity = connectionstring.RMXSecurity;
             clientId = p_iClientId;
+            userLogin = objuserLogin;
+            connectionstringkeys = connectionstring;
+            configKeys = configuration;
         }
 
 		private readonly string m_sUserID;
 		private readonly string m_sConnectionStrTM;
         private readonly string m_sConnectionStrSecurity;
         private readonly int clientId;
-
+        private readonly UserLogin userLogin;
+        private readonly ConnectionStrings connectionstringkeys;
+        private StorageType m_DocPathType;
+        private readonly IConfiguration configKeys;
 
         ///<Summary>
         /// Gets the details of OSHA Jobs
@@ -244,5 +253,44 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             objCommand.ExecuteNonQuery();
             objConn.Close();
         }
+
+        /// <summary>
+        /// Download OSHA Report queue
+        /// </summary>
+        /// <param name="p_objXmlDocIn">input XML.</param>
+        /// <param name="p_objDocOut">Output json object</param>
+        /// <returns></returns>
+        public bool GetReportsDatabyJobID(XmlDocument p_objXmlDocIn, ref OSHAReport p_objDocOut)
+        {
+            string sFileName;
+            int iDocPathType = userLogin.objRiskmasterDatabase.DocPathType;
+            string sGlobalDocpath = userLogin.objRiskmasterDatabase.GlobalDocPath;
+            if (iDocPathType == 1)
+            {
+                m_DocPathType = StorageType.DatabaseStorage;
+            }
+            else if (iDocPathType == 2)
+            {
+                m_DocPathType = StorageType.S3BucketStorage;
+            }
+            else
+            {
+                m_DocPathType = StorageType.FileSystemStorage;
+            }
+
+            FileStorageManager objFileStorage = new FileStorageManager(m_DocPathType, sGlobalDocpath, clientId, configKeys, connectionstringkeys);
+            sFileName = p_objXmlDocIn.SelectSingleNode("//FileName").InnerText;
+            if (File.Exists(Path.Combine(sGlobalDocpath, sFileName)))
+            {
+                Task<MemoryStream> obj_mstream;
+                MemoryStream memoryStream;
+                obj_mstream = objFileStorage.RetrieveFile(sFileName);
+                memoryStream = obj_mstream.Result;
+                p_objDocOut.ReportName = sFileName;
+                p_objDocOut.Reportbase64 = Convert.ToBase64String(memoryStream.ToArray());
+            }
+            return true;
+        }
+
     }
 }

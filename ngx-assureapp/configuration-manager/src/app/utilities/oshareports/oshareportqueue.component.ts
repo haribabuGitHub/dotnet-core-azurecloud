@@ -97,7 +97,6 @@ export class OshaReportComponent implements OnInit, OnDestroy {
     this.resourceSubscription = this.helper.getResource(this.oshareportPageId).pipe(take(1)).subscribe((data: any) => {
       this.resources = data._embedded.pageResources;
       this.message = {
-        deleteSuccess: this.resources.alrtdelete.description,
         appheader: this.resources.lblHeader.description,
         accordheader: this.resources.lblaccordhead.description,
         jobName: this.resources.lblcoljob.description,
@@ -120,14 +119,19 @@ export class OshaReportComponent implements OnInit, OnDestroy {
   }
 
   gridEventHandler(gridArg) {
-    if (gridArg) {
-    this.elem = document.createElement("a");
-    document.body.appendChild(this.elem);
-    this.elem.href = gridArg.outputPathURL;
-    this.elem.download = "file";
-    this.elem.click();
-    document.body.removeChild(this.elem);
-    }
+    var jobId =gridArg.jobId;
+    var filetype=gridArg.outputType;
+    var outputFileName = gridArg.outputPath.split("\\");
+    outputFileName = outputFileName[outputFileName.length - 1];
+      this.helper.DwnloadReportsqueue(jobId,outputFileName).pipe(take(1)).subscribe((response: any) => {
+          var fileBase64 = response.reportbase64;
+          const source = `data:application/octet-stream;base64,${fileBase64}`;
+          const link = document.createElement("a");
+          link.href = source;
+          link.download = `${response.reportName}.${filetype}`
+          link.click();
+          link.remove();
+        });
   }
 
   jobName: ITextInputProperties = {

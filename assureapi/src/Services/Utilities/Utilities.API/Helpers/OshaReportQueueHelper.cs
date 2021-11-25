@@ -12,6 +12,7 @@ namespace Utilities.API.Helpers
     using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
+    using Microsoft.Extensions.Configuration;
     using Utilities.Application.Models;
     using Utilities.Infrastructure;
     using Utilities.Infrastructure.Common;
@@ -23,16 +24,19 @@ namespace Utilities.API.Helpers
     {
         private readonly UserLogin userLogin;
         private readonly ConnectionStrings connectionStr;
+        private readonly IConfiguration configKeys;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="OshaReportQueueHelper"/> class.
         /// </summary>
         /// <param name="userLogin">The Userlogin object.</param>
         /// <param name="connectionString">Connection string.</param>
-        public OshaReportQueueHelper(UserLogin userLogin, ConnectionStrings connectionString)
+        /// <param name="configuration">Configuration.</param>
+        public OshaReportQueueHelper(UserLogin userLogin, ConnectionStrings connectionString, IConfiguration configuration)
         {
             this.userLogin = userLogin;
             this.connectionStr = connectionString;
+            this.configKeys = configuration;
         }
 
         /// <summary>
@@ -46,7 +50,7 @@ namespace Utilities.API.Helpers
             List<Job> objreport;
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.userLogin.ClientId);
             XElement xmlTemplate = this.InputXmlForOshaReportQueue(type);
-            objreport = oshaReportAdaptor.GetJobDetails(xmlTemplate, ref businessAdaptorErrors, this.userLogin, this.connectionStr);
+            objreport = oshaReportAdaptor.GetJobDetails(xmlTemplate, ref businessAdaptorErrors, this.userLogin, this.connectionStr, this.configKeys);
             if (objreport != null && objreport.Count > 0)
             {
                 this.BindData(ref objreport);
@@ -71,7 +75,7 @@ namespace Utilities.API.Helpers
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.userLogin.ClientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
             XElement xmlTemplate = this.DeleteXmlForOshaReportQueue(jobId);
-            bool isDeleted = oshaReportAdaptor.DeleteJobs(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, this.userLogin, this.connectionStr);
+            bool isDeleted = oshaReportAdaptor.DeleteJobs(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, this.userLogin, this.connectionStr, this.configKeys);
             if (businessAdaptorErrors.Count > 0)
             {
                 throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
@@ -144,6 +148,44 @@ namespace Utilities.API.Helpers
             StringBuilder sXml = new StringBuilder("<Message>");
             sXml.Append("<Document><Job>");
             sXml.Append("<JobIds>" + jobIds + "</JobIds>");
+            sXml.Append("</Job></Document></Message>");
+            XElement oTemplate = XElement.Parse(sXml.ToString());
+            return oTemplate;
+        }
+
+        /// <summary>
+        /// Download OSHA reports in queue.
+        /// </summary>
+        /// <param name="jobId">The job Id.</param>
+        /// <param name="filename">The file name.</param>
+        /// <param name="oshaReportAdaptor">Interface instance.</param>
+        /// <returns>Deleted Message.</returns>
+        internal OSHAReport DownloadOshaReportQueue(int jobId, string filename, IOshaReportAdaptor oshaReportAdaptor)
+        {
+            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.userLogin.ClientId);
+            OSHAReport documentOut = new OSHAReport();
+            XElement xmlTemplate = this.DownloadXmlForOshaReportQueue(jobId, filename);
+            oshaReportAdaptor.DownloadOshaReportQueue(xmlTemplate, ref documentOut, ref businessAdaptorErrors, this.userLogin, this.connectionStr, this.configKeys);
+            if (businessAdaptorErrors.Count > 0)
+            {
+                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
+            }
+
+            return documentOut;
+        }
+
+        /// <summary>
+        /// DownloadXmlForOshaReportQueue.
+        /// </summary>
+        /// <param name="jobId">The job Id.</param>
+        /// <param name="filename">The file name.</param>
+        /// <returns>InputDoc For download OSHA Report.</returns>
+        internal XElement DownloadXmlForOshaReportQueue(int jobId, string filename)
+        {
+            StringBuilder sXml = new StringBuilder("<Message>");
+            sXml.Append("<Document><Job>");
+            sXml.Append("<JobIds>" + jobId + "</JobIds>");
+            sXml.Append("<FileName>" + filename + "</FileName>");
             sXml.Append("</Job></Document></Message>");
             XElement oTemplate = XElement.Parse(sXml.ToString());
             return oTemplate;
