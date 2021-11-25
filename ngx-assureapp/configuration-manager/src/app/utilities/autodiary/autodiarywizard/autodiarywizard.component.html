@@ -255,7 +255,7 @@
                 <dxc-label id="lbl_tmUsersList" [text]="resources | resource: 'lblOtherUsers'">
                 </dxc-label>
                 <div>
-                  <dxc-user-lookup [label]="resources | resource: 'lblSelectedUsers'"
+                  <dxc-user-lookup [label]="resources | resource: 'lblOtherUsers'"
                     [userlookupoptions]="[userLookupOptions.MyUsers, userLookupOptions.Users, userLookupOptions.Groups]"
                     id="tmUsersList" arialabelledby="lbl_tmUsersList" [mode]="lookupMode.GRID"
                     [removeiconarialabel]="'Selected Users and Groups'" [gridmode]="GridModeValues.MODAl"
@@ -337,7 +337,7 @@
                 <dxc-label id="lbl_selectedUser" [text]="resources | resource: 'lblSelectUserGroup'">
                 </dxc-label>
                 <div>
-                  <dxc-user-lookup [label]="resources | resource: 'lblSelectedUsers'"
+                  <dxc-user-lookup [label]="resources | resource: 'lblSelectUserGroup'"
                     [userlookupoptions]="[userLookupOptions.MyUsers, userLookupOptions.Users, userLookupOptions.Groups]"
                     id="selectedUser" arialabelledby="lbl_selectedUser" [mode]="lookupMode.GRID"
                     [removeiconarialabel]="'Selected Users and Groups'" [gridmode]="GridModeValues.MODAl"
@@ -356,7 +356,7 @@
                 <dxc-label id="lbl_rerouteUser" [text]="resources | resource: 'lblReRouteUser'">
                 </dxc-label>
                 <div>
-                  <dxc-user-lookup [label]="resources | resource: 'lblSelectedUsers'"
+                  <dxc-user-lookup [label]="resources | resource: 'lblReRouteUser'"
                     [userlookupoptions]="[userLookupOptions.MyUsers, userLookupOptions.Users, userLookupOptions.Groups]"
                     id="rerouteUser" arialabelledby="lbl_rerouteUser" [mode]="lookupMode.GRID"
                     [removeiconarialabel]="'Selected Users and Groups'" [gridmode]="GridModeValues.MODAl"
