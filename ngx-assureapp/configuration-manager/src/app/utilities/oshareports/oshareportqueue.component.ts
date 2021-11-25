@@ -56,9 +56,6 @@ export class OshaReportComponent implements OnInit, OnDestroy {
   oshareportsDeleteRequest: IRequest = OshareportsDeleteRequest;
   resources: any;
   elem:any;
-  fileBase64: string;
-  filetype:string;
-  oshaSelctedRowValue: any;
   resourceSubscription: Subscription;
   dataSubscription: Subscription;
   allowUpdate: boolean = false;
@@ -122,17 +119,16 @@ export class OshaReportComponent implements OnInit, OnDestroy {
   }
 
   gridEventHandler(gridArg) {
-    this.oshaSelctedRowValue = gridArg;
     var jobId =gridArg.jobId;
-    this.filetype=gridArg.outputType;
+    var filetype=gridArg.outputType;
     var outputFileName = gridArg.outputPath.split("\\");
     outputFileName = outputFileName[outputFileName.length - 1];
       this.helper.DwnloadReportsqueue(jobId,outputFileName).pipe(take(1)).subscribe((response: any) => {
-          this.fileBase64 = response.reportbase64;
-          const source = `data:application/octet-stream;base64,${this.fileBase64}`;
+          var fileBase64 = response.reportbase64;
+          const source = `data:application/octet-stream;base64,${fileBase64}`;
           const link = document.createElement("a");
           link.href = source;
-          link.download = `${response.reportName}.${this.filetype}`
+          link.download = `${response.reportName}.${filetype}`
           link.click();
           link.remove();
         });
