@@ -58,6 +58,7 @@ export class OshaReportComponent implements OnInit, OnDestroy {
   elem:any;
   fileBase64: string;
   filename:string;
+  filetype:string;
   oshaSelctedRowValue: any;
   resourceSubscription: Subscription;
   dataSubscription: Subscription;
@@ -126,14 +127,16 @@ export class OshaReportComponent implements OnInit, OnDestroy {
   gridEventHandler(gridArg) {
     this.oshaSelctedRowValue = gridArg;
     this.jobId=gridArg.jobId;
-    this.outputFileName = "smpdfrep1.pdf";
+    this.filetype=gridArg.outputType;
+    this.outputFileName = gridArg.outputPath.split("\\");
+    this.outputFileName =this.outputFileName[this.outputFileName.length - 1];
       this.helper.DwnloadReportsqueue(this.jobId,this.outputFileName).pipe(take(1)).subscribe((response: any) => {
           this.fileBase64 = response.reportbase64;
           this.filename = response.reportName;
-          const source = `data:application/pdf;base64,${this.fileBase64}`;
+          const source = `data:application/octet-stream;base64,${this.fileBase64}`;
           const link = document.createElement("a");
           link.href = source;
-          link.download = `${this.filename}.pdf`
+          link.download = `${this.filename}.${this.filetype}`
           link.click();
         });
   }

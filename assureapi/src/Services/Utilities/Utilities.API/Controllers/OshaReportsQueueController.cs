@@ -79,16 +79,15 @@ namespace Utilities.API.Controllers
         /// Gets the dowloaded file base code.
         /// </summary>
         /// <param name="jobId">JobId identifier.</param>
-        /// <param name="outputFileName">File name to be downloaded.</param>
+        /// <param name="fileName">File name to be downloaded.</param>
         /// <returns>Return downloaded file object.</returns>
-        [Route("download/{jobId:int}/{outputFileName}")]
+        [Route("{jobId:int}/download")]
         [HttpGet]
-        public IActionResult GetCodeListTypes([FromRoute] int jobId, [FromRoute] string outputFileName)
+        public IActionResult GetCodeListTypes([FromRoute] int jobId, [FromQuery] string fileName)
         {
             OshaReportQueueHelper oshaReportQueueHelper = new OshaReportQueueHelper(this.UserLogin, this.ConnectionStrings, this.Configuration);
-            OSHAReport documentOut = oshaReportQueueHelper.DownloadOshaReportQueue(jobId, outputFileName, this.oshaReportAdaptor);
-
-            return new OkObjectResult(documentOut);
+            OSHAReport documentOut = oshaReportQueueHelper.DownloadOshaReportQueue(jobId, fileName, this.oshaReportAdaptor);
+            return this.Ok(documentOut);
         }
     }
 }
