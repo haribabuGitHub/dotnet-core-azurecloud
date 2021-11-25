@@ -160,10 +160,10 @@ namespace Utilities.API.Helpers
         /// <param name="filename">The file name.</param>
         /// <param name="oshaReportAdaptor">Interface instance.</param>
         /// <returns>Deleted Message.</returns>
-        internal OSHAReport DownloadOshaReportQueue(int jobId, string filename, IOshaReportAdaptor oshaReportAdaptor)
+        internal OshReport DownloadOshaReportQueue(int jobId, string filename, IOshaReportAdaptor oshaReportAdaptor)
         {
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.userLogin.ClientId);
-            OSHAReport documentOut = new OSHAReport();
+            OshReport documentOut = new OshReport();
             XElement xmlTemplate = this.DownloadXmlForOshaReportQueue(jobId, filename);
             oshaReportAdaptor.DownloadOshaReportQueue(xmlTemplate, ref documentOut, ref businessAdaptorErrors, this.userLogin, this.connectionStr, this.configKeys);
             if (businessAdaptorErrors.Count > 0)

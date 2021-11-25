@@ -49,7 +49,7 @@ namespace Claims.BusinessAdaptor
             return sValue;
         }
 
-        public bool DownloadOshaReportQueue(XElement p_objXmlIn, ref OSHAReport p_objOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, ConnectionStrings connectionstring, IConfiguration configKeys)
+        public bool DownloadOshaReportQueue(XElement p_objXmlIn, ref OshReport p_objOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, ConnectionStrings connectionstring, IConfiguration configKeys)
         {
             OshaReport objSM = new OshaReport(userLogin, connectionstring, base.ClientId , configKeys);
             XmlDocument docReq = new XmlDocument();
