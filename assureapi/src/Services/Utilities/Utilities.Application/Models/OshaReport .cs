@@ -3,7 +3,7 @@
     /// <summary>
     /// OSHA Reports jobs class.
     /// </summary>
-    public class OshReport
+    public class OshaReport
     {   /// <summary>
         /// Report Name.
         /// </summary>

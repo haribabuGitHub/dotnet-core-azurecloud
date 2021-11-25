@@ -26,6 +26,6 @@ namespace Utilities.Infrastructure
 
 		public bool DeleteJobs(XElement p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, ConnectionStrings connectionstring, IConfiguration configKeys);
 
-		public bool DownloadOshaReportQueue(XElement p_objXmlIn, ref OshReport p_objOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, ConnectionStrings connectionstring, IConfiguration configKeys);
+		public bool DownloadOshaReportQueue(XElement p_objXmlIn, ref OshaReport p_objOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, ConnectionStrings connectionstring, IConfiguration configKeys);
 	}
 }

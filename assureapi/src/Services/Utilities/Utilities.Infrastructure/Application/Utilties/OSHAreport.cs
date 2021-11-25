@@ -260,7 +260,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         /// <param name="p_objXmlDocIn">input XML.</param>
         /// <param name="p_objDocOut">Output json object</param>
         /// <returns></returns>
-        public bool GetReportsDatabyJobID(XmlDocument p_objXmlDocIn, ref OshReport p_objDocOut)
+        public bool GetReportsDatabyJobID(XmlDocument p_objXmlDocIn, ref Utilities.Application.Models.OshaReport p_objDocOut)
         {
             string sFileName;
             int iDocPathType = userLogin.objRiskmasterDatabase.DocPathType;
