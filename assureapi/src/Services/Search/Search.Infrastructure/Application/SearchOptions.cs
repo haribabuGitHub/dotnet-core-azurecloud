@@ -495,13 +495,22 @@ namespace Search.Infrastructure.Helpers
             string sCatName;
             string fieldname;
             string fieldType;
+            string sFieldTable;
+
             while (objRdr.Read())
             {
                 sCatName = objRdr.GetString("DISPLAY_CAT").ToString();
                 fieldname = objRdr.GetString("FIELD_NAME").ToString();
                 fieldType = objRdr.GetInt32("FIELD_TYPE").ToString();
+                sFieldTable = objRdr.GetString("FIELD_TABLE").ToString();
+
                 int useMultiCurrency = this.SysSettingsGlobal.UseMultiCurrency;
                 if ((sCatName == "Liability Info") || (useMultiCurrency == 0 && (multCurrFields.IndexOf(fieldname) >= 0)))
+                {
+                    continue;
+                }
+
+                if (this.SysSettingsGlobal != null && !this.SysSettingsGlobal.UseEntityRole && sFieldTable == "ENTITY_X_CATEGORY")
                 {
                     continue;
                 }
@@ -539,7 +548,7 @@ namespace Search.Infrastructure.Helpers
                                 Table = objRdrSupp.GetString("SUPP_TABLE_NAME").ToString(),
                                 CodeTable = objRdrSupp.GetInt32("CODE_FILE_ID").ToString(),
                                 Operation = "=",
-                                FieldLink = formname + "|" + objRdr.GetString("FIELD_TABLE").ToString() + "|" + objRdr.GetString("FIELD_NAME").ToString(),
+                                FieldLink = formname + "|" + objRdrSupp.GetString("SUPP_TABLE_NAME").ToString() + "|" + objRdrSupp.GetString("SYS_FIELD_NAME"),
                             };
                             searchFields.Add(field);
                         }

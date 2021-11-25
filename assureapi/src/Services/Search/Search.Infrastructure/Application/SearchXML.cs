@@ -17,6 +17,7 @@ namespace Search.Infrastructure.Helpers
     using Claims.Db;
     using Claims.Models;
     using Claims.Security;
+    using Claims.Settings;
     using Microsoft.Extensions.Configuration;
     using Search.API.Helpers;
     using Search.Application.Models;
@@ -609,6 +610,7 @@ namespace Search.Infrastructure.Helpers
             Field fields;
             outSearchJson.DisplayFields = new List<Field>();
             outSearchJson.SearchFields = new List<Field>();
+            SysSettings objSysSettings = new SysSettings(this.userlogin.objRiskmasterDatabase.ConnectionString, this.userlogin.ClientId, this.configuration, this.connectionStrings);
 
             for (int cnt = 0; cnt < objDataTable.Rows.Count; cnt++)
             {
@@ -617,6 +619,11 @@ namespace Search.Infrastructure.Helpers
                 arrTableDictVal = objDataTable.Rows[cnt]["Content"].ToString().Split('~');
                 arrCurrentData = this.ReturnArrCurrentData(arrTableDictVal, ref displayOnly, ref seqNum, ref dispNum);
                 if (objExp.arrRestrictTables != null && ((objExp.isPayAdvanceSearch && arrCurrentData[4] == "CLAIM_NUMBER") || ((!displayOnly) && (objSearchRun.TableRestrict != string.Empty && objSearchRun.TableRestrict != "-1" && objSearchRun.TableRestrict != "-4" && objSearchRun.TableRestrict != "otherpeople") && (arrCurrentData == arrTableDictVal) && ((string.Compare(objSearchRun.FormName, "orghierarchy", true) != 0 || string.Compare(objExp.formName, "customhierarchy", true) != 0) && ((arrCurrentData[4] == "ENTITY_TABLE_ID" && objExp.arrRestrictTables.Length < 2) || arrCurrentData[4] == "PRIMARY_POLICY_FLG"))) || (arrCurrentData[0] == string.Empty) || (arrCurrentData[6] == "41")))
+                {
+                    continue;
+                }
+
+                if (objSysSettings != null && !objSysSettings.UseEntityRole && arrCurrentData[5] == "ENTITY_X_CATEGORY")
                 {
                     continue;
                 }
