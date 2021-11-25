@@ -300,6 +300,7 @@ namespace Utilities.Infrastructure.Global360
 
 
             int irecordid = 0;
+            SysSettings sysSettings = new SysSettings(multiparam.userLogin.objRiskmasterDatabase.ConnectionString, multiparam.userLogin.ClientId, multiparam.configuration, multiparam.connectionStrings);
             string smeetingresponse = this.Call360API(multiparam.userLogin, APIsuffix + multiparam.meetinghref, string.Empty, "GET", multiparam.configuration, multiparam.connectionStrings);
             MeetingResponse meetingResponse = JsonConvert.DeserializeObject<MeetingResponse>(smeetingresponse);
 
@@ -318,22 +319,25 @@ namespace Utilities.Infrastructure.Global360
                     digital360Model.MeetingObject = meetingResponse;
                     digital360Model.InputObject = rowObj;
                     digital360Model.MeetingID = multiparam.meetinghref;
-                    string sresponse = this.CallrmAAPI(multiparam.userLogin, "Digital360", JsonConvert.SerializeObject(digital360Model), multiparam.request, multiparam.configuration, "POST");
-
-                    Digital360Model rmAobject = JsonConvert.DeserializeObject<Digital360Model>(sresponse);
-                    if (rmAobject.InputObject != null)
+                    Digital360Model rmAobject;
+                    if (sysSettings.UseRuleEngine)
                     {
-                        claimsRecord = CreateRecordSwitch(multiparam, ref formName, rmAobject, ref mappingrowid, out uri);
-                        multiparam.formane = formName; 
-                        if (claimsRecord != null)
+                        string sresponse = this.CallrmAAPI(multiparam.userLogin, "Digital360", JsonConvert.SerializeObject(digital360Model), multiparam.request, multiparam.configuration, "POST");
+                        rmAobject = JsonConvert.DeserializeObject<Digital360Model>(sresponse);
+                        if(rmAobject.InputObject != null)
                         {
-                            return claimsRecord;
+                            digital360Model = rmAobject;
                         }
-                        claimsRecord = RecordIdentifier(multiparam, rmAobject, mappingrowid, uri, ref irecordid, meetingResponse, rowObj);
-                       
-                        SaveChildObject(multiparam, meetingResponse, irecordid, templateidlist);
-                        
                     }
+                    claimsRecord = CreateRecordSwitch(multiparam, ref formName, digital360Model, ref mappingrowid, out uri);
+                    multiparam.formane = formName; 
+                    if (claimsRecord != null)
+                    {
+                        return claimsRecord;
+                    }
+                    claimsRecord = RecordIdentifier(multiparam, digital360Model, mappingrowid, uri, ref irecordid, meetingResponse, rowObj);
+                       
+                    SaveChildObject(multiparam, meetingResponse, irecordid, templateidlist);
                 }
             }
             return claimsRecord;
@@ -357,7 +361,7 @@ namespace Utilities.Infrastructure.Global360
             string primarykey = string.Empty;
             bool haserror = false;
             string recordidentifier = string.Empty;
-
+            SysSettings sysSettings = new SysSettings(multiparam.userLogin.objRiskmasterDatabase.ConnectionString, multiparam.userLogin.ClientId, multiparam.configuration, multiparam.connectionStrings);
             string recordsaved = this.CallrmAAPI(multiparam.userLogin, uri, JsonConvert.SerializeObject(rmAobject.InputObject), multiparam.request, multiparam.configuration, "POST");
             try
             {
@@ -416,7 +420,10 @@ namespace Utilities.Infrastructure.Global360
                 digital360Model.MeetingID = multiparam.meetinghref;
                 digital360Model.RecordIdentifier = recordidentifier;
                 digital360Model.ObjectType = multiparam.parentname;
-                this.CallrmAAPI(multiparam.userLogin, "Digital360", JsonConvert.SerializeObject(digital360Model), multiparam.request, multiparam.configuration, "POST");
+                if(sysSettings.UseRuleEngine)
+                {
+                    this.CallrmAAPI(multiparam.userLogin, "Digital360", JsonConvert.SerializeObject(digital360Model), multiparam.request, multiparam.configuration, "POST");
+                }
             }
 
             if (bAttachmentExists)
