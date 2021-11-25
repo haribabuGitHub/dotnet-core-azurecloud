@@ -67,7 +67,6 @@ export class RequestForEvidenceComponent implements OnInit {
   createMeetingSubscription: Subscription;
   submitRequestForEvidenceforRecordSubscription: Subscription;
   routeSubscription: Subscription;
-  meetingId : string;
 
   constructor(private formBuilder: FormBuilder,
     private config: ConfigurationsetupService,
@@ -149,12 +148,15 @@ export class RequestForEvidenceComponent implements OnInit {
    this.createMeetingSubscription = this.global360DataService.createMeeting(meetingInputObj,this.parentFormName,this.referenceId).subscribe((response :any) =>
    {
     if (response !== undefined && response !== null) {
-      this.meetingId = response._links.self.href.split('/')[4];
-      let mainDivElem = window.parent.document.getElementById('frmData');
-      if(this.meetingId && mainDivElem){
+      let mainDivElem : any;
+      let meetingId = response._links.self.href.split('/')[4];
+      if(window.parent){
+        mainDivElem = window.parent.document.getElementById('frmData');
+      }
+      if(meetingId && mainDivElem){
         let inputElm = document.createElement("input");
         inputElm.setAttribute('id', 'global360MeetingId');
-        inputElm.setAttribute('value', this.meetingId);
+        inputElm.setAttribute('value', meetingId);
         mainDivElem.appendChild(inputElm);
       }
       this.templateListforRecord(this.parentFormName,this.referenceId);
