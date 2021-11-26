@@ -1,10 +1,10 @@
 <dxc-modal-form class="modal-from-group" [formName]="claimsForm"
-  [ariaLabel]="resources | resource: 'lblAutoDiaryHeader'" novalidate>
+  [ariaLabel]="resources | resource: 'lblAutoDiaryHeader'" [ariaDescribedBy]="'header1'" novalidate>
   <div class="content_wrapper container-fluid h-100 px-0 py-0 mx-0 my-0" [markjsHighlight]="searchTerm"
     [scrollToFirstMarked]="true">
     <div class="header">
-      <div id="header1" class="pl-2 d-inline-block" role="heading" tabindex="0"
-        [attr.aria-label]="resources | resource: 'lblCurrentAutoDiary'">
+      <div id="header1" class="pl-2 d-inline-block" role="heading"
+        [attr.aria-label]="resources | resource: 'lblCurrentAutoDiary'" autofocus="true">
         <h5>{{resources | resource: 'lblCurrentAutoDiary'}}</h5>
       </div>
 
