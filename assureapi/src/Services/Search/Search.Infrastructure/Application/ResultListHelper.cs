@@ -358,7 +358,10 @@ namespace Search.Infrastructure.Helpers
 
             if (!Convert.ToBoolean(Convert.ToInt32(objSearchRun.LookUpId)))
             {
-                objSearchRun.SoundEx = "-1";
+                if (objSearchRun.SoundEx == null)
+                {
+                    objSearchRun.SoundEx = "0";
+                }
 
                 if ((objSearchRun.ViewId == 0) && !string.IsNullOrEmpty(objSearchRun.ViewName))
                 {
