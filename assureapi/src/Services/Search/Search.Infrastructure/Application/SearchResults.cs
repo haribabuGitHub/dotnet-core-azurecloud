@@ -546,7 +546,7 @@ namespace Search.Infrastructure.Helpers
             }
 
             SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
-            if (objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "ENTITY_X_ADDRESSES") || objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "ADDRESS"))
+            if (objSearchResultsHelper.ExistsInArray(arrLstQueryTables, "ADDRESS") || objSearchResultsHelper.ExistsInArray(arrLstDisplayTables, "ADDRESS") )
             {
                 arrLstDisplayTables.Add("ENTITY_X_ADDRESSES");
                 this.addressesIncluded = true;
