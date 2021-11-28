@@ -27,7 +27,7 @@ namespace ClaimsUtilitiesOSHAReportTestProject
     /// <summary>OSHA reports in queue Class.</summary>
     public class OSHAReportTest
     {
-        private readonly List<Job> objlist = new List<Job>() { new Job { JobId = " ", JobDesc = " ", JobName = " " } };
+        private readonly List<Job> objlist = new List<Job>() { new Job { JobId = 1, JobDesc = " ", JobName = " " } };
 
         private OshaReportsQueueController controller;
         private IConfiguration mockConfiguration;
