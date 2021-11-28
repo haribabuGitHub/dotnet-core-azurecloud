@@ -437,14 +437,16 @@ namespace Utilities.Infrastructure.Global360
         {
             uri = string.Empty;
             ClaimsRecord claimsRecord = null;
+            Dictionary<string, object> inputObject = new Dictionary<string, object>(rmAobject.InputObject, StringComparer.OrdinalIgnoreCase);
             switch (multiparam.parentname.ToUpper())
             {
                 case "CLAIM":
                     string lineofbuscode = string.Empty;
-                    if (((IDictionary<string, object>)rmAobject.InputObject).ContainsKey("lineOfBusCode") &&
-                        ((IDictionary<string, object>)((IDictionary<string, object>)rmAobject.InputObject)["lineOfBusCode"]).ContainsKey("id"))
+                    
+                    if (inputObject.ContainsKey("lineOfBusCode") &&
+                        ((IDictionary<string, object>)((IDictionary<string, object>)inputObject)["lineOfBusCode"]).ContainsKey("id"))
                     {
-                        lineofbuscode = multiparam.localCache.GetShortCode(Conversion.ConvertObjToInt(((IDictionary<string, object>)((IDictionary<string, object>)rmAobject.InputObject)["lineOfBusCode"])["id"], multiparam.userLogin.ClientId));
+                        lineofbuscode = multiparam.localCache.GetShortCode(Conversion.ConvertObjToInt(((IDictionary<string, object>)((IDictionary<string, object>)inputObject)["lineOfBusCode"])["id"], multiparam.userLogin.ClientId));
                     }
                     formName = "claim" + lineofbuscode.ToLower();
                     if (string.IsNullOrEmpty(lineofbuscode))
