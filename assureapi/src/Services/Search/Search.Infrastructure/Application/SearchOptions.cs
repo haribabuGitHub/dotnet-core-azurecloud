@@ -214,7 +214,7 @@ namespace Search.Infrastructure.Helpers
             query.AppendFormat(" WHERE SEARCH_VIEW.VIEW_ID = {0}", "~ViewID~");
             query.Append(" AND SEARCH_DICTIONARY.CAT_ID = SEARCH_VIEW.CAT_ID ");
             query.Append(" AND SEARCH_VIEW.VIEW_ID = SEARCH_VIEW_PERM.VIEW_ID ");
-            query.AppendFormat(" AND (SEARCH_VIEW_PERM.USER_ID = {0} OR SEARCH_VIEW_PERM.GROUP_ID = {1} OR (SEARCH_VIEW_PERM.USER_ID = 0 AND SEARCH_VIEW_PERM.GROUP_ID = 0))", "~UserID~", "~GroupID~");
+            query.AppendFormat(" AND (SEARCH_VIEW_PERM.USER_ID = {1} OR SEARCH_VIEW_PERM.GROUP_ID = {2} OR (SEARCH_VIEW_PERM.USER_ID = 0 AND SEARCH_VIEW_PERM.GROUP_ID = 0))", "~UserID~", "~GroupID~");
             query.Append(" ORDER BY DISPLAY_CAT,FIELD_DESC ");
             dictParams.Add("ViewID", viewId.ToString());
             dictParams.Add("UserID", this.userLogin.UserId.ToString());
@@ -274,12 +274,12 @@ namespace Search.Infrastructure.Helpers
             start = start == 0 ? 0 : start / pageSize;
             string qs = paging.PagingFromQueryStringNoCount(requestParams, start, pageSize);
             linkoptions.Add(this.GenerateLink("GET", "FETCH", "searchformviews", new { formname = searchformname }, null, "get search views", string.Empty));
-            if (this.userLogin.IsAllowedEx(FLEXIBLESEARCHCLAIM))
+            if (this.userLogin.IsAllowedEx(FLEXIBLESEARCHCLAIM) && searchformname.ToUpper() == "CLAIM")
             {
                 linkoptions.Add(this.GenerateLink("GET", "FETCH", "flexiblesearchrequestremplate", new { formname = searchformname }, null, "Get Flexible Search Request Template", string.Empty));
             }
 
-            if (this.userLogin.IsAllowedEx(FLEXIBLESEARCHENTITY))
+            if (this.userLogin.IsAllowedEx(FLEXIBLESEARCHENTITY) && searchformname.ToUpper() == "ENTITY")
             {
                 linkoptions.Add(this.GenerateLink("GET", "FETCH", "flexiblesearchrequestremplate", new { formname = searchformname }, null, "Get Flexible Search Request Template", string.Empty));
             }
@@ -302,13 +302,13 @@ namespace Search.Infrastructure.Helpers
             List<Link> linkoptions = new List<Link>();
             Link oLink = this.GenerateLink("GET", "FETCH", "searchformviewdefinition", new { formname = searchformname, viewId = viewId }, null, "search-view-definition");
             linkoptions.Add(oLink);
-            if (this.userLogin.IsAllowedEx(CLAIMSEARCH))
+            if (this.userLogin.IsAllowedEx(CLAIMSEARCH) && searchformname.ToUpper() == "CLAIM")
             {
                 var schema = JsonSchema.FromType<SearchRun>();
                 linkoptions.Add(this.GenerateLink("POST", "POST", "searchformresults", new { formname = searchformname }, schema, "Do Search", string.Empty));
             }
 
-            if (this.userLogin.IsAllowedEx(ENTITYSEARCH))
+            if (this.userLogin.IsAllowedEx(ENTITYSEARCH) && searchformname.ToUpper() == "ENTITY")
             {
                 var schema = JsonSchema.FromType<SearchRun>();
                 linkoptions.Add(this.GenerateLink("POST", "POST", "searchformresults", new { formname = searchformname }, schema, "Do Search", string.Empty));

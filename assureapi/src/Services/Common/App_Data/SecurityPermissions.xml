@@ -2024,6 +2024,8 @@
   </search>
   <flexiblesearch funcid="8100000">
     <item id ="claim" funcid="8100001"/>
+    <item id ="entity" funcid="8100004"/>
+
   </flexiblesearch>
   <tempAccess funcid="33330">
     <item id="add" funcid="33331"/>
