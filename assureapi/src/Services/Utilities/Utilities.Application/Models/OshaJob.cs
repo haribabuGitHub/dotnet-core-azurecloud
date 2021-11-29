@@ -7,7 +7,7 @@
     {   /// <summary>
         /// Job Id.
         /// </summary>
-        public string JobId { get; set; }
+        public int JobId { get; set; }
         /// <summary>
         /// Job Name.
         /// </summary>

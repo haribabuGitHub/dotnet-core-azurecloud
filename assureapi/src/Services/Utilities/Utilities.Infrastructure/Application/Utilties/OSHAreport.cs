@@ -89,7 +89,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {
                 Job job = new Job()
                 {
-                    JobId = Conversion.ConvertObjToStr(objReader.GetValue("JOB_ID")),
+                    JobId = Conversion.ConvertObjToInt(objReader.GetValue("JOB_ID"),clientId),
                     JobName = Conversion.ConvertObjToStr(objReader.GetValue("JOB_NAME")),
                     JobDesc = Conversion.ConvertObjToStr(objReader.GetValue("JOB_DESC")),
                     OutputPathURL = Conversion.ConvertObjToStr(objReader.GetValue("OUTPUT_PATH_URL"))
