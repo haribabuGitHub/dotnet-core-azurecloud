@@ -140,7 +140,7 @@
                     class="btn moveall btn-outline-secondary btn-movetosearch" (click)="moveAllToAvailableFilters()"
                     title="{{resources | resource: 'btnMoveAll'}}">&#60;</button> </div>
                 <select attr.aria-labelledby="lbl_selectedFilters" formControlName="selectedFilters" multiple="multiple"
-                  (keydown.enter)="getAvailableFiltersRow()" (keydown.arrowright)="getAvailableFiltersRow()"
+                  (keydown.enter)="getAvailableFiltersRow()" (keydown.arrowleft)="getAvailableFiltersRow()"
                   id="bootstrap-duallistbox-nonselected-list_1" name="_helper1" class="step-style">
                   <option class="pl-2 pt-2" *ngFor="let data of selectedFilterList"
                     (click)="getSelectedAvailableFiltersRow(data)" [value]="data.id">
@@ -496,7 +496,7 @@
                       <div class="card-body">
                         <div class="form-row">
                           <div class="col-md-6 mb-3 form-group">
-                            <dxc-label id="lbl_workactivityassociated"
+                            <dxc-label id="lbl_workactivityassociated" tabindex="0"
                               [text]="resources | resource: 'lblWorkActivities'">
                             </dxc-label>
 
@@ -564,7 +564,7 @@
                                   title="{{resources | resource: 'btnMoveAll'}}">&#60;&#60;</button> </div>
                               <select attr.aria-labelledby="lbl_selectedActivities" formControlName="selectedActivities"
                                 multiple="multiple" (keydown.enter)="MoveIntoAvailableActivities()"
-                                (keydown.arrowright)="MoveIntoAvailableActivities()"
+                                (keydown.arrowleft)="MoveIntoAvailableActivities()"
                                 id="bootstrap-duallistbox-nonselected-list_1" name="_helper1" class="step-style">
                                 <option class="pl-2 pt-2" *ngFor="let diarydata of selectedDiaryWorkActivityList"
                                   (click)="movetoAvailableActivities(diarydata)" [value]="diarydata.id">
