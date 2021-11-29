@@ -623,23 +623,27 @@ namespace Search.Infrastructure.Helpers
                     continue;
                 }
 
-                if (objSysSettings != null && !objSysSettings.UseEntityRole && arrCurrentData[5] == "ENTITY_X_CATEGORY")
+                if (!objSysSettings.UseEntityRole && arrCurrentData[5] == "ENTITY_X_CATEGORY")
                 {
                     continue;
                 }
 
                 this.FillFiledOnSearch(arrTableDictVal, arrCurrentData, fields, catId, objExp);
+                this.SetSearchJson(displayOnly, fields, outSearchJson, ref tabIndex);
+            }
+        }
 
-                if (displayOnly)
-                {
-                    outSearchJson.DisplayFields.Add(fields);
-                }
-                else
-                {
-                    fields.TabIndex = tabIndex.ToString();
-                    tabIndex += 1;
-                    outSearchJson.SearchFields.Add(fields);
-                }
+        private void SetSearchJson(bool displayOnly, Field fields, SearchRender outSearchJson, ref int tabIndex)
+        {
+            if (displayOnly)
+            {
+                outSearchJson.DisplayFields.Add(fields);
+            }
+            else
+            {
+                fields.TabIndex = tabIndex.ToString();
+                tabIndex += 1;
+                outSearchJson.SearchFields.Add(fields);
             }
         }
 
