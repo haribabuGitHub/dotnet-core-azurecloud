@@ -81,6 +81,8 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
   selectedFilterList: any[] = [];
   autoDiaryWorkActivityList: any[] = [];
   selectedDiaryWorkActivityList: any[] = [];
+  autoDiaryFilterList: any[] = [];
+  selectedDiaryFilterList: any[] = [];
   escalateHighestlevelList: any;
   minsHrslList: any;
   eventSuppFields: any;
@@ -115,6 +117,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
   dataFormat = '';
   dataLoadedforStep3: boolean;
   dataLoadedforStep4: boolean;
+  dataLoadedforStep2: boolean;
   routeUser: any;
   useEventSubscription:Subscription;
   useNotifyUserSubscription:Subscription;
@@ -188,10 +191,12 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
 	this.dataLoadedforStep3 = false;
 	this.dataLoadedforStep4 = false;
 	this.dataLoadedforStep6 = false;
+	this.dataLoadedforStep2 = false;
     if (this.config.configservice && this.config.configservice.Settings && this.config.configservice.Settings.userlocal) {
       this.dataFormat = this.config.configservice.Settings.userlocal["dateFormat"];
     }
 	
+	this.claimsForm.get('definationId').setValue(this.diaryId);
 	this.useEventSubscription = this.claimsForm.get('eventSuppUser').valueChanges.pipe(takeUntil(this.getEventFields)).subscribe((val) => {
       if (val != null && val) {
 		  this.claimsForm.get('suppEventFields').enable();
@@ -305,7 +310,10 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
     switch (event.selectedIndex.toString()) {
 
       case '1':
-        this.stepDetails('step2', stepper);
+        if(!this.dataLoadedforStep2)
+		{
+		 this.stepDetails('step2', stepper);	
+		}
         break;
       case '2':
         if(!this.dataLoadedforStep3)
@@ -353,7 +361,17 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
         }
 
         else {
+	      this.availableStepFilters = this.diaryStepDetails.filters.avlFilters.level.filter((x) => x.templateid == this.claimsForm.value.diaryTemplate);
+          if(this.diaryId > 0)
+		  {
+			  this.selectedFilterList = this.diaryStepDetails.filters.selectedFilters.level;
+			  for (let item of this.selectedFilterList)
+		   {
+			  this.availableStepFilters = this.availableStepFilters.filter((x) => x.name != item.name);
 
+		   }
+		  }
+          this.dataLoadedforStep2 = true; 
           stepper.selectedIndex = 1;
 
         }
@@ -427,7 +445,30 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
     this.claimsForm.markAsDirty();
     if (data) {
       this.rowData = data;
+      this.popupVisible = true;
+	  
+	if (this.rowData.filterType == 0 || this.rowData.filterType == 3 || this.rowData.filterType == 5) {
+      let filterValue = this.rowData.data != null ? this.rowData.data : this.rowData.defValue;
+      
+      this.claimsForm.controls.filterTypeName.setValue(filterValue);
+	
+    }
+	if (this.rowData.filterType == 1) {
 
+      this.claimsForm.controls.filterFlag.setValue(this.rowData.defValue);
+	
+    }
+	if (this.rowData.filterType == 2) {
+       
+	  	this.helper.GetDiaryFilters(this.rowData)
+      .pipe(take(1))
+      .subscribe((data: any) => {
+      if (data != null) {
+         this.autoDiaryFilterList = data.avlBodyParts.option;
+		 this.selectedDiaryFilterList = data.selBodyParts.option;
+      }
+    });
+    }
     }
     else {
       this.messageService.Error(this.resources.SelectFieldToViewProp?.description);
@@ -462,6 +503,19 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
       this.autoDiaryWorkActivityList.length = 0;
     }
   }
+  
+    moveAllToSelDiaryFilters() {
+    var chvalue = this.claimsForm.controls.avlDiaryFilters.value;
+    if (chvalue != null && chvalue.length > 0) {
+      this.MoveIntoSelFilters();
+    }
+    else {
+      this.selectedDiaryFilterList.push(...this.autoDiaryFilterList);
+      this.claimsForm.markAsTouched();
+      this.claimsForm.markAsDirty();
+      this.autoDiaryFilterList.length = 0;
+    }
+  }
 
   MoveIntoSelectedActivities() {
     for (var i = 0; i <= this.claimsForm.controls.availableActivities.value.length - 1; i++) {
@@ -474,6 +528,28 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
         if (this.claimsForm.controls.availableActivities.value[i] != null) {
           this.claimsForm.value.availableActivities = this.claimsForm.value.availableActivities.filter(elements => elements !== this.claimsForm.controls.availableActivities.value[i]);
           this.claimsForm.controls.availableActivities.setValue(this.claimsForm.controls.availableActivities.value.filter(elemnObj => elemnObj !== this.claimsForm.controls.availableActivities.value[i]));
+
+
+        }
+        this.claimsForm.markAsTouched();
+        this.claimsForm.markAsDirty();
+      }
+
+    }
+    return false;
+  }
+  
+    MoveIntoSelFilters() {
+    for (var i = 0; i <= this.claimsForm.controls.avlDiaryFilters.value.length - 1; i++) {
+      var itm = this.autoDiaryFilterList.filter((typecode) => {
+        return typecode.id == this.claimsForm.controls.avlDiaryFilters.value[i];
+      });
+      if (itm.length > 0) {
+        this.selectedDiaryWorkActivityList.push(itm[0]);
+        this.autoDiaryFilterList = this.autoDiaryFilterList.filter(item => item !== itm[0]);
+        if (this.claimsForm.controls.avlDiaryFilters.value[i] != null) {
+          this.claimsForm.value.avlDiaryFilters = this.claimsForm.value.avlDiaryFilters.filter(elements => elements !== this.claimsForm.controls.avlDiaryFilters.value[i]);
+          this.claimsForm.controls.avlDiaryFilters.setValue(this.claimsForm.controls.avlDiaryFilters.value.filter(elemnObj => elemnObj !== this.claimsForm.controls.avlDiaryFilters.value[i]));
 
 
         }
@@ -522,6 +598,23 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
       this.selectedDiaryWorkActivityList.length = 0;
     }
   }
+  
+    moveAllToAvlFilters() {
+    var chvalue = this.claimsForm.controls.selDiaryFilters.value;
+    if (chvalue != null && chvalue.length > 0) {
+      this.MoveIntoAvlFilters();
+    }
+    else {
+      for (let itm of this.selectedDiaryFilterList) {
+        if (itm.value > 0) {
+          this.autoDiaryFilterList.push(itm);
+        }
+      }
+      this.claimsForm.markAsTouched();
+      this.claimsForm.markAsDirty();
+      this.selectedDiaryFilterList.length = 0;
+    }
+  }
 
   moveAllToAvailableFilters() {
     var chvalue = this.claimsForm.controls.selectedFilters.value;
@@ -552,6 +645,30 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
       if (chvalue[i] != null) {
         this.claimsForm.value.selectedActivities = this.claimsForm.value.selectedActivities.filter(elements => elements !== chvalue[i]);
         this.claimsForm.controls.selectedActivities.setValue(this.claimsForm.controls.selectedActivities.value.filter(elemnObj => elemnObj !== chvalue[i]));
+
+
+      }
+    }
+
+    return false;
+  }
+  
+    MoveIntoAvlFilters() {
+    var chvalue = this.claimsForm.controls.selDiaryFilters.value;
+    for (var i = 0; i <= chvalue.length - 1; i++) {
+      var itm = this.selectedDiaryFilterList.filter((typecode) => {
+        return typecode.id == chvalue[i];
+      });
+      if (itm.length > 0) {
+        this.autoDiaryFilterList.push(itm[0]);
+        this.selectedDiaryFilterList = this.selectedDiaryFilterList.filter(item => item !== itm[0]);
+        this.claimsForm.markAsTouched();
+        this.claimsForm.markAsDirty();
+      }
+
+      if (chvalue[i] != null) {
+        this.claimsForm.value.selDiaryFilters = this.claimsForm.value.selDiaryFilters.filter(elements => elements !== chvalue[i]);
+        this.claimsForm.controls.selDiaryFilters.setValue(this.claimsForm.controls.selDiaryFilters.value.filter(elemnObj => elemnObj !== chvalue[i]));
 
 
       }
@@ -593,12 +710,25 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
   }
 
 
+  movetoAvlFilters(itm: any): void {
+    this.autoDiaryFilterList.push(itm);
 
+    this.selectedDiaryFilterList = this.selectedDiaryFilterList.filter(item => item !== itm);
+    this.claimsForm.markAsTouched();
+    this.claimsForm.markAsDirty();
+  }
 
 
   movetoSelectedActivities(itm: any): void {
     this.selectedDiaryWorkActivityList.push(itm);
     this.autoDiaryWorkActivityList = this.autoDiaryWorkActivityList.filter(item => item !== itm);
+    this.claimsForm.markAsTouched();
+    this.claimsForm.markAsDirty();
+  }
+  
+    movetoSelFilters(itm: any): void {
+    this.selectedDiaryFilterList.push(itm);
+    this.autoDiaryFilterList = this.autoDiaryFilterList.filter(item => item !== itm);
     this.claimsForm.markAsTouched();
     this.claimsForm.markAsDirty();
   }
@@ -645,7 +775,26 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
 
 
   submit = ($event) => {
+  let diaryTemplateName = this.diaryTemplateList.filter((x) => x.value == this.claimsForm.value.diaryTemplate)[0].name;
+  let entityName = "";
+  if(this.claimsForm.value.suppEventFields != null)
+  {
+	 entityName = this.eventSuppFields.filter((x) => x.id == this.claimsForm.value.suppEventFields)[0].text;  
+  }
+  this.claimsForm.get('diaryTemplateName').setValue(diaryTemplateName);
+  this.claimsForm.get('eventSuppplementalName').setValue(entityName);
+  this.claimsForm.get('workActivityList').setValue(this.selectedDiaryWorkActivityList);
 
+  const setting = this.claimsForm.getRawValue();
+	
+		this.helper.SaveDiary(setting)
+      .pipe(take(1))
+      .subscribe((data: any) => {
+      if (data != null) {
+        this.messageService.Success(this.resources.alertSaveDiary?.description);
+		this.reloadCurrentRoute();
+      }
+    });
   }
 
   reloadCurrentRoute() {
@@ -655,9 +804,11 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
     });
   }
 
-  saveFieldProperty = (rowData, fieldId) => {
-    this.rowData.selectedFieldText = this.rowData.selectedFieldText.substring(0, this.rowData.selectedFieldText.lastIndexOf("_") + 1) + fieldId;
-    this.popupVisible = false;
+  saveFieldProperty = (rowData, value) => {
+    if (rowData.filterType == 0 || rowData.filterType == 3 || rowData.filterType == 5) {
+		rowData.data = value;
+	}
+    this.popupVisible = false; 
   }
 
 

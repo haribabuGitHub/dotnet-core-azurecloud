@@ -30,17 +30,24 @@ namespace Utilities.API.Controllers
         private readonly IAutoDiaryWizardAdaptor autoDiaryWizardAdaptor;
 
         /// <summary>
+        /// The AutoDiaryFilterWizard Adaptor.
+        /// </summary>
+        private readonly IAutoDiaryFilterWizardAdaptor autoDiaryFilterWizardAdaptor;
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="AutoDiaryController"/> class.
         /// </summary>
         /// <param name="autoDiaryAdaptor">The autoDiaryAdaptor.</param>
         /// <param name="autoDiaryWizardAdaptor">The autoDiaryWizardAdaptor.</param>
+        /// <param name="autoDiaryFilterWizardAdaptor">The autoDiaryFilterWizardAdaptor.</param>
         /// <param name="sharedServices">The shared services.</param>
         /// <param name="commonService">The commonService.</param>
-        public AutoDiaryController(IAutoDiaryAdaptor autoDiaryAdaptor, IAutoDiaryWizardAdaptor autoDiaryWizardAdaptor, ISharedServices sharedServices, ICommonService commonService)
+        public AutoDiaryController(IAutoDiaryAdaptor autoDiaryAdaptor, IAutoDiaryWizardAdaptor autoDiaryWizardAdaptor, IAutoDiaryFilterWizardAdaptor autoDiaryFilterWizardAdaptor, ISharedServices sharedServices, ICommonService commonService)
                : base(sharedServices, commonService)
         {
             this.autoDiaryAdaptor = autoDiaryAdaptor ?? throw new ArgumentNullException(nameof(autoDiaryAdaptor));
             this.autoDiaryWizardAdaptor = autoDiaryWizardAdaptor ?? throw new ArgumentNullException(nameof(autoDiaryWizardAdaptor));
+            this.autoDiaryFilterWizardAdaptor = autoDiaryFilterWizardAdaptor ?? throw new ArgumentNullException(nameof(autoDiaryFilterWizardAdaptor));
         }
 
         /// <summary>
@@ -120,6 +127,22 @@ namespace Utilities.API.Controllers
             autoDiaryInput.DiaryId = autoDiaryId;
             AutoDiaryInput autoDiaryInputResponse = AutoDiaryWizardHelper.AutoDiarySave(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.autoDiaryWizardAdaptor, autoDiaryInput);
             return this.Ok(autoDiaryInputResponse);
+        }
+
+        /// <summary>
+        /// Load the Diary Filters.
+        /// </summary>
+        /// <param name="autoDiaryId">autoDiary Id.</param>
+        /// <param name="level">The  level object.</param>
+        /// <returns>Load Diary Filters.</returns>
+        [Route("filters", Name = "autodiary_update2")]
+        [HttpPost]
+
+        [ModuleAuthorize(permissionType: "update")]
+        public IActionResult LoadDiaryFilters([FromBody] Level level)
+        {
+            WpaAutoDiaryFilterSetup autoDiaryFilterResponse = AutoDiaryWizardHelper.LoadDiaryFilters(this.UserLogin, this.ClientId, this.Configuration, this.ConnectionStrings, this.autoDiaryFilterWizardAdaptor, level);
+            return this.Ok(autoDiaryFilterResponse);
         }
     }
 }

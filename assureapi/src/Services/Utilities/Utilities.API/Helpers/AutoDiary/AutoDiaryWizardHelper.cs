@@ -276,6 +276,39 @@ namespace Utilities.API.Helpers.AutoDiary
         }
 
         /// <summary>
+        /// Load the Diary Filters.
+        /// </summary>
+        /// <param name="objUserLogin">The Userlogin.</param>
+        /// <param name="clientId">The ClientId.</param>
+        /// <param name="configKeys">The Configuration Keys.</param>
+        /// <param name="connectionStringKeys">The Connectionsstring Keys.</param>
+        /// <param name="autoDiaryFilterWizardAdaptor">The autoDiaryFilterWizard Adaptor.</param>
+        /// <param name="level">The level Input.</param>
+        /// <returns>load DiaryFilters.</returns>
+        internal static WpaAutoDiaryFilterSetup LoadDiaryFilters(UserLogin objUserLogin, int clientId, IConfiguration configKeys, ConnectionStrings connectionStringKeys, IAutoDiaryFilterWizardAdaptor autoDiaryFilterWizardAdaptor, Level level)
+        {
+            WpaAutoDiaryFilterSetup autoDiaryResponse = new WpaAutoDiaryFilterSetup();
+            BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(clientId);
+            XmlDocument xmlDocumentOut = new XmlDocument();
+            string autoDiaryTemplateString = AutoDiaryTemplateHelper.GetAddEditAutoDiaryFilterTemplate();
+            XmlDocument xmlTemplate = new XmlDocument();
+            xmlTemplate.LoadXml(autoDiaryTemplateString);
+            AutoDiaryTemplateHelper.FillFilterData(ref xmlTemplate, level);
+            autoDiaryFilterWizardAdaptor.Get(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, objUserLogin, clientId, configKeys, connectionStringKeys);
+            if (!string.IsNullOrEmpty(xmlDocumentOut.OuterXml))
+            {
+                autoDiaryResponse = xmlDocumentOut.OuterXml.DeserializeXML<WpaAutoDiaryFilterSetup>();
+            }
+
+            if (businessAdaptorErrors.Count > 0)
+            {
+                throw new RMAppException(businessAdaptorErrors[0].oException.InnerException.Message);
+            }
+
+            return autoDiaryResponse;
+        }
+
+        /// <summary>
         /// Get Response Object.
         /// </summary>
         /// <param name="autoDiaryWizard">The autoDiaryWizard Object.</param>

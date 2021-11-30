@@ -4,6 +4,7 @@
 
 namespace Utilities.API.Helpers.AutoDiary
 {
+    using System.Linq;
     using System.Xml;
     using System.Xml.Linq;
     using Utilities.Application.Models.AutoDiary;
@@ -85,6 +86,30 @@ namespace Utilities.API.Helpers.AutoDiary
         }
 
         /// <summary>
+        /// Get AddEditAutoDiaryFilterTemplate.
+        /// </summary>
+        /// <returns>Get autodiary Filters.</returns>
+        internal static string GetAddEditAutoDiaryFilterTemplate()
+        {
+            XElement oTemplate = XElement.Parse(@"
+                <WPAAutoDiaryFilterSetup>
+                  <AvlBodyParts></AvlBodyParts>
+                  <SelBodyParts></SelBodyParts>
+                  <templateid>0</templateid>
+                  <id>0</id>
+                  <filtername></filtername>
+                  <SQLFill></SQLFill>
+                  <FilterType>0</FilterType>
+                  <DefValue></DefValue>
+                  <data></data>
+                  <mode></mode>
+                  <Database></Database>
+                </WPAAutoDiaryFilterSetup>
+            ");
+            return oTemplate.ToString();
+        }
+
+        /// <summary>
         /// Get AutodiaryWorkActivities Template.
         /// </summary>
         /// <returns>Get autodiary workactivities template.</returns>
@@ -122,6 +147,16 @@ namespace Utilities.API.Helpers.AutoDiary
             }
 
             return xmlDocument;
+        }
+
+        /// <summary>
+        /// FillFilterData.
+        /// </summary>
+        /// <param name="autoDiaryDoc">The autoDiary Document.</param>
+        /// <param name="level">The level Input.</param>
+        internal static void FillFilterData(ref XmlDocument autoDiaryDoc, Level level)
+        {
+            FillDiaryFilterData(autoDiaryDoc, level);
         }
 
         /// <summary>
@@ -173,19 +208,25 @@ namespace Utilities.API.Helpers.AutoDiary
         /// <param name="diaryWizardNode">The diaryWizardNode.</param>
         private static void Fill4Step(AutoDiaryInput autoDiaryInput, XmlNode diaryWizardNode)
         {
-            SetInnerText(diaryWizardNode, "Escalate_Highestlevel", autoDiaryInput.EscalateHighestlevel.ToString());
+            SetInnerText(diaryWizardNode, "Escalate_Highestlevel", autoDiaryInput.EscalationLevel.ToString());
 
-            SetInnerText(diaryWizardNode, "Security_Mgmt_Relationship", autoDiaryInput.SecurityRelationship ? "1" : "0");
+            SetInnerText(diaryWizardNode, "Security_Mgmt_Relationship", autoDiaryInput.NotifyUser == 1 ? "1" : "0");
+
+            autoDiaryInput.UsersNotifiedIdList = string.Join(",", autoDiaryInput.SelectedUser.Select(p => p.Id));
+            autoDiaryInput.UsersNotifiedNameList = string.Join("###", autoDiaryInput.SelectedUser.Select(p => p.Name));
 
             SetInnerText(diaryWizardNode, "UsersNotified/UsersNotifiedIdList", autoDiaryInput.UsersNotifiedIdList);
 
             SetInnerText(diaryWizardNode, "UsersNotified/UsersNotifiedNameList", autoDiaryInput.UsersNotifiedNameList);
 
+            autoDiaryInput.UsersRoutedIdList = string.Join(",", autoDiaryInput.RerouteUser.Select(p => p.Id));
+            autoDiaryInput.UsersRoutedNameList = string.Join("###", autoDiaryInput.RerouteUser.Select(p => p.Name));
+
             SetInnerText(diaryWizardNode, "UsersRouted/UsersRoutedIdList", autoDiaryInput.UsersRoutedIdList);
 
             SetInnerText(diaryWizardNode, "UsersRouted/UsersRoutedNameList", autoDiaryInput.UsersRoutedNameList);
 
-            SetInnerText(diaryWizardNode, "UsersRouted/ReRoutedDays", autoDiaryInput.ReRoutedDays.ToString());
+            SetInnerText(diaryWizardNode, "UsersRouted/ReRoutedDays", autoDiaryInput.RerouteDays.ToString());
 
             SetInnerText(diaryWizardNode, "NotificationDays", autoDiaryInput.NotificationDays.ToString());
         }
@@ -197,13 +238,13 @@ namespace Utilities.API.Helpers.AutoDiary
         /// <param name="diaryWizardNode">The diaryWizardNode.</param>
         private static void FillStep5(AutoDiaryInput autoDiaryInput, XmlNode diaryWizardNode)
         {
-            SetInnerText(diaryWizardNode, "EstTime", autoDiaryInput.EstimationTime.ToString());
+            SetInnerText(diaryWizardNode, "EstTime", autoDiaryInput.TotalTasktime.ToString());
 
-            SetInnerText(diaryWizardNode, "MinsHrs", autoDiaryInput.MinsHrs.ToString());
+            SetInnerText(diaryWizardNode, "MinsHrs", autoDiaryInput.SelectedInterval.ToString());
 
-            SetInnerText(diaryWizardNode, "TimeAssoFlag", autoDiaryInput.TimeAssoiated.ToString());
+            SetInnerText(diaryWizardNode, "TimeAssoFlag", autoDiaryInput.BillableDiaryTime.ToString());
 
-            SetInnerText(diaryWizardNode, "ExportToEmailFlag", autoDiaryInput.ExportToEmail.ToString());
+            SetInnerText(diaryWizardNode, "ExportToEmailFlag", autoDiaryInput.EmailDiary.ToString());
         }
 
         /// <summary>
@@ -213,11 +254,44 @@ namespace Utilities.API.Helpers.AutoDiary
         /// <param name="diaryWizardNode">The diaryWizardNode.</param>
         private static void FillStep6(AutoDiaryInput autoDiaryInput, XmlNode diaryWizardNode)
         {
+            autoDiaryInput.WorkActivityIdList = string.Join("|", autoDiaryInput.WorkActivityList.Select(p => p.Id));
+            autoDiaryInput.WorkActivityNameList = string.Join("|", autoDiaryInput.WorkActivityList.Select(p => p.Text));
+
             SetInnerText(diaryWizardNode, "WorkActivity/WorkActivityIdList", autoDiaryInput.WorkActivityIdList);
 
             SetInnerText(diaryWizardNode, "WorkActivity/WorkActivityNameList", autoDiaryInput.WorkActivityNameList);
 
-            SetInnerText(diaryWizardNode, "Instruction", autoDiaryInput.Instruction);
+            SetInnerText(diaryWizardNode, "Instruction", autoDiaryInput.AutoDiaryInstruction);
+        }
+
+        /// <summary>
+        /// Fill Step 3.
+        /// </summary>
+        /// <param name="autoDiaryDoc">The autoDiary Document.</param>
+        /// <param name="level">The level Input.</param>
+        private static void FillDiaryFilterData(XmlDocument autoDiaryDoc, Level level)
+        {
+            XmlNode filterDiariesNode = autoDiaryDoc.SelectSingleNode("WPAAutoDiaryFilterSetup");
+            if (filterDiariesNode != null)
+            {
+                SetInnerText(filterDiariesNode, "templateid", level.Templateid.ToString());
+
+                SetInnerText(filterDiariesNode, "id", level.Id.ToString());
+
+                SetInnerText(filterDiariesNode, "filtername", level.Name);
+
+                SetInnerText(filterDiariesNode, "SQLFill", level.SQLFill);
+
+                SetInnerText(filterDiariesNode, "FilterType", level.FilterType.ToString());
+
+                SetInnerText(filterDiariesNode, "DefValue", level.DefValue);
+
+                SetInnerText(filterDiariesNode, "data", level.Data);
+
+                SetInnerText(filterDiariesNode, "mode", level.Mode);
+
+                SetInnerText(filterDiariesNode, "Database", level.Database);
+            }
         }
 
         /// <summary>
@@ -230,13 +304,24 @@ namespace Utilities.API.Helpers.AutoDiary
             XmlNode sendDiariesToNode = autoDiaryDoc.SelectSingleNode("DiaryWizard/SendDiariesTo");
             if (sendDiariesToNode != null)
             {
-                SetInnerText(sendDiariesToNode, "UserCreated", autoDiaryInput.UserCreated ? "1" : "0");
+                SetInnerText(sendDiariesToNode, "UserCreated", autoDiaryInput.SendDiaryFlag ? "1" : "0");
 
-                SetInnerText(sendDiariesToNode, "UserModified", autoDiaryInput.UserModified ? "1" : "0");
+                SetInnerText(sendDiariesToNode, "UserModified", autoDiaryInput.SendlastDiaryFlag ? "1" : "0");
 
-                SetInnerText(sendDiariesToNode, "AdjAssig", autoDiaryInput.AdjAssiged ? "1" : "0");
+                SetInnerText(sendDiariesToNode, "AdjAssig", autoDiaryInput.SendAdjusterDiaryFlag ? "1" : "0");
 
-                SetInnerText(sendDiariesToNode, "AdjAssigSupervisor", autoDiaryInput.AdjAssigSupervisor ? "1" : "0");
+                SetInnerText(sendDiariesToNode, "AdjAssigSupervisor", autoDiaryInput.SendSupervisorDiaryFlag ? "1" : "0");
+
+                SetInnerText(sendDiariesToNode, "EventSuppUser", autoDiaryInput.EventSuppUser ? "1" : "0");
+
+                if (autoDiaryInput.EventSuppUser)
+                {
+                    SetAttributes(sendDiariesToNode, "SuppField", "selectedname", autoDiaryInput.EventSuppplementalName);
+                    SetAttributes(sendDiariesToNode, "SuppField", "selectedid", autoDiaryInput.SuppEventFields.ToString());
+                }
+
+                autoDiaryInput.SendUsersIdList = string.Join(",", autoDiaryInput.TmUsersList.Select(p => p.Id));
+                autoDiaryInput.SendUsersNameList = string.Join("###", autoDiaryInput.TmUsersList.Select(p => p.Name));
 
                 SetInnerText(sendDiariesToNode, "SendUsersIdList", autoDiaryInput.SendUsersIdList);
 
@@ -294,13 +379,13 @@ namespace Utilities.API.Helpers.AutoDiary
                 SetInnerText(diaryWizardNode, "DefId", autoDiaryInput.DefinationId.ToString());
 
                 SetAttributes(diaryWizardNode, "DiaryTemplate", "selectedname", autoDiaryInput.DiaryTemplateName);
-                SetAttributes(diaryWizardNode, "DiaryTemplate", "selectedid", autoDiaryInput.DiaryTemplateId.ToString());
+                SetAttributes(diaryWizardNode, "DiaryTemplate", "selectedid", autoDiaryInput.DiaryTemplate.ToString());
 
-                SetInnerText(diaryWizardNode, "DiaryName", autoDiaryInput.DiaryName);
+                SetInnerText(diaryWizardNode, "DiaryName", autoDiaryInput.AutoDiaryName);
 
                 SetInnerText(diaryWizardNode, "DiaryDate", autoDiaryInput.DiaryDate);
 
-                SetInnerText(diaryWizardNode, "NoOfDays", autoDiaryInput.NumberOfDays.ToString());
+                SetInnerText(diaryWizardNode, "NoOfDays", autoDiaryInput.DueDays.ToString());
 
                 SetAttributes(diaryWizardNode, "PriorityLevel", "selectedid", autoDiaryInput.PriorityLevel.ToString());
 

@@ -6,17 +6,21 @@ namespace Utilities.Infrastructure
     using Utilities.Infrastructure.UtilitiesAdaptor;
     using Claims.Common;
     using Claims.ExceptionTypes;
+    using Utilities.Infrastructure.Interfaces;
+    using Claims.Security;
+    using Microsoft.Extensions.Configuration;
+    using Claims.Models;
 
     /// <summary>
     /// This class is used to call the application layer component for RM Utilities which implements the functionality of WPA Auto Diary Setup form.
     /// </summary>
-    public class WPAAutoDiaryFilterSetupAdaptor : BusinessAdaptorBase
+    public class WpaAutoDiaryFilterSetupAdaptor : BusinessAdaptorBase, IAutoDiaryFilterWizardAdaptor
     {
         #region Constructor
         /// <summary>
         /// Default Constructor
         /// </summary>
-        public WPAAutoDiaryFilterSetupAdaptor() { }
+        public WpaAutoDiaryFilterSetupAdaptor() { }
 
         #endregion
 
@@ -32,20 +36,20 @@ namespace Utilities.Infrastructure
         ///		The structure of the output XML document would be as in  in Riskmaster.Application.RMUtilities.WPAAutoDiaryFilterSetup.xml
         /// <param name="p_objErrOut">Collection of Errors/Messages</param>		
         /// <returns>True/False for success or failure of the function</returns>
-        public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut)
+        public bool Get(XmlDocument p_objXmlIn, ref XmlDocument p_objXmlOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, int clientId, IConfiguration configJson, ConnectionStrings ConnectionStringKeys)
         {
-            WPAAutoDiaryFilterSetup objAuto = null;
+            WPAAutoDiaryFilterSetup objAuto;
             try
             {
                 XmlNode DatabaseNode = null;
                 DatabaseNode = p_objXmlIn.SelectSingleNode("WPAAutoDiaryFilterSetup/Database");
                 if (DatabaseNode != null && DatabaseNode.InnerText.Equals("Security"))
                 {
-                    objAuto = new WPAAutoDiaryFilterSetup(securityConnectionString, base.ClientId);
+                    objAuto = new WPAAutoDiaryFilterSetup(ConnectionStringKeys.RMXSecurity, clientId);
                 }
                 else
                 {
-                    objAuto = new WPAAutoDiaryFilterSetup(userLogin.objRiskmasterDatabase.ConnectionString, base.ClientId);
+                    objAuto = new WPAAutoDiaryFilterSetup(userLogin.objRiskmasterDatabase.ConnectionString, clientId);
                 }
 
                 p_objXmlOut = objAuto.Get(p_objXmlIn);
@@ -58,12 +62,8 @@ namespace Utilities.Infrastructure
             }
             catch (Exception p_objException)
             {
-                p_objErrOut.Add(p_objException, Globalization.GetString("WPAAutoDiaryFilterSetup.Get.Error", base.ClientId), BusinessAdaptorErrorType.Error);
+                p_objErrOut.Add(p_objException, Globalization.GetString("WPAAutoDiaryFilterSetup.Get.Error", clientId), BusinessAdaptorErrorType.Error);
                 return false;
-            }
-            finally
-            {
-                objAuto = null;
             }
         }
         #endregion

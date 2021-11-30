@@ -83,6 +83,17 @@ namespace Utilities.Application.Models.AutoDiary
         /// </summary>
         [XmlText]
         public string Text { get; set; }
+
+        /// <summary>
+        /// Gets or sets Data.
+        /// </summary>
+        [XmlAttribute(AttributeName = "data")]
+        public string Data { get; set; }
+
+        /// <summary>
+        /// Gets or sets Mode.
+        /// </summary>
+        public string Mode { get; set; }
     }
 
 

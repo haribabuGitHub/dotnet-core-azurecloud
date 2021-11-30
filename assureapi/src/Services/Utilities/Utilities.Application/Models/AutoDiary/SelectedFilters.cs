@@ -4,6 +4,7 @@
 
 namespace Utilities.Application.Models.AutoDiary
 {
+    using System.Collections.Generic;
     using System.Xml.Serialization;
 
     /// <summary>
@@ -16,7 +17,7 @@ namespace Utilities.Application.Models.AutoDiary
         /// Gets or sets level.
         /// </summary>
         [XmlElement(ElementName = "level")]
-        public Level Level { get; set; }
+        public List<Level> Level { get; set; }
     }
 
 

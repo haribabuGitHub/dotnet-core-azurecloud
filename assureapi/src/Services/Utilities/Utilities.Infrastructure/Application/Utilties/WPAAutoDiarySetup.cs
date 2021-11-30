@@ -19,18 +19,18 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
     /// </summary>
     public class WpaAutoDiarySetup
     {
-        private static Dictionary<string, Dictionary<string, string>> xFilters = null;
+        public static Dictionary<string, Dictionary<string, string>> XFilters { get; set; } = null;
 
         public static Dictionary<string, Dictionary<string, string>> Filters
         {
             get
             {
-                if (xFilters == null)
+                if (XFilters == null)
                 {
-                    xFilters = new Dictionary<string, Dictionary<string, string>>();
+                    XFilters = new Dictionary<string, Dictionary<string, string>>();
                 }
 
-                return xFilters;
+                return XFilters;
             }
         }
         /// <summary>
@@ -1178,7 +1178,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     !(!multiparam.bUseEnhPolforAL || !multiparam.bUseEnhPolforGL || !multiparam.bUseEnhPolforPC || !multiparam.bUseEnhPolforWC));
                 if (!isFilterSkipped)
                 {
-                    LoadInfoDefSwitch(multiparam, sLine, objNewTmplate, objTmplate, ref p_ID);
+                    LoadInfoDefSwitch(ref multiparam, sLine, objNewTmplate, objTmplate, ref p_ID);
                 }
             }
             return false;
@@ -1269,7 +1269,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         }
 
 
-        private void SwitchID(MultiParamStruct multiparam, string sValue, XmlElement objNewTmplate, XmlElement objTmplate, int p_ID)
+        private void SwitchID(ref MultiParamStruct multiparam, string sValue, XmlElement objNewTmplate, XmlElement objTmplate, int p_ID)
         {
             if (multiparam.iNumFilters == -1)
             {
@@ -1343,7 +1343,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             }
         }
 
-        private void LoadInfoDefSwitch(MultiParamStruct multiparam, string sLine, XmlElement objNewTmplate, XmlElement objTmplate, ref int p_ID)
+        private void LoadInfoDefSwitch(ref MultiParamStruct multiparam, string sLine, XmlElement objNewTmplate, XmlElement objTmplate, ref int p_ID)
         {
             multiparam.iPtr = sLine.IndexOf("=");
             if (sLine.Substring(0, 2) == "//" || multiparam.iPtr == 0)
@@ -1361,7 +1361,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                     objInfoDef.FilterDef[multiparam.iFilterNum].Name = sValue;
                     break;
                 case "ID":
-                    SwitchID(multiparam, sValue, objNewTmplate, objTmplate, p_ID);
+                    SwitchID(ref multiparam, sValue, objNewTmplate, objTmplate, p_ID);
                     break;
                 case "ATTACH_TABLE":
                     objInfoDef.AttachTable = multiparam.sKeyWord;
