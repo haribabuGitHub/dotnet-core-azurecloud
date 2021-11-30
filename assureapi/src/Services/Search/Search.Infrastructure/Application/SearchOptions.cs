@@ -211,10 +211,10 @@ namespace Search.Infrastructure.Helpers
             query.Append(" SEARCH_DICTIONARY.FIELD_DESC,SEARCH_DICTIONARY.FIELD_NAME,SEARCH_DICTIONARY.FIELD_TABLE,SEARCH_DICTIONARY.FIELD_TYPE,");
             query.Append(" SEARCH_DICTIONARY.OPT_MASK, SEARCH_DICTIONARY.CODE_TABLE,");
             query.Append(" SEARCH_DICTIONARY.DISPLAY_CAT FROM SEARCH_VIEW,SEARCH_DICTIONARY,SEARCH_VIEW_PERM ");
-            query.AppendFormat(" WHERE SEARCH_VIEW.VIEW_ID = {0}", "~ViewID~");
+            query.Append(" WHERE SEARCH_VIEW.VIEW_ID = ~ViewID~");
             query.Append(" AND SEARCH_DICTIONARY.CAT_ID = SEARCH_VIEW.CAT_ID ");
             query.Append(" AND SEARCH_VIEW.VIEW_ID = SEARCH_VIEW_PERM.VIEW_ID ");
-            query.AppendFormat(" AND (SEARCH_VIEW_PERM.USER_ID = {1} OR SEARCH_VIEW_PERM.GROUP_ID = {2} OR (SEARCH_VIEW_PERM.USER_ID = 0 AND SEARCH_VIEW_PERM.GROUP_ID = 0))", "~UserID~", "~GroupID~");
+            query.Append(" AND (SEARCH_VIEW_PERM.USER_ID = ~UserID~ OR SEARCH_VIEW_PERM.GROUP_ID = ~GroupID~ OR (SEARCH_VIEW_PERM.USER_ID = 0 AND SEARCH_VIEW_PERM.GROUP_ID = 0))");
             query.Append(" ORDER BY DISPLAY_CAT,FIELD_DESC ");
             dictParams.Add("ViewID", viewId.ToString());
             dictParams.Add("UserID", this.userLogin.UserId.ToString());
@@ -245,8 +245,9 @@ namespace Search.Infrastructure.Helpers
         /// </summary>
         /// <param name="searchformname">Search Category(formname).</param>
         /// <param name="httpRequest">httpRequest.</param>
+        /// <param name="catID">Search Cat.</param>
         /// <returns>Dynamic.</returns>
-        public dynamic SearchFormOptions(string searchformname, HttpRequest httpRequest)
+        public dynamic SearchFormOptions(string searchformname, HttpRequest httpRequest, int catID)
         {
             ResultList outResultList = new ResultList(this.userLogin, this.configuration, this.connectionStrings);
 
@@ -274,12 +275,12 @@ namespace Search.Infrastructure.Helpers
             start = start == 0 ? 0 : start / pageSize;
             string qs = paging.PagingFromQueryStringNoCount(requestParams, start, pageSize);
             linkoptions.Add(this.GenerateLink("GET", "FETCH", "searchformviews", new { formname = searchformname }, null, "get search views", string.Empty));
-            if (this.userLogin.IsAllowedEx(FLEXIBLESEARCHCLAIM) && searchformname.ToUpper() == "CLAIM")
+            if (this.userLogin.IsAllowedEx(FLEXIBLESEARCHCLAIM) && catID == ConstGlobals.CLAIMSEARCH)
             {
                 linkoptions.Add(this.GenerateLink("GET", "FETCH", "flexiblesearchrequestremplate", new { formname = searchformname }, null, "Get Flexible Search Request Template", string.Empty));
             }
 
-            if (this.userLogin.IsAllowedEx(FLEXIBLESEARCHENTITY) && searchformname.ToUpper() == "ENTITY")
+            if (this.userLogin.IsAllowedEx(FLEXIBLESEARCHENTITY) && catID == ConstGlobals.ENTITYSEARCH)
             {
                 linkoptions.Add(this.GenerateLink("GET", "FETCH", "flexiblesearchrequestremplate", new { formname = searchformname }, null, "Get Flexible Search Request Template", string.Empty));
             }
@@ -296,19 +297,20 @@ namespace Search.Infrastructure.Helpers
         /// </summary>
         /// <param name="searchformname">Search category(search form name).</param>
         /// <param name="viewId">Search View.</param>
+        /// <param name="catID">Search Cat.</param>
         /// <returns>Dynamic.</returns>
-        public dynamic SearchFormViewOptions(string searchformname, int viewId)
+        public dynamic SearchFormViewOptions(string searchformname, int viewId, int catID)
         {
             List<Link> linkoptions = new List<Link>();
             Link oLink = this.GenerateLink("GET", "FETCH", "searchformviewdefinition", new { formname = searchformname, viewId = viewId }, null, "search-view-definition");
             linkoptions.Add(oLink);
-            if (this.userLogin.IsAllowedEx(CLAIMSEARCH) && searchformname.ToUpper() == "CLAIM")
+            if (this.userLogin.IsAllowedEx(CLAIMSEARCH) && catID == ConstGlobals.CLAIMSEARCH)
             {
                 var schema = JsonSchema.FromType<SearchRun>();
                 linkoptions.Add(this.GenerateLink("POST", "POST", "searchformresults", new { formname = searchformname }, schema, "Do Search", string.Empty));
             }
 
-            if (this.userLogin.IsAllowedEx(ENTITYSEARCH) && searchformname.ToUpper() == "ENTITY")
+            if (this.userLogin.IsAllowedEx(ENTITYSEARCH) && catID == ConstGlobals.ENTITYSEARCH)
             {
                 var schema = JsonSchema.FromType<SearchRun>();
                 linkoptions.Add(this.GenerateLink("POST", "POST", "searchformresults", new { formname = searchformname }, schema, "Do Search", string.Empty));

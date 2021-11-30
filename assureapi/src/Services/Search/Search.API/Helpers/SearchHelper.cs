@@ -117,7 +117,8 @@ namespace Search.API.Helpers
         public dynamic SearchFormOptions(UserLogin userLogin, HttpRequest httpRequest, IConfiguration configuration, ConnectionStrings connectionStrings, string formname)
         {
             SearchOptions objSearchOptions = new SearchOptions(configuration, connectionStrings, userLogin, this.httpContextAccessor, this.linkGenerator);
-            return objSearchOptions.SearchFormOptions(formname, httpRequest);
+            int catID = this.SearchFormName(ref formname);
+            return objSearchOptions.SearchFormOptions(formname, httpRequest, catID);
         }
 
         /// <summary>
@@ -132,7 +133,8 @@ namespace Search.API.Helpers
         public dynamic SearchViewOptions(UserLogin userLogin, IConfiguration configuration, ConnectionStrings connectionStrings, string formname, int viewId)
         {
             SearchOptions objSearchOptions = new SearchOptions(configuration, connectionStrings, userLogin, this.httpContextAccessor, this.linkGenerator);
-            return objSearchOptions.SearchFormViewOptions(formname, viewId);
+            int catID = this.SearchFormName(ref formname);
+            return objSearchOptions.SearchFormViewOptions(formname, viewId, catID);
         }
 
         /// <summary>
