@@ -525,17 +525,13 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
       if (itm.length > 0) {
         this.selectedDiaryWorkActivityList.push(itm[0]);
         this.autoDiaryWorkActivityList = this.autoDiaryWorkActivityList.filter(item => item !== itm[0]);
-        if (this.claimsForm.controls.availableActivities.value[i] != null) {
-          this.claimsForm.value.availableActivities = this.claimsForm.value.availableActivities.filter(elements => elements !== this.claimsForm.controls.availableActivities.value[i]);
-          this.claimsForm.controls.availableActivities.setValue(this.claimsForm.controls.availableActivities.value.filter(elemnObj => elemnObj !== this.claimsForm.controls.availableActivities.value[i]));
-
-
-        }
+        
         this.claimsForm.markAsTouched();
         this.claimsForm.markAsDirty();
       }
 
     }
+	this.claimsForm.controls.availableActivities.setValue([]);
     return false;
   }
   
@@ -547,17 +543,12 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
       if (itm.length > 0) {
         this.selectedDiaryWorkActivityList.push(itm[0]);
         this.autoDiaryFilterList = this.autoDiaryFilterList.filter(item => item !== itm[0]);
-        if (this.claimsForm.controls.avlDiaryFilters.value[i] != null) {
-          this.claimsForm.value.avlDiaryFilters = this.claimsForm.value.avlDiaryFilters.filter(elements => elements !== this.claimsForm.controls.avlDiaryFilters.value[i]);
-          this.claimsForm.controls.avlDiaryFilters.setValue(this.claimsForm.controls.avlDiaryFilters.value.filter(elemnObj => elemnObj !== this.claimsForm.controls.avlDiaryFilters.value[i]));
-
-
-        }
         this.claimsForm.markAsTouched();
         this.claimsForm.markAsDirty();
       }
 
     }
+	this.claimsForm.controls.avlDiaryFilters.setValue([]);
     return false;
   }
 
@@ -569,16 +560,12 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
       if (itm.length > 0) {
         this.selectedFilterList.push(itm[0]);
         this.availableStepFilters = this.availableStepFilters.filter(item => item !== itm[0]);
-        if (this.claimsForm.controls.availableFilters.value[i] != null) {
-          this.claimsForm.value.availableFilters = this.claimsForm.value.availableFilters.filter(elements => elements !== this.claimsForm.controls.availableFilters.value[i]);
-          this.claimsForm.controls.availableFilters.setValue(this.claimsForm.controls.availableFilters.value.filter(elemnObj => elemnObj !== this.claimsForm.controls.availableFilters.value[i]));
-
-
-        }
+        
         this.claimsForm.markAsTouched();
         this.claimsForm.markAsDirty();
       }
     }
+	this.claimsForm.controls.availableFilters.setValue([]);
     return false;
   }
 
@@ -642,14 +629,8 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
         this.claimsForm.markAsDirty();
       }
 
-      if (chvalue[i] != null) {
-        this.claimsForm.value.selectedActivities = this.claimsForm.value.selectedActivities.filter(elements => elements !== chvalue[i]);
-        this.claimsForm.controls.selectedActivities.setValue(this.claimsForm.controls.selectedActivities.value.filter(elemnObj => elemnObj !== chvalue[i]));
-
-
-      }
     }
-
+    this.claimsForm.controls.selectedActivities.setValue([]);
     return false;
   }
   
@@ -666,14 +647,8 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
         this.claimsForm.markAsDirty();
       }
 
-      if (chvalue[i] != null) {
-        this.claimsForm.value.selDiaryFilters = this.claimsForm.value.selDiaryFilters.filter(elements => elements !== chvalue[i]);
-        this.claimsForm.controls.selDiaryFilters.setValue(this.claimsForm.controls.selDiaryFilters.value.filter(elemnObj => elemnObj !== chvalue[i]));
-
-
-      }
     }
-
+    this.claimsForm.controls.selDiaryFilters.setValue([]);
     return false;
   }
 
@@ -685,17 +660,13 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
       if (itm.length > 0) {
         this.availableStepFilters.push(itm[0]);
         this.selectedFilterList = this.selectedFilterList.filter(item => item !== itm[0]);
-        if (this.claimsForm.controls.selectedFilters.value[i] != null) {
-          this.claimsForm.value.selectedFilters = this.claimsForm.value.selectedFilters.filter(elements => elements !== this.claimsForm.controls.selectedFilters.value[i]);
-          this.claimsForm.controls.selectedFilters.setValue(this.claimsForm.controls.selectedFilters.value.filter(elemnObj => elemnObj !== this.claimsForm.controls.selectedFilters.value[i]));
-
-        }
+        
         this.claimsForm.markAsTouched();
         this.claimsForm.markAsDirty();
       }
 
     }
-
+    this.claimsForm.controls.selectedFilters.setValue([]);
     return false;
   }
 
