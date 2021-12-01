@@ -16,30 +16,11 @@ export class AutoDiaryService {
 
   createFormBuilder = (): FormGroup => {
     return this.claimsForm = this.fb.group({
-      searchName: [''],
-      searchType: [0],
-      availablediaryId: [0],
-      displaydiaryId: [0],
-      selectedType: [0],
-      selectedFieldOption: [0],
-      searchText: [''],
-      includeAllSearch: [false],
-      searchDescription: [''],
-      searchFlag: [false],
-      finishWF: [false],
-      userGroup: [0],
-      messageList: [[]],
-      displayFieldList: [[]],
-      includeDisplaySearch: [false],
-      dynamicSearch: [false],
-      selectedAvailableField: [],
-      selectedSearchField: [],
-      selectedDisplayField: [],
-      selectedDisplayCategoryField: [],
-      adminTableType: [0],
-
-
-
+      definationId: [0],
+	  diaryTemplateName: [''],
+	  eventSuppplementalName: [''],
+	  workActivityList: [],
+	  entityList: [],
       diaryTemplate: [0],
       autoDiaryName: ['', Validators.required],
       priorityLevel: [0],
@@ -68,7 +49,10 @@ export class AutoDiaryService {
       availableActivities: [],
       selectedActivities: [],
       customActivityName: [''],
-
+	  filterTypeName: [''],
+	  filterFlag: [false],
+	  avlDiaryFilters: [],
+	  selDiaryFilters: [],
 
     });
   }
@@ -140,6 +124,13 @@ export class AutoDiaryService {
     return this._reqResource.utilityResource(_request);
   }
 
-
+  GetDiaryFilters(filterObject): Observable<any> {
+    const _request: IRequest = {
+      url: 'autodiary/filters', 
+      methodtype: EMethod.POST,
+      body: filterObject
+    };
+    return this._reqResource.utilityResource(_request);
+  }
 
 }

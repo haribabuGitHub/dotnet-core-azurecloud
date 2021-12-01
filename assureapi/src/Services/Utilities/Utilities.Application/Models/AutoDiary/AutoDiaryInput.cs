@@ -2,6 +2,9 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
+using Claims.Models;
+using System.Collections.Generic;
+
 namespace Utilities.Application.Models.AutoDiary
 {
 
@@ -21,9 +24,14 @@ namespace Utilities.Application.Models.AutoDiary
         public string DiaryTemplateName { get; set; }
 
         /// <summary>
+        /// Gets or sets Diary Name.
+        /// </summary>
+        public string AutoDiaryName { get; set; }
+
+        /// <summary>
         /// Gets or sets Diary TemplateId.
         /// </summary>
-        public int DiaryTemplateId { get; set; }
+        public int DiaryTemplate { get; set; }
 
         /// <summary>
         /// Gets or sets Diary Name.
@@ -38,7 +46,7 @@ namespace Utilities.Application.Models.AutoDiary
         /// <summary>
         /// Gets or sets Number of Days.
         /// </summary>
-        public int NumberOfDays { get; set; }
+        public int DueDays { get; set; }
 
         /// <summary>
         /// Gets or sets Priority Level.
@@ -58,22 +66,37 @@ namespace Utilities.Application.Models.AutoDiary
         /// <summary>
         /// Gets or sets user Created.
         /// </summary>
-        public bool UserCreated { get; set; }
+        public bool SendDiaryFlag { get; set; }
 
         /// <summary>
         /// Gets or sets User Modified.
         /// </summary>
-        public bool UserModified { get; set; }
+        public bool SendlastDiaryFlag { get; set; }
 
         /// <summary>
         /// Gets or sets Adjuster Assigned.
         /// </summary>
-        public bool AdjAssiged { get; set; }
+        public bool SendAdjusterDiaryFlag { get; set; }
 
         /// <summary>
         /// Gets or sets AdjAssigned Supervisor.
         /// </summary>
-        public bool AdjAssigSupervisor { get; set; }
+        public bool SendSupervisorDiaryFlag { get; set; }
+
+        /// <summary>
+        /// Gets or sets EventSuppplemental User.
+        /// </summary>
+        public bool EventSuppUser { get; set; }
+
+        /// <summary>
+        /// Gets or sets EventSuppplemental Id.
+        /// </summary>
+        public int SuppEventFields { get; set; }
+
+        /// <summary>
+        /// Gets or sets EventSuppplemental Name.
+        /// </summary>
+        public string EventSuppplementalName { get; set; }
 
         /// <summary>
         /// Gets or sets Send UserID List.
@@ -121,9 +144,14 @@ namespace Utilities.Application.Models.AutoDiary
         public int FlagValue { get; set; }
 
         /// <summary>
+        /// Gets or sets notifyUser.
+        /// </summary>
+        public int NotifyUser { get; set; }
+
+        /// <summary>
         /// Gets or sets EscalateHighestlevel.
         /// </summary>
-        public int EscalateHighestlevel { get; set; }
+        public int EscalationLevel { get; set; }
 
         /// <summary>
         /// Gets or sets SecurityRelationship.
@@ -163,27 +191,27 @@ namespace Utilities.Application.Models.AutoDiary
         /// <summary>
         /// Gets or sets ReRoutedDays.
         /// </summary>
-        public int ReRoutedDays { get; set; }
+        public int RerouteDays { get; set; }
 
         /// <summary>
         /// Gets or sets EstimationTime.
         /// </summary>
-        public int EstimationTime { get; set; }
+        public int TotalTasktime { get; set; }
 
         /// <summary>
         /// Gets or sets Minimum Hours.
         /// </summary>
-        public int MinsHrs { get; set; }
+        public int SelectedInterval { get; set; }
 
         /// <summary>
         /// Gets or sets Time Associated.
         /// </summary>
-        public int TimeAssoiated { get; set; }
+        public int BillableDiaryTime { get; set; }
 
         /// <summary>
         /// Gets or sets Export to Email.
         /// </summary>
-        public int ExportToEmail { get; set; }
+        public int EmailDiary { get; set; }
 
         /// <summary>
         /// Gets or sets Selected Filters Node.
@@ -203,6 +231,27 @@ namespace Utilities.Application.Models.AutoDiary
         /// <summary>
         /// Gets or sets Instruction.
         /// </summary>
-        public string Instruction { get; set; }
+        public string AutoDiaryInstruction { get; set; }
+
+        /// <summary>
+        /// Gets or sets TmUsersList.
+        /// </summary>
+        public List<UserGroup> TmUsersList { get; set; }
+
+        /// <summary>
+        /// Gets or sets SelectedUser.
+        /// </summary>
+        public List<UserGroup> SelectedUser { get; set; }
+
+        /// <summary>
+        /// Gets or sets RerouteUser.
+        /// </summary>
+        public List<UserGroup> RerouteUser { get; set; }
+
+        /// <summary>
+        /// Gets or sets WorkActivityList.
+        /// </summary>
+        public List<Level> WorkActivityList { get; set; }
+
     }
 }

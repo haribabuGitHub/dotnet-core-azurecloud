@@ -37,6 +37,10 @@ namespace ClaimsUtilitiesAutoDiaryTestProject
 
         /// <summary>The IAutoDiaryWizardAdaptor.</summary>
         private Mock<IAutoDiaryWizardAdaptor> autoDiaryWizardAdaptor;
+
+        /// <summary>The IAutoDiaryFilterWizardAdaptor.</summary>
+        private Mock<IAutoDiaryFilterWizardAdaptor> autoDiaryFilterWizardAdaptor;
+
         private Mock<IConfiguration> mockConfiguration;
         private Mock<IHttpContextAccessor> mockIHttpContextAccessor;
         private Mock<IConnectionStringProvider> mockConnectionStringsProvider;
@@ -82,6 +86,7 @@ namespace ClaimsUtilitiesAutoDiaryTestProject
             this.actionDescriptorProvider.Setup(m => m.ActionDescriptors).Returns(new ActionDescriptorCollection(actionDescriptors, 0));
             this.autoDiaryAdaptor = new Mock<IAutoDiaryAdaptor>();
             this.autoDiaryWizardAdaptor = new Mock<IAutoDiaryWizardAdaptor>();
+            this.autoDiaryFilterWizardAdaptor = new Mock<IAutoDiaryFilterWizardAdaptor>();
             UserLogin userLoginMock = new UserLogin(0, this.mockConfiguration.Object, connectionStrings);
             context.Items.Add("UserLogin", userLoginMock);
             Mock<ICommonService> commonServiceMock = new Mock<ICommonService>();
@@ -93,7 +98,7 @@ namespace ClaimsUtilitiesAutoDiaryTestProject
             mockSharedservices.Setup(x => x.WebHostEnvironment).Returns(this.hostingEnv.Object);
             mockSharedservices.Setup(x => x.ActionDescriptorCollectionProvider).Returns(this.actionDescriptorProvider.Object);
 
-            this.controller = new AutoDiaryController(this.autoDiaryAdaptor.Object, this.autoDiaryWizardAdaptor.Object, mockSharedservices.Object, commonServiceMock.Object)
+            this.controller = new AutoDiaryController(this.autoDiaryAdaptor.Object, this.autoDiaryWizardAdaptor.Object, this.autoDiaryFilterWizardAdaptor.Object, mockSharedservices.Object, commonServiceMock.Object)
             {
                 ControllerContext = new ControllerContext()
                 {

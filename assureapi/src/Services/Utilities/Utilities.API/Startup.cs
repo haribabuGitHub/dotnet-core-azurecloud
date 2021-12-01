@@ -61,6 +61,7 @@ namespace Utilities.API
             services.AddTransient<IQueryDesignerAdaptor, QueryDesignerAdaptor>();
             services.AddTransient<IAutoDiaryAdaptor, WpaAutoDiaryAdaptor>();
             services.AddTransient<IAutoDiaryWizardAdaptor, WpaAutoDiarySetupAdaptor>();
+            services.AddTransient<IAutoDiaryFilterWizardAdaptor, WpaAutoDiaryFilterSetupAdaptor>();
             services.AddTransient<ISearchWizardAdaptor, SearchWizardAdaptor>();
             services.AddTransient<ISupplementalDataAdaptor, SupplementalDataAdaptor>();
             services.AddTransient<IAdministrativeTrackingAdaptor, AdministrativeTrackingAdaptor>();
