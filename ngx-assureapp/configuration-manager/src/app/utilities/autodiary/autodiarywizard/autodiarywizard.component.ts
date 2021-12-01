@@ -256,7 +256,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
           this.claimsForm.get('sendAdjusterDiaryFlag').setValue(this.diaryStepDetails.sendDiariesTo.adjAssig);
           this.claimsForm.get('sendSupervisorDiaryFlag').setValue(this.diaryStepDetails.sendDiariesTo.adjAssigSupervisor);
 	      this.claimsForm.get('eventSuppUser').setValue(this.diaryStepDetails.sendDiariesTo.eventSuppUser);
-          this.claimsForm.get('suppEventFields').setValue(this.diaryStepDetails.sendDiariesTo.suppField.selectedid != '' ? this.diaryStepDetails.sendDiariesTo.suppField.selectedid : 0);
+          this.claimsForm.get('suppEventFields').setValue(this.diaryStepDetails.sendDiariesTo.suppField.selectedid);
           this.claimsForm.get('totalTasktime').setValue(this.diaryStepDetails.estTime);
  		  this.claimsForm.get('selectedInterval').setValue(this.diaryStepDetails.minsHrs);
  		  this.claimsForm.get('billableDiaryTime').setValue(this.diaryStepDetails.timeAssoFlag);
@@ -757,7 +757,8 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
   this.claimsForm.get('workActivityList').setValue(this.selectedDiaryWorkActivityList);
   
   this.claimsForm.get('selectedFilterListObject').setValue(this.selectedFilterList);
-  
+  this.claimsForm.get('suppEventFields').setValue(this.claimsForm.controls.suppEventFields.value != '' ? this.claimsForm.controls.suppEventFields.value : 0);
+
   const setting = this.claimsForm.getRawValue();
 	
 		this.helper.SaveDiary(setting)
