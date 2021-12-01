@@ -756,7 +756,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
   this.claimsForm.get('eventSuppplementalName').setValue(entityName);
   this.claimsForm.get('workActivityList').setValue(this.selectedDiaryWorkActivityList);
   
-  this.claimsForm.get('selectedFilterListObject').setValue(this.selectedFilterList);
+  this.claimsForm.get('selectedFiltersList').setValue(this.selectedFilterList);
   this.claimsForm.get('suppEventFields').setValue(this.claimsForm.controls.suppEventFields.value != '' ? this.claimsForm.controls.suppEventFields.value : 0);
 
   const setting = this.claimsForm.getRawValue();

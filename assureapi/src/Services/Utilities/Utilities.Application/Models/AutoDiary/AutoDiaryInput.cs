@@ -256,6 +256,6 @@ namespace Utilities.Application.Models.AutoDiary
         /// <summary>
         /// Gets or sets SelectedFiltersList.
         /// </summary>
-        public List<Level> SelectedFilterListObject { get; set; }
+        public List<Level> SelectedFiltersList { get; set; }
     }
 }

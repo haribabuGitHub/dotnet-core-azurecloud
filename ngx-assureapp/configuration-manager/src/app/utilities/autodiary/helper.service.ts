@@ -20,7 +20,7 @@ export class AutoDiaryService {
 	  diaryTemplateName: [''],
 	  eventSuppplementalName: [''],
 	  workActivityList: [],
-	  selectedFilterListObject: [],
+	  selectedFiltersList: [],
 	  entityList: [],
       diaryTemplate: [0],
       autoDiaryName: ['', Validators.required],
