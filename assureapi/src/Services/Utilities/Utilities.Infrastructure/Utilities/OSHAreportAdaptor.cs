@@ -1,8 +1,10 @@
 namespace Claims.BusinessAdaptor
 {
+    using Claims.ExceptionTypes;
     using Claims.Models;
     using Claims.Security;
     using Microsoft.Extensions.Configuration;
+    using System;
     using System.Collections.Generic;
     using System.Xml;
     using System.Xml.Linq;
@@ -51,11 +53,24 @@ namespace Claims.BusinessAdaptor
 
         public bool DownloadOshaReportQueue(XElement p_objXmlIn, ref Utilities.Application.Models.OshaReport p_objOut, ref BusinessAdaptorErrors p_objErrOut, UserLogin userLogin, ConnectionStrings connectionstring, IConfiguration configKeys)
         {
-            Utilities.Infrastructure.UtilitiesAdaptor.OshaReport objSM = new Utilities.Infrastructure.UtilitiesAdaptor.OshaReport(userLogin, connectionstring, base.ClientId , configKeys);
-            XmlDocument docReq = new XmlDocument();
-            docReq.LoadXml(p_objXmlIn.ToString());
-            bool sValue = objSM.GetReportsDatabyJobID(docReq, ref p_objOut);
-            return sValue;
+            try
+            {
+                Utilities.Infrastructure.UtilitiesAdaptor.OshaReport objSM = new Utilities.Infrastructure.UtilitiesAdaptor.OshaReport(userLogin, connectionstring, base.ClientId, configKeys);
+                XmlDocument docReq = new XmlDocument();
+                docReq.LoadXml(p_objXmlIn.ToString());
+                bool sValue = objSM.GetReportsDatabyJobID(docReq, ref p_objOut);
+                return sValue;
+            }
+            catch (RMAppException p_objException)
+            {
+                p_objErrOut.Add(p_objException, BusinessAdaptorErrorType.Error);
+                return false;
+            }
+            catch (Exception p_objException)
+            {
+                p_objErrOut.Add(p_objException, Claims.Common.Globalization.GetString("FileStorageManager.GetFileSize.FileNotExist", base.ClientId), BusinessAdaptorErrorType.Error);
+                return false;
+            }
         }
     }
 }
