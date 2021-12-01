@@ -4,6 +4,7 @@
 
 namespace Utilities.Application.Models.NcciStates
 {
+    using Newtonsoft.Json;
     using System.Collections.Generic;
 
     /// <summary>
@@ -35,5 +36,10 @@ namespace Utilities.Application.Models.NcciStates
         /// The list.
         /// </value>
         public long TotalCount { get; set; }
+
+        /// <summary>Gets or sets the options.</summary>
+        /// <value>The options.</value>
+        [JsonProperty("_options")]
+        public Options Options { get; set; } = new Options();
     }
 }
