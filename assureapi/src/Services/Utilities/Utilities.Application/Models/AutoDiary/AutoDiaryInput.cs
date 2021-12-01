@@ -253,5 +253,9 @@ namespace Utilities.Application.Models.AutoDiary
         /// </summary>
         public List<Level> WorkActivityList { get; set; }
 
+        /// <summary>
+        /// Gets or sets SelectedFiltersList.
+        /// </summary>
+        public List<Level> SelectedFiltersList { get; set; }
     }
 }

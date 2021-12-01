@@ -448,7 +448,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
       this.popupVisible = true;
 	  
 	if (this.rowData.filterType == 0 || this.rowData.filterType == 3 || this.rowData.filterType == 5) {
-      let filterValue = this.rowData.data != null ? this.rowData.data : this.rowData.defValue;
+      let filterValue = (this.rowData.data != null && this.rowData.data != '')  ? this.rowData.data : this.rowData.defValue;
       
       this.claimsForm.controls.filterTypeName.setValue(filterValue);
 	
@@ -755,6 +755,9 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
   this.claimsForm.get('diaryTemplateName').setValue(diaryTemplateName);
   this.claimsForm.get('eventSuppplementalName').setValue(entityName);
   this.claimsForm.get('workActivityList').setValue(this.selectedDiaryWorkActivityList);
+  
+  this.claimsForm.get('selectedFiltersList').setValue(this.selectedFilterList);
+  this.claimsForm.get('suppEventFields').setValue(this.claimsForm.controls.suppEventFields.value != '' ? this.claimsForm.controls.suppEventFields.value : 0);
 
   const setting = this.claimsForm.getRawValue();
 	
@@ -778,6 +781,15 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
   saveFieldProperty = (rowData, value) => {
     if (rowData.filterType == 0 || rowData.filterType == 3 || rowData.filterType == 5) {
 		rowData.data = value;
+	}
+	if (rowData.filterType == 2) {
+		let selectedFilter = '';
+		if(this.selectedDiaryFilterList.length > 0){
+			selectedFilter = "," + this.selectedDiaryFilterList.map(function (a) { return a.value; }).join(",").toString()+ ',';
+			
+		}
+		rowData.data = selectedFilter;
+		rowData.defValue = selectedFilter;   
 	}
     this.popupVisible = false; 
   }
