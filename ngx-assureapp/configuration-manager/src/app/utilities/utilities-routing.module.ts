@@ -84,6 +84,10 @@ const routes: Routes = [{
       loadChildren: () => import('./auto-froi-accord/auto-froi-accord.module').then(m => m.AutoFroiAccordModule)
     },
     {
+      path: 'nccistatemappings', data: { title: 'nccistaemappingsparm' },
+      loadChildren: () => import('./nccicodeandstaterelationship/nccicodeandstaterelationship.module').then(m => m.NccicodeandstaterelationshipModule)
+    },
+    {
       path: 'flmaxrate', data: { title: 'flmaxrateparm' },
       loadChildren: () => import('./flmaxrate/flmaxrate.module').then(m => m.FlmaxrateModule)
     },

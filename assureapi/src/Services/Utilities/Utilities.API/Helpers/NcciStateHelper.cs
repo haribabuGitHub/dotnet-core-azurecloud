@@ -407,14 +407,17 @@ namespace Utilities.API.Helpers
         /// <param name="connectionstring">The connectionstring.</param>
         /// <param name="ncciStateManagersAdaptor">The ncciStateManagersAdaptor.</param>
         /// <param name="objCodeRelationshipModel">The objCodeRelationshipModel.</param>
+        /// <param name="request">The request.</param>
         /// <returns>Add CodeRelationship.</returns>
-        internal static CodeRelationshipModel AddCodeRelationship(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionstring, INcciStateManagersAdaptor ncciStateManagersAdaptor, CodeRelationshipModel objCodeRelationshipModel)
+        internal static CodeRelationshipModel AddCodeRelationship(UserLogin userLogin, IConfiguration configKeys, ConnectionStrings connectionstring, INcciStateManagersAdaptor ncciStateManagersAdaptor, CodeRelationshipModel objCodeRelationshipModel, HttpRequest request)
         {
             CodeRelationshipModel ncciAddCodeRelationship = new CodeRelationshipModel();
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(userLogin.ClientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
+            Dictionary<string, string> requestParams = UtilitiesHelper.GetQueryStrings(request);
+            NcciStateRequestParam ncciStateRequestParam = UtilitiesHelper.DictionaryToObject<NcciStateRequestParam>(requestParams);
             objCodeRelationshipModel.RowId = 0;
-            XmlDocument xmlTemplate = GetMessageTemplateforSave(objCodeRelationshipModel);
+            XmlDocument xmlTemplate = GetMessageTemplateforSave(objCodeRelationshipModel, ncciStateRequestParam.RelationTypeId, false);
 
             ncciStateManagersAdaptor.Save(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, userLogin, configKeys, connectionstring);
             if (businessAdaptorErrors.Count > 0)
@@ -439,7 +442,7 @@ namespace Utilities.API.Helpers
             CodeRelationshipModel ncciAddCodeRelationship = new CodeRelationshipModel();
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(userLogin.ClientId);
             XmlDocument xmlDocumentOut = new XmlDocument();
-            XmlDocument xmlTemplate = GetMessageTemplateforSave(objCodeRelationshipModel);
+            XmlDocument xmlTemplate = GetMessageTemplateforSave(objCodeRelationshipModel, objCodeRelationshipModel.RelationshipTypeId.ToString(), true);
 
             ncciStateManagersAdaptor.Update(xmlTemplate, ref xmlDocumentOut, ref businessAdaptorErrors, userLogin, configKeys, connectionstring);
             if (businessAdaptorErrors.Count > 0)
@@ -454,15 +457,39 @@ namespace Utilities.API.Helpers
         /// Get message template for save.
         /// </summary>
         /// <param name="objCodeRelationshipModel">The objCodeRelationshipModel.</param>
+        /// <param name="relationshipTypeId">The relation type id.</param>
+        /// <param name="isEdit">Edit identifier.</param>
         /// <returns>Message Template for save.</returns>
-        internal static XmlDocument GetMessageTemplateforSave(CodeRelationshipModel objCodeRelationshipModel)
+        internal static XmlDocument GetMessageTemplateforSave(CodeRelationshipModel objCodeRelationshipModel, string relationshipTypeId, bool isEdit)
         {
+            if (isEdit)
+            {
+                objCodeRelationshipModel.PrimaryCode = objCodeRelationshipModel.PrimaryCodeId.ToString();
+                objCodeRelationshipModel.SecondaryCode = objCodeRelationshipModel.SecondaryCodeId.ToString();
+                objCodeRelationshipModel.SecondaryToPrimary = false;
+            }
+            else
+            {
+                if (objCodeRelationshipModel.PrimaryCodeIds != null)
+                {
+                    objCodeRelationshipModel.PrimaryCode = string.Join(",", objCodeRelationshipModel.PrimaryCodeIds.Select(c => c.Id).ToList());
+                    objCodeRelationshipModel.SecondaryCode = objCodeRelationshipModel.SecondaryCodeId.ToString();
+                    objCodeRelationshipModel.SecondaryToPrimary = true;
+                }
+                else
+                {
+                    objCodeRelationshipModel.SecondaryCode = string.Join(",", objCodeRelationshipModel.SecondaryCodeIds.Select(c => c.Id).ToList());
+                    objCodeRelationshipModel.PrimaryCode = objCodeRelationshipModel.PrimaryCodeId.ToString();
+                    objCodeRelationshipModel.SecondaryToPrimary = false;
+                }
+            }
+
             XmlDocument xmlNodeDoc = new XmlDocument();
             StringBuilder sXml = new StringBuilder("<form name='CodeRelationshipModel' title='Ncci'>");
             sXml = sXml.Append("<group name='CodeRelationshipModel' title='Ncci'>");
             sXml = sXml.Append("<displaycolumn>");
             sXml = sXml.Append("<control name='RowId'>" + objCodeRelationshipModel.RowId.ToString() + " </control>");
-            sXml = sXml.Append("<control name='RelationshipTypeId'>" + objCodeRelationshipModel.RelationshipTypeId.ToString() + " </control>");
+            sXml = sXml.Append("<control name='RelationshipTypeId'>" + relationshipTypeId + " </control>");
             sXml.Append("<control name = 'PrimaryCodeId' codeid ='" + objCodeRelationshipModel.PrimaryCode + @"' type = 'code' ></control>");
             sXml.Append("<control name = 'SecondaryCodeId' codeid ='" + objCodeRelationshipModel.SecondaryCode + @"' type = 'code' ></control>");
             sXml = sXml.Append("<control name='SecondaryToPrimary'>" + objCodeRelationshipModel.SecondaryToPrimary.ToString() + "</control>");

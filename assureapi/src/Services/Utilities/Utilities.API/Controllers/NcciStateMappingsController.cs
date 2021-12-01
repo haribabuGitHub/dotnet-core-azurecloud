@@ -102,12 +102,13 @@ namespace UtilitiesAPI.Controllers
         /// </summary>
         /// <param name="objHttpMesg">The object HTTP mesg.</param>
         /// <returns>GetCodeRelationship.</returns>
-        [Route("", Name = "nccistatemappings")]
+        [Route("", Name = "nccistatemappings_view")]
         [HttpGet]
         [ModuleAuthorize(permissionType: "view")]
         public IActionResult GetNCCIStateMappings()
         {
             HalResponse<CodeRelationship> objCodeRelationship = NcciStateHelper.GetNCCIStateMappings(this.UserLogin, this.Configuration, this.ConnectionStrings, this.HttpContextAccessor, this.Request, this.ncciStateManagersAdaptor);
+            objCodeRelationship.Embedded.Options = this.CreateAccessLinks("nccistatemappings");
             return this.Ok(objCodeRelationship);
         }
 
@@ -116,12 +117,12 @@ namespace UtilitiesAPI.Controllers
         /// </summary>
         /// <param name="objCodeRelationshipModel">objCodeRelationshipModel.</param>
         /// <returns>CodeRelationshipModel.</returns>
-        [Route("", Name = "nccistatemappings_create")]
+        [Route("", Name = "nccistatemappings_update")]
         [HttpPost]
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult AddCodeRelationship(CodeRelationshipModel objCodeRelationshipModel)
         {
-            CodeRelationshipModel ncciAddCodeRelationship = NcciStateHelper.AddCodeRelationship(this.UserLogin, this.Configuration, this.ConnectionStrings, this.ncciStateManagersAdaptor, objCodeRelationshipModel);
+            CodeRelationshipModel ncciAddCodeRelationship = NcciStateHelper.AddCodeRelationship(this.UserLogin, this.Configuration, this.ConnectionStrings, this.ncciStateManagersAdaptor, objCodeRelationshipModel, this.Request);
             return this.Ok(ncciAddCodeRelationship);
         }
 
@@ -130,7 +131,7 @@ namespace UtilitiesAPI.Controllers
         /// </summary>
         /// <param name="objCodeRelationshipModel">objCodeRelationshipModel.</param>
         /// <returns>True/False.</returns>
-        [Route("", Name = "nccistatemappings_update")]
+        [Route("", Name = "nccistatemappings_edit")]
         [HttpPut]
         [ModuleAuthorize(permissionType: "update")]
         public IActionResult UpdateCodeRelationship(CodeRelationshipModel objCodeRelationshipModel)
