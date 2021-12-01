@@ -256,7 +256,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
           this.claimsForm.get('sendAdjusterDiaryFlag').setValue(this.diaryStepDetails.sendDiariesTo.adjAssig);
           this.claimsForm.get('sendSupervisorDiaryFlag').setValue(this.diaryStepDetails.sendDiariesTo.adjAssigSupervisor);
 	      this.claimsForm.get('eventSuppUser').setValue(this.diaryStepDetails.sendDiariesTo.eventSuppUser);
-          this.claimsForm.get('suppEventFields').setValue(this.diaryStepDetails.sendDiariesTo.suppField.selectedid);
+          this.claimsForm.get('suppEventFields').setValue(this.diaryStepDetails.sendDiariesTo.suppField.selectedid != '' ? this.diaryStepDetails.sendDiariesTo.suppField.selectedid : 0);
           this.claimsForm.get('totalTasktime').setValue(this.diaryStepDetails.estTime);
  		  this.claimsForm.get('selectedInterval').setValue(this.diaryStepDetails.minsHrs);
  		  this.claimsForm.get('billableDiaryTime').setValue(this.diaryStepDetails.timeAssoFlag);
@@ -448,7 +448,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
       this.popupVisible = true;
 	  
 	if (this.rowData.filterType == 0 || this.rowData.filterType == 3 || this.rowData.filterType == 5) {
-      let filterValue = this.rowData.data != null ? this.rowData.data : this.rowData.defValue;
+      let filterValue = (this.rowData.data != null && this.rowData.data != '')  ? this.rowData.data : this.rowData.defValue;
       
       this.claimsForm.controls.filterTypeName.setValue(filterValue);
 	
@@ -755,7 +755,9 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
   this.claimsForm.get('diaryTemplateName').setValue(diaryTemplateName);
   this.claimsForm.get('eventSuppplementalName').setValue(entityName);
   this.claimsForm.get('workActivityList').setValue(this.selectedDiaryWorkActivityList);
-
+  
+  this.claimsForm.get('selectedFilterListObject').setValue(this.selectedFilterList);
+  
   const setting = this.claimsForm.getRawValue();
 	
 		this.helper.SaveDiary(setting)
@@ -778,6 +780,15 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
   saveFieldProperty = (rowData, value) => {
     if (rowData.filterType == 0 || rowData.filterType == 3 || rowData.filterType == 5) {
 		rowData.data = value;
+	}
+	if (rowData.filterType == 2) {
+		let selectedFilter = '';
+		if(this.selectedDiaryFilterList.length > 0){
+			selectedFilter = "," + this.selectedDiaryFilterList.map(function (a) { return a.value; }).join(",").toString()+ ',';
+			
+		}
+		rowData.data = selectedFilter;
+		rowData.defValue = selectedFilter;   
 	}
     this.popupVisible = false; 
   }

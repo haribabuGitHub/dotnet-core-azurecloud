@@ -350,16 +350,21 @@ namespace Utilities.API.Helpers.AutoDiary
         /// <param name="autoDiaryInput">The autoDiary Input.</param>
         private static void FillStep2(XmlDocument autoDiaryDoc, AutoDiaryInput autoDiaryInput)
         {
-            XmlNode selectedFiltersNode = autoDiaryDoc.SelectSingleNode("DiaryWizard/Filters/SelectedFilters");
-            XmlDocument hdnSelectedFiltersDoc = new XmlDocument();
-            if (!string.IsNullOrEmpty(autoDiaryInput.SelectedFiltersNode))
+            XmlElement objSelFltrs = (XmlElement)autoDiaryDoc.SelectSingleNode("//Filters/SelectedFilters");
+            for (int iCtr = 0; iCtr <= autoDiaryInput.SelectedFilterListObject.Count - 1; iCtr++)
             {
-                hdnSelectedFiltersDoc.LoadXml(autoDiaryInput.SelectedFiltersNode);
+                XmlElement objNewElm = autoDiaryDoc.CreateElement("level");
+                objNewElm.SetAttribute("id", autoDiaryInput.SelectedFilterListObject[iCtr].Id.ToString());
+                objNewElm.SetAttribute("templateid", autoDiaryInput.SelectedFilterListObject[iCtr].Templateid.ToString());
+                objNewElm.SetAttribute("name", autoDiaryInput.SelectedFilterListObject[iCtr].Name.ToString());
+                objNewElm.SetAttribute("number", autoDiaryInput.SelectedFilterListObject[iCtr].Data != null ? autoDiaryInput.SelectedFilterListObject[iCtr].Data.ToString() : string.Empty);
+                objNewElm.SetAttribute("data", autoDiaryInput.SelectedFilterListObject[iCtr].Data != null ? autoDiaryInput.SelectedFilterListObject[iCtr].Data.ToString() : string.Empty);
+                objNewElm.SetAttribute("SQLFill", autoDiaryInput.SelectedFilterListObject[iCtr].SQLFill.ToString());
+                objNewElm.SetAttribute("FilterType", autoDiaryInput.SelectedFilterListObject[iCtr].FilterType.ToString());
+                objNewElm.SetAttribute("DefValue", autoDiaryInput.SelectedFilterListObject[iCtr].DefValue.ToString());
+                objNewElm.SetAttribute("Database", autoDiaryInput.SelectedFilterListObject[iCtr].Database.ToString());
 
-                //// hdnSelectedFiltersDoc.LoadXml(AppHelper.HTMLCustomDecode(SelectedFiltersNode.Value));
-                XmlNode hdnSelectedNode = hdnSelectedFiltersDoc.SelectSingleNode("SelectedFilters");
-
-                selectedFiltersNode.InnerXml = hdnSelectedNode.InnerXml;
+                objSelFltrs.AppendChild(objNewElm);
             }
         }
 
