@@ -11,7 +11,6 @@ namespace DataAnalytics.Application.Models
     /// </summary>
     public class ExtractToolsOptionset
     {
-        public List<AdditionalSetting> additionalSetting { get; set; }
         /// <summary>
         /// Gets or sets the OptionsetField Module Name
         /// </summary>
@@ -27,11 +26,5 @@ namespace DataAnalytics.Application.Models
     {
         public string FieldLink { get; set; }
         public bool visible { get; set; }
-    }
-
-    public class AdditionalSetting
-    {
-        public string Key { get; set; }
-        public string Value { get; set; }
     }
 }
