@@ -359,6 +359,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                             new Codes { Id = Convert.ToInt32(q["CODE1"]), Desc = Convert.ToString(q["CODE_DESC"]) },
                         };
                     codeRelationshipModel.PrimaryCodeIds = list;
+                    codeRelationshipModel.AllState = Globalization.GetString("CodeRelationshipController.GetCodeRelationshipData.AllState", this.clientId, this.objUserLogin.objUser.NlsCode.ToString()) == Convert.ToString(q["STATE_NAME"]);
                     codeRelationshipModel.SecondaryCodeDesc = Convert.ToString(q["STATE_NAME"]);
                     codeRelationshipModel.EffectiveDate = Convert.ToString(q["EFFECTIVE_DATE"]);
                     codeRelationshipModel.ExpirationDate = Convert.ToString(q["EXPIRATION_DATE"]);

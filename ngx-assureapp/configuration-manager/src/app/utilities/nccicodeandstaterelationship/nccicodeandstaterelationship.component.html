@@ -29,7 +29,7 @@
               </dxc-select>
             </div>
             <div class="card card-content-align card-coderel">
-              <dxc-crud-table #crudgridcomponent formControlName="ncci" [columns]="columns"
+              <dxc-crud-table #crudgridcomponent formControlName="ncci" [columns]="columns" [formatColumns]="formatColumns"
               dataNodeName="ncci" [editableColumns]="upsertFields" [gridToolbar]="gridToolbarList"
                [parentForm]="claimsForm" uniqueIdentifier="rowId" [rowSelection]="'multi'"
               [resource]="message" (formControlUpdater)="formControlUpdater($event)">

@@ -65,6 +65,16 @@ export class NccicodeandstaterelationshipComponent implements OnInit {
   gridToolbarList: List<Button>;
   columns: Array<string>;
   getRelationsipTypesSubscription: Subscription;
+  formatColumns = {
+    "effectiveDate": {
+      "type": "date",
+      "format": "mm/dd/yyyy"
+    },
+    "expirationDate": {
+      "type": "date",
+      "format": "mm/dd/yyyy"
+    }
+  }
   constructor(private fb: FormBuilder,
     private helper: NcciAndStateRelationshipService,
     private messageService: MessageService,
@@ -106,10 +116,20 @@ export class NccicodeandstaterelationshipComponent implements OnInit {
     this.bindControl(response);
     });
 
+    if (this.config.configservice && this.config.configservice.Settings && this.config.configservice.Settings.userlocal) {
+      this.formatColumns.effectiveDate.format = this.config.configservice.Settings.userlocal["dateFormat"];
+      this.formatColumns.expirationDate.format = this.config.configservice.Settings.userlocal["dateFormat"];
+    }
+
+    this.effectiveDateField.format = this.config.configservice.Settings.userlocal["dateFormat"];
+    this.expirationDateField.format = this.config.configservice.Settings.userlocal["dateFormat"];
+
     this.upsertFields= List([
+      this.primaryCodeDescMultiField,  
       this.primaryCodeDescSingleField,  
-      this.primaryAllStateField,  
-      this.secondaryCodeDescMultiField,   
+      this.primaryAllStateField,
+      this.secondaryCodeDescSingleField,   
+      this.secondaryCodeDescMultiField, 
       this.effectiveDateField,
       this.expirationDateField,
     ]);
@@ -147,23 +167,31 @@ export class NccicodeandstaterelationshipComponent implements OnInit {
   onSelectedRelationSubTypeChange(id){
     if(id != this.initialRelationTypeSubId)
     {
-      this.upsertFields= List([
-        this.primaryCodeDescMultiField,  
-        this.secondaryCodeDescSingleField,   
-        this.effectiveDateField,
-        this.expirationDateField,
-      ]);
+      this.primaryCodeDescSingleField.visible = false;
+      this.primaryAllStateField.visible = false;  
+      this.secondaryCodeDescMultiField.visible = false;
+      this.primaryCodeDescMultiField.visible = true;
+      this.secondaryCodeDescSingleField.visible = true;
+      this.secondaryCodeDescSingleField.disabled = false;
     }
     else
     {
-      this.upsertFields= List([
-        this.primaryCodeDescSingleField,  
-        this.primaryAllStateField,  
-        this.secondaryCodeDescMultiField,   
-        this.effectiveDateField,
-        this.expirationDateField,
-      ]);
+      this.primaryCodeDescMultiField.visible = false;
+      this.secondaryCodeDescSingleField.visible = false;
+      this.primaryCodeDescSingleField.visible = true;
+      this.primaryAllStateField.disabled = false;
+      this.primaryAllStateField.visible = true;  
+      this.secondaryCodeDescMultiField.visible = true;
     }
+    this.upsertFields= List([
+      this.primaryCodeDescMultiField,  
+      this.primaryCodeDescSingleField,  
+      this.primaryAllStateField,
+      this.secondaryCodeDescSingleField,   
+      this.secondaryCodeDescMultiField, 
+      this.effectiveDateField,
+      this.expirationDateField,
+    ]);
     this.claimsForm.get('relationTypeSubId').setValue(id);
   };
 
@@ -175,16 +203,33 @@ export class NccicodeandstaterelationshipComponent implements OnInit {
       case EAction.ADD:
         this.claimsForm.markAsPristine();
         this.claimsForm.markAsUntouched();
-        this.messageService.Success("Saved Successfully");
+        this.messageService.Success(this.resources.saveSuccess.description);
         this.getRelationsipTypesSubscription = this.helper.getRelationTypes().subscribe((response) =>{
         this.bindControl(response);});
         this.claimsForm.get('relationTypeSubId').setValue(this.initialRelationTypeSubId);
         this.onSelectedRelationSubTypeChange(this.initialRelationTypeSubId);
           break;
         case EAction.EDIT:
+          this.primaryCodeDescMultiField.visible = false;
+          this.secondaryCodeDescMultiField.visible =false;
+          this.primaryCodeDescSingleField.visible =true; 
+          this.secondaryCodeDescSingleField.visible = true; 
+          if(obj.data.allState == true)
+          {
+            this.primaryAllStateField.visible = true;
+            this.primaryAllStateField.disabled = true;
+            this.secondaryCodeDescSingleField.disabled = true;
+          }
+          else
+          {
+            this.primaryAllStateField.visible = false;
+          }
           this.upsertFields= List([
+            this.primaryCodeDescMultiField,  
             this.primaryCodeDescSingleField,  
+            this.primaryAllStateField,
             this.secondaryCodeDescSingleField,   
+            this.secondaryCodeDescMultiField, 
             this.effectiveDateField,
             this.expirationDateField,
           ]);
@@ -202,23 +247,27 @@ export class NccicodeandstaterelationshipComponent implements OnInit {
       case EAction.BEFORESAVE:
         this.validate(form, obj.error);
       break;   
+      case EAction.ONPANELCLOSE:
+        this.claimsForm.get('relationTypeSubId').setValue(this.initialRelationTypeSubId);
+        this.onSelectedRelationSubTypeChange(this.initialRelationTypeSubId);
+        break;
     }
   };
 
   validate(form: FormGroup, error: { isError: boolean, msg: string }) {
-    if (Object.keys(form.value[this.primaryCodeDescMultiField.name])?.length == 0) {
+    if (Object.keys(form.value[this.primaryCodeDescMultiField.name])?.length == 0 && this.primaryCodeDescMultiField.visible == true) {
       error.isError = true;
       error.msg = this.resources.lblprimaryCodeDescReq.description;
     }
-    else if (Object.keys(form.value[this.secondaryCodeDescSingleField.name])?.length == 0) {
+    else if (Object.keys(form.value[this.secondaryCodeDescSingleField.name])?.length == 0 && this.secondaryCodeDescSingleField.visible == true) {
       error.isError = true;
       error.msg = this.resources.lblsecondaryCodeDescReq.description;
     }
-    else if (Object.keys(form.value[this.primaryCodeDescSingleField.name])?.length == 0) {
+    else if (Object.keys(form.value[this.primaryCodeDescSingleField.name])?.length == 0 && this.primaryCodeDescSingleField.visible == true) {
       error.isError = true;
       error.msg = this.resources.lblprimaryCodeDescReq.description;
     }
-    else if (Object.keys(form.value[this.secondaryCodeDescMultiField.name])?.length == 0 && form.value.allState == false) {
+    else if (Object.keys(form.value[this.secondaryCodeDescMultiField.name])?.length == 0 && form.value.allState == false && this.secondaryCodeDescMultiField.visible == true) {
       error.isError = true;
       error.msg = this.resources.lblsecondaryCodeDescReq.description;
     }
@@ -234,7 +283,7 @@ export class NccicodeandstaterelationshipComponent implements OnInit {
     readonly: false,
     label: 'primaryCodeDesc',
     style: '',
-    visible: true,
+    visible: false,
     required: true,
     name: 'primaryCodeIds',
     valueProperty: 'primaryCodeIds',
@@ -252,7 +301,7 @@ export class NccicodeandstaterelationshipComponent implements OnInit {
     readonly: false,
     label: 'secondaryCodeDesc',
     style: '',
-    visible: true,
+    visible: false,
     required: true,
     name: 'secondaryCodeId',
     valueProperty: 'secondaryCodeId',
@@ -352,7 +401,7 @@ export class NccicodeandstaterelationshipComponent implements OnInit {
     name: 'effectiveDate',
     fieldType: EFieldsType.dxcDate,
     invalid: false,
-    format:'yyyy/MM/dd',
+    format:'MM/dd/yyyy',
     iconSrc:'assets/calendar.svg'
   };
 
@@ -370,7 +419,7 @@ export class NccicodeandstaterelationshipComponent implements OnInit {
     name: 'expirationDate',
     fieldType: EFieldsType.dxcDate,
     invalid: false,
-    format:'yyyy/MM/dd',
+    format:'MM/dd/yyyy',
     iconSrc:'assets/calendar.svg'
   };
 
