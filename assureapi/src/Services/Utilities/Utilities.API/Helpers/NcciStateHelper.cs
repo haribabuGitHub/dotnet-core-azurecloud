@@ -488,14 +488,14 @@ namespace Utilities.API.Helpers
             StringBuilder sXml = new StringBuilder("<form name='CodeRelationshipModel' title='Ncci'>");
             sXml = sXml.Append("<group name='CodeRelationshipModel' title='Ncci'>");
             sXml = sXml.Append("<displaycolumn>");
-            sXml = sXml.Append("<control name='RowId'>" + objCodeRelationshipModel.RowId.ToString() + " </control>");
-            sXml = sXml.Append("<control name='RelationshipTypeId'>" + relationshipTypeId + " </control>");
+            sXml = sXml.Append("<control name='RowId'>" + objCodeRelationshipModel.RowId.ToString() + "</control>");
+            sXml = sXml.Append("<control name='RelationshipTypeId'>" + relationshipTypeId + "</control>");
             sXml.Append("<control name = 'PrimaryCodeId' codeid ='" + objCodeRelationshipModel.PrimaryCode + @"' type = 'code' ></control>");
             sXml.Append("<control name = 'SecondaryCodeId' codeid ='" + objCodeRelationshipModel.SecondaryCode + @"' type = 'code' ></control>");
             sXml = sXml.Append("<control name='SecondaryToPrimary'>" + objCodeRelationshipModel.SecondaryToPrimary.ToString() + "</control>");
             sXml = sXml.Append("<control name='AllStateFlag'>" + objCodeRelationshipModel.AllState.ToString() + "</control>");
-            sXml = sXml.Append("<control name='EffectiveDate'>" + objCodeRelationshipModel.EffectiveDate + " </control>");
-            sXml = sXml.Append("<control name='ExpirationDate'>" + objCodeRelationshipModel.ExpirationDate + " </control>");
+            sXml = sXml.Append("<control name='EffectiveDate'>" + objCodeRelationshipModel.EffectiveDate + "</control>");
+            sXml = sXml.Append("<control name='ExpirationDate'>" + objCodeRelationshipModel.ExpirationDate + "</control>");
             sXml = sXml.Append("</displaycolumn>");
             sXml = sXml.Append("</group></form>");
 

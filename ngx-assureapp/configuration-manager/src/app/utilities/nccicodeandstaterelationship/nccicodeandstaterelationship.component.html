@@ -8,7 +8,8 @@
     <div class="form-group" [formGroup]="claimsForm">
         <div class="card-body card-body-display card-body-main-content">
           <div class="col-md-12 col-xl-12 mb-4 card-body-right-content">
-            <div class="col-md-3 col-xl-3 dd-cr-wdh card-body-padding">
+            <div class="col-md-12 col-xl-12  d-flex dd-cr-wdh card-body-padding">
+              <div class= "col-md-3 col-xl-3 d-block dd-cr-wdh card-body-padding">
               <dxc-label tabindex="0" [text]="'Relationship Type'" id="lbl_RelationshipSubType">
               </dxc-label>
               <dxc-select arialabelledby="lbl_relationshipSubType" id="relationshipSubType" sizes="fitContent" margin="small"
@@ -17,8 +18,9 @@
                 value="{{relationType.value}}" label="{{relationType.label}}">
               </dxc-select-option>
               </dxc-select>
-
-              <dxc-label tabindex="0" [text]="'Relationship Sub Type'" id="lbl_RelationshipSubType">
+              </div>
+              <div class= "col-md-3 col-xl-3 d-block dd-cr-wdh card-body-padding">
+                <dxc-label tabindex="0" [text]="'Relationship Sub Type'" id="lbl_RelationshipSubType">
               </dxc-label>
               <dxc-select arialabelledby="lbl_relationshipSubType" id="relationshipSubType" sizes="fitContent" margin="small"
                   (onChange)='onSelectedRelationSubTypeChange($event)'
@@ -27,6 +29,7 @@
                 value="{{relationSubType.value}}" label="{{relationSubType.label}}">
               </dxc-select-option>
               </dxc-select>
+              </div>
             </div>
             <div class="card card-content-align card-coderel">
               <dxc-crud-table #crudgridcomponent formControlName="ncci" [columns]="columns" [formatColumns]="formatColumns"
