@@ -68,11 +68,11 @@ export class NccicodeandstaterelationshipComponent implements OnInit {
   formatColumns = {
     "effectiveDate": {
       "type": "date",
-      "format": "mm/dd/yyyy"
+      "format": "MM/dd/yyyy"
     },
     "expirationDate": {
       "type": "date",
-      "format": "mm/dd/yyyy"
+      "format": "MM/dd/yyyy"
     }
   }
   constructor(private fb: FormBuilder,
@@ -121,8 +121,8 @@ export class NccicodeandstaterelationshipComponent implements OnInit {
       this.formatColumns.expirationDate.format = this.config.configservice.Settings.userlocal["dateFormat"];
     }
 
-    this.effectiveDateField.format = this.config.configservice.Settings.userlocal["dateFormat"];
-    this.expirationDateField.format = this.config.configservice.Settings.userlocal["dateFormat"];
+    this.effectiveDateField.format = this.formatColumns.effectiveDate.format;
+    this.expirationDateField.format = this.formatColumns.expirationDate.format;
 
     this.upsertFields= List([
       this.primaryCodeDescMultiField,  
