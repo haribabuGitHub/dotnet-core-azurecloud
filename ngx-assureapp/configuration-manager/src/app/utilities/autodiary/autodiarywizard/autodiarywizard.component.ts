@@ -458,6 +458,11 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
       this.claimsForm.controls.filterFlag.setValue(this.rowData.defValue);
 	
     }
+	if (this.rowData.filterType == 6) {
+
+      this.popupVisible = false;
+	
+    }
 	if (this.rowData.filterType == 2) {
        
 	  	this.helper.GetDiaryFilters(this.rowData)
@@ -556,8 +561,22 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
         return typecode.id == this.claimsForm.controls.availableFilters.value[i];
       });
       if (itm.length > 0) {
-		this.editProperty(itm[0]);
-        
+		if(itm[0].filterType != 6)  
+		{
+			this.editProperty(itm[0]);
+		}
+		else
+		{
+    let filterObject = this.selectedFilterList.filter(element => element.id == itm[0].id);
+	if(filterObject.length == 0)
+	{
+		this.selectedFilterList.push(itm[0]);
+    
+	}
+    this.availableStepFilters = this.availableStepFilters.filter(item => item.id !== itm[0].id);
+
+		}
+		
         this.claimsForm.markAsTouched();
         this.claimsForm.markAsDirty();
       }
