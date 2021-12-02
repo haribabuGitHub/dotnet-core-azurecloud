@@ -366,6 +366,11 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
 
         else {
 	      this.availableStepFilters = this.diaryStepDetails.filters.avlFilters.level.filter((x) => x.templateid == this.claimsForm.value.diaryTemplate);
+          
+		  if(this.diaryId == 0 && this.selectedFilterList.length > 0 && this.selectedFilterList.filter((x) => x.templateid != this.claimsForm.value.diaryTemplate))
+		  {
+			 this.selectedFilterList = [];  
+		  }
           if(this.diaryId > 0)
 		  {
 			  this.selectedFilterList = this.diaryStepDetails.filters.selectedFilters.level;
