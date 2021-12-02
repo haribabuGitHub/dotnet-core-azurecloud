@@ -69,7 +69,8 @@ export class OshaReportComponent implements OnInit, OnDestroy {
     this.oshareportsDeleteRequest.url = this.helper.getUtilityPath('oshareportsqueue/{jobId}');
     this.formatColumns = {
       'jobName': {
-        'type': 'link'
+        'type': 'button',
+        'class':'crudLinkBtn'
       },
       'jobStatus': {
         "type": "safe",

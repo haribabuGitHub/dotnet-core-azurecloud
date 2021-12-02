@@ -280,15 +280,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             FileStorageManager objFileStorage = new FileStorageManager(m_DocPathType, sGlobalDocpath, clientId, configKeys, connectionstringkeys);
             sFileName = p_objXmlDocIn.SelectSingleNode("//FileName").InnerText;
-            if (File.Exists(Path.Combine(sGlobalDocpath, sFileName)))
-            {
-                Task<MemoryStream> obj_mstream;
-                MemoryStream memoryStream;
-                obj_mstream = objFileStorage.RetrieveFile(sFileName);
-                memoryStream = obj_mstream.Result;
-                p_objDocOut.ReportName = sFileName;
-                p_objDocOut.Reportbase64 = Convert.ToBase64String(memoryStream.ToArray());
-            }
+            Task<MemoryStream> obj_mstream;
+            MemoryStream memoryStream;
+            obj_mstream = objFileStorage.RetrieveFile(sFileName);
+            memoryStream = obj_mstream.Result;
+            p_objDocOut.ReportName = sFileName;
+            p_objDocOut.Reportbase64 = Convert.ToBase64String(memoryStream.ToArray());
+
             return true;
         }
 
