@@ -544,7 +544,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
     MoveIntoSelFilters() {
     for (var i = 0; i <= this.claimsForm.controls.avlDiaryFilters.value.length - 1; i++) {
       var itm = this.autoDiaryFilterList.filter((typecode) => {
-        return typecode.id == this.claimsForm.controls.avlDiaryFilters.value[i];
+        return typecode.value == this.claimsForm.controls.avlDiaryFilters.value[i];
       });
       if (itm.length > 0) {
         this.selectedDiaryWorkActivityList.push(itm[0]);
@@ -646,7 +646,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
     var chvalue = this.claimsForm.controls.selDiaryFilters.value;
     for (var i = 0; i <= chvalue.length - 1; i++) {
       var itm = this.selectedDiaryFilterList.filter((typecode) => {
-        return typecode.id == chvalue[i];
+        return typecode.value == chvalue[i];
       });
       if (itm.length > 0) {
         this.autoDiaryFilterList.push(itm[0]);

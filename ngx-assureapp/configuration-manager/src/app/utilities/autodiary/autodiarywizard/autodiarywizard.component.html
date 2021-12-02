@@ -716,7 +716,7 @@
                             title="{{resources | resource: 'btnMoveAll'}}">&#60;&#60;</button> </div>
                          <select attr.aria-labelledby="lbl_selDiaryFilters" formControlName="selDiaryFilters"
                           multiple="multiple" (keydown.enter)="MoveIntoAvlFilters()"
-                          (keydown.arrowright)="MoveIntoAvlFilters()" id="bootstrap-duallistbox-nonselected-list_1"
+                          (keydown.arrowleft)="MoveIntoAvlFilters()" id="bootstrap-duallistbox-nonselected-list_1"
                           name="_helper1" class="step-style">
                           <option class="pl-2 pt-2" *ngFor="let diarydata of selectedDiaryFilterList" 
                             (click)="movetoAvlFilters(diarydata)" [value]="diarydata.value">
