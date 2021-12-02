@@ -110,6 +110,8 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
   selectedUser: any;
   selectedFieldRow: any;
   moveAllButton: any;
+  availableFieldLabel: any;
+  selectedFieldLabel: any;
   availableFieldDescription: any;
   searchFieldDescription: any;
   displayFieldDescription: any;
@@ -143,6 +145,8 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
       .subscribe((response: any) => {
         this.resources = response._embedded.pageResources;
         this.moveAllButton = this.resources.btnMoveAll?.description;
+		this.availableFieldLabel = this.resources.lblAvailable?.description;
+		this.selectedFieldLabel = this.resources.lblSelected?.description;
         this.availableFieldDescription = this.resources.lblAvailFilter?.description;
         this.searchFieldDescription = this.resources.lblSelectedFilter?.description;
         this.displayFieldDescription = this.resources.lblAvailActivities?.description;
@@ -362,6 +366,11 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
 
         else {
 	      this.availableStepFilters = this.diaryStepDetails.filters.avlFilters.level.filter((x) => x.templateid == this.claimsForm.value.diaryTemplate);
+          
+		  if(this.diaryId == 0 && this.selectedFilterList.length > 0 && this.selectedFilterList.filter((x) => x.templateid != this.claimsForm.value.diaryTemplate))
+		  {
+			 this.selectedFilterList = [];  
+		  }
           if(this.diaryId > 0)
 		  {
 			  this.selectedFilterList = this.diaryStepDetails.filters.selectedFilters.level;
@@ -775,6 +784,11 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
 
 
   submit = ($event) => {
+  if(this.selectedFilterList.length == 0)
+	{
+		 this.messageService.Error(this.resources.alertSaveFilter?.description);
+          return false;
+	}
   let diaryTemplateName = this.diaryTemplateList.filter((x) => x.value == this.claimsForm.value.diaryTemplate)[0].name;
   let entityName = "";
   if(this.claimsForm.value.suppEventFields != null)
