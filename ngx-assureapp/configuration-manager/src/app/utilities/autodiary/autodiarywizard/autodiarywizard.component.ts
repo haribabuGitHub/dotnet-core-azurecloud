@@ -471,7 +471,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
     }
     }
     else {
-      this.messageService.Error(this.resources.SelectFieldToView?.description);
+      this.messageService.Error(this.resources.selectFieldToView?.description);
       return;
     }
 
@@ -484,7 +484,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
       this.MoveIntoSelectedFilters();
     }
     else {
-      this.messageService.Error(this.resources.SelectFieldToView?.description);
+      this.messageService.Error(this.resources.selectFieldToView?.description);
       return;
     }
   }
@@ -606,7 +606,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
       this.MoveIntoAvailableFilters();
     }
     else {
-     this.messageService.Error(this.resources.SelectFieldToView?.description);
+     this.messageService.Error(this.resources.selectFieldToView?.description);
       return;
     }
   }
