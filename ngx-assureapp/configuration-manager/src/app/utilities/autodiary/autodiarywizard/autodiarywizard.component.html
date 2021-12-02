@@ -688,7 +688,7 @@
               <div>
 			  						 <div class="form-row">
                           <div class="col-md-6 mb-3 form-group">
-                            <dxc-label id="lbl_avlDiaryFilters" [text]="rowData.name">
+                            <dxc-label id="lbl_avlDiaryFilters" [text]="availableFieldLabel + ' ' + rowData.name">
                             </dxc-label>
                             <div>
                         <div class="btn-group buttons w-100">
@@ -706,7 +706,7 @@
                       </div>
                           </div>
                           <div class="col-md-6 mb-3 form-group">
-                            <dxc-label id="lbl_selDiaryFilters" [text]="rowData.name">
+                            <dxc-label id="lbl_selDiaryFilters" [text]="selectedFieldLabel + ' ' + rowData.name">
                             </dxc-label>
                         <div>
 					  
