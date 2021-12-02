@@ -517,16 +517,10 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
   }
   
     moveAllToSelDiaryFilters() {
-    var chvalue = this.claimsForm.controls.avlDiaryFilters.value;
-    if (chvalue != null && chvalue.length > 0) {
-      this.MoveIntoSelFilters();
-    }
-    else {
-      this.selectedDiaryFilterList.push(...this.autoDiaryFilterList);
+    this.selectedDiaryFilterList.push(...this.autoDiaryFilterList);
       this.claimsForm.markAsTouched();
       this.claimsForm.markAsDirty();
       this.autoDiaryFilterList.length = 0;
-    }
   }
 
   MoveIntoSelectedActivities() {
@@ -612,20 +606,11 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
   }
   
     moveAllToAvlFilters() {
-    var chvalue = this.claimsForm.controls.selDiaryFilters.value;
-    if (chvalue != null && chvalue.length > 0) {
-      this.MoveIntoAvlFilters();
-    }
-    else {
-      for (let itm of this.selectedDiaryFilterList) {
-        if (itm.value > 0) {
-          this.autoDiaryFilterList.push(itm);
-        }
-      }
+    this.autoDiaryFilterList.push(...this.selectedDiaryFilterList);
       this.claimsForm.markAsTouched();
       this.claimsForm.markAsDirty();
       this.selectedDiaryFilterList.length = 0;
-    }
+    
   }
 
   moveAllToAvailableFilters() {
