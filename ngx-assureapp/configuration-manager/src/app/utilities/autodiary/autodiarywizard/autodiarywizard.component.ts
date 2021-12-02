@@ -483,12 +483,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
     if (chvalue != null && chvalue.length > 0) {
       this.MoveIntoSelectedFilters();
     }
-    else {
-      this.selectedFilterList.push(...this.availableStepFilters);
-      this.claimsForm.markAsTouched();
-      this.claimsForm.markAsDirty();
-      this.availableStepFilters.length = 0;
-    }
+    
   }
 
   moveAllToSelectedActivities() {
@@ -558,8 +553,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
         return typecode.id == this.claimsForm.controls.availableFilters.value[i];
       });
       if (itm.length > 0) {
-        this.selectedFilterList.push(itm[0]);
-        this.availableStepFilters = this.availableStepFilters.filter(item => item !== itm[0]);
+		this.editProperty(itm[0]);
         
         this.claimsForm.markAsTouched();
         this.claimsForm.markAsDirty();
@@ -608,12 +602,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
     if (chvalue != null && chvalue.length > 0) {
       this.MoveIntoAvailableFilters();
     }
-    else {
-      this.availableStepFilters.push(...this.selectedFilterList);
-      this.claimsForm.markAsTouched();
-      this.claimsForm.markAsDirty();
-      this.selectedFilterList.length = 0;
-    }
+    
   }
 
   MoveIntoAvailableActivities() {
@@ -658,9 +647,10 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
         return typecode.id == this.claimsForm.controls.selectedFilters.value[i];
       });
       if (itm.length > 0) {
+		itm[0].data = ""; 
         this.availableStepFilters.push(itm[0]);
-        this.selectedFilterList = this.selectedFilterList.filter(item => item !== itm[0]);
-        
+        this.selectedFilterList = this.selectedFilterList.filter(item => item.id !== itm[0].id);
+         
         this.claimsForm.markAsTouched();
         this.claimsForm.markAsDirty();
       }
@@ -733,6 +723,20 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
     this.claimsForm.markAsDirty();
     this.selectedFieldRow = data;
   }
+  
+   getSelectedFiltersRowData(data: any): void {
+    this.claimsForm.markAsDirty();
+    this.selectedFieldRow = data;
+  }
+  
+    getSelectedFiltersRow() {
+    var selectedRow = this.claimsForm.controls.availableFilters.value;
+    var item = this.availableStepFilters.filter((x) => x.id == selectedRow[0]);
+    this.selectedFieldRow = item[0];
+    this.claimsForm.markAsTouched();
+    this.claimsForm.markAsDirty();
+
+  }
 
   getAvailableFiltersRow() {
     var selectedRow = this.claimsForm.controls.selectedFilters.value;
@@ -792,6 +796,14 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
 		rowData.defValue = selectedFilter;   
 	}
     this.popupVisible = false; 
+	let filterObject = this.selectedFilterList.filter(element => element.id == rowData.id);
+	if(filterObject.length == 0)
+	{
+		this.selectedFilterList.push(rowData);
+    
+	}
+    this.availableStepFilters = this.availableStepFilters.filter(item => item.id !== rowData.id);
+
   }
 
 

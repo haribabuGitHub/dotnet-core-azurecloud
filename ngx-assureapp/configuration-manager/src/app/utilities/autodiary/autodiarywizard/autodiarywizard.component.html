@@ -105,14 +105,14 @@
                 <div class="btn-group buttons w-100 pt-5">
                   <button type="button" attr.aria-label="{{moveAllButton + availableFieldDescription}}"
                     class="btn moveall btn-outline-secondary btn-movetosearch"
-                    title="{{resources | resource: 'btnMoveAll'}}" (click)="moveAllToSelectedFilters()">&#62;&#62;</button>
+                    title="{{resources | resource: 'btnMoveAll'}}" (click)="moveAllToSelectedFilters()">&#62;</button>
                 </div>
                 <select attr.aria-labelledby="lbl_availableFilters" formControlName="availableFilters"
-                  multiple="multiple" (keydown.enter)="MoveIntoSelectedFilters()"
-                  (keydown.arrowright)="MoveIntoSelectedFilters()" id="bootstrap-duallistbox-nonselected-list_1"
+                  multiple="multiple" (keydown.enter)="getSelectedFiltersRow()"
+                  (keydown.arrowright)="getSelectedFiltersRow()" id="bootstrap-duallistbox-nonselected-list_1"
                   name="_helper1" class="step-style">
                   <option class="pl-2 pt-2" *ngFor="let data of availableStepFilters"
-                    (click)="movetoSelectedFilters(data)" [value]="data.id">
+                    (click)="getSelectedFiltersRowData(data)" [value]="data.id">
                     {{data.name}}</option>
                 </select>
               </div>
@@ -138,7 +138,7 @@
                 <div class="btn-group buttons w-100 pt-2">
                   <button type="button" attr.aria-label="{{moveAllButton + searchFieldDescription}}"
                     class="btn moveall btn-outline-secondary btn-movetosearch" (click)="moveAllToAvailableFilters()"
-                    title="{{resources | resource: 'btnMoveAll'}}">&#60;&#60;</button> </div>
+                    title="{{resources | resource: 'btnMoveAll'}}">&#60;</button> </div>
                 <select attr.aria-labelledby="lbl_selectedFilters" formControlName="selectedFilters" multiple="multiple"
                   (keydown.enter)="getAvailableFiltersRow()" (keydown.arrowleft)="getAvailableFiltersRow()"
                   id="bootstrap-duallistbox-nonselected-list_1" name="_helper1" class="step-style">
