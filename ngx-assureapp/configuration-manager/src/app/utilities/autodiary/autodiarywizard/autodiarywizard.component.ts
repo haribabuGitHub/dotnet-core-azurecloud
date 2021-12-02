@@ -471,7 +471,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
     }
     }
     else {
-      this.messageService.Error(this.resources.SelectFieldToViewProp?.description);
+      this.messageService.Error(this.resources.selectFieldToView?.description);
       return;
     }
 
@@ -480,10 +480,13 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
 
   moveAllToSelectedFilters() {
     var chvalue = this.claimsForm.controls.availableFilters.value;
-    if (chvalue != null && chvalue.length > 0) {
+    if (chvalue != null && chvalue.length == 1) {
       this.MoveIntoSelectedFilters();
     }
-    
+    else {
+      this.messageService.Error(this.resources.selectFieldToView?.description);
+      return;
+    }
   }
 
   moveAllToSelectedActivities() {
@@ -599,10 +602,13 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
 
   moveAllToAvailableFilters() {
     var chvalue = this.claimsForm.controls.selectedFilters.value;
-    if (chvalue != null && chvalue.length > 0) {
+    if (chvalue != null && chvalue.length == 1) {
       this.MoveIntoAvailableFilters();
     }
-    
+    else {
+     this.messageService.Error(this.resources.selectFieldToView?.description);
+      return;
+    }
   }
 
   MoveIntoAvailableActivities() {
