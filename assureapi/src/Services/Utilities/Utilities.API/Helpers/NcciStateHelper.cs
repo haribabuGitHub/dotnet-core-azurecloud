@@ -478,7 +478,7 @@ namespace Utilities.API.Helpers
                 }
                 else
                 {
-                    objCodeRelationshipModel.SecondaryCode = string.Join(",", objCodeRelationshipModel.SecondaryCodeIds.Select(c => c.Id).ToList());
+                    objCodeRelationshipModel.SecondaryCode = objCodeRelationshipModel.AllState ? "0" : string.Join(",", objCodeRelationshipModel.SecondaryCodeIds.Select(c => c.Id).ToList());
                     objCodeRelationshipModel.PrimaryCode = objCodeRelationshipModel.PrimaryCodeId.ToString();
                     objCodeRelationshipModel.SecondaryToPrimary = false;
                 }
