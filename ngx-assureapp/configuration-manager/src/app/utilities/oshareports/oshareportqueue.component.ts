@@ -122,7 +122,7 @@ export class OshaReportComponent implements OnInit, OnDestroy {
   gridEventHandler(gridArg) {
     var jobId =gridArg.jobId;
     var filetype=gridArg.outputType;
-    var outputFileName = gridArg.outputPath.split("\\");
+    var outputFileName = gridArg.outputPathURL.split("&file=");
     outputFileName = outputFileName[outputFileName.length - 1];
       this.helper.DwnloadReportsqueue(jobId,outputFileName).pipe(take(1)).subscribe((response: any) => {
           var fileBase64 = response.reportbase64;
