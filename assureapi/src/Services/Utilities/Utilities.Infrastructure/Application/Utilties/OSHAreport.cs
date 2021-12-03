@@ -328,9 +328,9 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             sSQL = "SELECT OUTPUT_PATH FROM TM_REP_JOBS WHERE JOB_ID =" + jobId;
             using (DbReader objReader = DbFactory.GetDbReader(m_sConnectionStrTM, sSQL))
             {
-                while (objReader.Read())
+                if (objReader.Read())
                 {
-                    p_objXmlOutPath = Conversion.ConvertObjToStr(objReader.GetValue(0));
+                    p_objXmlOutPath = Conversion.ConvertObjToStr(objReader.GetValue("OUTPUT_PATH"));
                 }
             }
             return p_objXmlOutPath;
