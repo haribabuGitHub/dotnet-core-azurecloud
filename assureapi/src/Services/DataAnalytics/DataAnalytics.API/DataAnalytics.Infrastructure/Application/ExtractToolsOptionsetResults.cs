@@ -52,7 +52,7 @@ namespace DataAnalytics.Infrastructure.Application
             string sOptionsetName = extractToolOption.OptionsetName;
             int iOptionsetId = extractToolOption.OptionSetID;
             Dictionary<string, dynamic> dictParam = new Dictionary<string, dynamic>();
-            dictParam.Add(extractToolOption.ModuleName, extractToolOption.optionSet);
+            dictParam.Add(extractToolOption.ModuleName.ToUpper(), extractToolOption.optionSet);
             string sJsonString = JsonConvert.SerializeObject(dictParam);
             OptionsetResults os = new OptionsetResults(this.objUserLogin, this.connectionStrings, this.m_iClientId);
             os.SaveOptionSetJson(sOptionsetName, iOptionsetId, sJsonString, extractToolOption.TaskTypeId);//come back for taask type
