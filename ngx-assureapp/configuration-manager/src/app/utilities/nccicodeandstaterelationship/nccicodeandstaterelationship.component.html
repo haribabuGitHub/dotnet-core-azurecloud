@@ -10,21 +10,20 @@
           <div class="col-md-12 col-xl-12 mb-4 card-body-right-content">
             <div class="col-md-12 col-xl-12  d-flex dd-cr-wdh card-body-padding">
               <div class= "col-md-3 col-xl-3 d-block dd-cr-wdh card-body-padding">
-              <dxc-label tabindex="0" [text]="'Relationship Type'" id="lbl_RelationshipSubType">
-              </dxc-label>
-              <dxc-select arialabelledby="lbl_relationshipSubType" id="relationshipSubType" sizes="fitContent" margin="small"
-                formControlName="relationTypeId">
-                <dxc-select-option *ngFor="let relationType of relationTypeList"
-                value="{{relationType.value}}" label="{{relationType.label}}">
-              </dxc-select-option>
-              </dxc-select>
+                <dxc-label [text]="resources | resource: 'lblRelationshipType'" id="lbl_RelationshipType">
+                </dxc-label>
+                <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_RelationshipType"
+                id="relationshipType" margin="small" size="fitContent" formControlName="relationTypeId">
+                <dxc-select-option *ngFor="let relationshipType of relationTypeList" value="{{relationshipType.value}}"
+                   label="{{relationshipType.label}}">
+                </dxc-select-option>
+                </dxc-select>
               </div>
               <div class= "col-md-3 col-xl-3 d-block dd-cr-wdh card-body-padding">
-                <dxc-label tabindex="0" [text]="'Relationship Sub Type'" id="lbl_RelationshipSubType">
-              </dxc-label>
-              <dxc-select arialabelledby="lbl_relationshipSubType" id="relationshipSubType" sizes="fitContent" margin="small"
-                  (onChange)='onSelectedRelationSubTypeChange($event)'
-                formControlName="relationTypeSubId">
+                <dxc-label [text]="resources | resource: 'lblRelationshipSubType'" id="lbl_RelationshipSubType">
+                </dxc-label>
+                <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_RelationshipSubType"
+                id="relationshipSubType" margin="small" size="fitContent" formControlName="relationTypeSubId">
                 <dxc-select-option *ngFor="let relationSubType of relationSubTypeList"
                 value="{{relationSubType.value}}" label="{{relationSubType.label}}">
               </dxc-select-option>
