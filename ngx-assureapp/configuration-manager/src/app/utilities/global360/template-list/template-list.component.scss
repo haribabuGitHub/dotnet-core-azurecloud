@@ -24,6 +24,10 @@
   text-overflow: ellipsis;
   font-size: 15px;
 }
+.mat-card-header {
+  display: block;    
+  flex-direction: row;
+}
 
 .card-subtitle
 {
