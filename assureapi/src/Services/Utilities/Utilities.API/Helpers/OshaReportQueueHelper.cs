@@ -175,7 +175,8 @@ namespace Utilities.API.Helpers
         {
             BusinessAdaptorErrors businessAdaptorErrors = new BusinessAdaptorErrors(this.userLogin.ClientId);
             OshaReport documentOut = new OshaReport();
-            XElement xmlTemplate = this.DownloadXmlForOshaReportQueue(jobId, filename);
+            string outputpath = oshaReportAdaptor.GetOutputPathByJobID(jobId, this.userLogin, this.connectionStr, this.configKeys);
+            XElement xmlTemplate = this.DownloadXmlForOshaReportQueue(jobId, filename, outputpath);
             oshaReportAdaptor.DownloadOshaReportQueue(xmlTemplate, ref documentOut, ref businessAdaptorErrors, this.userLogin, this.connectionStr, this.configKeys);
             if (businessAdaptorErrors.Count > 0)
             {
@@ -190,13 +191,15 @@ namespace Utilities.API.Helpers
         /// </summary>
         /// <param name="jobId">The job Id.</param>
         /// <param name="filename">The file name.</param>
+        /// <param name="outputPath">The outputPath.</param>
         /// <returns>InputDoc For download OSHA Report.</returns>
-        internal XElement DownloadXmlForOshaReportQueue(int jobId, string filename)
+        internal XElement DownloadXmlForOshaReportQueue(int jobId, string filename, string outputPath)
         {
             StringBuilder sXml = new StringBuilder("<Message>");
             sXml.Append("<Document><Job>");
             sXml.Append("<JobIds>" + jobId + "</JobIds>");
             sXml.Append("<FileName>" + filename + "</FileName>");
+            sXml.Append("<Outputpath>" + outputPath + "</Outputpath>");
             sXml.Append("</Job></Document></Message>");
             XElement oTemplate = XElement.Parse(sXml.ToString());
             return oTemplate;

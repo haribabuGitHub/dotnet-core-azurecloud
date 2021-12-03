@@ -6,6 +6,7 @@ using Claims.Security;
 using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
@@ -263,6 +264,14 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
         public bool GetReportsDatabyJobID(XmlDocument p_objXmlDocIn, ref Utilities.Application.Models.OshaReport p_objDocOut)
         {
             string sFileName;
+            bool bCloudDeployed;
+            string outPutPath;
+            string JobID;
+            FileStream objFileStream;
+            Task<MemoryStream> obj_mstream;
+            MemoryStream memoryStream;
+            BinaryReader objBinaryReader;
+            byte[] arrByte;
             int iDocPathType = userLogin.objRiskmasterDatabase.DocPathType;
             string sGlobalDocpath = userLogin.objRiskmasterDatabase.GlobalDocPath;
             if (iDocPathType == 1)
@@ -278,16 +287,53 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 m_DocPathType = StorageType.FileSystemStorage;
             }
 
-            FileStorageManager objFileStorage = new FileStorageManager(m_DocPathType, sGlobalDocpath, clientId, configKeys, connectionstringkeys);
+            bCloudDeployed = Conversion.CastToType<bool>(ConfigurationManager.AppSettings["CloudDeployed"], out _);
+            outPutPath = p_objXmlDocIn.SelectSingleNode("//Outputpath").InnerText;
+            JobID = p_objXmlDocIn.SelectSingleNode("//JobIds").InnerText;
             sFileName = p_objXmlDocIn.SelectSingleNode("//FileName").InnerText;
-            Task<MemoryStream> obj_mstream;
-            MemoryStream memoryStream;
-            obj_mstream = objFileStorage.RetrieveFile(sFileName);
-            memoryStream = obj_mstream.Result;
-            p_objDocOut.ReportName = sFileName;
-            p_objDocOut.Reportbase64 = Convert.ToBase64String(memoryStream.ToArray());
+            if (bCloudDeployed)
+            {
+                FileStorageManager objFileStorage = new FileStorageManager(m_DocPathType, sGlobalDocpath, clientId, configKeys, connectionstringkeys);
+                obj_mstream = objFileStorage.RetrieveFile(sFileName);
+                memoryStream = obj_mstream.Result;
+                p_objDocOut.ReportName = sFileName;
+                p_objDocOut.Reportbase64 = Convert.ToBase64String(memoryStream.ToArray());
+            }
+            else
+            {
+                if (!File.Exists(outPutPath))
+                {
+                    throw new FileNotFoundException("Can not get DocPath. Check record for JOB_ID=" + JobID + " in TM_REP_JOBS table.<br/>");
+                }
+                objFileStream = new FileStream(outPutPath, FileMode.Open, FileAccess.Read);
+                memoryStream = new MemoryStream((int)objFileStream.Length);
+                objBinaryReader = new BinaryReader(objFileStream);
+                arrByte = objBinaryReader.ReadBytes((int)objFileStream.Length);
+                memoryStream.Write(arrByte, 0, (int)objFileStream.Length);
+                p_objDocOut.ReportName = sFileName;
+                p_objDocOut.Reportbase64 = Convert.ToBase64String(memoryStream.ToArray());
+            }
 
             return true;
+        }
+
+        ///<Summary>
+        /// Gets the output path by JobID
+        ///</Summary>
+        ///<param name="p_objXmlIn">input XML.</param>
+        public string GetOutputPathByJobID(int jobId)
+        {
+            string sSQL;
+            string p_objXmlOutPath = string.Empty;
+            sSQL = "SELECT OUTPUT_PATH FROM TM_REP_JOBS WHERE JOB_ID =" + jobId;
+            using (DbReader objReader = DbFactory.GetDbReader(m_sConnectionStrTM, sSQL))
+            {
+                if (objReader.Read())
+                {
+                    p_objXmlOutPath = Conversion.ConvertObjToStr(objReader.GetValue("OUTPUT_PATH"));
+                }
+            }
+            return p_objXmlOutPath;
         }
 
     }
