@@ -547,7 +547,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
         return typecode.value == this.claimsForm.controls.avlDiaryFilters.value[i];
       });
       if (itm.length > 0) {
-        this.selectedDiaryWorkActivityList.push(itm[0]);
+        this.selectedDiaryFilterList.push(itm[0]);
         this.autoDiaryFilterList = this.autoDiaryFilterList.filter(item => item !== itm[0]);
         this.claimsForm.markAsTouched();
         this.claimsForm.markAsDirty();
