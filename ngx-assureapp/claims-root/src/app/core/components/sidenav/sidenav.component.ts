@@ -26,7 +26,7 @@ export class SidenavComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit(): void {
     this.interval = setInterval(() => {
-      if (this.config.configservice && this.config.configservice.Resources && this.config.configservice.Resources.workProgress.description) {
+      if (this.config.configservice && this.config.configservice.Resources && this.config.configservice.Resources?.workProgress?.description) {
         this.leftAccordList = [{
           "title": this.config.configservice.Resources?.workProgress?.description,
           "active": true,
