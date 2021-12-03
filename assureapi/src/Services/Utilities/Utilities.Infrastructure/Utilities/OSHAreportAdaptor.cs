@@ -72,5 +72,12 @@ namespace Claims.BusinessAdaptor
                 return false;
             }
         }
+
+        public string GetOutputPathByJobID(int jobId, UserLogin userLogin, ConnectionStrings connectionstring, IConfiguration configKeys)
+        {
+            Utilities.Infrastructure.UtilitiesAdaptor.OshaReport objSM = new Utilities.Infrastructure.UtilitiesAdaptor.OshaReport(userLogin, connectionstring, base.ClientId, configKeys);
+            string outputPath = objSM.GetOutputPathByJobID(jobId);
+            return outputPath;
+        }
     }
 }
