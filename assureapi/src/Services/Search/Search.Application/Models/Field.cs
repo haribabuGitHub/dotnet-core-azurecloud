@@ -211,7 +211,6 @@ namespace Search.Application.Models
         /// <value>
         /// The  Required.
         /// </value>
-        [JsonIgnore]
         public bool Required { get; set; }
 
         /// <summary>
