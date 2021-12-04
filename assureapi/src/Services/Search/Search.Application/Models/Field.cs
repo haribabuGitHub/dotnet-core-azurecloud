@@ -97,7 +97,7 @@ namespace Search.Application.Models
         /// <value>
         /// The code identifier.
         /// </value>
-        [JsonIgnore]
+   
         public string CodeId { get; set; }
 
         /// <summary>
