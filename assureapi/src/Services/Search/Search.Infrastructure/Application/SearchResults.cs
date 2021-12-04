@@ -635,14 +635,12 @@ namespace Search.Infrastructure.Helpers
             bool breturn = false;
             if (arrLstQueryTables.Count > 0 && this.tablelist.Count > 0 && arrLstQueryTables.Where(x => this.tablelist.Contains(x)).ToList().Count > 0)
             {
-                this.CreateInnerJoin(joinleftclause, joinrightclause, jointable);
-                this.AppendWhereClause(where);
+                this.CreateInnerJoin(joinleftclause, joinrightclause, jointable, where);
                 breturn = true;
             }
             else if (arrLstDisplayTables.Count > 0 && this.tablelist.Count > 0 && arrLstDisplayTables.Where(x => this.tablelist.Contains(x)).ToList().Count > 0)
             {
-                this.CreateOuterJoin(joinleftclause, joinrightclause, jointable);
-                this.AppendWhereClause(where);
+                this.CreateOuterJoin(joinleftclause, joinrightclause, jointable, where);
                 breturn = true;
             }
 
@@ -667,9 +665,17 @@ namespace Search.Infrastructure.Helpers
             }
         }
 
-        private void CreateInnerJoin(string joinleftclause, string joinrightclause, string jointable)
+        private void CreateInnerJoin(string joinleftclause, string joinrightclause, string jointable, string where = "")
         {
-            string stemp = " INNER JOIN " + jointable + " ON " + joinleftclause + " = " + joinrightclause;
+            string stemp;
+            if (!string.IsNullOrEmpty(where))
+            {
+                stemp = " INNER JOIN " + jointable + " ON " + joinleftclause + " = " + joinrightclause + " AND " + where;
+            }
+            else
+            {
+                stemp = " INNER JOIN " + jointable + " ON " + joinleftclause + " = " + joinrightclause;
+            }
 
             if (!this.tablelsadded.Contains(jointable))
             {
@@ -678,9 +684,18 @@ namespace Search.Infrastructure.Helpers
             }
         }
 
-        private void CreateOuterJoin(string joinleftclause, string joinrightclause, string jointable)
+        private void CreateOuterJoin(string joinleftclause, string joinrightclause, string jointable, string where = "")
         {
-            string stemp = " LEFT OUTER JOIN " + jointable + " ON " + joinleftclause + " = " + joinrightclause;
+            string stemp;
+            if (!string.IsNullOrEmpty(where))
+            {
+                stemp = " LEFT OUTER JOIN " + jointable + " ON " + joinleftclause + " = " + joinrightclause + " AND " + where;
+            }
+            else
+            {
+                stemp = " LEFT OUTER JOIN " + jointable + " ON " + joinleftclause + " = " + joinrightclause;
+            }
+
             if (!this.tablelsadded.Contains(jointable.Trim()))
             {
                 this.tablelsadded.Add(jointable.Trim());
