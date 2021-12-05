@@ -89,7 +89,7 @@
 
           <mat-step>
             <ng-template matStepLabel>
-              <div class="mat-step-custom-click mat-header-color">
+              <div class="mat-step-custom-click mat-header-color" (click)="nextStep(stepper, 'step2')">
                 <span
                   matTooltip="{{resources | resource: 'hdrStep2Data1'}}"
                   matTooltipClass="my-tooltip">{{resources | resource: 'hdrStep2'}}</span>

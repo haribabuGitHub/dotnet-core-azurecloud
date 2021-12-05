@@ -16,7 +16,7 @@ namespace Utilities.Application.Models.AutoDiary
         /// Gets or sets Value.
         /// </summary>
         [XmlAttribute(AttributeName = "value")]
-        public int Value { get; set; }
+        public string Value { get; set; }
 
         /// <summary>
         /// Gets or sets Text.
