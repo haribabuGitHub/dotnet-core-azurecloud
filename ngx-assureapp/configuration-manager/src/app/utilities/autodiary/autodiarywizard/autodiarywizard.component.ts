@@ -367,7 +367,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
         else {
 	      this.availableStepFilters = this.diaryStepDetails.filters.avlFilters.level.filter((x) => x.templateid == this.claimsForm.value.diaryTemplate);
           
-		  if(this.diaryId == 0 && this.selectedFilterList.length > 0 && this.selectedFilterList.filter((x) => x.templateid != this.claimsForm.value.diaryTemplate))
+		  if(this.diaryId == 0 && this.selectedFilterList.length > 0 && this.selectedFilterList.filter((x) => x.templateid != this.claimsForm.value.diaryTemplate).length > 0)
 		  {
 			 this.selectedFilterList = [];  
 		  }
@@ -464,7 +464,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
     }
 	if (this.rowData.filterType == 1) {
 
-      this.claimsForm.controls.filterFlag.setValue(this.rowData.defValue);
+      this.claimsForm.controls.filterFlag.setValue((this.rowData.data != '' && this.rowData.data == 1) ? true : false);
 	
     }
 	if (this.rowData.filterType == 6) {
@@ -809,6 +809,9 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
   saveFieldProperty = (rowData, value) => {
     if (rowData.filterType == 0 || rowData.filterType == 3 || rowData.filterType == 5) {
 		rowData.data = value;
+	}
+	if (rowData.filterType == 1) {
+		rowData.data = this.claimsForm.value.filterFlag ? 1 : 0;
 	}
 	if (rowData.filterType == 2) {
 		let selectedFilter = '';
