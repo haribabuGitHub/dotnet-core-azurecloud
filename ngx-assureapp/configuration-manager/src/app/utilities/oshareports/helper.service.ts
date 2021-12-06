@@ -23,9 +23,9 @@ export class OshareportsService {
   return this._reqResource.multiLingualResource(_request);
   }
 
-  GetOshaReportsqueue(): Observable<any> {
+  GetOshaReportsqueuePermission(): Observable<any> {
     const _request: IRequest = {
-        url: 'oshareportsqueue',
+        url: 'oshareportsqueue/permission',
         methodtype: EMethod.GET
     };
     return this._reqResource.utilityResource(_request);
