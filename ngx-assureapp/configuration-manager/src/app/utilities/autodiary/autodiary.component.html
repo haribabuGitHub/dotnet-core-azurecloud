@@ -110,7 +110,7 @@
                                       <ng-container *ngIf="showWizard">
 
                                         <app-autodiarywizard [diaryId]=diaryId class="wizard-width"
-                                          [parentFormGroup]=claimsForm>
+                                        [resources]="resources" [parentFormGroup]=claimsForm>
                                         </app-autodiarywizard>
                                       </ng-container>
                                     </div>
