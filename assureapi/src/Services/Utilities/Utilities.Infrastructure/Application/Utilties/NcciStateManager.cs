@@ -451,6 +451,11 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 {
                     AddCodeRelationship(objCodeRelationshipModel, ncciIdsParams, stateIdsParams, ref message);
                 }
+
+                if (!string.IsNullOrEmpty(message))
+                {
+                    throw new RMAppException(message);
+                }
                 
                 return p_objXmlDocument;
             }
