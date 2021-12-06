@@ -252,6 +252,7 @@ namespace Search.Infrastructure.Helpers
             }
 
             this.SetSearchSuppField(objField, arrlstTextSuppFields, ref multiValues);
+            objField.Table = this.CheckForTempTable(objField.Table);
             if (!string.IsNullOrEmpty(objField.Table) && !string.IsNullOrEmpty(objField.Name))
             {
                 if (searchJustFieldNames != string.Empty)
@@ -709,6 +710,7 @@ namespace Search.Infrastructure.Helpers
                     objField.EndTime = obj1.EndTime;
                     objField.CodeList = obj1.CodeList;
                     objField.ShortCode = obj1.ShortCode;
+                    objField.CodeId = obj1.CodeId;
                     objField.TableID = obj1.TableID;
                     objField.TableValues = obj1.TableValues;
                     objField.FirstName = obj1.FirstName;
@@ -821,6 +823,33 @@ namespace Search.Infrastructure.Helpers
             {
                 arrlstTable.Add(item);
             }
+        }
+
+        /// <summary>
+        /// checks for temp table case.
+        /// </summary>
+        /// <param name="item">The item.</param>
+        /// <returns>Db Specific Temp Table Name for given table.</returns>
+        internal string CheckForTempTable(string item)
+        {
+            string returnVal = string.Empty;
+            switch (item.ToUpper())
+            {
+                case "POLICY":
+                    returnVal = this.GetDbSpecificTempTableName(ConstGlobals.POLICYTEMPTABLE);
+                    break;
+                default:
+                    returnVal = item;
+                    break;
+            }
+
+            return returnVal;
+        }
+
+        private string GetDbSpecificTempTableName(string tempTable)
+        {
+            SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userlogin);
+            return objSearchResultsHelper.PrepareTempSQL(tempTable);
         }
 
         /// <summary>
@@ -1140,8 +1169,7 @@ namespace Search.Infrastructure.Helpers
                 {
                     criteria = criteria + "(LTRIM(RTRIM(" + table + "." + name + ")))" + searchOperator + " N'" + searchValue + "'";
                 }
-            }
-
+            }            
             return criteria;
         }
     }

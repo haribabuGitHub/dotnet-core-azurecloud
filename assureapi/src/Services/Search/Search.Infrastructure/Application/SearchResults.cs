@@ -65,6 +65,24 @@ namespace Search.Infrastructure.Helpers
         }
 
         /// <summary>
+        /// Initializes a new instance of the <see cref="SearchResults"/> class.
+        /// </summary>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="objConnection">objConnection.</param>
+        public SearchResults(IConfiguration configuration, ConnectionStrings connectionStrings, UserLogin userLogin, DbConnection objConnection)
+        {
+            this.configuration = configuration;
+            this.connectionStrings = connectionStrings;
+            this.userLogin = userLogin;
+            this.SysSettingsGlobal = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings);
+            this.DbConnection = objConnection;
+            this.tablelist = new List<string>();
+            this.tablelsadded = new List<string>();
+        }
+
+        /// <summary>
         ///  Gets or sets the Db Connection.
         /// </summary>
         public DbConnection DbConnection { get; set; }
@@ -1081,7 +1099,8 @@ namespace Search.Infrastructure.Helpers
 
         private void AddPolicyinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables)
         {
-            this.tablelist.Add("POLICY");
+            SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin, this.DbConnection);
+            this.tablelist.Add(objSearchResultsHelper.PrepareTempSQL(ConstGlobals.POLICYTEMPTABLE));
             this.tablelist.Add("INSURER_ENTITY");
             this.tablelist.Add("POLICY_X_INSURER");
             this.tablelist.Add("REINSURER_ENTITY");
@@ -1090,33 +1109,32 @@ namespace Search.Infrastructure.Helpers
             this.tablelist.Add("POLICY_X_MCO");
             this.tablelist.Add("MCO_ENTITY");
             this.tablelist.Add("POLICY_SUPP");
-
-            bool addpolicysearch = this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.PRIMARY_POLICY_ID", "[CLAIM_POL_TEMP].POLICY_ID", "[CLAIM_POL_TEMP]");
+            bool addpolicysearch = this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "CLAIM.PRIMARY_POLICY_ID", objSearchResultsHelper.PrepareTempSQL("[CLAIM_POL_TEMP].POLICY_ID"), objSearchResultsHelper.PrepareTempSQL("[CLAIM_POL_TEMP]"));
             if (addpolicysearch)
             {
-                string stempsql = @"SELECT * [INTO CLAIM_POL_TEMP]  FROM (SELECT  POLICY.* FROM CLAIM,POLICY WHERE 
-                                 CLAIM.PRIMARY_POLICY_ID = POLICY.POLICY_ID
-                                 UNION
-                                  SELECT POLICY.* FROM CLAIM,POLICY,CLAIM_X_POLICY WHERE
-                                     CLAIM.CLAIM_ID = CLAIM_X_POLICY.CLAIM_ID AND POLICY.POLICY_ID = CLAIM_X_POLICY.POLICY_ID) A1";
-                SearchResultsHelper objSearchResultsHelper = new SearchResultsHelper(this.configuration, this.connectionStrings, this.userLogin);
+                StringBuilder stempsql = new StringBuilder();
+                stempsql.Append("SELECT * INTO ");
+                stempsql.Append(ConstGlobals.POLICYTEMPTABLE);
+                stempsql.Append(" FROM(SELECT  POLICY.* FROM CLAIM, POLICY WHERE CLAIM.PRIMARY_POLICY_ID = POLICY.POLICY_ID ");
+                stempsql.Append(" UNION ");
+                stempsql.Append(" SELECT POLICY.* FROM CLAIM,POLICY,CLAIM_X_POLICY WHERE CLAIM.CLAIM_ID = CLAIM_X_POLICY.CLAIM_ID AND POLICY.POLICY_ID = CLAIM_X_POLICY.POLICY_ID) A1 ");
 
-                objSearchResultsHelper.ExecSearchSQL(objSearchResultsHelper.PrepareTempSQL(stempsql));
-                this.DbConnection.ExecuteNonQuery(objSearchResultsHelper.PrepareTempSQL("CREATE INDEX CLPOLT_" + this.userLogin.UserId + " ON [CLAIM_POL_TEMP](POLICY_ID)"));
+                this.DbConnection.ExecuteNonQuery(objSearchResultsHelper.PrepareTempSQL(stempsql.ToString()));
+                this.DbConnection.ExecuteNonQuery(objSearchResultsHelper.PrepareTempSQL("CREATE INDEX CLPOLT_" + this.userLogin.UserId + " ON " + ConstGlobals.POLICYTEMPTABLE + "(POLICY_ID)"));                
             }
 
             this.tablelist.Add("POLICY_X_CVG_TYPE");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "POLICY_X_CVG_TYPE.POLICY_ID", "[CLAIM_POL_TEMP].POLICY_ID", "POLICY_X_CVG_TYPE");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "POLICY_X_CVG_TYPE.POLICY_ID", objSearchResultsHelper.PrepareTempSQL(ConstGlobals.POLICYTEMPTABLE + ".POLICY_ID"), "POLICY_X_CVG_TYPE");
 
             this.tablelist.Add("POLICY_X_MCO");
             this.tablelist.Add("MCO_ENTITY");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "POLICY_X_MCO.POLICY_ID", "[CLAIM_POL_TEMP].POLICY_ID", "POLICY_X_MCO");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "POLICY_X_MCO.POLICY_ID", objSearchResultsHelper.PrepareTempSQL(ConstGlobals.POLICYTEMPTABLE + ".POLICY_ID"), "POLICY_X_MCO");
 
             this.tablelist.Add("MCO_ENTITY");
             this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "POLICY_X_MCO.MCO_EID", "MCO_ENTITY.ENTITY_ID", "ENTITY MCO_ENTITY");
 
             this.tablelist.Add("POLICY_SUPP");
-            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, "[CLAIM_POL_TEMP].POLICY_ID", "POLICY_SUPP.POLICY_ID", "POLICY_SUPP");
+            this.CreateSqlJoin(arrLstDisplayTables, arrLstQueryTables, objSearchResultsHelper.PrepareTempSQL(ConstGlobals.POLICYTEMPTABLE + ".POLICY_ID"), "POLICY_SUPP.POLICY_ID", "POLICY_SUPP");
         }
 
         private void AddLiabilityLossinClaimSearch(List<string> arrLstDisplayTables, List<string> arrLstQueryTables)
@@ -1670,7 +1688,7 @@ namespace Search.Infrastructure.Helpers
             if (rowStart >= 1)
             {
                 string sqlCount = "SELECT COUNT(1) FROM " + this.fromClause + " WHERE " + this.whereClause;
-                this.TotalRecords = Conversion.ConvertStrToLong(Conversion.ConvertObjToStr(DbFactory.ExecuteScalar(this.userLogin.objRiskmasterDatabase.ConnectionString, sqlCount)));
+                this.TotalRecords = Conversion.ConvertStrToLong(Conversion.ConvertObjToStr(this.DbConnection.ExecuteScalar(sqlCount)));
             }
 
             objSearchRun.TotalRecords = this.TotalRecords.ToString();

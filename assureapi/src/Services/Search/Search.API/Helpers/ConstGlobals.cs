@@ -152,5 +152,10 @@ namespace Search.API.Helpers
         /// The ismaskon.
         /// </summary>
         public const int ISMASKON = 1220400600;
+		
+		/// <summary>
+        /// The temp tabl ename for policy.
+        /// </summary>
+        public const string POLICYTEMPTABLE = "[CLAIM_POL_TEMP]";
     }
 }

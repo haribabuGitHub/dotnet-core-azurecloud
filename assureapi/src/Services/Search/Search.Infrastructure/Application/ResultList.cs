@@ -225,7 +225,7 @@ namespace Search.Infrastructure.Helpers
                 List<Tuple<string, string>> orderbylist = null;
                 orderbylist = new List<Tuple<string, string>>();
 
-                objGetSearchJSON.SearchFields.ForEach(displayproperty =>
+                objGetSearchJSON.DisplayFields.ForEach(displayproperty =>
                 {
                     objField = displayproperty;
                     cnt += 1;
@@ -338,9 +338,8 @@ namespace Search.Infrastructure.Helpers
             using (DbConnection dbConnection = DbFactory.GetDbConnection(this.objUserLogin.objRiskmasterDatabase.ConnectionString))
             {
                 dbConnection.Open();
-                objSearchResults = new SearchResults(this.configuration, this.connectionStrings, this.objUserLogin)
+                objSearchResults = new SearchResults(this.configuration, this.connectionStrings, this.objUserLogin, dbConnection)
                 {
-                    DbConnection = dbConnection,
                     TotalRecords = Convert.ToInt64(objSearchRun.TotalRecords),
                     PrintSearch = this.printSearchResults,
                     IsOrgSec = this.IsOrgSec,
@@ -1505,7 +1504,9 @@ namespace Search.Infrastructure.Helpers
             string searchValue = string.Empty;
             string searchOperator;
             ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
+
             searchValue = string.IsNullOrEmpty(objField.CodeId) ? this.GetCodeIdFromShortCode(objField) : objField.CodeId;
+
             searchOperator = objField.Operation;
             string temp = string.Empty;
 
