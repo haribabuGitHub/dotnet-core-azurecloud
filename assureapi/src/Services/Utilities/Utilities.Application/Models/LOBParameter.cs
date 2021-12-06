@@ -472,6 +472,15 @@ namespace Utilities.Application.Models
         public bool DeceasedPartyValidation { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether [AnnuityCurrentValue].
+        /// </summary>
+        /// <value>
+        ///   <c>true</c> if [AnnuityCurrentValue]; otherwise, <c>false</c>.
+        /// </value>
+        [Mapping(rmARef = "/Instance/Document/LOB/LOBParms/Options/ClaimOptions/AnnuityCurrentValue")]
+        public bool AnnuityCurrentValue { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether [IsPolicyFilter].
         /// </summary>
         /// <value>
