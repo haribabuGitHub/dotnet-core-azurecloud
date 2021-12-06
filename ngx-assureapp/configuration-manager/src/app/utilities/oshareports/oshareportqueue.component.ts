@@ -78,7 +78,7 @@ export class OshaReportComponent implements OnInit, OnDestroy {
       }
     };
 
-    this.dataSubscription = this.helper.GetOshaReportsqueue().pipe(take(1)).subscribe((response: any) => {
+    this.dataSubscription = this.helper.GetOshaReportsqueuePermission().pipe(take(1)).subscribe((response: any) => {
       if (response._options && response._options.links) {
         response._options.links.forEach(element => {
           if (element && element.rel && element.rel.toLowerCase() === 'delete' && element.method == 'DELETE') {            
