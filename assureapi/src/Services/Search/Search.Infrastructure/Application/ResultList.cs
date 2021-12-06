@@ -1505,15 +1505,7 @@ namespace Search.Infrastructure.Helpers
             string searchValue = string.Empty;
             string searchOperator;
             ResultListHelper objResultListHelper = new ResultListHelper(this.objUserLogin, this.configuration, this.connectionStrings);
-            if (string.IsNullOrEmpty(objField.CodeId))
-            {
-                objField.CodeId = this.GetCodeIdFromShortCode(objField);
-            }
-            else
-            {
-                searchValue = objField.CodeId;
-            }
-
+            searchValue = string.IsNullOrEmpty(objField.CodeId) ? this.GetCodeIdFromShortCode(objField) : objField.CodeId;
             searchOperator = objField.Operation;
             string temp = string.Empty;
 
