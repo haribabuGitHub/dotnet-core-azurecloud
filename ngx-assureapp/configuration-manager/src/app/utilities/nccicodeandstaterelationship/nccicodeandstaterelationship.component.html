@@ -23,7 +23,7 @@
                 <dxc-label [text]="resources | resource: 'lblRelationshipSubType'" id="lbl_RelationshipSubType">
                 </dxc-label>
                 <dxc-select [customHandler]="false" tabIndexValue="-1" tabindex="0" aria-labelledby="lbl_RelationshipSubType"
-                id="relationshipSubType" margin="small" size="fitContent" formControlName="relationTypeSubId">
+                id="relationshipSubType" margin="small" size="fitContent" formControlName="relationTypeSubId" (onChange)='onSelectedRelationSubTypeChange($event)'>
                 <dxc-select-option *ngFor="let relationSubType of relationSubTypeList"
                 value="{{relationSubType.value}}" label="{{relationSubType.label}}">
               </dxc-select-option>
