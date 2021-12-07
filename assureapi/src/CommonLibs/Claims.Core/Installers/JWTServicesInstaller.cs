@@ -83,7 +83,11 @@
                                     ValidateLifetime = false,
                                     ClockSkew = TimeSpan.Zero,
                                     ValidIssuer = "http://www.riskmaster.com",
-                                    ValidAudience = "rmAUX",
+                                    ValidAudiences = new List<string>
+                                    {
+                                        "rmAUX",
+                                        "rmAUXTools"
+                                    },
                                     IssuerSigningKey = new RsaSecurityKey(ReadPublicKey()),
                                 };
                             });
