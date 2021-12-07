@@ -70,6 +70,7 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
   public claimsForm: FormGroup;
   @Input() parentFormGroup: FormGroup;
   @Input() diaryId: any;
+  @Input() resources: any;
   step2Data: any;
   fieldTypes: any;
   searchValue = '';
@@ -101,7 +102,6 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
   lookupType = ELookupType;
   userLookupOptions = EUserLookupOptions;
   resourceRequest = resourceRequest;
-  resources: any;
   formSubscription: Subscription;
   columnsToDisplay = ['action', 'name'];
   message: { [key: string]: string };
@@ -139,20 +139,6 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
     private sanitizer: DomSanitizer,
     private messageService: MessageService, private helper: AutoDiaryService) {
     this.claimsForm = this.helper.createFormBuilder();
-
-    this.helper.getResource(122)
-      .pipe(take(1))
-      .subscribe((response: any) => {
-        this.resources = response._embedded.pageResources;
-        this.moveAllButton = this.resources.btnMoveAll?.description;
-		this.availableFieldLabel = this.resources.lblAvailable?.description;
-		this.selectedFieldLabel = this.resources.lblSelected?.description;
-        this.availableFieldDescription = this.resources.lblAvailFilter?.description;
-        this.searchFieldDescription = this.resources.lblSelectedFilter?.description;
-        this.displayFieldDescription = this.resources.lblAvailActivities?.description;
-        this.displayDescription = this.resources.lblSelectedActivities?.description;
-
-      });
 
     let url = '';
 
@@ -199,6 +185,13 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
     if (this.config.configservice && this.config.configservice.Settings && this.config.configservice.Settings.userlocal) {
       this.dataFormat = this.config.configservice.Settings.userlocal["dateFormat"];
     }
+	this.moveAllButton = this.resources.btnMoveAll?.description;
+	this.availableFieldLabel = this.resources.lblAvailable?.description;
+	this.selectedFieldLabel = this.resources.lblSelected?.description;
+    this.availableFieldDescription = this.resources.lblAvailFilter?.description;
+    this.searchFieldDescription = this.resources.lblSelectedFilter?.description;
+    this.displayFieldDescription = this.resources.lblAvailActivities?.description;
+    this.displayDescription = this.resources.lblSelectedActivities?.description;	
 	
 	this.claimsForm.get('definationId').setValue(this.diaryId);
 	this.useEventSubscription = this.claimsForm.get('eventSuppUser').valueChanges.pipe(takeUntil(this.getEventFields)).subscribe((val) => {
