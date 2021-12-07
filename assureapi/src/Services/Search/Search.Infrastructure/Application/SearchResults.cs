@@ -1118,9 +1118,8 @@ namespace Search.Infrastructure.Helpers
                 stempsql.Append(" FROM(SELECT  POLICY.* FROM CLAIM, POLICY WHERE CLAIM.PRIMARY_POLICY_ID = POLICY.POLICY_ID ");
                 stempsql.Append(" UNION ");
                 stempsql.Append(" SELECT POLICY.* FROM CLAIM,POLICY,CLAIM_X_POLICY WHERE CLAIM.CLAIM_ID = CLAIM_X_POLICY.CLAIM_ID AND POLICY.POLICY_ID = CLAIM_X_POLICY.POLICY_ID) A1 ");
-
                 this.DbConnection.ExecuteNonQuery(objSearchResultsHelper.PrepareTempSQL(stempsql.ToString()));
-                this.DbConnection.ExecuteNonQuery(objSearchResultsHelper.PrepareTempSQL("CREATE INDEX CLPOLT_" + this.userLogin.UserId + " ON " + ConstGlobals.POLICYTEMPTABLE + "(POLICY_ID)"));                
+                this.DbConnection.ExecuteNonQuery(objSearchResultsHelper.PrepareTempSQL("CREATE INDEX CLPOLT_" + this.userLogin.UserId + " ON " + ConstGlobals.POLICYTEMPTABLE + "(POLICY_ID)"));
             }
 
             this.tablelist.Add("POLICY_X_CVG_TYPE");
