@@ -119,11 +119,18 @@ namespace Utilities.API.Helpers
 
                 if (objJob.OutputPath.ToLower().Contains("driver"))
                 {
-                    var splits = objJob.OutputPath.Split(new string[] { "PWD=", @";\" }, StringSplitOptions.None);
-                    if (splits.Length >= 2)
+                    var splitspwd = objJob.OutputPath.Split(new string[] { "PWD=", @";\" }, StringSplitOptions.None);
+                    if (splitspwd.Length >= 2)
                     {
-                        string password = splits[1];
+                        string password = splitspwd[1];
                         objdata[count].OutputPath = objJob.OutputPath.Replace(password, "****");
+                    }
+
+                    var splitsuser = objJob.OutputPath.Split(new string[] { "UID=", @";PWD" }, StringSplitOptions.None);
+                    if (splitsuser.Length >= 2)
+                    {
+                        string user = splitsuser[1];
+                        objdata[count].OutputPath = objJob.OutputPath.Replace(user, "****");
                     }
                 }
 
