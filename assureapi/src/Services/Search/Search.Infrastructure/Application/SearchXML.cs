@@ -1273,10 +1273,11 @@ namespace Search.Infrastructure.Helpers
                     var catName = Convert.ToString(objReader.GetValue("FIELD_DESC"));
                     string resourceVal = string.Empty;
                     strDictResourceValues.TryGetValue(Regex.Replace(searchKey + Convert.ToString(objReader.GetValue("DISPLAY_CAT")) + catName, "[^a-zA-Z0-9]+", " ").Replace(" ", string.Empty), out resourceVal);
+                    catName = string.IsNullOrEmpty(searchfield.Text) ? catName : searchfield.Text;
                     objDictBuild.Append(Convert.ToString(objReader.GetValue("FIELD_ID")) + "~" +
                             Convert.ToString(iseq) + "~" +
                             viewId.ToString() + "~" +
-                            (resourceVal ?? catName) + "~" +
+                            (catName ?? resourceVal) + "~" +
                             Convert.ToString(objReader.GetValue("FIELD_NAME")) + "~" +
                             Convert.ToString(objReader.GetValue("FIELD_TABLE")) + "~");
                     objDictBuild.Append(Convert.ToString(objReader.GetValue("FIELD_TYPE")) + "~");

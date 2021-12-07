@@ -44,6 +44,24 @@ namespace Search.Infrastructure.Helpers
             this.userLogin = userLogin;
             this.SysSettingsGlobal = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings);
             this.DbConnection = DbFactory.GetDbConnection(userLogin.objRiskmasterDatabase.ConnectionString);
+            this.SetDatabasetype(this.DbConnection);
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SearchResultsHelper"/> class.
+        /// </summary>
+        /// <param name="configuration">configuration.</param>
+        /// <param name="connectionStrings">connectionStrings.</param>
+        /// <param name="userLogin">userLogin.</param>
+        /// <param name="objConnection">objConnection.</param>
+        internal SearchResultsHelper(IConfiguration configuration, ConnectionStrings connectionStrings, UserLogin userLogin, DbConnection objConnection)
+        {
+            this.configuration = configuration;
+            this.connectionStrings = connectionStrings;
+            this.userLogin = userLogin;
+            this.SysSettingsGlobal = new SysSettings(userLogin.objRiskmasterDatabase.ConnectionString, userLogin.ClientId, configuration, connectionStrings);
+            this.DbConnection = objConnection;
+            this.SetDatabasetype(this.DbConnection);
         }
 
         /// <summary>
@@ -245,14 +263,13 @@ namespace Search.Infrastructure.Helpers
             objParam.Value = tableName;
             objParam.ParameterName = "p_Table_Name";
             objCommand.Parameters.Add(objParam);
-            ////deb:MITS 24404
             objParam = objCommand.CreateParameter();
             objParam.Direction = System.Data.ParameterDirection.Input;
             objParam.Value = strMatchValue;
             objParam.ParameterName = "patientUserName";
             objCommand.Parameters.Add(objParam);
-            ////deb
             objCommand.ExecuteNonQuery();
+
         }
 
         /// <summary>
@@ -681,6 +698,21 @@ namespace Search.Infrastructure.Helpers
             }
 
             return result;
+        }
+
+        private void SetDatabasetype(DbConnection dbConnection)
+        {
+            if (dbConnection.State == ConnectionState.Open)
+            {
+                this.DatabaseType = dbConnection.DatabaseType.ToString();
+            }
+            else
+            {
+                using (dbConnection = DbFactory.GetDbConnection(this.userLogin.objRiskmasterDatabase.ConnectionString))
+                {
+                    this.DatabaseType = dbConnection.DatabaseType.ToString();
+                }
+            }
         }
     }
 }
