@@ -62,6 +62,7 @@ export class OshaReportComponent implements OnInit, OnDestroy {
   columns: Array<string>;
   gridToolbarList: List<Button>;
   formatColumns: {} = {};
+  styleColumns :{}=null;
   oshareportPageId = 1006;
 
   constructor(private helper: OshareportsService, private messageService: MessageService, private config: ConfigurationsetupService, private fb: FormBuilder) {
@@ -69,12 +70,19 @@ export class OshaReportComponent implements OnInit, OnDestroy {
     this.oshareportsDeleteRequest.url = this.helper.getUtilityPath('oshareportsqueue/{jobId}');
     this.formatColumns = {
       'jobName': {
-        'type': 'button',
-        'class':'crudLinkBtn'
+        'type': 'button'
       },
       'jobStatus': {
         "type": "safe",
         "format": "html"
+      }
+    };
+    this.styleColumns = {
+      'jobStatus': {
+        "style":"min-width:300px; display:inline-block"
+      },
+      'jobName': {
+        "class": "crud-link-btn"
       }
     };
 
@@ -98,6 +106,7 @@ export class OshaReportComponent implements OnInit, OnDestroy {
     this.resourceSubscription = this.helper.getResource(this.oshareportPageId).pipe(take(1)).subscribe((data: any) => {
       this.resources = data._embedded.pageResources;
       this.message = {
+        deleteSuccess: this.resources.alrtdelete.description,
         appheader: this.resources.lblHeader.description,
         accordheader: this.resources.lblaccordhead.description,
         jobName: this.resources.lblcoljob.description,

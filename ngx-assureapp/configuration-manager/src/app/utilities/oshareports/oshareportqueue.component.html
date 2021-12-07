@@ -22,8 +22,8 @@
                     {{resources | resource: 'lblaccordhead'}}
                   </span>
                 </h6>
-                <dxc-crud-table #crudgridcomponent formControlName="oshaReportsSetups" (action)="gridEventHandler($event)"
-                  [columns]="columns" dataNodeName="oshaReportsSetups" [formatColumns]="formatColumns" [gridToolbar]="gridToolbarList"
+                <dxc-crud-table #crudgridcomponent formControlName="oshaReportsSetups" (action)="gridEventHandler($event)" class="osha-grid"
+                  [columns]="columns" dataNodeName="oshaReportsSetups" [formatColumns]="formatColumns" [styleColumns]="styleColumns" [gridToolbar]="gridToolbarList"
                   [editableColumns]="upsertFields" [sourceRequest]="oshareportsGetReq"
                   [parentForm]="oshareportqueueForm" uniqueIdentifier="jobId" [rowSelection]="'multi'"
                   [resource]="message" >

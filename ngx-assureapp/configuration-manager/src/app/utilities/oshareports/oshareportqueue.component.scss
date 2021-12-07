@@ -1,0 +1,9 @@
+.osha-grid{
+    ::ng-deep{
+        .crud-link-btn{
+            text-decoration: underline;
+            color: var(--icon_color);
+            line-height: 0px;
+        }
+    }
+}
