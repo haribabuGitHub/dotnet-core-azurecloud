@@ -736,14 +736,6 @@ export class Global360TemplateMappingStepsComponent implements OnInit {
       label: this.config.configservice.Resources?.gridRowDelete?.description,
         order: 3,
         accessKey: "d"
-      },
-      {
-        rel: 'reload',
-      title: this.config.configservice.Resources?.tltrefresh?.description,
-        iconName: 'restore',
-      label: this.config.configservice.Resources?.tltrefresh?.description,
-        order: 4,
-        accessKey: "r"
       }]);
   }
 }

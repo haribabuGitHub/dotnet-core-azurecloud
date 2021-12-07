@@ -395,7 +395,7 @@ export class RequestForEvidenceComponent implements OnInit {
       if (this.allOneOfSchema.length > 0) {
         var OneOfIsvalid = this.IsValidOneOfList();
         if (!OneOfIsvalid) {
-          this.messageService.Error(this.config.configservice.Resources.mandatoryFieldValidationUX?.description, '', '');
+          this.messageService.Error(this.config.configservice.Resources.MandatoryFieldValidationUX?.description, '', '');
           return;
         }
       }
@@ -406,7 +406,7 @@ export class RequestForEvidenceComponent implements OnInit {
        this.submitRequestForEvidenceforRecord(this.requestEvidenceObj);
     }
     else {
-      this.messageService.Error(this.config.configservice.Resources.mandatoryFieldValidationUX?.description, '', '');
+      this.messageService.Error(this.config.configservice.Resources.MandatoryFieldValidationUX?.description, '', '');
       return;
     }
   }
@@ -533,8 +533,11 @@ export class RequestForEvidenceComponent implements OnInit {
     if(this.entityViewModelObj.contactPhoneType.shortCode== 'M'){
       returnValue = this.entityViewModelObj.contactPhone;
     }
-    else {
+    else if(this.entityViewModelObj.phone1 || this.entityViewModelObj.phone2){
 	    returnValue = this.entityViewModelObj.phone1 ? this.entityViewModelObj.phone1 : this.entityViewModelObj.phone2;
+    }
+    else if(this.entityViewModelObj.contactPhoneType.shortCode== 'H' || this.entityViewModelObj.contactPhoneType.shortCode== 'O'){
+      returnValue = this.entityViewModelObj.contactPhone;
     }
     return returnValue;
   }
