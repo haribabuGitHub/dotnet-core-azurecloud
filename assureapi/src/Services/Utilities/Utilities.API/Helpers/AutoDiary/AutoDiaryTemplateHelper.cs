@@ -212,15 +212,15 @@ namespace Utilities.API.Helpers.AutoDiary
 
             SetInnerText(diaryWizardNode, "Security_Mgmt_Relationship", autoDiaryInput.NotifyUser == 1 ? "1" : "0");
 
-            autoDiaryInput.UsersNotifiedIdList = string.Join(",", autoDiaryInput.SelectedUser.Select(p => p.Id));
-            autoDiaryInput.UsersNotifiedNameList = string.Join("###", autoDiaryInput.SelectedUser.Select(p => p.Name));
+            autoDiaryInput.UsersNotifiedIdList = string.Join(",", autoDiaryInput.SelectedUser.Where(s => s.Type.ToLower() == "user").Select(p => p.Id));
+            autoDiaryInput.UsersNotifiedNameList = string.Join("###", autoDiaryInput.SelectedUser.Where(s => s.Type.ToLower() == "user").Select(p => p.Name));
 
             SetInnerText(diaryWizardNode, "UsersNotified/UsersNotifiedIdList", autoDiaryInput.UsersNotifiedIdList);
 
             SetInnerText(diaryWizardNode, "UsersNotified/UsersNotifiedNameList", autoDiaryInput.UsersNotifiedNameList);
 
-            autoDiaryInput.UsersRoutedIdList = string.Join(",", autoDiaryInput.RerouteUser.Select(p => p.Id));
-            autoDiaryInput.UsersRoutedNameList = string.Join("###", autoDiaryInput.RerouteUser.Select(p => p.Name));
+            autoDiaryInput.UsersRoutedIdList = string.Join(",", autoDiaryInput.RerouteUser.Where(s => s.Type.ToLower() == "user").Select(p => p.Id));
+            autoDiaryInput.UsersRoutedNameList = string.Join("###", autoDiaryInput.RerouteUser.Where(s => s.Type.ToLower() == "user").Select(p => p.Name));
 
             SetInnerText(diaryWizardNode, "UsersRouted/UsersRoutedIdList", autoDiaryInput.UsersRoutedIdList);
 
@@ -320,20 +320,29 @@ namespace Utilities.API.Helpers.AutoDiary
                     SetAttributes(sendDiariesToNode, "SuppField", "selectedid", autoDiaryInput.SuppEventFields.ToString());
                 }
 
-                autoDiaryInput.SendUsersIdList = string.Join(",", autoDiaryInput.TmUsersList.Select(p => p.Id));
-                autoDiaryInput.SendUsersNameList = string.Join("###", autoDiaryInput.TmUsersList.Select(p => p.Name));
+                autoDiaryInput.SendUsersIdList = string.Join(",", autoDiaryInput.TmUsersList.Where(s => s.Type.ToLower() == "user").Select(o => o.Id));
+                autoDiaryInput.SendUsersNameList = string.Join("###", autoDiaryInput.TmUsersList.Where(s => s.Type.ToLower() == "user").Select(p => p.Name));
 
                 SetInnerText(sendDiariesToNode, "SendUsersIdList", autoDiaryInput.SendUsersIdList);
 
                 SetInnerText(sendDiariesToNode, "SendUsersNameList", autoDiaryInput.SendUsersNameList);
 
+                autoDiaryInput.SendGroupsIdList = string.Join(",", autoDiaryInput.TmUsersList.Where(s => s.Type.ToLower() == "group").Select(o => o.Id));
+                autoDiaryInput.SendGroupsNameList = string.Join("###", autoDiaryInput.TmUsersList.Where(s => s.Type.ToLower() == "group").Select(p => p.Name));
+
                 SetInnerText(sendDiariesToNode, "SendGroupsIdList", autoDiaryInput.SendGroupsIdList);
 
                 SetInnerText(sendDiariesToNode, "SendGroupsNameList", autoDiaryInput.SendGroupsNameList);
 
+                autoDiaryInput.GroupsNotifiedIdList = string.Join(",", autoDiaryInput.SelectedUser.Where(s => s.Type.ToLower() == "group").Select(o => o.Id));
+                autoDiaryInput.GroupsNotifiedNameList = string.Join("###", autoDiaryInput.SelectedUser.Where(s => s.Type.ToLower() == "group").Select(p => p.Name));
+
                 SetInnerText(sendDiariesToNode, "GroupsNotifiedIdList", autoDiaryInput.GroupsNotifiedIdList);
 
                 SetInnerText(sendDiariesToNode, "GroupsNotifiedNameList", autoDiaryInput.GroupsNotifiedNameList);
+
+                autoDiaryInput.GroupsRoutedIdList = string.Join(",", autoDiaryInput.RerouteUser.Where(s => s.Type.ToLower() == "group").Select(o => o.Id));
+                autoDiaryInput.GroupsRoutedNameList = string.Join("###", autoDiaryInput.RerouteUser.Where(s => s.Type.ToLower() == "group").Select(p => p.Name));
 
                 SetInnerText(sendDiariesToNode, "GroupsRoutedIdList", autoDiaryInput.GroupsRoutedIdList);
 

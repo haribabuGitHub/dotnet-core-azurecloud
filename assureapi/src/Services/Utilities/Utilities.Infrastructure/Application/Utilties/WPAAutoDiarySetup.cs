@@ -333,13 +333,13 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             
         }
 
-        private void CheckGroup(DataSet objDsGroups, string flag, XmlElement objElm, ref XmlDocument p_objXmlDoc)
+        private void CheckGroup(DataSet objDsGroups, string flag, XmlElement objElm, string groupObject, string groupIdPath, string groupNamePath, ref XmlDocument p_objXmlDoc)
         {
             string[] arrStrng = null;
             XmlElement objNewElm = null;
             string sTempId = string.Empty;
             string sTempName = string.Empty;
-            arrStrng = objInfoSet.SendGroups.Split(',');
+            arrStrng = groupObject.Split(',');
             for (int iCtr = 0; iCtr <= arrStrng.Length - 2; iCtr++)
             {
                 objDsGroups.Tables[0].DefaultView.RowFilter = "GROUP_ID=" + arrStrng[iCtr];
@@ -362,8 +362,8 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             if (sTempName.Length > 0)
                 sTempName = sTempName.Substring(0, sTempName.Length - 1);
 
-            ((XmlElement)p_objXmlDoc.SelectSingleNode("//SendDiariesTo/SendGroupsIdList")).InnerText = sTempId;
-            ((XmlElement)p_objXmlDoc.SelectSingleNode("//SendDiariesTo/SendGroupsNameList")).InnerText = sTempName;
+            ((XmlElement)p_objXmlDoc.SelectSingleNode(groupIdPath)).InnerText = sTempId;
+            ((XmlElement)p_objXmlDoc.SelectSingleNode(groupNamePath)).InnerText = sTempName;
         }
 
 
@@ -400,18 +400,19 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SendDiariesTo/SendGroups");
                 if (objInfoSet.SendGroups != null)
                 {
-                    CheckGroup(objDsGroups, "4", objElm, ref p_objXmlDoc);
+                    CheckGroup(objDsGroups, "4", objElm, objInfoSet.SendGroups, "//SendDiariesTo/SendGroupsIdList", "//SendDiariesTo/SendGroupsNameList", ref p_objXmlDoc);
                 }
 
-
+                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SendDiariesTo/GroupsNotified");
                 if (objInfoSet.NotifyGroups != null)
                 {
-                    CheckGroup(objDsGroups, "4", objElm, ref p_objXmlDoc);
+                    CheckGroup(objDsGroups, "5", objElm, objInfoSet.NotifyGroups, "//SendDiariesTo/GroupsNotifiedIdList", "//SendDiariesTo/GroupsNotifiedNameList", ref p_objXmlDoc);
                 }
 
+                objElm = (XmlElement)p_objXmlDoc.SelectSingleNode("//SendDiariesTo/GroupsRouted");
                 if (objInfoSet.RouteGroups != null)
                 {
-                    CheckGroup(objDsGroups, "4", objElm, ref p_objXmlDoc);
+                    CheckGroup(objDsGroups, "6", objElm, objInfoSet.RouteGroups, "//SendDiariesTo/GroupsRoutedIdList", "//SendDiariesTo/GroupsRoutedNameList", ref p_objXmlDoc);
                 }
             }
         }

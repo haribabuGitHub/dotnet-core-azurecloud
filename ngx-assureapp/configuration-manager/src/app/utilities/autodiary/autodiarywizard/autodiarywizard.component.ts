@@ -385,6 +385,12 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
 			    for (let value of this.diaryStepDetails.sendDiariesTo.sendUsers.level) {
                 this.selectedUser.push({ name: value.userName, type: value.userType, id: value.id });
                 }
+				if(this.diaryStepDetails.sendDiariesTo.sendGroups.level.length > 0)
+				{
+				for (let value of this.diaryStepDetails.sendDiariesTo.sendGroups.level) {
+                this.selectedUser.push({ name: value.name, type: value.userType, id: value.id });
+                }	
+				}
 	  
 	        this.claimsForm.controls.tmUsersList.setValue(this.selectedUser); 
 		}
@@ -398,6 +404,12 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
 			    for (let value of this.diaryStepDetails.usersNotified.usersNotifiedLevelList.level) {
                 this.routeUser.push({ name: value.userName, type: value.userType, id: value.id });
                 }
+				if(this.diaryStepDetails.sendDiariesTo.groupsNotified.level.length > 0)
+				{
+				for (let value of this.diaryStepDetails.sendDiariesTo.groupsNotified.level) {
+                this.routeUser.push({ name: value.name, type: value.userType, id: value.id });
+                }	
+				}
 	  
 	        this.claimsForm.controls.selectedUser.setValue(this.routeUser); 
 			
@@ -405,6 +417,12 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
 			    for (let value of this.diaryStepDetails.usersRouted.usersRoutedLevels.level) {
                 this.routeUser.push({ name: value.userName, type: value.userType, id: value.id });
                 }
+	            if(this.diaryStepDetails.sendDiariesTo.groupsRouted.level.length > 0)
+				{
+				for (let value of this.diaryStepDetails.sendDiariesTo.groupsRouted.level) {
+                this.routeUser.push({ name: value.name, type: value.userType, id: value.id });
+                }	
+				}
 	  
 	        this.claimsForm.controls.rerouteUser.setValue(this.routeUser); 
 		} 

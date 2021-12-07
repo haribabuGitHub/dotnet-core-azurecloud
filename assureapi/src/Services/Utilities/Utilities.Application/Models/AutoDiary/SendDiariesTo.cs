@@ -67,6 +67,12 @@ namespace Utilities.Application.Models.AutoDiary
         public string SendUsersNameList { get; set; }
 
         /// <summary>
+        /// Gets or sets SendGroups.
+        /// </summary>
+        [XmlElement(ElementName = "SendGroups")]
+        public SendGroups SendGroups { get; set; }
+
+        /// <summary>
         /// Gets or sets SendGroupsIdList.
         /// </summary>
         [XmlElement(ElementName = "SendGroupsIdList")]
@@ -79,6 +85,12 @@ namespace Utilities.Application.Models.AutoDiary
         public string SendGroupsNameList { get; set; }
 
         /// <summary>
+        /// Gets or sets GroupsNotified.
+        /// </summary>
+        [XmlElement(ElementName = "GroupsNotified")]
+        public GroupsNotified GroupsNotified { get; set; }
+
+        /// <summary>
         /// Get or sets GroupsNotifiedIdList.
         /// </summary>
         [XmlElement(ElementName = "GroupsNotifiedIdList")]
@@ -89,6 +101,12 @@ namespace Utilities.Application.Models.AutoDiary
         /// </summary>
         [XmlElement(ElementName = "GroupsNotifiedNameList")]
         public string GroupsNotifiedNameList { get; set; }
+
+        /// <summary>
+        /// Gets or sets GroupsRouted.
+        /// </summary>
+        [XmlElement(ElementName = "GroupsRouted")]
+        public GroupsRouted GroupsRouted { get; set; }
 
         /// <summary>
         /// Get or sets GroupsRoutedIdList.
