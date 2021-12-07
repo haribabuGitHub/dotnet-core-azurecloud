@@ -287,7 +287,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
                 m_DocPathType = StorageType.FileSystemStorage;
             }
 
-            bCloudDeployed = Conversion.CastToType<bool>(ConfigurationManager.AppSettings["CloudDeployed"], out _);
+            bCloudDeployed = configKeys.GetValue<bool>("CloudDeployed");   
             outPutPath = p_objXmlDocIn.SelectSingleNode("//Outputpath").InnerText;
             JobID = p_objXmlDocIn.SelectSingleNode("//JobIds").InnerText;
             sFileName = p_objXmlDocIn.SelectSingleNode("//FileName").InnerText;
