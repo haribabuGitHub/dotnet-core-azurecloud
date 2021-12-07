@@ -340,6 +340,10 @@ export class AutoDiaryWizardComponent implements OnInit, OnDestroy {
 
   previousStep(stepper: MatStepper) {
     stepper.previous();
+	if(stepper.selectedIndex == 1)
+	{
+		this.stepDetails('step2', stepper);
+	}
   }
 
   nextStep(stepper: MatStepper, stepName) {
