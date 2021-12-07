@@ -142,6 +142,7 @@ export class LobparametersetupService {
       errors: [],
       _options: [],
       deceasedPartyValidation: [false],
+      annuityCurrentValue: [false],
       duplicateNoOfDays: [0],
       isPolicyFilter: [false],
       lstClaimType: [],

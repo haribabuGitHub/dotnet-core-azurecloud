@@ -86,6 +86,14 @@
         </dxc-checkbox>
       </div>
     </div>
+    <div class="col-md-3" *ngIf="this.lobCodeValue == '846'">
+      <dxc-label id="lbl_annuityCurrentValue" [text]="resources | resource : 'lblAnnuityCurrentValue'"></dxc-label>
+      <div>
+        <dxc-checkbox labelPosition="after" id="annuityCurrentValue" ariaLabelledBy="lbl_annuityCurrentValue"
+          formControlName="annuityCurrentValue">
+        </dxc-checkbox>
+      </div>
+    </div>
     <div class="col-md-3" *ngIf="this.lobCodeValue == '242' || this.lobCodeValue == '845'">
       <dxc-label id="lbl_isPolicyFilter" [text]="resources | resource : 'lblPolicyFilter'"></dxc-label>
       <div>
