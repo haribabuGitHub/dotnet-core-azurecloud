@@ -25,6 +25,6 @@ namespace DataAnalytics.Application.Models
     public class OptionsetDisplayField
     {
         public string FieldLink { get; set; }
-        public bool visible { get; set; }
+        public bool Visible { get; set; }
     }
 }
