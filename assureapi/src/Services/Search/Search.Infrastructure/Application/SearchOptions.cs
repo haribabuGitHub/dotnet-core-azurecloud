@@ -529,7 +529,9 @@ namespace Search.Infrastructure.Helpers
                         CodeTable = objRdr.GetString("CODE_TABLE").ToString(),
                         Operation = "=",
                         FieldLink = formname + "|" + objRdr.GetString("FIELD_TABLE").ToString() + "|" + objRdr.GetString("FIELD_NAME").ToString(),
+                        CodeValues = new List<CodeValue>(),
                     };
+                    field.CodeValues.Add(new CodeValue { CodeId = string.Empty, ShortCode = string.Empty });
                     searchFields.Add(field);
                 }
                 else
@@ -551,7 +553,9 @@ namespace Search.Infrastructure.Helpers
                                 CodeTable = objRdrSupp.GetInt32("CODE_FILE_ID").ToString(),
                                 Operation = "=",
                                 FieldLink = formname + "|" + objRdrSupp.GetString("SUPP_TABLE_NAME").ToString() + "|" + objRdrSupp.GetString("SYS_FIELD_NAME"),
+                                CodeValues = new List<CodeValue>(),
                             };
+                            field.CodeValues.Add(new CodeValue { CodeId = string.Empty, ShortCode = string.Empty });
                             searchFields.Add(field);
                         }
                     }

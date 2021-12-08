@@ -449,7 +449,7 @@ namespace Search.Infrastructure.Helpers
 
             if (bisSystemSearch)
             {
-                objDictBuild = this.BindSuppleFileds(objSearchRun, strDictResourceValues);
+                objDictBuild = this.BindSuppFiledsForDynamicSearch(objSearchRun, strDictResourceValues);
             }
             else
             {
@@ -510,7 +510,7 @@ namespace Search.Infrastructure.Helpers
             return objDictBuild;
         }
 
-        private StringBuilder BindSuppleFileds(SearchRun objSearchRun, Dictionary<string, string> strDictResourceValues)
+        private StringBuilder BindSuppFiledsForDynamicSearch(SearchRun objSearchRun, Dictionary<string, string> strDictResourceValues)
         {
             string query;
             StringBuilder objDictBuild = new StringBuilder();
@@ -519,9 +519,9 @@ namespace Search.Infrastructure.Helpers
             query = "SELECT DISTINCT SUPP_DICTIONARY.FIELD_ID," +
                 " SUPP_DICTIONARY.USER_PROMPT,SUPP_DICTIONARY.SUPP_TABLE_NAME,SUPP_DICTIONARY.SYS_FIELD_NAME,SUPP_DICTIONARY.FIELD_TYPE," +
                 " SUPP_DICTIONARY.CODE_FILE_ID,SUPP_DICTIONARY.MULTISELECT FROM SUPP_DICTIONARY WHERE " +
-                " SUPP_DICTIONARY.DELETE_FLAG <> -1" +
-                "   SUPP_DICTIONARY.SUPP_TABLE_NAME = ~FNAME~" +
-                " AND  SUPP_DICTIONARY.SYS_FIELD_NAME =~FTABLE~";
+                " SUPP_DICTIONARY.DELETE_FLAG <> -1 " +
+                " AND  SUPP_DICTIONARY.SUPP_TABLE_NAME = ~FTABLE~" +
+                " AND  SUPP_DICTIONARY.SYS_FIELD_NAME =~FNAME~";
 
             foreach (Field searchfield in searchfields)
             {
@@ -532,8 +532,8 @@ namespace Search.Infrastructure.Helpers
 
                 dictParams = new Dictionary<string, object>
                 {
-                    { "FNAME", searchfield.Name.ToString() },
                     { "FTABLE", searchfield.Table.ToString() },
+                    { "FNAME", searchfield.Name.ToString() },
                 };
 
                 objDictBuild = this.GetSuppleResource(query, strDictResourceValues, dictParams);
@@ -579,21 +579,8 @@ namespace Search.Infrastructure.Helpers
                             Convert.ToString(objReaderSupp.GetValue("SUPP_TABLE_NAME")) + "~" +
                             (resourceVal ?? catName) + "~" +
                             Convert.ToString(objReaderSupp.GetValue("FIELD_TYPE")) + "~" +
-                            Convert.ToString(objReaderSupp.GetValue("CODE_FILE_ID")) + "~" +
-                            Convert.ToString(objReaderSupp.GetValue("ITEM_TYPE")) + "~" +
-                            Convert.ToString(objReaderSupp.GetValue("MULTISELECT")) + "~" +
-                            Convert.ToString(objReaderSupp.GetValue(8)) + "~" +
-                            Convert.ToString(objReaderSupp.GetValue(9)) + "~" +
-                            Convert.ToString(objReaderSupp.GetValue(10)) + "~" +
-                            Convert.ToString(objReaderSupp.GetValue(11)) + "~");
-                    if (Convert.ToString(objReaderSupp.GetValue(12)) != null && objReaderSupp.GetValue(12) != DBNull.Value)
-                    {
-                        objDictBuild.Append(Convert.ToString(objReaderSupp.GetValue(12)) + "~" + "^");
-                    }
-                    else
-                    {
-                        objDictBuild.Append("^");
-                    }
+                            Convert.ToString(objReaderSupp.GetValue("CODE_FILE_ID")) + "~");
+                    objDictBuild.Append("^");
                 }
             }
 
@@ -1170,6 +1157,18 @@ namespace Search.Infrastructure.Helpers
             StringBuilder objDictBuild = new StringBuilder();
             foreach (Field searchfield in searchfields)
             {
+                if (!string.IsNullOrEmpty(searchfield.FieldLink))
+                {
+                    string[] sFieldLink = searchfield.FieldLink.Split("|");
+                    if (sFieldLink.Length > 0)
+                    {
+                        searchfield.Table = sFieldLink[1];
+                        searchfield.Name = sFieldLink[2];
+                    }
+                }
+
+                searchfield.IsSupp = searchfield.Table.Contains("_SUPP");
+
                 if (searchfield.IsSupp)
                 {
                     continue;
@@ -1187,16 +1186,6 @@ namespace Search.Infrastructure.Helpers
                 query.AppendFormat(" AND  SEARCH_DICTIONARY.FIELD_NAME = {0} ", "~FNAME~");
                 query.AppendFormat(" AND  SEARCH_DICTIONARY.FIELD_TABLE = {0} ", "~FTABLE~");
                 dictParams.Add("CATID", catId.ToString());
-                if (!string.IsNullOrEmpty(searchfield.FieldLink))
-                {
-                    string[] sFieldLink = searchfield.FieldLink.Split("|");
-                    if (sFieldLink.Length > 0)
-                    {
-                        searchfield.Table = sFieldLink[1];
-                        searchfield.Name = sFieldLink[2];
-                    }
-                }
-
                 dictParams.Add("FNAME", searchfield.Name.ToString());
                 dictParams.Add("FTABLE", searchfield.Table.ToString());
 
@@ -1235,6 +1224,18 @@ namespace Search.Infrastructure.Helpers
             StringBuilder objDictBuild = new StringBuilder();
             foreach (Field searchfield in displayfields)
             {
+                if (!string.IsNullOrEmpty(searchfield.FieldLink))
+                {
+                    string[] sFieldLink = searchfield.FieldLink.Split("|");
+                    if (sFieldLink.Length > 0)
+                    {
+                        searchfield.Table = sFieldLink[1];
+                        searchfield.Name = sFieldLink[2];
+                    }
+                }
+
+                searchfield.IsSupp = searchfield.Table.Contains("_SUPP");
+
                 if (searchfield.IsSupp)
                 {
                     continue;
@@ -1251,18 +1252,7 @@ namespace Search.Infrastructure.Helpers
                 query.AppendFormat(" AND  SEARCH_DICTIONARY.CAT_ID = {0} ", "~CATID~");
                 query.AppendFormat(" AND  SEARCH_DICTIONARY.FIELD_NAME = {0} ", "~FNAME~");
                 query.AppendFormat(" AND  SEARCH_DICTIONARY.FIELD_TABLE = {0} ", "~FTABLE~");
-
                 dictParams.Add("CATID", catId.ToString());
-                if (!string.IsNullOrEmpty(searchfield.FieldLink))
-                {
-                    string[] sFieldLink = searchfield.FieldLink.Split("|");
-                    if (sFieldLink.Length > 0)
-                    {
-                        searchfield.Table = sFieldLink[1];
-                        searchfield.Name = sFieldLink[2];
-                    }
-                }
-
                 dictParams.Add("FNAME", searchfield.Name.ToString());
                 dictParams.Add("FTABLE", searchfield.Table.ToString());
 

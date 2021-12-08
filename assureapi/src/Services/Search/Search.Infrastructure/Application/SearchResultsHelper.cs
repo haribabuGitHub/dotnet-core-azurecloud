@@ -269,7 +269,6 @@ namespace Search.Infrastructure.Helpers
             objParam.ParameterName = "patientUserName";
             objCommand.Parameters.Add(objParam);
             objCommand.ExecuteNonQuery();
-
         }
 
         /// <summary>
