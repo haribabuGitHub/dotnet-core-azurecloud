@@ -1,4 +1,7 @@
-﻿namespace DataAnalytics.Application.Models
+﻿using System.Collections.Generic;
+using DataAnalytics.API.DataAnalytics.Application.Models;
+
+namespace DataAnalytics.Application.Models
 {
     public class OptionsetField
     {
@@ -48,6 +51,12 @@
         /// </value>
         public string CodeTable { get; set; }
 
-
+        /// <summary>
+        /// Gets or sets the SearchInputValue.
+        /// </summary>
+        /// <value>
+        /// The  SearchInputValue.
+        /// </value>
+        public List<CodeValue> CodeValues { get; set; }
     }
 }
