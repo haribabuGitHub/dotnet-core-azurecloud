@@ -119,22 +119,27 @@ namespace Utilities.API.Helpers
 
                 if (objJob.OutputPath.ToLower().Contains("driver"))
                 {
-                    var splitspwd = objJob.OutputPath.Split(new string[] { "PWD=", @";\" }, StringSplitOptions.None);
-                    if (splitspwd.Length >= 2)
-                    {
-                        string password = splitspwd[1];
-                        objdata[count].OutputPath = objJob.OutputPath.Replace(password, "****");
-                    }
-
-                    var splitsuser = objJob.OutputPath.Split(new string[] { "UID=", @";PWD" }, StringSplitOptions.None);
-                    if (splitsuser.Length >= 2)
-                    {
-                        string user = splitsuser[1];
-                        objdata[count].OutputPath = objJob.OutputPath.Replace(user, "****");
-                    }
+                    ReplaceUserPassword(ref objdata, count, objJob);
                 }
 
                 count += 1;
+            }
+        }
+
+        private static void ReplaceUserPassword(ref List<Job> objdata, int count, Job objJob)
+        {
+            var splitspwd = objJob.OutputPath.Split(new string[] { "PWD=", @";\" }, StringSplitOptions.None);
+            if (splitspwd.Length >= 2)
+            {
+                string password = splitspwd[1];
+                objdata[count].OutputPath = objJob.OutputPath.Replace(password, "****");
+            }
+
+            var splitsuser = objJob.OutputPath.Split(new string[] { "UID=", @";PWD" }, StringSplitOptions.None);
+            if (splitsuser.Length >= 2)
+            {
+                string user = splitsuser[1];
+                objdata[count].OutputPath = objJob.OutputPath.Replace(user, "****");
             }
         }
 
