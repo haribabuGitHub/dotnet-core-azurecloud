@@ -4,7 +4,7 @@
     <div class="row">
       <div class="col-md-12  steper-height">
         <mat-horizontal-stepper class="h-100 padding stepper-color" #stepper linear disableRipple="true"
-          (selectionChange)="selectionChange($event, stepper)" [linear]="diaryId > 0 ? false : true">
+          (selectionChange)="selectionChange($event, stepper)" [linear]="true">
           <mat-step [stepControl]="claimsForm">
             <ng-template matStepLabel>
               <div class="mat-step-custom-click mat-header-color">
