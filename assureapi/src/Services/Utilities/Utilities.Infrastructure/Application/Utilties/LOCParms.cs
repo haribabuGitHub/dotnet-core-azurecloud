@@ -102,6 +102,7 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
             {"UseLimitTracking","USE_LIMIT_TRACKING"},
             {"UseMultipleClasses","USE_MULTIPLE_CLASSES"},
             {"DeceasedPartyValidation","DECEASED_PARTY_VALIDATION"},
+            {"AnnuityCurrentValue","ANNUITY_CURRENT_VALUE"},
             {"UseAWD", "USE_AWD" },
             {"DisablePaymentDateValidation", "DIS_PAY_DATE_VALIDATION" },
         };
@@ -933,6 +934,10 @@ namespace Utilities.Infrastructure.UtilitiesAdaptor
 
             objElemTemp = objDOM.CreateElement("DeceasedPartyValidation");
             objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("DECEASED_PARTY_VALIDATION"));
+            objElemParent.AppendChild(objElemTemp);
+
+            objElemTemp = objDOM.CreateElement("AnnuityCurrentValue");
+            objElemTemp.InnerText = Conversion.ConvertObjToStr(objReader.GetValue("ANNUITY_CURRENT_VALUE"));
             objElemParent.AppendChild(objElemTemp);
 
             objElemTemp = objDOM.CreateElement("WeeksPerMonth");
