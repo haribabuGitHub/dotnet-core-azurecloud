@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-
-namespace DataAnalytics.API.DataAnalytics.Application.Models
+﻿namespace DataAnalytics.API.DataAnalytics.Application.Models
 {
     public class CodeValue
     {    
