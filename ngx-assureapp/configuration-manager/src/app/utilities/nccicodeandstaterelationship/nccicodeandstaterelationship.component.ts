@@ -182,6 +182,8 @@ export class NccicodeandstaterelationshipComponent implements OnInit {
       this.primaryAllStateField.disabled = false;
       this.primaryAllStateField.visible = true;  
       this.secondaryCodeDescMultiField.visible = true;
+      this.secondaryCodeDescMultiField.required = true;
+      this.secondaryCodeDescMultiField.disabled  = false;
     }
     this.upsertFields= List([
       this.primaryCodeDescMultiField,  
